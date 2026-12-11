@@ -102,6 +102,11 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | epi-kernel-1 | speed | 197 ms (Noufaily); 13.5 ms (defaults) | 158 ms; 16.6 ms, slower | 777 weeks judged, median of 15 runs, Node, the same Mac | `scripts/time-farrington.mjs` |
 | 2026-12-11 | earth-8: buffers of lines and areas on the ellipsoid | effectiveness | a line's boundary up to 0.364% off 1,000 m at 60° N (Turf's sphere) | within 0.05% | every boundary vertex measured back to the line along Karney's geodesic | [earth audit](earth-measure-standards.md), `tests/buffer-point.test.mjs` |
 | 2026-12-11 | earth-8 | speed | river by 1 km 176.3 ms; streets by 50 m 146.5 ms; an area by 10 km 1.5 ms | 176.2 ms; 168.8 ms; 2.9 ms, the last two slower | the same Mac, Node, `scripts/time-buffers.mjs` | the cost: two geodesic solutions per vertex in place of the sphere's trigonometry |
+| 2026-12-11 | Convex hull in the kernel (TODO item 4) | speed | 1,000 points 0.34 ms; 100,000 32.9 ms; 1,000,000 602 ms | 0.12 ms; 7.2 ms; 80 ms | points scattered over a UTM zone, median of seven runs, Node, the same Mac, copying into the kernel included | [kernel audit](kernel-coverage-audit.md), `scripts/time-small-ports.mjs` |
+| 2026-12-11 | Donut move in the kernel | speed and fewer calls | 1,000 points 0.96 ms; 100,000 65.0 ms; two kernel calls a point | 0.78 ms; 58.5 ms; one call | points near Soho moved 50 to 500 m | `scripts/time-small-ports.mjs` |
+| 2026-12-11 | Convex hull and donut | effectiveness | – | the TypeScript's answers to the bit, 300 hull cases and three donut seeds | the TypeScript kept as the reference | `tests/small-ports-kernel.test.mjs` |
+| 2026-12-11 | Bilinear sampling in the kernel, not kept | speed | 100 points 0.05 ms; 1,000 0.56 ms; 100,000 19.1 ms | 1.08 ms; 0.96 ms; 6.5 ms, and a 52 MB grid held in the kernel | a 0.1° world grid | [kernel audit](kernel-coverage-audit.md): slower at the sizes Sample raster meets |
+| 2026-12-11 | Kernel size after item 4 | memory | 221,871 bytes | 229,164 bytes | the compiled kernel, with hull and donut | – |
 
 ## Baselines
 

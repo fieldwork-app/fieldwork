@@ -137,3 +137,14 @@ test('a saved Compare point sets with a long ID opens, its new IDs within 80 cha
   assert.equal(opened.edges.filter(e=>e.to===long).length,3,'its three distances still feed it');
   for(const e of opened.edges)assert.ok(opened.nodes.some(n=>n.id===e.from)&&opened.nodes.some(n=>n.id===e.to),`${e.id} joins two steps`);
 });
+
+/** THE RECEIPT NAMES THE EARTH THE POINTS WERE MOVED ON (2026-12-11). The move and its band have been on the WGS84
+ *  ellipsoid since 2026-12-02 (gis-kernel-6); the receipt's method still ended "on the sphere". */
+import {privacyReceipt} from '../build/geoprivacy.js';
+test('the donut receipt says the band is measured on the WGS84 ellipsoid, not a sphere',()=>{
+  const input={type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{},geometry:{type:'Point',coordinates:[-0.1366,51.5133]}}]};
+  const node={id:'d',type:'donut_geomask',x:0,y:0,params:{label:'Move',innerM:50,outerM:500,seed:7}};
+  const {method}=privacyReceipt(node,'r','p',1,moveDonut(input,node.params),input);
+  assert.doesNotMatch(method,/sphere/);
+  assert.match(method,/WGS84 ellipsoid/);
+});

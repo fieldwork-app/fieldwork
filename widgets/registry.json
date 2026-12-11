@@ -1037,7 +1037,7 @@
   {
    "id": "urn:fieldwork:widget:donut_geomask",
    "nodeType": "donut_geomask",
-   "currentVersion": "0.6.0",
+   "currentVersion": "0.6.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1068,6 +1068,11 @@
      "version": "0.6.0",
      "path": "widgets/releases/donut_geomask/0.6.0.json",
      "sha256": "23067b1621f3ec3862bde1944ac5e286d8d586bac7748ca94405f7e2e348d779"
+    },
+    {
+     "version": "0.6.1",
+     "path": "widgets/releases/donut_geomask/0.6.1.json",
+     "sha256": "98654f70a7af5e94fe51c8a5c58063ee3dffecfe745c3eb465aa4f1a897bf735"
     }
    ]
   },
@@ -3727,7 +3732,7 @@
   {
    "id": "urn:fieldwork:widget:summarize_hull",
    "nodeType": "summarize_hull",
-   "currentVersion": "0.5.0",
+   "currentVersion": "0.5.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3753,6 +3758,11 @@
      "version": "0.5.0",
      "path": "widgets/releases/summarize_hull/0.5.0.json",
      "sha256": "8a8e0b72333c3d427377792a6a27d5c3258add47c0121ac81e4c656b9b2d6e7e"
+    },
+    {
+     "version": "0.5.1",
+     "path": "widgets/releases/summarize_hull/0.5.1.json",
+     "sha256": "94a4cf9a37d6be4c10095b4f390adfcd20797470d9064501b64b8cf893c6c2b7"
     }
    ]
   },

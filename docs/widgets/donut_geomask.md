@@ -40,6 +40,10 @@ and measure between them, and from each to the places that matter, with **Measur
 
 ## History
 
+### 2026-12-11 · Points are moved in the kernel (0.6.1)
+
+The points are moved by the kernel, a little faster. Each lands where it did before for the same seed.
+
 ### 2026-11-30 · Says how far its points moved (0.6.0)
 
 The receipt states the least, median and most distance a point moved. This was measured by **Compare point sets**,

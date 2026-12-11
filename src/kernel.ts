@@ -125,6 +125,11 @@ export interface Kernel {
   detect_farrington(periodsPerYear:number,years:number,window:number,alpha:number,seasonalPeriods:number,recentLeftOut:number,
     nbPlugin:number,fewestCases:number,fewestPeriods:number,reweightAbove:number,trendP:number):number;
   density_prepare(points:number,width:number,height:number):number; density_ptr(which:number):number; density_run(bandwidth:number):number;
+  // The convex hull (kernel/src/hull.rs): points (x, y) at hull_ptr(0), sorted in place; the closed ring at hull_ptr(1);
+  // hull_run returns its positions, 0 for none.
+  hull_prepare(points:number):number; hull_ptr(which:number):number; hull_run():number;
+  // The donut geomask's move (kernel/src/donut.rs): longitude and latitude at donut_ptr(), overwritten where each is moved.
+  donut_prepare(points:number):number; donut_ptr():number; donut_run(innerM:number,outerM:number,seed:number):void;
   // Pooling proportions across studies (kernel/src/pool.rs, experiment 245): events then totals at pool_ptr(0); four numbers a
   // study, then twelve of the pooled result, at pool_ptr(1). pool_run returns the studies pooled or a negative code.
   pool_prepare(studies:number):number; pool_ptr(which:number):number;

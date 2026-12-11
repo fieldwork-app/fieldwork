@@ -788,6 +788,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     4. **Kernel, each timed before and after:** gis-kernel-5, area overlap in Rust (6.9 s over 233 countries);
        epi-kernel-1, unusual counts' IRLS shares `glm.rs`; earth-8, buffers of lines and areas on the geodesic; bilinear
        sampling, convex hull and donut displacement (all both). Then the kernel-coverage audit re-run.
+       **Built 2026-12-11:** all four, and the audit re-run (gis-kernel-7, nearest neighbour, and gis-kernel-8 found).
+       Bilinear sampling was ported, measured slower below about 2,000 points, and left out.
   - **0.228, efficiency, effectiveness and WCAG.**
     5. **Example load time split** among network, parse, kernel, runs and drawing; the DRC example's double hash
        (0.7 s) first; the remaining caps pushed to the brink and the limits ledger re-scanned (both). The drawn-line

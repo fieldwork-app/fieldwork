@@ -36,6 +36,11 @@ shown in a local build is not a claim that it has been published.
   buffer was up to 0.36% off the distance asked; it is now within 0.05%. It is not faster: a river buffered by 1 km
   takes 176 ms as before, a street network by 50 m 169 ms against 147 (Geometry buffer 0.8.1, Network isochrone 0.10.1,
   Reachable corridor 0.3.1, Street network 0.18.2, Study area 0.17.2).
+- **Convex hull and Move points in a donut run in the kernel.** A hull of a million points takes 80 ms, from 602; a
+  hundred thousand points are moved in 58.5 ms, from 65.0. Both give the same answers to the bit (Convex hull 0.5.1,
+  Move points in a donut 0.6.1). Bilinear sampling was ported too and left out: copying the grid into the kernel made
+  it slower for the few thousand points Sample raster reads. Move points in a donut's receipt no longer says the
+  points were moved on a sphere: they have been moved on the WGS84 ellipsoid since 2026-12-02.
 
 ## 0.226.0
 

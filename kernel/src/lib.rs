@@ -73,6 +73,14 @@ pub mod neighbours;
 /// Travel time over a friction surface to the nearest of a set of places: travel time to care (2026-11-22).
 pub mod travel_time;
 
+/// One growable region of memory for a module (2026-12-11).
+pub(crate) mod region;
+
+/// The convex hull and the donut geomask's move, ported (TODO item 4, 2026-12-11). Bilinear sampling was ported too and
+/// left out: slower than the TypeScript below about 2,000 points (docs/audits/kernel-coverage-audit.md).
+pub mod hull;
+pub mod donut;
+
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
         numerator / denominator
