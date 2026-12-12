@@ -21,6 +21,8 @@ export function scrollLongTables(root:ParentNode|null|undefined):void{
       table.replaceWith(wrap);wrap.append(table);box=wrap;
     }
     box.classList.add('table-rows-scroll');
+    // A box that scrolls is reached by keyboard (WCAG 2.1.1), named as a region, unless it already is.
+    if(!box.hasAttribute('tabindex')){box.tabIndex=0;box.setAttribute('role','region');if(!box.hasAttribute('aria-label'))box.setAttribute('aria-label','Table');}
     // MEASURED ONCE SHOWN: a dialog draws before it opens, when nothing has a height yet, and a closed <details> has
     // none until it opens. The observer is told when the box first has one.
     const fit=()=>{const below=rows[ROWS_IN_VIEW]!.offsetTop-rows[0]!.offsetTop+(table.tHead?.offsetHeight??0);

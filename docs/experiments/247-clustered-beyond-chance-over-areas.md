@@ -1,6 +1,6 @@
 # 247 · Clustered beyond chance, over areas
 
-_Created 2026-12-08 · Updated 2026-12-09_
+_Created 2026-12-08 · Updated 2026-12-12_
 
 **Status:** asked. Written before anything is built.
 *Corrected 2026-12-12 ([TODO sweep](../audits/todo-sweep-2026-12-11.md)): built as Spatial autocorrelation 0.1.0 on

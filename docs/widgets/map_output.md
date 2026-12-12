@@ -407,6 +407,9 @@ kind share a row that says how many and names them, *3 Areas: Districts 1, Distr
 the last row counts the rest, *3 more: 1 Points, 2 Lines*. A Map of 24 layers was about 720 px tall. Drop another layer
 on a shared row to add it. Each layer is still listed by name in the Inspector and in Manage layers.
 
+
+**Fixed:** a map in a draft is drawn at the width of the page's column, its words inside the map enlarged to match, so
+every one reads at 14 px. It was drawn 850 px wide and shrunk into the column, where its text read at 10.2 px.
 ### 2026-12-11 · Streets drawn in strokes of 500 (0.63.1)
 
 **Fixed:** an interactive map draws a street network in strokes of at most 500 segments, in a pane that carries the

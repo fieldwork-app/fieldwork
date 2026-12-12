@@ -54,6 +54,12 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 
 ## History
 
+### 2026-12-12 · The preview named for a screen reader (0.2.2)
+
+**Fixed:** the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label
+(*Network* in Results). Each of its marks had been an image without a name, which a screen reader announced one by
+one.
+
 ### 2026-12-07 · Arrows and names in the arc diagram, a smaller picture (0.2.1)
 
 An arc diagram of a directed network had no arrows, so which way a link ran could be read only from the matrix or the

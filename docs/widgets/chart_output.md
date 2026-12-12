@@ -335,6 +335,15 @@ it.
 
 ## History
 
+### 2026-12-12 · A draft's chart at its column's width (0.32.2)
+
+**Fixed:** a chart in a draft is fitted to the width of the page's column, labels included, so its text reads at 14 px.
+A tall chart was drawn wider than the column and squeezed to one page's height on screen, where its ticks read at 7.9 px.
+Printed, a chart is still held to one page, and a tall one is smaller there.
+
+**Changed:** a chart of access zones over locations from Snap to network says *Input locations*, since those locations
+are no longer moved (Snap to network 0.4.0).
+
 ### 2026-12-11 · Snapped locations named in the caption (0.32.1)
 
 **Fixed:** a chart of access zones over locations that Snap to network moved says *Locations moved to the network*

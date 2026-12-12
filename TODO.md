@@ -844,6 +844,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        reflow at 320 px and 200% zoom, and focus order in dialogs, by test; the palette and Inspector at narrow widths;
        fine print and unrounded cells in figures. VoiceOver and the conformance report stay with a person. The
        Section 508 audit re-run at the end.
+       **Done 2026-12-12** (Chromium): reflow at 320 px and 200% zoom, the palette and Inspector at 320 px, and focus in
+       four dialogs, by test (tests/reflow-and-focus.browser.mjs); it found the footer clipped at 320 px, hiding Lab
+       evaluation, which now wraps. Fine print: a draft's figures were drawn wider than its column and shrunk, map text
+       read at 10.2 px and a tall chart's at 7.9 px; drawn at the column's width now, every text 14 px or more on screen
+       (tests/write-up-figures-are-not-fine-print.browser.mjs). Printed, a tall chart is still held to one page. Two map
+       labels still run off the figure's right edge (the audit's clipped labels). **Unrounded cells are not changed:**
+       a value keeps its digits unless decimal places are chosen in the Table's Presentation (PR 10's review,
+       2026-11-27), so 1.031415926535898 still prints where none were chosen, and a p of 0 prints as 0. **For the
+       practitioner:** whether a draft should round where nothing was chosen, and how a p below the arithmetic's reach
+       is written (MMWR writes p<0.001).
+       The scan of the widgets added in 0.214 to 0.226 (tests/a11y-scan-recent-widgets.browser.mjs), each run in the
+       example that uses it, found three violations, fixed: a wide table in Shape a table as a network's dialog not
+       reached by keyboard, Network's picture as unnamed images (Network 0.2.2), and the data-quality dialog's problems at
+       3.8:1. **Not done as written:** it runs on Chromium only, as the examples' Inspector scans have since 2026-11-16
+       (WebKit's CI run reached its time limit); WebKit still scans every view. The sea-level example's run stops at the
+       tide-gauge files the learner chooses, so its two widgets were scanned before those are chosen. Section 508 audit
+       re-run: docs/audits/section-508-audit.md, 2026-12-12.
     8. **Cleanup from the audit of audits and the TODO sweep** (the practitioner, 2026-12-12: *"We also have to do a few
        items from the audit of audits and TODO cleanup for each batch so we get them done."*), from now on in every
        batch. For 0.228: the two standing blockers re-derived (`filter-values-from-a-connected-port`,

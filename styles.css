@@ -456,7 +456,7 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 .quality-column h3{margin:0;font-size:14px;font-weight:650}
 .quality-declared{font-size:14px;color:var(--text-faint-28)}
 .quality-problems{margin:10px 0 0;padding-left:18px}
-.quality-problems li{font-size:14px;line-height:1.75;color:var(--warning-4);padding:3px 0}
+.quality-problems li{font-size:14px;line-height:1.75;color:var(--toast-warning);padding:3px 0}
 .quality-problems code{background:var(--surface-tint-1);padding:1px 5px;border-radius:4px;color:var(--ink)}
 .quality-clean{font-size:14px;color:var(--text-faint-30);margin:10px 0 0}
 .quality-shape{width:auto;margin:12px 0 0;font-size:14px}

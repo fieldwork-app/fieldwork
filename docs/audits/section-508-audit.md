@@ -128,6 +128,38 @@ The toast was then caught fading once more (1.79, the Widgets tab, dark theme, g
 while the scan is reading the page. The scans now leave the toast out, and its contrast is held by its own test, every
 tone in both themes, measured after the fade.
 
+## The widgets since 0.214, reflow, focus and fine print, 2026-12-12
+
+**The scan reached widgets no example had held.** The six examples' Inspector scans hold none of the seven widgets
+added in 0.214–0.226. `tests/a11y-scan-recent-widgets.browser.mjs` places each where it is used, the example's pinned
+files served from its repository beside this one: Contour lines and Spatial autocorrelation in the Rio de Janeiro
+dengue example, Contour lines and Query tables with SQL in the sea-level example, Shape a table as a network and
+Network in the open-access example, each run first, its tables fetched with Fetch the table as a practitioner would (the sea-level run stops, as it does for a learner, at the tide-gauge files chosen in Configure…, and its Inspectors are scanned there);
+One row per value and Pool estimates, which no example uses, on a blank canvas. The scans share one helper,
+`tests/a11y-scanner.mjs`, with the six examples' scan. Three violations, two of them in the open-access example's
+dialogs:
+
+| Rule (criterion) | Where | Fix |
+| --- | --- | --- |
+| scrollable-region-focusable (2.1.1) | the wide table in Shape a table as a network's dialog | a named region in the Tab order, as the other tables |
+| svg-img-alt (1.1.1) | the network preview in Network's dialog: Vega's inner marks marked as images without names | the inner roles removed; the preview is one image, named by its title |
+| color-contrast (1.4.3) | the data-quality dialog's list of problems, 3.8:1 in the light theme, found once the Rio de Janeiro run had filled it | the darker warning brown the toast uses, about 6:1; the dark and contrast themes unchanged |
+
+After the fixes: no violations in the four scans, Chromium.
+
+**Reflow, focus, and the palette when narrow** are tests now, in `tests/reflow-and-focus.browser.mjs`. Every view at
+640 by 400 (200% zoom of 1280 by 800) and at 320 px wide (1.4.10) scrolls only up and down, the canvas and the map
+excepted as 1.4.10 excepts them; the footer's links overflowed at 320 px and now wrap. At 320 px no palette tile is
+wider than the window, the last one scrolls into view when focused, and the Inspector fits. In the Help, Identity,
+Credentials and a step's Configure… dialogs, focus moves inside on opening, Tab stays inside, the focus is visible, and
+it returns to the button on closing (2.4.3, 2.4.7).
+
+**Fine print in the write-up's figures** (target-outputs audit, A8). Figures were drawn for the screen at about 850
+px and scaled to the 620 px column: the map's text was 10.2 px on the page and the chart's 7.9 px. The publication now
+draws each figure at the column's width, a map's text counter-scaled and a chart laid out by Vega-Lite at that width;
+`tests/write-up-figures-are-not-fine-print.browser.mjs` holds every text in the South London publication at 14 px or
+more. The Notes view keeps its full-size figures.
+
 ## What it does not establish
 
 Anything yet. An automated scan finding nothing would not establish conformance; only the full method would, and

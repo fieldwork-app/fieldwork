@@ -3,7 +3,50 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.227.0 — In development
+## 0.228.0 — In development
+
+- **Worked examples open faster.** The DR Congo street-networks example opened in 9.7 s and opens in 7.7 s: the
+  published document is kept as the file whose digest was checked, not written a second time, and a save writes a
+  step's data out once, not twice (890 ms to 531 ms on its 110 MB network). A table not yet fetched no longer makes
+  Run say "Run failed".
+- **Limits nobody decided are gone, each measured first.** A workflow's 50 steps and 100 connections, a point
+  record's 50 attributes, the 20,000 records a facility source could return, and the 50 km buffer have no ceiling. A
+  layer drawn by hand holds up to 10,000 lines, where the drawing map was measured to slow (Line layer 0.5.1, Find
+  health facilities 0.6.1). The reasoner's 45-second timeout is gone: **Stop the reasoner** on the run's panel stops a
+  long one.
+- **A long line's buffer is true all along.** A line or area more than 100 km from its middle is widened in pieces of
+  200 km. Cape Town to Cairo at 50 km was 47.4 km wide in places; it is now within 0.01% (Geometry buffer 0.8.3).
+- **A Map with many polygon layers runs in a tenth of the time** (192 layers, 5.4 s to 0.6 s), lists every
+  georeferenced ground sheet in Manage layers, and says when a small layer is smaller than the marks over it (Map
+  0.63.2).
+- **No widget grows down the canvas.** A widget shows at most four rows of inputs: one row per kind past four layers,
+  and the first kinds and a row for the rest past four kinds. A wide table with many key columns names those that fit
+  and says how many more (Tabular data 0.29.3).
+- **The canvas reads left to right.** Tidy, and the layout of a piled workflow on opening, put each output in the last
+  column of its group of steps, and reduce crossing connections: over the worked examples, crossings went from 473 to
+  249 and outputs left of a processing step from 54 to 0. Layouts drawn by hand are not moved.
+- **A story map's Explore** holds notes, with pictures, and plays back how a workflow was built. An imported story
+  keeps it.
+- **Polygon layer reads an OpenStreetMap extract in slices**, so a country's extract of several gigabytes is not read
+  into memory whole: Greater London's 130 MB at about half the memory (Polygon layer 0.9.2).
+- **Relate a column's And also bring takes a wide table's columns**, each as a number in the table's unit (Relate a
+  column from another table 0.20.1).
+- **Snap to network leaves each site where it is**, with the junction it joins and the distance to it. It moved the
+  site onto the junction (Snap to network 0.4.0); Reachable junctions takes the site from the point (0.8.1), and Chart
+  calls these input locations (0.32.2).
+- **Accessibility.** Every view reflows at 320 px and at 200% zoom, and each dialog takes focus, keeps it while
+  tabbing and gives it back, by test. The footer wraps on a narrow screen instead of hiding Lab evaluation and the
+  links after it. A draft's maps and charts are drawn at the width of its column, so their text reads at 14 px; it
+  read at 10.2 px on a map and 7.9 px on a chart (Map 0.63.2, Chart 0.32.2). Printed, a tall chart is still held to
+  one page and is smaller there. The scan now reaches the widgets added since 0.214, each run in the example that uses
+  it: a wide table in a dialog is reached by keyboard, a network's picture is one named image (Network 0.2.2), and the
+  data-quality dialog's problems read at about 6:1 where they read at 3.8:1.
+- **A shared project's repository says what Fieldwork reads back:** project.json, workflows/ and notes/, from 0.132.0.
+  It said Fieldwork could not read it.
+- **Validation limits.** Local browser tests ran on Chromium; WebKit runs in CI. Lab check 19 follows Snap to network
+  0.4.0 in [validation-lab PR #18](https://github.com/digital-twin-ph/validation-lab/pull/18), not yet merged.
+
+## 0.227.0
 
 - **An independent check stands until the code it measured changes.** A widget's check in the Validation Lab was
   marked as covering an earlier release whenever any later release came out, even one that only reworded the

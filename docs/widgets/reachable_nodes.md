@@ -48,6 +48,11 @@ The lab's [reachability notebook](https://digital-twin-ph.github.io/validation-l
 
 ## History
 
+### 2026-12-12 · The origin is where the site is (0.8.1)
+
+**Changed:** an origin that arrives joined to the network by Snap to network takes its site from the point itself, as
+Snap to network no longer moves it (0.4.0). It read the site from `siteLongitude` and `siteLatitude`.
+
 ### 2026-12-05 · A site joins the largest part of the street network (0.8.0)
 
 A site this step attaches itself joins the nearest junction on the street network's largest connected part, as OSMnx does. The notes name any site that passed a nearer junction on a part cut off from it.

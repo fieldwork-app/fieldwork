@@ -1497,7 +1497,9 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
     return `<div class="table-meta muted">${query?`${rowsShown.length} of ${frame.rows.length}`:frame.rows.length} rows \u00b7 `
       +`${esc(frame.subject)}${frame.attributes.length?' with '+frame.attributes.map(esc).join(', '):''}`
       +` \u00b7 ${frame.columns.length} variable${frame.columns.length===1?'':'s'} \u00b7 value in ${unit}</div>`
-      +'<div class="table-scroll"><table class="wide-frame"><thead><tr>'
+      // REACHED BY KEYBOARD WHERE IT SCROLLS (WCAG 2.1.1; the scan of 0.228 item 7 found it in Shape a table as a network's
+      // Configure…): a named region in the Tab order, as the records table is.
+      +'<div class="table-scroll" tabindex="0" role="region" aria-label="Table"><table class="wide-frame"><thead><tr>'
       +roleHead(roles,frame.subject,esc)
       // An attribute is marked, because it describes the subject rather than measuring it and a
       // reader totalling a column needs to know which columns are numbers.

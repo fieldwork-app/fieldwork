@@ -106,20 +106,16 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.2",
-   "released": "2026-12-11",
+   "version": "0.8.3",
+   "released": "2026-12-12",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Overlapping areas are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time. polyclip-ts failed with \"Unable to complete output ring\" on 100 overlapping circles of 150 m in central London; the kernel combines them to the area a 5 m grid counts, within 0.2%. 50 circles in 35 ms, from 90."
+     "kind": "changed",
+     "description": "the radius has no ceiling. It was 50,000 metres."
     },
     {
      "kind": "fixed",
-     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
-    },
-    {
-     "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "description": "a line or an area more than 100 km from its middle is widened in pieces of 200 km, each about its own centre. A 50 km buffer of a line from Cape Town to Cairo was 47.4 km wide in places; it is now 50 km all along, within 0.01%. Lisbon to Moscow was 1.8% narrow. Nothing smaller changes."
     }
    ],
    "breaking": false,
@@ -163,12 +159,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.32.1",
-   "released": "2026-12-11",
+   "version": "0.32.2",
+   "released": "2026-12-12",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A chart of access zones over locations Snap to network moved says 'Locations moved to the network' in its caption, not 'Generated sample locations'."
+     "description": "a chart in a draft is fitted to the width of the page's column, labels included, so its text reads at 14 px. A tall chart was drawn wider than the column and squeezed to one page's height on screen, where its ticks read at 7.9 px. Printed, a chart is still held to one page, and a tall one is smaller there."
+    },
+    {
+     "kind": "changed",
+     "description": "a chart of access zones over locations from Snap to network says *Input locations*, since those locations are no longer moved (Snap to network 0.4.0)."
     }
    ],
    "breaking": false,
@@ -364,12 +364,12 @@
    "migrationFrom": []
   },
   "find_health_facilities": {
-   "version": "0.6.0",
-   "released": "2026-12-06",
+   "version": "0.6.1",
+   "released": "2026-12-12",
    "changes": [
     {
      "kind": "changed",
-     "description": "A step from a list keeps no source, kinds, country or confidence, which only the study-area search reads; inside a study area, the confidence is kept only for Overture Places and the country only for the HOT country export. Retrieve writes the study area's country only for the source that reads one. A step migrated from the retired healthsites widget no longer gets the country PHL, which nobody chose."
+     "description": "a source that returns more than 20,000 records is read whole. It was refused. A million records are read and placed in about 3 seconds; drawing that many points on a map is slower."
     }
    ],
    "breaking": false,
@@ -450,12 +450,28 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.63.1",
-   "released": "2026-12-11",
+   "version": "0.63.2",
+   "released": "2026-12-12",
    "changes": [
     {
      "kind": "fixed",
-     "description": "An interactive map draws a street network in strokes of at most 500 segments, in a pane that carries its opacity. A story map of 174,907 segments had drawn no frame in WebKit for 10 to 20 seconds after it opened; the same streets now draw in 34 ms there, and look as they did."
+     "description": "a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first was, so it can be renamed, reordered or switched off and reaches the run's receipt. It was drawn and listed nowhere."
+    },
+    {
+     "kind": "fixed",
+     "description": "a small polygon layer drawn beside a large one is said, in the map's note, to be smaller than the marks over it. Every polygon layer was measured at the size of all of them together, so it never was."
+    },
+    {
+     "kind": "changed",
+     "description": "a Map with many polygon layers runs in time that grows with the layers. 192 layers of 20 areas took 5.4 s, and now take 0.6 s."
+    },
+    {
+     "kind": "changed",
+     "description": "the canvas shows at most four rows of inputs, however many layers arrive. Past four layers, layers of one kind share a row that says how many and names them, *3 Areas: Districts 1, Districts 2, Districts 3*; past four kinds, the last row counts the rest, *3 more: 1 Points, 2 Lines*. A Map of 24 layers was about 720 px tall. Drop another layer on a shared row to add it. Each layer is still listed by name in the Inspector and in Manage layers."
+    },
+    {
+     "kind": "fixed",
+     "description": "a map in a draft is drawn at the width of the page's column, its words inside the map enlarged to match, so every one reads at 14 px. It was drawn 850 px wide and shrunk into the column, where its text read at 10.2 px."
     }
    ],
    "breaking": false,
@@ -623,16 +639,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.9.1",
-   "released": "2026-12-11",
+   "version": "0.9.2",
+   "released": "2026-12-12",
    "changes": [
     {
      "kind": "changed",
-     "description": "Merged features are unioned, and features cut to a box, in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "description": "an OpenStreetMap extract is read a block at a time where it sits on your computer, and its digest in slices, so a country's extract of several gigabytes is not read into memory whole. Greater London's 130 MB extract read at about half the memory, 6% slower."
     }
    ],
    "breaking": false,
@@ -691,28 +703,24 @@
    "migrationFrom": []
   },
   "reachable_nodes": {
-   "version": "0.8.0",
-   "released": "2026-12-05",
+   "version": "0.8.1",
+   "released": "2026-12-12",
    "changes": [
     {
      "kind": "changed",
-     "description": "A site this step attaches itself joins the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts."
+     "description": "an origin that arrives joined to the network by Snap to network takes its site from the point itself, as Snap to network no longer moves it (0.4.0). It read the site from `siteLongitude` and `siteLatitude`."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.20.0",
-   "released": "2026-12-10",
+   "version": "0.20.1",
+   "released": "2026-12-12",
    "changes": [
     {
-     "kind": "added",
-     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its two inputs: a JOIN on the keys folded as the step folds them, with the unmatched rows dropped, kept under a name or kept empty, and one row per match where asked. Shown only where SQLite folds every key as the step does; a date within a period and names allowing for spelling are said to have no query yet."
-    },
-    {
      "kind": "fixed",
-     "description": "Bringing more columns from a key whose only rows in the second table have an empty value no longer stops the run with an error; the row brings its other columns beside the empty cell. The receipt says rows kept with the value empty as such, where it said kept as \"undefined\". As SQL groups by the value brought, not its new name, where a name the second table has a column of read that column; and a kept category that looks like a number on a column of text, such as 007, is written as text (PR #42 review)."
+     "description": "a second table read wide offered its columns to **Bring across** and none to **And also bring**, so a second column of numbers took a second Relate. Its other columns are offered now, and each comes across as a number in the table's unit."
     }
    ],
    "breaking": false,
@@ -814,12 +822,12 @@
    "migrationFrom": []
   },
   "snap_to_network": {
-   "version": "0.3.1",
-   "released": "2026-12-11",
+   "version": "0.4.0",
+   "released": "2026-12-12",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Points moved to junctions are marked as moved to the network. They were marked as the input points, so a later step said 'input locations' of points that are no longer where the input put them."
+     "kind": "changed",
+     "description": "Each site stays where it is and carries the junction it joins (networkNodeId) and the distance to it (snapDistanceM). It was moved onto the junction, with its own position kept in siteLongitude and siteLatitude; those two attributes are gone, and Reachable junctions takes an origin's site from the point itself."
     }
    ],
    "breaking": false,
@@ -902,20 +910,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.29.2",
-   "released": "2026-12-11",
+   "version": "0.29.3",
+   "released": "2026-12-12",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A choice of several PSMSL files that fails leaves the table already read, and where it came from, as they were. Before, the failed files’ names, size and digest were saved over the earlier table."
-    },
-    {
-     "kind": "fixed",
-     "description": "A table whose rows are not kept says so in the Inspector’s Result, naming the file to choose again, where it said \"No table imported yet\" beside a Settings line naming the file."
-    },
-    {
-     "kind": "fixed",
-     "description": "An empty PSMSL station file is not counted as a station."
+     "description": "a wide table with many key columns names as many as fit in the step's description and says how many more, with every one on hover. It listed them all, so thirty key columns made the step run down the canvas."
     }
    ],
    "breaking": false,
@@ -1101,12 +1101,12 @@
    "migrationFrom": []
   },
   "line_input": {
-   "version": "0.5.0",
-   "released": "2026-11-24",
+   "version": "0.5.1",
+   "released": "2026-12-12",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A layer of lines already drawn reopened showing the whole world. `fitBounds` ran synchronously at mount, when the dialog's panel still had no size, so it fitted the lines into a viewport of 0 x 0 and chose a zoom for that; the `invalidateSize` added the same day corrected the SIZE afterwards and nothing re-fitted. That first fix settled the tiles and not the view, which is why the basemap came back and the lines stayed a world away. The fit now waits for the first moment the container has width and height, and happens ONCE: re-fitting on every resize would throw away wherever the practitioner had panned the moment the panel changed size or went full screen."
+     "kind": "changed",
+     "description": "one layer drawn by hand holds up to 10,000 lines. It held 200. Measured, the drawing map opens 10,000 lines in 2.6 s and slows past that."
     }
    ],
    "breaking": false,
@@ -1193,24 +1193,12 @@
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.2.1",
-   "released": "2026-12-07",
+   "version": "0.2.2",
+   "released": "2026-12-12",
    "changes": [
     {
      "kind": "fixed",
-     "description": "An arc diagram of a directed network draws an arrow at each link's target, pointing down onto its dot; its direction could be read only from the matrix or the canvas (experiment 244)."
-    },
-    {
-     "kind": "fixed",
-     "description": "An arc diagram's names are turned to read downward under their dots, drawn most linked first where each keeps 4 px from every other. Along the line, Vega's label placement let two names touch, less than a pixel apart at 12 nodes (experiment 244)."
-    },
-    {
-     "kind": "fixed",
-     "description": "Nodes and links draws every link in one path, each link a move and a line to 0.1 px; each was its own element, about 170 bytes. A network of the co-authors' size (2,472 nodes, 26,007 links) is 1.4 MB of SVG where it was 5.2. Links that cross no longer darken where they overlap, since one path is drawn at one opacity (experiment 244)."
-    },
-    {
-     "kind": "fixed",
-     "description": "The receipt's specification names only the data sets that held the step's tables; the links' one path, made from them, kept its source and was given values as well, which Vega does not read (found in review of 0.220)."
+     "description": "the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label (*Network* in Results). Each of its marks had been an image without a name, which a screen reader announced one by one."
     }
    ],
    "breaking": false,

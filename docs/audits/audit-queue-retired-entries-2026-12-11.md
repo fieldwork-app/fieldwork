@@ -1,6 +1,6 @@
 # Audit queue: five retired widgets leave it
 
-_Created 2026-12-11 · Updated 2026-12-11_
+_Created 2026-12-11 · Updated 2026-12-12_
 
 **Result:** five of the seven widgets pending in [widgets/audit-queue.json](../../widgets/audit-queue.json) had already
 been retired. Each moves to `audited`, naming the document that records its retirement. The queue's check now refuses
