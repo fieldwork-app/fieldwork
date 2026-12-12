@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-11_
+_Created 2026-12-03 · Updated 2026-12-12_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -115,6 +115,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | gis-kernel-8 | memory | – | the kernel 231 KB to 407 KB; about 325 bytes of kernel memory per point unioned, held after the call, on top of the 75 MiB the kernel starts with | the largest Snow band, 20,595 points | `kernel/fieldwork-kernel.wasm` |
 | 2026-12-11 | Kernel size after gis-kernel-7 | memory | 229,164 bytes | 231,482 bytes | the compiled kernel | – |
 | 2026-12-11 | Map 0.63.1: a street network in strokes of 500 | speed | 7,144 ms to the next frame (WebKit) | 34 ms | a story map's 174,907 segments replayed; Chromium 32 ms either way | [map_output History](../widgets/map_output.md#history), tests/street-network-strokes.browser.mjs |
+| 2026-12-12 | A step's data written out as text once to be keyed on save (0.228) | speed | 890 ms | 531 ms | `assignPayloadRefs` on the DRC example's 110.2 MB street network (the pinned project file), Node on this Mac, five runs each, median; the startup migration of inline data changed the same way | tests/a-payload-is-read-once-to-key-it.test.mjs (failed first: the data written out twice) |
 
 ## Baselines
 
@@ -204,7 +205,7 @@ refused, and that workflow runs again on reload as before. Writing the run takes
 | 0.214 | parser-5: OSM blocks | memory | held while an extract block inflates |
 | 0.214 | payloads shared by digest in project files | memory | a project file holding one 60 MB search read by three workflows |
 | 0.215 | the review's remaining findings | effectiveness | each as the review states it |
-| 0.225 | the DRC example after experiment 252 | speed | still on the page's thread: `save` keys the 119 MB network twice on opening (0.7 s), the network checked on a first run (226 ms), drawing the map (610 ms); time from a click to its answer |
+| 0.225 | the DRC example after experiment 252 | speed | still on the page's thread: the network checked on a first run (226 ms), drawing the map (610 ms); time from a click to its answer. The double keying on save done 2026-12-12 (890 to 531 ms, above) |
 
 ## What this does not establish
 

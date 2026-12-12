@@ -558,8 +558,9 @@ await (async()=>{
         const params=node.params;
         if(!params||node.type==='table_input'||typeof params.data!=='object'||params.data===null)continue;
         if(typeof params.dataRef==='string'&&!params.dataRef.startsWith('data-'))continue;
-        if(JSON.stringify(params.data).length<INLINE_DATA_LIMIT)continue;
-        const key=dataPayloadKey(params.data);
+        const text=JSON.stringify(params.data);
+        if(text.length<INLINE_DATA_LIMIT)continue;
+        const key=dataPayloadKey(params.data,text);
         if(await putPayload(key,params.data)!=='indexeddb')continue;
         params.dataRef=key;delete params.data;changed=true;
       }

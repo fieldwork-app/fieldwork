@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-11_
+_Created 2026-10-10 · Updated 2026-12-12_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -800,6 +800,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     5. **Example load time split** among network, parse, kernel, runs and drawing; the DRC example's double hash
        (0.7 s) first; the remaining caps pushed to the brink and the limits ledger re-scanned (both). The drawn-line
        (200) and facility-record (20,000) caps are the practitioner's to decide when reached.
+       **The double hash done 2026-12-12:** a save wrote a step's data out as text twice, once for its size and once for
+       its key; now once, 890 ms to 531 ms on the 110.2 MB network
+       ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)). Left: the load-time split, the caps, the
+       ledger re-scan.
     6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
        numbers** (table-4, both).
     7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);

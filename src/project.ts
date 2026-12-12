@@ -543,9 +543,9 @@ export function appraisalPayloadKey(appraisal:{decisions?:unknown[]}):string{
  *  the application and were nonetheless saved inline in every workflow, twice, 1.6 MB of a 5 MB store for the
  *  examples alone. Keys made here start `data-`, so a save can tell its own key from a reference a download gave. */
 export const INLINE_DATA_LIMIT=32_768;
-export function dataPayloadKey(data:unknown):string{
+export function dataPayloadKey(data:unknown,text?:string):string{
   const features=(data as {features?:unknown[];nodes?:unknown[]})?.features??(data as {nodes?:unknown[]})?.nodes;
-  return contentKey('data',Array.isArray(features)?features.length:0,data);
+  return keyOfText('data',Array.isArray(features)?features.length:0,text??JSON.stringify(data));
 }
 export function areaPayloadKey(area:{geometry:unknown;revisions?:unknown;boundary?:unknown}):string{
   const g=area.geometry as {type?:string;coordinates?:unknown}|null;
@@ -555,8 +555,8 @@ export function areaPayloadKey(area:{geometry:unknown;revisions?:unknown;boundar
   return contentKey('area',vertices,{geometry:area.geometry,revisions:area.revisions??[],...(units?.length?{units}:{})});
 }
 
-function contentKey(prefix:string,count:number,value:unknown):string{
-  const text=JSON.stringify(value);
+function contentKey(prefix:string,count:number,value:unknown):string{return keyOfText(prefix,count,JSON.stringify(value));}
+function keyOfText(prefix:string,count:number,text:string):string{
   let h1=0xdeadbeef,h2=0x41c6ce57;
   for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
@@ -771,8 +771,10 @@ export function assignPayloadRefs(workflow:{nodes:{type:string;params:unknown}[]
     const params=node.params as {data?:unknown;dataRef?:string};
     if(params.data===undefined||params.data===null||typeof params.data!=='object')continue;
     if(params.dataRef&&!params.dataRef.startsWith('data-'))continue;
-    if(JSON.stringify(params.data).length<INLINE_DATA_LIMIT){if(params.dataRef?.startsWith('data-'))delete params.dataRef;continue;}
-    const key=dataPayloadKey(params.data);if(params.dataRef!==key)params.dataRef=key;
+    // ONE TEXT FOR THE SIZE AND THE KEY (0.228): written out twice, the DRC example's 119 MB network cost 0.7 s a save.
+    const text=JSON.stringify(params.data);
+    if(text.length<INLINE_DATA_LIMIT){if(params.dataRef?.startsWith('data-'))delete params.dataRef;continue;}
+    const key=dataPayloadKey(params.data,text);if(params.dataRef!==key)params.dataRef=key;
   }
   // A CATALOG SEARCH'S ITEMS go the same way (experiment 182): sixteen years of MODIS is 5.9 MB, more than local
   // storage holds, and a node that could not be saved was added on screen and lost.
