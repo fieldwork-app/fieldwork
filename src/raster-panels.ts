@@ -13,7 +13,19 @@ import {centreRuns} from './raster-areas.js';
 export const MAX_RASTER_LAYERS=4;
 export const MAX_DRAWN_SIDE=1000;
 export const rasterPort=(index:number)=>index===0?'raster':`raster_${index+1}`;
-export const isRasterPort=(port:string)=>port==='raster'||/^raster_[2-4]$/.test(port);
+/** A NUMBERED PORT, counted up to its kind's own maximum (0.228): the patterns held the number a second time, `raster_[2-4]`,
+ *  `polygons_[2-6]`, so a cap raised alone would have dropped every port past the old one without a word. */
+export const numberedPort=(base:string,max:number)=>(port:string):boolean=>{
+  if(port===base)return true;
+  const n=new RegExp(`^${base}_([1-9]\\d*)$`).exec(port)?.[1];
+  return n!==undefined&&Number(n)>=2&&Number(n)<=max;
+};
+export const isRasterPort=numberedPort('raster',MAX_RASTER_LAYERS);
+/** A MAP'S GROUND PORTS: `ground`, then `ground_2` to `ground_4`, as its raster ports are numbered. Here rather than in
+ *  core.ts so the layer list can read them (core.ts imports the layer list). */
+export const MAX_GROUND_LAYERS=4;
+export const groundPort=(index:number)=>index===0?'ground':`ground_${index+1}`;
+export const isGroundPort=numberedPort('ground',MAX_GROUND_LAYERS);
 /** HOW MANY RASTERS A STEP READS (Sample a raster, Contour lines; 2026-12-09): absent or malformed is one. No ceiling: the
  *  ports are made one at a time, as rasters are connected. */
 export const rasterCountOf=(params:{rasterCount?:number}):number=>

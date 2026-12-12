@@ -808,7 +808,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        split](docs/audits/efficiency-and-effectiveness-gains.md#worked-examples-where-the-time-goes-0228-item-5-2026-12-12)):
        the DRC open was the published document writing the network a second time, the storage line measuring it again,
        and the workflow checks. The first two fixed, 9.7 s to 7.7 s; Run on a table not yet fetched no longer says "Run
-       failed". Left: the checks on import (2.3 s on DRC), the caps, the ledger re-scan.
+       failed". Left: the checks on import (2.3 s on DRC).
+       **The caps pushed and the ledger re-scanned 2026-12-12** ([the limits
+       audit](docs/audits/limits-outside-the-ledger.md)): the buffer's 50 km protects nothing measured (8,000 km in 22 ms);
+       a Map ran 384 polygon layers; each numbered port held its number twice (fixed, and the second ground sheet listed);
+       nine limits written inline found, the workflow's 50 steps among them; earth-10 found. Each number is the
+       practitioner's to set.
     6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
        numbers** (table-4, both).
     7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);

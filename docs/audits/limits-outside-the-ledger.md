@@ -1,6 +1,6 @@
 # Limits outside the ledger
 
-_Created 2026-12-03 · Updated 2026-12-05_
+_Created 2026-12-03 · Updated 2026-12-12_
 
 `widgets/caps.json` is meant to list every number that can refuse a practitioner's work, and `npm run validate:caps`
 enforces it, but only over the 11 files in its `watchedFiles`. On 2026-12-03, while 0.213's item 0 was being started
@@ -182,6 +182,73 @@ Map 0.54.0 gave a map several line inputs and copied the polygon layers' limit o
 practitioner, 2026-12-06: *"Make it have no limit"*. A map takes as many line layers as are connected
 (`tests/a-journey-draws-every-leg.test.mjs`: nine drawn, failed first at six). A map's whole count of layers is still
 held by `MAX_MANAGED_LAYERS` (24), unchanged.
+
+### 2026-12-12: the remaining caps pushed, and the ledger re-scanned (0.228, item 5)
+
+Chromium, the development Mac (14 cores, 39 GB), against a trial build in its own worktree with the caps lifted; nothing
+lifted here is in the product. None of these numbers is changed: what each becomes is the practitioner's.
+
+**`MAX_BUFFER_M` (50 km).** Area around a point's buffer, called past the cap, through `bufferGeometry` and
+`geodesicCircle`. Every buffer from 50 km to 8,000 km took 0 to 22 ms. A point's circle is exact to 19,000 km. A line's or
+an area's edge is within 0.03% of the radius for a 600 km line and a 300 km square near the equator up to 1,000 km, and
+within 0.9% to 8,000 km. The radius is not where it gives: a long shape is, at any radius, inside the cap too
+([earth-10](earth-measure-standards.md)). Nothing measured was protected by 50 km.
+
+**A Map's polygon layers (`MAX_POLYGON_LAYERS` 6, `MAX_MANAGED_LAYERS` 24).** N Polygon layers of 20 areas of 200
+vertices each into one Map, imported as a workflow file, run, and its static map drawn; three caps lifted for the trial
+(the two named and the workflow's 50 steps, below).
+
+| Layers | Areas | Vertices | Import to usable | Run | Static map drawn | Heap |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6 | 120 | 24,000 | 0.8 s | 0.13 s | 0.56 s | 31 MB |
+| 24 | 480 | 96,000 | 1.1 s | 0.26 s | 0.62 s | 120 MB |
+| 48 | 960 | 192,000 | 1.6 s | 0.47 s | 0.66 s | 106 MB |
+| 96 | 1,920 | 384,000 | 2.8 s | 0.90 s | 0.96 s | 405 MB |
+| 144 | 2,880 | 576,000 | 4.2 s | 1.7 s | 1.2 s | 181 MB |
+| 192 | 3,840 | 768,000 | 5.9 s | 2.7 s | 1.5 s | 552 MB |
+| 384 | 7,680 | 1,536,000 | 9.5 s | 11.9 s | 3.0 s | 364 MB |
+| 768 | 15,360 | 3,072,000 | not usable in 180 s (a 121 MB workflow file) | | | |
+
+Every area of every layer was drawn. The run grows faster than the layers (0.47 s at 48, 11.9 s at 384), which is
+worth a profile before the number is set. Not tried: the interactive map, whose drawing order puts each layer in a pane
+between Leaflet's marks (601) and the sites (640), so 39 layers is where panes would meet the sites, an obstacle in the
+code rather than a brink; and the key's legibility, which is a judgement, not capacity. `MAX_AREA_INPUTS`,
+`MAX_RASTER_LAYERS` and `MAX_GROUND_LAYERS` were lifted in the trial build and not pushed.
+
+**Found on the way: each numbered port held its number twice.** `isPolygonPort` matched `polygons_[2-6]`,
+`isRasterPort` `raster_[2-4]` and `isGroundPort` `ground_[2-4]`; raised alone, a cap would have dropped every port past
+the old number without a word (the trial's first map drew 120 areas of 240). Each now counts to its own constant
+(`numberedPort`, `src/raster-panels.ts`). And the layer list knew `ground` but not `ground_2` to `ground_4`: a second
+georeferenced sheet was drawn and listed nowhere, the defect the module records for Rwanda's rasters. Fixed;
+tests/every-ground-sheet-is-a-layer.test.mjs failed first.
+
+**The ledger re-scanned.** Exported numbers outside the ledger's twelve watched files: 78 (81 on 2026-12-03). Not in the
+table below and found this time, each read where it is used: `PANEL_BAR_LIMIT` (60, a chart panel's bars drawn as a line
+past it, legibility), `MAX_OUTLINE_POINTS` (20,000, an outline simplified for drawing, legibility), `MAX_DRAWN_SIDE` and
+`MAX_IMAGE_SIDE` (a raster drawn coarser past them, the cells unchanged, measured 0.133.0), `FIGURE_ROW_CEILING` and
+`ATTACH_OVER` (50 rows, a write-up's figure; the count and caption say so), `FRAME_PAGE_ROWS` and `PREVIEW_ROWS` (pages,
+not cuts), `CROSSTAB_MAX_COLUMNS` (12, no cross-tab offered past it), `FILENAME_CEILING` (48), `STOP_AFTER` (50,
+Besag and Clifford's h, a method), `WIKIDATA_CANDIDATES` (10) and `REASONING_TIMEOUT_MS` (45 s, a refusing timeout:
+"Reasoning exceeded 45 seconds. Reduce the dataset", added 2026-12-04 by the independent review's fixes, no decision on
+record).
+
+**Limits written inline, never searched for before.** Every refusal compared with a literal number in `src/`, 68
+comparisons; most are a name's length (60 or 100 characters). These refuse work by its size:
+
+| Where | Refuses | Since |
+| --- | --- | --- |
+| `core.ts`, `validateWorkflow` | A workflow of more than 50 steps or 100 connections, whole | 2026-10-06, the first commit |
+| `core.ts`, a point record | More than 50 attributes; a text value over 1,000 characters; an attribute name over 100; an id over 80 | 2026-10-06 |
+| `core.ts`, a step's place | x or y beyond ±10,000 on the canvas | |
+| `case-series.ts` | More than 5,000 periods | |
+| `point-grid.ts` | 2,000 sample locations or more | |
+| `network-input-ui.ts` | A street network pasted as JSON over 2 MB | |
+| `evidence.ts` | More than 20 evidence references a step, 100 a workflow | |
+| `attribute-schema.ts` | More than 30 form fields, 50 attribute definitions, 100 allowed values | |
+| `regression.ts` | More than 64 model columns: the kernel's, derived | |
+
+Pushed: the workflow's 50 steps, by the layers table above (385 steps and 384 connections ran). The others are not yet
+pushed.
 
 ## Capacity and time limits
 

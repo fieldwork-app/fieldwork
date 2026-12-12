@@ -17,7 +17,7 @@ import {validateReachNode} from './reachable-nodes.js';
 import {collectPolygonLayers,isPolygonPort,polygonPort,MAX_POLYGON_LAYERS} from './polygon-layers.js';
 import {lengthKm as lineLengthKm} from './line-layer.js';
 import {validEdits} from './cell-edits.js';
-import {isRasterPort,rasterPort,rasterPortsOf,validRasterShading,MAX_RASTER_LAYERS} from './raster-panels.js';
+import {isRasterPort,rasterPort,rasterPortsOf,validRasterShading,MAX_RASTER_LAYERS,MAX_GROUND_LAYERS,groundPort,isGroundPort} from './raster-panels.js';
 import {validateFillNode} from './fill-interior-gaps.js';
 import {validatePrivacyNode} from './geoprivacy.js';
 import {validateMeanCenterNode} from './mean-center.js';
@@ -100,13 +100,10 @@ import {validateSeaLevelNode} from './sea-level.js';
 import {isNetworkForm} from './network-forms.js';
 import {distanceKm,nearestOf,satisfies,namedBy} from './nearest-neighbour.js';
 export const NS = 'urn:fieldwork:';
-/** A MAP'S GROUND PORTS: `ground`, then `ground_2` to `ground_4`, as its raster ports are numbered. */
-export const MAX_GROUND_LAYERS=4;
-export const groundPort=(index:number)=>index===0?'ground':`ground_${index+1}`;
 /** SEVERAL LINE LAYERS (experiment 243, 0.217): a journey's road legs and its flight or crossing, each measured by its
  *  own step, drawn on one map. As many as the map's polygon layers. */
 export const linesPort=(index:number)=>index===0?'lines':`lines_${index+1}`;
-export const isGroundPort=(port:string)=>port==='ground'||/^ground_[2-4]$/.test(port);
+export {MAX_GROUND_LAYERS,groundPort,isGroundPort};
 export const TYPES:Record<NodeType,NodeDefinition> = {
   mean_center:{title:'Mean center',group:'Spatial operations',icon:'⊙',color:'teal',description:'Compute the center of point locations in a metric CRS, optionally weighted by a record attribute',inputs:[['points','points']],output:'mean-center'},
   compare_point_sets:{title:'Compare point sets',group:'Spatial operations',icon:'⊕',color:'teal',description:'Retired — two Mean centers and Measure distance; how far each point moved is in Move points in a donut',inputs:[['original','points'],['moved','points'],['pumps','points']],output:'table'},

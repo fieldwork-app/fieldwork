@@ -390,6 +390,11 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-12 · Every ground sheet in the layer list (0.63.2)
+
+**Fixed:** a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first
+was, so it can be renamed, reordered or switched off and reaches the run's receipt. It was drawn and listed nowhere.
+
 ### 2026-12-11 · Streets drawn in strokes of 500 (0.63.1)
 
 **Fixed:** an interactive map draws a street network in strokes of at most 500 segments, in a pane that carries the
