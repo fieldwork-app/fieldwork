@@ -98,3 +98,14 @@ test('an imported project’s story follows its workflows to the keys they are g
     {id:'b',workflow:'q/1',node:'road1',legs:['c1-1']}],journey:{order:'point_pair',mode:'point_leg',icons:{}}});
   assert.equal(storyUnder({project:{},workflows:[{key:'p/w1'}]},['q/1']),undefined);
 });
+
+/** EXPLORE TRAVELS WITH THE PROJECT (2026-12-12): its notes, and the workflow it plays back under its new key. Found when
+ *  the DRC example's Explore notes were imported and Explore showed none. */
+test('an imported project’s Explore keeps its notes, and its workflow follows to its new key', async () => {
+  const {storyUnder}=await import('../build/project-document.js');
+  const document={project:{story:{marks:[{id:'a',workflow:'p/w1',node:'map'}],explore:{notes:['e1','e2'],workflow:'p/w2'}}},
+    workflows:[{key:'p/w1'},{key:'p/w2'}]};
+  assert.deepEqual(storyUnder(document,['q/1','q/2']),{marks:[{id:'a',workflow:'q/1',node:'map'}],explore:{notes:['e1','e2'],workflow:'q/2'}});
+  const onlyExplore={project:{story:{marks:[],explore:{notes:['e1']}}},workflows:[{key:'p/w1'}]};
+  assert.deepEqual(storyUnder(onlyExplore,['q/1']),{marks:[],explore:{notes:['e1']}});
+});
