@@ -241,8 +241,8 @@ comparisons; most are a name's length (60 or 100 characters). These refuse work 
 
 | Where | Refuses | Since |
 | --- | --- | --- |
-| `core.ts`, `validateWorkflow` | A workflow of more than 50 steps or 100 connections, whole | 2026-10-06, the first commit |
-| `core.ts`, a point record | More than 50 attributes; a text value over 1,000 characters; an attribute name over 100; an id over 80 | 2026-10-06 |
+| `core.ts`, `validateWorkflow` | A workflow of more than 50 steps or 100 connections, whole. **Lifted 2026-12-12** | 2026-10-06, the first commit |
+| `core.ts`, a point record | More than 50 attributes (**lifted 2026-12-12**); a text value over 1,000 characters; an attribute name over 100; an id over 80 | 2026-10-06 |
 | `core.ts`, a step's place | x or y beyond ±10,000 on the canvas | |
 | `case-series.ts` | More than 5,000 periods | |
 | `point-grid.ts` | 2,000 sample locations or more | |
@@ -253,6 +253,10 @@ comparisons; most are a name's length (60 or 100 characters). These refuse work 
 
 Pushed: the workflow's 50 steps, by the layers table above (385 steps and 384 connections ran). The others are not yet
 pushed.
+
+**Lifted the same day** (the practitioner, 2026-12-12): the workflow's steps and connections, and a point record's
+attributes, have no ceiling. tests/a-workflow-and-a-record-are-not-refused-by-their-size.test.mjs failed first. The
+canvas's ±10,000 for a step's place stays and is not pushed; the trial had to lay 385 steps out in a grid to stay inside it.
 
 ## Capacity and time limits
 

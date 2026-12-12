@@ -21,7 +21,7 @@ test('every palette entry can be added to a blank canvas as a draft',async({page
   const types=await page.locator('#node-library [data-add]').evaluateAll(
     els=>els.map(e=>e.dataset.add));
   expect(types.length).toBeGreaterThan(5);
-  // THE PALETTE OUTGREW THE WORKFLOW. A workflow holds at most 50 nodes (`core.ts`), and placing
+  // THE PALETTE OUTGREW THE WORKFLOW. A workflow held at most 50 nodes (`core.ts`, lifted 2026-12-12), and placing
   // one study area plus every entry on offer now wants 54. So this test's old shape -- add all of
   // them to one canvas -- stopped measuring addability and started measuring the cap: on
   // 2026-10-28 it reported `chart_output` as unaddable, and `chart_output` is fine. It was simply

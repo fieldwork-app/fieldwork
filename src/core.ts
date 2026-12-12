@@ -720,7 +720,7 @@ export function validateGeoJSON(data:unknown,{attributes=false}={}):PointCollect
     if(feature.properties!==undefined&&feature.properties!==null&&!isRecord(feature.properties))throw new Error('Invalid point properties.');
     if (g !== null && (!isRecord(g) || g.type !== 'Point' || !Array.isArray(g.coordinates) || g.coordinates.length < 2 || !g.coordinates.slice(0,2).every(Number.isFinite) || Math.abs(g.coordinates[0]) > 180 || Math.abs(g.coordinates[1]) > 90)) throw new Error(`Invalid point coordinates for ${id}. Use longitude, latitude in CRS84, or null for a missing location.`);
     const normalized=point(id,String(feature.properties?.name ?? id).slice(0,100),g===null?null:(g as {coordinates:number[]}).coordinates.slice(0,2));
-    if(attributes){const entries=Object.entries(feature.properties||{});if(entries.length>50||entries.some(([key,value])=>!key||key.length>100||['__proto__','constructor','prototype'].includes(key)||!(value===null||typeof value==='boolean'||typeof value==='string'&&value.length<=1000||typeof value==='number'&&Number.isFinite(value))))throw new Error('Use at most 50 scalar attributes per record, with text up to 1,000 characters.');normalized.properties={...Object.fromEntries(entries) as Record<string,Scalar>,name:normalized.properties.name};}
+    if(attributes){const entries=Object.entries(feature.properties||{});if(entries.some(([key,value])=>!key||key.length>100||['__proto__','constructor','prototype'].includes(key)||!(value===null||typeof value==='boolean'||typeof value==='string'&&value.length<=1000||typeof value==='number'&&Number.isFinite(value))))throw new Error('Use scalar attributes, named in 1 to 100 characters, with text up to 1,000 characters.');normalized.properties={...Object.fromEntries(entries) as Record<string,Scalar>,name:normalized.properties.name};}
     return normalized;
   })};
 }
@@ -730,7 +730,10 @@ export function validateGeoJSON(data:unknown,{attributes=false}={}):PointCollect
 let copies=0;
 export const workflowCopies=()=>copies;
 export function validateWorkflow(raw:unknown):Workflow {
-  if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) || raw.nodes.length > 50 || raw.edges.length > 100) throw new Error('Invalid Fieldwork workflow. Maximum 50 steps and 100 connections.');
+  if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) ) throw new Error('Invalid Fieldwork workflow.');
+  // NO CEILING ON STEPS OR CONNECTIONS, nor on a point record's attributes (0.228, 2026-12-12): 50 steps, 100
+  // connections and 50 attributes refused the whole file from the first commit, with no decision behind them. Pushed in
+  // 0.228 item 5, 385 steps and 384 connections ran; the practitioner lifted all three the same day.
   // Individual node/edge fields are checked below before this value leaves the boundary. THE ONLY COPY: a caller need
   // not copy first, since nothing here touches `raw` after this line.
   const w = structuredClone(raw) as unknown as Workflow, ids = new Set<string>();
