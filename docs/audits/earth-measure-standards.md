@@ -1,6 +1,6 @@
 # Audit — how Fieldwork measures the Earth, against the standards
 
-_Created 2026-12-04 · Updated 2026-12-04_
+_Created 2026-12-04 · Updated 2026-12-11_
 
 _Created 2026-12-04_
 
@@ -53,8 +53,8 @@ Two sources fix their own Earth, and Fieldwork follows them where it reads them:
 sphere (`src/street-network.ts`), missed by the first search because it was written as the diameter, 12,742,017.6.
 Travel distances, catchments, isochrones and snapping read these lengths. | Decided by the practitioner 2026-12-04: WGS84. Fixed that day: each length the engine gives is scaled by the WGS84 geodesic over its sphere's haversine between the street's ends, so a bend it measured is kept (`src/street-engine.ts`); a downloaded
 segment, one straight run, is the geodesic itself. `tests/earth-measure-standards.test.mjs` failed first. A GraphML file's lengths stay as the file gives them: Soho's match a sphere to 0.003%, 0.11% above the ellipsoid, and are the file's. The lab's network checks against OSMnx are to convert its lengths. Cost: 4.3 s more on 3.75 million streets ([gains](efficiency-and-effectiveness-gains.md)). |
-| earth-8 | Turf buffers a line or an area on a sphere (Geometry buffer for lines and areas, the catchment corridor, country margins). | Open, as recorded in gis-kernel-6: a project of its own. The receipt now says so (earth-4). |
-| earth-9 | `npm run audit:metres` (experiment 101) fails: it imports `old-naledi.js`, retired. | Open, as recorded in gis-kernel-6. |
+| earth-8 | Turf buffers a line or an area on a sphere (Geometry buffer for lines and areas, the catchment corridor, country margins). | **Fixed 2026-12-11.** `src/geodesic-buffer.ts` widens the shape as Turf did, with JSTS in an azimuthal equidistant projection about the bounding box's centre, but that projection is the WGS84 ellipsoid's (GeographicLib's definition, Karney's geodesics in the kernel), not a sphere's. Used by Geometry buffer, the isochrone's network buffer, the street extract's margin and the candidate countries' margin; `@turf/buffer` is no longer imported. A line buffered by 1,000 m at 60° north lies within 0.05% of the distance on the ellipsoid; Turf's was 0.364% off (tests/buffer-point.test.mjs, failed first). Not established: the projection still stretches sideways away from its centre, as Turf's did, so a buffer of a shape hundreds of kilometres across is not held to 0.05% by this test. |
+| earth-9 | `npm run audit:metres` (experiment 101) fails: it imports `old-naledi.js`, retired. | **Fixed 2026-12-11.** Point grid is measured where the retired samples were, and the conversion column names what each site does now. All eight sites are within 0.04% of a Vincenty geodesic at four latitudes; Point grid's 500 m spacing is the widest, −0.02% to 0.04%. tests/audit-metres-runs.test.mjs failed first. |
 
 **Not a finding.** The nearest satellite pixel is found by comparing latitude-scaled degrees
 (`src/satellite-pixels.ts`, `src/satellite-read.ts`). This ranks pixels within one tile, where the order matches the

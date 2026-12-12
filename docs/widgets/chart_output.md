@@ -335,6 +335,11 @@ it.
 
 ## History
 
+### 2026-12-11 · Snapped locations named in the caption (0.32.1)
+
+**Fixed:** a chart of access zones over locations that Snap to network moved says *Locations moved to the network*
+in its caption.
+
 ### 2026-12-10 · The PRISMA 2020 flow diagram (0.32.0)
 
 **Draw** offers *PRISMA 2020 flow diagram* for a table with the columns route, stage, box and reason, as

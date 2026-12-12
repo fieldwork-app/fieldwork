@@ -47,7 +47,10 @@ export const strataOf=(strata:string|string[]|undefined):string[]=>
 
 /** `ratio` is the estimate as reported: a ratio for logistic and Poisson, a difference for linear regression. */
 export interface Estimate {term:string; column:string; level?:string; ratio:number; lower:number; upper:number;
-  coefficient:number; se:number; p:number}
+  coefficient:number; se:number; p:number;
+  /** Why this term has no estimate: its category, or the reference, has no cases, no controls or no events, so the
+   *  likelihood has no maximum and the fit stops somewhere along a ridge. Its numbers are then NaN and never shown. */
+  unavailable?:string}
 export interface RegressionResult {
   /** 'odds ratio' or 'rate ratio' as fitted; renamed by a declared design (a cross-sectional design's prevalence odds
    *  ratio), which is the name every display and the receipt then carry. */
@@ -146,6 +149,8 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   const columns:string[]=strataColumns.length?[]:['(Intercept)'];
   const makers:((row:Row)=>number[])[]=[];
   const owner:{column:string;level?:string;report:boolean}[]=strataColumns.length?[]:[{column:'(Intercept)',report:false}];
+  // WHICH COLUMNS ARE ONE TERM'S CATEGORIES, and its reference, so a category with no cases can be found (separation).
+  const indicators:{column:string;reference:string;first:number;count:number}[]=[];
   for(const [index,term] of terms.entries()){
     const report=index===0||term.as!=='spline';
     if(term.as==='numeric'){
@@ -164,6 +169,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
         throw new Error(`${term.column} cannot be cut into ${groups} groups: too many rows share a value, so two cuts fall at the same place. Choose fewer groups.`);
       const label=(k:number)=>`${k===0?'[':'('}${+breaks[k]!.toPrecision(4)},${+breaks[k+1]!.toPrecision(4)}]`;
       const groupOf=(x:number)=>{let k=0;while(k<groups-1&&x>breaks[k+1]!)k++;return k;};
+      indicators.push({column:term.column,reference:label(0),first:columns.length,count:groups-1});
       for(let k=1;k<groups;k++){columns.push(`${term.column}${label(k)}`);owner.push({column:term.column,level:label(k),report});}
       makers.push(row=>{const g=groupOf(termNumber(row[term.column]));return Array.from({length:groups-1},(_,k)=>g===k+1?1:0);});
     }else if(term.as==='categorical'){
@@ -172,6 +178,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       if(!levels.includes(reference))throw new Error(`"${reference}" is not a value of ${term.column}.`);
       const others=levels.filter(l=>l!==reference);
       if(!others.length)throw new Error(`${term.column} has one value only among the rows used, so it explains nothing.`);
+      indicators.push({column:term.column,reference,first:columns.length,count:others.length});
       for(const l of others){columns.push(`${term.column}${l}`);owner.push({column:term.column,level:l,report});}
       makers.push(row=>others.map(l=>asText(row[term.column])===l?1:0));
     }else{
@@ -203,8 +210,29 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     });
     return kernel.glm_fit(spec.family==='logistic'?0:spec.family==='poisson'?1:2,strataColumns.length?1:0,100,1e-10);
   };
+  // SEPARATION (lab check 33, 2026-11-05): a category, or the reference, in which every row is a case, or none is,
+  // or with no events at all, has no finite estimate. The fit stops somewhere along the ridge (Salmonella's 80+ age
+  // group read 1.27e8 here and a standard error of 1,596,022 in statsmodels), so the term is said to be separated and
+  // given no number. Found by the categories alone: a separation by a combination of terms is not detected.
+  const separated=new Map<number,string>();
+  if(spec.family!=='linear')for(const t of indicators){
+    const lacks=(inside:(row:number[])=>boolean)=>{
+      let cases=0,controls=0,events=0;
+      design.forEach((row,i)=>{if(!inside(row))return;const y=outcome[i]!;if(y>0){cases++;events+=y;}else controls++;});
+      return spec.family==='logistic'?(!cases?'no cases':!controls?'no controls':''):(!events?'no events':'');
+    };
+    const own=(row:number[])=>row.slice(t.first,t.first+t.count);
+    const reference=lacks(row=>own(row).every(v=>v===0));
+    for(let k=0;k<t.count;k++){
+      const j=t.first+k,level=owner[j]!.level!;
+      const here=lacks(row=>row[j]===1);
+      if(here)separated.set(j,`separated: ${t.column} ${level} has ${here}`);
+      else if(reference)separated.set(j,`separated: ${t.column} ${t.reference}, the reference, has ${reference}`);
+    }
+  }
   const status=fit();
-  if(status!==0)throw new Error(KERNEL_ERRORS[status]??`The kernel refused the model (${status}).`);
+  if(status!==0)throw new Error((KERNEL_ERRORS[status]??`The kernel refused the model (${status}).`)
+    +(status===-4&&separated.size?` ${[...separated.values()][0]!.replace(/^separated: /,'')}, so the term is separated.`:''));
   // Read before any refit for a profile interval moves them.
   const fittedValues:(number|null)[]|undefined=strataColumns.length?undefined:input.map(()=>null);
   if(fittedValues)usedAt.forEach((at,i)=>{fittedValues[at]=kernel.glm_fitted_value(i);});
@@ -224,6 +252,8 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   owner.forEach((o,j)=>{
     if(!o.report)return;
     const coefficient=kernel.glm_coefficient(j),se=Math.sqrt(variance(j));
+    if(separated.has(j)){estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),
+      ratio:NaN,lower:NaN,upper:NaN,coefficient:NaN,se:NaN,p:NaN,unavailable:separated.get(j)!});return;}
     estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),
       ...(linear?{ratio:coefficient,lower:coefficient-t*se,upper:coefficient+t*se}
         :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se)}),
@@ -240,6 +270,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     const target=fitted.loglik-z*z/2;
     const profile=(j:number,at:number)=>{const code=fit(j,at);return code===0?kernel.glm_loglik():-Infinity;};
     for(const e of estimates){
+      if(e.unavailable)continue;
       const j=columns.indexOf(e.term);
       const limit=(direction:1|-1)=>{
         // Bracket by doubling the step from the estimate, then bisect on the coefficient.
@@ -313,8 +344,10 @@ export function regressionTable(result:RegressionResult,columns?:Record<string,{
   const name=result.measure;
   const statistics:[string,(e:Estimate)=>number][]=[[name,e=>e.ratio],[`lower ${result.level}%`,e=>e.lower],
     [`upper ${result.level}%`,e=>e.upper],['p',e=>e.p]];
-  const rows=result.estimates.flatMap(e=>statistics.map(([statistic,read])=>({key:{term:e.term,statistic},value:read(e)})));
-  return {kind:'data-table' as const,keys:['term','statistic'],valueField:'value',rows,rowCount:rows.length,missingValueCount:0,
+  // A SEPARATED TERM'S STATISTICS ARE MISSING, not NaN: it has no estimate to show.
+  const rows=result.estimates.flatMap(e=>statistics.map(([statistic,read])=>({key:{term:e.term,statistic},value:e.unavailable?null:read(e)})));
+  return {kind:'data-table' as const,keys:['term','statistic'],valueField:'value',rows,rowCount:rows.length,
+    missingValueCount:rows.filter(r=>r.value===null).length,
     // THE INTERVAL, DECLARED: which statistic is the estimate and which are its limits (experiment 181).
     interval:{column:'statistic',estimate:name,lower:`lower ${result.level}%`,upper:`upper ${result.level}%`,
       level:result.level,ratio:result.family!=='linear'},
@@ -331,9 +364,16 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
   const reasons=Object.entries(result.rows.reasons).map(([why,n])=>`${n.toLocaleString('en')} ${why}`).join('; ');
   const left=result.rows.leftOut?` ${result.rows.leftOut.toLocaleString('en')} row${result.rows.leftOut===1?'':'s'} left out: ${reasons}.`:'';
   const strata=result.strata?` ${result.strata.used.toLocaleString('en')} strata${result.strata.dropped?`, ${result.strata.dropped} without events dropped`:''}.`:'';
-  return `${model} of ${params.outcome} on ${params.exposure.column}${adjusted}: ${result.measure} ${round(e.ratio)} `
-    +`(${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${e.term}, ${result.errors} intervals, `
-    +`${result.rows.used.toLocaleString('en')} rows.${strata}${left}`;
+  return `${model} of ${params.outcome} on ${params.exposure.column}${adjusted}: `
+    +(e.unavailable?`no ${result.measure} for ${e.term}, ${e.unavailable}`
+      :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${e.term}`)
+    +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`;
+}
+
+/** EVERY OTHER SEPARATED TERM, named with its reason: the sentence otherwise speaks of the first estimate only. */
+function separatedSentence(result:RegressionResult,except?:Estimate):string{
+  const others=result.estimates.filter(x=>x.unavailable&&x!==except);
+  return others.length?` No estimate for ${others.map(x=>`${x.term} (${x.unavailable})`).join('; ')}.`:'';
 }
 
 /** THE FIT AS RDF, so the N3 & evidence view shows a regression the way it shows a two-by-two. Experiment 176.
@@ -369,7 +409,8 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
   ];
   const estimates=result.estimates.map(e=>`${entity} fw:estimate [ a fw:EpiEstimate; `
     +`fw:estimateName ${quote(result.measure)}; fw:modelTerm ${quote(e.term)}; `
-    +`fw:estimateValue ${num(e.ratio)}; fw:intervalLower ${num(e.lower)}; fw:intervalUpper ${num(e.upper)}; `
+    +(e.unavailable?`fw:estimateUnavailable ${quote(e.unavailable)}; `
+      :`fw:estimateValue ${num(e.ratio)}; fw:intervalLower ${num(e.lower)}; fw:intervalUpper ${num(e.upper)}; `)
     +`fw:intervalMethod ${quote(result.errors)}; fw:intervalLevel ${int(result.level)} ].`).join('\n');
   return {lines,estimates};
 }
@@ -464,7 +505,7 @@ export function regressionsTable(models:ModelRow[],columns?:Record<string,{label
       ...(shifted?{shift_days:m.shiftDays===undefined?'':String(m.shiftDays)}:{}),role,term,statistic});
     if(!m.result){for(const [statistic] of statistics)rows.push({key:keyOf(m.column,'exposure',statistic),value:null});continue;}
     for(const e of m.result.estimates)for(const [statistic,read] of statistics)
-      rows.push({key:keyOf(e.term,e.column===m.column?'exposure':'adjusted for',statistic),value:read(e)});
+      rows.push({key:keyOf(e.term,e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
   }
   const single=regressionTable(first,columns);
   const meanings=Object.assign({},...models.filter(m=>m.result).map(m=>(regressionTable(m.result!,columns) as {meanings?:Record<string,string>}).meanings??{}));
@@ -490,10 +531,11 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
   // EACH MODEL'S OWN COUNTS: rows, strata and dispersion differ from model to model, so none is stated once for all.
   const dispersed=/\(\d+(\.\d+)?\)$/.test(first.errors);
   const fitted=models.filter(m=>m.result).map(m=>{const r=m.result!,e=r.estimates[0]!;
-    return `${m.column}: ${round(e.ratio)} (${round(e.lower)} to ${round(e.upper)}) for ${e.term}, `
+    return `${m.column}: ${e.unavailable?`no estimate, ${e.unavailable},`:`${round(e.ratio)} (${round(e.lower)} to ${round(e.upper)})`} for ${e.term}, `
       +`${r.rows.used.toLocaleString('en')} rows${r.rows.leftOut?`, ${r.rows.leftOut.toLocaleString('en')} left out`:''}`
       +(r.strata?`, ${r.strata.used.toLocaleString('en')} strata${r.strata.dropped?`, ${r.strata.dropped.toLocaleString('en')} without events dropped`:''}`:'')
-      +(dispersed?`, dispersion ${r.dispersion.toFixed(3)}`:'');});
+      +(dispersed?`, dispersion ${r.dispersion.toFixed(3)}`:'')
+      +(r.estimates.some(x=>x.unavailable&&x!==e)?`, no estimate for ${r.estimates.filter(x=>x.unavailable&&x!==e).map(x=>x.term).join(', ')} (separated)`:'');});
   const failed=models.filter(m=>!m.result);
   return `${models.length} ${model} of ${params.outcome}, one per exposure column and each on its own rows${adjusted}; `
     +`${first.measure}, ${dispersed?first.errors.replace(/the Pearson dispersion \(\d+(\.\d+)?\)$/,"each model's Pearson dispersion"):first.errors} intervals. ${fitted.join('. ')}. `

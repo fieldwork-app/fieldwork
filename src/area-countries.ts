@@ -6,8 +6,9 @@
  *  Detected: PROPOSED here and never applied -- Natural Earth's 1:110m outlines suggest candidates, the national
  *  outline each country publishes through geoBoundaries measures the share, and the person confirms. */
 import {polygonAreaM2} from './earth.js';
-import {buffer as turfBuffer} from '@turf/buffer';
-import * as polygonClipping from 'polyclip-ts';
+import {bufferGeometry} from './geodesic-buffer.js';
+import {intersectPolygons} from './polygon-union.js';
+import type {Position} from './types.js';
 import asset from '../assets/natural-earth-110m-countries.json';
 import {browserFetchableUrl} from './boundary-source.js';
 
@@ -21,7 +22,7 @@ export const CANDIDATE_MARGIN_KM=10;
 
 export {countriesOfArea} from './boundary-source.js';
 
-/** A Polygon or MultiPolygon as polyclip's rings. */
+/** A Polygon or MultiPolygon as rings. */
 function ringsOf(geometry:{type:string;coordinates:unknown}):Rings{
   if(geometry.type==='Polygon')return [geometry.coordinates as Ring[]];
   if(geometry.type==='MultiPolygon')return geometry.coordinates as Rings;
@@ -36,14 +37,14 @@ const boxOf=(rings:Rings)=>{let w=180,s=90,e=-180,n=-90;
  *  are generalised to about 10 km, so the area is widened by that much before it is compared, and a candidate holding
  *  none of the area is expected and said by `shareOfArea`. */
 export function candidateCountries(geometry:{type:string;coordinates:unknown},marginKm=CANDIDATE_MARGIN_KM):{iso:string;name:string}[]{
-  const widened=turfBuffer({type:'Feature',properties:{},geometry} as GeoJSON.Feature,marginKm,{units:'kilometers'});
+  const widened=bufferGeometry(geometry,marginKm*1000);
   if(!widened)return [];
-  const area=ringsOf(widened.geometry as {type:string;coordinates:unknown});
+  const area=ringsOf(widened);
   const [w,s,e,n]=boxOf(area);
   return NATURAL_EARTH_COUNTRIES.countries.filter(c=>{
     const [cw,cs,ce,cn]=boxOf(c.polygons);
     if(ce<w||cw>e||cn<s||cs>n)return false;
-    return polygonClipping.intersection(area as never,c.polygons as never).length>0;
+    return intersectPolygons(area as Position[][][],c.polygons as Position[][][]).length>0;
   }).map(c=>({iso:c.iso,name:c.name}));
 }
 
@@ -51,7 +52,7 @@ export function candidateCountries(geometry:{type:string;coordinates:unknown},ma
 export function shareOfArea(geometry:{type:string;coordinates:unknown},outline:{type:string;coordinates:unknown}):number{
   const area=ringsOf(geometry),whole=square(area);
   if(!(whole>0))return 0;
-  const inside=polygonClipping.intersection(area as never,ringsOf(outline) as never) as unknown as Rings;
+  const inside=intersectPolygons(area as Position[][][],ringsOf(outline) as Position[][][]) as unknown as Rings;
   return inside.length?Math.min(1,square(inside)/whole):0;
 }
 

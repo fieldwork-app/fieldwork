@@ -1,0 +1,103 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:buffer_point",
+ "version": "0.8.2",
+ "nodeType": "buffer_point",
+ "title": "Geometry buffer",
+ "released": "2026-12-11",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['buffer_point']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "lines",
+    "type": "lines"
+   },
+   {
+    "name": "polygons",
+    "type": "polygons"
+   }
+  ],
+  "output": "area",
+  "note": "Points, lines and a polygon layer share one group on the canvas, as Sample a raster's do. None is required on its own; the run says so when nothing is connected. The output follows `yields`: an area when the buffers are combined, a polygon layer when they are kept apart."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:PointBuffer",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:StudyArea",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Emits fw:PointBuffer with the source point, the radius as a QUDT quantity and the fraction of the true circle area the polygon covers. The output is fw:StudyArea: a derived scope is still a scope, and the derivation rather than the class is what distinguishes it from a surveyed boundary. 0.4.0 adds fw:sourceFeature, for an area drawn around something that is not a point, and fw:partCount, for how many were drawn; fw:sourcePoint keeps the single-point form it has always described.",
+  "emits": {
+   "classes": [
+    "PointBuffer",
+    "StudyArea"
+   ],
+   "properties": [
+    "bufferDistance",
+    "circleAreaFraction",
+    "method",
+    "partCount",
+    "sourceFeature",
+    "sourcePoint"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/buffer-point.ts",
+   "src/core.ts",
+   "src/app.ts",
+   "src/area-steps-ui.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/inspector-kit.ts",
+   "src/geodesic-buffer.ts",
+   "kernel/src/union.rs",
+   "src/polygon-union.ts"
+  ],
+  "definition": "src/buffer-point.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "Overlapping areas are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time. polyclip-ts failed with \"Unable to complete output ring\" on 100 overlapping circles of 150 m in central London; the kernel combines them to the area a 5 m grid counts, within 0.2%. 50 circles in 35 ms, from 90."
+  },
+  {
+   "kind": "fixed",
+   "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+  },
+  {
+   "kind": "fixed",
+   "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Five unit checks cover the circle approximation against the true area, naming a point by id or by name, the recorded source point and radius with its unit, refusal of blank, unknown and unlocated points, and the distance bound. The radius is an assumption of the question and no threshold is established as defensible; see docs/experiments/68-area-around-a-point.md. Composition is established by tests/composition-elevation.test.mjs, which wires this to Clip raster and Sample raster at points and shows that a tighter scope windows the grid, so an uncovered facility is reported as outside the raster rather than as no-data. 0.3.0: tests/buffer-point-inspector.browser.mjs (one point arriving is chosen and Apply records it; three are offered in the layer's order behind a Choose a point entry, with the refusal standing until one is picked; an empty source still asks for a name and says a run will populate it); Chromium, 2026-11-23. 0.4.0: tests/buffer-point.test.mjs (a single buffer stays a Polygon; an unnamed step is runnable and draws around everything; nothing connected refuses; an unknown name refuses). tests/buffer-point-inspector.browser.mjs (one feature chosen and applied at 50,000 m; three offered behind Every one of them; the picture drawn; combine or keep apart recorded; nothing connected still asks for a name). Exercised at node level: one point unchanged at 99.96% of the true circle; three combined into 2 pieces with 53,766,253 m² covered more than once; 12 roosts at 20 km and 40 km across 4.21° drawn as a layer and refused as a scope. Chromium, 2026-11-23. 0.5.0: the rename reaches the palette title, the default label, the Inspector and dialog headings, the walkthrough's title and the step's own refusals; validate:names holds the ledger's fingerprint against the live row. tests/buffer-point.test.mjs, composition-elevation and port-inventory (14 unit checks), and buffer-point-inspector, buffer-ports and spatial-walkthroughs (15, Chromium), 2026-11-23. 0.8.1 (earth-8, 2026-12-11): tests/buffer-point.test.mjs measures every boundary vertex of a line buffered by 1,000 m at 60° north back to the line along Karney's geodesic: within 0.05% (Turf's sphere: 0.364%, seen failing). Not browser tested for this change."
+ }
+}

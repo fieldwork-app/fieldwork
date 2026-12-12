@@ -1,7 +1,7 @@
 /** WHAT EACH STEP COMPUTES: Apply ruleset. Moved out of `executeWorkflow` on 2026-11-25 (code review), one function
  *  per step type, each given the run's context rather than reaching into the executor. The text of each step is as it
  *  stood in the switch; a step that ended there now returns its value. */
-import {authoredConclusions,authoredDataIssues,authoredFacts,authoredProjection,authoredReceipt,authoredSubjects,evaluatedRecordFacts} from './authored-application.js';
+import {authoredConclusions,authoredDataIssues,authoredFacts,authoredProjection,authoredReceipt,authoredSubjects,evaluatedRecordFacts,writtenRules} from './authored-application.js';
 import {authoredUnitProblems,compileAuthoredRuleset,evaluatedDirectly,fieldsRead} from './authored-rules.js';
 import {issueFacts} from './data-issues.js';
 import type {DisplayValue,Receipt} from './results.js';
@@ -111,13 +111,13 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
       // reasoner path states them, each record's values, and a division by zero or a disagreement as a data issue.
       const stated=authoredReceipt(node,authored,
         evaluatedRecordFacts(records,authored.fields,evaluation.records,authored.rules as never,authored.otherwise??[]),
-        '',[],Array.from({length:evaluation.unmatched},()=>''),runId,workflow.edges,dataIssues,dataOrigin(workflow,node.id,runId));
+        writtenRules(authored,bound),[],Array.from({length:evaluation.unmatched},()=>''),runId,workflow.edges,dataIssues,dataOrigin(workflow,node.id,runId));
       const zero=evaluation.records.flatMap(r=>r.divisionsByZero),clash=evaluation.records.flatMap(r=>r.conflicts.map(c=>c.column));
       const tally=(columns:string[])=>[...columns.reduce((m,c)=>m.set(c,(m.get(c)??0)+1),new Map<string,number>())];
       const found=issueFacts(`<urn:fieldwork:run:${runId}:ruleset:${node.id}>`,dataOrigin(workflow,node.id,runId),`urn:fieldwork:run:${runId}:ruleset:${node.id}`,[
         ...tally(zero).map(([column,count])=>({kind:'DivisionByZero' as const,column,count,of:records.length})),
         ...tally(clash).map(([column,count])=>({kind:'ConclusionsConflict' as const,column,count,of:records.length}))]);
-      receipts.push({nodeId:node.id,kind:'computation',method,facts:stated.facts+found,input:stated.input+found,
+      receipts.push({nodeId:node.id,kind:'computation',method,facts:stated.facts+found,rules:stated.rules,input:stated.input+found,
         matchedByRule:evaluation.matchedByRule,unmatched:evaluation.unmatched,
         divisionsByZero:evaluation.records.flatMap((r,i)=>r.divisionsByZero.length?[records[i]!.label]:[]),
         conflicts:evaluation.records.flatMap((r,i)=>r.conflicts.map(c=>({record:records[i]!.label,...c}))),

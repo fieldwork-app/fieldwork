@@ -1,0 +1,64 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:travel_time_band",
+ "version": "1.0.0",
+ "nodeType": "travel_time_band",
+ "title": "Travel time band",
+ "released": "2026-12-11",
+ "implementationStatus": "retired",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['travel_time_band']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "reached",
+    "type": "points"
+   }
+  ],
+  "output": "points"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:TravelTimeBand",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Retired with Reachable corridor; no activity of this kind is made.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/core.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "retired",
+   "description": "Retired with Reachable corridor, the only step that drew its output: it narrowed reachable junctions to a shorter time so the corridor could draw nested bands from one traversal. Network isochrone draws several time bands itself, repeating the search per band. A saved workflow holding it is refused by name. Retired outright, with no deprecation period, because nobody outside this project uses it (AGENTS.md). docs/audits/reachable-corridor-retired.md."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Retired 2026-12-11. tests/retired-widgets.test.mjs: a saved workflow holding it is refused by name. docs/audits/reachable-corridor-retired.md."
+ }
+}

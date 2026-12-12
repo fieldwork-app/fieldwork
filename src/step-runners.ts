@@ -3,7 +3,7 @@
 import type {NodeType} from './types.js';
 import type {StepRunner} from './core.js';
 import {runLineInput,runMapImageInput,runPointInput,runPolygonInput,runStudyArea,runTableInput} from './run-inputs.js';
-import {runBufferPoint,runCatchmentSteps,runClipPointsToArea,runFillInteriorGaps,runFindHealthFacilities,runGeomask,runJoinTableToArea,runMeanCenter,runMeasureArea,runMeasureDistance,runPointGrid,runReachableCorridor,runReachableNodes,runSnapToNetwork,runSummarizeCombinedArea,runSummarizeHull,runTravelOverGround,runTravelTimeBand} from './run-spatial.js';
+import {runBufferPoint,runCatchmentSteps,runClipPointsToArea,runFillInteriorGaps,runFindHealthFacilities,runGeomask,runJoinTableToArea,runMeanCenter,runMeasureArea,runMeasureDistance,runPointGrid,runReachableNodes,runSnapToNetwork,runSummarizeCombinedArea,runSummarizeHull,runTravelOverGround} from './run-spatial.js';
 import {runClipRaster,runContourLines,runFindSatelliteProducts,runRasterInput,runSampleRaster,runSearchSatelliteCatalog} from './run-raster.js';
 import {runAppendRows,runQueryTables,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runShapeTableAsNetwork,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows,runOneRowPerValue} from './run-tables.js';
 import {runApplyRuleset} from './run-ruleset.js';
@@ -21,8 +21,6 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   donut_geomask:runGeomask,
   aggregate_points_to_h3_cell:runGeomask,
   fill_interior_gaps:runFillInteriorGaps,
-  travel_time_band:runTravelTimeBand,
-  reachable_corridor:runReachableCorridor,
   reachable_nodes:runReachableNodes,
   snap_to_network:runSnapToNetwork,
   travel_over_ground:runTravelOverGround,

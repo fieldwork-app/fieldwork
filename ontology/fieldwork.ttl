@@ -168,30 +168,32 @@ fw:drawOrder a owl:DatatypeProperty;
   skos:changeNote "Retired 2026-12-01 with its class, fw:PolygonCollection: no code says it (the ontology audit of 2026-11-29)."; rdfs:domain fw:PolygonCollection; rdfs:range xsd:string;
   rdfs:label "Order the polygons are given in, for drawing".
 fw:TravelTimeBand a owl:Class;
-  rdfs:label "Travel time band"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
-  rdfs:comment "Narrows a reachable set to a shorter travel time and recomputes the budget left at each junction against it. Bands from one traversal are cumulative, not disjoint: a five minute band contains the one minute band.".
-fw:bandMinutes a owl:DatatypeProperty; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:decimal;
+  rdfs:label "Travel time band"; fw:implementationStatus "retired"; rdfs:subClassOf fw:SpatialOperation;
+  rdfs:comment "Narrows a reachable set to a shorter travel time and recomputes the budget left at each junction against it. Bands from one traversal are cumulative, not disjoint: a five minute band contains the one minute band.";
+  owl:deprecated true; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md).".
+fw:bandMinutes a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:decimal;
   rdfs:label "Travel time this band keeps, in minutes".
-fw:bandBudgetMetres a owl:DatatypeProperty; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:decimal;
+fw:bandBudgetMetres a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:decimal;
   rdfs:label "Band budget, in metres".
-fw:traversalBudgetMetres a owl:DatatypeProperty; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:decimal;
+fw:traversalBudgetMetres a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:decimal;
   rdfs:label "Budget of the traversal being narrowed, in metres";
   rdfs:comment "Recovered from the junctions themselves rather than restated, and emitted so that a band can be seen to narrow rather than widen.".
-fw:junctionsOffered a owl:DatatypeProperty; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:nonNegativeInteger;
+fw:junctionsOffered a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Junctions the traversal offered".
-fw:junctionsInBand a owl:DatatypeProperty; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:nonNegativeInteger;
+fw:junctionsInBand a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:TravelTimeBand; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Junctions within this band".
 fw:ReachableCorridor a owl:Class;
-  rdfs:label "Reachable corridor computation"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
-  rdfs:comment "A buffer around the street segments a traveller can enter within a budget, truncated where the budget runs out mid-block. The half-width is a claim that anywhere within it is reached, which includes the insides of buildings and the far side of walls.".
-fw:corridorCount a owl:DatatypeProperty; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Reachable corridor computation"; fw:implementationStatus "retired"; rdfs:subClassOf fw:SpatialOperation;
+  rdfs:comment "A buffer around the street segments a traveller can enter within a budget, truncated where the budget runs out mid-block. The half-width is a claim that anywhere within it is reached, which includes the insides of buildings and the far side of walls.";
+  owl:deprecated true; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md).".
+fw:corridorCount a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Corridors produced, one per origin".
-fw:enteredSegmentCount a owl:DatatypeProperty; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:nonNegativeInteger;
+fw:enteredSegmentCount a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Street segments entered at all".
-fw:partialSegmentCount a owl:DatatypeProperty; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:nonNegativeInteger;
+fw:partialSegmentCount a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Street segments entered only part-way";
   rdfs:comment "Where the budget ran out mid-block. This is what places the edge of the travel time between junctions rather than at them.".
-fw:corridorHalfWidthMetres a owl:DatatypeProperty; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:decimal;
+fw:corridorHalfWidthMetres a owl:DatatypeProperty; owl:deprecated true; fw:implementationStatus "retired"; dcterms:isReplacedBy fw:NetworkIsochrone; skos:changeNote "Retired 2026-12-11 with reachable_corridor and travel_time_band (docs/audits/reachable-corridor-retired.md)."; rdfs:domain fw:ReachableCorridor; rdfs:range xsd:decimal;
   rdfs:label "Distance either side of a street counted as reached";
   rdfs:comment "25 metres in the case study this was derived from, passed as edge_buff with no reason recorded. Emitted because the reached area scales with it.".
 fw:NetworkReachability a owl:Class;
@@ -199,7 +201,7 @@ fw:NetworkReachability a owl:Class;
   rdfs:comment "Cheapest-path traversal of a street network from an origin up to a travel budget, emitting the reached junctions with the budget left at each. Cost is supplied street length over one constant speed: a geometry of the graph, not a geography of access.".
 fw:originCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Number of origins traversed from";
-  rdfs:comment "No domain: asserted by fw:NetworkReachability, fw:ReachableCorridor and fw:GroundTravelTime. Keeping the reachability domain would have made every corridor an inferred traversal, which it is not. On fw:GroundTravelTime it counts the origins that could START a walk, which is fewer than the layer held where any stood outside the surface or on a cell with no usable friction; fw:skippedOriginCount names the rest.".
+  rdfs:comment "No domain: asserted by fw:NetworkReachability, fw:ReachableCorridor (retired 2026-12-11) and fw:GroundTravelTime. Keeping the reachability domain would have made every corridor an inferred traversal, which it is not. On fw:GroundTravelTime it counts the origins that could START a walk, which is fewer than the layer held where any stood outside the surface or on a cell with no usable friction; fw:skippedOriginCount names the rest.".
 fw:reachedNodeCount a owl:DatatypeProperty; rdfs:domain fw:NetworkReachability; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Reached junctions, summed over the origins".
 fw:travelBudgetMetres a owl:DatatypeProperty; rdfs:domain fw:NetworkReachability; rdfs:range xsd:decimal;
@@ -209,7 +211,7 @@ fw:travelBudgetMinutes a owl:DatatypeProperty; rdfs:domain fw:NetworkReachabilit
   rdfs:label "Travel budget as asked for, in minutes".
 fw:assumedSpeedMetresPerMinute a owl:DatatypeProperty; rdfs:range xsd:decimal;
   rdfs:label "Single speed assumed for every traveller and every street";
-  rdfs:comment "No domain: asserted by fw:NetworkReachability and by fw:TravelTimeBand, which restates the speed it was given rather than choosing one. Emitted beside the minutes so a reader can divide back out to the metres that were really used. A speed is an assumption about a place in a period and does not transfer between settings: the 75 metres per minute this project long defaulted to is 4.5 km/h from a case study of pedestrians in Soho in 1854.".
+  rdfs:comment "No domain: asserted by fw:NetworkReachability and by fw:TravelTimeBand (retired 2026-12-11), which restates the speed it was given rather than choosing one. Emitted beside the minutes so a reader can divide back out to the metres that were really used. A speed is an assumption about a place in a period and does not transfer between settings: the 75 metres per minute this project long defaulted to is 4.5 km/h from a case study of pedestrians in Soho in 1854.".
 fw:travelMode a owl:DatatypeProperty; rdfs:domain fw:NetworkReachability; rdfs:range xsd:string;
   rdfs:label "Kind of travel the speed is meant to represent";
   rdfs:comment "One of walking, cycling, driving or other, checked against the speed so that a mode and a number cannot contradict each other. Public transport is not among them: it follows routes and a timetable rather than the street network.".

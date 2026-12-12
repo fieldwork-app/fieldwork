@@ -25,51 +25,39 @@ jobs:
       FIELDWORK_WORKERS: '2'
     steps:
       - uses: actions/checkout@v6
-      # The pinned repositories the browser tests read beside this one, as verify places them.
+      # The lab and Dive Deeper at the commits their ledgers pin, as verify places them.
       - id: pins
         run: |
-          pin(){ jq -r ".examples[] | select(.repository|endswith(\"/$1\")) | .commit" widgets/examples.json; }
           {
             echo "lab=$(jq -r .lab.commit widgets/parity.json)"
             echo "deeper=$(jq -r .repository.commit widgets/dive-deeper.json)"
-            echo "southlondon=$(pin example-1855-cholera-south-london)"
-            echo "oswego=$(pin example-1940-oswego-church-supper)"
-            echo "nigeria=$(pin example-2024-nigeria-immunization)"
-            echo "nyc=$(pin example-2025-nyc-ozone)"
-            echo "salmonella=$(pin example-2021-salmonella-germany)"
           } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
         with: {repository: digital-twin-ph/validation-lab, ref: '${{ steps.pins.outputs.lab }}', fetch-depth: 0, path: validation-lab-checkout}
       - uses: actions/checkout@v6
         with: {repository: digital-twin-ph/dive-deeper, ref: '${{ steps.pins.outputs.deeper }}', fetch-depth: 0, path: dive-deeper-checkout}
-      - uses: actions/checkout@v6
-        with: {repository: digital-twin-ph/example-1855-cholera-south-london, ref: '${{ steps.pins.outputs.southlondon }}', fetch-depth: 0, path: example-south-london-checkout}
-      - uses: actions/checkout@v6
-        with: {repository: digital-twin-ph/example-1940-oswego-church-supper, ref: '${{ steps.pins.outputs.oswego }}', fetch-depth: 0, path: example-oswego-checkout}
-      - uses: actions/checkout@v6
-        with: {repository: digital-twin-ph/example-2024-nigeria-immunization, ref: '${{ steps.pins.outputs.nigeria }}', fetch-depth: 0, path: example-nigeria-checkout}
-      - uses: actions/checkout@v6
-        with: {repository: digital-twin-ph/example-2025-nyc-ozone, ref: '${{ steps.pins.outputs.nyc }}', fetch-depth: 0, path: example-nyc-checkout}
-      - uses: actions/checkout@v6
-        with: {repository: digital-twin-ph/example-2021-salmonella-germany, ref: '${{ steps.pins.outputs.salmonella }}', fetch-depth: 0, path: example-salmonella-checkout}
-      - uses: actions/checkout@v6
-        with: {repository: digital-twin-ph/example-2002-london-ozone, ref: 356884ab7796e50508b4ef3ca23e38a005963db4, fetch-depth: 0, path: example-london-checkout}
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Place the pinned repositories beside this one
+      - name: Place the lab and Dive Deeper beside this one
         run: |
           mv validation-lab-checkout ../validation-lab
           mv dive-deeper-checkout ../dive-deeper
-          mv example-south-london-checkout ../example-1855-cholera-south-london
-          mv example-oswego-checkout ../example-1940-oswego-church-supper
-          mv example-nigeria-checkout ../example-2024-nigeria-immunization
-          mv example-salmonella-checkout ../example-2021-salmonella-germany
-          mv example-nyc-checkout ../example-2025-nyc-ozone
-          mv example-london-checkout ../example-2002-london-ozone
+      # EVERY WORKED EXAMPLE IN THE CATALOGUE, at the commit widgets/examples.json pins, by the loop verify uses. Until
+      # 2026-12-11 this file named six examples, London at a commit written here (356884ab) after the catalogue had
+      # moved on, and twelve went unchecked against the live services (the audit of audits, 2026-12-11).
+      - name: Place every catalogue example beside this repository, at its pin
+        run: |
+          jq -r '.examples[] | "\(.repository) \(.commit)"' widgets/examples.json | while read -r repo commit; do
+            dir="../${repo##*/}"
+            git init -q "$dir"
+            git -C "$dir" fetch -q --depth 1 "$repo" "$commit"
+            git -C "$dir" checkout -q FETCH_HEAD
+            echo "${repo##*/} at ${commit:0:7}"
+          done
       - run: npm run build
       - id: sentences
         name: Every sentence's numbers, with the satellite files read from Planetary Computer

@@ -2,6 +2,7 @@ import {iconMarkup} from './port-symbols.js';
 import {PALETTE_GROUPS} from './palette.js';
 import registry from '../widgets/registry.json';
 import parityRecord from '../widgets/parity.json';
+import parityCurrency from '../widgets/parity-currency.json';
 import packCatalog from '../widgets/packs.json';
 import classification from '../widgets/classification.json';
 import releaseNotes from '../widgets/release-notes.json';
@@ -34,7 +35,17 @@ export function widgetIdentity(nodeType:string){
   return {id:entry.id,version:entry.currentVersion,digest:release.sha256,releases:entry.releases.length,
     notes:notes?.version===entry.currentVersion?notes:undefined,
     classification:kind?.classification??'standard',pack:kind?.pack,
-    parity:parity.find(p=>p.coversRelease===entry.currentVersion),stale:parity.find(p=>p.coversRelease!==entry.currentVersion)};
+    ...parityStanding(parity,entry.currentVersion,e=>(parityCurrency.entries as Record<string,string>)[`${e.widget} ${e.check}`])};
+}
+
+/** WHICH CHECK STILL DESCRIBES THIS WIDGET (0.227, item 1). An entry whose computing files are unchanged since the lab
+ *  ran it stands, whatever the version; one whose files changed is behind, at any version. An entry recorded before the
+ *  digest is read by version, as it always was. `currency` is widgets/parity-currency.json, derived by
+ *  scripts/widget-evidence.mjs from scripts/computation-digest.mjs. */
+export function parityStanding<E extends {widget:string;check:string;coversRelease:string}>(entries:E[],currentVersion:string,
+  currency:(entry:E)=>string|undefined):{parity?:E;stale?:E}{
+  const stands=(e:E)=>{const c=currency(e);return c==='current'||(c!=='computation-changed'&&e.coversRelease===currentVersion);};
+  return {parity:entries.find(stands),stale:entries.find(e=>!stands(e))};
 }
 
 const badge=(outcome?:string,stale?:boolean)=>outcome

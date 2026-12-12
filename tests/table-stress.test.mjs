@@ -236,3 +236,19 @@ test('250,000 rows through Select rows, Total within groups and Relate a column,
     [{id:'a',from:'src',to:'step',port:'records'},{id:'l',from:'lk',to:'step',port:'related'}]);
   assert.ok(Date.now()-began<10_000,`relate_table: ${Date.now()-began} ms`);assert.equal(rows.length,N);
 });
+
+test('audit-of-audits: the note that empty cells were left out of a total reaches the receipt, not only the write-up',async()=>{
+  const r=await run('missing','group_table',{label:'Group',by:['district'],excludeMissing:true});
+  const note=(r.machined?.step??[]).find(n=>n.id==='step:excluded-missing');
+  assert.ok(note,'the run wrote no note about the excluded cells');
+  assert.match(receiptOf(r).facts,/excluded when totalling/,'the receipt does not carry the note');
+  assert.doesNotMatch(receiptOf(r).facts,/undefined/,'the note was appended to a receipt with no facts');
+  await reason(receiptOf(r).facts);
+});
+
+test('audit-of-audits: a note on a receipt that had no facts of its own is N3 that reads',async()=>{
+  const r=await run('plain','one_row_per_value',{label:'Each',column:'district',separator:';'});
+  assert.match(receiptOf(r).facts,/fw:machinedNote/);
+  assert.doesNotMatch(receiptOf(r).facts,/undefined/);
+  await reason(receiptOf(r).facts);
+});

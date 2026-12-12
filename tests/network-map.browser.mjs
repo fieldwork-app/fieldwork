@@ -72,7 +72,7 @@ test('a downloaded network can be seen in the Inspector and sent to the Map',asy
   await expect(page.locator('#catchment-map-host')).toBeVisible();
   await page.locator('[data-view="results"]').click();
   await expect(page.locator('.catchment-leaflet')).toBeVisible();
-  // The streets are one canvas-rendered multi-polyline, not a layer per segment: a town-sized
+  // The streets are canvas-rendered in strokes of 500 segments, not a layer per segment: a town-sized
   // graph is tens of thousands of them. Asserted as "nothing is in the SVG pane" rather than by
   // counting canvases, because the boundary is canvas-rendered too since 2026-10-20.
   await page.locator('[data-view="results"]').click();

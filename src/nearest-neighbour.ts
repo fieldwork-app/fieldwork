@@ -1,4 +1,5 @@
 import {geodesicMetres} from './earth.js';
+import {kernelHere} from './kernel-handle.js';
 import type {Position,CandidateCondition,NamedCandidate} from './types.js';
 
 /** Nearest-neighbour with distance, once.
@@ -63,12 +64,25 @@ export function nearestOf<T>(
   from:Position, candidates:readonly T[], positionOf:(candidate:T)=>Position|null|undefined,
   distance:(a:Position,b:Position)=>number=distanceKm,
 ):NearestMatch<T>|null{
-  let best:NearestMatch<T>|null=null;
-  for(const candidate of candidates){
-    const position=positionOf(candidate);
-    if(!position)continue;
-    const kilometres=distance(from,position);
-    if(!best||kilometres<best.kilometres)best={candidate,kilometres};
+  const placed:T[]=[],positions:Position[]=[];
+  // A position that is not a number is no position (Gemini's review of PR #44, 2026-12-11): it had been the nearest at NaN km.
+  for(const candidate of candidates){const position=positionOf(candidate);if(position&&Number.isFinite(position[0])&&Number.isFinite(position[1])){placed.push(candidate);positions.push(position);}}
+  if(!placed.length)return null;
+  if(distance!==distanceKm){
+    let best:NearestMatch<T>|null=null;
+    placed.forEach((candidate,i)=>{const kilometres=distance(from,positions[i]!);if(!best||kilometres<best.kilometres)best={candidate,kilometres};});
+    return best;
   }
-  return best;
+  // IN THE KERNEL (gis-kernel-7, 2026-12-11; kernel/src/nearest.rs): each candidate given a lower bound first, the geodesic
+  // solved only where the bound cannot rule it out. The same candidate and kilometres as the loop it replaced, ties to
+  // the first (tests/nearest-kernel.test.mjs); 5,000 points against 2,000 candidates in the time stated there.
+  const k=kernelHere(),m=placed.length;
+  if(!k.nearest_prepare(m))throw new Error(`${m.toLocaleString('en')} candidates are more than the kernel's memory holds.`);
+  const point=new Float64Array(k.memory.buffer,k.nearest_ptr(0),2);point[0]=from[0]!;point[1]=from[1]!;
+  const at=new Float64Array(k.memory.buffer,k.nearest_ptr(1),2*m);
+  positions.forEach((p,i)=>{at[2*i]=p[0]!;at[2*i+1]=p[1]!;});
+  k.nearest_run();
+  const answer=new Float64Array(k.memory.buffer,k.nearest_ptr(2),2);
+  // None, where the point itself is not a number.
+  return answer[0]!<0?null:{candidate:placed[answer[0]!]!,kilometres:answer[1]!};
 }

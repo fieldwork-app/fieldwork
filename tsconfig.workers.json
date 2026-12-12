@@ -5,6 +5,6 @@
     "types": [],
     "allowJs": false
   },
-  "include": ["src/sw.ts", "src/reasoning-worker.ts", "src/catchment-worker.ts", "src/street-engine-worker.ts", "src/osm-areas-worker.ts", "src/satellite-sample-worker.ts", "src/satellite-pixels.ts", "src/satellite-read.ts", "src/worker-types.ts", "src/netcdf-worker.ts", "src/sha256-worker.ts", "src/space-time-scan-worker.ts"],
+  "include": ["src/sw.ts", "src/reasoning-worker.ts", "src/catchment-worker.ts", "src/street-engine-worker.ts", "src/osm-areas-worker.ts", "src/satellite-sample-worker.ts", "src/satellite-pixels.ts", "src/satellite-read.ts", "src/worker-types.ts", "src/netcdf-worker.ts", "src/sha256-worker.ts", "src/space-time-scan-worker.ts", "src/vendor-modules.d.ts"],
   "exclude": []
 }

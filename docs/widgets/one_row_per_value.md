@@ -1,6 +1,6 @@
 # One row per value
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-11_
 
 ## What it does
 
@@ -45,6 +45,10 @@ one row.
   them.
 
 ## History
+
+### 2026-12-11 · The note reads as evidence (0.1.1)
+
+**Fixed:** the note on what each copy of a row carries is now evidence a reasoner can read.
 
 ### 2026-12-08 · Added (0.1.0)
 

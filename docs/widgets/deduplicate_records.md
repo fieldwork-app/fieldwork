@@ -1,6 +1,6 @@
 # Deduplicate records
 
-_Created 2026-10-21 · Updated 2026-12-08_
+_Created 2026-10-21 · Updated 2026-12-11_
 
 **A comparison.** It finds records that are the same thing entered more than once: rows of one table, such as the
 works a literature search returns, or points from two or more sources that are the same place. It merges the pairs
@@ -129,6 +129,10 @@ similarity. A figure that reports a deduplicated count can therefore say what pr
   only way to know is to look at the pairs it offers.
 
 ## History
+
+### 2026-12-11 · Pairs are found in the kernel (0.8.1)
+
+Pairs within the blocking distance are found by the kernel, about seven times faster for a few thousand records. The pairs and their distances are the same.
 
 ### 2026-12-08 · The run's tables and the review in the dialog (0.8.0)
 

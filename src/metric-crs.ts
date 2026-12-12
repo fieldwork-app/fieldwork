@@ -2,9 +2,9 @@ import type {Workflow,WorkflowNode} from './types.js';
 
 /** One projection per run, stated once and queryable.
  *
- *  Eight widgets compute in metres (nine until Reproject points retired into Table output, 0.169.0) and each carries its own `zone` and `hemisphere`:
- *  mean_center, summarize_combined_area, summarize_hull, snap_to_network,
- *  reachable_corridor, voronoi and isochrone. Projecting inside the operation is the
+ *  Six widgets compute in metres (nine until Reproject points retired into Table output, 0.169.0, and Reachable
+ *  corridor into Network isochrone, 0.227.0) and each carries its own `zone` and `hemisphere`:
+ *  mean_center, summarize_combined_area, summarize_hull, snap_to_network, voronoi and isochrone. Projecting inside the operation is the
  *  right design -- the choice is part of that computation's method and belongs in its receipt --
  *  but nothing required the choices to agree.
  *
@@ -27,7 +27,7 @@ import type {Workflow,WorkflowNode} from './types.js';
 
 /** Widgets that project to metres and declare which projection they used. */
 export const METRIC_NODE_TYPES=['mean_center','summarize_combined_area',
-  'summarize_hull','snap_to_network','reachable_corridor','voronoi','isochrone'] as const;
+  'summarize_hull','snap_to_network','voronoi','isochrone'] as const;
 
 export interface MetricChoice {zone:number; hemisphere:'north'|'south'}
 

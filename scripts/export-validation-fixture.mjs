@@ -6,7 +6,7 @@
 //        fixtureId: reproject-utm35s-001 | project-forward-utm30n-001 | clip-all-touched-001
 //                   | deduplicate-facilities-001
 //                   | measure-area-001 | mean-center-001
-//                   | reachability-soho-001 | corridor-soho-001
+//                   | reachability-soho-001
 //                   | relate-snow-001 | two-by-two-snow-002 | nssp-syndromes-001 | relate-spelling-sl-001 | boundary-repair-001 | group-snow-001 | group-shares-snow-001 | area-join-snow-001
 //                   | select-range-london-001
 //                   | regression-salmonella-001 | regression-nyc-001 (needs NYC_PKG)
@@ -18,6 +18,7 @@
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
+import {computationOf} from './computation-digest.mjs';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
 import {clipRaster,encodeRaster} from '../build/raster.js';
 import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
@@ -25,12 +26,10 @@ import {computeMeanCenter} from '../build/mean-center.js';
 import {snapToNetwork} from '../build/network-snap.js';
 import {reachableNodes} from '../build/reachable-nodes.js';
 import {johnSnowExample,snowCurveExample} from '../build/john-snow.js';
-import {travelTimeBand} from '../build/travel-time-band.js';
-import {reachableCorridor} from '../build/reachable-corridor.js';
 import {convexHull} from '../build/convex-hull.js';
 import {fillInteriorGaps} from '../build/fill-interior-gaps.js';
 import {combinedArea} from '../build/combined-area.js';
-import {voronoi,clipPolygons,summarizePolygons} from '../build/catchments.js';
+import {voronoi,clipPolygons,summarizePolygons,isochrone} from '../build/catchments.js';
 import {collectPolygonLayers} from '../build/polygon-layers.js';
 import {bufferPoint,BUFFER_POINT_STEPS} from '../build/buffer-point.js';
 import {aggregateHex} from '../build/geoprivacy.js';
@@ -130,26 +129,18 @@ const base=(id,nodeType,label,implementation)=>({
 });
 
 
-/** The Soho corridors the isochrone chain produces, per band, which is the layer the two
- *  summarising widgets below actually receive in the John Snow example. Corridors retain
- *  their interior holes, so this is the only layer in the project that exercises a hole. */
+/** The Soho corridors the isochrone produces, per band, unfilled: the layer the two summarising widgets below receive
+ *  in the John Snow example. Corridors retain their interior holes, so this is the only layer in the project that
+ *  exercises a hole. Drawn by Network isochrone since 2026-12-11, when Reachable corridor and Travel time band, which
+ *  drew it as separate steps, retired into it with the same corridor code (docs/audits/reachable-corridor-retired.md). */
 const sohoCorridors=minutesList=>{
   const example=johnSnowExample('snow-isochrone');
   const network=example.nodes.find(n=>n.type==='network_input').params.data;
   const pumps=example.nodes.find(n=>n.id==='pumps').params.data;
   const zone=30,hemisphere='north',speedMPerMin=75,bufferM=25,direction='outbound';
-  const snapped=snapToNetwork(pumps,network,{id:'snap',type:'snap_to_network',x:0,y:0,
-    params:{label:'Snap to street network',zone,hemisphere,maxSnapM:100}},'fixture','pumps');
-  const reached=reachableNodes(snapped.value,network,{id:'reach',type:'reachable_nodes',x:0,y:0,
-    params:{label:'Reachable junctions',minutes:Math.max(...minutesList),speedMPerMin,direction,
-      travelMode:'walking'}},'fixture','snap');
   return {zone,hemisphere,bufferM,speedMPerMin,direction,
-    layers:minutesList.map(minutes=>{
-      const banded=travelTimeBand(reached.value,{id:'band',type:'travel_time_band',x:0,y:0,
-        params:{label:`Within ${minutes} minutes`,minutes}},'fixture','reach');
-      return reachableCorridor(banded.value,network,{id:'corridor',type:'reachable_corridor',x:0,y:0,
-        params:{label:`Reachable corridor ${minutes} min`,bufferM,zone,hemisphere}},'fixture','band').value;
-    })};
+    layers:minutesList.map(minutes=>isochrone(pumps,network,{label:`Within ${minutes} minutes`,zone,hemisphere,minutes,
+      speedMPerMin,bufferM,maxSnapM:100,direction,fillHoles:false}))};
 };
 
 /** The John Snow Voronoi chain as the example runs it: nearest-pump cells, clipped to the
@@ -479,46 +470,8 @@ const builders={
       note:'Project the sites and the network nodes, find each site\u2019s nearest node, and compare the node chosen, the distance moved, and the returned position.'
     },files:{}};
   },
-  'band-soho-001'(){
-    // The five minute band taken from a fifteen minute traversal. Selecting the junctions whose
-    // remaining budget falls in a band is an exact threshold test, so what is really being
-    // checked is whether the widget computes the band budget from the speed the junctions
-    // carry -- it restates neither the speed nor the direction, which is the design claim.
-    const example=johnSnowExample('snow-isochrone');
-    const network=example.nodes.find(n=>n.type==='network_input').params.data;
-    const pumps=example.nodes.find(n=>n.id==='pumps').params.data;
-    const zone=30,hemisphere='north',speedMPerMin=75,minutes=5,traversalMinutes=15;
-    const snapped=snapToNetwork(pumps,network,{id:'snap',type:'snap_to_network',x:0,y:0,
-      params:{label:'Snap to street network',zone,hemisphere,maxSnapM:100}},'fixture','pumps');
-    const reached=reachableNodes(snapped.value,network,{id:'reach',type:'reachable_nodes',x:0,y:0,
-      params:{label:'Reachable junctions',minutes:traversalMinutes,speedMPerMin,direction:'outbound',
-        travelMode:'walking'}},'fixture','snap');
-    const banded=travelTimeBand(reached.value,{id:'band',type:'travel_time_band',x:0,y:0,
-      params:{label:`Within ${minutes} minutes`,minutes}},'fixture','reach');
-    const facts=banded.receipt.facts,number=name=>Number(new RegExp(`fw:${name} (-?[0-9.]+)`).exec(facts)[1]);
-    return {fixture:{
-      ...base('band-soho-001','travel_time_band','Travel time band','src/travel-time-band.ts#travelTimeBand'),
-      declaredParameters:{
-        bandMinutes:minutes,traversalMinutes,speedMPerMin,
-        rule:'The band budget is minutes x speed. A junction is in the band when the distance already travelled to it is at most that budget. Its remaining budget is recomputed against the band, not carried over from the traversal.',
-        inheritanceRule:'The speed and the direction are read from the junctions, not restated as parameters, so a band cannot disagree with the traversal that produced it.',
-        semantics:'A band is nested, not a ring: the five minute band contains everything within five minutes, including everything within two.'
-      },
-      input:{
-        junctions:reached.value.features.map(f=>({networkNodeId:f.properties.networkNodeId,
-          travelMetres:f.properties.travelMetres,remainingM:f.properties.remainingM,
-          assumedSpeedMetresPerMinute:f.properties.assumedSpeedMetresPerMinute??speedMPerMin,
-          travelDirection:f.properties.travelDirection}))},
-      output:{
-        inBand:banded.value.features.map(f=>({networkNodeId:f.properties.networkNodeId,
-          remainingM:f.properties.remainingM,bandMinutes:f.properties.bandMinutes})),
-        bandBudgetMetres:number('bandBudgetMetres'),
-        traversalBudgetMetres:number('traversalBudgetMetres'),
-        junctionsOffered:number('junctionsOffered'),
-        junctionsInBand:number('junctionsInBand')},
-      note:'Recompute the band budget from the speed the junctions carry, select the junctions within it, and compare the selection, each junction\u2019s recomputed remaining budget, and the counts.'
-    },files:{}};
-  },
+  // 'band-soho-001' exported Travel time band's fixture until it retired on 2026-12-11
+  // (docs/audits/reachable-corridor-retired.md). The lab's check stays as its record.
   'buffer-point-soho-001'(){
     // 32 segments per quadrant, because this widget's edge decides membership.
     //
@@ -758,53 +711,8 @@ const builders={
   },
   // 'extent-soho-001' exported the extent rule's fixture until it retired with extent-review on 2026-11-11
   // (docs/audits/old-naledi-audit.md). The lab's check stays as its record.
-  'corridor-soho-001'(){
-    // The five minute band's corridor. Edge geometry travels because the reference has to
-    // walk the same streets: a corridor cannot be recomputed from endpoints, since these
-    // streets curve and the buffer follows the curve.
-    const example=johnSnowExample('snow-isochrone');
-    const network=example.nodes.find(n=>n.type==='network_input').params.data;
-    const pumps=example.nodes.find(n=>n.id==='pumps').params.data;
-    const minutes=5,speedMPerMin=75,bufferM=25,direction='outbound';
-    const snapped=snapToNetwork(pumps,network,{id:'snap',type:'snap_to_network',x:0,y:0,
-      params:{label:'Snap to street network',zone:30,hemisphere:'north',maxSnapM:100}},'fixture','pumps');
-    const reached=reachableNodes(snapped.value,network,{id:'reach',type:'reachable_nodes',x:0,y:0,
-      params:{label:'Reachable junctions',minutes:15,speedMPerMin,direction,travelMode:'walking'}},'fixture','snap');
-    const banded=travelTimeBand(reached.value,{id:'band',type:'travel_time_band',x:0,y:0,
-      params:{label:`Within ${minutes} minutes`,minutes}},'fixture','reach');
-    const corridor=reachableCorridor(banded.value,network,{id:'corridor',type:'reachable_corridor',x:0,y:0,
-      params:{label:'Reachable corridor',bufferM,zone:30,hemisphere:'north'}},'fixture','band');
-    return {fixture:{
-      ...base('corridor-soho-001','reachable_corridor','Reachable corridor','src/reachable-corridor.ts#reachableCorridor'),
-      declaredParameters:{
-        bufferM,quadrantSegments:8,direction,metricCRS:'EPSG:32630',
-        truncationRule:'For each directed edge leaving a reached junction, take the first remainingM / lengthM of its length from that junction, dropping edges where nothing is left.',
-        bufferRule:'The walk off the street at the end of a route is charged, so the buffer at any point of the route is min(bufferM, the budget left at that point), falling to nothing where the budget runs out. bufferM is the furthest anyone is assumed to walk off a street, not a drawing width.',
-        firstLegRule:'The route begins with a straight line from the site to the junction it was snapped to, charged against the budget at the street speed and buffered on the same rule. It is part of the corridor.',
-        quantisation:'Fieldwork cuts the route into chunks -- one for the whole stretch with more than bufferM left, then every 12.5 m -- takes the budget left at each chunk\u2019s far end, and rounds the radius down into 6 steps of bufferM/6. That removes ground; buffering each chunk separately adds a little back, since the chunk\u2019s far end gets a round cap at the chunk\u2019s radius where the rule gives a smaller one. Neither is large and they do not cancel exactly.',
-        bufferProjection:'Turf/JSTS local azimuthal equidistant, 8 segments per quadrant',
-        method:corridor.receipt.method,
-        semantics:'A corridor is the ground a traveller can reach within the budget: along the streets, and then off the street by whatever the budget still allows up to bufferM. Interior holes are retained.'
-      },
-      input:{
-        network:{source:network.source,
-          nodes:network.nodes.map(n=>({id:n.id,coordinates:n.coordinates})),
-          edges:network.edges.map(e=>({from:e.from,to:e.to,lengthM:e.lengthM,
-            ...(e.geometry?{geometry:e.geometry}:{})}))},
-        reached:banded.value.features.map(f=>({networkNodeId:f.properties.networkNodeId,
-          travelMetres:f.properties.travelMetres,remainingM:f.properties.remainingM})),
-        // The first leg, so the reference can rebuild the whole route rather than only the
-        // streets: where the site stands, and how far it is from the junction it entered at.
-        origin:{coordinates:[banded.value.features[0].properties.originLongitude,
-          banded.value.features[0].properties.originLatitude],
-          snapDistanceM:banded.value.features[0].properties.originSnapDistanceM,
-          networkNodeId:snapped.value.features[0].properties.networkNodeId}
-      },
-      output:{corridor:corridor.value.features[0].geometry,
-        enteredSegmentCount:Number(/fw:enteredSegmentCount (\d+)/.exec(corridor.receipt.facts)[1]),
-        partialSegmentCount:Number(/fw:partialSegmentCount (\d+)/.exec(corridor.receipt.facts)[1])}
-    },files:{}};
-  },
+  // 'corridor-soho-001' exported Reachable corridor's fixture until it retired on 2026-12-11
+  // (docs/audits/reachable-corridor-retired.md). The lab's check stays as its record.
   'reachability-soho-001'(){
     // The Soho network the John Snow example ships, at its own parameters. The network
     // travels in the fixture because the reference has to traverse it: a reachable set
@@ -2804,6 +2712,18 @@ const builders={
  *  and stop there, so a builder returning a typed array or an integer-keyed object -- which the canonical form refuses --
  *  passed the gate and failed only when someone exported the fixture. */
 function seal(fixture,files){
+  // WHAT THE CHECK MEASURES, BY ITS SOURCE (0.227, item 1): every operation naming its implementation carries the digest
+  // of the files it names, so a parity entry can say whether the code it measured has changed since.
+  const stamp=value=>{
+    if(!value||typeof value!=='object')return;
+    if(Array.isArray(value)){if(value.length&&typeof value[0]!=='object')return;value.forEach(stamp);return;}
+    if(typeof value.implementation==='string'&&(value.widget||value.component)&&!value.computation){
+      const computation=computationOf(value.implementation);
+      if(computation?.sha256)value.computation=computation;
+    }
+    for(const inner of Object.values(value))stamp(inner);
+  };
+  stamp(fixture.operation);stamp(fixture.operations);stamp(fixture.cases);
   // Binary assets travel with their digest declared inside the fixture. A sidecar cannot be
   // read from the lab's browser kernel at all, which is the other half of the 2026-10-11
   // finding, so nothing beside the file is written any more.

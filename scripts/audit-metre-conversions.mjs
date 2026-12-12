@@ -20,15 +20,20 @@
  * it is the same approximation run backwards. `distanceKm` is a haversine on a mean sphere and
  * four widgets rest on it.
  *
+ * THE CONVERSION COLUMN SAYS WHAT EACH SITE DOES NOW (2026-12-11). gis-kernel-6 (2026-12-02) moved every site to src/earth.ts,
+ * WGS84; the column still named the Turf buffers, the 111,195 m degree and the mean sphere it replaced.
+ *
  * Usage: node scripts/audit-metre-conversions.mjs [--json]
  */
 import {circleAround,dimensionedBox} from '../build/area-buffer.js';
 import {bufferPoint} from '../build/buffer-point.js';
 import {moveDonut} from '../build/geoprivacy.js';
-import {sampleLocations} from '../build/old-naledi.js';
+import {gridPoints} from '../build/point-grid.js';
 import {osmQuery} from '../build/street-network.js';
 import {calculateArea} from '../build/area-computation.js';
 import {distanceKm} from '../build/core.js';
+import {bufferGeometry} from '../build/geodesic-buffer.js';
+import {destination} from '../build/earth.js';
 
 /** Vincenty inverse on WGS84: the reference, accurate to a millimetre over these distances. */
 function geodesic([lon1,lat1],[lon2,lat2]){
@@ -61,7 +66,7 @@ function geodesic([lon1,lat1],[lon2,lat2]){
 const places=[
   {name:'equator, 0°N',      centre:[10,0]},
   {name:'Manila, 14.6°N',    centre:[120.98,14.6]},
-  {name:'Old Naledi, 26.2°S',centre:[27.9,-26.2]},
+  {name:'Soweto, 26.2°S',    centre:[27.9,-26.2]},
   {name:'Soho, 51.5°N',      centre:[-0.1379,51.5]},
 ];
 
@@ -80,18 +85,25 @@ const spread=pairs=>{
 const ringOf=geometry=>geometry.type==='Polygon'?geometry.coordinates[0]:geometry.coordinates[0][0];
 
 const sites=[
-  {widget:'buffer_point',where:'src/buffer-point.ts',how:'Turf buffer, 32 steps/quadrant',
+  {widget:'buffer_point',where:'src/buffer-point.ts',how:'geodesic circle, WGS84',
    measure(centre){
      const points={type:'FeatureCollection',features:[{type:'Feature',id:'p',properties:{name:'p'},geometry:{type:'Point',coordinates:centre}}]};
      const value=bufferPoint(points,{id:'b',type:'buffer_point',x:0,y:0,params:{label:'b',pointId:'p',distanceM:500}},'audit').value;
      return ringOf(value.boundary).slice(0,-1).map(v=>[500,geodesic(centre,v)]);
    }},
-  {widget:'area (circle)',where:'src/area-buffer.ts#circleAround',how:'Turf buffer, 32 steps/quadrant',
+  // A LINE'S BUFFER (earth-8, 2026-12-11; Gemini's review of PR #44): a line 1 m long, widened by 500 m, each vertex of the
+  // result measured back to the nearer end, which is within 1 m of the nearest point of the line.
+  {widget:'line or area buffer',where:'src/geodesic-buffer.ts#bufferGeometry',how:'azimuthal equidistant on WGS84, JSTS',
+   measure(centre){
+     const end=destination(centre,90,1),ring=ringOf(bufferGeometry({type:'LineString',coordinates:[centre,end]},500));
+     return ring.slice(0,-1).map(v=>[500,Math.min(geodesic(centre,v),geodesic(end,v))]);
+   }},
+  {widget:'area (circle)',where:'src/area-buffer.ts#circleAround',how:'geodesic circle, WGS84',
    measure(centre){
      const ring=circleAround(centre,500).coordinates[0];
      return ring.slice(0,-1).map(v=>[500,geodesic(centre,v)]);
    }},
-  {widget:'donut_geomask',where:'src/geoprivacy.ts#moveDonut',how:'great circle, mean radius 6371008.8 m',
+  {widget:'donut_geomask',where:'src/geoprivacy.ts#moveDonut',how:'geodesic destination, WGS84',
    measure(centre){
      const features=[...Array(60)].map((_,i)=>({type:'Feature',id:`p${i}`,properties:{name:`p${i}`},
        geometry:{type:'Point',coordinates:centre}}));
@@ -100,11 +112,12 @@ const sites=[
      const moved=moveDonut({type:'FeatureCollection',features},{label:'d',innerM:99.995,outerM:100.005,seed:7});
      return moved.features.map(f=>[100,geodesic(centre,f.geometry.coordinates)]);
    }},
-  {widget:'samples',where:'src/old-naledi.ts#sampleLocations',how:'flat 111195 m per degree',
+  // POINT GRID, where the retired Old Naledi samples were (earth-9, 2026-12-11): the same job, a grid at a spacing in metres.
+  {widget:'point_grid',where:'src/point-grid.ts#gridPoints',how:'WGS84 metres per degree',
    measure(centre){
      const d=0.02,box={type:'Polygon',coordinates:[[[centre[0]-d,centre[1]-d],[centre[0]+d,centre[1]-d],
        [centre[0]+d,centre[1]+d],[centre[0]-d,centre[1]+d],[centre[0]-d,centre[1]-d]]]};
-     const points=sampleLocations(box,500).map(p=>p.coordinates||p.geometry?.coordinates||p);
+     const points=gridPoints(box,500).map(p=>p.coordinates);
      if(points.length<4)return [[500,500]];
      // Adjacent points on the same row, and the same column: the requested spacing is 500 m.
      const byRow=new Map();
@@ -116,7 +129,7 @@ const sites=[
      if(rows.length>1)pairs.push([500,geodesic([centre[0],rows[0]],[centre[0],rows[1]])]);
      return pairs.length?pairs:[[500,500]];
    }},
-  {widget:'network_input',where:'src/street-network.ts#osmQuery',how:'flat 111195 m per degree',
+  {widget:'network_input',where:'src/street-network.ts#osmQuery',how:'WGS84 metres per degree',
    measure(centre){
      const d=0.01,box={type:'Polygon',coordinates:[[[centre[0]-d,centre[1]-d],[centre[0]+d,centre[1]-d],
        [centre[0]+d,centre[1]+d],[centre[0]-d,centre[1]+d],[centre[0]-d,centre[1]-d]]]};
@@ -125,7 +138,7 @@ const sites=[
      return [[500,geodesic([centre[0],centre[1]+d],[centre[0],north])],
              [500,geodesic([centre[0]+d,centre[1]],[east,centre[1]])]];
    }},
-  {widget:'area (box dimensions)',where:'src/area-buffer.ts#dimensionedBox',how:'flat 111195 m per degree',
+  {widget:'area (box dimensions)',where:'src/area-buffer.ts#dimensionedBox',how:'WGS84 metres per degree',
    measure(centre){
      const box=dimensionedBox(centre,1000,1000);
      const ring=box.coordinates[0];
@@ -134,7 +147,7 @@ const sites=[
      return [[1000,geodesic([west,centre[1]],[east,centre[1]])],
              [1000,geodesic([centre[0],south],[centre[0],north])]];
    }},
-  {widget:'measure_area',where:'src/area-computation.ts',how:'Turf spherical area, mean radius',
+  {widget:'measure_area',where:'src/area-computation.ts',how:'ellipsoidal area, WGS84',
    measure(centre){
      // A 1 km box by dimension, whose true area is measured from its own geodesic sides.
      const box=dimensionedBox(centre,1000,1000);
@@ -150,8 +163,8 @@ const sites=[
 
 /** Measuring a distance between two positions: the inverse conversion, angles into metres. */
 const measurers=[
-  {widget:'nearest, access, facilities, slr_site_assignment',where:'src/core.ts#distanceKm',
-   how:'haversine, mean radius 6371008.8 m',
+  {widget:'measure_distance, deduplicate_records',where:'src/nearest-neighbour.ts#distanceKm',
+   how:'geodesic, WGS84',
    measure(centre){
      // 1 km due north and due east of the centre, by geodesic construction, then measured back.
      const pairs=[];
@@ -206,7 +219,7 @@ if(process.argv.includes('--json')){
   console.log('\nAnd the inverse: measuring a distance between two positions, angles into metres.\n');
   console.log(pad('widget',24)+pad('conversion',38)+places.map(p=>p.name.padStart(20)).join(''));
   for(const row of measured)
-    console.log(pad(row.widget.length>23?'nearest, access, +2':row.widget,24)+pad(row.how,38)
+    console.log(pad(row.widget.length>23?row.widget.slice(0,22)+'…':row.widget,24)+pad(row.how,38)
       +places.map(p=>{const v=row.perPlace[p.name];
         return (v===null?'refused'
           :Math.abs(v.high-v.low)<5e-6?(v.high*100).toFixed(3)+'%'

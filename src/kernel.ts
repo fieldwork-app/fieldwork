@@ -96,6 +96,11 @@ export interface Kernel {
   // 2 inside, 3 not a location). relation_run returns 0 where a ring is not closed.
   relation_prepare(polygons:number,rings:number,vertices:number,points:number):number; relation_ptr(which:number):number;
   relation_run(points:number):number;
+  // Whether an outline can be measured by adding its parts (kernel/src/overlap.rs, 2026-12-11; gis-kernel-5): coordinates
+  // f64 at overlap_ptr(0), each part's first ring u32 at 1, each ring's first vertex u32 at 2. overlap_run returns 0
+  // measurable, 1 a ring crosses itself, 2 runs back along itself, 3 a hole outside its part, 4 two holes sharing
+  // ground, 5 two parts sharing ground, -1 a ring of fewer than two vertices.
+  overlap_prepare(polygons:number,rings:number,vertices:number):number; overlap_ptr(which:number):number; overlap_run():number;
   // Which cells an area holds, centre inside or on it (kernel/src/cells.rs, 2026-12-02): edges in cells at cells_ptr(0);
   // cells_runs gives each row's count of runs at cells_ptr(1) and the runs [first, last] at cells_ptr(2), or -1.
   cells_prepare(edges:number):number; cells_ptr(which:number):number; cells_runs(first:number,rows:number):number;
@@ -120,12 +125,31 @@ export interface Kernel {
   detect_farrington(periodsPerYear:number,years:number,window:number,alpha:number,seasonalPeriods:number,recentLeftOut:number,
     nbPlugin:number,fewestCases:number,fewestPeriods:number,reweightAbove:number,trendP:number):number;
   density_prepare(points:number,width:number,height:number):number; density_ptr(which:number):number; density_run(bandwidth:number):number;
+  // The convex hull (kernel/src/hull.rs): points (x, y) at hull_ptr(0), sorted in place; the closed ring at hull_ptr(1);
+  // hull_run returns its positions, 0 for none.
+  hull_prepare(points:number):number; hull_ptr(which:number):number; hull_run():number;
+  // The union of many polygons (kernel/src/union.rs, i_overlay 9.3.0): rings' point counts at union_ptr(0), their kinds
+  // (0 a polygon's outer ring, 1 a hole in the last; 2 and 3 the same in a second set) at union_ptr(1), the points (x, y) at union_ptr(2). union_run
+  // returns the rings out, 0xffffffff where memory could not be had; union_result() is where they are, in that layout
+  // after two counts (rings, points).
+  union_prepare(rings:number,points:number):number; union_ptr(which:number):number; union_run():number; union_result():number;
+  // Where kinds 0 and 1 and kinds 2 and 3 both cover; the result where union_run's is.
+  intersect_run():number;
+  // The donut geomask's move (kernel/src/donut.rs): longitude and latitude at donut_ptr(), overwritten where each is moved.
+  donut_prepare(points:number):number; donut_ptr():number; donut_run(innerM:number,outerM:number,seed:number):void;
+  // The nearest candidate (kernel/src/nearest.rs, gis-kernel-7): the point at nearest_ptr(0), candidates (lon, lat) at (1);
+  // nearest_run writes the candidate's index and its kilometres at (2) and returns the geodesics solved.
+  nearest_prepare(candidates:number):number; nearest_ptr(which:number):number; nearest_run():number;
+  // Pairs within a distance: points (lon, lat) at pairs_ptr(0), each one's group at (1); pairs_candidates bounds how many
+  // can be, pairs_room makes room for them, pairs_within writes (i, j, metres) at (2) and returns how many.
+  pairs_prepare(points:number):number; pairs_ptr(which:number):number; pairs_candidates(metres:number):number;
+  pairs_room(pairs:number):number; pairs_within(metres:number):number;
   // Pooling proportions across studies (kernel/src/pool.rs, experiment 245): events then totals at pool_ptr(0); four numbers a
   // study, then twelve of the pooled result, at pool_ptr(1). pool_run returns the studies pooled or a negative code.
   pool_prepare(studies:number):number; pool_ptr(which:number):number;
   pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
   // Moran's I and local Moran over areas (kernel/src/moran.rs, experiment 247): values (0), populations (1), where each
-  // area's neighbours start (2) and the neighbours (3), as f64; six figures of the layer then four an area at (4).
+  // area's neighbours start (2) and the neighbours (3), as f64; eight figures of the layer then four an area at (4).
   // moran_run returns the areas or a negative code.
   moran_prepare(areas:number,links:number):number; moran_ptr(which:number):number;
   moran_run(rate:number,shuffles:number,seed:number):number;

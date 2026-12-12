@@ -1,0 +1,94 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:network_input",
+ "nodeType": "network_input",
+ "version": "0.18.3",
+ "title": "Street network",
+ "released": "2026-12-11",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['network_input']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "lines",
+    "type": "lines"
+   }
+  ],
+  "output": "network",
+  "optionalInputs": [
+   "area"
+  ],
+  "note": "Area is acquisition context for OSM; file inputs do not require it."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:NetworkInput",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "GeoSPARQL geometry, PROV activity and QUDT buffer units. The mode the graph was filtered for is asserted as fw:travelMode on the network entity -- the term reachability already uses for the mode it assumes -- from src/catchments.ts, so it is declared on the release whose definition is that module rather than here. Configuration SHACL is future work.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/catchments.ts",
+   "src/core.ts",
+   "src/payload-store.ts",
+   "src/street-network.ts",
+   "src/network-input-ui.ts",
+   "src/overture-stac.ts",
+   "src/overture-network.ts",
+   "src/road-detections.ts",
+   "src/network-measures.ts",
+   "src/street-engine.ts",
+   "src/network-tiles.ts",
+   "src/spatial-predicates.ts",
+   "src/network-from-lines.ts",
+   "src/geodesic-buffer.ts",
+   "kernel/src/union.rs",
+   "src/polygon-union.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "An area’s overlapping parts are unioned in the kernel (i_overlay 9.3.0), where polyclip-ts did it, before the streets inside it are kept."
+  },
+  {
+   "kind": "fixed",
+   "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+  },
+  {
+   "kind": "fixed",
+   "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "0.18.1 (2026-12-11): the practitioner decided the largest part is the one with the most junctions. kernel/src/street_parts.rs's test the_largest_part_is_the_one_with_most_junctions_and_its_length_is_that_parts failed first (100 m reported for the 3 m part); tests/a-street-network-states-its-measures.test.mjs and the kernel's 400 random networks in tests/street-parts-kernel.test.mjs now hold the junctions rule. NOT established: agreement with OSMnx itself; no lab check covers a street network's measures (searched 2026-12-11). Earlier: Acquisition only; the graph it produces is checked where it is used. The pacing follows the service's own /api/status rather than a client-side guess, measured against OSMnx's behaviour on 2026-10-19. 0.14.0: tests/network-mode, travel-mode-default, street-engine, catchments, payload-store-fallback, large-network-storage, large-project-package and encrypted-project-roundtrip through Configure… and Apply; Chromium, 2026-11-23. 0.15.1: tests/osm-areas.test.mjs failed first (parser-5); the extract tests; 2026-12-04. 0.16.0: tests/overture-roads-as-a-network, road-detections-as-a-network and overture-files-from-the-catalogue (Node), network-from-overture-and-detections (Chromium); read live over Bunia, Goma and Djugu against a Geofabrik extract, docs/audits/overture-maps-themes.md; 2026-12-04. Walking: tests/walking-is-osmnx-walk-every-way-in.test.mjs; measures: tests/a-street-network-states-its-measures.test.mjs; 2026-12-04.\n\nACROSS A BORDER (2026-12-04). tests/two-extracts-join-at-the-border.test.mjs and tests/an-extract-is-clipped-to-every-part.test.mjs; Juba to Bunia read from two Geofabrik extracts in Chromium. NOT established: WebKit, which CI runs; more than two extracts. 0.17.0: tests/extract-read-in-pieces.browser.mjs failed first, against main (the file was loaded whole, and a failure did not name it); tests/extract-read-in-pieces.test.mjs shows the engine builds the same network from the part as from the whole file, walking and driving; Rwanda's 68 MB extract gives the same nodes and edges either way; tests/extract-built-in-parts.test.mjs shows the parts joined equal the whole box built with every node kept and joined; tests/engine-build.test.mjs failed first on the detached memory; Chromium, 2026-12-05. Saving: tests/network-saved-to-this-device.test.mjs (3) and tests/network-saved-to-this-device.browser.mjs (saved, read back into another step with its sources); Chromium, 2026-12-05. 0.18.0: tests/an-extract-keeps-its-margin.test.mjs (4), the read with the outline itself reproducing the cut road; Uganda's extract (Geofabrik, 2026-12-05) rebuilt in the experiment 243 letter trial; Chromium, 2026-12-06. The line layer: tests/a-network-from-lines.test.mjs (4), failed first on a stub, and tests/a-network-from-lines.browser.mjs; Chromium, 2026-12-06. 0.18.2 (earth-8, 2026-12-11): tests/an-extract-keeps-its-margin.test.mjs passes unchanged with the widening on the ellipsoid. Not browser tested for this change."
+ }
+}

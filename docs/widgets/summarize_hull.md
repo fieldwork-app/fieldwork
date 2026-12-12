@@ -1,6 +1,6 @@
 # Observed extent (convex hull)
 
-_Created 2026-10-14 · Updated 2026-11-28_
+_Created 2026-10-14 · Updated 2026-12-11_
 
 **A process widget.** It takes points and gives back one polygon: the smallest convex outline
 that contains them, with the area it encloses.
@@ -57,6 +57,10 @@ The lab's [hull notebook](https://digital-twin-ph.github.io/validation-lab/lab/i
 recomputes the outline and the area with Shapely and compares them to this widget's.
 
 ## History
+
+### 2026-12-11 · The hull is found in the kernel (0.5.1)
+
+The hull is found by the kernel, several times faster for large layers: a million points in under a tenth of a second. The outline is the same.
 
 ### 2026-11-28 · The Preview draws the outline (0.5.0)
 

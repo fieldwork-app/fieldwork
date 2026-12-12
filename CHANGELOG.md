@@ -3,7 +3,78 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.226.0 — In development
+## 0.227.0 — In development
+
+- **An independent check stands until the code it measured changes.** A widget's check in the Validation Lab was
+  marked as covering an earlier release whenever any later release came out, even one that only reworded the
+  Inspector; 44 checks read as behind. A check now records a digest of the files that compute what it compared, and
+  it stays current while those files are unchanged, at any version; when they change, the Inspector says "earlier
+  release" as before. Checks run before this keep reading by version until each is run again.
+- **A release says what kind of change it made,** from a defined list: initial, added, changed, fixed, removed,
+  retired. The release files had used fifteen words with no definition; semantic version levels (patch, minor,
+  major) are no longer used as kinds. Releases already published keep their words, read through a list of what each
+  meant.
+- **Evidence that was missing or misnamed, from the audit of audits.**
+  - Apply ruleset: rules evaluated directly are written into the evidence, as written, with their settings
+    (Apply ruleset 0.22.3).
+  - Total within groups: the note that empty cells were left out of a total reaches the evidence, not only the
+    write-up (0.12.2). That evidence, and One row per value's (0.1.1), no longer begins with the word "undefined".
+  - Snap to network: points moved to junctions are marked as moved, not as the input points (0.3.1); Measure distance
+    (0.12.1) and Chart (0.32.1) name them *locations moved to the network*.
+- **Regression gives no number for a separated term.** A category with no cases, no controls or no events is said to
+  be separated. It had been given the ratio wherever the fit stopped: Salmonella's 80+ age group against the panel
+  controls read 1.27e8. The exposure's estimate is unchanged (Regression 0.11.1).
+- **Measure area checks an outline twice as fast.** Whether an outline can be measured by adding its parts is checked
+  in the kernel: the world's 233 countries in 2.52 s, from 5.13 s; Canada in 754 ms, from 1,261 ms. The answers are
+  the same (Measure area 0.4.2).
+- **Farrington's model and Regression share one fit.** Detect unusual counts fitted Farrington's model with a copy of
+  its own; it now uses Regression's. Its figures move by at most 1e-12 relative and its alarms are the same. Over twenty
+  years, Noufaily's settings run in 158 ms, from 197; the defaults in 16.6 ms, from 13.5 (Detect unusual counts 0.4.4).
+- **Buffers of lines and areas are drawn on the ellipsoid.** Geometry buffer, Network isochrone's network
+  buffer, the margin a street extract is read with and the margin for candidate countries widened
+  a line or area on a sphere; they now use the WGS84 ellipsoid, as a point's circle already did. At 60° north a line's
+  buffer was up to 0.36% off the distance asked; it is now within 0.05%. It is not faster: a river buffered by 1 km
+  takes 176 ms as before, a street network by 50 m 169 ms against 147 (Geometry buffer 0.8.1, Network isochrone 0.10.1,
+  Street network 0.18.2, Study area 0.17.2).
+- **Convex hull and Move points in a donut run in the kernel.** A hull of a million points takes 80 ms, from 602; a
+  hundred thousand points are moved in 58.5 ms, from 65.0. Both give the same answers to the bit (Convex hull 0.5.1,
+  Move points in a donut 0.6.1). Bilinear sampling was ported too and left out: copying the grid into the kernel made
+  it slower for the few thousand points Sample raster reads. Move points in a donut's receipt no longer says the
+  points were moved on a sphere: they have been moved on the WGS84 ellipsoid since 2026-12-02.
+- **Reachable corridor and Travel time band retired.** Network isochrone draws the same strip along the streets, with
+  the same code, and several time bands at once; the two steps were parts of it, run only through micro-workflows,
+  which retired in November. No workflow used either. A saved workflow holding one refuses to open, naming it
+  (Reachable corridor 1.0.0, Travel time band 1.0.0; docs/audits/reachable-corridor-retired.md).
+- **The nearest candidate and nearby pairs are found in the kernel.** Measure distance finds the nearest of 2,000
+  candidates for 5,000 points in 660 ms, from 8,542; Deduplicate records finds the pairs within its blocking distance
+  among 4,000 records in 469 ms, from 3,445. A pair is given a lower bound first and its geodesic solved only where the
+  bound cannot rule it out. The answers are the same (Measure distance 0.12.2, Deduplicate records 0.8.1).
+- **Polygons are combined and clipped in the kernel.** Union and intersection had been polyclip-ts, joining parts two
+  at a time; they are now one call to the kernel, which takes every part at once (i_overlay 9.3.0).
+  - The Snow example's isochrone, four bands, takes 454 ms, from 3,400 (Isochrone 0.10.2), with the same areas.
+  - Buffer point combines 100 overlapping circles, where polyclip-ts failed with "Unable to complete output ring"
+    (0.8.2).
+  - Combined area, Clip polygons, Polygon layer's merges and cuts, Study area's countries and Street network's area
+    use the same two operations (0.2.1, 0.7.1, 0.9.1, 0.17.3, 0.18.3).
+  - The kernel grows from 231 KB to 407 KB.
+  - From the review of this batch: a polygon with a coordinate that is not a number is refused by name, where it stopped
+    the kernel; a buffer that leaves nothing gives no shape; a line or area across 180° is buffered about its own
+    middle, where it had been buffered about the far side of the Earth; a candidate whose position is not a number is
+    never the nearest (Measure distance 0.12.2).
+- **Street networks no longer stop WebKit drawing.** An interactive map drew a network as one canvas path; zoomed out,
+  most segments are a single pixel, which WebKit turns into a move that costs time in proportion to the path so far,
+  and a story map's 174,907 took 7 seconds before the next frame. They are drawn 500 to a stroke, in 34 ms, and look the same (Map 0.63.1).
+- **Fixes from the review of 0.226.**
+  - Tabular data: choosing several PSMSL files that cannot be read together leaves the table already read as it was;
+    a table whose rows are not kept names the file to choose again in the Inspector, not only when run; an empty
+    station file is not a station (0.29.2).
+  - Spatial autocorrelation: no z or p by formula from a variance that is zero, and the reason said is the variance,
+    not the number of areas (0.4.1). Its p by formula, and Regression's Wald p, are never above one (Regression 0.11.2).
+  - The interface says "step" in the six places it still said "node" for a placed widget, among them the canvas's two
+    hints; the check that finds them now reads strings as JavaScript does, where a backtick inside a regular expression
+    had hidden thousands of lines from it.
+
+## 0.226.0
 
 - **A street network's largest part is the one with the most junctions.** The share of the street length in the
   largest connected part, in Street network's Inspector, is now the share of the part with the most junctions, as
@@ -25,7 +96,7 @@ shown in a local build is not a claim that it has been published.
   and each area's p is unchanged. Agrees with esda's `z_rand` and `p_rand` (Spatial autocorrelation 0.4.0).
 - **Lab checks recorded.** Query tables with SQL is checked against DuckDB (lab check 67): eight queries agree, 32 of 32
   figures, and four where the two engines are known to differ are recorded as findings. Spatial autocorrelation's check
-  against PySAL is run again for 0.4.0. Its name, Query tables with SQL, is accepted.
+  against PySAL is run again for 0.4.0. The name Query tables with SQL is accepted.
 - **Sixteen early release files no longer name another product.** Two-by-two 0.1.0 to 0.7.0, Deduplicate records
   0.1.0 to 0.3.0, Rate ratio 0.2.0 and 0.3.0, and the first releases of Relate, Total within groups and Derive value
   are reworded and their digests re-stamped; nothing about the widgets changed. A release on main is still never edited

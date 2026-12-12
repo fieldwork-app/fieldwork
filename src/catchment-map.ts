@@ -37,6 +37,9 @@ import {TurnedImage} from './turned-image.js';
 import {generationColours} from './presentation.js';
 import {TILE_CREDIT,tilesOnDevice,unpackTile,type TileExtractSpec} from './tile-extract.js';
 export const INTERACTIVE_SEGMENT_LIMIT=200_000;
+/** The street segments one canvas stroke carries: a batch, not a limit, every segment is drawn. Measured in WebKit, 2026-12-11,
+ *  with a story map's 174,907: 7,144 ms in one stroke, 750 in strokes of 20,000, 100 of 2,000, 34 of 500 and of 100. */
+const STREETS_PER_STROKE=500;
 import type {Polygons} from './catchments.js';
 import type {PointCollection,Escape,Position} from './types.js';
 
@@ -468,7 +471,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(!hiddenPort('polygons'))themed.addTo(map);
     place('polygons',esc(p.layerName||'Shaded by value'),themed);
   }
-  // The streets, as ONE multi-polyline on a canvas renderer rather than a layer per segment.
+  // The streets, on a canvas renderer in strokes of 500 segments rather than a layer per segment.
   // A town-sized graph is tens of thousands of segments -- Bunia is an estimated 94,000 directed
   // ones -- and a Leaflet layer each would not draw. Each undirected segment arrives twice, once
   // per direction, so only one of the pair is drawn.
@@ -497,8 +500,26 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(lines.length){
       // FAINT UNDER ROUTES (0.215): the practitioner asked for routes "superimposed as thick lines over thin faint street
       // networks", so where a line layer is routes the streets step back.
-      const underRoutes=(layers.lines??[]).some(l=>l.routes);
-      const streets=L.polyline(lines,{color:'#55706a',weight:1,opacity:underRoutes?.35:.9,interactive:false,renderer:canvasRenderer()});
+      const underRoutes=(layers.lines??[]).some(l=>l.routes),opacity=underRoutes?.35:.9;
+      let streets:L.Layer;
+      if(options.svgOnly)streets=L.polyline(lines,{color:'#55706a',weight:1,opacity,interactive:false});
+      else{
+        // IN STROKES OF AT MOST 500 SEGMENTS (0.227). One canvas path of 174,907 segments, a story map's streets, drew no
+        // frame in WebKit for 7 seconds and more. Leaflet rounds points to the pixel, so zoomed out most segments begin and
+        // end on one pixel; WebKit drops a lineTo to the point the path is at, leaving a lone moveTo; and in its GPU process
+        // CoreGraphics takes time in proportion to the path so far for a moveTo after a moveTo once the path holds a line
+        // (sampled: CG::Path::move_to_point under PathCG::create). Measured: 40,000 such moves took 916 ms, 20,000 took
+        // 238. In strokes of 500 every path stays short: all of them in 34 ms, as Chromium draws the one path
+        // (tests/street-network-strokes.browser.mjs). The strokes are opaque, in a pane of their own inside the
+        // overlay pane, which carries the opacity: where two strokes cross they are not darker, as in one path. The pane
+        // takes its place among the overlay pane's layers, over the areas drawn before it and under the lines after it.
+        const pane=map.getPane('streets')??map.createPane('streets',map.getPane('overlayPane'));
+        pane.style.zIndex='auto';pane.style.opacity=String(opacity);
+        const renderer=L.canvas({pane:'streets'}),parts:L.Polyline[]=[];
+        for(let i=0;i<lines.length;i+=STREETS_PER_STROKE)
+          parts.push(L.polyline(lines.slice(i,i+STREETS_PER_STROKE),{color:'#55706a',weight:1,opacity:1,interactive:false,renderer,pane:'streets'}));
+        streets=L.featureGroup(parts);
+      }
       streets.addTo(map);all.addLayer(streets);
       // Named for what it is, so a sampled picture is never read as the whole network.
       overlays[step>1

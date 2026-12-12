@@ -1,6 +1,6 @@
 # Clip polygons
 
-_Created 2026-11-20 · Updated 2026-11-27_
+_Created 2026-11-20 · Updated 2026-12-11_
 
 **Polygons cut to the study area.** Catchments or districts that spill past the reporting area, kept only where
 they fall inside it.
@@ -39,6 +39,13 @@ three made-up units, one inside, one across the edge and one outside, step by st
 The John Snow examples clip their pump catchments to the illustrative Soho reporting rectangle.
 
 ## History
+
+### 2026-12-11 · Clipped in the kernel (0.7.1)
+
+**Changed:** each polygon is met with the boundary in the kernel, where polyclip-ts did it.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
 
 ### 2026-11-27 · The Preview tells bands apart (0.7.0)
 

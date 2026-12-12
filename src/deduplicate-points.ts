@@ -1,6 +1,6 @@
 import type {PointCollection,PointFeature,PointLayer,Position,WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
-import {distanceKm} from './nearest-neighbour.js';
+import {kernelHere} from './kernel-handle.js';
 import {dedupPointSettings} from './unread-settings.js';
 
 /** Deciding that two records are one facility.
@@ -112,7 +112,6 @@ export function jaroWinkler(a:string,b:string):number{
   return jaro+prefix*0.1*(1-jaro);
 }
 
-const METRES_PER_KM=1000;
 /** Stable across runs and across edits to unrelated records: a pair is named by its two records. */
 export const candidateKey=(a:{sourceNodeId:string;id:string},b:{sourceNodeId:string;id:string})=>
   [`${a.sourceNodeId}:${a.id}`,`${b.sourceNodeId}:${b.id}`].sort().join('|');
@@ -138,6 +137,24 @@ export interface DeduplicateResult {
   inputCount:number;
 }
 
+/** Every pair i < j in different groups within `metres` along the geodesic, in that order, and how many pairs in
+ *  different groups lay beyond it. */
+function pairsWithin(points:Position[],groups:string[],metres:number):{pairs:[number,number,number][];blocked:number}{
+  const k=kernelHere(),n=points.length;
+  if(!k.pairs_prepare(n))throw new Error(`${n.toLocaleString('en')} records are more than the kernel's memory holds.`);
+  const at=new Float64Array(k.memory.buffer,k.pairs_ptr(0),2*n),ids=new Map<string,number>();
+  points.forEach((p,i)=>{at[2*i]=p[0]!;at[2*i+1]=p[1]!;});
+  const group=new Float64Array(k.memory.buffer,k.pairs_ptr(1),n);
+  groups.forEach((g,i)=>{if(!ids.has(g))ids.set(g,ids.size);group[i]=ids.get(g)!;});
+  const room=k.pairs_candidates(metres);
+  if(!k.pairs_room(room))throw new Error(`${room.toLocaleString('en')} pairs are more than the kernel's memory holds.`);
+  const found=k.pairs_within(metres),out=new Float64Array(k.memory.buffer,k.pairs_ptr(2),3*found);
+  const pairs=Array.from({length:found},(_,q)=>[out[3*q]!,out[3*q+1]!,out[3*q+2]!] as [number,number,number]);
+  const sizes=[...groups.reduce((m,g)=>m.set(g,(m.get(g)??0)+1),new Map<string,number>()).values()];
+  const across=(n*(n-1)-sizes.reduce((t,c)=>t+c*(c-1),0))/2;
+  return {pairs,blocked:across-found};
+}
+
 export function deduplicatePoints(layers:PointLayer[],params:DeduplicateParams,decisions:PairDecision[]=[]):DeduplicateResult{
   const records=layers.flatMap(layer=>layer.features.map(feature=>({
     sourceNodeId:layer.sourceNodeId,sourceLabel:layer.label||layer.sourceNodeId,feature,
@@ -148,13 +165,15 @@ export function deduplicatePoints(layers:PointLayer[],params:DeduplicateParams,d
   const byKey=new Map(decisions.map(d=>[d.key,d]));
   const candidates:Candidate[]=[];
   let compared=0,blocked=0;
-  for(let i=0;i<placed.length;i++)for(let j=i+1;j<placed.length;j++){
-    const a=placed[i],b=placed[j];
-    // CROSS-SOURCE ONLY, which is `RECORDLINK`'s rule and this one's limit: a layer's duplicates
-    // of itself are not looked for, and the receipt says so rather than leaving it to be assumed.
-    if(a.sourceNodeId===b.sourceNodeId)continue;
-    const metres=distanceKm(a.coordinates as Position,b.coordinates as Position)*METRES_PER_KM;
-    if(metres>params.blockDistanceM){blocked++;continue;}
+  // CROSS-SOURCE ONLY, which is `RECORDLINK`'s rule and this one's limit: a layer's duplicates
+  // of itself are not looked for, and the receipt says so rather than leaving it to be assumed.
+  // THE PAIRS WITHIN THE BLOCKING DISTANCE come from the kernel (gis-kernel-7, 2026-12-11; kernel/src/nearest.rs), in the
+  // order this loop met them, each pair's geodesic solved only where a lower bound cannot rule it out; the same pairs
+  // and metres as the loop over every pair it replaced (tests/nearest-kernel.test.mjs).
+  const near=pairsWithin(placed.map(r=>r.coordinates as Position),placed.map(r=>r.sourceNodeId),params.blockDistanceM);
+  blocked=near.blocked;
+  for(const [i,j,metres] of near.pairs){
+    const a=placed[i]!,b=placed[j]!;
     compared++;
     const left=normaliseName(a.name,params.nameMatch),right=normaliseName(b.name,params.nameMatch);
     const bothNamed=!!left&&!!right;

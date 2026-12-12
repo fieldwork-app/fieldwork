@@ -38,6 +38,9 @@ pub mod cells;
 /// Where a point stands to an area: inside, on its boundary, outside (gis-kernel-3, 2026-12-02).
 pub mod relation;
 
+/// Whether an outline can be measured by adding its parts (gis-kernel-5, 2026-12-11). The one module that allocates.
+pub mod overlap;
+
 /// The cheapest way over a street network, Dijkstra with a heap (gis-kernel-4, 2026-12-02).
 pub mod network;
 
@@ -69,6 +72,21 @@ pub mod neighbours;
 
 /// Travel time over a friction surface to the nearest of a set of places: travel time to care (2026-11-22).
 pub mod travel_time;
+
+/// One growable region of memory for a module (2026-12-11).
+pub(crate) mod region;
+
+/// The union of many polygons, by i_overlay 9.3.0 (gis-kernel-8, 2026-12-11).
+pub mod union;
+
+/// The convex hull and the donut geomask's move, ported (TODO item 4, 2026-12-11). Bilinear sampling was ported too and
+/// left out: slower than the TypeScript below about 2,000 points (docs/audits/kernel-coverage-audit.md).
+pub mod hull;
+pub mod donut;
+
+/// The nearest candidate and the pairs within a distance, the geodesic solved only where a bound cannot settle it
+/// (gis-kernel-7, 2026-12-11).
+pub mod nearest;
 
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {

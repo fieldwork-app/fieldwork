@@ -83,6 +83,17 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-11 · The nearest is found in the kernel (0.12.2)
+
+The nearest candidate is found by the kernel, about thirteen times faster for thousands of points. The candidate and the distance are the same.
+
+**Fixed:** a candidate whose position is not a number is never the nearest; it had been, at NaN km, when it came first.
+
+### 2026-12-11 · Snapped locations named as such (0.12.1)
+
+**Fixed:** locations that Snap to network moved are called *locations moved to the network* in the result's count
+and the map's note, not *input locations*.
+
 ### 2026-12-10 · Each line carries its point's attributes (0.12.0)
 
 **Added:** each line, along the streets or straight, carries the attributes of the point it starts from, named as its

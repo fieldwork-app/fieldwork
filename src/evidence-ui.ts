@@ -22,7 +22,7 @@ const markup=`<dialog id="evidence-dialog" aria-labelledby="evidence-title">
       <label id="reference-pdf-field" hidden>PDF file <input id="reference-pdf" type="file" accept="application/pdf,.pdf"><small id="reference-file-hint">Up to 5 MB per PDF, 10 MB total per workflow. Stored on this device and included in Export.</small></label>
       <div class="evidence-fields"><label>Author or organization <input id="reference-authors" maxlength="300" placeholder="Census office"></label><label>Publication date or year <input id="reference-published" maxlength="100" placeholder="2022"></label></div>
       <label>Page, table or section <input id="reference-locator" maxlength="200" placeholder="Table 4, page 27"></label>
-      <label>How this supports the node <textarea id="reference-notes" rows="3" maxlength="2000" placeholder="Population totals used as the sampling denominator."></textarea></label>
+      <label>How this supports the step <textarea id="reference-notes" rows="3" maxlength="2000" placeholder="Population totals used as the sampling denominator."></textarea></label>
       <p class="muted">URLs are saved as links; their contents are not downloaded. PDFs are retained exactly as uploaded, without text extraction.</p>
     </form>
   </div>

@@ -1,6 +1,6 @@
 # Snap to network
 
-_Created 2026-10-14 · Updated 2026-12-05_
+_Created 2026-10-14 · Updated 2026-12-11_
 
 **A process widget.** It moves each of your sites onto the nearest junction of a street
 network, so that steps which travel along streets have somewhere to start.
@@ -62,6 +62,10 @@ checks the junction choice against pyproj and measures each displacement against
 walking budget.
 
 ## History
+
+### 2026-12-11 · Moved points are marked as moved (0.3.1)
+
+**Fixed:** points moved to junctions are marked as moved to the network. They were marked as the input points.
 
 ### 2026-12-05 · Sites join the largest part, on the standard Inspector (0.3.0)
 

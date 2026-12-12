@@ -21,10 +21,8 @@ import {computeMeanCenter,type MeanCenter,meanCenterReceipt} from './mean-center
 import {snapToNetwork} from './network-snap.js';
 import {nearestAlongStreets} from './street-routes.js';
 import {GRID_METHOD,gridPoints} from './point-grid.js';
-import {reachableCorridor} from './reachable-corridor.js';
 import {reachableNodes} from './reachable-nodes.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {travelTimeBand} from './travel-time-band.js';
 import type {PointCollection,PointFeature,Scalar,NamedCandidate} from './types.js';
 import type {StepContext} from './core.js';
 import {TYPES,nearestPlaces} from './core.js';
@@ -46,20 +44,6 @@ export async function runFillInteriorGaps(ctx:StepContext<'fill_interior_gaps'>)
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;
   const made=fillInteriorGaps(inputs.polygons,node,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='polygons')!.from);
-  value=made.value;receipts.push(made.receipt);return value;
-}
-
-export async function runTravelTimeBand(ctx:StepContext<'travel_time_band'>):Promise<unknown>{
-  const {inputs,node,receipts,runId,workflow}=ctx;
-  let value:unknown;
-  const made=travelTimeBand(inputs.reached,node,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='reached')!.from);
-  value=made.value;receipts.push(made.receipt);return value;
-}
-
-export async function runReachableCorridor(ctx:StepContext<'reachable_corridor'>):Promise<unknown>{
-  const {inputs,node,receipts,runId,workflow}=ctx;
-  let value:unknown;
-  const made=reachableCorridor(inputs.reached,inputs.network,node,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='reached')!.from);
   value=made.value;receipts.push(made.receipt);return value;
 }
 
@@ -262,7 +246,7 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   value={rows:searched.rows,centers:inputs.candidates.features,
     method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}${namedSaid(node.params.named,searched.namedSeveral)}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
-    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}} as unknown as DisplayValue;
+    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'||from.sourceKind==='network-snapped'?from.sourceKind:'input-points'}} as unknown as DisplayValue;
   return value;
 }
 
@@ -297,7 +281,7 @@ function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
       +(searched.unreached?` ${searched.unreached} point${searched.unreached===1?'':'s'} reached no candidate along the streets.`:'')
       +narrowed+namedSaid(p.named,searched.namedSeveral)+` Network: ${inputs.network.source}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
-    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?'generated-grid':'input-points'}};
+    locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'||from.sourceKind==='network-snapped'?from.sourceKind:'input-points'}};
 }
 
 export async function runMeasureArea(ctx:StepContext<'measure_area'>):Promise<unknown>{

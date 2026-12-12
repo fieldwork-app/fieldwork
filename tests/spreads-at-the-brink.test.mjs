@@ -52,12 +52,3 @@ test('a scan\'s replay over 200,000 dated cases, and a tree of 200,000 cases',as
   const tree=transmissionTree(table,{id:'id',parent:'by',date:'on'});
   assert.equal(tree.firstDay,Date.UTC(2020,0,1)/86400000);
 });
-
-test('Travel time band over 200,000 junctions',async()=>{
-  const {travelTimeBand}=await import('../build/travel-time-band.js');
-  const features=Array.from({length:N},(_,i)=>({type:'Feature',id:`j${i}`,geometry:{type:'Point',coordinates:[0,0]},
-    properties:{networkNodeId:`n${i}`,travelMetres:i%800,remainingM:800-i%800,speedMPerMin:80}}));
-  const node={id:'b',type:'travel_time_band',x:0,y:0,params:{label:'Band',minutes:5}};
-  const {value}=travelTimeBand({type:'FeatureCollection',features},node,'r','src');
-  assert.equal(value.features.length,N/800*401);
-});

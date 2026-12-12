@@ -108,3 +108,9 @@ test('250,000 sites snap, and the greatest distance is still reported',()=>{
   assert.equal(got.value.features.length,250_000);
   assert.match(got.receipt.facts,/fw:greatestSnapDistanceMetres 50\.0/);
 });
+
+test('audit-of-audits: points moved to junctions say so, rather than calling themselves the input points',()=>{
+  const got=snapToNetwork(points(site('a',40,30)),net(['n-1',0,0],['n-2',500,0]),node(),'r','src');
+  assert.notEqual(got.value.sourceKind,'input-points','a snapped point is not where the input put it');
+  assert.equal(got.value.sourceKind,'network-snapped');
+});

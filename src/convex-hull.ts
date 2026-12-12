@@ -3,6 +3,7 @@ import type {Boundary,PointCollection,Position,WorkflowNode} from './types.js';
 import type {Catchment,Polygons} from './catchments.js';
 import {metric} from './catchments.js';
 import type {Receipt} from './results.js';
+import {kernelHere} from './kernel-handle.js';
 
 /** The smallest convex outline containing a set of points.
  *
@@ -12,7 +13,8 @@ import type {Receipt} from './results.js';
  *  take one: a layer cannot state the coordinate system it is in.
  *
  *  Monotone chain, which is O(n log n) and deterministic. Collinear points on an
- *  edge are dropped, so the ring carries corners only. */
+ *  edge are dropped, so the ring carries corners only. In the kernel since 2026-12-11 (kernel/src/hull.rs; TODO item 4):
+ *  a million points in 80 ms against 573, the same ring to the bit (tests/small-ports-kernel.test.mjs). */
 
 export const MIN_HULL_POINTS=3;
 
@@ -29,27 +31,17 @@ export function ringAreaM2(ring:Position[]):number{
   return Math.abs(twice/2);
 }
 
-const cross=(o:Position,a:Position,b:Position)=>
-  (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
-
 /** Returns the hull ring, closed, counter-clockwise, or null when the points are
  *  collinear — a line has no area and is not a hull. */
 export function hullOf(projected:Position[]):Position[]|null{
-  const points=[...projected].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  const unique=points.filter((p,i)=>i===0||p[0]!==points[i-1][0]||p[1]!==points[i-1][1]);
-  if(unique.length<MIN_HULL_POINTS)return null;
-  const half=(source:Position[])=>{
-    const out:Position[]=[];
-    for(const p of source){
-      while(out.length>=2&&cross(out[out.length-2],out[out.length-1],p)<=0)out.pop();
-      out.push(p);
-    }
-    out.pop();
-    return out;
-  };
-  const ring=[...half(unique),...half([...unique].reverse())];
-  if(ring.length<MIN_HULL_POINTS)return null;
-  return [...ring,ring[0]];
+  const k=kernelHere(),n=projected.length;
+  if(!k.hull_prepare(n))throw new Error(`${n.toLocaleString('en')} points are more than the kernel's memory holds for a hull.`);
+  const points=new Float64Array(k.memory.buffer,k.hull_ptr(0),2*n);
+  projected.forEach((p,i)=>{points[2*i]=p[0]!;points[2*i+1]=p[1]!;});
+  const count=k.hull_run();
+  if(!count)return null;
+  const ring=new Float64Array(k.memory.buffer,k.hull_ptr(1),2*count);
+  return Array.from({length:count},(_,i)=>[ring[2*i]!,ring[2*i+1]!] as Position);
 }
 
 export function validateHullNode(node:WorkflowNode<'summarize_hull'>):void{

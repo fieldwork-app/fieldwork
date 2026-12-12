@@ -45,3 +45,10 @@ test('a blank days-missing field is empty, and a file not named by its station i
   const zip=await bundleRecords([file('1708.rlrdata',' 1993;  7014;N;000\n'),file('145.rlrdata',annual)]);
   assert.equal(zip.name,'psmsl-145-1708.zip');
 });
+
+test('an empty station file adds no station to the count', () => {
+  // Gemini's review of PR #43 (2026-12-11): a file with no lines was counted as a station with no years.
+  const read=psmslTableRows([{name:'145.rlrdata',text:' 1993;  7228;N;000\n 1994;  7296;N;000\n'},{name:'1708.rlrdata',text:''}]);
+  assert.equal(read.stations,1);
+  assert.equal(read.periods,2);
+});

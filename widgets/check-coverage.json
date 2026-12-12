@@ -6,10 +6,10 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-10",
+ "measuredAt": "2026-12-11",
  "counts": {
-  "widgets": 62,
-  "covered": 39,
+  "widgets": 60,
+  "covered": 37,
   "awaiting": 9,
   "none": 13,
   "blocked": 1
@@ -242,11 +242,6 @@
    "computes": "Divides a numerator by a denominator and scales it, with a minimum denominator."
   },
   {
-   "nodeType": "reachable_corridor",
-   "expectation": "parity",
-   "check": "08-corridor"
-  },
-  {
    "nodeType": "reachable_nodes",
    "expectation": "parity",
    "check": "07-reachability"
@@ -349,11 +344,6 @@
    "reason": "THIS IS THE STANDARD OPERATION OF AN ESTABLISHED LITERATURE, so an outside reading exists and should be taken. skimage.graph.MCP_Geometric, GRASS r.cost, or the Malaria Atlas Project's own published accessibility method each recompute a least-cost accumulation over the same grid, and a parity entry is what would show whether this one agrees with them -- above all at the diagonals and at the edge of no-data, which is where implementations usually differ. What a check could NOT establish is that the minutes resemble a real walk: that depends on the surface being right about the ground, and no recomputation can tell."
   },
   {
-   "nodeType": "travel_time_band",
-   "expectation": "parity",
-   "check": "20-band"
-  },
-  {
    "nodeType": "two_by_two",
    "expectation": "parity",
    "check": "30-two-by-two"
@@ -367,7 +357,7 @@
    "nodeType": "spatial_autocorrelation",
    "expectation": "parity",
    "check": "63-spatial-autocorrelation",
-   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer and Anselin's local Moran for each area with rows standardised, a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
+   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer with its z and p by formula under randomization, and Anselin's local Moran for each area, with rows standardised; a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
   }
  ]
 }

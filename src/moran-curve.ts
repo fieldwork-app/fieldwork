@@ -7,7 +7,11 @@
  *  beside it (*"State layer's shuffle p beside formula p"*). Before, z and p were the shuffles', and a z of 1.80, in
  *  the band of p < 0.10, could carry a p of 0.04 (PR #42's review). A run kept from before carries no `pShuffled`,
  *  and is said as it was computed. */
-export interface MoranCurveInput {i:number;expected:number;z:number;p:number;pShuffled?:number;shuffles:number}
+export interface MoranCurveInput {areas?:number;i:number;expected:number;z:number;p:number;pShuffled?:number;shuffles:number}
+/** WHY z AND p BY FORMULA WERE NOT COMPUTED: fewer than four areas, or a variance under randomization of zero. A result
+ *  saved before 0.227 does not say how many areas it had, and gets no reason (Gemini's review of PR #43, 2026-12-11). */
+export const notByFormula=(areas?:number)=>areas===undefined?'no reason recorded'
+  :areas<4?'it needs four areas or more':'its variance under randomization is zero';
 /** The bands, from dispersed to clustered: where each starts in z, its colour, and what it says. */
 export const MORAN_BANDS:readonly {from:number;to:number;colour:string;said:string}[]=[
   {from:-Infinity,to:-2.58,colour:'#2c7bb6',said:'Dispersed, p < 0.01'},
@@ -19,8 +23,9 @@ export const MORAN_BANDS:readonly {from:number;to:number;colour:string;said:stri
   {from:2.58,to:Infinity,colour:'#d7191c',said:'Clustered, p < 0.01'}];
 /** Which band a z falls in, by its size, so -1.96 and 1.96 fall in bands of the same strength; a z at a critical value
  *  is in the stronger band. No band for a z not computed: it is not "not distinguishable from chance" (PR #42 review). */
-export const moranBand=(z:number)=>{
-  if(Number.isNaN(z))return undefined;
+export const moranBand=(z:number|null|undefined)=>{
+  // A NaN that went through JSON comes back null (Gemini's review of PR #43, 2026-12-11).
+  if(typeof z!=='number'||Number.isNaN(z))return undefined;
   const a=Math.abs(z),step=a>=2.58?3:a>=1.96?2:a>=1.65?1:0;
   return MORAN_BANDS[step===0?3:z<0?3-step:3+step]!;};
 
@@ -44,7 +49,7 @@ export function moranCurveSvg(r:MoranCurveInput,esc:(s:unknown)=>string):string{
     :`${p<=1/(r.shuffles+1)+1e-12?`p ≤ ${fixed(1/(r.shuffles+1),3)}`:`p = ${fixed(p,3)}`} from ${r.shuffles} shuffles`;
   const before=r.pShuffled===undefined;
   const pSaid=before?(r.shuffles>0?fromShuffles(r.p):'p not computed: no shuffles')
-    :`${Number.isFinite(r.p)?`p = ${fixed(r.p,3)}, two-tailed by formula`:'p not computed by formula: it needs four areas or more'}; `
+    :`${Number.isFinite(r.p)?`p = ${fixed(r.p,3)}, two-tailed by formula`:`p not computed by formula: ${notByFormula(r.areas)}`}; `
       +`${fromShuffles(r.pShuffled!)}${r.shuffles>0&&Number.isFinite(r.pShuffled!)?', one-sided':''}`;
   const words=`Moran's I ${fixed(r.i,3)} (${fixed(r.expected,3)} expected with no pattern), z ${fixed(r.z,2)}: ${band?`${band.said.toLowerCase()} on the curve`:'not placed on the curve'}; ${pSaid}.`;
   return `<figure class="moran-curve"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(words)}" font-family="system-ui,sans-serif" font-size="15" fill="#1a1a1a">`

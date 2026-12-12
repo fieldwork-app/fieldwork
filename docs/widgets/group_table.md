@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-10_
+_Created 2026-10-26 · Updated 2026-12-11_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -127,6 +127,11 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-11 · The note on empty cells reaches the evidence (0.12.2)
+
+**Fixed:** when empty cells are left out of a total, the note saying so is now in the step's evidence as well as
+in the write-up.
 
 ### 2026-12-10 · A median as SQL (0.12.1)
 

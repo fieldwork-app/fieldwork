@@ -282,6 +282,16 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-11 · A failed choice leaves the table as it was (0.29.2)
+
+**Fixed:** choosing several PSMSL files that cannot be read together leaves the table already read, and where it came
+from, as they were. Before, saving wrote the failed files' names, size and digest onto the earlier table.
+
+**Fixed:** a table whose rows are not kept in the project says so under Result, and names the file to choose again in
+Configure…, where it said "No table imported yet".
+
+**Fixed:** an empty PSMSL station file is not counted as a station.
+
 ### 2026-12-11 · Where PSMSL's files were read from, and rows not kept (0.29.1)
 
 Several PSMSL files chosen together are recorded by their own names, with a digest of what they hold. A table whose

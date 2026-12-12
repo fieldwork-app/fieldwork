@@ -6,7 +6,7 @@ import type {Catchment,Polygons} from './catchments.js';
 import {metric} from './catchments.js';
 import {ringAreaM2} from './convex-hull.js';
 import type {Receipt} from './results.js';
-import * as polygonClipping from 'polyclip-ts';
+import {unionPolygons} from './polygon-union.js';
 
 type ClipPolygon=[number,number][][];
 
@@ -41,8 +41,8 @@ export function combinedArea(
   const project=(rings:Position[][]):ClipPolygon=>
     rings.map(r=>r.map(p=>projection.forward(p) as [number,number]));
   const projected=parts.flatMap(f=>ringsOf(f.geometry).map(project));
-  const combined=(projected.length===1?[projected[0]]
-    :polygonClipping.union(projected[0],...projected.slice(1))) as ClipPolygon[];
+  // In the kernel since gis-kernel-8 (2026-12-11), all at once: see polygon-union.ts.
+  const combined=(projected.length===1?[projected[0]]:unionPolygons(projected as Position[][][])) as ClipPolygon[];
   // Net of holes, as the combined area is. Summing only outer rings here reported a
   // single hole-bearing area as overlapping itself: a 200 m square with a 50 m hole came
   // out as 40,000 m² of parts against 37,500 m² combined, and 2,500 m² "covered more than

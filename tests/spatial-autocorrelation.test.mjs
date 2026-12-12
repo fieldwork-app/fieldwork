@@ -105,3 +105,16 @@ test('a shuffle equal to the observed lag counts as at least as extreme, whateve
   assert.ok(Math.abs(p('a0')-22/560)<0.006,`a0 ${p('a0')}, exactly ${22/560}`);
   assert.ok(Math.abs(p('a15')-2/560)<0.002,`a15 ${p('a15')}, exactly ${2/560}`);
 });
+
+test('a variance under randomization of zero leaves z by formula not computed, and says why without counting areas',()=>{
+  // Gemini's review of PR #43 (2026-12-11): on a 2 by 2 grid every area borders every other, and V[I] is exactly zero
+  // over values 1 to 4; the kernel kept a rounding residual near 2e-16 and stated a z and p = 1.000 from it. And where
+  // there are four areas or more, "it needs four areas or more" is not why.
+  const grid={features:[1,2,3,4].map((y,i)=>({id:`g${i}`,name:`G ${i}`,geometry:square(i%2,Math.floor(i/2)),properties:{y}})),sites:[]};
+  const r=spatialAutocorrelation(grid,{measure:'value',valueField:'y',shuffles:0,seed:1});
+  assert.ok(Number.isNaN(r.global.variance),String(r.global.variance));
+  assert.ok(Number.isNaN(r.global.z)&&Number.isNaN(r.global.p),`${r.global.z} ${r.global.p}`);
+  const said=autocorrelationLayer(grid,r,'x').method;
+  assert.doesNotMatch(said,/needs four areas or more/);
+  assert.match(said,/z not computed by formula: its variance under randomization is zero/);
+});

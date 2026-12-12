@@ -68,29 +68,22 @@ test('every result warns that later measurement counts the filled ground',()=>{
 });
 
 test('on the real corridors it matches the monolith and adds up to 5 per cent',async()=>{
+  // THE CORRIDOR IS THE ISOCHRONE'S, unfilled (2026-12-11): Reachable corridor and Travel time band, which drew it as
+  // separate steps, retired into Network isochrone (docs/audits/reachable-corridor-retired.md). The same corridor code.
   const {johnSnowExample}=await import('../build/john-snow.js');
-  const {snapToNetwork}=await import('../build/network-snap.js');
-  const {reachableNodes}=await import('../build/reachable-nodes.js');
-  const {travelTimeBand}=await import('../build/travel-time-band.js');
-  const {reachableCorridor}=await import('../build/reachable-corridor.js');
   const {isochrone}=await import('../build/catchments.js');
   const example=johnSnowExample('snow-isochrone');
   const network=example.nodes.find(n=>n.type==='network_input').params.data;
   const pumps=example.nodes.find(n=>n.id==='pumps').params.data;
-  const snapped=snapToNetwork(pumps,network,{id:'s',type:'snap_to_network',x:0,y:0,
-    params:{label:'S',zone:30,hemisphere:'north',maxSnapM:100}},'r','p');
-  const traversal=reachableNodes(snapped.value,network,{id:'r',type:'reachable_nodes',x:0,y:0,
-    params:{label:'R',minutes:15,speedMPerMin:75,direction:'outbound',travelMode:'walking'}},'r','s');
+  const params=(minutes,fillHoles)=>({label:'x',zone:30,hemisphere:'north',minutes,speedMPerMin:75,bufferM:25,maxSnapM:100,
+    direction:'outbound',fillHoles});
   // Expected gap counts, measured 2026-10-10 and re-measured twice on 2026-10-14: first when D1
   // began to be charged (the 5-minute corridor lost three holes, 11 -> 8, because it no longer
   // reaches as far), then when D3 was modelled and the corridor stopped claiming a constant 25 m
   // beyond the budget (5 min 8 -> 6, 10 min 58 -> 54). Recorded so a change in them is noticed,
   // which is what happened, twice. Experiment 114.
   for(const [minutes,gaps] of [[1,0],[5,6],[10,54],[15,81]]){
-    const banded=travelTimeBand(traversal.value,
-      {id:'b',type:'travel_time_band',x:0,y:0,params:{label:'B',minutes}},'r','r');
-    const corridor=reachableCorridor(banded.value,network,{id:'c',type:'reachable_corridor',x:0,y:0,
-      params:{label:'C',bufferM:25,zone:30,hemisphere:'north'}},'r','b').value;
+    const corridor=isochrone(pumps,network,params(minutes,false));
     const filled=fillInteriorGaps(corridor,node(),'r','c');
     assert.match(filled.receipt.facts,new RegExp(`fw:gapsFilled ${gaps}\\b`),`${minutes} min gaps`);
     const before=turfArea(corridor.features[0].geometry);
@@ -98,9 +91,7 @@ test('on the real corridors it matches the monolith and adds up to 5 per cent',a
     assert.ok(after>=before,'filling never shrinks a polygon');
     assert.ok((after/before-1)<=0.06,`${minutes} min grew by at most 6%`);
     // isochrone's own fillHoles is this operation, so the two should agree.
-    const monolith=isochrone(pumps,network,{label:'x',zone:30,hemisphere:'north',minutes,
-      speedMPerMin:75,bufferM:25,maxSnapM:100,direction:'outbound',fillHoles:true});
-    const theirs=turfArea(monolith.features[0].geometry);
+    const theirs=turfArea(isochrone(pumps,network,params(minutes,true)).features[0].geometry);
     assert.ok(Math.abs(theirs-after)/theirs<1e-4,
       `${minutes} min agrees with isochrone fillHoles: ${after.toFixed(0)} vs ${theirs.toFixed(0)}`);
   }
@@ -111,19 +102,11 @@ test('filling changed no death count here, which is a fact about this data',asyn
   // they were already within the 25 m corridor and the counts do not move. That is a
   // property of these records, not a guarantee: points away from the street would move.
   const {johnSnowExample}=await import('../build/john-snow.js');
-  const {snapToNetwork}=await import('../build/network-snap.js');
-  const {reachableNodes}=await import('../build/reachable-nodes.js');
-  const {travelTimeBand}=await import('../build/travel-time-band.js');
-  const {reachableCorridor}=await import('../build/reachable-corridor.js');
-  const {summarizePolygons}=await import('../build/catchments.js');
+  const {summarizePolygons,isochrone}=await import('../build/catchments.js');
   const example=johnSnowExample('snow-isochrone');
   const network=example.nodes.find(n=>n.type==='network_input').params.data;
   const pumps=example.nodes.find(n=>n.id==='pumps').params.data;
   const deaths=example.nodes.find(n=>n.id==='locations').params.data;
-  const snapped=snapToNetwork(pumps,network,{id:'s',type:'snap_to_network',x:0,y:0,
-    params:{label:'S',zone:30,hemisphere:'north',maxSnapM:100}},'r','p');
-  const traversal=reachableNodes(snapped.value,network,{id:'r',type:'reachable_nodes',x:0,y:0,
-    params:{label:'R',minutes:15,speedMPerMin:75,direction:'outbound',travelMode:'walking'}},'r','s');
   // Deaths inside each band, re-measured 2026-10-14 when D1 began to be charged. The budget now
   // pays for the 10.91 m walk from the pump to its junction before any street is walked, so every
   // band is smaller and the shortest is far smaller: the one-minute catchment claimed 48 deaths
@@ -139,10 +122,9 @@ test('filling changed no death count here, which is a fact about this data',asyn
   // filling changed no count on this data, and charging D1 ended that -- which is the thing it
   // was written to notice. Experiment 114.
   for(const [minutes,expected,filledExpected] of [[1,21,21],[5,201,204],[10,250,250],[15,250,250]]){
-    const banded=travelTimeBand(traversal.value,
-      {id:'b',type:'travel_time_band',x:0,y:0,params:{label:'B',minutes}},'r','r');
-    const corridor=reachableCorridor(banded.value,network,{id:'c',type:'reachable_corridor',x:0,y:0,
-      params:{label:'C',bufferM:25,zone:30,hemisphere:'north'}},'r','b').value;
+    // The isochrone's corridor, unfilled (2026-12-11; Reachable corridor retired into it).
+    const corridor=isochrone(pumps,network,{label:'x',zone:30,hemisphere:'north',minutes,speedMPerMin:75,bufferM:25,
+      maxSnapM:100,direction:'outbound',fillHoles:false});
     const filled=fillInteriorGaps(corridor,node(),'r','c').value;
     const plainCount=summarizePolygons(corridor,deaths,{label:'D',boundary:'include'}).features[0].count;
     const filledCount=summarizePolygons(filled,deaths,{label:'D',boundary:'include'}).features[0].count;

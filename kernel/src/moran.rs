@@ -258,11 +258,16 @@ pub extern "C" fn moran_run(rate: u32, shuffles: u32, seed: u32) -> i32 {
         let s2: f64 = colsum.iter().map(|c| (1.0 + c) * (1.0 + c)).sum();
         let nf = n as f64;
         let s0 = nf;
-        let k = nf * z.iter().map(|v| v * v * v * v).sum::<f64>() / (ss * ss);
+        // Each term as (z² / ss)², so a fourth power is never formed on its own: v⁴ / ss² overflowed past |z| near 1e77
+        // and underflowed below 1e-81 (Gemini's review of PR #43, 2026-12-11).
+        let k = nf * z.iter().map(|v| { let u = v * v / ss; u * u }).sum::<f64>();
         let a = nf * ((nf * nf - 3.0 * nf + 3.0) * s1 - nf * s2 + 3.0 * s0 * s0);
         let b = k * ((nf * nf - nf) * s1 - 2.0 * nf * s2 + 6.0 * s0 * s0);
         let v = if n > 3 { (a - b) / ((nf - 1.0) * (nf - 2.0) * (nf - 3.0) * s0 * s0) - out[1] * out[1] } else { f64::NAN };
-        out[6] = if v > 0.0 { v } else { f64::NAN };
+        // A VARIANCE THAT IS ZERO IN EXACT ARITHMETIC comes out as a residual near 1e-16 (a 2 by 2 grid of values 1 to 4,
+        // where every area borders every other); a z from it is a number about nothing. V[I] is held to be zero below a
+        // trillionth of E[I]², the scale of the terms it is the difference of (Gemini's review of PR #43, 2026-12-11).
+        out[6] = if v > 1e-12 * out[1] * out[1] { v } else { f64::NAN };
         out[7] = (observed - out[1]) / sqrt(out[6]);
     }
     let shuffle = slice(6, n);

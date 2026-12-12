@@ -1,6 +1,6 @@
 # Geometry buffer
 
-_Created 2026-11-20 · Updated 2026-12-05_
+_Created 2026-11-20 · Updated 2026-12-11_
 
 **A study area drawn around one place.** Everything within a stated distance of a well, a clinic or a city centre.
 
@@ -42,6 +42,22 @@ you have set.
 No worked example uses it today.
 
 ## History
+
+### 2026-12-11 · Many overlapping areas combine (0.8.2)
+
+**Fixed:** overlapping areas are combined in the kernel. polyclip-ts failed with "Unable to complete output ring" on
+100 overlapping circles of 150 m in central London. The kernel combines them to within 0.2% of the area a 5 m grid of
+points counts. 50 circles take 35 ms, from 90.
+
+**Fixed:** a buffer that leaves nothing gives no shape, where it gave a polygon with an empty ring. A line or area across
+180° is widened about its own middle, where it had been widened about the far side of the Earth.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
+
+### 2026-12-11 · A line's or an area's buffer is on the ellipsoid (0.8.1)
+
+A line or an area is now widened on the WGS84 ellipsoid, as a point's circle already was. At 60° north the boundary was up to 0.36% off the distance asked; it is now within 0.05%.
 
 ### 2026-11-27 · Several points said as several (0.8.0)
 

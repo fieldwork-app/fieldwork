@@ -49,9 +49,21 @@ test('an amendment the practitioner decided passes only with the digest it recor
   const {execFileSync}=await import('node:child_process');
   let onMain;try{onMain=execFileSync('git',['ls-tree','-r','--name-only','origin/main','--','widgets/releases'],{encoding:'utf8'}).trim().split('\n')[0];}catch{return;}
   const amended=Buffer.concat([execFileSync('git',['show',`origin/main:${onMain}`]),Buffer.from(' ')]);
-  const amendments=new Map([[onMain,{sha256:createHash('sha256').update(amended).digest('hex')}]]);
+  const mainBlob=execFileSync('git',['rev-parse',`origin/main:${onMain}`],{encoding:'utf8'}).trim();
+  const amendments=new Map([[onMain,{mainBlob,sha256:createHash('sha256').update(amended).digest('hex')}]]);
   assert.equal(releasedOnMain(onMain,amended,amendments),false);
   assert.equal(releasedOnMain(onMain,Buffer.concat([amended,Buffer.from(' ')]),amendments),true);
+});
+test('an amendment covers the release only while main still holds the blob it was made against',async()=>{
+  // Gemini's review of PR #43 (2026-12-11): mainBlob was recorded and never read, so an amendment went on covering a
+  // file main had since changed.
+  const {releasedOnMain}=await import('../scripts/validate-widgets.mjs');
+  const {createHash}=await import('node:crypto');
+  const {execFileSync}=await import('node:child_process');
+  let onMain;try{onMain=execFileSync('git',['ls-tree','-r','--name-only','origin/main','--','widgets/releases'],{encoding:'utf8'}).trim().split('\n')[0];}catch{return;}
+  const amended=Buffer.concat([execFileSync('git',['show',`origin/main:${onMain}`]),Buffer.from(' ')]);
+  const stale=new Map([[onMain,{mainBlob:'0'.repeat(40),sha256:createHash('sha256').update(amended).digest('hex')}]]);
+  assert.equal(releasedOnMain(onMain,amended,stale),true);
 });
 test('the blob id compared against main is git\'s own',async()=>{
   const {releasedOnMain}=await import('../scripts/validate-widgets.mjs');

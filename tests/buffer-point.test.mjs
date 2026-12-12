@@ -175,12 +175,61 @@ test('a scope under a degree is unaffected by either',()=>{
 
 /** earth-4 (docs/audits/earth-measure-standards.md, 2026-12-04): since 2026-12-02 a point's circle is 128 points along
  *  the WGS84 geodesic, but the receipt still said Turf's buffer, which works on a sphere. A line or area still is. */
-test('earth-4: the receipt names the method that drew the circle: geodesic on WGS84 for a point, Turf on a sphere for a line',()=>{
+test('earth-4: the receipt names the method that drew the circle: geodesic on WGS84 for a point, the WGS84 azimuthal equidistant projection for a line (earth-8)',()=>{
   const point=bufferPoint(gauges,node(),'r1');
   assert.match(point.receipt.facts,/fw:method "[^"]*geodesic[^"]*WGS84/);
   assert.doesNotMatch(point.receipt.facts,/Turf/);
   const roads={type:'FeatureCollection',features:[{type:'Feature',id:'r',properties:{name:'Road'},
     geometry:{type:'LineString',coordinates:[[120.97,14.58],[120.99,14.6]]}}]};
   const line=bufferFeatures({lines:roads},{id:'scope',type:'buffer_point',x:0,y:0,params:{label:'Buffer',distanceM:500}},'r1',{rasterSteps:[]});
-  assert.match(line.receipt.facts,/fw:method "[^"]*Turf[^"]*sphere/);
+  assert.match(line.receipt.facts,/fw:method "[^"]*WGS84 azimuthal equidistant/);
+  assert.doesNotMatch(line.receipt.facts,/sphere/);
+});
+
+/** EARTH-8 (2026-12-11): A LINE'S BUFFER IS THE DISTANCE ON THE ELLIPSOID. Turf widened a line on a sphere of
+ *  6,371,008.8 m; at 60° north that sphere's metre east is about 0.2% short of the ellipsoid's and its metre north about
+ *  0.4% long, so the boundary sat that far off the distance asked for. Every boundary vertex is measured back to the line
+ *  by Karney's geodesic (earth.js), the line walked along its geodesic in 2 m steps, and must be within 0.05% of the 1,000 m asked. */
+import {geodesicMetres,destination} from '../build/earth.js';
+import {kernelHere} from '../build/kernel-handle.js';
+test('a line buffered at 60° north lies the requested distance from the line on the ellipsoid',()=>{
+  const a=[10,60],b=[10.12,60.04];
+  const line={kind:'lines',source:'track',features:[{type:'Feature',id:'t',properties:{name:'Track'},
+    geometry:{type:'LineString',coordinates:[a,b]}}]};
+  const {value}=bufferFeatures({lines:line},scope({distanceM:1000}),'r',{rasterSteps:[]});
+  const length=geodesicMetres(a,b);
+  kernelHere().geodesic_inverse(a[1],a[0],b[1],b[0]);const bearing=kernelHere().geodesic_last(0);
+  const walked=Array.from({length:Math.ceil(length/2)+1},(_,i)=>destination(a,bearing,Math.min(length,i*2)));
+  walked.push(b);
+  const ring=value.boundary.type==='Polygon'?value.boundary.coordinates[0]:value.boundary.coordinates[0][0];
+  let worst=0;
+  for(const p of ring){
+    let d=Infinity;for(const q of walked){const m=geodesicMetres(p,q);if(m<d)d=m;}
+    worst=Math.max(worst,Math.abs(d-1000)/1000);
+  }
+  assert.ok(worst<0.0005,`the boundary is up to ${(worst*100).toFixed(3)}% off 1,000 m`);
+});
+
+test('a hundred overlapping circles dissolve, to the area a grid of points counts', async () => {
+  // gis-kernel-8 (2026-12-11): polyclip-ts's union threw "Unable to complete output ring" on 100 overlapping circles of
+  // 150 m around central London, and on 200 and 400; 50 went through. The kernel's union is checked here against an
+  // expectation that uses neither: the circles' cover counted on a 5 m grid in the same projection.
+  const {dissolve}=await import('../build/buffer-point.js');
+  const {metric}=await import('../build/catchments.js');
+  let seed=5;const random=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const centres=Array.from({length:100},()=>[-0.14+random()*0.02,51.51+random()*0.02]);
+  const circle=([lon,lat],m)=>{const ring=Array.from({length:64},(_,i)=>{const a=2*Math.PI*i/64;
+    return [lon+m/111320/Math.cos(lat*Math.PI/180)*Math.cos(a),lat+m/110540*Math.sin(a)];});ring.push(ring[0]);return ring;};
+  const rings=centres.map(c=>circle(c,150));
+  const d=dissolve(rings.map(r=>({geometry:{type:'Polygon',coordinates:[r]}})),30,'north');
+  const projection=metric(30,'north'),projected=rings.map(r=>r.map(p=>projection.forward(p)));
+  const inside=(x,y,ring)=>{let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+  const xs=projected.flat().map(p=>p[0]),ys=projected.flat().map(p=>p[1]),step=5;
+  let hits=0;
+  for(let x=Math.min(...xs);x<Math.max(...xs);x+=step)for(let y=Math.min(...ys);y<Math.max(...ys);y+=step)
+    if(projected.some(r=>inside(x+step/2,y+step/2,r)))hits++;
+  const counted=hits*step*step;
+  assert.ok(Math.abs(d.combinedM2-counted)/counted<0.002,`${d.combinedM2} m² against ${counted} counted`);
+  assert.ok(d.combinedM2<=d.partsArea);
 });

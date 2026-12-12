@@ -120,3 +120,24 @@ test('ruleset-11: a category typed plainly in JSON is the category the editor wr
   assert.equal(ruleset.rules[0].any[0].all[0].value,'fwa:female');
   assert.equal(ruleset.rules[0].then[0].value,'fwa:women');
 });
+
+test('audit-of-audits: rules evaluated directly are written into the receipt, as the reasoner path writes them',async()=>{
+  const layer={type:'FeatureCollection',features:[
+    {type:'Feature',id:'a',properties:{name:'North',cases:12},geometry:{type:'Polygon',coordinates:[ring(0,0,1)]}},
+    {type:'Feature',id:'b',properties:{name:'South',cases:2},geometry:{type:'Polygon',coordinates:[ring(1,0,1)]}}]};
+  const node={id:'r',type:'apply_ruleset',params:{label:'Burden',ruleset:written('polygons'),parameters:{},
+    authored:{title:'Burden bands',mustNotBeReadAs:'',parameters:[],
+      fields:[{attribute:'cases',predicate:'fwa:cases',kind:'number',unit:'http://qudt.org/vocab/unit/NUM',unitLabel:'cases'}],
+      rules:[{any:[{all:[{field:'fwa:cases',comparator:'greaterThan',value:10}]}],then:[{predicate:'fwa:burden',value:'fwa:High'}]}],
+      otherwise:[{predicate:'fwa:burden',value:'fwa:Low'}]}}};
+  const receipts=[];
+  await runApplyRuleset({inputs:{subjects:layer},node,reasoner:reason,receipts,runId:'t',workflow:{nodes:[node],edges:[]}});
+  assert.equal(receipts.length,1);
+  const r=receipts[0];
+  assert.notEqual(r.rules.trim(),'','the receipt names no rules');
+  assert.match(r.rules,/greaterThan|>/);
+  assert.match(r.rules,/fwa:Low|Low/);
+  assert.ok(r.input.includes(r.rules),'the receipt\'s input holds its rules');
+  // The input is still N3 a reasoner can read.
+  await reason(r.input);
+});

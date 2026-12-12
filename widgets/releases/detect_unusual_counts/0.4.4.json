@@ -1,0 +1,66 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:detect_unusual_counts",
+ "nodeType": "detect_unusual_counts",
+ "version": "0.4.4",
+ "title": "Detect unusual counts",
+ "released": "2026-12-11",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['detect_unusual_counts']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "A table of counts per period in, one series or one per value of a chosen column; a table out, each period's observed, expected, threshold, statistic and signal under a measure column."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt states the method, its settings and which periods signal; a signal is not asserted to be an outbreak.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/glm.rs",
+   "kernel/src/surveillance.rs",
+   "src/aberration.ts",
+   "src/app.ts",
+   "src/core.ts",
+   "src/data-table.ts",
+   "src/detect-ui.ts",
+   "src/kernel.ts"
+  ],
+  "definition": "src/aberration.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "Farrington's model is fitted by the same routine as Regression's. Its figures move by at most 1e-12 relative, and its alarms are the same. With Noufaily's settings a long series is judged faster (158 ms against 197 over twenty years); with the defaults, slower (16.6 ms against 13.5)."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested against R 4.4.1's surveillance 1.25.0 on a 40-day series with five days of excess: EARS C1 and C2 thresholds within 7e-8 and identical signals; CUSUM sums within 9e-15, bounds and signals identical; EARS C3 differs on one day by design (R's bound leaves out the current day's term, Hutwagner's definition includes it); EWMA against its formula computed independently. No lab notebook yet. Nothing here establishes that a signal is an outbreak, or that a threshold suits a given surveillance system.\n\nWIDE (2026-11-25). Browser tested on Chromium. docs/audits/wide-format-audit.md. 0.4.2: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.4.4 (epi-kernel-1, 2026-12-11): tests/farrington.test.mjs still holds both Farrington variants to R's surveillance 1.25.0 within 1e-7; over a seeded twenty-year series every week's expected count, limit and φ moved by at most 1.04e-12 relative, with the same 43 and 34 alarms (scripts/time-farrington.mjs --answers). The kernel's 127 tests pass."
+ }
+}

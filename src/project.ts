@@ -702,12 +702,12 @@ export function hydrateWorkflow(raw:unknown,datasets:Record<string,unknown>,clon
     let params=node.params;
     if(typeof params.sourceRef==='string'&&params.sourceTable===undefined){
       const source=datasets[params.sourceRef];
-      if(source===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.sourceRef.slice(0,19)})`);return node;}
+      if(source===undefined){missing.push(`${String(node.id??node.type??'a step')} (${params.sourceRef.slice(0,19)})`);return node;}
       params={...params,sourceTable:clone?structuredClone(source):source};
     }
     if(typeof params.areaRef==='string'&&params.geometry===undefined){
       const area=datasets[params.areaRef] as {geometry?:unknown;revisions?:unknown[]}|undefined;
-      if(area===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.areaRef.slice(0,19)})`);return node;}
+      if(area===undefined){missing.push(`${String(node.id??node.type??'a step')} (${params.areaRef.slice(0,19)})`);return node;}
       const kept=clone?structuredClone(area):area;
       params={...params,geometry:kept.geometry??null,...(kept.revisions?.length?{revisions:kept.revisions}:{})};
       const units=(kept as {units?:unknown[]}).units,b=params.boundary as Record<string,unknown>|undefined;
@@ -715,22 +715,22 @@ export function hydrateWorkflow(raw:unknown,datasets:Record<string,unknown>,clon
     }
     if(typeof params.searchRef==='string'&&params.search===undefined){
       const search=datasets[params.searchRef];
-      if(search===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.searchRef.slice(0,19)})`);return node;}
+      if(search===undefined){missing.push(`${String(node.id??node.type??'a step')} (${params.searchRef.slice(0,19)})`);return node;}
       params={...params,search:clone?structuredClone(search):search};
     }
     if(typeof params.appraisalRef==='string'&&params.appraisal===undefined){
       const appraisal=datasets[params.appraisalRef];
-      if(appraisal===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.appraisalRef.slice(0,19)})`);return node;}
+      if(appraisal===undefined){missing.push(`${String(node.id??node.type??'a step')} (${params.appraisalRef.slice(0,19)})`);return node;}
       params={...params,appraisal:clone?structuredClone(appraisal):appraisal};
     }
     if(typeof params.dictionaryRef==='string'&&params.dictionary===undefined){
       const dictionary=datasets[params.dictionaryRef];
-      if(dictionary===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.dictionaryRef.slice(0,19)})`);return node;}
+      if(dictionary===undefined){missing.push(`${String(node.id??node.type??'a step')} (${params.dictionaryRef.slice(0,19)})`);return node;}
       params={...params,dictionary:clone?structuredClone(dictionary):dictionary};
     }
     if(typeof params.dataRef!=='string'||params.data!==undefined)return params===node.params?node:{...node,params};
     const payload=datasets[params.dataRef];
-    if(payload===undefined){missing.push(`${String(node.id??node.type??'a node')} (${params.dataRef.slice(0,12)})`);return node;}
+    if(payload===undefined){missing.push(`${String(node.id??node.type??'a step')} (${params.dataRef.slice(0,12)})`);return node;}
     return {...node,params:{...params,data:clone?structuredClone(payload):payload}};
   });
   if(missing.length)throw new Error(`Shared input data is missing for ${missing.join(', ')}. `

@@ -1,4 +1,5 @@
-import {destination,geodesicMetres} from './earth.js';
+import {geodesicMetres} from './earth.js';
+import {kernelHere} from './kernel-handle.js';
 import {latLngToCell,cellToBoundary,cellToLatLng} from 'h3-js';
 import type {PointCollection,PointFeature,Position,WorkflowNode} from './types.js';
 import type {Polygons} from './catchments.js';
@@ -16,14 +17,18 @@ function located(input:PointCollection):PointFeature[]{
   if(!input?.features?.length||input.features.some(f=>!f.geometry))throw new Error('Geoprivacy operations require 1 or more points with known coordinates. Review missing locations separately.');
   return input.features;
 }
-function rng(seed:number){let state=seed>>>0;return ()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296;};}
 export function moveDonut(input:PointCollection,params:WorkflowNode<'donut_geomask'>['params']):PointCollection{
-  validatePrivacyNode({id:'check',type:'donut_geomask',x:0,y:0,params});const random=rng(params.seed);
-  return {type:'FeatureCollection',features:located(input).map((f,i)=>{
-    // A bearing and a distance in the band, then the WGS84 geodesic that far (earth.ts; on a sphere until 2026-12-02).
-    const angle=2*Math.PI*random(),distance=params.innerM+(params.outerM-params.innerM)*random();
-    return {type:'Feature' as const,id:`moved-${i+1}`,properties:{name:`Moved location ${i+1}`},geometry:{type:'Point' as const,coordinates:destination(f.geometry!.coordinates,angle*180/Math.PI,distance)}};
-  })};
+  validatePrivacyNode({id:'check',type:'donut_geomask',x:0,y:0,params});
+  // A seeded bearing and a distance in the band, then the WGS84 geodesic that far: kernel/src/donut.rs since 2026-12-11
+  // (TODO item 4), one call for every point, the same points to the bit as the TypeScript (tests/small-ports-kernel.test.mjs).
+  const points=located(input),k=kernelHere(),n=points.length;
+  if(!k.donut_prepare(n))throw new Error(`${n.toLocaleString('en')} points are more than the kernel's memory holds.`);
+  const at=new Float64Array(k.memory.buffer,k.donut_ptr(),2*n);
+  points.forEach((f,i)=>{at[2*i]=f.geometry!.coordinates[0]!;at[2*i+1]=f.geometry!.coordinates[1]!;});
+  k.donut_run(params.innerM,params.outerM,params.seed>>>0);
+  const moved=new Float64Array(k.memory.buffer,k.donut_ptr(),2*n);
+  return {type:'FeatureCollection',features:points.map((_,i)=>
+    ({type:'Feature' as const,id:`moved-${i+1}`,properties:{name:`Moved location ${i+1}`},geometry:{type:'Point' as const,coordinates:[moved[2*i]!,moved[2*i+1]!] as Position}}))};
 }
 export function aggregateHex(input:PointCollection,params:WorkflowNode<'aggregate_points_to_h3_cell'>['params']):Polygons{
   validatePrivacyNode({id:'check',type:'aggregate_points_to_h3_cell',x:0,y:0,params});const groups=new Map<string,number>();
@@ -57,5 +62,5 @@ export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_poin
     facts+=`<${entity}> fw:member <${item}>.\n<${item}> a ${node.type==='donut_geomask'?'fw:MovedPoint':'fw:HexCell'}, geo:Feature; geo:hasGeometry <${geometry}>${node.type==='aggregate_points_to_h3_cell'?`; fw:recordCount ${(feature as Polygons['features'][number]).count}`:''}.\n<${geometry}> a geo:Geometry; geo:asWKT ${JSON.stringify('<http://www.opengis.net/def/crs/OGC/1.3/CRS84> '+wkt)}^^geo:wktLiteral.\n`;
   }
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method:node.type==='donut_geomask'?'Reproducible educational displacement; seeded noncryptographic generator; no privacy guarantee.'
-    +(band?` Each point moved ${band.minimum.toFixed(1)} to ${band.maximum.toFixed(1)} m, median ${band.median.toFixed(1)} m, on the sphere.`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
+    +(band?` Each point moved ${band.minimum.toFixed(1)} to ${band.maximum.toFixed(1)} m, median ${band.median.toFixed(1)} m, along the geodesic on the WGS84 ellipsoid.`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
 }

@@ -14,8 +14,6 @@ import {validateHullNode} from './convex-hull.js';
 import {validateCombinedAreaNode} from './combined-area.js';
 import {validateSnapNode} from './network-snap.js';
 import {validateReachNode} from './reachable-nodes.js';
-import {validateCorridorNode} from './reachable-corridor.js';
-import {validateBandNode} from './travel-time-band.js';
 import {collectPolygonLayers,isPolygonPort,polygonPort,MAX_POLYGON_LAYERS} from './polygon-layers.js';
 import {lengthKm as lineLengthKm} from './line-layer.js';
 import {validEdits} from './cell-edits.js';
@@ -253,8 +251,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // RETIRED 2026-11-13 into Map, which takes several polygon layers itself (docs/audits/collect-polygon-layers-retired.md).
   // Kept so a saved workflow naming it is migrated.
   stack_polygons:{title:'Collect polygon layers',group:'Spatial operations',icon:'▤',color:'teal',description:'Retired — connect each polygon layer to the Map',inputs:[['polygons','polygons'],['polygons_2','polygons'],['polygons_3','polygons'],['polygons_4','polygons'],['polygons_5','polygons'],['polygons_6','polygons']],output:'polygons'},
-  travel_time_band:{title:'Travel time band',group:'Spatial operations',icon:'◔',color:'teal',description:'Narrow reachable junctions to a shorter time, recomputing the budget left at each',inputs:[['reached','points']],output:'points'},
-  reachable_corridor:{title:'Reachable corridor',group:'Spatial operations',icon:'▦',color:'teal',description:'The strip of ground along the streets a traveller can get down within the budget',inputs:[['reached','points'],['network','network']],output:'polygons'},
+  // RETIRED 2026-12-11 (0.227.0) into Network isochrone, which draws the same corridor and several time bands in one step
+  // (docs/audits/reachable-corridor-retired.md). Kept so a saved workflow holding one is refused by name.
+  travel_time_band:{title:'Travel time band',group:'Spatial operations',icon:'◔',color:'teal',description:'Retired — Network isochrone draws several time bands',inputs:[['reached','points']],output:'points'},
+  reachable_corridor:{title:'Reachable corridor',group:'Spatial operations',icon:'▦',color:'teal',description:'Retired — Network isochrone draws the corridor along the streets',inputs:[['reached','points'],['network','network']],output:'polygons'},
   reachable_nodes:{title:'Reachable junctions',group:'Spatial operations',icon:'◴',color:'teal',description:'Street junctions within a travel time, each carrying the budget left on arrival',inputs:[['sites','points'],['network','network']],output:'points'},
   snap_to_network:{title:'Snap to street network',group:'Spatial operations',icon:'⇥',color:'teal',description:'Attach each site to its nearest network node, carrying how far it moved',inputs:[['sites','points'],['network','network']],output:'points'},
   summarize_combined_area:{title:'Combined area',group:'Summaries',icon:'∪',color:'teal',description:'Areas become one area; overlapping and touching polygons become one polygon',inputs:[['polygons','polygons'],['area','area'],['area2','area']],output:'polygons'},
@@ -931,8 +931,6 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='summarize_combined_area')validateCombinedAreaNode(n);
     if(n.type==='snap_to_network')validateSnapNode(n);
     if(n.type==='reachable_nodes')validateReachNode(n);
-    if(n.type==='reachable_corridor')validateCorridorNode(n);
-    if(n.type==='travel_time_band')validateBandNode(n);
     if(n.type==='fill_interior_gaps')validateFillNode(n);
     if(n.type==='apply_ruleset'){
       const r=n.params.ruleset;
@@ -1552,16 +1550,19 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
     const receipt=into[into.length-1];
     if(receipt?.nodeId!==nodeId)return;
     const facts=machinedNoteFacts(`<urn:fieldwork:run:${run}:output:${nodeId}>`,notes);
-    receipt.facts+=facts;
+    receipt.facts=factsOpening(receipt.facts)+facts;
     if(receipt.input)receipt.input+=facts;
   };
+  // A RECEIPT WITH NO FACTS OF ITS OWN (group_table, one_row_per_value) took a note as "undefined" and then the note,
+  // which no reasoner reads (audit of audits, 2026-12-11): it starts from nothing, and declares the one prefix notes use.
+  const factsOpening=(facts:string|undefined)=>facts?facts:'@prefix fw: <urn:fieldwork:>.\n';
   // WHAT THE STEP PUBLISHED, beside the note about it. Both land on the same output entity, so
   // `fw:PublishedArtifactIsDescribedShape` can hold one against the other on a real receipt.
   const withArtifact=(into:Receipt[],run:string,nodeId:string,artifact:PublishedArtifact)=>{
     const receipt=into[into.length-1];
     if(receipt?.nodeId!==nodeId)return;
     const facts=publishedArtifactFacts(`<urn:fieldwork:run:${run}:output:${nodeId}>`,artifact);
-    receipt.facts+=facts;
+    receipt.facts=factsOpening(receipt.facts)+facts;
     if(receipt.input)receipt.input+=facts;
   };
   // THE WORKFLOW'S OWN WORDS for its figures' text, {country} and the rest (figure-words.ts), before anything is written.

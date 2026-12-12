@@ -4,13 +4,13 @@
  "kindVocabulary": [
   "added",
   "changed",
-  "feature",
   "fix",
   "fixed",
   "initial",
   "major",
   "minor",
-  "patch"
+  "patch",
+  "retired"
  ],
  "widgets": {
   "access": {
@@ -66,16 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.22.2",
-   "released": "2026-12-10",
+   "version": "0.22.3",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A number column whose table states its unit is offered to the rules with that unit, so it is not typed again. A column brought by Relate in millimetres was refused as a number that states no unit."
-    },
-    {
-     "kind": "fixed",
-     "description": "A unit declared on a column of the table, as Query tables with SQL's result with several columns of numbers declares them, is carried to the rules too; and a column named constructor or toString no longer stops the dialog (PR #42 review)."
+     "description": "Rules evaluated directly (a computed value, a date, an otherwise) are now written into the step's evidence, as written, with the settings they ran with. The evidence had held the records and their values but no rules."
     }
    ],
    "breaking": false,
@@ -110,12 +106,20 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.0",
-   "released": "2026-11-27",
+   "version": "0.8.2",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The manual and Show me how say the step draws around several points; both still said one only."
+     "kind": "fixed",
+     "description": "Overlapping areas are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time. polyclip-ts failed with \"Unable to complete output ring\" on 100 overlapping circles of 150 m in central London; the kernel combines them to the area a 5 m grid counts, within 0.2%. 50 circles in 35 ms, from 90."
+    },
+    {
+     "kind": "fixed",
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -159,16 +163,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.32.0",
-   "released": "2026-12-10",
+   "version": "0.32.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "A PRISMA 2020 flow diagram, drawn from a table naming each box by its route, stage, box and reason, as Appraisal summaries gives it. Draw offers it where the table has those columns."
-    },
-    {
      "kind": "fixed",
-     "description": "The PRISMA 2020 flow diagram draws its source or method note under it, where Configure… had offered it and it was never drawn; a flow table with no route draws a whole diagram; with four sources searched, the arrow to the duplicates box meets it. A flow with no route wraps its note to the diagram's width (second review)."
+     "description": "A chart of access zones over locations Snap to network moved says 'Locations moved to the network' in its caption, not 'Generated sample locations'."
     }
    ],
    "breaking": false,
@@ -193,12 +193,16 @@
    "migrationFrom": []
   },
   "clip_polygons": {
-   "version": "0.7.0",
-   "released": "2026-11-27",
+   "version": "0.7.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview shades walking-time bands apart, each its matplotlib tab10 colour, see-through, keyed, longest first; nested bands had been one fill."
+     "description": "Each polygon is met with the boundary in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -265,12 +269,12 @@
    "replacementCandidate": "urn:fieldwork:widget:clip_points_to_area"
   },
   "deduplicate_records": {
-   "version": "0.8.0",
-   "released": "2026-12-08",
+   "version": "0.8.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "Result is one line (records in, merged away, out; pairs awaiting review). The run's two tables move to the dialog's Preview and Review pairs to its Decisions; a decision is kept as it is made, through Cancel and Apply."
+     "description": "Pairs within the blocking distance are found in the kernel, the geodesic solved only where a lower bound cannot rule a pair out: 4,000 records in 469 ms, from 3,445. The same pairs, at the same metres."
     }
    ],
    "breaking": false,
@@ -293,12 +297,16 @@
    ]
   },
   "donut_geomask": {
-   "version": "0.6.0",
-   "released": "2026-11-30",
+   "version": "0.6.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "States how far its points moved, least, median and most, in its receipt (fw:displacementMinimum, fw:displacementMedian, fw:displacementMaximum) and its method, measured on the sphere it draws on, so the band lies inside the radii asked for. Moved here from Compare point sets, retired 2026-11-30: only this step can pair each moved point with its own original, and the nearest moved point understates the move about sevenfold on Snow's deaths. No point's own distance is stated."
+     "kind": "changed",
+     "description": "Points are moved in the kernel, one call for all of them: a hundred thousand in 58.5 ms, from 65.0. Each point lands where it did, to the bit, for the same seed."
+    },
+    {
+     "kind": "fixed",
+     "description": "The receipt says each point's distance is measured along the geodesic on the WGS84 ellipsoid; it still said \"on the sphere\", which it has not been since 2026-12-02."
     }
    ],
    "breaking": false,
@@ -386,24 +394,32 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.12.1",
-   "released": "2026-12-10",
+   "version": "0.12.2",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "fixed",
-     "description": "As SQL shows a median as MEDIAN, which the SQLite build Fieldwork ships has, where it had said SQLite has none."
+     "description": "When empty cells are left out of a total, the note saying so now reaches the step's evidence. It reached the write-up only: it was attached before the step's own evidence existed. Its evidence also no longer begins with the word undefined."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.10.0",
-   "released": "2026-12-05",
+   "version": "0.10.2",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "Each site starts at the nearest junction on the street network's largest connected part, the one with the most junctions, as OSMnx keeps it (retain_all=False) and its nearest_nodes searches. Until now a site started at the nearest junction wherever it was, and from 0.9.0 one on a part cut off from the rest was named On a detached part: Goma's general hospital, on foot over Microsoft's road detections, reached a stub of two junctions. That alert is removed. A site that joins past a nearer junction on another part is said in the step's notes and facts, with both distances, and the walk to the junction joined is charged as the first leg."
+     "description": "The buffered streets are unioned in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time: the Snow example’s four bands in 454 ms, from 3,400, the same four areas to 0.1 m². Fill interior gaps unions the same way."
+    },
+    {
+     "kind": "fixed",
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -434,16 +450,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.63.0",
+   "version": "0.63.1",
    "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "A Story map part in Configure…, while the project writes towards a story map: the column that orders the legs, the one that says how each was travelled, an icon for each way of travelling, and a table of the legs by name, each with Reverse to play it from its end. It replaces the separate Configure… in the story map (experiment 253)."
-    },
-    {
      "kind": "fixed",
-     "description": "Centre the inset on the study area finds the centre of an area whose parts a source wound opposite ways, or whose hole is wound as its outer ring. A raster drawn as hillshade alone is no longer said, in the step's facts, to be drawn in classes. From PR #42's review: the way of travelling chosen before the order column is kept in Configure…; a new order column clears each chapter's chosen legs, which were the old column's values. On a map of polygons, an inset picked on the map or centred on the study area is measured against the polygons drawn, not the study area alone; each inset frame is as tall as its drawing, without a key band it does not draw; a locator's enlarged part is grounded on the ground its drawing covers, not the whole layer. An interactive Moran map's curve no longer stays under the next map shown (second review)."
+     "description": "An interactive map draws a street network in strokes of at most 500 segments, in a pane that carries its opacity. A story map of 174,907 segments had drawn no frame in WebKit for 10 to 20 seconds after it opened; the same streets now draw in 34 ms there, and look as they did."
     }
    ],
    "breaking": false,
@@ -468,40 +480,28 @@
    "migrationFrom": []
   },
   "measure_area": {
-   "version": "0.4.1",
-   "released": "2026-12-01",
+   "version": "0.4.2",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "An outline kept as published is not measured where one of its rings crosses itself, or where a hole crosses its part's edge between the points checked, as across a notch in a concave part: a ring crossing itself encloses neither side's area, and such a hole takes away ground outside the part. A ring touching itself at a point, and a hole touching its part's edge, are measured. Papua New Guinea's outline, which crosses itself, is now the sixteenth of geoBoundaries' 233 countries not measured; all 233 are checked in 2.0 s (Copilot's sixth review of PR #15)."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's second review of PR #16: a ring crossing itself through one of its own vertices, the crossing written as a vertex on one crossing edge or on both, is refused as well; a ring touching itself at a vertex or a point of an edge, without crossing, is still measured. The same 16 countries are refused; all 233 are checked in 6.5 s, Canada the slowest at 1.6 s."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's third review of PR #16: a point written twice in a row no longer hides a crossing, and a hole crossing its shell where the crossings are the shell's own vertices is refused. Each shell's vertices are indexed once, so a hole is compared with only the stretch of shell in its box: all 233 countries in 5.3 s, Greenland 0.5 s where the first version took 14 s."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's eighth review of PR #16: a ring running back along itself, as one tracing the same square twice, is refused as counting that ground twice, where it was measured at twice the square's area; a ring touching itself at a point is still measured. The same 16 of 233 geoBoundaries countries are refused, in 5.8 s."
+     "kind": "changed",
+     "description": "The check that an outline can be measured by adding its parts runs in the kernel, twice as fast over the world's countries (2.52 s against 5.13 s; Canada 754 ms against 1,261 ms). Its answers are the same."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.12.0",
-   "released": "2026-12-10",
+   "version": "0.12.2",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Each line carries its point’s attributes as point_<attribute>, the names its table gives them, so a Map or a story map can order the lines and say what each is from the lines alone. What a line says of itself, its name, point_id, nearest_id and distance, is never overwritten."
+     "kind": "changed",
+     "description": "The nearest candidate is found in the kernel, the geodesic solved only where a lower bound cannot rule a candidate out: 5,000 points against 2,000 candidates in 660 ms, from 8,542. The same candidate and distance, ties to the first."
     },
     {
      "kind": "fixed",
-     "description": "Within one run, work on a street network is kept while the run turns to another network and back, as the DRC example's three street sources do; it was done again each time."
+     "description": "A candidate whose position is not a number is never the nearest; it had been, at NaN km, when it came first."
     }
    ],
    "breaking": false,
@@ -521,12 +521,20 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.18.1",
+   "version": "0.18.3",
    "released": "2026-12-11",
    "changes": [
     {
+     "kind": "changed",
+     "description": "An area’s overlapping parts are unioned in the kernel (i_overlay 9.3.0), where polyclip-ts did it, before the streets inside it are kept."
+    },
+    {
      "kind": "fixed",
-     "description": "The share of the street length in the largest connected part is the share of the part with the most junctions, as OSMnx keeps it. It was the longest part's share, which could be another part's."
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -615,12 +623,16 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.9.0",
-   "released": "2026-12-08",
+   "version": "0.9.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Reads boundaries from a GeoPackage: its 2D POLYGON and MULTIPOLYGON layers, in EPSG:4326 or a WGS84 UTM zone, converted to longitude and latitude; Which layer chooses where there are several, and the layer read is kept in source.layer."
+     "kind": "changed",
+     "description": "Merged features are unioned, and features cut to a box, in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -667,20 +679,12 @@
    ]
   },
   "reachable_corridor": {
-   "version": "0.3.0",
-   "released": "2026-10-14",
+   "version": "1.0.0",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "initial",
-     "description": "The second half of isochrone: walks each street leaving a reached junction as far as the budget left there allows, and buffers the result. Fifth of six primitives an isochrone composition needs, and the one that makes the chain produce a polygon. Restates nothing -- remainingM and travelDirection arrive on the junctions, so the corridor cannot disagree with the traversal that produced them, and junctions from two traversals are refused rather than mixed. Extracting it moved the edge-orientation check and the part-way truncation into src/network-edges.ts, which isochrone now imports too, so the 2 metre endpoint tolerance exists once rather than twice. Takes a UTM zone because buffering in degrees is wrong, which makes nine widgets that each ask for one. See docs/experiments/84-reachable-corridor.md."
-    },
-    {
-     "kind": "added",
-     "description": "A corridor drawn from banded junctions now carries that band's minutes on the polygon, names the feature by it, and says in its notes that a band's corridor contains every shorter band's. Junctions from more than one band in a single corridor are refused, since one polygon cannot stand for two travel times. The minutes attribute already travels into receipts as fw:travelTimeMinutes, which isochrone has always set. Additive: unbanded input behaves as before."
-    },
-    {
-     "kind": "changed",
-     "description": "The corridor is the whole route buffered, and the buffer is charged. The walk off the street at the end of a route is now min(bufferM, the budget left at that point), so the corridor is full width while there is time to spare and tapers to nothing where the time runs out, instead of claiming bufferM of ground beyond the budget all the way round its boundary. When the junctions carry the origin’s location, the straight first leg from the site is part of the corridor too. bufferM therefore means the furthest anyone is assumed to walk off a street, not a drawing width. Measured on the John Snow five-minute band: 186,035 m² to 160,415 m². Experiment 114."
+     "kind": "retired",
+     "description": "Retired into Network isochrone, which draws the same corridor along the streets reached, with the same code (catchments.ts taperedCorridor), in one step. It was the fifth of six steps that rebuilt the isochrone, run only through the micro-workflow composition, retired with micro-workflows; no workflow or worked example placed it. A saved workflow holding it is refused by name. Retired outright, with no deprecation period, because nobody outside this project uses it (AGENTS.md). docs/audits/reachable-corridor-retired.md."
     }
    ],
    "breaking": false,
@@ -810,12 +814,12 @@
    "migrationFrom": []
   },
   "snap_to_network": {
-   "version": "0.3.0",
-   "released": "2026-12-05",
+   "version": "0.3.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Each site moves to the nearest junction on the street network's largest connected part, as OSMnx keeps it, and one that joins past a nearer junction on another part is said in the notes and facts. On the standard Inspector: one sentence, Configure… with the snap limit and the UTM zone, a Preview from the step's own function, and the run's counts in Result."
+     "kind": "fixed",
+     "description": "Points moved to junctions are marked as moved to the network. They were marked as the input points, so a later step said 'input locations' of points that are no longer where the input put them."
     }
    ],
    "breaking": false,
@@ -838,40 +842,48 @@
    ]
   },
   "study_area": {
-   "version": "0.17.1",
-   "released": "2026-12-05",
+   "version": "0.17.3",
+   "released": "2026-12-11",
    "changes": [
     {
+     "kind": "changed",
+     "description": "Which countries the area reaches, and its share in each, are found by intersection in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
+    },
+    {
      "kind": "fixed",
-     "description": "The country outline covers every country of the area. An area across a border was outlined only for the country last added, and checking a second country's level cleared the tick. Each country keeps its own licence, and a country whose units are all removed loses its outline."
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "summarize_combined_area": {
-   "version": "0.2.0",
-   "released": "2026-10-22",
+   "version": "0.2.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "feature",
-     "description": "The widget takes STUDY AREAS as well as polygons, and yields whichever kind it was given. Two adjacent provinces combine into one study area that can be handed to the street network, the facility sources, the clip and the buffer -- which was impossible before, because the only output was a polygons result and nothing that wants an area will take one. The practitioner, 2026-10-22: 'But a study area is a polygon', and 'two study area polygons combined should still be a study area'. No new widget was added: the one whose description already said overlapping and touching areas become one simply recognises areas now."
+     "kind": "changed",
+     "description": "The parts are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time, the union Buffer point uses."
     },
     {
-     "kind": "changed",
-     "description": "Combining AREAS does not dissolve a touching border, where combining polygons does. A published outline is an authority's record of where a boundary lies and two authorities describe a shared border differently; welding them would assert a third line that neither drew while citing both. The parts answer every question this application asks of a study area identically. A catchment, by contrast, is this application's own construction, so two that touch are one reachable region and are merged as before."
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "summarize_hull": {
-   "version": "0.5.0",
-   "released": "2026-11-28",
+   "version": "0.5.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview draws the outline it measures, filled, with the points over it, as Show me how ends. It had given only the area and the corners."
+     "description": "The hull is found in the kernel: a million points in 80 ms, from 602; a hundred thousand in 7.2 ms, from 32.9. The ring is the same to the bit."
     }
    ],
    "breaking": false,
@@ -890,16 +902,20 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.29.1",
+   "version": "0.29.2",
    "released": "2026-12-11",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Several PSMSL files chosen together are recorded as the files chosen, such as 145.rlrdata, 1708.rlrdata, with their bytes and a digest of what they hold. They were recorded under the name of a zip no file has, and the digest of nothing; a single PSMSL file's digest was of nothing too."
+     "description": "A choice of several PSMSL files that fails leaves the table already read, and where it came from, as they were. Before, the failed files’ names, size and digest were saved over the earlier table."
     },
     {
      "kind": "fixed",
-     "description": "A table whose rows are not kept in the project, only where they were read from, says so when run and names the file or files to choose again in Configure…. It said only \"Import a table before running.\""
+     "description": "A table whose rows are not kept says so in the Inspector’s Result, naming the file to choose again, where it said \"No table imported yet\" beside a Settings line naming the file."
+    },
+    {
+     "kind": "fixed",
+     "description": "An empty PSMSL station file is not counted as a station."
     }
    ],
    "breaking": false,
@@ -940,20 +956,12 @@
    ]
   },
   "travel_time_band": {
-   "version": "0.3.0",
-   "released": "2026-10-10",
+   "version": "1.0.0",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "initial",
-     "description": "Narrows reachable junctions to a shorter travel time, recomputing the budget left at each against the band. The rings of an isochrone map -- 1, 5, 10 and 15 minutes in the case study -- are not four traversals: a cumulative band is a subset, and the notebook's own note says nested thresholds are cumulative rather than disjoint. isochrone recomputes the whole Dijkstra per threshold including the snap, four times over for the Soho example, where one traversal banded four ways gives the same answer. Not a generic attribute filter, and deliberately: reachable_corridor truncates streets by remainingM over lengthM, so keeping a five minute subset of a fifteen minute traversal without recomputing remainingM would leave the longer budget's leftovers in place and draw corridors past the band, silently. The filter and the recomputation have to happen together. Takes no zone and no speed: the speed arrives on the junctions and the traversal's budget is recovered from them."
-    },
-    {
-     "kind": "added",
-     "description": "Each junction kept now carries bandMinutes. reachable_corridor reads it to stamp the band's travel time onto the polygon it draws, so a map can colour by walking time and a chart can label by it, as the case study's outputs do. Without it the four rings arrive at a map indistinguishable from one another. Additive: no existing attribute changed."
-    },
-    {
-     "kind": "added",
-     "description": "Records the fw: terms this widget asserts, as ontology.emits, derived from its module by scripts/ontology-coupling.mjs. The point is the coupling rather than the list: the terms a widget asserts can no longer change without a new release, so a composition pinning the old one reports drift, and ontology drift and widget drift become one signal. Declares 1 class and 6 properties. No behaviour change."
+     "kind": "retired",
+     "description": "Retired with Reachable corridor, the only step that drew its output: it narrowed reachable junctions to a shorter time so the corridor could draw nested bands from one traversal. Network isochrone draws several time bands itself, repeating the search per band. A saved workflow holding it is refused by name. Retired outright, with no deprecation period, because nobody outside this project uses it (AGENTS.md). docs/audits/reachable-corridor-retired.md."
     }
    ],
    "breaking": false,
@@ -1009,40 +1017,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "regression": {
-   "version": "0.11.0",
-   "released": "2026-12-08",
+   "version": "0.11.2",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Linear regression: a Gaussian model with identity link, giving differences per unit with intervals and p from Student's t on the residual degrees of freedom."
-    },
-    {
-     "kind": "added",
-     "description": "Gives: the estimates table, or each row of the input with its fitted value and residual, for testing what the model leaves unexplained (for example with Spatial autocorrelation)."
-    },
-    {
      "kind": "fixed",
-     "description": "The rows with their fitted values and residuals were marked wide without the subject keys every wide table carries, so Join a table to the study area's Configure… failed to open on them (found 2026-12-09 replaying the dengue example's seventh workflow)."
-    },
-    {
-     "kind": "added",
-     "description": "A numeric exposure's ratio per so many units (per 10 µg/m³); a spline's degrees of freedom chosen in Configure, and a column of dates read as days for it; a column entered as groups of equal size, cut at its quantiles as R's cut(x, quantile(x)) cuts it. A model can have 64 columns over at most 8,000,000 values, where it had 32 columns. With these, London's ozone (Bhaskaran and others 2013) is fitted as the paper fitted it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A linear model's outcome below zero was refused by the kernel row by row, unseen, and the row fitted as zero. It is now held; a count below zero is refused when a Poisson model is fitted, and any value the kernel refuses is said."
-    },
-    {
-     "kind": "fixed",
-     "description": "In the sentence for one model per exposure, a negative difference was rounded as a small one: -15.2345 as -15.235. It is rounded by its size, -15.2, as the single model's sentence rounds it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A logistic regression's rows had fitted probabilities and every residual blank. The residual is now the outcome coded as the fit reads it, a case 1 and a control 0, less the fitted probability (a second review of PR #39)."
-    },
-    {
-     "kind": "fixed",
-     "description": "A file with its own 'fitted' or 'residual' column was given a second of the same name, and read back as twice the records. The step now stops and says to rename the column, or give the estimates."
+     "description": "A Wald p-value is never above one: at a coefficient of zero it was 1.00000003."
     }
    ],
    "breaking": false,
@@ -1109,12 +1089,12 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.4.3",
-   "released": "2026-12-09",
+   "version": "0.4.4",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Before counted a wide file's melted rows, one per record per column, above a table drawn one row per record. It now counts the records (the table widgets audit, 2026-12-08)."
+     "kind": "changed",
+     "description": "Farrington's model is fitted by the same routine as Regression's. Its figures move by at most 1e-12 relative, and its alarms are the same. With Noufaily's settings a long series is judged faster (158 ms against 197 over twenty years); with the defaults, slower (16.6 ms against 13.5)."
     }
    ],
    "breaking": false,
@@ -1237,12 +1217,12 @@
    "migrationFrom": []
   },
   "one_row_per_value": {
-   "version": "0.1.0",
-   "released": "2026-12-08",
+   "version": "0.1.1",
+   "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added (experiment 246). Copies each row once for each value a column lists, such as the people a task is assigned to or the authors of a work, separated as declared. Each copy holds one value and a share of the row (1/n). A value named twice in a cell is kept once; an empty cell keeps its row. A declared primary key gains the column; a table read wide keeps each record whole."
+     "kind": "fixed",
+     "description": "The note on what each copy of a row carries is now evidence a reasoner can read. It was appended to evidence with no facts of its own, and began with the word undefined."
     }
    ],
    "breaking": false,
@@ -1265,12 +1245,20 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.4.0",
+   "version": "0.4.1",
    "released": "2026-12-11",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The layer's z and p follow ArcGIS: z by formula, (I − E[I]) / √V[I] with V[I] under randomization, and p from both tails of the normal curve, so a z in a band of the curve has the p the band names. The shuffles' one-sided p is stated beside it. Each area's p-value is unchanged. A run with no shuffles now gives the layer a z and p; fewer than four areas give none."
+     "kind": "fixed",
+     "description": "A variance under randomization that is zero in exact arithmetic is held to be zero, so z and p by formula are not computed from a rounding residual: on a 2 by 2 grid of values 1 to 4 they had been stated, with p = 1.000."
+    },
+    {
+     "kind": "fixed",
+     "description": "Where z by formula is not computed over four areas or more, the reason given is a variance of zero, not \"it needs four areas or more\"."
+    },
+    {
+     "kind": "fixed",
+     "description": "A two-sided p by formula is never above one: at z = 0 it was 1.00000003."
     }
    ],
    "breaking": false,

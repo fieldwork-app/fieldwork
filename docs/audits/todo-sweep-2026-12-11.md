@@ -2,8 +2,6 @@
 
 _Created 2026-12-11 · Updated 2026-12-11_
 
-_Created 2026-12-11_
-
 The practitioner, 2026-12-11, after reading the older backlog: *"So we need to update and clean up our TODO first."*
 TODO.md had grown to 5,622 lines, and much of it described work since done, retired or decided against. Its own rule
 is that an item leaves by being done or by being recorded as decided against, never by being forgotten.
@@ -18,7 +16,7 @@ are **done**, **partly** (what is left named), **open**, **declined** or **super
 
 ## What moved
 
-124 blocks, 1,253 lines, judged done, superseded or declined, moved word for word to
+124 blocks, 1,253 lines, judged done, superseded or declined, moved word for word (the withdrawn term aside, as the history's note says) to
 [docs/todo-history.md](../todo-history.md) under *Moved 2026-12-11, after a checked sweep*. TODO.md is now 4,414 lines, with the dated notes.
 An item judged done but holding an open part inside it (for example the 0.215 to 0.220 batch entries, and the two-by-two
 reading at line 1765, whose labels are still unread) stayed, so nothing open left with something closed.
@@ -84,7 +82,7 @@ Widget names below are as the TODO and CHANGELOG spell them. Release files are u
 | 495 | Two journeys' map grouped by case | done | Commit 756c6609; map_output/0.55.0 ("group of layers switches as one") | — |
 | 495 | Two racing browser tests | done | Commit dd007aca (draft-products, rule-editor) | — |
 | 495 | Gallery as a product; charts example; gallery marks | done | exp 244 "tried"; CL 0.218; ../example-charts | — |
-| 495 | Story map / Timeline | partly | Story map built in 0.225 (exp 251, 253); "Save as TimelineJS…" in CL 0.226 | Timeline as a render kind of its own |
+| 495 | Story map / Timeline | partly | Story map built in 0.225 (exp 251, 253); "Save as TimelineJS…" in CL 0.225.0 | Timeline as a render kind of its own |
 | 495 | Exercised-features audit; strata; Botswana; Edit records; SL heat map; Safari wheel | done | widget-features-exercised.md; TODO line 1002; commit 82162886 | — |
 | 495 | Synthetic data for a data-quality example | open | No experiment, research note or commit found (grep "synthea"/"synthetic") | All of it |
 | 547 | 7 0.219 fixes (study-area race, Draw name, captions) | done | CL 0.219 lines 328–333; commits e21d2036, c698d141, 7972ce93 | — |
@@ -281,7 +279,7 @@ None of these items also appear in docs/todo-history.md. The genomic example (20
 | 1553 | Node types that only declare values (`alert`, `slr_extract_import`) | done | Both retired in classification.json. The mechanised check is validate-standardization.mjs. | — |
 | 1578 | Pack gone; nothing checks that a "standard" widget is domain-agnostic | partly | The example-specific ratchet exists (validate-standardization.mjs). All 3 sea-level widgets retired; domainCount 0. `classifyWidgets` still classifies by namespace only (validate-widgets.mjs:355). | Check whether that classification needs more than the ratchet |
 | 1627 | The composite fork (narrow vs all 19) | unclear | Exp 64's amendment of 2026-10-12 (64:51, 89) kept composites as micro-workflows. `micro_workflow` is now retired, and memory says micro-workflows are not pursued. | No current decision recorded |
-| 1637 | 3 · Computing widgets with no lab check | partly | check-coverage.json (2026-12-10): 38 covered, 10 awaiting, 13 none, 1 blocked | 10 awaiting |
+| 1637 | 3 · Computing widgets with no lab check | partly | check-coverage.json (2026-12-10): 38 covered, 10 awaiting, 13 none, 1 blocked (37 covered once 0.227 retired Reachable corridor and Travel time band) | 10 awaiting |
 | 1663 | 4 · There is no user manual | partly | Per-widget manual pages exist (docs/widgets/*.md, manual-pages.json). | Wording is stale |
 | 1668 | …micro-workflow decomposition exercise | declined | `micro_workflow` retired (classification.json:180). Memory: micro-workflows not pursued. | — |
 | 1674 | …what a widget does, with a route to Dive Deeper | mostly done | The manual pages are this. Dive Deeper is deferred (memory). | — |

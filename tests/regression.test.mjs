@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {unzipSync} from 'fflate';
-import {fitRegression,bsBasis,quantile7,regressionTable,regressionSentence,specFrom} from '../build/regression.js';
+import {fitRegression,bsBasis,quantile7,regressionTable,regressionSentence,regressionReceipt,specFrom} from '../build/regression.js';
 import {parseCSV} from '../build/input-data.js';
 
 /** REGRESSION, over a table's rows, fitted by the kernel. Experiment 167. The practitioner, 2026-11-04: *"Why don't we
@@ -109,4 +109,25 @@ test('strata over several columns fit the same model as one column of their comb
   assert.throws(()=>fitRegression(rows,{...base,strata:['place','x']}),/"x" is both a variable and a strata column/);
   const lost=[...rows.slice(0,5).map(r=>({...r,month:''})),...rows.slice(5)];
   assert.equal((await fitRegression(lost,{...base,strata:['place','year','month']})).rows.reasons['month missing'],5);
+});
+
+test('audit-of-audits: a category with no cases is a separated term, said so with no number, as lab check 33 found it',()=>{
+  const rows=[...Array(20).fill({ill:'Y',ate:'Y',age:'young'}),...Array(60).fill({ill:'N',ate:'Y',age:'young'}),
+              ...Array(10).fill({ill:'Y',ate:'N',age:'young'}),...Array(70).fill({ill:'N',ate:'N',age:'young'}),
+              ...Array(15).fill({ill:'N',ate:'Y',age:'old'}),...Array(25).fill({ill:'N',ate:'N',age:'old'})];
+  const params={family:'logistic',outcome:'ill',cases:['Y'],controls:['N'],exposure:{column:'ate',as:'categorical',reference:'N'},
+    adjust:[{column:'age',as:'categorical',reference:'young'}],errors:'profile'};
+  const r=fitRegression(rows,specFrom(params));
+  const old=r.estimates.find(e=>e.term==='ageold');
+  assert.match(old.unavailable??'',/separated.*old.*no cases/,'the separated term is not said to be separated');
+  assert.ok(Number.isNaN(old.ratio),`a separated term reported the number ${old.ratio}`);
+  assert.ok(Number.isFinite(r.estimates[0].ratio),'the exposure\'s estimate is unaffected');
+  const table=regressionTable(r);
+  assert.ok(table.rows.filter(x=>x.key.term==='ageold').every(x=>x.value===null));
+  assert.equal(table.missingValueCount,4);
+  assert.match(regressionSentence(r,params),/ageold.*separated/);
+  assert.doesNotMatch(regressionSentence(r,params),/NaN|Infinity/);
+  const facts=regressionReceipt({id:'m'},r,params,'t','src',false).facts;
+  assert.match(facts,/fw:modelTerm "ageold"; fw:estimateUnavailable "separated: age old has no cases"/);
+  assert.doesNotMatch(facts,/NaN/);
 });

@@ -48,7 +48,7 @@ before they are in the field, not after.
 
 **The Dive Deeper material is a different audience and a different problem.**
 Learners are not contributors, and the material is the explanation surface
-[94](experiments/94-where-explanation-belongs.md) assigned to the lab. They
+[94](docs/experiments/94-where-explanation-belongs.md) assigned to the lab. They
 reach the page while online — that is unavoidable, it is how they get it — so
 the answer is to use that moment: **run every notebook once while connected**,
 which both caches what the kernel needs and surfaces any failure while there is
@@ -56,7 +56,7 @@ still a network to fix it with. Offline availability becomes a setup step a
 learner performs deliberately rather than a property they discover they lack.
 
 **Serves us, not them.** The experiment-document standard, done 2026-10-11, was
-an internal instrument, and [96](experiments/96-the-experiment-document.md) says
+an internal instrument, and [96](docs/experiments/96-the-experiment-document.md) says
 so in its own closing section: its beneficiaries are us and future contributors,
 not a practitioner in the field.
 
@@ -404,7 +404,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      0.6.0. The DRC Ebola example's Find literature workflow: **done 2026-12-06**, pinned at 33ef8a3.
      **0.217, the manual sweep** (the practitioner, 2026-12-05: *"Manual sweep can go in 0.217"*): every page in
      `docs/widgets/` keeps only what a control does and how to use it, findings moved to their audits and experiments,
-     and "works offline" stated as what to download while connected. See "The manual is for using the interface" below.
+     and "works offline" stated as what to download while connected. See "The manual is for using the interface" in docs/todo-history.md.
      **0.217, routes from local knowledge** (the practitioner, 2026-12-05: *"The use of pushpins is for quick
      prototyping and exploration, and will be useful when local knowledge is available but no dataset exists."* As with
      the Kibali mine: a report, the place found on imagery, a pin). **Pin pairs as routes**: pins with `pair` and `role`
@@ -756,6 +756,57 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        waits until a question needs it as a number.
 
 *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The shape is written into experiment 236 (bc260e1d); only the code is missing.*
+- **0.226, opened 2026-12-11** ([PR #43](https://github.com/fieldwork-app/fieldwork/pull/43)): Query tables with SQL in
+  the sea-level example and checked against DuckDB (lab check 67); Moran's I by ArcGIS's convention (Spatial
+  autocorrelation 0.4.0); step, not node, for a placed widget; sixteen early release files reworded; the TODO checked
+  item by item ([sweep](docs/audits/todo-sweep-2026-12-11.md)); Gemini's [audit of audits](docs/audits/audit_of_audits-2026-12-11.md).
+- **0.227 and 0.228, batched 2026-12-11** (the practitioner: *"let's batch the items from TODO cleanup, leveraging also
+  the audit of audit results as relevant so we can address issues that appear in both at once. Prioritize foundational
+  items, kernel work left overs, efficiency and effectiveness gains, WCAG compliance."*). "Both" marks an item in the
+  sweep and the audit of audits alike.
+  - **0.227, foundations and the kernel's leftovers.**
+    1. **Parity records whether the computation changed, and a release's change has a defined kind** (both): parity
+       is keyed to the version alone, so 51 of 67 entries read as behind whether or not the computation moved; the
+       release files use 15 change kinds with no definition. One declared field answers both, and the lab re-runs wait
+       on it. *Built 2026-12-11:* a check records the digest of the files its fixture's implementation names
+       (scripts/computation-digest.mjs) and stands while they are unchanged; widgets/release-change-kinds.json defines six
+       kinds, enforced on releases not yet on main. Left: each lab check re-run records its digest.
+    2. **Correctness, each with a test seen failing first:** Apply ruleset's direct path writes an empty receipt
+       (`src/run-ruleset.ts:114`); Snap to network labels moved points `input-points` (or its retirement finished);
+       Total within groups' missing-value note never reaches its receipt; Regression reports a separated term as an
+       odds ratio. *Built 2026-12-11,* each test failing first: the direct path's receipt states its rules as N3
+       comments; snapped points are `network-snapped` (the retirement's step 3 is still open); the note is attached after
+       the receipt, and a note on a receipt with no facts no longer starts it with "undefined" (One row per value had
+       the same flaw); a category with no cases, no controls or no events gives `fw:estimateUnavailable`. Not detected:
+       separation by a combination of terms.
+    3. **Ledger hygiene:** the audit queue's five retired widgets move to audited by their retirement audits and the
+       check refuses a retired entry; live-check reads its examples from the catalogue; `audit:metres` (earth-9)
+       fixed or retired (both). *Built 2026-12-11* ([record](docs/audits/audit-queue-retired-entries-2026-12-11.md)): five entries
+       moved to audited, ceiling 7 to 2, and the check refuses a retired widget left pending; live-check places every
+       catalogue example by verify's loop; `audit:metres` measures Point grid and runs (earth-9 fixed). Each test failed
+       first.
+    4. **Kernel, each timed before and after:** gis-kernel-5, area overlap in Rust (6.9 s over 233 countries);
+       epi-kernel-1, unusual counts' IRLS shares `glm.rs`; earth-8, buffers of lines and areas on the geodesic; bilinear
+       sampling, convex hull and donut displacement (all both). Then the kernel-coverage audit re-run.
+       **Built 2026-12-11:** all four, and the audit re-run (gis-kernel-7, nearest neighbour, and gis-kernel-8 found).
+       Bilinear sampling was ported, measured slower below about 2,000 points, and left out.
+       **gis-kernel-7 and gis-kernel-8 built 2026-12-11:** nearest neighbour bounded in the kernel; union and intersection
+       in the kernel (i_overlay 9.3.0). The widening is still JSTS.
+       **Also 2026-12-11:** Reachable corridor and Travel time band retired into Network isochrone, on the
+       practitioner's word ([audit](docs/audits/reachable-corridor-retired.md)). **gis-kernel-7 built 2026-12-11**:
+       the nearest candidate and deduplication's pairs, bounded, in the kernel; check 42's nearest site moved to the
+       geodesic ([lab PR #17](https://github.com/digital-twin-ph/validation-lab/pull/17)), gis-kernel-6's last lab follow-up.
+  - **0.228, efficiency, effectiveness and WCAG.**
+    5. **Example load time split** among network, parse, kernel, runs and drawing; the DRC example's double hash
+       (0.7 s) first; the remaining caps pushed to the brink and the limits ledger re-scanned (both). The drawn-line
+       (200) and facility-record (20,000) caps are the practitioner's to decide when reached.
+    6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
+       numbers** (table-4, both).
+    7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);
+       reflow at 320 px and 200% zoom, and focus order in dialogs, by test; the palette and Inspector at narrow widths;
+       fine print and unrounded cells in figures. VoiceOver and the conformance report stay with a person. The
+       Section 508 audit re-run at the end.
+
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
@@ -1082,7 +1133,7 @@ performs: every import in the suite goes through the file input between runs, wh
 fetch is the only import that lands inside one. So a post-deploy pass is worth keeping as its own
 step, and what it should do is the sequence a reader does — arrive, fetch from the catalog, switch
 workflow, run — rather than the assertions the suite already makes. Written up in
-[142](experiments/142-an-epi-kernel-exercised.md).
+[142](docs/experiments/142-an-epi-kernel-exercised.md).
 
 **N3 evidence is unreadable, and colour is the smaller half of it.** Asked by the
 practitioner on 2026-10-25: *"looking at N3 evidence, is there a way to make the N3
@@ -1186,7 +1237,7 @@ settle it: write one 293 MB file both ways in both engines, and record whether t
 at all, the wall time, whether a ranged read works without materialising the file, and peak memory
 where the engine reports it. Chromium offers `measureUserAgentSpecificMemory`; WebKit does not, so
 that column will be partial and should say so. The Linux WebKit container
-([experiment 135](experiments/135-linux-webkit-in-a-container.md)) is the instrument for half of
+([experiment 135](docs/experiments/135-linux-webkit-in-a-container.md)) is the instrument for half of
 it. Run it at several sizes rather than one, because the useful result is where IndexedDB starts
 to fail rather than how fast it is when it does not.
 
@@ -1200,7 +1251,7 @@ this is tested rather than read off a support table.
 **Should deleting a project be refused while a workflow is running?** `deleteProject` carries no
 busy guard, unlike every neighbouring handler. Found 2026-10-24 while surveying the controls that
 silently swallow a click during a run ([experiment
-135](experiments/135-linux-webkit-in-a-container.md)), and deliberately left alone: the others were
+135](docs/experiments/135-linux-webkit-in-a-container.md)), and deliberately left alone: the others were
 a control saying nothing when it had a guard, and this is the opposite question — whether it should
 have one. Deleting the project whose workflow is mid-run is a different risk from opening a dialog.
 
@@ -1217,7 +1268,7 @@ The study-area budgets in decision A03 — 1 MiB per extent, 1.5 MiB across revi
 against `localStorage`, measured at 5,226,496 bytes in both engines. The same probe measured
 IndexedDB, Cache and OPFS at **10.7 GB in Chromium and 1.0 GB in WebKit**: 200x to 2,000x more.
 The practitioner, 2026-10-19: *"Just curious can be we storage that can store bigger sizes of
-artifacts?"* Recorded as [121](experiments/121-storage-beyond-local-storage.md).
+artifacts?"* Recorded as [121](docs/experiments/121-storage-beyond-local-storage.md).
 
 *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The study-area budgets were removed 2026-11-05; areas are in the payload store.*
 
@@ -1228,7 +1279,7 @@ and it also decides where a PMTiles extract should live.
 
 **A mechanism for "below": nothing compares a release's claims to its code.**
 The practitioner's method is to look back, forward, sideways, above and below
-([105](experiments/105-five-directions.md)). Back and forward were mechanised on 2026-10-12;
+([105](docs/experiments/105-five-directions.md)). Back and forward were mechanised on 2026-10-12;
 sideways is half-mechanised; above cannot be and should not be. **Below has nothing**, and it is
 where today's substantive findings came from: `implementationStatus: 'retired'` is a declared
 state no file in `src/` reads; eight sites convert metres through a constant that no release
@@ -1243,7 +1294,7 @@ audit's own "separate task", named in October and never scheduled — **D4a part
 custom-stud port types enumerated and undispositioned, and **D5, D8, D8a, D6 never swept**. D5
 and D8 are recorded as contestable: whether a qualifier sits on the input, and whether a test
 exercises a distinction, are both readable off built code, so calling them design-time only was
-quicker than true. Record: [104](experiments/104-admission-is-not-permanent.md).
+quicker than true. Record: [104](docs/experiments/104-admission-is-not-permanent.md).
 
 This comes before the merges because it may change what merges. D1, D2 and D7 were swept on
 2026-10-12 and each sweep found something: two kinds not four, a merge D2 had recorded without
@@ -1257,7 +1308,7 @@ should be retired because they are duplicates or composites."*
 
 *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): 24 widgets retired and 62 standard; every listed candidate is retired, and `nearest` became Measure distance.*
 
-[64](experiments/64-widget-streamlining.md) is that refactor, sequenced by risk to saved work
+[64](docs/experiments/64-widget-streamlining.md) is that refactor, sequenced by risk to saved work
 and written on 2026-10-09 against 39 widgets. **Phase 1 is done** — `raster_input`'s
 description was corrected and the release records it. **Phases 2 to 6 are not**, and the set
 has since grown to **51**, which is the thing 64 warned about in its own opening: every finding
@@ -1278,7 +1329,7 @@ workflow refuses to open, naming the widget. Half of this already works —
 is already refused — but the migrations are **silent** and the refusal says only "Invalid or
 duplicate node". Those two are the work. It also answers *"by whom?"*: there are no external
 owners, only the seven shipped examples and the frozen fixtures this project owns, so the
-"risk to saved work" that sequenced [64](experiments/64-widget-streamlining.md) was weighted for
+"risk to saved work" that sequenced [64](docs/experiments/64-widget-streamlining.md) was weighted for
 owners who do not exist.
 
 **Retired means archived, not merely unaddable** — the practitioner's correction of 2026-10-12:
@@ -1291,11 +1342,11 @@ runs. `docs/usage.md` keeps it in a retired section so an old workflow can still
 **And the pack is gone, which removes the place a domain widget could live.** The practitioner,
 same day: *"widgets are supposed to be domain agnostic"* and *"we abandoned the pack idea (e.g.,
 sea-level rise)"*. This file says in two places that pack work is **postponed**, citing
-[67](experiments/67-sample-raster-at-points.md), and the coverage analysis leans on it — *"its
+[67](docs/experiments/67-sample-raster-at-points.md), and the coverage analysis leans on it — *"its
 weakness is owned — all pack work is deliberately postponed and the record says so."* Postponed
 is now the wrong word. Those sentences are left standing with their dates; this is the
 correction. Recorded as `domain-belongs-in-data-not-in-widgets` in
-[directions.json](directions.json).
+[directions.json](docs/directions.json).
 
 What that exposes is not three awkward widgets but a check nobody was making. `classifyWidgets`
 derives standard-vs-domain from the **pack namespace alone**. Measured 2026-10-25: 3 of 49 live
@@ -1319,11 +1370,11 @@ Philippines and the 288-value projection extract, with both licences travelling 
 is a refactor and not a deletion.
 
 It also settles why the pack was never needed. A worked example is defined in the
-[glossary](glossary.md) as a teaching artifact and a regression fixture at once, carrying a
+[glossary](docs/glossary.md) as a teaching artifact and a regression fixture at once, carrying a
 workflow, bundled data with provenance and digests, and its own limits — and it is the **only**
 artifact that demonstrates composition rather than declaring it. That is already the sanctioned
 place for domain knowledge, and it is data. The pack was a second mechanism for the same job,
-aimed at external owners [64](experiments/64-widget-streamlining.md) later found do not exist:
+aimed at external owners [64](docs/experiments/64-widget-streamlining.md) later found do not exist:
 *"there are no external owners, only the seven shipped examples and the frozen fixtures this
 project owns."* Manila was carrying the domain the whole time while the pack carried the
 governance for carrying it.
@@ -1340,8 +1391,8 @@ rule-application widget to merge into, which would be one widget in for four out
 **One fork needs deciding before the work starts.** 64 states flatly that **no composite leaves
 the palette**, and D1 agrees: a composite asked for by name stays, because factoring it on the
 canvas makes a practitioner wire three nodes to ask one question. That is also what
-[94](experiments/94-where-explanation-belongs.md) concluded about cognitive load and what
-[93](experiments/93-gamification-spike.md) recorded as the practitioner's own measure — fewest
+[94](docs/experiments/94-where-explanation-belongs.md) concluded about cognitive load and what
+[93](docs/experiments/93-gamification-spike.md) recorded as the practitioner's own measure — fewest
 widgets to reach an output. So "retire composites" has two readings: the narrow one above
 (duplicates, and composites nobody asks for by name), or retiring all 19 composites, which
 would shrink the palette and grow every workflow. The narrow reading is the one the record
@@ -1350,9 +1401,9 @@ supports; the wide one is a reversal and would need saying so explicitly.
 **3 · The 13 computing widgets still with no lab check.**
 32 widgets owe an independent check and 19 have one, counted by
 `validate:check-coverage` and visible in every run.
-[widgets/check-coverage.json](../widgets/check-coverage.json) declares what each of the 51
+[widgets/check-coverage.json](widgets/check-coverage.json) declares what each of the 51
 owes, with a reason for every exemption; the awaiting count can only fall.
-Record: [98](experiments/98-the-coverage-ratchet.md), which groups the remaining 13 by the
+Record: [98](docs/experiments/98-the-coverage-ratchet.md), which groups the remaining 13 by the
 external implementation that would check them, because the cost is the reference and the
 fixture rather than the widget. Seven of the thirteen done came from the shapely group and
 shared two fixture helpers, so they were cheaper than the rest. The two buffer widgets, checked
@@ -1360,7 +1411,7 @@ against theory because nothing equivalent exists to compare them with, and the t
 the group entirely — `21-hex` against h3-py, `22-case-series` against pandas — cost more per
 check and found more.
 
-Each notebook has two parts, not one ([94](experiments/94-where-explanation-belongs.md)).
+Each notebook has two parts, not one ([94](docs/experiments/94-where-explanation-belongs.md)).
 **Parity** recomputes independently for a reviewer. **Dive deeper** varies the assumption the
 widget inherits and shows what it does to the answer. `10-hull` through `22-case-series` are the worked
 instances. Two reported a consequence that argued against the warning the section was
@@ -1369,7 +1420,7 @@ no location on a polygon edge — so the notebook constructs it. Expect that to 
 
 Two constraints on the grouping, both learned rather than designed:
 `sample_raster` needs its own notebook, because requesting `rasterio` beside `pyproj` kills
-the kernel ([97](experiments/97-the-browser-kernel-gate.md)); and `buffer_area` and
+the kernel ([97](docs/experiments/97-the-browser-kernel-gate.md)); and `buffer_area` and
 `buffer_point` will not agree exactly with shapely, so their criterion must state an area
 tolerance with the quadrant count declared rather than claim an agreement that is not there.
 
@@ -1507,7 +1558,7 @@ not a 2x2 question and should not be bundled into one.
 
 **The approach is settled and the register has it.** Not parity — an epi kernel of our own,
 with the LAYOUT patterned after a classic analysis package so a reader needs no translation. See
-[directions.json](directions.json), `recognisable-not-identical-an-epi-kernel-of-our-own`. The
+[directions.json](docs/directions.json), `recognisable-not-identical-an-epi-kernel-of-our-own`. The
 cost of the alternative is concrete: `legacyBreslowDayOddsRatio` directly ports a Woolf weighted
 log-odds dispersion that the legacy output LABELS "Breslow-Day", so bit-for-bit parity imports a
 statistic named as something it is not.
@@ -1595,6 +1646,47 @@ a unit per measure rather than per table, which is a change to `DataTable` and r
 consumer; or letting the output state its own margins where a reader has asserted the cells are
 commensurable. The first is smallest and the second is the one that is actually true of long
 tables, where each measure may count something different.
+
+### Reminders to keep large assets locally, and a storage view (2026-12-05)
+
+_Returned from the history 2026-12-11: the sweep of that day judged it open, and it went with the finished manual sweep it sat under (Gemini's review of PR #43)._
+
+The practitioner, 2026-12-05, recorded as said: *"I am usually conscientious about emptying storage of stale assets. For
+browser based applications, we can remind users to think ahead instead and download and store assets in their local
+computer filesystem so they would not need that heavy download for a project, if they have big files. This reminder
+could be during startup or first load, and could be a bunch of reminders - regular saves, encrypt stored data if with
+PII, etc."* Found that day: a 165.9 MB walking network over four border provinces could not be kept in a browser profile
+with a small storage quota. Thoughts offered, none decided:
+- At the moment it applies as well as at first load: on reading a large file, on a project not backed up for a while
+  (the header already says "Not backed up"), on a layer whose columns are described as personal data. A reminder only
+  at startup is dismissed by habit.
+- Files kept on the computer can be remembered rather than stored again: `src/file-handles.ts` already keeps a handle to
+  a chosen file in Chrome and Edge, and a large derived network could point back to its extract and recipe.
+- A storage view: what is held, its size, which workflows use it, when it was last used, and a way to remove what is
+  stale, for the habit the practitioner already has.
+- The wording is the practitioner's to write (humans-write-the-notes); at 14 px or more, plain and short.
+
+### There is no user manual (partly open)
+
+_Returned from the history 2026-12-11, judged partly open by that day's sweep: per-widget manual pages exist; micro-workflows are not pursued; the wording below is from before both (Gemini's review of PR #43)._
+
+**4 · There is no user manual.**
+[docs/usage.md](docs/usage.md) is a reference for what the application does, written
+when the practitioner detail moved out of the README. It is not a manual that
+teaches a method, and two things have now been found to need one:
+
+- **Composing micro-workflows as problem decomposition.** The skill is in
+  building one, not reading one ([94](docs/experiments/94-where-explanation-belongs.md)),
+  so it needs instruction and an exercise rather than a feature description. The
+  exercise should start away from the canvas: understanding the problem is where
+  the time pays, and a manual that opens by placing nodes teaches the opposite
+  ([93](docs/experiments/93-gamification-spike.md)).
+- **What a widget actually does**, at the level a practitioner needs before
+  choosing it. The Dive Deeper notebooks carry the depth; a manual has to carry
+  the route to them.
+
+Not urgent against the items above, and recorded now because it has been
+implied twice in two days and never written down.
 
 ### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
 
@@ -2793,6 +2885,8 @@ modified"**. So a workflow reads these columns; it does not ship a transformed c
 
 ### Parity is keyed to a version, so a cosmetic release invalidates real evidence
 
+*Built 2026-12-11 in 0.227 (item 1): a check records the digest of its computing files and stands while they are unchanged. Left: the notice in a lesson (below), and each lab check re-run to record its digest.*
+
 Found 2026-10-23 by the gate, not by reading. `clip_raster` was bumped 1.0.0 -> 1.1.0 for a node
 label field, and the widget catalog immediately began reading **`partial · earlier release`**: its
 parity entry carries `coversRelease: 1.0.0`, and `src/catalog-ui.ts` marks any entry whose covered
@@ -2872,7 +2966,7 @@ that belongs to the investigation rather than to a widget, a dataset or a contro
 **First subject if built**: the copepod note on the South London example, which must read as
 modern knowledge about the world Snow worked in and not as something his 1855 text claims.
 
-_All of this now lives in [141](experiments/141-organising-snows-notes.md), which synthesizes
+_All of this now lives in [141](docs/experiments/141-organising-snows-notes.md), which synthesizes
 experiments 17, 119 and 133 and supersedes them — one record to act on rather than four
 documents and seven hundred lines. Read it first. The consolidation paid for itself immediately:
 133 had already recorded the playback-as-spine finding on 2026-10-24, and it was rediscovered on
@@ -2937,7 +3031,7 @@ check it. The candidates the project's own gaps name — not a settled vocabular
 | **method** | how this was done | a workflow standing in for a methods section |
 | **limitation** | what this cannot show | *"describes the method in detail, and its limitations"* |
 | **rationale** | why this step, and why here | project-level *"rationale for selection and sequencing"* |
-| **context** | what a reader needs that the data does not say | the copepod note in [133](133-the-planning-stage-and-historical-notes.md) |
+| **context** | what a reader needs that the data does not say | the copepod note in [133](docs/experiments/133-the-planning-stage-and-historical-notes.md) |
 | **finding** | what it means | project-level *"synthesized project findings"* |
 
 **A narrative purpose, which is a second axis.** The practitioner, 2026-10-26: *"notes can be
@@ -3038,7 +3132,7 @@ DE mode.
 ### Discussions as the governance surface, and two chart items the demo needs
 
 Raised 2026-10-31. The first is recorded in
-[155](experiments/155-discussions-as-the-governance-surface.md); the other two came from reading
+[155](docs/experiments/155-discussions-as-the-governance-surface.md); the other two came from reading
 the running application and are not yet experiments.
 
 - **Discussions for a project — experiment 155.** The companion to 150: one made a clash legible
@@ -3083,7 +3177,7 @@ the running application and are not yet experiments.
   is 149's "report rather than grade" applied to the one place it would have been easiest to
   grade.
 
-  It also answers the doubt experiment 147 recorded and [154](experiments/154-a-workflow-declares-how-as-well-as-where.md)
+  It also answers the doubt experiment 147 recorded and [154](docs/experiments/154-a-workflow-declares-how-as-well-as-where.md)
   carried forward — that a practitioner may not be sure which design they have. A dialog that
   shows the consequence of each design as it is selected lets somebody decide by reading what it
   would license, rather than by committing first and discovering later.
@@ -3111,7 +3205,7 @@ the running application and are not yet experiments.
   until it was checked, and one has no mention of it anywhere. A practitioner who knows a classic analysis package
   has to rediscover each one.
 
-  **Measured in [the classic analysis commands audit](audits/epidemiology-commands-and-our-widgets.md),
+  **Measured in [the classic analysis commands audit](docs/audits/epidemiology-commands-and-our-widgets.md),
   2026-10-31**, which also corrects what this entry first claimed a rename would cost:
   `RENAMED_NODE_TYPES` already maps six old node types to new ones, and `validate:widgets` refuses
   a registry declaring a rename the application does not perform — so a saved workflow migrates
@@ -3137,7 +3231,7 @@ the running application and are not yet experiments.
   | Chi Square for Trend | editable exposure-score/case/control table, row odds ratios, Extended Mantel-Haenszel |
 
   **THREE OF THE FOUR ARE NAMED BY STUDY DESIGN**, in the same vocabulary
-  [154](experiments/154-a-workflow-declares-how-as-well-as-where.md) made declarable. That is the
+  [154](docs/experiments/154-a-workflow-declares-how-as-well-as-where.md) made declarable. That is the
   connection: a workflow that has declared itself a cohort does not need to be asked again which
   calculator applies — the declaration selects it. Nothing else in this application has had a use
   for the design beyond gating what a two-by-two may report.
@@ -3434,7 +3528,7 @@ worse than a refusal. So each of these wants a real artifact that reaches it, no
 |---|---|---|
 | `MAX_TABLE_ROWS` | 2,000 | A real surveillance line list. Hagelloch is 188 rows; a national weekly series or a Project Tycho extract is tens of thousands. The table view, the data-quality profile and `case_series` all walk it. |
 | `MAX_RASTER_CELLS` | 262,144 (512×512) | A WorldPop 100 m population raster for a district. The Old Naledi raster example already carries one; a province-sized window is the stress. |
-| `GEOMETRY_BYTE_BUDGET` / `AREA_BYTE_BUDGET` | 1 MiB / 1.5 MiB | **Philippines ADM2.** An archipelago is the worst case for vertex count, it is this project's own domain, and DRC ADM2 at 6,386,010 bytes already shows a single level can exceed the whole store. Measured against `localStorage` when IndexedDB reports 200–2,000× more ([121](docs/experiments/121-storage-beyond-localstorage.md)). |
+| `GEOMETRY_BYTE_BUDGET` / `AREA_BYTE_BUDGET` | 1 MiB / 1.5 MiB | **Philippines ADM2.** An archipelago is the worst case for vertex count, it is this project's own domain, and DRC ADM2 at 6,386,010 bytes already shows a single level can exceed the whole store. Measured against `localStorage` when IndexedDB reports 200–2,000× more ([121](docs/experiments/121-storage-beyond-local-storage.md)). |
 | workflow size | 50 nodes, 100 edges | An inline literal in `validateWorkflow` with no constant and no comment. A bundled composition explodes into its members, so exploding two or three in one canvas reaches it; the rulesets example is already four workflows on one canvas. |
 | `MAX_POINT_LAYERS` / `MAX_POLYGON_LAYERS` | 8 / 6 | A map carrying every layer a cholera workflow produces — deaths, pumps, catchments, hull, network, reachable nodes, corridor. |
 | `MAX_FACILITY_RECORDS` | 20,000 | Measured on Metro Manila. A country-level `find_health_facilities` query is the stress, and is also the courtesy question: whether this application should ever ask for one. |
@@ -3847,7 +3941,7 @@ a source file, and a formula set in mathematics is read as more checked than a n
 
 **The worked-example audit, 2026-10-29, and what the practitioner took from it.** Generated by
 `scripts/audit-worked-examples.mjs` into
-[docs/audits/worked-example-audit.md](audits/worked-example-audit.md), wired as
+[docs/audits/worked-example-audit.md](docs/audits/worked-example-audit.md), wired as
 `validate:example-audit` so the document cannot drift from the code. The practitioner's reading
 of it, the same day:
 
@@ -3873,7 +3967,7 @@ The numbers, as measured on 2026-10-29:
   until it is settled.
 - **R4 · `south-london-1854` is the sole evidence for 11 widgets.** Restructuring it could take
   that evidence with it and nothing would report the loss.
-  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The sole carrier is now `snow-geoprivacy`, for 3 widgets.*
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The only such example now is `snow-geoprivacy`, for 3 widgets.*
 - **R5 · One workflow of six has a from-scratch rebuild.**
   `tests/recreate-from-scratch.browser.mjs` proves `south-london/ground` can be built from an
   empty canvas and published files; the other five and all 11 shipped examples are unproven. It
@@ -3911,7 +4005,7 @@ of 2026-10-29 and is the only example that does.
 `source` param switches the `cases` port between points and a table, and nothing in the Inspector
 sets it, so table mode is reachable only by opening an example workflow that already has it — the
 Soho curve. `rate` gained the same param on 2026-10-24 and got the control at the same time
-([experiment 134](experiments/134-a-rate-from-a-table.md)), which is what made the older gap
+([experiment 134](docs/experiments/134-a-rate-from-a-table.md)), which is what made the older gap
 visible. Two widgets with the same shape should not differ on whether the practitioner can reach
 half of it.
 
@@ -3974,13 +4068,13 @@ ceiling (best case travel time). Worst case travel time can be researched."* So 
 from a posted limit is a bound, and the bound points the wrong way for an access claim: it can
 rule a site out of a catchment and cannot rule one in. `maxspeed` is read nowhere today, is free
 text where it exists, and covers 66.9% of drive-usable edges in central London. Recorded as
-[126](experiments/126-travel-time-as-a-bound.md), with the two directions
+[126](docs/experiments/126-travel-time-as-a-bound.md), with the two directions
 `street-network-declares-a-travel-mode` and `travel-time-from-a-posted-limit-is-a-best-case`.
 
 **A narrative framing stage, before the first widget.** The practitioner, 2026-10-17: *"There
 must be something in the beginning that helps the user design the frames of the story … And this
 step precedes the use of the study area widget."* Recorded as a **framework incompleteness**
-rather than a caveat in [119](experiments/119-can-this-tell-a-story.md), because under
+rather than a caveat in [119](docs/experiments/119-can-this-tell-a-story.md), because under
 developmental evaluation finding the framework incomplete is a result. Today the first question
 this application asks is spatial; nothing asks what the work is for. Frames are **not** the
 medium — *"could be a scientific publication or a poster or an infographic but nevertheless needs
@@ -4012,7 +4106,7 @@ Naledi was derived from them, and the practitioner, 2026-10-17: *"That's a compl
 notebooks and has a lot of potential smaller examples."* 02 currently carries two pinned
 rulesets and a whole diagnostic-access chain in one canvas; the notebooks behind it are a
 source of narrower exercises that would each demonstrate one thing. Map them the way
-[`cholera-notebooks-to-primitives.md`](research/cholera-notebooks-to-primitives.md) maps the
+[`cholera-notebooks-to-primitives.md`](docs/research/cholera-notebooks-to-primitives.md) maps the
 cholera studies — operation by operation, against the palette — before deciding which become
 examples.
 
@@ -4023,21 +4117,21 @@ already proposes membership: *"multiple named, disconnected features without req
 dissolved aggregate geometry"*. That turns the three-cities comparison from three nodes
 into one area with three members — the clutter the practitioner described, removed without
 touching twelve port contracts or any receipt.
-[120](experiments/120-the-study-area-as-a-declared-resource.md).
+[120](docs/experiments/120-the-study-area-as-a-declared-resource.md).
 
 **Measurement scale on a field binding.** A binding declares `kind: number | boolean | term`,
 and `term` covers both *clinic / pharmacy / health post* (unordered) and *NoDeaths / Few / Many*
 (ordered). The ruleset worked example produces the second kind and nothing records the order, so
 a map drawing those bands cannot know a sequential ramp is right and a qualitative palette is
 wrong. Found 2026-10-17 while assessing cartographic design research
-([research/cartographic-ontologies.md](research/cartographic-ontologies.md)); it blocks any
+([research/cartographic-ontologies.md](docs/research/cartographic-ontologies.md)); it blocks any
 honest design advice, and the place to declare it is the authored rule form, where the bands are
 written and the practitioner already knows the answer. Nominal, ordinal, interval, ratio — a
 second fact, orthogonal to `kind`.
 
 *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Chart and Point data read the scale; Map's colour scheme does not.*
 
-**2026-11-13:** declared on the column instead, where its meaning is: [211](experiments/211-the-measurement-scale-of-a-column.md)
+**2026-11-13:** declared on the column instead, where its meaning is: [211](docs/experiments/211-the-measurement-scale-of-a-column.md)
 built the scale and codes on Tabular data, with its data dictionary as a project asset. The binding's `kind` is
 unchanged; Chart, the map's colour scheme and Point data do not read the scale yet.
 
@@ -4065,10 +4159,10 @@ Three things that would decide it, none of them done:
   must retire more than it adds or it is the failure this project spent 2026-10-12 undoing.
   Against: the four rule widgets are already collapsing to one.
 - **Where does the unknown value belong?** Every vocabulary must include one
-  ([65](experiments/65-ruleset-as-data.md)), and if the class is external then the class owns that
+  ([65](docs/experiments/65-ruleset-as-data.md)), and if the class is external then the class owns that
   rule rather than each ruleset repeating it.
 
-Related: the explanation gap named in [65](experiments/65-ruleset-as-data.md) may belong to the
+Related: the explanation gap named in [65](docs/experiments/65-ruleset-as-data.md) may belong to the
 decision class too — a class that owns its values is the natural owner of how each value reads.
 
 **Audit the worked examples for their exact derivation and source.** The practitioner's
@@ -4100,7 +4194,7 @@ half-declare: what the original source is, who published it, under what licence,
 and when, what digest it had, what transforms were applied, what is synthetic, and what a reader may
 not conclude from it. `snow-gboh` is the closest thing to a model.
 
-Why it matters beyond tidiness: [56](experiments/56-basis-behind-identity.md) is about the basis
+Why it matters beyond tidiness: [56](docs/experiments/56-basis-behind-identity.md) is about the basis
 behind an identity, and the ruleset work of 2026-10-12 found that the one ruleset claiming a
 *published* basis cites three papers that resolve to nothing a reader can open. The examples are the
 other half of that question, and nothing has asked it of them yet.
@@ -4143,8 +4237,8 @@ geometry null from a table and casts it `as unknown as PointCollection` to reuse
 path; with a real conversion it consumes the table directly and the cast goes.
 
 **Shared mechanism, not a second one.** Choosing which column means what is
-[61](experiments/61-input-dimensions.md)'s problem, and the role binding
-[65](experiments/65-ruleset-as-data.md) needs for rulesets is the same mechanism. 65 already says
+[61](docs/experiments/61-input-dimensions.md)'s problem, and the role binding
+[65](docs/experiments/65-ruleset-as-data.md) needs for rulesets is the same mechanism. 65 already says
 whichever lands first should be built so the other can use it; this is the second caller arriving.
 
 **Finish aligning the vocabulary to standards.** Started 2026-10-12 and parked deliberately, so
@@ -4193,7 +4287,7 @@ together:
 **What already exists and should be counted first.** The playback behind *Play back the build*
 is a guided tour of a worked example — it steps a real workflow one widget at a time and says
 what each step revealed. The manual is one page per widget. Dive Deeper explains the assumption
-behind ten of them. Experiment [44](experiments/44-ontology-competency-questions.md) is
+behind ten of them. Experiment [44](docs/experiments/44-ontology-competency-questions.md) is
 literally a list of questions the graph is supposed to answer, several of which it does. A
 guide built on those would be assembling what is here; one built on a model would be answering
 beside it.
@@ -4272,13 +4366,13 @@ the epidemiology. It must not guess, must not paraphrase a receipt into somethin
 and less true, and must not answer a question about what the data *means*.
 
 **The cheapest thing building it would prove.** Six of the eight refusals measured in
-[112](experiments/112-progressive-widget-reveal.md) already name the step that should have come
+[112](docs/experiments/112-progressive-widget-reveal.md) already name the step that should have come
 first. A Field guide that can answer *"why was this refused?"* from the receipt is reading
 something the application already writes — and if it cannot, that is a finding about the
 receipts rather than about the guide.
 
 **Four concepts worth taking from ArcGIS Model Builder**, from the sideways sweep in
-[116](experiments/116-model-builder-sideways.md) over screenshots the practitioner uploaded on
+[116](docs/experiments/116-model-builder-sideways.md) over screenshots the practitioner uploaded on
 2026-10-15. Each is independently useful and none depends on another:
 
 2. **Validate without running.** `executionPlan` already computes whether a canvas is coherent
@@ -4293,11 +4387,11 @@ receipts rather than about the guide.
    stretch it would cost. What remains is the Environments shape itself.* ArcGIS calls it an *Environment*: declared
    for the model, inherited by every tool, overridable per tool. Ours is a UTM zone in every
    measuring widget's parameters, refused when two disagree, with the cost of a wrong one
-   measured in [100](experiments/100-choosing-the-metric-crs.md). The better shape, and the only
+   measured in [100](docs/experiments/100-choosing-the-metric-crs.md). The better shape, and the only
    one of the four that changes what a saved workflow holds.
 
 **A building-footprint widget.** Asked for by the practitioner on 2026-10-15. Specified in
-[docs/widget-specs/find_building_footprints.md](widget-specs/find_building_footprints.md),
+[docs/widget-specs/find_building_footprints.md](docs/widget-specs/find_building_footprints.md),
 which carries the source evaluation from
 `digitaltwin-aas/gaborone/03a-Building-Footprint-Augmentation.ipynb` — five products compared
 against one city, with Overture and 3D-GloBFP used for their height and Google Open Buildings
@@ -4373,21 +4467,21 @@ east–west, and a 5 km scope spans 31 m. The two directions differ in consequen
 distance that is 0.5% out is a reporting error, while `facilities` uses a radius as a
 **membership** test, where a facility on the boundary can fall either side. Nothing is
 corrected, because correcting it changes every one of those outputs and means re-pinning the
-Lab's parity for the buffer widgets and everything downstream. Record: [101](experiments/101-metres-into-angles.md).
+Lab's parity for the buffer widgets and everything downstream. Record: [101](docs/experiments/101-metres-into-angles.md).
 
-*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): gis-kernel-6 moved distances to the WGS84 geodesic (2026-12-02). Left: earth-8 and earth-9.*
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): gis-kernel-6 moved distances to the WGS84 geodesic (2026-12-02). Left: earth-8 and earth-9.* *Both fixed 2026-12-11 (0.227): earth-9 in `audit:metres`, earth-8 in `src/geodesic-buffer.ts`.*
 
 **Numeric Inspector fields revert visually after a change.**
 The model updates and the field does not. Affects every numeric parameter, not
 one panel; measured on `mean-center-zone`, which predates the micro-workflow
-work. Recorded in [92](experiments/92-micro-workflow-on-the-canvas.md).
+work. Recorded in [92](docs/experiments/92-micro-workflow-on-the-canvas.md).
 
 **A desktop build now has a settled rationale and no plan.**
 Three reasons converge on it: acquisition no browser will permit
-([69](experiments/69-healthsites-acquisition.md)), STAC assets behind CORS or
-authentication ([91](experiments/91-stac-browser-integration.md)), and a
+([69](docs/experiments/69-healthsites-acquisition.md)), STAC assets behind CORS or
+authentication ([91](docs/experiments/91-stac-browser-integration.md)), and a
 durable learning record, which as of 2026-10-11 is where learning belongs at all
-([desktop and browser for learning](research/desktop-and-browser-for-learning.md)).
+([desktop and browser for learning](docs/research/desktop-and-browser-for-learning.md)).
 Nothing is scheduled, nothing is designed, and the WebKit gate below comes
 first. Recorded so that "the desktop app will do it" stops being a way of
 agreeing with an idea without doing it.

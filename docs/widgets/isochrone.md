@@ -1,6 +1,6 @@
 # Network isochrone
 
-_Created 2026-10-14 · Updated 2026-12-05_
+_Created 2026-10-14 · Updated 2026-12-11_
 
 **A process widget.** It draws the area you can reach on foot within a stated time, walking
 along real streets, from one or more sites.
@@ -101,6 +101,22 @@ region over sparsely mapped ground as optimistic, check the alert for sites rout
 network, and check how far each site had to go to reach a street.
 
 ## History
+
+### 2026-12-11 · The corridor unioned in the kernel (0.10.2)
+
+**Changed:** the buffered streets are unioned in the kernel, all at once, where polyclip-ts joined them two at a time.
+The Snow example's four bands take 454 ms, from 3,400, and give the same four areas to 0.1 m². Fill interior gaps
+unions the same way.
+
+**Fixed:** a buffer that leaves nothing gives no shape, where it gave a polygon with an empty ring. A line or area across
+180° is widened about its own middle, where it had been widened about the far side of the Earth.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
+
+### 2026-12-11 · A network buffer is widened on the ellipsoid (0.10.1)
+
+With a network buffer, the streets reached are widened on the WGS84 ellipsoid rather than a sphere. A site that reaches no street is drawn as a circle on the ellipsoid.
 
 ### 2026-12-05 · A site starts on the largest part of the street network (0.10.0)
 

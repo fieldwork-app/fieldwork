@@ -154,7 +154,6 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
         +`An excluded cell is NOT a zero — nothing here claims there were none, only that `
         +`what was totalled is what was recorded. Any figure divided by the number of rows `
         +`in ${groups===1?'that group':'those groups'} has the smaller denominator.`}];
-    withNote(receipts,runId,node.id,machined[node.id]);
   }
   receipts.push({nodeId:node.id,kind:'computation',
     // THE AGGREGATE IS NAMED, because "totalled" was true of every run until 2026-10-31
@@ -197,6 +196,9 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
     groups:result.groups,collapsedFrom:result.collapsedFrom,
     dropped:result.dropped,gaps:result.gaps,
     ...(result.blankKeys?{blankKeys:result.blankKeys}:{}),...(result.nearKeys?{nearKeys:result.nearKeys}:{})} as unknown as Receipt);
+  // AFTER THE RECEIPT IS PUSHED (audit of audits, 2026-12-11): withNote writes to the last receipt, and called before this
+  // step's own it found another node's and wrote nothing, so the note reached the write-up and never the receipt.
+  if(machined[node.id]?.some(n=>n.id===`${node.id}:excluded-missing`))withNote(receipts,runId,node.id,machined[node.id]!);
   return value;
 }
 

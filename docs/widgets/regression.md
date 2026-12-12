@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-09_
+_Created 2026-11-04 · Updated 2026-12-11_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios; linear regression for a measured outcome, reporting
@@ -97,6 +97,15 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-11 · A p-value never above one (0.11.2)
+
+**Fixed:** a Wald p-value is never above one; at a coefficient of exactly zero it was 1.00000003.
+
+### 2026-12-11 · A separated term has no number (0.11.1)
+
+**Fixed:** a term whose category has no cases, no controls or no events is said to be *separated* and has no
+number in the table, the sentence or the evidence. It had been given a ratio from wherever the fit stopped.
 
 ### 2026-12-09 · Per ten units, a spline of time, groups of equal size (0.11.0)
 

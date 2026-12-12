@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-10_
+_Created 2026-12-03 · Updated 2026-12-11_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -95,6 +95,26 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-10 | Opening a saved workflow validates it once (0.225) | speed, memory | validated twice, each after an extra copy: four copies | one | as above | the same count, read through `__fieldworkWorkflowCopies` |
 | 2026-12-10 | A kept run holds its workflow's references, not its data (0.225) | speed, memory | the whole workflow stored with each kept run, read back in full to decide whether it applies: 1.6 s on the DRC example | references only; the data filled from the open workflow once the fingerprint matches. Reload to run complete 20.3 to 21.1 s, now 15.6 to 15.7 s, with the two rows above | as above | `tests/a-run-copies-the-workflow-once.browser.mjs`, red before |
 | 2026-12-10 | Street network work in the kernel, kept by what the network is (0.225) | speed | first Run 4.07 s, a second Run 3.70 s: the network input copied the 119 MB network (586 ms), the largest part keyed every street by text (431 ms), and the check (220 ms) and the routing preparation (154 ms) were done again on every run | first Run 3.03 s, a second Run 1.78 s: no copy; the parts and OSMnx's counts in the kernel (169 ms with numbering the junctions); the check, parts and preparation kept by the network's content key | the DRC example's workflow 7, 433,802 junctions, 1,049,403 segments; Chromium, tracing off, the CPU profiler sampling every 0.5 ms on both; click to *Run complete* | [252](../experiments/252-street-network-work-in-the-kernel.md) |
+| 2026-12-11 | gis-kernel-5: the area overlap check in the kernel | speed | 5.13 s; Canada 1,261 ms | 2.52 s; Canada 754 ms | geoBoundaries' 233 countries, median of five runs each, Node, the same Mac, copying each outline into the kernel included | [kernel audit](kernel-coverage-audit.md), `scripts/time-area-overlap.mjs` |
+| 2026-12-11 | gis-kernel-5 | effectiveness | – | the same answer for all 233 countries and 9,000 random outlines | the TypeScript as it ran, kept as the reference | `tests/area-overlap-kernel.test.mjs` |
+| 2026-12-11 | gis-kernel-5 | memory | 172,041 bytes of kernel | 217,255 bytes | the compiled kernel | the cost: allocation, sorting and vectors, which no module had used |
+| 2026-12-11 | epi-kernel-1: Farrington fitted by Regression's IRLS | effectiveness | two IRLS, Gauss-Jordan and Cholesky | one, `glm.rs`'s `irls`; figures within 1.04e-12, alarms the same, R within 1e-7 | a seeded twenty-year weekly series; R's surveillance 1.25.0 fixture | [kernel audit](kernel-coverage-audit.md), `scripts/time-farrington.mjs` |
+| 2026-12-11 | epi-kernel-1 | speed | 197 ms (Noufaily); 13.5 ms (defaults) | 158 ms; 16.6 ms, slower | 777 weeks judged, median of 15 runs, Node, the same Mac | `scripts/time-farrington.mjs` |
+| 2026-12-11 | earth-8: buffers of lines and areas on the ellipsoid | effectiveness | a line's boundary up to 0.364% off 1,000 m at 60° N (Turf's sphere) | within 0.05% | every boundary vertex measured back to the line along Karney's geodesic | [earth audit](earth-measure-standards.md), `tests/buffer-point.test.mjs` |
+| 2026-12-11 | earth-8 | speed | river by 1 km 176.3 ms; streets by 50 m 146.5 ms; an area by 10 km 1.5 ms | 176.2 ms; 168.8 ms; 2.9 ms, the last two slower | the same Mac, Node, `scripts/time-buffers.mjs` | the cost: two geodesic solutions per vertex in place of the sphere's trigonometry |
+| 2026-12-11 | Convex hull in the kernel (TODO item 4) | speed | 1,000 points 0.34 ms; 100,000 32.9 ms; 1,000,000 602 ms | 0.12 ms; 7.2 ms; 80 ms | points scattered over a UTM zone, median of seven runs, Node, the same Mac, copying into the kernel included | [kernel audit](kernel-coverage-audit.md), `scripts/time-small-ports.mjs` |
+| 2026-12-11 | Donut move in the kernel | speed and fewer calls | 1,000 points 0.96 ms; 100,000 65.0 ms; two kernel calls a point | 0.78 ms; 58.5 ms; one call | points near Soho moved 50 to 500 m | `scripts/time-small-ports.mjs` |
+| 2026-12-11 | Convex hull and donut | effectiveness | – | the TypeScript's answers to the bit, 300 hull cases and three donut seeds | the TypeScript kept as the reference | `tests/small-ports-kernel.test.mjs` |
+| 2026-12-11 | Bilinear sampling in the kernel, not kept | speed | 100 points 0.05 ms; 1,000 0.56 ms; 100,000 19.1 ms | 1.08 ms; 0.96 ms; 6.5 ms, and a 52 MB grid held in the kernel | a 0.1° world grid | [kernel audit](kernel-coverage-audit.md): slower at the sizes Sample raster meets |
+| 2026-12-11 | Kernel size after item 4 | memory | 221,871 bytes | 229,164 bytes | the compiled kernel, with hull and donut | – |
+| 2026-12-11 | gis-kernel-7: nearest candidate in the kernel, bounded | speed | 200 × 200 34 ms; 1,000 × 1,000 858 ms; 5,000 × 2,000 8,542 ms | 4 ms; 67 ms; 660 ms | points and candidates scattered over a 10° square in eastern DRC, median of three runs, Node, the same Mac | [kernel audit](kernel-coverage-audit.md), `scripts/time-nearest.mjs` |
+| 2026-12-11 | gis-kernel-7: deduplication's pairs in the kernel | speed and fewer calls | 1,000 records 218 ms; 4,000 3,445 ms; one geodesic every pair | 31 ms; 469 ms; a geodesic only where the bound cannot settle the pair | two layers, blocked at 500 m | `scripts/time-nearest.mjs` |
+| 2026-12-11 | gis-kernel-7 | effectiveness | – | the loop's answers, ties and metres included | the loop kept as the reference | `tests/nearest-kernel.test.mjs` |
+| 2026-12-11 | gis-kernel-8: union in the kernel, all parts at once | speed | the Snow isochrone, four bands, 3,400 ms; Buffer point's dissolve of 50 circles 90 ms | 454 ms; 35 ms | one pump at 1, 5, 10 and 15 minutes as the example draws it; circles of 150 m in central London; median of three, Node, the same Mac, after `npm run build` | [kernel audit](kernel-coverage-audit.md), `scripts/time-union.mjs` |
+| 2026-12-11 | gis-kernel-8 | effectiveness | 100, 200 and 400 overlapping circles: polyclip-ts fails, "Unable to complete output ring" | combined, within 0.2% of a 5 m grid's count at 100 | the grid counts the circles' cover with neither library | `tests/buffer-point.test.mjs` |
+| 2026-12-11 | gis-kernel-8 | memory | – | the kernel 231 KB to 407 KB; about 325 bytes of kernel memory per point unioned, held after the call, on top of the 75 MiB the kernel starts with | the largest Snow band, 20,595 points | `kernel/fieldwork-kernel.wasm` |
+| 2026-12-11 | Kernel size after gis-kernel-7 | memory | 229,164 bytes | 231,482 bytes | the compiled kernel | – |
+| 2026-12-11 | Map 0.63.1: a street network in strokes of 500 | speed | 7,144 ms to the next frame (WebKit) | 34 ms | a story map's 174,907 segments replayed; Chromium 32 ms either way | [map_output History](../widgets/map_output.md#history), tests/street-network-strokes.browser.mjs |
 
 ## Baselines
 
@@ -176,9 +196,7 @@ refused, and that workflow runs again on reload as before. Writing the run takes
 | Batch | Item | Kind | Measure, before and after |
 | --- | --- | --- | --- |
 | 0.213 | each kind of input pushed to the brink | capacity | table rows, layer vertices, raster cells, network junctions, satellite files, works in a search, caps lifted for the trial: the size at which the tab slows past use, runs out of memory, hangs or crashes, and what gave |
-| 0.213 | gis-kernel-5: overlap geometry | speed | time on the overlap tests' largest outlines |
 | 0.213 | bilinear sampling, convex hull, donut displacement | speed | time per point or per cell |
-| 0.213 | epi-kernel-1: one model fit | effectiveness | Farrington and regression agree with R on the same fit |
 | 0.214 | satellite files per period | calls, speed | files opened and time, a 48-file run (experiment 182) |
 | 0.214 | CARTO vector tiles | calls | requests for one scripted pan and zoom, raster against vector |
 | 0.214 | worker-1: NetCDF window | memory | 343 MB and 2.4 s at 20 million cells |

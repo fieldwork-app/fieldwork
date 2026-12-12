@@ -1,6 +1,6 @@
 # Move points in a donut
 
-_Created 2026-11-22 · Updated 2026-12-05_
+_Created 2026-11-22 · Updated 2026-12-11_
 
 **A geoprivacy teaching step.** It takes points and gives back the same number of points, each moved a random distance
 in a random direction, between a least and a most distance from where it was.
@@ -39,6 +39,10 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not remove the original.** The source stays in the project and in the run's evidence.
 
 ## History
+
+### 2026-12-11 · Points are moved in the kernel (0.6.1)
+
+The points are moved by the kernel, a little faster. Each lands where it did before for the same seed.
 
 ### 2026-11-30 · Says how far its points moved (0.6.0)
 

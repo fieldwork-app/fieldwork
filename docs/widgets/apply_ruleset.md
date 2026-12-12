@@ -400,6 +400,11 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-11 · Rules evaluated directly reach the evidence (0.22.3)
+
+**Fixed:** rules with a computed value, a date or an otherwise are written into the step's evidence as written,
+with the settings they ran with. The evidence had the records and their values, and no rules.
+
 ### 2026-12-10 · A column's unit carried from its table (0.22.2)
 
 **Fixed:** a number column whose table states its unit now arrives in **Column, Kind, Unit** with that unit filled

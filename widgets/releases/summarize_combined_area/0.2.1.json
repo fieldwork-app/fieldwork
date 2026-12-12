@@ -1,0 +1,91 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:summarize_combined_area",
+ "version": "0.2.1",
+ "nodeType": "summarize_combined_area",
+ "title": "Combined area",
+ "released": "2026-12-11",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['summarize_combined_area']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "polygons",
+    "type": "polygons"
+   },
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "area2",
+    "type": "area"
+   }
+  ],
+  "output": "polygons",
+  "note": "Every port is declared; what the widget yields follows what is connected. Areas in, an area out; polygons in, a polygons result out."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:CombinedArea",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Emits an fw:CombinedArea activity carrying fw:partCount, fw:combinedPieceCount, fw:partsAreaSquareMetres, fw:combinedAreaSquareMetres and fw:metricCRS, and prov:used the polygon source. Both areas are emitted so overlap is a number rather than something a reader infers, and the piece count is emitted because areas that do not touch stay separate. The emitted terms are the area path's, added 2026-10-22: the polygons path's own assertions are unchanged and are made by combined-area.ts.",
+  "emits": {
+   "classes": [
+    "AreaCombination",
+    "CombinedArea",
+    "StudyArea"
+   ],
+   "properties": [
+    "combinedAreaSquareMetres",
+    "combinedPieceCount",
+    "method",
+    "partCount",
+    "partsAreaSquareMetres",
+    "ringCount"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/combined-area.ts",
+   "src/core.ts",
+   "src/palette.ts",
+   "kernel/src/union.rs",
+   "src/polygon-union.ts"
+  ],
+  "definition": "src/combined-area.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "The parts are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time, the union Buffer point uses."
+  },
+  {
+   "kind": "fixed",
+   "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Five unit checks cover two overlapping squares becoming one piece with the overlap reported (20,000 square metres of parts, 15,000 combined); disjoint areas staying separate and being counted, with the parts and the combination agreeing when nothing overlaps; one area combining to itself; refusal of empty input and of a bad zone; and the limitation travelling in both the notes and the receipt. One further check chains summarize_hull into this widget, which is the order NB03 uses, and asserts the combination is no smaller than the larger hull. Not established: that combining is appropriate. It answers whether anywhere is covered and not how well, and a practitioner wanting the second needs the parts."
+ }
+}
