@@ -1,6 +1,6 @@
 # Raster input
 
-_Created 2026-11-09 · Updated 2026-12-09_
+_Created 2026-11-09 · Updated 2026-12-12_
 
 **A window of a GeoTIFF or NetCDF grid around the study area, kept in the project.** A population surface, a terrain model, a geoid.
 
@@ -95,7 +95,7 @@ has been checked; **Cancel** or × leaves the step as it was. A NetCDF file show
 
 | In Configure… | What it does |
 | --- | --- |
-| **GeoTIFF or NetCDF file, or several GeoTIFF tiles** | Choose a file on this device. A large file is read in parts: only the window is read. Several GeoTIFF files are read as tiles |
+| **GeoTIFF or NetCDF file** | Choose a file on this device, or several GeoTIFF files to read them as tiles. A large file is read in parts: only the window is read. Several GeoTIFF files are read as tiles |
 | **Or a folder of GeoTIFF tiles** | Choose a folder: every GeoTIFF in it is placed, and those reaching the study area are chosen |
 | **Files to read** | Shown for tiles: the files reaching the study area, chosen, then the files around them. Files that could not be read are named with the reason |
 | **Variable** | Shown for a NetCDF file holding more than one grid: choose which. DTU25MSS, for one, holds the mean sea surface and its uncertainty |

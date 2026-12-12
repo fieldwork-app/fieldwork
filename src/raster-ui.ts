@@ -134,10 +134,10 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
         :'<p class="notice" data-raster-missing>The window is not on this device, and this project does not say where to read it again. Import the project with its files.</p>');
       const settings=keptCard+(source?`<section class="config-group" id="raster-population">${source.html()}</section>`:'')
         +card('The file',
-          `<div class="field"><label for="raster-file" class="field-label">GeoTIFF or NetCDF file, or several GeoTIFF tiles</label>`
+          `<div class="field"><label for="raster-file" class="field-label">GeoTIFF or NetCDF file</label>`
           +`<input id="raster-file" type="file" multiple accept=".tif,.tiff,image/tiff,.nc,.nc4">`
           +`<small>${chosenName?`Chosen: ${esc(chosenName)}. `:existing&&!tiles?`Kept: ${esc(existing.source.filename)}. `:''}`
-          +`One band, north-up WGS 84 (EPSG:4326), or one grid of a NetCDF-4 file. Not resampled or reprojected.</small></div>`
+          +`One band, north-up WGS 84 (EPSG:4326), or one grid of a NetCDF-4 file. Not resampled or reprojected. Choose several GeoTIFF files to read them as tiles.</small></div>`
           +`<div class="field"><label for="raster-folder" class="field-label">Or a folder of GeoTIFF tiles</label>`
           +`<input id="raster-folder" type="file" webkitdirectory multiple>`
           +`<small>Each file is placed by its header; the files reaching the study area are chosen, and their cells over it laid side by side.</small></div>`
