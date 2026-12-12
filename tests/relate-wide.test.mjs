@@ -23,3 +23,25 @@ test('a column of a wide second table is brought by its name, once per row',()=>
 test('a column the wide file does not have is refused, naming the ones it has',()=>{
   assert.throws(()=>relateTable(cases,census,{on:'county',bring:'elderly'}),/no "elderly" column\. Its columns are county, total, male, female/);
 });
+
+/** AND ALSO BRING TAKES A WIDE FILE'S COLUMNS OF NUMBERS (table-4, 0.228 item 6): male and female beside the total,
+ *  each a number in the table's unit. They were refused as columns the second table does not have. */
+test('more columns of a wide second table come across beside the one brought, as numbers',()=>{
+  const {table}=relateTable(cases,{...census,unit:'people'},{on:'county',bring:'total',alsoBring:['male','female']});
+  for(const c of ['total','male','female'])assert.ok(table.keys.includes(c),`"${c}" brought: ${table.keys.join(', ')}`);
+  const beta=table.rows.find(r=>r.key.county==='Beta');
+  assert.deepEqual([beta.key.total,beta.key.male,beta.key.female].map(String),['200','99','101']);
+  assert.equal(table.rows.length,2);
+  assert.equal(table.numericKeys?.male,'people');
+  assert.equal(table.numericKeys?.female,'people');
+});
+test('a wide column brought beside a key column of the second table',()=>{
+  const named={...census,keys:['county','region','measure'],rows:census.rows.map(r=>({...r,key:{...r.key,region:r.key.county==='Alpha'?'North':'South'}}))};
+  const {table}=relateTable(cases,named,{on:'county',bring:'region',alsoBring:['female']});
+  const alpha=table.rows.find(r=>r.key.county==='Alpha');
+  assert.deepEqual([alpha.key.region,String(alpha.key.female)],['North','52']);
+  assert.equal(table.rows.length,2);
+});
+test('a wide column the file does not have is refused from And also bring, naming the ones it has',()=>{
+  assert.throws(()=>relateTable(cases,census,{on:'county',bring:'total',alsoBring:['elderly']}),/no "elderly" column\. Its columns are county, total, male, female/);
+});

@@ -267,7 +267,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
         // A column the first table has too is offered (experiment 200): brought under the name given in Bring it in as,
         // and refused, saying so, without one. Relating a table to itself brings nothing else.
         .filter(c=>!keysOn.includes(c)&&(draft.spelling||c!==rightOn));
-      const alsoBringable=there.filter(c=>c!==made&&c!==draft.bring&&c!==rightOn&&!keysOn.includes(c));
+      // A WIDE FILE'S COLUMNS TOO (table-4, 0.228 item 6), each brought as a number beside the first.
+      const alsoBringable=[...there.filter(c=>c!==made),...fileColumns].filter(c=>c!==draft.bring&&c!==rightOn&&!keysOn.includes(c));
       const {shifts,problem:shiftProblem}=draftShifts(draft);
       const {problem:spellingProblem}=draftSpelling(draft);
 

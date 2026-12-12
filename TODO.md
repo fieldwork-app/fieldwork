@@ -823,6 +823,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Left for the practitioner: `MAX_POLYGON_LAYERS` (6). Each change's test failed first; gate not yet run.
     6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
        numbers** (table-4, both).
+       **Done 2026-12-12.** The extract is read a block at a time where it sits and hashed in slices: Greater London's
+       130 MB at peak 218 to 231 MB against 457 to 461, 6% slower, the same 136 areas
+       ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)). And also bring offers a wide file's other
+       columns, and the run brings each as a number in the table's unit; its SQL matches. Each test failed first.
     7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);
        reflow at 320 px and 200% zoom, and focus order in dialogs, by test; the palette and Inspector at narrow widths;
        fine print and unrounded cells in figures. VoiceOver and the conformance report stay with a person. The
@@ -1759,7 +1763,7 @@ implied twice in two days and never written down.
 
 ### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
 
-**Found 2026-11-13, not yet done:** a Polygon layer read from an OpenStreetMap extract reads the whole file into memory, as Raster input's digest did before it was read in slices; a country's extract of several gigabytes would fail the same way.
+**Done 2026-12-12 (0.228 item 6):** read a block at a time and hashed in slices. **Found 2026-11-13:** a Polygon layer read from an OpenStreetMap extract reads the whole file into memory, as Raster input's digest did before it was read in slices; a country's extract of several gigabytes would fail the same way.
 
 ### Two-by-two, Total within groups and the Länder table (found 2026-11-15)
 

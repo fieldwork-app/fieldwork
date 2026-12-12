@@ -3,6 +3,7 @@ import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {MAX_AREA_INPUTS,outputOf} from './core.js';
 import {areaParts} from './area-parts-layer.js';
 import {contentHash} from './project-files.js';
+import {fileDigest} from './sha256-stream.js';
 import {dropPayload} from './payload-store.js';
 import {errorMessage} from './guards.js';
 import {mountFeatureChooser} from './polygon-review.js';
@@ -386,26 +387,29 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
         kit.toast('Polygon layer updated. Rerun to update results.');
         return true;
       }
-      const bytes=new Uint8Array(await file.arrayBuffer()),size=bytes.length;
-      const sha256=await contentHash(bytes);
+      // AN EXTRACT IS READ WHERE IT SITS (0.228 item 6), its digest in slices and its areas a block at a time; a GeoJSON
+      // file or a GeoPackage is parsed whole, which is what reading one is.
+      const extract=d.inputMethod==='extract',size=file.size;
+      const bytes=extract?undefined:new Uint8Array(await file.arrayBuffer());
+      if(extract)say(`Reading ${file.name}…`);
+      const sha256=bytes?await contentHash(bytes):await fileDigest(file);
       let features:Feature[],retrieval;
-      if(d.inputMethod==='extract'){
+      if(extract){
         // THE SCOPE IS THE STUDY AREA'S, which is why the port exists: a read with no box is a read of whatever the file holds.
         if(d.area)kit.change(w=>kit.connect(w,d.area!,nodeId,'area'));
         const {boundary}=previewArea(kit.workflow(),nodeId);
         const bounds=geometryBounds(boundary);
         const bbox=readBox([bounds[0],bounds[1],bounds[2],bounds[3]],d.marginM);
-        ({features,retrieval}=await areasInWorker(bytes,{kinds:d.kinds,bbox,nameTag:d.nameField,minVertices:d.minVertices},say));
+        ({features,retrieval}=await areasInWorker(file,{kinds:d.kinds,bbox,nameTag:d.nameField,minVertices:d.minVertices},say));
         say('Keeping the areas on this device…');
       }else{
         say(`Reading ${file.name}…`);
-        features=fresh??await readFileFeatures(bytes,d) as Feature[];
+        features=fresh??await readFileFeatures(bytes!,d) as Feature[];
       }
-      // The size taken before the read: areasInWorker hands the bytes to its worker and leaves them empty here.
       const read=retrieval?{...retrieval,filename:file.name,sha256,bytes:size}:undefined;
       await keepFeatures(features,t=>{
         t.params.source={filename:file!.name,bytes:size,sha256,features:features.length,
-          ...(d.inputMethod==='file'&&d.gpkgLayer&&isSQLite(bytes)?{layer:d.gpkgLayer}:{})};
+          ...(d.inputMethod==='file'&&d.gpkgLayer&&bytes&&isSQLite(bytes)?{layer:d.gpkgLayer}:{})};
         if(read){t.params.retrieval=read;t.params.provenance=retrievalProvenance(read,{filename:file!.name,sha256});}
         // A FILE LAYER HAS NO RETRIEVAL, and leaving the previous one would compare this file against a box it was never read for.
         else delete t.params.retrieval;});

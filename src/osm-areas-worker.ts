@@ -8,13 +8,13 @@
  *  kill it, which is the finding `street-engine-worker.ts` already records for the 416 MB case.
  *  The work is unchanged; only where it runs is.
  *
- *  The extract crosses as a transferred ArrayBuffer, so the 124 MB is moved and not copied. The
+ *  The extract crosses as the File itself and is read a block at a time (0.228 item 6), so none of it is copied. The
  *  features come back structured-cloned, which is a real cost -- 33,000 vertices as plain
  *  objects -- and still a fraction of the parse that produced them. */
 import {areasFromExtract,type AreaRequest,type AreaRetrieval} from './osm-areas.js';
 import type {ParsedFeature} from './polygon-layer.js';
 
-export interface AreaRequestMessage {bytes:ArrayBuffer; request:AreaRequest}
+export interface AreaRequestMessage {file:Blob; request:AreaRequest}
 export interface AreaReplyMessage {
   phase?:string; error?:string;
   features?:ParsedFeature[]; retrieval?:AreaRetrieval;
@@ -23,9 +23,9 @@ export interface AreaReplyMessage {
 const say=(phase:string)=>(self as unknown as Worker).postMessage({phase} as AreaReplyMessage);
 
 self.onmessage=async(event:MessageEvent<AreaRequestMessage>)=>{
-  const {bytes,request}=event.data;
+  const {file,request}=event.data;
   try{
-    const bundle=await areasFromExtract(new Uint8Array(bytes),request,say);
+    const bundle=await areasFromExtract(file,request,say);
     (self as unknown as Worker).postMessage(bundle as AreaReplyMessage);
   }catch(error){
     (self as unknown as Worker).postMessage(

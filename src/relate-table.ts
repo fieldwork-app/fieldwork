@@ -328,15 +328,38 @@ interface RelatePlan {
 function asBrought(right:DataTable,request:RelateRequest):DataTable{
   const made=right.wide&&right.keys.includes(right.wide.measureKey)?right.wide.measureKey:undefined;
   const bring=request.bring.trim();
-  if(!made||!bring||right.keys.includes(bring)&&bring!==made)return right;
+  if(!made||!bring)return right;
+  const bringWide=!right.keys.includes(bring)||bring===made;
+  // AND ALSO BRING, A WIDE FILE'S COLUMNS (table-4, 0.228 item 6): each one a key column of the rows kept, from the row
+  // of the same subject under that column, and a number in the table's unit.
+  const alsoWide=[...new Set((request.alsoBring??[]).map(c=>c.trim()).filter(c=>c&&c!==bring&&!right.keys.includes(c)))];
+  if(!bringWide&&!alsoWide.length)return right;
   const columns=[...new Set(right.rows.map(r=>String(r.key[made]??'')))];
   const keys=right.keys.filter(k=>k!==made);
-  if(!columns.includes(bring))
-    throw new Error(`The second table has no "${bring}" column. Its columns are ${[...keys,...columns].join(', ')}.`);
+  const missing=[...(bringWide?[bring]:[]),...alsoWide].find(c=>!columns.includes(c));
+  if(missing!==undefined)
+    throw new Error(`The second table has no "${missing}" column. Its columns are ${[...keys,...columns].join(', ')}.`);
+  const subject=(key:Record<string,string>)=>keys.map(k=>key[k]??'').join('\u001f');
+  // Every distinct value a subject has under each column: two make two rows, which the run then refuses as ambiguous
+  // or keeps under one row per match, as it does a key column's.
+  const cells=new Map(alsoWide.map(c=>[c,new Map<string,string[]>()]));
+  for(const row of right.rows){
+    const held=cells.get(String(row.key[made]??''));if(!held)continue;
+    const s=subject(row.key),value=row.value===null?'':String(row.value),list=held.get(s)??held.set(s,[]).get(s)!;
+    if(!list.includes(value))list.push(value);
+  }
+  const seen=new Set<string>();
+  const kept=right.rows.filter(r=>{
+    if(bringWide)return String(r.key[made]??'')===bring;
+    const s=subject(r.key);if(seen.has(s))return false;seen.add(s);return true;});
+  const rows=kept.flatMap(r=>{
+    const key=Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made));
+    return alsoWide.reduce<Record<string,string>[]>((so,c)=>so.flatMap(k=>(cells.get(c)!.get(subject(r.key))??['']).map(v=>({...k,[c]:v}))),[key])
+      .map(k=>({...r,key:k}));
+  });
   const {wide:_wide,...rest}=right;
-  const rows=right.rows.filter(r=>String(r.key[made]??'')===bring)
-    .map(r=>({...r,key:Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made))}));
-  return {...rest,keys,valueField:bring,rows,rowCount:rows.length};
+  const numeric=alsoWide.length?{numericKeys:{...right.numericKeys,...Object.fromEntries(alsoWide.map(c=>[c,right.unit??'']))}}:{};
+  return {...rest,...numeric,keys:[...keys,...alsoWide],...(bringWide?{valueField:bring}:{}),rows,rowCount:rows.length};
 }
 
 /** Everything both entry points need, and every refusal that does not depend on the decision. */

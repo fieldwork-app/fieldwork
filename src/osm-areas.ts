@@ -128,21 +128,29 @@ const packed=(b:Uint8Array):number[]=>{
 
 
 /** Each OSMData blob, decompressed, as (stringtable, primitive group) pairs. */
-async function*groups(bytes:Uint8Array):AsyncGenerator<[Uint8Array[],Uint8Array]>{
-  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+/** AN EXTRACT, held or where it sits. A file is read a block at a time (0.228 item 6), as `thinExtract` reads one for
+ *  streets: a country's extract of several gigabytes cannot be read into memory whole. */
+export type ExtractSource=Uint8Array|Pick<Blob,'size'|'slice'>;
+const sizeOf=(source:ExtractSource)=>source instanceof Uint8Array?source.length:source.size;
+const bytesAt=async(source:ExtractSource,from:number,to:number):Promise<Uint8Array>=>
+  source instanceof Uint8Array?source.subarray(from,to):new Uint8Array(await source.slice(from,to).arrayBuffer());
+
+async function*groups(source:ExtractSource):AsyncGenerator<[Uint8Array[],Uint8Array]>{
+  const total=sizeOf(source);
   let at=0;
-  while(at+4<=bytes.length){
-    const headerLength=view.getUint32(at);at+=4;
-    if(at+headerLength>bytes.length)throw new Error('This .osm.pbf ends inside a blob header, so '
+  while(at+4<=total){
+    const length=await bytesAt(source,at,at+4);
+    const headerLength=new DataView(length.buffer,length.byteOffset,4).getUint32(0);at+=4;
+    if(at+headerLength>total)throw new Error('This .osm.pbf ends inside a blob header, so '
       +'it is truncated. A partly written download reads as a valid file until it does not.');
     let kind='',size=0;
-    for(const [field,value] of fields(bytes.subarray(at,at+headerLength))){
+    for(const [field,value] of fields(await bytesAt(source,at,at+headerLength))){
       if(field===1&&value instanceof Uint8Array)kind=new TextDecoder().decode(value);
       else if(field===3&&typeof value==='number')size=value;
     }
     at+=headerLength;
-    const blob=bytes.subarray(at,at+size);at+=size;
-    if(kind!=='OSMData')continue;
+    if(kind!=='OSMData'){at+=size;continue;}
+    const blob=await bytesAt(source,at,Math.min(total,at+size));at+=size;
     let raw:Uint8Array|null=null,declared:number|null=null,zlib:Uint8Array|null=null;
     for(const [field,value] of fields(blob)){
       if(field===1&&value instanceof Uint8Array)raw=value;
@@ -213,7 +221,7 @@ function stitch(fragments:number[][]):{rings:number[][]; unclosed:number}{
  *  `extract-catalogue.ts` records: Geofabrik serves no `Access-Control-Allow-Origin`, so this
  *  application never fetches one -- the download is the browser's own and the file stays on the
  *  device. Nothing here reaches the network. */
-export async function areasFromExtract(bytes:Uint8Array,request:AreaRequest,
+export async function areasFromExtract(bytes:ExtractSource,request:AreaRequest,
   onPhase?:(phase:string)=>void):Promise<{
   features:ParsedFeature[]; retrieval:AreaRetrieval;
 }>{
@@ -228,7 +236,7 @@ export async function areasFromExtract(bytes:Uint8Array,request:AreaRequest,
   // that is what the file shape forces, so the count is honest rather than a progress bar whose
   // fractions were invented.
   const say=(phase:string)=>onPhase?.(phase);
-  say(`Reading ${(bytes.length/1e6).toFixed(0)} MB of extract\u2026`);
+  say(`Reading ${(sizeOf(bytes)/1e6).toFixed(0)} MB of extract\u2026`);
 
   // PASS ONE: the relations that are areas of a requested kind, and the ways they are built from.
   const relations:{id:number; tags:Record<string,string>; outer:number[]; inner:number[]}[]=[];
@@ -415,15 +423,14 @@ export function retrievalProvenance(retrieval:AreaRetrieval,
 
 /** The same read, in a worker, which is how the application calls it.
  *
- *  `networkInWorker` is the model: the bytes are transferred so a copy of the extract is not
- *  held twice, and the caller's own view is left intact by slicing first. A worker per read and
- *  terminated after, rather than one kept alive: a read holds the whole decoded file, and there
- *  is nothing to keep warm between two reads of different files.
+ *  `networkInWorker` is the model: the File is handed over and read a block at a time, so the
+ *  extract is never held whole. A worker per read and terminated after, rather than one kept
+ *  alive: there is nothing to keep warm between two reads of different files.
  *
  *  Nothing here touches the network. The .osm.pbf is a file the practitioner already downloaded
  *  -- Geofabrik serves no `Access-Control-Allow-Origin`, which `extract-catalogue.ts` records --
  *  so the file stays on the device and only what was read out of it is kept. */
-export async function areasInWorker(bytes:Uint8Array,request:AreaRequest,
+export async function areasInWorker(file:Blob,request:AreaRequest,
   onPhase?:(phase:string)=>void):Promise<{features:ParsedFeature[]; retrieval:AreaRetrieval}>{
   const worker=new Worker('./build/osm-areas-worker.js');
   try{
@@ -436,9 +443,9 @@ export async function areasInWorker(bytes:Uint8Array,request:AreaRequest,
       worker.onerror=event=>reject(new Error(event.message
         ||'The polygon reader worker did not start.'));
       worker.onmessageerror=()=>reject(new Error('The polygon reader\'s answer could not be read. Read the areas again.'));
-      // HANDED OVER, NOT COPIED (worker-5, 2026-12-04), as networkInWorker does: the caller's bytes are empty afterwards.
-      const copy=bytes.byteOffset===0&&bytes.byteLength===bytes.buffer.byteLength?bytes:bytes.slice();
-      worker.postMessage({bytes:copy.buffer,request},[copy.buffer]);
+      // READ WHERE IT SITS (0.228 item 6), as networkInWorker's is: the File goes to the worker, which reads it a block
+      // at a time; nothing of it is held here.
+      worker.postMessage({file,request});
     });
   }finally{worker.terminate();}
 }

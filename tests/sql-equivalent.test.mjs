@@ -264,6 +264,13 @@ test('Relate: a wide first table, its records kept as rows',()=>{
   const lookup=long(['district','zone'],'n',[[{district:'a1',zone:'Z1'},0],[{district:'b1',zone:'Z2'},0],[{district:'b2',zone:'Z2'},0]]);
   checkRelate(wide,lookup,decide(wide,lookup,{label:'R',on:'district',bring:'zone'},'keep','none'));
 });
+test('Relate: a wide second table, one of its columns brought and two more beside it (table-4)',()=>{
+  const cases=long(['district'],'cases',[[{district:'g1'},3],[{district:'g2'},5],[{district:'g9'},1]]);
+  const census=long(['district','measure'],'value',[[{district:'g1',measure:'total'},10],[{district:'g1',measure:'male'},4],
+    [{district:'g1',measure:'female'},6],[{district:'g2',measure:'total'},20],[{district:'g2',measure:'male'},null],[{district:'g2',measure:'female'},11]]);
+  census.wide={measureKey:'measure',subjectKeys:['district']};
+  checkRelate(cases,census,decide(cases,census,{label:'R',on:'district',bring:'total',alsoBring:['male','female'],normalisation:'exact'},'empty'));
+});
 test('Relate: a key SQLite cannot fold as the step does is said, not shown',()=>{
   const left=long(['district'],'cases',[[{district:'ÉVORA'},1]]),right=long(['district','zone'],'n',[[{district:'évora',zone:'S'},0]]);
   const shown=relateTableSql({label:'R',on:'district',bring:'zone'},left,right,'Line list','Districts',relateTable,normaliseName);
