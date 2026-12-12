@@ -741,7 +741,9 @@ export function hydrateWorkflow(raw:unknown,datasets:Record<string,unknown>,clon
 /** WHERE EACH STEP'S LARGE DATA GOES: a reference by content, so the data is kept in the payload store and the workflow
  *  in the workspace store holds the reference. One function for save and for import (2026-12-01): an imported project
  *  was written whole into local storage, so the open-access example, 115.7 MB, could not be imported at all. */
-export function assignPayloadRefs(workflow:{nodes:{type:string;params:unknown}[]}):void{
+/** `sized` is told each data payload's size as it is keyed, its length as text, so the storage line need not measure it
+ *  again (0.228: 770 ms on opening the DRC street networks). */
+export function assignPayloadRefs(workflow:{nodes:{type:string;params:unknown}[]},sized?:(key:string,length:number)=>void):void{
   // TABLES ARE KEPT IN THE DATASET STORE, by content, like every other input's data: inline, a wide file of 92 columns
   // already failed to save, and no larger table could (experiment 175). A table with no rows here -- one fetched and
   // not yet read on this device -- has nothing to keep.
@@ -774,7 +776,7 @@ export function assignPayloadRefs(workflow:{nodes:{type:string;params:unknown}[]
     // ONE TEXT FOR THE SIZE AND THE KEY (0.228): written out twice, the DRC example's 119 MB network cost 0.7 s a save.
     const text=JSON.stringify(params.data);
     if(text.length<INLINE_DATA_LIMIT){if(params.dataRef?.startsWith('data-'))delete params.dataRef;continue;}
-    const key=dataPayloadKey(params.data,text);if(params.dataRef!==key)params.dataRef=key;
+    const key=dataPayloadKey(params.data,text);if(params.dataRef!==key)params.dataRef=key;sized?.(key,text.length);
   }
   // A CATALOG SEARCH'S ITEMS go the same way (experiment 182): sixteen years of MODIS is 5.9 MB, more than local
   // storage holds, and a node that could not be saved was added on screen and lost.

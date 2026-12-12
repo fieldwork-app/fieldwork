@@ -88,7 +88,8 @@ import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
-import {waitsFor} from './run-waits.js';
+import {waitsFor,waitingStep} from './run-waits.js';
+import {readKeptDocument} from './example-document.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
 import {fittedNames,refitWhenFontsLoad} from './card-text.js';
@@ -173,7 +174,7 @@ import {EXAMPLE_TEMPLATES,hasExampleTemplate,EXAMPLE_KEYS,WORKED_EXAMPLE_KEYS} f
 import {templateFrom} from './workflow-template.js';
 import {blankWorkflow,newStudyArea,studyAreaN3,quadToN3,areaSvg,validateDrawnGeometry,storageRefusal,STORAGE_QUOTA_BYTES} from './study-area.js';
 import {keepRun,keptRun,forgetRunsExcept,runFingerprint} from './kept-runs.js';
-import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,onStoreDegraded} from './payload-store.js';
+import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,notePayloadBytes,onStoreDegraded} from './payload-store.js';
 import {openStudyAreaEditor} from './study-area-map.js';
 import {newAreaMeasurement,formatArea,AREA_UNITS} from './area-measurement.js';
 import {newObservations,relationLabel} from './spatial-coverage.js';
@@ -606,7 +607,7 @@ function touchProject(id:string|undefined,field:'changedAt'|'exportedAt'):void{
 }
 
 function save(){
-  assignPayloadRefs(workflow);
+  assignPayloadRefs(workflow,notePayloadBytes);
   syncProjectManifest(workflow);
   const previous=new Map<string,string|null>();
   try{for(const key of [KEY,WORKSPACES])previous.set(key,localStorage.getItem(key));const workspaces=JSON.parse(previous.get(WORKSPACES)||'{}');// A payload that arrived with an imported workflow is written to the store on the way past, so
@@ -4408,8 +4409,9 @@ async function run(){if(busy)return;
   // AN EXAMPLE'S MAP IMAGE NOT YET PLACED IS NOT A FAILED RUN (the practitioner, 2026-11-28: "The run failed in the workflow
   // because I have not loaded the map2 cached map"). Snow's Map 2 placed by hand waits for the learner to choose and place
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
-  {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
-   if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
+  // A FETCHED TABLE NOT YET HERE waits the same way (0.228): it was "Run failed", in a failure's tone.
+  {const waiting=waitingStep(workflow);
+   if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(waiting.message,waiting.nodeId));render();return;}}
   busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();/* THE FILLED WORKFLOW CHECKED INSIDE THE TRY THAT LETS GO OF THE PAGE (PR #42's review): a throw there left busy set. */let snapshot=checked;try{if(await fillPlacedImages())snapshot=validateWorkflow(workflow);}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}
   // THE PAGE DRAWS "RUNNING…" AND TAKES THE CLICK BEFORE THE FIRST STEP: without this the steps began inside the click,
   // and nothing on the page answered until one of them waited on something. A frame, so the button is drawn; and at most
@@ -5169,12 +5171,12 @@ async function resetFromOrigin(origin:ExampleOrigin):Promise<void>{
     return;
   }
   try{
-    let payload=cachedPayload(origin.sha256);
+    let payload=await readKeptDocument(cachedPayload(origin.sha256));
     if(payload===undefined){
       toast('Fetching the published document again\u2026');
       const bytes=await verifiedFile(example,origin.path);
       payload=JSON.parse(await readMaybeGzipped(new Blob([bytes as BlobPart]))) as unknown;
-      await putPayload(origin.sha256,payload);
+      await putPayload(origin.sha256,bytes);
     }
     const entry=workflowOfProject(readProjectDocument(payload),origin.index);
     if(entry===undefined)throw new Error('The published document no longer carries this workflow, so there is nothing to reload.');
@@ -6959,8 +6961,9 @@ async function openCuratedExample(id:string,button:HTMLButtonElement=document.cr
     let opened:string;const imported:Workflow[]=[];
     if(parsed?.schema===PROJECT_DOCUMENT_SCHEMA){
       const keys=await importProjectDocument(parsed,imported);
-      // Written AFTER the import, because an import that refuses leaves nothing to reset to.
-      await putPayload(workflowFile.sha256,parsed);
+      // Written AFTER the import, because an import that refuses leaves nothing to reset to. AS THE VERIFIED FILE (0.228):
+      // the parsed document was a second copy of every payload in it, 1,077 ms to write for the DRC street networks.
+      await putPayload(workflowFile.sha256,bytes);
       // THE MANUAL, when the example publishes one: verified like the project, kept by digest, and shown in the
       // Manual tab of every workflow this import opened. A manual that fails verification is not shown; the
       // project still opens, because the steps are a guide to the work and not part of it.
@@ -7856,7 +7859,7 @@ async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<s
   // reload rehydrates them, which is the defect the encrypted-project round trip found when an
   // imported project's reference pointed at nothing.
   const kept=new Set<string>();
-  for(const next of workflows)assignPayloadRefs(next);
+  for(const next of workflows)assignPayloadRefs(next,notePayloadBytes);
   for(const next of workflows)
     for(const node of next.nodes){
       for(const [ref,payload] of payloadsOf(node.params as unknown as Record<string,unknown>))

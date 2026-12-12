@@ -804,6 +804,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        its key; now once, 890 ms to 531 ms on the 110.2 MB network
        ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)). Left: the load-time split, the caps, the
        ledger re-scan.
+       **The load-time split done 2026-12-12** (`scripts/split-example-time.mjs`, Chromium; [the
+       split](docs/audits/efficiency-and-effectiveness-gains.md#worked-examples-where-the-time-goes-0228-item-5-2026-12-12)):
+       the DRC open was the published document writing the network a second time, the storage line measuring it again,
+       and the workflow checks. The first two fixed, 9.7 s to 7.7 s; Run on a table not yet fetched no longer says "Run
+       failed". Left: the checks on import (2.3 s on DRC), the caps, the ledger re-scan.
     6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
        numbers** (table-4, both).
     7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);

@@ -41,3 +41,20 @@ test('data edited in place gets a new key on the next save',()=>{
   assignPayloadRefs(workflow);
   assert.notEqual(workflow.nodes[0].params.dataRef,first,'an in-place edit kept the old key');
 });
+
+test('the size of a keyed payload is handed on, so the storage line does not write it out again',async()=>{
+  const {heldPayloadBytes}=await import('../build/payload-store.js');
+  let written=0;
+  const plain={type:'FeatureCollection',features};
+  const data={type:'FeatureCollection',features,toJSON(){written++;return plain;}};
+  const workflow={nodes:[{type:'point_input',params:{data}}]};
+  const sizes=new Map();
+  assignPayloadRefs(workflow,(key,length)=>sizes.set(key,length));
+  const key=workflow.nodes[0].params.dataRef;
+  assert.equal(sizes.get(key),JSON.stringify(plain).length,'the size was not handed on');
+  const {notePayloadBytes}=await import('../build/payload-store.js');
+  notePayloadBytes(key,sizes.get(key));
+  written=0;
+  assert.equal(heldPayloadBytes(key,data),JSON.stringify(plain).length);
+  assert.equal(written,0,'the size was measured again');
+});

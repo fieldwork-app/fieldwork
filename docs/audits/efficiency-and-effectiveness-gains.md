@@ -116,6 +116,9 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | Kernel size after gis-kernel-7 | memory | 229,164 bytes | 231,482 bytes | the compiled kernel | – |
 | 2026-12-11 | Map 0.63.1: a street network in strokes of 500 | speed | 7,144 ms to the next frame (WebKit) | 34 ms | a story map's 174,907 segments replayed; Chromium 32 ms either way | [map_output History](../widgets/map_output.md#history), tests/street-network-strokes.browser.mjs |
 | 2026-12-12 | A step's data written out as text once to be keyed on save (0.228) | speed | 890 ms | 531 ms | `assignPayloadRefs` on the DRC example's 110.2 MB street network (the pinned project file), Node on this Mac, five runs each, median; the startup migration of inline data changed the same way | tests/a-payload-is-read-once-to-key-it.test.mjs (failed first: the data written out twice) |
+| 2026-12-12 | A worked example's published document kept as its verified file (0.228) | speed, memory | 1,077 ms to write the parsed document; the 110 MB network held twice on the device | about 10 ms, three opens; held once, the document 45 MB gzipped | the DRC street networks example opened in Chromium, IndexedDB `put` timed in the page | [below](#worked-examples-where-the-time-goes-0228-item-5-2026-12-12) |
+| 2026-12-12 | A payload's size handed on from its key (0.228) | speed | DRC open 8,062 ms (after the row above) | 7,678 ms | profiled opens, three each, median | tests/a-payload-is-read-once-to-key-it.test.mjs |
+| 2026-12-12 | Both, and the double keying, together | speed | DRC open 9,658 ms; charts 5,178; open-access 2,693 | 7,678; 4,745; 2,378 | profiled opens, three each, median, `scripts/split-example-time.mjs` | [below](#worked-examples-where-the-time-goes-0228-item-5-2026-12-12) |
 
 ## Baselines
 
@@ -151,6 +154,67 @@ What it shows, and what it does not yet:
   GitHub Pages' rate limit (HTTP 429), so the live figures are partial.
 - population-models-census's warm open fails at its first raster step: its project carries none of its six raster
   windows (21 MB to 986 MB), so "opens offline" is untrue for it. Older than 0.212; found by this baseline.
+
+### Worked examples, where the time goes (0.228 item 5, 2026-12-12)
+
+`scripts/split-example-time.mjs`, Chromium, served locally from next-batch-0.228 (after the double keying above), on the
+same 14-core arm64 Mac with 39 GB; three runs, the run with the median time kept whole. Each example in a fresh browser
+context, two phases profiled on their own: **open**, from navigation to the example's "opened" message, and **run**,
+from pressing Run workflow to its end. Every sample of the page's main thread is traced through the build's source maps
+to the file it was written in and put in one kind by the rules in the script. **Waiting** is time the main thread was
+idle: the network, the device's store, workers and decompression, which the profile cannot tell apart. **The browser's
+own work** is time outside any script (style, layout, painting, native code). A profile slows a page: the DRC open was
+9.7 s profiled and about 8.0 s unprofiled. Times in ms, the three largest kinds of each phase.
+
+| Example | Open | MB fetched | Open, largest kinds | Run | Run, largest kinds |
+| --- | --- | --- | --- | --- | --- |
+| drc-street-networks | 9,658 | 46.1 | reading and parsing 3,864; widgets’ runs 2,463; waiting 1,650 | 3,939 | waiting 3,094; reading and parsing 406; the browser’s own work 191 |
+| charts-from-the-worked-examples | 5,178 | 17.3 | reading and parsing 1,790; widgets’ runs 1,441; waiting 942 | 358 | reading and parsing 228; the browser’s own work 83; waiting 15 |
+| open-access-epi-journals-2026 | 2,693 | 12.7 | reading and parsing 699; waiting 516; widgets’ runs 489 | 7,019 | widgets’ runs 2,639; kernel 1,527; reading and parsing 1,378 |
+| nigeria-immunization-2024 | 1,543 | 9.4 | waiting 399; reading and parsing 366; the browser’s own work 230 | 432 | reading and parsing 182; widgets’ runs 104; the browser’s own work 84 |
+| population-models-census | 1,242 | 6.2 | waiting 262; reading and parsing 257; widgets’ runs 200 | 4,462 | widgets’ runs 1,413; waiting 882; drawing and the interface 556 |
+| syndromic-surveillance-2026 | 1,194 | 3.5 | reading and parsing 294; widgets’ runs 244; waiting 172 | 1,124 | drawing and the interface 338; checks and rules 295; widgets’ runs 173 |
+| brazil-dengue-rj-2024 | 842 | 3.7 | reading and parsing 177; the browser’s own work 172; waiting 135 | — | waits for its table to be fetched |
+| sierra-leone-measles | 559 | 1.9 | waiting 153; the browser’s own work 135; drawing and the interface 77 | — | waits for its table to be fetched |
+| south-london-1854 | 544 | 1.6 | waiting 157; the browser’s own work 142; drawing and the interface 74 | 116 | the browser’s own work 66; waiting 14; drawing and the interface 10 |
+| drc-ebola-2026 | 477 | 1.7 | the browser’s own work 127; waiting 105; drawing and the interface 88 | 299 | the browser’s own work 91; widgets’ runs 88; reading and parsing 40 |
+| sea-level-rise-philippines | 476 | 1.3 | the browser’s own work 136; waiting 131; drawing and the interface 84 | 293 | waiting 158; the browser’s own work 81; drawing and the interface 20 |
+| salmonella-germany-2021 | 427 | 1.5 | the browser’s own work 133; drawing and the interface 75; waiting 69 | 106 | the browser’s own work 65; waiting 10; widgets’ runs 10 |
+| nyc-asthma-ozone-2016-2025 | 377 | 1.2 | the browser’s own work 119; drawing and the interface 81; waiting 74 | — | waits for its table to be fetched |
+| mers-korea-2015 | 377 | 1.2 | the browser’s own work 123; drawing and the interface 84; other 46 | 129 | the browser’s own work 67; waiting 22; drawing and the interface 11 |
+| workflows-rulesets | 362 | 1.2 | the browser’s own work 133; drawing and the interface 71; waiting 52 | — | waits for its table to be fetched |
+| london-ozone-2002-2006 | 360 | 1.1 | the browser’s own work 119; drawing and the interface 75; waiting 66 | — | waits for its table to be fetched |
+| los-angeles-endometrial-1976 | 360 | 1.1 | the browser’s own work 126; drawing and the interface 76; waiting 53 | 106 | the browser’s own work 64; waiting 21; widgets’ runs 10 |
+| oswego-1940 | 359 | 1.1 | the browser’s own work 121; drawing and the interface 77; waiting 54 | 105 | the browser’s own work 65; waiting 17; drawing and the interface 8 |
+
+Read with care:
+- "Widgets' runs" on opening is mostly `src/core.ts`, and there it is `validateWorkflow` checking each imported
+  workflow (DRC: 1.6 s of its own, 2.3 s with `validateNetwork`), not a widget running. The rule puts `core.ts` with
+  the runs because that is what it holds during a run.
+- Five runs were not measured: on a fresh device their table is not yet fetched, and Run stops at it (below).
+- The DRC run's 3.1 s of waiting is the street engine's worker and the device's store; work in a worker is not in a
+  main-thread profile.
+
+What the DRC open was made of, by function (one profiled open, 9.7 s): `putPayload` 2.5 s, almost all IndexedDB
+copying what it is given, the first item the 110 MB network kept twice, inside the published document kept for Reset
+(1,077 ms) and on its own (553 ms); `validateWorkflow` 1.6 s and `validateNetwork` 0.6 s; `payloadBytes` 0.8 s, the
+storage line writing the network out as text to learn its size; the key 0.8 s; idle 1.8 s.
+
+Changed, each with a test seen failing first:
+- **The published document kept as its verified file** (`src/example-document.ts`): the bytes whose digest the catalog
+  pins, 45 MB gzipped for DRC, in place of the parsed document. Its write 1,077 ms to about 10 ms, and the device no
+  longer holds the network twice. Reset reads the bytes back; a document kept before 0.228 still resets. A byte array
+  is counted by its length (it was 353,401 for 36,451 bytes written out as text) and never written to the small store,
+  where it would come back an object. Tests: tests/an-example-is-kept-as-its-verified-file.test.mjs; the catalog's
+  Reset test (no second fetch) passes unchanged.
+- **The size handed on from the key**: the save already has the payload as text, and tells the storage line its
+  length. tests/a-payload-is-read-once-to-key-it.test.mjs.
+- **Run on a table not yet fetched is not a failed run**: "Not ready to run", the step named, no failure tone; it was
+  "Run failed". tests/a-table-not-yet-fetched-is-not-a-failed-run.browser.mjs.
+
+Measured again the same way: DRC open 9,658 to 7,678 ms (all three 7,660, 7,696, 7,678); charts 5,178 to 4,745; the
+open-access example 2,693 to 2,378 (one earlier try at 18,246 ms, not reproduced). Left on the DRC open: checking
+the imported workflows (2.3 s), the key (0.8 s), IndexedDB writing the network once (0.6 s).
 
 ### Area overlap check, every country (gis-kernel-5, 2026-12-03)
 
