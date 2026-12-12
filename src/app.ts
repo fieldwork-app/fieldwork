@@ -6319,7 +6319,15 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
     }
   };
   draw();
-  redrawDraft=()=>{if(!view!.hidden&&!view!.querySelector('.pub-editor'))draw();};
+  // A REDRAW KEEPS THE FOCUS (0.228; tests/a-draft-does-not-inline-the-scan.browser.mjs): the draft redraws when a figure
+  // drawn at the column's width arrives, and the button that held focus was replaced, leaving it on the page, where
+  // Escape no longer closed the draft. Focus returns to the control of the same kind, or to Back.
+  redrawDraft=()=>{if(view!.hidden||view!.querySelector('.pub-editor'))return;
+    const held=document.activeElement as HTMLElement|null,inside=!!held&&(view!.contains(held)||held===document.body);
+    const mark=held&&view!.contains(held)?[...held.attributes].find(a=>a.name.startsWith('data-publication'))?.name:undefined;
+    draw();
+    if(inside&&!view!.contains(document.activeElement))
+      (view!.querySelector<HTMLElement>(mark?`[${mark}]`:'[data-publication-back]')??view!.querySelector<HTMLElement>('[data-publication-back]'))?.focus();};
   view.hidden=false;document.body.classList.add('showing-publication');
   /** LEFT UNSAVED, BY CANCEL OR ESCAPE: focus back on the part's Write, as Save leaves it (PR #42's review: it was lost to
    *  the page, WCAG 2.4.3). */
