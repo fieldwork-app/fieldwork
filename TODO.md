@@ -878,8 +878,39 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        the study area chosen; the files around drawn from their smallest overview; the chosen laid side by side at their
        own cells, each file's digest kept. Not built: tiles streamed past 166.4 million cells, read again from the files
        on another computer, or joined where cells differ in size. Lab check 68, the join against rasterio's merge, agrees
-       in four made-up cases, 226 cells ([lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19)); the
-       parity entry and the pin after it merges.
+       in five made-up cases, 254 cells after Gemini's review ([lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19));
+       the parity entry and the pin after it merges. **Then** (the practitioner: *"For preview the tiles should carry the
+       filename label for mapping name to tile if there are multiple tiles. If the preview needs to be a side panel we
+       can make the config dialog full screen instead."*): each file's box carries its name, or the part not every name
+       shares, or its place in the list; the dialog takes the whole window for tiles.
+    10. **Worked examples' steps named for their role** (the practitioner, 2026-12-12: *"The widget labels for worked
+       examples should somehow indicate what the type of inputs are or what the widget role is so if the user decides
+       to revise the inputs the workflow will likely be correct."*). Sea level done in this batch: 59 steps named in its
+       manual (rasters, readings, tables, row selections, relates). Counted the same day across the examples' project
+       files, steps on a default label: Brazil dengue 39, Sierra Leone 20, rulesets 16, Nigeria 13, NYC ozone 12, a few
+       others under 7. Measure distance has no label field in its Inspector, so its steps cannot be named yet. The other
+       examples are not yet done. Then (the practitioner: *"The reason why we have worked examples is to show users how to make their lives
+       easier through widget configuration. If we do not teach them to use the widget features that makes the
+       workflows more understandable and supposedly reproducible when shared, then we will not be realizing the full
+       potential of workflow based problem solving in epidemiology and GIS."*).
+    11. **Apply ruleset: what the rules do, and As SQL** (the practitioner, 2026-12-12: *"If the input is a table should
+       it show the SQL too?"*, then yes in 0.228; *"Rulesets should allow for descriptions (text field) of what it does
+       to amplify understanding of what the ruleset widget does, ruleset widgets being one of the most flexible in terms
+       of what they can do."*; *"In fact, the SQL expression of the ruleset is one way to validate it's internal
+       processing of the table that comes into its input port, in addition to the N3 receipts, so 2 ways that need to
+       agree."*; *"Both the SQL statement and N3 evidence themselves imply semantic intent, translating what the user
+       intends as output, and should get that output (a measure of correctness)."*). **Done 2026-12-12** (Apply ruleset
+       0.23.0, Chromium): a description in the rules dialog, shown in the Inspector; As SQL where the records are a
+       table, held to the step's own rows by tests/apply-ruleset-sql.test.mjs. Agreement of the two says they match, not
+       that either gives what was intended; the intended output, stated before the run, is the measure the practitioner
+       names, and is not yet checked anywhere. **Recorded the same day, not yet ordered** (the practitioner: *"Table
+       and table data manipulations in fact should demonstrate the expressiveness of the SQLite version of SQL
+       commands including the renaming/aliases of column names, recasting of column types, etc."*).
+    12. **Found 2026-12-12, not yet fixed: a step's name typed straight after Raster input's Apply can be lost.** In the
+       sea-level replay, three of nine Raster inputs named right after Apply came back with the default name (two of
+       the three geoid windows read by URL, and Surigao's ground). Not yet established why; the likely cause is the
+       save drawing the Inspector again over a name typed but not yet applied. The example now names each raster
+       before configuring it. A failing test first.
   - **0.229, agreed 2026-12-12.**
     1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
        we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to
@@ -911,6 +942,34 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     2. **The DRC story map's Explore notes** (drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once
        reviewed, after item 1 so the times are in them.
+    3. **The projection contract, made general** (the practitioner, 2026-12-12, on Apply ruleset's *Published
+       projection extract* in the sea-level example: *"I am wondering if this ruleset is hard coded for sea level
+       rise"*; asked whether to retitle it or make it general, chose general; then *"We already revised this ruleset
+       twice to make it generic and it still ends up hard coded. This could mean our abstraction of the example
+       scenario workflow step to a ruleset was not complete. The citation conditon itself could have been just
+       associated evidence. There could be a field, special note, that informs the user of the citation
+       conditions."*). Recorded as said; to be written up before it is built. **Found 2026-12-12:** experiment 115
+       showed none of the old widget's five operations is about sea level, and moved the AR6 particulars into the
+       ruleset as data; but every piece of that data is still AR6's (six key columns, two family values, version
+       20210809, baseline 1995–2014, three citations), and the only rules left classify a row as readable when
+       `value_mm` is recorded. What the ruleset holds reads as a description of the table and its source rather
+       than rules: key columns, units and allowed values are what Tabular data's column metadata states; version,
+       baseline and the citations are source metadata; the citation obligation is the kind of note
+       `input-provenance.ts` already carries for a licence's attribution. Its refusals also stand against *diagnose,
+       never refuse data*. Proposed, not decided: the contract's checks become checks of a table's stated
+       description, flagged in the data quality tab; the citations a note on the source that travels with it; and
+       the example's Apply ruleset step then reviewed for whether it is still needed.
+    4. **Rulesets curated and read from a repository** (the practitioner, 2026-12-12: *"We also planned before for
+       rulesets to be reusable but never really made this concrete, except for a few hard coded rulesets that show up
+       as drop downs. We should have the ability to curate them and read them off a repo but somehow we never really
+       designed this part well."*). Recorded as said; to be designed, as an experiment, before anything is built.
+       **What exists, 2026-12-12:** experiment 65 made a ruleset a versioned artifact with an identity
+       (`urn:fieldwork:ruleset:…`, a version, a digest in the ledger), pinned by id and version on every step and
+       receipt; three are bundled into the build (`rulesets/`: compare-level-to-elevation, extract-contract,
+       seven-one-seven) and are the only ones the dropdown offers; rules written on a step download and upload as JSON
+       in the rule editor, but nothing publishes one for others or reads one from outside the build. Item 3 bears on
+       it: what a curated ruleset should hold is the question item 3 found unanswered. Since 0.228 a ruleset carries
+       a description in its author's words.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

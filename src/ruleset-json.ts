@@ -77,7 +77,7 @@ const isObj=(v:unknown):v is Record<string,unknown>=>typeof v==='object'&&v!==nu
 
 /** The authored ruleset a step stores, as a file: its title, what it must not be read as, the columns it reads with
  *  their kinds and units, its settings, its rules, the order it reads records in and each column's default. */
-export interface RulesetFile {schema?:string;title:string;mustNotBeReadAs:string;fields:unknown[];parameters?:unknown[];
+export interface RulesetFile {schema?:string;title:string;description?:string;mustNotBeReadAs:string;fields:unknown[];parameters?:unknown[];
   rules:unknown[];order?:unknown;otherwise?:unknown[]}
 
 /** Every problem with a ruleset as JSON, placed on its line: the text first, then its shape, then what it means. */
@@ -126,6 +126,7 @@ export function checkRulesetJson(text:string,arriving?:ArrivingColumns):{ruleset
   if(v.schema!==undefined&&v.schema!==RULESET_SCHEMA)say('schema',`"schema" is ${RULESET_SCHEMA}, or left out.`);
   if(v.$schema!==undefined&&typeof v.$schema!=='string')say('$schema','"$schema" is the address of the schema an editor checks against.');
   if(typeof v.title!=='string'||!v.title.trim())say('title','"title" names the ruleset, in words.');
+  if(v.description!==undefined&&typeof v.description!=='string')say('description','"description" says what the rules do, in words: text, or leave it out.');
   if(typeof v.mustNotBeReadAs!=='string'||!v.mustNotBeReadAs.trim())say('mustNotBeReadAs','"mustNotBeReadAs" says what the rules must not be taken to mean.');
   const fields=Array.isArray(v.fields)?v.fields:[];
   if(!Array.isArray(v.fields))say('fields','"fields" is a list of the columns the rules read.');

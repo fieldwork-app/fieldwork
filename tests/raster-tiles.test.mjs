@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {writeArrayBuffer} from 'geotiff';
 import {inspectRaster,readRasterWindow} from '../build/raster.js';
-import {planTiles,readTiles,reachesArea,tilesSentence} from '../build/raster-tiles.js';
+import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels} from '../build/raster-tiles.js';
 globalThis.FileReader??=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onload({target:this});},error=>{this.error=error;this.onerror(error);});}};
 
 /** TILES LAID SIDE BY SIDE (Raster input 0.19.0, 2026-12-12). Four tiles of one degree, 4 by 4 cells each, named as
@@ -63,4 +63,21 @@ test('files that would need resampling stop, naming both',async()=>{
   assert.throws(()=>planTiles(offset,box(120.5,14.5,121.5,14.9)),/off\.tif's cells are offset from on\.tif's by part of a cell/);
   const away=await opened({'away.tif':tile(130,15)});
   assert.throws(()=>planTiles(away,box(120.5,14.5,121.5,14.9)),/None of the chosen files reaches the study area/);
+});
+
+/** EACH FILE'S NAME ON THE MAP (the practitioner, 2026-12-12: the tiles should carry the filename, to map name to tile).
+ *  The whole name where it fits; else the name without what every shown name shares, cut at a separator; else its place
+ *  in the list; nothing where not even that fits. */
+test('a file is labelled on the map by its name, its own part of the name, or its place in the list',()=>{
+  const names=['DeltaDTM_v1_1_N14E120.tif','DeltaDTM_v1_1_N14E121.tif','DeltaDTM_v1_1_N13E120.tif'];
+  const wide=tileMapLabels(names,names.map(()=>({w:400,h:200})));
+  assert.deepEqual(wide,{labels:names,prefix:'',suffix:'',numbered:false});
+  const mid=tileMapLabels(names,names.map(()=>({w:120,h:120})));
+  assert.deepEqual(mid,{labels:['N14E120','N14E121','N13E120'],prefix:'DeltaDTM_v1_1_',suffix:'.tif',numbered:false});
+  const small=tileMapLabels(names,[{w:120,h:120},{w:30,h:30},{w:5,h:5}]);
+  assert.deepEqual(small,{labels:['N14E120','2',''],prefix:'DeltaDTM_v1_1_',suffix:'.tif',numbered:true});
+  // A shared part is cut at a separator: N14E12 is not taken as shared by N14E120 and N14E121.
+  assert.deepEqual(tileMapLabels(names.slice(0,2),[{w:120,h:120},{w:120,h:120}]).labels,['N14E120','N14E121']);
+  // One file: nothing is shared, so a name too long is numbered.
+  assert.deepEqual(tileMapLabels(['DeltaDTM_v1_1_N14E120.tif'],[{w:60,h:60}]),{labels:['1'],prefix:'',suffix:'',numbered:true});
 });

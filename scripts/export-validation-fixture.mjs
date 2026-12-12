@@ -2306,7 +2306,7 @@ const builders={
       values:Array.from({length:N*N},(_,i)=>blank.includes(i)?-9999:Math.round((west*7+north*3+(i%N)*0.25+Math.floor(i/N)*0.5+shift)*8)/8)});
     const box=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
     const cases=[
-      {name:'Two tiles across an edge, one cell of no data in the window',padding:0,area:box(120.6,14.3,121.4,14.9),
+      {name:'Two tiles across an edge, two cells of no data in the window',padding:0,area:box(120.6,14.3,121.4,14.9),
         files:[made('N14E120',120,15,{blank:[13,14]}),made('N14E121',121,15),made('N13E120',120,14)]},
       {name:'Four tiles at a corner, with one cell of padding',padding:1,area:box(120.8,13.85,121.3,14.2),
         files:[made('N14E120',120,15),made('N14E121',121,15),made('N13E120',120,14),made('N13E121',121,14,{blank:[0]})]},
@@ -2314,6 +2314,10 @@ const builders={
         files:[made('first',120,15),made('second',120,15,{shift:100,blank:[0,9,18,27]})]},
       {name:'An area reaching past the files is read where they reach',padding:0,area:box(120.5,13.6,122.4,14.7),
         files:[made('N14E120',120,15),made('N14E121',121,15)]},
+      // AN EDGE SHARED IS NOT REACHING (review of lab PR #19, 2026-12-12): the area ends at 121 and at 14, where two files
+      // begin; neither is chosen.
+      {name:'Files sharing only an edge with the area are not chosen',padding:0,area:box(120.5,14,121,14.8),
+        files:[made('N14E120',120,15),made('N14E121',121,15),made('N13E120',120,14)]},
     ];
     const blobOf=f=>new Blob([writeArrayBuffer(new Float32Array(f.values),{width:f.width,height:f.height,BitsPerSample:[32],SampleFormat:[3],
       SamplesPerPixel:[1],PhotometricInterpretation:1,ModelPixelScale:[f.cell,f.cell,0],ModelTiepoint:[0,0,0,f.west,f.north,0],

@@ -66,12 +66,16 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.22.3",
-   "released": "2026-12-11",
+   "version": "0.23.0",
+   "released": "2026-12-12",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Rules evaluated directly (a computed value, a date, an otherwise) are now written into the step's evidence, as written, with the settings they ran with. The evidence had held the records and their values but no rules."
+     "kind": "added",
+     "description": "A description of what the rules do, written in the author's own words in the rules dialog, kept with the rules and in their JSON, and shown in the Inspector; a published ruleset's own description is shown there too."
+    },
+    {
+     "kind": "added",
+     "description": "As SQL in the Inspector, where the records are a table: the query that gives the step's table in SQLite, each column a CASE of the rules that give it, with none where two rules that match disagree and the column's otherwise where none gives one. Where SQL cannot say what the step does (a rule reading another's conclusion, a previous row, a sort, a date, an item starting with a word, a wide table), it says so rather than approximating."
     }
    ],
    "breaking": false,
@@ -656,7 +660,7 @@
    "changes": [
     {
      "kind": "added",
-     "description": "several GeoTIFF files, or a folder of them, read as tiles. Each file is placed by its header; those reaching the study area are chosen; the files around them are drawn on a map from the small copy each file holds, in one colour scale; and the chosen files' cells over the area are laid side by side into one window, at their own cells. The step keeps each file's name, size and digest, and the run's record names each one. For a terrain model published as many files, such as DeltaDTM's 2,594 for Asia; Manila's study area crosses two of them."
+     "description": "several GeoTIFF files, or a folder of them, read as tiles. Each file is placed by its header; those reaching the study area are chosen; the files around them are drawn on a map from the small copy each file holds, in one colour scale, each labelled with its name, in a dialog that takes the whole window; and the chosen files' cells over the area are laid side by side into one window, at their own cells. The step keeps each file's name, size and digest, and the run's record names each one. For a terrain model published as many files, such as DeltaDTM's 2,594 for Asia; Manila's study area crosses two of them."
     }
    ],
    "breaking": false,

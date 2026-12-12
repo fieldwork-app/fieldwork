@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "c7ebf289a0ae18b8d3714422cc741601ab573a3a",
+    "commit": "b51f02a68eaf07658f362ff1d1e6e5523da2fbb3",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -264,19 +264,19 @@
     },
     {
       "widget": "urn:fieldwork:widget:snap_to_network",
-      "coversRelease": "0.2.0",
+      "coversRelease": "0.4.0",
       "check": "19-snap",
       "result": "content/results/check-19-snap.json",
-      "sha256": "c73201a741dfe0e374e048dc92e12e4fe14e9afa61680868d18d7318572a40f9",
+      "sha256": "07318e381cfecdaa473a2777a726aa92a178862175677c52149d212cf8c17c56",
       "external": [
         "pyproj 3.8.0",
         "PROJ 9.8.1"
       ],
-      "criterion": "the same node chosen for every site, the distance moved within 0.005 m -- half of the centimetre the widget reports it to -- the returned position being the node's and not the site's, the site and distinct-node counts exact, and no site beyond the 150 m limit",
+      "criterion": "the same node chosen for every site, the distance to it within 0.005 m -- half of the centimetre the widget reports it to -- the returned position being the site's own, the site and distinct-node counts exact, and no site beyond the 150 m limit",
       "outcome": "agrees",
-      "measured": "the same node chosen for all 8 sites against 738 nodes, worst distance error 3.7e-03 m against a reported precision of 0.01 m, every returned position being the node's, 0 equidistant ties, smallest margin to the second-nearest node 0.43 m",
-      "ranAt": "2026-11-26T13:41:47.914049+00:00",
-      "note": "A nearest-neighbour search and a distance, both exact. Eight pumps rather than the isochrone example's one, because a search over a single site exercises almost nothing. The criterion is 5 mm rather than 1 mm, and the reason is worth stating: the widget reports snapDistanceM as Number(d.toFixed(2)), so it computes in full precision and publishes centimetres, and 5 mm is half of its last reported digit rather than a statement about its accuracy. The first version of this check asked for 1 mm and failed at 3.7 mm, which was rounding and nothing else. The margin to the second-nearest node is reported because one site's is 0.43 m: no tie, so the answer is unambiguous, but the choice is decided by less than a pavement's width and a different datum would flip it. Agreement says nothing about whether snapping is harmless -- it moves the pumps 2.2 to 20.9 m, up to 5.6% of the five-minute band budget, and both implementations move them identically.",
+      "measured": "the same node chosen for all 8 sites against 738 nodes, worst distance error 3.7e-03 m against a reported precision of 0.01 m, every returned position being the site's own, 0 equidistant ties, smallest margin to the second-nearest node 0.43 m",
+      "ranAt": "2026-12-12T18:03:34.592648+00:00",
+      "note": "A nearest-neighbour search and a distance, both exact. Eight pumps rather than the isochrone example's one, because a search over a single site exercises almost nothing. The criterion is 5 mm rather than 1 mm, and the reason is worth stating: the widget reports snapDistanceM as Number(d.toFixed(2)), so it computes in full precision and publishes centimetres, and 5 mm is half of its last reported digit rather than a statement about its accuracy. The first version of this check asked for 1 mm and failed at 3.7 mm, which was rounding and nothing else. The margin to the second-nearest node is reported because one site's is 0.43 m: no tie, so the answer is unambiguous, but the choice is decided by less than a pavement's width and a different datum would flip it. Since 0.4.0 the site stays where it is and routing starts from the junction: the check now holds that the returned position is the site's own. Agreement says nothing about whether starting from the junction is harmless -- it is 2.2 to 20.9 m from each pump, up to 5.6% of the five-minute band budget, and both implementations choose the same junction.",
       "notebook": "19-snap-vs-pyproj.ipynb"
     },
     {

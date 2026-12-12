@@ -119,6 +119,8 @@ const blankCondition=(fields:Field[]):Authored['rules'][number]['any'][number]['
   ({field:readable(fields)[0]?.predicate??'fwa:field',comparator:'equals',value:''});
 
 export interface RuleEditorResult {rules:Authored['rules']; order?:AuthoredOrder;
+  /** What the rules do, as the practitioner wrote it; empty when nothing is written. */
+  description:string;
   /** The settings declared, and what each is set to on this step. */
   parameters:NonNullable<Authored['parameters']>; values:Record<string,number>;
   /** Each column's default where no rule gave it one (experiment 192). */
@@ -242,6 +244,9 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
     // Edited on a copy. A practitioner who closes without keeping leaves the step as it was, and
     // one who keeps gets a single change that Undo reverses in one step.
     let rules:Authored['rules']=JSON.parse(JSON.stringify(authored.rules));
+    // WHAT THE RULES DO, in the practitioner's words (2026-12-12): the one widget that can do almost anything says what
+    // it does here. Kept as typed; nothing writes it for them.
+    let description=authored.description??'';
     // THE SORT, inside the step that needs it (experiment 188, stage 4): no Sort step on the canvas.
     let order:AuthoredOrder|undefined=authored.order?structuredClone(authored.order):undefined;
     // THE COLUMNS, THEIR KINDS AND UNITS, AND HOW THE RECORDS ARRIVE, edited here with the rules (experiment 186).
@@ -663,7 +668,12 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
           +`<div id="rule-json-problems" aria-live="polite">${said}</div>`+arrivingPanel(),
           preview:previewMarkup(),...(jsonProblems.length?{message:{tone:'refusal' as const,text:`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`},blocked:true}:{})};
       }
-      const settingsHtml=`<p class="rule-title"><strong>${esc(authored.title)}</strong></p>`+switcher
+      const settingsHtml=`<p class="rule-title"><strong>${esc(authored.title)}</strong></p>`
+        +(review?(description?`<p class="rule-description" id="rule-description-text">${esc(description)}</p>`:'')
+          :`<div class="field"><label class="field-label" for="rule-description">What these rules do</label>`
+            +`<textarea id="rule-description" rows="3" maxlength="4000">${esc(description)}</textarea>`
+            +`<small>In your own words, for whoever reads this step. Shown in the Inspector and kept in the JSON.</small></div>`)
+        +switcher
         +(jsonProblems.length?`<div class="notice notice-warning">The JSON has ${jsonProblems.length} problem${jsonProblems.length===1?'':'s'}: these are the rules as they were last valid.</div>`:'')
         +(review?`<div class="notice">${esc(review.note)}</div>`:'')
         +(review?'':fieldsMarkup())
@@ -704,11 +714,14 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         +'</ul>'+(missing.length?`<p class="json-missing">⚠ Declared but not arriving: ${missing.map(f=>`<code>${esc(f.attribute)}</code>`).join(', ')}</p>`:'')+'</details>';
     }
     const number=(el:HTMLElement,name:string)=>Number(el.dataset[name]);
-    function currentFile():RulesetFile{return {title:authored.title,mustNotBeReadAs:authored.mustNotBeReadAs,fields,parameters:settings,
+    function currentFile():RulesetFile{return {title:authored.title,...(description?{description}:{}),mustNotBeReadAs:authored.mustNotBeReadAs,fields,parameters:settings,
       rules:rules as unknown[],...(order?{order}:{}),otherwise};}
     // Redraws the frame from the state above; set once the frame is open.
     let render=()=>{};
     const wire=(root:HTMLElement)=>{
+      // TYPED WITHOUT A REDRAW, so the caret stays; the draft follows, so Cancel asks before losing it.
+      root.querySelector<HTMLTextAreaElement>('#rule-description')?.addEventListener('input',e=>{
+        description=(e.target as HTMLTextAreaElement).value;if(draftRef)draftRef.description=description;});
       root.querySelectorAll<HTMLButtonElement>('[data-rule-view]').forEach(b=>b.onclick=()=>{
         view=b.dataset.ruleView==='json'?'json':'rules';if(view==='json'&&!jsonProblems.length)jsonText=undefined;render();});
       root.querySelector<HTMLButtonElement>('#rule-json-download')?.addEventListener('click',()=>{
@@ -718,7 +731,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
       // CHECKED AS TYPED: a pause, then the whole text read and checked; valid, it is the rules.
       const takeJson=(text:string)=>{jsonText=text;const {ruleset,problems}=checkRulesetJson(text,options?.arriving);jsonProblems=problems;
-        if(ruleset&&!review){rules=ruleset.rules as never;fields=ruleset.fields as Field[];choices=readable(fields);
+        if(ruleset&&!review){rules=ruleset.rules as never;fields=ruleset.fields as Field[];choices=readable(fields);description=ruleset.description??'';
           settings=(ruleset.parameters??[]) as never;order=ruleset.order as never;otherwise=(ruleset.otherwise??[]) as never;}
         render();};
       root.querySelector<HTMLSelectElement>('#rule-json-template')?.addEventListener('change',e=>{
@@ -1017,14 +1030,14 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
     // THE STANDARD FRAME (experiment 186): heading, ×, the message slot, Cancel and Apply. The state above is the draft,
     // so Cancel leaves the step as it was and asks first when anything changed.
     let redrawFrame=()=>{};
-    const state=()=>({rules,order,settings,values,otherwise,fields,recordsKind});
+    const state=()=>({rules,order,settings,values,otherwise,fields,recordsKind,description});
     let draftRef:ReturnType<typeof state>|undefined;
     render=()=>{if(draftRef)Object.assign(draftRef,structuredClone(state()));redrawFrame();};
     openConfigDialog({
       id:'rule-editor',widget:'Apply ruleset',step:options?.step??authored.title,draft:state(),readOnly:!!review,wide:true,
       sections:draft=>{draftRef=draft;return sectionsOf();},
       wire:(root,draft,redraw)=>{draftRef=draft;redrawFrame=redraw;wire(root);},
-      apply:()=>resolve({rules,...(order?.by?{order}:{}),parameters:settings,values,otherwise,fields,
+      apply:()=>resolve({rules,...(order?.by?{order}:{}),parameters:settings,values,otherwise,fields,description:description.trim(),
         ...(recordsKind?{recordsKind}:{})}),
       onClose:()=>resolve(undefined),
     },esc);

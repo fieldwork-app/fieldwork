@@ -33,9 +33,11 @@ the globe.
 1. In **Configure…**, choose several GeoTIFF files at once, or a whole folder under **Or a folder of GeoTIFF tiles**.
 2. Each file is placed by its header, which takes a few seconds for a few thousand files. The files reaching the study
    area are chosen and listed first; the files around them are listed unchosen; the rest are counted.
-3. The **Preview** draws the files around the study area, each from the small copy kept inside the file, in one colour
-   scale, with the chosen files outlined in orange and the study area dashed. Tick or untick a file in the list, or
-   click it on the map.
+3. The dialog takes the whole window. The **Preview** draws the files around the study area, each from the small copy
+   kept inside the file, in one colour scale, with the chosen files outlined in orange and the study area dashed. Each
+   file carries its name. Where the whole name does not fit, the map shows only the part that differs between files,
+   such as N14E120, and says under the map what it left out. Where even that does not fit, the map shows the file's
+   number in the list. Tick or untick a file in the list, or click it on the map.
 4. **Apply** reads each chosen file's part of the area's bounding box and lays the parts side by side, at the files'
    own cells, into one window kept in the project. The step keeps each file's name, size and digest.
 
@@ -161,7 +163,7 @@ The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila)
 
 **Added:** several GeoTIFF files, or a folder of them, read as tiles. Each file is placed by its header; those reaching
 the study area are chosen; the files around them are drawn on a map from the small copy each file holds, in one colour
-scale; and the chosen files' cells over the area are laid side by side into one window, at their own cells. The step
+scale, each labelled with its name, in a dialog that takes the whole window; and the chosen files' cells over the area are laid side by side into one window, at their own cells. The step
 keeps each file's name, size and digest, and the run's record names each one. For a terrain model published as
 many files, such as DeltaDTM's 2,594 for Asia; Manila's study area crosses two of them.
 

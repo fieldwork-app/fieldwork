@@ -47,6 +47,12 @@ test('several files are placed on a map around the study area; those reaching it
   await expect(map.locator('image')).toHaveCount(5);
   await expect(map.locator('rect[stroke-width="3"]')).toHaveCount(2);
   await expect(map.locator('[data-scale-key]')).toHaveCount(1);
+  // Tiles take the whole window, and each file's box carries its name, or the part of it that is its own.
+  await expect(dialog).toHaveClass(/config-dialog-full/);
+  await expect(map.locator('[data-raster-tile-label]')).toHaveCount(5);
+  const labelled=await map.locator('[data-raster-tile-label]').evaluateAll(ts=>ts.map(t=>[t.textContent,
+    t.ownerSVGElement.querySelector(`[data-raster-tile-box="${t.dataset.rasterTileLabel}"] title`).textContent.replace(/, chosen$/,'')]));
+  for(const [label,title] of labelled)assert.ok(title===label||title===`DeltaDTM_v1_1_${label}.tif`,`${label} labels ${title}`);
   await expect(dialog.locator('#raster-status')).toHaveText('Window over the study area: 52 × 39 cells, from 2 files.');
   await scan('raster-tiles-dialog','light','#raster-dialog');
   // Left out in the list, the window is the one file's; chosen again on the map.

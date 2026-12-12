@@ -114,3 +114,28 @@ export function tilesSentence(names:readonly string[],plan:TilePlan,counts:TileC
     +`${plan.metadata.height.toLocaleString('en')} cells, ${counts.noData.toLocaleString('en')} with no value.`
     +(counts.differing?` ${counts.differing.toLocaleString('en')} cell${counts.differing===1?' was':'s were'} given different values by two files; the later file's is kept.`:'');
 }
+
+/** EACH FILE'S NAME ON THE MAP (the practitioner, 2026-12-12: the tiles should carry the filename, to map name to tile).
+ *  `room` is each file's box on the map, in pixels; text is 14 px, about 8.4 px a character. Where the whole name does
+ *  not fit, the name without what every name shares (cut back to a separator, so N14E120 and N14E121 do not share
+ *  N14E12); where that does not fit either, its place in the list, counted from 1; where not even that fits, nothing. */
+export function tileMapLabels(names:readonly string[],room:readonly {w:number;h:number}[],charPx=8.4,linePx=20)
+    :{labels:string[];prefix:string;suffix:string;numbered:boolean}{
+  const SEP=/[_\-. ]/;
+  let prefix='',suffix='';
+  if(names.length>1){
+    let p=names.reduce((a,b)=>{let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return a.slice(0,i);});
+    while(p&&!SEP.test(p[p.length-1]!))p=p.slice(0,-1);
+    const rest=names.map(n=>n.slice(p.length));
+    let s=rest.reduce((a,b)=>{let i=0;while(i<a.length&&i<b.length&&a[a.length-1-i]===b[b.length-1-i])i++;return a.slice(a.length-i);});
+    while(s&&!SEP.test(s[0]!))s=s.slice(1);
+    if(rest.every(r=>r.length>s.length)){prefix=p;suffix=s;}else prefix=p&&names.every(n=>n.length>p.length)?p:'';
+  }
+  const fits=(text:string,r:{w:number;h:number})=>r.h>=linePx&&text.length*charPx<=r.w-8;
+  let numbered=false,shortened=false;
+  const labels=names.map((name,i)=>{const r=room[i]!;if(fits(name,r))return name;
+    const own=name.slice(prefix.length,name.length-suffix.length);
+    if((prefix||suffix)&&own&&fits(own,r)){shortened=true;return own;}
+    const place=String(i+1);if(fits(place,r)){numbered=true;return place;}return '';});
+  return shortened?{labels,prefix,suffix,numbered}:{labels,prefix:'',suffix:'',numbered};
+}

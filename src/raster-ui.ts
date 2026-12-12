@@ -19,7 +19,7 @@ import {isNetcdf,inspectNetcdf,readNetcdfWindow,type NetcdfGrid} from './netcdf-
 import {storePDFs} from './evidence-storage.js';
 import {openConfigDialog} from './config-dialog.js';
 import {exampleCarrying} from './example-windows.js';
-import {planTiles,readTiles,reachesArea,tilesSentence,type TilePlan} from './raster-tiles.js';
+import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,type TilePlan} from './raster-tiles.js';
 import {pooledBreaks,type PanelScale} from './raster-panels.js';
 import {rasterValues,type RasterValues} from './raster.js';
 
@@ -94,6 +94,10 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
     draft:{provenance:structuredClone(existing?.provenance||{}),padding:0,picked:'',variable:''},
     sections:d=>{
       let window:ReturnType<typeof rasterWindow>|undefined,windowFailure='',plan:TilePlan|undefined;
+      // TILES TAKE THE WHOLE WINDOW (the practitioner, 2026-12-12: "we can make the config dialog full screen"), so the map
+      // of the files is drawn as wide as the window and each file's box can carry its name.
+      const shell=document.getElementById('raster-dialog');shell?.classList.toggle('config-dialog-full',!!tiles);
+      const layout=tiles&&!reading?tilesLayout(tiles,boundary,Math.max(700,Math.min(1600,(shell?.clientWidth??780)-80))):undefined;
       if(tiles){try{plan=planOf(d);}catch(e){windowFailure=e instanceof Error?e.message:String(e);}
         if(!reading&&!chosenTiles.size)windowFailure=tiles.some(t=>t.reaches)?'Choose at least one file.'
           :`None of the ${tiles.length.toLocaleString('en')} files reaches the study area: check that they cover it.`;}
@@ -141,7 +145,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           +`<div class="field"><label for="raster-folder" class="field-label">Or a folder of GeoTIFF tiles</label>`
           +`<input id="raster-folder" type="file" webkitdirectory multiple>`
           +`<small>Each file is placed by its header; the files reaching the study area are chosen, and their cells over it laid side by side.</small></div>`
-          +(tiles?tileList(tiles,chosenTiles,boundary,esc):'')
+          +(tiles?tileList(tiles,chosenTiles,boundary,esc,layout?.numbered):'')
           +(netcdf&&netcdf.candidates.length>1?`<div class="field" id="raster-variable-row"><label for="raster-variable" class="field-label">Variable</label>`
             +`<select id="raster-variable">${netcdf.candidates.map(name=>`<option value="${esc(name)}"${name===netcdf!.variable?' selected':''}>${esc(name)}</option>`).join('')}</select></div>`:'')
           +`<details id="raster-url-source"${urlOpen?' open':''}><summary>Or a GeoTIFF at a URL</summary>`
@@ -167,7 +171,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
       const shown=metadata&&window?{...(file?{sourceFile:file.name,sourceBytes:file.size}:{sourceURL:url,sourceBytes:urlBytes??null}),source:metadata,retainedWindow:window,retainedCells:(window[2]-window[0])*(window[3]-window[1]),extraPixels:d.padding}
         :existing?existing:undefined;
       const preview=`<p id="raster-status" role="status">${esc(said)}</p>`
-        +(tiles&&!reading?tilesMapSvg(tiles,chosenTiles,boundary,tileScale,esc):'')
+        +(layout?tilesMapSvg(layout,chosenTiles,tileScale,esc):'')
         +(shown?`<details><summary>${metadata&&window?'Metadata read from the file':'The kept window: its source, window and digest'}</summary><pre id="raster-metadata">${esc(JSON.stringify(shown,null,2))}</pre></details>`:'')
         +(existing&&kept?.onDevice&&!picked()?'<div class="inspector-actions"><button type="button" id="download-node-raster" class="button">Download GeoTIFF</button></div>'
           +'<p class="description">The kept window at native resolution, with its georeferencing and source metadata.</p>':'');
@@ -348,43 +352,56 @@ function frameOf(tiles:readonly Tile[],boundary:Boundary):[number,number,number,
 }
 const inFrame=(m:RasterMetadata,f:readonly number[])=>m.bounds[2]>f[0]!&&m.bounds[0]<f[2]!&&m.bounds[3]>f[1]!&&m.bounds[1]<f[3]!;
 /** THE FILES, AS A LIST TO CHOOSE FROM: those reaching the study area first, then those around it; the rest counted. */
-function tileList(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boundary,esc:(v:unknown)=>string):string{
+function tileList(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boundary,esc:(v:unknown)=>string,numbered=false):string{
   const frame=frameOf(tiles,boundary),reach=tiles.filter(t=>t.reaches).length,failed=tiles.filter(t=>t.failure);
   const near=tiles.map((t,i)=>({t,i})).filter(({t})=>t.metadata&&inFrame(t.metadata,frame));
   const away=tiles.filter(t=>t.metadata).length-near.length;
   return `<fieldset class="field" id="raster-tiles"><legend class="field-label">Files to read: ${reach.toLocaleString('en')} of ${tiles.length.toLocaleString('en')} reach the study area</legend>`
-    +near.map(({t,i})=>`<label class="check"><input type="checkbox" id="raster-tile-${i}" data-raster-tile="${i}"${chosen.has(i)?' checked':''}> `
-      +`${esc(t.file.name)}${t.reaches?'':' <span class="muted">(near, does not reach it)</span>'}</label>`).join('')
+    +near.map(({t,i},j)=>`<label class="check"><input type="checkbox" id="raster-tile-${i}" data-raster-tile="${i}"${chosen.has(i)?' checked':''}> `
+      +`${numbered?`${j+1}. `:''}${esc(t.file.name)}${t.reaches?'':' <span class="muted">(near, does not reach it)</span>'}</label>`).join('')
     +(away?`<p class="description">${away.toLocaleString('en')} more file${away===1?' lies':'s lie'} away from the study area and ${away===1?'is':'are'} not listed.</p>`:'')
     +(failed.length?`<details><summary>${failed.length.toLocaleString('en')} file${failed.length===1?'':'s'} could not be read</summary><ul>`
       +failed.map(t=>`<li>${esc(t.file.name)}: ${esc(t.failure)}</li>`).join('')+'</ul></details>':'')
     +'</fieldset>';
 }
-/** THE FILES ON THE GROUND around the study area: each file's picture where it lies, its outline (heavy where chosen), and the
- *  study area over them. A click on a file chooses it or leaves it out, as its box in the list does. */
-function tilesMapSvg(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boundary,scale:PanelScale|undefined,esc:(v:unknown)=>string):string{
+/** WHERE EACH FILE AROUND THE STUDY AREA LIES on a map `side` pixels wide, and the label its box carries. */
+function tilesLayout(tiles:readonly Tile[],boundary:Boundary,side:number){
   // THE FRAME TAKES IN EACH FILE IT SHOWS WHOLE, and the study area: a file cut at the frame's edge read as a smaller file.
   const near=frameOf(tiles,boundary),shown=tiles.map((t,i)=>({t,i})).filter(({t})=>t.metadata&&inFrame(t.metadata,near));
   const [aw,as,ae,an]=geometryBounds(boundary);
   const w=Math.min(aw,...shown.map(({t})=>t.metadata!.bounds[0])),s=Math.min(as,...shown.map(({t})=>t.metadata!.bounds[1]));
   const e=Math.max(ae,...shown.map(({t})=>t.metadata!.bounds[2])),n=Math.max(an,...shown.map(({t})=>t.metadata!.bounds[3]));
-  // AS WIDE AS THE PREVIEW, 700 px, so its 14 px text is drawn at 14 px and not scaled down (WCAG; 0.228's fine print).
-  const SIDE=700,cos=Math.cos((n+s)/2*Math.PI/180),k=Math.min((SIDE-40)/((e-w)*cos),420/(n-s));
-  const W=(e-w)*cos*k,H=(n-s)*k,left=(SIDE-W)/2,x=(lon:number)=>left+(lon-w)*cos*k,y=(lat:number)=>10+(n-lat)*k;
+  // DRAWN AT ITS OWN SIZE, not scaled down, so its 14 px text is 14 px (WCAG; 0.228's fine print). As wide as the window.
+  const tall=Math.max(420,Math.round(side*0.55)),cos=Math.cos((n+s)/2*Math.PI/180),k=Math.min((side-40)/((e-w)*cos),tall/(n-s));
+  const W=(e-w)*cos*k,H=(n-s)*k,left=(side-W)/2,x=(lon:number)=>left+(lon-w)*cos*k,y=(lat:number)=>10+(n-lat)*k;
+  const box=(b:readonly number[])=>({x:x(b[0]!),y:y(b[3]!),w:(b[2]!-b[0]!)*cos*k,h:(b[3]!-b[1]!)*k});
+  const boxes=shown.map(({t})=>box(t.metadata!.bounds));
+  return {side,shown,boxes,left,W,H,x,y,boundary,...tileMapLabels(shown.map(({t})=>t.file.name),boxes)};
+}
+/** THE FILES ON THE GROUND around the study area: each file's picture where it lies, its outline (heavy where chosen), its
+ *  name, and the study area over them. A click on a file chooses it or leaves it out, as its box in the list does. */
+function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<number>,scale:PanelScale|undefined,esc:(v:unknown)=>string):string{
+  const {side,shown,boxes,left,W,H,x,y,boundary,labels,prefix,suffix,numbered}=layout;
   const polygons=boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates;
   const area=polygons.map(poly=>poly.map(ring=>ring.map((p,i)=>`${i?'L':'M'}${x(p[0]!).toFixed(1)},${y(p[1]!).toFixed(1)}`).join('')+'Z').join('')).join('');
   const top=10+H+16,keyed=!!scale&&scale.breaks.length>0;
+  const notes=['Heavy orange outline: a chosen file. Dashed: the study area.'+(keyed?'':' No file has a small copy to draw.'),
+    ...(prefix||suffix?[`Names on the map leave out what every name here shares: ${[prefix,suffix].filter(Boolean).join(' and ')}.`]:[]),
+    ...(numbered?['A number on the map is the file\u2019s place in the list.']:[])];
+  const noteTop=keyed?top+84:top+14;
   const named=`Map of the ${shown.length} files around the study area: ${shown.filter(({i})=>chosen.has(i)).length} chosen, drawn with a heavy outline.`;
-  return `<svg id="raster-tiles-map" viewBox="0 0 ${SIDE} ${top+(keyed?92:24)}" width="${SIDE}" style="max-width:100%;height:auto" role="img" aria-label="${esc(named)}">`
+  return `<svg id="raster-tiles-map" viewBox="0 0 ${side} ${noteTop+10+22*(notes.length-1)}" width="${side}" style="max-width:100%;height:auto" role="img" aria-label="${esc(named)}">`
     +`<rect x="${left}" y="10" width="${W}" height="${H}" fill="#e8ece5"/>`
-    +shown.map(({t})=>t.picture?`<image href="${t.picture}" x="${x(t.metadata!.bounds[0])}" y="${y(t.metadata!.bounds[3])}" width="${(t.metadata!.bounds[2]-t.metadata!.bounds[0])*cos*k}" height="${(t.metadata!.bounds[3]-t.metadata!.bounds[1])*k}" preserveAspectRatio="none"/>`:'').join('')
-    +shown.map(({t,i})=>{const b=t.metadata!.bounds,on=chosen.has(i);
-      return `<rect data-raster-tile-box="${i}" x="${x(b[0])}" y="${y(b[3])}" width="${(b[2]-b[0])*cos*k}" height="${(b[3]-b[1])*k}" fill="transparent" `
+    +shown.map(({t},j)=>t.picture?`<image href="${t.picture}" x="${boxes[j]!.x}" y="${boxes[j]!.y}" width="${boxes[j]!.w}" height="${boxes[j]!.h}" preserveAspectRatio="none"/>`:'').join('')
+    +shown.map(({t,i},j)=>{const b=boxes[j]!,on=chosen.has(i);
+      return `<rect data-raster-tile-box="${i}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent" `
         +`stroke="${on?'#b35900':'#4d4d4d'}" stroke-width="${on?3:1}" style="cursor:pointer"><title>${esc(t.file.name)}${on?', chosen':''}</title></rect>`;}).join('')
     +`<path d="${area}" fill="none" stroke="#193d33" stroke-width="2.5" stroke-dasharray="8 4"/>`
-    +(keyed?scaleKeySvg(scale!,top,{shade:`Cell shade: ${scale!.label}`,classes:`${scale!.breaks.length+1} quantile classes of the drawn cells; clear: no value`},esc)
-      +`<text x="20" y="${top+84}" font-size="14">Heavy orange outline: a chosen file. Dashed: the study area.</text>`
-      :`<text x="20" y="${top+14}" font-size="14">Heavy orange outline: a chosen file. Dashed: the study area. No file has a small copy to draw.</text>`)
+    // ON TOP, WITH A WHITE EDGE, so a name reads over any shade; the click passes through it to the file's box.
+    +shown.map(({i},j)=>labels[j]?`<text data-raster-tile-label="${i}" x="${(boxes[j]!.x+boxes[j]!.w/2).toFixed(1)}" y="${(boxes[j]!.y+boxes[j]!.h/2+5).toFixed(1)}" `
+      +`text-anchor="middle" font-size="14" font-weight="600" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" pointer-events="none">${esc(labels[j])}</text>`:'').join('')
+    +(keyed?scaleKeySvg(scale!,top,{shade:`Cell shade: ${scale!.label}`,classes:`${scale!.breaks.length+1} quantile classes of the drawn cells; clear: no value`},esc):'')
+    +notes.map((note,k)=>`<text x="20" y="${noteTop+22*k}" font-size="14">${esc(note)}</text>`).join('')
     +'</svg>';
 }
 /** The frame the raster is drawn in, and the projection that puts anything else in it.

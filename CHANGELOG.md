@@ -45,16 +45,22 @@ shown in a local build is not a claim that it has been published.
   It said Fieldwork could not read it.
 - **Raster input reads tiles, chosen on a map.** Choose several GeoTIFF files, or a folder: each is placed by its
   header, the files reaching the study area are chosen, and the files around it are drawn from the small copy each
-  holds, so a folder of 2,594 terrain tiles can be chosen from by eye. The chosen files' cells over the area are laid
+  holds and labelled with its name, in a dialog that takes the whole window, so a folder of 2,594 terrain tiles can be chosen
+  from by eye. The chosen files' cells over the area are laid
   side by side into one window, and each file's digest is kept (Raster input 0.19.0). Lab check 68 compares the join
   with rasterio's merge ([validation-lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19), not yet
   merged).
+- **Apply ruleset says what its rules do, and shows them as SQL** (0.23.0). A description in the author's own words is
+  written in the rules dialog and shown in the Inspector. Where the records are a table, the Inspector shows the query
+  that gives the step's table in SQLite: a second statement of the rules beside the run's N3 record. A test runs each
+  query and requires the step's own rows; where SQL cannot say what the step does, it says so.
+- **The sea-level example's steps are named for what they hold.** The three rasters, the readings at each gauge and
+  facility, the projections and each row selection say what they are, so a changed input can be traced to what it feeds.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
-  scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at c7ebf28: check 42 finds each
-  facility's nearest site along the WGS84 geodesic, as Fieldwork does. Lab check 19 follows Snap to network 0.4.0 in
-  [validation-lab PR #18](https://github.com/digital-twin-ph/validation-lab/pull/18), not yet merged, so Snap to
-  network's parity entry still covers 0.2.0.
+  scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each
+  facility's nearest site along the WGS84 geodesic, as Fieldwork does, and check 19 holds Snap to network 0.4.0, the
+  site kept where it is. Check 68 for Raster input's tiles is not yet merged, so Raster input has no parity entry.
 
 ## 0.227.0
 

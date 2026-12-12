@@ -4824,7 +4824,8 @@ function stepKit():StepKit{
 }
 /** RULESET'S KIT (ruleset-ui.ts): the step kit, with the columns the records arriving carry. */
 function rulesetKit():RulesetKit{
-  return {...stepKit(),candidateFields:id=>candidateFields(workflow,id) as ReturnType<RulesetKit['candidateFields']>};
+  return {...stepKit(),candidateFields:id=>candidateFields(workflow,id) as ReturnType<RulesetKit['candidateFields']>,
+    sourceName:(id,port,fallback)=>portSourceName(workflow,id,port,fallback)};
 }
 /** RELATE'S KIT (relate-ui.ts): the step kit, with what the tables on its ports are called and hold, and what its last
  *  run related. */
