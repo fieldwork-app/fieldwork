@@ -220,6 +220,15 @@ every key column, so thirty of them ran down the canvas. It is now fitted to its
 failing first (the test server was held by another run while the fix was written). Not checked: a node's alert badge,
 which is dismissible; a canvas of many source widgets, which is the layout's question, not a widget's size.
 
+**Four rows at most, whatever arrives** (the practitioner, the same day: *"The cap for number of input ports regardless
+of type should be small and the more inputs there are of any type the more aggregated they are so the number of inputs
+as shown on the UI remains small regardless of numbers and types."*). React Flow draws handles and leaves grouping them
+to the widget; its documentation has nothing that aggregates them. So `portRows` aggregates in steps, each only when the
+last will not fit in four rows, the most a widget with fixed inputs has: up to four connections, a row each; more, a row
+per kind; more than four kinds, the first three to arrive and one row for the rest, *3 more: 1 Points, 2 Lines*, every
+name on hover. A Map has at most four input rows and its blank port, however many layers of however many kinds.
+tests/port-rows.test.mjs failed first; tests/a-widget-shows-one-row-per-kind.browser.mjs.
+
 
 That any of these get in a practitioner's way: they are read from the code and counted, not observed. Labels built
 at run time may differ from the label written. The port counts are the shipped worked examples, not workflows people

@@ -1,6 +1,6 @@
 import type {Node,NodeProps,Edge,Connection} from '@xyflow/react';
 import type {Workflow,WorkflowNode,NodeDefinition,NodeType} from './types.js';
-import {PORT_ROLES,portBase,portRows} from './port-names.js';
+import {PORT_ROLES,portBase,portRows,MORE_HANDLE} from './port-names.js';
 import {readyToFit} from './canvas-fit.js';
 import {symbolOf,symbolShapes,sourceSymbol,SYMBOL_WORDS,type PortSymbol} from './port-symbols.js';
 export interface NodeDescription extends Record<string,unknown> {definition:NodeDefinition;
@@ -71,6 +71,14 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
           and names them, the whole list in its hover box, in the Inspector and in Manage layers. */}
       {rowsOf(type,inputsIn).map(({handle,items})=>{const {port,kind}=items[0]!,symbol=symbolOf(kind),role=roleOf(port);
         const names=items.map(i=>i.from),many=items.length>1;
+        // THE REST, where there are more kinds than rows: how many of each, every name on hover.
+        if(handle===MORE_HANDLE){const each=new Map<string,number>();
+          for(const i of items){const word=SYMBOL_WORDS[symbolOf(i.kind)];each.set(word,(each.get(word)??0)+1);}
+          const said=`${items.length} more: ${[...each].map(([word,n])=>`${n} ${word}`).join(', ')}`;
+          return <div className="node-port-row node-more-inputs" key={handle} data-row={handle} title={`${said}. ${names.join(', ')}`}>
+            <Handle aria-hidden="true" type="target" position={Position.Left} id={handle} style={{top:'50%'}}/>
+            <span className="port-name">{said}</span>
+          </div>;}
         return <div className="node-port-row" key={handle} data-row={handle}
           title={`${role?`${role}: `:''}${many?`${items.length} ${SYMBOL_WORDS[symbol]}: ${names.join(', ')}`:`${SYMBOL_WORDS[symbol]} from ${names[0]}`}`}>
           <Handle aria-hidden="true" type="target" position={Position.Left} id={handle} style={{top:'50%'}}/>
