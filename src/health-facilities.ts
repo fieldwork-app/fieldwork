@@ -75,8 +75,6 @@ export function isFacilitySource(value:string):value is FacilitySource{return Ob
 export const FACILITY_KINDS=['hospital','clinic','doctors','health_post','pharmacy','dentist',
   'laboratory','birthing_centre','nursing_home','physiotherapist','alternative','midwife'] as const;
 
-export const MAX_FACILITY_RECORDS=20_000;
-
 export interface FacilityRetrieval {
   source:FacilitySource; sourceLabel:string; licence:string; licenceIRI:string; sourceIRI:string;
   attribution:string; origin:string;
@@ -217,8 +215,8 @@ export async function downloadFacilities(
     records=facilityRecordsIn(got.payload);filename=got.filename;bytes=got.bytes;
     scope=`${normalizeCountryCode(area.country)} export, clipped to the study area`;
   }
-  if(records.length>MAX_FACILITY_RECORDS)throw new Error(
-    `That source returned ${records.length.toLocaleString()} records, over the ${MAX_FACILITY_RECORDS.toLocaleString()} this holds. Narrow the study area or the facility kinds.`);
+  // EVERY RECORD A SOURCE RETURNS IS READ (0.228, 2026-12-12). MAX_FACILITY_RECORDS refused more than 20,000 before
+  // reading them; pushed 2026-12-04, a million records read and placed in 2.9 s, and the practitioner lifted it.
   // The live query is already bounded by the server, so clipping it again would only hide a bug in
   // the bounding box. The country export is not bounded at all and must be clipped here.
   //

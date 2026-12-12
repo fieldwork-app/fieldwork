@@ -259,3 +259,14 @@ test('a workflow saved with the excluded healthsites node still opens',()=>{
   assert.equal(migrated.params.retrieved,null);
   assert.doesNotThrow(()=>validateFindHealthFacilitiesNode(migrated));
 });
+
+test('a source returning more than 20,000 records is read whole, not refused (0.228, 2026-12-12)',async()=>{
+  // MAX_FACILITY_RECORDS (20,000) refused what a source returned before reading it. Pushed 2026-12-04, reading is not
+  // the brink (a million records in 2.9 s); the practitioner lifted it 2026-12-12.
+  resetNetworkPacing();
+  const elements=Array.from({length:25000},(_,i)=>({type:'node',id:i+1,lat:14.551+0.048*((i*7919)%25000)/25000,
+    lon:120.951+0.048*((i*104729)%25000)/25000,tags:{name:`Clinic ${i+1}`,amenity:'clinic'}}));
+  const fetcher=async()=>new Response(JSON.stringify({elements}),{status:200,headers:{'Content-Type':'application/json'}});
+  const {parsed}=await downloadFacilities(node({kinds:['clinic']}),AREA,fetcher);
+  assert.equal(parsed.kept,25000);
+});

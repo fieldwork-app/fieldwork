@@ -28,8 +28,11 @@ export interface DrawnLine {
 
 /** The fewest positions a line can have. One click is a place, not a route. */
 export const LINE_MINIMUM=2;
-/** How many lines one layer drawn by hand will hold. Past this the map is the wrong instrument: a file is. */
-export const DRAWN_LINE_LIMIT=200;
+/** How many lines one layer drawn by hand will hold: where the drawing map was measured to give (0.228, 2026-12-12).
+ *  200 until then, a judgement with no measure. Pushed 2026-12-04 (docs/audits/limits-outside-the-ledger.md), a layer
+ *  of 10,000 lines of 20 positions opened its drawing map in 2.6 s, 50,000 in 37 s, and 100,000 did not answer a click
+ *  in 30 s. Past this, read the lines from a file; a layer holding more still opens. */
+export const DRAWN_LINE_LIMIT=10_000;
 
 /** The next unused name of the form "Route 1", so a drawn line is never nameless and never collides. */
 export function nextLineName(lines:readonly DrawnLine[],stem='Route'):string{
@@ -53,7 +56,7 @@ export function finishLine(lines:readonly DrawnLine[],vertices:readonly Vertex[]
   if(vertices.length<LINE_MINIMUM)
     return {refused:`A line needs ${LINE_MINIMUM} positions; this one has ${vertices.length}. Click the map again to continue it.`};
   if(lines.length>=DRAWN_LINE_LIMIT)
-    return {refused:`This layer holds ${DRAWN_LINE_LIMIT} lines, which is as many as drawing one by one is good for. `
+    return {refused:`This layer holds ${DRAWN_LINE_LIMIT.toLocaleString('en')} lines, past which the drawing map was measured to slow. `
       +'Read the rest from a file instead.'};
   const given=name?.trim();
   return {lines:[...lines,{id:`drawn-${Date.now().toString(36)}-${lines.length+1}`,

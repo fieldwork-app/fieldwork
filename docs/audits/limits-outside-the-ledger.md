@@ -176,6 +176,11 @@ records inside a 1,000-vertex outline (`parseFacilityRecords`), Node 22, 2026-12
 facilities are points, and the map was measured with 250,000 points in 0.213 (drawn in 23.8 s, 1.5 GB). The sources
 themselves were not pushed: an Overpass answer or a country export of that size was not fetched.
 
+**Decided 2026-12-12** (the practitioner, 0.228): `MAX_FACILITY_RECORDS` is removed, since it refused what a source
+returned whole; tests/health-facilities.test.mjs reads 25,000 and failed first. `DRAWN_LINE_LIMIT` refuses only a new
+line drawn by hand, so it follows the brink measured above: 10,000, where the drawing map opened in 2.6 s;
+tests/line-draw.test.mjs failed first.
+
 ### 2026-12-06: `MAX_LINE_LAYERS` removed
 
 Map 0.54.0 gave a map several line inputs and copied the polygon layers' limit of six, with no decision behind it. The

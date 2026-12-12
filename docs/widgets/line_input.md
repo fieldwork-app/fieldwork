@@ -49,6 +49,11 @@ Nothing reaches the workflow until **Apply**.
 
 ## History
 
+### 2026-12-12 · Up to 10,000 lines drawn by hand (0.5.1)
+
+**Changed:** one layer drawn by hand holds up to 10,000 lines. It held 200. Measured, the drawing map opens 10,000 lines
+in 2.6 s and slows past that.
+
 ### 2026-11-24 · Reopening shows your lines, not the whole world (0.5.0)
 
 Open a layer you had already drawn on and the map opened zoomed right out. The fit
