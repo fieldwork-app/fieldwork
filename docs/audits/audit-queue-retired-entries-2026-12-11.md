@@ -45,4 +45,4 @@ audit.
 - That the two widgets still pending, `isochrone` and `snap_to_network`, are ready to leave the queue. The audit of
   audits found `isochrone`'s two defects fixed, and its closing audit and lab check are not done. `snap_to_network`
   no longer labels moved points as input points (0.3.1). Step 3 of its retirement, in
-  [widget_audit.md](widget_audit.md), is still open.
+  [widget_audit.md](widget_audit.md), is still open. *Done 2026-12-12: the point is no longer moved (0.4.0).*

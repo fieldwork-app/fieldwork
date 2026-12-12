@@ -30,7 +30,8 @@ if(raster)add('raster clipping',()=>raster.rasterExample());
 else{
   // Not every example module is a build entry point; raster-example is bundled into app.
   // Scan its source for node-type literals rather than report a gap we can resolve.
-  const src=await readFile(new URL('../src/raster-example.ts',import.meta.url),'utf8');
+  // The module went with Old Naledi's (419d43e8); this read crashed the script until 2026-12-12 rather than skip it.
+  const src=await readFile(new URL('../src/raster-example.ts',import.meta.url),'utf8').catch(()=>'');
   const nodes=[...src.matchAll(/type:'([a-z_]+)'/g)].map(m=>({type:m[1]}));
   if(nodes.length){
     examples.push(['raster clipping (source-scanned)',{nodes}]);

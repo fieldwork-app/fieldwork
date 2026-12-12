@@ -560,7 +560,7 @@ function snapPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'snap_t
     const past=(value as unknown as {passedOver?:unknown[]}).passedOver?.length??0;
     const n0=(v:number)=>v.toLocaleString('en-US');
     return `<p class="standard-result"><strong>${n0(value.features.length)}</strong> site${value.features.length===1?'':'s'} `
-      +`snapped, the furthest moved <strong>${kit.esc(metres(most))}</strong>, over ${kit.esc(network.source)}.</p>`
+      +`snapped, the furthest <strong>${kit.esc(metres(most))}</strong> from its junction, over ${kit.esc(network.source)}.</p>`
       +(off?`<p class="profile-flag">${n0(off)} site${off===1?' is':'s are'} further than ${params.maxSnapM} m from a street, and marked.</p>`:'')
       +(past?`<p class="profile-flag">${n0(past)} site${past===1?'':'s'} joined the largest part past a nearer junction on a part cut off from it.</p>`:'');
   }catch(error){return cannotYet(kit,error);}

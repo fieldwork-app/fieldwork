@@ -850,6 +850,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        `ruleset-pin-has-no-digest`, last revisited 2026-10-29); the stale wording the sweep found in TODO lines 823–2095
        corrected, each with a dated note ([the sweep](docs/audits/todo-sweep-2026-12-11.md)); Snap to network's
        retirement step 3.
+       **Snap to network's step 3 done 2026-12-12:** the point stays where the site is (0.4.0) and Reachable junctions
+       takes the site from it; lab check 19 follows ([lab PR #18](https://github.com/digital-twin-ph/validation-lab/pull/18),
+       the pin after it merges). Step 4, the retirement flag, is unblocked and the practitioner's. **Found on the way:**
+       `npm run usage:widgets`, the D10 instrument, crashed on a module removed with Old Naledi (fixed); it still lists
+       retired widgets among the 29 never used, and four of its sources no longer load.
   - **0.229, agreed 2026-12-12.**
     1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
        we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to

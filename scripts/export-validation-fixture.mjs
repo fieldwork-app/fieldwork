@@ -449,8 +449,8 @@ const builders={
       ...base('snap-soho-001','snap_to_network','Snap sites to the network','src/network-snap.ts#snapToNetwork'),
       declaredParameters:{
         zone,hemisphere,metricCRS:'EPSG:32630',maxSnapM,
-        rule:'For each site, the network node at the smallest Euclidean distance in the metric CRS. A site further than maxSnapM from every node is refused rather than snapped.',
-        semantics:'Snapping moves the site. Everything downstream starts from the junction, not from where the site actually is, and the distance moved is reported for that reason: a pump 40 m from the nearest junction is being modelled as if it stood at the junction.',
+        rule:'For each site, the network node at the smallest Euclidean distance in the metric CRS, on the largest connected part. A site further than maxSnapM from every node is joined anyway and marked with offNetworkMetres.',
+        semantics:'Since 0.4.0 (2026-12-12) the site stays where it is and carries the junction it joins and the distance to it. Routing starts from the junction, and the distance is reported because a pump 40 m from its junction starts every route 40 m from the street.',
         tieNote:'Two nodes exactly equidistant would make the choice arbitrary. Whether that occurs in this fixture is part of the check.'
       },
       input:{
@@ -467,7 +467,7 @@ const builders={
         siteCount:number('siteCount'),
         snappedNodeCount:number('snappedNodeCount'),
         greatestSnapDistanceMetres:number('greatestSnapDistanceMetres')},
-      note:'Project the sites and the network nodes, find each site\u2019s nearest node, and compare the node chosen, the distance moved, and the returned position.'
+      note:'Project the sites and the network nodes, find each site\u2019s nearest node, and compare the node chosen, the distance to it, and the returned position, which is the site\u2019s own.'
     },files:{}};
   },
   // 'band-soho-001' exported Travel time band's fixture until it retired on 2026-12-11

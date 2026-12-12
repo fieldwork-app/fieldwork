@@ -64,25 +64,19 @@ export function snapToNetwork(
     const offNetworkMetres=distanceM>node.params.maxSnapM?Number(distanceM.toFixed(2)):undefined;
     if(offNetworkMetres!==undefined)offNetwork.push({siteId:String(f.id),name:String(f.properties.name),
       distanceM:offNetworkMetres,limitM:node.params.maxSnapM});
-    // Where the site actually is, kept on the point that no longer stands there.
-    //
-    // Added 2026-10-14: snapping overwrites the geometry with the junction's, so until now the
-    // only trace of the site's own position was a distance -- enough to say how far it moved,
-    // not enough for anything downstream to draw the leg or undo the move. `reachable_corridor`
-    // needed it to buffer the first segment of the route, which is what made the loss visible; Reachable junctions
-    // reads it now (the corridor retired 2026-12-11).
-    const [siteLongitude,siteLatitude]=f.geometry!.coordinates as Position;
+    // The point stays where the site is (the retirement's step 3, 2026-12-12). Until then snapping overwrote the
+    // geometry with the junction's and kept the site in siteLongitude/siteLatitude so a later step could undo the
+    // move; the junction is now carried by its id, and nothing has to be undone.
     return {...f,properties:{...f.properties,networkNodeId:nearest.id,
-      snapDistanceM:Number(distanceM.toFixed(2)),siteLongitude,siteLatitude,
-      ...(offNetworkMetres!==undefined?{offNetworkMetres}:{})},
-      geometry:{type:'Point',coordinates:[...nearest.coordinates] as Position}};
+      snapDistanceM:Number(distanceM.toFixed(2)),
+      ...(offNetworkMetres!==undefined?{offNetworkMetres}:{})}};
   });
   const distances=features.map(f=>f.properties.snapDistanceM as number);
   const greatest=distances.reduce((most,d)=>Math.max(most,d),-Infinity);
   const distinct=new Set(features.map(f=>f.properties.networkNodeId as string)).size;
   const notes=[
     `${features.length} site${features.length===1?'':'s'} snapped to ${distinct} network node${distinct===1?'':'s'}, measured in ${projection.crs}.`,
-    `Each point now sits on the network, up to ${greatest.toFixed(1)} m from where the site actually is; the distance travels on the point as snapDistanceM.`,
+    `Each point stays where the site is and names the junction it joins, up to ${greatest.toFixed(1)} m away; the junction travels on the point as networkNodeId and the distance as snapDistanceM.`,
     'The widgets that route from here charge that distance against their budget. Anything that reads these points without reading snapDistanceM treats a site 200 m from the road as if it were on it.',
     'Nearest is straight-line, not along the network: a node across a railway or a river can be the nearest one.',
   ];
@@ -105,8 +99,8 @@ export function snapToNetwork(
     +metricCRSAssertion(projection.crs)
     +`prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>.\n`;
   return {value:{type:'FeatureCollection',features,sourceNodeId:node.id,offNetwork,...(passedOver.length?{passedOver}:{}),
-    // MOVED, AND SAID SO (audit of audits, 2026-12-11): every point now sits on a junction, not where the input put it.
-    sourceKind:'network-snapped',spatialReference:defaultSpatialReference(),
+    // Where the input put them (step 3, 2026-12-12); 0.3.1 marked them network-snapped while they were moved.
+    sourceKind:'input-points',spatialReference:defaultSpatialReference(),
     sourceInfo:{format:'network-snapped-points',network:network.source,notes}} as PointCollection&{sourceNodeId:string},
     receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
       method:`Nearest junction on the network's largest connected part, as OSMnx keeps it, by straight-line distance in ${projection.crs}; limit ${node.params.maxSnapM} m. ${notes.slice(1).join(' ')}`}};

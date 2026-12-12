@@ -3551,7 +3551,7 @@
   {
    "id": "urn:fieldwork:widget:snap_to_network",
    "nodeType": "snap_to_network",
-   "currentVersion": "0.3.1",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3572,6 +3572,11 @@
      "version": "0.3.1",
      "path": "widgets/releases/snap_to_network/0.3.1.json",
      "sha256": "e4f4c3e84a2dacd7d4d6f1bb7def4017c75a9f17c7b7d702fd30efcd97e206b9"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/snap_to_network/0.4.0.json",
+     "sha256": "8bdd0ea9d4d4f65cc09f60494e89dcfc18b638b50ea413460b877ab9088b15a8"
     }
    ]
   },

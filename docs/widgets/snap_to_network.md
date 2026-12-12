@@ -2,55 +2,51 @@
 
 _Created 2026-10-14 · Updated 2026-12-11_
 
-**A process widget.** It moves each of your sites onto the nearest junction of a street
-network, so that steps which travel along streets have somewhere to start.
+**A process widget.** It finds the nearest junction of a street network to each of your sites,
+so that steps which travel along streets have somewhere to start.
 
 ## What it does
 
 A route has to begin on the street network. Your sites almost never sit exactly on a
 junction — a pump is in a yard, a clinic is set back from the road — so this widget finds the
-nearest junction to each one and puts it there. The junction is on the network's **largest connected part**, the
-part with the most junctions, as OSMnx does: a site beside a short piece of street that joins nothing else is moved to
-the streets that go on, and the notes say how far the nearer junction was.
+nearest junction to each one. Each site stays where it is and carries the junction it joins (`networkNodeId`). The
+junction is on the network's **largest connected part**, the part with the most junctions, as OSMnx does: a site beside
+a short piece of street that joins nothing else joins the streets that go on, and the notes say how far the nearer
+junction was.
 
-It also records **how far each site moved**, which is the number to watch.
+It also records **how far each site is from its junction** (`snapDistanceM`), which is the number to watch.
 
 ## What you connect
 
 | Connect | What it needs |
 | --- | --- |
-| your sites | the points to move |
+| your sites | the points to join to the network |
 | a street network | from the **Street network** widget |
 
-Out come the same sites, at junctions, each carrying the distance it travelled. Feed them to
-**Reachable junctions** or a walking-catchment step.
+Out come the same sites, where they were, each carrying its junction and the distance to it. Feed them to
+**Reachable junctions**, which can also find the junctions itself.
 
 ## How to use it
 
 1. **Add it** from the palette, under Catchments.
 2. **Connect your sites and a street network.**
 3. **Choose Configure…** and set the snap limit — how far a site may be from the network before the result says so —
-   and the UTM zone it measures in. The Preview shows how far the sites would move.
+   and the UTM zone it measures in. The Preview shows how far the sites are from their junctions.
 4. **Run the workflow**, then read the snap distances in the output or the Inspector.
 
 ## Worked examples that use it
 
-| Example | What it does there |
-| --- | --- |
-| **John Snow · walking catchments** | puts the eight pumps onto the Soho street network before travel times are computed |
+None. The John Snow walking catchments were listed here until 2026-12-12; they do not use this widget.
 
 ## What it will not do
 
-- **It will not leave your data where it was.** Every site comes out at a junction. The output
-  is derived data, not observations any more, and the furthest any site moved is recorded in
-  the run evidence.
-- **It will not drop a site that is far from the network.** A site past the snap limit is still
-  moved to its nearest junction and is **marked**: its first leg crosses ground no street
+- **It will not drop a site that is far from the network.** A site past the snap limit still
+  joins its nearest junction and is **marked**: its first leg crosses ground no street
   covers. The widget glows red on the canvas and the Inspector lists each one with its
   distance. The limit decides whether the result says so, not whether the site is in it.
-- **It will not tell you the move was acceptable.** If a site travelled 200 m to reach a
-  junction, everything measured afterwards starts 200 m from where it should, and that error
-  appears nowhere in the final numbers. Check the snap distance every time.
+- **It will not tell you the distance to the junction is acceptable.** A site 200 m from its junction starts every
+  route 200 m from the street. Reachable junctions charges that distance; a step that reads only the junction does
+  not. Check the snap distance every time.
 
 When sites are marked, you have three honest options: raise the limit, extend the street
 network where it stops short, or accept the list and say so in what you publish.
@@ -62,6 +58,11 @@ checks the junction choice against pyproj and measures each displacement against
 walking budget.
 
 ## History
+
+### 2026-12-12 · Sites stay where they are (0.4.0)
+
+**Changed:** each site keeps its own position and carries the junction it joins, where it was moved onto the junction
+before. `siteLongitude` and `siteLatitude`, which held the site's position on a moved point, are gone.
 
 ### 2026-12-11 · Moved points are marked as moved (0.3.1)
 

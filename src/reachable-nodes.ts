@@ -173,8 +173,8 @@ export function reachableNodes(
       if(!known.has(id))
         throw new Error(`${f.properties.name}: network node ${id} is not in this network. The sites were snapped to a different network.`);
       const d1=Number(f.properties.snapDistanceM),off=Number(f.properties.offNetworkMetres);
-      const site=Number.isFinite(Number(f.properties.siteLongitude))
-        ?[Number(f.properties.siteLongitude),Number(f.properties.siteLatitude)] as Position:undefined;
+      // The point is the site: Snap to network leaves it where it is (its retirement's step 3, 2026-12-12).
+      const site=f.geometry?[...f.geometry.coordinates] as Position:undefined;
       attachment.set(f,{nodeId:id,spentM:Number.isFinite(d1)&&d1>0?d1:0,
         ...(Number.isFinite(off)&&off>0?{offNetworkMetres:off}:{}),...(site?{site}:{}),attachedHere:false});
       continue;
@@ -232,8 +232,7 @@ export function reachableNodes(
           speedMPerMin,travelMode,
           // Where the origin SITE stands, and how far it is from its junction: the first segment
           // of the route, carried so that whatever draws the corridor can draw that leg too.
-          // Absent when the points were not snapped by `snap_to_network`, in which case the leg
-          // is unknown rather than zero.
+          // Absent only for an origin without a location.
           ...(joined.site?{
             originLongitude:joined.site[0],
             originLatitude:joined.site[1],

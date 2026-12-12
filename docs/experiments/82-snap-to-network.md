@@ -172,6 +172,11 @@ That `snap_to_network` can be retired. Step 3 is untouched: `reachable_corridor`
 point's geometry. Until that reader is dealt with, the widget has a consumer, and a retirement
 flag set now would break it.
 
+**Superseded 2026-12-12:** step 3 is done. The corridor retired on 2026-12-11 and Reachable junctions, which had taken
+over its reading of the shadow attributes, now takes an origin's site from the point; Snap to network 0.4.0 no longer
+moves the point. The retirement flag (step 4) is unblocked and not set
+([widget audit](../audits/widget_audit.md)).
+
 Nor does it establish that the two attachment paths will stay in agreement. They agree today
 because they call the same function over the same projection, and a test asserts it junction for
 junction. Nothing prevents a future change to one path alone; what exists is a test that would
