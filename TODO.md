@@ -814,6 +814,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        a Map ran 384 polygon layers; each numbered port held its number twice (fixed, and the second ground sheet listed);
        nine limits written inline found, the workflow's 50 steps among them; earth-10 found. Each number is the
        practitioner's to set.
+       **Decided and done 2026-12-12** (the practitioner, on the recommendations: *"Agree with 1, 2, 3, 4. Yes to 5
+       profile it. Agree with 6, 7."*): earth-10 fixed, a long shape buffered in pieces of 200 km (Cape Town to Cairo
+       −5.3% to within 0.01%) and the buffer's ceiling lifted with it; the workflow's 50 steps and 100 connections and a
+       point record's 50 attributes lifted; facility records read whole; drawn lines to their measured 10,000; the
+       reasoner's 45 s timeout removed, with Stop the reasoner on the run's panel. The polygon-layer profile found each
+       layer measured on every area of every layer: 5,440 to 619 ms at 192 layers, and a small layer is now named.
+       Left for the practitioner: `MAX_POLYGON_LAYERS` (6). Each change's test failed first; gate not yet run.
     6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
        numbers** (table-4, both).
     7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);
