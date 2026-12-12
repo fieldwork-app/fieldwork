@@ -35,7 +35,8 @@ You connect what you want drawn. There is no setting that says what kind of map 
 2. **Connect your first layer.** Drag from any step that produced something drawable onto the
    map's **+ Add a layer** port, or pick it from **Add a layer** under *Inputs* in the Inspector. The
    map works out which port it belongs to.
-3. **Add more layers** the same way. A second point source gets a layer of its own rather than
+3. **Add more layers** the same way, or onto the row already holding layers of that kind. Layers of one kind share one
+   row on the canvas, which says how many there are. A second point source gets a layer of its own rather than
    replacing the first.
 4. **Open Configure…** for everything about how it is drawn. Nothing changes until **Apply**, and
    Apply redraws the map without running the workflow again. The settings are in groups: Presentation, Basemap,
@@ -390,7 +391,7 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
-### 2026-12-12 · Every ground sheet in the layer list, each polygon layer measured on its own (0.63.2)
+### 2026-12-12 · Every ground sheet in the layer list, each polygon layer measured on its own, one row per kind (0.63.2)
 
 **Fixed:** a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first
 was, so it can be renamed, reordered or switched off and reaches the run's receipt. It was drawn and listed nowhere.
@@ -400,6 +401,10 @@ it. Every polygon layer was measured at the size of all of them together, so it 
 
 **Faster:** a Map with many polygon layers runs in time that grows with the layers. 192 layers of 20 areas took 5.4 s,
 and now take 0.6 s.
+
+**Changed:** layers of one kind share one row on the canvas, which says how many there are and names them: *3 Areas:
+Districts 1, Districts 2, Districts 3*. A Map of 24 layers was about 720 px tall and is now a few rows. Drop another
+layer on the row to add it. Each layer is still listed by name in the Inspector and in Manage layers.
 
 ### 2026-12-11 · Streets drawn in strokes of 500 (0.63.1)
 

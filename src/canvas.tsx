@@ -1,6 +1,6 @@
 import type {Node,NodeProps,Edge,Connection} from '@xyflow/react';
 import type {Workflow,WorkflowNode,NodeDefinition,NodeType} from './types.js';
-import {PORT_ROLES,portBase,shownPort} from './port-names.js';
+import {PORT_ROLES,portBase,portRows} from './port-names.js';
 import {readyToFit} from './canvas-fit.js';
 import {symbolOf,symbolShapes,sourceSymbol,SYMBOL_WORDS,type PortSymbol} from './port-symbols.js';
 export interface NodeDescription extends Record<string,unknown> {definition:NodeDefinition;
@@ -67,11 +67,15 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
         the node's height, at 14 px: the browser's own title box draws smaller system text. */}
     <div className="hover-description" aria-hidden="true">{t.description}{data.more&&<span className="hover-more">{data.more}</span>}</div>
     {t.inputs.length>0&&<div className="node-ports">
-      {inputsIn.map(({port,kind,from})=>{const symbol=symbolOf(kind),role=roleOf(port);
-        return <div className="node-port-row" key={port} title={`${role?`${role}: `:''}${SYMBOL_WORDS[symbol]} from ${from}`}>
-          <Handle aria-hidden="true" type="target" position={Position.Left} id={shownPort(type,port)} style={{top:'50%'}}/>
+      {/* ONE ROW PER KIND (0.228, port-names.ts `portRows`): two or more inputs of one kind share a row that says how many
+          and names them, the whole list in its hover box, in the Inspector and in Manage layers. */}
+      {rowsOf(type,inputsIn).map(({handle,items})=>{const {port,kind}=items[0]!,symbol=symbolOf(kind),role=roleOf(port);
+        const names=items.map(i=>i.from),many=items.length>1;
+        return <div className="node-port-row" key={handle} data-row={handle}
+          title={`${role?`${role}: `:''}${many?`${items.length} ${SYMBOL_WORDS[symbol]}: ${names.join(', ')}`:`${SYMBOL_WORDS[symbol]} from ${names[0]}`}`}>
+          <Handle aria-hidden="true" type="target" position={Position.Left} id={handle} style={{top:'50%'}}/>
           <Symbol symbol={symbol}/>
-          <span className="port-name">{role&&<span className="port-role">{role} </span>}{from}</span>
+          <span className="port-name">{role&&<span className="port-role">{role} </span>}{many?`${items.length} ${SYMBOL_WORDS[symbol]}: ${names.join(', ')}`:names[0]}</span>
         </div>;})}
       {!!data.canAdd&&<div className="node-port-row node-add-layer" key="layer" title={`${addLabel.slice(2)}: ${String(data.takes??'')}`}>
         <Handle aria-hidden="true" type="target" position={Position.Left} id="layer" style={{top:'50%'}}/>
@@ -97,6 +101,12 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
     </div>}
     <div className="node-bottom"><span>{data.detail}</span><span className="count">{data.status==='done'?'✓ Done':data.status==='running'?'Running…':data.type==='policy'?'N3 · WASM':'●'}</span></div>
   </div>;
+}
+/** The rows drawn for the inputs connected, in the order the first of each kind arrived. */
+function rowsOf(type:NodeType,inputsIn:readonly InputIn[]):{handle:string;items:InputIn[]}[]{
+  const handles=portRows(type,inputsIn.map(i=>i.port)),rows=new Map<string,InputIn[]>();
+  for(const input of inputsIn){const handle=handles.get(input.port)!;rows.set(handle,[...(rows.get(handle)??[]),input]);}
+  return [...rows].map(([handle,items])=>({handle,items}));
 }
 const nodeTypes={operation:OperationNode};
 export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):CanvasAPI{
@@ -142,7 +152,12 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         // drag meant to pan took two of DR Congo's connections. Selected, it is drawn darker and thicker; Delete or the
         // Inspector's Remove connection removes it. Its band is 8 px, the line's own width, not 20.
         const chosenEdge=selection?.startsWith('edge:')?selection.slice(5):undefined;
-        setEdges(graph.edges.map(e=>({id:e.id,source:e.from,sourceHandle:'out',target:e.to,targetHandle:shownPort((graph.nodes.find(n=>n.id===e.to)?.type??'') as NodeType,e.port),type:'default',
+        // EACH CONNECTION TO ITS ROW (portRows), the rows of each node worked out once.
+        const rows=new Map<string,Map<string,string>>();
+        const handleOf=(e:{to:string;port:string})=>{let r=rows.get(e.to);
+          if(!r){r=portRows((graph.nodes.find(n=>n.id===e.to)?.type??'') as NodeType,graph.edges.filter(x=>x.to===e.to).map(x=>x.port));rows.set(e.to,r);}
+          return r.get(e.port)??e.port;};
+        setEdges(graph.edges.map(e=>({id:e.id,source:e.from,sourceHandle:'out',target:e.to,targetHandle:handleOf(e),type:'default',
           selected:e.id===chosenEdge,style:e.id===chosenEdge?{stroke:'#0f4a3d',strokeWidth:4}:{stroke:'#9fb5a5',strokeWidth:1.7},interactionWidth:8})));
       };
       api.fit=()=>{fitsAsked.current++;setFitRequest(r=>r+1);};api.zoomIn=()=>flow.zoomIn();api.zoomOut=()=>flow.zoomOut();api.setBusy=setBusy;

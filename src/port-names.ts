@@ -35,6 +35,18 @@ export function groupFor(type:NodeType,dropped:string,accepts:(port:string)=>boo
 /** The group a port is shown in, or the port itself. */
 export const shownPort=(type:NodeType,port:string):string=>
   Object.entries(PORT_GROUPS[type]??{}).find(([,ports])=>ports.includes(port))?.[0]??port;
+/** ONE ROW PER KIND OF INPUT ON THE CANVAS (0.228, 2026-12-12; the practitioner: *"We should not end up with grotesque
+ *  canvases with overgrown output widgets."*). Ports of one kind, numbered (`polygons`, `polygons_2` …, `area`, `area2`),
+ *  are one row once two or more are connected, its handle `group:<kind>`; every connection to them draws to that row, and
+ *  a drop on it adds an input as the blank port does. A kind with one connection is its own row, as before. Returns,
+ *  for each connected port, the handle its row uses. */
+export const GROUP_HANDLE='group:';
+export function portRows(type:NodeType,connected:readonly string[]):Map<string,string>{
+  const kindOf=(port:string)=>shownPort(type,portBase(port));
+  const count=new Map<string,number>();
+  for(const port of connected)count.set(kindOf(port),(count.get(kindOf(port))??0)+1);
+  return new Map(connected.map(port=>[port,(count.get(kindOf(port))??0)>1?`${GROUP_HANDLE}${kindOf(port)}`:shownPort(type,port)]));
+}
 /** A PORT'S ROLE, where a step takes two inputs of one kind for different jobs, shown before the source's name on the
  *  canvas ("From Cases", "To Health facilities") and offered by name when a drop fits more than one (experiment 116, 2026-
  *  10-15: bind when one port fits, ask when more than one does). Ports of one kind with one job (Append rows' tables,

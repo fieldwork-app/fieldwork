@@ -102,7 +102,7 @@ import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;}
 function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
-import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase} from './port-names.js';
+import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase,GROUP_HANDLE} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
 import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
@@ -1472,7 +1472,11 @@ function chooseInput(source:WorkflowNode,target:WorkflowNode,choices:string[],ch
   dialog.showModal();
 }
 /** A CONNECTION MADE ON THE CANVAS: a drop on a blank port is bound, or asked about, before it is made. */
-function connectOnCanvas(c:Connection){
+/** A DROP ON A ROW OF SEVERAL INPUTS OF ONE KIND adds another, as the blank port does (0.228): which one of them it would
+ *  replace cannot be said by where it landed. */
+function asBlankPort<C extends Connection|Edge>(c:C):C{return c.targetHandle?.startsWith(GROUP_HANDLE)?{...c,targetHandle:'layer'}:c;}
+function connectOnCanvas(given:Connection){
+  const c=asBlankPort(given);
   const source=workflow.nodes.find(n=>n.id===c.source),target=workflow.nodes.find(n=>n.id===c.target);
   if(!source||!target)return;
   const port=required(c.targetHandle);
@@ -1876,16 +1880,20 @@ function render(){
  *  columns; only a file that was long says its keys and value column. */
 function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
   const values=p.wide?.valueFields??[];
-  if(p.wide&&!values.length)return `A list: ${p.wide.keys.join(', ')}`;
-  if(p.wide)return `One row per ${p.wide.keys.join(' and ')} \u00b7 ${values.length} column${values.length===1?'':'s'}`;
+  // FITTED, as the long form's names are (0.228): a wide table's keys were joined whole, so thirty key columns grew the
+  // card down the canvas. The whole list is on hover.
+  if(p.wide&&!values.length)return fittedNames(p.wide.keys,'','A list: ').text;
+  if(p.wide)return p.wide.keys.length<=2?`One row per ${p.wide.keys.join(' and ')} \u00b7 ${values.length} column${values.length===1?'':'s'}`
+    :fittedNames(p.wide.keys,` \u00b7 ${values.length} column${values.length===1?'':'s'}`,'One row per ','key columns').text;
   if(!p.keys.length)return 'Choose a file and its columns';
   return fittedNames(p.keys,` \u2192 ${p.valueField}`).text;
 }
 /** Every column, where the card's subtitle could not hold them: for the card's hover box. */
 function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefined{
-  return p.wide||!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;
+  if(p.wide){const full=fittedNames(p.wide.keys,'','').full;return full&&`One row per ${full}`;}
+  const full=!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;return full&&`Columns: ${full}`;
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=every;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
 const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
@@ -5114,7 +5122,7 @@ function portLabel(port:string):string{
   const name=PORT_LABELS[base!]||base!.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
   return n?`${name} ${n}`:name;
 }
-function validConnection(c:Connection|Edge){const a=workflow.nodes.find(n=>n.id===c.source),b=workflow.nodes.find(n=>n.id===c.target);if(!a||!b||a.id===b.id||!outputOf(a))return false;
+function validConnection(given:Connection|Edge){const c=asBlankPort(given);const a=workflow.nodes.find(n=>n.id===c.source),b=workflow.nodes.find(n=>n.id===c.target);if(!a||!b||a.id===b.id||!outputOf(a))return false;
   // The map's one configurable port accepts anything the map can draw; which declared port it
   // becomes is decided on connection, by what the source emits. Without this the drop is refused
   // before setConnection ever sees it, because `layer` is not a declared port.

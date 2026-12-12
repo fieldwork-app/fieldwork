@@ -194,7 +194,32 @@ have no live source: every widget that produced either is retired, so neither ha
 Coverage result* port, the one live port that still takes a coverage check, goes in 0.204.0. Point data and Raster
 input share the node icon ▦; each source widget's icon becomes the symbol of the kind it sends.
 
-## What this does not establish
+## One row per kind, 2026-12-12 (0.228)
+
+The practitioner, on a Map whose box grew one row per layer: *"We should not end up with grotesque canvases with
+overgrown output widgets."* Measured on 4199, Chromium, 1,440 by 900: a port row is about 34 px, the canvas about 620 px
+tall, so about 15 rows fit at 100%. A Map with 6 polygon layers, 2 point layers and 16 line layers drew 24 rows, about
+720 px; fitting the canvas drew it at 30%. Line layers have had no cap since 2026-12-06, so nothing bounded it.
+
+Inputs of one kind (`polygons`, `polygons_2` …; `area`, `area2`; a step's rasters) now share one row once two are
+connected: *3 Areas: Districts 1, Districts 2, Districts 3*, the whole list in its hover box. Each connection still draws,
+to that row, and is selected and removed as before. A drop on the row adds another input, as the blank port does; a kind
+with one connection is its own row, and a drop there replaces it, as before. So a Map has at most one row for each kind
+it draws, eight, however many layers arrive. `portRows` in `src/port-names.ts`; tests/a-widget-shows-one-row-per-kind.browser.mjs
+failed first (five rows where two are drawn now) and tests/port-rows.test.mjs.
+
+**Every widget checked for growth the same day** (the practitioner: *"We should check if other widgets can end up being
+oversized due to port clutter."*). From `nodeInputs`, with every count raised, the most input rows a widget can draw
+before and after: Map 1,056 to 8; Table output 1,001 to 3 (its point layers had no cap either); Sample a raster 44 to 2;
+Contour lines 41 to 2; Query tables and Append rows 40 to 1; Deduplicate records 8 to 1; Polygon layer's study areas 6
+to 1. Every other widget has a fixed set of ports, at most 4 rows. The 48-layer Map above is now 204 px tall at 100%.
+Measured on every worked example (18, Chromium, 4198): the tallest widget is 203 px (DRC Ebola's *Decisions on works*),
+on a canvas 623 px tall; none grows by its ports. One more grower found, not a port: a wide table's subtitle joined
+every key column, so thirty of them ran down the canvas. It is now fitted to its lines as a long table's names are,
+*One row per … and N more*, with every key on hover; in tests/a-widget-shows-one-row-per-kind.browser.mjs, not seen
+failing first (the test server was held by another run while the fix was written). Not checked: a node's alert badge,
+which is dismissible; a canvas of many source widgets, which is the layout's question, not a widget's size.
+
 
 That any of these get in a practitioner's way: they are read from the code and counted, not observed. Labels built
 at run time may differ from the label written. The port counts are the shipped worked examples, not workflows people

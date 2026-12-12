@@ -38,12 +38,12 @@ function lines(text:string,{context,width}:{context:CanvasRenderingContext2D;wid
   return count;
 }
 /** The names, then `tail`, in at most two lines of a card: as many names as fit, then "and N more". */
-export function fittedNames(names:readonly string[],tail:string):{text:string;full?:string}{
-  const full=`${names.join(', ')}${tail}`;
+export function fittedNames(names:readonly string[],tail:string,head='',noun='columns'):{text:string;full?:string}{
+  const full=`${head}${names.join(', ')}${tail}`;
   const m=measure();
   if(!m||lines(full,m)<=LINES)return {text:full};
   let low=0,high=names.length-1;
-  const said=(k:number)=>k?`${names.slice(0,k).join(', ')} and ${names.length-k} more${tail}`:`${names.length} columns${tail}`;
+  const said=(k:number)=>`${head}${k?`${names.slice(0,k).join(', ')} and ${names.length-k} more`:`${names.length} ${noun}`}${tail}`;
   while(low<high){const mid=Math.ceil((low+high)/2);if(lines(said(mid),m)<=LINES)low=mid;else high=mid-1;}
   return {text:said(low),full};
 }
