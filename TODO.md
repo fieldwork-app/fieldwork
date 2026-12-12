@@ -863,10 +863,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        again from its extract, the example's among them (re-pinned). **Flight and boat, from stated assumptions:**
        Measure distance in a straight line takes a speed or a time for the leg and where it comes from; Arua to Entebbe
        by charter and Port de Kasenyi to Ntoroko by boat researched first (open sources, recorded with the figure each
-       states). **Researched 2026-12-12** (web pages only, nothing downloaded): *Arua to Entebbe*, Eagle Air's scheduled
-       LET 410 flight is 1 h 20 min gate to gate (10:30 to 11:50,
-       [FlightConnections](https://www.flightconnections.com/flights-from-rua-to-ebb)); cruise 417 km/h for the L 410 NG
-       ([maker](https://www.let.cz/en/l410ng)), 344 km/h for a Cessna Caravan
+       states). **Researched 2026-12-12** (web pages, and one PDF downloaded with the practitioner's approval): *Arua to
+       Entebbe*, Eagle Air's scheduled LET 410 flight is 1 h 20 min gate to gate (10:30 to 11:50,
+       [FlightConnections](https://www.flightconnections.com/flights-from-rua-to-ebb)); for the L 410 NG the maker's
+       leaflet gives *"Max. Cruise Speed 417 km/hr"*, a maximum and not an average, and lists air-ambulance and
+       patient-isolation-unit fittings ([maker](https://www.let.cz/en/l410ng)); 344 km/h for a Cessna Caravan
        ([maker](https://cessna.txtav.com/en/turboprop/caravan)); suggested 70 to 95 min, 80 central; which aircraft the
        charter used is not known. *Port de Kasenyi to Ntoroko*, one sentence specific to the route: Congolese wooden
        cargo boats *"take 3 hours to cross lake Albert"*
@@ -874,7 +875,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        refugee boats to Sebagoro *"up to ten hours"* ([UN News, 2018](https://news.un.org/en/story/2018/02/1002592)), an
        upper bound for overcrowded boats on a longer route; no source gives a boat speed for the lake. Suggested 2.5 to 5
        h on the water, 3 central; thin, and waiting and screening at either landing not included. Two quotes seen only
-       as search snippets (UNHCR, the Lutheran World Federation) are not relied on. **The story:** each journey's time; the Explore note on what the sources cannot tell becomes what was
+       as search snippets (UNHCR, the Lutheran World Federation) are not relied on. IOM's Ntoroko border-monitoring
+       dashboard for October 2019 refused the download (HTTP 403) and has not been read. **The story:** each journey's time; the Explore note on what the sources cannot tell becomes what was
        assumed. Each piece with a test seen failing first.
     2. **The DRC story map's Explore notes** (drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once
