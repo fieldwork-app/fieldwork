@@ -850,6 +850,35 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        `ruleset-pin-has-no-digest`, last revisited 2026-10-29); the stale wording the sweep found in TODO lines 823–2095
        corrected, each with a dated note ([the sweep](docs/audits/todo-sweep-2026-12-11.md)); Snap to network's
        retirement step 3.
+  - **0.229, agreed 2026-12-12.**
+    1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
+       we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to
+       cross Lake Albert based on local knowledge)"*, then *"We can research the flight and boat. Let's put it in
+       0.229"*). **Road legs, from the network:** the street engine (Graphways bf2184f) already gives each driving
+       segment a speed by road class (trunk 90, primary 65, secondary 55, tertiary and unclassified 45, residential 30
+       km/h, and so on) and a drive time, and Fieldwork keeps only its length; keep the class and the time, and Measure
+       distance adds the times along the route it measures. Proposed, not yet decided: the time of the route the
+       kilometres come from (the fastest route later, as its own choice); Graphways' speeds shown and editable in
+       Configure… and named in the receipt, `maxspeed` read where tagged. A saved network has no classes, so each is read
+       again from its extract, the example's among them (re-pinned). **Flight and boat, from stated assumptions:**
+       Measure distance in a straight line takes a speed or a time for the leg and where it comes from; Arua to Entebbe
+       by charter and Port de Kasenyi to Ntoroko by boat researched first (open sources, recorded with the figure each
+       states). **Researched 2026-12-12** (web pages only, nothing downloaded): *Arua to Entebbe*, Eagle Air's scheduled
+       LET 410 flight is 1 h 20 min gate to gate (10:30 to 11:50,
+       [FlightConnections](https://www.flightconnections.com/flights-from-rua-to-ebb)); cruise 417 km/h for the L 410 NG
+       ([maker](https://www.let.cz/en/l410ng)), 344 km/h for a Cessna Caravan
+       ([maker](https://cessna.txtav.com/en/turboprop/caravan)); suggested 70 to 95 min, 80 central; which aircraft the
+       charter used is not known. *Port de Kasenyi to Ntoroko*, one sentence specific to the route: Congolese wooden
+       cargo boats *"take 3 hours to cross lake Albert"*
+       ([The Cooperator, 2022](https://thecooperator.news/a-3-2m-ntoroko-lakeport-constructed-to-boost-trade-between-uganda-and-drc/));
+       refugee boats to Sebagoro *"up to ten hours"* ([UN News, 2018](https://news.un.org/en/story/2018/02/1002592)), an
+       upper bound for overcrowded boats on a longer route; no source gives a boat speed for the lake. Suggested 2.5 to 5
+       h on the water, 3 central; thin, and waiting and screening at either landing not included. Two quotes seen only
+       as search snippets (UNHCR, the Lutheran World Federation) are not relied on. **The story:** each journey's time; the Explore note on what the sources cannot tell becomes what was
+       assumed. Each piece with a test seen failing first.
+    2. **The DRC story map's Explore notes** (drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
+       question broken into its parts, each with a screenshot of the steps that answer it; into the example once
+       reviewed, after item 1 so the times are in them.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

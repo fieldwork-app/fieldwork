@@ -1,6 +1,6 @@
 # 253 · A story map's parts and chapters
 
-_Created 2026-12-11 · Updated 2026-12-11_
+_Created 2026-12-11 · Updated 2026-12-12_
 
 **Status:** tried 2026-12-11: built and tested in Chromium. Written before anything was built; the result is under
 **What was built** below. Follows [251](251-a-story-map.md).
