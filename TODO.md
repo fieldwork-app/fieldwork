@@ -1089,6 +1089,10 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
   the Botswana walkthrough, its `geoBoundaries-BWA-ADM2.geojson` download approved the same day (*"OK for download of
   BWA geoboundaries"*), its size stated when fetched.
+  *(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): full text and notes came in Appraise
+  works 0.2.0 (2026-12-02) and 0.4.0 (kept passages and notes on the Notes board), the PRISMA 2020 flow in Table of
+  appraised works 0.4.0 and Appraise works 0.7.0 (2026-12-10). A DOI is looked up at Crossref when a work is added by
+  hand (src/literature-config.ts:191); whether that is "the DOI check" meant here is not confirmed.)*
 - **Next batch, agreed 2026-11-27, in order:** (1) ~~an edit applied during a run~~, done in 0.204.7: Apply waits for the
   run and then applies; (2) ~~the write-up's and the export's tables to the table standard~~, done in 0.205.0; (3) ~~the
   cooperative game's data model drafted in [233](docs/experiments/233-a-cooperative-turn-based-training-mission.md) as a
@@ -1494,6 +1498,9 @@ The three sea-level widgets have three different dispositions and must not be sw
 nearest-neighbour-with-distance; `slr_extract_import` is a declaration, as above;
 `slr_threshold_comparison` this file has judged *"genuinely domain-bound"*, which under the new
 direction is a question rather than a settled exemption.
+*(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): no live widget is classified `domain`
+now (`domainCount` 0 in widgets/classification.json); `alert` and all three sea-level widgets are retired, and
+scripts/validate-standardization.mjs fails the build on an example-specific widget that is neither retired nor listed.)*
 
 **The sea-level knowledge is kept, and it already has a home.** The practitioner, asked whether
 retiring the pack meant losing it: *"we already address that in the Manila example."* It does —
@@ -1520,6 +1527,9 @@ into; and four of the candidates — `alert`, `policy`, `access_policy`, `xpert`
 rule-application widget to merge into, which would be one widget in for four out.
 *(Reworded 2026-10-19 off the withdrawn term; the claim that it does not exist predates
 `apply_ruleset` and is worth re-checking.)*
+*(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): `nearest` was made general as
+`measure_distance` (a29bfae3); `access`, `alert`, `policy`, `access_policy` and `xpert` are retired
+(widgets/classification.json), and Apply ruleset is the rule-application widget.)*
 
 **One fork needs deciding before the work starts.** 64 states flatly that **no composite leaves
 the palette**, and D1 agrees: a composite asked for by name stays, because factoring it on the
@@ -1702,6 +1712,9 @@ statistic named as something it is not.
 already shipped, rather than inlined with an empty digest; risk, the risk ratio, the odds ratio and
 the risk difference each name their interval method and are checked against statsmodels to 1e-9 in
 lab check 30. The tests are not built and should not be started to meet a date.
+*(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): the tests are built, inside Two-by-two
+in 0.211.0 (87269ffd, 2026-12-01: chi-square, Mantel-Haenszel, Yates, mid-P and Fisher), and checked against scipy in
+lab check 55.)*
 
 **AND THE PARAGRAPH ABOVE WAS WRONG ABOUT WHY.** It said the estimand was the sharp part: a RATE
 ratio of 8.40 beside a RISK-shaped 2x2. Check 30's fixture refuted that before the widget shipped.
