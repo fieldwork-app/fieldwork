@@ -241,6 +241,11 @@ Besag and Clifford's h, a method), `WIKIDATA_CANDIDATES` (10) and `REASONING_TIM
 "Reasoning exceeded 45 seconds. Reduce the dataset", added 2026-12-04 by the independent review's fixes, no decision on
 record).
 
+**`REASONING_TIMEOUT_MS` removed** (the practitioner, 2026-12-12). A call to the reasoner waits as long as it takes;
+while it waits more than a second, the run's panel offers **Stop the reasoner**, which ends the worker and says "Stopped
+before the reasoner answered". tests/the-reasoner-answers-each-call.test.mjs (failed first) and
+tests/a-long-reasoning-is-stopped-by-the-person-running.browser.mjs.
+
 **Limits written inline, never searched for before.** Every refusal compared with a literal number in `src/`, 68
 comparisons; most are a name's length (60 or 100 characters). These refuse work by its size:
 

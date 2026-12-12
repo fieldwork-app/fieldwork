@@ -1132,19 +1132,31 @@ function applyFrame(svg:SVGSVGElement,content:string):void{
   if(height>295){svg.style.aspectRatio=`850 / ${height}`;svg.style.height='auto';svg.style.width='100%';svg.style.flex='0 0 auto';svg.style.maxHeight='none';}
   else for(const key of ['aspectRatio','height','width','flex','maxHeight'] as const)svg.style[key]='';
 }
+/** Whether the reasoner holds a call: the run's panel then offers to stop it (0.228, 2026-12-12), since nothing else
+ *  does now that the 45 s timeout is removed. */
+let reasoning=false;
 function drawRunProgress(){
   let panel=document.getElementById('run-progress');
-  if(!busy||!runProgress){panel?.remove();return;}
+  if(!busy||(!runProgress&&!reasoning)){panel?.remove();return;}
   // A RUN'S OWN STEP COUNT waits a second, so a quick run does not flash a panel; a step's own progress shows at once.
+  // So does the reasoner, which answers most rulesets in well under a second.
   const waited=performance.now()-runStartedAt;
-  if(runProgress.what==='steps'&&waited<1000){panel?.remove();setTimeout(drawRunProgress,1000-waited);return;}
+  if((!runProgress||runProgress.what==='steps')&&waited<1000){panel?.remove();setTimeout(drawRunProgress,1000-waited);return;}
   if(!panel){panel=document.createElement('div');panel.id='run-progress';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');document.body.append(panel);}
-  const {label,done,of,what,verb='Reading'}=runProgress,share=of?done/of:0;
-  panel.innerHTML=`<span class="run-progress-spinner" aria-hidden="true"></span><div><strong>${esc(label)}</strong>`
-    +`<span>${esc(verb)} ${esc(what)}: ${done.toLocaleString('en-US')} of ${of.toLocaleString('en-US')}</span>`
-    +`<div class="run-progress-bar"><div style="width:${(share*100).toFixed(1)}%"></div></div></div>`;
-  const state=document.getElementById('workflow-state');
-  if(state)state.textContent=`Running · ${done} of ${of} ${what}`;
+  const stop=reasoning?'<button type="button" class="button small" id="reasoning-stop">Stop the reasoner</button>':'';
+  if(!runProgress){
+    panel.innerHTML=`<span class="run-progress-spinner" aria-hidden="true"></span><div><strong>Reasoning over the rules</strong>`
+      +`<span>Waiting for the reasoner's answer</span></div>${stop}`;
+  }else{
+    const {label,done,of,what,verb='Reading'}=runProgress,share=of?done/of:0;
+    panel.innerHTML=`<span class="run-progress-spinner" aria-hidden="true"></span><div><strong>${esc(label)}</strong>`
+      +`<span>${esc(verb)} ${esc(what)}: ${done.toLocaleString('en-US')} of ${of.toLocaleString('en-US')}</span>`
+      +`<div class="run-progress-bar"><div style="width:${(share*100).toFixed(1)}%"></div></div></div>${stop}`;
+    const state=document.getElementById('workflow-state');
+    if(state)state.textContent=`Running · ${done} of ${of} ${what}`;
+  }
+  const button=panel.querySelector<HTMLButtonElement>('#reasoning-stop');
+  if(button)button.onclick=()=>reason.stop();
 }
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
@@ -4300,7 +4312,7 @@ async function fillPlacedImages():Promise<boolean>{let filled=false;
   }
   return filled;
 }
-const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'));
+const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'),now=>{reasoning=now;drawRunProgress();});
 /** Named after a run: every ruleset this workflow pinned that a newer version supersedes.
  *
  *  The practitioner's instruction of 2026-10-14: "when new versions appear, and a workflow is run
