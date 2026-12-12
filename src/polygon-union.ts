@@ -60,3 +60,10 @@ export function intersectPolygons(first:readonly PolygonRings[],second:readonly 
   if(!first.length||!second.length||!write(first,second))return [];
   return read(kernelHere().intersect_run(),'intersection');
 }
+
+/** The ground the first set covers and the second does not (earth-10, 0.228, 2026-12-12): an area narrowed by the
+ *  union of its boundary's buffers. */
+export function differencePolygons(first:readonly PolygonRings[],second:readonly PolygonRings[]):PolygonRings[]{
+  if(!first.length||!write(first,second))return [];
+  return read(kernelHere().difference_run(),'difference');
+}

@@ -135,6 +135,7 @@ export interface Kernel {
   union_prepare(rings:number,points:number):number; union_ptr(which:number):number; union_run():number; union_result():number;
   // Where kinds 0 and 1 and kinds 2 and 3 both cover; the result where union_run's is.
   intersect_run():number;
+  difference_run():number;
   // The donut geomask's move (kernel/src/donut.rs): longitude and latitude at donut_ptr(), overwritten where each is moved.
   donut_prepare(points:number):number; donut_ptr():number; donut_run(innerM:number,outerM:number,seed:number):void;
   // The nearest candidate (kernel/src/nearest.rs, gis-kernel-7): the point at nearest_ptr(0), candidates (lon, lat) at (1);

@@ -194,6 +194,10 @@ an area's edge is within 0.03% of the radius for a 600 km line and a 300 km squa
 within 0.9% to 8,000 km. The radius is not where it gives: a long shape is, at any radius, inside the cap too
 ([earth-10](earth-measure-standards.md)). Nothing measured was protected by 50 km.
 
+**Lifted the same day** (the practitioner, 2026-12-12, with earth-10 fixed): a buffer's distance is any number of metres
+from 0. The one-degree limit on a scope that windows a raster and the 80° latitude limit stay; neither is this cap.
+tests/buffer-point.test.mjs failed first.
+
 **A Map's polygon layers (`MAX_POLYGON_LAYERS` 6, `MAX_MANAGED_LAYERS` 24).** N Polygon layers of 20 areas of 200
 vertices each into one Map, imported as a workflow file, run, and its static map drawn; three caps lifted for the trial
 (the two named and the workflow's 50 steps, below).
