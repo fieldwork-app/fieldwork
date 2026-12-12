@@ -61,9 +61,9 @@ shown in a local build is not a claim that it has been published.
     the kernel; a buffer that leaves nothing gives no shape; a line or area across 180° is buffered about its own
     middle, where it had been buffered about the far side of the Earth; a candidate whose position is not a number is
     never the nearest (Measure distance 0.12.2).
-- **Street networks no longer stop WebKit drawing.** An interactive map drew a network as one canvas path; WebKit's
-  cost for one path grows with the square of its segments, and a story map's 174,907 took 7 seconds before the next
-  frame. They are drawn 500 to a stroke, in 34 ms, and look the same (Map 0.63.1).
+- **Street networks no longer stop WebKit drawing.** An interactive map drew a network as one canvas path; zoomed out,
+  most segments are a single pixel, which WebKit turns into a move that costs time in proportion to the path so far,
+  and a story map's 174,907 took 7 seconds before the next frame. They are drawn 500 to a stroke, in 34 ms, and look the same (Map 0.63.1).
 - **Fixes from the review of 0.226.**
   - Tabular data: choosing several PSMSL files that cannot be read together leaves the table already read as it was;
     a table whose rows are not kept names the file to choose again in the Inspector, not only when run; an empty

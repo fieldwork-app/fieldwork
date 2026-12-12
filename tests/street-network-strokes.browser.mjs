@@ -6,8 +6,9 @@ import {collectPageErrors} from './page-errors.mjs';
 /* THE STREETS DRAWN IN STROKES OF AT MOST 500 SEGMENTS (0.227). A story map of the two journeys into Uganda drew its street
  * network, 174,907 segments, as one canvas path: in WebKit the page drew no frame for 10 to 20 seconds after the story
  * opened, and the test of it timed out on its Back to Notes button. Replayed outside the app, the same path took 7,144 ms
- * to the next frame in WebKit and 32 ms in Chromium; half of it took 1,834 ms, a quarter of the time, so the cost grows
- * with the square of the segments in one stroke. In strokes of 500 it took 34 ms. The look is kept: the strokes are drawn
+ * to the next frame in WebKit and 32 ms in Chromium; half of it took 1,834 ms, a quarter of the time. The cost is in
+ * building the path: zero-length segments, most of them at that zoom, become lone moveTo calls in WebKit, and each one
+ * after a line costs CoreGraphics time in proportion to the path so far. In strokes of 500 it took 34 ms. The look is kept: the strokes are drawn
  * opaque in a pane of their own, and the pane carries the opacity, so where two strokes cross they are not darker. */
 
 const SIDE=40,STEP=0.002;

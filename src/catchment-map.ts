@@ -505,9 +505,12 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
       if(options.svgOnly)streets=L.polyline(lines,{color:'#55706a',weight:1,opacity,interactive:false});
       else{
         // IN STROKES OF AT MOST 500 SEGMENTS (0.227). One canvas path of 174,907 segments, a story map's streets, drew no
-        // frame in WebKit for 7 seconds and more: the cost there grows with the square of the segments in one stroke
-        // (half of them took a quarter of the time), and 500 to a stroke drew all of them in 34 ms, as Chromium draws the
-        // one path (tests/street-network-strokes.browser.mjs). The strokes are opaque, in a pane of their own inside the
+        // frame in WebKit for 7 seconds and more. Leaflet rounds points to the pixel, so zoomed out most segments begin and
+        // end on one pixel; WebKit drops a lineTo to the point the path is at, leaving a lone moveTo; and in its GPU process
+        // CoreGraphics takes time in proportion to the path so far for a moveTo after a moveTo once the path holds a line
+        // (sampled: CG::Path::move_to_point under PathCG::create). Measured: 40,000 such moves took 916 ms, 20,000 took
+        // 238. In strokes of 500 every path stays short: all of them in 34 ms, as Chromium draws the one path
+        // (tests/street-network-strokes.browser.mjs). The strokes are opaque, in a pane of their own inside the
         // overlay pane, which carries the opacity: where two strokes cross they are not darker, as in one path. The pane
         // takes its place among the overlay pane's layers, over the areas drawn before it and under the lines after it.
         const pane=map.getPane('streets')??map.createPane('streets',map.getPane('overlayPane'));
