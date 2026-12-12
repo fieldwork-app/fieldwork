@@ -827,10 +827,29 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        130 MB at peak 218 to 231 MB against 457 to 461, 6% slower, the same 136 areas
        ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)). And also bring offers a wide file's other
        columns, and the run brings each as a number in the table's unit; its SQL matches. Each test failed first.
+    6a. **The canvas reads left to right, input to processing to output** (the practitioner, 2026-12-12: *"The canvas
+       reading should generally go left to right from input to process then outputs"*). **Done the same day:** Tidy, and
+       the layout of a piled workflow on opening, put each output in the last column of its group of steps; tidied, the
+       worked examples' 248 outputs left of a processing step went 54 to 0, and crossings rose 360 to 473
+       ([canvas hygiene](docs/audits/canvas-hygiene.md)). Authored layouts are untouched: 55 of 137 workflows have a
+       connection running right to left. **Next, proposed:** order each column to reduce crossings, the property the
+       research finds matters most, either in `src/layout.ts` or with a layered-layout library (dagre, MIT; elkjs,
+       EPL-2.0); measured on the 137 before and after.
+    6b. **Canvas hygiene** (the practitioner, the same day: *"begin to practice canvas hygiene. Ask - when is a canvas
+       cognitively overwhelming?"*): the research and a first measurement in [the audit](docs/audits/canvas-hygiene.md).
+       The evidence gives no number of steps past which a canvas overwhelms, only that crossings, connections per step
+       and path straightness matter. **Proposed:** the audit's checks computed for every worked example and reported,
+       never refusing; the practitioner's observation of one canvas as the evidence the studies cannot give.
     7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);
        reflow at 320 px and 200% zoom, and focus order in dialogs, by test; the palette and Inspector at narrow widths;
        fine print and unrounded cells in figures. VoiceOver and the conformance report stay with a person. The
        Section 508 audit re-run at the end.
+    8. **Cleanup from the audit of audits and the TODO sweep** (the practitioner, 2026-12-12: *"We also have to do a few
+       items from the audit of audits and TODO cleanup for each batch so we get them done."*), from now on in every
+       batch. For 0.228: the two standing blockers re-derived (`filter-values-from-a-connected-port`,
+       `ruleset-pin-has-no-digest`, last revisited 2026-10-29); the stale wording the sweep found in TODO lines 823–2095
+       corrected, each with a dated note ([the sweep](docs/audits/todo-sweep-2026-12-11.md)); Snap to network's
+       retirement step 3.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -1022,8 +1041,13 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   default, being about places and not people; where a later use would let a place identify people, Fieldwork's
   geoprivacy step is the tool. Built on OpenStreetMap rather than beside it: what OSM holds read and shown, what
   practitioners know locally added as pushpins and contributed back where OSM's rules allow; ODbL is share-alike, so
-  non-commercial data stays apart. **First, research:** what Healthsites.io (its licence to check) and OSM already
-  cover in a study area, against what is known locally. Not scheduled.
+  non-commercial data stays apart. **Not a global resource first** (the practitioner, the same day: *"The goal of open
+  health assets is not to populate a global resource although in the end fieldwork may contribute to a global one.
+  Health asset mapping is often under implemented- need to research more - so this is where I believe fieldwork can
+  contribute."*): the aim is a study area's own asset map, made where asset mapping is not being done; contributing to
+  OSM or a global directory is a later consequence, not the goal. **First, research:** where and why health asset
+  mapping is under-implemented (open evidence only), and what Healthsites.io (its licence to check) and OSM already
+  cover in a study area against what is known locally. Not scheduled.
 - **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md); **built 2026-11-30**, with Table of appraised works for its marts; notes, the DOI check, full text in Fieldwork and the PRISMA figure not yet), its predefined tables the marts of the works (the practitioner, 2026-11-30: *"Appraise works for marts"*): works, one row per author, per country of a work, journal by year, decisions with reasons, notes; an NLP pipeline and parameters from literature recorded in 232 as a direction, not scheduled;
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));

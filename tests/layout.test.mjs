@@ -97,3 +97,22 @@ test('with the centre taken, the free place nearest the centre, not the top left
   assert.ok(d(at)<d({x:30,y:30}),`nearer the centre than the top left: ${JSON.stringify(at)}`);
   assert.ok(d(at)<=Math.max(width,height)+60,`beside the centre: ${JSON.stringify(at)}`);
 });
+
+/** OUTPUTS ON THE RIGHT (the practitioner, 2026-12-12: "The canvas reading should generally go left to right from input
+ *  to process then outputs"). A step that feeds nothing is placed in the last column of the steps it is connected to, so
+ *  a Map of the input itself is not left among the processing. Measured on the worked examples' 137 workflows the same
+ *  day: tidied, 54 of 248 outputs sat left of a processing step. */
+test('an output sits in the last column of the steps it is connected to',()=>{
+  const w=graph([['in'],['early map'],['count'],['rate'],['table']],
+    [['in','early map'],['in','count'],['count','rate'],['rate','table']]);
+  const at=tidyLayout(w);
+  assert.equal(at.get('early map').x,at.get('table').x,'the early map is with the other output, not beside the input');
+  assert.equal(at.get('table').x,ORIGIN.x+3*COLUMN_WIDTH);
+  assert.equal(at.get('count').x,ORIGIN.x+COLUMN_WIDTH,'a processing step keeps its depth');
+});
+test('an output of a separate group of steps keeps to its own group',()=>{
+  const w=graph([['a'],['a out'],['b'],['b1'],['b2'],['b out']],[['a','a out'],['b','b1'],['b1','b2'],['b2','b out']]);
+  const at=tidyLayout(w);
+  assert.equal(at.get('a out').x,ORIGIN.x+COLUMN_WIDTH,'not pushed to the other group\'s last column');
+  assert.equal(at.get('b out').x,ORIGIN.x+3*COLUMN_WIDTH);
+});

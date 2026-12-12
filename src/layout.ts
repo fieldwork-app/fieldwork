@@ -12,6 +12,8 @@ import type {Workflow} from './types.js';
  *  a node never sits to the left of something feeding it — which is the one property a
  *  reader relies on when following a graph left to right.
  *
+ *  An output, a step that feeds nothing, goes to the last column of its group (`columnOf`, 2026-12-12).
+ *
  *  Rows within a column keep their existing top-to-bottom order, so a tidy does not
  *  reshuffle a canvas somebody has already arranged. It is deliberately not a graph-drawing
  *  algorithm: no edge-crossing minimisation, no barycentre passes. It makes a canvas
@@ -48,8 +50,23 @@ export function depths(workflow:Workflow):Map<string,number>{
   return depth;
 }
 
-export function tidyLayout(workflow:Workflow,heights?:ReadonlyMap<string,number>):Map<string,{x:number;y:number}>{
+/** The column of each node: its depth, and for an OUTPUT, a step that feeds nothing, the last column of the steps it is
+ *  connected to (the practitioner, 2026-12-12: *"The canvas reading should generally go left to right from input to
+ *  process then outputs"*). A separate group of steps keeps its own last column. */
+export function columnOf(workflow:Workflow):Map<string,number>{
   const depth=depths(workflow);
+  const group=new Map(workflow.nodes.map(n=>[n.id,n.id]));
+  const root=(id:string):string=>{let r=id;while(group.get(r)!==r)r=group.get(r)!;group.set(id,r);return r;};
+  for(const e of workflow.edges)if(group.has(e.from)&&group.has(e.to))group.set(root(e.from),root(e.to));
+  const last=new Map<string,number>();
+  for(const n of workflow.nodes){const g=root(n.id);last.set(g,Math.max(last.get(g)??0,depth.get(n.id)??0));}
+  const feeds=new Set(workflow.edges.map(e=>e.from)),fed=new Set(workflow.edges.map(e=>e.to));
+  for(const n of workflow.nodes)if(fed.has(n.id)&&!feeds.has(n.id))depth.set(n.id,last.get(root(n.id))!);
+  return depth;
+}
+
+export function tidyLayout(workflow:Workflow,heights?:ReadonlyMap<string,number>):Map<string,{x:number;y:number}>{
+  const depth=columnOf(workflow);
   const columns=new Map<number,string[]>();
   for(const node of [...workflow.nodes].sort((a,b)=>a.y-b.y||a.x-b.x)){
     const column=depth.get(node.id)??0;
