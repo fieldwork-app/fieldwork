@@ -390,10 +390,16 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
-### 2026-12-12 · Every ground sheet in the layer list (0.63.2)
+### 2026-12-12 · Every ground sheet in the layer list, each polygon layer measured on its own (0.63.2)
 
 **Fixed:** a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first
 was, so it can be renamed, reordered or switched off and reaches the run's receipt. It was drawn and listed nowhere.
+
+**Fixed:** a small polygon layer drawn beside a large one is said, in the map's note, to be smaller than the marks over
+it. Every polygon layer was measured at the size of all of them together, so it never was.
+
+**Faster:** a Map with many polygon layers runs in time that grows with the layers. 192 layers of 20 areas took 5.4 s,
+and now take 0.6 s.
 
 ### 2026-12-11 · Streets drawn in strokes of 500 (0.63.1)
 

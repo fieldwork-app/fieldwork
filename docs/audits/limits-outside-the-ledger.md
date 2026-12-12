@@ -219,7 +219,15 @@ vertices each into one Map, imported as a workflow file, run, and its static map
 | 768 | 15,360 | 3,072,000 | not usable in 180 s (a 121 MB workflow file) | | | |
 
 Every area of every layer was drawn. The run grows faster than the layers (0.47 s at 48, 11.9 s at 384), which is
-worth a profile before the number is set. Not tried: the interactive map, whose drawing order puts each layer in a pane
+worth a profile before the number is set. **Profiled 2026-12-12** (the practitioner: *"Yes to 5 profile it"*), in Node 22 on the
+same layers with the two caps lifted in a scratch bundle only: the Map step was 310 ms at 48 layers and 5,440 ms at 192,
+and 4,944 ms of that was `geometryBounds`, called once for each polygon layer on every area of every layer, to measure
+how wide each layer is drawn. That also gave each layer the width of all of them, so a small layer beside a large one was
+never said to be small. Measured once per layer in one pass now: 158 ms at 48, 619 at 192, 1,223 at 384 and 2,549 at
+768, in step with the layers. What remains at 768 is copying each area as the layers are collected (`structuredClone`,
+2.1 s, and the collector 1.1 s). tests/each-polygon-layer-is-measured-on-its-own.test.mjs failed first. Not measured
+again in the browser, so the 384-layer run's 11.9 s above has no after; and the import of 768 layers, which did not
+finish, was not profiled. `MAX_POLYGON_LAYERS` stays 6, the practitioner's number to set. Not tried: the interactive map, whose drawing order puts each layer in a pane
 between Leaflet's marks (601) and the sites (640), so 39 layers is where panes would meet the sites, an obstacle in the
 code rather than a brink; and the key's legibility, which is a judgement, not capacity. `MAX_AREA_INPUTS`,
 `MAX_RASTER_LAYERS` and `MAX_GROUND_LAYERS` were lifted in the trial build and not pushed.

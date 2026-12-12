@@ -1770,19 +1770,29 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
               lineLayersOf(value as never))
             :staticMapFrame(value as never);
           if(!frame)return [];
-          const widthOf=(g:import('./types.js').Boundary|undefined):number|undefined=>{
-            if(!g)return undefined;
-            const [x0,y0,x1,y1]=geometryBounds(g);
+          type Bounds=[number,number,number,number];
+          const widthOf=(b:Bounds|undefined):number|undefined=>{
+            if(!b)return undefined;
+            const [x0,y0,x1,y1]=b;
             const [ax,ay]=frame.project([x0,y0] as [number,number]),[bx,by]=frame.project([x1,y1] as [number,number]);
             return Math.max(Math.abs(bx-ax),Math.abs(by-ay));
           };
+          // EACH POLYGON LAYER AT ITS OWN EXTENT, read in one pass (0.228, 2026-12-12). Every layer was measured at the
+          // extent of all of them, so a small layer beside a large one was never said to be small, and the measuring was
+          // the layers times every vertex: 5.4 s of a 5.5 s run at 192 layers. A layer inside the polygons value is its
+          // features of that `layerName` (membersOfPolygons); a single layer is all of them.
+          const merge=(a:Bounds|undefined,b:Bounds):Bounds=>!a?b:[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+          const byLayer=new Map<string,Bounds>();let everything:Bounds|undefined;
+          for(const f of (value as {polygons?:{features?:{geometry:import('./types.js').Boundary;layerName?:string}[]}}).polygons?.features??[]){
+            const b=geometryBounds(f.geometry) as Bounds,name=typeof f.layerName==='string'?f.layerName.trim():'';
+            everything=merge(everything,b);byLayer.set(name,merge(byLayer.get(name),b));
+          }
+          const boundary=(value as {boundary?:import('./types.js').Boundary}).boundary;
           const out:{id:string;units:number}[]=[];
           for(const layer of plan){
-            const width=layer.kind==='AreaLayer'?widthOf((value as {boundary?:import('./types.js').Boundary}).boundary)
-              :layer.kind==='PolygonsLayer'?widthOf({type:'MultiPolygon',
-                coordinates:((value as {polygons?:{features?:{geometry:import('./types.js').Boundary}[]}}).polygons?.features??[])
-                  .flatMap(f=>f.geometry.type==='MultiPolygon'
-                    ?f.geometry.coordinates as Position[][][]:[f.geometry.coordinates as Position[][]])} as import('./types.js').Boundary)
+            const width=layer.kind==='AreaLayer'?widthOf(boundary&&geometryBounds(boundary) as Bounds)
+              :layer.kind==='PolygonsLayer'?widthOf(layer.origin==='within'&&layer.within
+                ?byLayer.get(layer.id.slice(layer.within.length+1)):everything)
               :undefined;
             if(width!==undefined&&Number.isFinite(width))out.push({id:layer.id,units:width});
           }
