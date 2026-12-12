@@ -114,6 +114,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-11 | gis-kernel-8 | effectiveness | 100, 200 and 400 overlapping circles: polyclip-ts fails, "Unable to complete output ring" | combined, within 0.2% of a 5 m grid's count at 100 | the grid counts the circles' cover with neither library | `tests/buffer-point.test.mjs` |
 | 2026-12-11 | gis-kernel-8 | memory | – | the kernel 231 KB to 407 KB; about 325 bytes of kernel memory per point unioned, held after the call, on top of the 75 MiB the kernel starts with | the largest Snow band, 20,595 points | `kernel/fieldwork-kernel.wasm` |
 | 2026-12-11 | Kernel size after gis-kernel-7 | memory | 229,164 bytes | 231,482 bytes | the compiled kernel | – |
+| 2026-12-11 | Map 0.63.1: a street network in strokes of 500 | speed | 7,144 ms to the next frame (WebKit) | 34 ms | a story map's 174,907 segments replayed; Chromium 32 ms either way | [map_output History](../widgets/map_output.md#history), tests/street-network-strokes.browser.mjs |
 
 ## Baselines
 

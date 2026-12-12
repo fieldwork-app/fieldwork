@@ -390,6 +390,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-11 · Streets drawn in strokes of 500 (0.63.1)
+
+**Fixed:** an interactive map draws a street network in strokes of at most 500 segments, in a pane that carries the
+network's opacity, so crossings are no darker than before. A story map's 174,907 segments had stopped WebKit, Safari's engine,
+drawing for 10 to 20 seconds after the story opened; they now draw in 34 ms there.
+
 ### 2026-12-11 · A story map's journey in Configure… (0.63.0)
 
 **Added:** a **Story map** part in **Configure…**, while the project writes towards a story map: the column that orders

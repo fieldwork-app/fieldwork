@@ -450,16 +450,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.63.0",
+   "version": "0.63.1",
    "released": "2026-12-11",
    "changes": [
     {
-     "kind": "added",
-     "description": "A Story map part in Configure…, while the project writes towards a story map: the column that orders the legs, the one that says how each was travelled, an icon for each way of travelling, and a table of the legs by name, each with Reverse to play it from its end. It replaces the separate Configure… in the story map (experiment 253)."
-    },
-    {
      "kind": "fixed",
-     "description": "Centre the inset on the study area finds the centre of an area whose parts a source wound opposite ways, or whose hole is wound as its outer ring. A raster drawn as hillshade alone is no longer said, in the step's facts, to be drawn in classes. From PR #42's review: the way of travelling chosen before the order column is kept in Configure…; a new order column clears each chapter's chosen legs, which were the old column's values. On a map of polygons, an inset picked on the map or centred on the study area is measured against the polygons drawn, not the study area alone; each inset frame is as tall as its drawing, without a key band it does not draw; a locator's enlarged part is grounded on the ground its drawing covers, not the whole layer. An interactive Moran map's curve no longer stays under the next map shown (second review)."
+     "description": "An interactive map draws a street network in strokes of at most 500 segments, in a pane that carries its opacity. A story map of 174,907 segments had drawn no frame in WebKit for 10 to 20 seconds after it opened; the same streets now draw in 34 ms there, and look as they did."
     }
    ],
    "breaking": false,
