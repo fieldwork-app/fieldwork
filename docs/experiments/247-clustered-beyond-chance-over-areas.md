@@ -3,6 +3,8 @@
 _Created 2026-12-08 · Updated 2026-12-09_
 
 **Status:** asked. Written before anything is built.
+*Corrected 2026-12-12 ([TODO sweep](../audits/todo-sweep-2026-12-11.md)): built as Spatial autocorrelation 0.1.0 on
+2026-12-08, now 0.4.1, and used in the Rio de Janeiro dengue example (w7). The record below stands as written before it.*
 
 ## The question
 
@@ -229,7 +231,7 @@ check 63 (pending merge as validation-lab PR #10), and the Rio case.
 
 ## What this does not establish
 
-- Anything yet: nothing is built.
+- Anything yet: nothing is built. *(Corrected 2026-12-12: see the status line.)*
 - That clustering in Rio's temperature or dengue has a cause, or a public health meaning.
 - Point patterns, kernel density, hot spots by Getis-Ord, or scans over areas; these stay in TODO's *Gap: spatial
   statistics*.

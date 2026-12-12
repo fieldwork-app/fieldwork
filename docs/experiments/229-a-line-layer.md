@@ -4,7 +4,9 @@ _Created 2026-11-22 · Updated 2026-11-22_
 
 **Status:** tried. Built 2026-11-22 as Line layer 0.1.0: it reads lines from a file or takes the border of two study areas; Map draws them, static and
 interactive. Not yet in a worked example, and its name is awaiting the practitioner's review. The buffer that is its
-first use, Area around a point extended to lines and areas, is not built.
+first use, Area around a point extended to lines and areas, is not built. *Corrected 2026-12-12 ([TODO
+sweep](../audits/todo-sweep-2026-12-11.md)): built the next day, Area around a point 0.4.0 (2026-11-23), and on the
+ellipsoid since 0.8.0.*
 
 ## The question
 

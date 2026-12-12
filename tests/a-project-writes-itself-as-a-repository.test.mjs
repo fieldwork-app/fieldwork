@@ -85,13 +85,15 @@ test('PRETTY-PRINTED, because the point of the layout is a readable diff',()=>{
   }
 });
 
-test('THE FORMAT DECLARATION DOES NOT CLAIM A ROUND TRIP IT CANNOT MAKE',()=>{
-  // The template's copy said nothing in Fieldwork reads or writes this layout. Writing is now
-  // true and reading is not, and a declaration that overstated it would invite somebody to
-  // export a repository and expect to open it again.
+test('THE FORMAT DECLARATION SAYS WHAT IS READ BACK, AND WHAT IS NOT',()=>{
+  // The template's copy said nothing in Fieldwork reads or writes this layout. Writing came on
+  // 2026-10-31 and reading project.json, workflows/ and notes/ in 0.132.0 (Load, Get the latest);
+  // the declaration said "cannot yet read it" until 2026-12-12 (the TODO sweep). assets/ is still
+  // not read back.
   const declared=formatDeclaration();
-  assert.match(declared.notYet,/WRITES THIS LAYOUT AND CANNOT YET READ IT/);
-  assert.match(declared.notYet,/unbuilt/);
+  assert.doesNotMatch(declared.notYet,/CANNOT YET READ IT|unbuilt/);
+  assert.match(declared.notYet,/project\.json, workflows\/ and notes\/ are read back/);
+  assert.match(declared.notYet,/assets\/ is not read back/);
   assert.equal(declared.schema,'fieldwork/project-repository/1');
   // The rule that was learned rather than designed is carried in the layout itself.
   assert.match(declared.rules.naming,/never for its storage key/);
