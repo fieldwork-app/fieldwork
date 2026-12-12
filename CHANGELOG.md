@@ -57,6 +57,10 @@ shown in a local build is not a claim that it has been published.
   - Combined area, Clip polygons, Polygon layer's merges and cuts, Study area's countries and Street network's area
     use the same two operations (0.2.1, 0.7.1, 0.9.1, 0.17.3, 0.18.3).
   - The kernel grows from 231 KB to 407 KB.
+  - From the review of this batch: a polygon with a coordinate that is not a number is refused by name, where it stopped
+    the kernel; a buffer that leaves nothing gives no shape; a line or area across 180° is buffered about its own
+    middle, where it had been buffered about the far side of the Earth; a candidate whose position is not a number is
+    never the nearest (Measure distance 0.12.2).
 - **Fixes from the review of 0.226.**
   - Tabular data: choosing several PSMSL files that cannot be read together leaves the table already read as it was;
     a table whose rows are not kept names the file to choose again in the Inspector, not only when run; an empty

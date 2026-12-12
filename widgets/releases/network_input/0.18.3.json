@@ -77,6 +77,14 @@
   {
    "kind": "changed",
    "description": "An area’s overlapping parts are unioned in the kernel (i_overlay 9.3.0), where polyclip-ts did it, before the streets inside it are kept."
+  },
+  {
+   "kind": "fixed",
+   "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+  },
+  {
+   "kind": "fixed",
+   "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
   }
  ],
  "evidence": {

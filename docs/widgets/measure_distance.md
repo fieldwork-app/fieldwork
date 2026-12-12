@@ -87,6 +87,8 @@ hospital across the border to Bunia's.
 
 The nearest candidate is found by the kernel, about thirteen times faster for thousands of points. The candidate and the distance are the same.
 
+**Fixed:** a candidate whose position is not a number is never the nearest; it had been, at NaN km, when it came first.
+
 ### 2026-12-11 · Snapped locations named as such (0.12.1)
 
 **Fixed:** locations that Snap to network moved are called *locations moved to the network* in the result's count

@@ -1,6 +1,6 @@
 # Origin
 
-_Created 2026-11-02 · Updated 2026-11-11_
+_Created 2026-11-02 · Updated 2026-12-11_
 
 Derived from an earlier Rust engine by the same author, at commit `20b625170fc783f84413555df6e48dad0f534143`,
 copied 2026-11-02. Apache-2.0: see `LICENSE`.

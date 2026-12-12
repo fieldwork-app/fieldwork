@@ -65,7 +65,8 @@ export function nearestOf<T>(
   distance:(a:Position,b:Position)=>number=distanceKm,
 ):NearestMatch<T>|null{
   const placed:T[]=[],positions:Position[]=[];
-  for(const candidate of candidates){const position=positionOf(candidate);if(position){placed.push(candidate);positions.push(position);}}
+  // A position that is not a number is no position (Gemini's review of PR #44, 2026-12-11): it had been the nearest at NaN km.
+  for(const candidate of candidates){const position=positionOf(candidate);if(position&&Number.isFinite(position[0])&&Number.isFinite(position[1])){placed.push(candidate);positions.push(position);}}
   if(!placed.length)return null;
   if(distance!==distanceKm){
     let best:NearestMatch<T>|null=null;
@@ -82,5 +83,6 @@ export function nearestOf<T>(
   positions.forEach((p,i)=>{at[2*i]=p[0]!;at[2*i+1]=p[1]!;});
   k.nearest_run();
   const answer=new Float64Array(k.memory.buffer,k.nearest_ptr(2),2);
-  return {candidate:placed[answer[0]!]!,kilometres:answer[1]!};
+  // None, where the point itself is not a number.
+  return answer[0]!<0?null:{candidate:placed[answer[0]!]!,kilometres:answer[1]!};
 }

@@ -1,6 +1,6 @@
 # Polygon layer
 
-_Created 2026-10-28 · Updated 2026-12-08_
+_Created 2026-10-28 · Updated 2026-12-11_
 
 **An input widget.** It supplies a layer of polygons — many areas, each with its own name and
 attributes — as distinct from a study area, which is the single boundary your work sits inside.
@@ -171,6 +171,9 @@ reaches be drawn as separate exposures.
 ### 2026-12-11 · Merges and cuts in the kernel (0.9.1)
 
 **Changed:** merged features are unioned, and features cut to a box, in the kernel, where polyclip-ts did it.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
 
 ### 2026-12-08 · Boundaries from a GeoPackage (0.9.0)
 

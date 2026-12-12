@@ -10,8 +10,8 @@
  *
  *  Used for every buffer of a line or area: Geometry buffer, the isochrone's corridor, country candidates and the street
  *  engine's margin. A point's buffer is a geodesic circle (earth.ts), not this. */
-// JSTS AS @turf/buffer CARRIES IT (2.7.2 in package-lock.json, pinned by @turf/buffer 7.5.1): the same widening Turf
-// did, not a second copy. Declared in src/vendor-modules.d.ts, since it ships no types.
+// JSTS AS @turf/buffer CARRIES IT (2.7.2): the same widening Turf did, not a second copy; declared in package.json
+// in its own name since 2026-12-11 (Gemini's review of PR #44), so it does not depend on @turf/buffer staying. Declared in src/vendor-modules.d.ts, since it ships no types.
 import jsts from '@turf/jsts';
 import {kernelHere} from './kernel-handle.js';
 import {destination} from './earth.js';
@@ -34,18 +34,37 @@ export function azimuthalEquidistant(centre:Readonly<Position>):{forward(p:Reado
 
 const mapCoords=(coords:unknown,f:(p:Position)=>Position):unknown=>
   typeof (coords as unknown[])[0]==='number'?f(coords as Position):(coords as unknown[]).map(c=>mapCoords(c,f));
-const isNaNCoords=(coords:unknown):boolean=>Array.isArray((coords as unknown[])[0])?isNaNCoords((coords as unknown[])[0]):Number.isNaN((coords as number[])[0]);
+/** Whether coordinates hold any position at all: JSTS writes an empty polygon as one ring with nothing in it. */
+const holdsPosition=(coords:unknown):boolean=>Array.isArray(coords)&&(typeof coords[0]==='number'
+  ?Number.isFinite(coords[0])&&Number.isFinite(coords[1]):coords.some(holdsPosition));
+
+/** THE NARROWEST ARC OF LONGITUDE HOLDING EVERY POSITION, and its middle (Gemini's review of PR #44, 2026-12-11): the
+ *  plain middle of the least and greatest longitude put a line across 180° in Fiji about 0°, the far side of the Earth,
+ *  where the projection is singular. The largest gap between the positions' longitudes, round the circle, is left out. */
+function middleLongitude(longitudes:number[]):number{
+  const sorted=[...new Set(longitudes.map(x=>((x+180)%360+360)%360-180))].sort((a,b)=>a-b);
+  if(sorted.length<2)return sorted[0]??0;
+  let gap=sorted[0]!+360-sorted.at(-1)!,east=sorted.at(-1)!,west=sorted[0]!;
+  for(let i=1;i<sorted.length;i++){const g=sorted[i]!-sorted[i-1]!;if(g>gap){gap=g;west=sorted[i]!;east=sorted[i-1]!+360;}}
+  const mid=(west+east)/2;
+  return mid>180?mid-360:mid;
+}
 
 /** The shape widened by `metres` on the ellipsoid, `steps` segments to a quarter circle as Turf's default, or undefined
- *  where JSTS gives nothing (a negative distance that consumes the shape). */
+ *  where there is nothing to widen or nothing is left (a negative distance that consumes the shape, a width of nothing).
+ *  Longitudes come back continuous about the shape's middle, so a ring across 180° runs past it (180.05°) rather than
+ *  jumping to the other side. */
 export function bufferGeometry(geometry:Geometry,metres:number,steps=8):Geometry|undefined{
-  // THE CENTRE AS TURF TOOK IT (@turf/center): the middle of the shape's bounding box.
-  let w=Infinity,so=Infinity,e=-Infinity,n=-Infinity;
-  mapCoords(geometry.coordinates,p=>{if(p[0]!<w)w=p[0]!;if(p[0]!>e)e=p[0]!;if(p[1]!<so)so=p[1]!;if(p[1]!>n)n=p[1]!;return p;});
-  const about:Position=[(w+e)/2,(so+n)/2];
+  if(!holdsPosition(geometry.coordinates))return undefined;
+  // THE CENTRE: the middle of the narrowest box holding the shape, as Turf took the middle of its box (@turf/center),
+  // across 180° the short way.
+  const longitudes:number[]=[];let so=Infinity,n=-Infinity;
+  mapCoords(geometry.coordinates,p=>{if(Number.isFinite(p[0])&&Number.isFinite(p[1])){longitudes.push(p[0]!);if(p[1]!<so)so=p[1]!;if(p[1]!>n)n=p[1]!;}return p;});
+  const about:Position=[middleLongitude(longitudes),(so+n)/2];
   const projection=azimuthalEquidistant(about);
   const projected={type:geometry.type,coordinates:mapCoords(geometry.coordinates,p=>projection.forward(p))};
   const written=new GeoJSONWriter().write(BufferOp.bufferOp(new GeoJSONReader().read(projected),metres,steps));
-  if(isNaNCoords(written.coordinates))return undefined;
-  return {type:written.type,coordinates:mapCoords(written.coordinates,p=>projection.inverse(p))};
+  if(!written||!holdsPosition(written.coordinates))return undefined;
+  const near=(lon:number)=>about[0]!+(((lon-about[0]!)+540)%360-180);
+  return {type:written.type,coordinates:mapCoords(written.coordinates,p=>{const [x,y]=projection.inverse(p);return [near(x!),y!];})};
 }

@@ -74,15 +74,25 @@ unsafe fn read_input() -> (Shapes, Shapes) {
         let kinds = core::slice::from_raw_parts((base + rings * 4) as *const u32, rings);
         let xy = core::slice::from_raw_parts((base + rings * 8) as *const f64, points * 2);
         let (mut first, mut second): (Shapes, Shapes) = (Vec::new(), Vec::new());
+        // Whether each set's last outer ring was dropped, so its holes go with it rather than onto the polygon before
+        // (Gemini's review of PR #44, 2026-12-11).
+        let mut dropped = [false, false];
         let mut at = 0usize;
         for r in 0..rings {
             let n = counts[r] as usize;
             let mut ring: Vec<[f64; 2]> = (0..n).map(|i| [xy[2 * (at + i)], xy[2 * (at + i) + 1]]).collect();
             at += n;
             if ring.len() > 1 && ring[0] == ring[ring.len() - 1] { ring.pop(); }
-            if ring.len() < 3 { continue; }
-            let set = if kinds[r] >= 2 { &mut second } else { &mut first };
+            let which = if kinds[r] >= 2 { 1 } else { 0 };
             let hole = kinds[r] % 2 == 1;
+            // A ring too small to bound anything, or with a coordinate that is not a number (which i_overlay traps on),
+            // is left out; an outer ring left out takes its holes with it.
+            if ring.len() < 3 || ring.iter().any(|p| !p[0].is_finite() || !p[1].is_finite()) {
+                if !hole { dropped[which] = true; }
+                continue;
+            }
+            if !hole { dropped[which] = false; } else if dropped[which] { continue; }
+            let set = if which == 1 { &mut second } else { &mut first };
             if (signed_area(&ring) > 0.0) == hole { ring.reverse(); }
             if hole { if let Some(last) = set.last_mut() { last.push(ring); } } else { set.push(alloc::vec![ring]); }
         }
@@ -117,8 +127,9 @@ unsafe fn write_output(out: &Shapes) -> u32 {
     }
 }
 
-/// Unions everything written, both sets together, and returns the number of rings out, or u32::MAX where memory could
-/// not be had. The result is at `union_result()`.
+/// Unions everything written, both sets together, and returns the number of rings out, or u32::MAX where there was no
+/// memory for the result. Memory that i_overlay itself cannot have stops the kernel with a trap, which the caller sees
+/// as an error (Gemini's review of PR #44, 2026-12-11). The result is at `union_result()`.
 #[unsafe(no_mangle)]
 pub extern "C" fn union_run() -> u32 {
     unsafe {
@@ -150,6 +161,31 @@ mod tests {
     fn square(x: f64, y: f64, side: f64) -> Vec<[f64; 2]> { vec![[x, y], [x + side, y], [x + side, y + side], [x, y + side]] }
     fn area(shapes: &[Vec<Vec<[f64; 2]>>]) -> f64 {
         shapes.iter().flat_map(|s| s.iter()).map(|r| signed_area(r) / 2.0).sum()
+    }
+    fn run(rings: &[(u32, Vec<[f64; 2]>)]) -> u32 {
+        let points: usize = rings.iter().map(|r| r.1.len()).sum();
+        assert_eq!(union_prepare(rings.len() as u32, points as u32), 1);
+        unsafe {
+            let counts = core::slice::from_raw_parts_mut(union_ptr(0) as *mut u32, rings.len());
+            let kinds = core::slice::from_raw_parts_mut(union_ptr(1) as *mut u32, rings.len());
+            let xy = core::slice::from_raw_parts_mut(union_ptr(2) as *mut f64, 2 * points);
+            let mut q = 0;
+            for (i, (kind, ring)) in rings.iter().enumerate() {
+                counts[i] = ring.len() as u32;
+                kinds[i] = *kind;
+                for p in ring { xy[q] = p[0]; xy[q + 1] = p[1]; q += 2; }
+            }
+        }
+        union_run()
+    }
+    #[test]
+    fn a_ring_with_a_coordinate_that_is_not_a_number_is_left_out_and_takes_its_holes() {
+        // Gemini's review of PR #44 (2026-12-11): a NaN trapped i_overlay; a dropped outer ring's hole went to the polygon before.
+        let mut hole = square(2., 2., 2.);
+        hole.reverse();
+        let bad = vec![[20.0, 20.0], [21.0, 20.0], [f64::NAN, 21.0]];
+        assert_eq!(run(&[(0, square(0., 0., 10.)), (0, bad), (1, hole)]), 1);
+        assert_eq!(run(&[(0, square(0., 0., 10.)), (0, vec![[20.0, 20.0], [21.0, 21.0]]), (1, square(2., 2., 2.))]), 1);
     }
     #[test]
     fn two_overlapping_squares_are_one_of_seven() {

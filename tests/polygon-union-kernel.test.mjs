@@ -66,3 +66,16 @@ test('intersection: on random rings, what polyclip-ts gives', () => {
     assert.ok(Math.abs(x-y)<=1e-9*Math.max(y,1e-12),`run ${run}: ${x} against ${y}`);
   }
 });
+
+test('a ring with a coordinate that is not a number is refused by name, and the kernel is not stopped', () => {
+  // Gemini's review of PR #44 (2026-12-11): a NaN reached i_overlay and trapped the kernel ("unreachable").
+  assert.throws(()=>unionPolygons([[[[0,0],[1,0],[NaN,1],[0,0]]]]),/not a number/);
+  assert.throws(()=>intersectPolygons([[square(0,0,1)]],[[[[0,0],[Infinity,0],[1,1],[0,0]]]]),/not a number/);
+  assert.equal(area(unionPolygons([[square(0,0,2)],[square(1,1,2)]])),7);
+});
+
+test('a hole whose outer ring is too small to be one is dropped with it, not punched from the polygon before', () => {
+  // Gemini's review of PR #44 (2026-12-11): the hole of a two-point outer ring was attached to the previous polygon.
+  const out=unionPolygons([[square(0,0,10)],[[[20,20],[21,21],[20,20]],square(2,2,2).reverse()]]);
+  assert.equal(out.length,1);assert.equal(out[0].length,1);assert.equal(area(out),100);
+});

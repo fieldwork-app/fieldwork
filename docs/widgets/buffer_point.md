@@ -49,6 +49,12 @@ No worked example uses it today.
 100 overlapping circles of 150 m in central London. The kernel combines them to within 0.2% of the area a 5 m grid of
 points counts. 50 circles take 35 ms, from 90.
 
+**Fixed:** a buffer that leaves nothing gives no shape, where it gave a polygon with an empty ring. A line or area across
+180° is widened about its own middle, where it had been widened about the far side of the Earth.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
+
 ### 2026-12-11 · A line's or an area's buffer is on the ellipsoid (0.8.1)
 
 A line or an area is now widened on the WGS84 ellipsoid, as a point's circle already was. At 60° north the boundary was up to 0.36% off the distance asked; it is now within 0.05%.

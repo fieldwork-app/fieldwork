@@ -32,6 +32,8 @@ import {gridPoints} from '../build/point-grid.js';
 import {osmQuery} from '../build/street-network.js';
 import {calculateArea} from '../build/area-computation.js';
 import {distanceKm} from '../build/core.js';
+import {bufferGeometry} from '../build/geodesic-buffer.js';
+import {destination} from '../build/earth.js';
 
 /** Vincenty inverse on WGS84: the reference, accurate to a millimetre over these distances. */
 function geodesic([lon1,lat1],[lon2,lat2]){
@@ -88,6 +90,13 @@ const sites=[
      const points={type:'FeatureCollection',features:[{type:'Feature',id:'p',properties:{name:'p'},geometry:{type:'Point',coordinates:centre}}]};
      const value=bufferPoint(points,{id:'b',type:'buffer_point',x:0,y:0,params:{label:'b',pointId:'p',distanceM:500}},'audit').value;
      return ringOf(value.boundary).slice(0,-1).map(v=>[500,geodesic(centre,v)]);
+   }},
+  // A LINE'S BUFFER (earth-8, 2026-12-11; Gemini's review of PR #44): a line 1 m long, widened by 500 m, each vertex of the
+  // result measured back to the nearer end, which is within 1 m of the nearest point of the line.
+  {widget:'line or area buffer',where:'src/geodesic-buffer.ts#bufferGeometry',how:'azimuthal equidistant on WGS84, JSTS',
+   measure(centre){
+     const end=destination(centre,90,1),ring=ringOf(bufferGeometry({type:'LineString',coordinates:[centre,end]},500));
+     return ring.slice(0,-1).map(v=>[500,Math.min(geodesic(centre,v),geodesic(end,v))]);
    }},
   {widget:'area (circle)',where:'src/area-buffer.ts#circleAround',how:'geodesic circle, WGS84',
    measure(centre){
@@ -154,7 +163,7 @@ const sites=[
 
 /** Measuring a distance between two positions: the inverse conversion, angles into metres. */
 const measurers=[
-  {widget:'nearest, access, facilities, slr_site_assignment',where:'src/core.ts#distanceKm',
+  {widget:'measure_distance, deduplicate_records',where:'src/nearest-neighbour.ts#distanceKm',
    how:'geodesic, WGS84',
    measure(centre){
      // 1 km due north and due east of the centre, by geodesic construction, then measured back.
@@ -210,7 +219,7 @@ if(process.argv.includes('--json')){
   console.log('\nAnd the inverse: measuring a distance between two positions, angles into metres.\n');
   console.log(pad('widget',24)+pad('conversion',38)+places.map(p=>p.name.padStart(20)).join(''));
   for(const row of measured)
-    console.log(pad(row.widget.length>23?'nearest, access, +2':row.widget,24)+pad(row.how,38)
+    console.log(pad(row.widget.length>23?row.widget.slice(0,22)+'…':row.widget,24)+pad(row.how,38)
       +places.map(p=>{const v=row.perPlace[p.name];
         return (v===null?'refused'
           :Math.abs(v.high-v.low)<5e-6?(v.high*100).toFixed(3)+'%'

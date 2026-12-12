@@ -1,6 +1,6 @@
 # Combined area
 
-_Created 2026-10-22 · Updated 2026-12-05_
+_Created 2026-10-22 · Updated 2026-12-11_
 
 Takes areas and gives back one area, or takes polygons and gives back one polygons result. It
 combines whatever kind it is given, and hands back the same kind.
@@ -63,4 +63,7 @@ and `fw:ringCount` on the geometry — so a reader can see the parts were kept r
 ### 2026-12-11 · Parts combined in the kernel (0.2.1)
 
 **Changed:** the parts are combined in the kernel, all at once, by the union Buffer point uses.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
 

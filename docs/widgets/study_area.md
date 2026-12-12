@@ -167,6 +167,12 @@ London** workflows each use their own Soho extent, which is why three of them di
 **Changed:** which countries the area reaches, and its share in each, are found by intersection in the kernel, where
 polyclip-ts did it.
 
+**Fixed:** a buffer that leaves nothing gives no shape, where it gave a polygon with an empty ring. A line or area across
+180° is widened about its own middle, where it had been widened about the far side of the Earth.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
+
 ### 2026-12-11 · The candidate countries' margin is measured on the ellipsoid (0.17.2)
 
 The 10 km an area is widened by before countries are named as candidates is measured on the WGS84 ellipsoid rather than a sphere.

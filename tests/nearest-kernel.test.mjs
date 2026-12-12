@@ -42,3 +42,12 @@ test('deduplication compares and blocks the same pairs, at the same metres',()=>
     assert.equal(got.compared,ref.pairs.length,`trial ${trial}: pairs compared`);
   }
 });
+
+test('a candidate whose position is not a number is never the nearest', () => {
+  // Gemini's review of PR #44 (2026-12-11): a first candidate at [NaN, NaN] was returned, at NaN km, over a real one;
+  // the loop the kernel replaced did the same.
+  const found=nearestOf([0,0],[{id:'bad',p:[NaN,NaN]},{id:'good',p:[0.1,0.1]}],c=>c.p);
+  assert.equal(found.candidate.id,'good');
+  assert.ok(Number.isFinite(found.kilometres));
+  assert.equal(nearestOf([0,0],[{id:'bad',p:[NaN,0]}],c=>c.p),null);
+});

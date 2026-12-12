@@ -9,9 +9,10 @@
 //! outside its part; 4 two holes of a part share ground; 5 two parts share ground. -1 a ring with fewer than two
 //! vertices, which the host never sends.
 //!
-//! THE ONE MODULE THAT ALLOCATES. Its grids and sweeps are sized by the outline, so it uses `alloc`, through a bump
-//! allocator that `overlap_prepare` resets: everything this module allocated is dropped by the end of `overlap_run`, and
-//! no other module allocates (they keep their arrays in pages they grow themselves).
+//! ONE OF TWO MODULES THAT ALLOCATE. Its grids and sweeps are sized by the outline, so it uses `alloc`, through a bump
+//! allocator that `overlap_prepare` resets: everything this module allocated is dropped by the end of `overlap_run`. The
+//! other is `union.rs`, whose i_overlay allocates through the same allocator, reset at each run (gis-kernel-8,
+//! 2026-12-11). The rest keep their arrays in regions they grow themselves.
 
 extern crate alloc;
 use alloc::vec;

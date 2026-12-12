@@ -83,24 +83,29 @@ pub extern "C" fn nearest_run() -> u32 {
         return 0;
     }
     // Start from the candidate whose bound is least: usually the nearest, so most bounds fall past it at once.
-    let mut first = 0;
+    // A candidate whose bound is not a number (a coordinate that is not one) is never the nearest (Gemini's review of PR
+    // #44, 2026-12-11): it had been taken as the first, and nothing compares below NaN.
+    let mut first = usize::MAX;
     for i in 0..m {
         bounds[i] = lower_bound(lat, lon, c[2 * i + 1], c[2 * i]) / 1000.0;
-        if bounds[i] < bounds[first] {
+        if bounds[i].is_finite() && (first == usize::MAX || bounds[i] < bounds[first]) {
             first = i;
         }
+    }
+    if first == usize::MAX {
+        return 0;
     }
     let mut best = geodesic(lat, lon, c[2 * first + 1], c[2 * first]) / 1000.0;
     let mut index = first;
     let mut solved = 1;
     for i in 0..m {
         // A bound past the best so far cannot be nearer, nor equal; one equal to it can, and is solved.
-        if i == first || bounds[i] > best {
+        if i == first || !(bounds[i] <= best) {
             continue;
         }
         let km = geodesic(lat, lon, c[2 * i + 1], c[2 * i]) / 1000.0;
         solved += 1;
-        if km < best || (km == best && i < index) {
+        if km.is_finite() && (km < best || (km == best && i < index)) {
             best = km;
             index = i;
         }
@@ -157,7 +162,7 @@ pub extern "C" fn pairs_candidates(metres: f64) -> f64 {
     let mut near = 0.0;
     for i in 0..n {
         for j in i + 1..n {
-            if g[i] != g[j] && !(lower_bound(p[2 * i + 1], p[2 * i], p[2 * j + 1], p[2 * j]) > metres) {
+            if g[i] != g[j] && lower_bound(p[2 * i + 1], p[2 * i], p[2 * j + 1], p[2 * j]) <= metres {
                 near += 1.0;
             }
         }
@@ -173,7 +178,8 @@ pub extern "C" fn pairs_room(pairs: u32) -> u32 {
     // Growing moves the region; the points and groups are copied across.
     let old = region.base();
     let Some(base) = region.at_least((3 * n as u128 + 3 * pairs as u128) * 8) else { return 0 };
-    if base != old {
+    // Nothing to carry where the region was never had (Gemini's review of PR #44: a copy from address 0 is undefined).
+    if base != old && old != 0 && n > 0 {
         unsafe { core::ptr::copy_nonoverlapping(old as *const f64, base as *mut f64, 3 * n) };
     }
     unsafe { ROOM = pairs as usize };
@@ -190,12 +196,13 @@ pub extern "C" fn pairs_within(metres: f64) -> u32 {
     let mut k = 0;
     for i in 0..n {
         for j in i + 1..n {
-            if g[i] == g[j] || lower_bound(p[2 * i + 1], p[2 * i], p[2 * j + 1], p[2 * j]) > metres {
+            // Written as "not within", so a distance that is not a number is never a pair (Gemini's review of PR #44).
+            if g[i] == g[j] || !(lower_bound(p[2 * i + 1], p[2 * i], p[2 * j + 1], p[2 * j]) <= metres) {
                 continue;
             }
             // Metres as the TypeScript had them, through kilometres and back, so a pair on the line falls the same side.
             let d = geodesic(p[2 * i + 1], p[2 * i], p[2 * j + 1], p[2 * j]) / 1000.0 * 1000.0;
-            if d > metres || k == room {
+            if !(d <= metres) || k == room {
                 continue;
             }
             out[3 * k] = i as f64;
@@ -209,6 +216,21 @@ pub extern "C" fn pairs_within(metres: f64) -> u32 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_point_that_is_not_a_number_is_in_no_pair() {
+        // Gemini's review of PR #44 (2026-12-11): NaN > metres is false, so a NaN pair was written.
+        assert_eq!(pairs_prepare(2), 1);
+        unsafe {
+            let p = core::slice::from_raw_parts_mut(pairs_ptr(0) as *mut f64, 4);
+            p.copy_from_slice(&[f64::NAN, f64::NAN, 0.0, 0.0]);
+            let g = core::slice::from_raw_parts_mut(pairs_ptr(1) as *mut f64, 2);
+            g.copy_from_slice(&[0.0, 1.0]);
+        }
+        assert_eq!(pairs_candidates(100.0), 0.0);
+        assert_eq!(pairs_room(1), 1);
+        assert_eq!(pairs_within(100.0), 0);
+    }
+
     use super::*;
 
     #[test]

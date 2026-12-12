@@ -179,6 +179,12 @@ the border.
 **Changed:** an area's overlapping parts are unioned in the kernel, where polyclip-ts did it, before the streets inside
 it are kept.
 
+**Fixed:** a buffer that leaves nothing gives no shape, where it gave a polygon with an empty ring. A line or area across
+180° is widened about its own middle, where it had been widened about the far side of the Earth.
+
+**Fixed:** a polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; a hole
+whose outer ring is too small to be one is dropped with it.
+
 ### 2026-12-11 · The extract's margin is measured on the ellipsoid (0.18.2)
 
 The margin a study area is widened by before streets are read from an extract is measured on the WGS84 ellipsoid rather than a sphere.

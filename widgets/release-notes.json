@@ -112,6 +112,14 @@
     {
      "kind": "fixed",
      "description": "Overlapping areas are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time. polyclip-ts failed with \"Unable to complete output ring\" on 100 overlapping circles of 150 m in central London; the kernel combines them to the area a 5 m grid counts, within 0.2%. 50 circles in 35 ms, from 90."
+    },
+    {
+     "kind": "fixed",
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -191,6 +199,10 @@
     {
      "kind": "changed",
      "description": "Each polygon is met with the boundary in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -400,6 +412,14 @@
     {
      "kind": "changed",
      "description": "The buffered streets are unioned in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time: the Snow example’s four bands in 454 ms, from 3,400, the same four areas to 0.1 m². Fill interior gaps unions the same way."
+    },
+    {
+     "kind": "fixed",
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -482,6 +502,10 @@
     {
      "kind": "changed",
      "description": "The nearest candidate is found in the kernel, the geodesic solved only where a lower bound cannot rule a candidate out: 5,000 points against 2,000 candidates in 660 ms, from 8,542. The same candidate and distance, ties to the first."
+    },
+    {
+     "kind": "fixed",
+     "description": "A candidate whose position is not a number is never the nearest; it had been, at NaN km, when it came first."
     }
    ],
    "breaking": false,
@@ -507,6 +531,14 @@
     {
      "kind": "changed",
      "description": "An area’s overlapping parts are unioned in the kernel (i_overlay 9.3.0), where polyclip-ts did it, before the streets inside it are kept."
+    },
+    {
+     "kind": "fixed",
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -601,6 +633,10 @@
     {
      "kind": "changed",
      "description": "Merged features are unioned, and features cut to a box, in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -816,6 +852,14 @@
     {
      "kind": "changed",
      "description": "Which countries the area reaches, and its share in each, are found by intersection in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
+    },
+    {
+     "kind": "fixed",
+     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,
@@ -828,6 +872,10 @@
     {
      "kind": "changed",
      "description": "The parts are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time, the union Buffer point uses."
+    },
+    {
+     "kind": "fixed",
+     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
     }
    ],
    "breaking": false,

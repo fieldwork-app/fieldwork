@@ -69,6 +69,10 @@
   {
    "kind": "changed",
    "description": "The nearest candidate is found in the kernel, the geodesic solved only where a lower bound cannot rule a candidate out: 5,000 points against 2,000 candidates in 660 ms, from 8,542. The same candidate and distance, ties to the first."
+  },
+  {
+   "kind": "fixed",
+   "description": "A candidate whose position is not a number is never the nearest; it had been, at NaN km, when it came first."
   }
  ],
  "evidence": {

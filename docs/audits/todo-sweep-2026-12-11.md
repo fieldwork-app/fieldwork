@@ -279,7 +279,7 @@ None of these items also appear in docs/todo-history.md. The genomic example (20
 | 1553 | Node types that only declare values (`alert`, `slr_extract_import`) | done | Both retired in classification.json. The mechanised check is validate-standardization.mjs. | — |
 | 1578 | Pack gone; nothing checks that a "standard" widget is domain-agnostic | partly | The example-specific ratchet exists (validate-standardization.mjs). All 3 sea-level widgets retired; domainCount 0. `classifyWidgets` still classifies by namespace only (validate-widgets.mjs:355). | Check whether that classification needs more than the ratchet |
 | 1627 | The composite fork (narrow vs all 19) | unclear | Exp 64's amendment of 2026-10-12 (64:51, 89) kept composites as micro-workflows. `micro_workflow` is now retired, and memory says micro-workflows are not pursued. | No current decision recorded |
-| 1637 | 3 · Computing widgets with no lab check | partly | check-coverage.json (2026-12-10): 38 covered, 10 awaiting, 13 none, 1 blocked | 10 awaiting |
+| 1637 | 3 · Computing widgets with no lab check | partly | check-coverage.json (2026-12-10): 38 covered, 10 awaiting, 13 none, 1 blocked (37 covered once 0.227 retired Reachable corridor and Travel time band) | 10 awaiting |
 | 1663 | 4 · There is no user manual | partly | Per-widget manual pages exist (docs/widgets/*.md, manual-pages.json). | Wording is stale |
 | 1668 | …micro-workflow decomposition exercise | declined | `micro_workflow` retired (classification.json:180). Memory: micro-workflows not pursued. | — |
 | 1674 | …what a widget does, with a route to Dive Deeper | mostly done | The manual pages are this. Dive Deeper is deferred (memory). | — |

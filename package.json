@@ -93,6 +93,7 @@
     "@turf/area": "7.3.5",
     "@turf/boolean-point-in-polygon": "7.3.5",
     "@turf/buffer": "7.5.1",
+    "@turf/jsts": "2.7.2",
     "@xyflow/react": "^12.12.0",
     "@zip.js/zip.js": "2.23.0",
     "cytoscape": "3.35.0",
@@ -104,7 +105,6 @@
     "leaflet": "^1.9.4",
     "maplibre-gl": "^6.14.0",
     "pmtiles": "^4.5.0",
-    "polyclip-ts": "0.16.8",
     "proj4": "2.19.10",
     "qrcode-generator": "2.0.4",
     "react": "^19.3.1",
@@ -129,6 +129,7 @@
     "esbuild": "^0.28.2",
     "geotiff": "3.0.5",
     "n3": "2.13.8",
+    "polyclip-ts": "0.16.8",
     "rdf-validate-shacl": "0.6.5",
     "typescript": "7.0.2"
   }

@@ -78,6 +78,10 @@
   {
    "kind": "changed",
    "description": "The parts are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time, the union Buffer point uses."
+  },
+  {
+   "kind": "fixed",
+   "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
   }
  ],
  "evidence": {

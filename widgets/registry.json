@@ -365,7 +365,7 @@
     {
      "version": "0.8.2",
      "path": "widgets/releases/buffer_point/0.8.2.json",
-     "sha256": "78eb943272865a57fd7865bc23ce64d6827ce29277bcf45a5fceecf24f195c34"
+     "sha256": "1f601e4545ceabac4f11c937f442ce3145040e0abd8331b9ec109d42f15ed2bf"
     }
    ]
   },
@@ -820,7 +820,7 @@
     {
      "version": "0.7.1",
      "path": "widgets/releases/clip_polygons/0.7.1.json",
-     "sha256": "f86085693f523d64af17ce4ee2f7650a88d7a0b41d88095e07879d1befb260b1"
+     "sha256": "a927e407d54c2f8c05095d2fe70e8f9098ac51b80f48acebb0f9470fd54ff7db"
     }
    ]
   },
@@ -1461,7 +1461,7 @@
     {
      "version": "0.10.2",
      "path": "widgets/releases/isochrone/0.10.2.json",
-     "sha256": "19af7a0b447dcbc787d05ba49ba012368705bd6b15953e8932664410f8bd6c3e"
+     "sha256": "644687166072301b6e1ae5684f2aa709d057319fbfe3639d0a8f63592b925637"
     }
    ]
   },
@@ -2253,7 +2253,7 @@
     {
      "version": "0.12.2",
      "path": "widgets/releases/measure_distance/0.12.2.json",
-     "sha256": "57fed4813bfc60e088374329482092602dcc491a63f70857f04a4bdd9d2361f8"
+     "sha256": "c6df6c373b8b6584603f57d6921949f3e3da82b2d62d76717f1e6541855c072f"
     }
    ],
    "previousNodeTypes": [
@@ -2395,7 +2395,7 @@
     {
      "version": "0.18.3",
      "path": "widgets/releases/network_input/0.18.3.json",
-     "sha256": "5865beb51be16af4d2efedd624fcd744e532d267b683e9af56a13f96681aab7a"
+     "sha256": "c494c30d60e60edc6617894a139e87380b1930efe62a34ddaf3e3ff6751a81e4"
     }
    ]
   },
@@ -2708,7 +2708,7 @@
     {
      "version": "0.9.1",
      "path": "widgets/releases/polygon_input/0.9.1.json",
-     "sha256": "70b70affe81ec2f019d0932eceb300fb87eb3bff85c1c3795576f5f043a064b6"
+     "sha256": "04fac2f961a309a91e5fc7c3aa7452d1137213a794ded7f467980187d8d540eb"
     }
    ]
   },
@@ -3745,7 +3745,7 @@
     {
      "version": "0.17.3",
      "path": "widgets/releases/study_area/0.17.3.json",
-     "sha256": "3bc9b57a52ec7e13ab9e2bd721f963d96ed788e0c407b4dcb98482c2ed224f91"
+     "sha256": "d7d6d6d53906846b828d64b9d49a22d81f60a845b6d8cceef2ee794a7608fd89"
     }
    ],
    "previousNodeTypes": [
@@ -3770,7 +3770,7 @@
     {
      "version": "0.2.1",
      "path": "widgets/releases/summarize_combined_area/0.2.1.json",
-     "sha256": "be69ce8a9ea20b7035637e96596ecd3f52562e2a799adb89b6a883687c4ea04b"
+     "sha256": "b5ce28004b0737525e482bcb6c2b1db4ce4810837b6a660aae106da7a24348ba"
     }
    ]
   },

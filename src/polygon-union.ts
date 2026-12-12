@@ -16,7 +16,11 @@ export type PolygonRings=Position[][];
 function write(first:readonly PolygonRings[],second:readonly PolygonRings[]):boolean{
   const k=kernelHere();
   let rings=0,points=0;
-  for(const polygon of [...first,...second])for(const ring of polygon){rings++;points+=ring.length;}
+  for(const polygon of [...first,...second])for(const ring of polygon){rings++;points+=ring.length;
+    // A COORDINATE THAT IS NOT A NUMBER is refused here, by name: in the kernel it stopped the union with a trap
+    // (Gemini's review of PR #44, 2026-12-11).
+    for(const p of ring)if(!Number.isFinite(p[0])||!Number.isFinite(p[1]))
+      throw new Error(`A polygon has a coordinate that is not a number (${p[0]}, ${p[1]}), so it cannot be combined or clipped.`);}
   if(!rings)return false;
   if(!k.union_prepare(rings,points))throw new Error(`${points.toLocaleString('en')} points are more than the kernel's memory holds for a union.`);
   const counts=new Uint32Array(k.memory.buffer,k.union_ptr(0),rings),kinds=new Uint32Array(k.memory.buffer,k.union_ptr(1),rings);
