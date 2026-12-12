@@ -239,6 +239,30 @@ reversed leg ending away from its pin, and the Notes tab with seven chapters, no
 in the note editor. The unit suite, 3,084 passed. 24 browser files on notes, drafts, outlines and Map's Configure…,
 Chromium: 70 passed, 1 skipped.
 
+## Explore shows how it was built, 2026-12-12
+
+The practitioner, on the DRC example's story map: *"we should also add to the Explore part, the under the hood process
+for creating the routes that the two cases demonstrates on the surface - for example how we assembled the workflow, like
+a build play back, how we use street networks from Overture Maps, how we compute travel time, etc. Which would also tell
+the user a bit about fieldwork too"*, and *"The story map Explore could include screen shots, embedded in authored notes
+(you draft). Pretend you have a user clueless about fieldwork, and you are given this opportunity for the user to have a
+AHA moment."* This supersedes "Nothing to write" for Explore in the table above, which stands as decided on 2026-12-10.
+
+**Built:** a story keeps `explore`, the authored notes Explore shows in order and the workflow whose build it plays back.
+Each note is shown as the Notes board shows it, its picture with alt text and caption (experiment 196). Where the story
+can be written, Explore offers the authored notes that are not a chapter's, Move up, Move down, Take out of Explore, and
+the workflow to play back; **Play back how "…" was built** closes the story map, opens that workflow and starts its
+playback. tests/a-story-maps-explore-shows-how-it-was-built.browser.mjs, Chromium.
+
+**Found the same day, not fixed:**
+- The routes workflow reads its roads from Geofabrik's OpenStreetMap extract of Uganda (2026-12-05), not from Overture;
+  Overture is read only by the two workflows that compare street sources for Bunia and Goma. And it measures distance
+  along the roads, not travel time: its own closing note says *"how long each journey took is not"* measured.
+- The build playback is experiment 112's: it places steps in the order the reveal rule allows, not as they were wired,
+  reaches 18 of the routes workflow's 22 steps, says what each step "reveals" in the palette, and its first steps sit
+  under its own bar. A newcomer learns how the workflow was built from the manual's playback, which narrates each step
+  in the manual's words; the street-networks example has no manual.
+
 ## What this does not establish
 
 - Which word readers understand best. No source tested it.

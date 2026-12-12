@@ -34,7 +34,11 @@ export interface StoryMark {
  *  `reversed` names the legs, by their order value, played from their last point to their first (experiment 253: the
  *  practitioner found the direction fixed and unseen). */
 export interface StoryJourney {order:string; mode:string; icons:Record<string,StoryIcon>; reversed?:string[]}
-export interface Story {marks:StoryMark[]; journey?:StoryJourney}
+/** EXPLORE'S OWN NOTES (the practitioner, 2026-12-12: the Explore part to show *"the under the hood process for
+ *  creating the routes ... how we assembled the workflow, like a build play back"*): authored notes, by id, in the order
+ *  shown, and the workflow whose build Explore plays back. */
+export interface StoryExplore {notes:string[]; workflow?:string}
+export interface Story {marks:StoryMark[]; journey?:StoryJourney; explore?:StoryExplore}
 
 const ISO_DAY=/^\d{4}-\d{2}-\d{2}$/;
 /** A DAY THE CALENDAR HAS: 2026-02-30 parses, as 2 March, and is not one (PR #42's review). */
@@ -68,8 +72,12 @@ export function readStory(raw:unknown,workflows:readonly string[]):Story|undefin
       .filter((e):e is [string,StoryIcon]=>(STORY_ICONS as readonly unknown[]).includes(e[1]))),
       ...(()=>{const r=Array.isArray(j.reversed)?[...new Set((j.reversed as unknown[]).filter((v):v is string=>typeof v==='string'&&!!v))]:[];
         return r.length?{reversed:r}:{};})()}:undefined;
-  if(!marks.length&&!journey)return undefined;
-  return {marks,...(journey?{journey}:{})};
+  const x=raw.explore;
+  const exploreNotes=isRecord(x)&&Array.isArray(x.notes)?[...new Set((x.notes as unknown[]).filter((n):n is string=>typeof n==='string'&&!!n))]:[];
+  const exploreWorkflow=isRecord(x)&&typeof x.workflow==='string'&&workflows.includes(x.workflow)?x.workflow:undefined;
+  const explore:StoryExplore|undefined=exploreNotes.length||exploreWorkflow?{notes:exploreNotes,...(exploreWorkflow?{workflow:exploreWorkflow}:{})}:undefined;
+  if(!marks.length&&!journey&&!explore)return undefined;
+  return {marks,...(journey?{journey}:{}),...(explore?{explore}:{})};
 }
 
 /** WHERE A NEW MARK GOES: after the marks built before it ([202]: the build order), the project's workflows in their
@@ -80,6 +88,13 @@ export function insertInBuildOrder(marks:readonly StoryMark[],mark:StoryMark,ran
   let at=0;
   marks.forEach((m,i)=>{if(rank(m)<=mine)at=i+1;});
   return [...marks.slice(0,at),mark,...marks.slice(at)];
+}
+/** An id moved up (-1) or down (+1) in a list; at either end nothing moves. */
+export function moveId(ids:readonly string[],id:string,by:-1|1):string[]{
+  const at=ids.indexOf(id),to=at+by;
+  if(at<0||to<0||to>=ids.length)return [...ids];
+  const out=[...ids];[out[at],out[to]]=[out[to]!,out[at]!];
+  return out;
 }
 /** Moving a section up (-1) or down (+1); at either end nothing moves. */
 export function moveMark(marks:readonly StoryMark[],id:string,by:-1|1):StoryMark[]{

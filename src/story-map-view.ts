@@ -56,7 +56,15 @@ export interface StoryInput {
   journey?:StoryJourney;
   esc:Escape;
   /** Absent for a project this device cannot write to: a shipped example is shown, not changed. */
-  write?:{move:(id:string,by:-1|1)=>void; useView:(id:string,view:{lat:number;lng:number;zoom:number})=>void};
+  write?:{move:(id:string,by:-1|1)=>void; useView:(id:string,view:{lat:number;lng:number;zoom:number})=>void;
+    /** Explore's notes: one added, moved, or taken out; and the workflow whose build it plays back. */
+    explore?:{add:(note:string)=>void; move:(note:string,by:-1|1)=>void; remove:(note:string)=>void; playback:(workflow:string)=>void}};
+  /** EXPLORE, BEYOND THE MAP (2026-12-12): authored notes, each as a note is shown with its image, how the story's workflow
+   *  was built, played back, and, where it can be written, the notes and workflows to choose from. */
+  explore?:{notes:{id:string;html:string;figure?:string}[]; playback?:{workflow:string;label:string};
+    offer?:{id:string;label:string}[]; workflows?:{key:string;label:string}[]};
+  /** Plays back the build of a workflow, on its canvas. */
+  play?:(workflow:string)=>void;
   /** Saves a file the person names; absent, nothing is offered to save. */
   save?:(name:string,json:unknown)=>void;
   /** The works cited, as the publication lists them; absent or empty, no Works cited part. */
@@ -97,6 +105,26 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     +`<button type="button" class="text-button" data-story-move="-1"${i===0?' disabled':''}>Move up</button>`
     +`<button type="button" class="text-button" data-story-move="1"${i===sections.length-1?' disabled':''}>Move down</button>`
     +`<button type="button" class="button small" data-story-view aria-pressed="${!!s.mark.view}">Use this view</button></div>`:'';
+  /** EXPLORE'S NOTES, each with its picture; the build played back; and, where the story can be written, its choices. */
+  const exploreMore=()=>{
+    const x=input.explore,w=input.write?.explore;if(!x)return '';
+    const notes=x.notes.map((n,i)=>`<div class="story-explore-note" data-story-explore-note="${esc(n.id)}">`
+      +`<div class="story-text">${n.html}</div>`+(n.figure??'')
+      +(w?`<div class="story-tools" role="group" aria-label="Arrange this note">`
+        +`<button type="button" class="text-button" data-story-explore-move="-1"${i===0?' disabled':''}>Move up</button>`
+        +`<button type="button" class="text-button" data-story-explore-move="1"${i===x.notes.length-1?' disabled':''}>Move down</button>`
+        +`<button type="button" class="text-button" data-story-explore-remove>Take out of Explore</button></div>`:'')
+      +`</div>`).join('');
+    const play=x.playback&&input.play?`<p><button type="button" class="button" data-story-play="${esc(x.playback.workflow)}">`
+      +`Play back how “${esc(x.playback.label)}” was built</button></p>`:'';
+    const add=w&&x.offer?.length?`<div class="field"><label class="field-label" for="story-explore-add">Add a note to Explore</label>`
+      +`<select id="story-explore-add" data-story-explore-add><option value="">Choose a note…</option>`
+      +x.offer.map(o=>`<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('')+`</select></div>`:'';
+    const which=w&&x.workflows?.length?`<div class="field"><label class="field-label" for="story-explore-workflow">Play back the build of</label>`
+      +`<select id="story-explore-workflow" data-story-explore-workflow><option value="">No workflow</option>`
+      +x.workflows.map(o=>`<option value="${esc(o.key)}"${o.key===x.playback?.workflow?' selected':''}>${esc(o.label)}</option>`).join('')+`</select></div>`:'';
+    return notes+play+add+which;
+  };
   /** A WRITTEN PART: its text, or, where it can be written, an invitation to; elsewhere nothing. The draft's own editor
    *  answers Write, so a part is written here as a publication's is. */
   const written=(key:string)=>input.parts[key]?.trim()??'';
@@ -133,7 +161,8 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     +part(conclusion[0],conclusion[1],'conclusion')
     // EXPLORE, the martini glass's open end (Segel and Heer 2010): every leg drawn, the map left to the reader.
     +(sections.length?`<section class="story-part" data-story-stop="explore" data-story-part="explore" tabindex="0" aria-labelledby="story-p-explore">`
-      +`<h2 id="story-p-explore">Explore</h2><p class="story-text">Every chapter’s journey is on the map. Zoom and move it to look round.</p></section>`:'')
+      +`<h2 id="story-p-explore">Explore</h2><p class="story-text">Every chapter’s journey is on the map. Zoom and move it to look round.</p>`
+      +exploreMore()+`</section>`:'')
     +part(about[0],about[1],'about')+part(credits[0],credits[1],'credits')
     // WORKS CITED, as the publication lists them (PR #42's review: the outline declared it and nothing drew it, so a
     // chapter's [1] pointed at nothing). Assembled from what is cited, so never written here.
@@ -271,6 +300,12 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     if(seen.length)activate(stopEls[Math.min(...seen)]!.dataset.storyStop!);
   },{root:narrative,rootMargin:'-45% 0px -45% 0px'}):undefined;
   for(const el of stopEls)observer?.observe(el);
+  // EXPLORE'S CHOICES, on the narrative, which is drawn anew with each mount.
+  narrative.addEventListener('change',event=>{
+    const el=event.target as HTMLSelectElement,explore=input.write?.explore;if(!explore)return;
+    if(el.matches('[data-story-explore-add]')&&el.value){explore.add(el.value);return;}
+    if(el.matches('[data-story-explore-workflow]'))explore.playback(el.value);
+  });
   host.addEventListener('focusin',event=>{const el=(event.target as HTMLElement).closest<HTMLElement>('[data-story-stop]');
     if(el)activate(el.dataset.storyStop!);});
   host.addEventListener('click',event=>{
@@ -284,6 +319,13 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
       if(!paused)wake();return;}
     const saving=target.closest<HTMLElement>('[data-story-save]')?.dataset.storySave;
     if(saving==='storymapjs'||saving==='timelinejs'){offerSave(saving);return;}
+    const play=target.closest<HTMLElement>('[data-story-play]')?.dataset.storyPlay;
+    if(play&&input.play){input.play(play);return;}
+    const exploreNote=target.closest<HTMLElement>('[data-story-explore-note]')?.dataset.storyExploreNote,explore=input.write?.explore;
+    if(exploreNote&&explore){
+      const by=target.closest<HTMLElement>('[data-story-explore-move]')?.dataset.storyExploreMove;
+      if(by){explore.move(exploreNote,Number(by) as -1|1);return;}
+      if(target.closest('[data-story-explore-remove]')){explore.remove(exploreNote);return;}}
     const id=target.closest<HTMLElement>('[data-story-section]')?.dataset.storySection;
     const move=target.closest<HTMLElement>('[data-story-move]')?.dataset.storyMove;
     if(id&&move&&input.write){input.write.move(id,Number(move) as -1|1);return;}
