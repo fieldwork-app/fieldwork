@@ -36,7 +36,11 @@ function referenceMeasures(network){
   for(const s of streets.values()){length+=s.lengthM;const r=find(s.a);partLength.set(r,(partLength.get(r)??0)+s.lengthM);}
   let junctions3=0,deadEnds=0;const roots=new Set();
   for(let i=0;i<n;i++){if(count[i]>=3)junctions3++;else if(count[i]===1)deadEnds++;if(count[i])roots.add(find(i));}
-  const largest=Math.max(0,...partLength.values());
+  // THE LARGEST PART IS THE ONE WITH THE MOST JUNCTIONS, the first listed of two as large, and its length that part's (the
+  // practitioner, 2026-12-11). Before, the longest part's length was taken, which could be another part's.
+  const size=new Map();for(let i=0;i<n;i++){const r=find(i);size.set(r,(size.get(r)??0)+1);}
+  let most=0,root=-1;for(let i=0;i<n;i++){const s=size.get(find(i));if(s>most){most=s;root=find(i);}}
+  const largest=partLength.get(root)??0;
   return {streets:streets.size,streetLengthKm:length/1000,junctions3,deadEnds,parts:roots.size,largestPartShare:length>0?largest/length:0};
 }
 // SplitMix-like, so a failure can be run again from its seed.

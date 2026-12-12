@@ -232,7 +232,12 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   // VALUES EDITED BY HAND, on a copy (experiment 214).
   const tableLog=p.edits??[],editedTable=applyTableEdits(unedited,editsAt(tableLog)),table=editedTable.table;
   if(!table.rows.length&&p.remote)throw new Error(`This table is fetched from ${p.remote.url} and its rows are not kept `
-    +'in the project. Select the node and choose Fetch the table.');
+    +'in the project. Select the step and choose Fetch the table.');
+  // A TABLE WHOSE ROWS ARE NOT KEPT, only where it was read from (2026-12-11): a worked example whose source's terms allow
+  // no copy keeps the settings and the file's name, and the run says which file to choose again.
+  const keptFrom=!p.convertOnRun&&!p.remote&&p.data?.source?.filename;
+  if(!table.rows.length&&keptFrom)throw new Error(`This table's rows are not kept in the project, only where they were read `
+    +`from: ${keptFrom}. Choose ${keptFrom.includes(', ')?'those files':'that file'} again in Configure…`);
   if(!table.rows.length)throw new Error(p.convertOnRun
     ?'This step converts its source table on each run, and that source is empty.'
     :'Import a table before running.');

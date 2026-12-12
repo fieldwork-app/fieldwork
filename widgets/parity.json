@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "6740cd92ae9e6150bfa541cedf2bfc3d21fde99e",
+    "commit": "3ccf026e334871c898b8a4d1a45d6e0ac4b9bee3",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1181,20 +1181,20 @@
     },
     {
       "widget": "urn:fieldwork:widget:spatial_autocorrelation",
-      "coversRelease": "0.1.1",
+      "coversRelease": "0.4.0",
       "check": "63-spatial-autocorrelation",
       "result": "content/results/check-63-spatial-autocorrelation.json",
-      "sha256": "b19a8f6a05948061b1eeadfe968e789ce7348790e0d9a7896f80be3be795f478",
+      "sha256": "14b768e07d3944f592ff87ca3e138682a55d1bd7a5b37e9c8df73b02bbf0b932",
       "external": [
         "esda 2.10.0",
         "libpysal 4.15.1",
         "geopandas 1.2.0"
       ],
-      "criterion": "the same areas left out, islands and neighbour lists, exactly; I, E[I] and each local I within 1e-12 relative; each quadrant exactly; each p within 4 sqrt(p(1-p)/999) + 0.002 of the exact p, a tie counted in either tail, where at most 200,000 draws or orderings, else esda with 99,999 permutations",
+      "criterion": "the same areas left out, islands and neighbour lists, exactly; I, E[I], V[I] and each local I within 1e-12 relative; z by formula within 1e-11; the layer's p by formula within 2e-07 relative of esda's p_rand; each quadrant exactly; each shuffled p within 4 sqrt(p(1-p)/999) + 0.002 of the exact p, a tie counted in either tail, where at most 200,000 draws or orderings, else esda with 99,999 permutations",
       "outcome": "agrees",
-      "measured": "five made-up layers, 388 figures: a 4 by 4 grid and an island by value; the same grid by rate; an area in two parts, one with no value; a 6 by 6 grid in a fixed shuffled order; two islands",
-      "ranAt": "2026-12-09T12:42:27.141228+00:00",
-      "note": "Agreement with PySAL on made-up squares, not a proof the method is right. p-values agree within what 999 shuffles allow, not exactly, since the random streams differ. A real boundary file, whose areas may not share vertices, is not tested. Two Fieldwork defects were found and fixed while the check was written (ties on either tail; every area tested).",
+      "measured": "five made-up layers, 403 figures: a 4 by 4 grid and an island by value; the same grid by rate; an area in two parts, one with no value; a 6 by 6 grid in a fixed shuffled order; two islands",
+      "ranAt": "2026-12-11T18:59:45.960747+00:00",
+      "note": "Agreement with PySAL on made-up squares, not a proof the method is right. p-values agree within what 999 shuffles allow, not exactly, since the random streams differ. A real boundary file, whose areas may not share vertices, is not tested. Two Fieldwork defects were found and fixed while the check was written (ties on either tail; every area tested). Run again on 2026-12-11 against Spatial autocorrelation 0.4.0, which adds V[I], z and p by formula under randomization (the ArcGIS convention): they agree with esda's. The normal curve's fit to a small layer is not established; four of the five layers have fewer than 30 areas.",
       "notebook": "63-spatial-autocorrelation-vs-pysal.ipynb"
     },
     {
@@ -1248,6 +1248,22 @@
       "ranAt": "2026-12-09T21:43:16.356668+00:00",
       "note": "The tracing only, before lines are smoothed or simplified. scikit-image fixes its saddle rule for a whole grid, so each saddle square is traced alone with the rule its mean asks for. A level a cell's value equals is reported, not held: scikit-image counts a corner above only when greater. Not checked against GDAL's gdal_contour.",
       "notebook": "66-contour-lines-vs-scikit-image.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:query_tables",
+      "coversRelease": "0.1.0",
+      "check": "67-query-tables-duckdb",
+      "result": "content/results/check-67-query-tables-duckdb.json",
+      "sha256": "f8ba944abb85dea2bf7d83b38a4f4da47a1aa04d2827e0c0d3f3e489964ef2a5",
+      "external": [
+        "duckdb 2.0.1"
+      ],
+      "criterion": "the same columns and columns of numbers; the same rows in the same order; each key the same text; each number within 1e-12 relative (1e-12 absolute near 0); NULL for NULL. Queries whose meaning differs between the engines are recorded, not counted",
+      "outcome": "agrees",
+      "measured": "eight portable queries on four made-up tables, 32 figures: a filter, totals with HAVING, a join into a rate, a left join, a running total and a window mean, missing values last, a self-join, a least-squares slope; four dialect queries all differ (a count over a count, NULL order, LIKE and case, REAL's width)",
+      "ranAt": "2026-12-11T19:33:57.223751+00:00",
+      "note": "Agreement with DuckDB on these queries, not a proof a query is right for its question. Fieldwork declares every column of numbers REAL, so a column divided by a column gives a fraction in both engines; a count over a count still divides as whole numbers in SQLite. Real tables, larger ones, and SQL beyond these twelve queries are not tested. Planted faults each diverge: a value moved by 1e-9, the rows reversed, a column typed wrongly.",
+      "notebook": "67-query-tables-vs-duckdb.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

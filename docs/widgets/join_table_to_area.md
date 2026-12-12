@@ -1,6 +1,6 @@
 # Join a table to the study area
 
-_Created 2026-10-25 · Updated 2026-12-09_
+_Created 2026-10-25 · Updated 2026-12-11_
 
 **A join.** It takes a table of values and a study area whose parts are named, matches each row to
 the part it names, and hands on polygons that carry the value. A map downstream can then shade
@@ -65,7 +65,7 @@ guessing.
 
 If your files differ by more than punctuation, this widget is the wrong tool and will tell you
 which rows it could not place. Fix the names at the source, where the correction is a fact about
-the data rather than a setting on a node.
+the data rather than a setting on a step.
 
 ## Reading what you get
 

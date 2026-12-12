@@ -14,6 +14,7 @@
  *
  *  WHAT IT IS NOT. Clustered is not caused; a high-among-high area is not an outbreak; each area's label is one of many
  *  tests, and at 0.05 about one area in twenty is labelled by chance alone. The sentence says how many were tested. */
+import {normalUpper} from './normal-tail.js';
 import {kernel} from './kernel.js';
 import type {Receipt} from './results.js';
 import type {Polygons} from './catchments.js';
@@ -44,7 +45,9 @@ export interface AutocorrelationResult {options:AutocorrelationOptions;
   islands:string[];
   /** Areas left out, each with why. Never refused, always said. */
   excluded:{name:string;why:string}[];
-  global:{i:number;expected:number;p:number;meanShuffled:number;sdShuffled:number;z:number};
+  /** The layer's figures. z and p by formula under randomization, p two-tailed, as ArcGIS states them (NaN below four
+   *  areas); the shuffles' p one-sided as esda counts it, and their z (NaN with no shuffles). */
+  global:{i:number;expected:number;variance:number;z:number;p:number;pShuffled:number;meanShuffled:number;sdShuffled:number;zShuffled:number};
   local:AreaFigures[];
   /** How many areas fell in each label. */
   counts:Record<string,number>}
@@ -136,12 +139,13 @@ export function spatialAutocorrelation(layer:Polygons,options:AutocorrelationOpt
     :`The kernel refused the neighbours it was given (code ${code}).`);
   f=mem();
   const out=at(4),g=(k:number)=>f[out+k]!;
-  const local:AreaFigures[]=kept.map((a,i)=>{const base=out+6+4*i,p=f[base+2]!,q=f[base+1]! as 1|2|3|4;
+  const local:AreaFigures[]=kept.map((a,i)=>{const base=out+8+4*i,p=f[base+2]!,q=f[base+1]! as 1|2|3|4;
     return {id:a.id,name:a.name,localI:f[base]!,p,quadrant:q,
       cluster:options.shuffles>0&&p<SIGNIFICANCE?CLUSTER_WORDS[q]:NOT_DISTINGUISHABLE};});
   const counts:Record<string,number>={};for(const a of local)counts[a.cluster]=(counts[a.cluster]??0)+1;
   return {options,areas:n,links,islands:islands.map(i=>kept[i]!.name),excluded,
-    global:{i:g(0),expected:g(1),p:g(2),meanShuffled:g(3),sdShuffled:g(4),z:g(5)},local,counts};
+    global:{i:g(0),expected:g(1),variance:g(6),z:g(7),p:Number.isFinite(g(7))?2*normalUpper(Math.abs(g(7))):NaN,
+      pShuffled:g(2),meanShuffled:g(3),sdShuffled:g(4),zShuffled:g(5)},local,counts};
 }
 
 /** The layer handed on: every part as it came, each carrying its area's local I, p-value and label as columns, and the
@@ -156,19 +160,26 @@ export function autocorrelationLayer(layer:Polygons,result:AutocorrelationResult
   });
   const {valueColumn:_vc,valueName:_vn,valueUnit:_vu,frames:_fr,...kept}=layer as Polygons&Record<string,unknown>;
   return {...kept,features:features as unknown as Polygons['features'],layerName:label,categoryColours:CLUSTER_COLOURS,
-    moran:{i:result.global.i,expected:result.global.expected,z:result.global.z,p:result.global.p,shuffles:result.options.shuffles},
+    moran:{i:result.global.i,expected:result.global.expected,z:result.global.z,p:result.global.p,pShuffled:result.global.pShuffled,shuffles:result.options.shuffles},
     method:autocorrelationSentence(result),notes:[...(layer.notes??[]),autocorrelationSentence(result)]} as Polygons;
 }
 
 const fixed=(x:number,d=3)=>Number.isFinite(x)?x.toFixed(d):'not computed';
-const pWords=(p:number,shuffles:number)=>!Number.isFinite(p)?'not tested (no shuffles)':p<=1/(shuffles+1)+1e-12?`p ≤ ${fixed(1/(shuffles+1),3)} (none of ${shuffles} shuffles as extreme)`:`p = ${fixed(p,3)}`;
+/** The shuffles' p: at its floor, said as at most 1 / (shuffles + 1). */
+export const shuffledPWords=(p:number,shuffles:number)=>!(shuffles>0)||!Number.isFinite(p)?'no shuffles'
+  :p<=1/(shuffles+1)+1e-12?`p ≤ ${fixed(1/(shuffles+1),3)} from ${shuffles} shuffles, none as extreme`:`p = ${fixed(p,3)} from ${shuffles} shuffles`;
+/** The layer's z and p, as ArcGIS states them, then the shuffles' p beside them (the practitioner, 2026-12-11). */
+export const layerPWords=(g:AutocorrelationResult['global'],shuffles:number)=>
+  (Number.isFinite(g.z)?`z = ${fixed(g.z,2)}, p = ${fixed(g.p,3)} (two-tailed, by formula under randomization, as ArcGIS states it)`
+    :'z not computed by formula: it needs four areas or more')
+  +`; ${shuffledPWords(g.pShuffled,shuffles)}${shuffles>0&&Number.isFinite(g.pShuffled)?' (one-sided, as esda counts it)':''}`;
 
 /** WHAT THE RUN FOUND, in one sentence the result section shows. */
 export function autocorrelationSentence(r:AutocorrelationResult):string{
   const o=r.options,what=o.measure==='rate'?`${o.eventsField} per ${o.populationField}, standardised (Assunção and Reis)`:o.valueField;
   const labelled=Object.entries(r.counts).filter(([k])=>k!==NOT_DISTINGUISHABLE).map(([k,v])=>`${v} ${k.toLowerCase()}`);
   return `Moran's I of ${what} over ${r.areas} areas is ${fixed(r.global.i)} (${fixed(r.global.expected)} expected with no pattern), `
-    +`${pWords(r.global.p,o.shuffles)}. `
+    +`${layerPWords(r.global,o.shuffles)}. `
     +`${labelled.length?`Locally, ${labelled.join(', ')} at p < ${SIGNIFICANCE}, of ${r.areas} areas tested one by one; about ${Math.round(r.areas*SIGNIFICANCE)} would be labelled by chance alone.`:`No area is labelled at p < ${SIGNIFICANCE}, of ${r.areas} tested.`}`
     +(r.islands.length?` ${r.islands.length} ${r.islands.length===1?'area shares':'areas share'} no border and ${r.islands.length===1?'was':'were'} given the nearest by centroid: ${r.islands.join(', ')}.`:'')
     +(r.excluded.length?` Left out: ${r.excluded.map(e=>`${e.name} (${e.why})`).join(', ')}.`:'');
@@ -186,10 +197,11 @@ export function autocorrelationReceipt(node:{id:string},r:AutocorrelationResult,
     +`${entity} a fw:AutocorrelationResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:testedAreaCount "${r.areas}"^^xsd:integer; fw:neighbourLinkCount "${r.links}"^^xsd:integer; fw:islandCount "${r.islands.length}"^^xsd:integer; `
     +`fw:excludedAreaCount "${r.excluded.length}"^^xsd:integer; fw:moranI ${num(r.global.i)}; fw:moranExpected ${num(r.global.expected)}; `
-    +`fw:permutationP ${num(r.global.p)}.\n`;
+    +`fw:moranVariance ${num(r.global.variance)}; fw:moranZ ${num(r.global.z)}; fw:normalP ${num(r.global.p)}; fw:permutationP ${num(r.global.pShuffled)}.\n`;
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`Moran's I and Anselin's local Moran${o.measure==='rate'?' on rates standardised by Assunção and Reis’s empirical Bayes variance':''}, `
       +`neighbours by queen contiguity with rows standardised, an area with none given its nearest by centroid; `
+      +`the layer's z and two-tailed p by formula, V[I] under randomization, as ArcGIS states them; `
       +(o.shuffles?`p-values from ${o.shuffles} shuffles (seed ${o.seed}), the layer's by shuffling every value, each area's by drawing its neighbours from the others, the nearer tail counted, as PySAL's esda does.`
-        :'no shuffles, so no p-values.')} as Receipt;
+        :'no shuffles, so no area has a p-value.')} as Receipt;
 }

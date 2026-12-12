@@ -60,44 +60,13 @@ an internal instrument, and [96](experiments/96-the-experiment-document.md) says
 so in its own closing section: its beneficiaries are us and future contributors,
 not a practitioner in the field.
 
-Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
+Finished and declined items are in [docs/todo-history.md](docs/todo-history.md). Every item was checked against the code and the record on 2026-12-11 ([the sweep](docs/audits/todo-sweep-2026-12-11.md)); 124 done, superseded or declined moved there that day, and an item still here carries a dated note where its wording had fallen behind.
 
 ## The batches from 0.211 (the practitioner, 2026-12-01: *"Let's plan to distribute these in batches"*)
 
-- **0.211, built 2026-12-01:** Copilot's sixth review of PR #15 (done: Measure area 0.4.1); the tests inside Two-by-two, as
-  the practitioner asked, not in a widget of their own (chi-square, Yates, Fisher, mid-P; stratified Mantel-Haenszel;
-  matched pairs with McNemar), the arithmetic already in the kernel; Chart 0.28.0, a colour ramp and an edge for shaded
-  points (*"like in Python seaborn or matplotlib … or be able to give it a dark border"*); the audit of planned
-  epidemiology enhancements in docs/audits/, closing the 18 records that read as open but are done and joining the
-  duplicates; lab checks for Rate and Transmission chains; small fixes (Two-by-two's wording for an empty column; age
-  groups in age order in Total within groups).
 - **0.212, opened 2026-12-02** on 0.211's branch while PR #16 awaits merging (the practitioner: *"We should do the next
   batch and fold in the PR comments for the next review in that next batch."*). Copilot's further comments on #16 are
   fixed here, not on #16. In order:
-  00. **Done 2026-12-02.** An outside review of the 0.203–0.210 modules (pasted by the practitioner, 2026-12-02), each
-     finding checked against the code before it was accepted; all nine held, one minor. Each fixed with a test that
-     failed first (CHANGELOG 0.212.0):
-     - Appraise works: `validateWorkflow` refuses a "not-retrieved" decision (core.ts, the decisions check), so a session
-       holding one is rolled back on Apply and a saved workflow with one does not reopen; the decision's own line looks
-       its reasons up in the current criteria only and throws on the retired "full-text-not-available".
-     - Find literature for terms: a saved search's items are not validated; a source's `received`, `reported` and
-       `pages` reach Configure's markup through `toLocaleString`, which passes a string through (stored XSS), and the
-       receipt's N3 unquoted (injection).
-     - Identity: Lock leaves the passphrase in `unsealed` while the dialog is open, so adding a sealing key afterwards
-       reopens the identity without it.
-     - Supabase: a secret key with leading whitespace passes the `sb_secret_` test, and the secret is saved untrimmed.
-     - Credentials' Check sends GitHub, OpenAlex, Esri and CARTO keys to those services whatever origin the entry names
-       (minor: a key filed under another origin is never spent there).
-     - Compare point sets' migration makes connector IDs from two IDs joined, past validation's 80 characters.
-     - Join a table to areas guesses the key column from the whole melted table, so a wide file of several columns is
-       refused as finer than the study area unless the column is named.
-     - Saving stringifies and hashes every kept payload on every edit (a literature search of 85 MB), and a step whose
-       data is not inline loses its reference (`delete params.dataRef`, `areaRef`, `searchRef`, `appraisalRef`).
-     The review also says its earlier (v0.202) P0 and P1 findings in the kernel, the service worker, sealing, the binary
-     parsers and the workers are still live. **Unverified:** the list is in no file of the repository and in none of the
-     three Claude Code sessions on this machine (searched 2026-12-02; the one code review on record,
-     docs/audits/code-review-2026-11-23.md, is Fieldwork's own and its items were acted on at 0.200.0). It was made in the
-     reviewer's own session; the practitioner to paste it, with file and line, before any is taken.
   00. **Geography into the kernel, first** (moved to the top 2026-12-02, the practitioner: *"This being a semantic GIS
       studio, this is a five alarm fire. Let's move it up top."*) (the practitioner, 2026-12-02: *"We should probably also audit the GIS Rust kernel the
       same way"*). [The kernel coverage audit](docs/audits/kernel-coverage-audit.md) found `travel_time.rs` built and never
@@ -107,36 +76,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       the centre rule, the point-in-area test and the network search each once, in the kernel. **gis-kernel-6 done
       2026-12-02** (WGS84, MODIS its sphere); its lab follow-up: checks holding distances, areas or scan radii to a sphere
       move to pyproj's Geod, by PR. gis-kernel-5 moved to 0.213.
-  01. An independent review of five areas ([the audit](docs/audits/independent-review-2026-12-02.md); the practitioner,
-     2026-12-02: *"So that should be verified independently."*). Taken here, each with a failing test first: a recipient
-     added through project.json (encryption-1); the street network's cache deleted on every release (service-worker-2);
-     a Stata file read with invented rows (parser-6); a GeoTIFF loop bounded by the file (parser-3); decompression
-     bounded only afterwards (parser-1, parser-2, parser-7); satellite lanes that do not stop (worker-2); key-derivation
-     rounds from the file (encryption-3, parser-4); the service worker's update (service-worker-1, service-worker-4); a
-     satellite read with no timeout (worker-3); the kernel's panic handler (kernel-1). **Done 2026-12-02**, all ten,
-     each test seen failing first (parser-1's after its fix, with the old path run alone beside it); the audit's Fixed
-     section says how. **encryption-2**, an opened identity kept through a reload: decided and done 2026-12-02 (kept by
-     default, said plainly; This computer is shared keeps nothing). The rest stay in the audit for a later batch.
   0. **Audited 2026-12-02** ([the audit](docs/audits/lab-checks-hardening.md); its eight lab fixes are the next lab
      PRs; the lab's main requires a pull request from 2026-12-02). An audit of how lab checks are hardened (docs/audits/): exclusions from the reference, never from Fieldwork; each
      check shown able to fail by deliberate breaks; small tables swept exhaustively; a published worked answer as a
      third anchor; what each check shares with Fieldwork stated; lab changes through PRs. Prompted by lab check 58
      agreeing with a wrong Mantel-Haenszel risk ratio because it copied Fieldwork's stratum filter.
-  1. **Done 2026-12-02** (Two-by-two 0.9.1; experiment 237 quotes STROBE and ICMJE; the ASA statement not read, its
-     page refused). Two-by-two's tests folded under a closed "Statistical tests", intervals first; when the smallest expected count is
-     under 5 the summary says Fisher's exact test applies; no p value above the estimates, a recorded departure from an
-     earlier engine of the practitioner's own. Wording settled first from STROBE (item 16), ICMJE and the ASA statement
-     on p values, quoted exactly.
-  2. **Done 2026-12-02** (experiment 239; example-1976-los-angeles-endometrial, pinned; lab check 59 merged and
-     pinned in widgets/parity.json the same day). The Los
-     Angeles endometrial cancer example (below), an experiment first.
-  3. **Done 2026-12-02** (Raster input 0.17.0). WorldPop's list moved to R2025A (item 6 below): the totals were already
-     there (2026-11-11); added, age and sex and the 1 km files.
-  4. **Done 2026-12-02** (Detect unusual counts 0.4.0; experiment 228's section of that date). Farrington flexible, then
-     historical limits, in Detect unusual counts, checked against R's `surveillance`. The same day, every method moved into
-     the Rust kernel (`kernel/src/surveillance.rs`).
-  5–10. **Moved to 0.213, 2026-12-02** (the practitioner: *"finish up 0.212 so we can publish"*, choosing to publish
-     what is done), with gis-kernel-5 from item 00.
 - **Re-batched 2026-12-03** (the practitioner: *"Let's re-batch the TODO list. You can suggest."*, then *"Let's
   prioritize foundational updates, e.g. kernel, etc."*, *"Let's add Overture Maps to 0.215"* and *"Priority is also
   more of efficiency (speed, less calls, less memory) and effectiveness."*, *"it's about pushing the limits"*). Foundations first, ranked by what they
@@ -251,13 +195,6 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      (bilinear sampling, the convex hull, the donut displacement), each timed before and after. **kernel-2 to 8 done
      2026-12-03**, each with a test that failed first. epi-kernel-1 moved to 0.222 (the practitioner, 2026-12-03:
      *"OK to move epi-kernel to a later batch"*): it removes no wrong result and saves no measured time.
-  1a. **0.213: the census example carries its windows** (the practitioner, 2026-12-03: *"include the windows in the
-     example"*; [experiment 209](docs/experiments/209-three-population-rasters-and-the-census.md)). Measure each of the six
-     windows compressed; then the windows as files of the example repository, pinned by digest, unless a measurement
-     says a file is too large for the repository, which comes back as a question. **Done 2026-12-03**: 87 MB in six
-     files, the largest 46 MB; fetched the first time a workflow needs them (the practitioner's choice that day), and
-     the open says so. The first run also found the example's Relate step broken since 0.209; repaired in the example.
-     Botswana's run from fetched windows is not tested.
   2. **0.214, fewer calls, less memory.** Fewer satellite files read per period (the clear-day file opened where nothing
      reads it; a 48-file run measured before and after). CARTO as vector tiles on the Map (the practitioner,
      2026-12-02: *"It seems that CARTO has vector based tiles that result in fewer requests"*, then *"You can do the
@@ -492,6 +429,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      Findings in [243](docs/experiments/243-routes-over-water-from-local-knowledge.md). **Moved to 0.218** (the
      practitioner, 2026-12-06: *"Move 2 and 7 to next batch"*): checking every pin on imagery, and the reports written up
      as authored notes.
+     *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Public transport: the sources were read and two GTFS files downloaded on 2026-12-06; nothing is built.*
   6. **0.218, worked examples, deeper.** **From 0.217:** each pin in the street networks example checked on imagery
      (**done 2026-12-06**, [243](docs/experiments/243-routes-over-water-from-local-knowledge.md): four not where their names say, none
      moved, which is the practitioner's to decide), and
@@ -660,6 +598,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      workflow (`src/hagelloch-example.ts`, 2026-11-09) predates the widget (2026-11-14, built for MERS) and draws its
      chains without it. A Transmission chains step on its cases, every existing step kept as lab check 43 holds it;
      its `offspring` checked against the secondary cases Hagelloch counts by hand, and its chains and generations stated.
+     *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The binomial-normal model and the Data quality flag shipped in 0.222 (Pool estimates 0.2.0, check 65).*
   8. **0.222 (moved from 0.220 and 0.221 when each was released as it stands, 2026-12-07 and 2026-12-08), disease models** (*"let's explore our options, go back to experiment"*): experiment 220 reopened with 236
      (item 1 below).
   9. **0.222 (moved from 0.221, 2026-12-08):** Nigeria's microplanning (item 4 below). **0.222, a malaria worked example** (the practitioner,
@@ -704,12 +643,6 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     missions reuse, which require the check first. Built after 0.213's baseline, whose timing it shares; four choices
     first.
   - **Unscheduled:** reading from a FHIR server; the sibling repositories' move under fieldwork-app.
-- **Shaping data as networks** ([experiment 241](docs/experiments/241-shaping-data-as-networks.md); the
-  practitioner, 2026-12-02: *"author networks, institution networks, country networks, citation networks"*, then *"The
-  experiment should be generic to describe how fieldwork can shape data as networks for visualization in
-  vega-lite."*). Any link or membership table into a nodes table and a links table; drawn by a network output widget
-  with Cytoscape.js (decided 2026-12-03), positions kept in the nodes table; exported as CSV and GraphML. The
-  literature's author, institution, country and citation networks first. **In 0.215** (moved 2026-12-04).
 - **Marking a paper's text for notes** (experiment 240; the practitioner, 2026-12-02: *"Yes to annotation
   experiment"*). Appraise works reads an open-access paper's full text from Europe PMC and keeps a marked passage as a
   quoted note with its source; the person writes the précis or paraphrase. **Steps 1 to 3 tried 2026-12-02** (Appraise
@@ -736,8 +669,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      2. **[248](docs/experiments/248-a-table-from-another-by-a-sql-query.md)**, a table from another by a SQL query.
         Answered 2026-12-09: everyone, SQLite, a computed column's unit asked, each step's SQL shown first. Built for
         Select rows and Total within groups; for Relate a column and Append rows 2026-12-10 (0.20.0, 0.9.0); the SQL
-        step, Query tables with SQL 0.1.0, built 2026-12-10 after its admission review, its name awaiting review, with
-        the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it.
+        step, Query tables with SQL 0.1.0, built 2026-12-10 after its admission review, its name accepted 2026-12-11 (*"Query tables with SQL is OK"*), with
+        the visual builder in its dialog. Left: the DuckDB lab check and a worked example that uses it. **The example
+        (the practitioner, 2026-12-11):** *"For SQL, we can just add a workflow to an existing worked example."* **Done
+        2026-12-11** in 0.226: the sea-level example's sixth workflow, two SQL steps, one reading two tables (pinned at
+        1ddd9f9). The example's PSMSL rows taken out, PSMSL stating no licence. **The DuckDB lab check done 2026-12-11:** check 67 (validation-lab PR #16), 32 of 32 figures agree; the four dialect queries differ as expected.
      3. **Drug resistance, HIV and TB**, from Gemini's research note
         (docs/research/drug-resistance-mutations-resources-2026-12-09.md), and the genomic epidemiology worked example
         (item 10) on the same ground: HIV and TB chosen by the practitioner. **Sources checked 2026-12-09**
@@ -783,6 +719,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        provenance (the exercised-features audit: *"sea level's 3 carry an empty provenance {}"*).
      - **GDAL installed for lab check 66** (the practitioner, 2026-12-09: *"Install GDAL."*): `gdal_contour` beside
        scikit-image.
+       *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): GDAL is installed but check 66 does not use gdal_contour yet; set aside for later on 2026-12-10.*
      - **Experiment 236:** the mockup read by the practitioner 2026-12-09 (*"Mockup looks good"*); a derived or computed
        value shows its working as an equation in the parameter set; standards for model parameters researched
        (docs/research/model-parameter-standards-2026-12-09.md), five files downloaded on their yes and not yet read.
@@ -817,6 +754,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        raster's heights as hillshade, under its colours or alone, by GDAL's gdaldem (Map 0.60.0); the sea-level example's
        fifth workflow maps each city's ground with it, and its six rasters carry their sources from the README. Slope
        waits until a question needs it as a number.
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The shape is written into experiment 236 (bc260e1d); only the code is missing.*
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
 Recorded as said, not yet ordered among themselves; each to be written as an experiment before it is built.
@@ -827,14 +766,6 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    those records. The record's fields as proposed in [232](docs/experiments/232-terms-looked-up-and-appraised.md)'s
    "Concepts, NLP and parameters from literature". [Experiment 236](docs/experiments/236-parameters-recorded-from-literature.md),
    written 2026-12-08, asked; the Bundibugyo projections' supplement (220, 2026-12-08) is a parameter source once found.
-2. **Spatial autocorrelation** (*"can spatial autocorrelation be applied to these types of data?"*, then *"Yes to
-   autocorrelation queueing"*): global Moran's I and local clusters over polygons, with the neighbours' rule stated. The
-   worked case is Rio de Janeiro's: whether ground temperature, once height is accounted for, is still clustered along
-   the coast; and dengue per 100,000, smoothed first. Settle first, as "Gap: spatial statistics" below asks, the question it
-   answers in a practitioner's words and what it must not be read as. Checked against PySAL in the lab.
-3. **Farrington for syndromic surveillance** (*"A few things we also have not finished - Farrington for syndromic
-   surveillance"*): Farrington flexible (Noufaily 2013) in Detect unusual counts, proposed 2026-11-21 and not decided
-   (below, under "Threads from 0.154.0 and 0.155.0"); checked against R's `surveillance`.
 4. **Microplanning for Nigeria's immunization example** (*"microplanning for nigeria immunization"*): Travel time over
    ground is built (0.170.0 to 0.187.0); left are a state's every cell timed to the nearest facility and team routes as
    line layers (below, under the line-layer and travel-time threads).
@@ -861,14 +792,6 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    pinned at 7cc6a8d: 25,749 works. Found: PubMed Central's 2,610 works found by it alone carry no type (its summaries
    are not read for one), and Europe PMC's publication types are lists as written, so the venue table has 178 pairs of
    types and the two sources' words for one kind of work are different rows.
-6. **WorldPop's list moved to R2025A, for 0.212** (the practitioner, 2026-12-01: *"For WorldPop list yes, add to TODO and
-   include in one upcoming batch."*). **Done 2026-12-02:** the 100 m totals had been offered since 2026-11-11, so this
-   line's "2000–2020 only" was out of date; added, age and sex at 100 m and 1 km and the 1 km totals, each with its
-   own DOI (Raster input 0.17.0). As first written: `widgets/worldpop-catalogue.json` (taken 2026-10-22) offers the
-   2000–2020 series only; WorldPop's Global2 R2025A covers 2015 to 2030, counts and age-and-sex structures by country at 100 m and 1 km
-   (REST aliases `G2_CN_POP_R25A_100m`, `G2_CN_Age_R25A_100m` and their 1 km forms). Age and sex by district is what
-   experiment 220's population asks for. FuturePop's SSP projections to 2100 are not this item: totals only, global
-   zips of 3.8 GB ([the reading](docs/research/worldpop-future-population-2026-12-01.md)).
 7. Also queued today, below: the Sierra Leone heat map; the audit of exercised and unexercised widget features; fewer
    satellite files read per period; the FETP informatics training's candidates
    ([the reading](docs/research/fetp-informatics-training-2026-12-01.md)).
@@ -890,38 +813,18 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
    read ground temperature and rasters inventoried by input and output, the temperature curve weighed as an extension of
    the closest one; and what a suitability surface must not be read as (cases, or risk) stated before any result.
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Experiment 238 was written 2026-12-09, not in 0.213, and set aside for later on 2026-12-10.*
+
 ## Next, in order (2026-11-20; each item's status checked against the releases 2026-11-26)
 
-1. **Done in 0.153.0 to 0.155.0.** Tabular data's sources as tabs: Your file, From an address, Census tables, Tide gauges with its map of every gauge, and DHIS2; the census and tide-gauge manual sections; the study area picker reading the boundaries repository.
-1a. **Done in 0.167.0 and 0.168.0** (`tests/table-stress.test.mjs`, 13 tests): six made-up tables, each around one trap, through every step that takes a table, and the steps that read one through other ports (Cases by period, Rate, Space-time scan through Point data, Deduplicate records), a wide read, and 250,000 rows through Select, Total and Relate (each under 2 s in Node). Fixed: a refused run names its step; Total within groups says blank keys and near-identical names; Relate counts an empty cell; Cases by period refuses a blank count and counts what it leaves out; Rate gives no rate on a zero denominator; Deduplicate records does not merge two blanks. **Not stressed here:** Apply ruleset (its rules have their own tests, `rule-evaluation` and the rulesets example) and the three sea-level steps, whose tables have a fixed contract.
 1b. Experiment [226](docs/experiments/226-table-operations-as-challenges.md), table operations as challenges: `example-table-operations`, one challenge per workflow, Walk me through or Solve it, scored at each run.
-2. **Done in 0.154.0.** Raster streaming for GHS-POP over DR Congo: [GHS-POP over DR Congo is refused](#ghs-pop-over-dr-congo-is-refused-8-byte-cells-found-2026-11-19-streaming-decided-the-same-day).
 3. **Spike run 2026-11-22** ([225](docs/experiments/225-webgpu-as-an-accelerator.md), tried): WebGPU on every browser tried, the gate's Chromium by one flag (a software adapter); a kernel density surface on the Mac's GPU about 40 times faster than the Rust kernel at 1,000,000 points, agreeing to 3 in a million at 100,000 and missing the 1 × 10⁻⁵ line by 1.5% at 1,000,000 (Metal reorders the compensated sum away). **Next, when a widget needs it:** summation the compiler cannot reorder, or the line decided; a receipt that says which path ran; Windows and a field laptop.
 4. **Compared 2026-11-21:** the agent-based model beside Hagelloch's recorded curve (experiment 199, option 4): size and the bulk's timing agree; the recorded peak is twice as sharp (68 rashes on 5 to 7 December 1861). **Periods read from the record 2026-11-21** (`measles-hagelloch-from-the-record`: latent 6 to 11 days, prodrome 2 to 6): the timing agrees, half by day 30 against 29, the record inside the band on 72 of 83 days; the peak is still half the record's (13 against 26). **Fitted 2026-11-21** (`measles-hagelloch-fitted`, `scripts/abm-hagelloch-fit.mjs`): deviance 203 to 154, the record inside the band on 76 of 83 days, the peak 17 against 26; no setting of the three makes it, with these periods or narrower. The peak is class 1's burst (25 of 30 in four days). **A probability for each class tried 2026-11-21** (`measles-prodrome-rash-household-classes-village`, `--by-class`): no better (deviance 152, peak 16), and even class 1 at 0.6 a day leaves the peak at 14 to 17. **Infectiousness across the illness tried 2026-11-21** (kernel weights per state; `measles-hagelloch-fitted-split`): the best fit yet (deviance 143), the early prodrome 0.15 of its last days and the rash 0, as Pfeilsticker says the prodrome transmits; the peak still 16. **The record's dates checked 2026-11-21:** no weekday heaping, but the rashes are far more bunched than independent prodrome lengths allow (68 in three days; never above 58 in 10,000 shuffles): later prodromes are shorter. Either the dates were made so, or the rule of 1863 (infection to rash a constant 14 days) holds. **Both tried 2026-11-21:** the time to the rash fixed (12 to 13 days) makes the sharpest peak yet (three days' 95th 58 against 68) but fits worse (157); one gathering explains nothing (152). **The two joined 2026-11-22** (`measles-hagelloch-fitted-rash-fixed-split`, `--join`): deviance 126, the best yet; the peak day 23 (17 to 30) against 26 and the busiest three days' 95th 77 against 68, the record inside both for the first time. **Left:** the tail (the runs end by day 42, the record on 82); which reading of the dates holds ([item 29](#29-an-agent-based-model-in-the-browser-checked-against-starsim)).
-5. **In place by 0.170.1** (the conditional-gating replay below says so; verification nightly on WebKit since 0.192.0). The gate: recorded copies of live services, from-scratch tests on several workers, and a live-service check on GitHub ([gating audit](docs/audits/gating-audit.md), Decided 2026-11-19).
-6. **Done in 0.163.0:** Sample a raster, Keep points inside the area and Summarize points to polygons have theirs, and a test steps through all seven. ~~Show-me-how walkthroughs for spatial steps~~ (0.154.0 gave Area around a point, Buffer study area, Calculate area and Clip polygons theirs): batch 1, Join a table to the study area and Sample a raster; then batch 2, Keep points inside the area and Summarize points to polygons ([Comprehensibility](#comprehensibility-five-known-problems-actionable-now-2026-11-07)).
 7. Census tables, experiment 224: 8 of 15 countries in by 0.155.0 (Brazil, Botswana, DR Congo, Kenya, Malawi, Nigeria, Rwanda, Sierra Leone). **Left:** the USA (an API key, or a file from www2.census.gov, the practitioner's decision); Zambia, Tanzania, Ghana; then the Philippines, Korea, Uganda; the five new countries paired with geoBoundaries' names; the licences of Brazil (none found), Malawi and Kenya (HDX's label against the office's "All Rights Reserved") ([224](docs/experiments/224-census-counts-as-a-table-source.md)).
 8. **Done in 0.155.0:** DHIS2 as a fifth tab of Tabular data, a token from Credentials, tried against the Docker server (DHIS2 2.41.11, Sierra Leone's demonstration database). **Left:** synthetic vaccine-preventable-disease data on the test server ([DHIS2 as a table source](#dhis2-as-a-table-source-with-a-test-server-in-docker-asked-2026-11-19-widened-2026-11-20)).
 
-
 ### Threads from 2026-11-25 and 2026-11-26
 
-- **WebKit's offline reload: answered in 0.204.0.** The reasoning worker loads from the offline cache in WebKit: the run
-  after the offline reload completed in 5 of 5 local runs. What failed `tests/outputs.browser.mjs` (2 of 5) was
-  WebKit reporting OpenStreetMap tiles cut off by the offline reload as page errors. The test now sets aside only
-  cross-origin tile requests made while it holds the browser offline: 5 of 5 in WebKit, locally. Earlier local failures
-  named `build/reasoning-worker.js`; that did not recur in five runs, and the service worker's refusal of it in other
-  WebKit tests (below) is still open.
-- **Table presented to a standard** (the practitioner, 2026-11-27: *"Since table outputs are render facing, we should be
-  able to style them according to established table presentation standards"*; *"really look pretty but also vision
-  impaired friendly"*. A widget enhancement; [the research](docs/research/table-presentation-standards-2026-11-27.md)).
-  **Built in Table 0.15.0:** the agreed rules on every table in Results and in Configure…'s preview, and a Presentation
-  section (title, decimal places, separators, absent values, shaded rows, notes, source). **Built in Table 0.16.0
-  (0.205.0):** decimal places, unit and a numbered note per column; small counts hidden by a declared threshold; a
-  count and its percentage in one cell for a table of rows; the write-up's and the draft's tables to the same rules.
-  **Left:** a count and its percentage in one cell for tables of points and of polygon summaries; whether rounded
-  parts that do not add to their total are said so. Measure: tables with a title, columns of numbers not
-  right-aligned, columns mixing decimal places.
 - **Worked examples as teaching material** ([audit](docs/audits/worked-example-standards-audit.md); the practitioner,
   2026-11-27: *"develop worked example standards or enhance what we have developed already to optimize the
   pedagogical value of worked examples"*). Today 5 of 12 catalogue examples have a manual walkthrough and its playback,
@@ -937,32 +840,6 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   are read in the run; five of the six display steps have a reason recorded. Apply ruleset (published) shows the rows
   and what a directly evaluated ruleset concludes; one that goes to the reasoner says why not. **Left:** 9 transforms
   neither draw nor show rows, each with a reason recorded. **Raster input** shows numbers with no reason. Measure: transforms that neither render nor say why.
-- **0.209, agreed 2026-11-29** (the practitioner: *"Let's add all except the Build appraise works widget"*), gated in
-  parts, each pushed when green: (1) **long-table leftovers first**, the practitioner's priority of 2026-11-29 (*"make
-  sure there are no left overs"*), which slipped from 0.208: Data quality and Quick look read wide, search and counts,
-  the pickers from one reading of the wide columns, Append rows' wide preview; (2) **literature sources**: Semantic
-  Scholar removed (*"It's not very reliable"*: 4 of 12 keyed requests answered, measured), PubMed Central added, medRxiv
-  preprints through Europe PMC, a Cochrane-reviews-only option, SciELO, LILACS and the Cochrane Library as hand-search
-  links, a work added by DOI through Crossref, BIREME's terms for a BVS key researched; (3) **literature as data**, the
-  gaps of [234](docs/experiments/234-journal-requirements-as-a-fetch.md)'s spike: past the first page, journals by
-  ISSN, every author with ORCID, institutions and countries, counts said as works in Total within groups and Chart, and
-  the receipt naming its works in standard terms; (4) the repository `example-2026-open-access-epi-journals`; (5) **done
-  2026-11-30, on PR #14** (the practitioner chose these two of the carried items): Compare point sets retired
-  ([its audit](docs/audits/compare-point-sets-retirement.md)), and the `webkit-time-and-workers` branch folded in.
-  Items (3) and (4) are carried to 0.210. The [ontology audit](docs/audits/ontology-gaps-and-drift-2026-11-29.md)'s
-  fixes moved to 0.210 (the practitioner, 2026-11-30: *"Let's add the ontology fixes to next batch"*). Added the same
-  day, first: a test-reliance audit, false successes and false failures, after a test passed on a release note.
-- **After the open-access example is solid** (the practitioner, 2026-11-29: *"For our DRC ebola worked example we can
-  include the find literature workflow as a test of the widgets. We can do this after our open science worked example
-  is rock solid."*): the DRC Ebola worked example gains a Find literature workflow on the Ebola, bats and mining
-  question, the search the literature browser test already answers from recordings.
-  **Done 2026-12-06** (0.217): the search on the test's terms (the practitioner, 2026-12-05: *"The test's terms"*), 1,283
-  works, and the project's first workflow, pinned at 33ef8a3; the mining sites and bats are not in it yet.
-- **Carried from 0.209 to 0.210 (2026-11-30, when PR #14 was made ready to merge):** literature as data (each source's
-  results past its first page, journals by ISSN, every author with ORCID, institutions and countries, counts said as
-  works, the receipt naming its works in standard terms); the repository `example-2026-open-access-epi-journals`.
-  Compare point sets retired and the `webkit-time-and-workers` branch folded in went out in 0.209 after all (PR #14,
-  merged 2026-11-30, the practitioner's choice of the carried items).
 - **Study area refuses 23 of the world's 233 countries** (found 2026-12-01, building `example-2026-open-access-epi-journals`;
   each country tried alone against `validateDrawnGeometry`): five cross the antimeridian (United States, Russia, New
   Zealand, Kiribati, Fiji); Antarctica passes −85°; seventeen fail the checks a drawn outline must pass (an interior
@@ -1005,32 +882,15 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   drawn as their own row, "Residential District blank". The first run counted ages, not cases (Cases by period weighted
   by the table's value column, "Age (years)"); Select rows on onset 2019 to 2023 and Total within groups' count before it
   fix that. **Open:** the example's `manual.json` walks the first four workflows only; the fifth has no walkthrough yet.
-- **Done 2026-12-06: in Safari, a detached manual does not scroll by the wheel while a dialog is open** (found 2026-12-01, fixing
-  Credentials beside its manual). While a modal is open the panel is moved inside it (`placeManualFloat`, app.ts); in
-  WebKit the wheel over it then scrolls nothing, where Chromium scrolls it. With no dialog open it scrolls in both.
-  Measured in Playwright's WebKit, not yet in Safari itself.
-  **Already fixed** by showing the panel as a popover above the dialog (2026-12-02). `tests/a-detached-manual-scrolls-over-a-dialog.browser.mjs`
-  holds it: it passes on both engines, and fails on WebKit alone with the popover taken away, as the defect was found.
-  Not checked in Safari itself.
 - **Done in part 2026-12-04 in 0.214. Sample a raster reads three files where one is read** (the practitioner, 2026-12-01: *"Sample a raster here is
   slow. Does this already run in a Rust GIS kernel?"*). It does: terrio decodes every cell (experiment 221). The time is
   the network: 2,891 MODIS files at about 0.5 s each, measured at 48 files (experiment 182), with Chrome's six
   connections to one host. Each period opens the value, quality and clear-day files, a header and a window each; the
   clear-day file is opened where nothing reads it. Measure a 48-file run before and after reading only what is used.
-- **Done 2026-12-04 in 0.214. A project file holds each workflow's payloads inline** (found 2026-11-30, building `example-2026-open-access-epi-journals`):
-  three workflows reading one 60 MB literature search would carry it three times, and the world's countries likewise.
-  The example is one workflow with three branches for now. Measure what a shared payload by digest in the project
-  file would take; the payload store on the device already shares by digest.
 - **Copilot findings on PR #14 after its last push** come here, not onto the merged branch (the practitioner,
   2026-11-30: *"If there are any more Copilot fixes needed for 0.209, can we include them in 0.210?"*). Each is
   recorded as Copilot wrote it, its thread answered that it is carried and resolved, and fixed with a test that fails
   first.
-- **An audit of what Overture Maps could add to Fieldwork's widgets** (the practitioner, 2026-11-30: *"let's conduct an
-  exhaustive audit for how Overture Maps can enhance various FW widgets"*), in `docs/audits/`: each Overture theme
-  (places, buildings, transportation, divisions, addresses, base) against each widget it could serve, starting from
-  Find health facilities' Overture source (`src/overture-places.ts`); coverage in the worked examples' countries, each
-  theme's licence, how it is read in a browser, and what it would replace or add, measured on one study area before
-  anything is proposed. Asks before downloading any file, with its name and size. **In 0.215** (2026-12-03).
 - **Read data from a FHIR server** (the practitioner, 2026-11-30: *"Can we make FW read data from a FHIR server?"*). As
   a sixth tab of Tabular data, beside DHIS2: a server's address, one resource type and its search filters; every page
   followed by the Bundle's `next` link; records flattened to a table by an HL7 SQL on FHIR view definition rather than a
@@ -1056,6 +916,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   browser test). **Left:** appraisal as a widget of its own (revised 2026-11-29, see 232), each DOI a link, a reason
   and whether the full text was reached for each decision, and PRISMA-S counts; works found by hand added by DOI; following references through OpenCitations; more than each
   source's first page; a worked example.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Of the Left list, only OpenCitations and PRISMA-S's counts remain (Find literature 0.8.0 counts PRISMA 2020's first boxes).*
 - **A cooperative, turn-based training mission** ([233](docs/experiments/233-a-cooperative-turn-based-training-mission.md)):
   a research proposal written in a ChatGPT session, given 2026-11-26 to be written up and reviewed later. Nothing
   built. It is one more kind of teaching material, loosely coupled to Dive Deeper. For review: it would add
@@ -1064,6 +925,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   it found drawn inline in `app.ts` moved out since (Apply ruleset in 0.201.0, the other three in 0.202.0). **Left:** the
   nightly WebKit run's time limit (the run of 2026-11-25 was cancelled at 1 h 15 min, [CI audit](docs/audits/ci-verification-audit.md)); widget release records still list `src/core.ts` where the
   step now lives in a `run-*.ts` module.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The nightly WebKit time limit is resolved: verify.yml's timeout is 120 minutes over four machines (2026-12-06). Left: the latest release files still list src/core.ts.*
 - **The Validation Lab** ([audit](docs/audits/validation-lab-audit.md)): items 1 to 5 acted on in 0.200.0, the lab's
   CI green again on 2026-11-26. **Left:**
   - item 6: every notebook in plain language, drafted and merged (validation-lab PR 1, 2026-11-26);
@@ -1072,12 +934,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
     and Find health facilities is blocked on a frozen response;
   - the ruleset extract-contract has no check; checks 23 and 25 record rulesets that are retired; check 50 needs its
     rasters laid out as the exporter expects.
-- **0.202.0, from the practitioner's UI order of 2026-11-26** (high-contrast theme first): the theme, and Show me how
-  ending on Map's scale for Summarize points to polygons and Aggregate points to H3 cells, with labels kept inside the
-  drawing and Voronoi's catchments in one fill; and the last three inline Inspectors (Chart, Point data, Measure
-  distance) out of `app.ts`; and the commentary sweep's first pass (below, Comprehensibility 1). **0.203.0:** the sweep's
-  second pass, measured. **0.204.0:** buttons by role, ports by
-  one blank port with kinds as symbols, WebKit's offline reload, and experiment 233's first spike (Supabase).
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Rate and Transmission chains have their lab checks (57 and 56). Coverage on 2026-12-11: 39 of 48 computing widgets checked, 9 awaiting.*
 
 ### Threads from 2026-11-22
 
@@ -1134,11 +991,6 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   licence, unread) and SmolVLM 500M (English only) behind it. Nothing published on their speed in a browser, on maps at
   that size, or in Hausa or Swahili. Any use must build trainees' reasoning, never do it for them. Next, when taken up:
   time Gemma 4 E2B on Fieldwork's own charts and maps on an 8 GB laptop, with the practitioner's yes to a 3.2 GB download.
-- **Study design's dialog** on the standard draft-until-Apply dialog: done in 0.167.0 (Study design 0.8.0).
-- **Conditional gating, replayed again after the Inspector move: done 2026-11-22** (docs/audits/gating-audit.md,
-  "Replayed 2026-11-22"). Over 24 releases a rule by changed file saves about 25 s of a 14-minute gate and would have
-  missed nothing; not worth adopting. Item 5 is in place. **Open:** two workers in CI's verify, which would need an edit
-  to `pages.yml` (asked); Brazil's from-scratch test, 8.8 minutes, the gate's floor.
 - **Still open, worked around** (checked 2026-11-26): more test files block the service worker (0.199.0), and verification runs nightly on WebKit alone (0.192.0); why it refuses a same-origin script is still not known. **WebKit's service worker refuses the reasoning worker** ("due to access control checks"): blocked per test in three
   tests so far; at two workers in CI it failed 9 of 17 WebKit tests (0.170.1, 2026-11-23). Not yet known whether Safari
   users meet it outside tests, nor why the service worker refuses a same-origin script. Until understood, WebKit's verify
@@ -1149,22 +1001,15 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   Append rows lists each table's columns matching the first's under another name, Stack under. Join a table to the
   study area already proposed its column. **Not done:** codes against names is only said, not bridged; "01" against
   "1" and a year against a date are not folded.
-- **206 closed into 228** (2026-11-22): its five questions and the syndromic methods not yet offered are 228's open items.
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The line layer is designed and built (Line layer 0.1.0 to 0.5.0). Experiment 229 still says the buffer is not built; Geometry buffer takes lines (0.8.0).*
 
 ### Threads from 0.154.0 and 0.155.0 (2026-11-20), not yet ordered
 
 - **Detect unusual counts:** checked in the lab in Python (check 53, 0.162.0). Owed: the name review of "Detect unusual
   counts". Proposed 2026-11-21, not yet decided: Farrington flexible (Noufaily 2013) as a method, the seasonal baseline
   check 53 showed missing, then an ESSENCE-style regression on day of week; each checked against R's `surveillance`.
-- **Done 2026-11-26** (Fieldwork 0.201.0, the example at 3e99e67, lab check 54; [228](docs/experiments/228-detect-unusual-counts.md)): the four definitions transcribed from NSSP's published queries, with ICD-10, ICD-11 (Fieldwork's translation, checked against WHO's 2026-01 release) and SNOMED CT (the GPS), the visits given discharge diagnoses, Apply ruleset's "has an item starting with" and quoted words, and a lab check agreeing visit for visit. ~~**The syndromic example on NSSP's definitions** (the practitioner, 2026-11-21: re-scoped to NSSP's, *"Both ICD-10,
-  ICD-11, with free text"*, and SNOMED CT from the Global Patient Set). Syndromes ILI (ILI CCDD v1), broad acute
-  respiratory (CDC Broad Acute Respiratory DD v1), norovirus (Norovirus v1, the seeded outbreak) and measles (CDC Measles
-  CCDD v1); injury dropped, since NSSP has no general one. Each visit gains a discharge diagnosis in ICD-10, ICD-11 and
-  SNOMED CT (GPS, CC BY-ND 4.0: terms quoted unaltered, exact codes only, SNOMED's attribution and the release in
-  provenance); some missing or late. Apply ruleset gains *starts with*. Credited to CDC/NSSP with CDC's non-endorsement
-  disclaimer. Before building: each NSSP query transcribed from its page, and every ICD-11 code checked in the current
-  release.~~
-- **206** closed into 228 on 2026-11-22; its questions are 228's open items.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Farrington is built: Detect unusual counts 0.4.0, 2026-12-02. Left: the name review, and the day-of-week regression.*
 
 - **Sentinel-2 from ESA's Zarr stores, for a worked example** ([227](docs/experiments/227-a-zarr-reader-for-sentinel.md);
   the practitioner, 2026-11-21). The spike reads a point by two byte ranges, checked against Planetary Computer at five
@@ -1180,25 +1025,15 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   deliberately uneven "mapping", so a learner can check what a count model with a population offset recovers and how
   mapping effort and population density mislead; only area totals shown, with a minimum count. Open: real boundaries
   with made-up venues, or a made-up geography. Needs a spatial count model and residual cluster tests in a tab.
-- **Done in 0.155.0.** Table leftovers from the DR Congo workflow: After shows the rows as stored, then the crosstab; a long read names its value; the `measure` column a wide read makes is said as made by the read wherever it is offered.
-- **Done in 0.172.0. The rest of the Inspector move** (the practitioner, 2026-11-22: *"rest of the Inspector move for app.ts"*), in five
-  batches, one release each. **A, done in 0.164.0:** Cases by period, Rate, Select rows, Total within groups, Two-by-two,
-  Regression. **B, done in 0.165.0:** Transmission chains, Space-time scan, Study design (now on the standard Inspector;
-  its dialog the standard one since 0.167.0). **D done in 0.169.0** (Table output, Polygon layer, Georeferenced map image, Find satellite products, satellite files). **Done in 0.169.0 too:** Mean center, Donut and H3 geomasking, with Convex hull, Voronoi catchments and Network isochrone. **Done in 0.172.0:** from C, Find health facilities (Deduplicate records done
-  in 0.168.0); Street network and Reachable junctions off the old catchment panel, which is gone; Show me how for the
-  six steps of 0.169.0. Project to UTM retired into Table output in 0.169.0; E dropped, its three sea-level steps being retired.
 - **Coastal sea-level:** the PSMSL archive reader; the framework's ontology terms, waiting on the practitioner's choice
   of the CF standard name for relative sea level.
-- **Done in 0.155.0.** Boundary levels as published: Check this level says the level's own name where geoBoundaries
-  states one (not "Unknown"), and its units beside each level of the country's census in Census tables, saying where
-  no level, or two together, has as many.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The PSMSL archive reader is built (Tabular data 0.29.0). Left: the CF standard name.*
 - **The gate's gap:** the population example's run end to end needs the raster downloads, so the gate checks it opens
   from its pin, with its census and words, and no more. **It cost something, 2026-11-23:** neither workflow had run past Append rows since
   2026-11-20 (a census label the example's Select rows did not ask for; Botswana's names lost under two columns), and
   nothing saw it for three days. Fixed in 0.172.2 (experiment 209). Open: a check that runs the chain on small windows
   carried in the example, so the gate exercises it without the downloads.
-- **Done in 0.173.0. GHS-POP read again from a local copy** (Raster input 0.15.0), measured on both countries'
-  windows; experiment 209 records it.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Done for Rwanda (tests/example-windows-fetched.browser.mjs, 2026-12-03). Left: Botswana's chain.*
 - **First step done in 0.193.0 and 0.194.0:** the three questions answered 2026-11-24; Rate compares a numerator's period with a denominator's vintage on the year and says the gap (`fw:vintageGapYears`); Append rows says the years it stacks; `src/reference-period.ts` holds the period apart from any widget. **Left:** the steps after those two that experiment 230 names. ~~**Years carried and compared:** experiment 230, written 2026-11-23 and proposed, nothing built. Each source's year is
   recorded but only Rate compares two, as exact text. Three questions wait on the practitioner: year or month; whether a
   boundary's year counts beside the data's; and whether Append rows and Rate come first or every step at once.~~
@@ -1210,12 +1045,6 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   write-up's prose and the receipt, and a coordinate column reaches the steps after the import. **Open:** the table
   meta and rows-shown lines, the viewer's fallback note, Relate's two previews, `fw:artifactRowCount`, the eight
   dialogs that offer the long table's columns, and whether a line list should melt at all.
-- **Done in 0.175.0.** Polygons from study areas drawn as context where points are over them, with the choice in
-  Configure…; a study area's country outline for context; Point data reads Excel.
-- **Done as a worked example**, `example-2026-drc-ebola` ("Ebola in DR Congo: mining sites and fruit bats"): the African Bat Database's occurrence records and the mining sites, the Kibali mine hand-pinned because the database does not hold it. **The bat roosts and the Kibali mine** (the practitioner, 2026-11-23): a small table of species joined to the African
-  Bat Database through Relate, inner join, to filter it. After the population rasters. The database is CC BY 4.0,
-  18,409 records of 312 species; its `Roost` column is "Yes" on 90 records, so it says where bats were recorded, not
-  where they roost.
 
 ## Urgent
 
@@ -1339,19 +1168,6 @@ but it is not the same question as "is this example's workflow open here", and t
 disagree the moment a practitioner deletes the workflow. An `opensAs` field naming the workflow id
 would let the state be read from what is actually on the device.
 
-**A WebKit service-worker error failed one gate, once.** `ruleset-example.browser.mjs` failed in
-the 2026-10-24 gate on a page error reading `/127.0.0.1:4174/sw.js due to access control checks.`
--- not on its own assertions, which all passed -- and then passed 5 of 5 in isolation. The
-signature matches the two messages already in `BROWSER_OWN`: suite pressure, not a defect.
-
-**It is deliberately not filtered yet.** `tests/page-errors.mjs` filters by exact message and
-documents the evidence for each, and one sighting is not evidence. Filtering this one is also
-riskier than the other two: a service worker that fails to register means offline support is
-silently gone, which is the application's central promise, and the string carries the test port so
-an exact match would be brittle across `FIELDWORK_TEST_PORT`. Watch for a second sighting before
-deciding; if it recurs, the question is whether registration is actually failing under load or
-whether WebKit reports a cancelled fetch this way.
-
 **Still open from that family:** `input-data-ui` says "Edits could not be saved on this device" on
 its own, without going through `saveFailureMessage`, so the same misdirection is available there.
 It was not touched because it was not what was reported, and a fix applied to a fraction of the
@@ -1403,6 +1219,8 @@ IndexedDB, Cache and OPFS at **10.7 GB in Chromium and 1.0 GB in WebKit**: 200x 
 The practitioner, 2026-10-19: *"Just curious can be we storage that can store bigger sizes of
 artifacts?"* Recorded as [121](experiments/121-storage-beyond-local-storage.md).
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The study-area budgets were removed 2026-11-05; areas are in the payload store.*
+
 The blocking unknown is not capacity but persistence: nothing has measured what
 `navigator.storage.persist()` grants in either engine, and a study area that is silently evicted
 would be worse than one refused up front. That probe is what 121 names as its closing condition,
@@ -1437,6 +1255,8 @@ Confirmed as the direction by the practitioner on 2026-10-12: *"as the framework
 should respect the outcome of the emergence direction. Right now we have too many widgets that
 should be retired because they are duplicates or composites."*
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): 24 widgets retired and 62 standard; every listed candidate is retired, and `nearest` became Measure distance.*
+
 [64](experiments/64-widget-streamlining.md) is that refactor, sequenced by risk to saved work
 and written on 2026-10-09 against 39 widgets. **Phase 1 is done** — `raster_input`'s
 description was corrected and the release records it. **Phases 2 to 6 are not**, and the set
@@ -1467,110 +1287,6 @@ occupying attention. It must be absent from the palette, from node search, from 
 list and its count, from `classification.json`'s counts and from `check-coverage.json` — so a
 retired widget stops owing a lab check — and absent from the Inspector too, since a retired widget never
 runs. `docs/usage.md` keeps it in a retired section so an old workflow can still be looked up.
-
-**~~And Phase 2's first task is not retiring anything.~~ DONE, and this line was still being
-read as a reason not to start.** It said `implementationStatus: 'retired'` was a valid value no
-release used and **no file in `src/` read**, so the state was declarable and inert and honouring
-it came first. That was true when written. It is false now: `src/palette.ts` derives
-`RETIRED_FROM_PALETTE` from the declared status, its own comment records that this is what makes
-a retirement take effect *"everywhere at once — palette, node search, the catalogue and its
-counts"*, and **eight widgets are retired through it today**.
-
-So the prerequisite is met and the only thing between this plan and a smaller palette is the
-decision to remove. Corrected 2026-10-25, on the practitioner's: *"we keep on relitigating what
-we have solved already by putting up blockers for why we cannot remove them. I think it's about
-time we remove with impunity."* This paragraph is the instance they are describing. The
-remaining caution in this section was weighted for external owners that [64](experiments/64-widget-streamlining.md)
-itself later found do not exist — *"there are no external owners, only the seven shipped examples
-and the frozen fixtures this project owns"* — so the adapters protect work this project can fix
-in the same commit.
-
-What is retirable without contradicting D1:
-
-| | |
-| --- | --- |
-| **Duplicates** | `nearest`, `access`, `slr_site_assignment` are three implementations of nearest-neighbour-with-distance. **2026-11-09: `slr_site_assignment` retired into Measure distance (`nearest`) and Relate, after a table port learned to read a distances result ([197](experiments/197-the-sea-level-widgets-retire.md)).** **`nearest` is the general one and the other two merge into it** ([103](experiments/103-duplicates-should-merge.md)), but it must be made general first — its ports are named `places` and `centers` after the heat demo, and the three emit three different port types, so this is port work ([66](experiments/66-ports-as-schema-binding.md)) and not a rename. `output` is a generic display against three typed ones. `summarize_points_to_polygon`, `aggregate_points_to_h3_cell`, `case_series` are one group-and-aggregate over three keys, but each is asked for by name, so that is code factoring and not a palette retirement |
-| **Example-bound** | `places`, `centers`, `alert`, `facilities`, `samples`, `xpert`, `policy`, `access_policy`, `comparison_map`. `places` and `centers` already migrate into `observations`, so seven remain |
-
-Roughly ten palette retirements, taking 51 to about 41, plus code-level factoring that changes
-no palette entry.
-
-**Utilisation is runs, not appearances. BUILT 2026-10-26; what remains is below.** The
-practitioner, defining the term: *"use is defined as widget connected to another and run in a
-workflow, that's a use instance, regardless of whether it's in a worked example, a user developed
-one or an imported one."*
-
-That is a different measure from the one this project has. `npm run usage:widgets` counts **node
-types appearing in example templates** — an appearance in something shipped — and AGENTS.md names
-it as the instrument for D10. Under the definition above it answers a narrower question, and the
-two should not be confused: a widget can appear in five examples nobody runs, or be run daily in
-workflows nobody shipped.
-
-**The data already exists and is discarded.** `WorkflowRun.trace` is
-`{nodeId, type, milliseconds}[]`, produced by every run, so each execution already records which
-widget types ran, connected, in a real workflow. `src/app.ts` reads it for a one-line summary and
-drops it. The smallest honest implementation is to accumulate it: a local tally of type → count
-and last-run date, written where the app already writes, surfaced in the widget catalogue beside
-each entry.
-
-**What was built**, the same day: `src/widget-usage.ts` accumulates a tally from every run's
-`trace`, `src/app.ts` records it when a run completes, and the widget catalogue carries a **Runs
-here** column with the limit stated beside it. A run counts once per widget TYPE, not once per
-node — a workflow with three map outputs is one use of `map_output`, because counting nodes would
-make a habit of duplicating a step look like evidence of its worth. A node placed and abandoned
-never counts: the tally is written from what executed.
-
-**What remains:**
-
-- **Nothing reads the tally but a human.** It informs no ratchet. The obvious use is the
-  retirement argument — a widget at zero runs is a candidate — but a count from one browser is
-  thin evidence for a decision affecting everyone, so what it may be used FOR needs deciding
-  before it is wired to anything.
-- **Two measures now have similar names.** `usage:widgets` counts appearances in shipped
-  examples and AGENTS.md names it as the D10 instrument; this counts runs here. They should be
-  named apart before somebody cites the wrong one.
-- **No way to clear it on request.** `forgetRuns()` exists and nothing calls it, so a
-  practitioner who wants the count gone must clear all site data and lose their workflows with it.
-- **Untested in the browser.** No test asserts that running a workflow increments the column.
-
-**The limit, in the practitioner's own words**, 2026-10-26: *"since the app is browser based and
-does not include what other browsers do, the use stats is only good for that one specific browser
-for that one specific user."* Not that person's use — a second browser keeps its own tally — and
-certainly not the field's.
-
-**Strictly local, and that is not a limitation to apologise for.** This application sends nothing
-and can work offline once planned for; a utilisation count that phoned home would contradict the premise
-([the directions register](directions.json)'s `fieldwork-bounds-what-it-controls`). What it buys
-is still real: a practitioner can see which widgets they actually use, and this project can see
-which of the 47 earn their place on the evidence of runs rather than on the evidence of being
-mentioned in a template. That is the measure
-`streamlining-measures-confusion-and-duplication` says does not exist, arriving from the one
-direction that needs no new instrumentation at all.
-
-**A third category, and the one that changes the count: a declaration wearing a node type.**
-Added 2026-10-25, when the practitioner looked at the palette and asked *"why do we still have
-the heat alert as a widget under inputs?"*, then *"that looks to me like a ruleset widget
-function"*, then *"so that sea-level projection extract sounds about the same"*. All three are
-the same observation, and the table above splits them across two rows that hide it.
-
-A declaration is not an operation. `alert` declares `{active, date}`, takes no input, emits a
-bespoke port type consumed by exactly one widget, and contributes two facts — `fw:alertKnown`
-and `fw:heatAlert` — asserted inside the rule application's own fact generator. The *other*
-declared value that same ruleset needs, the distance threshold, is already a parameter on
-`policy` carried by `bindParameters`. So the mechanism exists and is in use, and `alert` is the
-one declared value that was given a node type instead of a knob.
-
-`slr_extract_import` is the same shape: it computes nothing, hands its input table back with a
-provenance bag attached — `projectionTable` is `{...extract.table, projection:{…}}` — and every
-knob is a declaration. It is the harder case, because its domain content is in TypeScript rather
-than in data: `PROJECTION_KEYS`, `BASIS_KINDS` (`workflow` / `confidence-pbox`), `VALUE_UNITS`
-(metre / millimetre) and the vertical-land-motion family pair. The generic operation underneath
-is domain-agnostic and worth having — *declare an imported table as an extract of a published
-dataset, with its citations, baseline, units and key columns, and refuse to proceed until that
-is stated* — and it would serve WorldPop, a census or a ministry's facility register equally.
-Those four constants are what make it sea-level-specific, and they are data. The precedent for
-moving exactly this kind of thing out of code is `rulesets/outreach-criteria/1.0.0.json`, which
-is what the `ruleset-as-declared-data` blocker was lifted for.
 
 **And the pack is gone, which removes the place a domain widget could live.** The practitioner,
 same day: *"widgets are supposed to be domain agnostic"* and *"we abandoned the pack idea (e.g.,
@@ -1657,27 +1373,11 @@ the kernel ([97](experiments/97-the-browser-kernel-gate.md)); and `buffer_area` 
 `buffer_point` will not agree exactly with shapely, so their criterion must state an area
 tolerance with the quadrant count declared rather than claim an agreement that is not there.
 
-**4 · There is no user manual.**
-[docs/usage.md](usage.md) is a reference for what the application does, written
-when the practitioner detail moved out of the README. It is not a manual that
-teaches a method, and two things have now been found to need one:
-
-- **Composing micro-workflows as problem decomposition.** The skill is in
-  building one, not reading one ([94](experiments/94-where-explanation-belongs.md)),
-  so it needs instruction and an exercise rather than a feature description. The
-  exercise should start away from the canvas: understanding the problem is where
-  the time pays, and a manual that opens by placing nodes teaches the opposite
-  ([93](experiments/93-gamification-spike.md)).
-- **What a widget actually does**, at the level a practitioner needs before
-  choosing it. The Dive Deeper notebooks carry the depth; a manual has to carry
-  the route to them.
-
-Not urgent against the items above, and recorded now because it has been
-implied twice in two days and never written down.
-
 **A classic analysis package command set is a coverage checklist for the palette.** _Raised 2026-10-26: the practitioner observed that a results panel reads like the outputs of commands that each have an input and an output, and that the commands carry parameters (Fieldwork's knobs) that modify the outputs._ That is a structural correspondence, not an analogy: **a command is a widget** —
 input, output, and parameters that are our knobs — and a results panel is the stream of their
 outputs.
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Total within groups computes count, mean and median; Regression has logistic; Query tables with SQL joins. MATCH, FREQ, MEANS and RECODE not checked one by one.*
 
 **What that command set IS**, stated 2026-10-26: *"codified knowledge for field epidemiology
 practice. That is what they teach to FETP trainees in more than 80 countries. And to Epidemic
@@ -1847,33 +1547,6 @@ here. And the panel prints the risk difference as a PERCENTAGE — 0.4093% where
 the 2x2 is not presented as a classic analysis package 2x2 — it is presented as Fieldwork's own, labelled so a
 trained reader can find their row.
 
-**The input-stage palette looks like a palette that failed to load.** _Found 2026-10-26, by the
-practitioner misreading it twice in ten minutes on the live build — first as missing widgets,
-then as "the Pages palette is truncated to only around 6 widgets"._ An empty canvas offers four
-widgets: `network_input`, `table_input`, `study_area`, `point_input`, plus any saved
-micro-workflows. That is the input-stage gate and it is right — *"there is no sensible process
-step before there is something to process"* — but **nothing on the screen says more will
-appear**. The panel reads "Click to add. Connect matching ports." and then shows four things,
-which is indistinguishable from a broken load, and worst on a fresh tab where a reader has no
-prior to compare against.
-
-The person who wrote the rule misread the screen twice, which is the strongest available
-evidence that a practitioner will. The fix is a sentence, not a redesign: say that the rest of
-the palette appears once something is on the canvas. Costs one line in `renderLibrary` and a
-build; the demo on 2026-10-30 is the deadline that makes it worth doing before the larger items
-above.
-
-**A table figure cannot carry its own source, where a map can.** Recorded as a 0.12.0
-validation limit and raised again 2026-10-26 by the margins review: a map output states a title,
-a subtitle and a source note; `table_output` states a label and nothing else, so a table that
-leaves the application carries no provenance at all. The three fields exist on `map_output`
-already (`mapTitle`, `mapSubtitle`, `mapSourceNote`), so this is symmetry rather than design.
-
-It is the nearer half of the notes problem above: the 1851-against-1854 vintage mismatch belongs
-on the figure that shows it, where it travels with the figure, while the narrative around the
-investigation waits for notes to be built. Small, and it would put a source line under the 2x2
-before the demo.
-
 **A stated unit is read as permission to add, and prose cannot be checked.**
 _Found 2026-10-26, read-only, while asking why the derived 2x2 shows no margins._ `crossTab`
 decides whether a grid may carry totals with `addable=Boolean(table.unit?.trim())`: **any**
@@ -1923,39 +1596,6 @@ consumer; or letting the output state its own margins where a reader has asserte
 commensurable. The first is smallest and the second is the one that is actually true of long
 tables, where each measure may count something different.
 
-### The manual is for using the interface (2026-12-05; in 0.217, the practitioner: *"Manual sweep can go in 0.217"*)
-
-The practitioner, 2026-12-05: *"In general we should avoid commentaries that relate to our findings, those types of
-content are best written in audit, research, experiment notes not a manual. A manual is user facing has to be concerned
-only with enabling the user to use the interface effectively, not create cognitive overload from non-relevant
-content."* Street network's page was cleared that day. The rest of `docs/widgets/` still carries measurements, timings
-and accounts of defects found, Map's most of all (its timing table and the Pyeongtaek and Kibali accounts), Find health
-facilities' request counts, and Study area's load times. Each moves to the audit, experiment or research note it came
-from, or goes, and the page keeps what a control does and how to use it.
-In the same sweep, the word offline (the practitioner, 2026-12-05: *"we have to be careful not to promise 'offline'
-features as we now know fieldwork needs a certain flow for things to work in offline mode. Plan for and pre-cache,
-download assets when connectivity is available, then go offline. Reserve collaborative activities or those that require
-API services for when connectivity is available."*): where a page says something "works offline", it says instead what
-to download or cache while connected. Seen: Map's PMTiles line and its basemap notes, Raster input's reader, Find
-literature for terms. The README already states it as a flow.
-
-
-
-The practitioner, 2026-12-05, recorded as said: *"I am usually conscientious about emptying storage of stale assets. For
-browser based applications, we can remind users to think ahead instead and download and store assets in their local
-computer filesystem so they would not need that heavy download for a project, if they have big files. This reminder
-could be during startup or first load, and could be a bunch of reminders - regular saves, encrypt stored data if with
-PII, etc."* Found that day: a 165.9 MB walking network over four border provinces could not be kept in a browser profile
-with a small storage quota. Thoughts offered, none decided:
-- At the moment it applies as well as at first load: on reading a large file, on a project not backed up for a while
-  (the header already says "Not backed up"), on a layer whose columns are described as personal data. A reminder only
-  at startup is dismissed by habit.
-- Files kept on the computer can be remembered rather than stored again: `src/file-handles.ts` already keeps a handle to
-  a chosen file in Chrome and Edge, and a large derived network could point back to its extract and recipe.
-- A storage view: what is held, its size, which workflows use it, when it was last used, and a way to remove what is
-  stale, for the habit the practitioner already has.
-- The wording is the practitioner's to write (humans-write-the-notes); at 14 px or more, plain and short.
-
 ### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
 
 **Found 2026-11-13, not yet done:** a Polygon layer read from an OpenStreetMap extract reads the whole file into memory, as Raster input's digest did before it was read in slices; a country's extract of several gigabytes would fail the same way.
@@ -1988,6 +1628,8 @@ repository; no free text from it printed).
 
 ### Collaborative projects (2026-11-15)
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Get the latest (a file-by-file merge) is built (2026-11-16). Left: identity step 7, contribution by pull request, the second-author pilot.*
+
 **And with it, collaborative projects (the practitioner, the same day):** *"This also means we have to start working on
 collaborative projects, because this is how future worked examples are going to be developed."* Experiment
 [150](docs/experiments/150-can-several-authors-collaborate-in-a-project-repository.md) built the export (a project as
@@ -2003,6 +1645,8 @@ for a person to choose; (3) a contribution path (branch or fork, work in Fieldwo
 which onboarding modules 4 and 6 teach; (4) 150's second-author pilot, with the graduate as the second author.
 
 ### Zonal statistics in the population workflows (2026-11-14)
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Switched on in both population workflows in 0.114.1. Left: lab check 50 has no median, standard deviation or density.*
 
 **2026-11-14, the practitioner: "For population rasters, did we finish the zonal statistics? And can we add them to the
 workflows?"** Built (Sample a raster's cell statistics, experiment 209) but switched on in neither population workflow,
@@ -2129,10 +1773,6 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    case definition example in the rules set worked example"*), its seventh workflow, on sixteen made-up cases in four
    stages, every class reached. No conflict is reached, because staged rules cannot give one case two classes.
 
-### 4. Table output on the standard
-
-4. **Table output on the standard** (186).
-
 ### 7. 188 validated
 
 7. **188 validated** (the practitioner, 2026-11-08: *"Let's validate 188 after #5"*, Old Naledi then numbered 5): South
@@ -2140,6 +1780,8 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    as Nigeria's do.
 
 ### 8. Operational epidemiology's first slice: a 7-1-7 review on MERS-CoV, South Korea, 2015
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The next steps listed below (cases by hospital, the KDCA file, the outbreak-level review, README corrections) are built in the MERS example. Left: the Lancet appendix, Sierra Leone Ebola's terms.*
 
 8. **Operational epidemiology's first slice: a 7-1-7 review on MERS-CoV, South Korea, 2015**
    ([200](docs/experiments/200-operational-epidemiology.md); the practitioner, 2026-11-09: *"Yes"*, then *"But add that
@@ -2199,6 +1841,8 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    logistics and staffing (in reach, corrected by the practitioner the same day). Open evidence only; licences as stated.
 
 ### 11. Cluster detection under Detect
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Space-time scan is at 0.8.1, with lab check 46. Left: SaTScan's benchmark, a Poisson spatial scan, and a density step.*
 
 11. **Cluster detection under Detect** ([200](docs/experiments/200-operational-epidemiology.md); the practitioner,
    2026-11-09). In order, after the Hagelloch transmission tree: the **space-time permutation scan** (built 2026-11-10
@@ -2267,22 +1911,6 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    the scan's inner loop to the Rust kernel compiled to WebAssembly. In lab check 46: score every run length at once
    rather than one at a time, and, if still slow, fewer shuffles with the tolerance widened to match.
 
-### 18. The history rewrite: what is left
-
-18. **Done 2026-11-11: the Claude co-author line removed from the workspace's history, with the practitioner.** Every
-   repository rewritten (messages only; files identical) and force-pushed at the practitioner's yes; Fieldwork re-pinned,
-   old ids mapped in docs/history-rewrite-2026-11-11.tsv; verified with no line on any branch on GitHub or locally.
-   **Left, the practitioner's call:** Fieldwork pull request #1's twelve commits stay under GitHub's read-only
-   refs/pull/1/head, which only GitHub Support can remove (its description's line was removed). Originally:
-   **Remove the Claude co-author line from the workspace's history, with the practitioner. NEXT, before anything else**
-   (the practitioner, 2026-11-11: *"Let's move up 18 before anything else after this last task is done"*: after 0.94.0
-   and 0.95.0 are published, ahead of the census comparison and MERS; it was set for the weekend of 2026-11-14/15)
-   (2026-11-10: *"For repositories related to CDC work we cannot have agents as coauthors"*). Every repo
-   in the digitaltwin-ph workspace: fieldwork, validation-lab, the ten example repos, widget-pack-sea-level-rise and
-   fieldwork-ontology, about 1,190 commits. Mirror backups first; the lab and the siblings before Fieldwork, with a map
-   of old to new commit ids applied to Fieldwork's pins and messages; every branch force-pushed. Nothing under
-   digitaltwin-aas. New commits already carry no such line.
-
 ### 19. A Manual for Hagelloch
 
 19. **A Manual for Hagelloch** (the practitioner, 2026-11-10: *"Can we add a Manual to Hagelloch?"*), built in: a
@@ -2331,6 +1959,8 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    default and removable per export, the choice recorded; Fieldwork's own name only.
 
 ### 24. More population rasters beside WorldPop: GRID3 and the Global Human Settlement Layer
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Lab check 50 (population districts against rasterio) appears to cover the zonal-sum check named below; experiment 205 is not updated.*
 
 24. **More population rasters beside WorldPop: GRID3 and the Global Human Settlement Layer** (the practitioner, 2026-11-10:
    *"We can also add GRID3 and GLobal Health Settlements layer where we can get population rasters?"*; GHSL read as the
@@ -2469,6 +2099,8 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
 
 ### 31. Syndromic surveillance: an aberration in a count over time
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The NSSP re-scope is done (experiment 228, lab check 54). Left: 206's open questions.*
+
 31. **Built: Detect unusual counts (0.159.0, [228](docs/experiments/228-detect-unusual-counts.md), lab check 53 in
    0.162.0) and the syndromic worked example (0.160.0, charted in 0.162.0).** Left: 206's open questions (below, the
    threads), and the NSSP re-scope. ~~**Syndromic surveillance: an aberration in a count over time**~~ ([206](docs/experiments/206-syndromic-surveillance-aberration-detection.md);
@@ -2480,10 +2112,6 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    by period for window methods (A), expected counts from Regression for Farrington-style models (C), a new step only if
    neither carries it (B), an aberration view in Chart (D). Open for the practitioner: which methods first; the New
    York daily emergency-visit series as the first test bed; whether reading a syndromic feed as published is in scope.
-
-### The high-contrast theme in the order
-
-The high-contrast theme comes after Sierra Leone, as set on 2026-11-07; where it falls among 4 to 6 is not set.
 
 ### 32. Geoprivacy as worked examples of its own
 
@@ -2576,9 +2204,6 @@ The practitioner: *"Can we also test connection with the public test DHIS2 insta
 public demonstration servers (play.dhis2.org) with published demonstration accounts. To find out, before anything is
 built:
 
-- **Whether a browser page on another origin can call its Web API at all.** DHIS2 answers another origin only where
-  the server lists it (CORS); a demonstration server may not list Fieldwork's. If not, the question is a proxy, which
-  this project avoids, or a file exported from DHIS2.
 - **What a signed-in read returns**: organisation units with their geometry (a polygon layer), and data values or
   analytics by unit and period (a table), at the size a district needs.
 - **How a person signs in**: a personal access token held in Credentials, as GitHub's is, not a password.
@@ -2605,15 +2230,6 @@ server"*. In order:
    already reads. Proposed for the Tabular data batch: a DHIS2 tab that says how to export, recognises the export's
    columns (data element, period, organisation unit) and proposes their descriptions, as the census tab does with its
    data dictionary. Works for any country, whitelisted or not.
-2. **A DHIS2 test server in Docker, on this Mac.** DHIS2's official image (`dhis2/core`) with PostgreSQL and PostGIS,
-   loaded with DHIS2's Sierra Leone demonstration database. On `localhost` its CORS whitelist can list Fieldwork's
-   local address, so the connection can be built and tried against a real DHIS2 that resets only when we reset it,
-   without asking anyone. Docker 28.3.2 is installed. Before anything is pulled: the image tags, the database dump's
-   source and size, and the memory DHIS2 asks for, each stated and asked, since the image and the dump are downloads.
-   DHIS2 is not Fieldwork's own application, so setting its administrator password, adding the whitelist entry and
-   making a personal access token are the practitioner's steps, written out for them; the assistant does not type
-   that password. The gate never depends on Docker: it answers from recorded copies of the server's replies, as for
-   geoBoundaries.
 3. **A connection to a DHIS2 server**, its own release: a personal access token held in Credentials, as GitHub's is;
    data sets, data elements, organisation units and periods listed; analytics read as a table and organisation units'
    geometry as a polygon layer. Tried against the Docker server first, then against a country's server whose
@@ -2644,7 +2260,6 @@ DHIS2 answers 202 to a password change, so the new password is saved before it i
 
 ### From Nigeria, 2026-11-02 ([162](docs/experiments/162-polygons-are-records.md))
 
-- **Declare `MAX_TABLE_ROWS` and `MAX_LAYER_VERTICES` in `widgets/caps.json`**, with measured evidence.
 - **Boundary selection has no "select all", and hangs without refusing past one extent's budget.** It also
   said 773 units when 774 were selected.
 - **Uncertainty does not reach a map or a rule.** A table holds one value per row.
@@ -2686,11 +2301,6 @@ notes code is not read yet. Possibly an evidence kernel matter. Let Oswego and N
   people, four exposures, eclair pieces as dose, `9`, `80` and `90` as missing or uncertain codes.
   GPL (>= 2), and the catalog notes GPL data can be held and not transformed, so settle the terms
   first or work from the 1995 paper it cites.
-- **Built 2026-11-03** as `example-2021-salmonella-germany`, three workflows. Relate as a merge (suffixes, indicator) is designed in experiment 166 and not built.
-- **An open case-control line list: Luczynska et al., Germany 2021**, because attack rates cannot be
-  read from a case-control study. Zenodo 10.5281/zenodo.7333295, CC-BY 4.0: 32 cases and two control
-  groups, 298 rows and 82 columns, German variable names, codebook in xlsx. Codebook and paper not
-  read yet. Three groups in one file is a test in itself.
 - **The two-by-two mapping dialog is disabled before a run and does not say why**, when a step sits
   upstream. Directly on a table it works. The Inspector's fields use `upstreamKeyValues`; the dialog
   uses `tableOnPort`.
@@ -2726,24 +2336,6 @@ The practitioner's overall sense of the interface, recorded in
 actionable."* So these are work, not candidates waiting on the rating. Each closes on a measurement taken before and
 after, in the browser, so a cut is seen rather than claimed.
 
-0. **Done in 0.45.0** (every word 14 px or more, AA contrast; figures in 0.20.1 of Chart and 0.27.2 of Map). **Text too small and too faint to read — first, because it is every word.** The practitioner: *"much of the text
-   especially those that look like fine print I hardly read because I have poor eyesight … too verbose and unreadable,
-   often in technical prose not plain language."* Then: *"no need to wait for evaluation for things that are staring at
-   us in the face."* Measured 2026-11-07 with `tests/text-audit.browser.mjs` (`TEXT_AUDIT=1`, Chromium): words below
-   14 px were 311 of 323 on the Workflow tab, 1,623 of 1,639 on the Notes tab, 1,132 of 1,148 with the note dialog
-   open, down to 8 px; words under WCAG's 4.5:1 contrast were 215, 505 and 427. Floor 14 px, body 16 px, WCAG AA
-   contrast, no meaning carried only in small grey text, sizes that follow the browser's zoom. Measure: the same audit,
-   after.
-0a. **Done in 0.202.0** (2026-11-26): High contrast in the theme menu, and Match device takes it on a light device
-   asking for more contrast. Measured with the text audit: words under 7:1 on the Workflow tab, the Notes tab and the
-   note dialog, 138, 412 and 342 in Light, none in High contrast; axe's 7:1 rule passes on every view, the main
-   dialogs, and the Snow isochrone example's Inspectors and their dialogs. **A high-contrast theme.** The practitioner, 2026-11-07: *"We should also have a high contrast theme - add this
-   to TODO. I actually switch themes depending on the job to be done."* A third choice beside Light and Dark in the
-   theme menu, kept per device like the others: near-black on white (or the reverse), no tinted surfaces behind text,
-   borders and focus rings strong enough to find every control, and colour never the only signal. Aim at WCAG AAA
-   contrast (7:1) for text. Respect the operating system's increased-contrast setting (`prefers-contrast: more`) when
-   the theme is Match device. Measure: the text audit in each theme, with AAA as the bar for this one.
-   **Ordered after the Sierra Leone review**, 2026-11-07: *"High contrast after Sierra Leone"*.
 7. **Fewer worked examples, each high quality and downloadable.** The practitioner: *"We can also declutter our worked
    examples. Better to have fewer high quality ones and make all of them downloadable."* Counted 2026-11-07: 13
    projects, 42 workflows — 7 built into the application (Heat outreach, Old Naledi, Spatial coverage, 1854 Cholera in
@@ -2783,11 +2375,6 @@ after, in the browser, so a cut is seen rather than claimed.
    A source scan of index.html, the Notes tab and app.ts, code fragments set aside (so the Notes tab's assembled note
    kinds go uncounted); the Inspector stays with `validate-inspector-prose`. Measuring rendered text, per state, in a
    browser is the stronger form, not built.
-2. **Controls without a pattern.** Inventory every button on each surface: label, style, position. One style per role
-   (primary action, secondary, link-like, label), one place for a step's primary action. The note card's "open" chip is
-   the first instance. Measure: buttons whose style does not match their role.
-   **Done in 0.204.0** ([audit](docs/audits/buttons-and-ports-audit.md)): four roles applied; `npm run measure:buttons`
-   and a unit test hold labels in more than one role, and Primary buttons that do not commit, at zero.
 3. **One standard Inspector; what a widget does goes in its configuration dialog.** The practitioner, 2026-11-07:
    *"The more predictable Inspector looks and behaves the less cognitive overload and dissonance we have."* And:
    *"There are Inspector configuration items that should simply be standard and the function specific ones go in the
@@ -2802,13 +2389,6 @@ after, in the browser, so a cut is seen rather than claimed.
    controls: for each control, does changing it change the step's settings or result? Measure: Inspectors that match
    the standard, of 70; controls that change nothing.
 
-4. **Input ports.** Four port models today (fixed list, inferred from the wiring, switched by a setting, counted); the
-   Map's eight always-drawn ports are the clutter case. Choose one model, or two with a stated rule, and draw only the
-   ports a step can use. Measure: ports drawn and ports connected, per widget, in the worked examples.
-   **Settled 2026-10-15** (Map's one configurable port; [116](docs/experiments/116-model-builder-sideways.md): bind
-   when one port fits, ask when more than one does, extend to every widget), restated 2026-11-27; left to build is in
-   the [audit](docs/audits/buttons-and-ports-audit.md). **Built in 0.204.0:** one blank port on every
-   widget, kinds as symbols, and the canvas asks when more than one input fits.
 5. **Spatial steps as black boxes.** A spatial operation shows what it changed, before and after, as table steps do:
    inputs, the operation's outline, what was kept or cut, animated where it helps. Start with Clip polygons. Measure:
    widgets that show what they changed, of those that change something.
@@ -2827,6 +2407,8 @@ after, in the browser, so a cut is seen rather than claimed.
 
 ### From Claude Design, 2026-11-26: the palette, the Inspector, the canvas and the outputs
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The Inspector subtitle no longer prints `n.id`; 57 of 62 live widgets are now in `STANDARD_INSPECTOR`. The 0.220 changes date to 2026-12-08.*
+
 The four sections below were written on 2026-11-26 in a Claude Design session, on the branch
 `equations-and-the-projects-write-up`, which is based on 0.168.0 and was never merged. They are copied here as written,
 on the practitioner's word the same day: *"Yes do that instead of merge"*; the audit they point to is copied to
@@ -2839,7 +2421,6 @@ service…", the map legend's defaults include "Cooling center", the palette hid
 canvas still reads only "Click to add. Connect matching ports." Changed since: `STANDARD_INSPECTOR` now holds 45
 widgets, not 33, so the Inspector's finding 2 counts are out of date.
 
-
 #### The palette, read from the code (2026-11-26), not yet ordered
 
 Eight findings, from drawing the Node library on a Design canvas at its real width and order. **Read from the code,
@@ -2849,10 +2430,6 @@ not observed:** whether any of them gets in a practitioner's way is not known. B
 1. **Long names wrap.** The column is 205 px, 175 px below 1,150 px of window, 155 px below 850 px (`styles.css`,
    `.studio`). "Sample a raster at points or over areas" and "Relate a column from another table" take two or three
    lines.
-2. **Order within a group is the order the code was written in.** `renderLibrary` sorts by group only, so `TYPES`'
-   order decides the rest. Study area is 9th of 10 in Sources and Point data last; Spatial operations opens with Mean
-   center and Compare point sets; Epidemiology opens with Regression and ends with Cases by period. *Done 2026-12-07
-   (0.220), the practitioner: "alphabetical". By group, then by title; the Widgets view in the same order.*
 3. **Uneven groups.** Spatial operations holds 20 of 51; Comparisons and checks and Semantic reasoning one each;
    Micro-workflows none, so it never shows. The planned retirements (51 to about 41, under [Urgent](#urgent)) change
    these counts.
@@ -2861,11 +2438,6 @@ not observed:** whether any of them gets in a practitioner's way is not known. B
    joins.
 5. **Colour carries little.** 34 of 51 are teal. Blue marks sources and also Reproject points, in Spatial operations.
    Deduplicate records and Apply ruleset share purple across two groups. Amber is only Space-time scan.
-6. **Three words for one item.** "Node library" and "Find a node…" (`index.html`), "Selected primitive"
-   (`study-area.css`), "Widget catalog". AGENTS.md: a widget is the contract, a node one instance of it; the palette
-   lists widgets. A naming finding, so it waits on the naming review ([rule audit](docs/audits/rule-audit.md): nine
-   findings, no renames, on purpose). *"Node library" and "Find a node" were renamed in 0.204.1; "Selected primitive"
-   is "Selected widget" since 2026-12-07 (0.220), the word AGENTS.md gives the palette's entries.*
 7. **No search and no groups at phone width.** Below 530 px the search box and group headings are hidden and all 51
    entries sit in one sideways-scrolling row. *The search box shows since 2026-12-07 (0.220); the groups are still
    hidden.*
@@ -2881,25 +2453,9 @@ load"*). `index.html` still reads only "Click to add. Connect matching ports."
 Six findings, from drawing Rate with a denominator's Inspector on the same Design canvas at its real width. **Read from
 the code, not checked in the running app or with a practitioner.**
 
-1. **The subtitle shows an internal id.** `title()` prints the group and `n.id`, and a node added from the palette is
-   given `` `${type}-${Date.now()}` ``, so the panel reads "Epidemiology / rate-1764150000000".
 2. **Two panel shapes.** 33 of 51 live widgets are in `STANDARD_INSPECTOR` (Name, Inputs, Settings, Result, Learn and
    record); 18 draw their own, among them Mean center, Reproject points, Street network, Polygon layer, Voronoi
    catchments and Point grid. The [Inspector move](#urgent)'s batches C to E reduce the 18.
-3. **Standard panels leave out the line saying what the step does.** `renderInspector`'s comment says every panel opens
-   with the title, one line on what the step does, then the way in for a learner; for a standard step the description
-   and learn block are skipped there, and the Manual link moves to Learn and record at the bottom. *Done 2026-12-07
-   (0.220), the practitioner: "make sure the code meets required functionality, and that the comment agrees". 186 asks
-   for six sections and nothing else, what the step does being the Settings sentence: the code met it, and the comment
-   now says so.*
-4. **Study design is not in `STANDARD_INSPECTOR`.** The Inspector move (under [Urgent](#urgent)) says it moved to the
-   standard Inspector in 0.165.0. Read from the code, it therefore also gets the older description and learning links
-   at the top and the older evidence and version blocks at the bottom. Not seen in the app; check there first.
-   *Done 2026-12-07 (0.220): Study design and Polygon layer are both in it, each in a release (0.8.2, 0.8.4).*
-5. **One field, three names.** Section "Name", field "Name", button "Apply label" (`labelForm`); on Chart, Map and Table
-   the same field is "Results tab name". *Done 2026-12-07 (0.220), the practitioner: "use Apply label". Section
-   **Label**, field **Label**, button **Apply label**, on every panel, Study area's "Study area label" too; 186's table
-   says Label.*
 6. **Narrow, and below 850 px it leaves the canvas.** 292 px, 253 px below 1,150 px of window, 320 px above 1,600 px
    (`styles.css`, `.studio`); below 850 px it moves under the canvas at full width, away from the node being edited.
 
@@ -2970,25 +2526,6 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
 - Find where the data came from and under what terms, before anything is committed beside it or redistributed: the
   NYC counts could not be, the Salmonella and Brazil data could.
 - Examine the widgets against what the data asks for, before proposing any (*examine widgets before proposing*).
-- **Can the facility names be geocoded?** The practitioner, the same day: *"It has an organizational unit column which
-  are facility names and I am wondering if those could be geocoded."* Look first at matching the names against
-  published facility lists rather than a geocoding service: Find health facilities already fetches named facility
-  points (OpenStreetMap, healthsites), and Deduplicate records already matches names allowing for spelling. Questions
-  for the review: what the names look like (a type prefix such as CHC or MCHP, a chiefdom or district beside them);
-  whether an open, citable Sierra Leone facility list exists with coordinates; how many names match, how many are
-  ambiguous, how many have none, each reported rather than guessed; and whether a facility point is even needed, or
-  the analysis is by chiefdom or district.
-- **The design to evaluate first: Find health facilities takes a list and geocodes it.** The practitioner, the same
-  day: *"What if Find health facilities is a list and the widget can geocode?"* A table input with the facility name
-  column (and a district or chiefdom column where there is one); the widget fetches the country's facilities as it
-  does now and matches each row's name to one, handing on one point per row. To settle in the admission review:
-  reuse Deduplicate records' name matching (Jaro-Winkler with a review band, lab check 26) rather than a second
-  matcher; every row marked matched exactly, matched allowing for spelling, ambiguous (candidates listed for the
-  practitioner to choose) or not found, with the counts on the result, and no row dropped or silently guessed; and
-  each point carrying its source and how it was matched, since OpenStreetMap and healthsites positions are
-  volunteered.
-- **Measured 2026-11-08** ([190](docs/experiments/190-find-health-facilities-from-a-list.md)): GRID3 places 247 of
-  333 names exactly; OpenStreetMap after it adds one. healthsites not measured.
 - **Test GeoNames as a source too.** The practitioner, the same day: *"We can also test if we can find the
   facilities in geonames.org"*. To check, not assumed: whether the Sierra Leone country file can be fetched without
   an account and from a browser (its search service needs a username), its terms as stated at source, and which of
@@ -2997,6 +2534,8 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
 - Report findings to the practitioner, with what is not established, before building workflows.
 
 ### 36. A Validation Lab check for every widget that computes
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Coverage is now 39 of 48 computing widgets checked, 9 awaiting, 13 with nothing to recompute, 1 blocked, of 62 live widgets. scikit-image is pinned in the lab (check 66).*
 
 36. **The eleven widgets that owe the Validation Lab an independent check** (the practitioner, 2026-11-25: *"Lets
    make sure all analytical widgets get a validation lab notebook"*). The ledger already exists and is hand
@@ -3036,19 +2575,6 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
 
 _Carried over whole from the root `TODO.md` of 2026-10-10 in the merge above, headings
 demoted one level and nothing else changed. An item here is a decision to do it later._
-
-### Widget, node and step: one meaning each in the interface and the manual (raised 2026-12-11, after 0.225)
-
-The practitioner, 2026-12-11: *"I think we are introducing a potential drift in our fieldwork language, step, vs widget
-vs node. We have to disambiguate."* Then, on where the words come from: *"Widgets are the artifacts we see on the
-palette. Node comes from nodes and edges, which a workflow is. And steps because nodes in a workflow constitute
-steps."* And: *"I think we can stop at this stage and release after the conformance audit and Pause."*
-
-Found that day: the glossary's counting section defines a **workflow step** as one *execution* of a node, "not
-interchangeable with a node"; the manual pages say "step" about 390 times for the placed node, as the practitioner
-does, and "node" 61 times; experiment 253 and its glossary row for **Chapter** say "step" for the placed node. To
-settle after the release: the glossary's three rows (perhaps "a run of a step" for an execution), the withdrawn
-vocabulary, a sweep of the interface and manual, and a check that keeps the outcome. Nothing is renamed before then.
 
 ### Conflict events as a layer or a country repository (asked 2026-11-19, shelved the same day)
 
@@ -3140,6 +2666,8 @@ From Kenya's sitrep infographic (structure only, never its design): key-figure t
 
 ### Keyed basemaps in figures (found 2026-11-18, experiment 222)
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): CARTO's terms were read 2026-12-04; whether they allow tiles in figures is still not recorded.*
+
 CARTO and Esri basemaps draw on the interactive map only; a figure draws OpenStreetMap in their place. Esri's terms
 were read on 2026-11-18 and leave figures unresolved: output only within the application, never redistributed
 (experiment 222). Esri stays interactive unless Esri confirms in writing (decided 2026-11-19), and the Credentials
@@ -3159,6 +2687,8 @@ right-to-left layout) and Swahili (an African Union working language). Speaker n
 Africa CDC publish in are from general knowledge and to be checked at source before this is scheduled. Related: 202,
 *Help with the writing* (a model set aside; translation of a sit rep named as what could reopen it).
 ### Search a satellite catalog: keep the full files, so they are not downloaded again (asked 2026-11-05)
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Sample satellite files at points is retired into Sample a raster; readings are cached on the device, and h5wasm reads local NetCDF in parts (experiment 198).*
 
 The practitioner, 2026-11-05: *"For STAC widget can we have the option to download the full files? Not urgent but
 would be useful for the future to avoid redownloads."* Today nothing is kept: Sample satellite files at points reads
@@ -3260,75 +2790,6 @@ licence is *"GPL, version not stated by the publisher"*: redistribution verbatim
 does not affect this repository's Apache-2.0 licence, but **"a reprojected, filtered or otherwise
 modified copy would be a modified work and would have to carry the GPL and be marked as
 modified"**. So a workflow reads these columns; it does not ship a transformed copy of them.
-
-### 2. South London, as its own repository, imported as a bundle
-
-Snow's other 1854 investigation — Southwark & Vauxhall against Lambeth, two companies whose mains
-ran down the same streets, one drawing from the sewage-laden tidal Thames and one from Thames
-Ditton after the Metropolis Water Act of 1852. Roughly 315 deaths per 10,000 houses against 37, a
-risk ratio near 8.5, with exposure assigned by a chloride test because residents often did not know
-their supplier. It is the study with the denominator, and the ancestor of the cohort design.
-
-It is **not** in this repository, and adding it as a worked example is the expensive route: example
-data is imported at build time, and a new `exampleId` touches the closed union in `types.ts`, the
-`template()` dispatch, `NAMED_WORKSPACES` twice, the static picker options in `index.html`, the
-deep-link allowlist and `loadExample`'s per-example selection — the *"examples are the default
-world"* problem in the one place it is least visible.
-
-So: a separate repository, imported as a `fieldwork/bundle/1` workflow into the **1854 Cholera
-Outbreak in London** project ([122](docs/experiments/122-a-project-holds-many-workflows.md)). A
-project holding imported workflows is the practitioner's own request from the same day — *"create
-project, import workflows into project"* — and a South London table is kilobytes against a 500 MB
-bundle ceiling (20 MB when this was written; raised 2026-10-22 and again 2026-10-23). The separate repository earns its keep on licensing rather than architecture: it
-isolates third-party data and lets a derived copy carry the source's own licence without touching
-Fieldwork's.
-
-**Settled 2026-10-23: it does.** `geodacenter.github.io` answers `access-control-allow-origin: *`
-for HTML and for a `.zip` asset, `pages.github.com` the same, and `raw.githubusercontent.com` the
-same on GET. So runtime loading from another repository does not hit the DHIS2 and geoBoundaries
-wall and vendoring is not forced. One trap recorded with it: **HEAD on `raw.githubusercontent.com`
-returns no such header and GET does**, so a HEAD-only probe would have sent this the other way.
-
-**A caution worth keeping in view.** The South London study's power is not spatial — it is a 2x2
-contrast of two intermingled populations. A worked example in a semantic GIS studio whose central
-computation is a table with no map is defensible, and it is a departure. Mapping it needs 1850s
-sub-district boundaries, which is the hard acquisition; the table is the easy part.
-
-**Neither started.** Step 1 needs no acquisition, no new repository and no licence manoeuvre — only
-a workflow — which is why it comes first.
-
-### A workflow keeps being called the example it started as
-
-The practitioner, 2026-10-23, looking at a canvas holding a study area, a WorldPop raster, a
-clipped raster, a street network, health facilities and a map, under a caption instructing them to
-draw and run a rule:
-
-> *"The text 'Experiment 01 · draw → inspect facts → run the rule' before the Reset Layout button
-> seems to be stale content."*
-
-It is, and not in one place. `exampleKey` resolves to `blank` and the `blank` branch of `render`
-sets **four** captions unconditionally: `#example-note` ("Experiment 01 · draw → inspect facts →
-run the rule"), `#canvas-example` ("STUDY AREA · EXPERIMENT 01"), `#project-description` and
-`#footer-context`. All four are pinned to the example IDENTITY and none to the content.
-
-**There is no divergence check anywhere.** The application knows a worked example ships and stays,
-and offers Reset example to discard edits to it, and nothing compares a canvas to the template it
-came from. So the one workspace designed to be built in is the one that goes on describing itself
-as a scripted exercise.
-
-It compounds through the project level: `exampleKey` returns `blank` for ANY workflow carrying a
-`projectId`, so a workflow inherits Experiment 01's captions the moment it joins a project --
-which is the thing [131](docs/experiments/131-project-and-workflow-lifecycles.md) is encouraging.
-
-**What it would take.** `template(key)` already exists and is what Reset example restores, so
-divergence is computable by comparing the canvas against it. When they differ the note stops
-asserting a recipe and the eyebrow stops claiming EXPERIMENT 01. The test is a canvas built on the
-blank workspace that is no longer called Experiment 01.
-
-**Where it belongs.** With 131 rather than beside it. "No longer the example it started as" is a
-lifecycle fact about a workflow, and Draft, Run, Stale and Refused have no word for it. Whether it
-needs one, or whether the captions should simply fall silent, is the design question -- and by the
-rule this project already has, the word goes in the glossary before it goes in a panel.
 
 ### Parity is keyed to a version, so a cosmetic release invalidates real evidence
 
@@ -3529,21 +2990,11 @@ used before fixing the set.
 
 **What is NOT settled, and should not be inferred from the above.**
 
-- **A note widget is not an operation.** Every other palette entry takes ports and computes
-  something; this one would take nothing and compute nothing. It costs a palette entry and takes
-  the budget from 49 to 50, against a target of 41 — which is the cost this project keeps
-  paying and has twice refused to pay for lesser reasons. Whether context belongs on the canvas
-  or in the Workflow tab beside the name is the first question, not a detail.
 - **How far a widget note travels.** "So their outputs can carry the notes" settles that it
   reaches the figure. Whether it reaches a DOWNSTREAM widget is the provenance-as-output-port
   question raised on 2026-10-26, and the answer there was that a ruleset requiring provenance
   transmits it and the receiving widget must display it. A note is weaker than an obligation and
   should probably not inherit that machinery.
-- **Markdown needs a runtime renderer, and there is none.** `scripts/widget-manual.mjs` converts
-  markdown at BUILD time with a hand-rolled escape-then-regex pass and no dependency. A note is
-  typed by a person, saved in a workflow, and **shared** — so it renders in someone else's
-  browser from text this project did not write. Escape-first is the right order and already the
-  precedent; one converter with two callers beats a second implementation.
 - **What a note does to a run.** Receipts record acts rather than performing them, so editing a
   note is an act and not a recomputation. Whether a run records the note it was current with, and
   whether changing one marks results stale, is undecided — and getting it wrong makes a figure
@@ -3574,12 +3025,6 @@ why they now live in `widgets/blockers.json` with a liftTest and a revisit clock
 prose. The practitioner's rule: even blockers are not permanent, and each should be revisited in
 DE mode.
 
-1. ~~**No widget can put a raster value onto a point.**~~ **Lifted.** `sample_raster` 0.1.0 is
-   registered, implemented and executable — points + raster → points — and has been since
-   2026-10-12. This entry still read "Designed in
-   [67](docs/experiments/67-sample-raster-at-points.md); not built" while `docs/todo.md` had
-   already noted "now done" in the middle of a paragraph about something else, so the project
-   held the stale claim and its refutation at the same time.
 2. **There is no typed field schema beyond point attributes.** True, and **narrowed**: it was
    recorded as blocking the ruleset widget outright and it blocks only the *general* form of it,
    where any field of any input binds to a declared role. It does not block the merge that
@@ -3588,6 +3033,7 @@ DE mode.
    A blocker stated one size too large had been stopping work it did not block.
    `src/attribute-schema.ts` still covers `PointCollection` only; table, raster and network have
    nothing, and that is what remains true.
+   *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Tables now carry declared columns (experiment 172). Left: rasters and networks.*
 
 ### Discussions as the governance surface, and two chart items the demo needs
 
@@ -3602,39 +3048,6 @@ the running application and are not yet experiments.
   did, and whether a decision can be exported back into the repository — because a repository
   clones and a discussion does not. The open design question is whether Fieldwork should post at
   all, or only read and export.
-
-- **A bar chart should be able to order its bars.** Largest to smallest, smallest to largest, or
-  by category name, which is what it does today. **The node in South London is labelled "Deaths
-  per 1,000 people, ranked" and the bars are alphabetical** — Battersea, Borough Road, Brixton,
-  Camberwell — so the label already claims the capability that does not exist, which is the
-  sharpest argument for adding it.
-
-  ~~Noticed in the same figure: the printed values do not look proportional to the bars.~~
-  **CHECKED 2026-10-31 AND THERE IS NO DEFECT.** Measured in the running application over all 32
-  rows: Battersea prints 5.114 at 77.33% of the track, Brixton 0.616 at 9.32%, and every row
-  agrees with its bar to the precision the number is printed at. Dulwich prints 0 at width 0%
-  because Dulwich recorded no deaths, which is the documented behaviour — a row with no value is
-  kept and drawn zero-length rather than dropped.
-  **The screenshot was cropped mid-number**: "5.114" lost its decimals at the right edge and read
-  as "5". Recorded rather than deleted, because a suspicion raised off a screenshot and then
-  measured is worth more than one quietly withdrawn — and because the measuring took ten minutes
-  against the hours a redesign of `barNumber` would have cost.
-
-- **Snow's natural experiment is loaded and not shown.** The practitioner: *"how did John Snow
-  demonstrate change in mortality from the Lambeth Company moving their water intake beyond the
-  tidal limit. How are we visually demonstrating the difference?"* **We are not.** The workflow
-  `Cholera in 1849 compared with 1854` is two nodes — a `table_input` of Table XII and a
-  `table_output` — so the data carrying his strongest argument is loaded and printed as a grid.
-
-  Lambeth moved its intake to Thames Ditton, above the tidal limit, in **1852**, between the two
-  epidemics. So 1849 is before and 1854 is after, the sub-districts Lambeth supplied should fall
-  while Southwark and Vauxhall's should not, and the company that did not move is the control. A
-  before-and-after with a comparison group, in data this repository already holds.
-
-  **The two chart items are one piece of work.** The figure that demonstrates it is a paired
-  comparison per sub-district — two bars or a slope — coloured by supplying company and **ordered
-  by the change, largest fall first**. The chart widget today draws one value per category in the
-  order the keys arrive, so it can express neither half.
 
 - **`group_table`'s missing-value note never reaches its receipt.** Found 2026-11-01 building 159:
   `withNote` attaches to the last receipt, and `group_table` calls it BEFORE pushing its own, so the
@@ -3686,27 +3099,6 @@ the running application and are not yet experiments.
   Raised 2026-11-01: *"The best thing we can do next for study design widget to be really useful is to a faceted search of literature (open access)."*
   Browser access to five open indexes is measured and works. The checked collection comes first, because an index
   holds a label and not a design, and the audits judged 34–97% of self-labelled case-control papers not to be.
-
-- **MERGE: two tables that share a key cannot be brought into one.** Found 2026-10-31 by re-running
-  the by-hand test that [157](experiments/157-summarize-is-the-command-group-table-is-part-of.md)
-  was opened for. SUMMARIZE closed the gap it was built for and the chain now breaks one step
-  earlier.
-
-  `relate_table` brings a column of the right table's KEYS across — a category — and Table VIII's
-  population is a VALUE. Checked in the running application: with Table VIII as the related table
-  the Inspector's "bring" list is **empty**, because `sub_district` is the join key and `measure`
-  already exists on the left. So Snow's deaths and his populations cannot meet in one table, and
-  the rate a sensitivity bound is read from cannot be computed on the canvas at all.
-
-  The obvious substitute is wrong and the reason is recorded in 157: Table VIII can produce a rate
-  from its own deaths, but those cover seven weeks to 26 August against Table XII's 21 October,
-  and using them understates the worst case threefold. **A rate must come from the same table as
-  the count it is applied to.**
-
-  an earlier engine of the practitioner's own has the operation: `COMMAND_SET.md` lists `RELATE` and `MERGE` as separate Data
-  commands, MERGE as a "reviewed current-project upsert". What Fieldwork needs is narrower than a
-  general upsert — two long tables with the same key columns, appended, so their measures sit in
-  one `measure` column — and that narrowness should be designed deliberately rather than inherited.
 
 - **THREE TABLE OPERATIONS ARE CLASSIC ANALYSIS COMMANDS WEARING DIFFERENT NAMES.** Found across one day:
   `derive_value` is DEFINE and ASSIGN, `group_table` is SUMMARIZE restricted to SUM, and
@@ -3830,132 +3222,6 @@ Salmonella against the panel controls, the 80+ age group has no finite estimate 
 1.27e8 (0.016 to 2.8e10) with nothing to say why. It should say the term is separated, which category has no cases or
 no controls, and report no number for it. Waits on nothing; the exposure's estimate is unaffected.
 
-~~**Rate ratio belongs in the Two-by-two widget, not a widget of its own.**~~ **DONE 2026-11-05, in 0.25.0.** The
-practitioner: *"It should be in the Epi kernel 2x2 widget I think that's what we decided"*. Two-by-two 0.7.0 reads
-events and units at risk; `rate_ratio` is retired; South London's 8.40 is unchanged to the bit and lab check 27 agrees
-from the new path. Left open: no rate difference, and the study design dialog's tick list does not offer the rate
-ratio ([161](docs/experiments/161-the-epi-kernel-one-table-many-exposures.md), step 6).
-
-- ~~**A caught fetch still raises a page error offline, and nothing explains how.**~~ **FIXED
-  2026-10-31, and the explanation was in the service worker rather than the page.** A rejected
-  promise handed to `FetchEvent.respondWith` is an error the WORKER raises, and WebKit surfaces it
-  on the controlled page -- so the page's own `.catch()` was never going to help, because the page
-  was not the thing erroring. Offline, anything not precached missed the cache and `sw.ts:41`
-  passed `fetch`'s rejection straight to `respondWith`.
-
-  `build/asset-manifest.json` found it only because it is deliberately NOT precached -- it reports
-  the build on disk rather than the one the worker serves -- so it was the request guaranteed to
-  miss. The defect was never about that file: **every uncached request offline raised this**, and
-  the twelve failing tests were simply the twelve that go offline.
-
-  Two wrong fixes on the way, both recorded in `src/sw.ts`: making the page's fetch lazy would have
-  hidden it without explaining it, and `Response.error()` traded two page errors for one, because
-  WebKit raises on a network-error response from a worker just as it does on a rejection. The
-  answer is a 504 -- offline with nothing cached IS a gateway failure, and it says so in the one
-  vocabulary every caller already branches on.
-
-  **The sibling branch of the same handler already knew.** Its comment records the same symptom,
-  "three 'Load failed' page errors in CI WebKit", and the repair went to one of the two branches
-  that needed it.
-- **`slr_threshold_comparison` compares a projected change to an elevation on an unchecked
-  datum.** Valid only when the elevation is referenced to the projection's baseline sea
-  surface; the field is free text checked for non-emptiness, and the unit fixtures satisfy
-  the condition implicitly so the suite cannot see a mismatch.
-  [62](docs/experiments/62-workflow-traversal.md) ·
-  [58](docs/experiments/58-sea-level-widgets.md)
-- **Postponed, deliberately: all sea-level pack work.** The exercise's major gap is that no
-  widget can put a raster value onto a point, so the worked example cannot be completed with
-  real facility elevations however good the extraction script is. The script's *interface* is
-  also wrong, not only its internals — it is shaped around the 38 GB sample store rather than
-  the summary files, and takes one `--site` where it should resolve a site set from a study area
-  against the Philippine index the pack already ships
-  ([62](docs/experiments/62-workflow-traversal.md)). Patching it in place would cost a pack
-  version bump and a catalog re-pin to ship a patched version of something due for rebuild, which
-  is lesson 13. **Build the sampling primitive first** — now done.
-
-  **Measured from the real data, 2026-10-09.** The first AR6 file this project has ever read:
-  `total_ssp245_medium_confidence_values.nc`, pulled from the Zenodo archive by range request
-  without downloading the 9.24 GB zip.
-
-  | Fact | Value |
-  | --- | --- |
-  | `sea_level_change` units | **`mm`** — so `value_m`, the provenance's `unit: metre` and the host's throw-unless-metre are wrong by 1000× |
-  | Dimensions | `(quantiles: 107, years: 14, locations: 66190)`; years 2020–2150 by decade; the 66,190 locations match what 47 records |
-  | Quantiles 0.17 / 0.5 / 0.83 | Present as **exact** float64 matches, so selecting on them directly is sound |
-  | Manila, location 145 | Present at 14.58 N, 120.97 E, matching the bundled site index |
-  | Manila ssp245 2100 | 963 / **1124** / 1366 mm at q0.17 / q0.5 / q0.83 — a median change of 1.124 m |
-  | Baseline period | **No global attribute carries it.** The script's warn-and-refuse-to-assume fallback is correct and is vindicated |
-  | `source` attribute | `pboxes/pb_1f/ssp245/total-workflow.nc` and `pb_1e` — the medium-confidence file is a **p-box across workflows 1e and 1f**, not a single-workflow output |
-
-  **A real extract now exists.** `validation-lab/content/results/ar6-philippines-gauges-extract.csv`
-  — 288 rows, 0 missing, keyed `site_id, scenario, confidence, family, year, quantile, value_mm`
-  over the 8 published Philippine tide gauges, three scenarios, 2050 and 2100, the median and the
-  likely range, both dataset families. Produced by `validation-lab/scripts/extract_ar6_philippines.py`
-  from 447 MB of archive members fetched by HTTP range rather than 18 GB of zips.
-
-  **The two dataset families differ by up to 87%, and in both directions.** ssp245, 2100, median,
-  in millimetres:
-
-  | Gauge | with VLM | without | difference | ratio |
-  | --- | --- | --- | --- | --- |
-  | **MANILA** | **1124** | **602** | **+522** | **1.87** |
-  | SAN_JOSE | 857 | 604 | +253 | 1.42 |
-  | LEGASPI | 778 | 612 | +166 | 1.27 |
-  | DAVAO | 605 | 598 | +7 | 1.01 |
-  | TACLOBAN | 603 | 614 | −11 | 0.98 |
-  | CEBU | 578 | 608 | −30 | 0.95 |
-  | SURIGAO | 586 | 614 | −28 | 0.95 |
-  | JOLO | 542 | 600 | −58 | 0.90 |
-
-  Without vertical land motion every gauge clusters at 598–614 mm, because the ocean and ice
-  contribution is near-uniform across the archipelago: **all of the spatial variation is land
-  motion.** Manila is subsiding hard enough to double its projection, while Jolo's land is rising
-  enough to reduce it. A practitioner who did not know which family they held would be wrong by
-  half a metre in Manila and wrong in the *opposite direction* in Jolo.
-
-  **The land-motion term is linear in time, measured from the data.** The ratio of the
-  with-minus-without difference at 2100 to the same at 2050 is 2.10–2.11 at every gauge carrying
-  a meaningful signal, against 2.11 for a term strictly linear from the baseline midpoint of
-  2005; the implied rate is constant to two decimals (Manila 5.51 mm/yr at 2050, 5.49 at 2100).
-  Gauges whose difference is only 4–11 mm scatter, which is integer-millimetre rounding at that
-  magnitude.
-
-  That matters for how the example must describe the number. A linear term **extrapolates an
-  observed trend** and represents no future change in groundwater policy, so it can show neither
-  a crackdown on extraction nor an acceleration. And Manila's implied 5.5 mm/yr is roughly
-  **half** the ≈10.1 mm/yr subsidence measured at the Port of Manila from tide-gauge and
-  satellite records, with Bulacan extraction hotspots reaching 109–124 mm/yr. The with-VLM
-  figure is therefore likely to **understate** Manila's subsidence rather than overstate it —
-  the opposite of what a reader might assume about the "higher" family.
-
-  [Experiment 47](docs/experiments/47-sea-level-pack.md) predicted exactly this — "where land is
-  subsiding appreciably, the two answers can differ enough that a reader who did not know which
-  they were looking at would reach a different conclusion" — before anyone had opened a file. It
-  is now measured.
-
-  The known defects, now including one only the real data could reveal:
-
-  - **The `workflow` label is wrong for these files.** The script defaults `--workflow wf_1e`
-    and records it as the workflow. The medium-confidence file is a p-box combining `pb_1e` and
-    `pb_1f`, so labelling it `wf_1e` asserts a single workflow the data is not — and the pack's
-    own vocabulary says *a quantile is not a p-box bound*. The extract must carry the p-box
-    identity, not a workflow id, or carry a workflow id only for files that have one.
-  - **The unit must be read, not assumed.** `units: 'mm'` is in the file. Read it, and either
-    convert explicitly with the conversion recorded in provenance, or refuse when it is not the
-    expected unit. Do not keep a column named `value_m` fed by millimetres. `scripts/extract-projection.py` in the
-  pack repository loops over scenarios but never selects on scenario, so one file yields
-  identical values under three scenario labels; `workflow` and `family` are likewise
-  unverified CLI labels; the output column is `value_m` and the provenance asserts
-  `unit: metre` while AR6 publishes millimetres and nothing reads the file's `units`
-  attribute; and the input is hashed with a whole-file read despite the stated 38 GB
-  source sizes.
-- **`check-pack.py` fails before any check runs.** Retiring `contents.widgets` to
-  `retiredWidgets` left the validator reading a key that no longer exists, so pack CI is
-  red. The validator is part of the contract.
-- The three sea-level widget release files still say `implementationStatus: blocked` /
-  `proposed`, `definition: "not implemented"` and "No implementation exists", with no
-  retirement marker pointing at the host widgets that now implement them.
-
 ### Primitives and ports
 
 - **A street network from a CSV edge list** (raised 2026-10-14, not an experiment yet —
@@ -3986,32 +3252,10 @@ ratio ([161](docs/experiments/161-the-epi-kernel-one-table-many-exposures.md), s
   each declares its own parameters with units, and retires `gradedFacilities` — one of the
   six producer-named port types — onto the general `decisions` stud.
 
-- **A primitive that samples a raster at a point.** Nothing in the application can put a
-  raster value onto a point, so the elevation attribute `slr_threshold_comparison` requires
-  cannot be produced here at all. Generic: serves population density, rainfall, temperature
-  at a location. [62](docs/experiments/62-workflow-traversal.md)
-- **Move the vertical reference from the comparison node to the input.** The enforcement is
-  done — `slr_threshold_comparison` now refuses an undeclared or non-baseline reference instead
-  of silently comparing incommensurable numbers, with three tests — but the declaration sits on
-  the comparison node as a parameter, and this item and
-  [62](docs/experiments/62-workflow-traversal.md) both say it belongs **on the input**, so the
-  elevation-bearing layer declares its reference once and every consumer reads it. The
-  behaviour is durable; the location is interim and moves with the typed field schema.
-- **A vertical reference as an enumerated declaration on the input**, following
-  [61](docs/experiments/61-input-dimensions.md)'s pattern, with the comparison refusing when
-  the elevation's reference and the projection's baseline cannot be related.
-- **Narrow the port types for the four wrong-producer run-time checks** — `assignments`,
-  `series`, `projection-extract` — so a plain table cannot be connected where a specific
-  producer is required. Makes those checks unreachable. The other eight `Connect …` checks
-  are presence, arity or graph-shape conditions and belong in `validateWorkflow`, not in
-  port types. [62](docs/experiments/62-workflow-traversal.md)
 - **A keyed join as an internal primitive**, replacing three separate implementations of
   nearest-neighbour-with-distance and underpinning the six composites that currently carry
   their own copy. Internal only: not a palette entry.
   [60](docs/experiments/60-from-gis-studio-to-public-health-studio.md)
-- Move the example-specific nodes off the palette into templates. Reduces what a
-  practitioner must scan and stops `xpert`, `facilities` and `alert` reading as general
-  tools.
 
 ### Primitives derived bottom-up from NB06 / Old Naledi
 
@@ -4047,16 +3291,6 @@ this one.
 Found 2026-10-09 by adding the healthsites node to a blank canvas and trying to scope it to the
 Philippines. The node correctly demanded a study area; supplying one was the problem.
 
-- **Fixed.** Every Study area node described itself as "Old Naledi · Gaborone" regardless of its
-  parameters, because `describe()` hardcoded that string for the type. A newly added node is
-  `source:'drawn'` with no geometry, so the label was simply untrue. It now reports what the node
-  holds: a drawn box or polygon, the dataset name, or "No boundary selected yet".
-- **No point-and-radius option.** `AreaParams` admits a drawn bbox or polygon, or a named dataset
-  — nothing else. `buffer_point` exists but takes a `points` input, so on a blank canvas a scope
-  around a place needs a point layer imported first, which is a lot of work for "five kilometres
-  around here". Either the Study area node gains a point-and-radius mode, or `buffer_point` gains
-  a way to name a coordinate without a layer. The second keeps one scope-making operation; the
-  first puts it where a practitioner looks.
 - **No way to get to a place.** The map is interactive but has no search or navigation, so
   drawing a study area in Manila means panning from Gaborone. A geocoder is a remote service and
   [39](docs/experiments/39-stac-discovery-and-remote-acquisition.md) measured what that costs in a
@@ -4091,10 +3325,6 @@ over-claim from a tool that answers a narrower question.
 The reasons the three are absent from examples still differ, and are worth
 keeping.
 
-- **`sample_raster`** has no consumer anywhere. It was called "real blocker #1"
-  for reading elevation at facilities, and elevation is increment 2 of the
-  sea-level example, which is not built. It should be demonstrated there or not
-  kept.
 - **`buffer_point`** derives a study area from a named point in a layer. The
   study-area editor gained a hand-drawn circle tool the same day. The two are not
   duplicates — one is derived from data and reproducible, the other is drawn, and
@@ -4102,19 +3332,6 @@ keeping.
   one has never been used, so the distinction is asserted rather than shown.
   Increment 2 would use it: a study area from the Manila gauge rather than a
   hand-drawn box.
-- **`find_health_facilities`** was listed here too, with the claim that a
-  retrieval widget *cannot* be demonstrated by a bundled example because such an
-  example must run offline. **That was wrong and is fixed.** A bundled example can
-  hold a network-dependent widget carrying what it retrieved, which is exactly the
-  state a workflow is in after one online retrieval. What it cannot do is reach
-  the network when it runs. The Manila example now holds the widget with 194
-  facilities and its own retrieval record, fetched through the widget's retrieval
-  path so the provenance is real, and `npm run usage:widgets` no longer lists it.
-
-  The mistake was reaching for an absolute instead of looking at the online-to-
-  offline model already implemented and already covered by a passing test named
-  "a stored retrieval replays with the network off, and asks no source for
-  anything".
 
 Also fixed: `scripts/widget-coverage.mjs` did not know about the Manila example,
 so D10's mechanised check was under-reporting. A check that silently misses an
@@ -4198,50 +3415,9 @@ knowingly in the meantime.
 **Also unmeasured:** whether 2,000 is the right default. It was measured against vertices; nobody
 has asked what it should be as a limit on the thing that exhausted a 4 GB heap.
 
-### Demonstrate Fieldwork importing from DHIS2
-
-Requested by the practitioner, 2026-10-19: *"Spin up a DHIS2 instance with data and demonstrate
-FW connecting to DHIS2 and importing data into a workflow."*
-
-Three pieces, and the order matters because the second is the one that can fail on grounds nothing
-in this repository controls:
-
-1. **An instance with data.** DHIS2 publishes a demo database and a containerised stack, so this is
-   a setup task rather than a research one. It has to hold organisation units with coordinates and
-   at least one aggregate or event dataset, or there is nothing a spatial workflow can do with it.
-2. **Reaching it from a browser.** Fieldwork runs entirely in the page and acquires over `fetch`,
-   so a DHIS2 import depends on that instance sending CORS headers and on an authentication method
-   a browser can use without storing a password in a workflow — the Web API supports personal
-   access tokens, which is the shape that fits how credentials are already handled here. This is
-   the same wall the geoBoundaries acquisition hit, and the resolution there was to rewrite the URL
-   rather than proxy, **because a proxy would put this project between a practitioner and their
-   source.** A DHIS2 server holding real programme data makes that principle sharper, not softer.
-3. **An import that records where it came from.** `## Input — getting the data` in the glossary is
-   explicit that **an import is not an acquisition**: an acquisition replays from its request, an
-   import can only be trusted if it records where it came from. So a DHIS2 import needs the server,
-   the API version, the org-unit level, the dataset and period, and the time of retrieval — not
-   just the rows.
-
-**What it would establish, and what it would not.** It would establish that Fieldwork can take
-data from the system most national health programmes actually keep theirs in, which is a claim
-about reach that no worked example currently supports: every example ships its data in the repository.
-It would not establish anything about *analysis* — the widgets downstream are unchanged — and a demo
-instance is not evidence that a ministry's production instance will permit a browser to read it,
-which is the question that decides whether this is useful or a demonstration. Worth recording as a
-separate field question when it gets that far.
-
-**Not started.** No experiment record yet; this is the note that precedes one.
-
-**Asked again 2026-11-15** (*"Since we have Docker on this machine can we demonstrate FW connecting to DHIS2 and
-retrieving surveillance data from it?"*); the downloads were offered and the practitioner chose *"Not now"*. What was
-found, by metadata only: Docker 28.3.2 runs here; `dhis2/core:2.43.2` is about 468 MB compressed (Docker Hub, updated
-2026-10-28), `postgis/postgis:16-3.4-alpine` about 162 MB, and DHIS2's Sierra Leone demo database for 2.43,
-`databases.dhis2.org/sierra-leone/2.43/dhis2-db-sierra-leone.sql.gz`, 90,059,621 bytes. The demo database is Sierra
-Leone's, fictional, the same country as the measles example, so its organisation units could sit beside GRID3's. DHIS2
-needs 2 to 4 GB of memory while running: stop it during gates. Still to establish first: CORS and a personal access
-token from a browser.
-
 ### Stress-test the remaining caps, and find the examples that do it
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The cap values below are stale: table rows are 250,000, raster cells 166.4 million, and the geometry byte budgets are gone.*
 
 [125](docs/experiments/125-caps-below-the-limit-we-are-testing.md) separated the caps that are
 measurements from the caps that are guesses. Two of the guesses were corrected on 2026-10-20 — the
@@ -4357,33 +3533,6 @@ Two things would settle it, and both are observations rather than designs:
 Not started, and deliberately not turned into a tier scheme. Reasoning in
 [74](docs/experiments/74-notebook-first-worked-examples.md).
 
-### Three primitives the cholera notebooks ask for
-
-Derived 2026-10-10 by reading eleven notebooks across the Basic, Advanced-1 and
-Advanced-2 case studies and mapping each operation to the palette. Full table in
-[cholera-notebooks-to-primitives.md](docs/research/cholera-notebooks-to-primitives.md),
-method in [74](docs/experiments/74-notebook-first-worked-examples.md).
-
-These are wanted because an analysis performs them, not because they seemed like
-good ideas.
-
-- **Weighted mean centre.** **Built:** `mean_center` takes a weight field (audit, 2026-12-01). It recorded its method as "Unweighted
-  arithmetic". Snow's data is 250 locations carrying 489 deaths; the centre of
-  the locations is not the centre of the deaths, and one of this project's own
-  practitioner questions is whether a reader can tell those apart. `case_series`
-  already takes a weight field, so the concept exists and this widget lacks it.
-  Smallest of the three, and it sharpens a distinction already being taught.
-- **Convex hull.** Both Advanced studies derive a boundary from the data rather
-  than drawing one. Already recorded in `docs/research/john-snow-voronoi.md` —
-  hull and buffer "should not be hidden inside Voronoi" — and still hidden.
-- **Routing between two points.** Advanced-1 NB02 computes a shortest path.
-  `isochrone` answers what is reachable within a time, which is a different
-  question from how to get from here to there and how far it is.
-
-Before building any of them, write the notebook in the lab. That is the point of
-the method: the notebook is the evidence the primitive is needed, and three
-widgets were built this week without one.
-
 ### A WASM geometry kernel, instead of the JavaScript one
 
 Raised 2026-10-14, **not urgent** and not an experiment yet. The question was which
@@ -4441,38 +3590,6 @@ at most 8 layers, a hard stop that `map_output` and `table_output` both pass thr
 three: person (age, sex, family, and the infector), place (household coordinates), time (dates of
 prodrome, rash and death). It is already wired as the `hagelloch` template. South London cannot
 exercise any of this and is not the example to reach for — its unit is the sub-district.
-
-#### 1. The number of marks is never the number of cases
-
-It misses in a different direction in every dataset here. Measured 2026-10-31:
-
-| dataset | rows | a row is | marks drawn | cases |
-|---|---|---|---|---|
-| South London | 32 | a sub-district | 32 polygons | aggregate only |
-| `examples/john-snow/cholera_deaths.csv` | 250 | an address, with a count | 250 | **489** deaths |
-| `examples/snow-gboh/deaths_nd_by_house.csv` | 1,852 | a house, 1,483 with no deaths | 1,852 | **706** deaths |
-| `examples/hagelloch-1861/cases.json` | 188 | **a person** | **56** | 188 cases |
-
-250 marks understate 489 deaths by half. 1,852 marks overstate 706 deaths by 2.6×, because four
-houses in five had none. And Hagelloch is the case that matters most, because it is the line list:
-188 person records collapse onto **56 household locations**, 3.4 cases per mark. Person-level
-records, household-level places. **Having person records does not get a map out of this** — the
-map is only ever as fine as the place column, and a line list's place is usually a dwelling, a
-village or a ward rather than a person.
-
-So: **mark radius from a nominated count field, as a declared per-layer choice**, beside colour,
-shape and size in `resolveLayerSymbol`. Nominated and never inferred, the rule `labelField` and
-`pinClassField` already keep. Three things make it cheap rather than new:
-
-- **It has been built once already.** [33](docs/experiments/33-isochrone-plot-and-interactive-map.md)
-  scales a death marker by DEATHS with a 2–20 pixel cap. It was never made a setting, so no
-  practitioner can reach it.
-- **The place to put it exists.** `MARK_RADIUS_DEFAULT/MIN/MAX` is a per-layer setting from the
-  practitioner's 2026-10-25 observation that 250 addresses *"merge like a blob"*. A count field
-  is the same control taking its value from the data instead of a slider.
-- **`case_series` already takes a `weightField`** — so a weighted count exists in the time
-  dimension and not in the spatial one. The same asymmetry the *weighted mean centre* item above
-  records for `mean_center`. Three widgets now want the same missing idea.
 
 #### 2. The curve and the map are the same children, and nothing joins them
 
@@ -4536,104 +3653,6 @@ Worth settling before building any of it:
 
 Not started.
 
-### Closed: health facilities come from sources a browser can read
-
-**Resolved 2026-10-09.** This section previously argued about whether to split healthsites
-discovery from acquisition, then recorded the decision to combine them. Both arguments are moot:
-`healthsites_discovery` is gone. Kept as a short note because the sequence is instructive.
-
-The widget was built against healthsites.io, which needs an API key and — measured in
-[69](docs/experiments/69-healthsites-acquisition.md) — sends no cross-origin header, so the
-application could not read its response at all. Acquisition therefore required the practitioner to
-download a file themselves and hand it back. Two alternatives were then measured and both answer
-with `access-control-allow-origin: *`, with no account: Overpass, and the Humanitarian
-OpenStreetMap Team country export on HDX. Both are OpenStreetMap-derived, as healthsites.io itself
-is, and both are ODbL. `find_health_facilities` 0.1.0 uses them, always requires a study area, and
-is recorded in [71](docs/experiments/71-health-facility-sources.md).
-
-The uncomfortable part is worth keeping: **the project had been downloading from Overpass since
-the street-network widget**, with pacing, provenance and a licence record already in place. A
-credentialed source was reached for before the open one already wired into the application was
-checked. The general lesson is to measure what the application can actually reach before designing
-around a source, not after.
-
-What survived: the licence treatment, which was the good part. ODbL is share-alike, so the licence
-travels in the ontology as a resolvable IRI attached to the data rather than only to the request,
-the attribution travels with it, and the links are shown before anything is downloaded.
-
-Done 2026-10-10: **Overture Maps Places** is the third source, at `find_health_facilities` 0.2.0.
-Independent of OpenStreetMap, CDLA Permissive 2.0 rather than share-alike, and it states a
-confidence per place. A Manila study area reads 55,649 of 81,455,423 rows — 3 row groups of 1 of 16
-parts — in about 1.5 s. The important finding is that it **counts differently**: 1,120 health
-places unfiltered against 47 from OpenStreetMap, because it catalogues commercial places including
-individual practitioners and wellness businesses. Hence a 0.70 confidence default and a
-deliberately conservative category mapping that leaves the generic buckets unmapped. Numbers in
-[71](docs/experiments/71-health-facility-sources.md).
-
-Still open and unblocked: a **general licence gate**, since those terms, links and the acceptance
-step are not source-specific and any licensed source needs the same. It is a refactor of one
-dialog, not a port change.
-
-### A licence declaration on imported data
-
-Prompted by the proposal for a healthsites.io input widget. Three measurements shape it.
-
-**A person can download it in a browser; the application cannot fetch it.** Two different
-things, measured 2026-10-09 and worth keeping apart.
-
-- `/api/v3/shapefile/Philippines` with a key returns **200, `application/zip`, 52.5 MB,
-  `content-disposition: attachment`** — so pasting that URL into a browser downloads the file.
-  Without a key it is 403. CORS does not apply to a user-initiated download, because no script
-  reads the response.
-- The same API returns **no `access-control-allow-origin` header**, so the Fieldwork page cannot
-  `fetch()` it and read the result. That is the WorldPop finding of
-  [39](docs/experiments/39-stac-discovery-and-remote-acquisition.md) again, and a proxy is out by
-  precedent: [32](docs/experiments/32-john-snow-primitives.md) records that "no proxy or browser
-  security bypass was introduced".
-
-So the practitioner path is the one the project already uses everywhere: **download outside,
-import bounded, record provenance.** What is built is an import of a prepared extract, not an
-acquisition, and must not be named as one ([47](docs/experiments/47-sea-level-pack.md)'s naming
-rule). The API key is a credential and belongs to
-[experiment 30](docs/experiments/30-local-credential-files.md)'s subject, not inside a widget.
-
-**The licence obligation is general, not healthsites-specific.** An imported layer needs to carry
-its source, licence, attribution and share-alike status whatever the source is: ODbL for
-healthsites, CC BY 4.0 for geoBoundaries and the AR6 extract, open for OCHA COD-AB, and
-redistribution-prohibited for GADM, which is why the pack excludes it. So the capability belongs
-on `observations` as a **declaration from an enumerated set of licences**, each carrying its
-obligations — not as free text, which would let someone type "open" and lose a share-alike
-requirement, and not as a source-specific widget, which would need rebuilding per source.
-
-**The filters are a missing general primitive.** Selecting records by an attribute predicate —
-`healthcare in (hospital, clinic)`, `completeness >= n` — is one of the six primitives the
-bottom-up NB06 derivation named. Baking a healthcare-kind filter into a healthsites widget would
-be a thick domain layer over a primitive that does not exist, which is
-[59](docs/experiments/59-pattern-for-engineered-knowledge.md)'s engine firing for the fourth time
-this session. Filtering should be visible and adjustable in the workflow rather than fixed in a
-script or a source-specific node.
-
-So: an enumerated licence declaration on imported data, plus select-by-attribute, rather than a
-healthsites widget. What is genuinely source-specific — the osm_type/osm_id identity and the
-recorded selection — travels as provenance in the extract, which
-`validation-lab/scripts/fetch_healthsites.py` already writes.
-
-### Worked examples
-
-- **A service-coverage rate example.** `rate` and `reproject` are in the registry and in no
-  worked example (`npm run usage:widgets`). The rate example is also the second-domain test
-  that [59](docs/experiments/59-pattern-for-engineered-knowledge.md) and
-  [60](docs/experiments/60-from-gis-studio-to-public-health-studio.md) both propose, and it
-  forces the vintage-bearing denominator [51](docs/experiments/51-dataset-profiles.md)
-  identified as the most common serious error.
-- **Runbooks: a guided tour of a worked example from the `?` button.** Designed in
-  [63](docs/experiments/63-worked-example-runbooks.md); deferred. Two decisions must be
-  settled in that record before code: how a step names its node, and what a tour does on a
-  modified workflow.
-- Complete the sea-level worked example with a real extract. Needs the AR6 summary files,
-  not the 38 GB sample store, and site-id resolution from the Philippine site index the pack
-  already ships.
-
 ### Registry format
 
 - **Per-port evidence in widget metadata**, per
@@ -4656,29 +3675,12 @@ recorded selection — travels as provenance in the extract, which
 - Correct the stale navigation in [47](docs/experiments/47-sea-level-pack.md): its header
   still says the host lacks the tabular port, and it claims eight pinned file digests where
   the catalog pins five.
-- **Done 2026-10-10**, and the answer was not the one this item expected. The pack manifest's
-  two `excluded` stages were to be split into a decision and a capability limit. Measuring the
-  capability limit showed there wasn't one: Zenodo sends `access-control-allow-origin: *`,
-  honours Range, and one AR6 summary file is 71.7 MB inside the 9.24 GB archive. Both stages are
-  decisions, and acquisition is now recorded as `out-of-scope` with the measurement attached.
-  The general lesson is cheap and was skipped: this item asked for a *category* to be applied to
-  a claim nobody had tested. Measure first, then classify.
-- The same conflation sat in the glossary, where "we cannot read 38 GB of data in a browser" was
-  the worked example of a capability limit. A store's size is not the bytes a reader transfers.
-  Corrected in place rather than deleted, because a rule that failed on its own illustration is
-  worth keeping visible.
 - **Decision:** rename `parity` to `concordance`. In public health, parity is the number of
   births a woman has had. Touches [57](docs/experiments/57-parity-evidence.md) and
   `validate-widgets.mjs` output.
 - **Decision:** whether the design audit should be ten checks or fewer. A ten-check gate
   with its own vocabulary is a real barrier to contribution, but it is what caught the
   defects above.
-- Rename the node types that the [naming convention](docs/audits/ontology-audit.md) would not
-  choose, each riding with the work that touches that widget rather than as a renaming pass:
-  `xpert` (names a diagnostic product; the operation classifies facility evidence), `policy`,
-  `access_policy`, `access`, `nearest`, and `output`. Renaming is a migration and uses the
-  experiment 18 adapter. Listed in
-  [the widget audit](docs/audits/widget_audit.md).
 - Drop "internal primitive" as a term — it is a sentence pretending to be a term.
 - Link [the glossary](docs/glossary.md) from the README.
 - Add a term rule to AGENTS.md: a new term must be explainable in one plain sentence with
@@ -4708,18 +3710,14 @@ Three causes, in the order they were found:
 
 Remaining here:
 
-- **Decide whether WebKit joins the gate.** The stated condition — "add WebKit once the reload
-  fault is resolved, so a red run means the application rather than the harness" — is now met,
-  and the engine has already paid for itself once. Against it: the run costs about four minutes
-  and `FIELDWORK_BROWSERS` already makes it one command. The honest argument for adding it is
-  that Chromium-only was green throughout the entire period in which Safari could not store a
-  single PDF.
 - **Firefox has never been run.** `playwright.config.mjs` supports it and nothing is claimed
   for it.
 - `tx.error` was not the only place a failure path asserts a cause it has not observed. Worth
   a sweep: an error message that guesses is believed.
 
 ### Toolchain
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Parity is now 67 entries over 46 widgets.*
 
 - Four of 39 widgets have parity evidence recorded; `clip_raster` is partial, where
   all-touched with a one-pixel margin differs from the reference on 61 cells because the
@@ -4738,6 +3736,8 @@ Remaining here:
 - Point and polygon: the same facility as a point in one dataset and a polygon in another. Point inside, or within a set distance of the edge. Settle what shape a merged record has.
 
 ### Citation builder for References (practitioner, 2026-11-02, after deduplicate)
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): APA 7 and Chicago author-date renderers exist. Left: the choice in the interface, a DOI lookup.*
 
 - Built 2026-11-02, experiment 165. Still open: an author-year style choice, and looking a work up by DOI.
 - Every item in References cites something. An authored note in References is written with a citation builder, reusing `Citation` and `renderCitation` from `input-provenance.ts`, with gaps shown before saving. Nigeria's seven references then move to structured citations.
@@ -4759,15 +3759,9 @@ Remaining here:
   - **6 · full period and new models**, and **7 · practitioner evaluation**.
   - The measurement dictionary it asks for (variable, unit, spatial and temporal statistic, coverage, product and lineage) is experiment 172's column descriptions extended, not a separate mechanism.
 
-### After NYC: London ozone and deaths, 2002–2006 (Bhaskaran et al. 2013)
-
-- **Why:** the open paper publishes three rate ratios per 10 µg/m³ ozone, a ready check that shows confounding step by step: 0.991 (0.987–0.994) crude, 1.007 (1.003–1.010) adjusted for season and trend, 1.003 (0.999–1.006) also adjusted for temperature. Int J Epidemiol 2013;42(4):1187, doi:10.1093/ije/dyt092, CC BY-NC 3.0.
-- **Data:** `londondataset2002_2006.dta` (34,540 bytes) in `gasparrini/2013_bhaskaran_IJE_codedata`, also the journal's supplement. Stata format, so it needs converting to CSV, and the conversion recorded.
-- **Terms, our reading:** the paper names no data source and states no data terms. It says the code is published "to reproduce our analyses, along with the dataset itself". The practitioner, 2026-11-03: *"this means to me they are fine with reproducing the results."* Ship it non-commercially with citation, quoting that sentence in NOTICE as the basis, and say it is our reading, not a stated licence. The GitHub repo carries no licence.
-- The app could not fit the adjusted models then; Regression fits adjusted models since experiment 185 (audit,
-  2026-12-01). London's own models are in 0.216.
-
 ### Next: what the columns mean (practitioner, 2026-11-03)
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Stata's value labels are now kept (src/stata.ts). Left: value codings, a CSVW sidecar.*
 
 Design and first measurement in [experiment 172](docs/experiments/172-what-the-columns-mean.md). Describing columns is the practitioner's step.
 
@@ -4781,17 +3775,12 @@ Design and first measurement in [experiment 172](docs/experiments/172-what-the-c
 
 Experiment 173. The Manual tab is built and NYC has a manual.
 
-- **Play back the build from the manual**: each step in a dialog with Previous, Next and Close, the canvas holding the nodes added so far.
 - Manuals for South London, Oswego, Nigeria and Salmonella, each performed by its from-scratch test.
-- The library heading reads "Node library" and its search "Find a node…"; by the glossary, what it lists are widgets. Not renamed yet.
 
 ### Regression (practitioner, 2026-11-04)
 
 Built (experiment 167): NYC's 1.061 and Salmonella's 96 and 18 reproduced on the authors' data.
 
-- **Laboratory check**: refit the NYC and Salmonella models independently (statsmodels or R) for parity. **Done:**
-  lab check 33 (audit, 2026-12-01).
-- **London** (Bhaskaran et al. 2013): its seasonal and temperature terms, then the published 0.991, 1.007 and 1.003.
 - Later, as the design said: conditional logistic regression for individually matched studies, interactions.
 
 ## Known and recorded, not yet scheduled
@@ -4824,31 +3813,10 @@ Built (experiment 167): NYC's 1.061 and Salmonella's 96 and 18 reproduced on the
   polygon and multipolygon layers through `wkb.ts`. Not done: line layers from a GeoPackage, and a layer declared
   `GEOMETRY` that holds polygons, which is not offered. `abortMessage` stands as it was.
 
-- **Routes and flows drawn on a map, as pushpins are placed** (2026-11-24). The practitioner: *"we should add a
-  feature like pushpins to point data. Users should be able to draw flows and routes on a map as they observe events
-  on the ground"*, and, settling the shape of it: *"Pushpins are points, Routes and flows are lines."* A third
-  `inputMethod` on **Line layer** — file, border, **drawn** — not a new widget and not an experiment: widget
-  evolution, so the dated record belongs in the widget's History.
-
-  **The symmetry is the specification.** Everything the pushpin editor already does is reused rather than rebuilt:
-  the Leaflet map, the basemap choice, Find a place, a pin at my location, full screen, the magnifier, undo, delete,
-  the id strategy, and the per-feature form fields and attribute rules. What is new is the drawing — click to add a
-  vertex, finish a line, move or insert one — and nothing else needs inventing:
-
-  - **Direction comes free.** A LineString is an ordered sequence, so the order of clicking IS the direction. A flow
-    drawn A→B must not be indistinguishable from B→A, so the editor shows the direction and offers to reverse it.
-    This is the one thing `map-links.ts` gets for nothing — infector to case is implied by the data — and a
-    hand-drawn line has no data to imply it.
-  - **A magnitude is a form field**, as household size is on a pin. Nothing special is added for "how many moved
-    along this".
-
-  **Not the same as the links a map already draws.** `map-links.ts` runs a line from each record to the record it
-  names, derived from two columns of an existing point layer. Here the geometry IS the observation and there is no
-  table behind it. That is the gap.
-
 - **Checks 26 and 40 cannot run in the lab's browser kernel**: neither rapidfuzz nor jellyfish is in Pyodide v314.0.6.
   Both pass in CPython only. Check 41 passed in the browser kernel on 2026-11-09. A Jaro-Winkler written in the lab
   would run there, but would not be by other authors.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The lab's browser kernel is now gated in CI; only checks 26 and 40 are excluded.*
 
 **A computations audit: does the code state the equation the source paper states?** Named by the
 practitioner on 2026-10-30, while refusing an argument made in
@@ -4894,22 +3862,18 @@ problem exercises a great deal of the palette at once.
 
 The numbers, as measured on 2026-10-29:
 
-- **R1 · 11 nodes carry data and declare no source**, across `heat` (2), `coverage` (1),
-  `snow-voronoi` (1), `snow-isochrone` (2), `sea-level` (2), `snow-extent` (1), `rulesets` (2).
-  Each needs a `sourceInfo`/`provenance` block or a published file beside the example, the way
-  `geo/water-intakes.geojson` was written that day. Until then it is a payload a rebuild must
-  copy rather than fetch. *Closed 2026-12-07 (0.220): Snow's dates table and context pumps name their sources, and
-  the audit reads the 1824 sheet's offered file and credit as one. tests/examples-name-their-sources.test.mjs.*
 - **R2 · 7 widgets no workflow reaches**: `buffer_point`, `deduplicate_points`,
   `fill_interior_gaps`, `measure_area`, `sample_raster`, `slr_threshold_comparison`,
   `summarize_combined_area`. Not a retirement list; D11 is the question and this audit does not
   answer it.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The audit now lists 10 widgets, and `deduplicate_points` is `deduplicate_records`.*
 - **R3 · What a monolith and its decomposition owe each other in evidence.** Use propagates from
   a composition to its members and not from an equivalent monolith, so four widgets read as
   unreached while a workflow performs their work. An admission-criteria question, left uncounted
   until it is settled.
 - **R4 · `south-london-1854` is the sole evidence for 11 widgets.** Restructuring it could take
   that evidence with it and nothing would report the loss.
+  *Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The sole carrier is now `snow-geoprivacy`, for 3 widgets.*
 - **R5 · One workflow of six has a from-scratch rebuild.**
   `tests/recreate-from-scratch.browser.mjs` proves `south-london/ground` can be built from an
   empty canvas and published files; the other five and all 11 shipped examples are unproven. It
@@ -4917,9 +3881,6 @@ The numbers, as measured on 2026-10-29:
 - **R6 · A declared source is read as present, never as reachable.** `validate:examples` verifies
   the pinned bundle's digests; nothing verifies a shipped example's declared source, so a dead
   URL reads as declared.
-- **R7 · 4 widgets are attached to one example**: `facilities` and `facility_audit`
-  (`old-naledi`), `comparison_map` (`snow-geoprivacy`), `slr_site_assignment` (`sea-level`).
-  Each is already in `widgets/standardization.json` with the record that would remove it.
 
 And then, on the same reading:
 
@@ -4941,38 +3902,11 @@ impossible for all eleven and possible for the pinned one. So "more robust worke
 precondition: an example's inputs have to be publishable, which the pinned-repository shape
 already solves and the shipped shape does not.
 
-**The practitioner's disposition for the shipped examples, 2026-10-29:**
-
-> Old Naledi, sea level rise (incomplete), heat, raster (need to be folded in more robust ones),
-> coverage (need to be folded in to others).
-
-Five of the eleven, and the audit's own numbers agree with the reading: `sea-level` meets none of
-the four conditions, `heat` and `coverage` one each, `raster` two of four on a four-node canvas,
-and `old-naledi` carries two of the four widgets attached to a single example (`facilities`,
-`facility_audit`). Folding in is not deletion — each poses a question some widget answers, and the
-widgets they are the sole evidence for would lose it if the example simply went away. What each
-fold has to preserve is recorded against the widget, not the example:
-
-- `old-naledi` is the sole evidence for 4 widgets, `sea-level` for 2, `heat` for none it does not
-  share with `old-naledi`, `raster` for 2, `coverage` for 1.
-- `facilities`, `facility_audit` and `slr_site_assignment` are already in
-  `widgets/standardization.json` with the record that would remove them, so a fold is the occasion
-  to act on that rather than a separate decision.
-
-**And track what crosses examples.** The practitioner, the same day: *"We should also track which
-widgets are used across examples, those are genuinely emerging as useful widgets."* The audit now
-names them rather than only counting them — 12 of 54, led by `map_output` (12 examples),
-`point_input` (11), `study_area` (10), `table_output` (10), then `chart_output` and `table_input`
-(6), `apply_ruleset` (5) and `case_series` (4). With one caution the table states: `clip_polygons`,
-`reproject` and `summarize_points_to_polygon` each reach exactly two examples and both are Soho
-Snow examples, so they have crossed an example boundary without crossing a problem.
-
 What a robust example looks like, read off the one that passes: every input a published file with
 provenance and a digest, no widget attached to it by name, a from-scratch rebuild as a test, and
 a question worth asking rather than a tour of the palette. South London meets the first three as
 of 2026-10-29 and is the only example that does.
 
-**Closed:** Cases by period's dialog offers points, a table of counts, or a row per case (audit, 2026-12-01).
 **`case_series` has taken a table since 2026-10-16 and has never offered a control for it.** Its
 `source` param switches the `cases` port between points and a table, and nothing in the Inspector
 sets it, so table mode is reachable only by opening an example workflow that already has it — the
@@ -5014,6 +3948,8 @@ practitioner, and it is recorded here rather than assumed.
 facilities can be deduplicated by name and point location. By name can be algorithmic match or
 exact match, but we can study the OSM and Overture Places data sets before we decide what would
 work"* — and this entry said the rule was the unknown and should be measured first.
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): The widget is `deduplicate_records`. Left: the threshold measurement on North Kivu.*
 
 What changed is where the rule came from. On 2026-10-21 the practitioner pointed at a record-linkage
 command in an earlier repository of their own, where the contracts were already settled:
@@ -5080,29 +4016,6 @@ source of narrower exercises that would each demonstrate one thing. Map them the
 cholera studies — operation by operation, against the palette — before deciding which become
 examples.
 
-**Correct the geoBoundaries licence claim, in two places.** Experiment 47's table records
-geoBoundaries as *"CC BY 4.0 … attribution obligation only"*, and the glossary's **Out of
-scope** entry says *"geoBoundaries is used instead"*. Testing the service
-([probe](research/geoboundaries-probe-2026-10-17.md)) found **six distinct licences across
-eleven country-levels**, including **ODbL, which is share-alike** — and the three ODbL levels
-are the DRC and Uganda ones. The glossary sentence also reads as a capability: nothing in
-`src/` references geoBoundaries, and there is no polygon ingestion path for it to use. Both
-statements are mine to flag and the practitioner's to correct. *The capability sentence corrected 2026-12-07 (0.220),
-for the practitioner's review: geoBoundaries is read by Study area and Values on the study area. The licence part was
-already corrected.*
-
-**The two buffers, and what the edge decides.** `buffer_point` imports `validateBuffer`
-from `area-buffer.ts`, so the distance knob and its 0–50,000 m range are already one thing.
-What differs is the Turf step count — 8 against 32 — justified in `buffer-point.ts` by
-*"8 … is ample when expanding an existing boundary; here the edge decides membership, so
-the finer setting is used"*. **The cross-border case breaks that premise.** Expanding a
-district to catch Ebola cases that crossed from the DRC into Uganda is an expansion whose
-edge decides membership: whether a case falls inside it decides whether it is counted. So
-8 steps is justified by an assumption that use violates, and `fw:AreaBuffer` records no
-equivalent of `fw:circleAreaFraction`, so the under-coverage is not even a number. Fix the
-approximation reporting before deciding whether the two widgets merge — a merge that
-carried the wrong step count into the cross-border case would be worse than two widgets.
-
 **Multi-member study areas.** The widget stays — `fw:studyArea` is
 `rdfs:subPropertyOf prov:used` with `rdfs:range fw:StudyArea`, so a parameter could not
 satisfy the declared range and the receipt would weaken. But `fw:StudyArea`'s own comment
@@ -5111,14 +4024,6 @@ dissolved aggregate geometry"*. That turns the three-cities comparison from thre
 into one area with three members — the clutter the practitioner described, removed without
 touching twelve port contracts or any receipt.
 [120](experiments/120-the-study-area-as-a-declared-resource.md).
-
-**The study area as a declared resource, not an edge.** Twelve active widgets take an
-`area` port and only three are ingest, so a picker inside ingest widgets removes a quarter
-of the wiring. [120](experiments/120-the-study-area-as-a-declared-resource.md) measures it,
-records the practitioner's lean — *"there's pros and cons to doing this but I am for
-decreasing unnecessary friction"* — and names the three things a change must not lose: the
-deliberate difference between an acquisition bound and an analytical extent, pinning and
-drift on a reused area, and the `prov:used` assertion the edge currently provides for free.
 
 **Measurement scale on a field binding.** A binding declares `kind: number | boolean | term`,
 and `term` covers both *clinic / pharmacy / health post* (unordered) and *NoDeaths / Few / Many*
@@ -5130,19 +4035,11 @@ honest design advice, and the place to declare it is the authored rule form, whe
 written and the practitioner already knows the answer. Nominal, ordinal, interval, ratio — a
 second fact, orthogonal to `kind`.
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Chart and Point data read the scale; Map's colour scheme does not.*
+
 **2026-11-13:** declared on the column instead, where its meaning is: [211](experiments/211-the-measurement-scale-of-a-column.md)
 built the scale and codes on Tabular data, with its data dictionary as a project asset. The binding's `kind` is
 unchanged; Chart, the map's colour scheme and Point data do not read the scale yet.
-
-**Cluster detection.** Named by the practitioner on 2026-10-17 as a future widget, with a source
-of example data attached: *"When we get into cluster detection (a future widget) SatScan.org has
-example data sets as well."* Surveyed in
-[research/data-sources.md](research/data-sources.md#satscan--for-a-cluster-detection-widget-that-does-not-exist-yet)
-— nine sets, including two **benchmarks** whose right answer is known, which is what a new
-detector needs before it is pointed at anything real. It would be the first widget here to need
-cases, denominators and places at once; the three port types exist, and `rate` already insists a
-denominator declare what it counts. Terms are "educational as well as research purposes", which
-is enough to use and not enough to ship.
 
 **Hypothesis, the practitioner's, 2026-10-12: a decision class is its own widget.**
 Not scheduled, and recorded so it is not re-derived. The claim: *"the policy widget after all may
@@ -5253,6 +4150,8 @@ whichever lands first should be built so the other can use it; this is the secon
 **Finish aligning the vocabulary to standards.** Started 2026-10-12 and parked deliberately, so
 housecleaning is not displaced by it. The ledger is `ontology/vocabulary-basis.json`.
 
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): 76 terms aligned, not 3. Left: CiTO, ADMS and VoID candidates; nothing reads `departedCeiling`.*
+
 Where it stands: **3 of 263** declared `fw:` terms carry an alignment, up from **0**. The three are
 `fw:byteSize` ≡ `dcat:byteSize`, `fw:member` ≡ `rdfs:member`, and `fw:memberOf` ⊑
 `dcterms:isPartOf`. SHACL conforms.
@@ -5276,13 +4175,6 @@ What remains, in the order it should be done:
   what date. That last part is the practitioner's point that the DE work is the discovery — a
   negative search result is a dated claim like any other, and a term cleared in October may not be
   cleared in November.
-
-**One limit, recorded so its absence is not misread.** Equivalence and disjointness need a
-counterpart of the same kind, property against property or class against class. The distinction most
-worth asserting here is that `fw:MeanCenterResult` is **not** a centroid — `mean_center` is the mean
-of point coordinates, and the names invite the confusion — but GeoSPARQL exposes centroid as a
-*function*, so there is no class to be disjoint with. That one stays in an `rdfs:comment`, and the
-missing axiom does not mean the question went unasked.
 
 **An on-surface guide — a tour, and something that answers questions.** Asked for as an
 exploration by the practitioner on 2026-10-15: *"add a Clippy like agent on the UI surface as a
@@ -5389,12 +4281,6 @@ receipts rather than about the guide.
 [116](experiments/116-model-builder-sideways.md) over screenshots the practitioner uploaded on
 2026-10-15. Each is independently useful and none depends on another:
 
-1. **Ask which role when more than one port fits.** Dropping a layer on a tool there opens a
-   menu — *Input Features*, *Extent*, *Precondition*. Our Map binds by type silently, which
-   already needed a workaround: `context` is points-typed and means *drawn beside polygons*, so
-   it had to be excluded from automatic binding to stop it taking a role nobody chose. Binding
-   silently when one port fits and **asking when more than one does** is the honest rule, and it
-   extends the configurable port from the Map to every widget.
 2. **Validate without running.** `executionPlan` already computes whether a canvas is coherent
    and only Run reaches it. **Smallest of the four:** the reason first given — that a run
    downloads street networks — was wrong, and the practitioner corrected it. `network_input`
@@ -5420,19 +4306,6 @@ are inflated by sliver detections. **The data question is closed; the contract q
 open:** of the five, only OpenStreetMap is reachable from a browser, so the widget either
 acquires from OSM alone or imports a file prepared elsewhere. The specification recommends
 import first and says why.
-
-**OpenFreeMap tiles and themes for the Map widget.** Asked for by the practitioner on
-2026-10-15. Today the only basemaps are OpenStreetMap's raster tiles and OpenTopoMap, both
-third-party services that see the viewed extent of every pan. [OpenFreeMap](https://openfreemap.org)
-serves **vector** tiles free and without an API key, with several styles, and can be
-self-hosted — which is the part that matters here, because it is the first basemap option that
-could remove the disclosure objection rather than trade against it. Vector tiles also mean themes:
-a light, dark or minimal ground chosen to sit under the data rather than compete with it, which
-raster tiles cannot offer. **What would decide it:** whether a vector renderer is worth the
-dependency. Leaflet draws raster tiles with no help; vector tiles need MapLibre GL or an
-equivalent, which is a substantial addition to a project that currently ships one mapping library.
-Related: the three basemap options recorded in [the Map specification](widget-specs/map_output.md),
-where PMTiles is the other offline-capable candidate.
 
 **Nothing converts a table into points.** Moved here from the blocker ledger on 2026-10-15, where
 it had been `standing` while gating nothing. No widget takes `table` and outputs `points`, and no
@@ -5483,31 +4356,7 @@ normalising it, because a warning derived from a vocabulary nobody has agreed wi
 some point and should be readable when it is. The ruleset layer is now the stricter of the two:
 `major | minor | patch`, enforced.
 
-**Nine widgets bake in one demonstration's specifics, and two of them are already fixed.**
-The kind/placement distinction behind this was corrected on 2026-10-12: there are two kinds of
-widget, primitive and composite, and being example-bound is a placement problem rather than a
-kind. D1 and the audit's table both said four kinds and now say two.
-Found by [the widget design audit](audits/widget_audit.md) on 2026-10-09 and restated by the
-practitioner on 2026-10-12: `places`, `centers`, `alert`, `facilities`, `samples`, `xpert`
-(a product name — GeneXpert), `policy`, `access_policy`, `comparison_map`. `places` and
-`centers` already carry `migrationFrom` adapters into `observations`, so the principle and the
-mechanism are both established; seven remain. None of the nine has parity evidence and none is
-pinned by a composition, so renaming them costs only the adapters — which makes them the
-cheapest group to do first. The sea-level three are a separate decision: pack work is postponed
-([67](experiments/67-sample-raster-at-points.md)), `slr_site_assignment` is a one-off of
-nearest-neighbour-with-distance, and `slr_threshold_comparison` is genuinely domain-bound.
-Scope not chosen, because "a name so general it says nothing" is a worse failure than the
-present one.
-
-**The zone guard is still a zone too wide.** Fixed 2026-10-11: the palette default is now
-derived from the workflow's own data, and a disagreeing zone is reported in the Inspector with
-its measured cost and a button that applies the suggestion
-([100](experiments/100-choosing-the-metric-crs.md)). What remains is the guard itself —
-`metric()` allows ±6° from the central meridian where a zone spans ±3°, so an off-by-one zone
-still passes, costing +0.17% at London's latitude and **+0.47% at 15°N**, which is where the
-Philippines is. Tightening it to ±3° is one character and would start refusing workflows that
-run today, so it needs checking against the shipped examples first. *Decided 2026-12-07, the practitioner: "keep
-current zone guard". Closed; not to be re-raised.*
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): Now 15 values across 882 release files.*
 
 **Metres and angles are related through a constant, in nine places, with the same error.**
 Audited 2026-10-12 by `npm run audit:metres`, which measures every site against a Vincenty
@@ -5525,6 +4374,8 @@ distance that is 0.5% out is a reporting error, while `facilities` uses a radius
 **membership** test, where a facility on the boundary can fall either side. Nothing is
 corrected, because correcting it changes every one of those outputs and means re-pinning the
 Lab's parity for the buffer widgets and everything downstream. Record: [101](experiments/101-metres-into-angles.md).
+
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): gis-kernel-6 moved distances to the WGS84 geodesic (2026-12-02). Left: earth-8 and earth-9.*
 
 **Numeric Inspector fields revert visually after a change.**
 The model updates and the field does not. Affects every numeric parameter, not
@@ -5549,44 +4400,7 @@ been added since without going through D1 in that table: `buffer_point`, `fill_i
 kind, so the gap is in the audit's counts rather than in the record — but the counts should not
 be read as current. Noted 2026-10-12 while restructuring the table.
 
-**The Validation Lab had no execution gate.** Fixed 2026-10-11:
-`scripts/run_notebooks.py` executes every notebook and fails on any error cell,
-and the Pages workflow runs it before building the site, so a broken notebook
-blocks publishing. CPython only; the browser kernel is still unchecked, which is
-the remaining half of item 1.
-
-An earlier version of this entry said `_output` was "a committed artifact that
-nothing checks". That was wrong — it is gitignored, and CI builds the site fresh
-from `content/` on every push, so the published site was never stale. What was
-three notebooks behind was a local build directory, which matters to nobody.
-
-**A source should be able to declare the CRS of its output port.** Proposed
-2026-10-13, from the pandas/geopandas analogy the project already follows: a
-`GeoDataFrame` carries its CRS and `to_crs` is a method on it, so acquiring data
-in UTM and wanting it in WGS84 is one call, not two objects. Today `reproject`
-is the second node, and it is filed under Sources because it imports its own
-data — which is why the naming ratchet flags it twice
-(`widgets/naming.json`). Giving each geospatial source an output-CRS knob saves
-that step for the common case.
-
-The knob is honest by the test experiment 107 derived — the contract does not
-move with it. The output port type stays `points`; what changes is the
-`spatialReference` travelling on the value. That is the precedent `nearest`
-already set with its distance unit: *the unit travels on the output, because a
-distance without its unit is not interpretable*. Coordinates without their CRS
-are not interpretable either, and `SpatialReference` is currently frozen to
-WGS84/EPSG:4326 in `src/types.ts`, so this makes a field that pretends to be
-constant actually vary — which `checkRange` and the UTM advice already assume it
-does.
-
-`reproject` is still needed, and not as a leftover: a practitioner may want a
-mid-workflow translation, or two versions of the same data in different CRSs
-side by side, which a knob on the source cannot express because it has only one
-output. So this is a split, not a replacement — the source gains a knob and
-`reproject` becomes a true `points → points` transform under Spatial
-operations. Renaming it is a migration under the
-[experiment 18](experiments/18-shared-input-standardization.md) adapter, and the
-two naming entries say so.
+*Checked 2026-12-11 ([sweep](docs/audits/todo-sweep-2026-12-11.md)): 62 live widgets now; the audit was last run 2026-10-19.*
 
 ### Found 2026-11-02, Nigeria report
 
@@ -5597,6 +4411,4 @@ two naming entries say so.
 
 ### Found 2026-11-03, building NYC
 
-- **A wide file is slow to set up.** NYC's daily table has about 100 columns, mostly ready-made lags, all ticked as keys by default, and each untick rebuilds the preview of 3,653 rows: seconds a column. A "select none" for key columns, or a preview of the first rows only, would fix it.
-- **Picking many values in Select rows was not frictionless** (practitioner, 2026-11-03). Done: a range of dates or numbers, and search over a long list. Experiment 171, lab check 32.
 - **Worked example charts were left raw** (practitioner, 2026-11-03: *"That's the reason it's called a "worked" example."*). NYC's chart finished; `tests/worked-example-charts-are-finished.test.mjs` requires every pinned example's chart to carry its own title. Axis labels wait for column metadata. Nigeria's six maps and Oswego's map have no subtitle or source note; not written here, because captions are the practitioner's.

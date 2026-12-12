@@ -62,11 +62,11 @@ Two neighbouring glossaries are not repeated here. The vocabulary of ontology en
 terms that must not be confused with each other — study area against clipping boundary,
 catchment against isochrone — are in that document's own table.
 
-## The first six
+## The first seven
 
 If you read nothing else, read these. Everything else is built on them.
 
-_Was "the first four" until 2026-10-19. **Workflow** and **Project** were added because neither
+_Was "the first six" until 2026-12-11, when **Step** was added: the interface and the manual said "step" for a placed widget about 390 times, and this table did not define it. Was "the first four" until 2026-10-19. **Workflow** and **Project** were added because neither
 had ever been defined here: the application said "project" in its title bar, meaning the current
 workflow's name, and had no project entity at all until
 [122](experiments/122-a-project-holds-many-workflows.md). Four of the eleven worked examples were
@@ -74,8 +74,9 @@ one investigation the model could not say was one._
 
 | Term | Meaning |
 | --- | --- |
-| **Widget** | One kind of operation, with a fixed identity, a version, declared inputs and outputs, and a written contract. The palette you drag from is a list of widgets; there are 39. **Not** a user-interface component |
-| **Node** | One widget placed in one workflow, with its own settings. Place the same widget twice and you have two nodes |
+| **Widget** | What you drag from the palette: one kind of operation, with a fixed identity, a version, declared inputs and outputs, and a release file. The registry lists 39. **Not** a user-interface component, and not something placed in a workflow |
+| **Step** | One widget placed in one workflow, with its own settings. This is the word the interface and the manual use. Place the same widget twice and you have two steps |
+| **Node** | The same thing as a step, named as a point in the workflow's graph of nodes and edges. Use it where the graph itself is the subject: connections, provenance, the code. **Not** a different thing from a step |
 | **Workflow** | One question, asked as a graph: nodes, the connections between them, and one selected output. A workflow has its own canvas and its own name. Nothing forbids drawing several disconnected graphs on one canvas — the built-in rulesets example was four, until 2026-11-08 — but that is a drawing, not four workflows: they share one selected output, and the cost of the clutter lands when you try to communicate the answer |
 | **Project** | One investigation: a subject, and a workflow for each question asked about it. The 1854 cholera outbreak in London is one project holding four workflows — catchments, network reach, extent, and what the source coordinates disclose. A workflow may belong to no project, and can be moved into one later. **Not** a word for the application, and **not** a synonym for workflow: it was both until 2026-10-19, when it became an entity ([122](experiments/122-a-project-holds-many-workflows.md)) |
 | **Worked example** | A complete workflow with real data, expected results, and at least one thing it refuses to do — used both to teach and as a test that catches breakage. Old Naledi and John Snow are the two to start with |
@@ -184,18 +185,17 @@ is an answer to the source question asked after a design is selected.
 ## The three things that get counted
 
 _For reading or writing about the project precisely. These three get counted separately, and mixing them produces numbers nobody can compare._
-Conflating these produces numbers that cannot be compared. Keep them distinct in prose
-as well as in code.
 
 | Term | Meaning |
 | --- | --- |
 | **Widget** | The versioned contract: a stable `urn:fieldwork:widget:<nodeType>` identity, an independent semantic version, declared ports, an ontology mapping and a release file. The registry lists 39. **Not** a user-interface component, and not an instance of anything |
-| **Node** | One instance of a widget in one workflow, carrying its own configuration. Two nodes of the same widget are two nodes |
-| **Workflow step** | One execution of one node, binding a plan to its output and receipt. **Not** interchangeable with a node: a shared upstream node executes once however many branches consume it |
+| **Step** | One widget placed in one workflow, carrying its own settings. Two steps of the same widget are two steps. Called a **node** where the graph is the subject; it is the same thing |
+| **Run of a step** | One execution of one step, tying its settings to its output and receipt. A step that several branches draw on runs once, not once per branch |
+| ~~**Workflow step**~~ | **Withdrawn 2026-12-11.** It meant one execution, against everyday use of "step" for the placed widget. Say **run of a step**. The ontology class `fw:WorkflowStep` keeps its identifier, which receipts already carry; its label is now "Run of a step" |
 
 So **coverage** (does any example actually use this widget?) and **firing** (how
-many steps ran?) are different measurements. `npm run usage:widgets` reports the first;
-the second is derivable from a run's receipts, which already carry one per executed node.
+many runs of steps?) are different measurements. `npm run usage:widgets` reports the first;
+the second is derivable from a run's receipts, which already carry one for each run of a step.
 
 ## What a widget knows, and how strongly that is enforced
 

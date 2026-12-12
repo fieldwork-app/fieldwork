@@ -101,7 +101,7 @@ test('the Inspector says what the offered version of a widget changed',async({pa
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=snow-extent');
   // Wait for the example to settle before selecting. Clicking a node while the workspace is
-  // still restoring leaves the Inspector on its empty state -- "Choose a node to inspect its
+  // still restoring leaves the Inspector on its empty state -- "Choose a step to inspect its
   // settings" -- and the assertion below then reads that instead of the node. WebKit is slow
   // enough to lose this and every Chromium run won it, which is the signature of a test racing
   // the application. Found 2026-10-17 by running the suite as the gate configures it.
@@ -109,7 +109,7 @@ test('the Inspector says what the offered version of a widget changed',async({pa
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   const inspector=page.locator('#inspector-content');
-  await expect(inspector).not.toContainText('Choose a node to inspect');
+  await expect(inspector).not.toContainText('Choose a step to inspect');
   // The version is READ from the registry, not typed here. It said 0.10.0 until map_output cut
   // 0.11.0 and 0.12.0 on consecutive days, and a test that names a version fails on the release
   // after the one it was written for -- which says nothing about the feature under test.

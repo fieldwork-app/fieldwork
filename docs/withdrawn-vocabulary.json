@@ -1,14 +1,14 @@
 {
  "schema": "fieldwork/withdrawn-vocabulary/1",
  "note": "Terms this project withdrew, with what to say instead, and a ceiling on how many times each may still appear. A withdrawal recorded only in the glossary withdraws nothing: carrier was withdrawn on 2026-10-12 and used 173 times afterwards, including in work done two days later. The ceiling may be lowered freely and never raised, so the uses already written into dated records can stand -- they are evidence of what was thought at the time -- while a new use fails the build.",
- "measuredAt": "2026-10-15",
+ "measuredAt": "2026-12-11",
  "terms": [
   {
    "term": "carrier",
    "pattern": "\\bcarriers?\\b|\\bcarrier kinds?\\b",
    "withdrawn": "2026-10-12",
    "insteadSay": "prov:Entity for the value, port type for what a connection is checked against, or the class the value already asserts",
-   "ceiling": 131,
+   "ceiling": 129,
    "why": "Defined as a prov:Entity that travels between ports, then withdrawn when no standard could be shown that defines such a class. The definition was derivable rather than new, and nothing consumed it.",
    "classified": {
     "classifiedAt": "2026-10-19",
@@ -43,6 +43,14 @@
      "saidInstead": "port type, where the text meant what a connection is checked against -- which was every case. `prov:Entity` and 'the class the value already asserts' were not needed."
     }
    }
+  },
+  {
+   "term": "workflow step",
+   "pattern": "\\bworkflow steps?\\b",
+   "withdrawn": "2026-12-11",
+   "insteadSay": "run of a step for one execution; step for the placed widget (node where the graph is the subject)",
+   "ceiling": 9,
+   "why": "The glossary defined a workflow step as one execution of a node, while the interface, the manual and the practitioner say step for the placed widget. The practitioner, 2026-12-11: widgets are what the palette shows, node comes from nodes and edges, and steps because nodes in a workflow constitute steps. The ontology class fw:WorkflowStep keeps its identifier; its label became Run of a step. The uses left are dated records, quotes of the practitioner, and notes that record the relabelling."
   }
  ]
 }

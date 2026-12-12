@@ -1,6 +1,6 @@
 # Widget registry
 
-_Created 2026-10-06 · Updated 2026-12-02_
+_Created 2026-10-06 · Updated 2026-12-11_
 
 The [catalog](registry.json) tracks all 39 current node identities (including legacy import identities). Each widget has a stable `urn:fieldwork:widget:<nodeType>` identity, an independent current version, and a history of release files under `releases/<nodeType>/<version>.json`. The first `0.1.0` releases record the existing prototype on October 6, 2026; they do not reconstruct historical versions or claim a new implementation.
 
@@ -36,10 +36,10 @@ Then the mechanics, in order. Nothing here is generated for you except the last 
 | — | `widgets/classification.json` | **Derived — never hand-edit.** `build.mjs` regenerates it and `validate:widgets` fails if it is stale |
 
 **Terminology, because these are counted separately.** A **widget** is the versioned
-contract this registry lists; a **node** is one instance of a widget in one workflow; a
-**workflow step** is one execution of a node. Usage asks whether any example
-instantiates a widget; firing asks how many steps ran. They differ, because a shared
-upstream node executes once however many branches consume it.
+contract this registry lists; a **step** is one widget placed in one workflow (a **node**
+where the graph is the subject); a **run of a step** is one execution of it. Usage asks
+whether any example places a widget; firing asks how many runs of steps there were. They
+differ, because a step that several branches draw on runs once, not once per branch.
 
 **Widget usage.** `npm run usage:widgets` counts nodes per widget across the shipped
 examples and the frozen fixtures, and lists the widgets no example instantiates. A widget
@@ -93,7 +93,7 @@ Version widgets independently of the application, registry format and workflow s
 - Minor: additive, backward-compatible settings or capabilities with explicit defaults.
 - Major: incompatible configuration, port, unit, identity, rule or result semantics. Use a major bump even during this initial experimental series when an existing saved workflow would change meaning.
 
-Once committed as a release, retain its file unchanged. Add a new file, append its reference to the catalog and update `currentVersion`. Record what changed, compatibility impact, evidence and the associated implementation revision in the change description. An unchanged registry format is not evidence of unchanged widget semantics. File digests detect accidental edits but are not signatures or protection against someone rewriting both file and catalog. `npm run validate:widgets` refuses a release file that differs from the one `origin/main` holds at its path, so a release may be amended only while it is still on its batch branch; where `origin/main` is not available it says so and does not check.
+Once committed as a release, retain its file unchanged. Add a new file, append its reference to the catalog and update `currentVersion`. Record what changed, compatibility impact, evidence and the associated implementation revision in the change description. An unchanged registry format is not evidence of unchanged widget semantics. File digests detect accidental edits but are not signatures or protection against someone rewriting both file and catalog. `npm run validate:widgets` refuses a release file that differs from the one `origin/main` holds at its path, so a release may be amended only while it is still on its batch branch; where `origin/main` is not available it says so and does not check. The one exception is `widgets/release-amendments.json`: a rewording the practitioner decided for a release already on main, each passing only with the digest recorded there (first used 2026-12-11, to stop sixteen early releases naming another product).
 
 To register an improvement:
 

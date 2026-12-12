@@ -41,10 +41,10 @@ test('the layer Spatial autocorrelation hands on carries its I, z and p, and its
   const square=(id,x)=>({id,name:id,geometry:{type:'Polygon',coordinates:[[[x,0],[x+1,0],[x+1,1],[x,1],[x,0]]]},properties:{}});
   const layer={kind:'regions',features:[square('A',0),square('B',1)],sites:[]};
   const result={options:{measure:'value',valueField:'v',shuffles:999,seed:1},areas:2,links:1,islands:[],excluded:[],
-    global:{i:.3,expected:-1,p:.002,meanShuffled:-1,sdShuffled:.5,z:2.6},
+    global:{i:.3,expected:-1,variance:.25,z:2.6,p:.0093,pShuffled:.002,meanShuffled:-1,sdShuffled:.5,zShuffled:2.6},
     local:[{id:'A',name:'A',localI:.1,p:.5,quadrant:1,cluster:NOT_DISTINGUISHABLE},{id:'B',name:'B',localI:.1,p:.5,quadrant:1,cluster:NOT_DISTINGUISHABLE}],counts:{}};
   const drawn=autocorrelationLayer(layer,result,'Tested');
-  assert.deepEqual(drawn.moran,{i:.3,expected:-1,z:2.6,p:.002,shuffles:999});
+  assert.deepEqual(drawn.moran,{i:.3,expected:-1,z:2.6,p:.0093,pShuffled:.002,shuffles:999});
   const run={outputs:[{nodeId:'map',label:'Map',view:'map',polygons:drawn}],mapSvg:()=>'<svg data-drawn></svg>'};
   const figure=figureFor('map',run,esc);
   assert.match(figure,/<svg data-drawn><\/svg>/);
@@ -66,4 +66,13 @@ test('a z not computed is said as not computed, never as chance; the bands are t
   assert.equal(moranBand(Infinity).said,'Clustered, p < 0.01');
   assert.equal(moranBand(-Infinity).said,'Dispersed, p < 0.01');
   for(const t of [1.65,1.96,2.58])assert.equal(moranBand(-t).said.replace('Dispersed','Clustered'),moranBand(t).said,`±${t}`);
+});
+
+test('the curve says the formula\'s two-tailed p for its z, and the shuffles\' one-sided p beside it, as ArcGIS states z', () => {
+  // The chain esda gives z_rand -1.818, p_rand 0.069: in the band of p < 0.10, and the p says so (2026-12-11).
+  const svg=moranCurveSvg({i:-.892,expected:-.167,z:-1.818,p:.069,pShuffled:.041,shuffles:999},esc);
+  assert.match(svg,/z -1\.82: dispersed, p &lt; 0\.10 on the curve; p = 0\.069, two-tailed by formula; p = 0\.041 from 999 shuffles, one-sided\./);
+  assert.match(svg,/in standard deviations under randomization/);
+  // A run kept from before, which carries no pShuffled, is said as it was computed.
+  assert.match(moranCurveSvg({i:.08,expected:-.011,z:2.1,p:.031,shuffles:999},esc),/p = 0\.031 from 999 shuffles\./);
 });

@@ -1,0 +1,118 @@
+{
+ "schema": "fieldwork/release-amendments/1",
+ "note": "Releases on main are not edited (widgets/README.md); a new version is added instead. This file is the exception, and each entry is a decision the practitioner made: the release at `path`, whose blob on main was `mainBlob`, may differ from main only by being exactly the bytes whose SHA-256 is `sha256`. scripts/validate-widgets.mjs reads it. Git history keeps the earlier words.",
+ "amendments": [
+  {
+   "path": "widgets/releases/deduplicate_records/0.1.0.json",
+   "mainBlob": "a191a1303cdf0d595dcde6a407949b6f1432c39b",
+   "sha256": "c144e7b49ba9ceafcf7134924edfbfe8b5b98f6f72a4eef997400452203d4f2d",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/deduplicate_records/0.2.0.json",
+   "mainBlob": "7a1392e0df250c92c8c219fa36c5e1fd9b94a057",
+   "sha256": "281e068a7908527476809e2b760b9fea2fd2ce77c4f97f728e6daf811158a90a",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/deduplicate_records/0.3.0.json",
+   "mainBlob": "222313ccd906bfd63788f67d3a378cec1d96524f",
+   "sha256": "1ce8875c2657534a841c0073d762d7054c6844cf488947f099e24aed213f988b",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/derive_value/0.1.0.json",
+   "mainBlob": "61210591427eec26aa1e50127c8bb89cd7808437",
+   "sha256": "f53c1a28ad58efd572999930ae438a23b3fbbca2c411bce1c919e2a91642a389",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/group_table/0.1.0.json",
+   "mainBlob": "f16573b531cda65f1c6dee69f2c0670d83f5a4fe",
+   "sha256": "b876ead6e18046711ebbcd322bb538216bfea154a5ae4db7a32a957ce6ff81fa",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/rate_ratio/0.2.0.json",
+   "mainBlob": "21606c12ddf258224d62a7bcba97732b59e059e0",
+   "sha256": "057d3c7fa9a261761ab0233b50ce731e911802df56ebf0e4caf305e5ba98fafb",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/rate_ratio/0.3.0.json",
+   "mainBlob": "bc9657836699146d4f6883048e274de4a267e8ca",
+   "sha256": "dcced89cbd0208fd2e0d02ab164fefc0e5b8e4bd954577c0080c9065348f8737",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/relate_table/0.1.0.json",
+   "mainBlob": "d838d6b80a0c67ad72d446c9c6be2597ec5974fa",
+   "sha256": "6f40e484a7ccfee609aa79cec10607d780aa4ee1c5b66c2d00c276fa00f14144",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.1.0.json",
+   "mainBlob": "5bd5e30bf57821332df9b2aaa8c120f6f37f40e2",
+   "sha256": "064570faccc35a609414df3b5418196bedcb5f76874a9525e6bd757673d73944",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.2.0.json",
+   "mainBlob": "f7f02502342a9bc2344ce3700da9177e81b5a3e5",
+   "sha256": "f81b891f11f335205459795aa4e93436a3eeeaa576ede11b7f38681e1b13dcb4",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.3.0.json",
+   "mainBlob": "3739a08dcfc6b02e1c73481b6c6be49892d31cdc",
+   "sha256": "bbfd5648419b0e9529ca3212ec7e49f4a5cb2855467dc262927d251d7db09619",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.4.0.json",
+   "mainBlob": "e9d025d90d07cddce47da81887785421c4627ec6",
+   "sha256": "e00c13b42f7b93f4b50368c9ed9449883cb91cfa5e3f24751467e537f7b4f125",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.5.0.json",
+   "mainBlob": "67b232f2eedb71ccdb8d9b380ce2870d0d68c0fb",
+   "sha256": "c13fb07f0728a269cea8bc41f6eb15b69201f614fd6b7d09742acebcd7ac6b82",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.6.0.json",
+   "mainBlob": "6761407fd28b2e5a11a29e7e0ea8bb73e4462b29",
+   "sha256": "a3255a323d6cd0d01b1d9741d33fef065512bdfadc758bcd3d2babd09e4b0a7a",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.6.1.json",
+   "mainBlob": "7235479567388e4692cacacf2b1563be36cbcafe",
+   "sha256": "a24877259713ed601b4c9747fc5113d61a6925c246dce6bc8c90e08fadf72e3e",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  },
+  {
+   "path": "widgets/releases/two_by_two/0.7.0.json",
+   "mainBlob": "e42439e4f0d8b7524559d44651e0dc30bf21e228",
+   "sha256": "b7597f2fc9d7e5e7fe465971865554d054b793ca6db9bd3f6eed4cbf2e018f8b",
+   "amended": "2026-12-11",
+   "reason": "Reworded so the release no longer names the classic program the epi commands come from, or its AI port; nothing about the widget changed. The practitioner, 2026-12-11: \"Option 1 only\" (reword and re-stamp, history not rewritten)."
+  }
+ ]
+}

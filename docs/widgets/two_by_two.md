@@ -1,6 +1,6 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-12-05_
+_Created 2026-10-26 · Updated 2026-12-11_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
@@ -51,7 +51,7 @@ This cannot tell whether a person appears on two rows.
 **Several exposures.** With a line list, tick more than one under **Exposures to compare**, and the
 result is one table with a row per exposure: the counts, the risk in each group, the ratio and its
 interval, and how many rows are **left out**, in neither group, whether nobody recorded the answer or
-the mapping did not name it. Oswego's 14 foods take one node. Under a declared case-control design the
+the mapping did not name it. Oswego's 14 foods take one step. Under a declared case-control design the
 table shows the four cells and the odds ratio, and no attack rate, because the study fixed the columns.
 Choose a control group by choosing the non-case value; the others are named as left out.
 
@@ -92,7 +92,7 @@ events over units at risk is a rate under any design.
 
 **What it writes into the notes.** A Methods note gives the four cells, each formula the declared design
 reports, the numbers substituted and the interval method, and cites the method. With several exposures on one
-node the formulas are written once, in symbols. The numbers are in the step's table, which a Table output
+step the formulas are written once, in symbols. The numbers are in the step's table, which a Table output
 connected to it draws in the write-up with a note of its own.
 
 ## How to use it

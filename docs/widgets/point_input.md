@@ -1,6 +1,6 @@
 # Point data
 
-_Created 2026-10-19 · Updated 2026-12-08_
+_Created 2026-10-19 · Updated 2026-12-11_
 
 **An input widget.** It brings located records into a workflow — one row per thing, each with a
 position and whatever attributes came with it.
@@ -27,7 +27,7 @@ quietly working with fewer.
 
 **Columns and their kinds.** Each attribute has a declared kind — number, text, or a term from a
 list you give. The data quality panel profiles a column, shows which values do not match its kind,
-and offers a repair. A repair is recorded with the node and appears in the run evidence; it never
+and offers a repair. A repair is recorded with the step and appears in the run evidence; it never
 overwrites what the file held.
 
 ## What you connect

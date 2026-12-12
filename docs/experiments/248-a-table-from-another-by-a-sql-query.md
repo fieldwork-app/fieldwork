@@ -1,8 +1,8 @@
 # 248 · A table from another by a SQL query
 
-_Created 2026-12-09 · Updated 2026-12-10_
+_Created 2026-12-09 · Updated 2026-12-11_
 
-**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the DuckDB check and a worked example remain. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
+**Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the worked example added 2026-12-11 (the sea-level example's sixth workflow); the DuckDB check, lab check 67, merged 2026-12-11 (validation-lab PR #16): eight portable queries agree, 32 of 32 figures, and the four dialect queries differ as expected. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
 
 ## The question
@@ -298,8 +298,8 @@ the practitioner to change.
 
 ## The SQL step, built 2026-12-10
 
-**Query tables with SQL 0.1.0**, as the review above describes it, under its proposed name, which awaits the
-practitioner's review. One table or more in, on `records`, `records_2` and on, as many as **How many tables it reads**
+**Query tables with SQL 0.1.0**, as the review above describes it, under its proposed name, accepted by the
+practitioner 2026-12-11 (*"Query tables with SQL is OK"*). One table or more in, on `records`, `records_2` and on, as many as **How many tables it reads**
 sets; each named in the query by its step's label. Each is loaded into a fresh SQLite database as its file view, one
 row per record with the file's columns. The query must start with `SELECT` or `WITH`; only its first statement is run,
 anything after it but comments is refused, and a query that changed a row (SQLite's `total_changes()`) is refused
@@ -314,7 +314,7 @@ What is checked, in `tests/query-tables.test.mjs`: the As SQL of Total within gr
 column and Append rows, each run through this step on the step's own input, gives the step's own table; `HAVING` and a
 table joined with itself; the three shapes and their units; the refusals; an empty result. In
 `tests/query-tables.browser.mjs` (Chromium): two tables listed in the dialog, a join previewed, a unit asked and kept,
-the run, and a `DELETE` refused before Apply. The DuckDB check is not written.
+the run, and a `DELETE` refused before Apply. The DuckDB check was written later, on 2026-12-11 (lab check 67).
 
 ## The visual builder, designed 2026-12-10
 
@@ -359,6 +359,39 @@ compared as text, a ratio within groups not summed, a join always inner, an empt
 writes, the rows previewed, a query changed by hand kept until the form's is asked for, and the form as it was left
 when the dialog opens again; and an axe scan of the dialog with the form filled, WCAG 2 A and AA in the light theme,
 with no violations. The scan of every dialog opens this one before any run, when the form is not shown.
+
+## The worked example, 2026-12-11 (D10)
+
+The practitioner: *"For SQL, we can just add a workflow to an existing worked example"*, then *"It would be good to demo
+two table inputs to SQL widget"*. Chosen from three proposed (sea level, syndromic surveillance, Brazil dengue): the
+sea-level example's sixth workflow, [example-2026-sea-level-rise-philippines](https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines)
+at 1ddd9f9, *How much faster does the sea rise at Manila than at Surigao, and does AR6 say the same?*
+
+_Corrected 2026-12-11, at 7fe8508: the workflow's name field holds 80 characters, so the project kept that name cut off
+before its question mark, and `validate:examples` refused it as not a question. Found by the fast checks after the
+example was pinned. Now *How much faster does the sea rise at Manila than at Surigao, and does AR6 agree?*, 80
+characters._
+
+| Step | Reads | What no other step does |
+| --- | --- | --- |
+| Manila against Surigao | the PSMSL annual means, one table | joins the table with itself: each year's Manila and Surigao rows side by side, each gauge less its own mean over the 15 years both recorded |
+| The gauges against AR6 | the annual means and the AR6 projections, two tables | a straight-line rate from the records (10.86 mm a year, 1988–2014) beside AR6's land motion from the projections (5.79 mm a year), in one query |
+
+**Validation, 2026-12-11.** Both queries run through `queryTables` on the example's rows give 15 years and 10.86 and
+5.79; a Python calculation on the source files gives the same numbers. The example's manual, performed from an empty
+canvas (tests/sea-level-from-scratch.browser.mjs), passes on Chromium with all six workflows. **D9, effort:** the
+fourth workflow takes nine steps (four Select rows, three Relate, a ruleset, a table) for one subtraction across
+years; the first query here does a comparable join in one step. Not a before-and-after on the same question, so not
+the measurement D9 asks for.
+
+**Found while building it.** The project file held PSMSL's 556 rows, though its README said PSMSL's terms allow no
+copy. PSMSL states no licence and asks only to be cited (read 2026-12-11), so with nothing that allows a copy the rows
+were taken out and the README corrected: opened from the project, workflows 4 to 6 name the eight files to download
+and choose. Two defects came with it, both fixed with tests that failed first (Tabular data 0.29.1): several PSMSL
+files chosen together were recorded under a zip's name no file has and the digest of nothing; and a table whose rows
+are not kept said only "Import a table before running."
+
+**Not established:** that trainees can read a query of this length; why the gauges and AR6 differ.
 
 ## How it would be checked
 

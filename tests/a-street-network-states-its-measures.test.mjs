@@ -22,9 +22,12 @@ test('a junction joining two streets end to end does not change the counts that 
   for(const k of ['streetLengthKm','junctions3','deadEnds','parts','largestPartShare'])assert.equal(split[k],whole[k],k);
 });
 
-test('two streets between the same junctions by different lengths are two; parts are counted by length',()=>{
-  const m=networkMeasures(net(['a','b','x','y'],[['a','b',100],['b','a',100],['a','b',150],['x','y',750]]));
-  assert.equal(m.streets,3);assert.equal(m.parts,2);
-  assert.equal(m.largestPartShare,0.75);
-  assert.equal(measuresSentence(m),'0 junctions where three or more streets meet and 2 dead ends; 75.0% of the street length in its largest connected part, of 2.');
+// THE LARGEST PART IS THE ONE WITH THE MOST JUNCTIONS (the practitioner, 2026-12-11: "For streets I think it's number of
+// junctions"), as OSMnx keeps it; it was the part with the longest streets. Here a-b, 260 m on two junctions, against
+// x-y-z, 240 m on three: by length the first would be taken (52%), by junctions the second (48%).
+test('two streets between the same junctions by different lengths are two; the largest part has the most junctions',()=>{
+  const m=networkMeasures(net(['a','b','x','y','z'],[['a','b',100],['b','a',100],['a','b',160],['x','y',120],['y','z',120]]));
+  assert.equal(m.streets,4);assert.equal(m.parts,2);
+  assert.equal(m.largestPartShare,0.48);
+  assert.equal(measuresSentence(m),'0 junctions where three or more streets meet and 2 dead ends; 48.0% of the street length in its largest connected part, of 2.');
 });

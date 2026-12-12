@@ -51,7 +51,7 @@
   "changes": [
     {
       "kind": "initial",
-      "description": "Computes a new value in a key column from two of its existing values, once per group of rows sharing the other key columns. This is Epi Info's ASSIGN over the long table this application holds: a DataTable carries one value per row, so the two numbers combined are two ROWS, not two columns, and the operands are values of a key column -- the same pivot `rate` names with `measureKey`. A group missing either operand yields no row and is named, because a group whose operand nobody recorded has an unknown result and not a zero. A name the column already holds is refused, since two rows would share a key. Division by zero is unknown rather than infinite. See docs/experiments/65-ruleset-as-data.md."
+      "description": "Computes a new value in a key column from two of its existing values, once per group of rows sharing the other key columns. This is an ASSIGN over the long table this application holds: a DataTable carries one value per row, so the two numbers combined are two ROWS, not two columns, and the operands are values of a key column -- the same pivot `rate` names with `measureKey`. A group missing either operand yields no row and is named, because a group whose operand nobody recorded has an unknown result and not a zero. A name the column already holds is refused, since two rows would share a key. Division by zero is unknown rather than infinite. See docs/experiments/65-ruleset-as-data.md."
     }
   ],
   "evidence": {

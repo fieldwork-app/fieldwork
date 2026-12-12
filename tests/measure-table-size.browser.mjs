@@ -81,7 +81,7 @@ test(`measure a table of ${N} rows`,async({page,browserName})=>{
       await expect(page.locator('.inspector')).toContainText(new RegExp(`${N.toLocaleString('en-US').replace(/,/g,',?')} rows`),{timeout:LIMIT});}
   });
 
-  // EACH STEP ON ITS OWN: the downstream nodes are replaced, the workflow reopened, and run.
+  // EACH STEP ON ITS OWN: the downstream steps are replaced, the workflow reopened, and run.
   const base=await saved(page);
   const tables=base.nodes.filter(n=>n.type==='table_input');
   const runStep=async(step,nodes,edges,after)=>{

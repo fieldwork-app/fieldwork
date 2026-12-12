@@ -3,7 +3,36 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.225.0 — In development
+## 0.226.0 — In development
+
+- **A street network's largest part is the one with the most junctions.** The share of the street length in the
+  largest connected part, in Street network's Inspector, is now the share of the part with the most junctions, as
+  OSMnx keeps it; it was the part with the longest streets, which could be another part (Street network 0.18.1).
+- **Query tables with SQL in a worked example.** The sea-level example's sixth workflow asks how much faster the sea
+  rises at Manila than at Surigao: one query joins the tide-gauge records with themselves, year by year; another reads
+  the records and the AR6 projections together, 10.86 mm a year from the gauges against 5.79 from AR6's land motion.
+- **A table whose rows are not kept says which files to choose.** The sea-level example no longer keeps PSMSL's
+  records, which PSMSL gives no licence to copy; opened from its project, a workflow that reads them names the eight
+  files to download and choose. Several PSMSL files chosen together are now recorded by their own names, with a digest
+  of what they hold, not a zip's name and the digest of nothing (Tabular data 0.29.1).
+- **Step, not node, for a widget placed in a workflow.** The interface and the manual now say "step" where 32 places
+  said "node": **Remove step**, "Choose a step to inspect its settings", "Incompatible step connection" and the like.
+  "Node" stays where a network's nodes are meant, and in the code. The glossary defines widget, step, node and run of a
+  step, and withdraws "workflow step" for an execution; a check fails if "node" comes back for a placed widget.
+- **Moran's I's z and p follow ArcGIS.** The layer's z is now worked out by formula under randomization, and its p from
+  both tails of the normal curve, so a z on the curve under the map has the p its band names; before, the p beside the
+  curve was the shuffles' one-sided count and could disagree with the band. The shuffles' p is still stated beside it,
+  and each area's p is unchanged. Agrees with esda's `z_rand` and `p_rand` (Spatial autocorrelation 0.4.0).
+- **Lab checks recorded.** Query tables with SQL is checked against DuckDB (lab check 67): eight queries agree, 32 of 32
+  figures, and four where the two engines are known to differ are recorded as findings. Spatial autocorrelation's check
+  against PySAL is run again for 0.4.0. Its name, Query tables with SQL, is accepted.
+- **Sixteen early release files no longer name another product.** Two-by-two 0.1.0 to 0.7.0, Deduplicate records
+  0.1.0 to 0.3.0, Rate ratio 0.2.0 and 0.3.0, and the first releases of Relate, Total within groups and Derive value
+  are reworded and their digests re-stamped; nothing about the widgets changed. A release on main is still never edited
+  otherwise: these are listed in `widgets/release-amendments.json`, each passing only with its recorded digest, and a
+  check fails if any tracked file names the product again.
+
+## 0.225.0
 
 - **Fixed before release, from the release's review.**
   - Story map: buttons and the part editor read clearly in the dark theme; on a small or zoomed screen the map no

@@ -1,6 +1,6 @@
 # Sample a raster at points or over areas
 
-_Created 2026-11-09 · Updated 2026-12-10_
+_Created 2026-11-09 · Updated 2026-12-11_
 
 **A grid's value at each point, or its total over each area.** The ground's height at each clinic; the people a
 population grid places in each district; the satellite's NO₂ over each monitor, day by day.
@@ -106,7 +106,7 @@ point per overpass, plus one row per point for each day with no overpass.
 
 Connect a polygon layer to **areas** instead of points: municipalities from **Join a table to the study area**, or a
 **Polygon layer**. Or connect a **Study area** to **area**: its units, such as municipalities picked from an
-administrative boundary, are read as they are. One kind of place per node. This works for gridded products, which today means **MODIS land surface temperature** (8-day,
+administrative boundary, are read as they are. One kind of place per step. This works for gridded products, which today means **MODIS land surface temperature** (8-day,
 1 km) and **MODIS vegetation**, NDVI and EVI (16-day, 250 m). Sentinel-5P is still read at points only.
 
 Each area is read by the cells whose centre is inside it, the rule **Clip raster** uses. A municipality made of

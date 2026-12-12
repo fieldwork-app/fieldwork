@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "9720dbcfe251a911a2b24cf0589ad9401192eff3",
+      "commit": "7fe8508c045e0a1c28d172dfcaea29b1da33e6a7",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the Department of Health registry's hospitals kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -819,6 +819,7 @@
         "map_output",
         "measure_distance",
         "point_input",
+        "query_tables",
         "raster_input",
         "relate_table",
         "sample_raster",
@@ -830,18 +831,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "373a143019774d120c99df9ea09d1dfc373dfcf3cee3d5093b6c551683ac8984",
-          "bytes": 46067
+          "sha256": "63dbd5cdb846d90f12e511690d8f9ae51c6df26fd8ee9b2e2dce2f2ca09442a7",
+          "bytes": 44765
         },
         {
           "path": "manual.json",
-          "sha256": "1835426dcf240df8b6190f333b7a18e75aae887adb6ab3a2242dbf8f2379ecd0",
-          "bytes": 151158
+          "sha256": "0b4ff0e4736bfc06d1689a57fed108bd4305c2402bad5cc0437258c95fa881a8",
+          "bytes": 162617
         },
         {
           "path": "README.md",
-          "sha256": "29f176c954b74f957b7c157e0e2481b7ec401d813a7be93c66d30cd3b596a5f2",
-          "bytes": 14535
+          "sha256": "587add2a6d1f27e1a18b10f895a5d0166ef57251ee85b7ef09e87c27f43a4567",
+          "bytes": 16545
         },
         {
           "path": "CITATION.cff",
@@ -905,8 +906,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "93ab09e4574aacc602d72735f9152b878fa8a702e13735112f895ad5e245a494",
-          "bytes": 55694
+          "sha256": "c78040b669d28322d082ce8c2bed49e7cdc83f8d3e380b8b85c01a5d969dce78",
+          "bytes": 63692
         },
         {
           "path": "scripts/make_grid_subsets.py",
@@ -914,7 +915,7 @@
           "bytes": 7743
         }
       ],
-      "workflowCount": 5,
+      "workflowCount": 6,
       "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA’s mean sea level period remains unstated; the third workflow does without it."
     },
     {

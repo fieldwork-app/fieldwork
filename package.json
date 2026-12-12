@@ -1,6 +1,6 @@
 {
   "name": "fieldwork-semantic-gis",
-  "version": "0.225.0",
+  "version": "0.226.0",
   "homepage": "https://fieldwork-app.github.io/fieldwork/",
   "repository": {
     "type": "git",
@@ -18,7 +18,7 @@
     "test:kernel": "node scripts/test-kernel.mjs",
     "test:browser": "playwright test",
     "test:report": "playwright show-report",
-    "check": "npm run build && node scripts/run-checks.mjs validate:sentence-numbers test:unit validate:fixtures validate:kernel test:kernel validate:docs validate:addresses validate:experiments validate:check-coverage validate:evidence validate:rulesets validate:ruleset-schema validate:blockers validate:directions validate:facility-registers validate:standardization validate:naming validate:names validate:widget-budget validate:admission validate:ontology-coupling validate:ontology-usage validate:dive-deeper validate:parity:quiet validate:manual validate:inspector-prose validate:caps validate:extracts validate:examples validate:example-audit validate:port-contracts validate:release-notes validate:vocabulary validate:test-assertions validate:country-names validate:audit-queue validate:packs && npm run test:browser",
+    "check": "npm run build && node scripts/run-checks.mjs validate:sentence-numbers test:unit validate:fixtures validate:kernel test:kernel validate:docs validate:addresses validate:experiments validate:check-coverage validate:evidence validate:rulesets validate:ruleset-schema validate:blockers validate:directions validate:facility-registers validate:standardization validate:naming validate:names validate:widget-budget validate:admission validate:ontology-coupling validate:ontology-usage validate:dive-deeper validate:parity:quiet validate:manual validate:inspector-prose validate:caps validate:extracts validate:examples validate:example-audit validate:port-contracts validate:release-notes validate:vocabulary validate:step-word validate:test-assertions validate:country-names validate:audit-queue validate:packs && npm run test:browser",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.workers.json --noEmit",
     "catalogue:worldpop": "node scripts/refresh-worldpop-catalogue.mjs",
     "validate:ontology": "node scripts/validate-ontology.mjs",
@@ -52,8 +52,9 @@
     "evidence:widgets": "node scripts/widget-evidence.mjs --write",
     "validate:port-contracts": "node scripts/validate-port-contracts.mjs",
     "validate:vocabulary": "node scripts/validate-vocabulary.mjs",
+    "validate:step-word": "node scripts/validate-step-word.mjs",
     "validate:test-assertions": "node scripts/validate-test-assertions.mjs",
-    "check:fast": "npm run build && node scripts/run-checks.mjs test:unit validate:fixtures validate:kernel test:kernel validate:docs validate:addresses validate:experiments validate:check-coverage validate:evidence validate:rulesets validate:ruleset-schema validate:ruleset-sources validate:blockers validate:directions validate:facility-registers validate:standardization validate:naming validate:names validate:widget-budget validate:admission validate:ontology-coupling validate:ontology-usage validate:dive-deeper validate:parity:quiet validate:manual validate:examples validate:example-audit validate:port-contracts validate:release-notes validate:vocabulary validate:test-assertions validate:country-names validate:audit-queue validate:packs",
+    "check:fast": "npm run build && node scripts/run-checks.mjs test:unit validate:fixtures validate:kernel test:kernel validate:docs validate:addresses validate:experiments validate:check-coverage validate:evidence validate:rulesets validate:ruleset-schema validate:ruleset-sources validate:blockers validate:directions validate:facility-registers validate:standardization validate:naming validate:names validate:widget-budget validate:admission validate:ontology-coupling validate:ontology-usage validate:dive-deeper validate:parity:quiet validate:manual validate:examples validate:example-audit validate:port-contracts validate:release-notes validate:vocabulary validate:step-word validate:test-assertions validate:country-names validate:audit-queue validate:packs",
     "test:browser:chromium": "playwright test --project=chromium",
     "hooks:install": "node scripts/install-hooks.mjs",
     "notes:releases": "node scripts/release-notes.mjs --write",

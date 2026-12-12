@@ -215,7 +215,7 @@ table. Nothing else changes: the rows are the same.
 
 ## What the columns mean
 
-**Describe columns…** on the node opens a dialog for every column the table keeps: a **label**, a **unit** and a
+**Describe columns…** on the step opens a dialog for every column the table keeps: a **label**, a **unit** and a
 **description**. The column's name stays as the file spells it; the label is shown beside it, in a regression's
 terms and a chart's panels. Describing the columns is your step, and a data quality check: a column nobody has
 described is a finding in Data quality and in the write-up's Methods, never a reason to refuse the table.
@@ -281,6 +281,11 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-11 · Where PSMSL's files were read from, and rows not kept (0.29.1)
+
+Several PSMSL files chosen together are recorded by their own names, with a digest of what they hold. A table whose
+rows are not kept in the project, only where they were read from, names the files to choose again when it is run.
 
 ### 2026-12-10 · A tide gauge's record from PSMSL (0.29.0)
 

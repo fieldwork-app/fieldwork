@@ -14,7 +14,7 @@
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
-//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001
+//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -2310,9 +2310,80 @@ const builders={
     return {fixture:{
       ...base('spatial-autocorrelation-001','spatial_autocorrelation','Spatial autocorrelation: Moran\'s I and local Moran over areas','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/neighbours.rs; kernel/src/moran.rs'),
       declaredParameters:{shuffles,seed,significance:0.05,neighbours:'queen',weights:'row-standardised',
-        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). p-values: the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
+        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). The layer\'s z = (I - E[I]) / sqrt(V[I]) with V[I] under randomization (Cliff and Ord, esda VI_rand), and p two-tailed from the normal curve, as ArcGIS states them (global.variance, global.z, global.p; since Spatial autocorrelation 0.4.0). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). Shuffled p-values (global.pShuffled, each area\'s p): the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
       source:'Layers made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'query-tables-001'(){
+    // QUERY TABLES WITH SQL (2026-12-11, lab check 67, experiment 248's D8): made-up tables, written here. Each query is
+    // run by the step in SQLite (sql.js) on the rows it hands SQLite, and both are written out, so the lab can run the
+    // same query in DuckDB, by other authors, on the same rows. The PORTABLE queries mean the same in both engines and
+    // must agree; the DIALECT queries are the differences measured in docs/audits/sqlite-and-duckdb-sql.md, written here
+    // so the check records them as findings, not failures.
+    const {queryTables,SQLITE_ENGINE}=await import('../build/query-tables.js');
+    const {sqlRowsOf}=await import('../build/sql-equivalent.js');
+    const {createRequire}=await import('node:module');
+    const SQL=await createRequire(import.meta.url)('sql.js')();
+    const wide=(subject,columns,records,units={})=>{const rows=[];
+      for(const r of records)for(const c of columns)rows.push({key:{...Object.fromEntries(subject.map(k=>[k,r[k]])),measure:c},value:r[c]??null});
+      return {kind:'data-table',keys:[...subject,'measure'],wide:{measureKey:'measure'},valueField:'value',rows,rowCount:rows.length,
+        missingValueCount:rows.filter(r=>r.value===null).length,...(Object.keys(units).length?{units}:{})};};
+    const long=(keys,value,records)=>({kind:'data-table',keys,valueField:value,rows:records.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]])),value:r[value]??null})),
+      rowCount:records.length,missingValueCount:records.filter(r=>r[value]===null||r[value]===undefined).length});
+    const visits=wide(['district','week'],['cases','deaths'],[
+      {district:'Alpha',week:'2026-01',cases:4,deaths:0},{district:'Alpha',week:'2026-02',cases:9,deaths:1},
+      {district:'Alpha',week:'2026-03',cases:12,deaths:null},{district:'Beta',week:'2026-01',cases:2,deaths:0},
+      {district:'Beta',week:'2026-02',cases:5.5,deaths:2},{district:'Gamma',week:'2026-01',cases:7,deaths:1},
+      {district:'Gamma',week:'2026-02',cases:null,deaths:0},{district:'Gamma',week:'2026-03',cases:15,deaths:3}]);
+    const districts=wide(['district','region'],['population'],[
+      {district:'Alpha',region:'north',population:120000},{district:'Beta',region:'North',population:45500},
+      {district:'Gamma',region:'south',population:80250},{district:'Delta',region:'south',population:30000}]);
+    const records=long(['station','year'],'msl_mm',[
+      ...[[1990,7010],[1991,7016],[1992,7031],[1993,7029],[1994,7047],[1995,7052],[1996,7068]].map(([y,v])=>({station:'Harbour',year:String(y),msl_mm:v})),
+      ...[[1991,6990],[1992,6993],[1993,6999],[1994,6996],[1995,7004],[1997,7009]].map(([y,v])=>({station:'Bay',year:String(y),msl_mm:v}))]);
+    const projections=wide(['station'],['with_land','without_land'],[
+      {station:'Harbour',with_land:1.21,without_land:0.62},{station:'Bay',with_land:0.71,without_land:0.64}]);
+    const T={Visits:visits,Districts:districts,'Gauge records':records,Projections:projections};
+    const portable=[
+      ['A filter and an order','Visits','SELECT district, week, cases FROM "Visits" WHERE cases >= 5 ORDER BY district, week'],
+      ['Totals within groups, with HAVING','Visits','SELECT district, SUM(cases) AS cases, SUM(deaths) AS deaths, COUNT(*) AS weeks FROM "Visits" GROUP BY district HAVING SUM(cases) > 10 ORDER BY district'],
+      ['Two tables joined: a rate per 100,000','Visits|Districts','SELECT v.district, SUM(v.cases) * 100000.0 / d.population AS per_100k FROM "Visits" v JOIN "Districts" d ON d.district = v.district GROUP BY v.district, d.population ORDER BY v.district'],
+      ['A left join keeps a district with no visits','Districts|Visits','SELECT d.district, d.region, COUNT(v.week) AS weeks FROM "Districts" d LEFT JOIN "Visits" v ON v.district = d.district GROUP BY d.district, d.region ORDER BY d.district'],
+      ['A running total and each week against its district\'s mean','Visits','WITH w AS (SELECT district, week, cases, SUM(cases) OVER (PARTITION BY district ORDER BY week) AS running, AVG(cases) OVER (PARTITION BY district) AS mean FROM "Visits") SELECT district, week, running, cases - mean AS above_mean FROM w ORDER BY district, week'],
+      ['Missing values last, said so','Visits','SELECT district, week, deaths FROM "Visits" ORDER BY deaths DESC NULLS LAST, district, week'],
+      ['A table joined with itself on the years both stations have','Gauge records',
+        'WITH shared AS (SELECT year FROM "Gauge records" GROUP BY year HAVING COUNT(DISTINCT station) = 2), '
+        +'anom AS (SELECT r.station, r.year, r.msl_mm - AVG(r.msl_mm) OVER (PARTITION BY r.station) AS anomaly FROM "Gauge records" r JOIN shared s ON s.year = r.year) '
+        +'SELECT h.year, h.anomaly AS harbour, b.anomaly AS bay, h.anomaly - b.anomaly AS difference FROM anom h JOIN anom b ON b.year = h.year AND b.station = \'Bay\' WHERE h.station = \'Harbour\' ORDER BY h.year'],
+      ['A least-squares slope beside a projection, from two tables','Gauge records|Projections',
+        'WITH s AS (SELECT station, COUNT(*) AS n, AVG(CAST(year AS DOUBLE)) AS mx, AVG(msl_mm) AS my FROM "Gauge records" GROUP BY station), '
+        +'b AS (SELECT r.station, SUM((CAST(r.year AS DOUBLE) - s.mx) * (r.msl_mm - s.my)) / SUM((CAST(r.year AS DOUBLE) - s.mx) * (CAST(r.year AS DOUBLE) - s.mx)) AS slope FROM "Gauge records" r JOIN s ON s.station = r.station GROUP BY r.station) '
+        +'SELECT b.station, b.slope AS mm_per_year, (p.with_land - p.without_land) * 1000.0 / 95.0 AS land_mm_per_year FROM b JOIN "Projections" p ON p.station = b.station ORDER BY b.station'],
+    ];
+    const dialect=[
+      ['A count over a count divides as whole numbers in SQLite','Visits','SELECT COUNT(deaths) / COUNT(*) AS share_recorded FROM "Visits" WHERE district = \'Alpha\'',
+        'SQLite divides whole numbers as whole numbers; DuckDB\'s / gives a fraction. A column of numbers is declared REAL by the step, so SUM(deaths) / COUNT(*) gives a fraction in both; COUNT is a whole number in both.'],
+      ['Missing values sorted first in SQLite, last in DuckDB','Visits','SELECT district, week, deaths FROM "Visits" ORDER BY deaths, district, week',
+        'With no NULLS FIRST or LAST, SQLite puts NULL first and DuckDB last.'],
+      ['LIKE ignores case in SQLite','Districts','SELECT district FROM "Districts" WHERE region LIKE \'north\' ORDER BY district',
+        'SQLite\'s LIKE ignores case for ASCII letters; DuckDB\'s keeps it (ILIKE ignores it).'],
+      ['REAL is double precision in SQLite, single in DuckDB','Gauge records','SELECT station, CAST(year AS REAL) / 3 AS third FROM "Gauge records" WHERE year = \'1991\' ORDER BY station',
+        'REAL is an 8-byte float in SQLite and a 4-byte FLOAT in DuckDB, so 1991 / 3 differs from the eighth digit; DOUBLE is 8 bytes in both.'],
+    ];
+    const run=([name,tables,query,why],kind)=>{
+      const inputs=tables.split('|').map(t=>({name:t,table:T[t]}));
+      const r=queryTables(SQL,inputs,{label:name,query,tableCount:inputs.length});
+      const out=sqlRowsOf(r.table);
+      return {name,kind,query,tables:inputs.map(i=>i.name),...(why?{why}:{}),
+        result:{columns:out.columns,numbers:out.numbers,rows:out.rows.map(row=>out.columns.map(c=>row[c]??null)),rowsOut:r.rowsOut}};};
+    const handed=Object.fromEntries(Object.entries(T).map(([name,t])=>{const q=sqlRowsOf(t);
+      return [name,{columns:q.columns,numbers:q.numbers,rows:q.rows.map(row=>q.columns.map(c=>row[c]??null))}];}));
+    return {fixture:{
+      ...base('query-tables-001','query_tables','Query tables with SQL: a SELECT over the tables connected','src/query-tables.ts#queryTables; src/sql-equivalent.ts#sqlRowsOf'),
+      declaredParameters:{engine:SQLITE_ENGINE,
+        semantics:'Each table is handed to SQLite as As SQL shows it: one row per record, key columns as text (an empty key \'\'), columns of numbers as numbers (an empty cell NULL), under its step\'s label; a key column is declared TEXT and a column of numbers REAL. One SELECT or WITH ... SELECT is run on a database holding copies of the inputs only. The result\'s columns: a column whose every value is a number or empty, at least one a number, is a column of numbers; any other is a key, its NULL written \'\'. Rows in the order the query returns them.'},
+      source:'Tables made up for this check, written in this builder. The gauge records and projections are made up, not PSMSL\'s or AR6\'s.',
+      input:{tables:handed},output:{cases:[...portable.map(c=>run(c,'portable')),...dialect.map(c=>run(c,'dialect'))]}},files:{}};
   },
   async 'contours-001'(){
     // CONTOUR LINES (2026-12-09, lab check 66, experiment 250): made-up grids, one for each rule the step states, and a

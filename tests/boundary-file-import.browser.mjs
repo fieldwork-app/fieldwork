@@ -35,7 +35,7 @@ const openArea=async page=>{
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="village"]').click();
   await expect(page.locator('#inspector-content'))
-    .not.toContainText('Choose a node to inspect',{timeout:45000});
+    .not.toContainText('Choose a step to inspect',{timeout:45000});
   await page.locator('#configure-step').click();
   await page.locator('#area-file-source summary').click();
 };

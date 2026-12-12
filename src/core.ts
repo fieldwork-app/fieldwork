@@ -683,7 +683,7 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
     // THE DYNAMIC LIST IS THE ONE THAT BINDS. `TYPES.map_output.inputs` declares the ports and
     // this function is what a connection is actually checked against, so a port added to the
     // declaration alone is a port nothing may connect to -- which is how `ground` arrived
-    // refusing its own widget with "Incompatible node connection" on 2026-10-27.
+    // refusing its own widget with "Incompatible step connection" on 2026-10-27.
     // UP TO FOUR RASTERS, each its own input (Map's manual, History: panels: grid cells in panels side by side).
     ...Array.from({length:Math.max(1,Math.min(MAX_RASTER_LAYERS,node.params.rasterInputCount??1))},(_,i)=>[rasterPort(i),'raster'] as [string,PortType]),
     // SEVERAL SHEETS AS GROUND (TODO 35, 2026-11-15): Lycoming lies across two 1943 sheets, each placed and cut on its own.
@@ -733,7 +733,7 @@ export function validateGeoJSON(data:unknown,{attributes=false}={}):PointCollect
 let copies=0;
 export const workflowCopies=()=>copies;
 export function validateWorkflow(raw:unknown):Workflow {
-  if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) || raw.nodes.length > 50 || raw.edges.length > 100) throw new Error('Invalid Fieldwork workflow. Maximum 50 nodes and 100 connections.');
+  if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) || raw.nodes.length > 50 || raw.edges.length > 100) throw new Error('Invalid Fieldwork workflow. Maximum 50 steps and 100 connections.');
   // Individual node/edge fields are checked below before this value leaves the boundary. THE ONLY COPY: a caller need
   // not copy first, since nothing here touches `raw` after this line.
   const w = structuredClone(raw) as unknown as Workflow, ids = new Set<string>();
@@ -914,9 +914,9 @@ export function validateWorkflow(raw:unknown):Workflow {
     validatePrivacyNode(n);
     validateMeanCenterNode(n);
     validateCatchmentNode(n);
-    if (!Object.hasOwn(TYPES,n.type) || !/^[a-zA-Z0-9_-]{1,80}$/.test(n.id) || ids.has(n.id)) throw new Error('Invalid or duplicate node.');
+    if (!Object.hasOwn(TYPES,n.type) || !/^[a-zA-Z0-9_-]{1,80}$/.test(n.id) || ids.has(n.id)) throw new Error('Invalid or duplicate step.');
     ids.add(n.id);
-    if (![n.x,n.y].every(Number.isFinite) || Math.abs(n.x)>10000 || Math.abs(n.y)>10000 || !n.params) throw new Error('Invalid node position or parameters.');
+    if (![n.x,n.y].every(Number.isFinite) || Math.abs(n.x)>10000 || Math.abs(n.y)>10000 || !n.params) throw new Error('Invalid step position or parameters.');
     if((n.type==='study_area'||n.type==='point_input'||n.type==='places'||n.type==='centers')){n.params.spatialReference??=defaultSpatialReference();validateSpatialReference(n.params.spatialReference);}
     // OPENSTREETMAP UNLESS SOMEBODY CHOSE OTHERWISE (the practitioner, 2026-11-10: "The default should be OSM"). Stated on
     // the step, so every reader of it agrees; "none", chosen, is kept. Where tiles cannot be fetched the figure says so.
@@ -1131,7 +1131,7 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='clip_raster'&&n.params.below!==undefined){const b=n.params.below as {level?:unknown;levelColumn?:unknown};
       if(typeof b!=='object'||b===null||(b.level!==undefined&&!(typeof b.level==='number'&&Number.isFinite(b.level)))||(b.levelColumn!==undefined&&typeof b.levelColumn!=='string'))
         throw new Error('Clip raster keeps the cells below a level: a number, or a column of the table of levels.');}
-    if(n.type==='raster_input'||n.type==='clip_raster'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>60)throw new Error('Raster node names require 1-60 characters.');if(n.type==='raster_input'&&n.params.asset)validateRasterAsset(n.params.asset);if(n.type==='clip_raster'){if(!n.params.method)throw new Error('Choose a raster mask method.');validateClipOptions(n.params);}}
+    if(n.type==='raster_input'||n.type==='clip_raster'){if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>60)throw new Error('Raster step names require 1-60 characters.');if(n.type==='raster_input'&&n.params.asset)validateRasterAsset(n.params.asset);if(n.type==='clip_raster'){if(!n.params.method)throw new Error('Choose a raster mask method.');validateClipOptions(n.params);}}
     if(n.type==='appraise_works'){
       if(n.params.includedOnly!==undefined&&typeof n.params.includedOnly!=='boolean')throw new Error('Included only is yes or no.');
       const decisions=n.params.appraisal?.decisions;
@@ -1264,14 +1264,14 @@ export function validateWorkflow(raw:unknown):Workflow {
     if (typeof e.id!=='string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(e.id) || edgeIds.has(e.id)) throw new Error('Invalid or duplicate connector ID.');
     edgeIds.add(e.id);
     const a=w.nodes.find(n=>n.id===e.from),b=w.nodes.find(n=>n.id===e.to);
-    if (!a || !b || a.id===b.id || !outputOf(a) || !portAccepts(nodeInputs(b).find(([p])=>p===e.port)?.[1],outputOf(a))) throw new Error('Incompatible node connection.');
+    if (!a || !b || a.id===b.id || !outputOf(a) || !portAccepts(nodeInputs(b).find(([p])=>p===e.port)?.[1],outputOf(a))) throw new Error('Incompatible step connection.');
     const key=`${e.to}:${e.port}`;
     if (ports.has(key)) throw new Error('Each input port accepts one connection.');
     ports.add(key);
   }
   const visited=new Set(), stack=new Set();
   for(const n of w.nodes.filter(n=>(n.type==='map_output'||n.type==='table_output'||n.type==='deduplicate_records'))){const sources=w.edges.filter(e=>e.to===n.id&&isPointPort(e.port)).map(e=>e.from);if(new Set(sources).size!==sources.length)throw new Error('Connect each point source once per operation.');}
-  function visit(id:string) {if(stack.has(id)) throw new Error('Workflow cycles are not supported. Keep inference inside the rule node.');if(visited.has(id))return;stack.add(id);w.edges.filter(e=>e.to===id).forEach(e=>visit(e.from));stack.delete(id);visited.add(id);}
+  function visit(id:string) {if(stack.has(id)) throw new Error('Workflow cycles are not supported. Keep inference inside the rule step.');if(visited.has(id))return;stack.add(id);w.edges.filter(e=>e.to===id).forEach(e=>visit(e.from));stack.delete(id);visited.add(id);}
   w.nodes.forEach(n=>visit(n.id));
   if(w.outputId && !w.nodes.some(n=>n.id===w.outputId && ['output','map_output','table_output','chart_output','comparison_map'].includes(n.type))) throw new Error('Selected output does not exist.');
   projectFiles(w);
@@ -1346,7 +1346,7 @@ function planOf(w:Workflow) {
       throw new IncompleteWorkflow(`Nothing here displays a result, so there is nothing for a run to produce. `
         +`This workflow holds ${[...new Set(w.nodes.map(n=>TYPES[n.type]?.title??n.type))].join(', ')}. `
         +`Add a Map, Table or Chart output and connect it to the step whose result you want to see. `
-        +`(A canvas holding only Study area nodes is the exception: it runs without an output, so its `
+        +`(A canvas holding only Study area steps is the exception: it runs without an output, so its `
         +`N3 facts can be inspected.)`);
     outputs.push(...w.nodes);
   }

@@ -1,6 +1,6 @@
 # Table
 
-_Created 2026-10-27 · Updated 2026-12-07_
+_Created 2026-10-27 · Updated 2026-12-11_
 
 ## What it does
 
@@ -21,7 +21,7 @@ the map. Where coordinates for a polygon are wanted, a step that says what it co
 
 ## What you connect
 
-The node shows what is connected to it and one port, **+ Add an input**, as Map does. Drop any result a table can
+The step shows what is connected to it and one port, **+ Add an input**, as Map does. Drop any result a table can
 show on it, or choose one under **Inputs › Add an input**, and it is connected to the port its kind belongs to. There
 is nothing to choose first. Each connected input then shows its kind's symbol and the name of the step it came from.
 

@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-12-07_
+_Created 2026-10-19 · Updated 2026-12-11_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -50,7 +50,7 @@ comes from Natural Earth's outlines, which are generalised to about 10 km, and t
 outline from geoBoundaries; a country without a published outline is listed but not measured. Each widget that needs a
 country reads the list.
 
-1. Add the node and open it in the Inspector.
+1. Add the step and open it in the Inspector.
 2. Press **Configure…**. Pan to where you are working.
 3. Either draw — **Bounding box**, **Polygon** or **Point and radius** — or open **Use an
    administrative boundary**, enter a country, pick a level, press **Check this level**, and choose

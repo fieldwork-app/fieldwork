@@ -52,7 +52,7 @@ function levelTableName(kit:StepKit,nodeId:string):string|undefined{
 }
 
 /** THE CONNECTIONS ONWARD THAT THE OTHER OUTPUT WOULD NOT FIT (2026-12-10): lines go where lines go, polygons where
- *  polygons go. Said in the dialog, and removed on Apply, as "Incompatible node connection" refused the change. */
+ *  polygons go. Said in the dialog, and removed on Apply, as "Incompatible step connection" refused the change. */
 function unfitting(w:Workflow,node:WorkflowNode<'contour_lines'>,yields:'lines'|'below'){
   const given=outputOf({...node,params:{...node.params,yields:yields==='below'?'below':undefined}} as WorkflowNode);
   return w.edges.filter(e=>{if(e.from!==node.id)return false;const to=w.nodes.find(x=>x.id===e.to);

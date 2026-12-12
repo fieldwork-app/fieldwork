@@ -8,7 +8,8 @@ It asks two questions of a value measured over areas, such as ground temperature
 municipality:
 
 - **Across the whole map, are neighbouring areas more alike than chance?** It gives Moran's I for the layer, the value
-  expected if there were no pattern, and a p-value.
+  expected if there were no pattern, its z-score and its p-value, worked out as ArcGIS does, and beside them a second
+  p-value from shuffling.
 - **Which areas sit among neighbours like themselves?** It gives each area one label:
 
 | Label | The area | Its neighbours |
@@ -22,8 +23,13 @@ municipality:
 Two areas are **neighbours** when their outlines touch, even at one corner. An area that touches none, such as an
 island, is given the nearest area as its neighbour. The result names these areas.
 
-The p-values come from **shuffling**: the values are moved between areas at random, 999 times by default, and the step
-counts how often a shuffle looks as clustered as the map. The **seed** is shown, so the same run gives the same p-values.
+The layer's **z-score and p-value** are worked out by formula, as ArcGIS's Spatial Autocorrelation tool does: z is how
+far Moran's I is from its expected value, and p counts both directions, clustered and dispersed. So a z beyond ±1.96
+has p < 0.05. This needs at least four areas.
+
+The other p-values come from **shuffling**: the values are moved between areas at random, 999 times by default, and the
+step counts how often a shuffle looks as clustered as the map, in the direction the map leans. Each area's p-value is
+counted this way, and so is the layer's second p-value. The **seed** is shown, so the same run gives the same p-values.
 
 For a **rate**, give the events and the population instead of a value. Each area's rate is then adjusted for its size
 first (Assunção and Reis), so a small area's high rate from a few cases does not show as a cluster.
@@ -38,12 +44,13 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
    - **A value in each area**, then the column;
    - **A rate**, then the **Events** column and the **Population at risk** column.
 4. Leave **Shuffles of the values** at 999, or change it. Press **Apply**, then **Run**.
-5. The result says Moran's I, its p-value, and how many areas carry each label.
+5. The result says Moran's I, its z-score and p-value, the p-value from the shuffles, and how many areas carry each label.
 6. Connect the result to **Map** to shade each area by its label: high among high red, low among low blue, high among
    low light orange, low among high light blue, not distinguishable from chance pale grey, and an area left out white, or to **Table** to list each area's local Moran's I
    (`local_moran_i`), its p-value (`local_p`) and its label (`cluster`).
 7. Under the Map, **Moran's I against chance** places the run's z on a bell curve: the further right, the more alike
-   neighbours are; the further left, the more unlike. Read the p beside it: that is counted from the shuffles.
+   neighbours are; the further left, the more unlike. The p beside it is the one each band names; the shuffles' p
+   follows it.
 
 ## What it will not do
 
@@ -55,6 +62,16 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 - It needs at least three areas with a value, and values that differ.
 
 ## History
+
+### 2026-12-11 · The layer's z and p as ArcGIS states them (0.4.0)
+
+**Changed:** the layer's z-score is now worked out by formula, (I − E[I]) / √V[I] with V[I] under randomization, and its
+p-value from both tails of the normal curve, as ArcGIS's Spatial Autocorrelation tool states them. Before, z was how
+far Moran's I was from the shuffles' mean, and the layer's p was the shuffles' one-sided count, so a z of 1.80, in the
+band of p < 0.10, could be stated with p = 0.04 (PR #42's review). The bands are unchanged. The shuffles' p is still
+stated, beside the formula's. Each area's p-value is unchanged, counted from the shuffles. A run with no shuffles now
+gives the layer a p-value. z and p agree with esda 2.10.0's `z_rand` and `p_rand` on a 4 × 4 grid with an island and on a row
+of seven areas, by values and by rates.
 
 ### 2026-12-10 · Moran's I against chance, under its map (0.3.0)
 

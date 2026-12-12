@@ -393,6 +393,9 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   // whatever was built on it.
   shapeSelect.value=existing?(existing.wide?'wide':'long'):'wide';
   let stata:StataTable|undefined;
+  /** PSMSL'S FILES AS CHOSEN (2026-12-11): read through a bundle no file is named after, so the source names them, and
+   *  its digest is of their bytes, in station order. `psmslRead` marks a file read as PSMSL's, which has no CSV text. */
+  let several:File[]|undefined,psmslRead=false;
   let dictionaryFile:{name:string;bytes:Uint8Array;sheets:Sheet[]}|undefined;
   const dictionaryInput=q<HTMLInputElement>('#table-dictionary-file'),dictionarySays=q<HTMLElement>('#table-dictionary-says');
   let dictionaryFromCensus=false;
@@ -923,6 +926,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   fileInput.onchange=()=>{remote=undefined;sheet=undefined;serviceProvenance=undefined;dropCensusDictionary();
     // SEVERAL STATIONS' PSMSL FILES AT ONCE (2026-12-10) are read as one table, bundled here as PSMSL bundles them.
     const chosen=[...(fileInput.files??[])];
+    several=chosen.length>1?[...chosen].sort((a,b)=>Number(a.name.replace(/\D/g,''))-Number(b.name.replace(/\D/g,''))):undefined;
     if(chosen.length>1){void (async()=>{try{load(await bundleRecords(chosen),false);}catch(e){fail(e);}})();return;}
     void load(chosen[0],false);};
   // THE DHIS2 TAB: its table goes through this dialog's own reading, as a file does, with where it came from kept.
@@ -942,7 +946,8 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   // ANOTHER SHEET of the same workbook is read as a fresh file would be, keys and all.
   sheetSelect.onchange=()=>{sheet=sheets?.find(s=>s.name===sheetSelect.value);if(file)void load(file,!!remote);};
   const load=async(chosen:File|undefined,fetched:boolean)=>{
-    if(!fetched)remote=undefined;
+    if(!fetched)remote=undefined;else several=undefined;
+    psmslRead=false;
     const request=++serial;file=chosen;parsed=undefined;keysBox.hidden=true;valueSelect.disabled=true;
     // THE STEP'S OWN CHOICES APPLY TO ITS OWN TABLE ONLY (2026-11-20). DR Congo's census step, reopened and given the
     // provinces table, ticked "total" as a key because the printed table's step had, so it could not be a value. A
@@ -980,7 +985,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       }else{sheets=undefined;sheet=undefined;sheetRow.hidden=true;workbookSays.hidden=true;}
       if(request!==serial)return;
       // A TIDE GAUGE'S RECORD FROM PSMSL (2026-12-10): its .rlrdata, or the bundle, read as a table of years or months.
-      const psmsl=stata||workbook?undefined:await readPsmslFile(file);if(request!==serial)return;
+      const psmsl=stata||workbook?undefined:await readPsmslFile(file);if(request!==serial)return;psmslRead=!!psmsl;
       if(psmsl&&psmsl.rows.rows.length>MAX_TABLE_ROWS)throw new Error(`${psmsl.rows.rows.length.toLocaleString()} rows; at most ${MAX_TABLE_ROWS.toLocaleString()} can be imported.`);
       const read=stata||workbook||psmsl?undefined:await readTextFile(file);text=read?.text??'';if(request!==serial)return;
       parsed=stata??psmsl?.rows??(sheet?{headers:sheet.headers,rows:sheet.rows}:undefined)??{...parseCSV(text,MAX_TABLE_ROWS,FILE_BYTES),...(read?.encoding?{encoding:read.encoding}:{})};
@@ -1036,7 +1041,10 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       if(frame.onConvertOnRun(convert.checked))dialog.close();return;}
     if(!result||!file||busy)return;busy=true;save.disabled=true;cancel.disabled=true;fileInput.disabled=true;error.hidden=true;
     try{
-      const sha256=await contentHash(stata||sheet?new Uint8Array(await file!.arrayBuffer()) as Uint8Array<ArrayBuffer>:new TextEncoder().encode(text) as Uint8Array<ArrayBuffer>);
+      const bytesOf=async(f:Blob)=>new Uint8Array(await f.arrayBuffer());
+      const sha256=await contentHash(several&&psmslRead
+        ?new Uint8Array((await Promise.all(several.map(bytesOf))).flatMap(b=>[...b])) as Uint8Array<ArrayBuffer>
+        :stata||sheet||psmslRead?await bytesOf(file!) as Uint8Array<ArrayBuffer>:new TextEncoder().encode(text) as Uint8Array<ArrayBuffer>);
       // A STATA FILE'S OWN VARIABLE LABELS, proposed for what its kept columns mean and not yet accepted
       // (experiment 172). A label the file does not have is no proposal.
       const kept=result.wide?[...result.wide.keys,...result.wide.valueFields]:[...result.keys,result.valueField];
@@ -1045,7 +1053,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       // A UNIT THE CELLS WRITE ("4 hours"), proposed beside any label the file gives, unconfirmed (2026-12-08).
       for(const [c,meta] of Object.entries(unitProposals(result.data,kept,result.source.filename)))
         proposed[c]={...meta,...(proposed[c]?.label?{label:proposed[c]!.label}:{})};
-      const source={...result.source,sha256,...(sheet?{sheet:sheet.name}:{})};
+      const source={...result.source,sha256,...(sheet?{sheet:sheet.name}:{}),...(several&&psmslRead?{filename:several.map(f=>f.name).join(', '),bytes:several.reduce((sum,f)=>sum+f.size,0)}:{})};
       // THE DICTIONARY, kept as read and checked against the kept columns. Its descriptions are proposals, over the
       // file's own labels: a dictionary is the fuller account of the two.
       let dictionary:TableDictionary|undefined,dictionaryCheck:DictionaryCheck|undefined,described:ColumnDeclarations=proposed;
