@@ -25,7 +25,7 @@ test('Run on a fetched table not yet here says what it waits for, and is not a f
   await expect(toast).toContainText('Fetch the table');
   await expect(toast).not.toHaveClass(/failure/);
   await toast.getByRole('button',{name:'Show the step'}).click();
-  await expect(page.locator('#inspector-content')).toContainText('Fetch the table');
+  await expect(page.locator('#inspector-content #table-fetch-remote')).toHaveText('Fetch the table');
   expect(tableFetched).toBe(0);
   expect(errors).toEqual([]);
 });

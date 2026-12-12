@@ -22,5 +22,5 @@ test('a reasoner that does not answer is offered to stop, and stopping ends the 
   await stop.click();
   await expect(page.locator('#run-button')).toBeEnabled({timeout:10000});
   await expect(page.locator('#run-progress')).toHaveCount(0);
-  await expect(page.locator('body')).toContainText('Stopped before the reasoner answered');
+  await expect(page.locator('#toast')).toContainText('Stopped before the reasoner answered');
 });
