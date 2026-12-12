@@ -832,9 +832,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        the layout of a piled workflow on opening, put each output in the last column of its group of steps; tidied, the
        worked examples' 248 outputs left of a processing step went 54 to 0, and crossings rose 360 to 473
        ([canvas hygiene](docs/audits/canvas-hygiene.md)). Authored layouts are untouched: 55 of 137 workflows have a
-       connection running right to left. **Next, proposed:** order each column to reduce crossings, the property the
-       research finds matters most, either in `src/layout.ts` or with a layered-layout library (dagre, MIT; elkjs,
-       EPL-2.0); measured on the 137 before and after.
+       connection running right to left. **Crossing reduction done the same day** (*"Yes to crossing reduction"*), in
+       `src/layout.ts` with no library: barycentre sweeps and neighbour swaps, 473 crossings to 249; 2.9 s to tidy 200
+       steps.
     6b. **Canvas hygiene** (the practitioner, the same day: *"begin to practice canvas hygiene. Ask - when is a canvas
        cognitively overwhelming?"*): the research and a first measurement in [the audit](docs/audits/canvas-hygiene.md).
        The evidence gives no number of steps past which a canvas overwhelms, only that crossings, connections per step

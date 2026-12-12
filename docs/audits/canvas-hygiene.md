@@ -35,17 +35,21 @@ Flow leaves layout to libraries and names dagre (MIT) and elkjs (EPL-2.0) among 
 The worked examples' 137 workflows, from their project files, positions as authored and as **Tidy** lays them out
 (`columnOf` and `tidyLayout` in `src/layout.ts`). Median 6 steps, largest 42 (sea-level rise in the Philippines).
 
-| Measure | As authored | Tidied, before 2026-12-12 | Tidied, outputs on the right |
-| --- | --- | --- | --- |
-| Connections running right to left | 55, in 55 workflows | 0 | 0 |
-| Outputs left of a processing step | 107 of 248, in 71 | 54, in 19 | 0 |
-| Inputs right of a processing step | 5, in 5 | 0 | 0 |
-| Connection crossings | 431, in 48 | 360, in 39 | 473, in 37 |
+| Measure | As authored | Tidied, before 2026-12-12 | Tidied, outputs on the right | And crossings reduced |
+| --- | --- | --- | --- | --- |
+| Connections running right to left | 55, in 55 workflows | 0 | 0 | 0 |
+| Outputs left of a processing step | 107 of 248, in 71 | 54, in 19 | 0 | 0 |
+| Inputs right of a processing step | 5, in 5 | 0 | 0 | 0 |
+| Connection crossings | 431, in 48 | 360, in 39 | 473, in 37 | 249, in 23 |
 
 Putting outputs on the right made the reading direction hold everywhere and **raised crossings by 113**: an output fed
-early now has a long wire across the steps between. Tidy orders a column by where its steps already were, not to
-reduce crossings. The largest workflows carry most of them: 136 on the sea-level workflow of 42 steps, 52 on each
-population-model workflow of 35.
+early now has a long wire across the steps between. **Crossing reduction, the same day** (the practitioner: *"Yes to
+crossing reduction"*): each column ordered by the mean height of the steps it connects to, sweeping right and left (the
+barycentre method of layered layout), then neighbours swapped where that crosses less; the order with fewest crossings
+kept, and the arrangement already made where nothing is gained (`fewerCrossings` in `src/layout.ts`). 473 to 249. The
+largest workflows still carry most: 105 on the sea-level workflow of 42 steps, 42 on each population-model workflow of
+35. Its time, Node, the same Mac, made-up workflows of two connections a step: 42 steps 60 ms, 100 steps 0.8 s, 200
+steps 2.9 s. Eight passes a restart gave the same 249 at five times the time; two are kept.
 
 By Yoghourdjian's figures no worked example is near where reading broke down (42 steps at 1.4 connections a step), but
 those figures come from static drawings and one task, so they say little about a canvas a person can zoom and click.
