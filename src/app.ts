@@ -5898,7 +5898,11 @@ function renderNotesView(){
   // the same frame the content was drawn in. See `withGroundUnder` and 143.
   // THE CHART AS ON SCREEN (2026-11-12): drawn once per run and step, by the same function as its SVG download, and the
   // notes drawn again when it is ready. Classic bars stay the HTML bars, which is what the screen shows for them.
-  const chartSvgOf=(held:{run:WorkflowRun; workflow:Workflow})=>(nodeId:string):string|null=>{
+  /** A WRITE-UP'S FIGURES ARE DRAWN AT ITS COLUMN'S WIDTH (0.228 item 7, 2026-12-12): the publication page is 46rem with
+   *  48 px each side, a figure about 620 px, and one drawn wider was shrunk into it with its 14 px text (the target
+   *  outputs audit, A8). Measured by tests/write-up-figures-are-not-fine-print.browser.mjs. */
+  const WRITE_UP_FIGURE_WIDTH=620;
+  const chartSvgOf=(held:{run:WorkflowRun; workflow:Workflow},width?:number)=>(nodeId:string):string|null=>{
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId);
     const node=held.workflow.nodes.find((n):n is WorkflowNode<'chart_output'>=>n.id===nodeId&&n.type==='chart_output');
     // WHO INFECTED WHOM, as Results draws it (2026-11-15: MERS's tree reached Notes as its sentence and no figure).
@@ -5909,13 +5913,14 @@ function renderNotesView(){
     // EVERY ROW A MARK is drawn too (experiment 244, 2026-12-06): a form that draws its rows has points, not bins, and
     // reached the write-up as the table behind it.
     if(!chartDrawable(held,nodeId)||!output?.chart||!node)return null;
-    const key=`${held.run.runId}:${nodeId}`,drawn=notesChartSvg.get(key);
+    const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesChartSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesChartSvg.set(key,'<p class="muted">Drawing the chart\u2026</p>');
     standaloneChartSvg(output.chart,node.params,(()=>{
       // THE STEP'S NAME, not its id, as the Results tab says it (2026-11-14: the write-up read "Source: group_table-17946…").
       const from=held.workflow.edges.find(e=>e.to===nodeId)?.from;
-      return {sourceId:from,runId:held.run.runId,sourceLabel:held.workflow.nodes.find(n=>n.id===from)?.params.label};})())
+      return {sourceId:from,runId:held.run.runId,sourceLabel:held.workflow.nodes.find(n=>n.id===from)?.params.label};})(),
+      width?{width}:{})
       .then(svg=>{notesChartSvg.set(key,svg);refreshNotesIfOpen();},
         error=>{notesChartSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesChartSvg.get(key)!;
@@ -5933,7 +5938,7 @@ function renderNotesView(){
         error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesNetworkSvg.get(key)!;
   };
-  const mapSvgOf=(held:{run:WorkflowRun; workflow:Workflow}|undefined)=>(nodeId:string)=>{
+  const mapSvgOf=(held:{run:WorkflowRun; workflow:Workflow}|undefined,width?:number)=>(nodeId:string)=>{
     if(!held)return null;
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId);
     const node=held.workflow.nodes.find(
@@ -5942,7 +5947,7 @@ function renderNotesView(){
     // THE FIGURE THE RESULTS TAB DRAWS (2026-11-14): drawn by the same renderer into an element off the page, its ground
     // fetched, then kept, as a chart's is; the write-up shows "Drawing the map" until then and redraws when it is ready.
     // Its layers as the workflow keeps them, never as the page's checkboxes happen to be.
-    const key=`${held.run.runId}:${nodeId}`,drawn=notesMapSvg.get(key);
+    const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesMapSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesMapSvg.set(key,'<p class="muted">Drawing the map\u2026</p>');
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg') as SVGSVGElement;
@@ -5956,7 +5961,7 @@ function renderNotesView(){
       const plotted=banded?catchmentFrame(output.polygons!,output.contextPoints):null;
       notesMapSvg.set(key,standaloneMapSvg(svg.innerHTML,svg.getAttribute('viewBox')||frameBoxOf(svg.innerHTML),
         mapPresentation(node,output,held.workflow),
-        plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:undefined));
+        {...width?{width}:{},...plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:{}}));
       refreshNotesIfOpen();
     },error=>{notesMapSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesMapSvg.get(key)!;
@@ -5985,7 +5990,8 @@ function renderNotesView(){
     if(own?.type==='table_output')return (own as WorkflowNode<'table_output'>).params.presentation;
     const shown=w.edges.filter(e=>e.from===nodeId).map(e=>w.nodes.find(n=>n.id===e.to)).find(n=>n?.type==='table_output');
     return (shown as WorkflowNode<'table_output'>|undefined)?.params.presentation;};
-  const figureOf=(note:Note)=>{
+  // The Notes tab shows a figure at its own size; a draft's page draws it at its column's width.
+  const figureAt=(width?:number)=>(note:Note)=>{
     // A PICTURE SOMEBODY PUT IN THEIR NOTE (experiment 196), shown from the bytes kept by its digest.
     if(note.kind==='authored'&&note.image)
       return noteImageFigure(note.image,readNoteImagePayload(cachedPayload(noteImageKey(note.image.sha256))),esc);
@@ -5995,8 +6001,9 @@ function renderNotesView(){
     if(note.kind!=='machined'&&note.kind!=='derived')return undefined;
     const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
     const held=heldFor(key);
-    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
+    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
+  const figureOf=figureAt();
   // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
   // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.
   const figureNameOf=(note:Note):{name:string;type:string}|undefined=>{
@@ -6172,7 +6179,7 @@ function renderNotesView(){
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf,figureNameOf,references,tableOf,
+    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf:figureAt(WRITE_UP_FIGURE_WIDTH),figureNameOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
     written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project),storyOf});
   // EVERY "Write" that opens the draft, the outline's among them.

@@ -24,11 +24,15 @@ type ChartParams=WorkflowNode<'chart_output'>['params'];
  *  it could not store a specification as data -- and the better answer was that nothing needed to be
  *  drawn by hand in the first place. */
 export async function standaloneChartSvg(chart:ChartSummary,params:ChartParams,
-  context:{sourceId?:string;runId?:string;sourceLabel?:string}={}):Promise<string>{
+  context:{sourceId?:string;runId?:string;sourceLabel?:string}={},figure:{width?:number}={}):Promise<string>{
   // Forced to the Vega-Lite renderer so a chart drawn on the classic bars still has a figure to
   // export. Everything else about the specification -- titles, axis names, source note, orientation,
   // colours, the Tufte axis configuration -- is the practitioner's, unchanged.
   const spec=chartVegaSpec(chart,{...params,renderer:'vega-lite'},context);
+  // AT THE WRITE-UP'S COLUMN WIDTH, labels included (0.228 item 7, 2026-12-12): drawn wider and shrunk into the column, a
+  // chart's 14 px ticks were read at 7.9 px (the target outputs audit, A8). Only a single view fits; panels keep theirs.
+  if(figure.width&&figure.width>0&&typeof (spec as {width?:unknown}).width==='number')
+    Object.assign(spec,{width:figure.width,autosize:{type:'fit-x',contains:'padding'}});
   const [vegaLite,vega]=await Promise.all([import('vega-lite'),import('vega')]);
   const view=new vega.View(vega.parse(vegaLite.compile(spec).spec),{renderer:'none'});
   try{return await view.toSVG();}

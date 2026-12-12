@@ -294,10 +294,17 @@ export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,wo
  *  from the number the geometry was drawn with. Omitted for a view with no single ground scale --
  *  a decision table, a basemap-backed interactive view -- and then no bar is drawn, because a
  *  figure missing a scale bar is incomplete while a figure with a wrong one is misleading. */
-export function standaloneMapSvg(content:string,viewBox:string,spec:MapPresentation,frame?:{metresPerPixel?:number}):string{
+/** `frame.width` draws the figure narrower than its 850 units (0.228 item 7, 2026-12-12): a write-up's column is about 620
+ *  px, and an 850-unit figure shrunk into it read its 14 px text at 10.2 px (the target outputs audit, A8). The title, key
+ *  and notes are laid out at that width, and the text inside the map is drawn larger by as much as the map is shrunk, so
+ *  every word arrives at its size. The download keeps 850. */
+export function standaloneMapSvg(content:string,viewBox:string,spec:MapPresentation,frame?:{metresPerPixel?:number;width?:number}):string{
+  const fit=frame?.width&&frame.width>0?Math.min(1,frame.width/850):1;
   // A FIGURE, NOT A MAP TO OPERATE: the live map's keyboard stops and links are taken out, so the picture is one image
   // to assistive technology and nothing inside it takes focus (WCAG 4.1.2; the Section 508 audit, 2026-11-16).
   content=content.replace(/\s(tabindex|role|aria-[a-z]+)="[^"]*"/g,'').replace(/<a\b[^>]*>|<\/a>/g,'');
+  // TEXT INSIDE THE MAP AT ITS SIZE ON THE PAGE: the plot is shrunk by `fit`, so its words are drawn 1/fit larger.
+  if(fit<1)content=content.replace(/font-size(="|:\s*)(\d+(?:\.\d+)?)/g,(_,how,size)=>`font-size${how}${+(Number(size)/fit).toFixed(1)}`);
   // ONE KEY, NOT TWO (2026-11-14): a categorical plot draws its classes and a key line at the foot of its own frame, over
   // the map, for the page; a figure that draws its own key says the same thing below the map, so the plot's is left out.
   // BUT A SHADED MAP'S LINE STAYS (2026-11-15): under a ramp it says what the shade is and how it was classed ("5 quantile
@@ -309,19 +316,19 @@ export function standaloneMapSvg(content:string,viewBox:string,spec:MapPresentat
   const escape=escapeHtml;
   const lines=(value:string,max:number)=>value.match(new RegExp(`.{1,${max}}(?:\\s|$)|.{1,${max}}`,'g'))?.map(line=>line.trim())||[];
   const t=FIGURE_TYPE;
-  const titleLines=lines(spec.title,60),subtitleLines=lines(spec.subtitle,90);
+  const titleLines=lines(spec.title,Math.floor(60*fit)),subtitleLines=lines(spec.subtitle,Math.floor(90*fit));
   // THE ENTRIES FLOW ALONG A LINE, as Results sets them, each as wide as its label, rather than in two fixed columns that
   // left a short label half a figure from its neighbour (2026-11-15).
   const placed:{x:number;row:number}[]=[];
   {let x=28,row=0;for(const item of spec.legend?spec.items:[]){const w=17+Math.ceil(item.label.length*7.4)+22;
-    if(x>28&&x+w>850-20){x=28;row++;}placed.push({x,row});x+=w;}}
-  const width=850,height=Number(viewBox.trim().split(/\s+/)[3])||295,base=40+titleLines.length*24+subtitleLines.length*19,legendRows=spec.legend&&placed.length?placed[placed.length-1]!.row+1:0,noteLines=lines(spec.sourceNote,94);
+    if(x>28&&x+w>850*fit-20){x=28;row++;}placed.push({x,row});x+=w;}}
+  const width=Math.round(850*fit),height=Math.round((Number(viewBox.trim().split(/\s+/)[3])||295)*fit),base=40+titleLines.length*24+subtitleLines.length*19,legendRows=spec.legend&&placed.length?placed[placed.length-1]!.row+1:0,noteLines=lines(spec.sourceNote,Math.floor(94*fit));
   // THE BASEMAP'S CREDIT ON ITS OWN LINES, marked, so a figure whose tiles did not arrive can take it out (2026-11-18).
   const others=spec.basemapCredit?spec.attribution.slice(spec.basemapCredit.length).replace(/^ · /,''):spec.attribution;
   // NO GROUND, NO CREDIT FOR IT (2026-11-18): a drawing that says its basemap is not shown does not credit the provider.
   const grounded=!content.includes('data-bare-note');
-  const creditLines=[...(spec.basemapCredit&&grounded?lines(spec.basemapCredit,94).map(text=>({text,basemap:true})):[]),
-    ...(others?lines(others,94).map(text=>({text,basemap:false})):[])];
+  const creditLines=[...(spec.basemapCredit&&grounded?lines(spec.basemapCredit,Math.floor(94*fit)).map(text=>({text,basemap:true})):[]),
+    ...(others?lines(others,Math.floor(94*fit)).map(text=>({text,basemap:false})):[])];
   const footer=38+legendRows*22+(noteLines.length+creditLines.length)*19,total=base+height+footer;
   const legend=spec.legend?spec.items.map((item,i)=>{const x=placed[i]!.x,y=base+height+24+placed[i]!.row*22;
     return (item.line?`<path d="M${x-2} ${y-4}H${item.arrow?x+8:x+13}" stroke="${item.color}" stroke-width="${item.arrow?1.6:2.2}"/>`+(item.arrow?`<path d="M${x+7} ${y-8}L${x+13} ${y-4}L${x+7} ${y}z" fill="${item.color}"/>`:'')
@@ -330,10 +337,10 @@ export function standaloneMapSvg(content:string,viewBox:string,spec:MapPresentat
   const noteY=base+height+30+legendRows*22;
   // Placed over the plot's lower-left, inside the mapped frame rather than in the footer, which is
   // where a reader looks for them and where they stay if the figure is cropped to the map.
-  const furniture=(frame?.metresPerPixel?scaleBarSvg({x:110,y:base+height-26,metresPerPixel:frame.metresPerPixel}):'')
+  const furniture=(frame?.metresPerPixel?scaleBarSvg({x:110,y:base+height-26,metresPerPixel:frame.metresPerPixel/fit}):'')
     +(frame?.metresPerPixel?northArrowSvg({x:width-52,y:base+28}):'');
   // THE HEADING'S HEIGHT, so a publication, whose caption carries the title, can drop it (experiment 202, finding 3).
-  return `<svg data-heading="${Math.max(0,base-14)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${total}" width="${width}" height="${total}" role="img" aria-label="${escape(spec.title)}"><title>${escape(spec.title)}</title><desc>${escape(spec.subtitle+' '+spec.sourceNote)}</desc><style>text{font-family:${t.family}}.gridline{stroke:#CDD8C5;stroke-width:.5;stroke-dasharray:2 6}.location-label{font-size:${t.tick}px;fill:${FIGURE_ROLE.quietInk}}</style><rect width="${width}" height="${total}" fill="${FIGURE_ROLE.background}"/>${titleLines.map((line,i)=>`<text data-figure-heading="" x="28" y="${31+i*24}" font-size="${t.title}" font-weight="${t.titleWeight}" fill="${FIGURE_ROLE.ink}">${escape(line)}</text>`).join('')}${subtitleLines.map((line,i)=>`<text data-figure-heading="" x="28" y="${35+titleLines.length*24+i*19}" font-size="${t.subtitle}" fill="${FIGURE_ROLE.quietInk}">${escape(line)}</text>`).join('')}<svg x="0" y="${base}" width="850" height="${height}" viewBox="${escape(viewBox)}">${content}</svg>${furniture}${legend}${[...noteLines,...creditLines.map(c=>c.text)].map((line,i)=>`<text x="28" y="${noteY+i*19}" font-size="${t.note}" fill="${FIGURE_ROLE.quietInk}"${i>=noteLines.length&&creditLines[i-noteLines.length]!.basemap?' data-basemap-credit=""':''}>${escape(line)}</text>`).join('')}</svg>`;
+  return `<svg data-heading="${Math.max(0,base-14)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${total}" width="${width}" height="${total}" role="img" aria-label="${escape(spec.title)}"><title>${escape(spec.title)}</title><desc>${escape(spec.subtitle+' '+spec.sourceNote)}</desc><style>text{font-family:${t.family}}.gridline{stroke:#CDD8C5;stroke-width:.5;stroke-dasharray:2 6}.location-label{font-size:${+(t.tick/fit).toFixed(1)}px;fill:${FIGURE_ROLE.quietInk}}${fit<1?`svg svg text:not([font-size]){font-size:${+(t.tick/fit).toFixed(1)}px}`:''}</style><rect width="${width}" height="${total}" fill="${FIGURE_ROLE.background}"/>${titleLines.map((line,i)=>`<text data-figure-heading="" x="28" y="${31+i*24}" font-size="${t.title}" font-weight="${t.titleWeight}" fill="${FIGURE_ROLE.ink}">${escape(line)}</text>`).join('')}${subtitleLines.map((line,i)=>`<text data-figure-heading="" x="28" y="${35+titleLines.length*24+i*19}" font-size="${t.subtitle}" fill="${FIGURE_ROLE.quietInk}">${escape(line)}</text>`).join('')}<svg x="0" y="${base}" width="${width}" height="${height}" viewBox="${escape(viewBox)}">${content}</svg>${furniture}${legend}${[...noteLines,...creditLines.map(c=>c.text)].map((line,i)=>`<text x="28" y="${noteY+i*19}" font-size="${t.note}" fill="${FIGURE_ROLE.quietInk}"${i>=noteLines.length&&creditLines[i-noteLines.length]!.basemap?' data-basemap-credit=""':''}>${escape(line)}</text>`).join('')}</svg>`;
 }
 
 export function mapSpecificationFacts(node:WorkflowNode<'map_output'>,output:Output,workflow:Workflow,runId:string,receipt:Receipt):string{

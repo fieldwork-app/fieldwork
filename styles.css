@@ -216,6 +216,8 @@ html{scroll-padding-top:var(--project-bar-height,160px)}
    was already scrolling. `flex:0 0 auto` keeps each entry at its own width rather than letting
    the flex line stretch it. */
 @media(max-width:530px){#node-library{max-width:100%}.palette-node{flex:0 0 auto}}
+/* THE FOOTER WRAPS RATHER THAN CLIPS (0.228 item 7, 2026-12-12): at 320 px its row was 440 px wide inside overflow:hidden, so Lab evaluation and the links after it could not be seen (WCAG 1.4.10). */
+@media(max-width:530px){.app-footer{height:auto;min-height:34px;flex-wrap:wrap;gap:4px 10px;padding:6px 12px;overflow:visible}.footer-links{flex-wrap:wrap;row-gap:4px}}
 /* The header is what actually widened the page at 390px, by 8px, on Linux WebKit and not on
    macOS. Two fixes before this one went after the palette, because the overflow report listed
    palette entries -- they sit in a strip that scrolls on purpose and were being clipped. The
@@ -1505,7 +1507,9 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 :is(.publication-page,.story-map) .pub-prompt-label{font-weight:700;margin-bottom:4px!important}
 :is(.publication-page,.story-map) .pub-prompt-label span{font-weight:400;color:#3d3d3d}
 .publication-page .pub-figure{margin:20px 0;break-inside:avoid}
-.publication-page .pub-figure svg{width:100%;height:auto;max-height:200mm}
+.publication-page .pub-figure svg{width:100%;height:auto}
+/* A FIGURE FITS ONE PRINTED PAGE; on screen it is never squeezed by that, which read a tall chart's 14 px ticks at 7.9 px (0.228 item 7, 2026-12-12). */
+@media print{.publication-page .pub-figure svg{max-height:200mm}}
 .publication-page .pub-caption{font:15px/1.45 system-ui,sans-serif;color:#111;margin:6px 0}
 .publication-page .pub-table{margin:16px 0;break-inside:avoid;overflow-x:auto}
 .publication-page table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;color:#111;border-top:2px solid #111;border-bottom:2px solid #111}
