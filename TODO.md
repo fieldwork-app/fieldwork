@@ -872,6 +872,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        the pin after it merges). Step 4, the retirement flag, is unblocked and the practitioner's. **Found on the way:**
        `npm run usage:widgets`, the D10 instrument, crashed on a module removed with Old Naledi (fixed); it still lists
        retired widgets among the 29 never used, and four of its sources no longer load.
+    9. **Raster input reads tiles, chosen on a map** (the practitioner, 2026-12-12, on DeltaDTM's 2,594 files for Asia:
+       *"Hard to choose which to use without a preview"*; then *"Yes add that to raster for this batch"*). **Done
+       2026-12-12** (Raster input 0.19.0, Chromium): several files or a folder; each placed by its header; those reaching
+       the study area chosen; the files around drawn from their smallest overview; the chosen laid side by side at their
+       own cells, each file's digest kept. Not built: tiles streamed past 166.4 million cells, read again from the files
+       on another computer, or joined where cells differ in size. Lab check 68, the join against rasterio's merge, agrees
+       in four made-up cases, 226 cells ([lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19)); the
+       parity entry and the pin after it merges.
   - **0.229, agreed 2026-12-12.**
     1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
        we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to

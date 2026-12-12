@@ -57,7 +57,12 @@ export interface RasterAsset {
   url?:string;
   /** THE SOURCE FILE'S DIGEST, for a GeoTIFF chosen from this device (experiment 209): the file is checked against it
    *  before its window is read again on another device. */
-  sha256?:string};window:[number,number,number,number]}
+  sha256?:string;
+  /** SEVERAL FILES LAID SIDE BY SIDE (Raster input 0.19.0): each file the window was read from, with its digest; `metadata`
+   *  is then the files as one source, and `window` a window of it. */
+  files?:{filename:string;bytes:number;lastModified:number;sha256:string}[];
+  /** Cells two of those files gave different values; the later file's is kept. */
+  differingCells?:number};window:[number,number,number,number]}
 /** A RASTER'S CELLS, compact (2026-11-13): 4 or 8 bytes a cell at the source's own precision, NaN where a cell has no data.
  *  Held as an array of numbers and nulls, three national windows at 100 m (Botswana, 123 million cells each) stalled a run in
  *  the tab; a typed array holds each in a third of the memory. */

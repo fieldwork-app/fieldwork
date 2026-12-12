@@ -27,6 +27,18 @@ of a GeoTIFF.
 4. Run. The step reads each file's part of the area's bounding box and lays the parts side by side into one raster,
    at the files' own cells. It is read again at each run, not kept in the project.
 
+**From tiles on this computer, such as DeltaDTM.** A terrain model often comes as many files, one for each square of
+the globe.
+
+1. In **Configure…**, choose several GeoTIFF files at once, or a whole folder under **Or a folder of GeoTIFF tiles**.
+2. Each file is placed by its header, which takes a few seconds for a few thousand files. The files reaching the study
+   area are chosen and listed first; the files around them are listed unchosen; the rest are counted.
+3. The **Preview** draws the files around the study area, each from the small copy kept inside the file, in one colour
+   scale, with the chosen files outlined in orange and the study area dashed. Tick or untick a file in the list, or
+   click it on the map.
+4. **Apply** reads each chosen file's part of the area's bounding box and lays the parts side by side, at the files'
+   own cells, into one window kept in the project. The step keeps each file's name, size and digest.
+
 
 **Population from WorldPop, for the study area's country.** Configure… offers WorldPop's population raster for the
 country the study area states, in either release, under *Population source*:
@@ -83,7 +95,9 @@ has been checked; **Cancel** or × leaves the step as it was. A NetCDF file show
 
 | In Configure… | What it does |
 | --- | --- |
-| **GeoTIFF or NetCDF file** | Choose a file on this device. A large file is read in parts: only the window is read |
+| **GeoTIFF or NetCDF file, or several GeoTIFF tiles** | Choose a file on this device. A large file is read in parts: only the window is read. Several GeoTIFF files are read as tiles |
+| **Or a folder of GeoTIFF tiles** | Choose a folder: every GeoTIFF in it is placed, and those reaching the study area are chosen |
+| **Files to read** | Shown for tiles: the files reaching the study area, chosen, then the files around them. Files that could not be read are named with the reason |
 | **Variable** | Shown for a NetCDF file holding more than one grid: choose which. DTU25MSS, for one, holds the mean sea surface and its uncertainty |
 | **Or a GeoTIFF at a URL** | Give its address and press **Read**. Only the header and the window are fetched |
 | **Download the whole file** | Offered with a URL, with the file's name, source and size: download it while connected, keep it on this laptop and choose it above |
@@ -129,13 +143,27 @@ does not overlap the raster at all is refused.
 - **It will not read satellite files on a projected grid**, such as MODIS. Sample a raster reads those over areas or
   at points. It reads files in longitude and latitude only, such as the elevation models.
 - **It will not mix cell sizes.** Files whose cells differ in size stop the run, naming both sizes. Copernicus DEM's
-  cells widen above 50° of latitude, so an area there that crosses 50° stops.
+  cells widen above 50° of latitude, so an area there that crosses 50° stops. Tiles whose cells differ in size, or are
+  offset by part of a cell, are refused in **Configure…** the same way.
+- **It will not stream tiles.** A window over tiles past 166.4 million cells is refused; choose a smaller study area.
+- **It will not read tiles again on another computer.** The window travels with the project; if it arrives without
+  its cells, import the project with its files. Each file's digest is kept, so the files used can be named and checked.
+- **It will not draw a file that holds no small copy.** Such a file is outlined on the map, without a picture; its
+  cells are read in full only when it is chosen and **Apply** is pressed.
 
 ## Where it is used
 
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-12 · Tiles from this computer, chosen on a map (0.19.0)
+
+**Added:** several GeoTIFF files, or a folder of them, read as tiles. Each file is placed by its header; those reaching
+the study area are chosen; the files around them are drawn on a map from the small copy each file holds, in one colour
+scale; and the chosen files' cells over the area are laid side by side into one window, at their own cells. The step
+keeps each file's name, size and digest, and the run's record names each one. For a terrain model published as
+many files, such as DeltaDTM's 2,594 for Asia; Manila's study area crosses two of them.
 
 ### 2026-12-09 · Satellite files read into one raster (0.18.0)
 

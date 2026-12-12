@@ -43,6 +43,12 @@ shown in a local build is not a claim that it has been published.
   data-quality dialog's problems read at about 6:1 where they read at 3.8:1.
 - **A shared project's repository says what Fieldwork reads back:** project.json, workflows/ and notes/, from 0.132.0.
   It said Fieldwork could not read it.
+- **Raster input reads tiles, chosen on a map.** Choose several GeoTIFF files, or a folder: each is placed by its
+  header, the files reaching the study area are chosen, and the files around it are drawn from the small copy each
+  holds, so a folder of 2,594 terrain tiles can be chosen from by eye. The chosen files' cells over the area are laid
+  side by side into one window, and each file's digest is kept (Raster input 0.19.0). Lab check 68 compares the join
+  with rasterio's merge ([validation-lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19), not yet
+  merged).
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Validation limits.** The local gate ran on Chromium: 945 passed, 17 skipped, and one failed on a click that timed
   out under load (`pushpin-save.browser.mjs`), which passed 27 of 27 when run again. WebKit runs in CI. The accessibility

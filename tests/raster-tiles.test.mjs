@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {writeArrayBuffer} from 'geotiff';
+import {inspectRaster,readRasterWindow} from '../build/raster.js';
+import {planTiles,readTiles,reachesArea,tilesSentence} from '../build/raster-tiles.js';
+globalThis.FileReader??=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onload({target:this});},error=>{this.error=error;this.onerror(error);});}};
+
+/** TILES LAID SIDE BY SIDE (Raster input 0.19.0, 2026-12-12). Four tiles of one degree, 4 by 4 cells each, named as
+ *  DeltaDTM names them, by the south-west corner; a cell's value says which tile and which cell it is, and -9999 is no
+ *  data, as in DeltaDTM. */
+const tile=(west,north,{cell=0.25,offset=0,value=(c,r)=>west*100+north*10+r*4+c+0.5,blank=[]}={})=>{
+  const n=Math.round(1/cell),cells=new Float32Array(n*n);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)cells[r*n+c]=blank.includes(r*n+c)?-9999:value(c,r);
+  return new Blob([writeArrayBuffer(cells,{width:n,height:n,BitsPerSample:[32],SampleFormat:[3],SamplesPerPixel:[1],PhotometricInterpretation:1,
+    ModelPixelScale:[cell,cell,0],ModelTiepoint:[0,0,0,west+offset,north,0],GeographicTypeGeoKey:4326,GTModelTypeGeoKey:2,GTRasterTypeGeoKey:1,
+    GDAL_NODATA:'-9999'})]);
+};
+const box=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
+const opened=async blobs=>Promise.all(Object.entries(blobs).map(async([name,blob])=>({name,blob,metadata:await inspectRaster(blob)})));
+const reader=files=>async(i,window)=>(await readRasterWindow(files[i].blob,files[i].metadata,window)).values;
+
+test('a study area across a tile edge is read from both tiles, cell for cell, and nothing else',async()=>{
+  const files=await opened({'N14E120.tif':tile(120,15,{blank:[6]}),'N14E121.tif':tile(121,15),'N13E120.tif':tile(120,14),'N13E121.tif':tile(121,14)});
+  // Manila's shape: across the meridian at 121, inside 14 to 15.
+  const area=box(120.6,14.3,121.4,14.9);
+  const reaching=files.filter(f=>reachesArea(f.metadata,area));
+  assert.deepEqual(reaching.map(f=>f.name),['N14E120.tif','N14E121.tif']);
+  const plan=planTiles(reaching,area);
+  assert.deepEqual([plan.metadata.width,plan.metadata.height],[4,3],'columns 120.5 to 121.5, rows 15 to 14.25');
+  assert.deepEqual(plan.metadata.origin,[120.5,15]);
+  assert.deepEqual(plan.metadata.bounds,[120.5,14.25,121.5,15]);
+  assert.equal(plan.parts.length,2);
+  const {values,counts}=await readTiles(plan,reader(reaching));
+  const expected=[];
+  for(let r=0;r<3;r++)for(const [west,c] of [[120,2],[120,3],[121,0],[121,1]])expected.push(west===120&&r*4+c===6?NaN:west*100+150+r*4+c+0.5);
+  assert.deepEqual([...values],expected);
+  assert.equal(counts.noData,1,'the one -9999 cell, and no other');
+  assert.equal(counts.files,2);
+  assert.match(tilesSentence(reaching.map(f=>f.name),plan,counts),/^2 files laid side by side \(N14E120\.tif, N14E121\.tif\): 4 by 3 cells, 1 with no value\.$/);
+});
+
+test('a padding of one cell reaches into the next tile, and the window stays within the files',async()=>{
+  const files=await opened({'a.tif':tile(120,15),'b.tif':tile(121,15)});
+  const area=box(120.8,14.3,120.95,14.9),plan=planTiles(files,area,1);
+  assert.deepEqual(plan.metadata.bounds,[120.5,14,121.25,15]);
+  const alone=await opened({'a.tif':tile(120,15)});
+  assert.deepEqual(planTiles(alone,box(120.8,13.5,121.5,14.9)).metadata.bounds,[120.75,14,121,15],'an area past the files is read where they reach');
+});
+
+test('two files giving a cell different values are counted; no data never covers a value',async()=>{
+  const files=await opened({'first.tif':tile(120,15,{value:()=>1}),'second.tif':tile(120,15,{value:()=>2,blank:[0]})});
+  const plan=planTiles(files,box(120.1,14.1,120.9,14.9)),{values,counts}=await readTiles(plan,reader(files));
+  assert.equal(values[0],1,'the second file had no data there');
+  assert.equal(values[1],2,'otherwise the later file');
+  assert.equal(counts.twice,15);assert.equal(counts.differing,15);
+  assert.match(tilesSentence(files.map(f=>f.name),plan,counts),/15 cells were given different values by two files; the later file's is kept\./);
+});
+
+test('files that would need resampling stop, naming both',async()=>{
+  const coarse=await opened({'fine.tif':tile(120,15),'coarse.tif':tile(121,15,{cell:0.5})});
+  assert.throws(()=>planTiles(coarse,box(120.5,14.5,121.5,14.9)),/coarse\.tif has cells of 0\.5 by 0\.5 degrees, fine\.tif of 0\.25 by 0\.25\. .*resampling/);
+  const offset=await opened({'on.tif':tile(120,15),'off.tif':tile(121,15,{offset:0.1})});
+  assert.throws(()=>planTiles(offset,box(120.5,14.5,121.5,14.9)),/off\.tif's cells are offset from on\.tif's by part of a cell/);
+  const away=await opened({'away.tif':tile(130,15)});
+  assert.throws(()=>planTiles(away,box(120.5,14.5,121.5,14.9)),/None of the chosen files reaches the study area/);
+});

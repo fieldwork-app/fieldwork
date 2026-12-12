@@ -16,6 +16,7 @@
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
+//                   | raster-tiles-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -2292,6 +2293,48 @@ const builders={
         semantics:'Each table is handed to SQLite as As SQL shows it: one row per record, key columns as text (an empty key \'\'), columns of numbers as numbers (an empty cell NULL), under its step\'s label; a key column is declared TEXT and a column of numbers REAL. One SELECT or WITH ... SELECT is run on a database holding copies of the inputs only. The result\'s columns: a column whose every value is a number or empty, at least one a number, is a column of numbers; any other is a key, its NULL written \'\'. Rows in the order the query returns them.'},
       source:'Tables made up for this check, written in this builder. The gauge records and projections are made up, not PSMSL\'s or AR6\'s.',
       input:{tables:handed},output:{cases:[...portable.map(c=>run(c,'portable')),...dialect.map(c=>run(c,'dialect'))]}},files:{}};
+  },
+  async 'raster-tiles-001'(){
+    // TILES LAID SIDE BY SIDE (Raster input 0.19.0, 2026-12-12): made-up tiles of 8 by 8 cells, each written as a GeoTIFF
+    // with -9999 for no data, as DeltaDTM's are; placed by Fieldwork's header reader, chosen where they reach the area,
+    // and read and joined as the dialog does.
+    const {writeArrayBuffer}=await import('geotiff');
+    const {planTiles,readTiles,reachesArea}=await import('../build/raster-tiles.js');
+    globalThis.FileReader??=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onload({target:this});},error=>{this.error=error;this.onerror(error);});}};
+    const N=8,cell=1/N;
+    const made=(name,west,north,{blank=[],shift=0}={})=>({name,west,north,cell,width:N,height:N,noData:-9999,
+      values:Array.from({length:N*N},(_,i)=>blank.includes(i)?-9999:Math.round((west*7+north*3+(i%N)*0.25+Math.floor(i/N)*0.5+shift)*8)/8)});
+    const box=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
+    const cases=[
+      {name:'Two tiles across an edge, one cell of no data in the window',padding:0,area:box(120.6,14.3,121.4,14.9),
+        files:[made('N14E120',120,15,{blank:[13,14]}),made('N14E121',121,15),made('N13E120',120,14)]},
+      {name:'Four tiles at a corner, with one cell of padding',padding:1,area:box(120.8,13.85,121.3,14.2),
+        files:[made('N14E120',120,15),made('N14E121',121,15),made('N13E120',120,14),made('N13E121',121,14,{blank:[0]})]},
+      {name:'Two files over the same ground: the later gives a cell where it has a value',padding:0,area:box(120.1,14.1,120.9,14.9),
+        files:[made('first',120,15),made('second',120,15,{shift:100,blank:[0,9,18,27]})]},
+      {name:'An area reaching past the files is read where they reach',padding:0,area:box(120.5,13.6,122.4,14.7),
+        files:[made('N14E120',120,15),made('N14E121',121,15)]},
+    ];
+    const blobOf=f=>new Blob([writeArrayBuffer(new Float32Array(f.values),{width:f.width,height:f.height,BitsPerSample:[32],SampleFormat:[3],
+      SamplesPerPixel:[1],PhotometricInterpretation:1,ModelPixelScale:[f.cell,f.cell,0],ModelTiepoint:[0,0,0,f.west,f.north,0],
+      GeographicTypeGeoKey:4326,GTModelTypeGeoKey:2,GTRasterTypeGeoKey:1,GDAL_NODATA:String(f.noData)})]);
+    const out=[];
+    for(const c of cases){
+      const opened=await Promise.all(c.files.map(async f=>{const blob=blobOf(f);return {name:f.name,blob,metadata:await inspectRaster(blob)};}));
+      const chosen=opened.filter(o=>reachesArea(o.metadata,c.area,c.padding));
+      const plan=planTiles(chosen,c.area,c.padding);
+      const {values,counts}=await readTiles(plan,async(i,w)=>(await readRasterWindow(chosen[i].blob,chosen[i].metadata,w)).values);
+      const m=plan.metadata;
+      out.push({name:c.name,chosen:chosen.map(o=>o.name),window:{origin:m.origin,width:m.width,height:m.height,bounds:m.bounds},
+        values:Array.from(values,v=>Number.isNaN(v)?null:v),counts:{noData:counts.noData,twice:counts.twice,differing:counts.differing}});
+    }
+    return {fixture:{
+      ...base('raster-tiles-001','raster_input','Raster input: tiles laid side by side','src/raster-tiles.ts#planTiles; src/raster-tiles.ts#readTiles'),
+      declaredParameters:{crs:'EPSG:4326',rasterType:'PixelIsArea',dataType:'float32',
+        semantics:'A file is chosen where its bounds reach the study area\'s bounding box widened by padding cells: strictly overlapping, an edge shared is not reaching. The chosen files share one grid. The window is the smallest whole-cell rectangle on that grid covering the widened box, cut to the rectangle holding the chosen files. Each file\'s cells over the window are laid in it in the order the files are listed; a cell keeps the value of the last file giving one there, and a file\'s no data (-9999) never covers a value. A cell no file gives a value is no value (null).',
+        files:'Each file: its west and north edges, its cell size in degrees, its width and height in cells, its no-data value, and its cells row by row from the north-west, as written into the GeoTIFF Fieldwork read.'},
+      source:'Tiles made up for this check, written in this builder.',
+      input:{cases},output:{cases:out}},files:{}};
   },
   async 'contours-001'(){
     // CONTOUR LINES (2026-12-09, lab check 66, experiment 250): made-up grids, one for each rule the step states, and a
