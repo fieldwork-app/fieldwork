@@ -42,7 +42,7 @@ output; **Not built**; **Policy** is a rule the project keeps rather than a feat
 | --- | --- | --- | --- | --- |
 | A licence for a project | SPDX identifier | **Not built** | The template carries none on purpose; Fieldwork asks for none. Until one is added, a repository is all rights reserved | template README |
 | Terms of third-party data | NOTICE file | **Partial** | Recorded per worked example; a user's project has the template's empty `NOTICE.txt` and no prompt | `widgets/examples.json` |
-| A project's persistent identifier | DOI through DataCite, by Zenodo deposit | **Not built** | The Zenodo community exists; a deposit is the practitioner's to approve | zenodo.org/communities/fieldwork |
+| A project's persistent identifier | DOI through DataCite, by Zenodo deposit | **Not built** | The Zenodo community exists; a deposit is the practitioner's to approve. Use case recorded 2026-12-12, unbatched: a collaborative project's GitHub repository deposited at a release (TODO item 27) | zenodo.org/communities/fieldwork |
 | How to cite a project | `CITATION.cff` | **Not built** | Neither a project repository nor Fieldwork itself carries one | — |
 | Fieldwork's own licence | Apache 2.0 | **Built** | `LICENSE` at the repository root | `LICENSE` |
 | Open copies of evidence | — | **Policy** | Closed papers are not cited where an open copy exists; the gap is stated otherwise. **Find literature for each term** would make this checkable rather than remembered: OpenAlex states `is_oa` and `oa_status` per work, so the status would sit beside each item at the moment of judgement | [232](../experiments/232-terms-looked-up-and-appraised.md) |

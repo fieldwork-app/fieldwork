@@ -2147,6 +2147,18 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    publishing."*). As census-tables is: each journal's profile with its sources and licence, pinned by commit and digest
    in Fieldwork, read offline once fetched; and reviewed on a schedule, with the date last checked in each profile,
    since author guidelines change. Where the repository lives, and creating it, are asked first.
+   **Added 2026-12-12, unbatched: Zenodo deposits from collaborative projects** (the practitioner, having opened a
+   Zenodo account and asked whether it has version control, then: *"We have collaborative projects in GitHub which we
+   can use for a use case but we add this to TODO for the future, unbatched for now."*). Zenodo keeps versions, not
+   history: each published version is fixed and has its own DOI, one concept DOI names them all, and a GitHub
+   repository linked to it is archived at each release. Uses discussed, none decided: a collaborative project's
+   repository deposited at a release as its reproducibility package (the open-science inventory's "a project's
+   persistent identifier", not built); citable releases of Fieldwork and its sibling repositories; derived open data
+   and teaching material in [the community](https://zenodo.org/communities/fieldwork). Already in use: examples read
+   data from Zenodo records ([170](docs/experiments/170-a-table-fetched-at-open.md)). Bounds when it is taken up: no
+   personal or sensitive data (the Uganda key-populations project stays off public sites); non-commercial files apart
+   from share-alike ones; data whose terms forbid republishing stays fetched from its source; every deposit asked
+   first; tried on sandbox.zenodo.org before the real site.
    **Now experiment [234](docs/experiments/234-journal-requirements-as-a-fetch.md)** (the practitioner, the same day:
    *"can we curate enough of those requirements to make requirements look up as easy as a fetch?"*).
 
