@@ -103,6 +103,15 @@ Found on the way, both fixed before the test passed:
 
 `tests/shared-project.browser.mjs` (5 tests, both engines) runs as before with the project made open.
 
+## Decided 2026-12-12: FHIR data always encrypted
+The practitioner, on reading FHIR servers and collecting on FHIR forms: *"It might be that since we do not know what
+people will read off FHIR servers and that it could be patient data to make FHIR data encrypted by default"*, then
+*"Always encrypted. We do require identity files unlocked for open science already."* Narrows 2026-11-21's "browser
+storage stays as it is" for FHIR data: records read from a server, responses collected on a guide's forms, and every run
+output made from them, encrypted in this browser and in every file that leaves it, with no plain copy, synthetic records
+and worked examples included. The key is the unlocked identity file; with none unlocked, FHIR data is neither fetched
+nor kept. Not built: both FHIR directions are unscheduled.
+
 ## What it does not establish
 
 - That a person keeps their identity file safe, or that a lost one is noticed before a backup is needed.

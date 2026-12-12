@@ -1,6 +1,6 @@
 # Audit — buttons and ports
 
-_Created 2026-11-27 · Updated 2026-11-27_
+_Created 2026-11-27 · Updated 2026-12-12_
 
 Comprehensibility items 2 and 4 in TODO, next in the practitioner's UI order of 2026-11-26 after the commentary
 sweep. Item 2: *one style per role (primary action, secondary, link-like, label), one place for a step's primary
@@ -228,6 +228,27 @@ last will not fit in four rows, the most a widget with fixed inputs has: up to f
 per kind; more than four kinds, the first three to arrive and one row for the rest, *3 more: 1 Points, 2 Lines*, every
 name on hover. A Map has at most four input rows and its blank port, however many layers of however many kinds.
 tests/port-rows.test.mjs failed first; tests/a-widget-shows-one-row-per-kind.browser.mjs.
+
+## A piled workflow is laid out on opening, 2026-12-12 (0.228)
+
+The practitioner: *"when I launch the gallery worked example many workflows have all the widgets on top of one
+another. Not nice impression for a user seeing it for the first time."* Measured on 4198 before the change: 41 of the
+130 workflows in the worked examples open piled, 38 of the gallery's 46.
+
+When a workflow opens, its drawn widgets are measured; if any two overlap by at least half of the smaller one, the
+canvas is tidied as **Tidy** does, once per workflow, without a message, and Undo puts the positions back. Half was
+chosen from what was measured: authored layouts overlap by 15% at most (population 15%, Brazil 14%, DRC 4% or less),
+piles by 58 to 100%, Brazil's sixth workflow by 60%. `layOutIfPiled` in `src/app.ts`;
+tests/a-piled-workflow-is-laid-out-on-opening.browser.mjs failed first (the pile stayed piled).
+
+The first version tidied any overlap and failed two tests in the full Chromium run: its message covered a button
+(pickers-file-columns), and the population example's close authored layout was tidied ten columns wide, past the
+canvas's smallest zoom, so its census widget was off screen (population-example-opens). Both pass now, with the 50%
+rule and no message. After the change: all 46 gallery workflows open with no overlap and none off the canvas.
+
+**Found, not fixed:** Brazil's seventh workflow, as authored and untouched by this change, has 6 widgets off the
+canvas at the smallest zoom; the same on 4199 before the change. The full suite has not been run since the fix; the
+batch gate will.
 
 
 That any of these get in a practitioner's way: they are read from the code and counted, not observed. Labels built

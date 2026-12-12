@@ -402,6 +402,8 @@ let sharedSignature='';
 /** A backup about to be imported into a shared repository, set by its button and taken by the import. */
 let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=null;
 let incompleteShown=false;
+/** The workflow whose widgets were last checked for lying on top of one another (`layOutIfPiled`). */
+let layoutCheckedFor:string|null=null;
 let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,importNode:string|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
@@ -1836,7 +1838,8 @@ function render(){
   renderPlayback();
   // During a playback the canvas shows the nodes placed so far, and the edges between them.
   const shown=playbackView();
-  flow?.update(shown,selected,statuses);$('#node-count').textContent=String(shown.nodes.length);$('#undo-button').disabled=!history.length||busy;$('#redo-button').disabled=!future.length||busy;
+  flow?.update(shown,selected,statuses);
+  if(shown.nodes.length===workflow.nodes.length)layOutIfPiled();$('#node-count').textContent=String(shown.nodes.length);$('#undo-button').disabled=!history.length||busy;$('#redo-button').disabled=!future.length||busy;
   // A failed run outranks "Changed · rerun to update". Both of the places that set 'Run failed'
   // were immediately overwritten from `dirty` by the render in the run's own finally block, so
   // the canvas invited the practitioner to press the button that had just refused and the only
@@ -5156,19 +5159,64 @@ $('#canvas').addEventListener('click',event=>{
 $('#run-button').onclick=run;onRunDetail(detail=>{runProgress=detail;drawRunProgress();});$('#node-search').oninput=e=>renderLibrary(control(e).value);$('#zoom-in').onclick=()=>flow?.zoomIn();$('#zoom-out').onclick=()=>flow?.zoomOut();$('#fit-button').onclick=()=>flow?.fit();
 // Columns in the order the work happens. Offered rather than applied: a canvas somebody has
 // arranged is theirs, and a canvas grown step by step is the moment it stops being readable.
-$('#tidy-button').onclick=()=>{
-  if(busy)return;
-  // Heights in canvas units: an element's own layout height, which the canvas zoom does not change.
-  const heights=new Map(workflow.nodes.map(n=>[n.id,
-    document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(n.id)}"]`)?.offsetHeight||0] as const)
-    .filter(([,h])=>h>0));
-  if(alreadyTidy(workflow,heights)){toast('Already laid out in order.');return;}
+/** Each widget's drawn box in canvas units: an element's own layout size, which the canvas zoom does not change. */
+function drawnBoxes():Map<string,{x:number;y:number;width:number;height:number}>{
+  const boxes=new Map<string,{x:number;y:number;width:number;height:number}>();
+  for(const n of workflow.nodes){const el=document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(n.id)}"]`);
+    if(el?.offsetHeight)boxes.set(n.id,{x:n.x,y:n.y,width:el.offsetWidth,height:el.offsetHeight});}
+  return boxes;
+}
+/** Columns in the order the work happens; false where nothing moved. */
+function tidyCanvas(said?:string):boolean{
+  const heights=new Map([...drawnBoxes()].map(([id,b])=>[id,b.height] as const));
+  if(alreadyTidy(workflow,heights))return false;
   const moved=change(w=>{const at=tidyLayout(w,heights);for(const node of w.nodes){
     const position=at.get(node.id);if(position){node.x=position.x;node.y=position.y;}}},{spatial:false});
-  if(moved===false)return;
-  flow?.fit();
-  toast('Laid out in columns, left to right in the order the work happens. Undo to put it back.');
+  if(moved===false)return false;
+  flow?.fit();if(said)toast(said);
+  return true;
+}
+// Offered rather than applied: a canvas somebody has arranged is theirs, and a canvas grown step by step is the moment it
+// stops being readable.
+$('#tidy-button').onclick=()=>{
+  if(busy)return;
+  if(!tidyCanvas('Laid out in columns, left to right in the order the work happens. Undo to put it back.'))toast('Already laid out in order.');
 };
+/** A WORKFLOW OPENED WITH ITS WIDGETS ON TOP OF ONE ANOTHER IS LAID OUT (0.228, 2026-12-12). The practitioner: *"when I
+ *  launch the gallery worked example many workflows have all the widgets on top of one another. Not nice impression for
+ *  a user seeing it for the first time."* 41 of the worked examples' 130 workflows opened so, 38 of the gallery's 46.
+ *  Nobody arranges widgets on top of one another, so Tidy, offered rather than applied above, is applied here, and only
+ *  here: once, when a workflow is opened, switched to, imported or reset, after its widgets are drawn and measured, and
+ *  only where two of them overlap, without a message. A widget dragged onto another later is left where it was put. Undo
+ *  puts it back. */
+function layOutIfPiled(){
+  const key=`${storageKey(workflow)}|${workflow.name}`;
+  if(key===layoutCheckedFor||busy||!flow)return;
+  layoutCheckedFor=key;
+  const check=(tries:number)=>requestAnimationFrame(()=>{
+    if(`${storageKey(workflow)}|${workflow.name}`!==key)return;
+    const boxes=[...drawnBoxes().values()];
+    // NOT YET DRAWN: React Flow measures after it has placed the widgets; a few frames more.
+    if(boxes.length<workflow.nodes.length){if(tries>0)check(tries-1);return;}
+    if(!piled(boxes))return;
+    // QUIETLY: a message over the canvas as a workflow opens covered the steps a person reaches for first, and the
+    // opening's own message is the one to read. Undo puts the steps back. FRAMED AGAIN once the steps are drawn where
+    // they now are: the fit asked for at once could frame the old places while the opening's own fit was still running,
+    // leaving steps under the widget library (tests/population-example-opens, 0.228).
+    if(tidyCanvas())requestAnimationFrame(()=>requestAnimationFrame(()=>flow?.fit()));
+  });
+  check(30);
+}
+/** WHETHER ANY STEP IS AT LEAST HALF COVERED BY ANOTHER: a pile, not an author's close arrangement. Measured on the
+ *  worked examples' 130 workflows (0.228): the authors' own layouts touch with at most 15% of a step covered (the census
+ *  example's), the gallery's piles cover 58% to 100%; laying out a close arrangement made the census example ten columns
+ *  wide, wider than the canvas at its least zoom. */
+function piled(boxes:readonly {x:number;y:number;width:number;height:number}[]):boolean{
+  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i]!,b=boxes[j]!;
+    const w=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x),h=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);
+    if(w>0&&h>0&&w*h>=Math.min(a.width*a.height,b.width*b.height)/2)return true;}
+  return false;
+}
 // A worked example is published work, and editing it should not mean losing it. The saved
 /** Reload ONE imported workflow from the document it was read from, IN PLACE.
  *
@@ -5185,6 +5233,7 @@ $('#tidy-button').onclick=()=>{
  *  Nothing is replaced until the published workflow has been read and validated: a refusal leaves
  *  the edited workflow exactly as it was and says why. */
 async function resetFromOrigin(origin:ExampleOrigin):Promise<void>{
+  layoutCheckedFor=null;
   const example=exampleById(origin.exampleId);
   if(!example){
     toast('This example is no longer in the catalog, so there is nothing to reload it from.',{tone:'failure'});

@@ -972,6 +972,54 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   measure CORS, paging and the time for 10,000 records from a page; whether the public HAPI test server answers a page,
   read only. Synthetic patients only in tests and examples. **Open:** which resource first (Observation or Condition
   proposed, the case-count shape the epidemiology widgets read). Not scheduled.
+  **Always encrypted** (the practitioner, 2026-12-12): records, responses and everything made from them, on the device
+  and in every file that leaves it, keyed by the unlocked identity file; none unlocked, none fetched or kept; no plain
+  copy, synthetic records included ([the encryption audit](docs/audits/export-encryption-audit.md)).
+  **For an epidemiologist first**: the spike is judged by whether a line list, case counts by place and time, and the
+  facilities serving a place come out usable for Fieldwork's epidemiology widgets. **Later, maybe, social determinants
+  of health at the community level**: so nothing in the reading, the forms or the flattening assumes clinical records
+  only; a household or community survey collected on a guide's Questionnaire and joined to areas and census tables is
+  the shape to leave room for. Not designed now.
+  Social determinants include **community asset mapping** (the practitioner, 2026-12-12: *"SDOH can also cover community
+  asset mapping."*): the places a community has and what each offers, as Location, Organization and HealthcareService,
+  the facility directory's shape; pushpins for what no dataset holds. Whether Open Referral's HSDS, the community-resource
+  directory standard, has a FHIR mapping in use outside the US: to check, not assumed.
+- **Collect data in the field from a FHIR implementation guide on GitHub** (the practitioner, 2026-12-12: *"Can a curated
+  FHIR implementation guide be hosted on GitHub and fieldwork just reads off it so field workers can use fieldwork to
+  collect data in the field?"*, then *"Yes"* to recording it). The guide's IG Publisher output and its package
+  (Questionnaires, value sets, code systems as JSON) in a sibling repository, read at a pinned commit and checked by
+  sha256 as the worked examples are, so a form never changes under a field worker. Fieldwork reads a `Questionnaire`,
+  draws it with an open renderer (NLM's LHC-Forms or CSIRO's Smart Forms, licences and fit to check) rather than one of
+  our own, keeps each filled form as a `QuestionnaireResponse` in IndexedDB, and sends them when connected (the encrypted
+  export, or a FHIR server); offline as a planned flow, fetched and kept while connected. Responses flattened to a table
+  by the same SQL on FHIR view as **Read data from a FHIR server** above. Each record's `text` narrative, and a response
+  drawn read-only against its Questionnaire, as the record viewer. **Weigh first:** ODK and KoboToolbox are what field
+  teams use now; FHIR has no geopoint question (an extension, or Fieldwork's own point); a phone-sized screen makes 0.228
+  item 7's narrow widths essential; personal health data on the device wants encryption at rest; Point data's form fields
+  (`attribute-schema.ts`) may be what a Questionnaire drives, before any new widget. **Spike first**, with the FHIR-server
+  spike: one Questionnaire (a case report with a place) in a small guide, read pinned, filled offline at a phone's width,
+  exported; load time, size on the device, and each renderer's cost measured. Synthetic records only. Not scheduled.
+  **Always encrypted** (the practitioner, 2026-12-12): records, responses and everything made from them, on the device
+  and in every file that leaves it, keyed by the unlocked identity file; none unlocked, none fetched or kept; no plain
+  copy, synthetic records included ([the encryption audit](docs/audits/export-encryption-audit.md)).
+  - **0.229: the FHIR spike's local servers.** Two HAPI FHIR servers in Docker on this Mac, one patient (8090), one
+    non-patient (8091), CORS on, the compose file, Synthea settings and conversion script in a sibling repository:
+    Synthea's synthetic patients generated locally; health facilities as Location and Organization (IHE mCSD) converted
+    from the facility records Fieldwork already reads, with IHE's CC0 example bundle for the shape; a small terminology
+    set second; the field-collection Questionnaire and its value sets. Chosen from the research of 2026-12-12: facility
+    and organisation directories are the most deployed non-patient FHIR use in Africa and Asia (Indonesia's SATUSEHAT
+    the one at national scale); aggregate case counts were found on FHIR nowhere, so MeasureReport is dropped.
+    Downloads each approved before fetching, size stated: the `hapiproject/hapi` image and Synthea's jar (Apache-2.0).
+    Measures: CORS, paging, time for 10,000 records, both kinds encrypted alike.
+- **Open Health Assets** (the practitioner, 2026-12-12: *"So if OSM has open streets, we can create Open Health Assets"*;
+  *"Asset mapping is not person level though there may be future use cases where location data may need geoprivacy."*).
+  An open map of the places that shape a community's health (facilities, schools, water points, markets, transport,
+  groups), as open data and not through FHIR, so the rule that FHIR data is always encrypted does not close it. Open by
+  default, being about places and not people; where a later use would let a place identify people, Fieldwork's
+  geoprivacy step is the tool. Built on OpenStreetMap rather than beside it: what OSM holds read and shown, what
+  practitioners know locally added as pushpins and contributed back where OSM's rules allow; ODbL is share-alike, so
+  non-commercial data stays apart. **First, research:** what Healthsites.io (its licence to check) and OSM already
+  cover in a study area, against what is known locally. Not scheduled.
 - **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md); **built 2026-11-30**, with Table of appraised works for its marts; notes, the DOI check, full text in Fieldwork and the PRISMA figure not yet), its predefined tables the marts of the works (the practitioner, 2026-11-30: *"Appraise works for marts"*): works, one row per author, per country of a work, journal by year, decisions with reasons, notes; an NLP pipeline and parameters from literature recorded in 232 as a direction, not scheduled;
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
