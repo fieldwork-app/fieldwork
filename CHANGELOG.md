@@ -50,8 +50,7 @@ shown in a local build is not a claim that it has been published.
   with rasterio's merge ([validation-lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19), not yet
   merged).
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
-- **Validation limits.** The local gate ran on Chromium: 945 passed, 17 skipped, and one failed on a click that timed
-  out under load (`pushpin-save.browser.mjs`), which passed 27 of 27 when run again. WebKit runs in CI. The accessibility
+- **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at c7ebf28: check 42 finds each
   facility's nearest site along the WGS84 geodesic, as Fieldwork does. Lab check 19 follows Snap to network 0.4.0 in
   [validation-lab PR #18](https://github.com/digital-twin-ph/validation-lab/pull/18), not yet merged, so Snap to
