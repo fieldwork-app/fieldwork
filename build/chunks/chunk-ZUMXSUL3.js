@@ -1,4 +1,4 @@
-import{b as d,d as f}from"./chunk-G4RX4HJO.js";import{a as l}from"./chunk-QWSELCXI.js";import{u as m}from"./chunk-WYPLLUTM.js";var w="Nothing was measured. Measure the units that make it up, or draw an outline whose parts are separate.",v=()=>({type:"measure_area",params:{unit:"km2"}});function x(r,e,t){let o=l(e.boundary);if(o)throw new Error(`${o} ${w}`);let a=f(e.boundary,r.params.unit),n=`<${e.geometryId}>`,i=`<${e.areaId}>`,p=`<urn:fieldwork:run:${t}:computation:${r.id}>`,s=`<urn:fieldwork:run:${t}:measurement:${r.id}>`,u=`@prefix geo: <http://www.opengis.net/ont/geosparql#>.
+import{a as l}from"./chunk-QWSELCXI.js";import{u as m}from"./chunk-WYPLLUTM.js";import{b as d,d as f}from"./chunk-G4RX4HJO.js";var w="Nothing was measured. Measure the units that make it up, or draw an outline whose parts are separate.",v=()=>({type:"measure_area",params:{unit:"km2"}});function x(r,e,t){let o=l(e.boundary);if(o)throw new Error(`${o} ${w}`);let a=f(e.boundary,r.params.unit),n=`<${e.geometryId}>`,i=`<${e.areaId}>`,p=`<urn:fieldwork:run:${t}:computation:${r.id}>`,s=`<urn:fieldwork:run:${t}:measurement:${r.id}>`,u=`@prefix geo: <http://www.opengis.net/ont/geosparql#>.
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#>.
 @prefix fw: <urn:fieldwork:>.
 @prefix prov: <http://www.w3.org/ns/prov#>.
@@ -18,4 +18,4 @@ ${s} a fw:AreaMeasurement, prov:Entity, qudt:QuantityValue;
   qudt:numericValue "${a.squareMetres}"^^xsd:double;
   qudt:unit <http://qudt.org/vocab/unit/M2>.
 `,c=(e.areaFacts||"")+u;return{value:{...structuredClone(e),kind:"study-area",measurement:a,areaFacts:c},receipt:{nodeId:r.id,kind:"computation",input:u,facts:u,rules:"",conclusions:[],measurement:a,areaId:e.areaId,geometryId:e.geometryId}}}function q(r){return["Metric","Imperial"].map(e=>`<optgroup label="${e}">${Object.entries(d).filter(([,t])=>t.system===e).map(([t,o])=>`<option value="${t}" ${t===r?"selected":""}>${o.label}</option>`).join("")}</optgroup>`).join("")}export{w as a,v as b,x as c,q as d};
-//# sourceMappingURL=chunk-EJVDS2U6.js.map
+//# sourceMappingURL=chunk-ZUMXSUL3.js.map
