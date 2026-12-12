@@ -223,12 +223,10 @@
     {
       "id": "filter-values-from-a-connected-port",
       "claim": "`nearest`'s candidateFilter holds literal values a person authored. `slr_site_assignment` needs the same filter over `extract.siteIds`, read from a connected table at run time, so the merge the D2 section established cannot be performed: authoring the ids would duplicate the extract in the workflow and go stale against it silently.",
-      "blocks": [
-        "slr_site_assignment"
-      ],
+      "blocks": [],
       "recorded": "2026-10-13",
-      "lastRevisited": "2026-10-29",
-      "status": "standing",
+      "lastRevisited": "2026-12-12",
+      "status": "finding",
       "liftTest": "A CandidateCondition can bind its values to a column of a connected input, and the sea-level example produces its assignments from `nearest` with that binding, agreeing row for row with `slr_site_assignment` on the 194 Manila facilities.",
       "measured": "Measured 2026-10-13 against src/sea-level-example.ts: the extract's site ids and the site layer's site ids are the identical set of eight (145, 260, 394, 522, 537, 664, 1708, 1711), so the validity rule that is this widget's entire domain residue excludes nothing in the only workflow that runs it. That is a property of this example's data and not a guarantee, which is why the filter must be bindable rather than dropped.",
       "alsoFound": "This is the third caller for one authored-condition form, after classification (experiment 106) and role binding (experiment 61). Three callers is the argument for building it rather than three arguments for three mechanisms.",
@@ -245,8 +243,13 @@
         {
           "date": "2026-10-29",
           "found": "Re-derived from src/types.ts:503: CandidateCondition is still {field, comparator:'in'|'notIn', values:Scalar[]} -- literal scalars a person authored -- and measure_distance.candidateFilter is still CandidateCondition[]. Nothing added a way to bind those values to a column of a connected input. Claim stands unchanged. Noted while building the map layer list the same day: the layer settings deliberately take the OTHER road, keyed by a layer id the run resolves rather than by values typed twice, which is the shape this blocker says the filters still lack."
+        },
+        {
+          "date": "2026-12-12",
+          "found": "Re-derived for 0.228 item 8. src/types.ts:994: CandidateCondition is still {field, comparator:'in'|'notIn', values:Scalar[]}, literal values only, and measure_distance.candidateFilter is still CandidateCondition[]. The gap stands, but what it blocked does not: slr_site_assignment is retired (widgets/classification.json) and src/sea-level-example.ts is gone, so no widget waits on the binding. Recorded as a finding, to be raised again if a widget needs a filter read from a connected port."
         }
-      ]
+      ],
+      "whatChanged": "2026-12-12: slr_site_assignment, the one widget it blocked, retired with the sea-level extract on 2026-10-26 (81c7cfa8). The gap stands (CandidateCondition takes literal values only), so it is kept as a finding with no clock."
     },
     {
       "id": "sources-group-does-not-mean-acquisition",
@@ -296,11 +299,10 @@
       "id": "ruleset-pin-has-no-digest",
       "claim": "A node pins a ruleset by id and version only, and a run receipt cites it the same way, so neither can prove WHICH TEXT was applied. rulesetCitation records id, version, title and basis; nothing records or checks a digest of the ruleset document. Two builds can resolve urn:fieldwork:ruleset:extent-review@1.1.0 to different rules and nothing detects it, and a composition that fixes a ruleset pin reports no drift when that ruleset changes, because drift is checked on member widget digests.",
       "blocks": [
-        "Reproducing a rule result from its receipt alone",
-        "Experiment 113's composite, which fixes a ruleset pin"
+        "Reproducing a rule result from its receipt alone"
       ],
       "recorded": "2026-10-14",
-      "lastRevisited": "2026-10-29",
+      "lastRevisited": "2026-12-12",
       "status": "standing",
       "liftTest": "A receipt carries a digest of the ruleset document it applied, and resolving a pin checks it, so a changed ruleset at an unchanged version fails rather than runs. Composition members already work this way: a member pin is {node, type, version, sha256} and validateComposition refuses a mismatch.",
       "why": "Found 2026-10-14 by asking whether a pin is unique. It is unique as a lookup key within a build and not as a content identity, which is the sense reproducibility needs.",
@@ -316,6 +318,10 @@
         {
           "date": "2026-10-29",
           "found": "Re-derived from src/types.ts:304-305: a pin is still {id, version, title, inputs, output} with no digest, and the only digest in src/rulesets.ts belongs to EvidenceReference, not to the pin. Nothing verifies that the ruleset resolved at run time is the text the pin was made against. Claim stands unchanged."
+        },
+        {
+          "date": "2026-12-12",
+          "found": "Re-derived for 0.228 item 8. src/rulesets.ts:177-179: RulesetCitation is still {id, version, title, basis}; nothing records or checks a digest of the rule text, so the claim stands for the four bundled rulesets. Narrowed: experiment 113's composite ran as a Micro-workflow, retired, and extent-review, the ruleset the claim names, is retired (RETIRED_RULESETS), so that block is removed."
         }
       ]
     },
