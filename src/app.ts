@@ -500,9 +500,33 @@ const hiddenMapLayers=new Map<string,Set<string>>();
  *  read is a message somebody decided you did not need. */
 /** What is still missing before a run, with the step it is about, kept up to date as the person connects things. */
 function showIncomplete(e:IncompleteWorkflow):void{
-  const at=e.nodeId;
-  toast(errorMessage(e),{tone:'notice',...(at&&workflow.nodes.some(n=>n.id===at)?{action:{label:'Show the step',run:()=>{switchView('workflow');selected=at;render();}}}:{})});
+  const at=e.nodeId,node=at?workflow.nodes.find(n=>n.id===at):undefined;
+  // A TABLE WAITING TO BE FETCHED IS ONE CLICK (the practitioner, 2026-12-12: "A worked example where the user cannot move
+  // at all in most workflows results in immediate frustration"). Fetching stays the learner's choice, as in 0.228; the
+  // message offers it, for every such table in the workflow, and then runs.
+  const fetchable=node?.type==='table_input'&&!!node.params.remote&&!node.params.data.rows.length;
+  toast(errorMessage(e),{tone:'notice',...(fetchable?{action:{label:'Fetch and run',run:()=>void fetchWaitingAndRun()}}
+    :node?{action:{label:'Show the step',run:()=>{switchView('workflow');selected=at!;render();}}}:{})});
   incompleteShown=true;
+}
+/** Every table in this workflow fetched from where it is published and not yet here, fetched in turn, then the run. A
+ *  fetch that fails says which table and why, and offers the example manual's steps for it where there are any. */
+async function fetchWaitingAndRun():Promise<void>{
+  for(const node of workflow.nodes){
+    if(node.type!=='table_input'||!node.params.remote||node.params.data.rows.length)continue;
+    const name=node.params.label||'The table',host=new URL(node.params.remote.url).hostname;
+    toast(`Fetching “${name}” from ${host}…`,{tone:'notice'});
+    try{await readFetchedInto(node.id,await fetchRemoteTable(node.params.remote,{
+      onProgress:(read,total)=>{$('#toast').firstChild!.textContent=`Fetching “${name}” from ${host}: ${progressText(read,total)}`;}}));}
+    catch(error){toast(`“${name}” could not be fetched: ${errorMessage(error)}`,{tone:'failure',...walkthroughFor(node.id,name)});return;}
+  }
+  void run();
+}
+/** "Walk me through it", where the example's manual sets the step up. */
+function walkthroughFor(nodeId:string,name:string):{action?:{label:string;run:()=>void}}{
+  const manual=exampleManual(),completion=manual?stepsCompleting(manual,workflow.name,workflow.nodes,nodeId):undefined;
+  return completion&&completion.steps.some(s=>!('note' in s))
+    ?{action:{label:'Walk me through it',run:()=>openStepWalkthrough(nodeId,name,completion)}}:{};
 }
 function toast(message:string,options?:{action?:{label:string;run:()=>void};tone?:'failure'|'warning'|'notice'}){incompleteShown=false;
   const element=$('#toast');element.textContent=message;element.classList.add('visible');clearTimeout(toastTimer);
@@ -4504,10 +4528,7 @@ async function run(){if(busy)return;
     const stoppedName=stoppedNode?((stoppedNode.params as {label?:string}).label||TYPES[stoppedNode.type].title):'';
     stoppedWhy=stoppedAt?{nodeId:stoppedAt,message:errorMessage(e)}:null;
     // A STEP THE LEARNER MUST COMPLETE, walked through with the example's manual (2026-12-12).
-    const manual=!asset&&stoppedAt?exampleManual():undefined;
-    const completion=manual&&stoppedAt?stepsCompleting(manual,workflow.name,workflow.nodes,stoppedAt):undefined;
-    const walk=completion&&completion.steps.some(s=>!('note' in s))
-      ?{action:{label:'Walk me through it',run:()=>openStepWalkthrough(stoppedAt!,stoppedName,completion)}}:{};
+    const walk=!asset&&stoppedAt?walkthroughFor(stoppedAt,stoppedName):{};
     toast(`${stoppedName?`“${stoppedName}” stopped the workflow`:'Workflow stopped'}: ${errorMessage(e)}`,{tone:'failure',...walk,...(asset?{action:{
       label:needed.remembered?`Allow reading ${asset.source.filename}`:`Choose ${asset.source.filename}\u2026`,
       run:()=>{void (async()=>{

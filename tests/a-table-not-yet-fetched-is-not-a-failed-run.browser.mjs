@@ -24,8 +24,12 @@ test('Run on a fetched table not yet here says what it waits for, and is not a f
   const toast=page.locator('#toast');
   await expect(toast).toContainText('Fetch the table');
   await expect(toast).not.toHaveClass(/failure/);
-  await toast.getByRole('button',{name:'Show the step'}).click();
-  await expect(page.locator('#inspector-content #table-fetch-remote')).toHaveText('Fetch the table');
-  expect(tableFetched).toBe(0);
+  expect(tableFetched,'Run itself fetches nothing').toBe(0);
+  // ONE CLICK TO FETCH AND RUN (2026-12-12, the practitioner: "A worked example where the user cannot move at all in most
+  // workflows results in immediate frustration"): the message offers it; here the source cannot be reached, and says so.
+  await toast.getByRole('button',{name:'Fetch and run'}).click();
+  await expect(toast).toContainText('could not be fetched',{timeout:30000});
+  await expect(toast).toHaveClass(/failure/);
+  expect(tableFetched,'Fetch and run asked for the table').toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

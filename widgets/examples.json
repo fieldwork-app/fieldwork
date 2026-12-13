@@ -798,11 +798,11 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "43ccba2b116c749a6da73d7bb266f76122afcec7",
+      "commit": "6dad3c855253a41a3e83181ec737d415b380b72f",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
-        "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the Department of Health registry's hospitals kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
-        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); EGM2008 read from cdn.proj.org; OpenStreetMap via the Humanitarian OpenStreetMap Team export",
+        "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the Department of Health registry's hospitals kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
+        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; OpenStreetMap via the Humanitarian OpenStreetMap Team export",
         "note": "Stated in the repository’s README and CITATION.cff. The facilities file is a database derived from OpenStreetMap and offered under the ODbL."
       },
       "description": "Published IPCC AR6 projections for eight Philippine tide gauges and 194 health facilities in coastal Manila: which gauge’s projection applies to each facility and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which facilities stand on ground below that projected level: 16 of 194, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and Surigao, the two gauges whose records allow it. Not a flood model: its twenty-note write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
@@ -831,18 +831,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "84d1edc51adf44922475a5f53b8b9aa5f642575c67bfa1c4d08264001d95155a",
-          "bytes": 44730
+          "sha256": "846d5a0de68fd93786b173f3d9f9f597585f5010ee31238c6491ec097f6c365c",
+          "bytes": 44649
         },
         {
           "path": "manual.json",
-          "sha256": "813e70a0746a004e2a7cb7e24b2e46a7ef8677a9906a40f07d1d6464baa50d01",
-          "bytes": 172799
+          "sha256": "2c7c874de406a43ef2addd17ef62aa2e8cbf56bcf0a8a59ca0fbdb9e84b95296",
+          "bytes": 172812
         },
         {
           "path": "README.md",
-          "sha256": "587add2a6d1f27e1a18b10f895a5d0166ef57251ee85b7ef09e87c27f43a4567",
-          "bytes": 16545
+          "sha256": "ce026f9a7a56c251e4f4c8c5c6550833435c6e459b0e14fa77fe6dc00a6476e2",
+          "bytes": 16716
         },
         {
           "path": "CITATION.cff",
@@ -906,13 +906,48 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "17bdc26fb9b412362e44d170b04004fae1f6effc715df60a8d5496f2e9aa04ec",
-          "bytes": 65521
+          "sha256": "d6314de6f0847c56017a87140bb83693a08d74f816cd3b7e959fcd30d147b1d6",
+          "bytes": 64841
         },
         {
           "path": "scripts/make_grid_subsets.py",
           "sha256": "c6b1ecd5f2c4e62e249160bc40d3277604c1ece137ebfbf71b979c49380b8b3c",
           "bytes": 7743
+        },
+        {
+          "path": "data/psmsl-annual-philippine-gauges.zip",
+          "sha256": "448447501de6157753119a38f21f98784ecfc187f155a66475789c592000e1e9",
+          "bytes": 3238
+        },
+        {
+          "path": "windows/5fc57d2c356fc23626c97a29207a84007d3d49a03eb3d23a42714c722e0f199b.tif.gz",
+          "sha256": "0df9f5db6079bbaab157d66b74bdf2191b954e48acad90d821b859f61d402368",
+          "bytes": 1458
+        },
+        {
+          "path": "windows/7e3d46144b12bc4d57ed48be9c08f74a568b5716182e683beee557cbeb3f842b.tif.gz",
+          "sha256": "b6a058835ae51c68869f397f366939415f146b1fc0ba977ca67cc79683d4fef7",
+          "bytes": 753349
+        },
+        {
+          "path": "windows/c94d956ca33cba0817c0608090a8cfd95d342c1ee1c86f09a81d0df69e1b2729.tif.gz",
+          "sha256": "04f59d2b52ed2ff99a57e957337c2a0ffb05f008fbb727471170a39fea8b15f6",
+          "bytes": 589498
+        },
+        {
+          "path": "windows/fe43d6032905a0bac03214edae60c9a67d90dbc62c9f9e7c2e7a873be9dd80a7.tif.gz",
+          "sha256": "b9d8f4156482d3048359bfb724bb31c975861c262d16c16d281a2920a84c3517",
+          "bytes": 4269
+        },
+        {
+          "path": "windows/07d322b25708f6a5e602b5666ae51193261feb57a56a92292476aed7a8f36775.tif.gz",
+          "sha256": "6e89f79eab30a4d9ff6a4d80158197fa700259798d8cc3407461f3215fea3687",
+          "bytes": 433
+        },
+        {
+          "path": "windows/5a30dd5835b31a0c72400155dc688f8c3aae5f4ac61b74ca699d517e869fd685.tif.gz",
+          "sha256": "0c4f18cc70161a29fe38f9da9f770cfdb899e57ba07026f72d7159757b8e19fc",
+          "bytes": 620
         }
       ],
       "workflowCount": 6,

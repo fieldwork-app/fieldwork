@@ -53,15 +53,12 @@ for(const {id,widgets} of EXAMPLES)test(`${id.split(':').pop()}: ${widgets.join(
       await page.locator('#run-button').click();
       await expect(page.locator('#workflow-state')).toContainText(/Run complete|Not ready|failed|stopped/i,{timeout:600000});
       if(!/Not ready/.test(await page.locator('#workflow-state').textContent()??''))break;
-      await page.locator('#toast').getByRole('button',{name:'Show the step'}).click();
-      await page.locator('#table-fetch-remote').click();
-      await expect(page.locator('#table-fetch-remote')).toHaveCount(0,{timeout:300000});
+      // A table waiting to be fetched is one click, Fetch and run (2026-12-12).
+      await page.locator('#toast').getByRole('button',{name:'Fetch and run'}).click();
+      await expect(page.locator('#workflow-state')).toContainText(/Run complete|failed|stopped/i,{timeout:600000});
+      break;
     }
-    // Files the learner chooses (the sea-level example's tide-gauge records) stop the run where they are read; the steps
-    // before them have run, and the Inspectors are scanned as a learner sees them before choosing.
-    if(/failed/.test(await page.locator('#workflow-state').textContent()??''))
-      await expect(page.locator('#toast'),'only files the learner chooses stop the run').toContainText('Choose those files again');
-    else await expect(page.locator('#workflow-state')).toContainText('Run complete');
+    await expect(page.locator('#workflow-state')).toContainText('Run complete');
     const ids=await page.evaluate(t=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.filter(n=>n.type===t).map(n=>n.id),type);
     expect(ids.length,`${type} is in the workflow the Widgets view opened`).toBeGreaterThan(0);
     await scanInspectors(page,scan,{ids,label:`${id.split(':').pop()}`,theme:'light',dialogsSeen});

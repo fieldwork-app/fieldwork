@@ -56,12 +56,15 @@ shown in a local build is not a claim that it has been published.
   query and requires the step's own rows; where SQL cannot say what the step does, it says so.
 - **The sea-level example's steps are named for what they hold.** The three rasters, the readings at each gauge and
   facility, the projections and each row selection say what they are, so a changed input can be traced to what it feeds.
-  Its re-export had kept PSMSL's tide-gauge rows, which PSMSL's terms do not allow a copy of; the example now strips
-  them with a script that fails if any is left.
+- **The sea-level example runs on a new device.** Opened in a fresh browser, five of its six workflows stopped. PSMSL's
+  annual records for the eight gauges are now kept in the example, cited as PSMSL asks, and fetched like the
+  projections; the six raster windows come from the example the first time a run needs them. A table waiting to be
+  fetched is one click: the message offers *Fetch and run*. All six workflows run to the end
+  (`tests/sea-level-runs-on-a-new-device.browser.mjs`, failed first).
 - **A stopped step is walked through.** Where a worked example's run stops at a step the learner completes, such as
   the tide-gauge records each learner downloads from PSMSL, the message offers *Walk me through it*: the example
   manual's own steps for that step, beside the canvas, each file linked where it is published, ending with Run
-  workflow. A manual's downloads now link each file, not only the publisher's list.
+  workflow. A fetch that fails offers it too. A manual's downloads now link each file, not only the publisher's list.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each

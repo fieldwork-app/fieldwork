@@ -929,9 +929,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        table, and the rasters (0.227) or PSMSL's rows (0.228) are not on the device. On PSMSL: *"we should have a
        walkthrough manual that tells the user how to complete a workflow step with details."* **Built:** a stop at a
        step the example's manual sets up offers *Walk me through it*, the manual's steps for that step beside a live
-       canvas, each PSMSL file linked (tests/a-stopped-step-is-walked-through.browser.mjs, failed first). **Open:**
-       the projections' Fetch the table and the six rasters (to be carried as windows, experiment 209); the step names
-       in plain words.
+       canvas, each PSMSL file linked (tests/a-stopped-step-is-walked-through.browser.mjs, failed first). Then: *"A worked example
+       where the user cannot move at all in most workflows results in immediate frustration (what kind of worked example
+       is this, can't even make it work?). Lets keep a copy in of PSMSL in the repo for fetching and cite."* **Built:**
+       PSMSL's eight annual files kept in the example (d8bb53d, cited) and fetched; the six windows carried (6dad3c8);
+       *Fetch and run* on a table waiting to be fetched; all six workflows run in a fresh browser
+       (tests/sea-level-runs-on-a-new-device.browser.mjs, failed first). **Open:** the step names in plain words; the
+       same fresh-browser check for every worked example.
     14. **The DRC story map, complete and realistic** (the practitioner, 2026-12-12, on Explore: *"The Explore part
        became a build playback when it was not supposed to be. It shows the playback within the workflow. I mentioned
        earlier what the intent of the Explore part of the story map is and it should be done within story map as part

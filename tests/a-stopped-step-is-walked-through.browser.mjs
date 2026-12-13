@@ -4,9 +4,10 @@ import {existsSync,readFileSync} from 'node:fs';
 
 /** A STEP THE LEARNER MUST COMPLETE IS WALKED THROUGH (the practitioner, 2026-12-12, on the sea-level example's PSMSL
  *  records: *"we should have a walkthrough manual that tells the user how to complete a workflow step with details"*).
- *  The example keeps none of PSMSL's rows, so its fourth workflow stops at "Annual means". The stop offers the manual's
- *  own steps for that step: where each file is published, Configure…, its settings, Apply, then run. The canvas stays
- *  live beside it, so the learner does each step as it is read. Chromium, as the other example tests. */
+ *  The records are fetched from the example's copy; here that copy cannot be reached, as for a learner offline, so Fetch
+ *  and run fails at "Annual means". The failure offers the manual's own steps for that step: Configure…, the address,
+ *  Fetch, its settings, Apply, then run. The canvas stays live beside it, so the learner does each step as it is read.
+ *  Chromium, as the other example tests. */
 test.use({serviceWorkers:'block'});
 
 const ID='urn:fieldwork:example:sea-level-rise-philippines';
@@ -20,6 +21,7 @@ test('a run stopped at files the learner chooses offers the manual’s steps for
   test.setTimeout(300000);
   await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/example-2026-sea-level-rise-philippines\//,route=>{
     const path=new URL(route.request().url()).pathname.split('/').slice(4).join('/');
+    if(path.endsWith('psmsl-annual-philippine-gauges.zip'))return route.abort('internetdisconnected');
     try{route.fulfill({status:200,body:execFileSync('git',['-C',DIR.pathname,'show',`${example.commit}:${decodeURIComponent(path)}`],{maxBuffer:1<<30}),
       headers:{'access-control-allow-origin':'*'}});}
     catch{route.fulfill({status:404,body:''});}
@@ -33,8 +35,9 @@ test('a run stopped at files the learner chooses offers the manual’s steps for
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#workflow-select').selectOption({label:RECORDS});
   await page.locator('#run-button').click();
-  await expect(page.locator('#workflow-state')).toContainText(/failed/i,{timeout:120000});
-  await expect(page.locator('#toast')).toContainText('Annual means');
+  await expect(page.locator('#workflow-state')).toContainText(/Not ready/i,{timeout:120000});
+  await page.locator('#toast').getByRole('button',{name:'Fetch and run'}).click();
+  await expect(page.locator('#toast')).toContainText('“Annual means” could not be fetched',{timeout:60000});
 
   await page.locator('#toast').getByRole('button',{name:'Walk me through it'}).click();
   const panel=page.locator('#step-walkthrough');
@@ -42,8 +45,8 @@ test('a run stopped at files the learner chooses offers the manual’s steps for
   await expect(panel.locator('h2')).toContainText('Annual means');
   await expect(panel,'the next step’s note is not this step’s').not.toContainText('The four years');
   await expect(page.locator('#toast'),'the message gives way to the walkthrough').not.toHaveClass(/visible/);
-  for(const name of ['145.rlrdata','1708.rlrdata'])
-    await expect(panel.locator(`a[href="https://psmsl.org/data/obtaining/rlr.annual.data/${name}"]`),`${name} is linked`).toHaveCount(1);
+  await expect(panel,'the address to fetch from is given, to copy').toContainText('psmsl-annual-philippine-gauges.zip');
+  await expect(panel.getByRole('button',{name:'Copy URL of a CSV, Stata file or zip'})).toHaveCount(1);
   const said=await panel.locator('ol > li').allTextContents();
   expect(said[0],'the first thing to do is open the step').toContain('Configure…');
   expect(said.some(s=>/Value column/.test(s)),'its settings are named').toBe(true);
