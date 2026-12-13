@@ -1074,7 +1074,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        ontology's 2, and the address check's list. `verify.yml` checks the lab out from
        `digital-twin-ph/validation-lab` (line 112), and the verify workflow stays untouched without the practitioner's
        word: that one line changed to `fieldwork-app/validation-lab` with the move (the practitioner, 2026-12-13:
-       *"Yes to change"*).
+       *"Yes to change"*). Creating `fieldwork-app/validation-lab` and pushing to it approved the same day (*"You can create
+       the new lab repo too in fieldwork-app"*).
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
