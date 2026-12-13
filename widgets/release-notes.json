@@ -72,6 +72,10 @@
     {
      "kind": "changed",
      "description": "A table that misses a key column a published ruleset declares, states a unit it does not read, or holds a value outside a set it declares no longer stops the run. The rules run, and each failure is a finding on the step, shown with its other findings and kept in the receipt: Field missing, Unit not read, or Not among its codes. Provenance requirements are not changed."
+    },
+    {
+     "kind": "added",
+     "description": "As SQL shows a published ruleset's contract as a query of its own, made from what the ruleset declares: a row for each key column the table lacks and each value outside a declared set, with its count. Query tables runs it as it is. The unit, stated about the table and not in its rows, is named in a comment."
     }
    ],
    "breaking": false,

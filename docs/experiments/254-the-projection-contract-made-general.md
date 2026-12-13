@@ -90,8 +90,28 @@ step, in the ontology's kinds (**Field missing**, **Not among its codes**, and a
 `tests/a-valid-table-outside-its-contract-is-diagnosed.test.mjs` (2) failed before the code with *"Published
 projection extract cannot read this table"*; the fast checks (35) and the ruleset and sea-level browser tests (15)
 pass in Chromium. **Left:** the ruleset's own text still says a row outside the pair *"is refused rather than averaged
-in"*, which a new ruleset version would correct; P2's declarations as alerts; the note beside 140's port; the SQL
-test below.
+in"*, which a new ruleset version would correct; P2's declarations as alerts; the note beside 140's port.
+
+## The SQL test, run 2026-12-13
+
+As SQL now shows the contract as a query of its own, made by `contractSql` (`src/sql-equivalent.ts`) from what the
+ruleset declares; the line *"that check is not SQL"* is gone. `tests/the-ar6-contract-in-query-tables.test.mjs` (3)
+runs that query with Query tables' own function, `queryTables`, on the same table as the step, failing before the
+code:
+
+| Table | The step finds | The query finds |
+| --- | --- | --- |
+| The example's shape, two families | nothing | no row |
+| A third family, `with_gia`, on 2 rows | Not among its codes: family, `with_gia`, 2 | the same |
+| No `quantile` column | Field missing: quantile | the same |
+
+The rules' query was already held to the step on the same shape (`tests/apply-ruleset-sql.test.mjs`).
+`pragma_table_info` works in the sql.js Fieldwork ships. **The unit is not expressible over the rows**: it is the
+table's stated unit, so the query names it in a comment and the step alone checks it. That is the one part of the
+contract that is a statement about the table rather than about its rows, which is decision 2's reason for the
+practitioner to state it. `tests/apply-ruleset-sql.browser.mjs` draws the contract's query in the Inspector
+(Chromium). **What it does not establish:** that the other published rulesets' contracts are expressible; that a
+practitioner reads the two queries as one ruleset.
 
 ## The SQL test, committed to before the result
 
@@ -111,7 +131,7 @@ projections table:
   recorded as the finding it is.
 
 A test holds each, seen failing first where it asserts what Fieldwork does not yet do. It passes if every part agrees
-or is recorded as not expressible, with the reason.
+or is recorded as not expressible, with the reason. The result is above, under **The SQL test, run 2026-12-13**.
 
 ## What this does not establish
 

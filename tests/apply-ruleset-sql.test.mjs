@@ -99,8 +99,9 @@ test('the published projection extract, by the reasoner, says its contract is ch
   const row=(site,v)=>({key:{site_id:site,scenario:'ssp245',basis:'medium',family:'with_vlm',year:'2100',quantile:'0.5'},value:v});
   const table={kind:'data-table',keys,valueField:'value_mm',unit:'millimetre',rows:[row('145',650),row('1708',null),row('260',590)],rowCount:3,missingValueCount:1};
   const pin=pinnedRuleset('urn:fieldwork:ruleset:extract-contract','1.0.0');
-  const sql=await same(table,{ruleset:pin},{name:'Projections',contract:'Published projection extract'});
-  assert.match(sql,/checks the table against Published projection extract's contract/);
+  const contract={title:'Published projection extract',table:resolveRuleset(pin.id,pin.version).inputContract.tableContract};
+  const sql=await same(table,{ruleset:pin},{name:'Projections',contract});
+  assert.match(sql,/checks the table against Published projection extract's contract: the query above/);
 });
 
 test('what SQL cannot say as the step does is said as not shown',()=>{

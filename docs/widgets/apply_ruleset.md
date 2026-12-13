@@ -34,6 +34,11 @@ disagree, and its otherwise where no rule gives one. Where SQL cannot say what t
 reads another rule's conclusion, a previous row, a sort or a date, the section says so and shows no query. It changes
 nothing; copy it to run elsewhere.
 
+A **published ruleset with a contract** shows the contract's checks as a query of their own, above the rules': a row
+for each key column it declares that the table lacks, and each value outside a set it declares, with how many rows
+hold it. **Query tables** runs it as it is. The unit is the table's stated unit, not in its rows, so the query names it
+and does not check it.
+
 **A published ruleset reads named columns.** Under **Which column holds each**, each input the ruleset declares has a
 menu of your records' columns; left as it is, the ruleset's own column name is read. *7-1-7 timeliness* reads four
 dates, emergence, detection, notification and early response complete: on a line list such as MERS-CoV, South Korea,
@@ -418,6 +423,7 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 **Changed:** a table that misses a key column a published ruleset declares, states a unit it does not read, or holds
 a value outside a set it declares no longer stops the run. The rules run, and each is a finding on the step.
+**Added:** As SQL shows a published ruleset's contract as a query of its own, which Query tables runs as it is.
 
 ### 2026-12-13 · A rule's column, and SQL said as it is
 

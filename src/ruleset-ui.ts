@@ -533,7 +533,7 @@ export const rulesetInspector:OwnInspector<'apply_ruleset'>={
     if(rulesRead&&p.ruleset?.inputs[0]?.[1]!=='points'&&p.ruleset?.inputs[0]?.[1]!=='polygons')
       html+=kit.section('As SQL',sqlSectionBody(table?.kind==='data-table',
         ()=>applyRulesetSql(rulesRead as never,p.parameters??{},table!,kit.sourceName(n.id,port,'input'),
-          pinned?.inputContract.tableContract?pinned.title:undefined),esc));
+          pinned?.inputContract.tableContract?{title:pinned.title,table:pinned.inputContract.tableContract}:undefined),esc));
     const receipt={method:kit.method(n.id)};
     const why=kit.unfinished(n.id);
     html+=kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
