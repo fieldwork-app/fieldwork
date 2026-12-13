@@ -52,8 +52,8 @@ shown in a local build is not a claim that it has been published.
   It said Fieldwork could not read it.
 - **Raster input reads tiles, chosen on a map.** Choose several GeoTIFF files, or a folder: each is placed by its
   header, the files reaching the study area are chosen, and the files around it are drawn from the small copy each
-  holds and labelled with its name, in a dialog that takes the whole window, so a folder of 2,594 terrain tiles can be chosen
-  from by eye. The chosen files' cells over the area are laid
+  holds and labelled with its name, beside the settings in a dialog that takes the whole window, so a folder of 2,594
+  terrain tiles can be chosen from by eye. One file is drawn there the same way. The chosen files' cells over the area are laid
   side by side into one window, and each file's digest is kept (Raster input 0.19.0). Lab check 68 compares the join
   with rasterio's merge ([validation-lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19), not yet
   merged).

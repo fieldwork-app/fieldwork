@@ -44,6 +44,10 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
   // SEVERAL FILES, OR A FOLDER, AS TILES (0.19.0, 2026-12-12): each file's place from its header, those reaching the study
   // area chosen, the files around it drawn from their smallest overview, one colour scale for all.
   let tiles:Tile[]|undefined,chosenTiles=new Set<number>(),tileScale:PanelScale|undefined;
+  // ONE FILE, DRAWN AS THE TILES ARE (the practitioner, 2026-12-13: "preview the raster file or files picked"): a GeoTIFF
+  // chosen on this device from its smallest overview; one read at an address, a NetCDF grid or the kept window as its
+  // outline, since drawing it would read its cells.
+  let drawnFile:{file:File;picture?:string;scale?:PanelScale}|undefined;
   const nameOf=(href:string)=>{try{return decodeURIComponent(new URL(href).pathname.split('/').pop()||href);}catch{return href;}};
   const picked=()=>!!(file||url||tiles);
   const chosenList=()=>[...chosenTiles].sort((a,b)=>a-b).map(i=>tiles![i]!);
@@ -66,18 +70,25 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
     tiles=read;read.forEach((t,i)=>{if(t.reaches)chosenTiles.add(i);});
     const known=recognise?.(read[0]!.file.name);if(known&&!Object.values(d.provenance??{}).some(v=>String(v??'').trim()))d.provenance={...known};
     // THE FILES AROUND THE STUDY AREA, DRAWN: each from its smallest overview, a few hundred cells a side, not its cells.
-    const shown=read.filter(t=>t.metadata&&inFrame(t.metadata,frameOf(read,boundary)));
+    const drawn=await drawPictures(read.filter(t=>t.metadata&&inFrame(t.metadata,frameOf(read,boundary))),request);
+    if(drawn)tileScale=drawn;
+  };
+  /** Each file's picture from its smallest overview, in one colour scale; undefined where a newer choice took over. */
+  const drawPictures=async(shown:Tile[],request:number):Promise<PanelScale|undefined>=>{
     const {terrio,terrioLoaded}=await import('./terrio.js');
     if(!terrioLoaded()){reading='Fetching Fieldwork\u2019s raster engine, about 6 MB, once for this device…';redrawNow();await terrio();}
-    let drawn=0;reading=`Drawing the files around the study area: 0 of ${shown.length}…`;redrawNow();
+    if(request!==serial)return undefined;
+    const what=shown.length===1&&!tiles?'the file':'the files around the study area';
+    let drawn=0;reading=`Drawing ${what}: 0 of ${shown.length}…`;redrawNow();
     for(const t of shown){try{Object.assign(t,await tileOverview(t.file,t.metadata!));}catch{/* drawn as an outline only */}
-      drawn++;reading=`Drawing the files around the study area: ${drawn} of ${shown.length}…`;
+      drawn++;reading=`Drawing ${what}: ${drawn} of ${shown.length}…`;
       const at=document.getElementById('raster-status');if(at)at.textContent=reading;
-      if(request!==serial)return;}
+      if(request!==serial)return undefined;}
     const breaks=pooledBreaks(shown.filter(t=>t.values).map(t=>({density:t.values!})) as never,6,'quantile','value');
-    tileScale={mode:'value',label:'the files\u2019 values, as they hold them',ramp:'viridis',classes:'quantile',breaks,layers:[],noun:''};
-    for(const t of shown)if(t.values)t.picture=rasterImage({metadata:{...t.metadata!,width:t.ow!,height:t.oh!},values:t.values},MAX_PICTURE_SIDE,tileScale);
+    const scale:PanelScale={mode:'value',label:shown.length===1?'the file\u2019s values, as it holds them':'the files\u2019 values, as they hold them',ramp:'viridis',classes:'quantile',breaks,layers:[],noun:''};
+    for(const t of shown)if(t.values)t.picture=rasterImage({metadata:{...t.metadata!,width:t.ow!,height:t.oh!},values:t.values},MAX_PICTURE_SIDE,scale);
     reading='';
+    return scale;
   };
   const windowOf=(d:RasterDraft)=>metadata?rasterWindow(metadata,boundary,Number(d.padding),false):undefined;
   const fail=(e:unknown)=>{failure=e instanceof Error?e.message:String(e);reading='';};
@@ -90,14 +101,20 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
   };
 
   openConfigDialog<RasterDraft>({
-    id:'raster-dialog',widget:'Raster input',step,
+    id:'raster-dialog',widget:'Raster input',step,fullScreen:true,previewBeside:true,
     draft:{provenance:structuredClone(existing?.provenance||{}),padding:0,picked:'',variable:''},
     sections:d=>{
       let window:ReturnType<typeof rasterWindow>|undefined,windowFailure='',plan:TilePlan|undefined;
-      // TILES TAKE THE WHOLE WINDOW (the practitioner, 2026-12-12: "we can make the config dialog full screen"), so the map
-      // of the files is drawn as wide as the window and each file's box can carry its name.
-      const shell=document.getElementById('raster-dialog');shell?.classList.toggle('config-dialog-full',!!tiles);
-      const layout=tiles&&!reading?tilesLayout(tiles,boundary,Math.max(700,Math.min(1600,(shell?.clientWidth??780)-80))):undefined;
+      // THE WHOLE WINDOW, THE PREVIEW BESIDE THE SETTINGS (the practitioner, 2026-12-12: "we can make the config dialog
+      // full screen"; 2026-12-13: "side by side so easier to see and full page"): the map of the file or files is drawn as
+      // wide as its column, and each file's box can carry its name.
+      // As wide as the preview's column, measured where it is drawn already, else three fifths of the window.
+      const shell=document.getElementById('raster-dialog'),column=shell?.querySelector<HTMLElement>('.config-beside-preview')?.clientWidth;
+      const side=Math.max(300,Math.min(1400,Math.round((column||(globalThis.innerWidth>=900?(globalThis.innerWidth-96)*0.6:globalThis.innerWidth-60))-8)));
+      const one:Tile|undefined=tiles?undefined:file&&metadata&&!netcdf&&drawnFile?.file===file?{file,metadata,reaches:true,...(drawnFile.picture?{picture:drawnFile.picture}:{})}
+        :metadata&&(file||url)?{file:file??({name:nameOf(url!)} as File),metadata,reaches:true}
+        :existing&&!picked()?{file:({name:existing.source.filename} as File),metadata:existing.metadata,reaches:true}:undefined;
+      const layout=reading?undefined:tiles?tilesLayout(tiles,boundary,side):one?tilesLayout([one],boundary,side):undefined;
       if(tiles){try{plan=planOf(d);}catch(e){windowFailure=e instanceof Error?e.message:String(e);}
         if(!reading&&!chosenTiles.size)windowFailure=tiles.some(t=>t.reaches)?'Choose at least one file.'
           :`None of the ${tiles.length.toLocaleString('en')} files reaches the study area: check that they cover it.`;}
@@ -171,7 +188,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
       const shown=metadata&&window?{...(file?{sourceFile:file.name,sourceBytes:file.size}:{sourceURL:url,sourceBytes:urlBytes??null}),source:metadata,retainedWindow:window,retainedCells:(window[2]-window[0])*(window[3]-window[1]),extraPixels:d.padding}
         :existing?existing:undefined;
       const preview=`<p id="raster-status" role="status">${esc(said)}</p>`
-        +(layout?tilesMapSvg(layout,chosenTiles,tileScale,esc):'')
+        +(layout?tilesMapSvg(layout,tiles?chosenTiles:new Set([0]),tiles?tileScale:drawnFile?.file===file?drawnFile?.scale:undefined,esc,!!tiles):'')
         +(shown?`<details><summary>${metadata&&window?'Metadata read from the file':'The kept window: its source, window and digest'}</summary><pre id="raster-metadata">${esc(JSON.stringify(shown,null,2))}</pre></details>`:'')
         +(existing&&kept?.onDevice&&!picked()?'<div class="inspector-actions"><button type="button" id="download-node-raster" class="button">Download GeoTIFF</button></div>'
           +'<p class="description">The kept window at native resolution, with its georeferencing and source metadata.</p>':'');
@@ -227,7 +244,9 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
         const known=recognise?.(chosen.name);if(known&&!Object.values(d.provenance??{}).some(v=>String(v??'').trim()))d.provenance={...known};
         try{
           if(isNetcdf(chosen))await readNetcdf(chosen,request,d);
-          else{reading='Reading GeoTIFF metadata…';redraw();const found=await inspectRaster(chosen);if(request!==serial)return;metadata=found;reading='';}
+          else{reading='Reading GeoTIFF metadata…';redraw();const found=await inspectRaster(chosen);if(request!==serial)return;metadata=found;reading='';
+            const drawing:Tile={file:chosen,metadata:found,reaches:true},scale=await drawPictures([drawing],request);
+            if(request!==serial)return;drawnFile={file:chosen,...(drawing.picture?{picture:drawing.picture}:{}),...(scale?{scale}:{})};}
         }catch(error){if(request===serial)fail(error);}
         if(request===serial)redraw();});
       root.querySelector<HTMLButtonElement>('#raster-url-read')!.addEventListener('click',async()=>{
@@ -380,22 +399,25 @@ function tilesLayout(tiles:readonly Tile[],boundary:Boundary,side:number){
 }
 /** THE FILES ON THE GROUND around the study area: each file's picture where it lies, its outline (heavy where chosen), its
  *  name, and the study area over them. A click on a file chooses it or leaves it out, as its box in the list does. */
-function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<number>,scale:PanelScale|undefined,esc:(v:unknown)=>string):string{
+function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<number>,scale:PanelScale|undefined,esc:(v:unknown)=>string,choosable=true):string{
   const {side,shown,boxes,left,W,H,x,y,boundary,labels,prefix,suffix,numbered}=layout;
   const polygons=boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates;
   const area=polygons.map(poly=>poly.map(ring=>ring.map((p,i)=>`${i?'L':'M'}${x(p[0]!).toFixed(1)},${y(p[1]!).toFixed(1)}`).join('')+'Z').join('')).join('');
   const top=10+H+16,keyed=!!scale&&scale.breaks.length>0;
-  const notes=['Heavy orange outline: a chosen file. Dashed: the study area.'+(keyed?'':' No file has a small copy to draw.'),
+  const notes=[(choosable?'Heavy orange outline: a chosen file. Dashed: the study area.':'Heavy orange outline: the file. Dashed: the study area.')
+      +(keyed?'':choosable?' No file has a small copy to draw.':' The file is drawn as its outline: it has no small copy to draw, or drawing it would read its cells.'),
     ...(prefix||suffix?[`Names on the map leave out what every name here shares: ${[prefix,suffix].filter(Boolean).join(' and ')}.`]:[]),
     ...(numbered?['A number on the map is the file\u2019s place in the list.']:[])];
   const noteTop=keyed?top+84:top+14;
-  const named=`Map of the ${shown.length} files around the study area: ${shown.filter(({i})=>chosen.has(i)).length} chosen, drawn with a heavy outline.`;
+  const named=choosable?`Map of the ${shown.length} files around the study area: ${shown.filter(({i})=>chosen.has(i)).length} chosen, drawn with a heavy outline.`
+    :`Map of ${shown[0]?.t.file.name??'the file'} and the study area.`;
   return `<svg id="raster-tiles-map" viewBox="0 0 ${side} ${noteTop+10+22*(notes.length-1)}" width="${side}" style="max-width:100%;height:auto" role="img" aria-label="${esc(named)}">`
     +`<rect x="${left}" y="10" width="${W}" height="${H}" fill="#e8ece5"/>`
     +shown.map(({t},j)=>t.picture?`<image href="${t.picture}" x="${boxes[j]!.x}" y="${boxes[j]!.y}" width="${boxes[j]!.w}" height="${boxes[j]!.h}" preserveAspectRatio="none"/>`:'').join('')
     +shown.map(({t,i},j)=>{const b=boxes[j]!,on=chosen.has(i);
-      return `<rect data-raster-tile-box="${i}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent" `
-        +`stroke="${on?'#b35900':'#4d4d4d'}" stroke-width="${on?3:1}" style="cursor:pointer"><title>${esc(t.file.name)}${on?', chosen':''}</title></rect>`;}).join('')
+      return choosable?`<rect data-raster-tile-box="${i}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent" `
+        +`stroke="${on?'#b35900':'#4d4d4d'}" stroke-width="${on?3:1}" style="cursor:pointer"><title>${esc(t.file.name)}${on?', chosen':''}</title></rect>`
+        :`<rect data-raster-file-box x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent" stroke="#b35900" stroke-width="3"><title>${esc(t.file.name)}</title></rect>`;}).join('')
     +`<path d="${area}" fill="none" stroke="#193d33" stroke-width="2.5" stroke-dasharray="8 4"/>`
     // ON TOP, WITH A WHITE EDGE, so a name reads over any shade; the click passes through it to the file's box.
     +shown.map(({i},j)=>labels[j]?`<text data-raster-tile-label="${i}" x="${(boxes[j]!.x+boxes[j]!.w/2).toFixed(1)}" y="${(boxes[j]!.y+boxes[j]!.h/2+5).toFixed(1)}" `

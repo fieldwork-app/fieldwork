@@ -25,6 +25,37 @@ const workflow={schema:'fieldwork/workflow/1',name:'Tiles',nodes:[
   {id:'map',type:'map_output',x:620,y:40,params:{label:'Ground map',inputMode:'raster'}}],
   edges:[{id:'e1',from:'area',to:'ground',port:'area'},{id:'e2',from:'ground',to:'map',port:'raster'}]};
 
+/** THE WHOLE WINDOW, THE PREVIEW BESIDE THE SETTINGS (the practitioner, 2026-12-13: "preview the raster file or files
+ *  picked [...] side by side so easier to see and full page not a window dialog"), measured as drawn. */
+async function fillsTheWindowBeside(page,dialog){
+  const [across,wide]=await page.evaluate(()=>[innerWidth,document.getElementById('raster-dialog').getBoundingClientRect().width]);
+  assert.ok(Math.abs(across-wide)<=1,`the dialog is ${wide} px wide in a window of ${across}`);
+  const settings=await dialog.locator('.config-beside-settings').boundingBox(),preview=await dialog.locator('.config-beside-preview').boundingBox();
+  assert.ok(preview.x>=settings.x+settings.width,'the preview is beside the settings, not below them');
+  assert.ok(preview.width>=0.5*wide,`the preview takes ${preview.width} of ${wide} px`);
+}
+
+test('one file chosen is drawn from its overview beside the settings, in the whole window, with the study area over it',async({page})=>{
+  test.setTimeout(120000);
+  await page.goto('/?example=blank');await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
+  await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(workflow))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="ground"]').click();
+  await page.locator('#prepare-raster').click();
+  const dialog=page.locator('#raster-dialog');
+  await fillsTheWindowBeside(page,dialog);
+  await dialog.locator('#raster-file').setInputFiles(files[0]);
+  const map=dialog.locator('.config-beside-preview #raster-tiles-map');
+  await expect(map.locator('image')).toHaveCount(1,{timeout:60000});
+  await expect(map.locator('[data-raster-file-box]')).toHaveCount(1);
+  await expect(map.locator('[data-raster-tile-box]')).toHaveCount(0);
+  await expect(map.locator('path[stroke-dasharray]')).toHaveCount(1);
+  await expect(map).toHaveAttribute('aria-label',`Map of ${name(120,15)} and the study area.`);
+  // Its names drawn at their own size: the map is no wider than its column.
+  const [drawn,column]=await map.evaluate(svg=>[svg.getBoundingClientRect().width,Number(svg.getAttribute('width'))]);
+  assert.ok(Math.abs(drawn-column)<=1,`the map is drawn ${drawn} px wide for ${column}`);
+});
+
 test('several files are placed on a map around the study area; those reaching it are chosen and laid side by side',async({page},info)=>{
   test.setTimeout(120000);
   const found=[],scan=scanner(page,info,found);
@@ -47,8 +78,9 @@ test('several files are placed on a map around the study area; those reaching it
   await expect(map.locator('image')).toHaveCount(5);
   await expect(map.locator('rect[stroke-width="3"]')).toHaveCount(2);
   await expect(map.locator('[data-scale-key]')).toHaveCount(1);
-  // Tiles take the whole window, and each file's box carries its name, or the part of it that is its own.
-  await expect(dialog).toHaveClass(/config-dialog-full/);
+  // Tiles take the whole window, the preview beside the settings, and each file's box carries its name, or the part of
+  // it that is its own. Measured: the class was there in 0.19.0 while an older rule held the dialog at 820 px.
+  await fillsTheWindowBeside(page,dialog);
   await expect(map.locator('[data-raster-tile-label]')).toHaveCount(5);
   const labelled=await map.locator('[data-raster-tile-label]').evaluateAll(ts=>ts.map(t=>[t.textContent,
     t.ownerSVGElement.querySelector(`[data-raster-tile-box="${t.dataset.rasterTileLabel}"] title`).textContent.replace(/, chosen$/,'')]));
