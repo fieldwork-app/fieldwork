@@ -85,7 +85,7 @@ test('a file downloaded from its publisher: named with the site, its files chose
   const manual={schema:'fieldwork/worked-example-manual/1',example:'urn:x',workflows:[{name:'Records',steps:[step]}]};
   assert.doesNotThrow(()=>validateManual(manual));
   const said=stepSentence(step,{},title,esc);
-  assert.match(said,/<code>145\.rlrdata<\/code>, <code>1708\.rlrdata<\/code> from <a href="https:\/\/psmsl\.org\/data\/obtaining\/rlr\.annual\.data\/"[^>]*>PSMSL<\/a>/);
+  assert.match(said,/<code>145\.rlrdata<\/code><\/a>, <a [^>]*><code>1708\.rlrdata<\/code><\/a> from <a href="https:\/\/psmsl\.org\/data\/obtaining\/rlr\.annual\.data\/"[^>]*>PSMSL<\/a>/);
   assert.match(said,/choose them together under/);
   assert.throws(()=>validateManual({...manual,workflows:[{name:'Records',steps:[{...step,download:{...step.download,from:'http://psmsl.org/'}}]}]}),/https address/);
 });
@@ -100,4 +100,38 @@ test('a connection to a second raster says to choose it under Add another raster
   const types={egm:'raster_input',geoid:'sample_raster'};
   assert.equal(stepSentence({connect:{from:'egm',to:'geoid',port:'raster_2'}},types,t=>({raster_input:'Raster input',sample_raster:'Sample a raster'})[t]??t,s=>s),
     'Select <strong>Sample a raster</strong>, and under <strong>Add another raster</strong> in the Inspector, choose <strong>Raster input</strong>: it is read beside the raster already held.');
+});
+
+/** THE STEPS THAT COMPLETE ONE STEP (the practitioner, 2026-12-12: *"we should have a walkthrough manual that tells the
+ *  user how to complete a workflow step with details"*): a run stopped at a step the learner must complete is walked
+ *  through with the manual's own steps for it. */
+test('the steps that complete a step: its note, its settings and its files, each file linked where it is published',async()=>{
+  const {stepsCompleting}=await import('../build/worked-example-manual.js');
+  const records=[
+    {note:'The gauges’ annual means, from PSMSL.'},
+    {add:'table_input',as:'records'},{select:'records'},
+    {fill:'table-label',label:'Label',value:'Annual means'},{click:'[data-label-form="table-label"] button',label:'Apply label'},
+    {click:'#configure-step',label:'Configure…',opens:'Tabular data'},
+    {file:'table-file',label:'CSV, Excel, Stata or PSMSL file',dialog:'Tabular data',
+      download:{site:'PSMSL',from:'https://psmsl.org/data/obtaining/rlr.annual.data/',names:['145.rlrdata','1708.rlrdata']}},
+    {choose:'table-value',label:'Value column',value:'msl_mm',dialog:'Tabular data'},
+    {click:'#table-save',label:'Apply',dialog:'Tabular data'},
+    {note:'The four years, each on its own.'},
+    {add:'select_rows',as:'y1993'},{select:'y1993'},{fill:'select-from',label:'From',value:'1993'}];
+  const m=validateManual({schema:MANUAL_SCHEMA,example:'urn:test',workflows:[
+    {name:'Records',steps:records},
+    {name:'Again',steps:[{add:'select_rows',as:'other'},{reuse:'table_input',from:'Records',as:'records'}]}]});
+  const nodes=[{id:'t1',type:'table_input'},{id:'s1',type:'select_rows'}];
+  const done=stepsCompleting(m,'Records',nodes,'t1');
+  assert.ok(done,'the step was not found in the manual');
+  assert.deepEqual(done.steps.map(s=>Object.keys(s)[0]),['note','click','file','choose','click'],
+    'the steps are its note and its own settings, without the adding, the selecting, the naming or the next step');
+  const said=done.steps.map(s=>stepSentence(s,done.types,title,esc)).join(' ');
+  for(const name of ['145.rlrdata','1708.rlrdata'])
+    assert.match(said,new RegExp(`href="https://psmsl.org/data/obtaining/rlr.annual.data/${name.replace('.','\\.')}"`),
+      `${name} is not linked where it is published`);
+  const reused=stepsCompleting(m,'Again',[{id:'s9',type:'select_rows'},{id:'t9',type:'table_input'}],'t9');
+  assert.deepEqual(reused?.steps.map(s=>Object.keys(s)[0]),['note','click','file','choose','click'],
+    'a reused step is completed as the workflow it came from sets it up');
+  assert.equal(stepsCompleting(m,'Records',nodes,'nowhere'),undefined);
 });

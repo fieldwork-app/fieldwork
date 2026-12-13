@@ -911,6 +911,39 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        the three geoid windows read by URL, and Surigao's ground). Not yet established why; the likely cause is the
        save drawing the Inspector again over a name typed but not yet applied. The example now names each raster
        before configuring it. A failing test first.
+    13. **The sea-level example's first contact** (the practitioner, 2026-12-12: *"The sea level rise worked example
+       worked seamlessly before, no stopped workflows. Something must have broken and regressed."*; *"We can fetch
+       the PSMSL rows instead of distributing a copy like what we do with other worked examples. I am more clueless
+       what to make of the sea level workflow widgets compared to the last time I opened it."*; *"No need to rewrite
+       GitHub history."*; *"A prototype like fieldwork needs to be convincing enough to get the buy in of people who
+       will use it. That first contact with the application needs to be very convincing and then repeatable."*).
+       **Found:** the re-export at eafb0b7 kept PSMSL's 556 rows (stripped by hand on 2026-12-11, not written down);
+       43ccba2 strips them by script. PSMSL's server sends no CORS header, so a page cannot fetch its files directly.
+       In a fresh browser, 0.227 with the example at 7fe8508 also says *"6 raster windows it uses are not on this
+       device yet"*: the rasters are in the repository's `data/` but not carried as windows (experiment 209). The
+       0.228 names are written in the table's column names (*"msl_1994 beside each gauge"*, *"Rows where year is
+       1993"*), not in what each step does for the question. Not the card: the practitioner, 2026-12-12, *"I can tell
+       which widget a step is even if the default label is changed because when I click on a node in a workflow the
+       palette highlight moves to its widget source."* Run in a fresh browser, 2026-12-12, both 0.227 (example at
+       7fe8508) and 0.228 (43ccba2) complete only the first of six workflows: the projections wait for Fetch the
+       table, and the rasters (0.227) or PSMSL's rows (0.228) are not on the device. On PSMSL: *"we should have a
+       walkthrough manual that tells the user how to complete a workflow step with details."* **Built:** a stop at a
+       step the example's manual sets up offers *Walk me through it*, the manual's steps for that step beside a live
+       canvas, each PSMSL file linked (tests/a-stopped-step-is-walked-through.browser.mjs, failed first). **Open:**
+       the projections' Fetch the table and the six rasters (to be carried as windows, experiment 209); the step names
+       in plain words.
+    14. **The DRC story map, complete and realistic** (the practitioner, 2026-12-12, on Explore: *"The Explore part
+       became a build playback when it was not supposed to be. It shows the playback within the workflow. I mentioned
+       earlier what the intent of the Explore part of the story map is and it should be done within story map as part
+       of the flow of the story map, not outside of it. I gave examples of getting pictures of the ferry port,
+       airport, screenshots, street network, etc. to augment that explore part of the story map, but nothing showed
+       up."*; *"OK to search Wikimedia Commons."*; *"For the Story Map, we have to create a realistic story map that
+       helps users create their own. We should also make the worked example story map look more complete than
+       incomplete. It gives an impression of lack of polish, more so as a worked example."*). **Found:** the Explore
+       notes drafted on 2026-12-12 were never put into the example. Wikimedia Commons, searched 2026-12-12 (nothing
+       downloaded): Arua's airstrip (CC BY-SA 4.0, Sandra Aceng, 2020) and Entebbe's terminal (CC BY 3.0, 2009) exist;
+       nothing of the Ntoroko landing or Nakasero Hospital; Kasenyi only as a naval base (CC BY-SA 2.0, MONUSCO,
+       2017); boats landing at Panyimur on Lake Albert (CC BY-SA 4.0, Jim Joel, 2018).
   - **0.229, agreed 2026-12-12.**
     1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
        we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to

@@ -83,7 +83,7 @@ import {evidenceInspector,openEvidenceEditor} from './evidence-ui.js';
 import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs,filesNotOnDevice} from './evidence-storage.js';
 import {exampleCarrying} from './example-windows.js';
 import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './example-catalog.js';
-import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,type WorkedExampleManual} from './worked-example-manual.js';
+import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,stepsCompleting,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
@@ -4503,7 +4503,12 @@ async function run(){if(busy)return;
     const stoppedNode=stoppedAt?workflow.nodes.find(n=>n.id===stoppedAt):undefined;
     const stoppedName=stoppedNode?((stoppedNode.params as {label?:string}).label||TYPES[stoppedNode.type].title):'';
     stoppedWhy=stoppedAt?{nodeId:stoppedAt,message:errorMessage(e)}:null;
-    toast(`${stoppedName?`“${stoppedName}” stopped the workflow`:'Workflow stopped'}: ${errorMessage(e)}`,{tone:'failure',...(asset?{action:{
+    // A STEP THE LEARNER MUST COMPLETE, walked through with the example's manual (2026-12-12).
+    const manual=!asset&&stoppedAt?exampleManual():undefined;
+    const completion=manual&&stoppedAt?stepsCompleting(manual,workflow.name,workflow.nodes,stoppedAt):undefined;
+    const walk=completion&&completion.steps.some(s=>!('note' in s))
+      ?{action:{label:'Walk me through it',run:()=>openStepWalkthrough(stoppedAt!,stoppedName,completion)}}:{};
+    toast(`${stoppedName?`“${stoppedName}” stopped the workflow`:'Workflow stopped'}: ${errorMessage(e)}`,{tone:'failure',...walk,...(asset?{action:{
       label:needed.remembered?`Allow reading ${asset.source.filename}`:`Choose ${asset.source.filename}\u2026`,
       run:()=>{void (async()=>{
         try{const {fileAgainByClick}=await import('./raster-workflow.js');
@@ -7225,6 +7230,25 @@ function renderManualPlayback():void{
   panel.querySelector<HTMLButtonElement>('#manual-playback-back')!.onclick=()=>go(index-1);
   panel.querySelector<HTMLButtonElement>('#manual-playback-next')!.onclick=()=>go(index+1);
   panel.querySelector<HTMLButtonElement>('#manual-playback-close')!.onclick=()=>{manualPlayback=null;renderManualPlayback();render();};
+}
+/** A STOPPED STEP, WALKED THROUGH (the practitioner, 2026-12-12: *"we should have a walkthrough manual that tells the user
+ *  how to complete a workflow step with details"*): the example manual's own steps for the step, beside a live canvas,
+ *  so each is done as it is read; the step is selected, and the last thing to do is run again. Not modal. */
+function openStepWalkthrough(nodeId:string,name:string,completion:import('./worked-example-manual.js').StepCompletion):void{
+  document.getElementById('step-walkthrough')?.remove();$('#toast').classList.remove('visible');
+  switchView('workflow');selected=nodeId;render();
+  const said=(step:import('./worked-example-manual.js').ManualStep)=>stepSentence(step,completion.types,t=>TYPES[t as NodeType]?.title??t,esc);
+  const notes=completion.steps.filter(s=>'note' in s),todo=completion.steps.filter(s=>!('note' in s));
+  const panel=document.createElement('section');panel.id='step-walkthrough';panel.className='manual-playback step-walkthrough';
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','step-walkthrough-title');
+  panel.innerHTML=`<div class="manual-head"><h2 id="step-walkthrough-title">Complete “${esc(name)}”</h2>`
+    +`<button class="button" id="step-walkthrough-close">Close</button></div>`
+    +notes.map(s=>`<p>${said(s)}</p>`).join('')
+    +`<ol class="step-walkthrough-steps">${todo.map(s=>`<li>${said(s)}</li>`).join('')}`
+    +`<li>Press <strong>Run workflow</strong>.</li></ol>`
+    +`<p class="muted">From the manual of this worked example. The step is selected; do each in turn.</p>`;
+  document.body.append(panel);
+  panel.querySelector<HTMLButtonElement>('#step-walkthrough-close')!.onclick=()=>panel.remove();
 }
 function renderManualView():void{
   const digest=exampleManualDigest(),manual=manualByDigest(digest),host=$('#manual-view');

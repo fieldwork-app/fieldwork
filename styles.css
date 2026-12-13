@@ -2120,3 +2120,7 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .qb-inline{font-size:15px}
 .qb-hand{border:1px solid var(--warning-wash-4);background:var(--warning-wash-3);color:var(--warning-5);border-radius:6px;padding:6px 10px;margin:6px 0}
 .qb-hand p{margin:0 0 6px}
+/* A stopped step, walked through: over the widget library, clear of the Inspector the learner works in. */
+.step-walkthrough{right:auto;left:24px;max-height:70vh;overflow:auto;font-size:16px;line-height:1.5}
+.step-walkthrough-steps{padding-left:1.4em}
+.step-walkthrough-steps li{margin:.35em 0}

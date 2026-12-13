@@ -58,6 +58,10 @@ shown in a local build is not a claim that it has been published.
   facility, the projections and each row selection say what they are, so a changed input can be traced to what it feeds.
   Its re-export had kept PSMSL's tide-gauge rows, which PSMSL's terms do not allow a copy of; the example now strips
   them with a script that fails if any is left.
+- **A stopped step is walked through.** Where a worked example's run stops at a step the learner completes, such as
+  the tide-gauge records each learner downloads from PSMSL, the message offers *Walk me through it*: the example
+  manual's own steps for that step, beside the canvas, each file linked where it is published, ending with Run
+  workflow. A manual's downloads now link each file, not only the publisher's list.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each

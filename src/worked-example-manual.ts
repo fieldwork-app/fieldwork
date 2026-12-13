@@ -111,7 +111,11 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('fill' in step)return sentence(`Set ${bold(step.label,esc)}${where(step.in)} to <code>${esc(step.value)}</code>`
     +`<button type="button" class="manual-copy" data-copy="${esc(step.value)}" aria-label="Copy ${esc(step.label)}">Copy</button>.`);
   if('file' in step&&'download' in step){const d=step.download,many=d.names.length>1;
-    return sentence(`Download ${d.names.map(n=>`<code>${esc(n)}</code>`).join(', ')} from <a href="${esc(d.from)}" target="_blank" rel="noopener">${esc(d.site)}</a>, `
+    // EACH FILE LINKED where it is published, where `from` is the folder that holds them: one click a file, not a
+    // search through the publisher's list (2026-12-12).
+    const named=(n:string)=>d.from.endsWith('/')
+      ?`<a href="${esc(d.from+n)}" target="_blank" rel="noopener"><code>${esc(n)}</code></a>`:`<code>${esc(n)}</code>`;
+    return sentence(`Download ${d.names.map(named).join(', ')} from <a href="${esc(d.from)}" target="_blank" rel="noopener">${esc(d.site)}</a>, `
       +`then choose ${many?'them together':'it'} under ${bold(step.label,esc)}.`);}
   if('file' in step)return sentence(`Download <code>${esc(step.path)}</code> from this example\u2019s repository, then choose it `
     +`under ${bold(step.label,esc)}.`);
@@ -186,6 +190,44 @@ export function placedByStep(steps:readonly ManualStep[],nodes:readonly {id:stri
     out.push([...placed]);
   }
   return out;
+}
+/** THE STEPS THAT COMPLETE ONE STEP, for a run that stopped where the learner must do something (the practitioner,
+ *  2026-12-12, on the sea-level example's PSMSL records: *"we should have a walkthrough manual that tells the user how
+ *  to complete a workflow step with details"*). The manual's own steps for that node, from the note before it is added
+ *  to the last step that sets it up, without the adding and selecting the opened example has already done. A node the
+ *  manual reuses from another workflow is completed as that workflow's manual sets it up. Undefined where the manual
+ *  does not place the node. */
+export interface StepCompletion {handle:string; workflow:string; steps:ManualStep[]; types:Record<string,string>}
+export function stepsCompleting(manual:WorkedExampleManual,workflowName:string,nodes:readonly {id:string;type:string}[],
+  nodeId:string):StepCompletion|undefined{
+  const flow=manual.workflows.find(w=>w.name===workflowName);if(!flow)return undefined;
+  const placed=placedByStep(flow.steps,nodes);
+  const at=flow.steps.findIndex((_,i)=>placed[i]!.includes(nodeId)&&!(placed[i-1]??[]).includes(nodeId));
+  const placing=flow.steps[at];
+  if(!placing||!('add' in placing||'reuse' in placing))return undefined;
+  if('reuse' in placing){
+    const from=manual.workflows.find(w=>w.name===placing.from);
+    const source=from?.steps.find(s=>'add' in s&&s.add===placing.reuse&&s.as===placing.as)
+      ??from?.steps.find(s=>'add' in s&&s.add===placing.reuse);
+    if(!from||!source||!('add' in source))return undefined;
+    return slice(from,from.steps.indexOf(source),source.as);
+  }
+  return slice(flow,at,placing.as);
+}
+function slice(flow:ManualWorkflow,at:number,handle:string):StepCompletion{
+  const steps:ManualStep[]=[],before=flow.steps[at-1];
+  if(before&&'note' in before)steps.push(before);
+  const after=flow.steps.slice(at+1);
+  for(const [i,step] of after.entries()){
+    if('add' in step||'reuse' in step||'connect' in step||'run' in step||'see' in step)break;
+    // A NOTE THAT INTRODUCES THE NEXT STEP belongs to that step.
+    if('note' in step&&after[i+1]&&('add' in after[i+1]!||'reuse' in after[i+1]!))break;
+    if('select' in step){if(step.select!==handle)break;continue;}
+    // NAMING THE STEP is done: an opened example holds it under its name.
+    if(('fill' in step&&/-label$/.test(step.fill))||('click' in step&&step.click.includes('data-label-form')))continue;
+    steps.push(step);
+  }
+  return {handle,workflow:flow.name,steps,types:handleTypes(flow.steps)};
 }
 /** The widget type each handle names, for wording a step. */
 export const handleTypes=(steps:readonly ManualStep[]):Record<string,string>=>
