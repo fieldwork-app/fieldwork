@@ -1008,8 +1008,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        km/h, and so on) and a drive time, and Fieldwork keeps only its length; keep the class and the time, and Measure
        distance adds the times along the route it measures. **Decided 2026-12-13** (the practitioner: *"road leg uses the time of the same route the kilometres come from
        (proposed) -- yes"*): the time of the route the kilometres come from (the fastest route later, as its own
-       choice). Proposed, not yet decided: Graphways' speeds shown and editable in
-       Configure… and named in the receipt, `maxspeed` read where tagged. A saved network has no classes, so each is read
+       choice). **Speeds, decided the same day** (*"Yes to editable speed as option but we put default first, max
+       speed if available and indicate so if used in default."*): the default comes first, Graphways' speed for the
+       road class, with a segment's `maxspeed` used where it is tagged and the result saying when it was; editing the
+       speeds in Configure… is an option beside the default; the speeds used are named in the receipt. A saved network has no classes, so each is read
        again from its extract, the example's among them (re-pinned). **Flight and boat, from stated assumptions:**
        Measure distance in a straight line takes a speed or a time for the leg and where it comes from; Arua to Entebbe
        by charter and Port de Kasenyi to Ntoroko by boat researched first (open sources, recorded with the figure each
