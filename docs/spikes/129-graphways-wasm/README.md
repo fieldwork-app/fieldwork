@@ -1,6 +1,6 @@
 # Spike · Graphways in WebAssembly
 
-_Created 2026-10-22 · Updated 2026-10-22_
+_Created 2026-10-22 · Updated 2026-12-13_
 
 Everything needed to reproduce the measurements in
 [experiment 129](../../experiments/129-graphways-and-the-pbf-question.md), kept because the work

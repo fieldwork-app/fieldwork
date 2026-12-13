@@ -1,0 +1,97 @@
+# 254 · The projection contract, made general
+
+_Created 2026-12-13 · Updated 2026-12-13_
+
+**Status:** asked 2026-12-13: what is settled, what was built against it, and what the practitioner's words of
+2026-12-12 and 2026-12-13 leave open. Nothing here is decided and nothing is built. Follows
+[115](115-decomposing-the-projection-extract.md) and [140](140-provenance-as-a-port.md).
+
+## The question
+
+Apply ruleset's **Published projection extract** (`urn:fieldwork:ruleset:extract-contract` 1.0.0) reads as AR6's,
+though it was made generic twice. What is it still missing?
+
+## Already settled
+
+This was settled before, and is not re-opened here:
+
+- **2026-10-15, in [115](115-decomposing-the-projection-extract.md)** (the practitioner: *"P1 in 115 is potentially a
+  ruleset. The ruleset widget establishes the contract. AND/OR The user must know what fields are required so must
+  feed a table that has the right shape and metadata to pass the rules. P2 — Provenance is something we can check if
+  uploaded or not and can be flagged as an alert, not a blocker. The user must know where the data came from and can
+  note that down in an Inspector field. P3 is an input widget knob (unique values required for column x)."*). P1: the
+  contract is the ruleset's own declaration, and *"a table that cannot satisfy the declaration does not reach the
+  rules"*; no new widget, and no power in the ruleset itself to stop a run. P2: provenance is an alert, not a blocker.
+  P3: unique values are a knob on the input.
+- **2026-10-25, in [todo-history](../todo-history.md)** (*"AR6 as a ruleset — and this was settled on 2026-10-15, not
+  today"*): a field mapping from the old widget's constants to the ruleset format, supporting P1. The practitioner:
+  *"I remember the AR6 ruleset work as it was a significant amount of time."*
+- **2026-10-26, in [140](140-provenance-as-a-port.md)**: a ruleset whose data carries obligatory citations requires
+  a provenance port, and *"if the user does not connect the required provenance port it results in error and no
+  output."* The same day, the obligation text was made editable (direction `fieldwork-bounds-what-it-controls`).
+
+## What was built against it, 2026-12-13
+
+From [`rulesets/extract-contract/1.0.0.json`](../../rulesets/extract-contract/1.0.0.json) and the code that reads it:
+
+| Part | What it holds | What the code does | Against what was settled |
+| --- | --- | --- | --- |
+| Rules | `value_mm` recorded → `Readable`, not → `Unreadable` | Run; an `extractRow` column | Nothing in Fieldwork or the example reads `extractRow` |
+| `tableContract` | the six key columns; units metre or millimetre; `family` ∈ {`with_vlm`, `without_vlm`} | [`tableContractFailures`](../../src/rulesets.ts) (`src/rulesets.ts`:264–292), on both of Apply ruleset's paths (`src/run-ruleset.ts`:85–90, :184–191): a failure stops the run | As P1: the table does not reach the rules. 115 had recommended flagging the family and the unit and refusing only missing keys, before the decision |
+| `declares` | version 20210809, baseline 1995–2014, basis kind, the mm-to-m note, the family values | Read by no run code | P2 asks for them to be checked and flagged as an alert; nothing checks them |
+| `basis.evidence` | three DOIs | Onto the receipt's ruleset citation, so the provenance record | Not onto a map's credits |
+| `obligation` | the citation terms, and *"The run stops with an error and produces no output"* | Shown in the Inspector | 140's provenance port is not built (140 reads `asked`), so the stop it describes does not happen |
+
+The check is general code and names no dataset. Every value it is given is AR6's.
+
+## What is new since
+
+- **2026-12-12**, the practitioner: *"We already revised this ruleset twice to make it generic and it still ends up
+  hard coded. This could mean our abstraction of the example scenario […] to a ruleset was not complete. The citation
+  conditon itself could have been just associated evidence. There could be a field, special note, that informs the
+  user of the citation conditions."*
+- **2026-12-13**, the practitioner: *"We need the AR6 ruleset also expressed in the SQL widget as a validation that
+  it's not a hardcoded ruleset."*
+
+## What that leaves open, for the practitioner
+
+1. **The citations.** 2026-12-12 says the citation condition could be associated evidence with a note. 140 says a
+   missing provenance connection is an error with no output. Does the note replace 140's port, or sit beside it?
+   Fieldwork already has a note that travels with a source: `InputProvenance`'s citation and licence attribution
+   (`src/input-provenance.ts`:32–80), which reach a map's credits (`src/map-communication.ts`:268–290).
+2. **Where the table's description lives.** Under P1 the ruleset declares the key columns, the unit and the family
+   values. Each also has a place on the table itself: key columns on Tabular data, a column's unit and codes in
+   **Describe columns…** (`src/column-metadata.ts`:25–34), and values outside the codes are already flagged
+   (`ValueNotCoded`, `src/column-profile.ts`:101–107). Is the abstraction 2026-12-12 calls incomplete that these were
+   put in the ruleset rather than on the table, with the ruleset then reading the table's description?
+3. **Whether a failure stops the run.** As built, a table outside the contract does not reach the rules, as P1 says.
+   *Diagnose, never refuse data* (2026-11-02) was said of uploads; whether it also covers a ruleset refusing a table
+   is not settled.
+4. **P2 is not built.** The declarations are not checked at all. That is a gap against a decision, not a question.
+
+## The SQL test, committed to before the result
+
+The practitioner's test: if the ruleset is general, it can be written in **Query tables with SQL** over the same
+table, and the two give the same result. Today the SQL Apply ruleset shows covers the rules and says of the contract
+*"that check is not SQL"* (`src/sql-equivalent.ts`). Committed to before it is run, on the sea-level example's
+projections table:
+
+- **The rules.** `CASE WHEN value_mm IS NOT NULL AND TRIM(value_mm) <> '' THEN 'Readable' ELSE 'Unreadable' END AS
+  extractRow` in Query tables gives the same `extractRow` on every row as Apply ruleset.
+- **The family values.** `SELECT DISTINCT family FROM projections WHERE family NOT IN ('with_vlm','without_vlm')` gives
+  no rows, and on a copy with a third family gives exactly the value the contract reports.
+- **The key columns.** `SELECT name FROM pragma_table_info('projections')` lists the six, and on a copy without
+  `quantile` the one missing is the one the contract names. If sql.js does not offer `pragma_table_info`, that is
+  recorded as found.
+- **The unit** is the table's stated unit, not a value in its rows, so SQL over the rows cannot see it. That is
+  recorded as the finding it is.
+
+A test holds each, seen failing first where it asserts what Fieldwork does not yet do. It passes if every part agrees
+or is recorded as not expressible, with the reason.
+
+## What this does not establish
+
+- That the AR6 values are right; both read the same file.
+- That the other bundled rulesets, `compare-level-to-elevation` and `seven-one-seven`, are general.
+- How rulesets are curated and read from a repository, item 4.
+- Whether P3, the unique-values knob, was built; not looked at here.

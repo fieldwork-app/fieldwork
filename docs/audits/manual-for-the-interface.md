@@ -1,6 +1,6 @@
 # The manual is for using the interface: what left the widget pages
 
-_Created 2026-12-05 · Updated 2026-12-05_
+_Created 2026-12-05 · Updated 2026-12-13_
 
 The practitioner, 2026-12-05: *"In general we should avoid commentaries that relate to our findings, those types of
 content are best written in audit, research, experiment notes not a manual. A manual is user facing has to be

@@ -1,6 +1,6 @@
 # Widget specifications
 
-_Created 2026-10-15 · Updated 2026-10-20_
+_Created 2026-10-15 · Updated 2026-12-13_
 
 What a widget assumes, what has been measured about it, what it works around and what changed
 when. For the people building Fieldwork and for the record of how it got here.
