@@ -90,10 +90,10 @@ shown in a local build is not a claim that it has been published.
   column brings each record of a wide table's own columns, never a mix of two. Apply ruleset writes a rule's named
   column when the reasoner runs it, and As SQL shows no query where SQLite would differ (a letter past A to Z, the
   measured column). A walkthrough takes every note and source before its step.
-- **Validation limits.** The local gate ran on Chromium on cb8cdfda: 951 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
+- **Validation limits.** The local gate ran on Chromium on 0d4f8fed: 952 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each
   facility's nearest site along the WGS84 geodesic, as Fieldwork does, and check 19 holds Snap to network 0.4.0, the
-  site kept where it is. Check 68 for Raster input's tiles is not yet merged, so Raster input has no parity entry. Check 42 on the registry's
+  site kept where it is. Check 68 for Raster input's tiles is merged; its fixture, rebuilt on the review's fixes, is in lab PR #21, so Raster input has no parity entry yet. Check 42 on the registry's
   hospitals agrees (6 of 75 Reach on both sides) and is not yet merged either; the pin follows.
 
 ## 0.227.0
