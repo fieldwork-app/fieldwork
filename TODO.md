@@ -1006,8 +1006,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        0.229"*). **Road legs, from the network:** the street engine (Graphways bf2184f) already gives each driving
        segment a speed by road class (trunk 90, primary 65, secondary 55, tertiary and unclassified 45, residential 30
        km/h, and so on) and a drive time, and Fieldwork keeps only its length; keep the class and the time, and Measure
-       distance adds the times along the route it measures. Proposed, not yet decided: the time of the route the
-       kilometres come from (the fastest route later, as its own choice); Graphways' speeds shown and editable in
+       distance adds the times along the route it measures. **Decided 2026-12-13** (the practitioner: *"road leg uses the time of the same route the kilometres come from
+       (proposed) -- yes"*): the time of the route the kilometres come from (the fastest route later, as its own
+       choice). Proposed, not yet decided: Graphways' speeds shown and editable in
        Configure… and named in the receipt, `maxspeed` read where tagged. A saved network has no classes, so each is read
        again from its extract, the example's among them (re-pinned). **Flight and boat, from stated assumptions:**
        Measure distance in a straight line takes a speed or a time for the leg and where it comes from; Arua to Entebbe
