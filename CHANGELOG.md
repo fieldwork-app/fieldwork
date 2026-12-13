@@ -16,6 +16,8 @@ shown in a local build is not a claim that it has been published.
   long one.
 - **A long line's buffer is true all along.** A line or area more than 100 km from its middle is widened in pieces of
   200 km. Cape Town to Cairo at 50 km was 47.4 km wide in places; it is now within 0.01% (Geometry buffer 0.8.3).
+  A buffer that holds a pole is one area, cut at the seam and closed along the pole: 5,000 km of a line at 60° N came
+  back in 146 pieces. One of half a meridian (20,004 km) or more is the whole Earth.
 - **A Map with many polygon layers runs in a tenth of the time** (192 layers, 5.4 s to 0.6 s), lists every
   georeferenced ground sheet in Manage layers, and says when a small layer is smaller than the marks over it (Map
   0.63.2).
@@ -83,6 +85,11 @@ shown in a local build is not a claim that it has been published.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Every worked example runs in a fresh browser.** Each was opened in a clean browser and every workflow run: 137 of 138
   ran. South London's Map 2 workflow waits for the learner to georeference the map, as intended.
+- **Fixed after Gemini's review of PR #45.** Raster input stops on tiles round the study area with none on it, says how
+  many cells of the window no chosen file holds, and reads a window's edge on a cell's edge as that edge. Relate a
+  column brings each record of a wide table's own columns, never a mix of two. Apply ruleset writes a rule's named
+  column when the reasoner runs it, and As SQL shows no query where SQLite would differ (a letter past A to Z, the
+  measured column). A walkthrough takes every note and source before its step.
 - **Validation limits.** The local gate ran on Chromium on cb8cdfda: 951 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each
   facility's nearest site along the WGS84 geodesic, as Fieldwork does, and check 19 holds Snap to network 0.4.0, the

@@ -159,6 +159,13 @@ The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila)
 
 ## History
 
+### 2026-12-13 · Gaps between tiles, and the window's edges
+
+**Fixed:** files placed round the study area, with none of them on it, stop the step as files that do not reach it do.
+They gave a window with no values. Where part of the window lies in none of the chosen files, the step says how many
+cells that is. **Fixed:** an edge of the window that falls on a cell's edge is read as that edge, so one-arcsecond tiles
+no longer take a column outside the area. One file read on its own is windowed the same way.
+
 ### 2026-12-12 · Tiles from this computer, chosen on a map (0.19.0)
 
 **Added:** several GeoTIFF files, or a folder of them, read as tiles. Each file is placed by its header; those reaching

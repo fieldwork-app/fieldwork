@@ -44,6 +44,13 @@ No worked example uses it today.
 
 ## History
 
+### 2026-12-13 · Past a pole, and round the Earth
+
+**Fixed:** a buffer that holds a pole comes back as one area, cut at 180° from the shape's middle and closed along the
+pole. 5,000 km of a line at 60° N came back in 146 pieces. A buffer reaching round to the far side of the Earth leaves
+the cap round the antipode out, and one of half a meridian (20,004 km) or more is the whole Earth. Every point is
+within that distance of every other.
+
 ### 2026-12-12 · Any radius, and true along a long line (0.8.3)
 
 **Changed:** the radius has no ceiling. It was 50,000 metres.

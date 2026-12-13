@@ -10,7 +10,7 @@
  *  Nothing is resampled. Files whose cells differ in size, or that lie on grids offset by part of a cell, stop with
  *  both named: joining them would need resampling, which is not built. */
 import type {Boundary} from './types.js';
-import type {RasterMetadata,RasterValues} from './raster.js';
+import {cellFloor,cellCeil,type RasterMetadata,type RasterValues} from './raster.js';
 import {geometryBounds} from './study-area.js';
 import {MAX_RASTER_CELLS} from './raster-limits.js';
 
@@ -65,8 +65,8 @@ export function planTiles(tiles:readonly TileFile[],boundary:Boundary,padding=0)
   // THE WINDOW over the area, on that grid and within it, as rasterWindow places one in a single file.
   const [w,s,e,n]=geometryBounds(boundary),px=padding*rx,py=padding*-ry;
   if(!reachesArea(source,boundary,padding))throw new Error('None of the chosen files reaches the study area: check that they cover it.');
-  const window:[number,number,number,number]=[Math.max(0,Math.floor((w-px-west)/rx)),Math.max(0,Math.floor((n+py-north)/ry)),
-    Math.min(width,Math.ceil((e+px-west)/rx)),Math.min(height,Math.ceil((s-py-north)/ry))];
+  const window:[number,number,number,number]=[Math.max(0,cellFloor((w-px-west)/rx)),Math.max(0,cellFloor((n+py-north)/ry)),
+    Math.min(width,cellCeil((e+px-west)/rx)),Math.min(height,cellCeil((s-py-north)/ry))];
   const ww=window[2]-window[0],wh=window[3]-window[1];
   if(ww<1||wh<1)throw new Error('The study area does not cover any cell of the chosen files.');
   // THE CELL LIMIT A KEPT RASTER ALREADY HAS (widgets/caps.json), as for catalog files: not a new one.
@@ -78,10 +78,33 @@ export function planTiles(tiles:readonly TileFile[],boundary:Boundary,padding=0)
     const a0=Math.max(window[0],dc),a1=Math.min(window[2],dc+t.metadata.width),b0=Math.max(window[1],dr),b1=Math.min(window[3],dr+t.metadata.height);
     if(a0<a1&&b0<b1)parts.push({tile,window:[a0-dc,b0-dr,a1-dc,b1-dr],at:[a0-window[0],b0-window[1]]});
   });
+  // FILES ROUND THE AREA, NONE ON IT (Gemini's review of PR #45, 2026-12-13): their rectangle reached the area and no file
+  // did, so the window was all no value, from no file.
+  if(!parts.length)throw new Error('None of the chosen files reaches the study area: check that they cover it.');
   const origin:[number,number]=[west+window[0]*rx,north+window[1]*ry];
   const metadata:RasterMetadata={...source,width:ww,height:wh,origin,bounds:[origin[0],origin[1]+wh*ry,origin[0]+ww*rx,origin[1]]};
   return {metadata,source,window,parts};
 }
+
+/** THE WINDOW'S CELLS NO CHOSEN FILE HOLDS (Gemini's review of PR #45): a file missing between others, or one left out,
+ *  inside the files' rectangle, where the study area's reach past the rectangle (`rasterOverhang`) cannot see it. */
+export function uncoveredCells(plan:TilePlan):number{
+  // Counted in bands of rows the same files cross, from the parts' edges: a cell at a time was a byte for each of up to
+  // 166 million cells.
+  const {width,height}=plan.metadata,boxes=plan.parts.map(({window:[c0,r0,c1,r1],at:[x,y]})=>[x,y,x+c1-c0,y+r1-r0] as const);
+  const rows=[...new Set([0,height,...boxes.flatMap(b=>[b[1],b[3]])])].sort((a,b)=>a-b);
+  let held=0;
+  for(let i=0;i+1<rows.length;i++){
+    const spans=boxes.filter(b=>b[1]<=rows[i]!&&b[3]>=rows[i+1]!).map(b=>[b[0],b[2]] as const).sort((a,b)=>a[0]-b[0]);
+    let across=0,end=-Infinity;
+    for(const [a,b] of spans){if(b<=end)continue;across+=b-Math.max(a,end);end=b;}
+    held+=across*(rows[i+1]!-rows[i]!);
+  }
+  return width*height-held;
+}
+export const uncoveredSentence=(plan:TilePlan):string=>{const none=uncoveredCells(plan);
+  return none?`${none.toLocaleString('en')} cell${none===1?'':'s'} of the window lie${none===1?'s':''} in none of the chosen files, so `
+    +`${none===1?'it has no value':'they have no values'}.`:'';};
 
 export interface TileCounts {files:number; filesRead:number; cells:number; noData:number;
   /** Cells two files both gave a value, and of those, cells where the values differ: the later file's is kept. */

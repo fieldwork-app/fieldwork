@@ -16,7 +16,7 @@ import jsts from '@turf/jsts';
 import {kernelHere} from './kernel-handle.js';
 import {destination} from './earth.js';
 import type {Position} from './types.js';
-import {unionPolygons,differencePolygons,type PolygonRings} from './polygon-union.js';
+import {unionPolygons,differencePolygons,intersectPolygons,type PolygonRings} from './polygon-union.js';
 
 type Geometry={type:string;coordinates:unknown};
 const {BufferOp,GeoJSONReader,GeoJSONWriter}=jsts as unknown as {BufferOp:{bufferOp(g:unknown,d:number,steps:number):unknown};
@@ -51,14 +51,70 @@ function middleLongitude(longitudes:number[]):number{
   return mid>180?mid-360:mid;
 }
 
-/** One projection about `about`: the shape widened there by JSTS and brought back, longitudes continuous about `keep`. */
+/** HALF A MERIDIAN, the geodesic distance from any point to its antipode on WGS84 (the meridian is a shortest path between
+ *  antipodes on an oblate ellipsoid): a buffer this wide or wider holds the whole Earth. A property of the Earth, not a
+ *  ceiling on the distance. */
+export const HALF_MERIDIAN_M=20_003_931.4586;
+/** The 360° of longitude about `keep`, pole to pole: the whole Earth as one polygon. */
+const strip=(keep:number):PolygonRings=>[[[keep-180,-90],[keep+180,-90],[keep+180,90],[keep-180,90],[keep-180,-90]]];
+const signedArea=(ring:readonly Position[])=>{let a=0;for(let i=0;i+1<ring.length;i++)a+=ring[i]![0]!*ring[i+1]![1]!-ring[i+1]![0]!*ring[i]![1]!;return a/2;};
+
+/** A RING OF THE PROJECTED BUFFER ON THE GLOBE, as the side of it the buffer is on, within the 360° about `keep` (Gemini's
+ *  review of PR #45, 2026-12-13). Brought back a vertex at a time, a ring that goes round a pole, or round the far side of
+ *  the Earth, jumped 360° wherever it crossed the seam at keep ± 180°. Here the ring is followed without jumping: if it
+ *  goes once round, it holds a pole, and is closed along it; it is then laid over the 360° in its three places. The
+ *  projection and longitude and latitude both keep east to the right of north, so the buffer is on the same hand of the
+ *  ring on the globe as in the plane: on the left of an outer ring turning anticlockwise, of a hole turning clockwise.
+ *  Undefined where the ring needs none of this, as nearly every ring does. */
+function ringOnGlobe(planar:readonly Position[],globe:readonly Position[],keep:number,hole:boolean):PolygonRings[]|undefined{
+  const followed:Position[]=[];
+  for(const [i,p] of globe.entries()){
+    const before=followed[i-1];
+    followed.push(before?[before[0]!+(((p[0]!-before[0]!)+540)%360-180),p[1]!]:[keep+(((p[0]!-keep)+540)%360-180),p[1]!]);
+  }
+  const round=followed.at(-1)![0]!-followed[0]![0]!,lons=followed.map(p=>p[0]!);
+  const crosses=Math.min(...lons)<keep-180||Math.max(...lons)>keep+180;
+  const onLeft=(signedArea(planar)>0)!==hole,goesRound=Math.abs(round)>=180;
+  if(!goesRound&&!crosses&&((signedArea(followed)>0)===onLeft)!==hole)return undefined;
+  let ring=followed.slice(0,-1);
+  // Eastward round the ring with the buffer on its left is round the North Pole.
+  if(goesRound)ring=[...ring,followed.at(-1)!,[followed.at(-1)![0]!,(round>0)===onLeft?90:-90],[followed[0]![0]!,(round>0)===onLeft?90:-90]];
+  ring.push(ring[0]!);
+  const inside=goesRound||(signedArea(ring)>0)===onLeft;
+  const held=intersectPolygons(unionPolygons([-360,0,360].map(k=>[ring.map(p=>[p[0]!+k,p[1]!] as Position)])),[strip(keep)]);
+  return inside?held:differencePolygons([strip(keep)],held);
+}
+
+/** One projection about `about`: the shape widened there by JSTS and brought back, longitudes within 360° about `keep`. */
 function bufferAbout(geometry:Geometry,about:Readonly<Position>,keep:number,metres:number,steps:number):Geometry|undefined{
   const projection=azimuthalEquidistant(about);
   const projected={type:geometry.type,coordinates:mapCoords(geometry.coordinates,p=>projection.forward(p))};
-  const written=new GeoJSONWriter().write(BufferOp.bufferOp(new GeoJSONReader().read(projected),metres,steps));
+  let written=new GeoJSONWriter().write(BufferOp.bufferOp(new GeoJSONReader().read(projected),metres,steps));
   if(!written||!holdsPosition(written.coordinates))return undefined;
+  // PAST THE ANTIPODE THE PLANE MEANS NOTHING: the projection reaches every point within half a meridian, so what the
+  // plane holds beyond it is cut off at it.
+  let far=0;mapCoords(written.coordinates,p=>{far=Math.max(far,Math.hypot(p[0]!,p[1]!));return p;});
+  if(far>=HALF_MERIDIAN_M-1){
+    const edge=HALF_MERIDIAN_M-1,disc:PolygonRings=[Array.from({length:1441},(_,i)=>[edge*Math.sin(-i*Math.PI/720),edge*Math.cos(i*Math.PI/720)] as Position)];
+    const held=intersectPolygons(asPolygons(written),[disc]);
+    if(!held.length)return undefined;
+    written={type:'MultiPolygon',coordinates:held};
+  }
   const near=(lon:number)=>keep+(((lon-keep)+540)%360-180);
-  return {type:written.type,coordinates:mapCoords(written.coordinates,p=>{const [x,y]=projection.inverse(p);return [near(x!),y!];})};
+  const back=(ring:Position[])=>ring.map(p=>{const [x,y]=projection.inverse(p);return [x!,y!] as Position;});
+  const out:PolygonRings[]=[];
+  for(const polygon of asPolygons(written)){
+    const globe=polygon.map(back),sides=polygon.map((ring,i)=>ringOnGlobe(ring,globe[i]!,keep,i>0));
+    const plain=globe.map(ring=>ring.map(p=>[near(p[0]!),p[1]!] as Position));
+    if(sides.every(x=>x===undefined)){out.push(plain);continue;}
+    // The polygon is where every ring has it: within the outer ring, outside each hole.
+    const side=(i:number):PolygonRings[]=>sides[i]??(i?differencePolygons([strip(keep)],[[plain[i]!]]):[[plain[0]!]]);
+    let region=side(0);
+    for(let i=1;i<polygon.length;i++)region=intersectPolygons(region,side(i));
+    out.push(...region);
+  }
+  if(!out.length)return undefined;
+  return out.length===1?{type:'Polygon',coordinates:out[0]}:{type:'MultiPolygon',coordinates:out};
 }
 
 /** A LONG SHAPE IN PIECES (earth-10, 0.228, 2026-12-12): one projection keeps distances true only from its centre, so
@@ -97,11 +153,14 @@ const asPolygons=(g:Geometry|undefined):PolygonRings[]=>!g?[]:g.type==='Polygon'
  *  jumping to the other side. */
 export function bufferGeometry(geometry:Geometry,metres:number,steps=8):Geometry|undefined{
   if(!holdsPosition(geometry.coordinates))return undefined;
+  // HALF A MERIDIAN OR MORE holds every point of the Earth, and narrowing by as much leaves nothing.
+  if(metres<=-HALF_MERIDIAN_M)return undefined;
   // THE CENTRE: the middle of the narrowest box holding the shape, as Turf took the middle of its box (@turf/center),
   // across 180° the short way.
   const longitudes:number[]=[];let so=Infinity,n=-Infinity;
   mapCoords(geometry.coordinates,p=>{if(Number.isFinite(p[0])&&Number.isFinite(p[1])){longitudes.push(p[0]!);if(p[1]!<so)so=p[1]!;if(p[1]!>n)n=p[1]!;}return p;});
   const about:Position=[middleLongitude(longitudes),(so+n)/2];
+  if(metres>=HALF_MERIDIAN_M)return {type:'Polygon',coordinates:strip(about[0]!)};
   const near=(lon:number)=>about[0]!+(((lon-about[0]!)+540)%360-180);
   const areal=geometry.type==='Polygon'||geometry.type==='MultiPolygon';
   let reach=0;

@@ -289,8 +289,10 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     if(f.kind==='number'){
       if(!(f.attribute in numericKeys))return {known:'0',value:'NULL',kind:f.kind};
       // A NUMBER KEPT AS TEXT, in a column declared numeric: read where it is a plain number.
-      if(file.rows.some(row=>{const v=String(row[f.attribute]??'');return v.trim()!==''&&!plain(v);}))
-        throw new Error(`${f.attribute} holds a number written with its unit`);
+      // SAID AS IT IS (Gemini's review of PR #45, finding 8): "unknown" is not a number written with its unit.
+      const odd=file.rows.map(row=>String(row[f.attribute]??'')).find(v=>v.trim()!==''&&!plain(v));
+      if(odd!==undefined)throw new Error(/^\s*[-+]?(\d+\.?\d*|\.\d+)/.test(odd)?`${f.attribute} holds a number written with its unit, "${odd}"`
+        :`${f.attribute} holds "${odd}", which is not a number`);
       return {known:`TRIM(${c}) <> ''`,value:`CAST(${c} AS REAL)`,kind:f.kind};
     }
     return {known:`${c} <> ''`,value:c,kind:f.kind};
@@ -312,6 +314,11 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     if(c.comparator==='startsWith'||c.comparator==='notStartsWith')throw new Error('a rule looks for a word at the start of an item');
     if(c.comparator==='contains'||c.comparator==='notContains'){
       if(f.kind!=='term')throw new Error('a rule looks for words in a number');
+      // SQLITE'S LOWER CHANGES A TO Z ONLY (Gemini's review of PR #45, 2026-12-13): "Ébola suspect" holds "ébola" to the
+      // step, which lowers every letter, and not to the query, as relateTableSql already says for a key.
+      const attribute=r.fields.find(x=>x.predicate===c.field)!.attribute;
+      const unlike=file.rows.map(row=>String(row[attribute]??'')).find(v=>v.replace(/[A-Z]/g,ch=>ch.toLowerCase())!==v.toLowerCase());
+      if(unlike!==undefined)throw new Error(`${attribute} holds "${unlike}", which SQLite's LOWER does not lower as the step does (it changes A to Z only)`);
       const any=words(c.value).map(w=>`instr(lower(${f.value}), ${literal(w)}) > 0`);
       const found=any.length?`(${any.join(' OR ')})`:'0';
       return `(${f.known} AND ${c.comparator==='contains'?found:`NOT ${found}`})`;
@@ -348,10 +355,15 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     const byColumn=new Map<string,{rule:number;then:RulesSql['rules'][number]['then'][number]}[]>();
     r.rules.forEach((rule,i)=>{for(const t of rule.then){
       if(t.datetime||t.datePart)throw new Error('a rule writes a date');
-      const c=columnOf(t);if(!byColumn.has(c)){byColumn.set(c,[]);order.push(c);}byColumn.get(c)!.push({rule:i,then:t});}});
+      const c=columnOf(t);
+      // THE COLUMN THE TABLE MEASURES (Gemini's review of PR #45): the step keeps its number and writes the conclusion as a
+      // key of the same name, two columns one query cannot name apart.
+      if(c===table.valueField)throw new Error(`a rule concludes ${c}, the column the table measures`);
+      if(!byColumn.has(c)){byColumn.set(c,[]);order.push(c);}byColumn.get(c)!.push({rule:i,then:t});}});
     const conditions=r.rules.map(when);
     const otherwiseOf=new Map((r.otherwise??[]).map(o=>[r.rules.flatMap(x=>x.then).find(t=>t.predicate===o.predicate&&t.column?.trim())?.column?.trim()??local(o.predicate),o]));
-    for(const c of otherwiseOf.keys())if(!byColumn.has(c)){byColumn.set(c,[]);order.push(c);}
+    for(const c of otherwiseOf.keys()){if(c===table.valueField)throw new Error(`a rule concludes ${c}, the column the table measures`);
+      if(!byColumn.has(c)){byColumn.set(c,[]);order.push(c);}}
     const shown=(v:string)=>local(v).replace(/_/g,' ');
     const expression=(column:string)=>{
       const list=byColumn.get(column)!,kept=file.columns.includes(column)?ident(column):"''";

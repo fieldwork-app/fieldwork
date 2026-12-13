@@ -236,6 +236,12 @@ brings the ground reading, the second table's value, across.
 
 ## History
 
+### 2026-12-13 · Each record's own columns
+
+**Fixed:** a second table read wide that holds a subject twice brings each record's columns together. Two records for
+district A, cases 10 with population 100 and cases 20 with population 200, came back as four rows, two of them
+mixes the file never held.
+
 ### 2026-12-12 · And also bring takes a wide table's columns (0.20.1)
 
 **Fixed:** a second table read wide offered its columns to **Bring across** and none to **And also bring**, so a second

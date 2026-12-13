@@ -411,6 +411,13 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-13 · A rule's column, and SQL said as it is
+
+**Fixed:** a rule that names its own column writes that column however its rules run. Run by the reasoner, it wrote the
+column under the rule's term instead. **Fixed:** As SQL says no query is shown where a rule looks for a word in text
+holding a letter past A to Z, such as "Ébola" (SQLite's LOWER changes only A to Z), or where a rule concludes the
+column the table measures. A value such as "unknown" in a column of numbers is said as not a number.
+
 ### 2026-12-12 · What the rules do, and As SQL (0.23.0)
 
 **Added:** a description of what the rules do, written in the rules dialog, kept in their JSON and shown in the

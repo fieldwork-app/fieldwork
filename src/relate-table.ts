@@ -38,7 +38,7 @@ import {linkNames,linkKey,LINK_WORDS,type LinkMatch,type SpellingSettings} from 
 // READER arrived first -- the notes surface, which has to group the two kinds together -- and
 // that is the same reason. This file still machines them; it no longer owns the type.
 import type {MachinedNote} from './notes.js';
-import type {DataTable} from './data-table.js';
+import {wideRecords,type DataTable} from './data-table.js';
 
 export interface RelateRequest {
   /** The key column both tables carry. Key cells are trimmed at import (`data-table.ts`); how
@@ -339,23 +339,19 @@ function asBrought(right:DataTable,request:RelateRequest):DataTable{
   const missing=[...(bringWide?[bring]:[]),...alsoWide].find(c=>!columns.includes(c));
   if(missing!==undefined)
     throw new Error(`The second table has no "${missing}" column. Its columns are ${[...keys,...columns].join(', ')}.`);
-  const subject=(key:Record<string,string>)=>keys.map(k=>key[k]??'').join('\u001f');
-  // Every distinct value a subject has under each column: two make two rows, which the run then refuses as ambiguous
-  // or keeps under one row per match, as it does a key column's.
-  const cells=new Map(alsoWide.map(c=>[c,new Map<string,string[]>()]));
-  for(const row of right.rows){
-    const held=cells.get(String(row.key[made]??''));if(!held)continue;
-    const s=subject(row.key),value=row.value===null?'':String(row.value),list=held.get(s)??held.set(s,[]).get(s)!;
-    if(!list.includes(value))list.push(value);
-  }
-  const seen=new Set<string>();
-  const kept=right.rows.filter(r=>{
-    if(bringWide)return String(r.key[made]??'')===bring;
-    const s=subject(r.key);if(seen.has(s))return false;seen.add(s);return true;});
-  const rows=kept.flatMap(r=>{
+  // EACH RECORD'S OWN COLUMNS (Gemini's review of PR #45, 2026-12-13): the file's records put back together by
+  // `wideRecords`, as the rules and the SQL read them, so a subject held twice is two records, each with its own values.
+  // Every value a subject had under each column was crossed with every other, which made rows the file never held.
+  const whole=wideRecords(right)!,recordOf=new Map<number,number>();
+  whole.records.forEach((record,at)=>record.rows.forEach(i=>recordOf.set(i,at)));
+  const under=whole.records.map(record=>new Map(record.rows.map(i=>{const row=right.rows[i]!;
+    return [String(row.key[made]??''),row.value===null||row.value===undefined?'':String(row.value)] as const;})));
+  const kept=bringWide?right.rows.flatMap((r,i)=>String(r.key[made]??'')===bring?[{r,at:recordOf.get(i)!}]:[])
+    :whole.records.map((record,at)=>({r:right.rows[record.rows[0]!]!,at}));
+  const rows=kept.map(({r,at})=>{
     const key=Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made));
-    return alsoWide.reduce<Record<string,string>[]>((so,c)=>so.flatMap(k=>(cells.get(c)!.get(subject(r.key))??['']).map(v=>({...k,[c]:v}))),[key])
-      .map(k=>({...r,key:k}));
+    for(const c of alsoWide)key[c]=under[at]!.get(c)??'';
+    return {...r,key};
   });
   const {wide:_wide,...rest}=right;
   const numeric=alsoWide.length?{numericKeys:{...right.numericKeys,...Object.fromEntries(alsoWide.map(c=>[c,right.unit??'']))}}:{};

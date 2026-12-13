@@ -45,3 +45,20 @@ test('a wide column brought beside a key column of the second table',()=>{
 test('a wide column the file does not have is refused from And also bring, naming the ones it has',()=>{
   assert.throws(()=>relateTable(cases,census,{on:'county',bring:'total',alsoBring:['elderly']}),/no "elderly" column\. Its columns are county, total, male, female/);
 });
+/** GEMINI'S REVIEW OF PR #45 (2026-12-13), finding 3: a wide file holding a subject twice is two records, each with its
+ *  own columns. Every value a subject had under each column was crossed with every other, so (10, 100) and (20, 200)
+ *  came back as four rows, two of them never in the file. */
+test('a subject the wide file holds twice brings each record\'s own columns together, never a mix of the two',()=>{
+  const twice={kind:'data-table',keys:['district','measure'],valueField:'value',missingValueCount:0,
+    rows:[...melted('A',{cases:10,pop:100}),...melted('A',{cases:20,pop:200})].map(r=>({...r,key:{district:r.key.county,measure:r.key.measure}})),
+    wide:{measureKey:'measure',subjectKeys:['district']}};
+  twice.rowCount=twice.rows.length;
+  const left={kind:'data-table',keys:['district'],valueField:'n',missingValueCount:0,rowCount:1,rows:[{key:{district:'A'},value:1}]};
+  const pairs=table=>table.rows.map(r=>[String(r.key.cases),String(r.key.pop)]).sort();
+  const brought=relateTable(left,twice,{on:'district',bring:'cases',alsoBring:['pop'],several:'each'}).table;
+  assert.deepEqual(pairs(brought),[['10','100'],['20','200']]);
+  // Brought beside a key column of the second table, the same two records.
+  const named={...twice,keys:['district','region','measure'],rows:twice.rows.map(r=>({...r,key:{...r.key,region:'North'}}))};
+  const beside=relateTable(left,named,{on:'district',bring:'region',alsoBring:['cases','pop'],several:'each'}).table;
+  assert.deepEqual(pairs(beside),[['10','100'],['20','200']]);
+});

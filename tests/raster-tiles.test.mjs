@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {writeArrayBuffer} from 'geotiff';
 import {inspectRaster,readRasterWindow} from '../build/raster.js';
-import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels} from '../build/raster-tiles.js';
+import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,uncoveredCells,uncoveredSentence} from '../build/raster-tiles.js';
 globalThis.FileReader??=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onload({target:this});},error=>{this.error=error;this.onerror(error);});}};
 
 /** TILES LAID SIDE BY SIDE (Raster input 0.19.0, 2026-12-12). Four tiles of one degree, 4 by 4 cells each, named as
@@ -80,4 +80,23 @@ test('a file is labelled on the map by its name, its own part of the name, or it
   assert.deepEqual(tileMapLabels(names.slice(0,2),[{w:120,h:120},{w:120,h:120}]).labels,['N14E120','N14E121']);
   // One file: nothing is shared, so a name too long is numbered.
   assert.deepEqual(tileMapLabels(['DeltaDTM_v1_1_N14E120.tif'],[{w:60,h:60}]),{labels:['1'],prefix:'',suffix:'',numbered:true});
+});
+
+/** GEMINI'S REVIEW OF PR #45 (2026-12-13), findings 2, 5 and 7. */
+const arcsecond=(west,north)=>({name:`N${north-1}E${west}.tif`,metadata:{origin:[west,north],resolution:[1/3600,-1/3600],width:3600,height:3600,
+  bounds:[west,north-1,west+1,north],blockWidth:256,blockHeight:256,bytesPerPixel:4,sampleFormat:3,bits:32,noData:-9999,gdal:null,band:null,geoKeys:{}}});
+test('two files with the study area in the gap between them stop, as files that do not reach it stop',()=>{
+  assert.throws(()=>planTiles([arcsecond(120,15),arcsecond(122,15)],box(121.2,14.2,121.8,14.8)),/None of the chosen files reaches the study area/);
+});
+test('the window over one-arcsecond tiles is the cells the area covers, the rounding of a degree in floating point aside',()=>{
+  // (120.3 − 120) × 3600 is 1079.9999999999898 in floating point: the window took column 1079, outside the area, as
+  // rasterio's window rounded by the lab (check 68) does not.
+  const plan=planTiles([arcsecond(120,15),arcsecond(121,15)],box(120.3,14.3,121.7,14.7));
+  assert.deepEqual(plan.window,[1080,1080,6120,2520]);
+});
+test('a window part of which lies in none of the chosen files says how many cells have no file',()=>{
+  const plan=planTiles([arcsecond(120,15),arcsecond(122,15)],box(120.9,14.5,122.1,14.6));
+  assert.equal(uncoveredCells(plan),3600*360,'the degree between the two files, 360 rows of it');
+  assert.match(uncoveredSentence(plan),/^1,296,000 cells of the window lie in none of the chosen files, so they have no values\.$/);
+  assert.equal(uncoveredCells(planTiles([arcsecond(120,15),arcsecond(121,15)],box(120.9,14.5,121.1,14.6))),0);
 });

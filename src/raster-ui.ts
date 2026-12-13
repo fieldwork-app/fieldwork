@@ -19,7 +19,7 @@ import {isNetcdf,inspectNetcdf,readNetcdfWindow,type NetcdfGrid} from './netcdf-
 import {storePDFs} from './evidence-storage.js';
 import {openConfigDialog} from './config-dialog.js';
 import {exampleCarrying} from './example-windows.js';
-import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,type TilePlan} from './raster-tiles.js';
+import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,uncoveredSentence,type TilePlan} from './raster-tiles.js';
 import {pooledBreaks,type PanelScale} from './raster-panels.js';
 import {rasterValues,type RasterValues} from './raster.js';
 
@@ -176,7 +176,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
         +(existing&&kept?.onDevice&&!picked()?'<div class="inspector-actions"><button type="button" id="download-node-raster" class="button">Download GeoTIFF</button></div>'
           +'<p class="description">The kept window at native resolution, with its georeferencing and source metadata.</p>':'');
       const problem=failure||windowFailure;
-      const overhang=plan&&!problem?overhangSentence(rasterOverhang(plan.source,boundary))
+      const overhang=plan&&!problem?[overhangSentence(rasterOverhang(plan.source,boundary)),uncoveredSentence(plan)].filter(Boolean).join(' ')
         :metadata&&window&&!problem?overhangSentence(rasterOverhang(metadata,boundary)):'';
       return {settings,preview,decisions:`<p>Pixel values are not automatically interpreted as population totals.</p>`,
         blocked:!!reading||!!problem||(tiles?!plan:!(metadata&&window)&&!(existing&&!picked())),

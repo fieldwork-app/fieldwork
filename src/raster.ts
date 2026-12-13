@@ -136,6 +136,11 @@ export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   const result:RasterMetadata={width,height,bands:1,bounds:bounds as Bounds,origin:[origin[0]!,origin[1]!],resolution:[resolution[0],resolution[1]],crs:'EPSG:4326',rasterType:'PixelIsArea',...(point?{sourceRegistration:'PixelIsPoint' as const}:{}),noData:nodata===null?null:Number.isFinite(nodata)?nodata:'NaN',bits:h.bitsPerSample,sampleFormat:h.sampleFormat,compression:h.compression,blockWidth:h.blockWidth,blockHeight:h.blockHeight,bytesPerPixel:h.bytesPerPixel,geoKeys:JSON.parse(JSON.stringify(keys)),gdal:h.gdalMetadata(),band:h.gdalMetadata(0),description:h.description};
   check(JSON.stringify(result).length<=65536,'Raster metadata exceeds the 64 KB prototype limit.');return result;
 }
+/** A WINDOW'S EDGES IN WHOLE CELLS, past the drift of floating point (Gemini's review of PR #45, 2026-12-13): (120.3 −
+ *  120) × 3600 is 1079.9999999999898, so a plain floor took column 1079, outside the area, on one-arcsecond tiles. A
+ *  billionth of a cell either way is read as the edge, as rasterio's window is rounded in the lab (check 68). */
+const CELL_DRIFT=1e-9;
+export const cellFloor=(cells:number)=>Math.floor(cells+CELL_DRIFT),cellCeil=(cells:number)=>Math.ceil(cells-CELL_DRIFT);
 export function rasterWindow(metadata:RasterMetadata,boundary:Boundary,paddingPixels=0,limits=true):[number,number,number,number]{
   check(Number.isFinite(paddingPixels)&&paddingPixels>=0&&paddingPixels<=1.000000002,'Raster padding must be between 0 and 1 pixel.');
   const b=geometryBounds(boundary),px=paddingPixels*metadata.resolution[0],py=paddingPixels*-metadata.resolution[1];
@@ -146,7 +151,7 @@ export function rasterWindow(metadata:RasterMetadata,boundary:Boundary,paddingPi
   void tolerance;
   check(east>left&&west<right&&north>bottom&&south<top,'The study area and this raster do not overlap: check that the file covers the area.');
   const [x,y]=metadata.origin,[dx,dy]=metadata.resolution;
-  const window:[number,number,number,number]=[Math.max(0,Math.floor((west-x)/dx)),Math.max(0,Math.floor((north-y)/dy)),Math.min(metadata.width,Math.ceil((east-x)/dx)),Math.min(metadata.height,Math.ceil((south-y)/dy))];
+  const window:[number,number,number,number]=[Math.max(0,cellFloor((west-x)/dx)),Math.max(0,cellFloor((north-y)/dy)),Math.min(metadata.width,cellCeil((east-x)/dx)),Math.min(metadata.height,cellCeil((south-y)/dy))];
   const width=window[2]-window[0],height=window[3]-window[1];check(width>0&&height>0,'Study area does not intersect any raster cells.');if(limits)check(width*height<=MAX_RASTER_CELLS,`This window is ${(width*height).toLocaleString('en')} cells, past the ${MAX_RASTER_CELLS.toLocaleString('en')} a step keeps. Use a smaller study area.`);
   const blocksX=Math.floor((window[2]-1)/metadata.blockWidth)-Math.floor(window[0]/metadata.blockWidth)+1,blocksY=Math.floor((window[3]-1)/metadata.blockHeight)-Math.floor(window[1]/metadata.blockHeight)+1;
   if(limits)check(blocksX*blocksY*metadata.blockWidth*metadata.blockHeight*metadata.bytesPerPixel<=MAX_DECODE_BYTES,`The parts of this raster under the study area come to more than ${(MAX_DECODE_BYTES/1e9).toFixed(1)} GB to decode. Use a smaller study area.`);return window;

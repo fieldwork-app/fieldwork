@@ -228,13 +228,15 @@ export function stepsCompleting(manual:WorkedExampleManual,workflowName:string,n
   return slice(flow,at,placing.as);
 }
 function slice(flow:ManualWorkflow,at:number,handle:string):StepCompletion{
-  const steps:ManualStep[]=[],before=flow.steps[at-1];
-  if(before&&'note' in before)steps.push(before);
+  // THE NOTES AND SOURCES BEFORE A STEP ARE ITS OWN, as `isAside` reads both (Gemini's review of PR #45, 2026-12-13): a
+  // source there was dropped, and only one note was taken.
+  let first=at;while(first>0&&isAside(flow.steps[first-1]!))first--;
+  const steps:ManualStep[]=flow.steps.slice(first,at);
   const after=flow.steps.slice(at+1);
   for(const [i,step] of after.entries()){
     if('add' in step||'reuse' in step||'connect' in step||'run' in step||'see' in step)break;
-    // A NOTE THAT INTRODUCES THE NEXT STEP belongs to that step.
-    if('note' in step&&after[i+1]&&('add' in after[i+1]!||'reuse' in after[i+1]!))break;
+    // NOTES AND SOURCES THAT INTRODUCE THE NEXT STEP belong to that step.
+    if(isAside(step)){const next=after.slice(i).find(s=>!isAside(s));if(next&&('add' in next||'reuse' in next))break;}
     if('select' in step){if(step.select!==handle)break;continue;}
     // NAMING THE STEP is done: an opened example holds it under its name.
     if(('fill' in step&&/-label$/.test(step.fill))||('click' in step&&step.click.includes('data-label-form')))continue;

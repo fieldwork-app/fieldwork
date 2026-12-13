@@ -160,9 +160,12 @@ export function fieldsRead(rules:AuthoredRule[]):Set<string>{
   return read;
 }
 /** Whether the rules are run directly, not by the reasoner: a value is computed, or a column has an otherwise, which N3
- *  cannot express because it concludes from absence. */
+ *  cannot express because it concludes from absence, or a conclusion names its own column. N3 concludes a predicate, so
+ *  by the reasoner a rule's `column` was dropped and the conclusion written under the predicate's name (Gemini's review
+ *  of PR #45, 2026-12-13: `my_status` came out as `status`, and two predicates meant for one column as two). */
 export const evaluatedDirectly=(ruleset:{rules:{then:AuthoredConclusion[];any?:{all:{comparator:string}[]}[]}[]; otherwise?:AuthoredOtherwise[]}):boolean=>
   computesValues(ruleset)||!!ruleset.otherwise?.length
+  ||ruleset.rules.some(r=>r.then.some(t=>!!t.column?.trim()))
   ||ruleset.rules.some(r=>(r.any??[]).some(g=>g.all.some(c=>isWordComparator(c.comparator))));
 
 /** THE CONCLUDED COLUMNS EACH COLUMN'S RULES READ: what an otherwise waits for. */

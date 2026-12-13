@@ -113,3 +113,42 @@ test('what SQL cannot say as the step does is said as not shown',()=>{
   assert.match(notShown({rules:[rule([{field:'fwa:complaint',comparator:'startsWith',value:'J10'}],[{predicate:'fwa:a',value:'fwa:A'}])]}),
     /word at the start of an item/);
 });
+
+/** GEMINI'S REVIEW OF PR #45 (2026-12-13), finding 4: three places the query and the step parted. Each is run as the
+ *  others are, the step against its query in SQLite, or is said as not shown. */
+test('a word with a letter past A to Z, in the rules or the table, is matched as the step matches it or not shown',async()=>{
+  const notes={kind:'data-table',keys:['id','note'],valueField:'n',rows:[
+    {key:{id:'1',note:'Ébola suspect'},value:1},{key:{id:'2',note:'ébola'},value:1},{key:{id:'3',note:'measles'},value:1}],rowCount:3,missingValueCount:0};
+  const authored={title:'Words',mustNotBeReadAs:'',parameters:[],fields:[{attribute:'note',predicate:'fwa:note',kind:'term'}],
+    rules:[rule([{field:'fwa:note',comparator:'contains',value:'ébola'}],[{predicate:'fwa:flag',value:'fwa:Yes'}])]};
+  const shown=applyRulesetSql(authored,{},notes,'Notes');
+  if(shown.sql)await same(notes,{ruleset:written('table'),authored});
+  else assert.match(shown.notShown,/LOWER/);
+});
+
+test('a column the rule names is the column the step writes, by the reasoner as directly',async()=>{
+  await same(visits,{ruleset:written('table'),authored:{title:'Named',mustNotBeReadAs:'',parameters:[],fields,rules:[
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:status',column:'my_status',value:'fwa:High'}])]}});
+});
+
+test('two predicates the rules write into one column are written as the step writes them',async()=>{
+  await same(visits,{ruleset:written('table'),authored:{title:'Shared',mustNotBeReadAs:'',parameters:[],fields,rules:[
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:p1',column:'out',value:'fwa:A'}]),
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:p2',column:'out',value:'fwa:B'}]),
+    rule([{field:'fwa:complaint',comparator:'contains',value:'rash'}],[{predicate:'fwa:p2',column:'out',value:'fwa:B'}])]}});
+});
+
+test('a rule concluding the column the table measures is written as the step writes it, or not shown',async()=>{
+  const authored={title:'Measured',mustNotBeReadAs:'',parameters:[],fields,
+    rules:[rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:temp',value:'fwa:High'}])]};
+  const shown=applyRulesetSql(authored,{},visits,'Visits');
+  if(shown.sql)await same(visits,{ruleset:written('table'),authored});
+  else assert.match(shown.notShown,/measures/);
+});
+
+test('a value that is not a number, in a column declared numeric, is said as it is, not as a number with its unit',()=>{
+  const base={title:'x',mustNotBeReadAs:'',parameters:[],fields,rules:[rule([{field:'fwa:weight',comparator:'greaterThan',value:10}],[{predicate:'fwa:big',value:'fwa:Yes'}])]};
+  const said=weight=>applyRulesetSql(base,{},{...visits,rows:[...visits.rows,{key:{visit:'v6',complaint:'',age:'',weight},value:37}]},'Visits').notShown;
+  assert.match(said('unknown'),/weight holds "unknown", which is not a number/);
+  assert.match(said('12 kg'),/number written with its unit, "12 kg"/);
+});

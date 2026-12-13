@@ -159,3 +159,17 @@ test('where an input comes from: worded with its files linked, shown in a walkth
   assert.throws(()=>validateManual({schema:MANUAL_SCHEMA,example:'urn:test',workflows:[{name:'A',steps:[
     {source:{site:'X',from:'http://x.org/',how:'Take it.'}}]}]}),/https address/);
 });
+
+/** GEMINI'S REVIEW OF PR #45 (2026-12-13), finding 6: where an input comes from introduces its step as a note does. A
+ *  source before a step was dropped from that step's walkthrough, and one before the next step taken into this one. */
+test('a source or note before a step is that step\'s, however many there are, and never the step before\'s',async()=>{
+  const {stepsCompleting}=await import('../build/worked-example-manual.js');
+  const from=(site,name)=>({source:{site,from:`https://${site.toLowerCase()}.org/`,names:[name],how:'Choose it under Your file.'}});
+  const first=from('PSMSL','145.rlrdata'),next=from('Next','b.csv'),note={note:'The second table.'};
+  const m=validateManual({schema:MANUAL_SCHEMA,example:'urn:test',workflows:[{name:'W',steps:[
+    first,{add:'table_input',as:'a'},{click:'#configure-step',label:'Configure…',opens:'Tabular data'},
+    next,note,{add:'table_input',as:'b'},{click:'#configure-step',label:'Configure…',opens:'Tabular data'}]}]});
+  const nodes=[{id:'ta',type:'table_input'},{id:'tb',type:'table_input'}];
+  assert.deepEqual(stepsCompleting(m,'W',nodes,'ta').steps,[first,m.workflows[0].steps[2]]);
+  assert.deepEqual(stepsCompleting(m,'W',nodes,'tb').steps,[next,note,m.workflows[0].steps[6]]);
+});
