@@ -1087,6 +1087,30 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Researched from open sources, each point with the source that states it and its date; a point or two added to
        the story only where one is worth mentioning, and none if nothing is. Drafts for the practitioner to review
        before they go into the example (re-pinned). Any download asked about first.
+    7. **The FHIR spike's local servers** (moved here from the FHIR section, 2026-12-13). Two HAPI FHIR servers in
+       Docker on this Mac, one patient (8090), one non-patient (8091), CORS on, the compose file, Synthea settings and
+       conversion script in a sibling repository: Synthea's synthetic patients generated locally; health facilities as
+       Location and Organization (IHE mCSD) converted from the facility records Fieldwork already reads, with IHE's CC0
+       example bundle for the shape; a small terminology set second; the field-collection Questionnaire and its value
+       sets. Chosen from the research of 2026-12-12: facility and organisation directories are the most deployed
+       non-patient FHIR use in Africa and Asia (Indonesia's SATUSEHAT the one at national scale); aggregate case counts
+       were found on FHIR nowhere, so MeasureReport is dropped. Downloads each approved before fetching, size stated:
+       the `hapiproject/hapi` image and Synthea's jar (Apache-2.0). Measures: CORS, paging, time for 10,000 records,
+       both kinds encrypted alike.
+    8. **Cleanup from the audit of audits and the TODO sweep** (0.228 item 8's rule; the practitioner, 2026-12-13, on
+       three proposed: *"Yes. We should prioritize foundation items and also those that impact efficiency and
+       effectiveness."*). Foundations first: speed, fewer calls, less memory, right results.
+       - **`ruleset-pin-has-no-digest` lifted with item 4:** a ruleset read from a repository is checked by its
+         digest, as a worked example is by sha256, and the step and its receipt record that digest.
+       - **The direct-evaluation receipt's rules** ([audit of audits](docs/audits/audit_of_audits-2026-12-11.md),
+         High): the finding says `src/run-ruleset.ts:114` passes `rules = ''`; the code now passes
+         `writtenRules(authored,bound)`. A test that the rules are in the receipt, then a dated correction in the audit.
+       - **The TODO sweep:** the FHIR local servers moved into this list as item 7 (done 2026-12-13); item 2 found
+         done in 0.228 (done 2026-12-13).
+       - **Proposed, for right results, not yet agreed:** the lab's `hardening-1` and `hardening-2` (check 58 turns an
+         `epiR` exception into `None`, so a failure can read as agreement; its notebook claims three-way agreement on
+         MERS) and `hardening-4` (check 27 reads its counts from Fieldwork's output, not the input tables; checks 27
+         and 30 compare against a literal 1.96) ([lab-checks-hardening.md](docs/audits/lab-checks-hardening.md)).
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -1262,15 +1286,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   **Always encrypted** (the practitioner, 2026-12-12): records, responses and everything made from them, on the device
   and in every file that leaves it, keyed by the unlocked identity file; none unlocked, none fetched or kept; no plain
   copy, synthetic records included ([the encryption audit](docs/audits/export-encryption-audit.md)).
-  - **0.229: the FHIR spike's local servers.** Two HAPI FHIR servers in Docker on this Mac, one patient (8090), one
-    non-patient (8091), CORS on, the compose file, Synthea settings and conversion script in a sibling repository:
-    Synthea's synthetic patients generated locally; health facilities as Location and Organization (IHE mCSD) converted
-    from the facility records Fieldwork already reads, with IHE's CC0 example bundle for the shape; a small terminology
-    set second; the field-collection Questionnaire and its value sets. Chosen from the research of 2026-12-12: facility
-    and organisation directories are the most deployed non-patient FHIR use in Africa and Asia (Indonesia's SATUSEHAT
-    the one at national scale); aggregate case counts were found on FHIR nowhere, so MeasureReport is dropped.
-    Downloads each approved before fetching, size stated: the `hapiproject/hapi` image and Synthea's jar (Apache-2.0).
-    Measures: CORS, paging, time for 10,000 records, both kinds encrypted alike.
+  - **0.229: the FHIR spike's local servers:** moved into the 0.229 list as item 7 (2026-12-13).
 - **Open Health Assets** (the practitioner, 2026-12-12: *"So if OSM has open streets, we can create Open Health Assets"*;
   *"Asset mapping is not person level though there may be future use cases where location data may need geoprivacy."*).
   An open map of the places that shape a community's health (facilities, schools, water points, markets, transport,
