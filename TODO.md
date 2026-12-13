@@ -1062,6 +1062,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        in the rule editor, but nothing publishes one for others or reads one from outside the build. Item 3 bears on
        it: what a curated ruleset should hold is the question item 3 found unanswered. Since 0.228 a ruleset carries
        a description in its author's words.
+    6. **Case two's route: travel risks, for context** (the practitioner, 2026-12-13: *"For 0.229 we should also
+       research case 2 route in DRC story map for potential travel risks and add a point or 2 if there are any
+       interesting to mention, to add context."*). Case two's route in the example: by boat from Port de Kasenyi
+       (supposed) across Lake Albert to Ntoroko Landing Site, then by bus from Ntoroko to Nakasero Hospital in Kampala.
+       Researched from open sources, each point with the source that states it and its date; a point or two added to
+       the story only where one is worth mentioning, and none if nothing is. Drafts for the practitioner to review
+       before they go into the example (re-pinned). Any download asked about first.
     5. **The Validation Lab moved to fieldwork-app** (the practitioner, 2026-12-13: *"We are supposed to move
        validation lab also to fieldwork-app organization to remove Claude in contributors like we did for the
        fieldwork repo from digital-twin-ph. We can do this for next batch. Then archive the old one when done."*).
