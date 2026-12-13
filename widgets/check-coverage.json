@@ -9,8 +9,8 @@
  "measuredAt": "2026-12-13",
  "counts": {
   "widgets": 60,
-  "covered": 38,
-  "awaiting": 9,
+  "covered": 39,
+  "awaiting": 8,
   "none": 12,
   "blocked": 1
  },
@@ -182,8 +182,8 @@
   {
    "nodeType": "measure_distance",
    "expectation": "parity",
-   "check": null,
-   "computes": "Computes the distance from each point to the nearest centre."
+   "check": "69-road-times-osmnx",
+   "computes": "Computes the distance from each point to the nearest centre, and along a driving network D2's time: each road at its posted or class speed, 2 s at each signal. OSMnx recomputes the speeds, times and paths on a made-up town (lab check 69); the straight-line distances and the stated times for a leg with no streets are not among its figures."
   },
   {
    "nodeType": "network_input",

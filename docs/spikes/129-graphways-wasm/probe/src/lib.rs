@@ -90,11 +90,13 @@ const ROAD_CLASSES: [&str; 16] = ["motorway", "motorway_link", "trunk", "trunk_l
     "service", "track", "road"];
 
 /// Values per segment in `export_edges`.
-const EDGE_STRIDE: usize = 6;
+const EDGE_STRIDE: usize = 7;
 
-/// `(from index, to index, metres, driving seconds, metres at a posted speed, road class)` per directed segment
-/// (0.229; until then the first three only). Seconds are Graphways' drive time: each road's class speed, or its posted
-/// `maxspeed` where one is tagged, and its traffic signals. The class is the first road's where a segment joins several.
+/// `(from index, to index, metres, driving seconds, metres at a posted speed, road class, seconds waiting at signals)`
+/// per directed segment (0.229; until then the first three only). Seconds are Graphways' drive time: each road's class
+/// speed, or its posted `maxspeed` where one is tagged, and its traffic signals. The class is the first road's where a
+/// segment joins several. The wait is said apart so a reader that rescales the length rescales only the driving part,
+/// as Graphways does when it shortens a segment (found by the lab's check 69, 2026-12-13).
 #[no_mangle]
 pub extern "C" fn export_edges() -> *const f64 {
     let held = GRAPH.lock().unwrap();
@@ -110,6 +112,7 @@ pub extern "C" fn export_edges() -> *const f64 {
         let class = weight.tags.iter().find(|tag| tag.key == "highway")
             .and_then(|tag| ROAD_CLASSES.iter().position(|c| *c == tag.value));
         out.push(class.map_or(-1.0, |c| c as f64));
+        out.push(weight.signal_delay_s);
     }
     let pointer = out.as_ptr();
     *EDGES.lock().unwrap() = out;

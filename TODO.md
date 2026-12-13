@@ -1040,6 +1040,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        re-pinned; the flight and boat legs in Measure distance in a straight line; the story's times; a lab check
        against OSMnx's `add_edge_travel_times`; an Inspector browser test; speeds edited in Configure… (a joined
        segment keeps only its first road's class, so that needs more than the engine gives now).
+       **Lab check against OSMnx, 2026-12-13:** Validation Lab check 69, a made-up town of 23 probe roads read by the
+       engine and by OSMnx 2.2.0, agrees on the 15 whose rules are the same and records the 8 read differently
+       (`maxspeed` `50;70`, `60|80`, `RU:urban`, `40,5`, `0`; access=private, rest_area and services driven). Writing it
+       found two defects, each repaired with a failing test first: no traffic signal delayed anybody (the engine's
+       second pass dropped node tags), and a signal's 2 s were scaled as a length. The engine now says each segment's
+       wait apart, seven numbers a segment. A stated time for the flight and boat legs is in Measure distance (a8fe502f); the
+       story's figures are not.
     2. **Done in 0.228 (01ecf3c1, 2026-12-12): the DRC story map's Explore notes**, five Explore stops with pictures
        in the example pinned at 984cf83; the journey times wait for item 1. (Drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once

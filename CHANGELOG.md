@@ -10,6 +10,11 @@ shown in a local build is not a claim that it has been published.
   OpenStreetMap has one, on the same roads `d2` is measured along. `d2_at_posted_speed` says how much of `d2` used a
   posted speed, and the step's panel names the speeds (Measure distance 0.13.0). A driving network keeps each road's
   time and class; a network saved before has none and is read again from its extract (Street network 0.19.0).
+- **Traffic signals add their 2 seconds.** The street engine dropped every signal's tags while reading an extract, so
+  no signal delayed anybody while Measure distance said each adds 2 seconds. Over central London that is 3.6% more
+  driving time. The 2 seconds are also no longer stretched as a road's length is (Street network 0.19.0, Measure
+  distance 0.13.0). Found by writing the Validation Lab's check of road times against OSMnx, which agrees on every road
+  whose rule is the same on both sides, and records eight it reads differently.
 - **A stated time for a leg with no streets.** Measure distance in a straight line takes a stated speed or time, with
   a low and a high and where the figure comes from, for a flight or a crossing by boat. Its table gives `minutes`,
   with `minutes_low` and `minutes_high` for a range, and its method names the figures and the source (Measure

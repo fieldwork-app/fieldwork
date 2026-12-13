@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildWith} from '../build/engine-build.js';
+import {EDGE_STRIDE} from '../build/flat-join.js';
 import {thinExtract} from '../build/pbf-thin.js';
 import {grid,block,pbf} from './pbf-fixture.mjs';
 import {build} from 'esbuild';
@@ -29,10 +30,10 @@ test('built for driving, each segment carries its seconds at its road class\'s s
   const {file,bounds}=grid([-0.1372,51.5124],6);
   const {bytes}=await thinExtract(new Blob([file]),{bounds});
   const built=await buildWith(module,{bounds,driving:true},bytes,true);
-  assert.equal(built.edges.length%6,0);
+  assert.equal(built.edges.length%EDGE_STRIDE,0);
   const speeds={11:30,4:65};
   let seen=0;
-  for(let i=0;i<built.edges.length;i+=6){
+  for(let i=0;i<built.edges.length;i+=EDGE_STRIDE){
     const metres=built.edges[i+2],seconds=built.edges[i+3],posted=built.edges[i+4],road=built.edges[i+5];
     assert.equal(posted,0,'nothing is tagged with maxspeed');
     assert.ok(road in speeds,`a residential or primary road, not class ${road}`);
@@ -59,7 +60,7 @@ test('every road class is timed at the speed Fieldwork names for it, and a poste
   const {bytes}=await thinExtract(new Blob([file]),{bounds});
   const built=await buildWith(module,{bounds,driving:true},bytes,true);
   const seen=new Set();let posted=0;
-  for(let i=0;i<built.edges.length;i+=6){
+  for(let i=0;i<built.edges.length;i+=EDGE_STRIDE){
     const metres=built.edges[i+2],seconds=built.edges[i+3],postedM=built.edges[i+4],c=built.edges[i+5];
     const kmh=postedM>0?20:ROAD_SPEEDS_KMH[c];
     assert.ok(Math.abs(seconds-metres/(kmh/3.6))<1e-6,`${ROAD_CLASSES[c]}: ${metres} m in ${seconds} s, not at ${kmh} km/h`);
@@ -67,4 +68,28 @@ test('every road class is timed at the speed Fieldwork names for it, and a poste
   }
   assert.ok(posted>0,'the posted road is there and counted');
   assert.deepEqual([...seen].sort(),ROAD_CLASSES.filter(c=>!NOT_DRIVEN.includes(c)).sort(),'every class driven is built and timed, and only those');
+});
+
+/** A TRAFFIC SIGNAL ADDS ITS 2 SECONDS (0.229, found by the lab's check of road times against OSMnx, 2026-12-13). The
+ *  engine reads an extract in two passes, and the second kept each node's position and dropped its tags, so a node
+ *  tagged highway=traffic_signals delayed nobody while Measure distance said "Traffic signals add 2 seconds each". A
+ *  street of three nodes, the middle one a signal: each segment entering it gains 2 s; with traffic_signals:direction
+ *  forward, only the one along the way. */
+test('a traffic signal adds 2 s to the segments entering it, in the direction its tag says',async()=>{
+  const module=await WebAssembly.compile(readFileSync(new URL('../vendor/street-engine.wasm',import.meta.url)));
+  for(const [direction,delayed] of [[undefined,[[1,2],[3,2]]],['forward',[[1,2]]]]){
+    const signal=[['highway','traffic_signals'],...(direction?[['traffic_signals:direction',direction]]:[])];
+    const strings=['','highway','residential','traffic_signals','traffic_signals:direction','forward'];
+    const dense=[[1,30.24,1.55],[2,30.242,1.55,signal],[3,30.244,1.55]];
+    const file=pbf([block(strings,{dense}),block(strings,{ways:[{id:10,tags:[['highway','residential']],refs:[1,2,3]}]})]);
+    const built=await buildWith(module,{bounds:[30.23,1.54,30.25,1.56],driving:true},file,true);
+    const id=i=>built.nodes[built.edges[i]*3];
+    const found=[];
+    for(let i=0;i<built.edges.length;i+=EDGE_STRIDE){
+      const extra=built.edges[i+3]-built.edges[i+2]/(30/3.6);
+      if(extra>1e-6)found.push([id(i),id(i+1),Math.round(extra*1e6)/1e6]);
+      assert.ok(Math.abs(built.edges[i+6]-(extra>1e-6?2:0))<1e-9,'the engine says which part of the seconds is the wait');
+    }
+    assert.deepEqual(found.sort(),delayed.map(([a,b])=>[a,b,2]).sort(),`signal ${direction??'both ways'}`);
+  }
 });

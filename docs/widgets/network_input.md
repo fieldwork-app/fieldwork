@@ -180,6 +180,9 @@ the border.
 the speed posted on it, and its class. **Measure distance** adds the times along a route. A network saved before
 2026-12-13 has no times: read it again from its extract.
 
+**Fixed:** a traffic signal adds 2 seconds to each road entering it, in the direction OpenStreetMap says. Before, no
+signal added any time.
+
 ### 2026-12-11 · An area's parts unioned in the kernel (0.18.3)
 
 **Changed:** an area's overlapping parts are unioned in the kernel, where polyclip-ts did it, before the streets inside

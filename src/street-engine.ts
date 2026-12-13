@@ -166,7 +166,8 @@ function onWgs84(lengthM:number,lon1:number,lat1:number,lon2:number,lat2:number)
 
 /** The flat buffers, as the `Network` the widgets read. A network built for driving keeps each segment's driving
  *  seconds, the metres of it timed at a posted speed, and its road class (0.229): the seconds scaled as its length is,
- *  from the engine's sphere to WGS84, so a time and a distance read along one route come from the same segments. */
+ *  from the engine's sphere to WGS84, so a time and a distance read along one route come from the same segments; a
+ *  signal's wait is not scaled. */
 export function networkFromBuffers(flatNodes:Float64Array,flatEdges:Float64Array,
   request:ExtractRequest,bytes:number,junctions:number,joined=0):Network{
   const nodes=new Array(flatNodes.length/3);
@@ -179,7 +180,9 @@ export function networkFromBuffers(flatNodes:Float64Array,flatEdges:Float64Array
     const edge:Network['edges'][number]={from:'osm-'+flatNodes[a],to:'osm-'+flatNodes[b],lengthM};
     if(request.mode==='driving'){
       const scale=sphere>0?lengthM/sphere:1,seconds=flatEdges[i+3]!,posted=flatEdges[i+4]!,road=ROAD_CLASSES[flatEdges[i+5]!];
-      if(Number.isFinite(seconds))edge.driveS=seconds*scale;
+      // The wait at signals is not a distance: only the driving part scales (lab check 69, 2026-12-13).
+      const wait=flatEdges[i+6]!;
+      if(Number.isFinite(seconds))edge.driveS=(seconds-wait)*scale+wait;
       if(posted>0)edge.postedM=posted*scale;
       if(road)edge.roadClass=road;
     }

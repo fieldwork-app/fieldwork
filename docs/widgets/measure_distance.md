@@ -104,6 +104,9 @@ road is timed at the speed for its class, or at the speed posted on it where Ope
 `d2` is measured along. `d2_at_posted_speed` says how much of `d2` used a posted speed. The step's panel names the
 speeds.
 
+**Fixed:** each traffic signal on the route adds 2 seconds to `d2_minutes`, as the step's panel says. Before, signals
+added nothing.
+
 ### 2026-12-11 · The nearest is found in the kernel (0.12.2)
 
 The nearest candidate is found by the kernel, about thirteen times faster for thousands of points. The candidate and the distance are the same.

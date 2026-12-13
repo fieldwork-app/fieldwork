@@ -1,2 +1,0 @@
-var o=["motorway","motorway_link","trunk","trunk_link","primary","primary_link","secondary","secondary_link","tertiary","tertiary_link","unclassified","residential","living_street","service","track","road"],e=[110,60,90,45,65,45,55,40,45,35,45,30,10,20,20,50],n=50,a=["service","track"],s=()=>o.flatMap((r,t)=>a.includes(r)?[]:[`${r.replace(/_/g," ")} ${e[t]}`]).join(", ")+`, any other road ${n} km an hour`;export{o as a,s as b};
-//# sourceMappingURL=chunk-NICKMMJX.js.map

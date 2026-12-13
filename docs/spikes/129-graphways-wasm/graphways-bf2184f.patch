@@ -82,10 +82,10 @@ index c983663..ade71a0 100644
      fn test_graph_parses_mph_maxspeed_tag() {
          let nodes = [make_node(1, 0.0, 0.0), make_node(2, 0.001, 0.0)];
 diff --git a/src/pbf.rs b/src/pbf.rs
-index 32af0af..2e1fdcd 100644
+index 32af0af..2e5f816 100644
 --- a/src/pbf.rs
 +++ b/src/pbf.rs
-@@ -112,9 +112,118 @@ fn pbf_error(error: impl ToString) -> OsmGraphError {
+@@ -112,9 +112,135 @@ fn pbf_error(error: impl ToString) -> OsmGraphError {
      OsmGraphError::PbfError(error.to_string())
  }
  
@@ -116,19 +116,26 @@ index 32af0af..2e1fdcd 100644
 +    needed.sort_unstable();
 +    needed.dedup();
 +
-+    // Pass two: the coordinates of exactly those ids.
++    // Pass two: the coordinates of exactly those ids, and the tags of those that are traffic signals.
++    // A SIGNAL'S TAGS ARE KEPT (Fieldwork 0.229): pass two kept only positions, so a node tagged
++    // highway=traffic_signals reached the graph with no tags and delayed nobody. Only a signal's are
++    // kept, so the memory this pass saves is still saved.
 +    let mut coords: Vec<(i64, f64, f64)> = Vec::with_capacity(needed.len());
++    let mut signal_tags: HashMap<i64, Vec<OsmTag>> = HashMap::new();
 +    for blob in BlobReader::new(std::io::Cursor::new(bytes)) {
 +        let blob = blob.map_err(pbf_error)?;
 +        if let BlobDecode::OsmData(block) = blob.decode().map_err(pbf_error)? {
 +            for element in block.elements() {
-+                let (id, lat, lon) = match &element {
-+                    Element::Node(node) => (node.id(), node.lat(), node.lon()),
-+                    Element::DenseNode(node) => (node.id(), node.lat(), node.lon()),
++                let (id, lat, lon, signal) = match &element {
++                    Element::Node(node) => (node.id(), node.lat(), node.lon(), signal_of(node.tags())),
++                    Element::DenseNode(node) => (node.id(), node.lat(), node.lon(), signal_of(node.tags())),
 +                    _ => continue,
 +                };
 +                if !inside(lon, lat) { continue; }
-+                if needed.binary_search(&id).is_ok() { coords.push((id, lat, lon)); }
++                if needed.binary_search(&id).is_ok() {
++                    coords.push((id, lat, lon));
++                    if let Some(tags) = signal { signal_tags.insert(id, tags); }
++                }
 +            }
 +        }
 +    }
@@ -149,7 +156,7 @@ index 32af0af..2e1fdcd 100644
 +        .filter_map(|&id| {
 +            let index = coords.binary_search_by_key(&id, |&(id, ..)| id).ok()?;
 +            let (_, lat, lon) = coords[index];
-+            Some(OsmNode { id, lat, lon, tags: Vec::new() })
++            Some(OsmNode { id, lat, lon, tags: signal_tags.remove(&id).unwrap_or_default() })
 +        })
 +        .collect();
 +    let ways = roads
@@ -161,6 +168,16 @@ index 32af0af..2e1fdcd 100644
 +        })
 +        .collect();
 +    Ok((OsmData { nodes, ways, relations: Vec::new() }, Vec::new()))
++}
++
++/// A node's tags where it is a traffic signal (`highway=traffic_signals`, and its direction), or nothing.
++fn signal_of<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> Option<Vec<OsmTag>> {
++    let kept: Vec<(&str, &str)> = tags
++        .filter(|&(k, _)| k == "highway" || k == "traffic_signals:direction")
++        .collect();
++    kept.iter().any(|&(k, v)| k == "highway" && v == "traffic_signals").then(|| {
++        kept.iter().map(|&(k, v)| OsmTag { key: k.to_owned(), value: v.to_owned() }).collect()
++    })
 +}
 +
 +/// The ways of one block that pass the filter, and nothing else.
@@ -206,7 +223,7 @@ index 32af0af..2e1fdcd 100644
          .enumerate()
          .par_bridge()
          .map(|(position, blob)| {
-@@ -152,6 +261,103 @@ fn scan_pbf(path: &Path, network_types: &[NetworkType]) -> Result<PbfScan, OsmGr
+@@ -152,6 +278,103 @@ fn scan_pbf(path: &Path, network_types: &[NetworkType]) -> Result<PbfScan, OsmGr
      Ok(scan)
  }
  
@@ -310,7 +327,7 @@ index 32af0af..2e1fdcd 100644
  fn scan_block(block: &PrimitiveBlock, network_types: &[NetworkType]) -> PbfScan {
      let mut chunk = PbfScan {
          roads: network_types.iter().map(|_| Vec::new()).collect(),
-@@ -167,11 +373,13 @@ fn scan_block(block: &PrimitiveBlock, network_types: &[NetworkType]) -> PbfScan
+@@ -167,11 +390,13 @@ fn scan_block(block: &PrimitiveBlock, network_types: &[NetworkType]) -> PbfScan
      for element in block.elements() {
          let (id, lat, lon) = match &element {
              Element::Node(node) => {

@@ -530,6 +530,10 @@
     {
      "kind": "added",
      "description": "In a straight line, Time for each line takes a stated speed in km an hour or a stated time in minutes: a central figure, an optional low and high, and where the figure comes from. The run gives minutes, with minutes_low and minutes_high for a range, and its method names the figures and the source. A stated time with no central figure asks for one."
+    },
+    {
+     "kind": "fixed",
+     "description": "D2's time now includes 2 s at each traffic signal entered, as the Inspector says. Before, no signal added any time."
     }
    ],
    "breaking": false,
@@ -555,6 +559,10 @@
     {
      "kind": "added",
      "description": "A network read from an extract for driving keeps each segment's driving seconds, at its road class's speed or the speed posted on it, the metres of it timed at a posted speed, and its road class. A network saved before has none of them; read it again from its extract."
+    },
+    {
+     "kind": "fixed",
+     "description": "A traffic signal now delays a driver by 2 s on each segment entering it, in the direction traffic_signals:direction says. The street engine read a signal's position and dropped its tags, so no signal delayed anybody. The 2 s are not scaled as a segment's length is."
     }
    ],
    "breaking": false,
