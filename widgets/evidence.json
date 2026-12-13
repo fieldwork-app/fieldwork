@@ -48,8 +48,8 @@
   "declared only": 3,
   "example only": 7,
   "parity only": 7,
-  "example, lab not applicable": 11,
-  "example+parity": 30,
+  "example, lab not applicable": 10,
+  "example+parity": 31,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -581,10 +581,10 @@
     "sea-level-rise-philippines"
    ],
    "exampleUseCount": 3,
-   "lab": "none",
+   "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "example, lab not applicable"
+   "rung": "example+parity"
   },
   {
    "nodeType": "rate",

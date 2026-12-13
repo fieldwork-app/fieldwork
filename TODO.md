@@ -878,8 +878,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        the study area chosen; the files around drawn from their smallest overview; the chosen laid side by side at their
        own cells, each file's digest kept. Not built: tiles streamed past 166.4 million cells, read again from the files
        on another computer, or joined where cells differ in size. Lab check 68, the join against rasterio's merge, agrees
-       in five made-up cases, 254 cells after Gemini's review ([lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19));
-       the parity entry and the pin after it merges. **Then** (the practitioner: *"For preview the tiles should carry the
+       in five made-up cases, 254 cells after Gemini's review ([lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19),
+       rebuilt on Gemini's review of PR #45 in [#21](https://github.com/digital-twin-ph/validation-lab/pull/21)); both merged
+       2026-12-13, the parity entry written and the lab pinned at 47e8bae. **Then** (the practitioner: *"For preview the tiles should carry the
        filename label for mapping name to tile if there are multiple tiles. If the preview needs to be a side panel we
        can make the config dialog full screen instead."*): each file's box carries its name, or the part not every name
        shares, or its place in the list; the dialog takes the whole window for tiles.
@@ -998,7 +999,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        **Found by the gate, 2026-12-12:** lab check 42's fixture builder still looked for Find health facilities on the
        HOT export, and threw; it now reads the registry's hospitals, telling the two Point layers apart by what each is
        wired to. Check 42 agrees on the new fixture, 6 of 75 Reach on both sides
-       ([lab PR #20](https://github.com/digital-twin-ph/validation-lab/pull/20)); the pin follows its merge.
+       ([lab PR #20](https://github.com/digital-twin-ph/validation-lab/pull/20)), merged 2026-12-13; the parity entry updated
+       and the lab pinned at 47e8bae.
   - **0.229, agreed 2026-12-12.**
     1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
        we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to

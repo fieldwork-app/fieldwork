@@ -55,8 +55,8 @@ shown in a local build is not a claim that it has been published.
   holds and labelled with its name, beside the settings in a dialog that takes the whole window, so a folder of 2,594
   terrain tiles can be chosen from by eye. One file is drawn there the same way. The chosen files' cells over the area are laid
   side by side into one window, and each file's digest is kept (Raster input 0.19.0). Lab check 68 compares the join
-  with rasterio's merge ([validation-lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19), not yet
-  merged).
+  with rasterio's merge and agrees on all 254 cells of five cases ([validation-lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19)
+  and [#21](https://github.com/digital-twin-ph/validation-lab/pull/21)): Raster input's first parity entry.
 - **Apply ruleset says what its rules do, and shows them as SQL** (0.23.0). A description in the author's own words is
   written in the rules dialog and shown in the Inspector. Where the records are a table, the Inspector shows the query
   that gives the step's table in SQLite: a second statement of the rules beside the run's N3 record. A test runs each
@@ -91,10 +91,10 @@ shown in a local build is not a claim that it has been published.
   column when the reasoner runs it, and As SQL shows no query where SQLite would differ (a letter past A to Z, the
   measured column). A walkthrough takes every note and source before its step.
 - **Validation limits.** The local gate ran on Chromium on 0d4f8fed: 952 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
-  scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each
-  facility's nearest site along the WGS84 geodesic, as Fieldwork does, and check 19 holds Snap to network 0.4.0, the
-  site kept where it is. Check 68 for Raster input's tiles is merged; its fixture, rebuilt on the review's fixes, is in lab PR #21, so Raster input has no parity entry yet. Check 42 on the registry's
-  hospitals agrees (6 of 75 Reach on both sides) and is not yet merged either; the pin follows.
+  scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at 47e8bae: check 42 finds each
+  facility's nearest site along the WGS84 geodesic, as Fieldwork does, on the registry's 75 hospitals (6 Reach on
+  both sides, the nearest 9 mm from the line); check 19 holds Snap to network 0.4.0, the site kept where it is; and
+  check 68 holds Raster input 0.19.0's tiles against rasterio's merge, rebuilt on the review's fixes.
 
 ## 0.227.0
 
