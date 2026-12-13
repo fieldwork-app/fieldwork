@@ -1433,7 +1433,7 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "cf4df78d9f628a4b8ae5207b80cdc3a6a6a80258",
+      "commit": "984cf83c7bd3ddcea0a78d677b4bb5b30902fcfb",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
@@ -1461,23 +1461,23 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "435a462562e48d671281fec3cbd9437fb6a4a2a36b43d1c25afec22f45290de1",
-          "bytes": 44911464
+          "sha256": "d4c367cab9cffa715bf0a1fca5a387a001042f4021781e836b079a313624d382",
+          "bytes": 48820713
         },
         {
           "path": "provenance.json",
-          "sha256": "3acc9459298a1eeffb78ea4149441ae19953dda9686bb2ebdebda1c02ce8ad5f",
-          "bytes": 10257
+          "sha256": "66cbe2784a624bbe320a687b6a0c1ba20f4a57bc919dc7b355aee7c976cc6c30",
+          "bytes": 10319
         },
         {
           "path": "README.md",
-          "sha256": "538c0cffee7ba993bd38fe84845253c17bc2751e4830cfd5ca559f3491378c7b",
-          "bytes": 11467
+          "sha256": "4d5ba05121c3f5d5f85e29a6ec531470cb00434db62554105701053e176f0175",
+          "bytes": 12590
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "40d38bf0fb8af9bf632f3c0b21142a9e43a47c2ed0b1a639e7fb445a459df0e0",
-          "bytes": 1612
+          "sha256": "9407da2a3788edb3979751fb67b7b181f978583af03ba3d820914533c98e8a6a",
+          "bytes": 1998
         },
         {
           "path": "LICENSE",

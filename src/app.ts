@@ -1976,7 +1976,7 @@ function writeStory(story:Story|undefined,notes?:Note[]):boolean{
   const project=projectNow();if(!project)return false;
   const stored=readProjects(),at=stored.findIndex(p=>p.id===project.id);if(at<0)return false;
   const {story:_,...rest}=stored[at]!;void _;
-  const kept=story&&(story.marks.length||story.journey||story.explore?.notes.length||story.explore?.workflow)?story:undefined;
+  const kept=story&&(story.marks.length||story.journey||story.explore?.notes.length)?story:undefined;
   stored[at]={...rest,...(kept?{story:kept}:{}),...(notes?{notes}:{})};
   return writeProjects(stored);
 }
@@ -6172,29 +6172,24 @@ function renderNotesView(){
     const writable=!!project&&!keptHere(project);
     // WORKS CITED, listed as the publication lists them.
     const cited=references.filter(r=>!r.uncited);
-    // EXPLORE BEYOND THE MAP (2026-12-12): its notes, each as the Notes board shows it, with its picture; the build of the
-    // story's workflow played back; where the story can be written, the notes and workflows to choose from.
+    // EXPLORE, IN THE STORY (2026-12-12): its notes, each a stop with its picture as the Notes board shows it, and the view
+    // it keeps; where the story can be written, the notes to choose from.
     const exploreIds=story?.explore?.notes??[],chapterNotes=new Set((story?.marks??[]).flatMap(m=>m.note?[m.note]:[]));
     const exploreNotes=exploreIds.flatMap(id=>{const note=notes.find(n=>n.id===id);if(note?.kind!=='authored')return [];
       const figure=note.image?noteImageFigure(note.image,readNoteImagePayload(cachedPayload(noteImageKey(note.image.sha256))),esc):undefined;
-      return [{id,html:toHTML(note.text),...(figure?{figure}:{})}];});
-    const keys=stored?.workflows??[],saved=readSavedWorkflows();
-    const nameOf=(key:string)=>(saved[key] as {name?:string}|undefined)?.name||key;
-    const playKey=story?.explore?.workflow;
-    const explore={notes:exploreNotes,...(playKey&&saved[playKey]?{playback:{workflow:playKey,label:nameOf(playKey)}}:{}),
+      const view=story?.explore?.views?.[id];
+      return [{id,html:toHTML(note.text),...(figure?{figure}:{}),...(view?{view}:{})}];});
+    const explore={notes:exploreNotes,
       ...(writable?{offer:notes.flatMap(n=>n.kind==='authored'&&n.id&&!exploreIds.includes(n.id)&&!chapterNotes.has(n.id)
-          ?[{id:n.id,label:n.text.replace(/\s+/g,' ').slice(0,80)}]:[]),
-        workflows:keys.filter(k=>saved[k]).map(k=>({key:k,label:nameOf(k)}))}:{})};
+          ?[{id:n.id,label:n.text.replace(/\s+/g,' ').slice(0,80)}]:[])}:{})};
     const exploreOf=()=>story?.explore??{notes:[]};
-    const keepExplore=(next:import('./story-map.js').StoryExplore)=>
-      change({...(story??{marks:[]}),explore:{notes:next.notes,...(next.workflow?{workflow:next.workflow}:{})}});
-    const play=(key:string)=>{
-      document.querySelector<HTMLButtonElement>('#publication-view [data-publication-back]')?.click();
-      switchView('workflow');
-      void openWithNotice(key,nameOf(key)).then(()=>setPlayback(0));};
+    // A VIEW IS KEPT ONLY FOR A NOTE STILL IN EXPLORE.
+    const keepExplore=(next:import('./story-map.js').StoryExplore)=>{
+      const views=Object.fromEntries(Object.entries(next.views??{}).filter(([id])=>next.notes.includes(id)));
+      change({...(story??{marks:[]}),explore:{notes:next.notes,...(Object.keys(views).length?{views}:{})}});};
     return {title:project?.name||workflow.name,byline:(project?.authors||[]).map(a=>a.name||a.login).join(', '),sections,parts,writable,
       ...(cited.length?{references:citedList(cited,esc)}:{}),
-      ...(story?.journey?{journey:story.journey}:{}),esc,explore,play,
+      ...(story?.journey?{journey:story.journey}:{}),esc,explore,
       save:(name,json)=>downloadBlob(name,new Blob([JSON.stringify(json,null,2)+'\n'],{type:'application/json'})),
       ...(writable?{write:{
         move:(id,by)=>change({...story!,marks:moveMark(story!.marks,id,by)}),
@@ -6202,7 +6197,7 @@ function renderNotesView(){
         explore:{add:note=>keepExplore({...exploreOf(),notes:[...exploreOf().notes,note]}),
           move:(note,by)=>keepExplore({...exploreOf(),notes:moveId(exploreOf().notes,note,by)}),
           remove:note=>keepExplore({...exploreOf(),notes:exploreOf().notes.filter(n=>n!==note)}),
-          playback:key=>{const {workflow:_w,...rest}=exploreOf();void _w;keepExplore(key?{...rest,workflow:key}:rest);}}}}:{})};
+          useView:(note,view)=>keepExplore({...exploreOf(),views:{...exploreOf().views,[note]:view}})}}}:{})};
   };
   // THE DRAFT'S INPUT, as stored now: for Draft, and for the gallery the Notes tab shows.
   const draftInput=(kind:ProductKind|undefined):PublicationInput=>({

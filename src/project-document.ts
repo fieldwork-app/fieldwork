@@ -120,9 +120,8 @@ export function storyUnder(document:Pick<ProjectDocument,'project'|'workflows'>,
   if(!was)return undefined;
   const to=new Map(document.workflows.map((w,i)=>[w.key,keys[i]]));
   const marks=was.marks.flatMap(m=>{const key=to.get(m.workflow);return key?[{...m,workflow:key}]:[];});
-  // EXPLORE TRAVELS TOO (2026-12-12): its notes, and the workflow it plays back under its new key.
-  const playback=was.explore?.workflow?to.get(was.explore.workflow):undefined;
-  const explore=was.explore&&(was.explore.notes.length||playback)?{notes:was.explore.notes,...(playback?{workflow:playback}:{})}:undefined;
+  // EXPLORE TRAVELS TOO (2026-12-12): its notes and the view each keeps.
+  const explore=was.explore?.notes.length?was.explore:undefined;
   return marks.length||was.journey||explore?{marks,...(was.journey?{journey:was.journey}:{}),...(explore?{explore}:{})}:undefined;
 }
 

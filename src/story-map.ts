@@ -28,16 +28,19 @@ export interface StoryMark {
   date?:string;
   dateEnd?:string;
   /** The view kept with Use this view, else fitted to the section's layers. */
-  view?:{lat:number;lng:number;zoom:number};
+  view?:StoryView;
 }
 /** THE JOURNEY: which column orders the legs, which says how each was travelled, and the icon for each of its values.
  *  `reversed` names the legs, by their order value, played from their last point to their first (experiment 253: the
  *  practitioner found the direction fixed and unseen). */
 export interface StoryJourney {order:string; mode:string; icons:Record<string,StoryIcon>; reversed?:string[]}
 /** EXPLORE'S OWN NOTES (the practitioner, 2026-12-12: the Explore part to show *"the under the hood process for
- *  creating the routes ... how we assembled the workflow, like a build play back"*): authored notes, by id, in the order
- *  shown, and the workflow whose build Explore plays back. */
-export interface StoryExplore {notes:string[]; workflow?:string}
+ *  creating the routes ... how we assembled the workflow"*): authored notes, by id, in the order shown, and the view each
+ *  keeps with Use this view. EACH NOTE IS A STOP OF THE STORY, not a way out of it (the practitioner, the same day: *"it
+ *  should be done within story map as part of the flow of the story map, not outside of it"*): the build playback it
+ *  offered closed the story map, and is gone, with the workflow it was kept under. */
+export interface StoryView {lat:number;lng:number;zoom:number}
+export interface StoryExplore {notes:string[]; views?:Record<string,StoryView>}
 export interface Story {marks:StoryMark[]; journey?:StoryJourney; explore?:StoryExplore}
 
 const ISO_DAY=/^\d{4}-\d{2}-\d{2}$/;
@@ -74,8 +77,9 @@ export function readStory(raw:unknown,workflows:readonly string[]):Story|undefin
         return r.length?{reversed:r}:{};})()}:undefined;
   const x=raw.explore;
   const exploreNotes=isRecord(x)&&Array.isArray(x.notes)?[...new Set((x.notes as unknown[]).filter((n):n is string=>typeof n==='string'&&!!n))]:[];
-  const exploreWorkflow=isRecord(x)&&typeof x.workflow==='string'&&workflows.includes(x.workflow)?x.workflow:undefined;
-  const explore:StoryExplore|undefined=exploreNotes.length||exploreWorkflow?{notes:exploreNotes,...(exploreWorkflow?{workflow:exploreWorkflow}:{})}:undefined;
+  const views=Object.fromEntries(Object.entries(isRecord(x)&&isRecord(x.views)?x.views:{}).flatMap(([id,v])=>
+    exploreNotes.includes(id)&&isRecord(v)&&finite(v.lat)&&finite(v.lng)&&finite(v.zoom)?[[id,{lat:v.lat,lng:v.lng,zoom:v.zoom}]]:[]));
+  const explore:StoryExplore|undefined=exploreNotes.length?{notes:exploreNotes,...(Object.keys(views).length?{views}:{})}:undefined;
   if(!marks.length&&!journey&&!explore)return undefined;
   return {marks,...(journey?{journey}:{}),...(explore?{explore}:{})};
 }

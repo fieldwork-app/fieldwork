@@ -15,7 +15,7 @@ const QUESTION='How far did the two people who started Uganda’s outbreak trave
 function endOf(pair){
   if(skip)return null;
   const b=JSON.parse(gunzipSync(readFileSync(BUNDLE)).toString('utf8'));
-  const w=b.workflows.find(x=>/\/w7$/.test(x.key)).document;const flow=w.workflow??w;
+  const w=b.workflows.find(x=>(x.document.workflow??x.document).name===QUESTION).document;const flow=w.workflow??w;
   for(const id of ['roadTo1','straightTo1','roadTo2','straightTo2']){
     const n=flow.nodes.find(x=>x.id===id);const data=typeof n.params.data==='string'?JSON.parse(n.params.data):n.params.data??b.payloads[n.params.dataRef];
     const f=data.features.find(x=>x.properties.pair===pair);if(f)return f.geometry.coordinates;}
@@ -48,7 +48,7 @@ test('the two journeys as a story map: seven sections, each leg played to its en
     await expect(page.locator('#publication-view .catchment-leaflet')).toBeVisible();
   };
   await openStory();
-  const view=page.locator('#publication-view'),sections=view.locator('.story-section');
+  const view=page.locator('#publication-view'),sections=view.locator('.story-section:not(.story-explore-stop)');
   await expect(sections).toHaveCount(7);
   await expect(sections.locator('h2')).toHaveText(['Two journeys into Uganda','Case one: by road, Nebbi to Arua',
     'Case one: chartered flight, Arua to Entebbe','Case one: by road, Entebbe to Kibuli Hospital',

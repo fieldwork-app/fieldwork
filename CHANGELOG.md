@@ -25,8 +25,13 @@ shown in a local build is not a claim that it has been published.
 - **The canvas reads left to right.** Tidy, and the layout of a piled workflow on opening, put each output in the last
   column of its group of steps, and reduce crossing connections: over the worked examples, crossings went from 473 to
   249 and outputs left of a processing step from 54 to 0. Layouts drawn by hand are not moved.
-- **A story map's Explore** holds notes, with pictures, and plays back how a workflow was built. An imported story
-  keeps it.
+- **A story map's Explore is stops in the story.** Each note chosen for Explore, with its picture, is a stop after the
+  chapters, and the map flies to the place kept for it with **Use this view**. An imported story keeps the notes and
+  their places. Explore no longer plays back how a workflow was built.
+- **The DRC example's story map is complete.** It has a title, an introduction, a conclusion, how the distances were
+  made, sources and credits, and five Explore stops with pictures: the workflow, Arua's airstrip, Entebbe's terminal,
+  a Lake Albert landing (photos from Wikimedia Commons) and Uganda's roads. Two of its workflows no longer have steps
+  on top of one another.
 - **Polygon layer reads an OpenStreetMap extract in slices**, so a country's extract of several gigabytes is not read
   into memory whole: Greater London's 130 MB at about half the memory (Polygon layer 0.9.2).
 - **Relate a column's And also bring takes a wide table's columns**, each as a number in the table's unit (Relate a
@@ -76,6 +81,8 @@ shown in a local build is not a claim that it has been published.
   original is published, which files, and what to choose in Fieldwork. The sea-level example says it for every raster,
   its projections and PSMSL's records. A manual's downloads now link each file, not only the publisher's list.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
+- **Every worked example runs in a fresh browser.** Each was opened in a clean browser and every workflow run: 137 of 138
+  ran. South London's Map 2 workflow waits for the learner to georeference the map, as intended.
 - **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each
   facility's nearest site along the WGS84 geodesic, as Fieldwork does, and check 19 holds Snap to network 0.4.0, the

@@ -947,6 +947,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        stopped step centred at 100% or more (tests/a-stopped-step-is-brought-into-view.browser.mjs, failed first).
        **Open:** the step names in plain words; the same fresh-browser check for every worked example; the drafted
        plain-language notes, for the practitioner to react to.
+       **Done 2026-12-12:** the step names in plain words (item 15). The fresh-browser check for every worked example
+       (`scripts/examples-on-a-new-device.mjs`, Chromium): each catalogue example opened in a clean browser and every
+       workflow run, *Fetch and run* clicked where a table waits: 137 of 138 workflows ran; South London's *"Where does
+       Snow's Map 2 fall on today's map?"* stops at Not ready, its georeferencing being the learner's exercise. **Open:**
+       the practitioner's reaction to the drafted notes.
     14. **The DRC story map, complete and realistic** (the practitioner, 2026-12-12, on Explore: *"The Explore part
        became a build playback when it was not supposed to be. It shows the playback within the workflow. I mentioned
        earlier what the intent of the Explore part of the story map is and it should be done within story map as part
@@ -958,7 +963,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        notes drafted on 2026-12-12 were never put into the example. Wikimedia Commons, searched 2026-12-12 (nothing
        downloaded): Arua's airstrip (CC BY-SA 4.0, Sandra Aceng, 2020) and Entebbe's terminal (CC BY 3.0, 2009) exist;
        nothing of the Ntoroko landing or Nakasero Hospital; Kasenyi only as a naval base (CC BY-SA 2.0, MONUSCO,
-       2017); boats landing at Panyimur on Lake Albert (CC BY-SA 4.0, Jim Joel, 2018).
+       2017); boats landing at Panyimur on Lake Albert (CC BY-SA 4.0, Jim Joel, 2018). Asked to download them:
+       *"Yes, download all three"*.
+       **Built 2026-12-12** (example at 984cf83; [253](docs/experiments/253-a-story-maps-parts-and-chapters.md)): Explore
+       is no longer a playback: each note is a stop of its own after the chapters, the map flying to the view kept for
+       it (**Use this view**). The DRC story map has a title, subtitle, introduction, conclusion, how the distances were
+       made, and sources and credits, and five Explore stops: the workflow on the canvas, Arua's airstrip, Entebbe's
+       terminal, the Panyimur landing, and the roads' step in the Inspector. All are drafted for the author's review.
+       Two of its nine workflows had steps partly on one another and were laid out with Tidy.
+       **Open:** the practitioner's reading of the story as a newcomer would meet it.
     15. **Sea level: a city to a workflow, and the registry's hospitals** (the practitioner, 2026-12-12: *"We should also
        probably separate Manila and Surigao in that large workflow as two workflows. Too many widgets can be cognitive
        overload."*; *"The health facilities for Manila and Surigao should be from the national facility registry and we

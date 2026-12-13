@@ -263,6 +263,19 @@ playback. tests/a-story-maps-explore-shows-how-it-was-built.browser.mjs, Chromiu
   under its own bar. A newcomer learns how the workflow was built from the manual's playback, which narrates each step
   in the manual's words; the street-networks example has no manual.
 
+**Superseded the same day: Explore is stops, not a playback.** Read against the two findings above, a playback was the
+wrong instrument: it shows reveal order rather than the work, takes the reader out of the story, and cannot say why a
+step comes next. So the playback and its workflow choice were taken out of the story map. Each Explore note is now a
+stop of its own after the chapters, **Explore · 1 of 5** and so on. Activating a stop draws every leg whole and flies
+the map to the view stored for that note, or fits everywhere if no view is stored. **Use this view** stores the map's
+current centre and zoom for that note. The under-the-hood process is told in the notes' own words and pictures (a
+screenshot of the canvas, the roads' step in the Inspector, three photos from Wikimedia Commons), which the DRC example
+now carries: five stops, drafted for the author's review. The project file keeps `explore.notes` and `explore.views`;
+a `workflow` key in a file written before this is ignored. tests/a-story-maps-explore-notes-are-stops.browser.mjs
+(renamed from …-shows-how-it-was-built), Chromium. The overlap check run before exporting found two of the example's
+nine workflows with steps partly on one another, which the app leaves alone as an author's arrangement; both were laid
+out with Tidy.
+
 ## What this does not establish
 
 - Which word readers understand best. No source tested it.

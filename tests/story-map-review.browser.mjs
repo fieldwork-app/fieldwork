@@ -33,6 +33,8 @@ test('the story map after review: dark theme, narrow windows, focus kept, works 
   // A WORK CITED from a chapter's story note, as Cite in the note's dialog keeps it.
   await page.evaluate(()=>{const all=JSON.parse(localStorage.getItem('fieldwork-projects-v1'));const p=all.find(x=>x.story);
     const note=p.notes.find(n=>n.kind==='authored'&&p.story.marks.some(m=>m.note===n.id));
+    // THE EXAMPLE'S OWN CONCLUSION taken out, so the publication's, the story's fallback for it, is what is shown.
+    delete (p.publication??{})['role:conclusion'];
     note.works=[{citation:{type:'report',authors:[{family:'Writer',given:'Anne'}],title:'Two journeys into Uganda',
       place:'Kampala',publisher:'A ministry'},published:'2026'}];
     localStorage.setItem('fieldwork-projects-v1',JSON.stringify(all));});
