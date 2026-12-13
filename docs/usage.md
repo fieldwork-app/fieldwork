@@ -271,7 +271,7 @@ lines. Read a catchment over sparsely mapped ground as optimistic, and check the
 alert and `fw:networkSnaps` in the evidence for how far each site had to go to
 reach a street.
 
-The lab's [snapping notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
+The lab's [snapping notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
 measures this on the example data, and
 [experiment 114](experiments/114-the-three-segments-of-a-walk.md) records what
 would change it.

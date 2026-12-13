@@ -196,7 +196,7 @@ What is not shared is the reader and the acceptance test:
 | Reader | a reviewer checking a number | a practitioner learning a method |
 | Passes when | an independent implementation agrees within a stated tolerance | a reader can name the operation, run it, and say what the assumption costs |
 | Fails usefully by | disagreeing, published with both values | explaining the tool and not the subject |
-| Lives in | `digital-twin-ph/validation-lab` | `digital-twin-ph/dive-deeper` |
+| Lives in | `fieldwork-app/validation-lab` | `digital-twin-ph/dive-deeper` |
 
 Those are different failure modes, and a single document is graded on whichever one the author had
 in mind that day. The amendment above made this concrete without naming it: once a section owes

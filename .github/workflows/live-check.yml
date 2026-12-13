@@ -33,7 +33,7 @@ jobs:
             echo "deeper=$(jq -r .repository.commit widgets/dive-deeper.json)"
           } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
-        with: {repository: digital-twin-ph/validation-lab, ref: '${{ steps.pins.outputs.lab }}', fetch-depth: 0, path: validation-lab-checkout}
+        with: {repository: fieldwork-app/validation-lab, ref: '${{ steps.pins.outputs.lab }}', fetch-depth: 0, path: validation-lab-checkout}
       - uses: actions/checkout@v6
         with: {repository: digital-twin-ph/dive-deeper, ref: '${{ steps.pins.outputs.deeper }}', fetch-depth: 0, path: dive-deeper-checkout}
       - uses: actions/setup-node@v7

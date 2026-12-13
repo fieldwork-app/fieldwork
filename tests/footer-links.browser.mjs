@@ -1,7 +1,7 @@
 import {test,expect} from './fixtures.mjs';
 
 const ONTOLOGY='https://digital-twin-ph.github.io/fieldwork-ontology/';
-const LAB='https://digital-twin-ph.github.io/validation-lab/';
+const LAB='https://fieldwork-app.github.io/validation-lab/';
 
 test('the status bar links to the ontology and the Validation Lab',async({page})=>{
   await page.goto('/?example=blank');

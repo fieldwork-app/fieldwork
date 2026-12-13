@@ -41,7 +41,7 @@ understanding is already loaded, and nobody comes back for them afterwards.
 2. **Write or update its page in [../widgets/](../widgets/)**, run `npm run manual:widgets`, and
    lower the ceiling in `widgets/manual-coverage.json`. It may fall freely and never rise.
 3. **Add its validation-lab notebook** and its `widgets/parity.json` entry, with a `diveDeeper`
-   heading where the notebook carries one. The lab is the separate `digital-twin-ph/validation-lab`
+   heading where the notebook carries one. The lab is the separate `fieldwork-app/validation-lab`
    repository and `widgets/parity.json` pins the commit it is checked against, so a notebook added
    there needs the pin moved here.
 4. **Check its ontology mapping and what its receipt asserts.** Every `fw:` term a module emits

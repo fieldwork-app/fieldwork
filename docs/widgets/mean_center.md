@@ -35,7 +35,7 @@ Out comes one point. **Measure distance** reads two of them to say how far a cen
 
 ## How it was checked
 
-The lab's [mean centre notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=06-mean-center-vs-pyproj.ipynb) recomputes the centre with pyproj.
+The lab's [mean centre notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=06-mean-center-vs-pyproj.ipynb) recomputes the centre with pyproj.
 
 ## History
 

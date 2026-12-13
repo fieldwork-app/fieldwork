@@ -34,7 +34,7 @@ Out come the cells, each with its count. Draw them on a Map.
 
 ## How it was checked
 
-The lab's [hex notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=21-hex-vs-h3py.ipynb) recounts the cells with h3-py.
+The lab's [hex notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=21-hex-vs-h3py.ipynb) recounts the cells with h3-py.
 
 ## History
 

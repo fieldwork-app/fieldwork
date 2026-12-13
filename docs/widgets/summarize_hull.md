@@ -53,7 +53,7 @@ Ruleset to make a judgement about its size.
 
 ## Checking it yourself
 
-The lab's [hull notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=10-hull-vs-shapely.ipynb)
+The lab's [hull notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=10-hull-vs-shapely.ipynb)
 recomputes the outline and the area with Shapely and compares them to this widget's.
 
 ## History

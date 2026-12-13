@@ -47,7 +47,7 @@ Out come polygons, one per site. Count cases into them with **Summarize points t
 
 ## How it was checked
 
-The lab's [Voronoi notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=15-voronoi-vs-shapely.ipynb) rebuilds the catchments with Shapely and compares them
+The lab's [Voronoi notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=15-voronoi-vs-shapely.ipynb) rebuilds the catchments with Shapely and compares them
 to this widget's.
 
 ## History

@@ -44,7 +44,7 @@ Each junction reached is a point carrying the site it was reached from, the metr
 
 ## How it was checked
 
-The lab's [reachability notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=07-reachability-vs-networkx.ipynb) recomputes the junctions with networkx.
+The lab's [reachability notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=07-reachability-vs-networkx.ipynb) recomputes the junctions with networkx.
 
 ## History
 

@@ -327,7 +327,7 @@ people unless each row is one person.
 
 From *Checking it yourself*:
 
-The lab's [snapping notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
+The lab's [snapping notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
 measures the displacement on the example data, and the corridor check rebuilds the region from
 the stated rule with Shapely.
 
@@ -1329,7 +1329,7 @@ From *From satellite files: How it was checked*:
 
 #### How it was checked
 
-The lab's [check 35](https://github.com/digital-twin-ph/validation-lab) reads a Sentinel-5P-shaped file with h5py,
+The lab's [check 35](https://github.com/fieldwork-app/validation-lab) reads a Sentinel-5P-shaped file with h5py,
 a different HDF5 reader, and recomputes every point's pixel by comparing every centre in the swath, then rebuilds the
 table row by row for both quality rules. It agrees. Against 0.2.0 it found a point near the edge of one of the file's
 chunks read from the pixel across the edge from the nearest one: fixed in 0.2.1. The file is synthetic, so this says

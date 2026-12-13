@@ -53,7 +53,7 @@ network where it stops short, or accept the list and say so in what you publish.
 
 ## Checking it yourself
 
-The lab's [snapping notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
+The lab's [snapping notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
 checks the junction choice against pyproj and measures each displacement against a five-minute
 walking budget.
 
