@@ -83,10 +83,11 @@ shown in a local build is not a claim that it has been published.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Every worked example runs in a fresh browser.** Each was opened in a clean browser and every workflow run: 137 of 138
   ran. South London's Map 2 workflow waits for the learner to georeference the map, as intended.
-- **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
+- **Validation limits.** The local gate ran on Chromium on cb8cdfda: 951 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each
   facility's nearest site along the WGS84 geodesic, as Fieldwork does, and check 19 holds Snap to network 0.4.0, the
-  site kept where it is. Check 68 for Raster input's tiles is not yet merged, so Raster input has no parity entry.
+  site kept where it is. Check 68 for Raster input's tiles is not yet merged, so Raster input has no parity entry. Check 42 on the registry's
+  hospitals agrees (6 of 75 Reach on both sides) and is not yet merged either; the pin follows.
 
 ## 0.227.0
 
