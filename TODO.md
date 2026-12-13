@@ -1065,6 +1065,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        validation that it's not a hardcoded ruleset."*): the AR6 ruleset, its contract's checks included, written in
        Query tables with SQL over the same table, and the two held to the same result by a test. Today Apply ruleset's SQL
        covers the rules after the contract only, and says *"that check is not SQL"* (`src/sql-equivalent.ts`).
+       **Written up 2026-12-13** as [254](docs/experiments/254-the-projection-contract-made-general.md), from what 115
+       and 140 had settled. **Decided the same day** (the practitioner: *"For #1 - beside it. For #2, the user is responsible for identifying the required columns and provenance as required
+       by the AR6 projection. For #3, diagnose never refuse if the table is valid (esp SQL expression)  outside of provenance
+       requirements."*): the
+       citations a note with the source beside 140's provenance port; the practitioner identifies the required columns
+       and provenance; a valid table's contract failures diagnosed and the run goes on, provenance requirements apart.
+       **To build:** the contract's failures as findings, not a stop (a failing test first); the SQL test; P2's
+       declarations checked as alerts; the note beside the port.
     4. **Rulesets curated and read from a repository** (the practitioner, 2026-12-12: *"We also planned before for
        rulesets to be reusable but never really made this concrete, except for a few hard coded rulesets that show up
        as drop downs. We should have the ability to curate them and read them off a repo but somehow we never really

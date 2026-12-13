@@ -3,7 +3,7 @@
 _Created 2026-12-13 · Updated 2026-12-13_
 
 **Status:** asked 2026-12-13: what is settled, what was built against it, and what the practitioner's words of
-2026-12-12 and 2026-12-13 leave open. Nothing here is decided and nothing is built. Follows
+2026-12-12 and 2026-12-13 left open, decided the same day (below). Nothing is built yet. Follows
 [115](115-decomposing-the-projection-extract.md) and [140](140-provenance-as-a-port.md).
 
 ## The question
@@ -68,6 +68,19 @@ The check is general code and names no dataset. Every value it is given is AR6's
    *Diagnose, never refuse data* (2026-11-02) was said of uploads; whether it also covers a ruleset refusing a table
    is not settled.
 4. **P2 is not built.** The declarations are not checked at all. That is a gap against a decision, not a question.
+
+## Decided, 2026-12-13
+
+The practitioner, on the three questions above: *"For #1 - beside it. For #2, the user is responsible for identifying the required columns and provenance as required
+by the AR6 projection. For #3, diagnose never refuse if the table is valid (esp SQL expression)  outside of provenance
+requirements."*
+
+1. **The citations:** a note that travels with the source, beside 140's provenance port, not in place of it.
+2. **The table's description:** the practitioner identifies the columns and the provenance the AR6 projection
+   requires. The ruleset says what is required; the table they feed states it.
+3. **A failure:** where the table is valid, a contract failure is diagnosed and the run goes on, flagged on the step
+   and in the data quality dialog. Provenance requirements are outside this, and stay as 140 decided. This changes
+   P1's *"does not reach the rules"* for a valid table.
 
 ## The SQL test, committed to before the result
 
