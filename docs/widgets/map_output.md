@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-11_
+_Created 2026-10-14 · Updated 2026-12-12_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -35,7 +35,8 @@ You connect what you want drawn. There is no setting that says what kind of map 
 2. **Connect your first layer.** Drag from any step that produced something drawable onto the
    map's **+ Add a layer** port, or pick it from **Add a layer** under *Inputs* in the Inspector. The
    map works out which port it belongs to.
-3. **Add more layers** the same way. A second point source gets a layer of its own rather than
+3. **Add more layers** the same way, or onto any row that holds several. The canvas shows at most four rows of inputs:
+   past four layers, layers of one kind share a row, and past four kinds the last row counts the rest. A second point source gets a layer of its own rather than
    replacing the first.
 4. **Open Configure…** for everything about how it is drawn. Nothing changes until **Apply**, and
    Apply redraws the map without running the workflow again. The settings are in groups: Presentation, Basemap,
@@ -390,6 +391,25 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-12 · Every ground sheet in the layer list, each polygon layer measured on its own, one row per kind (0.63.2)
+
+**Fixed:** a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first
+was, so it can be renamed, reordered or switched off and reaches the run's receipt. It was drawn and listed nowhere.
+
+**Fixed:** a small polygon layer drawn beside a large one is said, in the map's note, to be smaller than the marks over
+it. Every polygon layer was measured at the size of all of them together, so it never was.
+
+**Faster:** a Map with many polygon layers runs in time that grows with the layers. 192 layers of 20 areas took 5.4 s,
+and now take 0.6 s.
+
+**Changed:** the canvas shows at most four rows of inputs, however many layers arrive. Past four layers, layers of one
+kind share a row that says how many and names them, *3 Areas: Districts 1, Districts 2, Districts 3*; past four kinds,
+the last row counts the rest, *3 more: 1 Points, 2 Lines*. A Map of 24 layers was about 720 px tall. Drop another layer
+on a shared row to add it. Each layer is still listed by name in the Inspector and in Manage layers.
+
+
+**Fixed:** a map in a draft is drawn at the width of the page's column, its words inside the map enlarged to match, so
+every one reads at 14 px. It was drawn 850 px wide and shrunk into the column, where its text read at 10.2 px.
 ### 2026-12-11 · Streets drawn in strokes of 500 (0.63.1)
 
 **Fixed:** an interactive map draws a street network in strokes of at most 500 segments, in a pane that carries the

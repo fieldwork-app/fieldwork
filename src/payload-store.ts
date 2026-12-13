@@ -133,6 +133,9 @@ export async function putPayload(digest:string,payload:unknown):Promise<PayloadS
       // not. Say so once, and stop reporting the large store as the one in use.
       degrade('local',`The large store refused a ${(payloadBytes(payload)/1e6).toFixed(1)} MB payload (${error instanceof Error?error.message:'no reason given'}), so this device is back to the small one.`);
     }
+  // BYTES ARE NOT WRITTEN TO THE SMALL STORE: as JSON they come back an object, not the bytes. Not kept, which a caller
+  // reads as nowhere, and a document kept for Reset is fetched again and verified.
+  if(ArrayBuffer.isView(payload)||payload instanceof ArrayBuffer)return null;
   try{
     const legacy=readLegacy();
     if(digest in legacy)return 'local';
@@ -165,11 +168,16 @@ export async function dropPayload(digest:string):Promise<void>{
 
 /** What a payload costs, so a refusal can quote it. Serialized length, not an estimate from a
  *  record count: the same rule `geometryBytes` follows, for the same reason. */
-export const payloadBytes=(payload:unknown):number=>JSON.stringify(payload).length;
+export const payloadBytes=(payload:unknown):number=>
+  // A BYTE ARRAY IS ITS LENGTH (0.228): a published document is kept as its verified file, and written out as text a
+  // byte array is an object with one key per byte.
+  ArrayBuffer.isView(payload)?payload.byteLength:payload instanceof ArrayBuffer?payload.byteLength:JSON.stringify(payload).length;
 /** A HELD PAYLOAD'S SIZE, BY ITS DIGEST (0.213, the warm-load audit): the storage line measured every payload again each
  *  time it was drawn, 29 times in one reopening of the open-access example. A payload is named by the digest of what it
  *  holds, so its size under that digest never changes. */
 const sizes=new Map<string,number>();
+/** A SIZE ALREADY KNOWN, from the text a save keyed the payload by (0.228). */
+export function notePayloadBytes(digest:string,bytes:number):void{if(!sizes.has(digest))sizes.set(digest,bytes);}
 export function heldPayloadBytes(digest:string,payload:unknown):number{
   let bytes=sizes.get(digest);
   if(bytes===undefined){bytes=payloadBytes(payload);sizes.set(digest,bytes);}

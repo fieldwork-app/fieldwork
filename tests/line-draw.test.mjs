@@ -57,10 +57,18 @@ test('a half-drawn line is not in the layer, and a drawn layer reopens for more'
   assert.deepEqual(back[0].vertices,[[1,1],[2,2]],'so a saved layer can be added to rather than started again');
 });
 
-test('drawing one by one stops where it stops being the right instrument',()=>{
+test('a 201st line drawn by hand is kept, and the 10,001st is not (0.228, 2026-12-12)',()=>{
+  // 200 until 2026-12-12. Pushed 2026-12-04, the drawing map stayed usable to about 10,000 lines (2.6 s to open) and
+  // slowed at 50,000 (37 s); the cap follows where it was measured to give.
+  const lines=n=>Array.from({length:n},(_,i)=>({id:`l${i}`,name:`Route ${i+1}`,vertices:[[i,0],[i,1]]}));
+  assert.ok('lines' in finishLine(lines(200),[[0,0],[1,1]]));
+  assert.equal(DRAWN_LINE_LIMIT,10000);
+});
+
+test('drawing one by one stops where the drawing map was measured to slow',()=>{
   const many=Array.from({length:DRAWN_LINE_LIMIT},(_,i)=>({id:`l${i}`,name:`Route ${i+1}`,vertices:[[i,0],[i,1]]}));
   const out=finishLine(many,[[0,0],[1,1]]);
   assert.ok('refused' in out);
-  assert.match(out.refused,new RegExp(String(DRAWN_LINE_LIMIT)));
+  assert.match(out.refused,new RegExp(DRAWN_LINE_LIMIT.toLocaleString('en')));
   assert.match(out.refused,/Read the rest from a file/);
 });

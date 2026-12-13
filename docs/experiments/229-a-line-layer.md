@@ -1,10 +1,12 @@
 # 229 · A line layer: routes, tracks and borders
 
-_Created 2026-11-22 · Updated 2026-11-22_
+_Created 2026-11-22 · Updated 2026-12-12_
 
 **Status:** tried. Built 2026-11-22 as Line layer 0.1.0: it reads lines from a file or takes the border of two study areas; Map draws them, static and
 interactive. Not yet in a worked example, and its name is awaiting the practitioner's review. The buffer that is its
-first use, Area around a point extended to lines and areas, is not built.
+first use, Area around a point extended to lines and areas, is not built. *Corrected 2026-12-12 ([TODO
+sweep](../audits/todo-sweep-2026-12-11.md)): built the next day, Area around a point 0.4.0 (2026-11-23), and on the
+ellipsoid since 0.8.0.*
 
 ## The question
 
@@ -35,7 +37,7 @@ No value held lines. Reused: the GPX, KML and KMZ reading of `gps-import.ts`, ex
 | **D3** | A line is not a street network: **hard stop** by port type (`lines`, not `network`), so no routing step takes a track. A line of fewer than two positions, or outside longitude −180 to 180 and latitude −90 to 90: **run-time check**, dropped when read. Points and areas in a file: counted and **said**, not imported. A border needs both areas: **validation rule** (both inputs required in border mode). Two areas that do not meet within the distance: **run-time check**, refused in words. Where two outlines are close but not the same line: **limitation**, the distance is stated. |
 | **D4** | The port type decides what connects; the file or the areas and the distance are chosen in Configure…; an unconfigured step is a valid draft. |
 | **D5** | The distance lives on the step, with its measured default. |
-| **D6** | South Sudan and DR Congo → Line layer (border) → Area around… (1 mile, one side) → Find health facilities: the buffer is not built, so the chain ends at the line today. A team's GPX track → Line layer → Map over its settlements: microplanning. |
+| **D6** | South Sudan and DR Congo → Line layer (border) → Area around… (1 mile, one side) → Find health facilities: the buffer is not built, so the chain ends at the line today. *(Corrected 2026-12-12: built, see the status line.)* A team's GPX track → Line layer → Map over its settlements: microplanning. |
 | **D7** | *Line layer*; ports `area` and `area_2` in, in border mode only; `lines` out. |
 | **D8** | Unit tests: GeoJSON read with what is not a line counted, lengths on the sphere, the border of two drawn areas 50 m apart found within 100 m and not within 10 m, a stretch crossing a ring's start kept as one. Browser tests: a GPX file's tracks and routes read in Configure…, its waypoint counted; the border of two study areas drawn After and run; lines drawn on Map static and interactive, alone and over an area. |
 | **D9** | One step where none could do it before. |

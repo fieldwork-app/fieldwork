@@ -1,6 +1,6 @@
 # Audit — Table-Related Widgets: Wide-Format Leakage, Configure Clarity & Walkthrough Alignment
 
-_Created 2026-12-08 · Updated 2026-12-09_
+_Created 2026-12-08 · Updated 2026-12-12_
 
 **Audited state:** `next-batch-0.221` @ `03bcaf80`.
 **Follows:** [`wide-format-audit.md`](wide-format-audit.md) (2026-11-25).
@@ -146,7 +146,7 @@ Each row of section 1, read in the code of `next-batch-0.222`. Tests: `tests/tab
 | table-1, Total within groups offers the melt column and hides the file's columns | Confirmed: `table-steps-ui.ts` passed `table.keys` and `valueField` | Fixed: `groupPickers` offers the file's columns; one column of numbers can be totalled alone (`groupTable`); the picker is named for the aggregate |
 | table-2, Append rows' grid reads the melt column | Confirmed, and worse: two wide files stacked gave a long table with no wide mark, and a new key numbered each value | Fixed: the grid lists `fileColumnsOf`; a column of numbers can be stacked under another name; a stack of wide files stays wide; a new key numbers records |
 | table-3, Relate a column offers the melt column to match on | Confirmed for Matched on, The same, And also matched on and the date lists | Fixed: `matchable` |
-| table-4, Relate's And also bring omits a wide file's columns | Confirmed; the run itself reads only key columns for it | Open: needs the run to bring a column of numbers by name, not only the picker |
+| table-4, Relate's And also bring omits a wide file's columns | Confirmed; the run itself reads only key columns for it | Fixed 2026-12-12 (0.228): offered in the dialog, and the run brings each as a number in the table's unit; tests/relate-wide.test.mjs and tests/relate-also-brings-a-wide-files-columns.browser.mjs failed first |
 | table-5, Relate's preview counts melted rows | Not checked one by one | Open |
 | table-6, Select rows offers "which of its columns" | Deliberate (2026-11-30, the pickers' group C): choosing it keeps or drops whole columns | Not a defect; whether to split it from row choice is a design question |
 | table-7, Rate's sentence says "one row per measure" for a wide file | Confirmed | Fixed |

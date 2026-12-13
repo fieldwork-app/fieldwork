@@ -1,6 +1,6 @@
 # Geometry buffer
 
-_Created 2026-11-20 · Updated 2026-12-11_
+_Created 2026-11-20 · Updated 2026-12-12_
 
 **A study area drawn around one place.** Everything within a stated distance of a well, a clinic or a city centre.
 
@@ -22,7 +22,7 @@ quarter. That polygon becomes a study area, which any step that takes a study ar
 | Setting | What it decides |
 | --- | --- |
 | **Point in ‹layer‰ that defines the area** | chosen from the points the connected layer carries. One point arriving is the choice; several, and the list opens on *Every one of them*, or name one to draw around it alone. A layer that holds no records of its own and has not run offers none, and the name is typed in until it has |
-| **Radius in metres** | above 0 and up to 50,000. The radius is a claim about reach, so give the figure your evidence supports and say where it came from in Methods |
+| **Radius in metres** | above 0. The radius is a claim about reach, so give the figure your evidence supports and say where it came from in Methods |
 | **Where several areas are drawn** | combine them into one study area, or keep each one separate as a polygon layer |
 
 **Show me how it works**, in the dialog, draws a made-up well and the area around it, step by step, with the radius
@@ -35,13 +35,29 @@ you have set.
 - **It will not keep the buffers apart and call them a study area.** Combined, they are one scope; kept apart, they are a polygon layer, and only a scope can be connected to the clip, the street network or a facility search.
 - **It will not follow roads or terrain.** The distance is straight, on the ground; for travel time, use a travel-time
   step.
-- **It will not draw more than 50,000 metres.** A study area is held to one degree as well, which a radius reaches at about 55.6 km; beyond that, keep the buffers as a polygon layer or draw the area under Study area.
+- **It will not combine areas wider than one degree into a study area that windows a raster.** A radius reaches one degree at about 55.6 km. Keep the buffers as a polygon layer, or take the raster out of the workflow.
+- **It will not draw past 80° latitude.**
 
 ## Where it is used
 
 No worked example uses it today.
 
 ## History
+
+### 2026-12-13 · Past a pole, and round the Earth
+
+**Fixed:** a buffer that holds a pole comes back as one area, cut at 180° from the shape's middle and closed along the
+pole. 5,000 km of a line at 60° N came back in 146 pieces. A buffer reaching round to the far side of the Earth leaves
+the cap round the antipode out, and one of half a meridian (20,004 km) or more is the whole Earth. Every point is
+within that distance of every other.
+
+### 2026-12-12 · Any radius, and true along a long line (0.8.3)
+
+**Changed:** the radius has no ceiling. It was 50,000 metres.
+
+**Fixed:** a line or an area more than 100 km from its middle is widened in pieces of 200 km, each about its own centre.
+A 50 km buffer of a line from Cape Town to Cairo was 47.4 km wide in places; it is now 50 km all along, within 0.01%.
+Lisbon to Moscow was 1.8% narrow. Nothing smaller changes.
 
 ### 2026-12-11 · Many overlapping areas combine (0.8.2)
 

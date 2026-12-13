@@ -1,6 +1,6 @@
 # Reachable junctions
 
-_Created 2026-11-23 · Updated 2026-12-05_
+_Created 2026-11-23 · Updated 2026-12-12_
 
 **A spatial operation.** It takes sites and a street network and gives back the street junctions each site can reach
 within a travel time, each junction carrying the time and distance it took and the budget left on arrival.
@@ -47,6 +47,11 @@ Each junction reached is a point carrying the site it was reached from, the metr
 The lab's [reachability notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=07-reachability-vs-networkx.ipynb) recomputes the junctions with networkx.
 
 ## History
+
+### 2026-12-12 · The origin is where the site is (0.8.1)
+
+**Changed:** an origin that arrives joined to the network by Snap to network takes its site from the point itself, as
+Snap to network no longer moves it (0.4.0). It read the site from `siteLongitude` and `siteLatitude`.
 
 ### 2026-12-05 · A site joins the largest part of the street network (0.8.0)
 

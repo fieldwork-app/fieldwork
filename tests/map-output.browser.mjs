@@ -114,6 +114,7 @@ const receipt=async()=>{await page.locator('[data-view="rules"]').click();const 
   // `points` is taken and opens the next slot itself.
   await page.locator('#map-add-layer').selectOption('second');
   await page.locator('[data-view="workflow"]').click();
+  // Three inputs, a row each (0.228: up to four are shown a row each).
   await expect(page.locator(`.react-flow__node[data-id="${multiMapId}"] [data-handleid="points_2"]`)).toHaveCount(1);
   await expect(page.locator('#map-points_2')).toHaveValue('second');await run();
   await page.locator('[data-view="results"]').click();

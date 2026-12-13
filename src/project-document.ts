@@ -114,13 +114,15 @@ export function galleryMarksUnder(document:ProjectDocument,keys:readonly string[
 }
 
 /** A STORY MAP'S MARKS UNDER THE KEYS GIVEN ON IMPORT (experiment 251), as the gallery's are: each mark follows its
- *  workflow to its new key, and one naming a workflow the document does not hold is dropped. */
+ *  workflow to its new key, and one naming a workflow the document does not hold is dropped. Explore's notes travel with it. */
 export function storyUnder(document:Pick<ProjectDocument,'project'|'workflows'>,keys:readonly string[]):Story|undefined{
   const was=readStory((document.project as {story?:unknown}).story,document.workflows.map(w=>w.key));
   if(!was)return undefined;
   const to=new Map(document.workflows.map((w,i)=>[w.key,keys[i]]));
   const marks=was.marks.flatMap(m=>{const key=to.get(m.workflow);return key?[{...m,workflow:key}]:[];});
-  return marks.length||was.journey?{marks,...(was.journey?{journey:was.journey}:{})}:undefined;
+  // EXPLORE TRAVELS TOO (2026-12-12): its notes and the view each keeps.
+  const explore=was.explore?.notes.length?was.explore:undefined;
+  return marks.length||was.journey||explore?{marks,...(was.journey?{journey:was.journey}:{}),...(explore?{explore}:{})}:undefined;
 }
 
 /** The payload references a document leaves behind, so the export can say what will not travel. */

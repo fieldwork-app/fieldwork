@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-11_
+_Created 2026-10-28 · Updated 2026-12-12_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -334,6 +334,15 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-12 · A draft's chart at its column's width (0.32.2)
+
+**Fixed:** a chart in a draft is fitted to the width of the page's column, labels included, so its text reads at 14 px.
+A tall chart was drawn wider than the column and squeezed to one page's height on screen, where its ticks read at 7.9 px.
+Printed, a chart is still held to one page, and a tall one is smaller there.
+
+**Changed:** a chart of access zones over locations from Snap to network says *Input locations*, since those locations
+are no longer moved (Snap to network 0.4.0).
 
 ### 2026-12-11 · Snapped locations named in the caption (0.32.1)
 

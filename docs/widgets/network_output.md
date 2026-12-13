@@ -1,6 +1,6 @@
 # Network
 
-_Created 2026-12-04 · Updated 2026-12-07_
+_Created 2026-12-04 · Updated 2026-12-12_
 
 ## What it does
 
@@ -53,6 +53,12 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 - Where a node sits, and how far apart two sit, mean nothing a reader can measure.
 
 ## History
+
+### 2026-12-12 · The preview named for a screen reader (0.2.2)
+
+**Fixed:** the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label
+(*Network* in Results). Each of its marks had been an image without a name, which a screen reader announced one by
+one.
 
 ### 2026-12-07 · Arrows and names in the arc diagram, a smaller picture (0.2.1)
 

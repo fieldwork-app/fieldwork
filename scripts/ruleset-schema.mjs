@@ -27,6 +27,7 @@ const schema={
     $schema:{type:'string',description:'This schema, so an editor can check the file as it is typed.'},
     schema:{const:RULESET_SCHEMA,description:'Which form of ruleset this is.'},
     title:{type:'string',minLength:1,description:'What the rules decide, in words.'},
+    description:{type:'string',description:'What the rules do, in the author\'s own words: shown in the Inspector.'},
     mustNotBeReadAs:{type:'string',minLength:1,description:'What the result must not be taken to mean, such as "a diagnosis".'},
     fields:{type:'array',description:'The columns the rules read: each as the file spells it, the name the rules use, and its kind.',items:{$ref:'#/$defs/field'}},
     parameters:{type:'array',description:'Settings: numbers a person can change without rewriting a rule.',items:{$ref:'#/$defs/setting'}},

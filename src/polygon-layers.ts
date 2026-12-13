@@ -1,4 +1,5 @@
 import type {Catchment,Polygons} from './catchments.js';
+import {numberedPort} from './raster-panels.js';
 
 /** A MAP'S POLYGON LAYERS (2026-11-13). Map takes polygon layers as it takes point layers, one port each: `polygons`,
  *  `polygons_2` and so on, six at most. Collect polygon layers did this as a widget of its own between the layers and the
@@ -9,7 +10,7 @@ import type {Catchment,Polygons} from './catchments.js';
  *  its layer's name so the layer list shows each layer, and the larger drawn first so the smaller draw on top. */
 export const MAX_POLYGON_LAYERS=6;
 export const polygonPort=(index:number)=>index===0?'polygons':`polygons_${index+1}`;
-export const isPolygonPort=(port:string)=>port==='polygons'||/^polygons_[2-6]$/.test(port);
+export const isPolygonPort=numberedPort('polygons',MAX_POLYGON_LAYERS);
 
 /** Approximate ring area in square degrees, for draw order only: nothing is reported from it. */
 const ringExtent=(f:Catchment):number=>{

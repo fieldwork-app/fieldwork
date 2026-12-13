@@ -600,6 +600,10 @@ export interface ParamsByType {
      *  record means which predicate in the rules. Nothing is guessed from a column name. */
     authored?:{
       title:string;
+      /** WHAT THE RULES DO, in the practitioner's own words (2026-12-12: "Rulesets should allow for descriptions (text
+       *  field) of what it does to amplify understanding of what the ruleset widget does"). Optional; never written
+       *  for them. */
+      description?:string;
       /** What the rules must not be read as -- required of a bundled ruleset, required here. */
       mustNotBeReadAs:string;
       /** A numeric field must declare the unit it is measured in, as a QUDT IRI -- the same

@@ -49,14 +49,21 @@ test('an unknown name is refused, and nothing named draws around everything conn
   assert.ok(one.value.bounds[3]-one.value.bounds[1]<0.2,'the scope spans one place, not the archipelago');
 });
 
-test('the distance bound is enforced',()=>{
-  // Raised from 5,000 to 50,000 on 2026-10-12. One knob, shared: validateBufferPointNode delegates
-  // to validateBuffer, so buffer_point and buffer_area have always had the same range, and the old
-  // ceiling sat below the 50,000 the geometry helpers in the same module already accepted.
-  for(const distanceM of [-1,50001,Number.NaN])
-    assert.throws(()=>validateBufferPointNode(node({distanceM})),/0–50,000 metres/);
-  assert.doesNotThrow(()=>validateBufferPointNode(node({distanceM:0})));
-  assert.doesNotThrow(()=>validateBufferPointNode(node({distanceM:6000})),'the 6 km the Old Naledi facility selection needs');
+test('a distance is any number of metres from 0, with no ceiling',()=>{
+  // 50,000 m from 2026-10-12 to 2026-12-12 (0.228). Pushed in item 5, the ceiling protected nothing measured: buffers to
+  // 8,000 km ran in at most 22 ms. The practitioner lifted it the same day, with earth-10 fixed, so a buffer past the
+  // old ceiling is as wide as asked all along a long line (tests/a-long-shape-is-buffered-true-along-its-length).
+  for(const distanceM of [-1,Number.NaN,Number.POSITIVE_INFINITY])
+    assert.throws(()=>validateBufferPointNode(node({distanceM})),/0 metres or more/);
+  for(const distanceM of [0,6000,50001,500000,2000000])
+    assert.doesNotThrow(()=>validateBufferPointNode(node({distanceM})),`${distanceM} m`);
+});
+
+test('a 500 km buffer kept as a polygon layer is drawn, 500 km across its radius',()=>{
+  const out=bufferPoint(gauges,node({pointId:'MANILA',distanceM:500000,yields:'polygons'}),'r1');
+  const [ring]=out.value.features[0].geometry.coordinates;
+  const halfHeightDeg=(Math.max(...ring.map(p=>p[1]))-Math.min(...ring.map(p=>p[1])))/2;
+  assert.ok(Math.abs(halfHeightDeg*111000-500000)<6000,`${(halfHeightDeg*111).toFixed(0)} km`);
 });
 
 import {circleAround} from '../build/area-buffer.js';

@@ -35,6 +35,32 @@ export function groupFor(type:NodeType,dropped:string,accepts:(port:string)=>boo
 /** The group a port is shown in, or the port itself. */
 export const shownPort=(type:NodeType,port:string):string=>
   Object.entries(PORT_GROUPS[type]??{}).find(([,ports])=>ports.includes(port))?.[0]??port;
+/** A WIDGET'S INPUTS IN A FEW ROWS, HOWEVER MANY AND OF HOWEVER MANY KINDS (0.228, 2026-12-12). The practitioner: *"We
+ *  should not end up with grotesque canvases with overgrown output widgets"*, then *"the more inputs there are of any type
+ *  the more aggregated they are so the number of inputs as shown on the UI remains small regardless of numbers and
+ *  types."* PORT_ROW_BUDGET rows of inputs at most, the most a widget with fixed inputs has (Sample satellite's four), so
+ *  no widget is taller for what it takes than those already are. Aggregated in steps, each only when the last will not fit:
+ *   1. up to the budget's connections, a row each, as before;
+ *   2. more, a row per kind (`polygons`, `polygons_2` … are one; `area`, `area2` one), handle `group:<kind>`, a kind of one
+ *      keeping its own handle;
+ *   3. more kinds than the budget, the first kinds to arrive keep their rows and the rest share one, `group:more`.
+ *  A display, not a limit: every connection is kept and drawn to its row, and a drop on a `group:` row adds an input as the
+ *  blank port does. Returns, for each connected port, the handle of the row it is drawn to. */
+export const GROUP_HANDLE='group:';
+export const MORE_HANDLE=`${GROUP_HANDLE}more`;
+export const PORT_ROW_BUDGET=4;
+export function portRows(type:NodeType,connected:readonly string[],budget=PORT_ROW_BUDGET):Map<string,string>{
+  const own=(port:string)=>shownPort(type,port);
+  if(connected.length<=budget)return new Map(connected.map(port=>[port,own(port)]));
+  const kindOf=(port:string)=>shownPort(type,portBase(port));
+  const ports=new Map<string,string[]>();
+  for(const port of connected){const kind=kindOf(port);ports.set(kind,[...(ports.get(kind)??[]),port]);}
+  const kinds=[...ports.keys()],kept=new Set(kinds.length<=budget?kinds:kinds.slice(0,budget-1));
+  const handleOf=(port:string)=>{const kind=kindOf(port);
+    if(!kept.has(kind))return MORE_HANDLE;
+    return ports.get(kind)!.length>1?`${GROUP_HANDLE}${kind}`:own(port);};
+  return new Map(connected.map(port=>[port,handleOf(port)]));
+}
 /** A PORT'S ROLE, where a step takes two inputs of one kind for different jobs, shown before the source's name on the
  *  canvas ("From Cases", "To Health facilities") and offered by name when a drop fits more than one (experiment 116, 2026-
  *  10-15: bind when one port fits, ask when more than one does). Ports of one kind with one job (Append rows' tables,

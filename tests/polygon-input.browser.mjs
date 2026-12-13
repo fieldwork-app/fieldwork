@@ -1,5 +1,7 @@
 import {test,expect} from './fixtures.mjs';
+import {createHash} from 'node:crypto';
 import {blankWorkflow,newStudyArea,bboxPolygon} from '../build/study-area.js';
+import {block,pbf} from './pbf-fixture.mjs';
 
 /** THE WIDGET HAD NO INSPECTOR, which is why these tests exist at all.
  *
@@ -144,6 +146,23 @@ test('the extract path states its box, and offers the extract that covers it',as
   // 2.2.0's Direct, 5,000 m south and west of the box's corner, gives 51.4571 and -0.2270.
   await expect(page.locator('#polygon-config')).toContainText('-0.2270, 51.4571');
   await expect(page.locator('#polygon-config')).not.toContainText('-0.1550, 51.5020, -0.1190');
+});
+
+/** READ WHERE IT SITS (0.228 item 6): the extract goes to the reader as the file, read a block at a time, and its digest
+ *  is taken in slices. The areas and the digest are what reading it whole gave. */
+test('an extract is read through the dialog: its water kept, its digest the file\'s',async({page})=>{
+  await withStudyArea(page);
+  const pond=[[1,-0.140,51.510],[2,-0.135,51.510],[3,-0.135,51.514],[4,-0.140,51.514]];
+  const file=pbf([block(['','natural','water','name','The Serpentine'],{dense:pond,
+    ways:[{id:10,tags:[['natural','water'],['name','The Serpentine']],refs:[1,2,3,4,1]}]})]);
+  await page.locator('#polygon-extract').setInputFiles({name:'soho.osm.pbf',mimeType:'application/octet-stream',buffer:Buffer.from(file)});
+  await page.locator('#config-apply').click();
+  await expect(page.locator('#polygon-config')).toHaveCount(0,{timeout:30000});
+  const source=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
+    .nodes.find(n=>n.type==='polygon_input').params.source);
+  expect(source.features).toBe(1);
+  expect(source.bytes).toBe(file.length);
+  expect(source.sha256).toBe(createHash('sha256').update(Buffer.from(file)).digest('hex'));
 });
 
 test('the extract offered is the one covering the READ box, not the boundary',async({page})=>{

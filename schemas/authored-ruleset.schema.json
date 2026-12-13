@@ -24,6 +24,10 @@
       "minLength": 1,
       "description": "What the rules decide, in words."
     },
+    "description": {
+      "type": "string",
+      "description": "What the rules do, in the author's own words: shown in the Inspector."
+    },
     "mustNotBeReadAs": {
       "type": "string",
       "minLength": 1,

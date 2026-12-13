@@ -44,7 +44,7 @@ test('the story map: axe-core finds nothing at WCAG 2.0 and 2.1 A and AA; keyboa
   // reached in reading order, each with a visible outline, and the Pause control after them.
   await view.locator('[data-publication-back]').focus();
   const reached=[];
-  for(let i=0;i<60;i++){
+  for(let i=0;i<120;i++){
     await page.keyboard.press('Tab');
     const at=await page.evaluate(()=>{const e=document.activeElement;if(!e)return null;const s=getComputedStyle(e);
       return {stop:e.getAttribute('data-story-stop'),pause:e.hasAttribute('data-story-pause'),map:e.classList.contains('leaflet-container'),
@@ -55,7 +55,9 @@ test('the story map: axe-core finds nothing at WCAG 2.0 and 2.1 A and AA; keyboa
   const stops=reached.filter(r=>r.stop).map(r=>r.stop);
   expect(stops.slice(0,1)).toEqual(['introduction']);
   expect(stops).toEqual(expect.arrayContaining(['conclusion','explore','about','credits']));
-  expect(stops.filter(s=>!['introduction','conclusion','explore','about','credits'].includes(s))).toHaveLength(7);
+  expect(stops.filter(s=>!['introduction','conclusion','explore','about','credits'].includes(s)&&!s.startsWith('explore:'))).toHaveLength(7);
+  // EACH EXPLORE NOTE A STOP, reached by Tab after Explore's heading.
+  expect(stops.filter(s=>s.startsWith('explore:'))).toHaveLength(5);
   for(const r of reached)expect(r.outline,`focus visible on ${r.stop??r.text}`).toBe(true);
   expect(reached.some(r=>r.pause),'Pause is reached by Tab').toBe(true);
   expect(reached.some(r=>r.map),'the map is reached by Tab').toBe(true);

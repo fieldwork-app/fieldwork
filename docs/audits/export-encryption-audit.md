@@ -1,6 +1,6 @@
 # Export encryption audit: which of Fieldwork's exported files are encrypted
 
-_Created 2026-11-21 · Updated 2026-11-21_
+_Created 2026-11-21 · Updated 2026-12-12_
 
 **Status:** in progress. Every exported asset inventoried 2026-11-21; backups and Export as repository encrypted by
 default the same day; shared projects encrypted on GitHub by default the same day (below). Browser storage stays plain
@@ -102,6 +102,15 @@ Found on the way, both fixed before the test passed:
 - Switching form removed only the files this device had read; a save now removes what the branch's own tree lists.
 
 `tests/shared-project.browser.mjs` (5 tests, both engines) runs as before with the project made open.
+
+## Decided 2026-12-12: FHIR data always encrypted
+The practitioner, on reading FHIR servers and collecting on FHIR forms: *"It might be that since we do not know what
+people will read off FHIR servers and that it could be patient data to make FHIR data encrypted by default"*, then
+*"Always encrypted. We do require identity files unlocked for open science already."* Narrows 2026-11-21's "browser
+storage stays as it is" for FHIR data: records read from a server, responses collected on a guide's forms, and every run
+output made from them, encrypted in this browser and in every file that leaves it, with no plain copy, synthetic records
+and worked examples included. The key is the unlocked identity file; with none unlocked, FHIR data is neither fetched
+nor kept. Not built: both FHIR directions are unscheduled.
 
 ## What it does not establish
 

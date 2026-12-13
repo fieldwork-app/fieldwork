@@ -27,6 +27,16 @@ test('the two attachment paths agree, junction for junction and metre for metre'
     viaWidget.features.map(f=>f.properties.originSnapDistanceM));
 });
 
+test('step 3: both paths give the same origin site, the point where the input put it',()=>{
+  // Snap to network kept the site in siteLongitude/siteLatitude while it moved the point; from 2026-12-12 it moves
+  // nothing, and an origin's site is the point itself on either path.
+  const viaWidget=reachableNodes(snap().value,network,reach(),'r','s').value;
+  const here=reachableNodes(pumps,network,reach({zone:30,hemisphere:'north',maxSnapM:100}),'r','p').value;
+  const site=f=>[f.properties.originLongitude,f.properties.originLatitude].join(',');
+  assert.deepEqual(viaWidget.features.map(site),here.features.map(site));
+  assert.equal(site(viaWidget.features[0]),pumps.features.find(f=>String(f.id)===viaWidget.features[0].properties.originSiteId).geometry.coordinates.join(','));
+});
+
 test('an unattached origin without a zone is refused, by name, and says what to do',()=>{
   assert.throws(()=>reachableNodes(pumps,network,reach(),'r','p'),
     e=>/not on the network yet/.test(e.message)
@@ -63,7 +73,7 @@ test('a mixed input says it is mixed',()=>{
   // One origin arrives snapped, one does not. The pumps layer holds a single feature, so the
   // second origin is that feature moved a little and stripped of its junction.
   const snappedOne=snap().value.features[0];
-  const site=[snappedOne.properties.siteLongitude,snappedOne.properties.siteLatitude];
+  const site=snappedOne.geometry.coordinates;
   const loose={type:'Feature',id:'loose',properties:{name:'Unattached site'},
     geometry:{type:'Point',coordinates:[site[0]+0.0012,site[1]+0.0008]}};
   const mixed={type:'FeatureCollection',features:[snappedOne,loose]};

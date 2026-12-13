@@ -99,7 +99,10 @@ test('all eight point inputs remain connectable and survive removal and Undo',as
   for(let i=2;i<=8;i++){
     await page.locator('#map-add-layer').selectOption(`layer${i}`);
   await page.locator('[data-view="workflow"]').click();
-    await expect(page.locator(`.react-flow__node[data-id="map"] [data-handleid="points_${i}"]`)).toBeVisible();
+    // A ROW EACH UP TO FOUR INPUTS, THEN ONE FOR THE POINT LAYERS (0.228): every one connected draws to it, and it says
+    // how many. With the study area, the fourth point layer is the fifth input.
+    if(i<=3)await expect(page.locator(`.react-flow__node[data-id="map"] [data-handleid="points_${i}"]`)).toBeVisible();
+    else await expect(page.locator('.react-flow__node[data-id="map"] [data-row="group:points"]')).toContainText(`${i} Points`);
     await expect(page.locator(`#map-points_${i}`)).toHaveValue(`layer${i}`);
   }
   await expect(page.locator('#add-point-input')).toBeDisabled();

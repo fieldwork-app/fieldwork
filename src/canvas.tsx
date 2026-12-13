@@ -1,6 +1,6 @@
 import type {Node,NodeProps,Edge,Connection} from '@xyflow/react';
 import type {Workflow,WorkflowNode,NodeDefinition,NodeType} from './types.js';
-import {PORT_ROLES,portBase,shownPort} from './port-names.js';
+import {PORT_ROLES,portBase,portRows,MORE_HANDLE} from './port-names.js';
 import {readyToFit} from './canvas-fit.js';
 import {symbolOf,symbolShapes,sourceSymbol,SYMBOL_WORDS,type PortSymbol} from './port-symbols.js';
 export interface NodeDescription extends Record<string,unknown> {definition:NodeDefinition;
@@ -24,7 +24,9 @@ export interface CanvasAPI {update:(graph:Workflow,selection:string|null|undefin
   /** The part of the canvas on screen, in canvas units, or null before it is laid out. */
   visibleArea:()=>{x:number;y:number;width:number;height:number}|null;
   /** Scrolls the canvas, at its zoom, to bring a node into the middle of the view. */
-  reveal:(id:string)=>void}
+  reveal:(id:string)=>void;
+  /** Centres a node and zooms to at least 100%, so a step the run stopped at can be read beside its message. */
+  focus:(id:string)=>void}
 export interface CanvasCallbacks {selectEdge:(id:string)=>void;ready:(api:CanvasAPI)=>void;describe:(node:WorkflowNode,status?:string)=>NodeDescription;select:(id:string)=>void;clear:()=>void;move:(id:string,position:{x:number;y:number})=>void;connect:(connection:Connection)=>void;valid:(connection:Connection|Edge)=>boolean;remove:(ids:string[])=>void;removeEdges:(ids:string[])=>void;zoom:(zoom:number)=>void}
 import {useState, useEffect, useRef} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -67,11 +69,23 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
         the node's height, at 14 px: the browser's own title box draws smaller system text. */}
     <div className="hover-description" aria-hidden="true">{t.description}{data.more&&<span className="hover-more">{data.more}</span>}</div>
     {t.inputs.length>0&&<div className="node-ports">
-      {inputsIn.map(({port,kind,from})=>{const symbol=symbolOf(kind),role=roleOf(port);
-        return <div className="node-port-row" key={port} title={`${role?`${role}: `:''}${SYMBOL_WORDS[symbol]} from ${from}`}>
-          <Handle aria-hidden="true" type="target" position={Position.Left} id={shownPort(type,port)} style={{top:'50%'}}/>
+      {/* ONE ROW PER KIND (0.228, port-names.ts `portRows`): two or more inputs of one kind share a row that says how many
+          and names them, the whole list in its hover box, in the Inspector and in Manage layers. */}
+      {rowsOf(type,inputsIn).map(({handle,items})=>{const {port,kind}=items[0]!,symbol=symbolOf(kind),role=roleOf(port);
+        const names=items.map(i=>i.from),many=items.length>1;
+        // THE REST, where there are more kinds than rows: how many of each, every name on hover.
+        if(handle===MORE_HANDLE){const each=new Map<string,number>();
+          for(const i of items){const word=SYMBOL_WORDS[symbolOf(i.kind)];each.set(word,(each.get(word)??0)+1);}
+          const said=`${items.length} more: ${[...each].map(([word,n])=>`${n} ${word}`).join(', ')}`;
+          return <div className="node-port-row node-more-inputs" key={handle} data-row={handle} title={`${said}. ${names.join(', ')}`}>
+            <Handle aria-hidden="true" type="target" position={Position.Left} id={handle} style={{top:'50%'}}/>
+            <span className="port-name">{said}</span>
+          </div>;}
+        return <div className="node-port-row" key={handle} data-row={handle}
+          title={`${role?`${role}: `:''}${many?`${items.length} ${SYMBOL_WORDS[symbol]}: ${names.join(', ')}`:`${SYMBOL_WORDS[symbol]} from ${names[0]}`}`}>
+          <Handle aria-hidden="true" type="target" position={Position.Left} id={handle} style={{top:'50%'}}/>
           <Symbol symbol={symbol}/>
-          <span className="port-name">{role&&<span className="port-role">{role} </span>}{from}</span>
+          <span className="port-name">{role&&<span className="port-role">{role} </span>}{many?`${items.length} ${SYMBOL_WORDS[symbol]}: ${names.join(', ')}`:names[0]}</span>
         </div>;})}
       {!!data.canAdd&&<div className="node-port-row node-add-layer" key="layer" title={`${addLabel.slice(2)}: ${String(data.takes??'')}`}>
         <Handle aria-hidden="true" type="target" position={Position.Left} id="layer" style={{top:'50%'}}/>
@@ -98,10 +112,16 @@ function OperationNode({id,data,selected}:NodeProps<OperationFlowNode>) {
     <div className="node-bottom"><span>{data.detail}</span><span className="count">{data.status==='done'?'✓ Done':data.status==='running'?'Running…':data.type==='policy'?'N3 · WASM':'●'}</span></div>
   </div>;
 }
+/** The rows drawn for the inputs connected, in the order the first of each kind arrived. */
+function rowsOf(type:NodeType,inputsIn:readonly InputIn[]):{handle:string;items:InputIn[]}[]{
+  const handles=portRows(type,inputsIn.map(i=>i.port)),rows=new Map<string,InputIn[]>();
+  for(const input of inputsIn){const handle=handles.get(input.port)!;rows.set(handle,[...(rows.get(handle)??[]),input]);}
+  return [...rows].map(([handle,items])=>({handle,items}));
+}
 const nodeTypes={operation:OperationNode};
 export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):CanvasAPI{
   const notReady=()=>{throw new Error('Canvas is not mounted yet');};
-  const api:CanvasAPI={update:notReady,fit:notReady,zoomIn:notReady,zoomOut:notReady,setBusy:notReady,visibleArea:()=>null,reveal:()=>{}};
+  const api:CanvasAPI={update:notReady,fit:notReady,zoomIn:notReady,zoomOut:notReady,setBusy:notReady,visibleArea:()=>null,reveal:()=>{},focus:()=>{}};
   function Flow(){
     const [nodes,setNodes,onNodesChange]=useNodesState<OperationFlowNode>([]),[edges,setEdges,onEdgesChange]=useEdgesState<Edge>([]),[busy,setBusy]=useState(false);
     const flow=useReactFlow<OperationFlowNode,Edge>();
@@ -142,7 +162,12 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         // drag meant to pan took two of DR Congo's connections. Selected, it is drawn darker and thicker; Delete or the
         // Inspector's Remove connection removes it. Its band is 8 px, the line's own width, not 20.
         const chosenEdge=selection?.startsWith('edge:')?selection.slice(5):undefined;
-        setEdges(graph.edges.map(e=>({id:e.id,source:e.from,sourceHandle:'out',target:e.to,targetHandle:shownPort((graph.nodes.find(n=>n.id===e.to)?.type??'') as NodeType,e.port),type:'default',
+        // EACH CONNECTION TO ITS ROW (portRows), the rows of each node worked out once.
+        const rows=new Map<string,Map<string,string>>();
+        const handleOf=(e:{to:string;port:string})=>{let r=rows.get(e.to);
+          if(!r){r=portRows((graph.nodes.find(n=>n.id===e.to)?.type??'') as NodeType,graph.edges.filter(x=>x.to===e.to).map(x=>x.port));rows.set(e.to,r);}
+          return r.get(e.port)??e.port;};
+        setEdges(graph.edges.map(e=>({id:e.id,source:e.from,sourceHandle:'out',target:e.to,targetHandle:handleOf(e),type:'default',
           selected:e.id===chosenEdge,style:e.id===chosenEdge?{stroke:'#0f4a3d',strokeWidth:4}:{stroke:'#9fb5a5',strokeWidth:1.7},interactionWidth:8})));
       };
       api.fit=()=>{fitsAsked.current++;setFitRequest(r=>r+1);};api.zoomIn=()=>flow.zoomIn();api.zoomOut=()=>flow.zoomOut();api.setBusy=setBusy;
@@ -167,6 +192,23 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         if(!dx&&!dy)return;
         const vp=flow.getViewport();
         void flow.setViewport({x:vp.x+dx*vp.zoom,y:vp.y+dy*vp.zoom,zoom:vp.zoom},{duration:200});};
+        requestAnimationFrame(go);};
+      // THE STEP A RUN STOPPED AT, IN VIEW AND READABLE (the practitioner, 2026-12-12: "when workflow stops at a node the
+      // canvas should zoom to the node at least 100% and center it so the user knows which widget is affected and reads
+      // the toast with it in view"). On a large workflow fitted to the screen the red halo was off screen or too small to
+      // read. A zoom above 100% is kept; below, it becomes 100%. Waits for a fit under way, as reveal does.
+      api.focus=id=>{let tries=0;const go=()=>{if(fitsSettled.current<fitsAsked.current){if(++tries<30)requestAnimationFrame(go);return;}
+        const n=flow.getNode(id);
+        if(!n?.measured?.width){if(++tries<30)requestAnimationFrame(go);return;}
+        const zoom=Math.max(1,flow.getViewport().zoom);
+        const centre=(m:{width?:number;height?:number},duration:number)=>flow.setCenter(n.position.x+(m.width??0)/2,n.position.y+(m.height??0)/2,{zoom,duration});
+        // CENTRED AGAIN IF THE STEP GROWS (0.228, 2026-12-13): the stop's message is drawn on the step after the move
+        // begins, and the step centred at its old height sat 8 px low (tests/a-stopped-step-is-brought-into-view, two
+        // runs in three). Watched for a few frames after the move; each change of size centres it again.
+        let size={...n.measured};
+        void centre(size,250).then(()=>{let frames=0;const settle=()=>{const now=flow.getNode(id)?.measured;
+          if(now?.width&&(now.width!==size.width||now.height!==size.height)){size={...now};void centre(size,0);}
+          if(++frames<20)requestAnimationFrame(settle);};requestAnimationFrame(settle);});};
         requestAnimationFrame(go);};
       callbacks.ready(api);
     },[]);

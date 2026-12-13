@@ -97,3 +97,50 @@ test('with the centre taken, the free place nearest the centre, not the top left
   assert.ok(d(at)<d({x:30,y:30}),`nearer the centre than the top left: ${JSON.stringify(at)}`);
   assert.ok(d(at)<=Math.max(width,height)+60,`beside the centre: ${JSON.stringify(at)}`);
 });
+
+/** OUTPUTS ON THE RIGHT (the practitioner, 2026-12-12: "The canvas reading should generally go left to right from input
+ *  to process then outputs"). A step that feeds nothing is placed in the last column of the steps it is connected to, so
+ *  a Map of the input itself is not left among the processing. Measured on the worked examples' 137 workflows the same
+ *  day: tidied, 54 of 248 outputs sat left of a processing step. */
+test('an output sits in the last column of the steps it is connected to',()=>{
+  const w=graph([['in'],['early map'],['count'],['rate'],['table']],
+    [['in','early map'],['in','count'],['count','rate'],['rate','table']]);
+  const at=tidyLayout(w);
+  assert.equal(at.get('early map').x,at.get('table').x,'the early map is with the other output, not beside the input');
+  assert.equal(at.get('table').x,ORIGIN.x+3*COLUMN_WIDTH);
+  assert.equal(at.get('count').x,ORIGIN.x+COLUMN_WIDTH,'a processing step keeps its depth');
+});
+test('an output of a separate group of steps keeps to its own group',()=>{
+  const w=graph([['a'],['a out'],['b'],['b1'],['b2'],['b out']],[['a','a out'],['b','b1'],['b1','b2'],['b2','b out']]);
+  const at=tidyLayout(w);
+  assert.equal(at.get('a out').x,ORIGIN.x+COLUMN_WIDTH,'not pushed to the other group\'s last column');
+  assert.equal(at.get('b out').x,ORIGIN.x+3*COLUMN_WIDTH);
+});
+
+/** FEWER CROSSINGS (the practitioner, 2026-12-12: "Yes to crossing reduction"). Each column is ordered by where the
+ *  steps it connects to sit, sweeping left and right, and the order with fewest crossings kept; the arrangement already
+ *  made stands where nothing is gained. Crossings are what the research finds matters most in reading a graph
+ *  (docs/audits/canvas-hygiene.md). */
+const crossingsOf=(w,at)=>{const c=id=>({x:at.get(id).x,y:at.get(id).y});let n=0;
+  const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));
+  for(let i=0;i<w.edges.length;i++)for(let j=i+1;j<w.edges.length;j++){const a=w.edges[i],b=w.edges[j];
+    if(new Set([a.from,a.to,b.from,b.to]).size<4)continue;
+    const [p,q,r,s]=[c(a.from),c(a.to),c(b.from),c(b.to)];if(o(p,q,r)*o(p,q,s)<0&&o(r,s,p)*o(r,s,q)<0)n++;}
+  return n;};
+test('two pairs drawn crossed are laid out uncrossed',()=>{
+  // a feeds the lower step, b the upper, as drawn: their wires cross.
+  const w=graph([['a',0,0],['b',0,200],['a1',300,200],['b1',300,0]],[['a','a1'],['b','b1']]);
+  const at=tidyLayout(w);
+  assert.equal(crossingsOf(w,at),0);
+});
+test('a canvas with nothing to gain keeps its arrangement',()=>{
+  const w=graph([['b',0,0],['a',0,200],['b1',300,0],['a1',300,200]],[['a','a1'],['b','b1']]);
+  const at=tidyLayout(w);
+  assert.ok(at.get('b').y<at.get('a').y,'b stays above a');
+});
+test('a second Tidy changes nothing',()=>{
+  const w=graph([['s1',0,0],['s2',0,100],['s3',0,200],['p1',300,0],['p2',300,100],['p3',300,200],['o1',600,0],['o2',600,100]],
+    [['s1','p3'],['s2','p1'],['s3','p2'],['p1','o2'],['p2','o1'],['p3','o1'],['s1','o2']]);
+  const once=tidyLayout(w);for(const n of w.nodes)Object.assign(n,once.get(n.id));
+  assert.equal(alreadyTidy(w),true);
+});

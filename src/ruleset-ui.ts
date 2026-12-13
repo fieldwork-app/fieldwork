@@ -5,6 +5,7 @@
  *  rules shown as blocks, and what the last run did. Rules written on the step open in the rule editor; a published
  *  ruleset is chosen in a dialog of its own. Nothing here changed in what it does: the text is as it stood in app.ts,
  *  reading the application through the kit. */
+import {applyRulesetSql,sqlSectionBody} from './sql-equivalent.js';
 import {escapeHtml as esc} from './html-escape.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {Workflow,WorkflowNode,NodeType} from './types.js';
@@ -23,6 +24,8 @@ import {authoredSubjects} from './authored-application.js';
 
 /** RULESET'S KIT: the step kit, with the columns the records arriving carry, as candidate bindings. */
 export interface RulesetKit extends StepKit {
+  /** The step a port's records come from, by its name: the table As SQL reads. */
+  sourceName:(nodeId:string,port:string,fallback:string)=>string;
   candidateFields:(nodeId:string)=>{attribute:string;predicate:string;kind:'number'|'boolean'|'term';label?:string;unitLabel?:string}[];
 }
 
@@ -195,6 +198,8 @@ export function forkedRules(held:{id:string;version:string}|undefined,label:stri
     const bindings=source?.inputContract.fieldFrom;
     const seeded=bindings?.length?source:undefined;
     const authored={title:label||'Rules for this step',
+      // A COPY KEEPS WHAT ITS PUBLISHER SAID IT DOES, to be rewritten in the practitioner's words.
+      ...(seeded?.description?{description:seeded.description}:{}),
       mustNotBeReadAs:seeded?.mustNotBeReadAs??'',
       // The columns the connected records carry, declared for them. Nothing is guessed from a
       // name -- the kinds come from the values -- and an empty list is the honest result when
@@ -271,7 +276,7 @@ export function reviewAuthored(ruleset:Ruleset):NonNullable<import('./types.js')
           ?parameters.get((condition.value as {setting:string}).setting):undefined;
         if(setting?.unit)units.set(base,{unit:setting.unit,unitLabel:setting.unitLabel});
       }
-  return {title:`${ruleset.title} ${ruleset.version}`,mustNotBeReadAs:ruleset.mustNotBeReadAs,
+  return {title:`${ruleset.title} ${ruleset.version}`,description:ruleset.description,mustNotBeReadAs:ruleset.mustNotBeReadAs,
     fields:[...kinds].map(([predicate,kind])=>({attribute:predicate.slice(predicate.indexOf(':')+1),
       predicate,kind,label:predicate.slice(predicate.indexOf(':')+1),...units.get(predicate)})),
     parameters:ruleset.parameters.map(p=>({name:p.name,meaning:p.meaning,unit:p.unit,
@@ -348,6 +353,7 @@ async function openAuthoredRules(kit:RulesetKit,nodeId:string){
     if(edited.order)held.order=edited.order;else delete held.order;
     if(edited.otherwise.length)held.otherwise=edited.otherwise;else delete held.otherwise;
     held.parameters=edited.parameters as never;step.params.parameters=edited.values;
+    if(edited.description)held.description=edited.description;else delete held.description;
   });
 }
 
@@ -508,12 +514,26 @@ export const rulesetInspector:OwnInspector<'apply_ruleset'>={
       const declared=authored?(authored.parameters??[]).find(q=>q.name===setting):pinned?.parameters.find(q=>q.name===setting);
       return held===undefined||held===null?`${setting} · not set`:`${setting} · ${held}${declared?.unitLabel?' '+declared.unitLabel:''}`;
     };
+    // WHAT THE RULES DO, as their author wrote it (2026-12-12): the practitioner's words on a step, the publisher's on a
+    // published ruleset. Nothing is shown where nothing was written.
+    const described=(authored?authored.description:pinned?.description)?.trim();
     html+=kit.section('Settings',`<p class="standard-sentence">${esc(rulesetSentence(p,pinned))}</p>`
+      +(described?`<p class="ruleset-description" data-ruleset-description><strong>What it does.</strong> ${esc(described)}</p>`:'')
       +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>'
       +(pinned?pinnedNotices(pinned,p.ruleset!.version):'')
       +(shown&&shown.rules.length?`<details class="standard-rules"><summary>The rules (${shown.rules.length}${shown.otherwise.length?`, ${shown.otherwise.length} otherwise`:''})</summary>`
         +(authored?.order?`<p class="description" data-rule-order>${esc(orderSentence(authored.order))}</p>`:'')
         +rulesList(shown.rules,shown.fields,readableValue,esc,shown.otherwise)+'</details>':''));
+    // AS SQL, WHERE THE RECORDS ARE A TABLE (2026-12-12): the query that gives the same table in SQLite, a second way to
+    // what the rules do beside the run's N3 receipt, the two to agree (tests/apply-ruleset-sql.test.mjs).
+    const port=p.ruleset?.inputs[0]?.[0]??'subjects',table=kit.tableOn(n.id,port);
+    const rulesRead=authored?{fields:authored.fields,rules:authored.rules,otherwise:authored.otherwise,order:authored.order}
+      :pinned?.authored&&pinned.inputContract.fieldFrom?.length?{fields:pinned.inputContract.fieldFrom.map(b=>({...b,attribute:p.bindings?.[b.predicate]||b.attribute})),
+        rules:pinned.authored.rules,otherwise:otherwiseOf(pinned)}:undefined;
+    if(rulesRead&&p.ruleset?.inputs[0]?.[1]!=='points'&&p.ruleset?.inputs[0]?.[1]!=='polygons')
+      html+=kit.section('As SQL',sqlSectionBody(table?.kind==='data-table',
+        ()=>applyRulesetSql(rulesRead as never,p.parameters??{},table!,kit.sourceName(n.id,port,'input'),
+          pinned?.inputContract.tableContract?pinned.title:undefined),esc));
     const receipt={method:kit.method(n.id)};
     const why=kit.unfinished(n.id);
     html+=kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`

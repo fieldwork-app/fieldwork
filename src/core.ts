@@ -17,7 +17,7 @@ import {validateReachNode} from './reachable-nodes.js';
 import {collectPolygonLayers,isPolygonPort,polygonPort,MAX_POLYGON_LAYERS} from './polygon-layers.js';
 import {lengthKm as lineLengthKm} from './line-layer.js';
 import {validEdits} from './cell-edits.js';
-import {isRasterPort,rasterPort,rasterPortsOf,validRasterShading,MAX_RASTER_LAYERS} from './raster-panels.js';
+import {isRasterPort,rasterPort,rasterPortsOf,validRasterShading,MAX_RASTER_LAYERS,MAX_GROUND_LAYERS,groundPort,isGroundPort} from './raster-panels.js';
 import {validateFillNode} from './fill-interior-gaps.js';
 import {validatePrivacyNode} from './geoprivacy.js';
 import {validateMeanCenterNode} from './mean-center.js';
@@ -100,13 +100,10 @@ import {validateSeaLevelNode} from './sea-level.js';
 import {isNetworkForm} from './network-forms.js';
 import {distanceKm,nearestOf,satisfies,namedBy} from './nearest-neighbour.js';
 export const NS = 'urn:fieldwork:';
-/** A MAP'S GROUND PORTS: `ground`, then `ground_2` to `ground_4`, as its raster ports are numbered. */
-export const MAX_GROUND_LAYERS=4;
-export const groundPort=(index:number)=>index===0?'ground':`ground_${index+1}`;
 /** SEVERAL LINE LAYERS (experiment 243, 0.217): a journey's road legs and its flight or crossing, each measured by its
  *  own step, drawn on one map. As many as the map's polygon layers. */
 export const linesPort=(index:number)=>index===0?'lines':`lines_${index+1}`;
-export const isGroundPort=(port:string)=>port==='ground'||/^ground_[2-4]$/.test(port);
+export {MAX_GROUND_LAYERS,groundPort,isGroundPort};
 export const TYPES:Record<NodeType,NodeDefinition> = {
   mean_center:{title:'Mean center',group:'Spatial operations',icon:'⊙',color:'teal',description:'Compute the center of point locations in a metric CRS, optionally weighted by a record attribute',inputs:[['points','points']],output:'mean-center'},
   compare_point_sets:{title:'Compare point sets',group:'Spatial operations',icon:'⊕',color:'teal',description:'Retired — two Mean centers and Measure distance; how far each point moved is in Move points in a donut',inputs:[['original','points'],['moved','points'],['pumps','points']],output:'table'},
@@ -723,7 +720,7 @@ export function validateGeoJSON(data:unknown,{attributes=false}={}):PointCollect
     if(feature.properties!==undefined&&feature.properties!==null&&!isRecord(feature.properties))throw new Error('Invalid point properties.');
     if (g !== null && (!isRecord(g) || g.type !== 'Point' || !Array.isArray(g.coordinates) || g.coordinates.length < 2 || !g.coordinates.slice(0,2).every(Number.isFinite) || Math.abs(g.coordinates[0]) > 180 || Math.abs(g.coordinates[1]) > 90)) throw new Error(`Invalid point coordinates for ${id}. Use longitude, latitude in CRS84, or null for a missing location.`);
     const normalized=point(id,String(feature.properties?.name ?? id).slice(0,100),g===null?null:(g as {coordinates:number[]}).coordinates.slice(0,2));
-    if(attributes){const entries=Object.entries(feature.properties||{});if(entries.length>50||entries.some(([key,value])=>!key||key.length>100||['__proto__','constructor','prototype'].includes(key)||!(value===null||typeof value==='boolean'||typeof value==='string'&&value.length<=1000||typeof value==='number'&&Number.isFinite(value))))throw new Error('Use at most 50 scalar attributes per record, with text up to 1,000 characters.');normalized.properties={...Object.fromEntries(entries) as Record<string,Scalar>,name:normalized.properties.name};}
+    if(attributes){const entries=Object.entries(feature.properties||{});if(entries.some(([key,value])=>!key||key.length>100||['__proto__','constructor','prototype'].includes(key)||!(value===null||typeof value==='boolean'||typeof value==='string'&&value.length<=1000||typeof value==='number'&&Number.isFinite(value))))throw new Error('Use scalar attributes, named in 1 to 100 characters, with text up to 1,000 characters.');normalized.properties={...Object.fromEntries(entries) as Record<string,Scalar>,name:normalized.properties.name};}
     return normalized;
   })};
 }
@@ -733,7 +730,10 @@ export function validateGeoJSON(data:unknown,{attributes=false}={}):PointCollect
 let copies=0;
 export const workflowCopies=()=>copies;
 export function validateWorkflow(raw:unknown):Workflow {
-  if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) || raw.nodes.length > 50 || raw.edges.length > 100) throw new Error('Invalid Fieldwork workflow. Maximum 50 steps and 100 connections.');
+  if (!isRecord(raw) || raw.schema !== 'fieldwork/workflow/1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges) ) throw new Error('Invalid Fieldwork workflow.');
+  // NO CEILING ON STEPS OR CONNECTIONS, nor on a point record's attributes (0.228, 2026-12-12): 50 steps, 100
+  // connections and 50 attributes refused the whole file from the first commit, with no decision behind them. Pushed in
+  // 0.228 item 5, 385 steps and 384 connections ran; the practitioner lifted all three the same day.
   // Individual node/edge fields are checked below before this value leaves the boundary. THE ONLY COPY: a caller need
   // not copy first, since nothing here touches `raw` after this line.
   const w = structuredClone(raw) as unknown as Workflow, ids = new Set<string>();
@@ -1770,19 +1770,29 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
               lineLayersOf(value as never))
             :staticMapFrame(value as never);
           if(!frame)return [];
-          const widthOf=(g:import('./types.js').Boundary|undefined):number|undefined=>{
-            if(!g)return undefined;
-            const [x0,y0,x1,y1]=geometryBounds(g);
+          type Bounds=[number,number,number,number];
+          const widthOf=(b:Bounds|undefined):number|undefined=>{
+            if(!b)return undefined;
+            const [x0,y0,x1,y1]=b;
             const [ax,ay]=frame.project([x0,y0] as [number,number]),[bx,by]=frame.project([x1,y1] as [number,number]);
             return Math.max(Math.abs(bx-ax),Math.abs(by-ay));
           };
+          // EACH POLYGON LAYER AT ITS OWN EXTENT, read in one pass (0.228, 2026-12-12). Every layer was measured at the
+          // extent of all of them, so a small layer beside a large one was never said to be small, and the measuring was
+          // the layers times every vertex: 5.4 s of a 5.5 s run at 192 layers. A layer inside the polygons value is its
+          // features of that `layerName` (membersOfPolygons); a single layer is all of them.
+          const merge=(a:Bounds|undefined,b:Bounds):Bounds=>!a?b:[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+          const byLayer=new Map<string,Bounds>();let everything:Bounds|undefined;
+          for(const f of (value as {polygons?:{features?:{geometry:import('./types.js').Boundary;layerName?:string}[]}}).polygons?.features??[]){
+            const b=geometryBounds(f.geometry) as Bounds,name=typeof f.layerName==='string'?f.layerName.trim():'';
+            everything=merge(everything,b);byLayer.set(name,merge(byLayer.get(name),b));
+          }
+          const boundary=(value as {boundary?:import('./types.js').Boundary}).boundary;
           const out:{id:string;units:number}[]=[];
           for(const layer of plan){
-            const width=layer.kind==='AreaLayer'?widthOf((value as {boundary?:import('./types.js').Boundary}).boundary)
-              :layer.kind==='PolygonsLayer'?widthOf({type:'MultiPolygon',
-                coordinates:((value as {polygons?:{features?:{geometry:import('./types.js').Boundary}[]}}).polygons?.features??[])
-                  .flatMap(f=>f.geometry.type==='MultiPolygon'
-                    ?f.geometry.coordinates as Position[][][]:[f.geometry.coordinates as Position[][]])} as import('./types.js').Boundary)
+            const width=layer.kind==='AreaLayer'?widthOf(boundary&&geometryBounds(boundary) as Bounds)
+              :layer.kind==='PolygonsLayer'?widthOf(layer.origin==='within'&&layer.within
+                ?byLayer.get(layer.id.slice(layer.within.length+1)):everything)
               :undefined;
             if(width!==undefined&&Number.isFinite(width))out.push({id:layer.id,units:width});
           }

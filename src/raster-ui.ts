@@ -19,6 +19,9 @@ import {isNetcdf,inspectNetcdf,readNetcdfWindow,type NetcdfGrid} from './netcdf-
 import {storePDFs} from './evidence-storage.js';
 import {openConfigDialog} from './config-dialog.js';
 import {exampleCarrying} from './example-windows.js';
+import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,uncoveredSentence,type TilePlan} from './raster-tiles.js';
+import {pooledBreaks,type PanelScale} from './raster-panels.js';
+import {rasterValues,type RasterValues} from './raster.js';
 
 const esc=escapeHtml;
 
@@ -38,8 +41,55 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
   kept?:{onDevice:boolean;rereadable:boolean;reread:(file:File|undefined,say:(text:string)=>void)=>Promise<void>;download:()=>Promise<void>}):void{
   let netcdf:NetcdfGrid|undefined,file:File|undefined,url:string|undefined,urlBytes:number|undefined,metadata:RasterMetadata|undefined;
   let reading='',failure='',urlField='',urlOpen=false,serial=0,redrawNow:()=>void=()=>{},rereadSaid='',rereadDone=false;
+  // SEVERAL FILES, OR A FOLDER, AS TILES (0.19.0, 2026-12-12): each file's place from its header, those reaching the study
+  // area chosen, the files around it drawn from their smallest overview, one colour scale for all.
+  let tiles:Tile[]|undefined,chosenTiles=new Set<number>(),tileScale:PanelScale|undefined;
+  // ONE FILE, DRAWN AS THE TILES ARE (the practitioner, 2026-12-13: "preview the raster file or files picked"): a GeoTIFF
+  // chosen on this device from its smallest overview; one read at an address, a NetCDF grid or the kept window as its
+  // outline, since drawing it would read its cells.
+  let drawnFile:{file:File;picture?:string;scale?:PanelScale}|undefined;
   const nameOf=(href:string)=>{try{return decodeURIComponent(new URL(href).pathname.split('/').pop()||href);}catch{return href;}};
-  const picked=()=>!!(file||url);
+  const picked=()=>!!(file||url||tiles);
+  const chosenList=()=>[...chosenTiles].sort((a,b)=>a-b).map(i=>tiles![i]!);
+  const planOf=(d:RasterDraft):TilePlan|undefined=>tiles&&chosenTiles.size?planTiles(chosenList().map(t=>({name:t.file.name,metadata:t.metadata!})),boundary,Number(d.padding)):undefined;
+  const readTileFiles=async(list:File[],request:number,d:RasterDraft)=>{
+    file=undefined;url=undefined;urlBytes=undefined;netcdf=undefined;metadata=undefined;failure='';tiles=undefined;chosenTiles=new Set();tileScale=undefined;
+    d.picked=`${list.length} files`;if(existing)d.provenance={};
+    const tifs=list.filter(f=>/\.tiff?$/i.test(f.name));
+    if(!tifs.length)throw new Error('None of the chosen files is a GeoTIFF (.tif or .tiff). A NetCDF file is chosen on its own.');
+    const read:Tile[]=tifs.map(f=>({file:f,reaches:false}));let done=0;
+    const progress=()=>{reading=`Reading where each file lies: ${done.toLocaleString('en')} of ${read.length.toLocaleString('en')}…`;
+      const at=document.getElementById('raster-status');if(at)at.textContent=reading;};
+    progress();redrawNow();
+    await inBatches(read,16,async t=>{
+      try{t.metadata=await inspectRaster(t.file);t.reaches=reachesArea(t.metadata,boundary,Number(d.padding));}
+      catch(error){t.failure=error instanceof Error?error.message:String(error);}
+      done++;if(done%25===0||done===read.length)progress();});
+    if(request!==serial)return;
+    read.sort((a,b)=>Number(b.reaches)-Number(a.reaches)||a.file.name.localeCompare(b.file.name));
+    tiles=read;read.forEach((t,i)=>{if(t.reaches)chosenTiles.add(i);});
+    const known=recognise?.(read[0]!.file.name);if(known&&!Object.values(d.provenance??{}).some(v=>String(v??'').trim()))d.provenance={...known};
+    // THE FILES AROUND THE STUDY AREA, DRAWN: each from its smallest overview, a few hundred cells a side, not its cells.
+    const drawn=await drawPictures(read.filter(t=>t.metadata&&inFrame(t.metadata,frameOf(read,boundary))),request);
+    if(drawn)tileScale=drawn;
+  };
+  /** Each file's picture from its smallest overview, in one colour scale; undefined where a newer choice took over. */
+  const drawPictures=async(shown:Tile[],request:number):Promise<PanelScale|undefined>=>{
+    const {terrio,terrioLoaded}=await import('./terrio.js');
+    if(!terrioLoaded()){reading='Fetching Fieldwork\u2019s raster engine, about 6 MB, once for this device…';redrawNow();await terrio();}
+    if(request!==serial)return undefined;
+    const what=shown.length===1&&!tiles?'the file':'the files around the study area';
+    let drawn=0;reading=`Drawing ${what}: 0 of ${shown.length}…`;redrawNow();
+    for(const t of shown){try{Object.assign(t,await tileOverview(t.file,t.metadata!));}catch{/* drawn as an outline only */}
+      drawn++;reading=`Drawing ${what}: ${drawn} of ${shown.length}…`;
+      const at=document.getElementById('raster-status');if(at)at.textContent=reading;
+      if(request!==serial)return undefined;}
+    const breaks=pooledBreaks(shown.filter(t=>t.values).map(t=>({density:t.values!})) as never,6,'quantile','value');
+    const scale:PanelScale={mode:'value',label:shown.length===1?'the file\u2019s values, as it holds them':'the files\u2019 values, as they hold them',ramp:'viridis',classes:'quantile',breaks,layers:[],noun:''};
+    for(const t of shown)if(t.values)t.picture=rasterImage({metadata:{...t.metadata!,width:t.ow!,height:t.oh!},values:t.values},MAX_PICTURE_SIDE,scale);
+    reading='';
+    return scale;
+  };
   const windowOf=(d:RasterDraft)=>metadata?rasterWindow(metadata,boundary,Number(d.padding),false):undefined;
   const fail=(e:unknown)=>{failure=e instanceof Error?e.message:String(e);reading='';};
   const card=(title:string,body:string)=>`<section class="config-group"><h3 class="config-group-title">${title}</h3>${body}</section>`;
@@ -51,11 +101,24 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
   };
 
   openConfigDialog<RasterDraft>({
-    id:'raster-dialog',widget:'Raster input',step,
+    id:'raster-dialog',widget:'Raster input',step,fullScreen:true,previewBeside:true,
     draft:{provenance:structuredClone(existing?.provenance||{}),padding:0,picked:'',variable:''},
     sections:d=>{
-      let window:ReturnType<typeof rasterWindow>|undefined,windowFailure='';
-      try{window=windowOf(d);}catch(e){windowFailure=e instanceof Error?e.message:String(e);}
+      let window:ReturnType<typeof rasterWindow>|undefined,windowFailure='',plan:TilePlan|undefined;
+      // THE WHOLE WINDOW, THE PREVIEW BESIDE THE SETTINGS (the practitioner, 2026-12-12: "we can make the config dialog
+      // full screen"; 2026-12-13: "side by side so easier to see and full page"): the map of the file or files is drawn as
+      // wide as its column, and each file's box can carry its name.
+      // As wide as the preview's column, measured where it is drawn already, else three fifths of the window.
+      const shell=document.getElementById('raster-dialog'),column=shell?.querySelector<HTMLElement>('.config-beside-preview')?.clientWidth;
+      const side=Math.max(300,Math.min(1400,Math.round((column||(globalThis.innerWidth>=900?(globalThis.innerWidth-96)*0.6:globalThis.innerWidth-60))-8)));
+      const one:Tile|undefined=tiles?undefined:file&&metadata&&!netcdf&&drawnFile?.file===file?{file,metadata,reaches:true,...(drawnFile.picture?{picture:drawnFile.picture}:{})}
+        :metadata&&(file||url)?{file:file??({name:nameOf(url!)} as File),metadata,reaches:true}
+        :existing&&!picked()?{file:({name:existing.source.filename} as File),metadata:existing.metadata,reaches:true}:undefined;
+      const layout=reading?undefined:tiles?tilesLayout(tiles,boundary,side):one?tilesLayout([one],boundary,side):undefined;
+      if(tiles){try{plan=planOf(d);}catch(e){windowFailure=e instanceof Error?e.message:String(e);}
+        if(!reading&&!chosenTiles.size)windowFailure=tiles.some(t=>t.reaches)?'Choose at least one file.'
+          :`None of the ${tiles.length.toLocaleString('en')} files reaches the study area: check that they cover it.`;}
+      else try{window=windowOf(d);}catch(e){windowFailure=e instanceof Error?e.message:String(e);}
       // PAST WHAT A TAB HOLDS, SAID AND NOT REFUSED (2026-11-20). The window was checked against the old limits as soon as
       // a raster was chosen, so GHS-POP over DR Congo was refused here and Apply, which streams it, was never reached.
       // A NetCDF grid is not streamed, and is still refused.
@@ -93,9 +156,13 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
       const settings=keptCard+(source?`<section class="config-group" id="raster-population">${source.html()}</section>`:'')
         +card('The file',
           `<div class="field"><label for="raster-file" class="field-label">GeoTIFF or NetCDF file</label>`
-          +`<input id="raster-file" type="file" accept=".tif,.tiff,image/tiff,.nc,.nc4">`
-          +`<small>${chosenName?`Chosen: ${esc(chosenName)}. `:existing?`Kept: ${esc(existing.source.filename)}. `:''}`
-          +`One band, north-up WGS 84 (EPSG:4326), or one grid of a NetCDF-4 file. Not resampled or reprojected.</small></div>`
+          +`<input id="raster-file" type="file" multiple accept=".tif,.tiff,image/tiff,.nc,.nc4">`
+          +`<small>${chosenName?`Chosen: ${esc(chosenName)}. `:existing&&!tiles?`Kept: ${esc(existing.source.filename)}. `:''}`
+          +`One band, north-up WGS 84 (EPSG:4326), or one grid of a NetCDF-4 file. Not resampled or reprojected. Choose several GeoTIFF files to read them as tiles.</small></div>`
+          +`<div class="field"><label for="raster-folder" class="field-label">Or a folder of GeoTIFF tiles</label>`
+          +`<input id="raster-folder" type="file" webkitdirectory multiple>`
+          +`<small>Each file is placed by its header; the files reaching the study area are chosen, and their cells over it laid side by side.</small></div>`
+          +(tiles?tileList(tiles,chosenTiles,boundary,esc,layout?.numbered):'')
           +(netcdf&&netcdf.candidates.length>1?`<div class="field" id="raster-variable-row"><label for="raster-variable" class="field-label">Variable</label>`
             +`<select id="raster-variable">${netcdf.candidates.map(name=>`<option value="${esc(name)}"${name===netcdf!.variable?' selected':''}>${esc(name)}</option>`).join('')}</select></div>`:'')
           +`<details id="raster-url-source"${urlOpen?' open':''}><summary>Or a GeoTIFF at a URL</summary>`
@@ -115,18 +182,21 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
             return `<div class="field"><label class="field-label" for="raster-source-${key}">${esc(label)}</label>`
               +`<textarea id="raster-source-${key}" data-source-field="${key}" rows="${long?3:1}" maxlength="${long?4000:2000}">${esc(d.provenance[key as keyof RasterProvenance]||'')}</textarea></div>`;}).join('')
           +`</fieldset>`);
-      const said=reading||(metadata&&window?`Source: ${metadata.width} × ${metadata.height}${metadata.sourceRegistration?', values at grid nodes, read as the cells around them':''}.${overWindowLimit(metadata,window)?` Window ${(window[2]-window[0]).toLocaleString('en')} × ${(window[3]-window[1]).toLocaleString('en')} cells, kept in blocks of ${reductionFactor(window[2]-window[0],window[3]-window[1])} by ${reductionFactor(window[2]-window[0],window[3]-window[1])}.`:` Retain ${window[2]-window[0]} × ${window[3]-window[1]} cells.`}`
+      const said=reading||(plan?`Window over the study area: ${plan.metadata.width.toLocaleString('en')} × ${plan.metadata.height.toLocaleString('en')} cells, from ${plan.parts.length} file${plan.parts.length===1?'':'s'}.`
+        :tiles?'No window: no file chosen reaches the study area.':metadata&&window?`Source: ${metadata.width} × ${metadata.height}${metadata.sourceRegistration?', values at grid nodes, read as the cells around them':''}.${overWindowLimit(metadata,window)?` Window ${(window[2]-window[0]).toLocaleString('en')} × ${(window[3]-window[1]).toLocaleString('en')} cells, kept in blocks of ${reductionFactor(window[2]-window[0],window[3]-window[1])} by ${reductionFactor(window[2]-window[0],window[3]-window[1])}.`:` Retain ${window[2]-window[0]} × ${window[3]-window[1]} cells.`}`
         :existing?`Kept: ${existing.metadata.width} × ${existing.metadata.height} cells from ${existing.source.filename}.`:'No file chosen.');
       const shown=metadata&&window?{...(file?{sourceFile:file.name,sourceBytes:file.size}:{sourceURL:url,sourceBytes:urlBytes??null}),source:metadata,retainedWindow:window,retainedCells:(window[2]-window[0])*(window[3]-window[1]),extraPixels:d.padding}
         :existing?existing:undefined;
       const preview=`<p id="raster-status" role="status">${esc(said)}</p>`
+        +(layout?tilesMapSvg(layout,tiles?chosenTiles:new Set([0]),tiles?tileScale:drawnFile?.file===file?drawnFile?.scale:undefined,esc,!!tiles):'')
         +(shown?`<details><summary>${metadata&&window?'Metadata read from the file':'The kept window: its source, window and digest'}</summary><pre id="raster-metadata">${esc(JSON.stringify(shown,null,2))}</pre></details>`:'')
         +(existing&&kept?.onDevice&&!picked()?'<div class="inspector-actions"><button type="button" id="download-node-raster" class="button">Download GeoTIFF</button></div>'
           +'<p class="description">The kept window at native resolution, with its georeferencing and source metadata.</p>':'');
       const problem=failure||windowFailure;
-      const overhang=metadata&&window&&!problem?overhangSentence(rasterOverhang(metadata,boundary)):'';
+      const overhang=plan&&!problem?[overhangSentence(rasterOverhang(plan.source,boundary)),uncoveredSentence(plan)].filter(Boolean).join(' ')
+        :metadata&&window&&!problem?overhangSentence(rasterOverhang(metadata,boundary)):'';
       return {settings,preview,decisions:`<p>Pixel values are not automatically interpreted as population totals.</p>`,
-        blocked:!!reading||!!problem||!(metadata&&window)&&!(existing&&!picked()),
+        blocked:!!reading||!!problem||(tiles?!plan:!(metadata&&window)&&!(existing&&!picked())),
         ...(problem?{message:{tone:'refusal' as const,text:problem}}:streamedNote||overhang?{message:{tone:'warning' as const,text:[streamedNote,overhang].filter(Boolean).join(' ')}}:{})};
     },
     wire:(root,d,redraw)=>{
@@ -149,24 +219,39 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
         const key=el.dataset.sourceField as keyof RasterProvenance,value=el.value.trim();
         if(value)d.provenance[key]=value;else delete d.provenance[key];}));
       root.querySelector<HTMLButtonElement>('#raster-worldpop')?.addEventListener('click',()=>{d.provenance={...WORLDPOP_BOTSWANA};redraw();});
-      root.querySelector<HTMLSelectElement>('#raster-padding')!.addEventListener('change',e=>{d.padding=Number((e.target as HTMLSelectElement).value);redraw();});
+      root.querySelector<HTMLSelectElement>('#raster-padding')!.addEventListener('change',e=>{d.padding=Number((e.target as HTMLSelectElement).value);
+        tiles?.forEach((t,i)=>{const was=t.reaches;t.reaches=!!t.metadata&&reachesArea(t.metadata,boundary,d.padding);if(t.reaches&&!was)chosenTiles.add(i);});redraw();});
+      root.querySelectorAll<HTMLInputElement>('[data-raster-tile]').forEach(box=>box.addEventListener('change',()=>{
+        const i=Number(box.dataset.rasterTile);if(box.checked)chosenTiles.add(i);else chosenTiles.delete(i);redraw();}));
+      root.querySelectorAll<SVGElement>('[data-raster-tile-box]').forEach(box=>box.addEventListener('click',()=>{
+        const i=Number(box.dataset.rasterTileBox);if(chosenTiles.has(i))chosenTiles.delete(i);else chosenTiles.add(i);redraw();}));
+      root.querySelector<HTMLInputElement>('#raster-folder')?.addEventListener('change',async e=>{
+        const list=[...(e.target as HTMLInputElement).files??[]];if(!list.length)return;const request=++serial;
+        try{await readTileFiles(list,request,d);}catch(error){if(request===serial){tiles=undefined;fail(error);}}
+        if(request===serial)redraw();});
       root.querySelector<HTMLSelectElement>('#raster-variable')?.addEventListener('change',async e=>{
         if(!file||!netcdf)return;const request=++serial;failure='';
         try{await readNetcdf(file,request,d,(e.target as HTMLSelectElement).value);}catch(error){if(request===serial)fail(error);}
         if(request===serial)redraw();});
       root.querySelector<HTMLInputElement>('#raster-file')!.addEventListener('change',async e=>{
-        const chosen=(e.target as HTMLInputElement).files?.[0];if(!chosen)return;
+        const all=[...(e.target as HTMLInputElement).files??[]];
+        if(all.length>1){const request=++serial;
+          try{await readTileFiles(all,request,d);}catch(error){if(request===serial){tiles=undefined;fail(error);}}
+          if(request===serial)redraw();return;}
+        const chosen=all[0];if(!chosen)return;tiles=undefined;chosenTiles=new Set();
         const request=++serial;file=chosen;url=undefined;urlBytes=undefined;netcdf=undefined;metadata=undefined;failure='';
         d.picked=chosen.name;if(existing)d.provenance={};
         const known=recognise?.(chosen.name);if(known&&!Object.values(d.provenance??{}).some(v=>String(v??'').trim()))d.provenance={...known};
         try{
           if(isNetcdf(chosen))await readNetcdf(chosen,request,d);
-          else{reading='Reading GeoTIFF metadata…';redraw();const found=await inspectRaster(chosen);if(request!==serial)return;metadata=found;reading='';}
+          else{reading='Reading GeoTIFF metadata…';redraw();const found=await inspectRaster(chosen);if(request!==serial)return;metadata=found;reading='';
+            const drawing:Tile={file:chosen,metadata:found,reaches:true},scale=await drawPictures([drawing],request);
+            if(request!==serial)return;drawnFile={file:chosen,...(drawing.picture?{picture:drawing.picture}:{}),...(scale?{scale}:{})};}
         }catch(error){if(request===serial)fail(error);}
         if(request===serial)redraw();});
       root.querySelector<HTMLButtonElement>('#raster-url-read')!.addEventListener('click',async()=>{
         const request=++serial,href=urlInput.value.trim();urlField=href;urlOpen=true;
-        file=undefined;netcdf=undefined;metadata=undefined;url=undefined;urlBytes=undefined;failure='';
+        file=undefined;netcdf=undefined;metadata=undefined;url=undefined;urlBytes=undefined;failure='';tiles=undefined;chosenTiles=new Set();
         try{const parsed=new URL(href);if(!/^https?:$/.test(parsed.protocol))throw new Error('Give an http or https address.');}
         catch(error){fail(error instanceof Error&&error.message.startsWith('Give')?error:new Error('That is not a web address.'));redraw();return;}
         reading='Reading the GeoTIFF header…';redraw();
@@ -185,6 +270,27 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
     applyAsync:async(d,say)=>{
       const provenance=structuredClone(d.provenance);validateRasterProvenance(provenance);
       if(!picked()&&existing){if(!onSave({...structuredClone(existing),provenance}))throw new Error('Source metadata could not be saved. Retry Apply.');return true;}
+      if(tiles){const list=chosenList(),plan=planOf(d);if(!plan)throw new Error('Choose at least one file reaching the study area.');
+        const {terrio,terrioLoaded}=await import('./terrio.js');
+        if(!terrioLoaded()){say('Fetching Fieldwork\u2019s raster engine, about 6 MB, once for this device…');await terrio();}
+        const {values,counts}=await readTiles(plan,async(i,w)=>(await readRasterWindow(list[i]!.file,list[i]!.metadata!,w)).values,
+          (done,of)=>say(`Reading the window from each file: ${done} of ${of}…`,of?done/of:0));
+        say('Saving the window…');
+        const bytes=encodeRaster({metadata:plan.metadata,values});
+        if(bytes.length>rasterFileByteLimit())throw new Error(`This window is ${values.length.toLocaleString('en')} cells, past the ${MAX_RASTER_CELLS.toLocaleString('en')} a step keeps. Use a smaller study area.`);
+        // EACH FILE'S DIGEST, so the project says exactly which files the window came from.
+        const used=plan.parts.map(p=>list[p.tile]!),digests:string[]=[];
+        for(const [k,t] of used.entries())digests.push(await fileDigest(t.file,(read,of)=>say(`Checking ${t.file.name}, file ${k+1} of ${used.length}: ${Math.round(100*read/of)}%…`,read/of)));
+        const names=used.map(t=>t.file.name),retained=await inspectRaster(bytes.buffer);
+        const asset:RasterAsset={provenance,filename:'raster-window.tif',mediaType:'image/tiff',bytes:bytes.length,sha256:await contentHash(bytes),metadata:retained,
+          source:{filename:tilesName(names),bytes:used.reduce((n,t)=>n+t.file.size,0),lastModified:Math.max(...used.map(t=>t.file.lastModified)),metadata:plan.source,
+            files:used.map((t,k)=>({filename:t.file.name,bytes:t.file.size,lastModified:t.file.lastModified,sha256:digests[k]!})),
+            ...(counts.differing?{differingCells:counts.differing}:{})},
+          window:plan.window};
+        void tilesSentence;
+        await storePDFs(new Map([[asset.sha256,bytes]]),new Map([[asset.sha256,{...asset,asset}]]));
+        if(!onSave(asset))throw new Error('Raster metadata could not be saved. Your previous project is unchanged; retry Apply.');
+        return true;}
       const from=file??url;if(!from||!metadata)throw new Error('Choose a supported raster file.');
       say('Reading the selected window…');
       // PAST WHAT A TAB HOLDS, STREAMED (2026-11-19): a copy reduced in blocks is kept, and Sample raster reads the full cells
@@ -234,6 +340,91 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
       return true;
     },
   },esc);
+}
+type Tile={file:File;metadata?:RasterMetadata;failure?:string;reaches:boolean;picture?:string;values?:RasterValues;ow?:number;oh?:number};
+/** A file's smallest overview is read whole for its picture, this many pixels a side at most once drawn. */
+const MAX_PICTURE_SIDE=150;
+async function inBatches<T>(items:readonly T[],size:number,run:(item:T)=>Promise<void>){
+  for(let i=0;i<items.length;i+=size)await Promise.all(items.slice(i,i+size).map(run));
+}
+/** THE NAME A WINDOW FROM SEVERAL FILES IS KEPT UNDER, within the 255 characters a source's name may take. */
+export function tilesName(names:readonly string[]):string{
+  const all=`${names.length} files: ${names.join(', ')}`;if(all.length<=255)return all;
+  for(let k=names.length-1;k>0;k--){const short=`${names.length} files: ${names.slice(0,k).join(', ')} and ${names.length-k} more`;if(short.length<=255)return short;}
+  return `${names.length} files laid side by side`;
+}
+/** A file's picture from its smallest overview: no data as NaN. A file without overviews is drawn as an outline only:
+ *  its full cells are not read for a picture. */
+async function tileOverview(blob:File,m:RasterMetadata):Promise<Pick<Tile,'values'|'ow'|'oh'>>{
+  const {openRaster}=await import('./terrio.js'),dataset=await openRaster(blob);
+  try{const sizes=(dataset as unknown as {overviews:[number,number][]}).overviews??[];if(!sizes.length)return {};
+    const last=sizes.length-1,[ow,oh]=sizes[last]!;
+    const raw=await (dataset as unknown as {readBand(b:number,w:null,o:number):Promise<ArrayLike<number>>}).readBand(1,null,last);
+    return {values:rasterValues(raw,m),ow,oh};}
+  finally{try{dataset.free();}catch{/* already gone */}}
+}
+/** The ground the chooser draws: the study area's box, widened by the size of a file around it. */
+function frameOf(tiles:readonly Tile[],boundary:Boundary):[number,number,number,number]{
+  const [w,s,e,n]=geometryBounds(boundary),sized=tiles.find(t=>t.reaches&&t.metadata)?.metadata??tiles.find(t=>t.metadata)?.metadata;
+  const dx=sized?sized.bounds[2]-sized.bounds[0]:0,dy=sized?sized.bounds[3]-sized.bounds[1]:0;
+  return [w-dx,s-dy,e+dx,n+dy];
+}
+const inFrame=(m:RasterMetadata,f:readonly number[])=>m.bounds[2]>f[0]!&&m.bounds[0]<f[2]!&&m.bounds[3]>f[1]!&&m.bounds[1]<f[3]!;
+/** THE FILES, AS A LIST TO CHOOSE FROM: those reaching the study area first, then those around it; the rest counted. */
+function tileList(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boundary,esc:(v:unknown)=>string,numbered=false):string{
+  const frame=frameOf(tiles,boundary),reach=tiles.filter(t=>t.reaches).length,failed=tiles.filter(t=>t.failure);
+  const near=tiles.map((t,i)=>({t,i})).filter(({t})=>t.metadata&&inFrame(t.metadata,frame));
+  const away=tiles.filter(t=>t.metadata).length-near.length;
+  return `<fieldset class="field" id="raster-tiles"><legend class="field-label">Files to read: ${reach.toLocaleString('en')} of ${tiles.length.toLocaleString('en')} reach the study area</legend>`
+    +near.map(({t,i},j)=>`<label class="check"><input type="checkbox" id="raster-tile-${i}" data-raster-tile="${i}"${chosen.has(i)?' checked':''}> `
+      +`${numbered?`${j+1}. `:''}${esc(t.file.name)}${t.reaches?'':' <span class="muted">(near, does not reach it)</span>'}</label>`).join('')
+    +(away?`<p class="description">${away.toLocaleString('en')} more file${away===1?' lies':'s lie'} away from the study area and ${away===1?'is':'are'} not listed.</p>`:'')
+    +(failed.length?`<details><summary>${failed.length.toLocaleString('en')} file${failed.length===1?'':'s'} could not be read</summary><ul>`
+      +failed.map(t=>`<li>${esc(t.file.name)}: ${esc(t.failure)}</li>`).join('')+'</ul></details>':'')
+    +'</fieldset>';
+}
+/** WHERE EACH FILE AROUND THE STUDY AREA LIES on a map `side` pixels wide, and the label its box carries. */
+function tilesLayout(tiles:readonly Tile[],boundary:Boundary,side:number){
+  // THE FRAME TAKES IN EACH FILE IT SHOWS WHOLE, and the study area: a file cut at the frame's edge read as a smaller file.
+  const near=frameOf(tiles,boundary),shown=tiles.map((t,i)=>({t,i})).filter(({t})=>t.metadata&&inFrame(t.metadata,near));
+  const [aw,as,ae,an]=geometryBounds(boundary);
+  const w=Math.min(aw,...shown.map(({t})=>t.metadata!.bounds[0])),s=Math.min(as,...shown.map(({t})=>t.metadata!.bounds[1]));
+  const e=Math.max(ae,...shown.map(({t})=>t.metadata!.bounds[2])),n=Math.max(an,...shown.map(({t})=>t.metadata!.bounds[3]));
+  // DRAWN AT ITS OWN SIZE, not scaled down, so its 14 px text is 14 px (WCAG; 0.228's fine print). As wide as the window.
+  const tall=Math.max(420,Math.round(side*0.55)),cos=Math.cos((n+s)/2*Math.PI/180),k=Math.min((side-40)/((e-w)*cos),tall/(n-s));
+  const W=(e-w)*cos*k,H=(n-s)*k,left=(side-W)/2,x=(lon:number)=>left+(lon-w)*cos*k,y=(lat:number)=>10+(n-lat)*k;
+  const box=(b:readonly number[])=>({x:x(b[0]!),y:y(b[3]!),w:(b[2]!-b[0]!)*cos*k,h:(b[3]!-b[1]!)*k});
+  const boxes=shown.map(({t})=>box(t.metadata!.bounds));
+  return {side,shown,boxes,left,W,H,x,y,boundary,...tileMapLabels(shown.map(({t})=>t.file.name),boxes)};
+}
+/** THE FILES ON THE GROUND around the study area: each file's picture where it lies, its outline (heavy where chosen), its
+ *  name, and the study area over them. A click on a file chooses it or leaves it out, as its box in the list does. */
+function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<number>,scale:PanelScale|undefined,esc:(v:unknown)=>string,choosable=true):string{
+  const {side,shown,boxes,left,W,H,x,y,boundary,labels,prefix,suffix,numbered}=layout;
+  const polygons=boundary.type==='Polygon'?[boundary.coordinates]:boundary.coordinates;
+  const area=polygons.map(poly=>poly.map(ring=>ring.map((p,i)=>`${i?'L':'M'}${x(p[0]!).toFixed(1)},${y(p[1]!).toFixed(1)}`).join('')+'Z').join('')).join('');
+  const top=10+H+16,keyed=!!scale&&scale.breaks.length>0;
+  const notes=[(choosable?'Heavy orange outline: a chosen file. Dashed: the study area.':'Heavy orange outline: the file. Dashed: the study area.')
+      +(keyed?'':choosable?' No file has a small copy to draw.':' The file is drawn as its outline: it has no small copy to draw, or drawing it would read its cells.'),
+    ...(prefix||suffix?[`Names on the map leave out what every name here shares: ${[prefix,suffix].filter(Boolean).join(' and ')}.`]:[]),
+    ...(numbered?['A number on the map is the file\u2019s place in the list.']:[])];
+  const noteTop=keyed?top+84:top+14;
+  const named=choosable?`Map of the ${shown.length} files around the study area: ${shown.filter(({i})=>chosen.has(i)).length} chosen, drawn with a heavy outline.`
+    :`Map of ${shown[0]?.t.file.name??'the file'} and the study area.`;
+  return `<svg id="raster-tiles-map" viewBox="0 0 ${side} ${noteTop+10+22*(notes.length-1)}" width="${side}" style="max-width:100%;height:auto" role="img" aria-label="${esc(named)}">`
+    +`<rect x="${left}" y="10" width="${W}" height="${H}" fill="#e8ece5"/>`
+    +shown.map(({t},j)=>t.picture?`<image href="${t.picture}" x="${boxes[j]!.x}" y="${boxes[j]!.y}" width="${boxes[j]!.w}" height="${boxes[j]!.h}" preserveAspectRatio="none"/>`:'').join('')
+    +shown.map(({t,i},j)=>{const b=boxes[j]!,on=chosen.has(i);
+      return choosable?`<rect data-raster-tile-box="${i}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent" `
+        +`stroke="${on?'#b35900':'#4d4d4d'}" stroke-width="${on?3:1}" style="cursor:pointer"><title>${esc(t.file.name)}${on?', chosen':''}</title></rect>`
+        :`<rect data-raster-file-box x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="transparent" stroke="#b35900" stroke-width="3"><title>${esc(t.file.name)}</title></rect>`;}).join('')
+    +`<path d="${area}" fill="none" stroke="#193d33" stroke-width="2.5" stroke-dasharray="8 4"/>`
+    // ON TOP, WITH A WHITE EDGE, so a name reads over any shade; the click passes through it to the file's box.
+    +shown.map(({i},j)=>labels[j]?`<text data-raster-tile-label="${i}" x="${(boxes[j]!.x+boxes[j]!.w/2).toFixed(1)}" y="${(boxes[j]!.y+boxes[j]!.h/2+5).toFixed(1)}" `
+      +`text-anchor="middle" font-size="14" font-weight="600" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" pointer-events="none">${esc(labels[j])}</text>`:'').join('')
+    +(keyed?scaleKeySvg(scale!,top,{shade:`Cell shade: ${scale!.label}`,classes:`${scale!.breaks.length+1} quantile classes of the drawn cells; clear: no value`},esc):'')
+    +notes.map((note,k)=>`<text x="20" y="${noteTop+22*k}" font-size="14">${esc(note)}</text>`).join('')
+    +'</svg>';
 }
 /** The frame the raster is drawn in, and the projection that puts anything else in it.
  *
@@ -339,7 +530,10 @@ function openClipConfig(kit:RasterKit,nodeId:string){
 /** WHAT A RASTER INPUT HOLDS, in one sentence: the file, where from, the window and the cells' registration. */
 export function rasterSentence(n:WorkflowNode<'raster_input'>):string{
   const a=n.params.asset;
-  if(!a)return 'Keeps the window of a GeoTIFF around the study area, from a file on this device or at a URL. Nothing is kept yet.';
+  if(!a)return 'Keeps the window of a GeoTIFF around the study area, from a file or tiles on this device or at a URL. Nothing is kept yet.';
+  if(a.source.files?.length)return `Keeps ${a.metadata.width} × ${a.metadata.height} cells from ${a.source.files.length} file${a.source.files.length===1?'':'s'} laid side by side `
+    +`(${a.source.files.length<=4?a.source.files.map(f=>f.filename).join(', '):`${a.source.files.slice(0,3).map(f=>f.filename).join(', ')} and ${a.source.files.length-3} more`}), from this device, around the study area`
+    +(a.source.differingCells?`; ${a.source.differingCells.toLocaleString('en')} cells were given different values by two files, and the later file's is kept`:'')+'.';
   const from=a.source.url?`read in parts from ${(()=>{try{return new URL(a.source.url).hostname;}catch{return a.source.url;}})()}`:'from a file on this device';
   return `Keeps ${a.metadata.width} × ${a.metadata.height} cells of ${a.source.filename}, ${from}, around the study area`
     +`${a.source.metadata.sourceRegistration?'; its values sit at grid nodes and are read as the cells around them':''}.`;

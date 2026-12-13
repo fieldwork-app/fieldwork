@@ -56,9 +56,14 @@ export interface ConfigDialog<D> {
   readOnly?:boolean;
   /** Wider than a setting needs, for a body that is itself a form: the rules dialog. */
   wide?:boolean;
-  /** THE WHOLE WINDOW, the one exception (the practitioner, 2026-11-29: "The Appraisal might be the exception widget to
-   *  have a full screen configuration because full text has to be read and annotated"): Appraise works. */
+  /** THE WHOLE WINDOW (the practitioner, 2026-11-29: "The Appraisal might be the exception widget to have a full screen
+   *  configuration because full text has to be read and annotated"): Appraise works; and Raster input (2026-12-13: "the
+   *  raster input was supposed to preview the raster file or files picked [...] side by side so easier to see and full
+   *  page not a window dialog"). */
   fullScreen?:boolean;
+  /** THE PREVIEW BESIDE THE SETTINGS, not below them (Raster input, 2026-12-13): two columns, each scrolled on its own;
+   *  one column again where the window is narrow, so the dialog still reflows at 320 px. */
+  previewBeside?:boolean;
   /** A REPORT, NOT SETTINGS: the body is shown without the Settings, Preview and Decisions headings (what a run found
    *  on a step, 2026-11-12). Used with `readOnly`. */
   report?:boolean;
@@ -93,7 +98,7 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
   document.getElementById(spec.id)?.remove();
   const dialog=document.createElement('dialog');
   dialog.id=spec.id;
-  dialog.className=`config-dialog${spec.wide?' config-dialog-wide':''}${spec.fullScreen?' config-dialog-full':''}`;
+  dialog.className=`config-dialog${spec.wide?' config-dialog-wide':''}${spec.fullScreen?' config-dialog-full':''}${spec.previewBeside?' config-dialog-beside':''}`;
   dialog.setAttribute('aria-labelledby',`${spec.id}-title`);
   const draft:D=structuredClone(spec.draft);
   const held=JSON.stringify(spec.draft);
@@ -183,6 +188,11 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
     const rebuild=!(spec.bodyOnce&&built);built=true;
     if(rebuild)spec.beforeRedraw?.();
     if(rebuild)body.innerHTML=spec.report?`<section class="config-section" data-config-section="report">${parts.settings}</section>`
+      :spec.previewBeside
+        ?'<div class="config-beside"><div class="config-beside-settings">'+section('Settings',parts.settings)+section('Presentation',parts.presentation)
+          +section('Decisions',parts.decisions)+(parts.act?section(parts.act.heading,parts.act.body):'')
+          +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):'')
+          +`</div><div class="config-beside-preview">${section('Preview',parts.preview)}</div></div>`
       :section('Settings',parts.settings)+section('Presentation',parts.presentation)+section('Preview',parts.preview)+section('Decisions',parts.decisions)
         +(parts.act?section(parts.act.heading,parts.act.body):'')
         +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):'');

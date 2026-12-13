@@ -40,7 +40,12 @@ export type ManualStep=
    *  what to do with rows that have no match only once a run has found them). */
   | {run:true; stops?:string}
   | {see:string; check?:string; appears?:string; timeout?:number}
-  | {note:string};
+  | {note:string}
+  /** WHERE AN INPUT COMES FROM, AND HOW TO GET IT YOURSELF (the practitioner, 2026-12-12: *"It's worth keeping a copy but
+   *  also helping the user download files because that's really the hard work in problem solving in mapping is knowing
+   *  how to get your inputs to your workflow."*). The example keeps a copy and fetches it; this says where the original
+   *  is published, which files to take and what to do with them. Shown beside the steps, never performed. */
+  | {source:{site:string; from:string; names?:string[]; how:string}};
 
 /** The tab a step happens in, when it is not the canvas. Named as the tab reads. */
 export type ManualView='project'|'workflow'|'results'|'notes';
@@ -49,7 +54,9 @@ const VIEW_NAMES:Record<ManualView,string>={project:'Project',workflow:'Workflow
 export interface ManualWorkflow {name:string; question?:string; steps:ManualStep[]}
 export interface WorkedExampleManual {schema:string; example:string; intro?:string; workflows:ManualWorkflow[]}
 
-const KINDS=['add','reuse','select','connect','click','file','fill','choose','tick','pick','keyRole','edit','run','see','note'] as const;
+const KINDS=['add','reuse','select','connect','click','file','fill','choose','tick','pick','keyRole','edit','run','see','note','source'] as const;
+/** A step shown, not done: a note, or where an input comes from. */
+export const isAside=(step:ManualStep):boolean=>'note' in step||'source' in step;
 const kindOf=(step:ManualStep):string=>KINDS.find(kind=>kind in step)??'';
 
 /** Refuses a manual that could not be followed: an unknown step, a node named before it is added, a handle used
@@ -72,6 +79,8 @@ export function validateManual(value:unknown):WorkedExampleManual{
       if('edit' in step)named(step.edit);
       if('file' in step&&'download' in step&&(!/^https:\/\//.test(step.download.from)||!step.download.names.length||step.download.names.some(n=>!/^[\w.-]+$/.test(n))))
         throw new Error(`${where} downloads files: give an https address and the files' names.`);
+      if('source' in step&&(!/^https:\/\//.test(step.source.from)||!step.source.how.trim()||step.source.names?.some(n=>!/^[\w.-]+$/.test(n))))
+        throw new Error(`${where} says where an input comes from: give an https address and how to get it.`);
     });
   }
   return manual;
@@ -111,7 +120,11 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('fill' in step)return sentence(`Set ${bold(step.label,esc)}${where(step.in)} to <code>${esc(step.value)}</code>`
     +`<button type="button" class="manual-copy" data-copy="${esc(step.value)}" aria-label="Copy ${esc(step.label)}">Copy</button>.`);
   if('file' in step&&'download' in step){const d=step.download,many=d.names.length>1;
-    return sentence(`Download ${d.names.map(n=>`<code>${esc(n)}</code>`).join(', ')} from <a href="${esc(d.from)}" target="_blank" rel="noopener">${esc(d.site)}</a>, `
+    // EACH FILE LINKED where it is published, where `from` is the folder that holds them: one click a file, not a
+    // search through the publisher's list (2026-12-12).
+    const named=(n:string)=>d.from.endsWith('/')
+      ?`<a href="${esc(d.from+n)}" target="_blank" rel="noopener"><code>${esc(n)}</code></a>`:`<code>${esc(n)}</code>`;
+    return sentence(`Download ${d.names.map(named).join(', ')} from <a href="${esc(d.from)}" target="_blank" rel="noopener">${esc(d.site)}</a>, `
       +`then choose ${many?'them together':'it'} under ${bold(step.label,esc)}.`);}
   if('file' in step)return sentence(`Download <code>${esc(step.path)}</code> from this example\u2019s repository, then choose it `
     +`under ${bold(step.label,esc)}.`);
@@ -125,6 +138,10 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('run' in step)return step.stops?`Press ${bold('Run workflow',esc)}. It stops and asks a decision of you: \u201c${esc(step.stops)}\u201d.`
     :`Press ${bold('Run workflow',esc)}.`;
   if('see' in step)return `You should see ${esc(step.see)}.`;
+  if('source' in step){const s=step.source;
+    const files=s.names?.length?`: ${s.names.map(n=>s.from.endsWith('/')
+      ?`<a href="${esc(s.from+n)}" target="_blank" rel="noopener"><code>${esc(n)}</code></a>`:`<code>${esc(n)}</code>`).join(', ')}`:'';
+    return `<strong>Get it yourself</strong> from <a href="${esc(s.from)}" target="_blank" rel="noopener">${esc(s.site)}</a>${files}. ${esc(s.how)}`;}
   return esc(step.note);
 }
 
@@ -138,7 +155,7 @@ export const stepKey=(workflowIndex:number,stepIndex:number)=>`${workflowIndex}:
 export function firstUndone(manual:WorkedExampleManual,done:ReadonlySet<string>):string|undefined{
   for(const [w,workflow] of manual.workflows.entries())
     for(const [i,step] of workflow.steps.entries())
-      if(!('note' in step)&&!done.has(stepKey(w,i)))return stepKey(w,i);
+      if(!isAside(step)&&!done.has(stepKey(w,i)))return stepKey(w,i);
   return undefined;
 }
 
@@ -152,7 +169,7 @@ export function renderManual(manual:WorkedExampleManual,openName:string|undefine
       // Notes are prose between steps, so they are not numbered: the numbers count what you do.
       let n=0,dialog:string|undefined;
       const items=workflow.steps.map((step,i)=>{
-        if('note' in step)return `<p class="manual-note">${stepSentence(step,types,title,esc)}</p>`;
+        if(isAside(step))return `<p class="${'source' in step?'manual-note manual-source':'manual-note'}">${stepSentence(step,types,title,esc)}</p>`;
         const here='dialog' in step?step.dialog:undefined,sameDialog=!!here&&here===dialog;dialog=here;
         const key=stepKey(w,i),ticked=done.has(key);
         return `<li value="${++n}" class="manual-step${'see' in step?' manual-see':''}${ticked?' done':''}" data-step="${key}" `
@@ -186,6 +203,46 @@ export function placedByStep(steps:readonly ManualStep[],nodes:readonly {id:stri
     out.push([...placed]);
   }
   return out;
+}
+/** THE STEPS THAT COMPLETE ONE STEP, for a run that stopped where the learner must do something (the practitioner,
+ *  2026-12-12, on the sea-level example's PSMSL records; the request for a walkthrough manual is quoted in TODO's 0.228
+ *  item 13). The manual's own steps for that node, from the note before it is added
+ *  to the last step that sets it up, without the adding and selecting the opened example has already done. A node the
+ *  manual reuses from another workflow is completed as that workflow's manual sets it up. Undefined where the manual
+ *  does not place the node. */
+export interface StepCompletion {handle:string; workflow:string; steps:ManualStep[]; types:Record<string,string>}
+export function stepsCompleting(manual:WorkedExampleManual,workflowName:string,nodes:readonly {id:string;type:string}[],
+  nodeId:string):StepCompletion|undefined{
+  const flow=manual.workflows.find(w=>w.name===workflowName);if(!flow)return undefined;
+  const placed=placedByStep(flow.steps,nodes);
+  const at=flow.steps.findIndex((_,i)=>placed[i]!.includes(nodeId)&&!(placed[i-1]??[]).includes(nodeId));
+  const placing=flow.steps[at];
+  if(!placing||!('add' in placing||'reuse' in placing))return undefined;
+  if('reuse' in placing){
+    const from=manual.workflows.find(w=>w.name===placing.from);
+    const source=from?.steps.find(s=>'add' in s&&s.add===placing.reuse&&s.as===placing.as)
+      ??from?.steps.find(s=>'add' in s&&s.add===placing.reuse);
+    if(!from||!source||!('add' in source))return undefined;
+    return slice(from,from.steps.indexOf(source),source.as);
+  }
+  return slice(flow,at,placing.as);
+}
+function slice(flow:ManualWorkflow,at:number,handle:string):StepCompletion{
+  // THE NOTES AND SOURCES BEFORE A STEP ARE ITS OWN, as `isAside` reads both (Gemini's review of PR #45, 2026-12-13): a
+  // source there was dropped, and only one note was taken.
+  let first=at;while(first>0&&isAside(flow.steps[first-1]!))first--;
+  const steps:ManualStep[]=flow.steps.slice(first,at);
+  const after=flow.steps.slice(at+1);
+  for(const [i,step] of after.entries()){
+    if('add' in step||'reuse' in step||'connect' in step||'run' in step||'see' in step)break;
+    // NOTES AND SOURCES THAT INTRODUCE THE NEXT STEP belong to that step.
+    if(isAside(step)){const next=after.slice(i).find(s=>!isAside(s));if(next&&('add' in next||'reuse' in next))break;}
+    if('select' in step){if(step.select!==handle)break;continue;}
+    // NAMING THE STEP is done: an opened example holds it under its name.
+    if(('fill' in step&&/-label$/.test(step.fill))||('click' in step&&step.click.includes('data-label-form')))continue;
+    steps.push(step);
+  }
+  return {handle,workflow:flow.name,steps,types:handleTypes(flow.steps)};
 }
 /** The widget type each handle names, for wording a step. */
 export const handleTypes=(steps:readonly ManualStep[]):Record<string,string>=>

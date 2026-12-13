@@ -38,7 +38,7 @@ import {linkNames,linkKey,LINK_WORDS,type LinkMatch,type SpellingSettings} from 
 // READER arrived first -- the notes surface, which has to group the two kinds together -- and
 // that is the same reason. This file still machines them; it no longer owns the type.
 import type {MachinedNote} from './notes.js';
-import type {DataTable} from './data-table.js';
+import {wideRecords,type DataTable} from './data-table.js';
 
 export interface RelateRequest {
   /** The key column both tables carry. Key cells are trimmed at import (`data-table.ts`); how
@@ -328,15 +328,34 @@ interface RelatePlan {
 function asBrought(right:DataTable,request:RelateRequest):DataTable{
   const made=right.wide&&right.keys.includes(right.wide.measureKey)?right.wide.measureKey:undefined;
   const bring=request.bring.trim();
-  if(!made||!bring||right.keys.includes(bring)&&bring!==made)return right;
+  if(!made||!bring)return right;
+  const bringWide=!right.keys.includes(bring)||bring===made;
+  // AND ALSO BRING, A WIDE FILE'S COLUMNS (table-4, 0.228 item 6): each one a key column of the rows kept, from the row
+  // of the same subject under that column, and a number in the table's unit.
+  const alsoWide=[...new Set((request.alsoBring??[]).map(c=>c.trim()).filter(c=>c&&c!==bring&&!right.keys.includes(c)))];
+  if(!bringWide&&!alsoWide.length)return right;
   const columns=[...new Set(right.rows.map(r=>String(r.key[made]??'')))];
   const keys=right.keys.filter(k=>k!==made);
-  if(!columns.includes(bring))
-    throw new Error(`The second table has no "${bring}" column. Its columns are ${[...keys,...columns].join(', ')}.`);
+  const missing=[...(bringWide?[bring]:[]),...alsoWide].find(c=>!columns.includes(c));
+  if(missing!==undefined)
+    throw new Error(`The second table has no "${missing}" column. Its columns are ${[...keys,...columns].join(', ')}.`);
+  // EACH RECORD'S OWN COLUMNS (Gemini's review of PR #45, 2026-12-13): the file's records put back together by
+  // `wideRecords`, as the rules and the SQL read them, so a subject held twice is two records, each with its own values.
+  // Every value a subject had under each column was crossed with every other, which made rows the file never held.
+  const whole=wideRecords(right)!,recordOf=new Map<number,number>();
+  whole.records.forEach((record,at)=>record.rows.forEach(i=>recordOf.set(i,at)));
+  const under=whole.records.map(record=>new Map(record.rows.map(i=>{const row=right.rows[i]!;
+    return [String(row.key[made]??''),row.value===null||row.value===undefined?'':String(row.value)] as const;})));
+  const kept=bringWide?right.rows.flatMap((r,i)=>String(r.key[made]??'')===bring?[{r,at:recordOf.get(i)!}]:[])
+    :whole.records.map((record,at)=>({r:right.rows[record.rows[0]!]!,at}));
+  const rows=kept.map(({r,at})=>{
+    const key=Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made));
+    for(const c of alsoWide)key[c]=under[at]!.get(c)??'';
+    return {...r,key};
+  });
   const {wide:_wide,...rest}=right;
-  const rows=right.rows.filter(r=>String(r.key[made]??'')===bring)
-    .map(r=>({...r,key:Object.fromEntries(Object.entries(r.key).filter(([k])=>k!==made))}));
-  return {...rest,keys,valueField:bring,rows,rowCount:rows.length};
+  const numeric=alsoWide.length?{numericKeys:{...right.numericKeys,...Object.fromEntries(alsoWide.map(c=>[c,right.unit??'']))}}:{};
+  return {...rest,...numeric,keys:[...keys,...alsoWide],...(bringWide?{valueField:bring}:{}),rows,rowCount:rows.length};
 }
 
 /** Everything both entry points need, and every refusal that does not depend on the decision. */

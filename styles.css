@@ -60,10 +60,8 @@ html{scroll-padding-top:var(--project-bar-height,160px)}
 
 #package-dialog{width:min(520px,94vw);max-height:90vh;overflow:auto}#package-dialog input{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px}#package-dialog label{margin-top:12px}.package-actions{display:flex;justify-content:flex-end;gap:10px}#package-error{padding:12px;border:2px solid var(--danger-3);background:var(--danger-wash-1);color:var(--danger-4);font-weight:600}.project-actions{flex-wrap:wrap}
 
-#raster-dialog { width: min(820px, 92vw); max-height: 90vh; overflow: auto; padding: 24px; border: 1px solid var(--line-soft-12); border-radius: 12px; }
 #raster-metadata { max-height: 32vh; overflow: auto; white-space: pre-wrap; font-size:14px; }
 #raster-error { padding: 16px; border: 2px solid var(--danger-5); background: var(--danger-wash-2); color: var(--danger-6); font-weight: 600; }
-#raster-dialog .package-actions { position: sticky; bottom: 0; background:var(--surface-raised-1); padding: 12px 0; }
 
 #raster-source-fields { margin: 18px 0; border: 1px solid var(--line-soft-12); padding: 16px; }
 #raster-source-fields textarea { width: 100%; box-sizing: border-box; padding: 8px; margin: 5px 0 12px; resize: vertical; }
@@ -216,6 +214,8 @@ html{scroll-padding-top:var(--project-bar-height,160px)}
    was already scrolling. `flex:0 0 auto` keeps each entry at its own width rather than letting
    the flex line stretch it. */
 @media(max-width:530px){#node-library{max-width:100%}.palette-node{flex:0 0 auto}}
+/* THE FOOTER WRAPS RATHER THAN CLIPS (0.228 item 7, 2026-12-12): at 320 px its row was 440 px wide inside overflow:hidden, so Lab evaluation and the links after it could not be seen (WCAG 1.4.10). */
+@media(max-width:530px){.app-footer{height:auto;min-height:34px;flex-wrap:wrap;gap:4px 10px;padding:6px 12px;overflow:visible}.footer-links{flex-wrap:wrap;row-gap:4px}}
 /* The header is what actually widened the page at 390px, by 8px, on Linux WebKit and not on
    macOS. Two fixes before this one went after the palette, because the overflow report listed
    palette entries -- they sit in a strip that scrolls on purpose and were being clipped. The
@@ -454,7 +454,7 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 .quality-column h3{margin:0;font-size:14px;font-weight:650}
 .quality-declared{font-size:14px;color:var(--text-faint-28)}
 .quality-problems{margin:10px 0 0;padding-left:18px}
-.quality-problems li{font-size:14px;line-height:1.75;color:var(--warning-4);padding:3px 0}
+.quality-problems li{font-size:14px;line-height:1.75;color:var(--toast-warning);padding:3px 0}
 .quality-problems code{background:var(--surface-tint-1);padding:1px 5px;border-radius:4px;color:var(--ink)}
 .quality-clean{font-size:14px;color:var(--text-faint-30);margin:10px 0 0}
 .quality-shape{width:auto;margin:12px 0 0;font-size:14px}
@@ -1505,7 +1505,9 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 :is(.publication-page,.story-map) .pub-prompt-label{font-weight:700;margin-bottom:4px!important}
 :is(.publication-page,.story-map) .pub-prompt-label span{font-weight:400;color:#3d3d3d}
 .publication-page .pub-figure{margin:20px 0;break-inside:avoid}
-.publication-page .pub-figure svg{width:100%;height:auto;max-height:200mm}
+.publication-page .pub-figure svg{width:100%;height:auto}
+/* A FIGURE FITS ONE PRINTED PAGE; on screen it is never squeezed by that, which read a tall chart's 14 px ticks at 7.9 px (0.228 item 7, 2026-12-12). */
+@media print{.publication-page .pub-figure svg{max-height:200mm}}
 .publication-page .pub-caption{font:15px/1.45 system-ui,sans-serif;color:#111;margin:6px 0}
 .publication-page .pub-table{margin:16px 0;break-inside:avoid;overflow-x:auto}
 .publication-page table{border-collapse:collapse;font:14px/1.4 system-ui,sans-serif;color:#111;border-top:2px solid #111;border-bottom:2px solid #111}
@@ -2024,6 +2026,13 @@ tr.detect-signal-row td{font-weight:700}
 .field-row>.field{flex:1 1 120px}
 
 .config-dialog.config-dialog-full{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;border-radius:0}
+/* THE PREVIEW BESIDE THE SETTINGS (Raster input, 2026-12-13), each column scrolled on its own; one column when narrow. */
+.config-dialog-beside .config-body{display:flex;flex-direction:column;overflow:hidden}
+.config-beside{display:grid;grid-template-columns:minmax(320px,2fr) 3fr;gap:24px;min-height:0;flex:1 1 auto}
+.config-beside-settings,.config-beside-preview{overflow:auto;min-height:0}
+.config-beside-preview>.config-section:first-child{margin-top:4px}
+@media (max-width:899px){.config-dialog-beside .config-body{overflow:auto;display:block}.config-beside{display:block}
+  .config-beside-settings,.config-beside-preview{overflow:visible}}
 .appraise{display:grid;grid-template-columns:minmax(280px,2fr) 3fr;gap:20px;min-height:0}
 /* THE FLOW SO FAR in Appraise works (0.225): each stage on its line, what left it beside it. 15 px, as the list. */
 .appraise-flow{list-style:none;margin:8px 0 12px;padding:0;font-size:15px;display:grid;gap:4px}
@@ -2116,3 +2125,9 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .qb-inline{font-size:15px}
 .qb-hand{border:1px solid var(--warning-wash-4);background:var(--warning-wash-3);color:var(--warning-5);border-radius:6px;padding:6px 10px;margin:6px 0}
 .qb-hand p{margin:0 0 6px}
+/* A stopped step, walked through: over the widget library, clear of the Inspector the learner works in. */
+.step-walkthrough{right:auto;left:24px;max-height:70vh;overflow:auto;font-size:16px;line-height:1.5}
+.step-walkthrough-steps{padding-left:1.4em}
+.step-walkthrough-steps li{margin:.35em 0}
+/* Where an input comes from, to get it yourself: set apart from the steps to do. */
+.manual-source{border-left:3px solid var(--accent-muted-1);padding-left:10px}

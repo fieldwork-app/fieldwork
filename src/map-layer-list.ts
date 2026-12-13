@@ -1,6 +1,7 @@
 import {isLinesPort} from './map-lines.js';
 import type {WorkflowNode} from './types.js';
 import {isPointPort} from './point-layers.js';
+import {isRasterPort,isGroundPort} from './raster-panels.js';
 
 /** THE LAYERS A MAP DRAWS, as a list the practitioner owns.
  *
@@ -92,7 +93,8 @@ const KIND_BY_PORT=(port:string):LayerKind|null=>
   // EVERY RASTER PORT, not only the first (2026-11-14: Rwanda's three rasters side by side were one layer here, so the map's
   // note named one source of three). Polygon ports past the first are not here because the run merges them into
   // `polygons`, whose members list each one; counting them again listed South London's Thames twice.
-  :port==='raster'||/^raster_[2-4]$/.test(port)||port==='ground'?'RasterLayer'
+  // EVERY GROUND SHEET TOO (0.228): `ground_2` to `ground_4` were drawn and listed nowhere.
+  :isRasterPort(port)||isGroundPort(port)?'RasterLayer'
   :port==='network'?'NetworkLayer'
   // THE `lines` PORT WAS MISSING HERE (2026-11-24). Reported as *"Manage layers within the dialog only shows
   // polygon"*: `drawablePort` is built from this table, so a line layer was drawn on the map and listed nowhere,

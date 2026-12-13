@@ -47,15 +47,16 @@ test('the connected features are offered by name, with the picture and the combi
   await expect(dialog.locator('svg[aria-label="The areas this step draws"]')).toBeVisible();
   // THE RADIUS GOES TO THE RULE'S OWN CEILING, not the 5,000 m the dialog used to allow: a 50 km question about a
   // mine could not be typed (2026-11-23).
-  await expect(dialog.locator('#bp-distance')).toHaveAttribute('max','50000');
-  await dialog.locator('#bp-distance').fill('50000');
+  // NO CEILING since 0.228 (2026-12-12): the field has no max, and a radius past the old 50,000 is applied.
+  await expect(dialog.locator('#bp-distance')).not.toHaveAttribute('max',/.*/);
+  await dialog.locator('#bp-distance').fill('500000');
   await dialog.locator('#bp-distance').dispatchEvent('change');
   await expect(dialog).not.toContainText('Give a radius above 0');
   await dialog.locator('#config-apply').click();
   await expect(dialog).toHaveCount(0);
   let saved_=await saved(page);
   expect(saved_.pointId).toBe('Kibali Mining Site');
-  expect(saved_.distanceM).toBe(50000);
+  expect(saved_.distanceM).toBe(500000);
   expect(saved_.yields).toBe('area');
 
   // SEVERAL. Every one of them is the default, and each is offered by name.

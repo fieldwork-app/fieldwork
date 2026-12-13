@@ -1,6 +1,6 @@
 # Polygon layer
 
-_Created 2026-10-28 · Updated 2026-12-11_
+_Created 2026-10-28 · Updated 2026-12-12_
 
 **An input widget.** It supplies a layer of polygons — many areas, each with its own name and
 attributes — as distinct from a study area, which is the single boundary your work sits inside.
@@ -167,6 +167,12 @@ reaches of the Thames as layers inside one study area, which is what lets the ti
 reaches be drawn as separate exposures.
 
 ## History
+
+### 2026-12-12 · An extract read in slices (0.9.2)
+
+**Changed:** an OpenStreetMap extract is read a block at a time where it sits on your computer, and its digest in
+slices, so a country's extract of several gigabytes is not read into memory whole. Greater London's 130 MB extract
+read at about half the memory, 6% slower.
 
 ### 2026-12-11 · Merges and cuts in the kernel (0.9.1)
 

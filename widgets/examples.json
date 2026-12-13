@@ -798,14 +798,14 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "7fe8508c045e0a1c28d172dfcaea29b1da33e6a7",
+      "commit": "0c0005e0df1c8e6d4ec913f28f79c65956aee9a7",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
-        "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; facilities retrieved from OpenStreetMap (ODbL 1.0) by the workflows; the Department of Health registry's hospitals kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
-        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); EGM2008 read from cdn.proj.org; OpenStreetMap via the Humanitarian OpenStreetMap Team export",
-        "note": "Stated in the repository’s README and CITATION.cff. The facilities file is a database derived from OpenStreetMap and offered under the ODbL."
+        "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
+        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; DOH National Health Facility Registry, September 2026 snapshot, with National Housing Authority positions, via PhilFacilities, read 2026-12-12",
+        "note": "Stated in the repository’s README and CITATION.cff."
       },
-      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and 194 health facilities in coastal Manila: which gauge’s projection applies to each facility and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which facilities stand on ground below that projected level: 16 of 194, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and Surigao, the two gauges whose records allow it. Not a flood model: its twenty-note write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
+      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and the hospitals of the Department of Health’s registry in coastal Manila (75) and Surigao (4): which gauge’s projection applies to each hospital and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which hospitals stand on ground below that projected level: 6 of 75 at Manila, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and at Surigao, a workflow each. Not a flood model: its write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -815,7 +815,6 @@
         "apply_ruleset",
         "clip_raster",
         "contour_lines",
-        "find_health_facilities",
         "map_output",
         "measure_distance",
         "point_input",
@@ -831,23 +830,23 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "63dbd5cdb846d90f12e511690d8f9ae51c6df26fd8ee9b2e2dce2f2ca09442a7",
-          "bytes": 44765
+          "sha256": "68774d3a9d03ee138affef7e6d934a7a1c96296e4c8525d2df0b66aaf395c219",
+          "bytes": 38412
         },
         {
           "path": "manual.json",
-          "sha256": "0b4ff0e4736bfc06d1689a57fed108bd4305c2402bad5cc0437258c95fa881a8",
-          "bytes": 162617
+          "sha256": "35a17da9bb86391953fb040ed1959581dafdab93534394e45712df73e104de04",
+          "bytes": 208908
         },
         {
           "path": "README.md",
-          "sha256": "587add2a6d1f27e1a18b10f895a5d0166ef57251ee85b7ef09e87c27f43a4567",
-          "bytes": 16545
+          "sha256": "991e61d908d90f1a9e6591e46f2dc8cca1cc30fdac054734f9f5bdb7d602eef1",
+          "bytes": 17808
         },
         {
           "path": "CITATION.cff",
-          "sha256": "207f4056747e2f9afca174103facb9af9f0ea4365aa01c82afd2d85143885af6",
-          "bytes": 1393
+          "sha256": "4fc887f675ef6f12cc3b66dadf4b737ce6618d0ae0222d5cee303252de2feb5d",
+          "bytes": 1687
         },
         {
           "path": "data/ar6-projections-philippine-gauges.csv",
@@ -890,9 +889,19 @@
           "bytes": 453
         },
         {
-          "path": "data/non-commercial/hospitals-doh-registry.csv",
-          "sha256": "402d500dfc74cc6154a4f57d125a3c70bf051b26d113e8a63a6f26b30ed59059",
-          "bytes": 17665
+          "path": "data/non-commercial/hospitals-doh-registry-manila.csv",
+          "sha256": "dd9eb5d2123a65ac8a014f32a7eabc050d4daf3138e8db105b4ae68bdfc72ad6",
+          "bytes": 15708
+        },
+        {
+          "path": "data/non-commercial/hospitals-doh-registry-surigao.csv",
+          "sha256": "300699f1729fc5ed07edb1bcfc842d3029fd90a5bcc51672df511770de67a86b",
+          "bytes": 1059
+        },
+        {
+          "path": "scripts/registry_hospitals.py",
+          "sha256": "4bb7a1c3a6dc80693ca3129e015d7340935a7c91faa6b5c343669ebef5fdf7bf",
+          "bytes": 3144
         },
         {
           "path": "docs/vertical-datums.svg",
@@ -906,16 +915,51 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "c78040b669d28322d082ce8c2bed49e7cdc83f8d3e380b8b85c01a5d969dce78",
-          "bytes": 63692
+          "sha256": "26ce565b31ea846148a220f894cffe3763771d3012f88e5f58da0957d00f04b0",
+          "bytes": 75943
         },
         {
           "path": "scripts/make_grid_subsets.py",
           "sha256": "c6b1ecd5f2c4e62e249160bc40d3277604c1ece137ebfbf71b979c49380b8b3c",
           "bytes": 7743
+        },
+        {
+          "path": "data/psmsl-annual-philippine-gauges.zip",
+          "sha256": "448447501de6157753119a38f21f98784ecfc187f155a66475789c592000e1e9",
+          "bytes": 3238
+        },
+        {
+          "path": "windows/5fc57d2c356fc23626c97a29207a84007d3d49a03eb3d23a42714c722e0f199b.tif.gz",
+          "sha256": "0df9f5db6079bbaab157d66b74bdf2191b954e48acad90d821b859f61d402368",
+          "bytes": 1458
+        },
+        {
+          "path": "windows/7e3d46144b12bc4d57ed48be9c08f74a568b5716182e683beee557cbeb3f842b.tif.gz",
+          "sha256": "b6a058835ae51c68869f397f366939415f146b1fc0ba977ca67cc79683d4fef7",
+          "bytes": 753349
+        },
+        {
+          "path": "windows/c94d956ca33cba0817c0608090a8cfd95d342c1ee1c86f09a81d0df69e1b2729.tif.gz",
+          "sha256": "04f59d2b52ed2ff99a57e957337c2a0ffb05f008fbb727471170a39fea8b15f6",
+          "bytes": 589498
+        },
+        {
+          "path": "windows/fe43d6032905a0bac03214edae60c9a67d90dbc62c9f9e7c2e7a873be9dd80a7.tif.gz",
+          "sha256": "b9d8f4156482d3048359bfb724bb31c975861c262d16c16d281a2920a84c3517",
+          "bytes": 4269
+        },
+        {
+          "path": "windows/07d322b25708f6a5e602b5666ae51193261feb57a56a92292476aed7a8f36775.tif.gz",
+          "sha256": "6e89f79eab30a4d9ff6a4d80158197fa700259798d8cc3407461f3215fea3687",
+          "bytes": 433
+        },
+        {
+          "path": "windows/5a30dd5835b31a0c72400155dc688f8c3aae5f4ac61b74ca699d517e869fd685.tif.gz",
+          "sha256": "0c4f18cc70161a29fe38f9da9f770cfdb899e57ba07026f72d7159757b8e19fc",
+          "bytes": 620
         }
       ],
-      "workflowCount": 6,
+      "workflowCount": 7,
       "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA’s mean sea level period remains unstated; the third workflow does without it."
     },
     {
@@ -1389,7 +1433,7 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "cf4df78d9f628a4b8ae5207b80cdc3a6a6a80258",
+      "commit": "984cf83c7bd3ddcea0a78d677b4bb5b30902fcfb",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
@@ -1417,23 +1461,23 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "435a462562e48d671281fec3cbd9437fb6a4a2a36b43d1c25afec22f45290de1",
-          "bytes": 44911464
+          "sha256": "d4c367cab9cffa715bf0a1fca5a387a001042f4021781e836b079a313624d382",
+          "bytes": 48820713
         },
         {
           "path": "provenance.json",
-          "sha256": "3acc9459298a1eeffb78ea4149441ae19953dda9686bb2ebdebda1c02ce8ad5f",
-          "bytes": 10257
+          "sha256": "66cbe2784a624bbe320a687b6a0c1ba20f4a57bc919dc7b355aee7c976cc6c30",
+          "bytes": 10319
         },
         {
           "path": "README.md",
-          "sha256": "538c0cffee7ba993bd38fe84845253c17bc2751e4830cfd5ca559f3491378c7b",
-          "bytes": 11467
+          "sha256": "4d5ba05121c3f5d5f85e29a6ec531470cb00434db62554105701053e176f0175",
+          "bytes": 12590
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "40d38bf0fb8af9bf632f3c0b21142a9e43a47c2ed0b1a639e7fb445a459df0e0",
-          "bytes": 1612
+          "sha256": "9407da2a3788edb3979751fb67b7b181f978583af03ba3d820914533c98e8a6a",
+          "bytes": 1998
         },
         {
           "path": "LICENSE",

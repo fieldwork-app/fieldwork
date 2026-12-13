@@ -1,6 +1,6 @@
 # Widget design audit
 
-_Created 2026-10-10 · Updated 2026-10-19_
+_Created 2026-10-10 · Updated 2026-12-12_
 _Uses a term this project withdrew on 2026-10-12, named in [the withdrawn-vocabulary ledger](../withdrawn-vocabulary.json). The text stands as written — it is evidence of what was thought then, and rewording a dated record would falsify it. Live text says **port type** for what a connection is checked against._
 
 
@@ -687,9 +687,14 @@ So retiring the widget is not two attributes on a general operation. In order:
    network by the id the point carries, and `siteLongitude`/`siteLatitude` — the shadow
    attributes added on 2026-10-14 so `reachable_corridor` could undo the move — are no longer
    needed by anything. **Still open**, and it is now the only thing between here and step 4:
-   `reachable_corridor` is the remaining reader of those attributes.
+   `reachable_corridor` is the remaining reader of those attributes. **Done 2026-12-12 (0.228 item 8):** `reachable_corridor` retired on
+   2026-12-11 and its reading of the attributes had moved into `reachable_nodes`, which now takes the site from the
+   point itself; Snap to network 0.4.0 leaves the point where it is. Each change's test failed first; lab check 19
+   asserts the returned position is the site's ([lab PR #18](https://github.com/digital-twin-ph/validation-lab/pull/18)).
+   No worked example uses the widget, so none moved.
 4. Only then can the flag be set, through `widgets/classification.json` → `retired: true`, which
-   `RETIRED_FROM_PALETTE` already reads.
+   `RETIRED_FROM_PALETTE` already reads. **Open, and the practitioner's to decide** (2026-12-12): nothing now
+   blocks it.
 
 **What steps 1 and 2 cost, against what this entry predicted.**
 

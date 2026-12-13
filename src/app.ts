@@ -83,12 +83,13 @@ import {evidenceInspector,openEvidenceEditor} from './evidence-ui.js';
 import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs,filesNotOnDevice} from './evidence-storage.js';
 import {exampleCarrying} from './example-windows.js';
 import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './example-catalog.js';
-import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,type WorkedExampleManual} from './worked-example-manual.js';
+import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,stepsCompleting,isAside,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
-import {waitsFor} from './run-waits.js';
+import {waitsFor,waitingStep} from './run-waits.js';
+import {readKeptDocument} from './example-document.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
 import {fittedNames,refitWhenFontsLoad} from './card-text.js';
@@ -101,7 +102,7 @@ import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;}
 function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
-import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase} from './port-names.js';
+import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase,GROUP_HANDLE} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
 import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
@@ -150,7 +151,7 @@ import {WRITE_UP_STORE,readWriteUp,entryForRun,recordEntry,writeUpOf,sourceOfNot
   type WriteUp,type WriteUpEntry} from './write-up.js';
 import {typeset,toHTML} from './prose.js';
 import {moranCurveSvg} from './moran-curve.js';
-import {STORY_MAP,insertInBuildOrder,moveMark,legsInOrder,groundOf,type Story,type StoryMark} from './story-map.js';
+import {STORY_MAP,insertInBuildOrder,moveMark,moveId,legsInOrder,groundOf,type Story,type StoryMark} from './story-map.js';
 import {mountStoryMap,storyPlaceOf,STORY_PART_FALLBACKS,type StorySection,type StoryInput,type StoryPlace} from './story-map-view.js';
 import {storyInspectorMarkup,wireStoryInspector} from './story-map-inspector.js';
 import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachinedNote,
@@ -173,7 +174,7 @@ import {EXAMPLE_TEMPLATES,hasExampleTemplate,EXAMPLE_KEYS,WORKED_EXAMPLE_KEYS} f
 import {templateFrom} from './workflow-template.js';
 import {blankWorkflow,newStudyArea,studyAreaN3,quadToN3,areaSvg,validateDrawnGeometry,storageRefusal,STORAGE_QUOTA_BYTES} from './study-area.js';
 import {keepRun,keptRun,forgetRunsExcept,runFingerprint} from './kept-runs.js';
-import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,onStoreDegraded} from './payload-store.js';
+import {loadPayloads,putPayload,dropPayload,cachedPayload,cachedPayloads,payloadStoreKind,heldPayloadBytes,notePayloadBytes,onStoreDegraded} from './payload-store.js';
 import {openStudyAreaEditor} from './study-area-map.js';
 import {newAreaMeasurement,formatArea,AREA_UNITS} from './area-measurement.js';
 import {newObservations,relationLabel} from './spatial-coverage.js';
@@ -401,6 +402,8 @@ let sharedSignature='';
 /** A backup about to be imported into a shared repository, set by its button and taken by the import. */
 let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=null;
 let incompleteShown=false;
+/** The workflow whose widgets were last checked for lying on top of one another (`layOutIfPiled`). */
+let layoutCheckedFor:string|null=null;
 let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,importNode:string|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
@@ -496,10 +499,38 @@ const hiddenMapLayers=new Map<string,Set<string>>();
  *  A failure is red, and it STAYS until it is closed. A message you are given five seconds to
  *  read is a message somebody decided you did not need. */
 /** What is still missing before a run, with the step it is about, kept up to date as the person connects things. */
+/** Whether the canvas is the view shown; false before the view is set up (`currentView` is declared further down). */
+function onCanvas():boolean{try{return currentView==='workflow';}catch{return false;}}
 function showIncomplete(e:IncompleteWorkflow):void{
-  const at=e.nodeId;
-  toast(errorMessage(e),{tone:'notice',...(at&&workflow.nodes.some(n=>n.id===at)?{action:{label:'Show the step',run:()=>{switchView('workflow');selected=at;render();}}}:{})});
+  const at=e.nodeId,node=at?workflow.nodes.find(n=>n.id===at):undefined;
+  // A TABLE WAITING TO BE FETCHED IS ONE CLICK (the practitioner, 2026-12-12: "A worked example where the user cannot move
+  // at all in most workflows results in immediate frustration"). Fetching stays the learner's choice, as in 0.228; the
+  // message offers it, for every such table in the workflow, and then runs.
+  const fetchable=node?.type==='table_input'&&!!node.params.remote&&!node.params.data.rows.length;
+  toast(errorMessage(e),{tone:'notice',...(fetchable?{action:{label:'Fetch and run',run:()=>void fetchWaitingAndRun()}}
+    :node?{action:{label:'Show the step',run:()=>{switchView('workflow');selected=at!;render();flow?.focus(at!);}}}:{})});
+  if(node&&onCanvas())flow?.focus(node.id);
   incompleteShown=true;
+}
+/** Every table in this workflow fetched from where it is published and not yet here, fetched in turn, then the run. A
+ *  fetch that fails says which table and why, and offers the example manual's steps for it where there are any. */
+async function fetchWaitingAndRun():Promise<void>{
+  for(const node of workflow.nodes){
+    if(node.type!=='table_input'||!node.params.remote||node.params.data.rows.length)continue;
+    const name=node.params.label||'The table',host=new URL(node.params.remote.url).hostname;
+    toast(`Fetching “${name}” from ${host}…`,{tone:'notice'});
+    try{await readFetchedInto(node.id,await fetchRemoteTable(node.params.remote,{
+      onProgress:(read,total)=>{$('#toast').firstChild!.textContent=`Fetching “${name}” from ${host}: ${progressText(read,total)}`;}}));}
+    catch(error){toast(`“${name}” could not be fetched: ${errorMessage(error)}`,{tone:'failure',...walkthroughFor(node.id,name)});
+      if(onCanvas())flow?.focus(node.id);return;}
+  }
+  void run();
+}
+/** "Walk me through it", where the example's manual sets the step up. */
+function walkthroughFor(nodeId:string,name:string):{action?:{label:string;run:()=>void}}{
+  const manual=exampleManual(),completion=manual?stepsCompleting(manual,workflow.name,workflow.nodes,nodeId):undefined;
+  return completion&&completion.steps.some(s=>!isAside(s))
+    ?{action:{label:'Walk me through it',run:()=>openStepWalkthrough(nodeId,name,completion)}}:{};
 }
 function toast(message:string,options?:{action?:{label:string;run:()=>void};tone?:'failure'|'warning'|'notice'}){incompleteShown=false;
   const element=$('#toast');element.textContent=message;element.classList.add('visible');clearTimeout(toastTimer);
@@ -558,8 +589,9 @@ await (async()=>{
         const params=node.params;
         if(!params||node.type==='table_input'||typeof params.data!=='object'||params.data===null)continue;
         if(typeof params.dataRef==='string'&&!params.dataRef.startsWith('data-'))continue;
-        if(JSON.stringify(params.data).length<INLINE_DATA_LIMIT)continue;
-        const key=dataPayloadKey(params.data);
+        const text=JSON.stringify(params.data);
+        if(text.length<INLINE_DATA_LIMIT)continue;
+        const key=dataPayloadKey(params.data,text);
         if(await putPayload(key,params.data)!=='indexeddb')continue;
         params.dataRef=key;delete params.data;changed=true;
       }
@@ -605,7 +637,7 @@ function touchProject(id:string|undefined,field:'changedAt'|'exportedAt'):void{
 }
 
 function save(){
-  assignPayloadRefs(workflow);
+  assignPayloadRefs(workflow,notePayloadBytes);
   syncProjectManifest(workflow);
   const previous=new Map<string,string|null>();
   try{for(const key of [KEY,WORKSPACES])previous.set(key,localStorage.getItem(key));const workspaces=JSON.parse(previous.get(WORKSPACES)||'{}');// A payload that arrived with an imported workflow is written to the store on the way past, so
@@ -1130,19 +1162,31 @@ function applyFrame(svg:SVGSVGElement,content:string):void{
   if(height>295){svg.style.aspectRatio=`850 / ${height}`;svg.style.height='auto';svg.style.width='100%';svg.style.flex='0 0 auto';svg.style.maxHeight='none';}
   else for(const key of ['aspectRatio','height','width','flex','maxHeight'] as const)svg.style[key]='';
 }
+/** Whether the reasoner holds a call: the run's panel then offers to stop it (0.228, 2026-12-12), since nothing else
+ *  does now that the 45 s timeout is removed. */
+let reasoning=false;
 function drawRunProgress(){
   let panel=document.getElementById('run-progress');
-  if(!busy||!runProgress){panel?.remove();return;}
+  if(!busy||(!runProgress&&!reasoning)){panel?.remove();return;}
   // A RUN'S OWN STEP COUNT waits a second, so a quick run does not flash a panel; a step's own progress shows at once.
+  // So does the reasoner, which answers most rulesets in well under a second.
   const waited=performance.now()-runStartedAt;
-  if(runProgress.what==='steps'&&waited<1000){panel?.remove();setTimeout(drawRunProgress,1000-waited);return;}
+  if((!runProgress||runProgress.what==='steps')&&waited<1000){panel?.remove();setTimeout(drawRunProgress,1000-waited);return;}
   if(!panel){panel=document.createElement('div');panel.id='run-progress';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');document.body.append(panel);}
-  const {label,done,of,what,verb='Reading'}=runProgress,share=of?done/of:0;
-  panel.innerHTML=`<span class="run-progress-spinner" aria-hidden="true"></span><div><strong>${esc(label)}</strong>`
-    +`<span>${esc(verb)} ${esc(what)}: ${done.toLocaleString('en-US')} of ${of.toLocaleString('en-US')}</span>`
-    +`<div class="run-progress-bar"><div style="width:${(share*100).toFixed(1)}%"></div></div></div>`;
-  const state=document.getElementById('workflow-state');
-  if(state)state.textContent=`Running · ${done} of ${of} ${what}`;
+  const stop=reasoning?'<button type="button" class="button small" id="reasoning-stop">Stop the reasoner</button>':'';
+  if(!runProgress){
+    panel.innerHTML=`<span class="run-progress-spinner" aria-hidden="true"></span><div><strong>Reasoning over the rules</strong>`
+      +`<span>Waiting for the reasoner's answer</span></div>${stop}`;
+  }else{
+    const {label,done,of,what,verb='Reading'}=runProgress,share=of?done/of:0;
+    panel.innerHTML=`<span class="run-progress-spinner" aria-hidden="true"></span><div><strong>${esc(label)}</strong>`
+      +`<span>${esc(verb)} ${esc(what)}: ${done.toLocaleString('en-US')} of ${of.toLocaleString('en-US')}</span>`
+      +`<div class="run-progress-bar"><div style="width:${(share*100).toFixed(1)}%"></div></div></div>${stop}`;
+    const state=document.getElementById('workflow-state');
+    if(state)state.textContent=`Running · ${done} of ${of} ${what}`;
+  }
+  const button=panel.querySelector<HTMLButtonElement>('#reasoning-stop');
+  if(button)button.onclick=()=>reason.stop();
 }
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
@@ -1458,7 +1502,11 @@ function chooseInput(source:WorkflowNode,target:WorkflowNode,choices:string[],ch
   dialog.showModal();
 }
 /** A CONNECTION MADE ON THE CANVAS: a drop on a blank port is bound, or asked about, before it is made. */
-function connectOnCanvas(c:Connection){
+/** A DROP ON A ROW OF SEVERAL INPUTS OF ONE KIND adds another, as the blank port does (0.228): which one of them it would
+ *  replace cannot be said by where it landed. */
+function asBlankPort<C extends Connection|Edge>(c:C):C{return c.targetHandle?.startsWith(GROUP_HANDLE)?{...c,targetHandle:'layer'}:c;}
+function connectOnCanvas(given:Connection){
+  const c=asBlankPort(given);
   const source=workflow.nodes.find(n=>n.id===c.source),target=workflow.nodes.find(n=>n.id===c.target);
   if(!source||!target)return;
   const port=required(c.targetHandle);
@@ -1818,7 +1866,8 @@ function render(){
   renderPlayback();
   // During a playback the canvas shows the nodes placed so far, and the edges between them.
   const shown=playbackView();
-  flow?.update(shown,selected,statuses);$('#node-count').textContent=String(shown.nodes.length);$('#undo-button').disabled=!history.length||busy;$('#redo-button').disabled=!future.length||busy;
+  flow?.update(shown,selected,statuses);
+  if(shown.nodes.length===workflow.nodes.length)layOutIfPiled();$('#node-count').textContent=String(shown.nodes.length);$('#undo-button').disabled=!history.length||busy;$('#redo-button').disabled=!future.length||busy;
   // A failed run outranks "Changed · rerun to update". Both of the places that set 'Run failed'
   // were immediately overwritten from `dirty` by the render in the run's own finally block, so
   // the canvas invited the practitioner to press the button that had just refused and the only
@@ -1862,16 +1911,20 @@ function render(){
  *  columns; only a file that was long says its keys and value column. */
 function tableNodeSubtitle(p:WorkflowNode<'table_input'>['params']):string{
   const values=p.wide?.valueFields??[];
-  if(p.wide&&!values.length)return `A list: ${p.wide.keys.join(', ')}`;
-  if(p.wide)return `One row per ${p.wide.keys.join(' and ')} \u00b7 ${values.length} column${values.length===1?'':'s'}`;
+  // FITTED, as the long form's names are (0.228): a wide table's keys were joined whole, so thirty key columns grew the
+  // card down the canvas. The whole list is on hover.
+  if(p.wide&&!values.length)return fittedNames(p.wide.keys,'','A list: ').text;
+  if(p.wide)return p.wide.keys.length<=2?`One row per ${p.wide.keys.join(' and ')} \u00b7 ${values.length} column${values.length===1?'':'s'}`
+    :fittedNames(p.wide.keys,` \u00b7 ${values.length} column${values.length===1?'':'s'}`,'One row per ','key columns').text;
   if(!p.keys.length)return 'Choose a file and its columns';
   return fittedNames(p.keys,` \u2192 ${p.valueField}`).text;
 }
 /** Every column, where the card's subtitle could not hold them: for the card's hover box. */
 function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefined{
-  return p.wide||!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;
+  if(p.wide){const full=fittedNames(p.wide.keys,'','').full;return full&&`One row per ${full}`;}
+  const full=!p.keys.length?undefined:fittedNames(p.keys,` \u2192 ${p.valueField}`).full;return full&&`Columns: ${full}`;
 }
-function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=`Columns: ${every}`;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
+function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=every;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
 const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
@@ -1923,7 +1976,7 @@ function writeStory(story:Story|undefined,notes?:Note[]):boolean{
   const project=projectNow();if(!project)return false;
   const stored=readProjects(),at=stored.findIndex(p=>p.id===project.id);if(at<0)return false;
   const {story:_,...rest}=stored[at]!;void _;
-  const kept=story&&(story.marks.length||story.journey)?story:undefined;
+  const kept=story&&(story.marks.length||story.journey||story.explore?.notes.length)?story:undefined;
   stored[at]={...rest,...(kept?{story:kept}:{}),...(notes?{notes}:{})};
   return writeProjects(stored);
 }
@@ -3305,7 +3358,7 @@ function renderResults(){
   if(output&&(output as {network?:{nodes:unknown[]}}).network&&!rows.length)$('#result-metrics').innerHTML=
     `<span class="metric"><b>${(output as unknown as {network:{nodes:unknown[]}}).network.nodes.length.toLocaleString('en')}</b> junctions</span>`
     +lineLayersOf(output).map(l=>`<span class="metric"><b>${l.features.length.toLocaleString('en')}</b> ${esc(l.label)}</span>`).join('');
-  if(output?.kind==='access')$('#result-metrics').innerHTML+=`<span class="metric">${output.eligibleCount} eligible facilities · ${rows.length} ${output.locationSource?.kind==='input-points'?'input locations':output.locationSource?.kind==='network-snapped'?'locations moved to the network':'grid samples'}</span>`;
+  if(output?.kind==='access')$('#result-metrics').innerHTML+=`<span class="metric">${output.eligibleCount} eligible facilities · ${rows.length} ${output.locationSource?.kind==='input-points'?'input locations':'grid samples'}</span>`;
   if(output?.kind==='study-area')$('#result-metrics').innerHTML=`<span class="metric"><b>1</b> stored geometry</span><span class="metric">CRS84 · longitude, latitude</span><span class="metric">${output.ready?'N3: ready for spatial analysis':'Source preview'}</span>`;
   if(output?.kind==='study-area'&&output.measurement)$('#result-metrics').innerHTML=`<span class="metric"><b>${esc(formatArea(output.measurement))}</b> enclosed area</span><span class="metric">Approximate · spherical calculation</span>`;
   if(output?.kind==='spatial-coverage')$('#result-metrics').innerHTML=`<span class="metric"><b>${rows.filter(r=>r.decision==='Accept').length}</b> included</span><span class="metric review"><b>${output.reviewCount}</b> need review</span><span class="metric"><b>${output.excludedCount}</b> explicitly excluded</span>`;
@@ -3396,7 +3449,7 @@ function renderResults(){
     }catch(error){toast(errorMessage(error),{tone:'failure'});}
     finally{button.disabled=false;}
   };
-  $('#facility-legend').textContent=output?.kind?'Qualifying facility':'Location';$('#map-note').textContent=output?.kind==='facility-evidence'?'Historical facilities · evidence tiers':output?.kind==='access'?`${output.locationSource?.kind==='input-points'?'Input locations':output.locationSource?.kind==='network-snapped'?'Locations moved to the network':'Generated samples'} \u00b7 source boundary`:'Local locations · no external map tiles';
+  $('#facility-legend').textContent=output?.kind?'Qualifying facility':'Location';$('#map-note').textContent=output?.kind==='facility-evidence'?'Historical facilities · evidence tiers':output?.kind==='access'?`${output.locationSource?.kind==='input-points'?'Input locations':'Generated samples'} \u00b7 source boundary`:'Local locations · no external map tiles';
   $('#review-legend').textContent=output?.kind==='facility-evidence'?'Contextual / inferential':'Review';$('#clear-legend').textContent=output?.kind==='facility-evidence'?'Direct':'No flag';$('#unknown-legend').textContent=output?.kind==='facility-evidence'?'No evidence':'Unknown';$('#facility-legend').parentElement!.hidden=output?.kind==='facility-evidence';
   $('.map-legend').hidden=output?.kind==='study-area';
   if(output?.kind==='spatial-coverage'){$('#review-legend').textContent='Needs review';$('#clear-legend').textContent='Inside / boundary';$('#unknown-legend').textContent='Excluded';$('#facility-legend').parentElement!.hidden=true;$('#map-note').textContent='Missing coordinates appear in the review table';}
@@ -4298,7 +4351,7 @@ async function fillPlacedImages():Promise<boolean>{let filled=false;
   }
   return filled;
 }
-const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'));
+const reason=reasoner(()=>new Worker('./build/reasoning-worker.js'),now=>{reasoning=now;drawRunProgress();});
 /** Named after a run: every ruleset this workflow pinned that a newer version supersedes.
  *
  *  The practitioner's instruction of 2026-10-14: "when new versions appear, and a workflow is run
@@ -4407,8 +4460,9 @@ async function run(){if(busy)return;
   // AN EXAMPLE'S MAP IMAGE NOT YET PLACED IS NOT A FAILED RUN (the practitioner, 2026-11-28: "The run failed in the workflow
   // because I have not loaded the map2 cached map"). Snow's Map 2 placed by hand waits for the learner to choose and place
   // the image; Run said "Run failed". It now says what it waits for, as Run workflows does, and points at the step.
-  {const waiting=workflow.nodes.find(n=>n.type==='map_image_input'&&(n as WorkflowNode<'map_image_input'>).params.offered&&!(n as WorkflowNode<'map_image_input'>).params.image?.width);
-   if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(`${waiting.params.label||'The map image'} is not placed yet. Choose the image and place it in Configure\u2026, then run.`,waiting.id));render();return;}}
+  // A FETCHED TABLE NOT YET HERE waits the same way (0.228): it was "Run failed", in a failure's tone.
+  {const waiting=waitingStep(workflow);
+   if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(waiting.message,waiting.nodeId));render();return;}}
   busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();/* THE FILLED WORKFLOW CHECKED INSIDE THE TRY THAT LETS GO OF THE PAGE (PR #42's review): a throw there left busy set. */let snapshot=checked;try{if(await fillPlacedImages())snapshot=validateWorkflow(workflow);}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}
   // THE PAGE DRAWS "RUNNING…" AND TAKES THE CLICK BEFORE THE FIRST STEP: without this the steps began inside the click,
   // and nothing on the page answered until one of them waited on something. A frame, so the button is drawn; and at most
@@ -4477,13 +4531,16 @@ async function run(){if(busy)return;
     const stoppedNode=stoppedAt?workflow.nodes.find(n=>n.id===stoppedAt):undefined;
     const stoppedName=stoppedNode?((stoppedNode.params as {label?:string}).label||TYPES[stoppedNode.type].title):'';
     stoppedWhy=stoppedAt?{nodeId:stoppedAt,message:errorMessage(e)}:null;
-    toast(`${stoppedName?`“${stoppedName}” stopped the workflow`:'Workflow stopped'}: ${errorMessage(e)}`,{tone:'failure',...(asset?{action:{
+    // A STEP THE LEARNER MUST COMPLETE, walked through with the example's manual (2026-12-12).
+    const walk=!asset&&stoppedAt?walkthroughFor(stoppedAt,stoppedName):{};
+    toast(`${stoppedName?`“${stoppedName}” stopped the workflow`:'Workflow stopped'}: ${errorMessage(e)}`,{tone:'failure',...walk,...(asset?{action:{
       label:needed.remembered?`Allow reading ${asset.source.filename}`:`Choose ${asset.source.filename}\u2026`,
       run:()=>{void (async()=>{
         try{const {fileAgainByClick}=await import('./raster-workflow.js');
           await fileAgainByClick(asset,text=>toast(text,{tone:'notice'}));
           toast(`${asset.source.filename} is read again; running the workflow.`,{tone:'notice'});void run();}
         catch(error){toast(errorMessage(error),{tone:'failure'});}})();}}}:{})});
+    if(stoppedAt&&onCanvas())flow?.focus(stoppedAt);
     runFailed=true;console.error(e);}
   finally{
     busy=false;queueMicrotask(runSettled);
@@ -4798,7 +4855,8 @@ function stepKit():StepKit{
 }
 /** RULESET'S KIT (ruleset-ui.ts): the step kit, with the columns the records arriving carry. */
 function rulesetKit():RulesetKit{
-  return {...stepKit(),candidateFields:id=>candidateFields(workflow,id) as ReturnType<RulesetKit['candidateFields']>};
+  return {...stepKit(),candidateFields:id=>candidateFields(workflow,id) as ReturnType<RulesetKit['candidateFields']>,
+    sourceName:(id,port,fallback)=>portSourceName(workflow,id,port,fallback)};
 }
 /** RELATE'S KIT (relate-ui.ts): the step kit, with what the tables on its ports are called and hold, and what its last
  *  run related. */
@@ -5099,7 +5157,7 @@ function portLabel(port:string):string{
   const name=PORT_LABELS[base!]||base!.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
   return n?`${name} ${n}`:name;
 }
-function validConnection(c:Connection|Edge){const a=workflow.nodes.find(n=>n.id===c.source),b=workflow.nodes.find(n=>n.id===c.target);if(!a||!b||a.id===b.id||!outputOf(a))return false;
+function validConnection(given:Connection|Edge){const c=asBlankPort(given);const a=workflow.nodes.find(n=>n.id===c.source),b=workflow.nodes.find(n=>n.id===c.target);if(!a||!b||a.id===b.id||!outputOf(a))return false;
   // The map's one configurable port accepts anything the map can draw; which declared port it
   // becomes is decided on connection, by what the source emits. Without this the drop is refused
   // before setConnection ever sees it, because `layer` is not a declared port.
@@ -5133,19 +5191,64 @@ $('#canvas').addEventListener('click',event=>{
 $('#run-button').onclick=run;onRunDetail(detail=>{runProgress=detail;drawRunProgress();});$('#node-search').oninput=e=>renderLibrary(control(e).value);$('#zoom-in').onclick=()=>flow?.zoomIn();$('#zoom-out').onclick=()=>flow?.zoomOut();$('#fit-button').onclick=()=>flow?.fit();
 // Columns in the order the work happens. Offered rather than applied: a canvas somebody has
 // arranged is theirs, and a canvas grown step by step is the moment it stops being readable.
-$('#tidy-button').onclick=()=>{
-  if(busy)return;
-  // Heights in canvas units: an element's own layout height, which the canvas zoom does not change.
-  const heights=new Map(workflow.nodes.map(n=>[n.id,
-    document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(n.id)}"]`)?.offsetHeight||0] as const)
-    .filter(([,h])=>h>0));
-  if(alreadyTidy(workflow,heights)){toast('Already laid out in order.');return;}
+/** Each widget's drawn box in canvas units: an element's own layout size, which the canvas zoom does not change. */
+function drawnBoxes():Map<string,{x:number;y:number;width:number;height:number}>{
+  const boxes=new Map<string,{x:number;y:number;width:number;height:number}>();
+  for(const n of workflow.nodes){const el=document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(n.id)}"]`);
+    if(el?.offsetHeight)boxes.set(n.id,{x:n.x,y:n.y,width:el.offsetWidth,height:el.offsetHeight});}
+  return boxes;
+}
+/** Columns in the order the work happens; false where nothing moved. */
+function tidyCanvas(said?:string):boolean{
+  const heights=new Map([...drawnBoxes()].map(([id,b])=>[id,b.height] as const));
+  if(alreadyTidy(workflow,heights))return false;
   const moved=change(w=>{const at=tidyLayout(w,heights);for(const node of w.nodes){
     const position=at.get(node.id);if(position){node.x=position.x;node.y=position.y;}}},{spatial:false});
-  if(moved===false)return;
-  flow?.fit();
-  toast('Laid out in columns, left to right in the order the work happens. Undo to put it back.');
+  if(moved===false)return false;
+  flow?.fit();if(said)toast(said);
+  return true;
+}
+// Offered rather than applied: a canvas somebody has arranged is theirs, and a canvas grown step by step is the moment it
+// stops being readable.
+$('#tidy-button').onclick=()=>{
+  if(busy)return;
+  if(!tidyCanvas('Laid out in columns, left to right in the order the work happens. Undo to put it back.'))toast('Already laid out in order.');
 };
+/** A WORKFLOW OPENED WITH ITS WIDGETS ON TOP OF ONE ANOTHER IS LAID OUT (0.228, 2026-12-12). The practitioner: *"when I
+ *  launch the gallery worked example many workflows have all the widgets on top of one another. Not nice impression for
+ *  a user seeing it for the first time."* 41 of the worked examples' 130 workflows opened so, 38 of the gallery's 46.
+ *  Nobody arranges widgets on top of one another, so Tidy, offered rather than applied above, is applied here, and only
+ *  here: once, when a workflow is opened, switched to, imported or reset, after its widgets are drawn and measured, and
+ *  only where two of them overlap, without a message. A widget dragged onto another later is left where it was put. Undo
+ *  puts it back. */
+function layOutIfPiled(){
+  const key=`${storageKey(workflow)}|${workflow.name}`;
+  if(key===layoutCheckedFor||busy||!flow)return;
+  layoutCheckedFor=key;
+  const check=(tries:number)=>requestAnimationFrame(()=>{
+    if(`${storageKey(workflow)}|${workflow.name}`!==key)return;
+    const boxes=[...drawnBoxes().values()];
+    // NOT YET DRAWN: React Flow measures after it has placed the widgets; a few frames more.
+    if(boxes.length<workflow.nodes.length){if(tries>0)check(tries-1);return;}
+    if(!piled(boxes))return;
+    // QUIETLY: a message over the canvas as a workflow opens covered the steps a person reaches for first, and the
+    // opening's own message is the one to read. Undo puts the steps back. FRAMED AGAIN once the steps are drawn where
+    // they now are: the fit asked for at once could frame the old places while the opening's own fit was still running,
+    // leaving steps under the widget library (tests/population-example-opens, 0.228).
+    if(tidyCanvas())requestAnimationFrame(()=>requestAnimationFrame(()=>flow?.fit()));
+  });
+  check(30);
+}
+/** WHETHER ANY STEP IS AT LEAST HALF COVERED BY ANOTHER: a pile, not an author's close arrangement. Measured on the
+ *  worked examples' 130 workflows (0.228): the authors' own layouts touch with at most 15% of a step covered (the census
+ *  example's), the gallery's piles cover 58% to 100%; laying out a close arrangement made the census example ten columns
+ *  wide, wider than the canvas at its least zoom. */
+function piled(boxes:readonly {x:number;y:number;width:number;height:number}[]):boolean{
+  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i]!,b=boxes[j]!;
+    const w=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x),h=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);
+    if(w>0&&h>0&&w*h>=Math.min(a.width*a.height,b.width*b.height)/2)return true;}
+  return false;
+}
 // A worked example is published work, and editing it should not mean losing it. The saved
 /** Reload ONE imported workflow from the document it was read from, IN PLACE.
  *
@@ -5162,18 +5265,19 @@ $('#tidy-button').onclick=()=>{
  *  Nothing is replaced until the published workflow has been read and validated: a refusal leaves
  *  the edited workflow exactly as it was and says why. */
 async function resetFromOrigin(origin:ExampleOrigin):Promise<void>{
+  layoutCheckedFor=null;
   const example=exampleById(origin.exampleId);
   if(!example){
     toast('This example is no longer in the catalog, so there is nothing to reload it from.',{tone:'failure'});
     return;
   }
   try{
-    let payload=cachedPayload(origin.sha256);
+    let payload=await readKeptDocument(cachedPayload(origin.sha256));
     if(payload===undefined){
       toast('Fetching the published document again\u2026');
       const bytes=await verifiedFile(example,origin.path);
       payload=JSON.parse(await readMaybeGzipped(new Blob([bytes as BlobPart]))) as unknown;
-      await putPayload(origin.sha256,payload);
+      await putPayload(origin.sha256,bytes);
     }
     const entry=workflowOfProject(readProjectDocument(payload),origin.index);
     if(entry===undefined)throw new Error('The published document no longer carries this workflow, so there is nothing to reload.');
@@ -5826,7 +5930,11 @@ function renderNotesView(){
   // the same frame the content was drawn in. See `withGroundUnder` and 143.
   // THE CHART AS ON SCREEN (2026-11-12): drawn once per run and step, by the same function as its SVG download, and the
   // notes drawn again when it is ready. Classic bars stay the HTML bars, which is what the screen shows for them.
-  const chartSvgOf=(held:{run:WorkflowRun; workflow:Workflow})=>(nodeId:string):string|null=>{
+  /** A WRITE-UP'S FIGURES ARE DRAWN AT ITS COLUMN'S WIDTH (0.228 item 7, 2026-12-12): the publication page is 46rem with
+   *  48 px each side, a figure about 620 px, and one drawn wider was shrunk into it with its 14 px text (the target
+   *  outputs audit, A8). Measured by tests/write-up-figures-are-not-fine-print.browser.mjs. */
+  const WRITE_UP_FIGURE_WIDTH=620;
+  const chartSvgOf=(held:{run:WorkflowRun; workflow:Workflow},width?:number)=>(nodeId:string):string|null=>{
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId);
     const node=held.workflow.nodes.find((n):n is WorkflowNode<'chart_output'>=>n.id===nodeId&&n.type==='chart_output');
     // WHO INFECTED WHOM, as Results draws it (2026-11-15: MERS's tree reached Notes as its sentence and no figure).
@@ -5837,13 +5945,14 @@ function renderNotesView(){
     // EVERY ROW A MARK is drawn too (experiment 244, 2026-12-06): a form that draws its rows has points, not bins, and
     // reached the write-up as the table behind it.
     if(!chartDrawable(held,nodeId)||!output?.chart||!node)return null;
-    const key=`${held.run.runId}:${nodeId}`,drawn=notesChartSvg.get(key);
+    const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesChartSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesChartSvg.set(key,'<p class="muted">Drawing the chart\u2026</p>');
     standaloneChartSvg(output.chart,node.params,(()=>{
       // THE STEP'S NAME, not its id, as the Results tab says it (2026-11-14: the write-up read "Source: group_table-17946…").
       const from=held.workflow.edges.find(e=>e.to===nodeId)?.from;
-      return {sourceId:from,runId:held.run.runId,sourceLabel:held.workflow.nodes.find(n=>n.id===from)?.params.label};})())
+      return {sourceId:from,runId:held.run.runId,sourceLabel:held.workflow.nodes.find(n=>n.id===from)?.params.label};})(),
+      width?{width}:{})
       .then(svg=>{notesChartSvg.set(key,svg);refreshNotesIfOpen();},
         error=>{notesChartSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesChartSvg.get(key)!;
@@ -5861,7 +5970,7 @@ function renderNotesView(){
         error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesNetworkSvg.get(key)!;
   };
-  const mapSvgOf=(held:{run:WorkflowRun; workflow:Workflow}|undefined)=>(nodeId:string)=>{
+  const mapSvgOf=(held:{run:WorkflowRun; workflow:Workflow}|undefined,width?:number)=>(nodeId:string)=>{
     if(!held)return null;
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId);
     const node=held.workflow.nodes.find(
@@ -5870,7 +5979,7 @@ function renderNotesView(){
     // THE FIGURE THE RESULTS TAB DRAWS (2026-11-14): drawn by the same renderer into an element off the page, its ground
     // fetched, then kept, as a chart's is; the write-up shows "Drawing the map" until then and redraws when it is ready.
     // Its layers as the workflow keeps them, never as the page's checkboxes happen to be.
-    const key=`${held.run.runId}:${nodeId}`,drawn=notesMapSvg.get(key);
+    const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesMapSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesMapSvg.set(key,'<p class="muted">Drawing the map\u2026</p>');
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg') as SVGSVGElement;
@@ -5884,7 +5993,7 @@ function renderNotesView(){
       const plotted=banded?catchmentFrame(output.polygons!,output.contextPoints):null;
       notesMapSvg.set(key,standaloneMapSvg(svg.innerHTML,svg.getAttribute('viewBox')||frameBoxOf(svg.innerHTML),
         mapPresentation(node,output,held.workflow),
-        plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:undefined));
+        {...width?{width}:{},...plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:{}}));
       refreshNotesIfOpen();
     },error=>{notesMapSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesMapSvg.get(key)!;
@@ -5913,7 +6022,8 @@ function renderNotesView(){
     if(own?.type==='table_output')return (own as WorkflowNode<'table_output'>).params.presentation;
     const shown=w.edges.filter(e=>e.from===nodeId).map(e=>w.nodes.find(n=>n.id===e.to)).find(n=>n?.type==='table_output');
     return (shown as WorkflowNode<'table_output'>|undefined)?.params.presentation;};
-  const figureOf=(note:Note)=>{
+  // The Notes tab shows a figure at its own size; a draft's page draws it at its column's width.
+  const figureAt=(width?:number)=>(note:Note)=>{
     // A PICTURE SOMEBODY PUT IN THEIR NOTE (experiment 196), shown from the bytes kept by its digest.
     if(note.kind==='authored'&&note.image)
       return noteImageFigure(note.image,readNoteImagePayload(cachedPayload(noteImageKey(note.image.sha256))),esc);
@@ -5923,8 +6033,9 @@ function renderNotesView(){
     if(note.kind!=='machined'&&note.kind!=='derived')return undefined;
     const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
     const held=heldFor(key);
-    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held),chartSvg:chartSvgOf(held),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
+    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
+  const figureOf=figureAt();
   // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
   // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.
   const figureNameOf=(note:Note):{name:string;type:string}|undefined=>{
@@ -6061,13 +6172,32 @@ function renderNotesView(){
     const writable=!!project&&!keptHere(project);
     // WORKS CITED, listed as the publication lists them.
     const cited=references.filter(r=>!r.uncited);
+    // EXPLORE, IN THE STORY (2026-12-12): its notes, each a stop with its picture as the Notes board shows it, and the view
+    // it keeps; where the story can be written, the notes to choose from.
+    const exploreIds=story?.explore?.notes??[],chapterNotes=new Set((story?.marks??[]).flatMap(m=>m.note?[m.note]:[]));
+    const exploreNotes=exploreIds.flatMap(id=>{const note=notes.find(n=>n.id===id);if(note?.kind!=='authored')return [];
+      const figure=note.image?noteImageFigure(note.image,readNoteImagePayload(cachedPayload(noteImageKey(note.image.sha256))),esc):undefined;
+      const view=story?.explore?.views?.[id];
+      return [{id,html:toHTML(note.text),...(figure?{figure}:{}),...(view?{view}:{})}];});
+    const explore={notes:exploreNotes,
+      ...(writable?{offer:notes.flatMap(n=>n.kind==='authored'&&n.id&&!exploreIds.includes(n.id)&&!chapterNotes.has(n.id)
+          ?[{id:n.id,label:n.text.replace(/\s+/g,' ').slice(0,80)}]:[])}:{})};
+    const exploreOf=()=>story?.explore??{notes:[]};
+    // A VIEW IS KEPT ONLY FOR A NOTE STILL IN EXPLORE.
+    const keepExplore=(next:import('./story-map.js').StoryExplore)=>{
+      const views=Object.fromEntries(Object.entries(next.views??{}).filter(([id])=>next.notes.includes(id)));
+      change({...(story??{marks:[]}),explore:{notes:next.notes,...(Object.keys(views).length?{views}:{})}});};
     return {title:project?.name||workflow.name,byline:(project?.authors||[]).map(a=>a.name||a.login).join(', '),sections,parts,writable,
       ...(cited.length?{references:citedList(cited,esc)}:{}),
-      ...(story?.journey?{journey:story.journey}:{}),esc,
+      ...(story?.journey?{journey:story.journey}:{}),esc,explore,
       save:(name,json)=>downloadBlob(name,new Blob([JSON.stringify(json,null,2)+'\n'],{type:'application/json'})),
       ...(writable?{write:{
         move:(id,by)=>change({...story!,marks:moveMark(story!.marks,id,by)}),
-        useView:(id,view)=>change({...story!,marks:story!.marks.map(m=>m.id===id?{...m,view}:m)})}}:{})};
+        useView:(id,view)=>change({...story!,marks:story!.marks.map(m=>m.id===id?{...m,view}:m)}),
+        explore:{add:note=>keepExplore({...exploreOf(),notes:[...exploreOf().notes,note]}),
+          move:(note,by)=>keepExplore({...exploreOf(),notes:moveId(exploreOf().notes,note,by)}),
+          remove:note=>keepExplore({...exploreOf(),notes:exploreOf().notes.filter(n=>n!==note)}),
+          useView:(note,view)=>keepExplore({...exploreOf(),views:{...exploreOf().views,[note]:view}})}}}:{})};
   };
   // THE DRAFT'S INPUT, as stored now: for Draft, and for the gallery the Notes tab shows.
   const draftInput=(kind:ProductKind|undefined):PublicationInput=>({
@@ -6076,7 +6206,7 @@ function renderNotesView(){
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf,figureNameOf,references,tableOf,
+    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf:figureAt(WRITE_UP_FIGURE_WIDTH),figureNameOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
     written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project),storyOf});
   // EVERY "Write" that opens the draft, the outline's among them.
@@ -6216,7 +6346,15 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
     }
   };
   draw();
-  redrawDraft=()=>{if(!view!.hidden&&!view!.querySelector('.pub-editor'))draw();};
+  // A REDRAW KEEPS THE FOCUS (0.228; tests/a-draft-does-not-inline-the-scan.browser.mjs): the draft redraws when a figure
+  // drawn at the column's width arrives, and the button that held focus was replaced, leaving it on the page, where
+  // Escape no longer closed the draft. Focus returns to the control of the same kind, or to Back.
+  redrawDraft=()=>{if(view!.hidden||view!.querySelector('.pub-editor'))return;
+    const held=document.activeElement as HTMLElement|null,inside=!!held&&(view!.contains(held)||held===document.body);
+    const mark=held&&view!.contains(held)?[...held.attributes].find(a=>a.name.startsWith('data-publication'))?.name:undefined;
+    draw();
+    if(inside&&!view!.contains(document.activeElement))
+      (view!.querySelector<HTMLElement>(mark?`[${mark}]`:'[data-publication-back]')??view!.querySelector<HTMLElement>('[data-publication-back]'))?.focus();};
   view.hidden=false;document.body.classList.add('showing-publication');
   /** LEFT UNSAVED, BY CANCEL OR ESCAPE: focus back on the part's Write, as Save leaves it (PR #42's review: it was lost to
    *  the page, WCAG 2.4.3). */
@@ -6958,8 +7096,9 @@ async function openCuratedExample(id:string,button:HTMLButtonElement=document.cr
     let opened:string;const imported:Workflow[]=[];
     if(parsed?.schema===PROJECT_DOCUMENT_SCHEMA){
       const keys=await importProjectDocument(parsed,imported);
-      // Written AFTER the import, because an import that refuses leaves nothing to reset to.
-      await putPayload(workflowFile.sha256,parsed);
+      // Written AFTER the import, because an import that refuses leaves nothing to reset to. AS THE VERIFIED FILE (0.228):
+      // the parsed document was a second copy of every payload in it, 1,077 ms to write for the DRC street networks.
+      await putPayload(workflowFile.sha256,bytes);
       // THE MANUAL, when the example publishes one: verified like the project, kept by digest, and shown in the
       // Manual tab of every workflow this import opened. A manual that fails verification is not shown; the
       // project still opens, because the steps are a guide to the work and not part of it.
@@ -7099,10 +7238,10 @@ function renderManualPlayback():void{
   const {steps,types,index,name}=manualPlayback,step=steps[index]!;
   const panel=document.createElement('section');panel.id='manual-playback';panel.className='manual-playback';
   panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','manual-playback-title');
-  const counted=steps.filter(x=>!('note' in x)).length,at=steps.slice(0,index+1).filter(x=>!('note' in x)).length;
+  const counted=steps.filter(x=>!isAside(x)).length,at=steps.slice(0,index+1).filter(x=>!isAside(x)).length;
   panel.innerHTML=`<div class="manual-head"><h2 id="manual-playback-title">${esc(name)}</h2>`
     +`<button class="button" id="manual-playback-close">Close</button></div>`
-    +`<p class="muted" data-playback-at>${'note' in step?'A note':`Step ${at} of ${counted}`}</p>`
+    +`<p class="muted" data-playback-at>${'note' in step?'A note':'source' in step?'Where it comes from':`Step ${at} of ${counted}`}</p>`
     +`<p class="manual-playback-step" data-playback-step>${stepSentence(step,types,t=>TYPES[t as NodeType]?.title??t,esc)}</p>`
     +`<div class="inspector-actions"><button class="button" id="manual-playback-back" ${index?'':'disabled'}>Previous</button>`
     +`<button class="button" id="manual-playback-next" ${index<steps.length-1?'':'disabled'}>Next</button></div>`
@@ -7112,6 +7251,25 @@ function renderManualPlayback():void{
   panel.querySelector<HTMLButtonElement>('#manual-playback-back')!.onclick=()=>go(index-1);
   panel.querySelector<HTMLButtonElement>('#manual-playback-next')!.onclick=()=>go(index+1);
   panel.querySelector<HTMLButtonElement>('#manual-playback-close')!.onclick=()=>{manualPlayback=null;renderManualPlayback();render();};
+}
+/** A STOPPED STEP, WALKED THROUGH (the practitioner's request for a walkthrough manual,
+ *  2026-12-12, quoted in TODO's 0.228 item 13): the example manual's own steps for the step, beside a live canvas,
+ *  so each is done as it is read; the step is selected, and the last thing to do is run again. Not modal. */
+function openStepWalkthrough(nodeId:string,name:string,completion:import('./worked-example-manual.js').StepCompletion):void{
+  document.getElementById('step-walkthrough')?.remove();$('#toast').classList.remove('visible');
+  switchView('workflow');selected=nodeId;render();
+  const said=(step:import('./worked-example-manual.js').ManualStep)=>stepSentence(step,completion.types,t=>TYPES[t as NodeType]?.title??t,esc);
+  const notes=completion.steps.filter(isAside),todo=completion.steps.filter(s=>!isAside(s));
+  const panel=document.createElement('section');panel.id='step-walkthrough';panel.className='manual-playback step-walkthrough';
+  panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','step-walkthrough-title');
+  panel.innerHTML=`<div class="manual-head"><h2 id="step-walkthrough-title">Complete “${esc(name)}”</h2>`
+    +`<button class="button" id="step-walkthrough-close">Close</button></div>`
+    +notes.map(s=>`<p>${said(s)}</p>`).join('')
+    +`<ol class="step-walkthrough-steps">${todo.map(s=>`<li>${said(s)}</li>`).join('')}`
+    +`<li>Press <strong>Run workflow</strong>.</li></ol>`
+    +`<p class="muted">From the manual of this worked example. The step is selected; do each in turn.</p>`;
+  document.body.append(panel);
+  panel.querySelector<HTMLButtonElement>('#step-walkthrough-close')!.onclick=()=>panel.remove();
 }
 function renderManualView():void{
   const digest=exampleManualDigest(),manual=manualByDigest(digest),host=$('#manual-view');
@@ -7212,7 +7370,7 @@ function renderManualFloat(resume=false):void{
     document.body.append(panel);placeManualFloat();
   }
   const done=manualProgress(state.digest);
-  const steps=manual.workflows.reduce((n,w)=>n+w.steps.filter(s=>!('note' in s)).length,0);
+  const steps=manual.workflows.reduce((n,w)=>n+w.steps.filter(s=>!isAside(s)).length,0);
   const scroll=panel.querySelector('.manual-float-body')?.scrollTop??0;
   panel.innerHTML=`<header class="manual-float-head"><strong>Manual \u00b7 ${esc(state.title)}</strong>`
     +`<span class="muted">${done.size} of ${steps} done</span>`
@@ -7855,7 +8013,7 @@ async function importProjectDocument(raw:unknown,imported?:Workflow[]):Promise<s
   // reload rehydrates them, which is the defect the encrypted-project round trip found when an
   // imported project's reference pointed at nothing.
   const kept=new Set<string>();
-  for(const next of workflows)assignPayloadRefs(next);
+  for(const next of workflows)assignPayloadRefs(next,notePayloadBytes);
   for(const next of workflows)
     for(const node of next.nodes){
       for(const [ref,payload] of payloadsOf(node.params as unknown as Record<string,unknown>))

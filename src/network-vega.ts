@@ -12,6 +12,7 @@
 import type {NetworkFigure} from './network-figure.js';
 
 import type {NetworkForm} from './network-forms.js';
+import {escapeHtml} from './html-escape.js';
 export {NETWORK_FORMS,isNetworkForm,type NetworkForm} from './network-forms.js';
 
 /** The canvas's own colours (network-figure.ts falls back to these when the page names none). */
@@ -138,6 +139,9 @@ export function recordedNetworkSpec(spec:Record<string,unknown>):Record<string,u
 export async function networkVegaSvg(figure:NetworkFigure,options:{title?:string;form?:NetworkForm}={}):Promise<string>{
   const vega=await import('vega');
   const view=new vega.View(vega.parse(networkVegaSpec(figure,options) as never),{renderer:'none'});
-  try{return await view.toSVG();}
+  // ONE IMAGE, NAMED (WCAG 1.1.1; the scan of 0.228 item 7): Vega gives each mark a role with no title, which reads as
+  // dozens of unnamed images. The figure is named once and its parts are not announced, as a map figure's are not.
+  try{const svg=(await view.toSVG()).replace(/\s(role|aria-[a-z]+)="[^"]*"/g,'');
+    return svg.replace(/^<svg\b/,`<svg role="img" aria-label="${escapeHtml(options.title||'Network')}"`);}
   finally{view.finalize();}
 }

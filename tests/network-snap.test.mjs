@@ -24,7 +24,8 @@ test('each site takes the nearest node, and how far it moved travels with it',()
   const f=got.value.features[0];
   assert.equal(f.properties.networkNodeId,'n-1');
   assert.equal(Math.round(f.properties.snapDistanceM),50,'40 m east and 30 m north is 50 m away');
-  assert.deepEqual(f.geometry.coordinates,network.nodes[0].coordinates,'the point sits on the node');
+  assert.deepEqual(f.geometry.coordinates,at(40,30),'the point stays where the site is (retirement step 3, 2026-12-12)');
+  assert.equal(f.properties.siteLongitude,undefined,'no shadow of a position the point still holds');
   assert.match(got.receipt.facts,/fw:greatestSnapDistanceMetres 50\.0/);
   assert.match(got.receipt.facts,/fw:siteCount 1; fw:snappedNodeCount 1/);
 });
@@ -109,8 +110,10 @@ test('250,000 sites snap, and the greatest distance is still reported',()=>{
   assert.match(got.receipt.facts,/fw:greatestSnapDistanceMetres 50\.0/);
 });
 
-test('audit-of-audits: points moved to junctions say so, rather than calling themselves the input points',()=>{
+test('step 3: a snapped point stays where the input put it, so it is the input points',()=>{
+  // 0.3.1 marked moved points network-snapped (the audit of audits, 2026-12-11). From 0.4.0 nothing moves, so
+  // the points are the input's, carrying the junction they join and how far it is.
   const got=snapToNetwork(points(site('a',40,30)),net(['n-1',0,0],['n-2',500,0]),node(),'r','src');
-  assert.notEqual(got.value.sourceKind,'input-points','a snapped point is not where the input put it');
-  assert.equal(got.value.sourceKind,'network-snapped');
+  assert.equal(got.value.sourceKind,'input-points');
+  assert.match(got.value.sourceInfo.notes.join(' '),/stays where the site is/);
 });

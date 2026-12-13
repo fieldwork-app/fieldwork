@@ -246,3 +246,21 @@ test('an extract block that inflates past its declared size is refused, not infl
   await assert.rejects(areasFromExtract(file,{kinds:['building'],bbox:[0,0,1,1],minVertices:3}),
     /declares 10 bytes uncompressed and inflates to more/);
 });
+
+/** READ WHERE IT SITS (0.228 item 6): an extract is read a block at a time from the file, as the street reader's is, and
+ *  never whole. A country's extract of several gigabytes failed being read into memory at once. */
+test('an extract given as a file is read in slices, never whole, with the same areas',async()=>{
+  const bytes=pbf([block(S,{
+    dense:[[1,-0.095,51.505],[2,-0.090,51.505],[3,-0.090,51.510],[4,-0.095,51.510]],
+    ways:[{id:10,keys:[1,5],values:[2,6],refs:[1,2,3,4,1]},{id:11,keys:[3],values:[4],refs:[1,2,3,4,1]}],
+  }),block(S,{dense:[[5,-0.094,51.506]]})]);
+  const real=new Blob([bytes]);let largest=0;
+  const file={size:real.size,name:'london.osm.pbf',
+    slice(a,b){largest=Math.max(largest,b-a);return real.slice(a,b);},
+    arrayBuffer(){throw new Error('read whole');},stream(){throw new Error('read whole');}};
+  const fromFile=await areasFromExtract(file,{kinds:['water'],bbox:BOX,nameTag:'name'});
+  const fromBytes=await areasFromExtract(bytes,{kinds:['water'],bbox:BOX,nameTag:'name'});
+  assert.deepEqual(fromFile.features,fromBytes.features);
+  assert.equal(fromFile.features[0].name,'The Pond');
+  assert.ok(largest>0&&largest<bytes.length,`the largest slice read, ${largest} bytes, is less than the file's ${bytes.length}`);
+});

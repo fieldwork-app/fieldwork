@@ -1,6 +1,6 @@
 # Audit — buttons and ports
 
-_Created 2026-11-27 · Updated 2026-11-27_
+_Created 2026-11-27 · Updated 2026-12-12_
 
 Comprehensibility items 2 and 4 in TODO, next in the practitioner's UI order of 2026-11-26 after the commentary
 sweep. Item 2: *one style per role (primary action, secondary, link-like, label), one place for a step's primary
@@ -194,7 +194,62 @@ have no live source: every widget that produced either is retired, so neither ha
 Coverage result* port, the one live port that still takes a coverage check, goes in 0.204.0. Point data and Raster
 input share the node icon ▦; each source widget's icon becomes the symbol of the kind it sends.
 
-## What this does not establish
+## One row per kind, 2026-12-12 (0.228)
+
+The practitioner, on a Map whose box grew one row per layer: *"We should not end up with grotesque canvases with
+overgrown output widgets."* Measured on 4199, Chromium, 1,440 by 900: a port row is about 34 px, the canvas about 620 px
+tall, so about 15 rows fit at 100%. A Map with 6 polygon layers, 2 point layers and 16 line layers drew 24 rows, about
+720 px; fitting the canvas drew it at 30%. Line layers have had no cap since 2026-12-06, so nothing bounded it.
+
+Inputs of one kind (`polygons`, `polygons_2` …; `area`, `area2`; a step's rasters) now share one row once two are
+connected: *3 Areas: Districts 1, Districts 2, Districts 3*, the whole list in its hover box. Each connection still draws,
+to that row, and is selected and removed as before. A drop on the row adds another input, as the blank port does; a kind
+with one connection is its own row, and a drop there replaces it, as before. So a Map has at most one row for each kind
+it draws, eight, however many layers arrive. `portRows` in `src/port-names.ts`; tests/a-widget-shows-one-row-per-kind.browser.mjs
+failed first (five rows where two are drawn now) and tests/port-rows.test.mjs.
+
+**Every widget checked for growth the same day** (the practitioner: *"We should check if other widgets can end up being
+oversized due to port clutter."*). From `nodeInputs`, with every count raised, the most input rows a widget can draw
+before and after: Map 1,056 to 8; Table output 1,001 to 3 (its point layers had no cap either); Sample a raster 44 to 2;
+Contour lines 41 to 2; Query tables and Append rows 40 to 1; Deduplicate records 8 to 1; Polygon layer's study areas 6
+to 1. Every other widget has a fixed set of ports, at most 4 rows. The 48-layer Map above is now 204 px tall at 100%.
+Measured on every worked example (18, Chromium, 4198): the tallest widget is 203 px (DRC Ebola's *Decisions on works*),
+on a canvas 623 px tall; none grows by its ports. One more grower found, not a port: a wide table's subtitle joined
+every key column, so thirty of them ran down the canvas. It is now fitted to its lines as a long table's names are,
+*One row per … and N more*, with every key on hover; in tests/a-widget-shows-one-row-per-kind.browser.mjs, not seen
+failing first (the test server was held by another run while the fix was written). Not checked: a node's alert badge,
+which is dismissible; a canvas of many source widgets, which is the layout's question, not a widget's size.
+
+**Four rows at most, whatever arrives** (the practitioner, the same day: *"The cap for number of input ports regardless
+of type should be small and the more inputs there are of any type the more aggregated they are so the number of inputs
+as shown on the UI remains small regardless of numbers and types."*). React Flow draws handles and leaves grouping them
+to the widget; its documentation has nothing that aggregates them. So `portRows` aggregates in steps, each only when the
+last will not fit in four rows, the most a widget with fixed inputs has: up to four connections, a row each; more, a row
+per kind; more than four kinds, the first three to arrive and one row for the rest, *3 more: 1 Points, 2 Lines*, every
+name on hover. A Map has at most four input rows and its blank port, however many layers of however many kinds.
+tests/port-rows.test.mjs failed first; tests/a-widget-shows-one-row-per-kind.browser.mjs.
+
+## A piled workflow is laid out on opening, 2026-12-12 (0.228)
+
+The practitioner: *"when I launch the gallery worked example many workflows have all the widgets on top of one
+another. Not nice impression for a user seeing it for the first time."* Measured on 4198 before the change: 41 of the
+130 workflows in the worked examples open piled, 38 of the gallery's 46.
+
+When a workflow opens, its drawn widgets are measured; if any two overlap by at least half of the smaller one, the
+canvas is tidied as **Tidy** does, once per workflow, without a message, and Undo puts the positions back. Half was
+chosen from what was measured: authored layouts overlap by 15% at most (population 15%, Brazil 14%, DRC 4% or less),
+piles by 58 to 100%, Brazil's sixth workflow by 60%. `layOutIfPiled` in `src/app.ts`;
+tests/a-piled-workflow-is-laid-out-on-opening.browser.mjs failed first (the pile stayed piled).
+
+The first version tidied any overlap and failed two tests in the full Chromium run: its message covered a button
+(pickers-file-columns), and the population example's close authored layout was tidied ten columns wide, past the
+canvas's smallest zoom, so its census widget was off screen (population-example-opens). Both pass now, with the 50%
+rule and no message. After the change: all 46 gallery workflows open with no overlap and none off the canvas.
+
+**Found, not fixed:** Brazil's seventh workflow, as authored and untouched by this change, has 6 widgets off the
+canvas at the smallest zoom; the same on 4199 before the change. The full suite has not been run since the fix; the
+batch gate will.
+
 
 That any of these get in a practitioner's way: they are read from the code and counted, not observed. Labels built
 at run time may differ from the label written. The port counts are the shipped worked examples, not workflows people

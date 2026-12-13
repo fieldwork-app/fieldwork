@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f,g,h,i}from"./chunks/chunk-JEXECPT5.js";import"./chunks/chunk-KVMUXFPB.js";export{a as MANUAL_SCHEMA,c as TAB_SURFACES,f as firstUndone,i as handleTypes,h as placedByStep,g as renderManual,e as stepKey,d as stepSentence,b as validateManual};
+import{a,b,c,d,e,f,g,h,i,j,k}from"./chunks/chunk-4LI6T6JA.js";import"./chunks/chunk-KVMUXFPB.js";export{a as MANUAL_SCHEMA,d as TAB_SURFACES,g as firstUndone,k as handleTypes,b as isAside,i as placedByStep,h as renderManual,f as stepKey,e as stepSentence,j as stepsCompleting,c as validateManual};
 //# sourceMappingURL=worked-example-manual.js.map

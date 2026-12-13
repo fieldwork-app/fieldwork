@@ -1,6 +1,6 @@
 # Audit — the three target outputs against the documents they follow
 
-_Created 2026-11-19 · Updated 2026-12-09_
+_Created 2026-11-19 · Updated 2026-12-12_
 
 Asked by the practitioner on 2026-11-18: after the vegetation reader and Clip raster, a quality audit of the target
 outputs. Three drafts, each in the kind it is meant to show:
@@ -160,6 +160,13 @@ units in heads. Large, and 202's: a comparison table of the source's printed val
 can take every result and let the person leave some out; a sit rep cannot, at 29 pages. Options: a sit rep starts
 with figures and tables left out and the person brings in what the situation needs; or source tables, line lists and
 equations stay out of sit reps and MMWR reports by default (which also closes NYC's counts). Not settled here.
+
+## A8 on screen, 2026-12-12
+
+The publication draws its figures at the column's width (0.228; `docs/audits/section-508-audit.md`): every text in the
+South London publication is 14 px or more on the page, held by `tests/write-up-figures-are-not-fine-print.browser.mjs`.
+Still open: in print a tall chart is held to one page, which scales it down again; map labels that run past the frame
+are still clipped; the other formats and the MERS transmission tree were not measured.
 
 ## What this does not establish
 

@@ -15,11 +15,11 @@ import {bboxPolygon} from './study-area.js';
  *  Raised to 50,000 on 2026-10-12 after the Old Naledi facility selection turned out to need 6 km.
  *  That selection is a 6 km circle at the boundary's bounding-box centre, and a 6 km margin around
  *  the boundary itself is what it was approximating — which this cap made impossible to express. */
-/** The furthest a buffer may reach, in metres. The dialog offered 5,000 of this until 2026-11-23 while the rule
- *  allowed 50,000, so a radius the step would have accepted could not be typed; the practitioner's 50 km question
- *  about a mine is what made that bite. One number, read by the rule and by the dialog. */
-export const MAX_BUFFER_M=50_000;
-export function validateBuffer(distanceM:number){if(!Number.isFinite(distanceM)||distanceM<0||distanceM>MAX_BUFFER_M)throw new Error(`Study-area buffer must be 0\u2013${MAX_BUFFER_M.toLocaleString('en')} metres.`);}
+/** A BUFFER'S DISTANCE HAS NO CEILING (0.228, 2026-12-12). It was 50,000 m, the dialog's 5,000 until 2026-11-23; pushed
+ *  in 0.228 item 5 it protected nothing measured (buffers to 8,000 km in at most 22 ms), and the practitioner lifted it
+ *  the same day with earth-10 fixed, so a long line's buffer is as wide as asked all along it (geodesic-buffer.ts). The
+ *  radius is the practitioner's claim about reach, which their evidence sets. */
+export function validateBuffer(distanceM:number){if(!Number.isFinite(distanceM)||distanceM<0)throw new Error('Give a buffer distance of 0 metres or more.');}
 /** A circle of a stated radius around a centre, as a polygon.
  *
  *  The same construction `buffer_point` uses, and the same measured step count: Turf's `steps`

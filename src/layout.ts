@@ -12,10 +12,11 @@ import type {Workflow} from './types.js';
  *  a node never sits to the left of something feeding it — which is the one property a
  *  reader relies on when following a graph left to right.
  *
+ *  An output, a step that feeds nothing, goes to the last column of its group (`columnOf`, 2026-12-12).
+ *
  *  Rows within a column keep their existing top-to-bottom order, so a tidy does not
- *  reshuffle a canvas somebody has already arranged. It is deliberately not a graph-drawing
- *  algorithm: no edge-crossing minimisation, no barycentre passes. It makes a canvas
- *  readable again after an explode, and says so. */
+ *  reshuffle a canvas somebody has already arranged, unless another order crosses fewer
+ *  connections: barycentre passes since 2026-12-12 (`fewerCrossings`). */
 
 export const COLUMN_WIDTH=300;
 export const ROW_HEIGHT=150;
@@ -48,14 +49,26 @@ export function depths(workflow:Workflow):Map<string,number>{
   return depth;
 }
 
-export function tidyLayout(workflow:Workflow,heights?:ReadonlyMap<string,number>):Map<string,{x:number;y:number}>{
+/** The column of each node: its depth, and for an OUTPUT, a step that feeds nothing, the last column of the steps it is
+ *  connected to (the practitioner, 2026-12-12: *"The canvas reading should generally go left to right from input to
+ *  process then outputs"*). A separate group of steps keeps its own last column. */
+export function columnOf(workflow:Workflow):Map<string,number>{
   const depth=depths(workflow);
-  const columns=new Map<number,string[]>();
-  for(const node of [...workflow.nodes].sort((a,b)=>a.y-b.y||a.x-b.x)){
-    const column=depth.get(node.id)??0;
-    (columns.get(column)??columns.set(column,[]).get(column)!).push(node.id);
-  }
-  const positions=new Map<string,{x:number;y:number}>();
+  const group=new Map(workflow.nodes.map(n=>[n.id,n.id]));
+  const root=(id:string):string=>{let r=id;while(group.get(r)!==r)r=group.get(r)!;group.set(id,r);return r;};
+  for(const e of workflow.edges)if(group.has(e.from)&&group.has(e.to))group.set(root(e.from),root(e.to));
+  const last=new Map<string,number>();
+  for(const n of workflow.nodes){const g=root(n.id);last.set(g,Math.max(last.get(g)??0,depth.get(n.id)??0));}
+  const feeds=new Set(workflow.edges.map(e=>e.from)),fed=new Set(workflow.edges.map(e=>e.to));
+  for(const n of workflow.nodes)if(fed.has(n.id)&&!feeds.has(n.id))depth.set(n.id,last.get(root(n.id))!);
+  return depth;
+}
+
+type Columns=Map<number,string[]>;
+type Placed=Map<string,{x:number;y:number}>;
+
+function place(columns:Columns,heights?:ReadonlyMap<string,number>):Placed{
+  const positions:Placed=new Map();
   for(const [column,ids] of columns){
     let y=ORIGIN.y;
     for(const id of ids){
@@ -66,6 +79,94 @@ export function tidyLayout(workflow:Workflow,heights?:ReadonlyMap<string,number>
     }
   }
   return positions;
+}
+
+/** Connections that cross, each drawn straight between the middles of its two steps. */
+export function crossings(workflow:Workflow,at:ReadonlyMap<string,{x:number;y:number}>,heights?:ReadonlyMap<string,number>):number{
+  return crossingsAmong(workflow,at,workflow.edges.map((_,i)=>i),heights);
+}
+
+/** Crossings in which at least one of the connections numbered `of` takes part. Two wires whose spans across the
+ *  columns do not overlap cannot cross, and are passed over before anything is computed. */
+function crossingsAmong(workflow:Workflow,at:ReadonlyMap<string,{x:number;y:number}>,of:readonly number[],heights?:ReadonlyMap<string,number>):number{
+  const mine=new Set(of);let n=0;
+  const yOf=(id:string)=>at.get(id)!.y+(heights?.get(id)??ROW_HEIGHT)/2;
+  for(const i of of){const e=workflow.edges[i]!;const p=at.get(e.from),q=at.get(e.to);if(!p||!q)continue;
+    const x1=p.x,y1=yOf(e.from),x2=q.x,y2=yOf(e.to),lo=Math.min(x1,x2),hi=Math.max(x1,x2);
+    for(let j=0;j<workflow.edges.length;j++){
+      if(j===i||(mine.has(j)&&j<i))continue;
+      const f=workflow.edges[j]!;const r=at.get(f.from),t=at.get(f.to);if(!r||!t)continue;
+      if(Math.max(r.x,t.x)<=lo||Math.min(r.x,t.x)>=hi)continue;
+      if(e.from===f.from||e.from===f.to||e.to===f.from||e.to===f.to)continue;
+      const x3=r.x,y3=yOf(f.from),x4=t.x,y4=yOf(f.to);
+      const d1=Math.sign((x2-x1)*(y3-y1)-(y2-y1)*(x3-x1)),d2=Math.sign((x2-x1)*(y4-y1)-(y2-y1)*(x4-x1));
+      if(d1*d2>=0)continue;
+      const d3=Math.sign((x4-x3)*(y1-y3)-(y4-y3)*(x1-x3)),d4=Math.sign((x4-x3)*(y2-y3)-(y4-y3)*(x2-x3));
+      if(d3*d4<0)n++;
+    }}
+  return n;
+}
+
+/** FEWER CROSSINGS/** FEWER CROSSINGS (the practitioner, 2026-12-12: *"Yes to crossing reduction"*). The barycentre method of layered
+ *  layout: each column, sweeping right then left, ordered by the mean height of the steps it connects to on the side
+ *  swept from; the order with fewest crossings kept. Sweeps start again from the best until one gains nothing, so a
+ *  second Tidy starts where the first ended and finds nothing more: it changes nothing. The arrangement already made is
+ *  the first candidate and stands unless an order strictly crosses less. */
+function fewerCrossings(workflow:Workflow,start:Columns,depth:ReadonlyMap<string,number>,heights?:ReadonlyMap<string,number>):Columns{
+  const neighbours=new Map<string,string[]>();
+  for(const e of workflow.edges){(neighbours.get(e.from)??neighbours.set(e.from,[]).get(e.from)!).push(e.to);
+    (neighbours.get(e.to)??neighbours.set(e.to,[]).get(e.to)!).push(e.from);}
+  const copy=(c:Columns):Columns=>new Map([...c].map(([k,v])=>[k,[...v]]));
+  const keys=[...start.keys()].sort((a,b)=>a-b);
+  let best=copy(start),fewest=crossings(workflow,place(best,heights),heights);
+  if(fewest===0)return best;
+  const sweep=(from:Columns,forward:boolean):Columns=>{
+    const order=copy(from);
+    for(const column of forward?keys:[...keys].reverse()){
+      const at=place(order,heights);
+      const ids=order.get(column)!;
+      const mean=new Map(ids.map((id,i)=>{
+        const near=(neighbours.get(id)??[]).filter(n=>forward?(depth.get(n)??0)<column:(depth.get(n)??0)>column);
+        return [id,near.length?near.reduce((t,n)=>t+at.get(n)!.y,0)/near.length:at.get(id)!.y+i*1e-6];}));
+      order.set(column,[...ids].sort((a,b)=>mean.get(a)!-mean.get(b)!||ids.indexOf(a)-ids.indexOf(b)));
+    }
+    return order;
+  };
+  // NEIGHBOURS SWAPPED where that crosses less (the transposition step of layered layout), after each sweep. Only the
+  // wires of the two steps moved can change whether they cross, so only those are counted again.
+  const touching=new Map<string,number[]>();
+  workflow.edges.forEach((e,i)=>{for(const id of [e.from,e.to])(touching.get(id)??touching.set(id,[]).get(id)!).push(i);});
+  const swaps=(from:Columns):[Columns,number]=>{
+    const order=copy(from),at=place(order,heights);let n=crossings(workflow,at,heights);
+    const local=(a:string,b:string)=>crossingsAmong(workflow,at,[...new Set([...(touching.get(a)??[]),...(touching.get(b)??[])])],heights);
+    const restack=(column:number)=>{let y=ORIGIN.y;for(const id of order.get(column)!){at.get(id)!.y=y;const h=heights?.get(id);y+=h?Math.ceil(h/10)*10+ROW_GAP:ROW_HEIGHT;}};
+    for(let improved=true;improved&&n>0;){improved=false;
+      for(const column of keys){const ids=order.get(column)!;
+        for(let i=0;i+1<ids.length&&n>0;i++){const a=ids[i]!,b=ids[i+1]!;
+          if(!touching.has(a)&&!touching.has(b))continue;
+          const before=local(a,b);[ids[i],ids[i+1]]=[b,a];restack(column);
+          const after=local(a,b);
+          if(after<before){n-=before-after;improved=true;}else{[ids[i],ids[i+1]]=[a,b];restack(column);}}}}
+    return [order,n];
+  };
+  for(let gained=true;gained&&fewest>0;){
+    gained=false;let order=best;
+    for(let pass=0;pass<2&&fewest>0;pass++){
+      const [swapped,n]=swaps(sweep(sweep(order,true),false));order=swapped;
+      if(n<fewest){fewest=n;best=copy(order);gained=true;}
+    }
+  }
+  return best;
+}
+
+export function tidyLayout(workflow:Workflow,heights?:ReadonlyMap<string,number>):Map<string,{x:number;y:number}>{
+  const depth=columnOf(workflow);
+  const columns:Columns=new Map();
+  for(const node of [...workflow.nodes].sort((a,b)=>a.y-b.y||a.x-b.x)){
+    const column=depth.get(node.id)??0;
+    (columns.get(column)??columns.set(column,[]).get(column)!).push(node.id);
+  }
+  return place(fewerCrossings(workflow,columns,depth,heights),heights);
 }
 
 /** True when every node already sits where a tidy would put it, so the button can say

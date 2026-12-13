@@ -1,0 +1,154 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {runInThisContext} from 'node:vm';
+import {executeWorkflow,validateWorkflow} from '../build/core.js';
+import {applyRulesetSql,sqlRowsOf,ident} from '../build/sql-equivalent.js';
+import {pinnedRuleset} from '../build/rule-application.js';
+import {resolveRuleset,WRITTEN_IN_WORKFLOW} from '../build/rulesets.js';
+
+/** APPLY RULESET'S SQL IS THE STEP (the practitioner, 2026-12-12: "If the input is a table should it show the SQL too?",
+ *  then yes, in 0.228). Each query shown is run in SQLite, the sql.js build Fieldwork ships, on the step's input, and its
+ *  rows compared with what the step itself gives, run through the workflow: directly, or by the reasoner. */
+const require=createRequire(import.meta.url);
+const SQL=await require('sql.js')();
+const root=new URL('../',import.meta.url);
+globalThis.self=globalThis;
+runInThisContext(readFileSync(new URL('vendor/eye-21.1.24.js',root),'utf8'),{filename:'eye.js'});
+const reason=async input=>(await eyereasoner.n3reasoner(input,undefined,{outputType:'quads'}))
+  .map(q=>({subject:q.subject.value,predicate:q.predicate.value,object:q.object.value}));
+
+function query(table,name,sql){
+  const db=new SQL.Database(),file=sqlRowsOf(table);
+  db.run(`CREATE TABLE ${ident(name)} (${file.columns.map(c=>`${ident(c)} ${file.numbers.includes(c)?'REAL':'TEXT'}`).join(', ')})`);
+  const insert=db.prepare(`INSERT INTO ${ident(name)} VALUES (${file.columns.map(()=>'?').join(', ')})`);
+  for(const row of file.rows)insert.run(file.columns.map(c=>row[c]));
+  insert.free();
+  const [result]=db.exec(sql);db.close();
+  return result?result.values.map(v=>Object.fromEntries(result.columns.map((c,i)=>[c,v[i]]))):[];
+}
+const cell=v=>v===null||v===undefined?'':typeof v==='number'?String(Number(v.toPrecision(12))):/^-?\d+(\.\d+)?(e[-+]?\d+)?$/i.test(String(v))?String(Number(Number(v).toPrecision(12))):String(v);
+const written=kind=>({id:WRITTEN_IN_WORKFLOW,version:'1.0.0',title:'Rules written in this workflow',inputs:[['subjects',kind]],output:kind});
+
+/** The step run in a workflow, and its query in SQLite: the same rows, the same columns, in the same order. */
+async function same(table,params,{name='Visits',contract}={}){
+  const port=params.ruleset.inputs[0][0];
+  const w={schema:'fieldwork/workflow/1',name:'SQL',nodes:[
+    {id:'t',type:'table_input',x:0,y:0,params:{label:name,keys:table.keys,valueField:table.valueField,data:table}},
+    {id:'r',type:'apply_ruleset',x:300,y:0,params:{label:'Rules',parameters:{},...params}},
+    {id:'out',type:'table_output',x:600,y:0,params:{label:'Out',inputMode:'table'}}],
+    edges:[{id:'e',from:'t',to:'r',port},{id:'e2',from:'r',to:'out',port:'table'}]};
+  const run=await executeWorkflow(validateWorkflow(JSON.parse(JSON.stringify(w))),reason);
+  const out=run.outputs.find(o=>o.nodeId==='out');
+  assert.ok(out,`the step ran: ${JSON.stringify(run.unfinished??run.errors??'')}`);
+  const rules=params.authored??{fields:resolveRuleset(params.ruleset.id,params.ruleset.version).inputContract.fieldFrom,
+    rules:resolveRuleset(params.ruleset.id,params.ruleset.version).authored.rules};
+  const shown=applyRulesetSql(rules,params.parameters??{},table,name,contract);
+  assert.ok(shown.sql,shown.notShown);
+  const got=query(table,name,shown.sql);
+  const keys=[...new Set(out.rows.flatMap(r=>Object.keys(r.key)))];
+  const expected=out.rows.map(r=>[...keys.map(k=>cell(r.key[k])),cell(r.value)].join(' | '));
+  assert.deepEqual(got.map(r=>[...keys.map(k=>cell(r[k])),cell(r[table.valueField])].join(' | ')),expected,shown.sql);
+  return shown.sql;
+}
+
+const visits={kind:'data-table',keys:['visit','complaint','age','weight'],valueField:'temp',numericKeys:{weight:'kilogram'},
+  rows:[
+    {key:{visit:'v1',complaint:'Fever, cough',age:'Under 5!',weight:'12'},value:38.6},
+    {key:{visit:'v2',complaint:'vomiting',age:'5 to 14',weight:''},value:37.1},
+    {key:{visit:'v3',complaint:'',age:'Under 5',weight:'9.5'},value:null},
+    {key:{visit:'v4',complaint:'Stomach FLU',age:'',weight:'30'},value:39.2},
+    {key:{visit:'v5',complaint:'rash',age:'15 plus',weight:'0'},value:36.4}],
+  rowCount:5,missingValueCount:1};
+const fields=[{attribute:'temp',predicate:'fwa:temp',kind:'number',unit:'http://qudt.org/vocab/unit/DEG_C'},
+  {attribute:'complaint',predicate:'fwa:complaint',kind:'term'},{attribute:'age',predicate:'fwa:age',kind:'term'},
+  {attribute:'weight',predicate:'fwa:weight',kind:'number',unit:'http://qudt.org/vocab/unit/KiloGM'}];
+const rule=(all,then)=>({any:[{all}],then});
+
+test('categories by the reasoner: a number against a setting, a word read as a term, is recorded and is not',async()=>{
+  const sql=await same(visits,{ruleset:written('table'),parameters:{fever:38},authored:{title:'Fever',mustNotBeReadAs:'',
+    parameters:[{name:'fever',meaning:'A fever from',unit:'http://qudt.org/vocab/unit/DEG_C'}],fields,rules:[
+      rule([{field:'fwa:temp',comparator:'greaterThan',value:{setting:'fever'}}],[{predicate:'fwa:fever',value:'fwa:Fever'}]),
+      rule([{field:'fwa:temp',comparator:'notGreaterThan',value:{setting:'fever'}}],[{predicate:'fwa:fever',value:'fwa:No_fever'}]),
+      rule([{field:'fwa:tempKnown',comparator:'equals',value:false}],[{predicate:'fwa:fever',value:'fwa:Not_recorded'}]),
+      rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:band',value:'fwa:Child'}])]}});
+  // "Under 5!" and "Under 5" both read as the term Under_5, so both are listed.
+  assert.match(sql,/IN \('Under 5!', 'Under 5'\)/);
+});
+
+test('evaluated directly: words, an otherwise, two rules that disagree, and a rule over every record',async()=>{
+  await same(visits,{ruleset:written('table'),authored:{title:'Syndromes',mustNotBeReadAs:'',parameters:[],fields,
+    otherwise:[{predicate:'fwa:syndrome',value:'fwa:Cannot_be_classified'}],rules:[
+      rule([{field:'fwa:complaint',comparator:'contains',value:'fever, "flu"'}],[{predicate:'fwa:syndrome',value:'fwa:ILI'}]),
+      rule([{field:'fwa:complaint',comparator:'contains',value:'vomit, stomach'}],[{predicate:'fwa:syndrome',value:'fwa:GI'}]),
+      rule([{field:'fwa:complaint',comparator:'notContains',value:'rash'},{field:'fwa:age',comparator:'notEquals',value:'fwa:Under_5'}],
+        [{predicate:'fwa:review',value:'fwa:Review'}]),
+      rule([],[{predicate:'fwa:seen',value:'fwa:Yes'}])]}});
+});
+
+test('computed values: times a number, divided by a column with a zero, an operand not recorded, a key column overwritten',async()=>{
+  await same(visits,{ruleset:written('table'),authored:{title:'Dose',mustNotBeReadAs:'',parameters:[],fields,rules:[
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:dose',column:'dose_mg',compute:{left:{field:'fwa:weight'},operator:'times',right:15},unit:'mg'}]),
+    rule([],[{predicate:'fwa:per',column:'temp_per_kg',compute:{left:{field:'fwa:temp'},operator:'dividedBy',right:{field:'fwa:weight'}}}]),
+    rule([{field:'fwa:weight',comparator:'notLessThan',value:30}],[{predicate:'fwa:complaint',value:'fwa:Adult_dose'}])]}});
+});
+
+test('the published projection extract, by the reasoner, says its contract is checked before the rules',async()=>{
+  const keys=['site_id','scenario','basis','family','year','quantile'];
+  const row=(site,v)=>({key:{site_id:site,scenario:'ssp245',basis:'medium',family:'with_vlm',year:'2100',quantile:'0.5'},value:v});
+  const table={kind:'data-table',keys,valueField:'value_mm',unit:'millimetre',rows:[row('145',650),row('1708',null),row('260',590)],rowCount:3,missingValueCount:1};
+  const pin=pinnedRuleset('urn:fieldwork:ruleset:extract-contract','1.0.0');
+  const sql=await same(table,{ruleset:pin},{name:'Projections',contract:'Published projection extract'});
+  assert.match(sql,/checks the table against Published projection extract's contract/);
+});
+
+test('what SQL cannot say as the step does is said as not shown',()=>{
+  const t=visits,base={title:'x',mustNotBeReadAs:'',parameters:[],fields};
+  const notShown=authored=>applyRulesetSql({...base,...authored},{},t,'Visits').notShown;
+  assert.match(notShown({rules:[rule([],[{predicate:'fwa:a',value:'fwa:A'}]),rule([{field:'fwa:a',comparator:'equals',value:'fwa:A'}],[{predicate:'fwa:b',value:'fwa:B'}])]}),
+    /reads what another rule concludes/);
+  assert.match(notShown({order:{by:'visit',within:[],previous:'row'},rules:[rule([],[{predicate:'fwa:d',compute:{left:{field:'fwa:temp'},operator:'minus',right:{field:'fwa:temp',previous:true}}}])]}),
+    /sort the records first/);
+  assert.match(notShown({rules:[rule([{field:'fwa:complaint',comparator:'startsWith',value:'J10'}],[{predicate:'fwa:a',value:'fwa:A'}])]}),
+    /word at the start of an item/);
+});
+
+/** GEMINI'S REVIEW OF PR #45 (2026-12-13), finding 4: three places the query and the step parted. Each is run as the
+ *  others are, the step against its query in SQLite, or is said as not shown. */
+test('a word with a letter past A to Z, in the rules or the table, is matched as the step matches it or not shown',async()=>{
+  const notes={kind:'data-table',keys:['id','note'],valueField:'n',rows:[
+    {key:{id:'1',note:'Ébola suspect'},value:1},{key:{id:'2',note:'ébola'},value:1},{key:{id:'3',note:'measles'},value:1}],rowCount:3,missingValueCount:0};
+  const authored={title:'Words',mustNotBeReadAs:'',parameters:[],fields:[{attribute:'note',predicate:'fwa:note',kind:'term'}],
+    rules:[rule([{field:'fwa:note',comparator:'contains',value:'ébola'}],[{predicate:'fwa:flag',value:'fwa:Yes'}])]};
+  const shown=applyRulesetSql(authored,{},notes,'Notes');
+  if(shown.sql)await same(notes,{ruleset:written('table'),authored});
+  else assert.match(shown.notShown,/LOWER/);
+});
+
+test('a column the rule names is the column the step writes, by the reasoner as directly',async()=>{
+  await same(visits,{ruleset:written('table'),authored:{title:'Named',mustNotBeReadAs:'',parameters:[],fields,rules:[
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:status',column:'my_status',value:'fwa:High'}])]}});
+});
+
+test('two predicates the rules write into one column are written as the step writes them',async()=>{
+  await same(visits,{ruleset:written('table'),authored:{title:'Shared',mustNotBeReadAs:'',parameters:[],fields,rules:[
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:p1',column:'out',value:'fwa:A'}]),
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:p2',column:'out',value:'fwa:B'}]),
+    rule([{field:'fwa:complaint',comparator:'contains',value:'rash'}],[{predicate:'fwa:p2',column:'out',value:'fwa:B'}])]}});
+});
+
+test('a rule concluding the column the table measures is written as the step writes it, or not shown',async()=>{
+  const authored={title:'Measured',mustNotBeReadAs:'',parameters:[],fields,
+    rules:[rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:temp',value:'fwa:High'}])]};
+  const shown=applyRulesetSql(authored,{},visits,'Visits');
+  if(shown.sql)await same(visits,{ruleset:written('table'),authored});
+  else assert.match(shown.notShown,/measures/);
+});
+
+test('a value that is not a number, in a column declared numeric, is said as it is, not as a number with its unit',()=>{
+  const base={title:'x',mustNotBeReadAs:'',parameters:[],fields,rules:[rule([{field:'fwa:weight',comparator:'greaterThan',value:10}],[{predicate:'fwa:big',value:'fwa:Yes'}])]};
+  const said=weight=>applyRulesetSql(base,{},{...visits,rows:[...visits.rows,{key:{visit:'v6',complaint:'',age:'',weight},value:37}]},'Visits').notShown;
+  assert.match(said('unknown'),/weight holds "unknown", which is not a number/);
+  assert.match(said('12 kg'),/number written with its unit, "12 kg"/);
+});

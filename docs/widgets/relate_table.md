@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-12-11_
+_Created 2026-10-26 · Updated 2026-12-12_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -48,7 +48,7 @@ have changed something, the dialog asks before discarding it.
 | **And also matched on** | more shared columns, where one column does not identify a subject: a monitor's reading is one row per `site` **and** `date`. A row relates only where every chosen column agrees |
 | **Bring across** | the second table's column to add, such as `water_supply`, or its **value column**, such as a monitor's reading in ppb or a district's census population, which arrives as written and **as a number**, with its unit, so **Rate with a denominator** can divide by it |
 | **Bring it in as** | the name the brought column is written under. Needed where the first table already has a column of that name, as when a table is related to itself: `date_of_prodrome` brought in as `infector_prodrome`. Left empty, the column keeps its own name |
-| **And also bring** | more of the second table's columns, from the same matched row, each under its own name: a country's `iso3` and `iso2` in one step. A key whose rows disagree on one of them stops the step, naming the column, unless **Keep one row per match** is chosen. A row kept unmatched carries the category you name in the first column brought and nothing in the others |
+| **And also bring** | more of the second table's columns, from the same matched row, each under its own name: a country's `iso3` and `iso2` in one step. From a table read wide, its other columns too, each a number: `male` and `female` beside `total`. A key whose rows disagree on one of them stops the step, naming the column, unless **Keep one row per match** is chosen. A row kept unmatched carries the category you name in the first column brought and nothing in the others |
 | **Where a key matches several rows** | *Stop, and say which key*, as before; or *keep one row per match*: the row is repeated once for each, and the step says how many keys matched several rows and how many rows that added. MERS's cases related to their recorded sources: SK_39 becomes three rows |
 | **Compare keys** | folding punctuation and case; exactly after trimming; or allowing for spelling, and dropping words |
 | **A date within a period** | optional; see below |
@@ -235,6 +235,18 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-13 · Each record's own columns
+
+**Fixed:** a second table read wide that holds a subject twice brings each record's columns together. Two records for
+district A, cases 10 with population 100 and cases 20 with population 200, came back as four rows, two of them
+mixes the file never held.
+
+### 2026-12-12 · And also bring takes a wide table's columns (0.20.1)
+
+**Fixed:** a second table read wide offered its columns to **Bring across** and none to **And also bring**, so a second
+column of numbers took a second Relate. Its other columns are offered now, and each comes across as a number in the
+table's unit.
 
 ### 2026-12-10 · The SQL it amounts to (0.20.0)
 

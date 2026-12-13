@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-11_
+_Created 2026-11-08 · Updated 2026-12-12_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -23,6 +23,16 @@ new columns.
 **Apply**: rules of your own open in the rules dialog. There, **Records and columns** comes first: how the records
 arrive, each column's kind and its unit. Then the settings, the rules, and the otherwise. Nothing changes until
 **Apply**.
+
+**Say what the rules do.** In the rules dialog, **What these rules do** takes a few sentences in your own words. The
+Inspector shows them under the step's sentence, as **What it does.**, and they are kept in the rules' JSON. A published
+ruleset shows its own.
+
+**As SQL**, in the Inspector, shows the query that gives the step's table in SQLite, once the table has arrived. Each
+new column is a `CASE`: the value of the rule that matches, the column left as it was where two matching rules
+disagree, and its otherwise where no rule gives one. Where SQL cannot say what the step does, such as a rule that
+reads another rule's conclusion, a previous row, a sort or a date, the section says so and shows no query. It changes
+nothing; copy it to run elsewhere.
 
 **A published ruleset reads named columns.** Under **Which column holds each**, each input the ruleset declares has a
 menu of your records' columns; left as it is, the ruleset's own column name is read. *7-1-7 timeliness* reads four
@@ -185,6 +195,7 @@ A ruleset is one object with these parts. **Bold** ones are required.
 | Part | What it holds |
 | --- | --- |
 | **title** | What the rules decide, in words |
+| description | What the rules do, in your own words: shown in the Inspector |
 | **mustNotBeReadAs** | What the result must not be taken to mean, such as *a diagnosis* |
 | **fields** | The columns the rules read: `attribute` as the file spells it, `predicate` the name the rules use (`fwa:` and the column), and `kind`: `number`, `boolean`, `term` (text or a category), `date` or `datetime`. A number also gives its `unit` |
 | parameters | Settings: numbers a person can change without rewriting a rule, each with a `name`, its `meaning` and unit |
@@ -399,6 +410,19 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-13 · A rule's column, and SQL said as it is
+
+**Fixed:** a rule that names its own column writes that column however its rules run. Run by the reasoner, it wrote the
+column under the rule's term instead. **Fixed:** As SQL says no query is shown where a rule looks for a word in text
+holding a letter past A to Z, such as "Ébola" (SQLite's LOWER changes only A to Z), or where a rule concludes the
+column the table measures. A value such as "unknown" in a column of numbers is said as not a number.
+
+### 2026-12-12 · What the rules do, and As SQL (0.23.0)
+
+**Added:** a description of what the rules do, written in the rules dialog, kept in their JSON and shown in the
+Inspector; a published ruleset's own is shown there too. **Added:** As SQL in the Inspector, where the records are a
+table: the query that gives the step's table in SQLite, or why none is shown.
 
 ### 2026-12-11 · Rules evaluated directly reach the evidence (0.22.3)
 

@@ -1,6 +1,6 @@
 # Line layer
 
-_Created 2026-11-22 · Updated 2026-12-05_
+_Created 2026-11-22 · Updated 2026-12-12_
 
 **A source.** It holds lines: a vaccination team's GPS track, a planned route, a road, or the border two study areas
 share. Map draws them over the study area and under the points.
@@ -48,6 +48,11 @@ Nothing reaches the workflow until **Apply**.
   with polygons, a raster or a street network the lines are carried and not yet drawn, and the key does not list them.
 
 ## History
+
+### 2026-12-12 · Up to 10,000 lines drawn by hand (0.5.1)
+
+**Changed:** one layer drawn by hand holds up to 10,000 lines. It held 200. Measured, the drawing map opens 10,000 lines
+in 2.6 s and slows past that.
 
 ### 2026-11-24 · Reopening shows your lines, not the whole world (0.5.0)
 

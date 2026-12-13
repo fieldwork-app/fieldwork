@@ -252,3 +252,155 @@ export function relateTableSql(p:ParamsByType['relate_table'],left:DataTable,rig
     `FROM ${a} ${label===undefined?'':'LEFT '}JOIN ${b} ON ${k.map(c=>`${a}.${ident(c)} = ${b}.${ident(c)}`).join(' AND ')}`,
     `ORDER BY ${a}.${ident(at)}, ${b}.${ident(seen)};`].join('\n')};
 }
+
+/** APPLY RULESET, OVER A TABLE (the practitioner, 2026-12-12: "If the input is a table should it show the SQL too?", then
+ *  yes, in 0.228). Each column the rules give is a CASE: the value of the rule that matches, none where two rules that
+ *  match give different values, the column's otherwise where no rule gives one. Written only where it is the step
+ *  exactly: a rule that reads what another concludes, a previous row, a sort, a date, a word at the start of an item,
+ *  or a wide table is said as not shown, never approximated. */
+export interface RulesSql {
+  fields:{attribute:string;predicate:string;kind:string}[];
+  rules:{any:{all:{field:string;comparator:string;value:unknown}[]}[];then:{predicate:string;value?:string;column?:string;
+    compute?:{left:unknown;operator:string;right:unknown;per?:string};datetime?:unknown;datePart?:unknown}[]}[];
+  otherwise?:{predicate:string;value:string}[];
+  order?:{by?:string};
+}
+export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|null|undefined>,table:DataTable,input:string,
+    contract?:string):SqlShown{
+  const not=(why:string):SqlShown=>({notShown:`${why} SQL is not shown for it yet.`});
+  if(wideRecords(table))return not('This table is one row per record with a column per measure, which the rules read whole.');
+  if(r.order?.by)return not('These rules sort the records first.');
+  const file=sqlRowsOf(table),from=ident(input);
+  const local=(c:string)=>c.includes(':')?c.slice(c.indexOf(':')+1):c;
+  const term=(v:unknown)=>`fwa:${String(v).trim().replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'None'}`;
+  const words=(v:unknown)=>typeof v!=='string'?[]:v.split(',').map(w=>{const t=w.trim();return /^".*"$/.test(t)&&t.length>=2?t.slice(1,-1).toLowerCase():t.toLowerCase();}).filter(w=>w.trim().length>0);
+  const concluded=new Set(r.rules.flatMap(x=>x.then.map(t=>t.predicate)));
+  const numericKeys=table.numericKeys??{};
+  const plain=(v:string)=>/^\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/.test(v);
+  const comments:string[]=[];
+  // A FIELD AS THE RULES READ IT: whether it is recorded, and its value, both never NULL in a condition.
+  const read=(predicate:string):{known:string;value:string;kind:string}=>{
+    const f=r.fields.find(x=>x.predicate===predicate);
+    if(!f)throw new Error(`a rule reads ${local(predicate)}, which no column gives`);
+    if(f.kind==='date'||f.kind==='datetime')throw new Error('a rule reads a date');
+    const c=ident(f.attribute);
+    if(!file.columns.includes(f.attribute))return {known:'0',value:'NULL',kind:f.kind};
+    if(file.numbers.includes(f.attribute))return {known:`${c} IS NOT NULL`,value:c,kind:f.kind};
+    if(f.kind==='number'){
+      if(!(f.attribute in numericKeys))return {known:'0',value:'NULL',kind:f.kind};
+      // A NUMBER KEPT AS TEXT, in a column declared numeric: read where it is a plain number.
+      // SAID AS IT IS (Gemini's review of PR #45, finding 8): "unknown" is not a number written with its unit.
+      const odd=file.rows.map(row=>String(row[f.attribute]??'')).find(v=>v.trim()!==''&&!plain(v));
+      if(odd!==undefined)throw new Error(/^\s*[-+]?(\d+\.?\d*|\.\d+)/.test(odd)?`${f.attribute} holds a number written with its unit, "${odd}"`
+        :`${f.attribute} holds "${odd}", which is not a number`);
+      return {known:`TRIM(${c}) <> ''`,value:`CAST(${c} AS REAL)`,kind:f.kind};
+    }
+    return {known:`${c} <> ''`,value:c,kind:f.kind};
+  };
+  const settingOf=(v:unknown)=>typeof v==='object'&&v!==null&&'setting' in v?(v as {setting:string}).setting
+    :typeof v==='string'&&/^\{\{.+\}\}$/.test(v)?v.slice(2,-2):undefined;
+  const numberOf=(v:unknown):number|undefined=>{const s=settingOf(v);if(s!==undefined){const n=Number(settings[s]);return settings[s]===null||settings[s]===undefined||!Number.isFinite(n)?undefined:n;}
+    return typeof v==='number'?v:undefined;};
+  const condition=(c:{field:string;comparator:string;value:unknown}):string=>{
+    if(concluded.has(c.field)||concluded.has(c.field.replace(/Known$/,'')))throw new Error('a rule reads what another rule concludes');
+    // IS RECORDED, and IS NOT: the field's own reading.
+    if(c.field.endsWith('Known')&&!r.fields.some(f=>f.predicate===c.field)){
+      const base=read(c.field.slice(0,-'Known'.length));
+      if(c.comparator!=='equals'&&c.comparator!=='notEquals')throw new Error('a rule compares whether a value is recorded');
+      const yes=(c.value===true||c.value==='true')===(c.comparator==='equals');
+      return yes?`(${base.known})`:`NOT (${base.known})`;
+    }
+    const f=read(c.field);
+    if(c.comparator==='startsWith'||c.comparator==='notStartsWith')throw new Error('a rule looks for a word at the start of an item');
+    if(c.comparator==='contains'||c.comparator==='notContains'){
+      if(f.kind!=='term')throw new Error('a rule looks for words in a number');
+      // SQLITE'S LOWER CHANGES A TO Z ONLY (Gemini's review of PR #45, 2026-12-13): "Ébola suspect" holds "ébola" to the
+      // step, which lowers every letter, and not to the query, as relateTableSql already says for a key.
+      const attribute=r.fields.find(x=>x.predicate===c.field)!.attribute;
+      const unlike=file.rows.map(row=>String(row[attribute]??'')).find(v=>v.replace(/[A-Z]/g,ch=>ch.toLowerCase())!==v.toLowerCase());
+      if(unlike!==undefined)throw new Error(`${attribute} holds "${unlike}", which SQLite's LOWER does not lower as the step does (it changes A to Z only)`);
+      const any=words(c.value).map(w=>`instr(lower(${f.value}), ${literal(w)}) > 0`);
+      const found=any.length?`(${any.join(' OR ')})`:'0';
+      return `(${f.known} AND ${c.comparator==='contains'?found:`NOT ${found}`})`;
+    }
+    let match:string;
+    if(c.comparator==='equals'||c.comparator==='notEquals'){
+      if(f.kind==='number'){const n=numberOf(c.value);if(n===undefined)return '0';match=`${f.value} = ${n}`;}
+      else if(f.kind==='boolean'){const b=c.value===true||c.value==='true'||settingOf(c.value)!==undefined&&numberOf(c.value)===1;
+        match=b?`${f.value} = 'true'`:`${f.value} <> 'true'`;}
+      else{
+        // A WORD IS MATCHED AS A TERM: its punctuation and spaces read as one underscore, those at its ends dropped. The
+        // values of this table that read as the word are listed.
+        const want=String(c.value);
+        const attribute=r.fields.find(x=>x.predicate===c.field)!.attribute;
+        const reading=[...new Set(file.rows.map(row=>String(row[attribute]??'')).filter(v=>v!==''&&term(v)===want))];
+        if(reading.some(v=>v!==local(want)))comments.push(`-- ${local(want)} is matched as Fieldwork reads a word, ignoring punctuation and spaces at its ends: ${reading.map(literal).join(', ')}.`);
+        match=reading.length?`${f.value} IN (${reading.map(literal).join(', ')})`:'0';
+      }
+      return c.comparator==='equals'?`(${f.known} AND ${match})`:`(${f.known} AND NOT (${match}))`;
+    }
+    const n=numberOf(c.value);
+    if(f.kind!=='number'||n===undefined)return '0';
+    const op={greaterThan:'>',notGreaterThan:'<=',lessThan:'<',notLessThan:'>='}[c.comparator];
+    if(!op)throw new Error(`a rule compares by ${c.comparator}`);
+    return `(${f.known} AND ${f.value} ${op} ${n})`;
+  };
+  const when=(rule:RulesSql['rules'][number])=>{
+    const groups=rule.any.map(g=>g.all.length?g.all.map(condition).join(' AND '):'1');
+    return groups.length===1?groups[0]!:`(${groups.map(g=>`(${g})`).join(' OR ')})`;
+  };
+  try{
+    const columnOf=(t:{predicate:string;column?:string})=>t.column?.trim()||local(t.predicate);
+    const order:string[]=[];
+    const byColumn=new Map<string,{rule:number;then:RulesSql['rules'][number]['then'][number]}[]>();
+    r.rules.forEach((rule,i)=>{for(const t of rule.then){
+      if(t.datetime||t.datePart)throw new Error('a rule writes a date');
+      const c=columnOf(t);
+      // THE COLUMN THE TABLE MEASURES (Gemini's review of PR #45): the step keeps its number and writes the conclusion as a
+      // key of the same name, two columns one query cannot name apart.
+      if(c===table.valueField)throw new Error(`a rule concludes ${c}, the column the table measures`);
+      if(!byColumn.has(c)){byColumn.set(c,[]);order.push(c);}byColumn.get(c)!.push({rule:i,then:t});}});
+    const conditions=r.rules.map(when);
+    const otherwiseOf=new Map((r.otherwise??[]).map(o=>[r.rules.flatMap(x=>x.then).find(t=>t.predicate===o.predicate&&t.column?.trim())?.column?.trim()??local(o.predicate),o]));
+    for(const c of otherwiseOf.keys()){if(c===table.valueField)throw new Error(`a rule concludes ${c}, the column the table measures`);
+      if(!byColumn.has(c)){byColumn.set(c,[]);order.push(c);}}
+    const shown=(v:string)=>local(v).replace(/_/g,' ');
+    const expression=(column:string)=>{
+      const list=byColumn.get(column)!,kept=file.columns.includes(column)?ident(column):"''";
+      const fallback=otherwiseOf.has(column)?literal(shown(otherwiseOf.get(column)!.value)):kept;
+      if(list.some(x=>x.then.compute)){
+        if(list.length>1||otherwiseOf.has(column))throw new Error(`${column} is computed by more than one rule`);
+        const {left,operator,right,per}=list[0]!.then.compute!;
+        if(per)throw new Error('a rule takes one date and time from another');
+        const side=(o:unknown):{known:string;value:string}=>{
+          const n=numberOf(o);if(n!==undefined)return {known:'1',value:String(n)};
+          if(settingOf(o)!==undefined)return {known:'0',value:'NULL'};
+          const p=o as {field:string;previous?:boolean};
+          if(p.previous)throw new Error('a rule reads the previous row');
+          if(concluded.has(p.field))throw new Error('a rule computes from what another rule concludes');
+          const f=read(p.field);if(f.kind!=='number')throw new Error('a rule computes from a value that is not a number');
+          return f;};
+        const a=side(left),b=side(right);
+        const arithmetic=operator==='dividedBy'?`CASE WHEN ${b.value} = 0 THEN '' ELSE ${a.value} * 1.0 / ${b.value} END`
+          :`${a.value} ${{minus:'-',plus:'+',times:'*'}[operator]} ${b.value}`;
+        return `CASE WHEN ${conditions[list[0]!.rule]} THEN CASE WHEN ${a.known} AND ${b.known} THEN ${arithmetic} ELSE ${kept} END ELSE ${kept} END`;
+      }
+      const values=[...new Set(list.map(x=>shown(x.then.value??'')))];
+      const matching=(v:string)=>list.filter(x=>shown(x.then.value??'')===v).map(x=>conditions[x.rule]);
+      const any=(v:string)=>{const m=matching(v);return m.length===1?m[0]!:`(${m.join(' OR ')})`;};
+      if(!values.length)return fallback;
+      return 'CASE'
+        +(values.length>1?`\n    WHEN ${values.map(v=>`(CASE WHEN ${any(v)} THEN 1 ELSE 0 END)`).join(' + ')} > 1 THEN ${kept}`:'')
+        +values.map(v=>`\n    WHEN ${any(v)} THEN ${literal(v)}`).join('')+`\n    ELSE ${fallback}\n  END`;
+    };
+    const made=new Map(order.map(c=>[c,expression(c)]));
+    const select=[...file.columns.map(c=>made.has(c)?`${made.get(c)} AS ${ident(c)}`:ident(c)),
+      ...order.filter(c=>!file.columns.includes(c)).map(c=>`${made.get(c)} AS ${ident(c)}`)];
+    const conflict=order.some(c=>new Set(byColumn.get(c)!.map(x=>x.then.value)).size>1);
+    return {sql:[
+      ...(contract?[`-- Before the rules, Fieldwork checks the table against ${contract}'s contract; that check is not SQL.`]:[]),
+      ...(conflict?['-- Where two rules that match give a column different values, it is left as it was.']:[]),
+      ...[...new Set(comments)],
+      `SELECT`,select.map(s=>`  ${s}`).join(',\n'),`FROM ${from};`].join('\n')};
+  }catch(e){return not(`Here ${(e as Error).message}.`);}
+}

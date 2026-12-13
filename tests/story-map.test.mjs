@@ -98,3 +98,16 @@ test('an imported project’s story follows its workflows to the keys they are g
     {id:'b',workflow:'q/1',node:'road1',legs:['c1-1']}],journey:{order:'point_pair',mode:'point_leg',icons:{}}});
   assert.equal(storyUnder({project:{},workflows:[{key:'p/w1'}]},['q/1']),undefined);
 });
+
+/** EXPLORE TRAVELS WITH THE PROJECT (2026-12-12): its notes and the view each keeps. Found when the DRC example's
+ *  Explore notes were imported and Explore showed none. A workflow kept for the playback Explore offered until the same
+ *  day is not read: Explore is a part of the story, not a way out of it. */
+test('an imported project’s Explore keeps its notes and their views', async () => {
+  const {storyUnder}=await import('../build/project-document.js');
+  const view={lat:2.5,lng:31.2,zoom:9};
+  const document={project:{story:{marks:[{id:'a',workflow:'p/w1',node:'map'}],explore:{notes:['e1','e2'],workflow:'p/w2',views:{e2:view,gone:view}}}},
+    workflows:[{key:'p/w1'},{key:'p/w2'}]};
+  assert.deepEqual(storyUnder(document,['q/1','q/2']),{marks:[{id:'a',workflow:'q/1',node:'map'}],explore:{notes:['e1','e2'],views:{e2:view}}});
+  const onlyExplore={project:{story:{marks:[],explore:{notes:['e1']}}},workflows:[{key:'p/w1'}]};
+  assert.deepEqual(storyUnder(onlyExplore,['q/1']),{marks:[],explore:{notes:['e1']}});
+});

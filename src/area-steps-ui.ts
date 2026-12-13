@@ -7,7 +7,6 @@ import type {WorkflowNode,AreaUnit,Boundary} from './types.js';
 import type {InspectorKit,OwnInspector} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
 import {openWalkthrough} from './table-walkthrough.js';
-import {MAX_BUFFER_M} from './area-buffer.js';
 import {clipPointsToArea} from './clip-points.js';
 import {clipPolygons,summarizePolygons} from './catchments.js';
 import {previewBuffers} from './buffer-point.js';
@@ -197,7 +196,7 @@ export const bufferPointInspector:OwnInspector<'buffer_point'>={
         // one it is is asking them to type back what the wire already says. Several, and they pick.
         draft:{pointId:node.params.pointId||soleChoice(kit as AreaStepKit,node.id),distanceM:String(node.params.distanceM),
           yields:node.params.yields==='polygons'?'polygons':'area'},
-        sections:d=>{const m=Number(d.distanceM),ok=Number.isFinite(m)&&m>0&&m<=MAX_BUFFER_M;
+        sections:d=>{const m=Number(d.distanceM),ok=Number.isFinite(m)&&m>0;
           const edge=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='points');
           const from=edge&&kit.workflow().nodes.find(x=>x.id===edge.from);
           const layer=from?(from.params.label||'the connected layer'):'';
@@ -221,19 +220,19 @@ export const bufferPointInspector:OwnInspector<'buffer_point'>={
                 +`<p class="description">Run the workflow once and this step will offer the points by name.</p>`)
             +`</div>`
             +`<div class="field"><label class="field-label" for="bp-distance">Radius in metres</label>`
-            +`<input id="bp-distance" type="number" min="0" max="${MAX_BUFFER_M}" step="100" value="${kit.esc(d.distanceM)}">`
+            +`<input id="bp-distance" type="number" min="0" step="100" value="${kit.esc(d.distanceM)}">`
             // THE RADIUS IS EVIDENCE, NOT A PREFERENCE (2026-11-23, the practitioner: *"The radius cap (buffer) is
             // really going to be based on evidence, for example how far do bats travel from their roosts"*). The
             // step cannot know the evidence, so it does not pretend to; it says what the number means and leaves
             // the number to the practitioner, who states its source in the write-up.
-            +`<p class="description">Up to ${MAX_BUFFER_M.toLocaleString('en')} m. The radius is a claim about reach \u2014 how far something travels, how far a service draws \u2014 so give the figure your evidence supports and say where it came from in Methods.</p></div>`
+            +`<p class="description">The radius is a claim about reach \u2014 how far something travels, how far a service draws \u2014 so give the figure your evidence supports and say where it came from in Methods.</p></div>`
             +`<div class="field"><label class="field-label" for="bp-yields">Where several areas are drawn</label>`
             +`<select id="bp-yields">`
             +`<option value="area"${d.yields!=='polygons'?' selected':''}>Combine them into one study area</option>`
             +`<option value="polygons"${d.yields==='polygons'?' selected':''}>Keep each one separate, as a polygon layer</option>`
             +`</select><p class="description">Combined, the answer is whether ground is within reach of any of them, and which one reached it is discarded. Kept apart, two overlapping areas still say two things reach the same ground. Only a study area can be connected to the clip, the street network or a facility search.</p></div>`,
             preview:bufferPreview(kit as AreaStepKit,n.id,d)+showMe,blocked:!ok,
-            ...(!ok?{message:{tone:'refusal' as const,text:`Give a radius above 0 and up to ${MAX_BUFFER_M.toLocaleString('en')} metres.`}}:{})};},
+            ...(!ok?{message:{tone:'refusal' as const,text:'Give a radius above 0 metres.'}}:{})};},
         wire:(root,d,redraw)=>{
           root.querySelector<HTMLInputElement|HTMLSelectElement>('#bp-point')!.onchange=
             e=>{d.pointId=(e.target as HTMLInputElement|HTMLSelectElement).value;redraw();};

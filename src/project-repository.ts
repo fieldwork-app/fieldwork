@@ -8,7 +8,8 @@
  *  published it as `digital-twin-ph/fieldwork-project-template`; its own `.fieldwork/format.json`
  *  then had to say *"NOTHING IN FIELDWORK READS OR WRITES THIS LAYOUT."* This module is the
  *  writing half. The reading half -- opening a repository back into a project -- is not built,
- *  and the format declaration this emits says so rather than implying a round trip.
+ *  and the format declaration this emits says so rather than implying a round trip. CORRECTED 2026-12-12 (the TODO
+ *  sweep): reading back was built in 0.132.0 (2026-11-16) as Load and Get the latest in the project view.
  *
  *  ONE FILE IS ONE WORKFLOW, which is the merge strategy and not a serialisation convenience.
  *  There is no merge base in a browser, so a conflict can be made rare and legible but never
@@ -128,7 +129,7 @@ export function repositoryFiles(source:RepositorySource):Map<string,string>{
  *
  *  Its `notYet` field is the honest one and is the reason this is not simply copied from the
  *  template: the template's copy says nothing in Fieldwork reads or writes this layout, which
- *  stopped being true for WRITING on 2026-10-31 and is still true for reading. A declaration
+ *  stopped being true for WRITING on 2026-10-31 and for reading in 0.132.0, except assets/. A declaration
  *  that overstated the round trip would invite somebody to export a repository and expect to
  *  open it again. */
 export const formatDeclaration=()=>({
@@ -159,8 +160,7 @@ export const formatDeclaration=()=>({
     acquired:'A payload read from a large source — an OSM extract, a raster, a downloaded '
       +'network — is NOT committed. The declaration that reproduces it is.',
   },
-  notYet:'FIELDWORK WRITES THIS LAYOUT AND CANNOT YET READ IT. A project exports as a repository '
-    +'from version 0.13.0; opening one back into the application is unbuilt, so a repository is '
-    +'still a place to put work and publish it rather than one the application can round-trip. '
-    +'See experiment 150.',
+  // Said "cannot yet read it" until 2026-12-12, long after 0.132.0 began reading it back (the TODO sweep).
+  notYet:'Fieldwork writes this layout, and project.json, workflows/ and notes/ are read back by Load and Get the '
+    +'latest (from version 0.132.0). assets/ is not read back. See experiment 150.',
 });

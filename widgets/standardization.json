@@ -79,6 +79,12 @@
         "table_output"
       ],
       "note": "One example's display of a point comparison. The geoprivacy example's points and mean centres now go to a Map, and Compare point sets hands on a table of distances. docs/audits/comparison-map-retired.md."
+    },
+    {
+      "nodeType": "slr_site_assignment",
+      "retiredAt": "2026-10-26",
+      "replacedBy": [],
+      "note": "Retired with the sea-level extract (81c7cfa8); the Manila example has worked by hand since 0.71.0. It was deferred here as 'retire into nearest', gated on filter-values-from-a-connected-port, and the retirement went the other way: the widget left with its pack rather than into nearest. Moved from deferred on 2026-12-12 (0.228 item 8), when that blocker was withdrawn."
     }
   ],
   "generalisedSoFar": [
@@ -103,15 +109,7 @@
     "butFacilityAuditStillHasLogic": "The tier-to-status mapping is a decision rule written as a TypeScript ternary, outside any ruleset and outside the reasoner, and it is the only place in src/ that maps a tier to a status. So facility_audit is not part of the ruleset merge and it is not innocent either: it is rule-like logic hidden in a presentation widget. Under the practitioner's decision-class hypothesis that mapping is a decision class, which is the first concrete instance that hypothesis has.",
     "fourthRulesetFound": "2026-10-12, while thinking about spatial selection outputs. coverage_check carries six N3 rules as a template literal, concluding fw:coverageDecision over Accept, Review and Excluded. So the corpus is FOUR rulesets, not three, and the one found last is the one nobody was looking for -- it was never a candidate for the merge because coverage_check declares itself 'shared' and is not example-bound. A hidden ruleset is a different failure from an example-bound widget, and the exemption ratchet cannot see it. Recorded as its own blocker: coverage-check-ruleset-undeclared."
   },
-  "deferred": [
-    {
-      "nodeType": "slr_site_assignment",
-      "disposition": "retire into `nearest`",
-      "reason": "Audited 2026-10-13. The operation is already the shared nearest-neighbour search -- assignSites calls nearestOf from src/nearest-neighbour.ts -- and the whole domain residue is one membership filter over the extract's site ids, which is the shape of the candidateFilter knob `nearest` gained on 2026-10-12. Measured against the one worked example, that filter excludes nothing: the extract's eight site ids and the site layer's eight are the identical set. The merge is blocked only because the filter's values must come from a connected port rather than be authored by hand; authoring them would duplicate the extract and go stale against it silently.",
-      "gatedOn": "filter-values-from-a-connected-port",
-      "record": "docs/audits/widget_audit.md"
-    }
-  ],
+  "deferred": [],
   "initialExemptionCeiling": 3,
   "ceilingRule": "exemptionCeiling may be lowered freely and raised only by an entry in `raises`, which states the date, the old and new values and why. Checked: the ceiling must equal initialExemptionCeiling plus every recorded raise, so a ceiling moved quietly fails the build. Added 2026-10-13 after a sweep found the ceiling could be raised by five with nothing noticing -- the list could never grow, but the bound on it could.",
   "raises": []

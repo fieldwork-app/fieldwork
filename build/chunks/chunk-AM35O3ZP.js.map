@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/example-document.ts"],
+  "sourcesContent": ["/** A WORKED EXAMPLE'S PUBLISHED DOCUMENT, AS KEPT FOR RESET (0.228, item 5).\n *\n *  Kept as the bytes whose digest the catalog pins, gzipped or not as published: writing them is one copy of memory, where\n *  the parsed document was millions of objects to copy, 1,077 ms for the DRC street networks example and a second copy of\n *  its 110 MB network on the device. Read back only when Reset example needs it. A device that kept the parsed document\n *  before 0.228 still resets from it. */\nimport {readMaybeGzipped} from './bounded-expand.js';\n\nexport async function readKeptDocument(kept:unknown):Promise<unknown>{\n  if(kept instanceof Uint8Array)return JSON.parse(await readMaybeGzipped(new Blob([kept as BlobPart])));\n  return kept;\n}\n"],
+  "mappings": "wCAQA,eAAsBA,EAAiBC,EAA8B,CACnE,OAAGA,aAAgB,WAAkB,KAAK,MAAM,MAAMC,EAAiB,IAAI,KAAK,CAACD,CAAgB,CAAC,CAAC,CAAC,EAC7FA,CACT",
+  "names": ["readKeptDocument", "kept", "readMaybeGzipped"]
+}

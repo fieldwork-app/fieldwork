@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
   "lab": {
     "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "3ccf026e334871c898b8a4d1a45d6e0ac4b9bee3",
+    "commit": "47e8baee03fd40f08715a1f486b57fc6bd5a670f",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -264,19 +264,19 @@
     },
     {
       "widget": "urn:fieldwork:widget:snap_to_network",
-      "coversRelease": "0.2.0",
+      "coversRelease": "0.4.0",
       "check": "19-snap",
       "result": "content/results/check-19-snap.json",
-      "sha256": "c73201a741dfe0e374e048dc92e12e4fe14e9afa61680868d18d7318572a40f9",
+      "sha256": "07318e381cfecdaa473a2777a726aa92a178862175677c52149d212cf8c17c56",
       "external": [
         "pyproj 3.8.0",
         "PROJ 9.8.1"
       ],
-      "criterion": "the same node chosen for every site, the distance moved within 0.005 m -- half of the centimetre the widget reports it to -- the returned position being the node's and not the site's, the site and distinct-node counts exact, and no site beyond the 150 m limit",
+      "criterion": "the same node chosen for every site, the distance to it within 0.005 m -- half of the centimetre the widget reports it to -- the returned position being the site's own, the site and distinct-node counts exact, and no site beyond the 150 m limit",
       "outcome": "agrees",
-      "measured": "the same node chosen for all 8 sites against 738 nodes, worst distance error 3.7e-03 m against a reported precision of 0.01 m, every returned position being the node's, 0 equidistant ties, smallest margin to the second-nearest node 0.43 m",
-      "ranAt": "2026-11-26T13:41:47.914049+00:00",
-      "note": "A nearest-neighbour search and a distance, both exact. Eight pumps rather than the isochrone example's one, because a search over a single site exercises almost nothing. The criterion is 5 mm rather than 1 mm, and the reason is worth stating: the widget reports snapDistanceM as Number(d.toFixed(2)), so it computes in full precision and publishes centimetres, and 5 mm is half of its last reported digit rather than a statement about its accuracy. The first version of this check asked for 1 mm and failed at 3.7 mm, which was rounding and nothing else. The margin to the second-nearest node is reported because one site's is 0.43 m: no tie, so the answer is unambiguous, but the choice is decided by less than a pavement's width and a different datum would flip it. Agreement says nothing about whether snapping is harmless -- it moves the pumps 2.2 to 20.9 m, up to 5.6% of the five-minute band budget, and both implementations move them identically.",
+      "measured": "the same node chosen for all 8 sites against 738 nodes, worst distance error 3.7e-03 m against a reported precision of 0.01 m, every returned position being the site's own, 0 equidistant ties, smallest margin to the second-nearest node 0.43 m",
+      "ranAt": "2026-12-12T18:03:34.592648+00:00",
+      "note": "A nearest-neighbour search and a distance, both exact. Eight pumps rather than the isochrone example's one, because a search over a single site exercises almost nothing. The criterion is 5 mm rather than 1 mm, and the reason is worth stating: the widget reports snapDistanceM as Number(d.toFixed(2)), so it computes in full precision and publishes centimetres, and 5 mm is half of its last reported digit rather than a statement about its accuracy. The first version of this check asked for 1 mm and failed at 3.7 mm, which was rounding and nothing else. The margin to the second-nearest node is reported because one site's is 0.43 m: no tie, so the answer is unambiguous, but the choice is decided by less than a pavement's width and a different datum would flip it. Since 0.4.0 the site stays where it is and routing starts from the junction: the check now holds that the returned position is the site's own. Agreement says nothing about whether starting from the junction is harmless -- it is 2.2 to 20.9 m from each pump, up to 5.6% of the five-minute band budget, and both implementations choose the same junction.",
       "notebook": "19-snap-vs-pyproj.ipynb"
     },
     {
@@ -716,22 +716,24 @@
       "coversRelease": "0.12.1",
       "check": "42-sea-level-heights",
       "result": "content/results/check-42-sea-level-heights.json",
-      "sha256": "baba54aa2d5baecd004ea7ccc556557bd75157987d7b7d8998803a100c1d3efc",
+      "sha256": "51d9ce3eec234d1ddeb1cdd78704079c7372596385c8fe42a45c94013a8655f4",
       "external": [
         "rasterio 1.5.2 (GDAL 3.12.2)",
         "scipy 1.18.1",
-        "numpy 2.5.3"
+        "numpy 2.5.3",
+        "pyproj 3.8.0 (PROJ 9.8.1)"
       ],
-      "criterion": "EGM2008 and DTU25MSS at each AR6 site within 1e-9 m of SciPy's bilinear value over the nodes; each facility's ground exactly rasterio's cell, its nearest site the haversine minimum; every height within 1e-9 m of the declared arithmetic; every level equal, and the count of Reaches",
+      "criterion": "EGM2008 and DTU25MSS at each AR6 site within 1e-9 m of SciPy's bilinear value over the nodes; each facility's ground exactly rasterio's cell, its nearest site the least geodesic; every height within 1e-9 m of the declared arithmetic; every level equal, and the count of Reaches",
       "outcome": "agrees",
-      "measured": "Manila, the sea-level example's third workflow: EGM2008 and DTU25MSS at the AR6 site (bilinear, at PSMSL's position, 43.0092 and 43.9368 m) within 1e-9 m of SciPy, 7 sites outside the window with no value on either side; 194 facilities, each ground height exactly rasterio's DeltaDTM cell, each nearest site the same, every height within 1e-9 m with the shift the fixture declares, 0.02935 m, and every margin within 1e-6 mm; 16 of 194 Reaches on both sides, none within 1 mm of the line. Agrees in CPython; the browser kernel was not rerun at this release.",
-      "ranAt": "2026-12-10T15:53:27+00:00",
+      "measured": "Manila, the sea-level example's third workflow: EGM2008 and DTU25MSS at the AR6 site (bilinear, at PSMSL's position, 43.0092 and 43.9368 m) within 1e-9 m of SciPy; 75 hospitals from the Department of Health's National Health Facility Registry (lab PR #20; OpenStreetMap's 194 facilities before), each ground height exactly rasterio's DeltaDTM cell, each nearest site the same along the WGS84 geodesic, every height within 1e-9 m with the shift the fixture declares, 0.02935 m; 6 of 75 Reach on both sides, none within 1 mm of the line, the nearest 9 mm. Agrees in CPython; the browser kernel was not rerun at this release.",
+      "ranAt": "2026-12-13T04:45:38+00:00",
       "notEstablished": [
         "That a facility below the projected level will flood: no tide, surge, defence or drainage, and DeltaDTM is least certain at the coast.",
         "That the EGM2008 cut is PROJ's whole grid; its value at the gauge is checked against pyproj in Fieldwork's tests.",
-        "That OpenStreetMap's 194 facilities are all the facilities there are."
+        "That the registry's 75 hospitals are every facility there: clinics and health centres are not in it.",
+        "That the shift from 1993-2012 to 1995-2014 is right: it is taken from the fixture's declared arithmetic, not worked out again from the tide gauge's record."
       ],
-      "note": "The fixture composes Fieldwork's own functions in Node (scripts/export-validation-fixture.mjs, sea-level-heights-manila-001): Find health facilities, Raster input's window, Sample raster, Measure distance, the workflow's rules, Relate and the published ruleset compare-level-to-elevation 1.0.0. The canvas run by hand gives the same 16 (tests/sea-level-from-scratch.browser.mjs). Experiment 198.",
+      "note": "The fixture composes Fieldwork's own functions in Node (scripts/export-validation-fixture.mjs, sea-level-heights-manila-001): the registry’s hospitals as the example holds them, Raster input's window, Sample raster, Measure distance, the workflow's rules, Relate and the published ruleset compare-level-to-elevation 1.0.0. Experiment 198.",
       "notebook": "42-sea-level-heights-vs-rasterio.ipynb"
     },
     {
@@ -1264,6 +1266,35 @@
       "ranAt": "2026-12-11T19:33:57.223751+00:00",
       "note": "Agreement with DuckDB on these queries, not a proof a query is right for its question. Fieldwork declares every column of numbers REAL, so a column divided by a column gives a fraction in both engines; a count over a count still divides as whole numbers in SQLite. Real tables, larger ones, and SQL beyond these twelve queries are not tested. Planted faults each diverge: a value moved by 1e-9, the rows reversed, a column typed wrongly.",
       "notebook": "67-query-tables-vs-duckdb.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:raster_input",
+      "coversRelease": "0.19.0",
+      "check": "68-raster-tiles",
+      "result": "content/results/check-68-raster-tiles.json",
+      "sha256": "012e7d165eef905071919822f864df12dbb61db971cffcd86c8350c25c7d4ced",
+      "computation": {
+        "files": [
+          "src/raster-tiles.ts"
+        ],
+        "sha256": "ca3adfb59edbace30810fa86cf2cc6cedf50c014b03e93bb2e5bfc34e31af103"
+      },
+      "external": [
+        "rasterio 1.5.2 (GDAL 3.12.2)",
+        "shapely 2.2.0",
+        "numpy 2.5.3"
+      ],
+      "criterion": "the same files chosen, in order; the same window, origin and bounds within 1e-9 degrees, width and height; every cell the same value exactly, no value where the other has none",
+      "outcome": "agrees",
+      "measured": "five made-up cases against rasterio's merge (method last): two tiles across an edge with no-data cells (48 cells), four tiles at a corner with one cell of padding (42), two files over the same ground (64), an area reaching past the files (72), and files sharing only an edge with the area, not chosen (28); 254 cells, every one the same, the same files chosen and the same window. Rebuilt after Gemini's review of PR #45 (lab PR #21): the window's edges rounded within 1e-9 of a cell as the check rounds rasterio's, the values unchanged.",
+      "ranAt": "2026-12-13T11:55:54.115571+00:00",
+      "notEstablished": [
+        "That a real file's header is read as rasterio reads it, beyond these made-up GeoTIFFs.",
+        "Tiles on grids offset by part of a cell, or of different cell sizes: Fieldwork refuses them, held by its own tests.",
+        "Anything about a study area that is not a rectangle beyond its bounding box: the window is the box's."
+      ],
+      "note": "The fixture lays the files side by side with Fieldwork's own planTiles and readTiles in Node (scripts/export-validation-fixture.mjs, raster-tiles-001). Choosing the files is checked too: those reaching the widened area, as Raster input chooses them.",
+      "notebook": "68-raster-tiles-vs-rasterio-merge.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

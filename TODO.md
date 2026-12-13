@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-11_
+_Created 2026-10-10 · Updated 2026-12-12_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -800,12 +800,319 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     5. **Example load time split** among network, parse, kernel, runs and drawing; the DRC example's double hash
        (0.7 s) first; the remaining caps pushed to the brink and the limits ledger re-scanned (both). The drawn-line
        (200) and facility-record (20,000) caps are the practitioner's to decide when reached.
+       **The double hash done 2026-12-12:** a save wrote a step's data out as text twice, once for its size and once for
+       its key; now once, 890 ms to 531 ms on the 110.2 MB network
+       ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)). Left: the load-time split, the caps, the
+       ledger re-scan.
+       **The load-time split done 2026-12-12** (`scripts/split-example-time.mjs`, Chromium; [the
+       split](docs/audits/efficiency-and-effectiveness-gains.md#worked-examples-where-the-time-goes-0228-item-5-2026-12-12)):
+       the DRC open was the published document writing the network a second time, the storage line measuring it again,
+       and the workflow checks. The first two fixed, 9.7 s to 7.7 s; Run on a table not yet fetched no longer says "Run
+       failed". Left: the checks on import (2.3 s on DRC).
+       **The caps pushed and the ledger re-scanned 2026-12-12** ([the limits
+       audit](docs/audits/limits-outside-the-ledger.md)): the buffer's 50 km protects nothing measured (8,000 km in 22 ms);
+       a Map ran 384 polygon layers; each numbered port held its number twice (fixed, and the second ground sheet listed);
+       nine limits written inline found, the workflow's 50 steps among them; earth-10 found. Each number is the
+       practitioner's to set.
+       **Decided and done 2026-12-12** (the practitioner, on the recommendations: *"Agree with 1, 2, 3, 4. Yes to 5
+       profile it. Agree with 6, 7."*): earth-10 fixed, a long shape buffered in pieces of 200 km (Cape Town to Cairo
+       −5.3% to within 0.01%) and the buffer's ceiling lifted with it; the workflow's 50 steps and 100 connections and a
+       point record's 50 attributes lifted; facility records read whole; drawn lines to their measured 10,000; the
+       reasoner's 45 s timeout removed, with Stop the reasoner on the run's panel. The polygon-layer profile found each
+       layer measured on every area of every layer: 5,440 to 619 ms at 192 layers, and a small layer is now named.
+       Left for the practitioner: `MAX_POLYGON_LAYERS` (6). Each change's test failed first; gate not yet run.
     6. **Polygon layer reads an OpenStreetMap extract in slices; Relate's And also bring takes wide columns of
        numbers** (table-4, both).
+       **Done 2026-12-12.** The extract is read a block at a time where it sits and hashed in slices: Greater London's
+       130 MB at peak 218 to 231 MB against 457 to 461, 6% slower, the same 136 areas
+       ([the gains audit](docs/audits/efficiency-and-effectiveness-gains.md)). And also bring offers a wide file's other
+       columns, and the run brings each as a number in the table's unit; its SQL matches. Each test failed first.
+    6a. **The canvas reads left to right, input to processing to output** (the practitioner, 2026-12-12: *"The canvas
+       reading should generally go left to right from input to process then outputs"*). **Done the same day:** Tidy, and
+       the layout of a piled workflow on opening, put each output in the last column of its group of steps; tidied, the
+       worked examples' 248 outputs left of a processing step went 54 to 0, and crossings rose 360 to 473
+       ([canvas hygiene](docs/audits/canvas-hygiene.md)). Authored layouts are untouched: 55 of 137 workflows have a
+       connection running right to left. **Crossing reduction done the same day** (*"Yes to crossing reduction"*), in
+       `src/layout.ts` with no library: barycentre sweeps and neighbour swaps, 473 crossings to 249; 2.9 s to tidy 200
+       steps.
+    6b. **Canvas hygiene** (the practitioner, the same day: *"begin to practice canvas hygiene. Ask - when is a canvas
+       cognitively overwhelming?"*): the research and a first measurement in [the audit](docs/audits/canvas-hygiene.md).
+       The evidence gives no number of steps past which a canvas overwhelms, only that crossings, connections per step
+       and path straightness matter. **Proposed:** the audit's checks computed for every worked example and reported,
+       never refusing; the practitioner's observation of one canvas as the evidence the studies cannot give.
     7. **WCAG:** the automated scan over every dialog and widget added in 0.214 to 0.226, and on WebKit in CI (both);
        reflow at 320 px and 200% zoom, and focus order in dialogs, by test; the palette and Inspector at narrow widths;
        fine print and unrounded cells in figures. VoiceOver and the conformance report stay with a person. The
        Section 508 audit re-run at the end.
+       **Done 2026-12-12** (Chromium): reflow at 320 px and 200% zoom, the palette and Inspector at 320 px, and focus in
+       four dialogs, by test (tests/reflow-and-focus.browser.mjs); it found the footer clipped at 320 px, hiding Lab
+       evaluation, which now wraps. Fine print: a draft's figures were drawn wider than its column and shrunk, map text
+       read at 10.2 px and a tall chart's at 7.9 px; drawn at the column's width now, every text 14 px or more on screen
+       (tests/write-up-figures-are-not-fine-print.browser.mjs). Printed, a tall chart is still held to one page. Two map
+       labels still run off the figure's right edge (the audit's clipped labels). **Unrounded cells are not changed:**
+       a value keeps its digits unless decimal places are chosen in the Table's Presentation (PR 10's review,
+       2026-11-27), so 1.031415926535898 still prints where none were chosen, and a p of 0 prints as 0. **For the
+       practitioner:** whether a draft should round where nothing was chosen, and how a p below the arithmetic's reach
+       is written (MMWR writes p<0.001).
+       The scan of the widgets added in 0.214 to 0.226 (tests/a11y-scan-recent-widgets.browser.mjs), each run in the
+       example that uses it, found three violations, fixed: a wide table in Shape a table as a network's dialog not
+       reached by keyboard, Network's picture as unnamed images (Network 0.2.2), and the data-quality dialog's problems at
+       3.8:1. **Not done as written:** it runs on Chromium only, as the examples' Inspector scans have since 2026-11-16
+       (WebKit's CI run reached its time limit); WebKit still scans every view. The sea-level example's run stops at the
+       tide-gauge files the learner chooses, so its two widgets were scanned before those are chosen. Section 508 audit
+       re-run: docs/audits/section-508-audit.md, 2026-12-12.
+    8. **Cleanup from the audit of audits and the TODO sweep** (the practitioner, 2026-12-12: *"We also have to do a few
+       items from the audit of audits and TODO cleanup for each batch so we get them done."*), from now on in every
+       batch. For 0.228: the two standing blockers re-derived (`filter-values-from-a-connected-port`,
+       `ruleset-pin-has-no-digest`, last revisited 2026-10-29); the stale wording the sweep found in TODO lines 823–2095
+       corrected, each with a dated note ([the sweep](docs/audits/todo-sweep-2026-12-11.md)); Snap to network's
+       retirement step 3.
+       **Snap to network's step 3 done 2026-12-12:** the point stays where the site is (0.4.0) and Reachable junctions
+       takes the site from it; lab check 19 follows ([lab PR #18](https://github.com/digital-twin-ph/validation-lab/pull/18),
+       the pin after it merges). Step 4, the retirement flag, is unblocked and the practitioner's. **Found on the way:**
+       `npm run usage:widgets`, the D10 instrument, crashed on a module removed with Old Naledi (fixed); it still lists
+       retired widgets among the 29 never used, and four of its sources no longer load.
+    9. **Raster input reads tiles, chosen on a map** (the practitioner, 2026-12-12, on DeltaDTM's 2,594 files for Asia:
+       *"Hard to choose which to use without a preview"*; then *"Yes add that to raster for this batch"*). **Done
+       2026-12-12** (Raster input 0.19.0, Chromium): several files or a folder; each placed by its header; those reaching
+       the study area chosen; the files around drawn from their smallest overview; the chosen laid side by side at their
+       own cells, each file's digest kept. Not built: tiles streamed past 166.4 million cells, read again from the files
+       on another computer, or joined where cells differ in size. Lab check 68, the join against rasterio's merge, agrees
+       in five made-up cases, 254 cells after Gemini's review ([lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19),
+       rebuilt on Gemini's review of PR #45 in [#21](https://github.com/digital-twin-ph/validation-lab/pull/21)); both merged
+       2026-12-13, the parity entry written and the lab pinned at 47e8bae. **Then** (the practitioner: *"For preview the tiles should carry the
+       filename label for mapping name to tile if there are multiple tiles. If the preview needs to be a side panel we
+       can make the config dialog full screen instead."*): each file's box carries its name, or the part not every name
+       shares, or its place in the list; the dialog takes the whole window for tiles.
+    10. **Worked examples' steps named for their role** (the practitioner, 2026-12-12: *"The widget labels for worked
+       examples should somehow indicate what the type of inputs are or what the widget role is so if the user decides
+       to revise the inputs the workflow will likely be correct."*). Sea level done in this batch: 59 steps named in its
+       manual (rasters, readings, tables, row selections, relates). Counted the same day across the examples' project
+       files, steps on a default label: Brazil dengue 39, Sierra Leone 20, rulesets 16, Nigeria 13, NYC ozone 12, a few
+       others under 7. Measure distance has no label field in its Inspector, so its steps cannot be named yet. The other
+       examples are not yet done. Then (the practitioner: *"The reason why we have worked examples is to show users how to make their lives
+       easier through widget configuration. If we do not teach them to use the widget features that makes the
+       workflows more understandable and supposedly reproducible when shared, then we will not be realizing the full
+       potential of workflow based problem solving in epidemiology and GIS."*).
+    11. **Apply ruleset: what the rules do, and As SQL** (the practitioner, 2026-12-12: *"If the input is a table should
+       it show the SQL too?"*, then yes in 0.228; *"Rulesets should allow for descriptions (text field) of what it does
+       to amplify understanding of what the ruleset widget does, ruleset widgets being one of the most flexible in terms
+       of what they can do."*; *"In fact, the SQL expression of the ruleset is one way to validate it's internal
+       processing of the table that comes into its input port, in addition to the N3 receipts, so 2 ways that need to
+       agree."*; *"Both the SQL statement and N3 evidence themselves imply semantic intent, translating what the user
+       intends as output, and should get that output (a measure of correctness)."*). **Done 2026-12-12** (Apply ruleset
+       0.23.0, Chromium): a description in the rules dialog, shown in the Inspector; As SQL where the records are a
+       table, held to the step's own rows by tests/apply-ruleset-sql.test.mjs. Agreement of the two says they match, not
+       that either gives what was intended; the intended output, stated before the run, is the measure the practitioner
+       names, and is not yet checked anywhere. **Recorded the same day, not yet ordered** (the practitioner: *"Table
+       and table data manipulations in fact should demonstrate the expressiveness of the SQLite version of SQL
+       commands including the renaming/aliases of column names, recasting of column types, etc."*).
+    12. **Found 2026-12-12, not yet fixed: a step's name typed straight after Raster input's Apply can be lost.** In the
+       sea-level replay, three of nine Raster inputs named right after Apply came back with the default name (two of
+       the three geoid windows read by URL, and Surigao's ground). Not yet established why; the likely cause is the
+       save drawing the Inspector again over a name typed but not yet applied. The example now names each raster
+       before configuring it. A failing test first.
+    13. **The sea-level example's first contact** (the practitioner, 2026-12-12: *"The sea level rise worked example
+       worked seamlessly before, no stopped workflows. Something must have broken and regressed."*; *"We can fetch
+       the PSMSL rows instead of distributing a copy like what we do with other worked examples. I am more clueless
+       what to make of the sea level workflow widgets compared to the last time I opened it."*; *"No need to rewrite
+       GitHub history."*; *"A prototype like fieldwork needs to be convincing enough to get the buy in of people who
+       will use it. That first contact with the application needs to be very convincing and then repeatable."*).
+       **Found:** the re-export at eafb0b7 kept PSMSL's 556 rows (stripped by hand on 2026-12-11, not written down);
+       43ccba2 strips them by script. PSMSL's server sends no CORS header, so a page cannot fetch its files directly.
+       In a fresh browser, 0.227 with the example at 7fe8508 also says *"6 raster windows it uses are not on this
+       device yet"*: the rasters are in the repository's `data/` but not carried as windows (experiment 209). The
+       0.228 names are written in the table's column names (*"msl_1994 beside each gauge"*, *"Rows where year is
+       1993"*), not in what each step does for the question. Not the card: the practitioner, 2026-12-12, *"I can tell
+       which widget a step is even if the default label is changed because when I click on a node in a workflow the
+       palette highlight moves to its widget source."* Run in a fresh browser, 2026-12-12, both 0.227 (example at
+       7fe8508) and 0.228 (43ccba2) complete only the first of six workflows: the projections wait for Fetch the
+       table, and the rasters (0.227) or PSMSL's rows (0.228) are not on the device. On PSMSL: *"we should have a
+       walkthrough manual that tells the user how to complete a workflow step with details."* **Built:** a stop at a
+       step the example's manual sets up offers *Walk me through it*, the manual's steps for that step beside a live
+       canvas, each PSMSL file linked (tests/a-stopped-step-is-walked-through.browser.mjs, failed first). Then: *"A worked example
+       where the user cannot move at all in most workflows results in immediate frustration (what kind of worked example
+       is this, can't even make it work?). Lets keep a copy in of PSMSL in the repo for fetching and cite."* **Built:**
+       PSMSL's eight annual files kept in the example (d8bb53d, cited) and fetched; the six windows carried (6dad3c8);
+       *Fetch and run* on a table waiting to be fetched; all six workflows run in a fresh browser
+       (tests/sea-level-runs-on-a-new-device.browser.mjs, failed first). Then: *"It's worth keeping a copy but
+       also helping the user download files because that's really the hard work in problem solving in mapping is
+       knowing how to get your inputs to your workflow."*; *"when workflow stops at a node the canvas should zoom to the
+       node at least 100% and center it so the user knows which widget is affected and reads the toast with it in
+       view."*; *"Sea level rise is important to understand but our worked example is somewhat very technical with
+       little narrative or explanatory text, expected in authored notes or story map. You can provide draft authored
+       notes so we know what the whole looks like with flesh and bones, then I have something to react to and reflect
+       on. In story maps, this is the reason why "story" is what described map. But in our version, there's not much
+       story to show. Take EGM2008, there is a paper we can write about as authored note to describe it in plain
+       language."* **Built:** a manual's `source` step (Get it yourself), 15 in the sea-level manual (fc5e0a4); the
+       stopped step centred at 100% or more (tests/a-stopped-step-is-brought-into-view.browser.mjs, failed first).
+       **Open:** the step names in plain words; the same fresh-browser check for every worked example; the drafted
+       plain-language notes, for the practitioner to react to.
+       **Done 2026-12-12:** the step names in plain words (item 15). The fresh-browser check for every worked example
+       (`scripts/examples-on-a-new-device.mjs`, Chromium): each catalogue example opened in a clean browser and every
+       workflow run, *Fetch and run* clicked where a table waits: 137 of 138 workflows ran; South London's *"Where does
+       Snow's Map 2 fall on today's map?"* stops at Not ready, its georeferencing being the learner's exercise. **Open:**
+       the practitioner's reaction to the drafted notes.
+    14. **The DRC story map, complete and realistic** (the practitioner, 2026-12-12, on Explore: *"The Explore part
+       became a build playback when it was not supposed to be. It shows the playback within the workflow. I mentioned
+       earlier what the intent of the Explore part of the story map is and it should be done within story map as part
+       of the flow of the story map, not outside of it. I gave examples of getting pictures of the ferry port,
+       airport, screenshots, street network, etc. to augment that explore part of the story map, but nothing showed
+       up."*; *"OK to search Wikimedia Commons."*; *"For the Story Map, we have to create a realistic story map that
+       helps users create their own. We should also make the worked example story map look more complete than
+       incomplete. It gives an impression of lack of polish, more so as a worked example."*). **Found:** the Explore
+       notes drafted on 2026-12-12 were never put into the example. Wikimedia Commons, searched 2026-12-12 (nothing
+       downloaded): Arua's airstrip (CC BY-SA 4.0, Sandra Aceng, 2020) and Entebbe's terminal (CC BY 3.0, 2009) exist;
+       nothing of the Ntoroko landing or Nakasero Hospital; Kasenyi only as a naval base (CC BY-SA 2.0, MONUSCO,
+       2017); boats landing at Panyimur on Lake Albert (CC BY-SA 4.0, Jim Joel, 2018). Asked to download them:
+       *"Yes, download all three"*.
+       **Built 2026-12-12** (example at 984cf83; [253](docs/experiments/253-a-story-maps-parts-and-chapters.md)): Explore
+       is no longer a playback: each note is a stop of its own after the chapters, the map flying to the view kept for
+       it (**Use this view**). The DRC story map has a title, subtitle, introduction, conclusion, how the distances were
+       made, and sources and credits, and five Explore stops: the workflow on the canvas, Arua's airstrip, Entebbe's
+       terminal, the Panyimur landing, and the roads' step in the Inspector. All are drafted for the author's review.
+       Two of its nine workflows had steps partly on one another and were laid out with Tidy.
+       **Open:** the practitioner's reading of the story as a newcomer would meet it.
+    15. **Sea level: a city to a workflow, and the registry's hospitals** (the practitioner, 2026-12-12: *"We should also
+       probably separate Manila and Surigao in that large workflow as two workflows. Too many widgets can be cognitive
+       overload."*; *"The health facilities for Manila and Surigao should be from the national facility registry and we
+       have the source to download that from already, focusing on hospitals only."*; *"Remember that fieldwork has a lot
+       of good structure (bones and connective tissue) already but what we need is the meat (data, process and content)
+       to make examples come alive."*; *"Polish at this point in its evolution is paramount and it is the entry point
+       for value to be multiplied by its future users."*; *"I paused here to honor the developmental evaluation nature
+       of this project - looking above, below, forward, backward, sideways so can situate ourselves within its
+       evolving framework."*). **Found:** the fifth workflow holds 42 widgets and 24 notes, the next largest 20; split
+       by city as it stands, each half keeps about 26, because the shift, the gauges' geoid and sea surface and the
+       projections are shared. Workflows 1 and 3 take 194 OpenStreetMap hospitals (17) and clinics (177); only the
+       fifth reads the registry file, `data/non-commercial/hospitals-doh-registry.csv`, 83 hospitals near the eight
+       gauges from PhilFacilities' copy of the DOH National Health Facility Registry (downloaded 2026-12-09): 27 fall in
+       Manila's box, 4 in Surigao's. Whether the file holds every registry hospital in each box is not established: it
+       was cut near the gauges, not to the boxes. Find health facilities offers no Philippine register. Then, asked
+       whether to download again and go ahead: *"Yes. I am wondering why we are discussing what was supposed to be
+       decided a long time ago again."* (the registry had been the source since 2026-12-10). **Built** (example at
+       0c0005e): `scripts/registry_hospitals.py` reads PhilFacilities' API for each box and keeps the hospitals linked to
+       a registry record, 75 of 199 in Manila's, 4 of 9 in Surigao's; workflows 1 to 3 and each city's read them, with a
+       *Get it yourself* step; Manila and Surigao a workflow each, 22 steps, 8 crossings, where the one had 42 and 89;
+       the shift entered as the fourth workflow's number. Every step named for what it does. The notes' figures follow:
+       6 of 75 below the 2100 level, 5 without the 29 mm shift, which now changes the count. **Open:** a Philippine
+       register in Find health facilities, once the positions' licence and the API's browser access are known.
+       **Found by the gate, 2026-12-12:** lab check 42's fixture builder still looked for Find health facilities on the
+       HOT export, and threw; it now reads the registry's hospitals, telling the two Point layers apart by what each is
+       wired to. Check 42 agrees on the new fixture, 6 of 75 Reach on both sides
+       ([lab PR #20](https://github.com/digital-twin-ph/validation-lab/pull/20)), merged 2026-12-13; the parity entry updated
+       and the lab pinned at 47e8bae.
+  - **0.229, agreed 2026-12-12.**
+    1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
+       we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to
+       cross Lake Albert based on local knowledge)"*, then *"We can research the flight and boat. Let's put it in
+       0.229"*). **Road legs, from the network:** the street engine (Graphways bf2184f) already gives each driving
+       segment a speed by road class (trunk 90, primary 65, secondary 55, tertiary and unclassified 45, residential 30
+       km/h, and so on) and a drive time, and Fieldwork keeps only its length; keep the class and the time, and Measure
+       distance adds the times along the route it measures. **Decided 2026-12-13** (the practitioner: *"road leg uses the time of the same route the kilometres come from
+       (proposed) -- yes"*): the time of the route the kilometres come from (the fastest route later, as its own
+       choice). **Speeds, decided the same day** (*"Yes to editable speed as option but we put default first, max
+       speed if available and indicate so if used in default."*): the default comes first, Graphways' speed for the
+       road class, with a segment's `maxspeed` used where it is tagged and the result saying when it was; editing the
+       speeds in Configure… is an option beside the default; the speeds used are named in the receipt. A saved network has no classes, so each is read
+       again from its extract, the example's among them (re-pinned). **Flight and boat, from stated assumptions:**
+       Measure distance in a straight line takes a speed or a time for the leg and where it comes from; Arua to Entebbe
+       by charter and Port de Kasenyi to Ntoroko by boat researched first (open sources, recorded with the figure each
+       states). **Researched 2026-12-12** (web pages, and one PDF downloaded with the practitioner's approval): *Arua to
+       Entebbe*, Eagle Air's scheduled LET 410 flight is 1 h 20 min gate to gate (10:30 to 11:50,
+       [FlightConnections](https://www.flightconnections.com/flights-from-rua-to-ebb)); for the L 410 NG the maker's
+       leaflet gives *"Max. Cruise Speed 417 km/hr"*, a maximum and not an average, and lists air-ambulance and
+       patient-isolation-unit fittings ([maker](https://www.let.cz/en/l410ng)); 344 km/h for a Cessna Caravan
+       ([maker](https://cessna.txtav.com/en/turboprop/caravan)); suggested 70 to 95 min, 80 central; which aircraft the
+       charter used is not known. *Port de Kasenyi to Ntoroko*, one sentence specific to the route: Congolese wooden
+       cargo boats *"take 3 hours to cross lake Albert"*
+       ([The Cooperator, 2022](https://thecooperator.news/a-3-2m-ntoroko-lakeport-constructed-to-boost-trade-between-uganda-and-drc/));
+       refugee boats to Sebagoro *"up to ten hours"* ([UN News, 2018](https://news.un.org/en/story/2018/02/1002592)), an
+       upper bound for overcrowded boats on a longer route; no source gives a boat speed for the lake. Suggested 2.5 to 5
+       h on the water, 3 central; thin, and waiting and screening at either landing not included. Two quotes seen only
+       as search snippets (UNHCR, the Lutheran World Federation) are not relied on. IOM's Ntoroko border-monitoring
+       dashboard for October 2019 refused the download (HTTP 403) and has not been read. **The story:** each journey's time; the Explore note on what the sources cannot tell becomes what was
+       assumed. Each piece with a test seen failing first.
+    2. **Done in 0.228 (01ecf3c1, 2026-12-12): the DRC story map's Explore notes**, five Explore stops with pictures
+       in the example pinned at 984cf83; the journey times wait for item 1. (Drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
+       question broken into its parts, each with a screenshot of the steps that answer it; into the example once
+       reviewed, after item 1 so the times are in them.
+    3. **The projection contract, made general** (the practitioner, 2026-12-12, on Apply ruleset's *Published
+       projection extract* in the sea-level example: *"I am wondering if this ruleset is hard coded for sea level
+       rise"*; asked whether to retitle it or make it general, chose general; then *"We already revised this ruleset
+       twice to make it generic and it still ends up hard coded. This could mean our abstraction of the example
+       scenario workflow step to a ruleset was not complete. The citation conditon itself could have been just
+       associated evidence. There could be a field, special note, that informs the user of the citation
+       conditions."*). Recorded as said; to be written up before it is built. **Found 2026-12-12:** experiment 115
+       showed none of the old widget's five operations is about sea level, and moved the AR6 particulars into the
+       ruleset as data; but every piece of that data is still AR6's (six key columns, two family values, version
+       20210809, baseline 1995–2014, three citations), and the only rules left classify a row as readable when
+       `value_mm` is recorded. What the ruleset holds reads as a description of the table and its source rather
+       than rules: key columns, units and allowed values are what Tabular data's column metadata states; version,
+       baseline and the citations are source metadata; the citation obligation is the kind of note
+       `input-provenance.ts` already carries for a licence's attribution. Its refusals also stand against *diagnose,
+       never refuse data*. Proposed, not decided: the contract's checks become checks of a table's stated
+       description, flagged in the data quality tab; the citations a note on the source that travels with it; and
+       the example's Apply ruleset step then reviewed for whether it is still needed.
+    4. **Rulesets curated and read from a repository** (the practitioner, 2026-12-12: *"We also planned before for
+       rulesets to be reusable but never really made this concrete, except for a few hard coded rulesets that show up
+       as drop downs. We should have the ability to curate them and read them off a repo but somehow we never really
+       designed this part well."*). Recorded as said; to be designed, as an experiment, before anything is built.
+       **What exists, 2026-12-12:** experiment 65 made a ruleset a versioned artifact with an identity
+       (`urn:fieldwork:ruleset:…`, a version, a digest in the ledger), pinned by id and version on every step and
+       receipt; three are bundled into the build (`rulesets/`: compare-level-to-elevation, extract-contract,
+       seven-one-seven) and are the only ones the dropdown offers; rules written on a step download and upload as JSON
+       in the rule editor, but nothing publishes one for others or reads one from outside the build. Item 3 bears on
+       it: what a curated ruleset should hold is the question item 3 found unanswered. Since 0.228 a ruleset carries
+       a description in its author's words.
+    5. **The Validation Lab moved to fieldwork-app** (the practitioner, 2026-12-13: *"We are supposed to move
+       validation lab also to fieldwork-app organization to remove Claude in contributors like we did for the
+       fieldwork repo from digital-twin-ph. We can do this for next batch. Then archive the old one when done."*).
+       Done the way Fieldwork moved on 2026-11-27: a new `fieldwork-app/validation-lab` started by pushing main only
+       (no mirror, no transfer), so no pull-request refs come along; main protected (a PR required) and Gemini's
+       review installed there; Pages from Actions; then `digital-twin-ph/validation-lab` given a README notice and
+       archived, and never pushed to again. **Found 2026-12-13:** no commit on the lab's main or on any of its 21
+       pull-request heads carries a Claude co-author trailer, and the contributors API lists the practitioner alone;
+       the repository page's sidebar was not looked at. **Before it:** the lab's Pages deploy hangs at *Execute every
+       notebook in the browser kernel* until the 6-hour limit (every run since 2026-12-10), so the new site would not
+       publish either; that is fixed first. **What breaks:** GitHub redirects a repository but not Pages, so every
+       `digital-twin-ph.github.io/validation-lab` link is changed: in Fieldwork 23 files outside the build (the manual
+       pages 6, `widgets/parity.json`, `index.html`, the footer-links test among them), the lab's own files, the
+       ontology's 2, and the address check's list. `verify.yml` checks the lab out from
+       `digital-twin-ph/validation-lab` (line 112), and the verify workflow stays untouched without the practitioner's
+       word: that one line changed to `fieldwork-app/validation-lab` with the move (the practitioner, 2026-12-13:
+       *"Yes to change"*). Creating `fieldwork-app/validation-lab` and pushing to it approved the same day (*"You can create
+       the new lab repo too in fieldwork-app"*).
+    6. **Case two's route: travel risks, for context** (the practitioner, 2026-12-13: *"For 0.229 we should also
+       research case 2 route in DRC story map for potential travel risks and add a point or 2 if there are any
+       interesting to mention, to add context."*). Case two's route in the example: by boat from Port de Kasenyi
+       (supposed) across Lake Albert to Ntoroko Landing Site, then by bus from Ntoroko to Nakasero Hospital in Kampala.
+       Researched from open sources, each point with the source that states it and its date; a point or two added to
+       the story only where one is worth mentioning, and none if nothing is. Drafts for the practitioner to review
+       before they go into the example (re-pinned). Any download asked about first.
+    7. **The FHIR spike's local servers** (moved here from the FHIR section, 2026-12-13). Two HAPI FHIR servers in
+       Docker on this Mac, one patient (8090), one non-patient (8091), CORS on, the compose file, Synthea settings and
+       conversion script in a sibling repository: Synthea's synthetic patients generated locally; health facilities as
+       Location and Organization (IHE mCSD) converted from the facility records Fieldwork already reads, with IHE's CC0
+       example bundle for the shape; a small terminology set second; the field-collection Questionnaire and its value
+       sets. Chosen from the research of 2026-12-12: facility and organisation directories are the most deployed
+       non-patient FHIR use in Africa and Asia (Indonesia's SATUSEHAT the one at national scale); aggregate case counts
+       were found on FHIR nowhere, so MeasureReport is dropped. Downloads each approved before fetching, size stated:
+       the `hapiproject/hapi` image and Synthea's jar (Apache-2.0). Measures: CORS, paging, time for 10,000 records,
+       both kinds encrypted alike.
+    8. **Cleanup from the audit of audits and the TODO sweep** (0.228 item 8's rule; the practitioner, 2026-12-13, on
+       three proposed: *"Yes. We should prioritize foundation items and also those that impact efficiency and
+       effectiveness."*). Foundations first: speed, fewer calls, less memory, right results.
+       - **`ruleset-pin-has-no-digest` lifted with item 4:** a ruleset read from a repository is checked by its
+         digest, as a worked example is by sha256, and the step and its receipt record that digest.
+       - **The direct-evaluation receipt's rules** ([audit of audits](docs/audits/audit_of_audits-2026-12-11.md),
+         High): the finding says `src/run-ruleset.ts:114` passes `rules = ''`; the code now passes
+         `writtenRules(authored,bound)`. A test that the rules are in the receipt, then a dated correction in the audit.
+       - **The TODO sweep:** the FHIR local servers moved into this list as item 7 (done 2026-12-13); item 2 found
+         done in 0.228 (done 2026-12-13).
+       - **Proposed, for right results, not yet agreed:** the lab's `hardening-1` and `hardening-2` (check 58 turns an
+         `epiR` exception into `None`, so a failure can read as agreement; its notebook claims three-way agreement on
+         MERS) and `hardening-4` (check 27 reads its counts from Fieldwork's output, not the input tables; checks 27
+         and 30 compare against a literal 1.96) ([lab-checks-hardening.md](docs/audits/lab-checks-hardening.md)).
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -920,7 +1227,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   stands in `PHL`, and six examples were rebuilt; both literature examples decide and class a few works, one type a
   work in the journals example and any number in DR Congo Ebola. **Open:** the drafted decisions and classes, for the
   practitioner's review.
-- **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
+- **Later: the sibling repositories under fieldwork-app** (the Validation Lab is 0.229 item 5, 2026-12-13) (the practitioner, 2026-12-01: *"Leave siblings for now, we
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
   redirects repositories but not Pages: in the code, the docs, the examples, the Lab's pins and the address check's list.
@@ -951,11 +1258,60 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   measure CORS, paging and the time for 10,000 records from a page; whether the public HAPI test server answers a page,
   read only. Synthetic patients only in tests and examples. **Open:** which resource first (Observation or Condition
   proposed, the case-count shape the epidemiology widgets read). Not scheduled.
+  **Always encrypted** (the practitioner, 2026-12-12): records, responses and everything made from them, on the device
+  and in every file that leaves it, keyed by the unlocked identity file; none unlocked, none fetched or kept; no plain
+  copy, synthetic records included ([the encryption audit](docs/audits/export-encryption-audit.md)).
+  **For an epidemiologist first**: the spike is judged by whether a line list, case counts by place and time, and the
+  facilities serving a place come out usable for Fieldwork's epidemiology widgets. **Later, maybe, social determinants
+  of health at the community level**: so nothing in the reading, the forms or the flattening assumes clinical records
+  only; a household or community survey collected on a guide's Questionnaire and joined to areas and census tables is
+  the shape to leave room for. Not designed now.
+  Social determinants include **community asset mapping** (the practitioner, 2026-12-12: *"SDOH can also cover community
+  asset mapping."*): the places a community has and what each offers, as Location, Organization and HealthcareService,
+  the facility directory's shape; pushpins for what no dataset holds. Whether Open Referral's HSDS, the community-resource
+  directory standard, has a FHIR mapping in use outside the US: to check, not assumed.
+- **Collect data in the field from a FHIR implementation guide on GitHub** (the practitioner, 2026-12-12: *"Can a curated
+  FHIR implementation guide be hosted on GitHub and fieldwork just reads off it so field workers can use fieldwork to
+  collect data in the field?"*, then *"Yes"* to recording it). The guide's IG Publisher output and its package
+  (Questionnaires, value sets, code systems as JSON) in a sibling repository, read at a pinned commit and checked by
+  sha256 as the worked examples are, so a form never changes under a field worker. Fieldwork reads a `Questionnaire`,
+  draws it with an open renderer (NLM's LHC-Forms or CSIRO's Smart Forms, licences and fit to check) rather than one of
+  our own, keeps each filled form as a `QuestionnaireResponse` in IndexedDB, and sends them when connected (the encrypted
+  export, or a FHIR server); offline as a planned flow, fetched and kept while connected. Responses flattened to a table
+  by the same SQL on FHIR view as **Read data from a FHIR server** above. Each record's `text` narrative, and a response
+  drawn read-only against its Questionnaire, as the record viewer. **Weigh first:** ODK and KoboToolbox are what field
+  teams use now; FHIR has no geopoint question (an extension, or Fieldwork's own point); a phone-sized screen makes 0.228
+  item 7's narrow widths essential; personal health data on the device wants encryption at rest; Point data's form fields
+  (`attribute-schema.ts`) may be what a Questionnaire drives, before any new widget. **Spike first**, with the FHIR-server
+  spike: one Questionnaire (a case report with a place) in a small guide, read pinned, filled offline at a phone's width,
+  exported; load time, size on the device, and each renderer's cost measured. Synthetic records only. Not scheduled.
+  **Always encrypted** (the practitioner, 2026-12-12): records, responses and everything made from them, on the device
+  and in every file that leaves it, keyed by the unlocked identity file; none unlocked, none fetched or kept; no plain
+  copy, synthetic records included ([the encryption audit](docs/audits/export-encryption-audit.md)).
+  - **0.229: the FHIR spike's local servers:** moved into the 0.229 list as item 7 (2026-12-13).
+- **Open Health Assets** (the practitioner, 2026-12-12: *"So if OSM has open streets, we can create Open Health Assets"*;
+  *"Asset mapping is not person level though there may be future use cases where location data may need geoprivacy."*).
+  An open map of the places that shape a community's health (facilities, schools, water points, markets, transport,
+  groups), as open data and not through FHIR, so the rule that FHIR data is always encrypted does not close it. Open by
+  default, being about places and not people; where a later use would let a place identify people, Fieldwork's
+  geoprivacy step is the tool. Built on OpenStreetMap rather than beside it: what OSM holds read and shown, what
+  practitioners know locally added as pushpins and contributed back where OSM's rules allow; ODbL is share-alike, so
+  non-commercial data stays apart. **Not a global resource first** (the practitioner, the same day: *"The goal of open
+  health assets is not to populate a global resource although in the end fieldwork may contribute to a global one.
+  Health asset mapping is often under implemented- need to research more - so this is where I believe fieldwork can
+  contribute."*): the aim is a study area's own asset map, made where asset mapping is not being done; contributing to
+  OSM or a global directory is a later consequence, not the goal. **First, research:** where and why health asset
+  mapping is under-implemented (open evidence only), and what Healthsites.io (its licence to check) and OSM already
+  cover in a study area against what is known locally. Not scheduled.
 - **0.210, agreed 2026-11-29:** the ontology audit's fixes (moved from 0.209 on 2026-11-30); Appraise works built ([232](docs/experiments/232-terms-looked-up-and-appraised.md); **built 2026-11-30**, with Table of appraised works for its marts; notes, the DOI check, full text in Fieldwork and the PRISMA figure not yet), its predefined tables the marts of the works (the practitioner, 2026-11-30: *"Appraise works for marts"*): works, one row per author, per country of a work, journal by year, decisions with reasons, notes; an NLP pipeline and parameters from literature recorded in 232 as a direction, not scheduled;
   **Edit records**, out of Data quality (the practitioner: *"For edit records move edit out of data quality"*), with
   records added and removed and the table downloaded as CSV ([214](docs/experiments/214-editing-a-table-inline.md));
   the Botswana walkthrough, its `geoBoundaries-BWA-ADM2.geojson` download approved the same day (*"OK for download of
   BWA geoboundaries"*), its size stated when fetched.
+  *(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): full text and notes came in Appraise
+  works 0.2.0 (2026-12-02) and 0.4.0 (kept passages and notes on the Notes board), the PRISMA 2020 flow in Table of
+  appraised works 0.4.0 and Appraise works 0.7.0 (2026-12-10). A DOI is looked up at Crossref when a work is added by
+  hand (src/literature-config.ts:191); whether that is "the DOI check" meant here is not confirmed.)*
 - **Next batch, agreed 2026-11-27, in order:** (1) ~~an edit applied during a run~~, done in 0.204.7: Apply waits for the
   run and then applies; (2) ~~the write-up's and the export's tables to the table standard~~, done in 0.205.0; (3) ~~the
   cooperative game's data model drafted in [233](docs/experiments/233-a-cooperative-turn-based-training-mission.md) as a
@@ -1361,6 +1717,9 @@ The three sea-level widgets have three different dispositions and must not be sw
 nearest-neighbour-with-distance; `slr_extract_import` is a declaration, as above;
 `slr_threshold_comparison` this file has judged *"genuinely domain-bound"*, which under the new
 direction is a question rather than a settled exemption.
+*(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): no live widget is classified `domain`
+now (`domainCount` 0 in widgets/classification.json); `alert` and all three sea-level widgets are retired, and
+scripts/validate-standardization.mjs fails the build on an example-specific widget that is neither retired nor listed.)*
 
 **The sea-level knowledge is kept, and it already has a home.** The practitioner, asked whether
 retiring the pack meant losing it: *"we already address that in the Manila example."* It does —
@@ -1387,6 +1746,9 @@ into; and four of the candidates — `alert`, `policy`, `access_policy`, `xpert`
 rule-application widget to merge into, which would be one widget in for four out.
 *(Reworded 2026-10-19 off the withdrawn term; the claim that it does not exist predates
 `apply_ruleset` and is worth re-checking.)*
+*(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): `nearest` was made general as
+`measure_distance` (a29bfae3); `access`, `alert`, `policy`, `access_policy` and `xpert` are retired
+(widgets/classification.json), and Apply ruleset is the rule-application widget.)*
 
 **One fork needs deciding before the work starts.** 64 states flatly that **no composite leaves
 the palette**, and D1 agrees: a composite asked for by name stays, because factoring it on the
@@ -1569,6 +1931,9 @@ statistic named as something it is not.
 already shipped, rather than inlined with an empty digest; risk, the risk ratio, the odds ratio and
 the risk difference each name their interval method and are checked against statsmodels to 1e-9 in
 lab check 30. The tests are not built and should not be started to meet a date.
+*(Corrected 2026-12-12, [TODO sweep](docs/audits/todo-sweep-2026-12-11.md): the tests are built, inside Two-by-two
+in 0.211.0 (87269ffd, 2026-12-01: chi-square, Mantel-Haenszel, Yates, mid-P and Fisher), and checked against scipy in
+lab check 55.)*
 
 **AND THE PARAGRAPH ABOVE WAS WRONG ABOUT WHY.** It said the estimand was the sharp part: a RATE
 ratio of 8.40 beside a RISK-shaped 2x2. Check 30's fixture refuted that before the widget shipped.
@@ -1690,7 +2055,7 @@ implied twice in two days and never written down.
 
 ### A Polygon layer from an OpenStreetMap extract is read whole (found 2026-11-13)
 
-**Found 2026-11-13, not yet done:** a Polygon layer read from an OpenStreetMap extract reads the whole file into memory, as Raster input's digest did before it was read in slices; a country's extract of several gigabytes would fail the same way.
+**Done 2026-12-12 (0.228 item 6):** read a block at a time and hashed in slices. **Found 2026-11-13:** a Polygon layer read from an OpenStreetMap extract reads the whole file into memory, as Raster input's digest did before it was read in slices; a country's extract of several gigabytes would fail the same way.
 
 ### Two-by-two, Total within groups and the Länder table (found 2026-11-15)
 
@@ -2147,6 +2512,18 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    publishing."*). As census-tables is: each journal's profile with its sources and licence, pinned by commit and digest
    in Fieldwork, read offline once fetched; and reviewed on a schedule, with the date last checked in each profile,
    since author guidelines change. Where the repository lives, and creating it, are asked first.
+   **Added 2026-12-12, unbatched: Zenodo deposits from collaborative projects** (the practitioner, having opened a
+   Zenodo account and asked whether it has version control, then: *"We have collaborative projects in GitHub which we
+   can use for a use case but we add this to TODO for the future, unbatched for now."*). Zenodo keeps versions, not
+   history: each published version is fixed and has its own DOI, one concept DOI names them all, and a GitHub
+   repository linked to it is archived at each release. Uses discussed, none decided: a collaborative project's
+   repository deposited at a release as its reproducibility package (the open-science inventory's "a project's
+   persistent identifier", not built); citable releases of Fieldwork and its sibling repositories; derived open data
+   and teaching material in [the community](https://zenodo.org/communities/fieldwork). Already in use: examples read
+   data from Zenodo records ([170](docs/experiments/170-a-table-fetched-at-open.md)). Bounds when it is taken up: no
+   personal or sensitive data (the Uganda key-populations project stays off public sites); non-commercial files apart
+   from share-alike ones; data whose terms forbid republishing stays fetched from its source; every deposit asked
+   first; tried on sandbox.zenodo.org before the real site.
    **Now experiment [234](docs/experiments/234-journal-requirements-as-a-fetch.md)** (the practitioner, the same day:
    *"can we curate enough of those requirements to make requirements look up as easy as a fetch?"*).
 

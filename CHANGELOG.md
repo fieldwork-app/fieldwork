@@ -3,7 +3,100 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.227.0 — In development
+## 0.228.0 — In development
+
+- **Worked examples open faster.** The DR Congo street-networks example opened in 9.7 s and opens in 7.7 s: the
+  published document is kept as the file whose digest was checked, not written a second time, and a save writes a
+  step's data out once, not twice (890 ms to 531 ms on its 110 MB network). A table not yet fetched no longer makes
+  Run say "Run failed".
+- **Limits nobody decided are gone, each measured first.** A workflow's 50 steps and 100 connections, a point
+  record's 50 attributes, the 20,000 records a facility source could return, and the 50 km buffer have no ceiling. A
+  layer drawn by hand holds up to 10,000 lines, where the drawing map was measured to slow (Line layer 0.5.1, Find
+  health facilities 0.6.1). The reasoner's 45-second timeout is gone: **Stop the reasoner** on the run's panel stops a
+  long one.
+- **A long line's buffer is true all along.** A line or area more than 100 km from its middle is widened in pieces of
+  200 km. Cape Town to Cairo at 50 km was 47.4 km wide in places; it is now within 0.01% (Geometry buffer 0.8.3).
+  A buffer that holds a pole is one area, cut at the seam and closed along the pole: 5,000 km of a line at 60° N came
+  back in 146 pieces. One of half a meridian (20,004 km) or more is the whole Earth.
+- **A Map with many polygon layers runs in a tenth of the time** (192 layers, 5.4 s to 0.6 s), lists every
+  georeferenced ground sheet in Manage layers, and says when a small layer is smaller than the marks over it (Map
+  0.63.2).
+- **No widget grows down the canvas.** A widget shows at most four rows of inputs: one row per kind past four layers,
+  and the first kinds and a row for the rest past four kinds. A wide table with many key columns names those that fit
+  and says how many more (Tabular data 0.29.3).
+- **The canvas reads left to right.** Tidy, and the layout of a piled workflow on opening, put each output in the last
+  column of its group of steps, and reduce crossing connections: over the worked examples, crossings went from 473 to
+  249 and outputs left of a processing step from 54 to 0. Layouts drawn by hand are not moved.
+- **A story map's Explore is stops in the story.** Each note chosen for Explore, with its picture, is a stop after the
+  chapters, and the map flies to the place kept for it with **Use this view**. An imported story keeps the notes and
+  their places. Explore no longer plays back how a workflow was built.
+- **The DRC example's story map is complete.** It has a title, an introduction, a conclusion, how the distances were
+  made, sources and credits, and five Explore stops with pictures: the workflow, Arua's airstrip, Entebbe's terminal,
+  a Lake Albert landing (photos from Wikimedia Commons) and Uganda's roads. Two of its workflows no longer have steps
+  on top of one another.
+- **Polygon layer reads an OpenStreetMap extract in slices**, so a country's extract of several gigabytes is not read
+  into memory whole: Greater London's 130 MB at about half the memory (Polygon layer 0.9.2).
+- **Relate a column's And also bring takes a wide table's columns**, each as a number in the table's unit (Relate a
+  column from another table 0.20.1).
+- **Snap to network leaves each site where it is**, with the junction it joins and the distance to it. It moved the
+  site onto the junction (Snap to network 0.4.0); Reachable junctions takes the site from the point (0.8.1), and Chart
+  calls these input locations (0.32.2).
+- **Accessibility.** Every view reflows at 320 px and at 200% zoom, and each dialog takes focus, keeps it while
+  tabbing and gives it back, by test. The footer wraps on a narrow screen instead of hiding Lab evaluation and the
+  links after it. A draft's maps and charts are drawn at the width of its column, so their text reads at 14 px; it
+  read at 10.2 px on a map and 7.9 px on a chart (Map 0.63.2, Chart 0.32.2). Printed, a tall chart is still held to
+  one page and is smaller there. The scan now reaches the widgets added since 0.214, each run in the example that uses
+  it: a wide table in a dialog is reached by keyboard, a network's picture is one named image (Network 0.2.2), and the
+  data-quality dialog's problems read at about 6:1 where they read at 3.8:1.
+- **A shared project's repository says what Fieldwork reads back:** project.json, workflows/ and notes/, from 0.132.0.
+  It said Fieldwork could not read it.
+- **Raster input reads tiles, chosen on a map.** Choose several GeoTIFF files, or a folder: each is placed by its
+  header, the files reaching the study area are chosen, and the files around it are drawn from the small copy each
+  holds and labelled with its name, beside the settings in a dialog that takes the whole window, so a folder of 2,594
+  terrain tiles can be chosen from by eye. One file is drawn there the same way. The chosen files' cells over the area are laid
+  side by side into one window, and each file's digest is kept (Raster input 0.19.0). Lab check 68 compares the join
+  with rasterio's merge and agrees on all 254 cells of five cases ([validation-lab PR #19](https://github.com/digital-twin-ph/validation-lab/pull/19)
+  and [#21](https://github.com/digital-twin-ph/validation-lab/pull/21)): Raster input's first parity entry.
+- **Apply ruleset says what its rules do, and shows them as SQL** (0.23.0). A description in the author's own words is
+  written in the rules dialog and shown in the Inspector. Where the records are a table, the Inspector shows the query
+  that gives the step's table in SQLite: a second statement of the rules beside the run's N3 record. A test runs each
+  query and requires the step's own rows; where SQL cannot say what the step does, it says so.
+- **The sea-level example's steps are named for what they hold and do.** The three rasters, the readings at each gauge
+  and hospital, the projections, each row selection ("Only the median", not "Rows where quantile is 0.5"), each join
+  and each ruleset say what they are, so a changed input can be traced to what it feeds.
+- **The sea-level example uses the national registry's hospitals.** The Department of Health's National Health
+  Facility Registry, read through PhilFacilities for each study area: 75 hospitals in Manila's, 4 in Surigao's, in
+  place of OpenStreetMap's 194 hospitals and clinics. 6 of the 75 stand on ground below the 2100 level. Manila and
+  Surigao, one workflow of 42 steps, are now a workflow each of 22.
+- **The sea-level example runs on a new device.** Opened in a fresh browser, five of its six workflows stopped. PSMSL's
+  annual records for the eight gauges are now kept in the example, cited as PSMSL asks, and fetched like the
+  projections; the six raster windows come from the example the first time a run needs them. A table waiting to be
+  fetched is one click: the message offers *Fetch and run*. All six workflows run to the end
+  (`tests/sea-level-runs-on-a-new-device.browser.mjs`, failed first).
+- **A stopped step is walked through.** Where a worked example's run stops at a step the learner completes, such as
+  the tide-gauge records each learner downloads from PSMSL, the message offers *Walk me through it*: the example
+  manual's own steps for that step, beside the canvas, each file linked where it is published, ending with Run
+  workflow. A fetch that fails offers it too.
+- **The step a run stops at is brought into view.** When a run stops, waits or cannot fetch a table, the canvas centres
+  that step at 100% or more, so the step and its message are read together on a large workflow.
+- **A manual says where each input comes from, to get it yourself.** Beside the steps, and in a walkthrough: where the
+  original is published, which files, and what to choose in Fieldwork. The sea-level example says it for every raster,
+  its projections and PSMSL's records. A manual's downloads now link each file, not only the publisher's list.
+- **A draft keeps the focus when its figures arrive**, so Escape still closes it.
+- **Every worked example runs in a fresh browser.** Each was opened in a clean browser and every workflow run: 137 of 138
+  ran. South London's Map 2 workflow waits for the learner to georeference the map, as intended.
+- **Fixed after Gemini's review of PR #45.** Raster input stops on tiles round the study area with none on it, says how
+  many cells of the window no chosen file holds, and reads a window's edge on a cell's edge as that edge. Relate a
+  column brings each record of a wide table's own columns, never a mix of two. Apply ruleset writes a rule's named
+  column when the reasoner runs it, and As SQL shows no query where SQLite would differ (a letter past A to Z, the
+  measured column). A walkthrough takes every note and source before its step.
+- **Validation limits.** The local gate ran on Chromium on 0d4f8fed: 952 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
+  scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at 47e8bae: check 42 finds each
+  facility's nearest site along the WGS84 geodesic, as Fieldwork does, on the registry's 75 hospitals (6 Reach on
+  both sides, the nearest 9 mm from the line); check 19 holds Snap to network 0.4.0, the site kept where it is; and
+  check 68 holds Raster input 0.19.0's tiles against rasterio's merge, rebuilt on the review's fixes.
+
+## 0.227.0
 
 - **An independent check stands until the code it measured changes.** A widget's check in the Validation Lab was
   marked as covering an earlier release whenever any later release came out, even one that only reworded the

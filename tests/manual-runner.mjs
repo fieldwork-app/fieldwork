@@ -40,7 +40,7 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
   for(const [index,step] of workflow.steps.entries()){
     const where=`"${workflow.name}" step ${index+1}`;
     const began=Date.now();try{
-    if('note' in step)continue;
+    if('note' in step||'source' in step)continue;
     // THE DIALOG THE MANUAL NAMES is the one open, by its heading.
     // Or the tab it became: a surface marked with the name the manual uses (New project, 2026-11-16).
     if(step.dialog)await expect(page.locator(`dialog[open] h2:has-text("${step.dialog}"), [data-surface="${step.dialog}"]:not([hidden])`).first(),

@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-12-11_
+_Created 2026-11-02 · Updated 2026-12-12_
 
 **A source.** It reads a CSV, Excel or Stata file into a table.
 
@@ -281,6 +281,11 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-12 · A wide table's keys fitted on the canvas (0.29.3)
+
+**Fixed:** a wide table with many key columns names as many as fit in the step's description and says how many more,
+with every one on hover. It listed them all, so thirty key columns made the step run down the canvas.
 
 ### 2026-12-11 · A failed choice leaves the table as it was (0.29.2)
 

@@ -63,6 +63,15 @@ pub fn intersect_shapes(subject: &Vec<Vec<Vec<[f64; 2]>>>, clip: &Vec<Vec<Vec<[f
         .overlay(OverlayRule::Intersect, FillRule::NonZero)
 }
 
+/// Where the first set covers and the second does not: an area narrowed by the union of its boundary's buffers
+/// (earth-10, 0.228, 2026-12-12).
+pub fn difference_shapes(subject: &Vec<Vec<Vec<[f64; 2]>>>, clip: &Vec<Vec<Vec<[f64; 2]>>>) -> Vec<Vec<Vec<[f64; 2]>>> {
+    let mut options = OverlayOptions::<f64, i64>::default();
+    options.ogc = true;
+    FloatOverlay::<[f64; 2], i64>::from_subj_and_clip_custom(subject, clip, options, Default::default())
+        .overlay(OverlayRule::Difference, FillRule::NonZero)
+}
+
 type Shapes = Vec<Vec<Vec<[f64; 2]>>>;
 
 /// What was written, as two sets: rings of kind 0 and 1 (an outer ring, a hole) are the first, 2 and 3 the second.
@@ -151,6 +160,18 @@ pub extern "C" fn intersect_run() -> u32 {
     }
 }
 
+/// Where the first set (kinds 0 and 1) covers and the second (kinds 2 and 3) does not; as `union_run` otherwise.
+#[unsafe(no_mangle)]
+pub extern "C" fn difference_run() -> u32 {
+    unsafe {
+        bump::reset();
+        let (first, second) = read_input();
+        if first.is_empty() { return write_output(&Vec::new()); }
+        if second.is_empty() { return write_output(&union_shapes(&first)); }
+        write_output(&difference_shapes(&first, &second))
+    }
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn union_result() -> usize { unsafe { (*core::ptr::addr_of!(OUTPUT)).base() } }
 
@@ -186,6 +207,13 @@ mod tests {
         let bad = vec![[20.0, 20.0], [21.0, 20.0], [f64::NAN, 21.0]];
         assert_eq!(run(&[(0, square(0., 0., 10.)), (0, bad), (1, hole)]), 1);
         assert_eq!(run(&[(0, square(0., 0., 10.)), (0, vec![[20.0, 20.0], [21.0, 21.0]]), (1, square(2., 2., 2.))]), 1);
+    }
+    #[test]
+    fn a_square_less_a_square_over_its_corner_is_three_quarters() {
+        // earth-10 (0.228, 2026-12-12): an area narrowed by its boundary's buffers.
+        let out = difference_shapes(&vec![vec![square(0., 0., 2.)]], &vec![vec![square(1., 1., 2.)]]);
+        assert!((area(&out) - 3.0).abs() < 1e-9, "{}", area(&out));
+        assert!(difference_shapes(&vec![vec![square(0., 0., 2.)]], &vec![vec![square(-1., -1., 4.)]]).is_empty());
     }
     #[test]
     fn two_overlapping_squares_are_one_of_seven() {

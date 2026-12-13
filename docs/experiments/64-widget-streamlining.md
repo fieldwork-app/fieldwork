@@ -1,10 +1,13 @@
 # 64 · Streamlining the widget set: a sequenced refactor
 
-_Created 2026-10-10 · Updated 2026-10-29_
+_Created 2026-10-10 · Updated 2026-12-12_
 _Uses a term this project withdrew on 2026-10-12, named in [the withdrawn-vocabulary ledger](../withdrawn-vocabulary.json). The text stands as written — it is evidence of what was thought then, and rewording a dated record would falsify it. Live text says **port type** for what a connection is checked against._
 
 
-**Status:** tried — Phase 1 is done and Phases 2 to 6 are not. Confirmed as the direction by
+**Status:** tried — Phase 1 is done and Phases 2 to 6 are not. *Corrected 2026-12-12 ([TODO
+sweep](../audits/todo-sweep-2026-12-11.md)): every retirement candidate this record lists is retired, 26 widgets in all
+(widgets/classification.json), and `nearest` became Measure distance; whether the code-level factoring of Phases 2 to 6
+was done as written here is not checked.* Confirmed as the direction by
 the practitioner on 2026-10-12, three days and twelve widgets later; see *what the delay cost*
 at the end.
 
