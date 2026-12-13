@@ -1046,7 +1046,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        found two defects, each repaired with a failing test first: no traffic signal delayed anybody (the engine's
        second pass dropped node tags), and a signal's 2 s were scaled as a length. The engine now says each segment's
        wait apart, seven numbers a segment. A stated time for the flight and boat legs is in Measure distance (a8fe502f); the
-       story's figures are not.
+       story's figures are not. Lab PR #2 merged; the lab pinned at 613a5e8.
     2. **Done in 0.228 (01ecf3c1, 2026-12-12): the DRC story map's Explore notes**, five Explore stops with pictures
        in the example pinned at 984cf83; the journey times wait for item 1. (Drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once
