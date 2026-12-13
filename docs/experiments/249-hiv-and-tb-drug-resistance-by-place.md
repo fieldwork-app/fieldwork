@@ -1,6 +1,6 @@
 # 249 · HIV and TB drug resistance by place
 
-_Created 2026-12-09 · Updated 2026-12-09_
+_Created 2026-12-09 · Updated 2026-12-13_
 
 **Status:** asked; answered 2026-12-09. Written before anything is built. Two examples, the data chosen and downloaded. The practitioner, 2026-12-09: *"drug resistance
 focusing on HIV and TB, also for genomic epi worked example"*, then *"Yes to downloads"*.
@@ -98,3 +98,24 @@ better. For 4 no pooling as it's not a study, unless it is. For 5 yes let's try 
 
 The practitioner has chosen the questions, the example's repository holds the two tables with their sources and
 licences, each workflow runs, and its figures are checked against the papers' printed totals.
+
+## Addendum 2026-12-13 · GenBank KT892975–KT893251 verified & Phase B ruleset split
+
+1. **Province codes in Steegen's 277 GenBank records confirmed empirically:** Fetching NCBI E-utilities `esummary`
+   metadata for all 277 public accessions (`KT892975–KT893251`, INSDC) confirmed that every isolate identifier
+   (`13ZAGF<PROV>A<NUM>`) maps cleanly to its province, reconciling **277/277** against Table 1's provincial sequence
+   totals and **25/25** against Table 2's resistant mutation profiles (`16/25 = 64%` carrying `K103N`, `6` carrying dual
+   NNRTI + NRTI mutations including `K65R` and `M184V`), while adding exact daily collection dates (2013–2014) and HIV-1
+   subtypes (`272/277 = 98.2%` Subtype C). This dataset (paired with Tanzania's 25 ADR cohorts in `PMC12390731`) is now
+   assembled in the local Phase A worked example `example-2025-africa-hiv-drug-resistance`.
+2. **Phase B mutation scoring via `Apply ruleset`:** Instead of treating resistance scoring as an opaque upstream black
+   box or building a one-off HIV resistance widget, Phase B splits sequence interpretation into two auditable steps:
+   - a small sequence widget (`call_mutations`) translating aligned `pol` FASTA records against HXB2 into canonical
+     mutation columns (`pr_mutations`, `rt_mutations`, `in_mutations`) with QC flags; and
+   - **`Apply ruleset`** classifying those mutation columns using versioned, inspectable rulesets — WHO 2009 SDRM
+     surveillance rules (boolean presence, hardened with a token-aware `containsToken` comparator), ANRS/Rega boolean
+     combinations (`countMatches`), and Stanford HIVdb ASI penalty tiers (via reusable additive point-sum scoring in
+     `Apply ruleset`).
+   - Steegen et al.'s 277 GenBank `pol` sequences (`KT892975–KT893251`) joined to Table 2 (`25/25` resistant profiles,
+     `16/25` `K103N`) serve as the first end-to-end validation fixture for this pipeline and for DRM-masked TN93
+     molecular clustering.
