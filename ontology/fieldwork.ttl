@@ -1226,6 +1226,10 @@ fw:TextNotUtf8 a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLab
 # A VALUE NOT AMONG ITS COLUMN'S CODES (experiment 211): a column whose codes are declared, holding a value none of them is.
 fw:ValueNotCoded a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Not among its codes"; dqv:inDimension fw:consistency;
   skos:definition "A value in a column whose codes are declared that is none of those codes, as a 3 where school class is coded 0, 1 and 2. The value is kept as written; whether the codes or the value is wrong is for the practitioner to say.".
+# A UNIT A RULESET DOES NOT READ (experiment 254, 2026-12-13): a table stating its values in a unit outside those the
+# ruleset applied to it declares. Diagnosed, not refused: the rules still run.
+fw:UnitNotRead a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Unit not read"; dqv:inDimension fw:consistency;
+  skos:definition "A table whose stated unit is none of the units the ruleset applied to it reads. The values are kept as stated and not converted; the rules read them as numbers in a unit they do not declare.".
 fw:plausibility a dqv:Dimension; rdfs:label "Whether a value sits where most of its column does".
 fw:absentValues skos:exactMatch fw:ValueAbsent.
 fw:unreadableValues skos:exactMatch fw:ValueUnreadable.

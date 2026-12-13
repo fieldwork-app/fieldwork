@@ -391,6 +391,9 @@ the last three rows. When nothing else applies, **otherwise** gives the value.
   named.
 - **A number without a unit** stops the rules from running until its unit is stated, and a rule comparing two
   different units is refused while it is being written.
+- **A table outside a published ruleset's contract**, missing a key column it declares, in a unit it does not read,
+  or holding a value outside a set it declares, is run all the same. Each is named with the step's other findings:
+  **Field missing**, **Unit not read** or **Not among its codes**. Values are kept as stated and not converted.
 - **A record that took an otherwise** is counted by column, so a default is never read as a rule's conclusion: *2
   records took class's otherwise, because no rule gave class a value.*
 
@@ -410,6 +413,11 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-13 · A table outside its contract is run and named (0.24.0)
+
+**Changed:** a table that misses a key column a published ruleset declares, states a unit it does not read, or holds
+a value outside a set it declares no longer stops the run. The rules run, and each is a finding on the step.
 
 ### 2026-12-13 · A rule's column, and SQL said as it is
 

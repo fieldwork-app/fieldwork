@@ -6,7 +6,7 @@ import {authoredUnitProblems,compileAuthoredRuleset,evaluatedDirectly,fieldsRead
 import {issueFacts} from './data-issues.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {evaluateAuthored,evaluatedTable,evaluationSentence,localName} from './rule-evaluation.js';
-import {bindParameters,publishedRuleset,resolveRuleset,rulesetCitation,tableContractFailures,type Ruleset} from './rulesets.js';
+import {bindParameters,publishedRuleset,resolveRuleset,rulesetCitation,tableContractFindings,type Ruleset} from './rulesets.js';
 import type {PointCollection} from './types.js';
 import type {StepContext} from './core.js';
 import {dataOrigin} from './core.js';
@@ -85,14 +85,12 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     if(evaluatedDirectly(authored as never)){
       // A PUBLISHED RULESET'S TABLE CONTRACT holds however its rules run (audit ruleset-10): it was checked only on the
       // reasoner's path.
-      if(published&&(subjects as unknown as {kind?:string})?.kind==='data-table'){
-        const failures=tableContractFailures(published.inputContract.tableContract,subjects as never);
-        if(failures.length)throw new Error(`${published.title} cannot read this table.\n\n`+failures.join('\n\n'));
-      }
+      const contract=published&&(subjects as unknown as {kind?:string})?.kind==='data-table'
+        ?tableContractFindings(published.inputContract.tableContract,subjects as never):[];
       const records=authoredSubjects(subjects);
       if(!records.length)throw new Error('Connect records to apply rules to. There is nothing to apply them to.');
       const evaluation=evaluateAuthored(records,authored.fields,authored.rules as never,bound,authored.order,authored.otherwise??[]);
-      const dataIssues=authoredDataIssues(subjects,authored.fields.filter(f=>fieldsRead(authored.rules as never).has(f.predicate)));
+      const dataIssues=[...contract,...authoredDataIssues(subjects,authored.fields.filter(f=>fieldsRead(authored.rules as never).has(f.predicate)))];
       const method=evaluationSentence(evaluation,records.map(r=>r.label));
       const table=(subjects as unknown as import('./data-table.js').DataTable).kind==='data-table'
         ?evaluatedTable(subjects as unknown as import('./data-table.js').DataTable,evaluation):null;
@@ -181,18 +179,15 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     if(!subjects)throw new Error(`${pinned.title} reads its facts from the `
       +`"${port??'first'}" input, and nothing is connected to it.`);
     const typed=subjects as PointCollection|import('./data-table.js').DataTable;
-    // THE CONTRACT IS CHECKED BEFORE THE RULES SEE ANYTHING. Every failure at once, and
-    // fatal: these say how to read the numbers, so a run that proceeded without them would
-    // compute something nobody could interpret. Provenance is the other kind and is a gap.
-    const failures=tableContractFailures(
+    // THE CONTRACT IS CHECKED BEFORE THE RULES SEE ANYTHING, every failure at once, and each is a finding on the step,
+    // not a stop (experiment 254, 2026-12-13): the table was read, so it is diagnosed. Provenance is the other kind.
+    const contract=tableContractFindings(
       resolveRuleset(pinned.id,pinned.version).inputContract.tableContract,
       typed as {keys?:string[];unit?:string;rows?:{key:Record<string,unknown>}[]});
-    if(failures.length)
-      throw new Error(`${pinned.title} cannot read this table.\n\n`+failures.join('\n\n'));
     const facts=authoredFacts(typed,bindings);
     const rules=bindParameters(resolveRuleset(pinned.id,pinned.version),bound);
     const conclusions=await reasoner(facts+'\n'+rules);
-    const dataIssues=authoredDataIssues(typed,bindings);
+    const dataIssues=[...contract,...authoredDataIssues(typed,bindings)];
     const judged=authoredProjection(typed,bindings,conclusions);
     value=({...(judged.table??{type:'FeatureCollection',features:judged.features,
       rows:judged.rows,kind:'ruleset-applied',centers:[],method:pinned.title}),

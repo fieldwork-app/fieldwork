@@ -66,16 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.23.0",
-   "released": "2026-12-12",
+   "version": "0.24.0",
+   "released": "2026-12-13",
    "changes": [
     {
-     "kind": "added",
-     "description": "A description of what the rules do, written in the author's own words in the rules dialog, kept with the rules and in their JSON, and shown in the Inspector; a published ruleset's own description is shown there too."
-    },
-    {
-     "kind": "added",
-     "description": "As SQL in the Inspector, where the records are a table: the query that gives the step's table in SQLite, each column a CASE of the rules that give it, with none where two rules that match disagree and the column's otherwise where none gives one. Where SQL cannot say what the step does (a rule reading another's conclusion, a previous row, a sort, a date, an item starting with a word, a wide table), it says so rather than approximating."
+     "kind": "changed",
+     "description": "A table that misses a key column a published ruleset declares, states a unit it does not read, or holds a value outside a set it declares no longer stops the run. The rules run, and each failure is a finding on the step, shown with its other findings and kept in the receipt: Field missing, Unit not read, or Not among its codes. Provenance requirements are not changed."
     }
    ],
    "breaking": false,

@@ -82,6 +82,17 @@ requirements."*
    and in the data quality dialog. Provenance requirements are outside this, and stay as 140 decided. This changes
    P1's *"does not reach the rules"* for a valid table.
 
+## Built, 2026-12-13: a failure is a finding (Apply ruleset 0.24.0)
+
+`tableContractFindings` (`src/rulesets.ts`) replaces `tableContractFailures`: each failure is a data issue on the
+step, in the ontology's kinds (**Field missing**, **Not among its codes**, and a new **Unit not read**,
+`fw:UnitNotRead`), on both of Apply ruleset's paths, and the rules run.
+`tests/a-valid-table-outside-its-contract-is-diagnosed.test.mjs` (2) failed before the code with *"Published
+projection extract cannot read this table"*; the fast checks (35) and the ruleset and sea-level browser tests (15)
+pass in Chromium. **Left:** the ruleset's own text still says a row outside the pair *"is refused rather than averaged
+in"*, which a new ruleset version would correct; P2's declarations as alerts; the note beside 140's port; the SQL
+test below.
+
 ## The SQL test, committed to before the result
 
 The practitioner's test: if the ruleset is general, it can be written in **Query tables with SQL** over the same

@@ -1071,8 +1071,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        requirements."*): the
        citations a note with the source beside 140's provenance port; the practitioner identifies the required columns
        and provenance; a valid table's contract failures diagnosed and the run goes on, provenance requirements apart.
-       **To build:** the contract's failures as findings, not a stop (a failing test first); the SQL test; P2's
-       declarations checked as alerts; the note beside the port.
+       **Built the same day:** the contract's failures as findings, not a stop (Apply ruleset 0.24.0, a failing test
+       first). **Left:** the SQL test; P2's declarations checked as alerts; the note beside the port; the ruleset's
+       text that still says *"refused"*, in a new ruleset version.
     4. **Rulesets curated and read from a repository** (the practitioner, 2026-12-12: *"We also planned before for
        rulesets to be reusable but never really made this concrete, except for a few hard coded rulesets that show up
        as drop downs. We should have the ability to curate them and read them off a repo but somehow we never really

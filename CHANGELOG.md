@@ -14,6 +14,9 @@ shown in a local build is not a claim that it has been published.
   a low and a high and where the figure comes from, for a flight or a crossing by boat. Its table gives `minutes`,
   with `minutes_low` and `minutes_high` for a range, and its method names the figures and the source (Measure
   distance 0.13.0).
+- **A table outside its ruleset's contract is run, and what it fails is named.** A missing key column, a unit the
+  ruleset does not read, or a value outside a set it declares, such as a third `family` in the sea-level
+  projections, no longer stops Apply ruleset. Each is a finding on the step (Apply ruleset 0.24.0).
 
 ## 0.228.0
 

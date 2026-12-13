@@ -257,36 +257,39 @@ export function resolveRuleset(id:string,version:string):Ruleset{
  *
  *  Decimals are fixed per parameter rather than chosen here, because the shipped rules were
  *  assembled with `toFixed(9)` and the byte-identity test depends on reproducing exactly that. */
-/** What a table fails, as sentences a practitioner can act on.
+/** WHAT A TABLE FAILS OF ITS RULESET'S CONTRACT, as findings a practitioner can act on (experiment 254).
  *
- *  Returns every failure rather than the first: a file missing three columns and stating no unit
- *  should say so once, not across four runs. Empty means the table satisfies the contract. */
-export function tableContractFailures(
+ *  Every failure at once: a file missing three columns and stating no unit says so once, not across four runs. Until
+ *  2026-12-13 these stopped the run; the practitioner: "diagnose never refuse if the table is valid (esp SQL
+ *  expression) outside of provenance requirements". A table that reaches here was read, so the rules run and each
+ *  failure is a data issue on the step. Empty means the table satisfies the contract. */
+export function tableContractFindings(
   contract:NonNullable<Ruleset['inputContract']['tableContract']>|undefined,
   table:{keys?:string[]; unit?:string; rows?:{key:Record<string,unknown>}[]}|undefined,
-):string[]{
+):import('./authored-application.js').DataIssue[]{
   if(!contract||!table)return [];
-  const problems:string[]=[];
-  const keys=table.keys??[];
-  const missing=(contract.requiredKeys??[]).filter((key:string)=>!keys.includes(key));
-  if(missing.length)
-    problems.push(`The table is missing key columns: ${missing.join(', ')}. `
-      +`A value without its full key cannot be interpreted. Its key columns are: ${keys.join(', ')||'none'}.`);
+  const found:import('./authored-application.js').DataIssue[]=[];
+  const keys=table.keys??[],rows=table.rows??[];
+  for(const key of (contract.requiredKeys??[]).filter((k:string)=>!keys.includes(k)))
+    found.push({field:key,why:'contract',kind:'FieldMissing',count:rows.length,of:rows.length,
+      says:`The table has no key column ${key}, which this ruleset reads as part of each value's key. Its key columns `
+        +`are: ${keys.join(', ')||'none'}. A value without its full key may be read as another's.`});
   if(contract.allowedUnits?.length&&!contract.allowedUnits.includes(String(table.unit??'')))
-    problems.push(`The table states its values are in "${table.unit??'an unstated unit'}". `
-      +`This ruleset reads ${contract.allowedUnits.join(' or ')}, and will not guess at a unit it `
-      +'cannot interpret.');
+    found.push({field:'unit',why:'contract',kind:'UnitNotRead',count:rows.length,of:rows.length,
+      says:`The table states its values are in "${table.unit??'an unstated unit'}". This ruleset reads `
+        +`${contract.allowedUnits.join(' or ')}; the values are kept as stated and not converted.`});
   for(const closed of contract.closedVocabulary??[]){
     if(!keys.includes(closed.column))continue;
     const allowed=new Set(closed.values);
-    const seen=new Set((table.rows??[]).map(row=>String(row.key[closed.column])).filter(Boolean));
-    const outside=[...seen].filter(value=>!allowed.has(value));
+    const at=rows.flatMap((row,i)=>{const v=String(row.key[closed.column]??'');return v&&!allowed.has(v)?[i]:[];});
+    const outside=[...new Set(at.map(i=>String(rows[i]!.key[closed.column])))];
     if(outside.length)
-      problems.push(`"${closed.column}" holds ${outside.slice(0,3).map(v=>JSON.stringify(v)).join(', ')}`
-        +`${outside.length>3?` and ${outside.length-3} more`:''}, outside the declared set `
-        +`${closed.values.map((v:string)=>JSON.stringify(v)).join(', ')}. ${closed.meaning}`);
+      found.push({field:closed.column,why:'contract',kind:'ValueNotCoded',count:at.length,of:rows.length,records:at,
+        says:`"${closed.column}" holds ${outside.slice(0,3).map(v=>JSON.stringify(v)).join(', ')}`
+          +`${outside.length>3?` and ${outside.length-3} more`:''}, outside the declared set `
+          +`${closed.values.map((v:string)=>JSON.stringify(v)).join(', ')}. ${closed.meaning}`});
   }
-  return problems;
+  return found;
 }
 
 export function bindParameters(ruleset:Ruleset,values:Record<string,number|string>):string{

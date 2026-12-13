@@ -231,7 +231,9 @@ export function readValue(raw:Scalar|null|undefined,kind:FieldBinding['kind']):V
  *  that I can then read and close."* A run that quietly bands a third of its records Unrecorded
  *  has answered the question it was asked and hidden the thing worth knowing. */
 /** `absent`: no record carries the column at all (7-1-7's response date on MERS, 2026-11-12), not a value left out. */
-export interface DataIssue {field:string; why:'missing'|'unreadable'|'absent'; count:number; of:number; says:string;
+export interface DataIssue {field:string; why:'missing'|'unreadable'|'absent'|'contract'; count:number; of:number; says:string;
+  /** `contract` (experiment 254): what the table fails of its ruleset's contract, in the ontology's kind. */
+  kind?:import('./data-issues.js').DataIssueKind;
   /** WHICH RECORDS, by position (experiment 207): a count across issues is the size of their union, never a sum. */
   records?:number[]}
 export function authoredDataIssues(input:PointCollection|DataTable,bindings:FieldBinding[]):DataIssue[]{
@@ -402,7 +404,7 @@ export function authoredReceipt(
     `${upstream} dqv:hasQualityMeasurement <${NS}run:${runId}:ruleset:${node.id}:issue:${i+1}>.\n`
     +`${activity} fw:readingProblem <${NS}run:${runId}:ruleset:${node.id}:issue:${i+1}>.\n`
     +`<${NS}run:${runId}:ruleset:${node.id}:issue:${i+1}> a fw:ReadingProblem, fw:DataIssue; dqv:computedOn ${upstream}; prov:wasGeneratedBy ${activity}; `
-    +`fw:issueKind ${issue.why==='absent'?'fw:FieldMissing':issue.why==='missing'?'fw:ValueAbsent':'fw:ValueUnreadable'}; fw:issueColumn ${JSON.stringify(issue.field)}; `
+    +`fw:issueKind ${issue.kind?`fw:${issue.kind}`:issue.why==='absent'?'fw:FieldMissing':issue.why==='missing'?'fw:ValueAbsent':'fw:ValueUnreadable'}; fw:issueColumn ${JSON.stringify(issue.field)}; `
     +`rdfs:comment ${JSON.stringify(issue.says)}; `
     +`dqv:isMeasurementOf ${issue.why==='unreadable'?'fw:unreadableValues':'fw:absentValues'}; `
     +`fw:boundAttribute ${JSON.stringify(issue.field)}; `

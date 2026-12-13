@@ -1699,7 +1699,7 @@ function alertRows(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   return [
     // WHAT HAPPENED, IN THE ONTOLOGY'S WORDS (experiment 207): the label each kind of data issue carries in the receipt.
     ...(alert.dataIssues??[]).map(issue=>({name:issue.field,
-      outcome:ISSUE_LABEL[issue.why==='absent'?'FieldMissing':issue.why==='missing'?'ValueAbsent':'ValueUnreadable'],detail:issue.says})),
+      outcome:ISSUE_LABEL[issue.kind??(issue.why==='absent'?'FieldMissing':issue.why==='missing'?'ValueAbsent':'ValueUnreadable')],detail:issue.says})),
     ...(alert.gaps??[]).map(gap=>({name:gap.field,outcome:ISSUE_LABEL.DeclarationAbsent,detail:gap.says})),
     ...alert.unconnected.map(u=>({name:u.name,outcome:ISSUE_LABEL.SiteUnreachable,
       detail:`${Math.round(u.distanceM)} m to the nearest street, from a ${Math.round(u.budgetM)} m budget`})),
