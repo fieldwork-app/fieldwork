@@ -51,6 +51,13 @@ largest workflows still carry most: 105 on the sea-level workflow of 42 steps, 4
 35. Its time, Node, the same Mac, made-up workflows of two connections a step: 42 steps 60 ms, 100 steps 0.8 s, 200
 steps 2.9 s. Eight passes a restart gave the same 249 at five times the time; two are kept.
 
+**The practitioner's observation, 2026-12-12:** *"We should also probably separate Manila and Surigao in that large
+workflow as two workflows. Too many widgets can be cognitive overload."* Done the same day in the example (0c0005e): one
+workflow for each city, the shift to the AR6 baseline entered as the fourth workflow's number rather than worked out again.
+Tidied, the 42 steps, 59 connections and 89 crossings became two workflows of 22 steps, 28 connections and 8 crossings
+each (measured with `tidyLayout` and `crossings`, Node, on both bundles). The largest worked-example workflow is now 35
+steps, the population models'. A person reading one canvas is the evidence here; the studies give no size at which it fails.
+
 By Yoghourdjian's figures no worked example is near where reading broke down (42 steps at 1.4 connections a step), but
 those figures come from static drawings and one task, so they say little about a canvas a person can zoom and click.
 

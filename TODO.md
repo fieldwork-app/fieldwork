@@ -959,6 +959,29 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        downloaded): Arua's airstrip (CC BY-SA 4.0, Sandra Aceng, 2020) and Entebbe's terminal (CC BY 3.0, 2009) exist;
        nothing of the Ntoroko landing or Nakasero Hospital; Kasenyi only as a naval base (CC BY-SA 2.0, MONUSCO,
        2017); boats landing at Panyimur on Lake Albert (CC BY-SA 4.0, Jim Joel, 2018).
+    15. **Sea level: a city to a workflow, and the registry's hospitals** (the practitioner, 2026-12-12: *"We should also
+       probably separate Manila and Surigao in that large workflow as two workflows. Too many widgets can be cognitive
+       overload."*; *"The health facilities for Manila and Surigao should be from the national facility registry and we
+       have the source to download that from already, focusing on hospitals only."*; *"Remember that fieldwork has a lot
+       of good structure (bones and connective tissue) already but what we need is the meat (data, process and content)
+       to make examples come alive."*; *"Polish at this point in its evolution is paramount and it is the entry point
+       for value to be multiplied by its future users."*; *"I paused here to honor the developmental evaluation nature
+       of this project - looking above, below, forward, backward, sideways so can situate ourselves within its
+       evolving framework."*). **Found:** the fifth workflow holds 42 widgets and 24 notes, the next largest 20; split
+       by city as it stands, each half keeps about 26, because the shift, the gauges' geoid and sea surface and the
+       projections are shared. Workflows 1 and 3 take 194 OpenStreetMap hospitals (17) and clinics (177); only the
+       fifth reads the registry file, `data/non-commercial/hospitals-doh-registry.csv`, 83 hospitals near the eight
+       gauges from PhilFacilities' copy of the DOH National Health Facility Registry (downloaded 2026-12-09): 27 fall in
+       Manila's box, 4 in Surigao's. Whether the file holds every registry hospital in each box is not established: it
+       was cut near the gauges, not to the boxes. Find health facilities offers no Philippine register. Then, asked
+       whether to download again and go ahead: *"Yes. I am wondering why we are discussing what was supposed to be
+       decided a long time ago again."* (the registry had been the source since 2026-12-10). **Built** (example at
+       0c0005e): `scripts/registry_hospitals.py` reads PhilFacilities' API for each box and keeps the hospitals linked to
+       a registry record, 75 of 199 in Manila's, 4 of 9 in Surigao's; workflows 1 to 3 and each city's read them, with a
+       *Get it yourself* step; Manila and Surigao a workflow each, 22 steps, 8 crossings, where the one had 42 and 89;
+       the shift entered as the fourth workflow's number. Every step named for what it does. The notes' figures follow:
+       6 of 75 below the 2100 level, 5 without the 29 mm shift, which now changes the count. **Open:** a Philippine
+       register in Find health facilities, once the positions' licence and the API's browser access are known.
   - **0.229, agreed 2026-12-12.**
     1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
        we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to

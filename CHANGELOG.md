@@ -54,8 +54,13 @@ shown in a local build is not a claim that it has been published.
   written in the rules dialog and shown in the Inspector. Where the records are a table, the Inspector shows the query
   that gives the step's table in SQLite: a second statement of the rules beside the run's N3 record. A test runs each
   query and requires the step's own rows; where SQL cannot say what the step does, it says so.
-- **The sea-level example's steps are named for what they hold.** The three rasters, the readings at each gauge and
-  facility, the projections and each row selection say what they are, so a changed input can be traced to what it feeds.
+- **The sea-level example's steps are named for what they hold and do.** The three rasters, the readings at each gauge
+  and hospital, the projections, each row selection ("Only the median", not "Rows where quantile is 0.5"), each join
+  and each ruleset say what they are, so a changed input can be traced to what it feeds.
+- **The sea-level example uses the national registry's hospitals.** The Department of Health's National Health
+  Facility Registry, read through PhilFacilities for each study area: 75 hospitals in Manila's, 4 in Surigao's, in
+  place of OpenStreetMap's 194 hospitals and clinics. 6 of the 75 stand on ground below the 2100 level. Manila and
+  Surigao, one workflow of 42 steps, are now a workflow each of 22.
 - **The sea-level example runs on a new device.** Opened in a fresh browser, five of its six workflows stopped. PSMSL's
   annual records for the eight gauges are now kept in the example, cited as PSMSL asks, and fetched like the
   projections; the six raster windows come from the example the first time a run needs them. A table waiting to be
