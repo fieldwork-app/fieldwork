@@ -82,8 +82,12 @@ for(const {path,doc} of sets){
     // field silently change what the reasoner computes.
     if(declaration.placeholder||(doc.rules??'').includes(`{{${declaration.name}}}`))
       problems.push(`${at}: required declaration ${declaration.name} reaches the rules. A declaration documents the data; a parameter tunes the rules; a field that does both is neither.`);
-    if(!['doi','text','version'].includes(declaration.kind))
-      problems.push(`${at}: required declaration ${declaration.name} must state a kind of doi, text or version.`);
+    if(!['doi','licence','text','version'].includes(declaration.kind))
+      problems.push(`${at}: required declaration ${declaration.name} must state a kind of doi, licence, text or version.`);
+    // WHAT THE SOURCE MUST SAY, where the ruleset says it (experiment 115's P2, 2026-12-13): a DOI in the form a DOI has,
+    // so a gap cannot ask a practitioner to state one nobody could resolve.
+    if(declaration.expect!==undefined&&declaration.kind==='doi'&&!/^10\.\d{4,9}\/\S+$/.test(declaration.expect))
+      problems.push(`${at}: required declaration ${declaration.name} expects "${declaration.expect}", which is not a bare DOI.`);
     if(!['licence','interpretation'].includes(declaration.obligation))
       problems.push(`${at}: required declaration ${declaration.name} must say WHY it is obligatory — licence or interpretation. "The licence requires it" and "a reader will want it" are different claims.`);
     if(!String(declaration.meaning??'').trim())

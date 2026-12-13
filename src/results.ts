@@ -182,8 +182,13 @@ export interface RunAlert {nodeId:string;
   dataIssues?:import('./authored-application.js').DataIssue[]}
 /** Declaration gaps a value carries, read without knowing what the value is -- the same way
  *  `unconnectedSites` reads any value, so the run does not need to know which widgets declare. */
-export function declarationGaps(value:unknown):DeclarationGap[]{
-  const carried=(value as {projection?:{gaps?:unknown}}|null|undefined)?.projection?.gaps;
+export function declarationGaps(value:unknown,nodeId?:string):DeclarationGap[]{
+  // WHAT A RULESET FOUND UNSAID OF THE TABLE'S SOURCE (2026-12-13), attributed as data issues are: only the step that
+  // found them raises them, though the value travels on.
+  const held=value as {declarationGaps?:unknown;issuedBy?:unknown;projection?:{gaps?:unknown}}|null|undefined;
+  const own=held?.declarationGaps!==undefined&&(nodeId===undefined||held.issuedBy===undefined||held.issuedBy===nodeId)
+    ?held.declarationGaps:undefined;
+  const carried=own??held?.projection?.gaps;
   return Array.isArray(carried)
     ?carried.filter((gap):gap is DeclarationGap=>
       typeof (gap as DeclarationGap)?.field==='string'&&typeof (gap as DeclarationGap)?.says==='string')

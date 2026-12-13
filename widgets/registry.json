@@ -296,7 +296,7 @@
     {
      "version": "0.24.0",
      "path": "widgets/releases/apply_ruleset/0.24.0.json",
-     "sha256": "251446c4d105f2388bf0cc2bff5c3c2f23993df76a388f40ec84e70aab4af761"
+     "sha256": "ef180b7ab9f546dfe641d7a254471e68b5796d8d8a6547515ad58913c55912b2"
     }
    ]
   },
@@ -3934,7 +3934,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.29.3",
+   "currentVersion": "0.30.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4155,6 +4155,11 @@
      "version": "0.29.3",
      "path": "widgets/releases/table_input/0.29.3.json",
      "sha256": "2a08a33459f784f889ca7bad5c6dd916b16c5e4999a991598d07da494468de05"
+    },
+    {
+     "version": "0.30.0",
+     "path": "widgets/releases/table_input/0.30.0.json",
+     "sha256": "cf953fc7311bacd1ff04015bc209bfd6ab1497d740b22ac616b67a203028ccbf"
     }
    ]
   },

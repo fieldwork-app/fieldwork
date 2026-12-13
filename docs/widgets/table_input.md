@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-12-12_
+_Created 2026-11-02 · Updated 2026-12-13_
 
 **A source.** It reads a CSV, Excel or Stata file into a table.
 
@@ -241,6 +241,16 @@ class)*, proposes the codes and **no order**, because a factor is R's word for c
 one is yours to say. Data quality then counts a column of categories, in its order, with what each code means, and
 gives it no median.
 
+## Where it came from
+
+**Describe source…** on the step says where the table came from: what it is, who published it, its **DOI or web
+address**, its **licence** and where the licence is stated, when it was retrieved, and a note. A DOI is kept as one, so
+a reader can resolve it. Left empty, the licence is *not stated*; `none-applies` says that no terms attach. Under
+Result, **Where it came from** says what was stated.
+
+A map's credits, a write-up's references and the study design checklist read it. So does **Apply ruleset**, where a
+published ruleset says what the table's source must state: what is missing is named on that step as **Not declared**.
+
 ## Data quality
 
 A file is not refused for a quality problem. Every row is kept, the step's Result names what Data quality found, and the
@@ -281,6 +291,10 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-13 · Describe source… (0.30.0)
+
+**Added:** Describe source… on the step, and Where it came from under Result. A table typed by hand is pointed here.
 
 ### 2026-12-12 · A wide table's keys fitted on the canvas (0.29.3)
 

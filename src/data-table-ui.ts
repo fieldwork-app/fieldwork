@@ -1,4 +1,5 @@
 import {editedTitle,type EditedCells} from './cell-edits.js';
+import {openSourceDialog,sourceSaid} from './source-dialog.js';
 import type {Escape,Workflow,WorkflowNode} from './types.js';
 import {PREVIEW_ROWS,scrollLongTables} from './long-tables.js';
 import {escapeHtml} from './html-escape.js';
@@ -251,7 +252,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     // person who wrote it, and the licence of their own rows is not something this step can assume. It says so
     // rather than filling a source in on their behalf.
     +'<p class="description">A table typed here has no source of its own. Say where the values came from, and under '
-    +'what licence, in <strong>Describe columns</strong>: the receipt records that these rows were entered by hand, '
+    +'what licence, in <strong>Describe source</strong>: the receipt records that these rows were entered by hand, '
     +'and nothing else about them is claimed.</p>'
     +'<div id="table-typed-preview"></div></section>'
     // OR FROM WHERE IT IS PUBLISHED. The project then keeps the URL and the file's digest, and an export carries no
@@ -1688,11 +1689,14 @@ export const tableInspector:OwnInspector<'table_input'>={
         +`<p class="standard-state" data-table-meaning>What the columns mean: ${described} of ${columns.length} described`
           +(proposed?`, ${proposed} proposed and not yet accepted`:'')+'.'
           +(described<columns.length?' A column nobody has described is a data quality finding.':'')+'</p>'
+        // WHERE IT CAME FROM, said by the practitioner in Describe source (115's P2, 2026-12-13).
+        +`<p class="standard-state" data-table-source>Where it came from: ${esc(sourceSaid(p.provenance))}</p>`
         +(p.dictionary?`<p class="standard-state" data-table-dictionary>Data dictionary: ${esc(p.dictionary.name)}, ${p.dictionary.sheets[0]?.rows.length??0} variables.</p>`:'')
         +'<div class="inspector-actions"><button id="quick-look" class="button">Quick look at the table</button>'
         +'<button id="table-quality" class="button">Data quality</button>'
         +'<button id="table-edit-records" class="button">Edit records…</button>'
         +'<button id="describe-columns" class="button">Describe columns…</button>'
+        +'<button id="describe-source" class="button">Describe source…</button>'
         +(p.dictionary?'<button id="view-dictionary" class="button">View the data dictionary</button>':'')+'</div>'
         +(!k.feeds(n.id)?'<div class="inspector-actions"><button id="add-table-view" class="button small">＋ Display as table</button></div>':'')
         +'<div data-standard-result></div>');
@@ -1704,7 +1708,9 @@ export const tableInspector:OwnInspector<'table_input'>={
         +'<p class="description">A file already on this device is read from there, without downloading it.</p>':'')
       +'<p id="table-fetch-status" class="description" role="status"></p>');
     return html;},
-  wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openTableStep(n.id,kit as TableKit));},
+  wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openTableStep(n.id,kit as TableKit));
+    root.querySelector('#describe-source')?.addEventListener('click',()=>openSourceDialog(n.params.label||'Tabular data',n.params.provenance,
+      provenance=>(kit as TableKit).keep(w=>{const x=w.nodes.find(m=>m.id===n.id);if(x?.type==='table_input')(x as WorkflowNode<'table_input'>).params.provenance=provenance;}),kit.esc));},
 };
 /** TABULAR DATA'S CONFIGURE… (moved from app.ts 2026-11-20): it writes the rows and the dictionary to this device's
  *  store, through the kit, before the step points at them. */

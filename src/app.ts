@@ -1676,8 +1676,8 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.gaps?.length)said.push(
     `${alert.gaps.length} thing${alert.gaps.length===1?' this step has'
       :'s this step has'} not declared. Every number here is computed and usable; what is missing is `
-    +`what a reader would need in order to check where it came from. Fill the fields below, or `
-    +`publish as it is and say that the source is undeclared.`);
+    +`what a reader would need in order to check where it came from. Say it in Describe source on the step the data `
+    +`comes from, or publish as it is and say that the source is undeclared.`);
   if(alert.unconnected.length)said.push(
     `${alert.unconnected.length} site${alert.unconnected.length===1?'':'s'} got no result at all: the leg to the nearest street alone spends the whole travel budget. Every count and area from this widget is over the sites that reached something.`);
   if(alert.offNetwork.length)said.push(

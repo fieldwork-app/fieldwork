@@ -1,10 +1,15 @@
 # 140 — Provenance as a port, on ruleset widgets that require it
 
-_Created 2026-10-26 · Updated 2026-10-26_
+_Created 2026-10-26 · Updated 2026-12-13_
 
 **Status:** asked — this record is the design and its admission review, written before the
 code, as [138](138-a-table-and-a-boundary-are-two-tables.md) and
 [139](139-a-rate-ratio-with-an-interval.md) were.
+
+**2026-12-13:** the port is still not built. The practitioner, of a citation note in its place: *"beside it."*
+Published projection extract 1.1.0 carries a **citation note**, shown in the Inspector beside its references, and
+its obligation text now says what happens without the port: the step is flagged and the figure is still drawn. See
+[254](254-the-projection-contract-made-general.md).
 
 ## The problem it answers
 

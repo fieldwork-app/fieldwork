@@ -3,7 +3,8 @@
 _Created 2026-12-13 · Updated 2026-12-13_
 
 **Status:** asked 2026-12-13: what is settled, what was built against it, and what the practitioner's words of
-2026-12-12 and 2026-12-13 left open, decided the same day (below). Nothing is built yet. Follows
+2026-12-12 and 2026-12-13 left open, decided the same day (below). Built the same day: a failure is a finding (0.24.0), the
+contract as SQL, and ruleset 1.1.0 with P2 and the citation note. Follows
 [115](115-decomposing-the-projection-extract.md) and [140](140-provenance-as-a-port.md).
 
 ## The question
@@ -89,8 +90,47 @@ step, in the ontology's kinds (**Field missing**, **Not among its codes**, and a
 `fw:UnitNotRead`), on both of Apply ruleset's paths, and the rules run.
 `tests/a-valid-table-outside-its-contract-is-diagnosed.test.mjs` (2) failed before the code with *"Published
 projection extract cannot read this table"*; the fast checks (35) and the ruleset and sea-level browser tests (15)
-pass in Chromium. **Left:** the ruleset's own text still says a row outside the pair *"is refused rather than averaged
-in"*, which a new ruleset version would correct; P2's declarations as alerts; the note beside 140's port.
+pass in Chromium. What was left then is below, under **Built: ruleset 1.1.0**.
+
+## Built, 2026-12-13: ruleset 1.1.0, P2 and the citation note
+
+`rulesets/extract-contract/1.1.0.json`, beside 1.0.0, which a saved workflow keeps running on:
+
+| Part | 1.0.0 | 1.1.0 |
+| --- | --- | --- |
+| The family's meaning | a row outside the pair *"is refused rather than averaged in"* | flagged on the step as not among its codes, still read, not to be averaged in |
+| What the source must say | nothing | `requiredDeclarations`: the dataset, `doi:10.5281/zenodo.5914709`; the licence, `CC-BY-4.0` |
+| Citation note | none | `basis.citationNote`: the three works, each with its DOI |
+| *How to acknowledge it* | connect the step's provenance output, which does not exist | describe the table's source, and put the three works on what you show |
+| *If you do not* | *"The run stops with an error and produces no output"*, which did not happen | the step is flagged and the figure is still drawn |
+
+**P2, finished.** The practitioner, 2026-10-17: *"The input table should carry those citations and those can be
+checked as required in the ruleset widget."* Three pieces:
+
+- `sourceDeclarationGaps` (`src/rulesets.ts`) compares each declaration with what the steps upstream say of their
+  source (`provenanceOf`, every ancestor, as a map's credits read them). A DOI is read from the citation or a DOI
+  address, a licence is any but `unstated`. Unstated, or stated otherwise, it is a **Not declared** gap on the step,
+  on both of Apply ruleset's paths; the run goes on. A `text` or `version` declaration has no place on a source and
+  is said to be unchecked.
+- **Describe source…** on Tabular data (`src/source-dialog.ts`): the field 115 said P2 needed. None existed: Tabular
+  data told the practitioner to state the source in Describe columns, which has no such field.
+- The `declares` constants (baseline, basis kind, the conversion) are not checked against the table: they are the
+  ruleset's statements about the dataset, and nothing on a table states them. The DOI is version-specific, so naming
+  it states the dataset version.
+
+**The citation note** sits beside the references in the Inspector and the chooser, with what the table's source must
+say (`citationAndSource`, `src/ruleset-ui.ts`), and reaches the receipt with the basis. It is not on a map's credits:
+carrying it there is 140's port.
+
+**Validation, 2026-12-13, Chromium.** `tests/a-ruleset-checks-what-the-table-says-of-its-source.test.mjs` (5), failing
+before the code: no source gives both gaps and the rows still come out; both stated gives none, and the output
+downstream raises none of its own; another DOI or licence is named against the declared one; 1.0.0 is not newly
+flagged. `tests/describe-a-tables-source.browser.mjs`: the note and the declarations in the Inspector, *2 undeclared*,
+Describe source filled, and the next run raising nothing. The sea-level walkthrough, with its manual moved to 1.1.0
+and a Describe source step on each AR6 table (example repository, not yet pushed), passes. **What it does not
+establish:** WebKit; that a gap reaches the receipt's N3 (it is an alert only); that a map's credit reads well from a
+described source; that the note's words are the authors' terms (they were written here and await the practitioner's
+reading); 140's port.
 
 ## The SQL test, run 2026-12-13
 

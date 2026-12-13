@@ -1897,7 +1897,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // any value, so this does not need to know which widgets report omissions.
   const alerts:WorkflowRun['alerts']=plan.flatMap(node=>{
     const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value);
-    const gaps=declarationGaps(value),dataIssues=dataIssuesOf(value,node.id);
+    const gaps=declarationGaps(value,node.id),dataIssues=dataIssuesOf(value,node.id);
     return unconnected.length||offNetwork.length||gaps.length||dataIssues.length
       ?[{nodeId:node.id,unconnected,offNetwork,...(gaps.length?{gaps}:{}),
          ...(dataIssues.length?{dataIssues}:{})}]:[];

@@ -1,6 +1,6 @@
 # 115 — Decomposing `slr_extract_import`
 
-_Created 2026-10-15 · Updated 2026-10-26_
+_Created 2026-10-15 · Updated 2026-12-13_
 
 **Status:** tried — the widget is read operation by operation and none of its five
 operations is about sea level. The practitioner settled all three pieces on
@@ -15,6 +15,12 @@ generic fact generator over a `PointCollection` **or** a `DataTable`, emitting o
 per row from declared `FieldBinding`s. What P1 still needs is not that machinery but a way
 for a *bundled* ruleset to declare its bindings, which is `inputContract.parameterFrom` one
 field over. P3 is not built.
+
+**Corrected 2026-12-13: P2 was undone by a retirement, and is rebuilt.** `provenanceGaps` retired with
+`slr_extract_import` (0.70.0), and nothing checked the source after it. P2 is now general: a published ruleset declares
+what the table's source must say, Apply ruleset checks what the steps upstream say of their source and flags each gap
+as an alert, and Tabular data has the Inspector field, **Describe source…**. See
+[254](254-the-projection-contract-made-general.md).
 
 Asked by the practitioner on 2026-10-15, on finding `slr_extract_import` named in the
 blocker ledger as the last widget holding `sources-group-does-not-mean-acquisition` up:

@@ -76,6 +76,14 @@
     {
      "kind": "added",
      "description": "As SQL shows a published ruleset's contract as a query of its own, made from what the ruleset declares: a row for each key column the table lacks and each value outside a declared set, with its count. Query tables runs it as it is. The unit, stated about the table and not in its rows, is named in a comment."
+    },
+    {
+     "kind": "added",
+     "description": "A published ruleset can declare what the table's source must say -- a dataset by its DOI, a licence -- and the step checks it against what the steps upstream say of their source. Each one unstated, or stated otherwise, is flagged on the step as Not declared, and the run goes on. Published projection extract 1.1.0 declares the AR6 dataset and CC BY 4.0."
+    },
+    {
+     "kind": "added",
+     "description": "A published ruleset's citation note is shown in the Inspector and the ruleset chooser beside its references, with what the table's source must say. Published projection extract 1.1.0 names the three works to cite."
     }
    ],
    "breaking": false,
@@ -906,12 +914,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.29.3",
-   "released": "2026-12-12",
+   "version": "0.30.0",
+   "released": "2026-12-13",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "a wide table with many key columns names as many as fit in the step's description and says how many more, with every one on hover. It listed them all, so thirty key columns made the step run down the canvas."
+     "kind": "added",
+     "description": "Describe source… on the step: who published the table, its DOI or address, its licence and where the licence is stated, said by the practitioner and shown under Result as Where it came from. A map's credits, a write-up's references, the study design checklist and a ruleset's check of the source read it. A table typed by hand is pointed here, not to Describe columns, which has no such field."
     }
    ],
    "breaking": false,

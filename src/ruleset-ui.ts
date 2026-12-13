@@ -284,6 +284,18 @@ export function reviewAuthored(ruleset:Ruleset):NonNullable<import('./types.js')
     rules:(ruleset.authored?.rules??[]) as never} as never;
 }
 
+/** THE CITATION NOTE AND WHAT THE TABLE'S SOURCE MUST SAY (experiment 254, 2026-12-13): the note beside the references,
+ *  "beside" experiment 140's provenance port and not in its place; the declarations as the practitioner states them, in
+ *  Describe source on the step the table comes from. */
+export function citationAndSource(ruleset:Ruleset):string{
+  const note=ruleset.basis.citationNote?.trim();
+  const required=(ruleset.requiredDeclarations??[]).map(d=>
+    `${d.label}${d.expect?` (${d.kind==='doi'?'doi:':''}${d.expect})`:''}`);
+  return (note?`<div class="notice" data-citation-note><strong>Citation note.</strong> ${esc(note)}</div>`:'')
+    +(required.length?`<p class="description" data-source-required><strong>The table's source must say:</strong> ${esc(required.join('; '))}. `
+      +'Say it in Describe source on the step the table comes from; what is missing is flagged on this step.</p>':'');
+}
+
 /** WHAT A PUBLISHED RULESET ASKS OF THE PERSON, met in the Inspector and not only behind Configure (experiment 186):
  *  a newer version, which may not be a drop-in, and what applying it obliges them to do (experiment 140). A notice is
  *  where a reader meets a consequence; a dialog is where they change something. */
@@ -303,7 +315,7 @@ export function pinnedNotices(ruleset:Ruleset,pinnedVersion:string):string{
   if(obligation)html+=`<div class="inspector-alert" role="note"><strong>What this obliges you to: ${esc(obligation.summary)}</strong>`
     +`<p>${esc(obligation.whatYouTakeOn)}</p><p><strong>How to acknowledge it.</strong> ${esc(obligation.howToAcknowledge)}</p>`
     +`<p><strong>If you do not.</strong> ${esc(obligation.ifYouDoNot)}</p></div>`;
-  return html;
+  return html+citationAndSource(ruleset);
 }
 
 /** THE INSPECTOR'S ONE SENTENCE for Apply ruleset (experiment 186). */
@@ -423,6 +435,7 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
           :'<p class="muted">This build carries no structured form of these rules.</p>')
         +`<div class="notice">${esc(chosen.mustNotBeReadAs)}</div>`
         +`<p class="description"><strong>${esc(basis)}</strong>, ${chosen.basis.evidence.length} reference${chosen.basis.evidence.length===1?'':'s'}.</p>`
+        +citationAndSource(chosen)
         +(obligation?`<div class="inspector-alert" role="note"><strong>${esc(obligation.summary)}</strong><p>${esc(obligation.whatYouTakeOn)}</p>`
           +`<p><strong>How to acknowledge it.</strong> ${esc(obligation.howToAcknowledge)}</p><p><strong>If you do not.</strong> ${esc(obligation.ifYouDoNot)}</p></div>`:'');
       const newer=supersession(chosen.id,chosen.version);

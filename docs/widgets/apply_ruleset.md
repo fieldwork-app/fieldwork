@@ -399,6 +399,9 @@ the last three rows. When nothing else applies, **otherwise** gives the value.
 - **A table outside a published ruleset's contract**, missing a key column it declares, in a unit it does not read,
   or holding a value outside a set it declares, is run all the same. Each is named with the step's other findings:
   **Field missing**, **Unit not read** or **Not among its codes**. Values are kept as stated and not converted.
+- **A table whose source does not say what a published ruleset requires**, such as the dataset's DOI or a licence, is
+  run all the same. Each is named on the step as **Not declared**. Say it in **Describe source…** on the step the table
+  comes from.
 - **A record that took an otherwise** is counted by column, so a default is never read as a rule's conclusion: *2
   records took class's otherwise, because no rule gave class a value.*
 
@@ -406,7 +409,7 @@ On a wide table, a computed value is a new variable of each subject: in the tabl
 named for the new column, as **Derive a value** adds it.
 
 **A published ruleset** opens in its own dialog: the ruleset, its settings, and as the preview what it decides, its
-basis and what it obliges. *Read them in the rule editor* shows its rules there, every control disabled. A newer
+basis and what it obliges, its **Citation note** and what the table's source must say. *Read them in the rule editor* shows its rules there, every control disabled. A newer
 version is under **Decisions**: the step stays on the version it was built on until you choose.
 
 ## What it will not do
@@ -424,6 +427,9 @@ version is under **Decisions**: the step stays on the version it was built on un
 **Changed:** a table that misses a key column a published ruleset declares, states a unit it does not read, or holds
 a value outside a set it declares no longer stops the run. The rules run, and each is a finding on the step.
 **Added:** As SQL shows a published ruleset's contract as a query of its own, which Query tables runs as it is.
+**Added:** a published ruleset can say what the table's source must state, and a source that does not say it is
+**Not declared** on the step. Its **Citation note** is shown beside its references. Published projection extract 1.1.0
+does both.
 
 ### 2026-12-13 · A rule's column, and SQL said as it is
 

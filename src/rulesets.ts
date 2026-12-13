@@ -20,8 +20,10 @@
  *  execution path kept the difference invisible.
  */
 import type {EvidenceReference} from './evidence.js';
+import {normaliseDoi,UNSTATED,type InputProvenance} from './input-provenance.js';
 import type {PortType} from './types.js';
 import extractContract from '../rulesets/extract-contract/1.0.0.json' with {type:'json'};
+import extractContract11 from '../rulesets/extract-contract/1.1.0.json' with {type:'json'};
 import compareLevel from '../rulesets/compare-level-to-elevation/1.0.0.json' with {type:'json'};
 import sevenOneSeven from '../rulesets/seven-one-seven/1.0.0.json' with {type:'json'};
 import sevenOneSeven2 from '../rulesets/seven-one-seven/2.0.0.json' with {type:'json'};
@@ -72,7 +74,11 @@ export interface RulesetChange {
 export interface RequiredDeclaration {
   name:string;
   label:string;
-  kind:'doi'|'text'|'version';
+  /** `doi` and `licence` are read from what the table's source says (`sourceDeclarationGaps`); `text` and `version`
+   *  have no place on a source yet, and are read only from what is stated beside the ruleset. */
+  kind:'doi'|'licence'|'text'|'version';
+  /** WHAT IT MUST SAY, where the ruleset is for one dataset: its DOI, its SPDX licence. Absent, any statement does. */
+  expect?:string;
   meaning:string;
   obligation:'licence'|'interpretation';
   expectType?:string;
@@ -168,6 +174,11 @@ export interface RulesetBasis {
   evidence:EvidenceReference[];
   unresolvedCitations:{citation:string; supports?:string; whatWouldResolveIt:string}[];
   note?:string;
+  /** THE CITATION CONDITIONS, AS A NOTE TO THE PERSON APPLYING IT (experiment 254, 2026-12-13). The practitioner,
+   *  2026-12-12: "There could be a field, special note, that informs the user of the citation conditions"; and, of
+   *  experiment 140's provenance port, the note sits "beside it", not in its place. Shown in the Inspector beside the
+   *  references, and carried on every receipt with the basis. It requires nothing and checks nothing. */
+  citationNote?:string;
 }
 
 /** What a run records about the ruleset it applied. Carried on the receipt and emitted into
@@ -180,7 +191,7 @@ export const rulesetCitation=(ruleset:Ruleset):RulesetCitation=>
 
 // Both versions of each changed ruleset are carried: a saved workflow pins the version that
 // produced its results, and a port type change does not entitle this build to forget the old one.
-const BUNDLED=[extractContract,compareLevel,sevenOneSeven,sevenOneSeven2] as unknown as Ruleset[];
+const BUNDLED=[extractContract,extractContract11,compareLevel,sevenOneSeven,sevenOneSeven2] as unknown as Ruleset[];
 /** RETIRED 2026-11-11 with the examples they existed for (docs/audits/old-naledi-audit.md): each ran through code
  *  written for it alone, and Apply ruleset carries no bespoke ruleset code now. A saved pin to one is refused by name. */
 export const RETIRED_RULESETS:Readonly<Record<string,string>>={
@@ -343,6 +354,37 @@ export function declarationGaps(
       : `${d.meaning} Without it a reader cannot tell what these numbers mean.`,
   }));
 }
+
+/** WHAT THE TABLE'S SOURCE MUST SAY, CHECKED AGAINST WHAT IT SAYS (experiment 115's P2, finished 2026-12-13).
+ *
+ *  The practitioner, 2026-10-17: *"The input table should carry those citations and those can be checked as required in
+ *  the ruleset widget."* And 2026-12-13: *"the user is responsible for identifying the required columns and provenance
+ *  as required by the AR6 projection."* So the ruleset says what is required and the steps upstream say what their data
+ *  is: `sources` is what each of them states of its source (`provenanceOf`). A DOI is read from the citation or from a
+ *  DOI address; a licence is any but `unstated`. Each declaration that none of them states, or states otherwise than
+ *  `expect`, is a gap: an alert on the step, never a stop. A `text` or `version` declaration has no place on a source,
+ *  and is said to be unchecked rather than passed. */
+export function sourceDeclarationGaps(ruleset:Pick<Ruleset,'requiredDeclarations'>,sources:InputProvenance[]):DeclarationGapSaid[]{
+  const dois=[...new Set(sources.flatMap(s=>[normaliseDoi(s.citation?.doi),normaliseDoi(s.url)])
+    .filter((d):d is string=>!!d).map(d=>d.toLowerCase()))];
+  const licences=[...new Set(sources.map(s=>s.licence?.trim()).filter((l):l is string=>!!l&&l!==UNSTATED))];
+  const why=(d:RequiredDeclaration)=>d.obligation==='licence'
+    ?' The licence this data is published under makes it obligatory, so this is a term of use and not a preference.'
+    :' Without it a reader cannot tell what these numbers mean.';
+  return (ruleset.requiredDeclarations??[]).flatMap(d=>{
+    if(d.kind!=='doi'&&d.kind!=='licence')
+      return [{field:d.label,says:`${d.meaning} This application cannot read it from a source, so it is not checked.`}];
+    const stated=d.kind==='doi'?dois:licences;
+    const named=d.kind==='doi'?(v:string)=>`doi:${v}`:(v:string)=>v;
+    const wanted=d.expect?(d.kind==='doi'?d.expect.toLowerCase():d.expect):undefined;
+    if(!stated.length)return [{field:d.label,says:`${d.meaning} The table's source does not say it${wanted?`: state ${named(d.expect!)}`:''}, `
+      +'in Describe source on the step the table comes from.'+why(d)}];
+    if(wanted&&!stated.some(v=>d.kind==='doi'?v===wanted:v.toLowerCase()===wanted.toLowerCase()))
+      return [{field:d.label,says:`${d.meaning} The table's source says ${stated.map(named).join(', ')}; this ruleset is for ${named(d.expect!)}.`}];
+    return [];
+  });
+}
+export interface DeclarationGapSaid {field:string; says:string}
 
 /** The roles a ruleset needs bound to columns, and the ones it derives for itself.
  *

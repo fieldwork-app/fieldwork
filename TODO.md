@@ -1073,8 +1073,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        and provenance; a valid table's contract failures diagnosed and the run goes on, provenance requirements apart.
        **Built the same day:** the contract's failures as findings, not a stop (Apply ruleset 0.24.0, a failing test
        first); the SQL test, which agrees with the step on all three tables, the unit alone not expressible over the rows.
-       **Left:** P2's declarations checked as alerts; the note beside the port; the ruleset's
-       text that still says *"refused"*, in a new ruleset version.
+       **Built the same day, asked for** (*"Fix ruleset version. Finish P2. And add citation note for 140."*):
+       Published projection extract 1.1.0, its text corrected; P2, the table's described source checked for the dataset
+       DOI and a licence as Not declared alerts, with **Describe source…** on Tabular data, the field P2 needed and that
+       did not exist (Tabular data 0.30.0); the citation note beside the references. **Left:** the sea-level example's
+       manual moved to 1.1.0 with a Describe source step, committed in its repository and not pushed; then the pin, and
+       its project bundle re-exported; the note's words read by the practitioner; 140's port.
     4. **Rulesets curated and read from a repository** (the practitioner, 2026-12-12: *"We also planned before for
        rulesets to be reusable but never really made this concrete, except for a few hard coded rulesets that show up
        as drop downs. We should have the ability to curate them and read them off a repo but somehow we never really

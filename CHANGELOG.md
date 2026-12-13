@@ -18,6 +18,12 @@ shown in a local build is not a claim that it has been published.
   ruleset does not read, or a value outside a set it declares, such as a third `family` in the sea-level
   projections, no longer stops Apply ruleset. Each is a finding on the step, and As SQL shows the contract's checks
   as a query that Query tables runs as it is (Apply ruleset 0.24.0).
+- **Say where a table came from, and a ruleset checks it.** Describe source… on Tabular data states who published the
+  table, its DOI or address and its licence, and Where it came from says it under Result (Tabular data 0.30.0). It is the
+  record a map's credits read. Published projection extract 1.1.0 says the table's source must name the
+  AR6 dataset's DOI and its licence; what is not said is flagged on Apply ruleset as Not declared, and the run goes on.
+  Its citation note names the three works to cite, beside its references, and its text no longer says a row is refused
+  or that the run stops. A workflow pinned to 1.0.0 keeps running on it unchanged (Apply ruleset 0.24.0).
 
 ## 0.228.0
 

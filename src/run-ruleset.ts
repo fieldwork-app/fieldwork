@@ -6,7 +6,8 @@ import {authoredUnitProblems,compileAuthoredRuleset,evaluatedDirectly,fieldsRead
 import {issueFacts} from './data-issues.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {evaluateAuthored,evaluatedTable,evaluationSentence,localName} from './rule-evaluation.js';
-import {bindParameters,publishedRuleset,resolveRuleset,rulesetCitation,tableContractFindings,type Ruleset} from './rulesets.js';
+import {bindParameters,publishedRuleset,resolveRuleset,rulesetCitation,sourceDeclarationGaps,tableContractFindings,type Ruleset} from './rulesets.js';
+import {provenanceOf,type InputProvenance} from './input-provenance.js';
 import type {PointCollection} from './types.js';
 import type {StepContext} from './core.js';
 import {dataOrigin} from './core.js';
@@ -26,6 +27,23 @@ export function publishedAsAuthored(published:Ruleset,bindings:Record<string,str
       ...(p.decimals!==undefined?{decimals:p.decimals}:{})})),rules:published.authored.rules,
     ...((published.authored as {otherwise?:unknown}).otherwise?{otherwise:(published.authored as {otherwise?:unknown}).otherwise}:{})};
 }
+
+/** WHAT THE STEPS UPSTREAM SAY OF THEIR SOURCE: every ancestor, as a map's credits read them, since the data a ruleset
+ *  reads may come through steps that declare nothing of their own. */
+function sourcesUpstream(workflow:StepContext<'apply_ruleset'>['workflow'],id:string):InputProvenance[]{
+  const seen=new Set<string>(),found:InputProvenance[]=[];
+  const walk=(to:string):void=>{for(const edge of workflow.edges.filter(e=>e.to===to)){
+    if(seen.has(edge.from))continue;seen.add(edge.from);
+    const from=workflow.nodes.find(n=>n.id===edge.from);
+    const said=from?provenanceOf(from.params as unknown as Record<string,unknown>):undefined;
+    if(said)found.push(said);
+    walk(edge.from);}};
+  walk(id);
+  return found;
+}
+/** THE GAPS IN WHAT THE SOURCE SAYS, carried on the value as data issues are, by the step that found them. */
+const withGaps=(value:unknown,gaps:{field:string;says:string}[],nodeId:string)=>
+  gaps.length?{...(value as object),declarationGaps:gaps,issuedBy:nodeId}:value;
 
 export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<unknown>{
   const {inputs,node,reasoner,receipts,runId,workflow}=ctx;
@@ -105,6 +123,8 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
           const values=evaluation.records[i]!.values,category=classColumn?values[classColumn]:undefined;
           return {...f,properties:{...f.properties,...values},...(category!==undefined&&category!==null&&category!==''?{category:String(category)}:{})};})}) as unknown as DisplayValue;
       if(dataIssues.length)value={...(value as object),dataIssues,issuedBy:node.id} as unknown as DisplayValue;
+      // WHAT THE TABLE'S SOURCE SAYS, against what the ruleset requires of it: an alert, never a stop (115's P2).
+      if(published)value=withGaps(value,sourceDeclarationGaps(published,sourcesUpstream(workflow,node.id)),node.id) as DisplayValue;
       // WHAT IT READ, COMPUTED AND FOUND, in the receipt (experiment 207): the bindings and reading problems as the
       // reasoner path states them, each record's values, and a division by zero or a disagreement as a data issue.
       const stated=authoredReceipt(node,authored,
@@ -192,6 +212,8 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     value=({...(judged.table??{type:'FeatureCollection',features:judged.features,
       rows:judged.rows,kind:'ruleset-applied',centers:[],method:pinned.title}),
       ...(dataIssues.length?{dataIssues,issuedBy:node.id}:{})}) as unknown as DisplayValue;
+    // WHAT THE TABLE'S SOURCE SAYS, against what the ruleset requires of it: an alert, never a stop (115's P2).
+    value=withGaps(value,sourceDeclarationGaps(resolveRuleset(pinned.id,pinned.version),sourcesUpstream(workflow,node.id)),node.id);
     receipts.push({nodeId:node.id,kind:'computation',facts,rules,input:facts+'\n'+rules,
       conclusions,ruleset:rulesetCitation(resolveRuleset(pinned.id,pinned.version))});
     return value;
