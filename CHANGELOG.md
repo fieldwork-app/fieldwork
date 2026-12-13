@@ -56,6 +56,8 @@ shown in a local build is not a claim that it has been published.
   query and requires the step's own rows; where SQL cannot say what the step does, it says so.
 - **The sea-level example's steps are named for what they hold.** The three rasters, the readings at each gauge and
   facility, the projections and each row selection say what they are, so a changed input can be traced to what it feeds.
+  Its re-export had kept PSMSL's tide-gauge rows, which PSMSL's terms do not allow a copy of; the example now strips
+  them with a script that fails if any is left.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each
