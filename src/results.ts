@@ -27,7 +27,8 @@ export interface Sample {id:string; name:string; coordinates:Position; attribute
  *  `minutes` is filled only by `travel_time`, never by `nearest`. It is a derived measure under a
  *  stated assumption -- a straight-line distance walked at a constant speed -- and not a unit of
  *  distance, which is why it is a separate step and not a third value of `unit`. */
-export interface NearestRow {id:string; name:string; coordinates:Position|null; distance:number|null; unit:DistanceUnit; center:Sample|null; reason?:string; minutes?:number|null; attributes?:Record<string,Scalar>;
+export interface NearestRow {id:string; name:string; coordinates:Position|null; distance:number|null; unit:DistanceUnit; center:Sample|null; reason?:string; minutes?:number|null;
+  /** The minutes at the low and the high of a stated range (0.229). */ minutesLow?:number; minutesHigh?:number; attributes?:Record<string,Scalar>;
   /** Along the streets (0.215): the three route distance legs, in the row's unit (docs/glossary.md#route-distance-legs). */
   legs?:{d1:number;d2:number;d3:number};
   /** D2's time from the network (0.229): its segments' seconds at each road's speed, in minutes, and how much of D2, in

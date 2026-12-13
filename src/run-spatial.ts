@@ -23,7 +23,7 @@ import {nearestAlongStreets} from './street-routes.js';
 import {GRID_METHOD,gridPoints} from './point-grid.js';
 import {reachableNodes} from './reachable-nodes.js';
 import type {DisplayValue,Receipt} from './results.js';
-import type {PointCollection,PointFeature,Scalar,NamedCandidate} from './types.js';
+import type {PointCollection,PointFeature,Scalar,NamedCandidate,StatedTime,DistanceUnit} from './types.js';
 import type {StepContext} from './core.js';
 import {TYPES,nearestPlaces} from './core.js';
 
@@ -235,6 +235,8 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
     throw new Error(`Choose the column ${!named.pointColumn?'the point names its candidate in':'holding the candidate\u2019s name'} in this step\u2019s Configure…`);
   // ALONG THE STREETS where a network is connected (0.215): src/street-routes.ts.
   if(inputs.network)return measureAlongStreets(ctx);
+  const stated=node.params.statedTime;
+  if(stated&&!(stated.central>0))throw new Error(`State the central ${stated.by==='speed'?'speed':'time'} in this step\u2019s Configure…`);
   const searched=nearestPlaces(inputs.points,inputs.candidates,node.params.unit,node.params.candidateFilter,node.params.named);
   const narrowed=node.params.candidateFilter?.length
     ? ` Candidates narrowed by ${node.params.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`
@@ -243,13 +245,30 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   // search should too: a reader of a distance wants to know what was measured, not only from
   // what. Carried here so the value stays thin -- it is the points input's own provenance.
   const from=inputs.points as unknown as {sourceNodeId?:string; sourceKind?:string};
-  value={rows:searched.rows,centers:inputs.candidates.features,
-    method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}${namedSaid(node.params.named,searched.namedSeveral)}`,
+  const rows=stated?searched.rows.map(r=>({...r,...statedMinutes(r.distance,node.params.unit,stated)})):searched.rows;
+  value={rows,centers:inputs.candidates.features,
+    method:`Geodesic distance on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0); CRS84 longitude/latitude; distances in ${node.params.unit}.${narrowed}${namedSaid(node.params.named,searched.namedSeveral)}${stated?' '+statedSaid(stated):''}`,
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
     locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?from.sourceKind:'input-points'}} as unknown as DisplayValue;
   return value;
 }
 
+/** A LEG'S MINUTES AS STATED (0.229): the stated time itself, or the distance at the stated speed, the high speed giving
+ *  the low minutes. A row with no distance gets none. */
+export function statedMinutes(distance:number|null,unit:DistanceUnit,stated:StatedTime):{minutes?:number;minutesLow?:number;minutesHigh?:number}{
+  if(typeof distance!=='number'||!Number.isFinite(distance))return {};
+  const km=unit==='metres'?distance/1000:distance;
+  const at=(v:number)=>stated.by==='time'?v:km/v*60;
+  const range=typeof stated.low==='number'&&typeof stated.high==='number';
+  return {minutes:at(stated.central),...(range?stated.by==='time'?{minutesLow:at(stated.low!),minutesHigh:at(stated.high!)}
+    :{minutesLow:at(stated.high!),minutesHigh:at(stated.low!)}:{})};
+}
+/** The stated time, said in the method, with where it comes from. */
+export function statedSaid(stated:StatedTime):string{
+  const range=typeof stated.low==='number'&&typeof stated.high==='number'?` (${stated.low} to ${stated.high})`:'';
+  return (stated.by==='time'?`Minutes: ${stated.central} minutes${range}`:`Minutes: the distance at ${stated.central} km an hour${range}`)
+    +`, as stated: ${stated.source.trim()||'no source given'}.`;
+}
 /** THE CANDIDATE EACH POINT NAMES, said in the method (0.217). */
 function namedSaid(named:NamedCandidate|undefined,several:number):string{
   if(!named)return '';

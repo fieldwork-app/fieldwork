@@ -460,6 +460,8 @@ export function distancesAsTable(value:{rows?:NearestRow[]}|undefined):DataTable
     // ALONG THE STREETS (0.215): the three legs whose sum is the distance, and the minutes at the stated speed.
     ...(rows.some(r=>r.legs)?(['d1','d2','d3'] as const).map(k=>[k,(r:NearestRow)=>r.legs?.[k]] as [string,(row:NearestRow)=>unknown]):[]),
     ...(rows.some(r=>typeof r.minutes==='number')?[['minutes',(r:NearestRow)=>r.minutes] as [string,(row:NearestRow)=>unknown]]:[]),
+    // A STATED RANGE (0.229): the minutes at its low and its high.
+    ...(rows.some(r=>typeof r.minutesLow==='number')?[['minutes_low',(r:NearestRow)=>r.minutesLow],['minutes_high',(r:NearestRow)=>r.minutesHigh]] as [string,(row:NearestRow)=>unknown][]:[]),
     // D2'S TIME FROM THE NETWORK (0.229), where the network carries one.
     ...(rows.some(r=>typeof r.d2Minutes==='number')?[['d2_minutes',(r:NearestRow)=>r.d2Minutes],['d2_at_posted_speed',(r:NearestRow)=>r.d2AtPostedSpeed]] as [string,(row:NearestRow)=>unknown][]:[])];
   const out=rows.map(row=>({key:Object.fromEntries(columns.map(([name,read])=>[name,said(read(row))])) as Record<string,string>,

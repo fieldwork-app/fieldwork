@@ -801,7 +801,10 @@ export interface ParamsByType {
     /** Each point to the candidate it names rather than the nearest (0.217). */
     named?:NamedCandidate;
     /** With a street network connected: the speed a route's minutes are at, metres a minute (0.215). */
-    speedMPerMin?:number};
+    speedMPerMin?:number;
+    /** In a straight line, a leg's time as stated (0.229): a speed in km an hour or a time in minutes, a central figure
+     *  with a low and a high where the sources give a range, and where the figure comes from. */
+    statedTime?:StatedTime};
   travel_time:{label:string; speedMPerMin:number};
   policy:{thresholdKm:number};
   measure_area:{unit:AreaUnit;label?:string};
@@ -960,6 +963,8 @@ export type RecontractedNodeType='reproject';
  *  resolving -- which is why the naming convention treats a name as a commitment made at D1 time
  *  and not a label adjusted later. */
 export type RenamedNodeType='samples'|'nearest'|'observations'|'area'|'summarize_polygons'|'hex_aggregate'|'deduplicate_points';
+/** A LEG'S TIME AS STATED (0.229 item 1): for a leg no street network times, a flight or a crossing by boat. */
+export interface StatedTime {by:'speed'|'time'; central:number; low?:number; high?:number; source:string}
 export const RENAMED_NODE_TYPES:Record<RenamedNodeType,NodeType>={samples:'point_grid',nearest:'measure_distance',observations:'point_input',area:'study_area',summarize_polygons:'summarize_points_to_polygon',hex_aggregate:'aggregate_points_to_h3_cell',deduplicate_points:'deduplicate_records'};
 
 /** `carriedExclusions` is what a retirement could not translate. `coverage_check` let a reviewer

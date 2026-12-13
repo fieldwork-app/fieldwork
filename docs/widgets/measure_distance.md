@@ -42,7 +42,8 @@ columns, one row for each point:
 | `nearest_<attribute>` | Each of that candidate's own attributes: `nearest_name`, `nearest_site_id` |
 | `distance` | The distance, in the unit chosen |
 | `d1`, `d2`, `d3` | With a street network: the three legs, in the unit chosen |
-| `minutes` | With a street network and a speed: the distance at that speed |
+| `minutes` | With a street network and a speed: the distance at that speed. In a straight line with a stated time: that time, or the distance at the stated speed |
+| `minutes_low`, `minutes_high` | With a stated time that has a low and a high: the minutes at each |
 | `d2_minutes` | With a street network read from an extract for driving: the time along the streets, at each road's speed |
 | `d2_at_posted_speed` | With `d2_minutes`: how much of `d2` was timed at a speed posted on the road, in the unit chosen |
 
@@ -57,6 +58,7 @@ The step's panel holds its **Label**, its two inputs, one sentence saying what i
 | --- | --- |
 | **Distances in** | kilometres or metres |
 | **Speed, km an hour** | With a street network: one speed for the whole route, for the minutes. Empty gives distances only |
+| **Time for each line** | In a straight line: **No time**, **At a stated speed** (km an hour) or **A stated time** (minutes), each with a **Central** figure, an optional **Low** and **High**, and **Where the figure comes from** |
 | **Eligible candidates** | Conditions on a candidate's own attribute: its value is, or is not, one of those you list. A candidate without the attribute does not match |
 | **Which candidate** | **The nearest**, or **The one each point names**: a column of the points (**The point names it in**) matched to a column of the candidates (**The candidate’s name is in**) |
 
@@ -65,6 +67,10 @@ splits them into origins and destinations; choose **The one each point names**, 
 origin is measured to its own destination, in a straight line or along the streets. A point whose column is empty, or
 names a value no candidate has, keeps its row with no distance and the reason. A point naming two or more candidates is
 measured to the nearer, and the method says how many points did.
+
+**Timing a flight or a crossing by boat.** A leg with no streets has no road to time. Choose **A stated time** or **At
+a stated speed**, give the central figure, the low and the high where your sources give a range, and where the figure
+comes from. The step's sentence and the run's method name the figures and the source.
 
 ## What it will not do
 
@@ -88,7 +94,10 @@ hospital across the border to Bunia's.
 
 ## History
 
-### 2026-12-13 · The time along the streets (0.13.0)
+### 2026-12-13 · The time along the streets, and a stated time (0.13.0)
+
+**Added:** in a straight line, **Time for each line** takes a stated speed or time, with a range and its source, and
+gives `minutes`, with `minutes_low` and `minutes_high` for a range.
 
 **Added:** along a street network read from an extract for driving, `d2_minutes` is the time along the streets. Each
 road is timed at the speed for its class, or at the speed posted on it where OpenStreetMap has one, on the same roads

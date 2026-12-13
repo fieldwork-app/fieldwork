@@ -518,6 +518,10 @@
     {
      "kind": "added",
      "description": "Along a street network built for driving from an extract, d2_minutes is the time along the streets: each segment's seconds at its road class's speed, or at the speed posted on it, summed over the same segments as d2. d2_at_posted_speed is the part of d2 timed at a posted speed. The Inspector names the speeds."
+    },
+    {
+     "kind": "added",
+     "description": "In a straight line, Time for each line takes a stated speed in km an hour or a stated time in minutes: a central figure, an optional low and high, and where the figure comes from. The run gives minutes, with minutes_low and minutes_high for a range, and its method names the figures and the source. A stated time with no central figure asks for one."
     }
    ],
    "breaking": false,

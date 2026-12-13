@@ -1211,6 +1211,9 @@ function distancesColumns(up:WorkflowNode):Record<string,string[]>{
     // D2's time (0.229) where the street network is read from an extract for driving, which is what carries times.
     const p=network.params as {travelMode?:string;inputMethod?:string};
     if(network.type==='network_input'&&p.travelMode==='driving'&&p.inputMethod==='extract'){held.d2_minutes=[];held.d2_at_posted_speed=[];}}
+  // IN A STRAIGHT LINE, A STATED TIME (0.229): the minutes, and their low and high where a range is stated.
+  const stated=(up.params as {statedTime?:{low?:number;high?:number}}).statedTime;
+  if(!network&&stated){held.minutes=[];if(typeof stated.low==='number'&&typeof stated.high==='number'){held.minutes_low=[];held.minutes_high=[];}}
   return held;
 }
 /** THE ATTRIBUTES A POINT LAYER CARRIES, known before a run: a point layer's own, a retrieval's, and each attribute a

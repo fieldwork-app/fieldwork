@@ -34,3 +34,15 @@ test('the old owner is still found on both kinds of link',()=>{
 test('a source file that types the right address is reported as typing it',()=>{
   assert.equal(addressProblems("const u='https://fieldwork-app.github.io/fieldwork/';",now,{reads:true}).typed.length,1);
 });
+
+test('another project site of the same owner is not a Fieldwork link, at the homepage or a moved one (2026-12-13)',()=>{
+  // The Validation Lab moved to fieldwork-app.github.io/validation-lab: the same host, its own site.
+  const lab='Check 21: https://fieldwork-app.github.io/validation-lab/lab/index.html?path=21-hex-vs-h3py.ipynb';
+  assert.deepEqual(addressProblems(lab,now).other,[]);
+  assert.deepEqual(addressProblems(lab,now,{reads:true}).typed,[]);
+  const moved=addressSettings({homepage:'https://fieldwork-app.github.io/app/',repository});
+  assert.deepEqual(addressProblems(lab,moved).other,[]);
+  // A link at a custom domain's host is still the site's, whatever its path.
+  const custom=addressSettings({homepage:'https://fieldwork.example.org/',repository});
+  assert.equal(addressProblems('https://fieldwork.example.org/elsewhere/',custom).other.length,0);
+});

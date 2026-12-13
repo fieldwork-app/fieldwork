@@ -1,7 +1,7 @@
 /** MEASURE DISTANCE, ON THE STANDARD (experiment 186), out of app.ts (2026-11-26): its sentence, its Inspector, and
  *  Configure… with the unit and the conditions a candidate must meet. What it reads of the application comes through
  *  DistanceKit. */
-import type {PointCollection,Workflow,WorkflowNode} from './types.js';
+import type {PointCollection,StatedTime,Workflow,WorkflowNode} from './types.js';
 import {escapeHtml as esc} from './html-escape.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {DataTable} from './data-table.js';
@@ -41,7 +41,28 @@ export function distanceSentence(w:Workflow,n:WorkflowNode<'measure_distance'>):
     +(named?`the one of ${from('candidates')||'the candidates connected'} it names, its ${named.pointColumn} matched to their ${named.candidateColumn}`
       :`the nearest of ${from('candidates')||'the candidates connected'}`)
     +`${narrowed?`, among those ${narrowed}`:''}, in ${n.params.unit}`
-    +(streets?(speed?`, and the minutes at ${kmh(speed)} km an hour.`:'. Set a speed for the minutes.'):'.');
+    +(streets?(speed?`, and the minutes at ${kmh(speed)} km an hour.`:'. Set a speed for the minutes.')
+      :n.params.statedTime?`, and ${statedWords(n.params.statedTime)}.`:'.');
+}
+/** A stated time in words, for the sentence: the figure, its range, and where it comes from. */
+function statedWords(s:StatedTime):string{
+  const range=typeof s.low==='number'&&typeof s.high==='number'?` (${s.low} to ${s.high})`:'';
+  return (s.by==='time'?`${s.central} minutes${range} for each line`:`the minutes at ${s.central} km an hour${range}`)
+    +(s.source.trim()?`, from ${s.source.trim()}`:', with no source given');
+}
+/** THE STATED TIME'S FIELDS (0.229 item 1), for a leg no street network times: none, a speed or a time. */
+function statedFields(s:StatedTime|undefined):string{
+  const num=(id:string,label:string,v:number|undefined)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
+    +`<input id="${id}" type="number" min="0" step="any" value="${typeof v==='number'?v:''}"></div>`;
+  const what=s?.by==='speed'?'km an hour':'minutes';
+  return `<div class="field"><label class="field-label" for="distance-stated">Time for each line</label><select id="distance-stated">`
+    +`<option value=""${s?'':' selected'}>No time</option><option value="speed"${s?.by==='speed'?' selected':''}>At a stated speed</option>`
+    +`<option value="time"${s?.by==='time'?' selected':''}>A stated time</option></select>`
+    +'<p class="description">For a leg with no streets, such as a flight or a crossing by boat.</p></div>'
+    +(s?num('distance-stated-central',`Central, ${what}`,s.central)+num('distance-stated-low',`Low, ${what} (optional)`,s.low)
+      +num('distance-stated-high',`High, ${what} (optional)`,s.high)
+      +`<div class="field"><label class="field-label" for="distance-stated-source">Where the figure comes from</label>`
+      +`<input id="distance-stated-source" value="${esc(s.source)}"></div>`:'');
 }
 
 /** WHAT MEASURE DISTANCE WOULD MEASURE, over the points and candidates connected (2026-11-25).
@@ -134,7 +155,8 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
         +(['kilometres','metres'] as const).map(u=>`<option value="${u}"${draft.unit===u?' selected':''}>${u}</option>`).join('')+'</select></div>'
         +(streets?`<div class="field"><label class="field-label" for="distance-speed">Speed, km an hour</label>`
           +`<input id="distance-speed" type="number" min="0.1" step="any" value="${draft.speedMPerMin?kmh(draft.speedMPerMin):''}">`
-          +'<p class="description">One speed over the whole route, so the minutes are the distance at that speed. Leave it empty for distances only.</p></div>':'')
+          +'<p class="description">One speed over the whole route, so the minutes are the distance at that speed. Leave it empty for distances only.</p></div>'
+          :statedFields(draft.statedTime))
         +whichCandidate(kit,nodeId,draft)
         +'<h4 class="field-label">Eligible candidates</h4>'
         +(conditions.length?'<p class="description">An attribute of the candidates, then the values to match, separated by commas. A candidate without that attribute does not match.</p>'
@@ -153,6 +175,12 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
       root.querySelector<HTMLSelectElement>('#distance-unit')?.addEventListener('change',e=>{draft.unit=(e.target as HTMLSelectElement).value as Draft['unit'];redraw();});
       root.querySelector<HTMLInputElement>('#distance-speed')?.addEventListener('change',e=>{const v=Number((e.target as HTMLInputElement).value);
         if((e.target as HTMLInputElement).value.trim()&&Number.isFinite(v)&&v>0)draft.speedMPerMin=v*1000/60;else delete draft.speedMPerMin;redraw();});
+      root.querySelector<HTMLSelectElement>('#distance-stated')?.addEventListener('change',e=>{const by=(e.target as HTMLSelectElement).value;
+        if(by==='speed'||by==='time')draft.statedTime={...(draft.statedTime??{central:0,source:''}),by};else delete draft.statedTime;redraw();});
+      for(const k of ['central','low','high'] as const)root.querySelector<HTMLInputElement>(`#distance-stated-${k}`)?.addEventListener('change',e=>{
+        const s=draft.statedTime!,raw=(e.target as HTMLInputElement).value.trim(),v=Number(raw);
+        if(raw&&Number.isFinite(v)&&v>0)s[k]=v;else if(k==='central')s.central=0;else delete s[k];redraw();});
+      root.querySelector<HTMLInputElement>('#distance-stated-source')?.addEventListener('change',e=>{draft.statedTime!.source=(e.target as HTMLInputElement).value;redraw();});
       root.querySelector<HTMLSelectElement>('#distance-which')?.addEventListener('change',e=>{
         if((e.target as HTMLSelectElement).value==='named')draft.named={pointColumn:'',candidateColumn:''};else delete draft.named;redraw();});
       root.querySelector<HTMLSelectElement>('#distance-point-column')?.addEventListener('change',e=>{draft.named!.pointColumn=(e.target as HTMLSelectElement).value;redraw();});
@@ -178,7 +206,7 @@ export const distanceInspector:OwnInspector<'measure_distance'>={
       +kit.section('Settings',`<p class="standard-sentence">${esc(distanceSentence(kit.workflow(),n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
-        :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):''}${measured.keys.includes('d2_minutes')?', and d2_minutes, the time along the streets, with d2_at_posted_speed, the part of d2 timed at a speed posted on the road':''}.`:'Not run yet.')}</p>`
+        :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):measured.keys.includes('minutes')?', and minutes, as stated'+(measured.keys.includes('minutes_low')?', with minutes_low and minutes_high':''):''}${measured.keys.includes('d2_minutes')?', and d2_minutes, the time along the streets, with d2_at_posted_speed, the part of d2 timed at a speed posted on the road':''}.`:'Not run yet.')}</p>`
         +(measured?.keys.includes('d2_minutes')?`<p class="standard-result">D2's time is each road's speed for its class, or the speed posted on it where OpenStreetMap has one: ${esc(roadSpeedsWords())}. Traffic signals add 2 seconds each.</p>`:''));
   },
   wire:(n,kitIn,root)=>{

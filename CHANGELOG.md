@@ -10,6 +10,10 @@ shown in a local build is not a claim that it has been published.
   OpenStreetMap has one, on the same roads `d2` is measured along. `d2_at_posted_speed` says how much of `d2` used a
   posted speed, and the step's panel names the speeds (Measure distance 0.13.0). A driving network keeps each road's
   time and class; a network saved before has none and is read again from its extract (Street network 0.19.0).
+- **A stated time for a leg with no streets.** Measure distance in a straight line takes a stated speed or time, with
+  a low and a high and where the figure comes from, for a flight or a crossing by boat. Its table gives `minutes`,
+  with `minutes_low` and `minutes_high` for a range, and its method names the figures and the source (Measure
+  distance 0.13.0).
 
 ## 0.228.0
 
