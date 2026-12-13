@@ -11,6 +11,7 @@ import {satisfies} from './nearest-neighbour.js';
 import {previewDrawing} from './spatial-walkthroughs.js';
 import type {Position} from './types.js';
 import type {Network} from './catchments.js';
+import {roadSpeedsWords} from './road-speeds.js';
 import {nearestAlongStreets} from './street-routes.js';
 
 export interface DistanceKit extends StepKit {
@@ -177,7 +178,8 @@ export const distanceInspector:OwnInspector<'measure_distance'>={
       +kit.section('Settings',`<p class="standard-sentence">${esc(distanceSentence(kit.workflow(),n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
-        :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):''}.`:'Not run yet.')}</p>`);
+        :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):''}${measured.keys.includes('d2_minutes')?', and d2_minutes, the time along the streets, with d2_at_posted_speed, the part of d2 timed at a speed posted on the road':''}.`:'Not run yet.')}</p>`
+        +(measured?.keys.includes('d2_minutes')?`<p class="standard-result">D2's time is each road's speed for its class, or the speed posted on it where OpenStreetMap has one: ${esc(roadSpeedsWords())}. Traffic signals add 2 seconds each.</p>`:''));
   },
   wire:(n,kitIn,root)=>{
     const kit=kitIn as DistanceKit;

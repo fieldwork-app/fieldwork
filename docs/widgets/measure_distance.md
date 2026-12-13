@@ -1,6 +1,6 @@
 # Measure distance
 
-_Created 2026-11-09 · Updated 2026-12-11_
+_Created 2026-11-09 · Updated 2026-12-13_
 
 **For each point, the nearest of a set of candidates, and how far it is**: in a straight line, or along the streets of
 a connected street network. Each facility's nearest tide gauge; each sampled location's nearest clinic; the route from a
@@ -43,6 +43,8 @@ columns, one row for each point:
 | `distance` | The distance, in the unit chosen |
 | `d1`, `d2`, `d3` | With a street network: the three legs, in the unit chosen |
 | `minutes` | With a street network and a speed: the distance at that speed |
+| `d2_minutes` | With a street network read from an extract for driving: the time along the streets, at each road's speed |
+| `d2_at_posted_speed` | With `d2_minutes`: how much of `d2` was timed at a speed posted on the road, in the unit chosen |
 
 So **Relate** can bring a value that belongs to the candidate onto each point: the sea-level example matches
 `nearest_site_id` to the projections' `site_id`.
@@ -67,7 +69,10 @@ measured to the nearer, and the method says how many points did.
 ## What it will not do
 
 - **Without a street network it will not follow roads or water.** A straight-line distance is not a travel distance.
-- **It will not vary the speed by road.** The minutes are the whole distance at one speed.
+- **It will not time the straight legs by road.** `d2_minutes` covers `d2` only; `d1` and `d3` have no road. The
+  `minutes` are the whole distance at the one speed you set.
+- **It will not time a network that has no times.** A walking network, a downloaded one, or one saved before
+  2026-12-13 gives no `d2_minutes`: read the network again from its extract, for driving.
 - **It will not draw a street's bends where the network has none.** A route is drawn from junction to junction. A network
   read with the chains between junctions collapsed keeps only the junctions, so a long rural road is drawn straight.
 - **It will not say a point belongs to its nearest candidate.** Nearest is a fact about distance; what it means is yours
@@ -82,6 +87,13 @@ The sea-level example (each facility's nearest tide gauge).
 hospital across the border to Bunia's.
 
 ## History
+
+### 2026-12-13 · The time along the streets (0.13.0)
+
+**Added:** along a street network read from an extract for driving, `d2_minutes` is the time along the streets. Each
+road is timed at the speed for its class, or at the speed posted on it where OpenStreetMap has one, on the same roads
+`d2` is measured along. `d2_at_posted_speed` says how much of `d2` used a posted speed. The step's panel names the
+speeds.
 
 ### 2026-12-11 · The nearest is found in the kernel (0.12.2)
 

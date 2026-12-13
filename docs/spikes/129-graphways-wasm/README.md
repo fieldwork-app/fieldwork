@@ -24,10 +24,11 @@ direction, not the start of one.
 
 ```sh
 rustup target add wasm32-unknown-unknown            # rustc 1.99.1 was used
-git clone https://github.com/kyleloving/graphways   # into ../graphways-fork
+# Beside the repository, not in it (since 0.229): inside docs/ the repository's own checks read Graphways' documents.
+git clone https://github.com/kyleloving/graphways ../graphways-fork   # from the repository's root
 git -C ../graphways-fork checkout bf2184f
-git -C ../graphways-fork apply .../graphways-bf2184f.patch
-cd probe && cargo build --release --target wasm32-unknown-unknown
+git -C ../graphways-fork apply ../fieldwork-batch/docs/spikes/129-graphways-wasm/graphways-bf2184f.patch
+probe/build.sh   # cargo build --release, every local path remapped, so the same source gives the same bytes
 node run.mjs target/wasm32-unknown-unknown/release/graphways_wasm_probe.wasm \
   ~/Downloads/drc.osm.pbf driving "28.9,0.3,31.5,3.7"
 ```

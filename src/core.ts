@@ -459,7 +459,9 @@ export function distancesAsTable(value:{rows?:NearestRow[]}|undefined):DataTable
     ...theirs.map(k=>[`nearest_${k}`,(r:NearestRow)=>(r.center?.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown]),
     // ALONG THE STREETS (0.215): the three legs whose sum is the distance, and the minutes at the stated speed.
     ...(rows.some(r=>r.legs)?(['d1','d2','d3'] as const).map(k=>[k,(r:NearestRow)=>r.legs?.[k]] as [string,(row:NearestRow)=>unknown]):[]),
-    ...(rows.some(r=>typeof r.minutes==='number')?[['minutes',(r:NearestRow)=>r.minutes] as [string,(row:NearestRow)=>unknown]]:[])];
+    ...(rows.some(r=>typeof r.minutes==='number')?[['minutes',(r:NearestRow)=>r.minutes] as [string,(row:NearestRow)=>unknown]]:[]),
+    // D2'S TIME FROM THE NETWORK (0.229), where the network carries one.
+    ...(rows.some(r=>typeof r.d2Minutes==='number')?[['d2_minutes',(r:NearestRow)=>r.d2Minutes],['d2_at_posted_speed',(r:NearestRow)=>r.d2AtPostedSpeed]] as [string,(row:NearestRow)=>unknown][]:[])];
   const out=rows.map(row=>({key:Object.fromEntries(columns.map(([name,read])=>[name,said(read(row))])) as Record<string,string>,
     value:typeof row.distance==='number'&&Number.isFinite(row.distance)?row.distance:null}));
   // NUMERIC WHERE THE ATTRIBUTE WAS A NUMBER on every row that has it: a sampled height, a population. Not guessed from text.

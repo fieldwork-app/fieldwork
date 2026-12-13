@@ -1,6 +1,6 @@
 # Street network
 
-_Created 2026-10-19 · Updated 2026-12-11_
+_Created 2026-10-19 · Updated 2026-12-13_
 
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
@@ -173,6 +173,12 @@ driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri
 the border.
 
 ## History
+
+### 2026-12-13 · Driving times on each road (0.19.0)
+
+**Added:** a network read from an extract for driving keeps each road's driving time, at the speed for its class or
+the speed posted on it, and its class. **Measure distance** adds the times along a route. A network saved before
+2026-12-13 has no times: read it again from its extract.
 
 ### 2026-12-11 · An area's parts unioned in the kernel (0.18.3)
 

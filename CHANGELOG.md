@@ -3,7 +3,15 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.228.0 — In development
+## 0.229.0 — In development
+
+- **Travel time along the streets.** Measure distance along a street network read from an extract for driving gives
+  `d2_minutes`, the time along the streets: each road at the speed for its class, or the speed posted on it where
+  OpenStreetMap has one, on the same roads `d2` is measured along. `d2_at_posted_speed` says how much of `d2` used a
+  posted speed, and the step's panel names the speeds (Measure distance 0.13.0). A driving network keeps each road's
+  time and class; a network saved before has none and is read again from its extract (Street network 0.19.0).
+
+## 0.228.0
 
 - **Worked examples open faster.** The DR Congo street-networks example opened in 9.7 s and opens in 7.7 s: the
   published document is kept as the file whose digest was checked, not written a second time, and a save writes a

@@ -142,3 +142,31 @@ test('an empty street network reaches nothing, and says so', ()=>{
   const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),{source:'none',nodes:[],edges:[]},{unit:'metres'});
   assert.equal(r.rows[0].distance,null);assert.match(r.rows[0].reason,/no junctions/);
 });
+
+/* THE ROAD LEG'S TIME, FROM THE NETWORK (0.229, TODO item 1). The practitioner, 2026-12-13: "road leg uses the time of
+ * the same route the kilometres come from". A network built for driving carries each segment's seconds at its road's
+ * speed and the metres of it timed at a posted speed; D2's minutes are those seconds summed along the segments D2's
+ * kilometres are summed along, and the posted part is said. Where two segments join the same junctions, the shorter is
+ * D2's, and so its time too. Straight legs have no road and no road time. */
+test('D2\'s minutes are the network\'s seconds along the same segments as D2\'s kilometres, the posted part said', ()=>{
+  const timed=(a,b,lengthM,driveS,postedM)=>[{from:a,to:b,lengthM,driveS,postedM},{from:b,to:a,lengthM,driveS,postedM}];
+  const driving={source:'a square, driven',nodes:network.nodes.slice(0,4),
+    edges:[...timed('s0','s1',100,12,0),...timed('s1','s2',100,8,100),...timed('s2','s3',100,12,0),
+      {from:'s1',to:'s2',lengthM:150,driveS:5}]};
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),driving,{unit:'kilometres'});
+  const row=r.rows[0];
+  assert.equal(row.legs.d2,0.3);
+  assert.equal(row.d2Minutes,32/60,'12 + 8 + 12 seconds: the 100 m segment, not the faster 150 m one beside it');
+  assert.equal(row.d2AtPostedSpeed,0.1,'100 m of it at a posted speed, in the row\'s unit');
+  assert.equal(r.routes.features[0].properties.d2_minutes,32/60);
+  assert.equal(r.routes.features[0].properties.d2_at_posted_speed,0.1);
+  const t=core.distancesAsTable({rows:r.rows});
+  assert.ok(t.keys.includes('d2_minutes')&&t.keys.includes('d2_at_posted_speed'),t.keys.join());
+});
+
+test('a network with no times, a walking one among them, gives no D2 minutes, rather than a partial sum', ()=>{
+  const r=routes.nearestAlongStreets(fc([home]),fc([clinic]),network,{unit:'kilometres'});
+  assert.equal(r.rows[0].d2Minutes,undefined);
+  const part={...network,edges:network.edges.map((e,i)=>i===0?{...e,driveS:12}:e)};
+  assert.equal(routes.nearestAlongStreets(fc([home]),fc([clinic]),part,{unit:'kilometres'}).rows[0].d2Minutes,undefined);
+});

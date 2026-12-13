@@ -1206,7 +1206,11 @@ function distancesColumns(up:WorkflowNode):Record<string,string[]>{
   held.nearest_id=pointLayerIds(layer('candidates'));
   for(const [k,values] of Object.entries(pointLayerColumns(layer('candidates'))))held[`nearest_${k}`]=values;
   // ALONG THE STREETS (0.215): the three legs, and the minutes where a speed is set.
-  if(layer('network')){held.d1=[];held.d2=[];held.d3=[];if((up.params as {speedMPerMin?:number}).speedMPerMin)held.minutes=[];}
+  const network=layer('network');
+  if(network){held.d1=[];held.d2=[];held.d3=[];if((up.params as {speedMPerMin?:number}).speedMPerMin)held.minutes=[];
+    // D2's time (0.229) where the street network is read from an extract for driving, which is what carries times.
+    const p=network.params as {travelMode?:string;inputMethod?:string};
+    if(network.type==='network_input'&&p.travelMode==='driving'&&p.inputMethod==='extract'){held.d2_minutes=[];held.d2_at_posted_speed=[];}}
   return held;
 }
 /** THE ATTRIBUTES A POINT LAYER CARRIES, known before a run: a point layer's own, a retrieval's, and each attribute a

@@ -7,7 +7,7 @@ edition = "2021"
 crate-type = ["cdylib"]
 
 [dependencies]
-graphways = { path = "../graphways-fork", default-features = false }
+graphways = { path = "../../../../../graphways-fork", default-features = false }
 rayon = "1.8"
 petgraph = "0.8"
 

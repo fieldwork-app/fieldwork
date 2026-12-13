@@ -7,6 +7,8 @@ import type {Network, NetworkTravelMode} from './catchments.js';
 import {geometryBounds} from './study-area.js';
 import {sizeWords} from './pbf-thin.js';
 import {EDGE_STRIDE,type FlatGraph} from './flat-join.js';
+import {ROAD_CLASSES} from './road-speeds.js';
+export {ROAD_CLASSES} from './road-speeds.js';
 
 /** A STREET NETWORK FROM A FILE THE PRACTITIONER ALREADY HOLDS.
  *
@@ -161,9 +163,6 @@ function onWgs84(lengthM:number,lon1:number,lat1:number,lon2:number,lat2:number)
   return sphere>1e-6?lengthM*geodesicMetres([lon1,lat1],[lon2,lat2])/sphere:lengthM;
 }
 
-/** Road classes by the number the street engine gives them (its `ROAD_CLASSES`, in Graphways' speed table's order). */
-export const ROAD_CLASSES=['motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary',
-  'secondary_link','tertiary','tertiary_link','unclassified','residential','living_street','service','track','road'] as const;
 
 /** The flat buffers, as the `Network` the widgets read. A network built for driving keeps each segment's driving
  *  seconds, the metres of it timed at a posted speed, and its road class (0.229): the seconds scaled as its length is,

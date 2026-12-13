@@ -512,16 +512,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.12.2",
-   "released": "2026-12-11",
+   "version": "0.13.0",
+   "released": "2026-12-13",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The nearest candidate is found in the kernel, the geodesic solved only where a lower bound cannot rule a candidate out: 5,000 points against 2,000 candidates in 660 ms, from 8,542. The same candidate and distance, ties to the first."
-    },
-    {
-     "kind": "fixed",
-     "description": "A candidate whose position is not a number is never the nearest; it had been, at NaN km, when it came first."
+     "kind": "added",
+     "description": "Along a street network built for driving from an extract, d2_minutes is the time along the streets: each segment's seconds at its road class's speed, or at the speed posted on it, summed over the same segments as d2. d2_at_posted_speed is the part of d2 timed at a posted speed. The Inspector names the speeds."
     }
    ],
    "breaking": false,
@@ -541,20 +537,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.18.3",
-   "released": "2026-12-11",
+   "version": "0.19.0",
+   "released": "2026-12-13",
    "changes": [
     {
-     "kind": "changed",
-     "description": "An area’s overlapping parts are unioned in the kernel (i_overlay 9.3.0), where polyclip-ts did it, before the streets inside it are kept."
-    },
-    {
-     "kind": "fixed",
-     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
-    },
-    {
-     "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "kind": "added",
+     "description": "A network read from an extract for driving keeps each segment's driving seconds, at its road class's speed or the speed posted on it, the metres of it timed at a posted speed, and its road class. A network saved before has none of them; read it again from its extract."
     }
    ],
    "breaking": false,
