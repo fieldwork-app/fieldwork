@@ -1073,7 +1073,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        pages 6, `widgets/parity.json`, `index.html`, the footer-links test among them), the lab's own files, the
        ontology's 2, and the address check's list. `verify.yml` checks the lab out from
        `digital-twin-ph/validation-lab` (line 112), and the verify workflow stays untouched without the practitioner's
-       word, so that one line is asked about first.
+       word: that one line changed to `fieldwork-app/validation-lab` with the move (the practitioner, 2026-12-13:
+       *"Yes to change"*).
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
