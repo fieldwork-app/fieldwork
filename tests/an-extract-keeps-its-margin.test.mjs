@@ -38,7 +38,7 @@ const crossesWith=async ring=>{const module=await WebAssembly.compile(readFileSy
   const {bytes}=await thinExtract(new Blob([file]),{bounds});
   const built=await buildWith(module,{bounds,ring,driving:true},bytes,true);
   const ids=[];for(let i=0;i<built.nodes.length;i+=3)ids.push(built.nodes[i]);
-  return {bridge:ids.includes(2),edges:built.edges.length/3};};
+  return {bridge:ids.includes(2),edges:built.edges.length/6};};
 
 test('read with the outline itself, the road loses the node over the water and is cut', async()=>{
   const r=await crossesWith(engine.ringOf(pinched));

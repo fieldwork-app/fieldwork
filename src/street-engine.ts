@@ -6,7 +6,7 @@ import {partsTogether} from './spatial-predicates.js';
 import type {Network, NetworkTravelMode} from './catchments.js';
 import {geometryBounds} from './study-area.js';
 import {sizeWords} from './pbf-thin.js';
-import type {FlatGraph} from './flat-join.js';
+import {EDGE_STRIDE,type FlatGraph} from './flat-join.js';
 
 /** A STREET NETWORK FROM A FILE THE PRACTITIONER ALREADY HOLDS.
  *
@@ -161,17 +161,30 @@ function onWgs84(lengthM:number,lon1:number,lat1:number,lon2:number,lat2:number)
   return sphere>1e-6?lengthM*geodesicMetres([lon1,lat1],[lon2,lat2])/sphere:lengthM;
 }
 
-/** The flat buffers, as the `Network` the widgets read. */
+/** Road classes by the number the street engine gives them (its `ROAD_CLASSES`, in Graphways' speed table's order). */
+export const ROAD_CLASSES=['motorway','motorway_link','trunk','trunk_link','primary','primary_link','secondary',
+  'secondary_link','tertiary','tertiary_link','unclassified','residential','living_street','service','track','road'] as const;
+
+/** The flat buffers, as the `Network` the widgets read. A network built for driving keeps each segment's driving
+ *  seconds, the metres of it timed at a posted speed, and its road class (0.229): the seconds scaled as its length is,
+ *  from the engine's sphere to WGS84, so a time and a distance read along one route come from the same segments. */
 export function networkFromBuffers(flatNodes:Float64Array,flatEdges:Float64Array,
   request:ExtractRequest,bytes:number,junctions:number,joined=0):Network{
   const nodes=new Array(flatNodes.length/3);
   for(let i=0,j=0;i<flatNodes.length;i+=3,j++)
     nodes[j]={id:'osm-'+flatNodes[i],coordinates:[flatNodes[i+1],flatNodes[i+2]] as [number,number]};
-  const edges=new Array(flatEdges.length/3);
-  for(let i=0,j=0;i<flatEdges.length;i+=3,j++){
-    const a=flatEdges[i]!*3,b=flatEdges[i+1]!*3;
-    edges[j]={from:'osm-'+flatNodes[a],to:'osm-'+flatNodes[b],
-      lengthM:onWgs84(flatEdges[i+2]!,flatNodes[a+1]!,flatNodes[a+2]!,flatNodes[b+1]!,flatNodes[b+2]!)};
+  const edges=new Array(flatEdges.length/EDGE_STRIDE);
+  for(let i=0,j=0;i<flatEdges.length;i+=EDGE_STRIDE,j++){
+    const a=flatEdges[i]!*3,b=flatEdges[i+1]!*3,sphere=flatEdges[i+2]!;
+    const lengthM=onWgs84(sphere,flatNodes[a+1]!,flatNodes[a+2]!,flatNodes[b+1]!,flatNodes[b+2]!);
+    const edge:Network['edges'][number]={from:'osm-'+flatNodes[a],to:'osm-'+flatNodes[b],lengthM};
+    if(request.mode==='driving'){
+      const scale=sphere>0?lengthM/sphere:1,seconds=flatEdges[i+3]!,posted=flatEdges[i+4]!,road=ROAD_CLASSES[flatEdges[i+5]!];
+      if(Number.isFinite(seconds))edge.driveS=seconds*scale;
+      if(posted>0)edge.postedM=posted*scale;
+      if(road)edge.roadClass=road;
+    }
+    edges[j]=edge;
   }
   return {nodes,edges,source:extractSource(request,bytes,junctions,joined)} as Network;
 }

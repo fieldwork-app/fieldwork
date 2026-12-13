@@ -1,3 +1,86 @@
+diff --git a/src/graph.rs b/src/graph.rs
+index c983663..ade71a0 100644
+--- a/src/graph.rs
++++ b/src/graph.rs
+@@ -138,6 +138,9 @@ pub struct Edge {
+     /// counted at the edge's end: a trip over only part of the edge pays it
+     /// only if it reaches the end.
+     pub signal_delay_s: f64,
++    /// The part of `length`, in metres, timed at a speed posted on the road
++    /// (`maxspeed`) rather than at its road class's speed.
++    pub posted_m: f64,
+     /// Intermediate shape as `(lat, lon)` points. Empty means a straight
+     /// segment between the endpoints, which is what unsimplified edges use.
+     /// Read it through [`Edge::oriented_geometry`], which handles both cases
+@@ -175,6 +178,7 @@ impl Edge {
+     /// Set the length and recompute all three travel times from the edge's
+     /// driving speed and `profile`'s walking and cycling paces.
+     pub(crate) fn set_length(&mut self, length: f64, profile: &Profile) {
++        self.posted_m = if self.length > 0.0 { self.posted_m * length / self.length } else { 0.0 };
+         self.length = length;
+         self.walk_travel_time = calculate_travel_time(length, profile.walk_speed_kph);
+         self.bike_travel_time = calculate_travel_time(length, profile.bike_speed_kph);
+@@ -401,13 +405,15 @@ fn assess_path_directionality(tags: &[OsmTag]) -> Direction {
+     }
+ }
+ 
+-fn way_speed_kph(tags: &[OsmTag], profile: &Profile) -> f64 {
++/// The way's driving speed, and whether it is the speed posted on the road.
++fn way_speed(tags: &[OsmTag], profile: &Profile) -> (f64, bool) {
+     profile
+         .use_maxspeed
+         .then(|| find_tag(tags, "maxspeed").and_then(|tag| clean_maxspeed(&tag.value)))
+         .flatten()
++        .map(|kph| (kph, true))
+         .unwrap_or_else(|| {
+-            profile.drive_speed_kph(find_tag(tags, "highway").map(|t| t.value.as_str()))
++            (profile.drive_speed_kph(find_tag(tags, "highway").map(|t| t.value.as_str())), false)
+         })
+ }
+ 
+@@ -492,7 +498,7 @@ fn build_graph(
+ 
+     for way in ways {
+         let traversals = assess_path_directionality(&way.tags).traversals(bidirectional);
+-        let speed_kph = way_speed_kph(&way.tags, profile);
++        let (speed_kph, posted) = way_speed(&way.tags, profile);
+         let tags = useful_tags(way.tags);
+ 
+         for pair in way.nodes.windows(2) {
+@@ -508,6 +514,7 @@ fn build_graph(
+                 let (from, to) = if reversed { (b, a) } else { (a, b) };
+                 let mut edge =
+                     Edge::with_profile(way.id, Arc::clone(&tags), length, speed_kph, profile);
++                if posted { edge.posted_m = length; }
+                 let entered = if reversed { &pair[0] } else { &pair[1] };
+                 let delayed = match signals.get(&entered.node_id) {
+                     Some(SignalDirection::Both) => true,
+@@ -1587,6 +1594,25 @@ mod tests {
+         assert_eq!(graph.edge_weights().next().unwrap().speed_kph, 30.0);
+     }
+ 
++    #[test]
++    fn posted_metres_follow_maxspeed_through_simplification() {
++        use std::collections::HashSet;
++        let nodes = vec![make_node(1, 0.0, 0.0), make_node(2, 0.001, 0.0), make_node(3, 0.003, 0.0)];
++        let posted = make_way_raw(vec![1, 2], vec![("highway", "residential"), ("maxspeed", "20")]);
++        let unposted = make_way_raw(vec![2, 3], vec![("highway", "residential")]);
++        let graph = create_graph(nodes, vec![posted, unposted], true, false);
++        for edge in graph.edge_weights() {
++            let expected = if edge.speed_kph == 20.0 { edge.length } else { 0.0 };
++            assert!((edge.posted_m - expected).abs() < 1e-9, "a segment is posted or not");
++        }
++        let joined = crate::simplify::simplify_graph(graph, &Profile::default(), &HashSet::new());
++        assert!(joined.edge_count() > 0);
++        for edge in joined.edge_weights() {
++            assert!(edge.posted_m > 0.0 && edge.posted_m < edge.length, "only the posted road's metres");
++            assert!((edge.posted_m / edge.length - 1.0 / 3.0).abs() < 1e-3, "one metre in three is posted");
++        }
++    }
++
+     #[test]
+     fn test_graph_parses_mph_maxspeed_tag() {
+         let nodes = [make_node(1, 0.0, 0.0), make_node(2, 0.001, 0.0)];
 diff --git a/src/pbf.rs b/src/pbf.rs
 index 32af0af..2e1fdcd 100644
 --- a/src/pbf.rs
@@ -241,3 +324,60 @@ index 32af0af..2e1fdcd 100644
                  tags.clear();
                  tags.extend(node.tags());
                  (node.id(), node.lat(), node.lon())
+diff --git a/src/persist.rs b/src/persist.rs
+index 73885b0..0bc25ab 100644
+--- a/src/persist.rs
++++ b/src/persist.rs
+@@ -219,6 +219,8 @@ impl SpatialGraph {
+                     bike_travel_time: e.times[1],
+                     drive_travel_time: e.times[2],
+                     signal_delay_s: e.signal_delay_s,
++                    // Not saved: a graph read back does not say where a posted speed was used.
++                    posted_m: 0.0,
+                     geometry: e.geometry,
+                 },
+             );
+diff --git a/src/routing.rs b/src/routing.rs
+index 30cad43..11375f3 100644
+--- a/src/routing.rs
++++ b/src/routing.rs
+@@ -337,6 +337,7 @@ mod tests {
+             bike_travel_time: length / (15.0 / 3.6),
+             drive_travel_time,
+             signal_delay_s: 0.0,
++            posted_m: 0.0,
+             geometry: Vec::new(),
+         }
+     }
+@@ -356,6 +357,7 @@ mod tests {
+             bike_travel_time: walk_travel_time,
+             drive_travel_time,
+             signal_delay_s: 0.0,
++            posted_m: 0.0,
+             geometry: Vec::new(),
+         }
+     }
+diff --git a/src/simplify.rs b/src/simplify.rs
+index 3f13e31..7331be5 100644
+--- a/src/simplify.rs
++++ b/src/simplify.rs
+@@ -178,6 +178,7 @@ fn collapse_path_edges(graph: &RoadGraph, edges: &[EdgeIndex]) -> Edge {
+         way.bike_travel_time += part.bike_travel_time;
+         way.drive_travel_time += part.drive_travel_time;
+         way.signal_delay_s += part.signal_delay_s;
++        way.posted_m += part.posted_m;
+         weighted_speed_sum += part.speed_kph * part.length;
+ 
+         // Consecutive edges share their joint point; keep it only once.
+diff --git a/src/transit.rs b/src/transit.rs
+index cbb15da..2b9fd61 100644
+--- a/src/transit.rs
++++ b/src/transit.rs
+@@ -586,6 +586,7 @@ fn transit_edge(tags: Arc<[OsmTag]>, length: f64, seconds: f64) -> Edge {
+         bike_travel_time: f64::INFINITY,
+         drive_travel_time: f64::INFINITY,
+         signal_delay_s: 0.0,
++        posted_m: 0.0,
+         geometry: Vec::new(),
+     }
+ }

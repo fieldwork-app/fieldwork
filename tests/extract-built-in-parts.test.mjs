@@ -23,7 +23,7 @@ const engineFor=(bounds,most=Infinity,driving=false)=>async(bytes,everyNode)=>{
 /** A network as sets: each node by OSM id and place, each edge by its ends' ids and its length. Order is not meaning. */
 const canonical=g=>{const ids=[];for(let i=0;i<g.nodes.length;i+=3)ids.push(g.nodes[i]);
   const nodes=[];for(let i=0;i<g.nodes.length;i+=3)nodes.push(`${g.nodes[i]} ${g.nodes[i+1]} ${g.nodes[i+2]}`);
-  const edges=[];for(let i=0;i<g.edges.length;i+=3)edges.push(`${ids[g.edges[i]]}>${ids[g.edges[i+1]]} ${g.edges[i+2].toFixed(3)}`);
+  const edges=[];for(let i=0;i<g.edges.length;i+=6)edges.push(`${ids[g.edges[i]]}>${ids[g.edges[i+1]]} ${g.edges[i+2].toFixed(3)} ${g.edges[i+3].toFixed(3)} ${g.edges[i+4].toFixed(3)} ${g.edges[i+5]}`);
   return {nodes:nodes.sort(),edges:edges.sort()};};
 
 test('a box halved along its longer side, on the ground',()=>{
