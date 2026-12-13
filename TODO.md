@@ -1058,6 +1058,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        in the rule editor, but nothing publishes one for others or reads one from outside the build. Item 3 bears on
        it: what a curated ruleset should hold is the question item 3 found unanswered. Since 0.228 a ruleset carries
        a description in its author's words.
+    5. **The Validation Lab moved to fieldwork-app** (the practitioner, 2026-12-13: *"We are supposed to move
+       validation lab also to fieldwork-app organization to remove Claude in contributors like we did for the
+       fieldwork repo from digital-twin-ph. We can do this for next batch. Then archive the old one when done."*).
+       Done the way Fieldwork moved on 2026-11-27: a new `fieldwork-app/validation-lab` started by pushing main only
+       (no mirror, no transfer), so no pull-request refs come along; main protected (a PR required) and Gemini's
+       review installed there; Pages from Actions; then `digital-twin-ph/validation-lab` given a README notice and
+       archived, and never pushed to again. **Found 2026-12-13:** no commit on the lab's main or on any of its 21
+       pull-request heads carries a Claude co-author trailer, and the contributors API lists the practitioner alone;
+       the repository page's sidebar was not looked at. **Before it:** the lab's Pages deploy hangs at *Execute every
+       notebook in the browser kernel* until the 6-hour limit (every run since 2026-12-10), so the new site would not
+       publish either; that is fixed first. **What breaks:** GitHub redirects a repository but not Pages, so every
+       `digital-twin-ph.github.io/validation-lab` link is changed: in Fieldwork 23 files outside the build (the manual
+       pages 6, `widgets/parity.json`, `index.html`, the footer-links test among them), the lab's own files, the
+       ontology's 2, and the address check's list. `verify.yml` checks the lab out from
+       `digital-twin-ph/validation-lab` (line 112), and the verify workflow stays untouched without the practitioner's
+       word, so that one line is asked about first.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -1172,7 +1188,7 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
   stands in `PHL`, and six examples were rebuilt; both literature examples decide and class a few works, one type a
   work in the journals example and any number in DR Congo Ebola. **Open:** the drafted decisions and classes, for the
   practitioner's review.
-- **Later: the sibling repositories under fieldwork-app** (the practitioner, 2026-12-01: *"Leave siblings for now, we
+- **Later: the sibling repositories under fieldwork-app** (the Validation Lab is 0.229 item 5, 2026-12-13) (the practitioner, 2026-12-01: *"Leave siblings for now, we
   will do that later."*). The Validation Lab, the Ontology viewer and the example repositories are still under
   digital-twin-ph, and their Pages addresses work. Moving them breaks every `digital-twin-ph.github.io` link, since GitHub
   redirects repositories but not Pages: in the code, the docs, the examples, the Lab's pins and the address check's list.
