@@ -63,5 +63,7 @@ export function moranCurveSvg(r:MoranCurveInput,esc:(s:unknown)=>string):string{
     +marker+`</svg>`
     +`<figcaption>${esc(words)} ${before?'The curve is a normal approximation of the shuffles; p is counted from the shuffles themselves.'
       :'z and the two-tailed p are by formula, as ArcGIS states them; the shuffles\u2019 p is counted from the shuffles themselves.'}</figcaption>`
-    +`<ul class="moran-key">${MORAN_BANDS.map(b=>`<li><span style="background:${b.colour}"></span>${esc(b.said)}</li>`).join('')}</ul></figure>`;
+    // SVG SWATCHES, NOT CSS BACKGROUNDS (2026-12-13): Chrome and Safari drop CSS `background` on Save as PDF when
+    // "Background graphics" is unchecked, leaving empty boxes under the coloured SVG curve.
+    +`<ul class="moran-key">${MORAN_BANDS.map(b=>`<li><svg class="moran-swatch" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x=".5" y=".5" width="13" height="13" fill="${b.colour}" stroke="#6a6a6a"/></svg>${esc(b.said)}</li>`).join('')}</ul></figure>`;
 }

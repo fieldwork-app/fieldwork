@@ -84,3 +84,12 @@ test('the curve says why p by formula was not computed, by how many areas there 
   assert.match(moranCurveSvg({...base,areas:5},esc),/p not computed by formula: its variance under randomization is zero/);
   assert.doesNotMatch(moranCurveSvg({...base,areas:5},esc),/four areas/);
 });
+
+test('the curve legend draws each band swatch as an SVG rect so PDF export keeps its colours', () => {
+  const html=moranCurveSvg({i:-.067,expected:-.018,z:-.54,p:.587,pShuffled:.326,shuffles:999},esc);
+  const key=html.slice(html.indexOf('<ul class="moran-key">'));
+  for(const b of MORAN_BANDS){
+    assert.ok(key.includes(`fill="${b.colour}"`),`legend swatch uses SVG fill for ${b.said}`);
+  }
+  assert.doesNotMatch(key,/style="background:/,'legend avoids CSS background swatches stripped on PDF export');
+});
