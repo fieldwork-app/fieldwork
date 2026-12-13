@@ -2124,3 +2124,5 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .step-walkthrough{right:auto;left:24px;max-height:70vh;overflow:auto;font-size:16px;line-height:1.5}
 .step-walkthrough-steps{padding-left:1.4em}
 .step-walkthrough-steps li{margin:.35em 0}
+/* Where an input comes from, to get it yourself: set apart from the steps to do. */
+.manual-source{border-left:3px solid var(--accent-muted-1);padding-left:10px}

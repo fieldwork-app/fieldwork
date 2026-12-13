@@ -47,6 +47,9 @@ test('a run stopped at files the learner chooses offers the manual’s steps for
   await expect(page.locator('#toast'),'the message gives way to the walkthrough').not.toHaveClass(/visible/);
   await expect(panel,'the address to fetch from is given, to copy').toContainText('psmsl-annual-philippine-gauges.zip');
   await expect(panel.getByRole('button',{name:'Copy URL of a CSV, Stata file or zip'})).toHaveCount(1);
+  // AND HOW TO GET THE FILES YOURSELF, from where they are published (2026-12-12).
+  await expect(panel).toContainText('Get it yourself');
+  await expect(panel.locator('a[href="https://psmsl.org/data/obtaining/rlr.annual.data/145.rlrdata"]')).toHaveCount(1);
   const said=await panel.locator('ol > li').allTextContents();
   expect(said[0],'the first thing to do is open the step').toContain('Configure…');
   expect(said.some(s=>/Value column/.test(s)),'its settings are named').toBe(true);

@@ -24,7 +24,9 @@ export interface CanvasAPI {update:(graph:Workflow,selection:string|null|undefin
   /** The part of the canvas on screen, in canvas units, or null before it is laid out. */
   visibleArea:()=>{x:number;y:number;width:number;height:number}|null;
   /** Scrolls the canvas, at its zoom, to bring a node into the middle of the view. */
-  reveal:(id:string)=>void}
+  reveal:(id:string)=>void;
+  /** Centres a node and zooms to at least 100%, so a step the run stopped at can be read beside its message. */
+  focus:(id:string)=>void}
 export interface CanvasCallbacks {selectEdge:(id:string)=>void;ready:(api:CanvasAPI)=>void;describe:(node:WorkflowNode,status?:string)=>NodeDescription;select:(id:string)=>void;clear:()=>void;move:(id:string,position:{x:number;y:number})=>void;connect:(connection:Connection)=>void;valid:(connection:Connection|Edge)=>boolean;remove:(ids:string[])=>void;removeEdges:(ids:string[])=>void;zoom:(zoom:number)=>void}
 import {useState, useEffect, useRef} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -119,7 +121,7 @@ function rowsOf(type:NodeType,inputsIn:readonly InputIn[]):{handle:string;items:
 const nodeTypes={operation:OperationNode};
 export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):CanvasAPI{
   const notReady=()=>{throw new Error('Canvas is not mounted yet');};
-  const api:CanvasAPI={update:notReady,fit:notReady,zoomIn:notReady,zoomOut:notReady,setBusy:notReady,visibleArea:()=>null,reveal:()=>{}};
+  const api:CanvasAPI={update:notReady,fit:notReady,zoomIn:notReady,zoomOut:notReady,setBusy:notReady,visibleArea:()=>null,reveal:()=>{},focus:()=>{}};
   function Flow(){
     const [nodes,setNodes,onNodesChange]=useNodesState<OperationFlowNode>([]),[edges,setEdges,onEdgesChange]=useEdgesState<Edge>([]),[busy,setBusy]=useState(false);
     const flow=useReactFlow<OperationFlowNode,Edge>();
@@ -190,6 +192,16 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         if(!dx&&!dy)return;
         const vp=flow.getViewport();
         void flow.setViewport({x:vp.x+dx*vp.zoom,y:vp.y+dy*vp.zoom,zoom:vp.zoom},{duration:200});};
+        requestAnimationFrame(go);};
+      // THE STEP A RUN STOPPED AT, IN VIEW AND READABLE (the practitioner, 2026-12-12: "when workflow stops at a node the
+      // canvas should zoom to the node at least 100% and center it so the user knows which widget is affected and reads
+      // the toast with it in view"). On a large workflow fitted to the screen the red halo was off screen or too small to
+      // read. A zoom above 100% is kept; below, it becomes 100%. Waits for a fit under way, as reveal does.
+      api.focus=id=>{let tries=0;const go=()=>{if(fitsSettled.current<fitsAsked.current){if(++tries<30)requestAnimationFrame(go);return;}
+        const n=flow.getNode(id);
+        if(!n?.measured?.width){if(++tries<30)requestAnimationFrame(go);return;}
+        const zoom=Math.max(1,flow.getViewport().zoom);
+        void flow.setCenter(n.position.x+n.measured.width/2,n.position.y+(n.measured.height??0)/2,{zoom,duration:250});};
         requestAnimationFrame(go);};
       callbacks.ready(api);
     },[]);

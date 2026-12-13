@@ -64,7 +64,12 @@ shown in a local build is not a claim that it has been published.
 - **A stopped step is walked through.** Where a worked example's run stops at a step the learner completes, such as
   the tide-gauge records each learner downloads from PSMSL, the message offers *Walk me through it*: the example
   manual's own steps for that step, beside the canvas, each file linked where it is published, ending with Run
-  workflow. A fetch that fails offers it too. A manual's downloads now link each file, not only the publisher's list.
+  workflow. A fetch that fails offers it too.
+- **The step a run stops at is brought into view.** When a run stops, waits or cannot fetch a table, the canvas centres
+  that step at 100% or more, so the step and its message are read together on a large workflow.
+- **A manual says where each input comes from, to get it yourself.** Beside the steps, and in a walkthrough: where the
+  original is published, which files, and what to choose in Fieldwork. The sea-level example says it for every raster,
+  its projections and PSMSL's records. A manual's downloads now link each file, not only the publisher's list.
 - **A draft keeps the focus when its figures arrive**, so Escape still closes it.
 - **Validation limits.** The local gate ran on Chromium: 947 passed, 17 skipped, none failed. WebKit runs in CI. The accessibility
   scan of the widgets added since 0.214 runs on Chromium only. The lab is pinned at b51f02a: check 42 finds each

@@ -83,7 +83,7 @@ import {evidenceInspector,openEvidenceEditor} from './evidence-ui.js';
 import {workflowDocument,importWorkflowDocument,exportEvidenceFiles,keepBytes,readPDF,storePDFs,filesNotOnDevice} from './evidence-storage.js';
 import {exampleCarrying} from './example-windows.js';
 import {curatedExamples,exampleById,verifiedFile,type CatalogExample} from './example-catalog.js';
-import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,stepsCompleting,type WorkedExampleManual} from './worked-example-manual.js';
+import {validateManual,renderManual,firstUndone,stepSentence,placedByStep,handleTypes,stepsCompleting,isAside,type WorkedExampleManual} from './worked-example-manual.js';
 import {saveRefusalMessage} from './save-refusal.js';
 import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
@@ -499,6 +499,8 @@ const hiddenMapLayers=new Map<string,Set<string>>();
  *  A failure is red, and it STAYS until it is closed. A message you are given five seconds to
  *  read is a message somebody decided you did not need. */
 /** What is still missing before a run, with the step it is about, kept up to date as the person connects things. */
+/** Whether the canvas is the view shown; false before the view is set up (`currentView` is declared further down). */
+function onCanvas():boolean{try{return currentView==='workflow';}catch{return false;}}
 function showIncomplete(e:IncompleteWorkflow):void{
   const at=e.nodeId,node=at?workflow.nodes.find(n=>n.id===at):undefined;
   // A TABLE WAITING TO BE FETCHED IS ONE CLICK (the practitioner, 2026-12-12: "A worked example where the user cannot move
@@ -506,7 +508,8 @@ function showIncomplete(e:IncompleteWorkflow):void{
   // message offers it, for every such table in the workflow, and then runs.
   const fetchable=node?.type==='table_input'&&!!node.params.remote&&!node.params.data.rows.length;
   toast(errorMessage(e),{tone:'notice',...(fetchable?{action:{label:'Fetch and run',run:()=>void fetchWaitingAndRun()}}
-    :node?{action:{label:'Show the step',run:()=>{switchView('workflow');selected=at!;render();}}}:{})});
+    :node?{action:{label:'Show the step',run:()=>{switchView('workflow');selected=at!;render();flow?.focus(at!);}}}:{})});
+  if(node&&onCanvas())flow?.focus(node.id);
   incompleteShown=true;
 }
 /** Every table in this workflow fetched from where it is published and not yet here, fetched in turn, then the run. A
@@ -518,14 +521,15 @@ async function fetchWaitingAndRun():Promise<void>{
     toast(`Fetching “${name}” from ${host}…`,{tone:'notice'});
     try{await readFetchedInto(node.id,await fetchRemoteTable(node.params.remote,{
       onProgress:(read,total)=>{$('#toast').firstChild!.textContent=`Fetching “${name}” from ${host}: ${progressText(read,total)}`;}}));}
-    catch(error){toast(`“${name}” could not be fetched: ${errorMessage(error)}`,{tone:'failure',...walkthroughFor(node.id,name)});return;}
+    catch(error){toast(`“${name}” could not be fetched: ${errorMessage(error)}`,{tone:'failure',...walkthroughFor(node.id,name)});
+      if(onCanvas())flow?.focus(node.id);return;}
   }
   void run();
 }
 /** "Walk me through it", where the example's manual sets the step up. */
 function walkthroughFor(nodeId:string,name:string):{action?:{label:string;run:()=>void}}{
   const manual=exampleManual(),completion=manual?stepsCompleting(manual,workflow.name,workflow.nodes,nodeId):undefined;
-  return completion&&completion.steps.some(s=>!('note' in s))
+  return completion&&completion.steps.some(s=>!isAside(s))
     ?{action:{label:'Walk me through it',run:()=>openStepWalkthrough(nodeId,name,completion)}}:{};
 }
 function toast(message:string,options?:{action?:{label:string;run:()=>void};tone?:'failure'|'warning'|'notice'}){incompleteShown=false;
@@ -4536,6 +4540,7 @@ async function run(){if(busy)return;
           await fileAgainByClick(asset,text=>toast(text,{tone:'notice'}));
           toast(`${asset.source.filename} is read again; running the workflow.`,{tone:'notice'});void run();}
         catch(error){toast(errorMessage(error),{tone:'failure'});}})();}}}:{})});
+    if(stoppedAt&&onCanvas())flow?.focus(stoppedAt);
     runFailed=true;console.error(e);}
   finally{
     busy=false;queueMicrotask(runSettled);
@@ -7238,10 +7243,10 @@ function renderManualPlayback():void{
   const {steps,types,index,name}=manualPlayback,step=steps[index]!;
   const panel=document.createElement('section');panel.id='manual-playback';panel.className='manual-playback';
   panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','manual-playback-title');
-  const counted=steps.filter(x=>!('note' in x)).length,at=steps.slice(0,index+1).filter(x=>!('note' in x)).length;
+  const counted=steps.filter(x=>!isAside(x)).length,at=steps.slice(0,index+1).filter(x=>!isAside(x)).length;
   panel.innerHTML=`<div class="manual-head"><h2 id="manual-playback-title">${esc(name)}</h2>`
     +`<button class="button" id="manual-playback-close">Close</button></div>`
-    +`<p class="muted" data-playback-at>${'note' in step?'A note':`Step ${at} of ${counted}`}</p>`
+    +`<p class="muted" data-playback-at>${'note' in step?'A note':'source' in step?'Where it comes from':`Step ${at} of ${counted}`}</p>`
     +`<p class="manual-playback-step" data-playback-step>${stepSentence(step,types,t=>TYPES[t as NodeType]?.title??t,esc)}</p>`
     +`<div class="inspector-actions"><button class="button" id="manual-playback-back" ${index?'':'disabled'}>Previous</button>`
     +`<button class="button" id="manual-playback-next" ${index<steps.length-1?'':'disabled'}>Next</button></div>`
@@ -7259,7 +7264,7 @@ function openStepWalkthrough(nodeId:string,name:string,completion:import('./work
   document.getElementById('step-walkthrough')?.remove();$('#toast').classList.remove('visible');
   switchView('workflow');selected=nodeId;render();
   const said=(step:import('./worked-example-manual.js').ManualStep)=>stepSentence(step,completion.types,t=>TYPES[t as NodeType]?.title??t,esc);
-  const notes=completion.steps.filter(s=>'note' in s),todo=completion.steps.filter(s=>!('note' in s));
+  const notes=completion.steps.filter(isAside),todo=completion.steps.filter(s=>!isAside(s));
   const panel=document.createElement('section');panel.id='step-walkthrough';panel.className='manual-playback step-walkthrough';
   panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','step-walkthrough-title');
   panel.innerHTML=`<div class="manual-head"><h2 id="step-walkthrough-title">Complete “${esc(name)}”</h2>`
@@ -7370,7 +7375,7 @@ function renderManualFloat(resume=false):void{
     document.body.append(panel);placeManualFloat();
   }
   const done=manualProgress(state.digest);
-  const steps=manual.workflows.reduce((n,w)=>n+w.steps.filter(s=>!('note' in s)).length,0);
+  const steps=manual.workflows.reduce((n,w)=>n+w.steps.filter(s=>!isAside(s)).length,0);
   const scroll=panel.querySelector('.manual-float-body')?.scrollTop??0;
   panel.innerHTML=`<header class="manual-float-head"><strong>Manual \u00b7 ${esc(state.title)}</strong>`
     +`<span class="muted">${done.size} of ${steps} done</span>`

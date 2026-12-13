@@ -934,8 +934,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        is this, can't even make it work?). Lets keep a copy in of PSMSL in the repo for fetching and cite."* **Built:**
        PSMSL's eight annual files kept in the example (d8bb53d, cited) and fetched; the six windows carried (6dad3c8);
        *Fetch and run* on a table waiting to be fetched; all six workflows run in a fresh browser
-       (tests/sea-level-runs-on-a-new-device.browser.mjs, failed first). **Open:** the step names in plain words; the
-       same fresh-browser check for every worked example.
+       (tests/sea-level-runs-on-a-new-device.browser.mjs, failed first). Then: *"It's worth keeping a copy but
+       also helping the user download files because that's really the hard work in problem solving in mapping is
+       knowing how to get your inputs to your workflow."*; *"when workflow stops at a node the canvas should zoom to the
+       node at least 100% and center it so the user knows which widget is affected and reads the toast with it in
+       view."*; *"Sea level rise is important to understand but our worked example is somewhat very technical with
+       little narrative or explanatory text, expected in authored notes or story map. You can provide draft authored
+       notes so we know what the whole looks like with flesh and bones, then I have something to react to and reflect
+       on. In story maps, this is the reason why "story" is what described map. But in our version, there's not much
+       story to show. Take EGM2008, there is a paper we can write about as authored note to describe it in plain
+       language."* **Built:** a manual's `source` step (Get it yourself), 15 in the sea-level manual (fc5e0a4); the
+       stopped step centred at 100% or more (tests/a-stopped-step-is-brought-into-view.browser.mjs, failed first).
+       **Open:** the step names in plain words; the same fresh-browser check for every worked example; the drafted
+       plain-language notes, for the practitioner to react to.
     14. **The DRC story map, complete and realistic** (the practitioner, 2026-12-12, on Explore: *"The Explore part
        became a build playback when it was not supposed to be. It shows the playback within the workflow. I mentioned
        earlier what the intent of the Explore part of the story map is and it should be done within story map as part

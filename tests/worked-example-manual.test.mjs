@@ -135,3 +135,27 @@ test('the steps that complete a step: its note, its settings and its files, each
     'a reused step is completed as the workflow it came from sets it up');
   assert.equal(stepsCompleting(m,'Records',nodes,'nowhere'),undefined);
 });
+
+/** WHERE AN INPUT COMES FROM, TO GET IT YOURSELF (the practitioner, 2026-12-12: *"It's worth keeping a copy but also helping
+ *  the user download files because that's really the hard work in problem solving in mapping is knowing how to get your
+ *  inputs to your workflow."*): shown beside the steps and in a walkthrough, never a step to do. */
+test('where an input comes from: worded with its files linked, shown in a walkthrough, never counted as a step',async()=>{
+  const {stepsCompleting,isAside}=await import('../build/worked-example-manual.js');
+  const source={source:{site:'PSMSL',from:'https://psmsl.org/data/obtaining/rlr.annual.data/',names:['145.rlrdata'],
+    how:'Choose the files together under Your file in Tabular data.'}};
+  const m=validateManual({schema:MANUAL_SCHEMA,example:'urn:test',workflows:[{name:'Records',steps:[
+    {add:'table_input',as:'records'},{select:'records'},
+    {click:'#configure-step',label:'Configure…',opens:'Tabular data'},
+    source,
+    {click:'#table-save',label:'Apply',dialog:'Tabular data'}]}]});
+  const said=stepSentence(source,{},title,esc);
+  assert.match(said,/Get it yourself/);
+  assert.match(said,/href="https:\/\/psmsl\.org\/data\/obtaining\/rlr\.annual\.data\/145\.rlrdata"/);
+  assert.match(said,/Choose the files together/);
+  assert.equal(isAside(source),true,'it is shown, not done');
+  const done=stepsCompleting(m,'Records',[{id:'t',type:'table_input'}],'t');
+  assert.ok(done.steps.includes(m.workflows[0].steps[3]),'a walkthrough of the step shows where its input comes from');
+  assert.match(renderManual(m,'Records',title,esc,new Set()),/class="manual-note manual-source"/);
+  assert.throws(()=>validateManual({schema:MANUAL_SCHEMA,example:'urn:test',workflows:[{name:'A',steps:[
+    {source:{site:'X',from:'http://x.org/',how:'Take it.'}}]}]}),/https address/);
+});

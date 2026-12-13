@@ -40,7 +40,12 @@ export type ManualStep=
    *  what to do with rows that have no match only once a run has found them). */
   | {run:true; stops?:string}
   | {see:string; check?:string; appears?:string; timeout?:number}
-  | {note:string};
+  | {note:string}
+  /** WHERE AN INPUT COMES FROM, AND HOW TO GET IT YOURSELF (the practitioner, 2026-12-12: *"It's worth keeping a copy but
+   *  also helping the user download files because that's really the hard work in problem solving in mapping is knowing
+   *  how to get your inputs to your workflow."*). The example keeps a copy and fetches it; this says where the original
+   *  is published, which files to take and what to do with them. Shown beside the steps, never performed. */
+  | {source:{site:string; from:string; names?:string[]; how:string}};
 
 /** The tab a step happens in, when it is not the canvas. Named as the tab reads. */
 export type ManualView='project'|'workflow'|'results'|'notes';
@@ -49,7 +54,9 @@ const VIEW_NAMES:Record<ManualView,string>={project:'Project',workflow:'Workflow
 export interface ManualWorkflow {name:string; question?:string; steps:ManualStep[]}
 export interface WorkedExampleManual {schema:string; example:string; intro?:string; workflows:ManualWorkflow[]}
 
-const KINDS=['add','reuse','select','connect','click','file','fill','choose','tick','pick','keyRole','edit','run','see','note'] as const;
+const KINDS=['add','reuse','select','connect','click','file','fill','choose','tick','pick','keyRole','edit','run','see','note','source'] as const;
+/** A step shown, not done: a note, or where an input comes from. */
+export const isAside=(step:ManualStep):boolean=>'note' in step||'source' in step;
 const kindOf=(step:ManualStep):string=>KINDS.find(kind=>kind in step)??'';
 
 /** Refuses a manual that could not be followed: an unknown step, a node named before it is added, a handle used
@@ -72,6 +79,8 @@ export function validateManual(value:unknown):WorkedExampleManual{
       if('edit' in step)named(step.edit);
       if('file' in step&&'download' in step&&(!/^https:\/\//.test(step.download.from)||!step.download.names.length||step.download.names.some(n=>!/^[\w.-]+$/.test(n))))
         throw new Error(`${where} downloads files: give an https address and the files' names.`);
+      if('source' in step&&(!/^https:\/\//.test(step.source.from)||!step.source.how.trim()||step.source.names?.some(n=>!/^[\w.-]+$/.test(n))))
+        throw new Error(`${where} says where an input comes from: give an https address and how to get it.`);
     });
   }
   return manual;
@@ -129,6 +138,10 @@ export function stepSentence(step:ManualStep,types:Record<string,string>,title:(
   if('run' in step)return step.stops?`Press ${bold('Run workflow',esc)}. It stops and asks a decision of you: \u201c${esc(step.stops)}\u201d.`
     :`Press ${bold('Run workflow',esc)}.`;
   if('see' in step)return `You should see ${esc(step.see)}.`;
+  if('source' in step){const s=step.source;
+    const files=s.names?.length?`: ${s.names.map(n=>s.from.endsWith('/')
+      ?`<a href="${esc(s.from+n)}" target="_blank" rel="noopener"><code>${esc(n)}</code></a>`:`<code>${esc(n)}</code>`).join(', ')}`:'';
+    return `<strong>Get it yourself</strong> from <a href="${esc(s.from)}" target="_blank" rel="noopener">${esc(s.site)}</a>${files}. ${esc(s.how)}`;}
   return esc(step.note);
 }
 
@@ -142,7 +155,7 @@ export const stepKey=(workflowIndex:number,stepIndex:number)=>`${workflowIndex}:
 export function firstUndone(manual:WorkedExampleManual,done:ReadonlySet<string>):string|undefined{
   for(const [w,workflow] of manual.workflows.entries())
     for(const [i,step] of workflow.steps.entries())
-      if(!('note' in step)&&!done.has(stepKey(w,i)))return stepKey(w,i);
+      if(!isAside(step)&&!done.has(stepKey(w,i)))return stepKey(w,i);
   return undefined;
 }
 
@@ -156,7 +169,7 @@ export function renderManual(manual:WorkedExampleManual,openName:string|undefine
       // Notes are prose between steps, so they are not numbered: the numbers count what you do.
       let n=0,dialog:string|undefined;
       const items=workflow.steps.map((step,i)=>{
-        if('note' in step)return `<p class="manual-note">${stepSentence(step,types,title,esc)}</p>`;
+        if(isAside(step))return `<p class="${'source' in step?'manual-note manual-source':'manual-note'}">${stepSentence(step,types,title,esc)}</p>`;
         const here='dialog' in step?step.dialog:undefined,sameDialog=!!here&&here===dialog;dialog=here;
         const key=stepKey(w,i),ticked=done.has(key);
         return `<li value="${++n}" class="manual-step${'see' in step?' manual-see':''}${ticked?' done':''}" data-step="${key}" `
