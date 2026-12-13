@@ -201,7 +201,14 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         const n=flow.getNode(id);
         if(!n?.measured?.width){if(++tries<30)requestAnimationFrame(go);return;}
         const zoom=Math.max(1,flow.getViewport().zoom);
-        void flow.setCenter(n.position.x+n.measured.width/2,n.position.y+(n.measured.height??0)/2,{zoom,duration:250});};
+        const centre=(m:{width?:number;height?:number},duration:number)=>flow.setCenter(n.position.x+(m.width??0)/2,n.position.y+(m.height??0)/2,{zoom,duration});
+        // CENTRED AGAIN IF THE STEP GROWS (0.228, 2026-12-13): the stop's message is drawn on the step after the move
+        // begins, and the step centred at its old height sat 8 px low (tests/a-stopped-step-is-brought-into-view, two
+        // runs in three). Watched for a few frames after the move; each change of size centres it again.
+        let size={...n.measured};
+        void centre(size,250).then(()=>{let frames=0;const settle=()=>{const now=flow.getNode(id)?.measured;
+          if(now?.width&&(now.width!==size.width||now.height!==size.height)){size={...now};void centre(size,0);}
+          if(++frames<20)requestAnimationFrame(settle);};requestAnimationFrame(settle);});};
         requestAnimationFrame(go);};
       callbacks.ready(api);
     },[]);
