@@ -1032,6 +1032,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        as search snippets (UNHCR, the Lutheran World Federation) are not relied on. IOM's Ntoroko border-monitoring
        dashboard for October 2019 refused the download (HTTP 403) and has not been read. **The story:** each journey's time; the Explore note on what the sources cannot tell becomes what was
        assumed. Each piece with a test seen failing first.
+       **Road legs, done 2026-12-13 (f4863540, 6f2cacfc):** the engine keeps each segment's drive seconds, the metres
+       timed at a tagged `maxspeed` and the road class (Graphways patched, `posted_m`; the engine now builds the same
+       bytes from a clean checkout, `probe/build.sh`); Measure distance's D2 gives `d2_minutes` and
+       `d2_at_posted_speed` on a driving network read from an extract, only where every segment on the path is timed,
+       and names the class speeds in its Result. **Left:** the DRC network re-read from its extract and the example
+       re-pinned; the flight and boat legs in Measure distance in a straight line; the story's times; a lab check
+       against OSMnx's `add_edge_travel_times`; an Inspector browser test; speeds edited in Configure… (a joined
+       segment keeps only its first road's class, so that needs more than the engine gives now).
     2. **Done in 0.228 (01ecf3c1, 2026-12-12): the DRC story map's Explore notes**, five Explore stops with pictures
        in the example pinned at 984cf83; the journey times wait for item 1. (Drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once
@@ -1082,6 +1090,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        word: that one line changed to `fieldwork-app/validation-lab` with the move (the practitioner, 2026-12-13:
        *"Yes to change"*). Creating `fieldwork-app/validation-lab` and pushing to it approved the same day (*"You can create
        the new lab repo too in fieldwork-app"*).
+       **Started 2026-12-13:** the Pages hang fixed first (lab PR #22, merged); `fieldwork-app/validation-lab`
+       created, main pushed alone; main through pull requests (ruleset, no review count, no Copilot rule); Pages from
+       Actions; the links changed in Fieldwork (1ea7fcf1, the old repository's pull-request links kept, as those stay
+       in the archive), the ontology and the lab's user agent ([PR #1](https://github.com/fieldwork-app/validation-lab/pull/1)).
+       **Left:** the new site live; Gemini's review reaching the new repository; the old one given its notice and
+       archived.
     6. **Case two's route: travel risks, for context** (the practitioner, 2026-12-13: *"For 0.229 we should also
        research case 2 route in DRC story map for potential travel risks and add a point or 2 if there are any
        interesting to mention, to add context."*). Case two's route in the example: by boat from Port de Kasenyi
