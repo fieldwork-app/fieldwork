@@ -1061,6 +1061,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        never refuse data*. Proposed, not decided: the contract's checks become checks of a table's stated
        description, flagged in the data quality tab; the citations a note on the source that travels with it; and
        the example's Apply ruleset step then reviewed for whether it is still needed.
+       **Added 2026-12-13** (the practitioner: *"We need the AR6 ruleset also expressed in the SQL widget as a
+       validation that it's not a hardcoded ruleset."*): the AR6 ruleset, its contract's checks included, written in
+       Query tables with SQL over the same table, and the two held to the same result by a test. Today Apply ruleset's SQL
+       covers the rules after the contract only, and says *"that check is not SQL"* (`src/sql-equivalent.ts`).
     4. **Rulesets curated and read from a repository** (the practitioner, 2026-12-12: *"We also planned before for
        rulesets to be reusable but never really made this concrete, except for a few hard coded rulesets that show up
        as drop downs. We should have the ability to curate them and read them off a repo but somehow we never really
@@ -1094,8 +1098,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        created, main pushed alone; main through pull requests (ruleset, no review count, no Copilot rule); Pages from
        Actions; the links changed in Fieldwork (1ea7fcf1, the old repository's pull-request links kept, as those stay
        in the archive), the ontology and the lab's user agent ([PR #1](https://github.com/fieldwork-app/validation-lab/pull/1)).
-       **Left:** the new site live; Gemini's review reaching the new repository; the old one given its notice and
-       archived.
+       **Done 2026-12-13:** the new site live (Pages from CI in 30 min, after the hang fix); the ontology's links pushed
+       (00c9bad); lab PR #1 merged, its review's note on `fetch_healthsites.py`'s user agent fixed in it;
+       `digital-twin-ph/validation-lab` given its notice ([PR #23](https://github.com/digital-twin-ph/validation-lab/pull/23))
+       and archived. **Not established:** that Gemini's review reaches the new repository (PR #1's review was the
+       practitioner's).
     6. **Case two's route: travel risks, for context** (the practitioner, 2026-12-13: *"For 0.229 we should also
        research case 2 route in DRC story map for potential travel risks and add a point or 2 if there are any
        interesting to mention, to add context."*). Case two's route in the example: by boat from Port de Kasenyi
