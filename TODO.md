@@ -1027,7 +1027,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        as search snippets (UNHCR, the Lutheran World Federation) are not relied on. IOM's Ntoroko border-monitoring
        dashboard for October 2019 refused the download (HTTP 403) and has not been read. **The story:** each journey's time; the Explore note on what the sources cannot tell becomes what was
        assumed. Each piece with a test seen failing first.
-    2. **The DRC story map's Explore notes** (drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
+    2. **Done in 0.228 (01ecf3c1, 2026-12-12): the DRC story map's Explore notes**, five Explore stops with pictures
+       in the example pinned at 984cf83; the journey times wait for item 1. (Drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once
        reviewed, after item 1 so the times are in them.
     3. **The projection contract, made general** (the practitioner, 2026-12-12, on Apply ruleset's *Published
