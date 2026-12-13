@@ -186,6 +186,57 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
   const narrative=host.querySelector<HTMLElement>('[data-story-narrative]')!;
   const mapHost=host.querySelector<HTMLElement>('[data-story-map-host]')!;
   const status=host.querySelector<HTMLElement>('[data-story-status]')!;
+  // VIEW LARGER (2026-12-13): the narrative column is ~340 px wide, so detailed diagrams and charts shrink to a small
+  // thumbnail. Every non-missing figure gets an accessible View larger button and click-to-enlarge modal dialog.
+  for(const fig of narrative.querySelectorAll<HTMLElement>('figure.notes-image:not(.is-missing), figure.story-figure')){
+    if(!fig.querySelector('img, svg, table'))continue;
+    fig.classList.add('story-zoomable');
+    const cap=(fig.querySelector('figcaption')?.textContent||'').trim();
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='text-button story-enlarge';btn.dataset.storyEnlarge='';
+    btn.textContent='View larger';
+    if(cap)btn.setAttribute('aria-label',`View larger: ${cap.slice(0,120)}`);
+    fig.append(btn);
+  }
+  const openZoom=(fig:HTMLElement,opener:HTMLElement)=>{
+    const visual=fig.querySelector<HTMLElement>('img, svg, table');
+    if(!visual)return;
+    host.querySelector<HTMLDialogElement>('dialog.story-zoom-dialog')?.close();
+    const clone=visual.cloneNode(true) as HTMLElement;
+    if(clone.tagName.toLowerCase()==='img')clone.removeAttribute('loading');
+    const cap=(fig.querySelector('figcaption')?.textContent||'').trim();
+    const isGraphic=clone.tagName.toLowerCase()==='img'||clone.tagName.toLowerCase()==='svg';
+    const dialog=document.createElement('dialog');
+    dialog.className='story-zoom-dialog';
+    dialog.setAttribute('aria-labelledby','story-zoom-title');
+    dialog.innerHTML=`<div class="story-zoom-wrap"><div class="story-zoom-head">`
+      +`<h3 id="story-zoom-title">Enlarged figure</h3>`
+      +`<div class="story-zoom-actions">`
+      +(isGraphic?`<button type="button" class="button small" data-story-zoom-actual aria-pressed="false">Actual size</button>`:'')
+      +`<button type="button" class="button small" data-story-zoom-close>Close</button></div></div>`
+      +`<div class="story-zoom-stage" data-story-zoom-stage tabindex="0" role="region" aria-label="Enlarged figure"></div>`
+      +(cap?`<p class="story-zoom-caption">${esc(cap)}</p>`:'')
+      +`</div>`;
+    dialog.querySelector('[data-story-zoom-stage]')!.append(clone);
+    host.append(dialog);
+    // ESCAPE CLOSES THIS DIALOG ONLY, and focus returns to the button that opened it (WCAG 2.4.3).
+    dialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
+    const close=()=>{if(dialog.open)dialog.close();};
+    dialog.addEventListener('close',()=>{dialog.remove();opener.focus();});
+    dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+    dialog.querySelector('[data-story-zoom-close]')!.addEventListener('click',close);
+    const actualBtn=dialog.querySelector<HTMLButtonElement>('[data-story-zoom-actual]');
+    if(actualBtn){
+      let actual=false;
+      actualBtn.addEventListener('click',()=>{
+        actual=!actual;
+        dialog.classList.toggle('is-actual',actual);
+        actualBtn.setAttribute('aria-pressed',String(actual));
+        actualBtn.textContent=actual?'Fit to window':'Actual size';
+      });
+    }
+    dialog.showModal();
+  };
   let map:L.Map|undefined,shownKey:string|undefined,dispose:(()=>void)|undefined,played:L.LayerGroup|undefined;
   let active='',playing=0,paused=false;
   /** The legs held while paused, each waiting to ask for its next frame; woken when played on, and when another chapter
@@ -342,6 +393,12 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
       if(!paused)wake();return;}
     const saving=target.closest<HTMLElement>('[data-story-save]')?.dataset.storySave;
     if(saving==='storymapjs'||saving==='timelinejs'){offerSave(saving);return;}
+    const enlargeBtn=target.closest<HTMLButtonElement>('[data-story-enlarge]');
+    if(enlargeBtn){const fig=enlargeBtn.closest<HTMLElement>('figure.story-zoomable');if(fig)openZoom(fig,enlargeBtn);return;}
+    const zoomFig=target.closest<HTMLElement>('figure.story-zoomable');
+    if(zoomFig&&target.closest('img, svg')){
+      const btn=zoomFig.querySelector<HTMLButtonElement>('[data-story-enlarge]');
+      openZoom(zoomFig,btn??zoomFig);return;}
     const exploreNote=target.closest<HTMLElement>('[data-story-explore-note]')?.dataset.storyExploreNote,explore=input.write?.explore;
     if(exploreNote&&explore){
       const by=target.closest<HTMLElement>('[data-story-explore-move]')?.dataset.storyExploreMove;
