@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 
 /** A STEP THE LEARNER MUST COMPLETE IS WALKED THROUGH (the practitioner, 2026-12-12, on the sea-level example's PSMSL
- *  records: *"we should have a walkthrough manual that tells the user how to complete a workflow step with details"*).
+ *  records; the request for a walkthrough manual is quoted in TODO's 0.228 item 13).
  *  The records are fetched from the example's copy; here that copy cannot be reached, as for a learner offline, so Fetch
  *  and run fails at "Annual means". The failure offers the manual's own steps for that step: Configure…, the address,
  *  Fetch, its settings, Apply, then run. The canvas stays live beside it, so the learner does each step as it is read.

@@ -7252,8 +7252,8 @@ function renderManualPlayback():void{
   panel.querySelector<HTMLButtonElement>('#manual-playback-next')!.onclick=()=>go(index+1);
   panel.querySelector<HTMLButtonElement>('#manual-playback-close')!.onclick=()=>{manualPlayback=null;renderManualPlayback();render();};
 }
-/** A STOPPED STEP, WALKED THROUGH (the practitioner, 2026-12-12: *"we should have a walkthrough manual that tells the user
- *  how to complete a workflow step with details"*): the example manual's own steps for the step, beside a live canvas,
+/** A STOPPED STEP, WALKED THROUGH (the practitioner's request for a walkthrough manual,
+ *  2026-12-12, quoted in TODO's 0.228 item 13): the example manual's own steps for the step, beside a live canvas,
  *  so each is done as it is read; the step is selected, and the last thing to do is run again. Not modal. */
 function openStepWalkthrough(nodeId:string,name:string,completion:import('./worked-example-manual.js').StepCompletion):void{
   document.getElementById('step-walkthrough')?.remove();$('#toast').classList.remove('visible');

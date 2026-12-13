@@ -57,7 +57,6 @@ import {spaceTimeScan,spaceTimeReplay} from '../build/space-time-scan.js';
 import {qrMatrix,qrDrawn} from '../build/qr.js';
 import {fitPlacement} from '../build/georeference.js';
 import {catalogLinks,builtInLinks} from '../build/example-links.js';
-import {downloadFacilities} from '../build/health-facilities.js';
 import {authoredSubjects} from '../build/authored-application.js';
 import {evaluateAuthored,evaluatedTable} from '../build/rule-evaluation.js';
 import {repairBoundary,REPAIR_RULE} from '../build/boundary-repair.js';
@@ -1191,8 +1190,8 @@ const builders={
     },files:{}};
   },
   async 'sea-level-heights-manila-001'(){
-    // THE SEA-LEVEL EXAMPLE'S THIRD WORKFLOW (experiment 198), step by step through the functions the canvas runs: Find
-    // health facilities on the HOT export, the window Raster input keeps of each grid, Sample raster (bilinear for the
+    // THE SEA-LEVEL EXAMPLE'S THIRD WORKFLOW (experiment 198), step by step through the functions the canvas runs: the
+    // registry's hospitals, the window Raster input keeps of each grid, Sample raster (bilinear for the
     // two smooth surfaces, the containing cell for the ground), Measure distance to the nearest AR6 site, the workflow's
     // own rules, Relate to the selected projection, and the published ruleset compare-level-to-elevation 1.0.0. The three
     // windows travel as assets, so the lab samples the same bytes the canvas sampled. EGM2008 is a 24 x 24 node cut of
@@ -1209,12 +1208,15 @@ const builders={
     const flow=hydrateWorkflow(document.workflow??document,project.payloads??{},true);
     const node=type=>flow.nodes.find(n=>n.type===type);
     const area=node('study_area').params.geometry;
-    // FACILITIES, as Find health facilities retrieves them, from the export the browser test answers with (ODbL).
-    const zip=readFileSync(new URL('../tests/fixtures/hotosm_phl_health_facilities_points_geojson.zip',import.meta.url));
-    const finder=node('find_health_facilities');
-    const {parsed}=await downloadFacilities(finder,area,async()=>new Response(zip,{status:200,headers:{'content-length':String(zip.length)}}));
-    const facilities=parsed.collection;
-    const sites=node('point_input').params.data;
+    // FACILITIES (0.228, 2026-12-12): the registry's hospitals in the study area, as the workflow's Point layer holds them
+    // (the DOH National Health Facility Registry, read through PhilFacilities); until then Find health facilities on the
+    // HOT export. Which Point layer is which is read from the workflow's connections, not the columns (the registry's
+    // file also names each hospital's gauge in a site_id): the AR6 sites are the points the geoid is sampled at, the
+    // facilities the points the ground is sampled at.
+    const fedBy=attribute=>{const to=flow.nodes.find(n=>n.type==='sample_raster'&&n.params.attribute===attribute)?.id;
+      const from=flow.edges.find(e=>e.to===to&&e.port==='points')?.from;return flow.nodes.find(n=>n.id===from)?.params.data;};
+    const sites=fedBy('egm2008_m'),facilities=fedBy('ground_m');
+    if(!sites||!facilities)throw new Error('The workflow holds no Point layer of AR6 sites beside its facilities.');
     // WHAT RASTER INPUT KEEPS: the window around the study area, no padding.
     const kept=async bytes=>{const blob=new Blob([bytes]),m=await inspectRaster(blob);return readRasterWindow(blob,m,rasterWindow(m,area,0));};
     const egmBytes=readFileSync(new URL('../tests/fixtures/egm08-manila-cut.tif',import.meta.url));
@@ -1261,7 +1263,7 @@ const builders={
       egm2008M:f.properties?.egm2008_m??null,mssM:f.properties?.mss_m??null}));
     return {fixture:{
       ...base('sea-level-heights-manila-001','sample_raster','Sample raster, rules and the published comparison: Manila facilities against projected sea level','src/sample-raster.ts#sampleRaster; src/rule-evaluation.ts#evaluateAuthored'),
-      source:'HOT export of OpenStreetMap health facilities, Philippines (ODbL 1.0); DeltaDTM v1.1 (doi:10.4121/21997565, CC BY 4.0); DTU25MSS (doi:10.11583/DTU.29412275, CC BY 4.0); EGM2008 from PROJ (cdn.proj.org, public domain); IPCC AR6 projections (doi:10.5281/zenodo.5914709, CC BY 4.0); via the example example-2026-sea-level-rise-philippines',
+      source:'Hospitals in the DOH National Health Facility Registry, read through PhilFacilities (philapi.tech), in the example\'s data/non-commercial; DeltaDTM v1.1 (doi:10.4121/21997565, CC BY 4.0); DTU25MSS (doi:10.11583/DTU.29412275, CC BY 4.0); EGM2008 from PROJ (cdn.proj.org, public domain); IPCC AR6 projections (doi:10.5281/zenodo.5914709, CC BY 4.0); via the example example-2026-sea-level-rise-philippines',
       declaredParameters:{
         studyArea:area,
         windows:'Each grid kept as Raster input keeps it: the cells meeting the study area\'s bounding box, no padding. A grid published at nodes (EGM2008, DTU25MSS) is read as the cells around its nodes, half a cell out.',

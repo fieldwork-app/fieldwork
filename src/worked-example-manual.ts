@@ -205,8 +205,8 @@ export function placedByStep(steps:readonly ManualStep[],nodes:readonly {id:stri
   return out;
 }
 /** THE STEPS THAT COMPLETE ONE STEP, for a run that stopped where the learner must do something (the practitioner,
- *  2026-12-12, on the sea-level example's PSMSL records: *"we should have a walkthrough manual that tells the user how
- *  to complete a workflow step with details"*). The manual's own steps for that node, from the note before it is added
+ *  2026-12-12, on the sea-level example's PSMSL records; the request for a walkthrough manual is quoted in TODO's 0.228
+ *  item 13). The manual's own steps for that node, from the note before it is added
  *  to the last step that sets it up, without the adding and selecting the opened example has already done. A node the
  *  manual reuses from another workflow is completed as that workflow's manual sets it up. Undefined where the manual
  *  does not place the node. */

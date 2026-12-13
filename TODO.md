@@ -995,6 +995,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        the shift entered as the fourth workflow's number. Every step named for what it does. The notes' figures follow:
        6 of 75 below the 2100 level, 5 without the 29 mm shift, which now changes the count. **Open:** a Philippine
        register in Find health facilities, once the positions' licence and the API's browser access are known.
+       **Found by the gate, 2026-12-12:** lab check 42's fixture builder still looked for Find health facilities on the
+       HOT export, and threw; it now reads the registry's hospitals, telling the two Point layers apart by what each is
+       wired to. Check 42 agrees on the new fixture, 6 of 75 Reach on both sides
+       ([lab PR #20](https://github.com/digital-twin-ph/validation-lab/pull/20)); the pin follows its merge.
   - **0.229, agreed 2026-12-12.**
     1. **Travel time for the DRC story's journeys** (the practitioner: *"since we don't have travel time in the workflow
        we need to compute it based on built in parameters (e.g., street networks) or assumptions (how long it takes to

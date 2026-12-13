@@ -102,8 +102,8 @@ test('a connection to a second raster says to choose it under Add another raster
     'Select <strong>Sample a raster</strong>, and under <strong>Add another raster</strong> in the Inspector, choose <strong>Raster input</strong>: it is read beside the raster already held.');
 });
 
-/** THE STEPS THAT COMPLETE ONE STEP (the practitioner, 2026-12-12: *"we should have a walkthrough manual that tells the
- *  user how to complete a workflow step with details"*): a run stopped at a step the learner must complete is walked
+/** THE STEPS THAT COMPLETE ONE STEP (the practitioner's request for a walkthrough manual,
+ *  2026-12-12, quoted in TODO's 0.228 item 13): a run stopped at a step the learner must complete is walked
  *  through with the manual's own steps for it. */
 test('the steps that complete a step: its note, its settings and its files, each file linked where it is published',async()=>{
   const {stepsCompleting}=await import('../build/worked-example-manual.js');

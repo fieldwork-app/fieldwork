@@ -277,10 +277,9 @@
   {
    "nodeType": "find_health_facilities",
    "exampleUses": [
-    "sea-level-rise-philippines",
     "sierra-leone-measles"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 1,
    "lab": "blocked",
    "labOwed": true,
    "fieldUse": [],
