@@ -15,6 +15,7 @@
   "snow-voronoi"
  ],
  "examplesPinned": [
+  "africa-hiv-drug-resistance-2025",
   "brazil-dengue-rj-2024",
   "charts-from-the-worked-examples",
   "drc-ebola-2026",
@@ -32,6 +33,7 @@
   "sierra-leone-measles",
   "south-london-1854",
   "syndromic-surveillance-2026",
+  "west-africa-ebola-genomics-2014",
   "workflows-rulesets"
  ],
  "ladder": [
@@ -47,9 +49,9 @@
  "counts": {
   "declared only": 3,
   "example only": 7,
-  "parity only": 7,
+  "parity only": 6,
   "example, lab not applicable": 10,
-  "example+parity": 31,
+  "example+parity": 32,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -70,13 +72,14 @@
   {
    "nodeType": "append_rows",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "charts-from-the-worked-examples",
     "drc-street-networks",
     "population-models-census",
     "salmonella-germany-2021",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 5,
+   "exampleUseCount": 6,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -85,6 +88,7 @@
   {
    "nodeType": "apply_ruleset",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "charts-from-the-worked-examples",
     "hagelloch-chains",
     "mers-korea-2015",
@@ -95,9 +99,10 @@
     "sierra-leone-measles",
     "south-london-1854",
     "syndromic-surveillance-2026",
+    "west-africa-ebola-genomics-2014",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 11,
+   "exampleUseCount": 13,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -141,6 +146,7 @@
   {
    "nodeType": "case_series",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "hagelloch",
@@ -149,9 +155,10 @@
     "oswego-1940",
     "sierra-leone-measles",
     "snow-curve",
-    "syndromic-surveillance-2026"
+    "syndromic-surveillance-2026",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 9,
+   "exampleUseCount": 11,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -160,6 +167,7 @@
   {
    "nodeType": "chart_output",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-ebola-2026",
@@ -177,9 +185,10 @@
     "snow-isochrone",
     "snow-voronoi",
     "south-london-1854",
-    "syndromic-surveillance-2026"
+    "syndromic-surveillance-2026",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 18,
+   "exampleUseCount": 20,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -313,6 +322,7 @@
   {
    "nodeType": "group_table",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-ebola-2026",
@@ -327,9 +337,10 @@
     "salmonella-germany-2021",
     "sierra-leone-measles",
     "south-london-1854",
+    "west-africa-ebola-genomics-2014",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 15,
+   "exampleUseCount": 17,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -351,6 +362,7 @@
   {
    "nodeType": "join_table_to_area",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "nigeria-immunization-2024",
@@ -358,9 +370,10 @@
     "population-models-census",
     "salmonella-germany-2021",
     "sierra-leone-measles",
-    "south-london-1854"
+    "south-london-1854",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 8,
+   "exampleUseCount": 10,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -394,6 +407,7 @@
   {
    "nodeType": "map_output",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-street-networks",
@@ -416,9 +430,10 @@
     "snow-isochrone",
     "snow-voronoi",
     "south-london-1854",
+    "west-africa-ebola-genomics-2014",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 23,
+   "exampleUseCount": 25,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -555,12 +570,15 @@
   },
   {
    "nodeType": "pool_estimates",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
+    "west-africa-ebola-genomics-2014"
+   ],
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "parity only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "query_tables",
@@ -589,12 +607,14 @@
   {
    "nodeType": "rate",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "sierra-leone-measles",
-    "south-london-1854"
+    "south-london-1854",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 6,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -616,9 +636,10 @@
     "charts-from-the-worked-examples",
     "london-ozone-2002-2006",
     "nyc-asthma-ozone-2016-2025",
-    "salmonella-germany-2021"
+    "salmonella-germany-2021",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 5,
+   "exampleUseCount": 6,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -674,6 +695,7 @@
   {
    "nodeType": "select_rows",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "nigeria-immunization-2024",
@@ -685,9 +707,10 @@
     "sea-level-rise-philippines",
     "sierra-leone-measles",
     "south-london-1854",
-    "syndromic-surveillance-2026"
+    "syndromic-surveillance-2026",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 12,
+   "exampleUseCount": 14,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -729,9 +752,11 @@
   {
    "nodeType": "spatial_autocorrelation",
    "exampleUses": [
-    "brazil-dengue-rj-2024"
+    "africa-hiv-drug-resistance-2025",
+    "brazil-dengue-rj-2024",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 3,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -740,6 +765,7 @@
   {
    "nodeType": "study_area",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-street-networks",
@@ -759,9 +785,10 @@
     "snow-isochrone",
     "snow-voronoi",
     "south-london-1854",
+    "west-africa-ebola-genomics-2014",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 20,
+   "exampleUseCount": 22,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -816,6 +843,7 @@
   {
    "nodeType": "table_input",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-ebola-2026",
@@ -833,9 +861,10 @@
     "snow-curve",
     "south-london-1854",
     "syndromic-surveillance-2026",
+    "west-africa-ebola-genomics-2014",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 18,
+   "exampleUseCount": 20,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -844,6 +873,7 @@
   {
    "nodeType": "table_output",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "drc-ebola-2026",
     "drc-street-networks",
@@ -867,9 +897,10 @@
     "snow-voronoi",
     "south-london-1854",
     "syndromic-surveillance-2026",
+    "west-africa-ebola-genomics-2014",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 24,
+   "exampleUseCount": 26,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -900,13 +931,15 @@
   {
    "nodeType": "two_by_two",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "los-angeles-endometrial-1976",
     "mers-korea-2015",
     "oswego-1940",
     "salmonella-germany-2021",
-    "south-london-1854"
+    "south-london-1854",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 5,
+   "exampleUseCount": 7,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

@@ -56,6 +56,10 @@ const recorded={
   // surveillance, Oswego, South London, Salmonella, Nigeria and the DR Congo Ebola search, and with them their time.
   'urn:fieldwork:example:charts-from-the-worked-examples':{isoDateColumns:['dt_onset','date','diagnosis_received'],
     otherTimeColumns:['Date of onset'],represents:['2015'],literatureSearches:1},
+  // Pinned 2026-12-13: West Africa Ebola genomic epidemiology carries daily isolate collection dates (`date`) and
+  // weekly WHO case start dates (`week_start`); Africa HIVDR carries daily GenBank isolate dates (`collection_date`).
+  'urn:fieldwork:example:west-africa-ebola-genomics-2014':{isoDateColumns:['date','week_start']},
+  'urn:fieldwork:example:africa-hiv-drug-resistance-2025':{isoDateColumns:['collection_date']},
 };
 
 for(const example of catalog){
