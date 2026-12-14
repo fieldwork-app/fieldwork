@@ -16,7 +16,7 @@
  *
  *  Usage: node scripts/audit-worked-examples.mjs [--write]
  */
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {WORKED_EXAMPLE_KEYS,EXAMPLE_TEMPLATES} from '../build/example-templates.js';
 
 const root=new URL('..',import.meta.url).pathname.replace(/\/$/,'');
@@ -29,6 +29,13 @@ const shipped=WORKED_EXAMPLE_KEYS.flatMap(key=>{
 const evidence=read('widgets/evidence.json');
 const standardization=read('widgets/standardization.json');
 const pinned=read('widgets/examples.json').examples??[];
+/** THE FROM-SCRATCH REBUILDS, read from tests/ (2026-12-14: R5 said one test and no example rebuilt when twelve pinned
+ *  examples had one). A rebuild is a `*-from-scratch.browser.mjs` file; the example it rebuilds is the repository it names. */
+const rebuilds=readdirSync(`${root}/tests`).filter(f=>f.endsWith('-from-scratch.browser.mjs')).sort().map(file=>{
+  const text=readFileSync(`${root}/tests/${file}`,'utf8');
+  return {file,repos:pinned.map(e=>e.repository.split('/').pop()).filter(r=>text.includes(r))};});
+const rebuiltRepos=new Set(rebuilds.flatMap(r=>r.repos));
+const notRebuilt=pinned.map(e=>e.repository.split('/').pop()).filter(r=>!rebuiltRepos.has(r));
 
 /** A widget attached by NAME to one example is the admission failure D2 and the standardization
  *  ledger both watch for. Read from the ledger rather than guessed from a title. */
@@ -306,11 +313,12 @@ const recommendations=[
    `${soleHeavy?`\`${soleHeavy[0]}\` is the sole evidence for ${soleHeavy[1].length} widgets`:'No example carries a sole-evidence set'}. `
    +`Restructuring an example can take that evidence with it and nothing reports the loss. Closing `
    +`it means a second workflow reaching those widgets, or recording the fragility as accepted.`],
-  [`Extend the from-scratch rebuild past one workflow`,
-   `\`tests/recreate-from-scratch.browser.mjs\` proves \`south-london/ground\` can be built from `
-   +`an empty canvas and published files. The other five South London workflows and all `
-   +`${shipped.length} shipped examples are unproven, and it is the only test that can show a `
-   +`parameter is reachable from its own panel.`],
+  [`Extend the from-scratch rebuilds to every example`,
+   `${rebuilds.length} tests rebuild a worked example from an empty canvas and its published files, `
+   +`${rebuiltRepos.size} of the ${pinned.length} pinned examples among them. Not rebuilt: `
+   +`${notRebuilt.length?notRebuilt.map(r=>`\`${r}\``).join(', '):'none'}. None of the ${shipped.length} built-in `
+   +`workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `
+   +`\`tests/recreate-from-scratch.browser.mjs\` rebuilds one of South London's workflows.`],
   [`Check that a declared source resolves, not only that it exists`,
    `This audit reads whether \`sourceInfo\` or \`provenance\` is present. \`validate:examples\` `
    +`verifies the pinned bundle's per-file digests; nothing verifies a shipped example's declared `

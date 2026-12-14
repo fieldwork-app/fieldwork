@@ -1214,29 +1214,37 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          the lab pinned at f7792e2. The review's two notes (each case's level passed to R; check 27's z signed) in
          [lab PR #5](https://github.com/fieldwork-app/validation-lab/pull/5), merged; the lab pinned at 2344429.
   - **0.230, opened 2026-12-14** (0.229 merged as PR #50).
-    1. **The sea-level example: a count beside the map, and contours over the basemap** (the practitioner, 2026-12-14:
+    1. **Done 2026-12-14: the sea-level example, a count beside the map, and contours over the basemap** (the practitioner, 2026-12-14:
        *"we need a bar chart that shows how many facilities will be under 2100 level in addition to the map. The map is
        hard to interpret without context cues. Perhaps it would be good to do contour lines also without hill shade
-       but over basemap?"*; the chart in w3 and beside the later maps, *"Both"*). In progress: w3 gains a count by
-       whether the 2100 rise reaches each hospital (6 Reaches, 69 StaysBelow) and a map of them; the Manila and
-       Surigao maps gain the ground's contours every 1 m, thicker every 5 m. Then the bundle, the pin, the gate.
+       but over basemap?"*; the chart in w3 and beside the later maps, *"Both"*). Example at
+       5e99c70: w3 and Manila's map count the hospitals by whether the 2100 rise reaches them, 6 Reaches and 69
+       StaysBelow, in a bar chart beside the map; Manila's ground carries contours every 5 m, a major line every 10 m
+       (1 m drew 14,886 pieces, a solid mass). Surigao left as it was (item 6). The test reads both counts from the bars.
     2. **Done 2026-12-14: lines over a raster** (Map 0.63.3). Found while building item 1: the key named the contours
        wired beside the ground's raster and the map drew none. Not established: lines over several raster panels.
     3. **Done 2026-12-14: a drawn preview in Contour lines' Configure…** (Contour lines 0.5.0; the practitioner, 2026-12-14: *"I also noticed that there is
        no preview for contour lines widget"*). Beside the settings, as other previews are.
-    4. **Cleanup from the audit of audits and the TODO sweep**: to be named.
-    5. **Chart and map labels that are Fieldwork's, not the data's** (the practitioner, 2026-12-14: *"We should review the
+    4. **Done 2026-12-14: cleanup from the audit of audits and the TODO sweep.** Two, both stale records:
+       - the [gains ledger](docs/audits/efficiency-and-effectiveness-gains.md)'s Queued table listed six 0.214 items
+         already measured under Recorded (2026-12-04); taken out, with a dated note.
+       - the [worked-example audit](docs/audits/worked-example-audit.md)'s R5 said one from-scratch test and no
+         example rebuilt; it is now read from `tests/*-from-scratch.browser.mjs`: 13 tests, 13 of 20 pinned examples,
+         the seven others named.
+    5. **Done 2026-12-14: chart and map labels that are Fieldwork's, not the data's** (the practitioner, 2026-12-14: *"We should review the
        Vega lite gallery example for Vega lite artifacts showing up in chart and map labels"*; the review of all 46 of
        the charts example's workflows found no Vega-Lite default, and these, each Fieldwork's own; *"Agree with chart and
        map label fixes"*). In 0.230: a y-axis title typed for panel charts is kept on every panel; the line above a
        chart names the column as the table spells it, not *grouping: value*; a regression term reads *age_group7:
        10-14*, not *age_group710-14*; category labels are not cut short; an inset's name covers no mark.
-    6. **A story map for the sea-level example** (the practitioner, 2026-12-14: *"for sea level rise, let's also make a
+    6. **Done 2026-12-14: a story map for the sea-level example** (the practitioner, 2026-12-14: *"for sea level rise, let's also make a
        story map"*, then *"Yes to 5 sections and draft notes"*): Manila and its gauges, with the inset; the rise at the
        gauge; which hospitals the rise reaches; where the ground is below the 2100 level; how fast the sea is rising.
        Notes drafted for the practitioner's review. Also in the example: Manila enlarged in an inset (*"Manila and
        faciltities need to be in a zoom in inset"*); Surigao left as it was (*"let's focus on Manila, drop Surigao (we
-       can pick it up later)"*).
+       can pick it up later)"*). The project writes towards a publication and a story map, ticked in New project:
+       a story map alone hides IMRaD, which the example's notes use. Found on the way: Configure…'s preview beside
+       the settings could not be scrolled from the keyboard (the a11y scan, on Contour lines); now it can.
   - **0.231, agreed 2026-12-14** (from the label review, 0.230 item 5):
     1. **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
        (the practitioner: *"name source when written, otherwise say \"no source\""*). Today it names the step
