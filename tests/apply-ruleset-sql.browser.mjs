@@ -65,7 +65,8 @@ test('the published projection extract shows its contract as a query, and a tabl
   const inspector=page.locator('#inspector');
   const contract=inspector.locator('pre.sql-equivalent[aria-label="The contract’s checks as SQL"], pre.sql-equivalent[aria-label="The contract\'s checks as SQL"]');
   await expect(contract).toContainText(`NOT IN ('with_vlm', 'without_vlm')`);
-  await expect(contract).toContainText(`pragma_table_info('Projections')`);
+  // Its key columns as the step reads them, the table's keys, not its columns in the file (review of PR #50).
+  await expect(contract).toContainText(`WHERE k.name NOT IN ('site_id', 'scenario', 'basis', 'family', 'year', 'quantile')`);
   await expect(inspector.locator('pre.sql-equivalent').nth(1)).toContainText(`contract: the query above.`);
   expect(errors).toEqual([]);
 });
