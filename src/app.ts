@@ -4849,6 +4849,7 @@ function stepKit():StepKit{
   return {...inspectorKit(),method:id=>result?.receipts.find(r=>r.nodeId===id)?.method,
     unfinished:id=>whyUnfinished(id),
     tableOn:(id,port)=>tableOnPort(workflow,id,port)??undefined,title:type=>TYPES[type].title,
+    contourRasters:id=>result?.contourRasters?.[id],
     keep:edit=>{change(edit,{requirePersistence:true});}};
 }
 /** RULESET'S KIT (ruleset-ui.ts): the step kit, with the columns the records arriving carry. */

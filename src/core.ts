@@ -1532,6 +1532,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // WHAT A PROCESS STEP MADE, in a few numbers, for its Inspector's Result: only output steps keep their values after a
   // run, and a step's Result must not say "not run" of a step that ran (2026-11-22).
   const stepSummaries:Record<string,StepSummary>={},carriedBy:Record<string,string>={};
+  const contourRasters:Record<string,import("./raster.js").RasterGrid[]>={};
   /** WHAT EACH STEP COMPUTED, named, for the dialogs downstream (2026-11-24). See `computed` in results.ts for why.
    *  Only layers of named geometry, and only while they are small enough to be worth naming one by one. */
   const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
@@ -1863,6 +1864,14 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         value={...made,shownWide:{measureKey:reading.measureKey,subjectKeys:reading.subjectKeys}} as typeof value;}
     values.set(node.id,value);{remember(node,value);const summary=summarizeStep(node,value);if(summary)stepSummaries[node.id]=summary;
       const count=carried(value);if(count)carriedBy[node.id]=count;}trace.push({nodeId:node.id,type:node.type,milliseconds:performance.now()-begin});
+    // THE RASTERS A CONTOUR LINES STEP TRACED, kept before they are let go below (2026-12-14, the practitioner: "there is
+    // no preview for contour lines widget"): its Configure… traces them again at the settings being changed. The same
+    // objects the step read, not copies, held to the next run as a Map showing a raster holds its own.
+    if(node.type==='contour_lines'){
+      const grids=rasterPortsOf(node.params).map(port=>{const e=workflow.edges.find(x=>x.to===node.id&&x.port===port);return e?values.get(e.from):undefined;})
+        .filter((g):g is import('./raster.js').RasterGrid=>!!(g as {metadata?:unknown}|undefined)?.metadata&&!!(g as {values?:unknown}).values);
+      if(grids.length)contourRasters[node.id]=grids;
+    }
     // A RASTER IS LET GO once every step that reads it has run (2026-11-13): three national windows at 100 m held to the
     // end of Botswana's run stalled the tab, and nothing after the steps reading a raster reads it again. A step showing it,
     // a map, holds its own reference.
@@ -1971,6 +1980,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       for(const n of workflow.nodes)if(n.type==='network_input'&&n.params.inputMethod==='lines'&&values.has(n.id))
         builtNetworks[n.id]=values.get(n.id) as import('./catchments.js').Network;
       return Object.keys(builtNetworks).length?{builtNetworks}:{};})(),
+    ...(Object.keys(contourRasters).length?{contourRasters}:{}),
     ...(unfinished.length?{unfinished}:{}),
     ...(Object.keys(linkages).length?{linkages}:{}),
     ...(Object.keys(relations).length?{relations}:{}),

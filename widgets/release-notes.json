@@ -1301,16 +1301,12 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.4.0",
-   "released": "2026-12-10",
+   "version": "0.5.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "Bands below each level, in Configure…: with a step set, the area below each level is given again for every step deeper, each band carrying its depth below the level and named for it. Map shades the bands in blues, darker for deeper, keyed by depth. The step's area counts the ground below each level once."
-    },
-    {
-     "kind": "fixed",
-     "description": "A band step of 0, below 0 or not a number gives one area per level, as with no step, where it looped without end; Configure… refuses an infinite step. A step finer than a millionth keeps its bands' depths apart. Rings of the area below are wound as RFC 7946 asks: the outer ring anticlockwise, a hole clockwise."
+     "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
     }
    ],
    "breaking": false,

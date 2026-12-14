@@ -272,4 +272,6 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
    *  generate points in. Only areas a step computed; a Study area holds its own shape. */
   areas?:Record<string,{label:string;boundary:import('./types.js').Boundary}>;
   /** Each Street network built from a line layer in this run, by node: not saved on the step, so read from here. */
-  builtNetworks?:Record<string,import('./catchments.js').Network>}
+  builtNetworks?:Record<string,import('./catchments.js').Network>;
+  /** The rasters each Contour lines step traced, by node, for its Configure… to trace again as the settings change. */
+  contourRasters?:Record<string,import('./raster.js').RasterGrid[]>}

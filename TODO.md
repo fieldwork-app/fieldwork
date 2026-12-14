@@ -1222,7 +1222,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Surigao maps gain the ground's contours every 1 m, thicker every 5 m. Then the bundle, the pin, the gate.
     2. **Done 2026-12-14: lines over a raster** (Map 0.63.3). Found while building item 1: the key named the contours
        wired beside the ground's raster and the map drew none. Not established: lines over several raster panels.
-    3. **A drawn preview in Contour lines' Configure…** (the practitioner, 2026-12-14: *"I also noticed that there is
+    3. **Done 2026-12-14: a drawn preview in Contour lines' Configure…** (Contour lines 0.5.0; the practitioner, 2026-12-14: *"I also noticed that there is
        no preview for contour lines widget"*). Beside the settings, as other previews are.
     4. **Cleanup from the audit of audits and the TODO sweep**: to be named.
 

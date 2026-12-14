@@ -8,6 +8,13 @@ import type {ContourShape} from './contour-lines.js';
 import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 import {nodeInputs,outputOf,portAccepts} from './core.js';
 import type {Workflow} from './types.js';
+import {areaBelow,contourLevels,contourLines,valueRange} from './contour-lines.js';
+import {levelsFromColumn} from './contour-levels.js';
+import {lineLayersSvg} from './map-lines.js';
+import {rasterImage,scaleKeySvg,scaleWords} from './raster-image.js';
+import {singleRasterScale} from './raster-panels.js';
+import {rasterUnitsOf} from './raster-units.js';
+import type {RasterGrid} from './raster.js';
 
 type Params=WorkflowNode<'contour_lines'>['params'];
 
@@ -59,12 +66,50 @@ function unfitting(w:Workflow,node:WorkflowNode<'contour_lines'>,yields:'lines'|
     return !to||!portAccepts(nodeInputs(to).find(([port])=>port===e.port)?.[1],given);});
 }
 
+/** THE LINES THESE SETTINGS GIVE, DRAWN (2026-12-14, the practitioner: *"there is no preview for contour lines
+ *  widget"*): the raster the last run traced, traced again at the settings in the dialog by the step's own functions, so
+ *  what is drawn here is what Apply and a run give. The first raster only, where several are connected. */
+const PREVIEW_WIDTH=720,PREVIEW_HEIGHT=520;
+export function contourPreview(grids:readonly RasterGrid[],p:Params,esc:(s:string)=>string,fromTable?:number[]):string{
+  const grid=grids[0];
+  if(!grid)return '<p>Run the workflow to draw the lines these settings give over the raster.</p>';
+  const unit=grid.asset?rasterUnitsOf(grid.asset)?.units??'':'';
+  const ranges=grids.map(g=>valueRange(g.values)).filter((r):r is {min:number;max:number}=>!!r);
+  const range=ranges.length?{min:Math.min(...ranges.map(r=>r.min)),max:Math.max(...ranges.map(r=>r.max))}:null;
+  const contour={width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values};
+  // ITS OWN FRAME, drawn one unit to a pixel so its labels and key are the 14 px they are on a map: the raster's figure
+  // is 850 wide and would be shrunk into the column, its text with it.
+  const [west,south,east,north]=grid.metadata.bounds,cos=Math.cos((north+south)/2*Math.PI/180);
+  const fit=Math.min(PREVIEW_WIDTH/((east-west)*cos),PREVIEW_HEIGHT/(north-south)),width=(east-west)*cos*fit,height=(north-south)*fit;
+  const x=(PREVIEW_WIDTH-width)/2,y=4;
+  const project=(c:[number,number]):[number,number]=>[x+(c[0]-west)*cos*fit,y+(north-c[1])*fit];
+  const levels=fromTable??(p.levels?.length?[...p.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,p.interval,p.base):[]);
+  let overlay='',said='';
+  if(p.yields==='below'){
+    const parts=levels.map(level=>areaBelow(contour,level)).filter(shape=>shape.coordinates.length);
+    overlay=parts.map(shape=>`<path data-contour-below="" d="${shape.coordinates.flatMap(poly=>poly.map(ring=>'M'+ring.map(c=>project(c).map(v=>+v.toFixed(1)).join(',')).join('L')+'Z')).join('')}" `
+      +'fill="#2166ac" fill-opacity="0.25" fill-rule="evenodd" stroke="#2166ac" stroke-width="1"/>').join('');
+    said=`${levels.length.toLocaleString('en')} level${levels.length===1?'':'s'}; ${parts.length.toLocaleString('en')} with ground below.`;
+  }else{
+    const {layer,counts}=contourLines(contour,{interval:p.interval,base:p.base,...(fromTable?{levels:fromTable}:p.levels?.length?{levels:p.levels}:{}),
+      majorEvery:fromTable?0:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit,range});
+    overlay=lineLayersSvg([{...layer,sourceNodeId:'preview',label:p.label||'Contour lines'}],project);
+    said=`${counts.levels.toLocaleString('en')} level${counts.levels===1?'':'s'}, ${counts.lines.toLocaleString('en')} line${counts.lines===1?'':'s'}, ${counts.closed.toLocaleString('en')} of them closed.`;
+  }
+  const scale=singleRasterScale(grid,'the raster',unit||undefined,{show:'cell-value'});
+  const keyTop=y+height+16,total=keyTop+84;
+  return `<svg id="contour-preview" viewBox="0 0 ${PREVIEW_WIDTH} ${total.toFixed(0)}" width="${PREVIEW_WIDTH}" style="max-width:none" role="img" aria-label="${esc(`The lines these settings give over the raster: ${said}`)}">`
+    +`<image href="${rasterImage(grid,undefined,scale)}" x="${x.toFixed(1)}" y="${y}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`
+    +overlay+scaleKeySvg(scale,keyTop,scaleWords(scale,'single'),v=>esc(String(v)))+'</svg>'
+    +`<p>${esc(said)}${grids.length>1?esc(` Drawn over the first of the ${grids.length} rasters; each is traced at the same levels.`):''} ${esc('The raster as the last run read it.')}</p>`;
+}
+
 function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
   const esc=kit.esc,p=node.params,table=levelTableName(kit,node.id),held=kit.tableOn(node.id,'levels');
   const columns=held?levelColumnsOf(held):[];
   const dropped=(d:Draft)=>{const w=kit.workflow();return unfitting(w,node,d.yields).map(e=>{const to=w.nodes.find(x=>x.id===e.to);
     return `\u201c${to?.params.label||(to?kit.title(to.type):e.to)}\u201d`;});};
-  openConfigDialog<Draft>({id:'contour-dialog',widget:kit.title('contour_lines'),step:p.label||kit.title('contour_lines'),
+  openConfigDialog<Draft>({id:'contour-dialog',widget:kit.title('contour_lines'),fullScreen:true,previewBeside:true,step:p.label||kit.title('contour_lines'),
     draft:{interval:String(p.interval),base:String(p.base),levels:(p.levels??[]).join(', '),majorEvery:p.majorEvery,shape:p.shape,toleranceM:String(p.toleranceM),levelColumn:p.levelColumn??'',yields:p.yields==='below'?'below':'lines',bandStep:p.bandStep?String(p.bandStep):''},
     sections:draft=>{
       const typed=parseLevels(draft.levels);
@@ -79,7 +124,9 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
         // THE TOLERANCE CHECKED HERE TOO (PR #41's review): this branch returned before it, so a negative one was applied.
         if(draft.yields!=='below'&&draft.shape!=='traced'&&!(Number(draft.toleranceM)>=0))return {settings,message:{tone:'warning',text:'The tolerance must be 0 or more metres.'},blocked:true};
         if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
-        return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft),table,column))}</p>`};
+        const tableLevels=held&&column?levelsFromColumn(held,column):undefined;
+        return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft),table,column))}</p>`
+          +(tableLevels?.length?contourPreview(kit.contourRasters?.(node.id)??[],applied(p,draft),esc,tableLevels):'')};
       }
       const settings=yieldsField(esc,draft,dropped(draft))+`<div class="field"><label class="field-label" for="contour-interval">Interval, in the raster's unit</label>`
         +`<input id="contour-interval" type="number" min="0" step="any" value="${esc(draft.interval)}"></div>`
@@ -96,7 +143,9 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
       if(draft.yields!=='below'&&draft.shape!=='traced'&&!(Number(draft.toleranceM)>=0))return {settings,message:{tone:'warning',text:'The tolerance must be 0 or more metres.'},blocked:true};
       if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
       const ran=kit.method(node.id);
-      return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft)))}</p>${ran?`<p>The last run: ${esc(ran)}</p>`:'<p>Run the workflow to count the lines.</p>'}`};
+      return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft)))}</p>`
+        +contourPreview(kit.contourRasters?.(node.id)??[],applied(p,draft),esc)
+        +(ran?`<p>The last run: ${esc(ran)}</p>`:'')};
     },
     wire:(root,draft,redraw)=>{
       const text=(id:string,key:'interval'|'base'|'levels'|'toleranceM')=>root.querySelector<HTMLInputElement>(`#${id}`)

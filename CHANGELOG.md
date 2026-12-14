@@ -7,6 +7,8 @@ shown in a local build is not a claim that it has been published.
 
 - **Lines over a raster.** Contours, routes and other lines connected to a Map beside a raster are drawn over its
   cells. The key named them and the map drew none (Map 0.63.3).
+- **Contour lines draws its lines in Configure….** Beside the settings, over the raster the last run traced, and again
+  as the interval, the major lines or the shape change (Contour lines 0.5.0).
 
 ## 0.229.0
 

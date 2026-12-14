@@ -180,3 +180,35 @@ test('contours wired beside the raster they trace are drawn over its cells, not 
   await expect(map.locator('[data-contour-label]').first()).toHaveText('500');
   expect(errors).toEqual([]);
 });
+
+test('Configure… draws the lines its settings give over the raster, beside the settings, and draws them again as they change',async({page})=>{
+  // The practitioner, 2026-12-14: "I also noticed that there is no preview for contour lines widget".
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  await page.setViewportSize({width:1400,height:900});
+  await seed(page,flow());
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#contour-dialog');
+  const drawn=dialog.locator('#contour-preview');
+  await expect(drawn.locator('image')).toHaveCount(1);
+  // The cone every 100 m: 10 levels, 500 the one major line.
+  await expect(drawn.locator('path[data-contour="major"]')).toHaveCount(1);
+  await expect(drawn.locator('[data-contour-label]').first()).toHaveText('500');
+  // BESIDE, NOT BELOW: the drawing starts right of the settings and its top is level with theirs.
+  const settings=await dialog.locator('#contour-interval').boundingBox(),picture=await drawn.boundingBox();
+  expect(picture.x).toBeGreaterThan(settings.x+settings.width);
+  expect(picture.y).toBeLessThan(settings.y+settings.height);
+  // AT 14 PX ON THE SCREEN, as on a map: drawn one unit to a pixel, not shrunk into the column.
+  const label=drawn.locator('[data-contour-label]').first();
+  expect(await label.evaluate(t=>t.getBoundingClientRect().height)).toBeGreaterThanOrEqual(14);
+  await expect(dialog.locator('.config-beside-preview')).toContainText('11 levels, 16 lines, 8 of them closed.');
+  await dialog.locator('#contour-major').selectOption('0');
+  await expect(drawn.locator('path[data-contour="major"]')).toHaveCount(0);
+  await dialog.locator('#contour-interval').fill('250');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await expect(dialog.locator('.config-beside-preview')).toContainText('5 levels,');
+  await expect(drawn.locator('[data-contour-label]',{hasText:'750'})).not.toHaveCount(0);
+  await expect(drawn.locator('[data-contour-label]',{hasText:'600'})).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
