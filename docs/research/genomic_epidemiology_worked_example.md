@@ -139,11 +139,16 @@ A genuine genomic epidemiology worked example can be built immediately on Fieldw
 
 ### Phase B — Future Genomic Epidemiology Domain Pack (`experiment 215`)
 
-As planned in [`docs/experiments/215-domain-packs-of-widgets-and-examples.md`](../experiments/215-domain-packs-of-widgets-and-examples.md) and [`TODO.md`](../../TODO.md), sequence-native analytics belong in a switchable **Genomic epidemiology** pack so projects that do not read sequences pay no bundle cost. The datasets above motivate a minimal, auditable set of primitives:
+As planned in [`docs/experiments/215-domain-packs-of-widgets-and-examples.md`](../experiments/215-domain-packs-of-widgets-and-examples.md) and [`TODO.md`](../../TODO.md), sequence-native analytics belong in a switchable **Genomic epidemiology** pack so projects that do not read sequences pay no bundle cost. The datasets above — and our two completed Phase A Story Map worked examples (`example-2014-west-africa-ebola-genomics` and local `example-2025-africa-hiv-drug-resistance`) — motivate a minimal, auditable set of primitives:
 
-- **Sequence / alignment reader** (FASTA with header-to-metadata join validation; tested on `zika-tutorial` / `nextclade` examples).
-- **Pairwise genetic distance matrix & cluster threshold** (Hamming/SNP distance for bacterial/viral outbreaks validated against Biopython / `snp-dists`, and **Tamura-Nei 93 (TN93) with SDRM site masking** for HIV-1 *pol* validated in `validation-lab` against `hivtrace` / `tn93`, feeding into Fieldwork's existing network analytics).
-- **Phylogenetic tree reader & view** (Newick or Auspice JSON linked to sample metadata; validated against Biopython `Phylo` / `ete3`).
+- **Sequence / alignment reader & mutation caller (`call_mutations`)** (FASTA with header-to-metadata join validation, QC receipts for sequence length, ambiguous bases/IUPAC mixtures, frameshifts, and date completeness; translates pathogen genes such as HIV-1 *pol* PR/RT/IN against HXB2 into canonical mutation columns; tested on `zika-tutorial`, `nextclade` examples, and Steegen et al.'s 277 public South African HIV-1 *pol* records `KT892975–KT893251`).
+- **Resistance scoring via `Apply ruleset` (two-step split, recorded 2026-12-13):** Rather than building an opaque one-off HIV resistance scorer, mutation tables flow directly into Fieldwork's **`Apply ruleset`** widget so every resistance call carries version pinning, `mustNotBeReadAs` warnings, `requiredDeclarations` (gene region, subtype, sequencing assay/threshold), and N3/receipt provenance:
+  - **WHO 2009 SDRM surveillance list** (Bennett et al., *PLOS ONE* 2009, CC BY 4.0) runs as a published data-only `fieldFrom` boolean ruleset once `Apply ruleset` gains a **token-aware comparator** (`containsToken`) to prevent substring collisions (`M41L` vs. `M141L`).
+  - **ANRS / Rega** boolean algorithms add only a **`countMatches`** helper (e.g., *"≥ 2 TAMs"*).
+  - **Stanford HIVdb (ASI XML)** motivates one general reusable extension to `Apply ruleset`: **additive point-sum scoring** (mutation weights + combination bonuses mapped to susceptibility tiers `S` through `High`), which equally serves general clinical/epidemiological scores (qSOFA, CURB-65, Wells).
+  - Steegen et al.'s 277 GenBank *pol* sequences (`KT892975–KT893251`, verified 25/25 against Table 2 with `16/25` `K103N`) provide the first end-to-end validation fixture for `call_mutations → Apply ruleset`.
+- **Pairwise genetic distance matrix & cluster threshold** (Hamming/SNP distance for bacterial/viral outbreaks validated against Biopython / `snp-dists`, and **Tamura-Nei 93 (TN93) with mandatory SDRM site masking** for HIV-1 *pol* validated in `validation-lab` against `hivtrace` / `tn93`, feeding into Fieldwork's existing network analytics).
+- **Phylogenetic tree reader & view** (Newick or Auspice JSON linked to sample metadata, map, and epicurve; validated against Biopython `Phylo` / `ete3` / R `ape`–`phangorn`).
 - **Lineage share over time & place-to-place import/export summary** (grounded in `ebov/space-time` and Nextstrain open builds, with sampling denominators stated explicitly).
 
 ---

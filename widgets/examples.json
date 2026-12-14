@@ -1,7 +1,7 @@
 {
   "schema": "fieldwork/example-catalog/1",
   "catalogVersion": "0.1.0",
-  "updated": "2026-12-09",
+  "updated": "2026-12-13",
   "description": "Curated worked-example repositories. This file is the trust root, on the same terms as widgets/packs.json: an example is admitted only at a full commit SHA, only from a curated owner, and every file it may fetch is pinned by digest here. A branch is never fetched, because a digest pinned against a moving ref verifies nothing.\n\nAn example is a RESOURCE -- a workflow document, data and a provenance record -- and declares no node type, so runtimeFetching: \"none\" in widgets/packs.json does not reach it. That rule governs widget definitions. See docs/experiments/127-examples-as-repositories.md.",
   "governance": {
     "curatedOwners": [
@@ -1558,6 +1558,259 @@
         }
       ],
       "workflowCount": 46
+    },
+    {
+      "id": "urn:fieldwork:example:west-africa-ebola-genomics-2014",
+      "title": "West Africa Ebola genomic epidemiology, 2014–2015",
+      "repository": "https://github.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
+      "commit": "0ad2a5f6e3049f2fabf58f863264a3a5abbd6a0e",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
+      "licence": {
+        "data": "CC BY-SA 4.0 for data derived from ebov/space-time (Dudas et al., Nature 2017) and diagrams; CC BY 3.0 IGO for administrative boundaries from geoBoundaries gbOpen (GIN/ADM2, LBR/ADM1, SLE/ADM2); Apache-2.0 for scripts.",
+        "source": "ebov/space-time pinned at commit 9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4 (Dudas et al., Nature 2017, doi:10.1038/nature22040; underlying sequences in INSDC/GenBank); geoBoundaries gbOpen snapshot 1c423398 (WFP, UNMIL, Government of Sierra Leone, OCHA ROWCA).",
+        "note": "Honours ebov/space-time LICENSE file (CC BY-SA 4.0). Upstream Data/location_data_v3.geojson carries GADM v2 IDs and is excluded; all 63 administrative units come from geoBoundaries under CC BY 3.0 IGO. Full digests in provenance.json and NOTICE.txt."
+      },
+      "description": "Five workflows and an interactive Story Map examining 1,610 Ebola virus (Makona) genomes beside 21,803 cumulative WHO cases across 63 administrative units of Guinea (34 prefectures), Liberia (15 counties), and Sierra Leone (14 districts): district sequencing coverage and 10 zero-genome blind spots (Moran’s I = −0.067), weekly sequencing curves across harmonised platforms (Illumina, Ion Torrent, portable MinION), the GP82 (A82V) sweep across three countries (99.6% in Sierra Leone & Liberia vs. 67.7% in Guinea, ratio 1.47), Poisson and linear regression of sequencing effort and viral introductions, and random-effects pooling across 18 contributing studies.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": true
+      },
+      "notYet": "Phase A uses existing tabular, spatial, statistical, and meta-analysis widgets only: nucleotide FASTA alignment, phylogenetic tree viewing, and phylogeographic import/export inference belong to a future genomic epidemiology pack (experiment 215); Workflow 4’s district introductions come from Dudas et al.’s upstream BEAST analysis and are labelled as upstream.",
+      "uses": [
+        "apply_ruleset",
+        "case_series",
+        "chart_output",
+        "group_table",
+        "join_table_to_area",
+        "map_output",
+        "pool_estimates",
+        "rate",
+        "regression",
+        "select_rows",
+        "spatial_autocorrelation",
+        "study_area",
+        "table_input",
+        "table_output",
+        "two_by_two"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "4da7061b2004388a51826323aa04243a3dfb3aea86901950c49e4c407d2a479b",
+          "bytes": 1637089
+        },
+        {
+          "path": "manual.json",
+          "sha256": "f65e5582e689fae5b54e3803074ae96f82a222f1e481e01b253693bac333eed9",
+          "bytes": 14681
+        },
+        {
+          "path": "README.md",
+          "sha256": "253f700b665b793940cd6f8f9f4c02f048c7d683268009734fb2c4d827252368",
+          "bytes": 8172
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "dfba87b003f82e4920946df149bedc677ce882dae0216cc6447a266e6da87e39",
+          "bytes": 3266
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "bae5ccc863235f984a52c07d011e48a86c0c12f923be2dedd8624c7abdc22c6c",
+          "bytes": 20132
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "62f70146e58f43c8972b33709934c14e20449bd8e75a2fe14e3831f654d34945",
+          "bytes": 9208
+        },
+        {
+          "path": "data/makona-1610-genomes.csv",
+          "sha256": "5292325c980db8b3a5b5f7ca89541be85a0ccd6c1042489d7652de2979184467",
+          "bytes": 194527
+        },
+        {
+          "path": "data/makona-1610-studies.csv",
+          "sha256": "cd8319e993cafb5f50a364daa3f0ffedbf1a3b335673d2bac05adc881cf4366f",
+          "bytes": 2149
+        },
+        {
+          "path": "data/district-summary.csv",
+          "sha256": "f1f7b023bdd5b8e7fdd9ba7b0ccd4e53bcf1e3ea92f130a76ef5bbe95321bbe7",
+          "bytes": 8632
+        },
+        {
+          "path": "data/who-weekly-cases.csv",
+          "sha256": "46192f9174681a90a37b51cf77d06ad54323988c9c261ec45fe035be39458b54",
+          "bytes": 218075
+        },
+        {
+          "path": "geo/west-africa-63-districts.geojson",
+          "sha256": "9db466584b3d077168f8dab1a0b968b448bac5790961c3dae1b6749a31debb8d",
+          "bytes": 478907
+        },
+        {
+          "path": "geo/district-name-map.csv",
+          "sha256": "a82bf4f76c9b61d6b195e40b9a0fb38565b80f2639dec34f03581fb3ac2d1f2c",
+          "bytes": 4341
+        },
+        {
+          "path": "notes/01-mental-model-five-questions.png",
+          "sha256": "f6fb7c689b6c45799aca040e01985f726c7efadc6d1687fa33d8e54a3e93c1aa",
+          "bytes": 326577
+        },
+        {
+          "path": "notes/02-surveillance-funnel.png",
+          "sha256": "0d8111df68c7fa8edb513556b93af7cf842b2def9fa6bef527fcd51c04e182b9",
+          "bytes": 320278
+        },
+        {
+          "path": "notes/03-gp82-sweep-mental-model.png",
+          "sha256": "8b5a7c745617ae5507b125ffda2a2d64cab81b312c024b7a74b3f5501c106aa1",
+          "bytes": 230553
+        },
+        {
+          "path": "notes/04-workflow-pipeline-anatomy.png",
+          "sha256": "b69a14e7876e6e67f698215e8d015f8b3f2100cfad1d4f70872b4fdcca4a118b",
+          "bytes": 290471
+        },
+        {
+          "path": "notes/05-four-guardrails-genomic-epi.png",
+          "sha256": "bf9640863d7300b72f7353d442bb2cbe44c61d6ddecdf31c1d90b9bf588dec01",
+          "bytes": 281529
+        }
+      ],
+      "workflowCount": 5
+    },
+    {
+      "id": "urn:fieldwork:example:africa-hiv-drug-resistance-2025",
+      "title": "Africa HIV drug resistance genomic epidemiology, 2013–2025",
+      "repository": "https://github.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
+      "commit": "313b2e77f9fc8c378be2eeb768be0c263fcae16b",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
+      "licence": {
+        "data": "CC BY 4.0 for data derived from Steegen et al. (PLOS ONE 2016, PMC5132262), Henerico et al. (Viruses 2025, PMC12390731), Tanzania ADM1 boundaries (Tanzania NBS via geoBoundaries), and conceptual diagrams; INSDC public archive for NCBI GenBank isolate metadata (KT892975–KT893251); CC BY 3.0 IGO for South Africa ADM1 boundaries (OCHA ROSEA / Municipal Demarcation Board via geoBoundaries); Apache-2.0 for scripts.",
+        "source": "Steegen et al., PLOS ONE 2016 (doi:10.1371/journal.pone.0167565, PMC5132262); NCBI GenBank accessions KT892975–KT893251; Henerico et al., Viruses 2025 (doi:10.3390/v17081115, PMC12390731); geoBoundaries gbOpen snapshot 1c423398 (ZAF/ADM1, TZA/ADM1).",
+        "note": "Zero controlled-access cohort data (no PHIA or PANGEA), zero Stanford HIVdb All-Rights-Reserved flat files, and zero GADM polygons are redistributed. Tanzania cohort event counts are explicitly flagged as back-calculated from rounded Table 1 percentages with upstream source-table anomalies logged in data_quality_note and provenance.json."
+      },
+      "description": "Five workflows and a 10-chapter live Story Map pairing South Africa’s first national pretreatment HIV-1 drug resistance survey (9 provinces, 277 public NCBI GenBank pol sequences KT892975–KT893251 reconciled 1-to-1 with Steegen et al. 2016) beside Tanzania’s 25-cohort acquired HIVDR and HIV-1 subtype synthesis (31 regions, Henerico et al. 2025): WHO 10% NNRTI action ruleset alongside exact Clopper-Pearson 95% confidence intervals, daily GenBank collection timeline and K103N dominance (16/25 = 64%), live side-by-side binomial-normal vs. logit (+0.5) pooling exposing 3.8× PI inflation across zero-event strata (0.72% vs. 2.73%), Tanzania acquired HIVDR by drug class (NNRTI 87.1%, post-2019 dolutegravir-era INSTI 5.5%) and age (Adults 91.3% vs. Children 77.8%), and Tanzania’s Subtype C gradient across 6 surveyed regions with 25 unsampled regions left blank.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": true
+      },
+      "notYet": "Phase A uses existing tabular, spatial, ruleset, and meta-analysis widgets only: direct FASTA alignment/mutation calling against HXB2, token-aware/additive-score resistance rulesets in Apply ruleset, and DRM-masked TN93 molecular clustering belong to Phase B (documented in experiments 245 and 249).",
+      "uses": [
+        "append_rows",
+        "apply_ruleset",
+        "case_series",
+        "chart_output",
+        "group_table",
+        "join_table_to_area",
+        "map_output",
+        "pool_estimates",
+        "rate",
+        "select_rows",
+        "spatial_autocorrelation",
+        "study_area",
+        "table_input",
+        "table_output",
+        "two_by_two"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "981c75694de4efc21768b35af0c4352d99d917aecc5341e285eaaad1b3527b58",
+          "bytes": 1401146
+        },
+        {
+          "path": "manual.json",
+          "sha256": "f006d3df9f606c395658650716e4a6f253ae62a35c52ddad393163130168d919",
+          "bytes": 16556
+        },
+        {
+          "path": "README.md",
+          "sha256": "c0014917e51fdc01d45b5784eddcba8a13e05fb7334f60675a8b051695d63791",
+          "bytes": 10040
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "22b1e7c2cd4b21fd18b4765b3e8739c0e3f175fe567abad5cb04f4f5e1de15ab",
+          "bytes": 3836
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "81d5329fbcdb8e517152f30d1f110dd2669a03a14492a261838e89900092474b",
+          "bytes": 18548
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "d9fbf143b82d953efbbc8287696e0f00c2efc3d2686fb4f567de628974a4c70a",
+          "bytes": 8902
+        },
+        {
+          "path": "data/south-africa-277-isolates.csv",
+          "sha256": "28a4d4ae86857a1e93a2351e2dd5c32a957413359322461cd2a64b3d5841c61a",
+          "bytes": 28643
+        },
+        {
+          "path": "data/south-africa-pdr-provinces.csv",
+          "sha256": "239e1f8079b288ca855ab77e356cdbde67c6b45063f547113d5359909555ec7a",
+          "bytes": 424
+        },
+        {
+          "path": "data/south-africa-pdr-by-class.csv",
+          "sha256": "763c31bcaefdaf49c38f85ab09f66a8617fb4c958eb7a07e092a080a0e6260fa",
+          "bytes": 629
+        },
+        {
+          "path": "data/tanzania-adr-cohorts.csv",
+          "sha256": "7339fdaaa79f06b3e8633dff3a4941a7377b8ca16cd36d2983e0c1999bf6c679",
+          "bytes": 4248
+        },
+        {
+          "path": "data/tanzania-adr-by-class.csv",
+          "sha256": "62914210101f6977a7674d470721bb01117a8963e8df2806dac56fa10d54bb05",
+          "bytes": 3892
+        },
+        {
+          "path": "data/tanzania-regional-subtypes.csv",
+          "sha256": "da7b69cfce00c242fcad7be595c22b8240c6b8656b68564531ad666e213242bc",
+          "bytes": 258
+        },
+        {
+          "path": "geo/south-africa-9-provinces.geojson",
+          "sha256": "91e0bf96b8d2bf42de2055db74b81d90b0e897e7cd9e53b78dcb882d06dc0d1a",
+          "bytes": 351343
+        },
+        {
+          "path": "geo/tanzania-31-regions.geojson",
+          "sha256": "dde14f34ee8db219366981b1bd883f6396e44823bd66c621ed02a7caa3a87c5c",
+          "bytes": 734810
+        },
+        {
+          "path": "geo/boundary-name-map.csv",
+          "sha256": "50a1f30d2f8acf554c8f67c9629952eb004ace122661385bc8182a45a29125b1",
+          "bytes": 2458
+        },
+        {
+          "path": "notes/01-hivdr-mental-model-five-parts.png",
+          "sha256": "31e643f54d990403e1eac8390e4ca8773f95b5cb431aa703be63e59af1ac79ea",
+          "bytes": 365889
+        },
+        {
+          "path": "notes/02-pdr-vs-adr-clinical-framework.png",
+          "sha256": "77ef9723478dac20f103f1c3e843ca989e961da21d9b363d87e66de78ad4e238",
+          "bytes": 380624
+        },
+        {
+          "path": "notes/03-four-hivdr-guardrails.png",
+          "sha256": "6a7c7f3de7ca89cf7335bb62c231d3cabb0f51e97bf62a929966e896c63f0d66",
+          "bytes": 299027
+        }
+      ],
+      "workflowCount": 5
     }
   ]
 }
