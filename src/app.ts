@@ -69,6 +69,7 @@ import {productFor} from './satellite-products.js';
 import {rowsOf} from './regression.js';
 import {besideName} from './group-table.js';
 import {onRunDetail} from './run-progress.js';
+import {onRunAsk} from './run-ask.js';
 import {appendLabel,appendPort,appendTableCount} from './append-rows.js';
 import {GRID_KEYS,gridReaderFor} from './satellite-grid-sample.js';
 import {treeSvg} from './transmission-tree.js';
@@ -5190,7 +5191,7 @@ $('#canvas').addEventListener('click',event=>{
   dismissedAlerts.add(alertKey(button.dataset.dismissAlert!));
   render();
 });
-$('#run-button').onclick=run;onRunDetail(detail=>{runProgress=detail;drawRunProgress();});$('#node-search').oninput=e=>renderLibrary(control(e).value);$('#zoom-in').onclick=()=>flow?.zoomIn();$('#zoom-out').onclick=()=>flow?.zoomOut();$('#fit-button').onclick=()=>flow?.fit();
+$('#run-button').onclick=run;onRunDetail(detail=>{runProgress=detail;drawRunProgress();});onRunAsk(question=>confirm(question));$('#node-search').oninput=e=>renderLibrary(control(e).value);$('#zoom-in').onclick=()=>flow?.zoomIn();$('#zoom-out').onclick=()=>flow?.zoomOut();$('#fit-button').onclick=()=>flow?.fit();
 // Columns in the order the work happens. Offered rather than applied: a canvas somebody has
 // arranged is theirs, and a canvas grown step by step is the moment it stops being readable.
 /** Each widget's drawn box in canvas units: an element's own layout size, which the canvas zoom does not change. */

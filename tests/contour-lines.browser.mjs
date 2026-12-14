@@ -197,6 +197,36 @@ test('contours switched off in Manage layers are not drawn over the raster on th
   expect(errors).toEqual([]);
 });
 
+test('settings that would take more than a second to trace are asked about, in Configure… and in a run',async({page})=>{
+  // The practitioner, 2026-12-14: "Ask when above 1 sec". The time is estimated on this device by tracing one level.
+  test.setTimeout(180000);
+  const errors=collectPageErrors(page);
+  await seed(page,flow());
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#contour-dialog');
+  await expect(dialog.locator('#contour-preview')).toHaveCount(1);
+  // AN INTERVAL OF A HUNDRED-MILLIONTH: ten billion levels, asked about, not traced and not "Invalid array length".
+  await dialog.locator('#contour-interval').fill('0.0000001');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await expect(dialog.locator('[data-contour-ask]')).toContainText(/These settings give [\d,]+ levels over [\d,]+ cells: about .* to trace on this device, timed on one level\./);
+  await expect(dialog.locator('[data-contour-draw-anyway]')).toHaveText('Draw anyway');
+  await expect(dialog.locator('#contour-preview')).toHaveCount(0);
+  // Settings back where they trace quickly: drawn, without asking.
+  await dialog.locator('#contour-interval').fill('100');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await expect(dialog.locator('#contour-preview')).toHaveCount(1);
+  await expect(dialog.locator('[data-contour-ask]')).toHaveCount(0);
+  // APPLIED AND RUN: the run asks too; declined, the step stops and says why.
+  await dialog.locator('#contour-interval').fill('0.0000001');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await dialog.locator('#config-apply').click();
+  let asked='';page.once('dialog',d=>{asked=d.message();void d.dismiss();});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run failed',{timeout:60000});
+  expect(asked).toMatch(/^Contour lines: These settings give [\d,]+ levels .* Trace them\?$/);
+  await expect(page.locator('#toast')).toContainText('Not traced, as asked.');
+  expect(errors).toEqual([]);
+});
+
 test('Configure… draws the lines its settings give over the raster, beside the settings, and draws them again as they change',async({page})=>{
   // The practitioner, 2026-12-14: "I also noticed that there is no preview for contour lines widget".
   test.setTimeout(120000);

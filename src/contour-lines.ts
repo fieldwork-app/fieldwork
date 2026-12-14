@@ -287,3 +287,45 @@ export function contourLines(grid:ContourGrid,options:ContourOptions):{layer:Lin
   return {layer:{kind:'lines',features,source:'contours',contours:{interval:options.levels?.length?null:options.interval,base,unit,majorEvery,
     levels:levels.length}},counts};
 }
+
+/** HOW MANY LEVELS an interval gives over a range, counted without making them, so a count of a hundred trillion is a
+ *  number to say and not a list to run out of memory on (2026-12-14). */
+export function levelCount(min:number,max:number,interval:number,base=0):number{
+  if(!(interval>0)||!Number.isFinite(interval)||!Number.isFinite(min)||!Number.isFinite(max))return 0;
+  return Math.max(0,Math.floor((max-base)/interval)-Math.ceil((min-base)/interval)+1);
+}
+
+/** ASKED BEFORE TRACING PAST A SECOND (the practitioner, 2026-12-14: *"Ask when above 1 sec"*, after the time was
+ *  measured: it goes with cells times levels, and twice as long where the ground makes many small lines; the limits
+ *  audit, 2026-12-14). Not a limit: what is asked can always be drawn. */
+export const ASK_AFTER_MS=1000;
+export interface TraceSpec{levels?:readonly number[];interval:number;base:number;range:{min:number;max:number}|null;
+  yields:'lines'|'below';bandStep?:number;shape?:ContourShape;toleranceM?:number}
+/** THE TIME TRACING WILL TAKE, ESTIMATED ON THIS DEVICE AND THIS GROUND: one level near the middle is traced, as the
+ *  step would trace it, and the time multiplied by the levels (and bands) every raster gives. A fixed rate per cell
+ *  would be wrong by two where the ground is busy, and on any other machine. */
+export function traceEstimate(grids:readonly ContourGrid[],spec:TraceSpec):{levels:number;cells:number;ms:number}{
+  const {range}=spec,given=spec.levels?.length?[...spec.levels].sort((a,b)=>a-b):null;
+  const levels=given?given.length:range?levelCount(range.min,range.max,spec.interval,spec.base):0;
+  const cells=grids.reduce((a,g)=>a+g.width*g.height,0);
+  if(!levels||!grids.length)return {levels,cells,ms:0};
+  const middle=given?given[Math.floor(given.length/2)]!
+    :spec.base+spec.interval*Math.round(((range!.min+range!.max)/2-spec.base)/spec.interval);
+  const bands=spec.yields==='below'&&spec.bandStep?bandsBelow(middle,spec.bandStep,range?.min??middle).length:1;
+  let ms=0;
+  for(const grid of grids){
+    const t=performance.now();
+    if(spec.yields==='below')areaBelow(grid,middle);
+    else contourLines(grid,{interval:spec.interval,base:spec.base,levels:[middle],majorEvery:0,shape:spec.shape??'traced',toleranceM:spec.toleranceM??0,range});
+    ms+=(performance.now()-t)*levels*bands;
+  }
+  return {levels,cells,ms};
+}
+/** What is said where the estimate passes ASK_AFTER_MS; null where it does not. */
+export function traceQuestion(grids:readonly ContourGrid[],spec:TraceSpec):string|null{
+  const e=traceEstimate(grids,spec);
+  if(e.ms<=ASK_AFTER_MS)return null;
+  const s=e.ms/1000,time=s<90?`${s<10?s.toFixed(1):Math.round(s)} seconds`:s<5400?`${Math.round(s/60)} minutes`:`${Math.round(s/3600).toLocaleString('en')} hours`;
+  return `These settings give ${e.levels.toLocaleString('en')} level${e.levels===1?'':'s'} over ${e.cells.toLocaleString('en')} cells: `
+    +`about ${time} to trace on this device, timed on one level. A larger interval takes less.`;
+}

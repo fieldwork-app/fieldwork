@@ -334,3 +334,23 @@ test('levels past where a step count stops growing end the list instead of loopi
   const levels=contourLevels(2**53,2**53+10,1,0);
   assert.ok(levels.length>=1&&levels.length<=11,String(levels.length));
 });
+
+/** ASKED BEFORE TRACING PAST A SECOND (the practitioner, 2026-12-14: "Ask when above 1 sec"). The count is made without
+ *  making the levels: an interval of 1e-11 over 1,000 m stopped with "Invalid array length" before anything was said. */
+test('the levels are counted without being made, and a long trace is a question, not a crash',async()=>{
+  const {levelCount,traceEstimate,traceQuestion,ASK_AFTER_MS}=await import('../build/contour-lines.js');
+  assert.equal(ASK_AFTER_MS,1000);
+  assert.equal(levelCount(12,260,100,0),2);
+  assert.equal(levelCount(0,1000,1e-11,0),1e14+1);
+  const n=300,values=new Float32Array(n*n);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)values[r*n+c]=1000-Math.hypot(r-n/2,c-n/2)*1000/(n/2);
+  const cone={width:n,height:n,origin:[0,0],resolution:[0.001,0.001],values},range={min:Math.min(...values),max:1000};
+  const spec=interval=>({interval,base:0,range,yields:'lines'});
+  assert.equal(traceQuestion([cone],spec(100)),null,'ten levels on 90,000 cells: no question');
+  const asked=traceQuestion([cone],spec(1e-11));
+  assert.match(asked,/^These settings give [\d,]+ levels over 90,000 cells: about [\d,.]+ (seconds|minutes|hours) to trace on this device, timed on one level\./);
+  const few=traceEstimate([cone],spec(10)),many=traceEstimate([cone],spec(1));
+  for(const [e,interval] of [[few,10],[many,1]])assert.equal(e.levels,contourLevels(range.min,range.max,interval,0).length,'counted as the list would be');
+  assert.ok(many.ms>few.ms,'more levels, more time');
+  assert.equal(traceEstimate([cone],{...spec(100),levels:[1,2,3]}).levels,3,'typed levels are counted as typed');
+});

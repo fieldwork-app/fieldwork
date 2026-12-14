@@ -1347,6 +1347,10 @@
     {
      "kind": "fixed",
      "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
+    },
+    {
+     "kind": "changed",
+     "description": "where tracing would take more than a second, Configure… says how many levels over how many cells and about how long, timed on one level on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
     }
    ],
    "breaking": false,

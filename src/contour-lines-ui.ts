@@ -8,7 +8,7 @@ import type {ContourShape} from './contour-lines.js';
 import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 import {nodeInputs,outputOf,portAccepts} from './core.js';
 import type {Workflow} from './types.js';
-import {areaBelow,bandsBelow,contourLevels,contourLines} from './contour-lines.js';
+import {areaBelow,bandsBelow,contourLevels,contourLines,traceQuestion} from './contour-lines.js';
 import type {ContourRaster} from './results.js';
 import {rasterPortsOf} from './raster-panels.js';
 import {levelsFromColumn} from './contour-levels.js';
@@ -51,7 +51,9 @@ export function contourSettingsSentence(p:Params,table?:string,column?:string):s
 
 const BAND_WARNING='Bands below each level are a step greater than 0, or empty for one area per level.';
 const badBand=(d:Draft)=>d.yields==='below'&&d.bandStep.trim()!==''&&!(Number(d.bandStep)>0&&Number.isFinite(Number(d.bandStep)));
-type Draft={interval:string;base:string;levels:string;majorEvery:number;shape:ContourShape;toleranceM:string;levelColumn:string;yields:'lines'|'below';bandStep:string};
+type Draft={interval:string;base:string;levels:string;majorEvery:number;shape:ContourShape;toleranceM:string;levelColumn:string;yields:'lines'|'below';bandStep:string;
+  /** The settings the practitioner chose to draw however long they take: Draw anyway holds for those settings only. */
+  drawAnyway?:string};
 
 /** THE RASTER THE LAST RUN TRACED, while a raster is still connected (Gemini's review of PR #51): disconnected, the
  *  preview asks for a run rather than drawing the raster that was there. */
@@ -78,12 +80,19 @@ function unfitting(w:Workflow,node:WorkflowNode<'contour_lines'>,yields:'lines'|
  *  widget"*): the raster the last run traced, traced again at the settings in the dialog by the step's own functions, so
  *  what is drawn here is what Apply and a run give. The first raster only, where several are connected. */
 const PREVIEW_WIDTH=720,PREVIEW_HEIGHT=520;
-export function contourPreview(held:ContourRaster|undefined,p:Params,esc:(s:string)=>string,fromTable?:number[]):string{
+export function contourPreview(held:ContourRaster|undefined,p:Params,esc:(s:string)=>string,fromTable?:number[],o:{drawAnyway?:boolean}={}):string{
   const grid=held?.grid;
   if(!grid)return '<p>Run the workflow to draw the lines these settings give over the raster.</p>';
   const unit=grid.asset?rasterUnitsOf(grid.asset)?.units??'':'';
   const range=held.range;
   const contour={width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values};
+  // ASKED BEFORE TRACING PAST A SECOND (the practitioner, 2026-12-14: "Ask when above 1 sec"): the preview traces on every
+  // change, so it says how long these settings would take and draws them only when asked to.
+  if(!o.drawAnyway){
+    const question=traceQuestion([contour],{levels:fromTable??(p.levels?.length?p.levels:undefined),interval:p.interval,base:p.base,range,
+      yields:p.yields==='below'?'below':'lines',...(p.bandStep?{bandStep:p.bandStep}:{}),shape:p.shape,toleranceM:p.toleranceM});
+    if(question)return `<p data-contour-ask>${esc(question)}</p><button type="button" class="button" data-contour-draw-anyway>Draw anyway</button>`;
+  }
   // ITS OWN FRAME, drawn one unit to a pixel so its labels and key are the 14 px they are on a map: the raster's figure
   // is 850 wide and would be shrunk into the column, its text with it.
   const [west,south,east,north]=grid.metadata.bounds,cos=Math.cos((north+south)/2*Math.PI/180);
@@ -136,7 +145,7 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
         if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
         const tableLevels=held&&column?levelsFromColumn(held,column):undefined;
         return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft),table,column))}</p>`
-          +(tableLevels?.length?contourPreview(heldRaster(kit,node.id),applied(p,draft),esc,tableLevels):'')};
+          +(tableLevels?.length?contourPreview(heldRaster(kit,node.id),applied(p,draft),esc,tableLevels,{drawAnyway:draft.drawAnyway===settingsKey(draft)}):'')};
       }
       const settings=yieldsField(esc,draft,dropped(draft))+`<div class="field"><label class="field-label" for="contour-interval">Interval, in the raster's unit</label>`
         +`<input id="contour-interval" type="number" min="0" step="any" value="${esc(draft.interval)}"></div>`
@@ -154,7 +163,7 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
       if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
       const ran=kit.method(node.id);
       return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft)))}</p>`
-        +contourPreview(heldRaster(kit,node.id),applied(p,draft),esc)
+        +contourPreview(heldRaster(kit,node.id),applied(p,draft),esc,undefined,{drawAnyway:draft.drawAnyway===settingsKey(draft)})
         +(ran?`<p>The last run: ${esc(ran)}</p>`:'')};
     },
     wire:(root,draft,redraw)=>{
@@ -166,6 +175,7 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
       root.querySelector<HTMLSelectElement>('#contour-yields')?.addEventListener('change',e=>{draft.yields=(e.target as HTMLSelectElement).value==='below'?'below':'lines';redraw();});
       root.querySelector<HTMLSelectElement>('#contour-shape')?.addEventListener('change',e=>{draft.shape=(e.target as HTMLSelectElement).value as ContourShape;redraw();});
       root.querySelector<HTMLInputElement|HTMLSelectElement>('#contour-level-column')?.addEventListener('change',e=>{draft.levelColumn=(e.target as HTMLInputElement).value;redraw();});
+      root.querySelector('[data-contour-draw-anyway]')?.addEventListener('click',()=>{draft.drawAnyway=settingsKey(draft);redraw();});
     },
     apply:draft=>{kit.keep(w=>{const t=w.nodes.find(x=>x.id===node.id);if(t?.type!=='contour_lines')return;
       const gone=new Set(unfitting(w,t as WorkflowNode<'contour_lines'>,draft.yields).map(e=>e.id));w.edges=w.edges.filter(e=>!gone.has(e.id));
@@ -177,6 +187,8 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
   },esc);
 }
 
+/** The settings that decide what is traced, as one key: Draw anyway is kept while they stay as they were. */
+const settingsKey=({drawAnyway:_d,...d}:Draft)=>JSON.stringify(d);
 function applied(p:Params,d:Draft):Params{
   const levels=parseLevels(d.levels)??[];
   return {...p,interval:Number(d.interval)||p.interval,base:Number(d.base)||0,...(levels.length?{levels}:{levels:[]}),majorEvery:d.majorEvery,

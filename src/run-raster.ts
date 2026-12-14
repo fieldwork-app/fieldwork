@@ -191,6 +191,13 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const ranges=grids.map(grid=>valueRange(grid.values)).filter((r):r is {min:number;max:number}=>!!r);
   const range=ranges.length?{min:Math.min(...ranges.map(r=>r.min)),max:Math.max(...ranges.map(r=>r.max))}:null;
   const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
+  // ASKED BEFORE TRACING PAST A SECOND (the practitioner, 2026-12-14): the time estimated on this device, one level timed.
+  {const {traceQuestion}=await import('./contour-lines.js'),{askToGoOn}=await import('./run-ask.js');
+   const question=traceQuestion(grids.map(grid=>({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
+     resolution:grid.metadata.resolution,values:grid.values})),{levels:fromColumn?.levels??(p.levels?.length?p.levels:undefined),
+     interval:p.interval,base:p.base,range,yields:p.yields==='below'?'below':'lines',...(p.bandStep?{bandStep:p.bandStep}:{}),shape:p.shape,toleranceM:p.toleranceM});
+   if(question&&!await askToGoOn(`${p.label||'Contour lines'}: ${question} Trace them?`))
+     throw new Error(`Not traced, as asked. ${question}`);}
   // THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10): one feature per level and raster, named by its level.
   if(p.yields==='below'){
     const {areaBelow,contourLevels,bandsBelow}=await import('./contour-lines.js');

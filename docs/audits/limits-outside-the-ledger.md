@@ -1,6 +1,6 @@
 # Limits outside the ledger
 
-_Created 2026-12-03 · Updated 2026-12-12_
+_Created 2026-12-03 · Updated 2026-12-14_
 
 `widgets/caps.json` is meant to list every number that can refuse a practitioner's work, and `npm run validate:caps`
 enforces it, but only over the 11 files in its `watchedFiles`. On 2026-12-03, while 0.213's item 0 was being started
@@ -299,8 +299,10 @@ cones 1.1 to 4 times their lines. Time goes with cells times levels, about 8 to 
 ground makes many small lines, as Manila's does), so a level count alone is not the measure. Manila at 1,000 levels
 made 618,249 lines.
 
-Not decided: where Configure… and a run say how long it will take and ask before tracing. That number is the
-practitioner's. Not measured: in the browser, with the drawing; on another machine.
+**Decided 2026-12-14** (the practitioner: *"Ask when above 1 sec"*): Configure… and a run ask before tracing
+whatever is estimated past one second, the estimate one level traced on the device and multiplied by the levels. It
+is a question, not a limit: Draw anyway, or OK, traces it. Not measured: in the browser, with the drawing; on another
+machine.
 
 ## Capacity and time limits
 

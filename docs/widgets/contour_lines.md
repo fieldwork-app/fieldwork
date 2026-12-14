@@ -74,6 +74,10 @@ draws them again as they change. It says how many levels and lines that gives. R
 
 **Fixed:** an interval finer than ten decimals, such as 0.00000000001, gives each level once. Each was given ten times.
 
+**Changed:** where tracing would take more than a second, Configure… says how many levels, over how many cells, and
+about how long, and draws them when you choose **Draw anyway**. **Run workflow** asks the same; answer Cancel and the
+step stops, saying why. The time is estimated on your device by tracing one level.
+
 ### 2026-12-10 · Bands below each level (0.4.0)
 
 **Added:** **Bands below each level, every**, in **Configure…**, gives the area below each level again for every step
