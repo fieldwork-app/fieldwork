@@ -14,6 +14,10 @@ shown in a local build is not a claim that it has been published.
   label of the charts example's 46 workflows.
 - **Contour lines draws its lines in Configure….** Beside the settings, over the raster the last run traced, and again
   as the interval, the major lines or the shape change (Contour lines 0.5.0).
+- **A preview beside the settings can be scrolled from the keyboard.** Tab reaches it and the arrow keys scroll it,
+  where a drawing is larger than its column (found by the accessibility scan, on Contour lines' preview).
+- **Sea-level rise at Manila's health facilities**: Manila in a zoom-in inset, the hospitals the 2100 rise reaches
+  counted beside the map (6 of 75), the ground's contours, and a story map of five chapters. Surigao is unchanged.
 
 ## 0.229.0
 
