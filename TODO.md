@@ -3173,6 +3173,27 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
    Suggested order: Measure distance and Rate first — both have unambiguous references, and a rate ratio recomputed
    with the wrong estimator would agree about nothing.
 
+### 37. CHMv2, a global tree canopy height map at 1 m, as a raster source (2026-12-14)
+
+The practitioner, 2026-12-14, asked where [the article](https://www.nature.com/articles/s41597-026-07882-0) is useful in
+Fieldwork, then *"Yes to CHMv2 - isn't it hosted on Zenodo?"*. Not scheduled.
+
+- **What it is.** Brandt et al. 2026, *Scientific Data*, CC BY 4.0. Heights are estimated from Vantor (Maxar) Vivid2
+  satellite imagery, 2016 mosaic, by a model built on DINOv3 and trained on airborne laser scans. It is a model's
+  estimate, to be said as one. Open copy of the paper: [arXiv:2603.06382](https://arxiv.org/abs/2603.06382).
+- **Where it is.** [Zenodo record 20628959](https://doi.org/10.5281/zenodo.20628959) holds only a README; it points to
+  the [AWS Open Data Registry](https://registry.opendata.aws/dataforgood-fb-forestsv2/): Cloud-Optimized GeoTIFFs and
+  GeoJSON of observation dates in `s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/`, us-east-1,
+  managed by Meta with WRI. A viewer on Earth Engine.
+- **Uses, all through existing widgets** (Raster input, Clip raster, Sample raster, Contour lines): forest edge and
+  gaps where people, bats and livestock meet (Ituri and North Kivu); forest-fringe malaria and shaded breeding sites;
+  mangroves and coastal trees around Manila Bay, beside the sea-level example; shade and heat near Manila's hospitals;
+  dense forest slowing travel on foot, beside the street network.
+- **To check, not assumed:** whether the bucket answers a browser's byte-range requests (CORS), as cdn.proj.org does
+  for EGM2008; the tile layout and the size of a clip for one study area; accuracy in tropical forest and on the
+  Philippine coast, as the paper reports by biome; what the observation-date GeoJSON says for each place. Ask before
+  downloading any file.
+
 ## Deferred — decided to do later, which is not a decision to do it
 
 _Carried over whole from the root `TODO.md` of 2026-10-10 in the merge above, headings
