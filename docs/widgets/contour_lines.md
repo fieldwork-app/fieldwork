@@ -72,6 +72,8 @@ draws them again as they change. It says how many levels and lines that gives. R
 
 **Fixed:** with no raster connected, the drawing asks for a run instead of showing the raster that was connected.
 
+**Fixed:** an interval finer than ten decimals, such as 0.00000000001, gives each level once. Each was given ten times.
+
 ### 2026-12-10 · Bands below each level (0.4.0)
 
 **Added:** **Bands below each level, every**, in **Configure…**, gives the area below each level again for every step

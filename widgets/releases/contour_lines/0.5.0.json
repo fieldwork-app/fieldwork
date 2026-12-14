@@ -101,6 +101,10 @@
     {
       "kind": "changed",
       "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
+    },
+    {
+      "kind": "fixed",
+      "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
     }
   ],
   "evidence": {

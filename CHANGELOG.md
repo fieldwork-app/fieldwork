@@ -19,7 +19,9 @@ shown in a local build is not a claim that it has been published.
   - a layer switched off in Manage layers is not drawn on the Results tab's map;
   - Contour lines' preview draws depth bands and asks for a run once its raster is disconnected, and holds one raster,
     not each, without keeping it on the device;
-  - a forest plot's names are shown whole, and the regression sentence names a level as its table does.
+  - a forest plot's names are shown whole, and the regression sentence names a level as its table does;
+  - Contour lines gives each level once at an interval finer than ten decimals, and a list of levels that stops
+    moving ends instead of looping.
 - **A preview beside the settings can be scrolled from the keyboard.** Tab reaches it and the arrow keys scroll it,
   where a drawing is larger than its column (found by the accessibility scan, on Contour lines' preview).
 - **Sea-level rise at Manila's health facilities**: Manila in a zoom-in inset, the hospitals the 2100 rise reaches

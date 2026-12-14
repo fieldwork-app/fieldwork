@@ -318,3 +318,19 @@ test('several rasters: the sentence gives each raster’s cell size, and says wh
   await runContourLines(ctx);
   assert.match(ctx.receipts[0].method,/by raster/);
 });
+
+/** LEVELS FINER THAN TEN DECIMALS ARE KEPT APART (2026-12-14, found with Gemini's review of PR #51): each level was rounded
+ *  to at most ten decimals, so an interval of 1e-11 gave the same level ten times over. */
+test('an interval finer than ten decimals gives distinct levels, each a step apart',()=>{
+  const levels=contourLevels(0,1e-9,1e-11);
+  assert.equal(levels.length,101);
+  assert.equal(new Set(levels).size,101,'no level repeated');
+  assert.ok(Math.abs(levels[1]-1e-11)<1e-24,String(levels[1]));
+  // Ordinary intervals still read as typed: 0.1 steps give 0.3, not 0.30000000000000004.
+  assert.deepEqual(contourLevels(0,0.35,0.1),[0,0.1,0.2,0.3]);
+});
+test('levels past where a step count stops growing end the list instead of looping',()=>{
+  // From 2^53 on, k + 1 is k, so the level never passes the top and the loop never ended.
+  const levels=contourLevels(2**53,2**53+10,1,0);
+  assert.ok(levels.length>=1&&levels.length<=11,String(levels.length));
+});

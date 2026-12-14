@@ -17,9 +17,12 @@ export interface ContourGrid {width:number; height:number; origin:readonly [numb
 export function contourLevels(min:number,max:number,interval:number,base=0):number[]{
   if(!(interval>0)||!Number.isFinite(min)||!Number.isFinite(max))return [];
   const out:number[]=[];
-  // A level is kept to the interval's own decimals, so 0.1 steps read 0.3 and not 0.30000000000000004.
-  const decimals=Math.min(10,Math.max(0,-Math.floor(Math.log10(interval))+1));
-  for(let k=Math.ceil((min-base)/interval);base+k*interval<=max;k++)out.push(+(base+k*interval).toFixed(decimals));
+  // A level is kept to the interval's own decimals, so 0.1 steps read 0.3 and not 0.30000000000000004. Up to the 100
+  // toFixed allows: capped at ten, an interval of 1e-11 gave each level ten times over (2026-12-14).
+  const decimals=Math.min(100,Math.max(0,-Math.floor(Math.log10(interval))+1));
+  // A LEVEL THAT DOES NOT MOVE ENDS THE LIST: past 2^53 a step count no longer grows by one, and the loop never ended.
+  for(let k=Math.ceil((min-base)/interval),last=NaN;base+k*interval<=max;k++){
+    const at=base+k*interval;if(at===last)break;last=at;out.push(+at.toFixed(decimals));}
   return out;
 }
 
