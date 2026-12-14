@@ -39,16 +39,25 @@ test('sea-level rise at Manila’s health facilities, built by following the man
     await performManual(page,workflow,{repo:REPO});
     await page.screenshot({path:`test-results/sea-level-${index+1}.png`});
     // THE COUNT THE PYTHON CHECK MADE (2026-12-12, on the registry's 75 hospitals in Manila's box, the ground the cell
-    // containing each in data/deltadtm-manila.tif, the level 2.0809 m): 6 hospitals on ground below the projected sea level. Read straight after the third workflow, whose table it is: the workflows
-    // after it show their own results (2026-12-10, when the fourth and fifth were added).
-    if(index!==2)continue;
-    const filter=page.locator('#result-search');
-    await filter.fill('Reaches');
-    await page.waitForTimeout(500);
-    console.log('Reaches filter:',(await page.locator('main').first().innerText()).match(/\d+ of 75 rows/)?.[0]);
-    await expect(page.locator('main').first()).toContainText(/(?<!\d)6 of 75 rows/,{timeout:15000});
-    await filter.fill('');
+    // containing each in data/deltadtm-manila.tif, the level 2.0809 m): 6 hospitals on ground below the projected sea
+    // level, 69 above it. Read since 2026-12-14 from the bars of its chart, in the third workflow and again at Manila in
+    // the fifth, by the bars' own labels.
+    if(index!==2&&index!==4)continue;
+    await page.locator('[data-view="results"]').click();
+    await page.locator('#result-tabs button').filter({hasText:/How many of Manila’s hospitals|How many facilities/}).first().click();
+    const bars=async()=>(await page.locator('[aria-roledescription="bar"]:visible').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')))).join(' | ');
+    await expect.poll(bars,{timeout:30000}).toMatch(/Reaches\b[^|]*(?<![\d.])6(?![\d.])/);
+    await expect.poll(bars,{timeout:30000}).toMatch(/StaysBelow\b[^|]*(?<![\d.])69(?![\d.])/);
+    console.log(`workflow ${index+1} bars:`,await bars());
   }
+  // THE STORY MAP (2026-12-14): five chapters, marked in the steps' Inspectors, in the order they were marked.
+  await page.locator('[data-view="notes"]').click();
+  await page.locator('[data-publication-open="story-map"]').click();
+  const chapters=page.locator('#publication-view .story-section:not(.story-explore-stop) h2');
+  await expect(chapters).toHaveText(['Manila and its tide gauges','How much the sea will rise','Which hospitals the rise reaches',
+    'Where Manila’s ground is below the 2100 level','How fast the sea is rising'],{timeout:60000});
+  await page.screenshot({path:'test-results/sea-level-story.png'});
+  await page.locator('#publication-view [data-publication-back]').click();
   await page.locator('[data-view="project"]').click();
   await page.locator('#storage-status').click();
   const block=page.locator('.project-view-block').filter({hasText:'Sea-level rise at Manila'}).first();
