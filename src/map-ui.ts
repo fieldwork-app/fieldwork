@@ -22,7 +22,7 @@ import {polygonMapBounds} from './catchment-output.js';
 import {isRasterPort} from './raster-panels.js';
 import {isPolygonPort} from './polygon-layers.js';
 import {isPointPort,MAX_POINT_LAYERS,LABEL_CEILING} from './point-layers.js';
-import {LAYER_SHAPES,resolveLayerSymbol,type LayerShape,FIGURE_PALETTE,MARK_RADIUS_MIN,MARK_RADIUS_MAX} from './presentation.js';
+import {LAYER_SHAPES,resolveLayerSymbol,type LayerShape,FIGURE_PALETTE,MARK_RADIUS_MIN,MARK_RADIUS_MAX,isPolygonClassing} from './presentation.js';
 import {TILE_DEFAULT_MAX_ZOOM,TILE_MAX_ZOOMS,TILE_SOURCE,drawnBounds,importTiles} from './tile-extract.js';
 import {DEFAULT_FIGURE_SECTIONS,figureSection,type FigureSection} from './notes.js';
 import {partsTable} from './map-parts-table.js';
@@ -194,7 +194,7 @@ export function openMapConfig(nodeId:string){
         // One frame later: Leaflet fits the map to its box, and the box has no size until the dialog has laid it out.
         let cancelled=false;
         const frame=requestAnimationFrame(()=>{if(cancelled||!previewHost.isConnected)return;
-          try{const dispose=mountCatchmentMap(previewHost,shown.polygons?{...shown,polygons:shown.polygons}:shown,shown.contextPoints,esc,
+          try{const dispose=mountCatchmentMap(previewHost,shown.polygons?{...shown,polygons:previewPolygons(shown.polygons,draft)}:shown,shown.contextPoints,esc,
             basemapOf(draft.basemap),undefined,`preview-${nodeId}`,draft.tileExtract,draft.partLabel,draft.frameCaption,{svgOnly:true,onMap:m=>{previewMap=m;}});
             disposePreview=()=>{cancelled=true;previewMap=undefined;dispose();};}
           catch(error){previewHost.textContent=`The preview could not be drawn: ${errorMessage(error)}`;}});
@@ -257,6 +257,13 @@ export function openMapConfig(nodeId:string){
         if(Object.keys(next).length)draft.rasterShading=next as NonNullable<Draft['rasterShading']>;else delete draft.rasterShading;};
       on('#map-borders',el=>{const v=el.value;if(v==='very-thin'||v==='medium'||v==='thick')draft.areaBorders=v;else delete draft.areaBorders;});
       on('#polygon-ramp',el=>{const v=el.value;if(v==='YlOrRd'||v==='viridis'||v==='Blues')draft.polygonRamp=v;else delete draft.polygonRamp;});
+      on('#polygon-classes',el=>{const v=el.value,held=draft.polygonClasses;
+        if(v==='equal')draft.polygonClasses={by:'equal'};
+        else if(v==='at')draft.polygonClasses={by:'at',at:held?.by==='at'?held.at:[]};
+        else if(v==='diverging')draft.polygonClasses={by:'diverging',centre:held?.by==='diverging'?held.centre:0};
+        else delete draft.polygonClasses;});
+      on('#polygon-classes-at',el=>{draft.polygonClasses={by:'at',at:[...new Set(el.value.split(/[,;\s]+/).filter(Boolean).map(Number).filter(Number.isFinite))].sort((a,b)=>a-b)};});
+      on('#polygon-centre',el=>{const v=Number(el.value);draft.polygonClasses={by:'diverging',centre:el.value.trim()&&Number.isFinite(v)?v:0};});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
       on('#raster-show',el=>shade('show',el.value));on('#raster-ramp',el=>shade('ramp',el.value));on('#raster-classes',el=>shade('classes',el.value));on('#raster-relief',el=>shade('relief',el.value));
@@ -429,7 +436,30 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
     // BLUES (2026-12-10), for water and depth. Left at the first, a layer that asks for its own colours keeps them.
     +([['','Yellow to blue (YlGnBu), or the layer\u2019s own'],['YlOrRd','Yellow to red (YlOrRd)'],['viridis','Viridis'],['Blues','Blues']] as [string,string][])
       .map(([v,t])=>`<option value="${v}" ${(n.params.polygonRamp??'')===v?'selected':''}>${t}</option>`).join('')
-    +'</select></div>';
+    +'</select></div>'+polygonClassesField(n);
+}
+/** THE POLYGONS AS THE DRAFT WOULD SHADE THEM (0.231): its colours and classes, so the preview changes as they do. Classes
+ *  come only from the Map, so the draft's are the layer's; colours a layer asks for itself are kept where none is chosen. */
+function previewPolygons(polygons:import('./catchments.js').Polygons,draft:WorkflowNode<'map_output'>['params']):import('./catchments.js').Polygons{
+  const {classing:_held,...rest}=polygons,c=draft.polygonClasses;
+  return {...rest,...(draft.polygonRamp?{ramp:draft.polygonRamp}:{}),...(isPolygonClassing(c)?{classing:c}:{})};
+}
+/** HOW A VALUE IS CLASSED (0.231 items 2 and 4, experiment 256): quantiles, as before; equal steps; at values given, such
+ *  as WHO's 10% line; or diverging at a value, for a change either side of 0. */
+function polygonClassesField(n:WorkflowNode<'map_output'>):string{
+  const c=n.params.polygonClasses,by=c?.by??'';
+  const say=(v:number)=>v.toLocaleString('en',{maximumFractionDigits:6,useGrouping:false});
+  return '<div class="field"><label class="field-label" for="polygon-classes">Classes for a value</label><select id="polygon-classes">'
+    +([['','Quantiles: about as many areas in each'],['equal','Equal steps from lowest to highest'],['at','At values I give'],
+      ['diverging','Diverging at a value: blue below, red above (RdBu, colour-blind safe)']] as [string,string][])
+      .map(([v,t])=>`<option value="${v}" ${by===v?'selected':''}>${t}</option>`).join('')+'</select>'
+    +(c?.by==='at'?'<label class="field-label" for="polygon-classes-at">At</label>'
+      +`<input id="polygon-classes-at" type="text" inputmode="decimal" value="${c.at.map(say).join(', ')}" placeholder="10, or 5, 10">`
+      +`<small>${c.at.length?'A value at one is in the class above it.':'Give one value or more, separated by commas. Until then the classes are quantiles.'}</small>`:'')
+    +(c?.by==='diverging'?'<label class="field-label" for="polygon-centre">Centre</label>'
+      +`<input id="polygon-centre" type="number" step="any" value="${say(c.centre)}">`
+      +'<small>The neutral class holds it. The colours replace those chosen above.</small>':'')
+    +'</div>';
 }
 /** THE BOUNDARIES (2026-12-08): the study area's outline and the borders between polygons, one thickness for both, on
  *  every map that draws either. The practitioner: *"Yes do that"*, to the choice reaching maps with no polygon layer. */

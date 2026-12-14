@@ -38,7 +38,7 @@ interface Shape {kind:Kind;rings?:Position[][][];point?:Position;label?:string;a
 export function classedScale(features:Polygons['features']):{fill:(f:Polygons['features'][number])=>string;scale:{label:string;color:string}[]}|null{
   const {classed}=polygonShading(features);
   if(!classed)return null;
-  const ranges=classRanges(shadedValues(features),classed.breaks);
+  const ranges=classRanges(shadedValues(features),classed.breaks,classed.at);
   return {fill:f=>classed.colours[classed.classOf(f.value)??0]!,scale:ranges.map((label,i)=>({label,color:classed.colours[i]!}))};
 }
 type Scale={title:string;entries:{label:string;color:string}[]};

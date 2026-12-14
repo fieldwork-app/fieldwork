@@ -3,7 +3,12 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.230.0 — In development
+## 0.231.0 — In development
+
+- **Classes on a map's polygons.** Quantiles, equal steps, at values you give, such as WHO's 10% line, or diverging at a
+  value in blue and red, chosen in Configure… and said on the figure, its key and the interactive map (Map 0.64.0).
+
+## 0.230.0
 
 - **Lines over a raster.** Contours, routes and other lines connected to a Map beside a raster are drawn over its
   cells. The key named them and the map drew none (Map 0.63.3).

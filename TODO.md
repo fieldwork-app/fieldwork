@@ -1251,13 +1251,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     1. **Re-measure 244's smallest print** on the charts example, full and half width, on screen and printed (256's
        step 2). Passes if every figure's smallest text is 14 px or more on screen; the printed result recorded either
        way. Tells whether A1 is closed.
-    2. **Classes on polygons** (256's step 3): Map's polygons shaded by quantiles, equal steps, or breaks at values
+    2. **Done 2026-12-14 (Map 0.64.0).** **Classes on polygons** (256's step 3): Map's polygons shaded by quantiles, equal steps, or breaks at values
        given. Failing first: *Classes: at 10* draws two classes split at 10, and the key says so. Tried on HIVDR's
        provincial map, WHO's 10% line.
     3. **A count shaded on areas is flagged** (256's step 4): a data issue on the step when the shaded column is a
        count; the map is still drawn. Salmonella's Länder map will raise it: a finding, not a fault in the example.
        Shares with item 7 knowing that a column is a count.
-    4. **A diverging ramp at a stated centre** (256's step 5), colour-blind safe. Failing first: values from −3 to +5
+    4. **Done 2026-12-14 (Map 0.64.0).** **A diverging ramp at a stated centre** (256's step 5), colour-blind safe. Failing first: values from −3 to +5
        centred at 0 put 0 in the neutral class.
     5. **256's practitioner observation**, written before item 2 is tried: given the HIVDR map in quantiles and split
        at 10%, does a practitioner name the provinces above WHO's line faster, and read the quantile map as saying

@@ -188,8 +188,8 @@ Sudan and Democratic Republic of the Congo*. A word the workflow does not state 
 ## Shading by value
 
 A polygon layer carrying a value, such as a rate joined to districts, is shaded in five classes, and the key prints
-the value at each class edge. The classes are quantiles: each holds about the same number of places, so the shade
-shows rank. Each place counts once, however many parts its outline has; a district of 83 islands is one district,
+the value at each class edge. Unless you choose otherwise, the classes are quantiles: each holds about the same number
+of places, so the shade shows rank. Each place counts once, however many parts its outline has; a district of 83 islands is one district,
 and every one of its parts is drawn in its class.
 
 **Tied values make fewer classes.** Where many places share one value, two class edges can fall on it. They are
@@ -201,6 +201,19 @@ about equal numbers of places.
 (YlOrRd), viridis or blues. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The
 figure, its key and the interactive map use the colours chosen. Left at the first, a layer that asks for its own
 colours keeps them: Contour lines' bands below a level ask for blues.
+
+**The classes are chosen in Configure… → Polygons → Classes for a value**:
+
+- **Quantiles**, about as many places in each, the shade showing rank.
+- **Equal steps** from the lowest value to the highest, the shade showing how large a value is.
+- **At values I give**, such as *10*, or *5, 10*. Each value starts a class: a place at 10 is in the class *10 or more*.
+  The key names each class by the values given, *Under 10* and *10 or more*, and keeps a class with no place in it.
+- **Diverging at a value**, such as 0 for a change: blue below it, red above, and a pale neutral class around it. The
+  classes are equal steps either side, so a place 3 below and a place 3 above are each the same number of steps from
+  the neutral class. These colours, ColorBrewer's RdBu, are read by most people with colour-blindness, and replace the
+  colours for a value.
+
+The figure, its key, the interactive map and the preview in Configure… use the classes chosen.
 
 **The key has its own band under the map**, as tall as it needs, so a basemap never runs under the class labels.
 
@@ -390,6 +403,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-14 · Classes for a value (0.64.0)
+
+**Added:** **Classes for a value**, in Configure… → Polygons: quantiles, as before; equal steps; at values you give,
+such as 10; or diverging at a value, in blue and red either side of a neutral class. The figure, its key, the
+interactive map and the preview say the classes chosen.
 
 ### 2026-12-14 · Lines over a raster; an inset's name and scale bar clear of its marks (0.63.3)
 

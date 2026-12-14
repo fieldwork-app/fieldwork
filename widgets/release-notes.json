@@ -498,24 +498,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.63.3",
+   "version": "0.64.0",
    "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "contours, routes and other lines wired beside a raster are drawn over its cells. The key named them and the map drew none."
-    },
-    {
-     "kind": "fixed",
-     "description": "a focus inset's name is above its circle and its scale bar below it, in room placed with the circle, so neither covers a mark; the bar's words are 14 px. Both were drawn inside the circle, over the marks it enlarges."
-    },
-    {
-     "kind": "fixed",
-     "description": "a focus inset is placed where its name, its circle and its scale bar each cover no mark: the name's and the bar's strips went unchecked. A long name near the edge is kept on the page."
-    },
-    {
-     "kind": "fixed",
-     "description": "a layer switched off in Manage layers is not drawn on the Results tab's static map; it was left out of the key and Notes and drawn there."
+     "kind": "added",
+     "description": "Classes for a value, in Configure… → Polygons: quantiles, as before; equal steps from lowest to highest; at values given, such as 10, a value at one in the class above it; or diverging at a value, blue below and red above (ColorBrewer's RdBu, colour-blind safe), the neutral class holding the centre. The figure, its key, the interactive map's legend, the dialog's preview and the receipt say the classes chosen. Classes at values given are named by those values, Under 10 and 10 or more, and a class with nothing in it is kept."
     }
    ],
    "breaking": false,

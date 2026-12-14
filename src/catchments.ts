@@ -297,6 +297,8 @@ export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
   /** THE COLOURS A VALUE IS SHADED IN, as the Map chose (2026-12-09); absent is YlGnBu. Carried on the layer so the
    *  figure, its key and the interactive map read one choice. */
   ramp?:import('./presentation.js').SequentialRamp;
+  /** HOW ITS VALUES ARE CLASSED, as the Map chose (0.231 item 2); absent is quantiles. Carried as the ramp is. */
+  classing?:import('./presentation.js').PolygonClassing;
   /** THE COLOURS A STEP STATES FOR ITS OWN CLASSES (2026-12-09), by label, in the order its key lists them. */
   categoryColours?:Readonly<Record<string,string>>;
   /** MORAN'S I AGAINST CHANCE (2026-12-10), from Spatial autocorrelation: drawn as a bell curve under the map. */

@@ -1,6 +1,7 @@
 import {dropUnreadSettings} from './unread-settings.js';
 import {valueRange} from './contour-lines.js';
 import {validatePresentation} from './table-presentation.js';
+import {isPolygonClassing} from './presentation.js';
 import {carried} from './carried.js';
 import {keptSearchProblem} from './literature-sources.js';
 import {readPinPhotos} from './pin-photos.js';
@@ -1255,6 +1256,9 @@ export function validateWorkflow(raw:unknown):Workflow {
       throw new Error(`A map takes 1 to ${MAX_POLYGON_LAYERS} polygon layers.`);
     if(n.type==='map_output'&&n.params.linesInputCount!==undefined&&!(Number.isInteger(n.params.linesInputCount)&&n.params.linesInputCount>=1))
       throw new Error('A map takes 1 or more line layers.');
+    if(n.type==='map_output'&&n.params.polygonClasses!==undefined&&!(isPolygonClassing(n.params.polygonClasses)
+      ||(n.params.polygonClasses as {by?:unknown;at?:unknown}).by==='at'&&Array.isArray((n.params.polygonClasses as {at?:unknown}).at)&&!((n.params.polygonClasses as {at:unknown[]}).at.length)))
+      throw new Error('A map\u2019s polygon classes are quantiles, equal steps, at values given as numbers, or diverging at a number.');
     if(n.type==='map_output'&&n.params.rasterShading!==undefined&&!validRasterShading(n.params.rasterShading))
       throw new Error('A map\u2019s raster panels show a count per km² or the cell value, in YlOrRd or viridis, in quantile classes or equal steps.');
     if(n.type==='map_output'&&n.params.arrangement!==undefined){const a=n.params.arrangement;

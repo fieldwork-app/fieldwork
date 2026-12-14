@@ -34,7 +34,7 @@ function classedItems(polygons:{valueName?:string;ramp?:import('./presentation.j
   // A CLASS DRAWN ONLY AS RINGS is keyed as a ring, and a ring among filled ones beside them: the rule both maps share.
   if(grouped)return groupedKey(polygons.features,polygons);
   if(!classed)return null;
-  const ranges=classRanges(shadedValues(polygons.features),classed.breaks);
+  const ranges=classRanges(shadedValues(polygons.features),classed.breaks,classed.at);
   // WHAT THE NUMBERS ARE, on the first class, where the layer says (2026-11-13: Botswana's districts read "31005 to 61001").
   const named=polygons.valueName?.trim();
   return classed.colours.map((color,i)=>({label:`${i===0&&named?`${named}: `:''}${ranges[i]}`,color}));

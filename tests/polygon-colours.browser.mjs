@@ -73,3 +73,53 @@ test('a value shaded yellow to red, as chosen in Configure, on the figure, its k
   for(const c of YLGNBU.slice(1))expect(live).not.toContain(c);
   expect(errors).toEqual([]);
 });
+
+/** CLASSES CHOSEN ON THE MAP (0.231 items 2 and 4, experiment 256): at values given, such as a line a reader asks
+ *  about, and diverging at a centre. On Salmonella's Länder, shaded by cases, split at 10 cases. */
+test('classes at a value given, chosen in Configure, on the figure, its key and the interactive map; diverging asks its centre',async({page})=>{
+  test.skip(!!skip,skip);test.setTimeout(240000);
+  const errors=collectPageErrors(page);
+  const bundle=readFileSync(BUNDLE);
+  await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/example-2021-salmonella-germany\/[^/]+\/fieldwork-project\.json\.gz/,r=>r.fulfill({status:200,body:bundle}));
+  await page.route(/tile\.openstreetmap\.org/,r=>r.abort());
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await page.locator('[data-view="project"]').click();
+  await page.locator(`[data-open-example="${ID}"]`).click();
+  await expect(page.locator(`[data-example-status="${ID}"]`)).toContainText('digest matched',{timeout:60000});
+  await page.locator('[data-view="workflow"]').click();
+  const option=page.locator('#workflow-select option',{hasText:'Where did the cases live?'});
+  await page.locator('#workflow-select').selectOption(await option.getAttribute('value'));
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')??'{"nodes":[]}').nodes.some(n=>n.type==='map_output'))).toBe(true);
+  const map=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='map_output').id);
+  await page.locator(`.react-flow__node[data-id="${map}"]`).click();
+  await inMapSettings(page,async d=>{
+    await expect(d.locator('#polygon-classes option')).toHaveText(['Quantiles: about as many areas in each','Equal steps from lowest to highest',
+      'At values I give','Diverging at a value: blue below, red above (RdBu, colour-blind safe)']);
+    // DIVERGING ASKS ITS CENTRE, 0 to start.
+    await d.locator('#polygon-classes').selectOption('diverging');
+    await expect(d.locator('#polygon-centre')).toHaveValue('0');
+    await d.locator('#polygon-classes').selectOption('at');
+    await expect(d.locator('#polygon-centre')).toHaveCount(0);
+    await d.locator('#polygon-classes-at').fill('10');await d.locator('#polygon-classes-at').dispatchEvent('change');});
+  const params=await page.evaluate(id=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id===id).params,map);
+  expect(params.polygonClasses).toEqual({by:'at',at:[10]});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90000});
+  await page.locator('[data-view="results"]').click();
+  await page.getByRole('tab',{name:'Cases by federal state'}).click();
+  await expect(page.locator('#map [data-plot-key="range"]')).toHaveText(['Under 10','10 or more']);
+  await expect(page.locator('#map [data-plot-key="line"]')).toContainText('2 classes at 10, as given, a value at one in the class above');
+  // THE INTERACTIVE MAP'S LEGEND, the same classes.
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator(`.react-flow__node[data-id="${map}"]`).click();
+  await inMapSettings(page,d=>d.locator('#polygon-presentation').selectOption('interactive'));
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90000});
+  await page.locator('[data-view="results"]').click();
+  await page.getByRole('tab',{name:'Cases by federal state'}).click();
+  const legend=page.locator('#catchment-map-host .map-class-legend');
+  await expect(legend.locator('.map-class-edges span')).toHaveText(['Under 10','10 or more']);
+  await expect(legend).toContainText('2 classes at 10');
+  expect(errors).toEqual([]);
+});

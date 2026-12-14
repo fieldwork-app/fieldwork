@@ -22,7 +22,7 @@ import {tableOutput} from './table-output.js';
 import type {PointCollection} from './types.js';
 import type {StepContext} from './core.js';
 import {drawnMode,inMetres,polygonsAsTable,shownMode} from './core.js';
-import {resolveLayerSymbol,CARRIED_POINT_COLOUR} from './presentation.js';
+import {resolveLayerSymbol,CARRIED_POINT_COLOUR,isPolygonClassing,polygonShading,classMethodWords} from './presentation.js';
 import {layerSummary} from './point-layers.js';
 
 export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<unknown>{
@@ -125,12 +125,19 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
       +'summarised polygon layer \u2014 and nothing is connected to it.');
 }
 
-/** THE COLOURS A VALUE IS SHADED IN (2026-12-09): the Map's choice put on the polygon layer it draws, a copy, since the
+/** THE COLOURS A VALUE IS SHADED IN (2026-12-09), and how it is classed (0.231): the Map's choice put on the polygon layer it draws, a copy, since the
  *  run's polygons may feed other outputs. Every renderer and the key read it from there. */
 export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknown>{
-  const value=await drawMap(ctx),ramp=ctx.node.params.polygonRamp;
+  const value=await drawMap(ctx),ramp=ctx.node.params.polygonRamp,classing=isPolygonClassing(ctx.node.params.polygonClasses)?ctx.node.params.polygonClasses:undefined;
   const v=value as {polygons?:import('./catchments.js').Polygons}|undefined;
-  return ramp&&v?.polygons?{...v,polygons:{...v.polygons,ramp}}:value;
+  // HOW ITS VALUES ARE CLASSED (0.231 item 2) goes on the layer with the colours, read by every renderer and the key.
+  if(!(ramp||classing)||!v?.polygons)return value;
+  const polygons={...v.polygons,...(ramp?{ramp}:{}),...(classing?{classing}:{})};
+  // SAID IN THE RECEIPT: the classes chosen, in the key line's words.
+  const classed=classing?polygonShading(polygons.features,polygons).classed:null;
+  const r=(value as {receipt?:{facts:string}}).receipt;
+  if(classed&&r)r.facts+=`<urn:fieldwork:run:${ctx.runId}:map:${ctx.node.id}> fw:drawnAs ${JSON.stringify(`polygons: ${classMethodWords(classed)}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`;
+  return {...v,polygons};
 }
 async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
   const {inputs,node,pointInputs,receipts,runId,values,workflow}=ctx;

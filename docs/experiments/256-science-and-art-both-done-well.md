@@ -21,6 +21,18 @@ this record in 0.230 as written, with one dated line at its top pointing here:
 Two questions follow. Is what the draft says about Fieldwork true? Which of its recommendations would make Fieldwork's
 figures both harder to misread (the science) and easier to read (the art)?
 
+**The science, as the practitioner names it** (2026-12-14): *"For the science part of Experiment 256 that would
+include epidemiology, GIS, health informatics, open science, learning and education,"* and then *"science also
+includes public health"*, and *"and data science."* The review below took the
+science to be the figures' only (harder to misread), as the draft does; see *What this does not establish*.
+
+**The art, as the practitioner explored it** (2026-12-14), recorded as said: *"Wouldn't art also include how it's
+presented?"*; *"I think when art and science are mentioned together, art is construed to mean something else. But when
+art is by itself, it has a different meaning"*; *"There's a bit of creativity too in art of art and science"*; *"Or a way
+to make something stand out when it not be otherwise obvious, like highlighting inequality."* Read together: paired with
+science, art is the craft of each field (skill, judgement, creativity, presentation), not art on its own. Making
+something stand out has to be true as well: the science checks the emphasis.
+
 ## Already settled
 
 These are not re-opened here:
@@ -195,4 +207,8 @@ than it does?
   figures.
 - WebKit: nothing was run. No test was run at all; the evidence is code and documents.
 - The IDSR PDFs were not re-read, and no paper behind a paywall was read.
+- The science in the practitioner's wider sense (2026-12-14): public health, epidemiology, GIS, health informatics,
+  data science, open science, learning and education. The review checked the draft's statements about figures. Some of
+  them touch epidemiology (S2, small denominators) and GIS (S1 and S3, classes and ramps). None was checked for public
+  health beyond its figures, health informatics, data science, open science, or learning and education.
 - Whether "science and art, both done well" can be measured as one thing. This review treats them as two lists.
