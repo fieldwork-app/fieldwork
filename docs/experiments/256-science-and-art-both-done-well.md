@@ -3,7 +3,9 @@
 _Created 2026-12-14 · Updated 2026-12-14_
 
 **Status:** asked 2026-12-14. A review of an outside draft, written before anything is built. Committed in 0.230 at the
-practitioner's word (*"Yes to commit 256 in this batch"*); none of its steps is decided.
+practitioner's word (*"Yes to commit 256 in this batch"*). **Scheduled 2026-12-14:** steps 2 to 5 and the
+practitioner observation lead 0.231 (*"Let's prioritize 256 in 0.231"*); step 1 was done by keeping the draft as
+written with a dated note pointing here.
 Follows [244](244-a-gallery-of-a-projects-figures.md) and [the chart gallery inventory](../audits/chart-gallery-inventory.md).
 
 ## The question
