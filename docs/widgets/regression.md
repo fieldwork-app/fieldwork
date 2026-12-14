@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-11_
+_Created 2026-11-04 · Updated 2026-12-14_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios; linear regression for a measured outcome, reporting
@@ -97,6 +97,11 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-14 · A level named by its column and its value (0.11.3)
+
+**Fixed:** a term in the table, and on its chart, reads *age_group7: 10-14* and *sex: Male*, not *age_group710-14* and
+*sexMale*, and so does the sentence above the table. The estimate in the receipt keeps R's name.
 
 ### 2026-12-11 · A p-value never above one (0.11.2)
 

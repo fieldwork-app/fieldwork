@@ -318,3 +318,54 @@ test('several rasters: the sentence gives each raster’s cell size, and says wh
   await runContourLines(ctx);
   assert.match(ctx.receipts[0].method,/by raster/);
 });
+
+/** LEVELS FINER THAN TEN DECIMALS ARE KEPT APART (2026-12-14, found with Gemini's review of PR #51): each level was rounded
+ *  to at most ten decimals, so an interval of 1e-11 gave the same level ten times over. */
+test('an interval finer than ten decimals gives distinct levels, each a step apart',()=>{
+  const levels=contourLevels(0,1e-9,1e-11);
+  assert.equal(levels.length,101);
+  assert.equal(new Set(levels).size,101,'no level repeated');
+  assert.ok(Math.abs(levels[1]-1e-11)<1e-24,String(levels[1]));
+  // Ordinary intervals still read as typed: 0.1 steps give 0.3, not 0.30000000000000004.
+  assert.deepEqual(contourLevels(0,0.35,0.1),[0,0.1,0.2,0.3]);
+});
+test('levels past where a step count stops growing end the list instead of looping',()=>{
+  // From 2^53 on, k + 1 is k, so the level never passes the top and the loop never ended.
+  const levels=contourLevels(2**53,2**53+10,1,0);
+  assert.ok(levels.length>=1&&levels.length<=11,String(levels.length));
+});
+
+/** ASKED BEFORE TRACING PAST THREE SECONDS (the practitioner, 2026-12-14: "Ask when above 1 sec", then "up the 1s to 3s"). The first level traced is
+ *  timed and the rest asked about, so nothing is traced twice and a step of one level is never asked about (the gate of
+ *  2026-12-14 failed where a probe level was timed on a one-level step). The levels are counted, and made one at a time:
+ *  an interval of 1e-11 over 1,000 m stopped with "Invalid array length" before anything was said. */
+test('the first level is timed and the rest asked about, without the levels being made first',async()=>{
+  const {levelCount,eachLevel,longTraceQuestion,belowCount,NotTraced,ASK_AFTER_MS}=await import('../build/contour-lines.js');
+  assert.equal(ASK_AFTER_MS,3000);
+  assert.equal(levelCount(12,260,100,0),2);
+  assert.equal(levelCount(0,1000,1e-11,0),1e14+1);
+  const firstThree=[];for(const level of eachLevel(0,1000,1e-11,0)){firstThree.push(level);if(firstThree.length===3)break;}
+  assert.deepEqual(firstThree,[0,1e-11,2e-11],'a hundred trillion levels, begun at once');
+  assert.equal(longTraceQuestion(20,99,90000),null,'2.0 seconds left: no question');
+  assert.equal(longTraceQuestion(1000,3,90000),null,'3.0 seconds left, not past it: no question');
+  assert.equal(longTraceQuestion(5000,0,90000),null,'nothing left: no question, however long the first took');
+  assert.equal(longTraceQuestion(40,99,90000),'99 more levels over 90,000 cells: about 4.0 seconds to trace on this device, timed on the first. A larger interval takes less.');
+  assert.match(longTraceQuestion(1,1e14,90000),/^100,000,000,000,000 more levels over 90,000 cells: about [\d,]+ hours/);
+  assert.equal(belowCount({first:10,last:30,count:3},undefined,0),3,'once a level without bands');
+  assert.equal(belowCount({first:10,last:30,count:3},10,0),Math.round(3*(2+4)/2),'a band a step below each level');
+  const n=300,values=new Float32Array(n*n);
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)values[r*n+c]=1000-Math.hypot(r-n/2,c-n/2)*1000/(n/2);
+  const cone={width:n,height:n,origin:[0,0],resolution:[0.001,0.001],values},range={min:Math.min(...values),max:1000};
+  const calls=[];
+  const {counts}=contourLines(cone,{interval:100,range,afterFirst:(ms,left)=>calls.push({ms,left})});
+  assert.equal(calls.length,1,'asked once, after the first level');
+  assert.equal(calls[0].left,counts.levels-1);assert.ok(calls[0].ms>=0);
+  assert.equal(counts.levels,contourLevels(range.min,range.max,100,0).length,'counted as the list would be');
+  const one=[];contourLines(cone,{interval:100,levels:[500],afterFirst:(ms,left)=>one.push(left)});
+  assert.deepEqual(one,[0],'one level: nothing left to ask about');
+  let traced=0;
+  assert.throws(()=>contourLines(cone,{interval:1e-11,range,afterFirst:(ms,left)=>{traced++;
+    const q=longTraceQuestion(ms,left,n*n);if(q)throw new NotTraced(q);}}),
+    e=>e instanceof NotTraced&&/^Not traced, as asked\. [\d,]{19} more levels/.test(e.message));
+  assert.equal(traced,1,'stopped after the first level');
+});

@@ -101,3 +101,15 @@ test('a line runs along the categories, upright, with a dot at each value (2026-
   assert.equal(spec.encoding.y.title!==undefined&&spec.encoding.x.title!==undefined,true);
   assert.notEqual(spec.encoding.x.field,'count','upright: the categories run along the bottom');
 });
+
+/** THE PANEL'S NAME, AND THE PRACTITIONER'S TITLE (the label review, 2026-12-14). The charts example's MERS panels set a
+ *  y-axis title, "Cases infected", that no panel showed; Salmonella's panels by a 0/1 column read only "0" and "1". */
+test('each panel keeps the y-axis title typed for the chart, and a panel named by a number says by what',()=>{
+  const coded={kind:'data-table',keys:['week','fall'],valueField:'value',rowCount:4,missingValueCount:0,
+    rows:[{key:{week:'1-4',fall:'0'},value:7},{key:{week:'5-9',fall:'0'},value:8},{key:{week:'1-4',fall:'1'},value:12},{key:{week:'5-9',fall:'1'},value:6}]};
+  const spec=chartVegaSpec(tableChart(coded,'week','fall'),{renderer:'vega-lite',panelsBy:'fall',yAxisTitle:'%'});
+  const titles=spec.vconcat.map(panel=>panel.layer.at(-1).encoding.y.title);
+  assert.deepEqual(titles,[['fall 0','%'],['fall 1','%']]);
+  const named=chartVegaSpec(tableChart(melted(),'date','variable'),{renderer:'vega-lite',panelsBy:'variable'});
+  assert.deepEqual(named.vconcat.map(panel=>panel.layer.at(-1).encoding.y.title),['count','pm25']);
+});

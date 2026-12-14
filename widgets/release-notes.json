@@ -199,16 +199,24 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.32.2",
-   "released": "2026-12-12",
+   "version": "0.32.3",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "fixed",
-     "description": "a chart in a draft is fitted to the width of the page's column, labels included, so its text reads at 14 px. A tall chart was drawn wider than the column and squeezed to one page's height on screen, where its ticks read at 7.9 px. Printed, a chart is still held to one page, and a tall one is smaller there."
+     "description": "a y-axis title typed for a chart in panels is on every panel, under the panel's name; a panel named by a number says by what, *fall 0*, not *0*. The title typed was on no panel."
     },
     {
-     "kind": "changed",
-     "description": "a chart of access zones over locations from Snap to network says *Input locations*, since those locations are no longer moved (Snap to network 0.4.0)."
+     "kind": "fixed",
+     "description": "the line above a chart no longer ends *grouping: value*, a kind Fieldwork's code uses, named as if it were a column."
+    },
+    {
+     "kind": "fixed",
+     "description": "a category's name is shown whole on the axis. Names longer than 180 pixels were cut short, *Lambeth Company and S…*."
+    },
+    {
+     "kind": "fixed",
+     "description": "a forest plot's category names are shown whole too, as a bar chart's are."
     }
    ],
    "breaking": false,
@@ -490,28 +498,24 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.63.2",
-   "released": "2026-12-12",
+   "version": "0.63.3",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "fixed",
-     "description": "a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first was, so it can be renamed, reordered or switched off and reaches the run's receipt. It was drawn and listed nowhere."
+     "description": "contours, routes and other lines wired beside a raster are drawn over its cells. The key named them and the map drew none."
     },
     {
      "kind": "fixed",
-     "description": "a small polygon layer drawn beside a large one is said, in the map's note, to be smaller than the marks over it. Every polygon layer was measured at the size of all of them together, so it never was."
-    },
-    {
-     "kind": "changed",
-     "description": "a Map with many polygon layers runs in time that grows with the layers. 192 layers of 20 areas took 5.4 s, and now take 0.6 s."
-    },
-    {
-     "kind": "changed",
-     "description": "the canvas shows at most four rows of inputs, however many layers arrive. Past four layers, layers of one kind share a row that says how many and names them, *3 Areas: Districts 1, Districts 2, Districts 3*; past four kinds, the last row counts the rest, *3 more: 1 Points, 2 Lines*. A Map of 24 layers was about 720 px tall. Drop another layer on a shared row to add it. Each layer is still listed by name in the Inspector and in Manage layers."
+     "description": "a focus inset's name is above its circle and its scale bar below it, in room placed with the circle, so neither covers a mark; the bar's words are 14 px. Both were drawn inside the circle, over the marks it enlarges."
     },
     {
      "kind": "fixed",
-     "description": "a map in a draft is drawn at the width of the page's column, its words inside the map enlarged to match, so every one reads at 14 px. It was drawn 850 px wide and shrunk into the column, where its text read at 10.2 px."
+     "description": "a focus inset is placed where its name, its circle and its scale bar each cover no mark: the name's and the bar's strips went unchecked. A long name near the edge is kept on the page."
+    },
+    {
+     "kind": "fixed",
+     "description": "a layer switched off in Manage layers is not drawn on the Results tab's static map; it was left out of the key and Notes and drawn there."
     }
    ],
    "breaking": false,
@@ -1085,12 +1089,16 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "regression": {
-   "version": "0.11.2",
-   "released": "2026-12-11",
+   "version": "0.11.3",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A Wald p-value is never above one: at a coefficient of zero it was 1.00000003."
+     "description": "a term in the table, and on its chart, names a level as its column and its value, *age_group7: 10-14* and *sex: Male*, not R's *age_group710-14* and *sexMale*. The estimate in the receipt keeps R's name."
+    },
+    {
+     "kind": "fixed",
+     "description": "the sentence above the table names a level as the table does, *for ate: Y*, not *for ateY*."
     }
    ],
    "breaking": false,
@@ -1317,16 +1325,32 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.4.0",
-   "released": "2026-12-10",
+   "version": "0.5.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "Bands below each level, in Configure…: with a step set, the area below each level is given again for every step deeper, each band carrying its depth below the level and named for it. Map shades the bands in blues, darker for deeper, keyed by depth. The step's area counts the ground below each level once."
+     "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
     },
     {
      "kind": "fixed",
-     "description": "A band step of 0, below 0 or not a number gives one area per level, as with no step, where it looped without end; Configure… refuses an infinite step. A step finer than a millionth keeps its bands' depths apart. Rings of the area below are wound as RFC 7946 asks: the outer ring anticlockwise, a hole clockwise."
+     "description": "the preview draws the area below in bands where a band step is set, as the run makes them; the band step changed nothing drawn."
+    },
+    {
+     "kind": "fixed",
+     "description": "the preview draws the raster the last run traced only while a raster is still connected; disconnected, it asks for a run."
+    },
+    {
+     "kind": "changed",
+     "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
+    },
+    {
+     "kind": "fixed",
+     "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
+    },
+    {
+     "kind": "changed",
+     "description": "where tracing would take more than three seconds, Configure… says how many more levels over how many cells and about how long, timed on the first level traced on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
     }
    ],
    "breaking": false,

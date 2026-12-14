@@ -164,3 +164,104 @@ test('bands below a level are drawn in blues, darker for deeper, and keyed by de
   await expect(page.locator('#map')).toContainText(/At least 100/);
   expect(errors).toEqual([]);
 });
+
+test('contours wired beside the raster they trace are drawn over its cells, not only named in the key',async({page})=>{
+  // Reported 2026-12-14 on the sea-level example: the Map over a raster drew its cells and points, and its key named the
+  // contours, but the raster renderer never drew a line layer.
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const f=flow();f.edges.push({id:'e8',from:'surface',to:'map',port:'raster'});
+  await seed(page,f);
+  await page.locator('[data-view="results"]').click();
+  const map=page.locator('#map');
+  await expect(map.locator('image')).not.toHaveCount(0);
+  await expect(page.locator('#map-communication-key')).toContainText('Contour lines every 100 m, thicker every 500 m');
+  await expect(map.locator('path[data-contour]')).not.toHaveCount(0);
+  await expect(map.locator('[data-contour-label]').first()).toHaveText('500');
+  expect(errors).toEqual([]);
+});
+
+test('contours switched off in Manage layers are not drawn over the raster on the Results tab',async({page})=>{
+  // Gemini's review of PR #51, 2026-12-14: the Results tab's static map hid only what its own checkboxes switched off,
+  // so a line layer turned off in Manage layers was left out of the key and Notes and still drawn here.
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const f=flow();f.edges.push({id:'e8',from:'surface',to:'map',port:'raster'});
+  f.nodes.find(n=>n.id==='map').params.layers={lines:{drawn:false}};
+  await seed(page,f);
+  await page.locator('[data-view="results"]').click();
+  const map=page.locator('#map');
+  await expect(map.locator('image')).not.toHaveCount(0);
+  await expect(map.locator('path[data-contour]').first()).toBeHidden();
+  expect(await map.locator('path[data-contour]').evaluateAll(ps=>ps.filter(p=>p.getBoundingClientRect().width>0).length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('settings that would take more than three seconds to trace are asked about, in Configure… and in a run',async({page})=>{
+  // The practitioner, 2026-12-14: "Ask when above 1 sec", then "up the 1s to 3s". The first level traced is timed, and the rest asked about.
+  test.setTimeout(180000);
+  const errors=collectPageErrors(page);
+  await seed(page,flow());
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#contour-dialog');
+  await expect(dialog.locator('#contour-preview')).toHaveCount(1);
+  // AN INTERVAL OF A HUNDRED-MILLIONTH: ten billion levels, asked about, not traced and not "Invalid array length".
+  await dialog.locator('#contour-interval').fill('0.0000001');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await expect(dialog.locator('[data-contour-ask]')).toContainText(/^[\d,]+ more levels over [\d,]+ cells: about .* to trace on this device, timed on the first\./);
+  await expect(dialog.locator('[data-contour-draw-anyway]')).toHaveText('Draw anyway');
+  await expect(dialog.locator('#contour-preview')).toHaveCount(0);
+  // Settings back where they trace quickly: drawn, without asking.
+  await dialog.locator('#contour-interval').fill('100');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await expect(dialog.locator('#contour-preview')).toHaveCount(1);
+  await expect(dialog.locator('[data-contour-ask]')).toHaveCount(0);
+  // APPLIED AND RUN: the run asks too; declined, the step stops and says why.
+  await dialog.locator('#contour-interval').fill('0.0000001');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await dialog.locator('#config-apply').click();
+  let asked='';page.once('dialog',d=>{asked=d.message();void d.dismiss();});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run failed',{timeout:60000});
+  expect(asked).toMatch(/^Contour lines: [\d,]+ more levels .* Trace them\?$/);
+  await expect(page.locator('#toast')).toContainText('Not traced, as asked.');
+  expect(errors).toEqual([]);
+});
+
+test('Configure… draws the lines its settings give over the raster, beside the settings, and draws them again as they change',async({page})=>{
+  // The practitioner, 2026-12-14: "I also noticed that there is no preview for contour lines widget".
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  await page.setViewportSize({width:1400,height:900});
+  await seed(page,flow());
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="contours"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#contour-dialog');
+  const drawn=dialog.locator('#contour-preview');
+  await expect(drawn.locator('image')).toHaveCount(1);
+  // The cone every 100 m: 10 levels, 500 the one major line.
+  await expect(drawn.locator('path[data-contour="major"]')).toHaveCount(1);
+  await expect(drawn.locator('[data-contour-label]').first()).toHaveText('500');
+  // BESIDE, NOT BELOW: the drawing starts right of the settings and its top is level with theirs.
+  const settings=await dialog.locator('#contour-interval').boundingBox(),picture=await drawn.boundingBox();
+  expect(picture.x).toBeGreaterThan(settings.x+settings.width);
+  expect(picture.y).toBeLessThan(settings.y+settings.height);
+  // AT 14 PX ON THE SCREEN, as on a map: drawn one unit to a pixel, not shrunk into the column.
+  const label=drawn.locator('[data-contour-label]').first();
+  expect(await label.evaluate(t=>t.getBoundingClientRect().height)).toBeGreaterThanOrEqual(14);
+  await expect(dialog.locator('.config-beside-preview')).toContainText('11 levels, 16 lines, 8 of them closed.');
+  await dialog.locator('#contour-major').selectOption('0');
+  await expect(drawn.locator('path[data-contour="major"]')).toHaveCount(0);
+  await dialog.locator('#contour-interval').fill('250');await dialog.locator('#contour-interval').dispatchEvent('change');
+  await expect(dialog.locator('.config-beside-preview')).toContainText('5 levels,');
+  await expect(drawn.locator('[data-contour-label]',{hasText:'750'})).not.toHaveCount(0);
+  await expect(drawn.locator('[data-contour-label]',{hasText:'600'})).toHaveCount(0);
+  // THE AREA BELOW, IN BANDS AS THE RUN MAKES THEM (Gemini's review of PR #51: the band step changed nothing drawn).
+  await dialog.locator('#contour-yields').selectOption('below');
+  const below=dialog.locator('#contour-preview path[data-contour-below]');
+  await expect(below).not.toHaveCount(0);
+  const levelsOnly=await below.count();
+  await dialog.locator('#contour-band-step').fill('100');await dialog.locator('#contour-band-step').dispatchEvent('change');
+  await expect.poll(()=>below.count()).toBeGreaterThan(levelsOnly);
+  expect(errors).toEqual([]);
+});

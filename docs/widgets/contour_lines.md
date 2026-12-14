@@ -1,6 +1,6 @@
 # Contour lines
 
-_Created 2026-12-09 · Updated 2026-12-11_
+_Created 2026-12-09 · Updated 2026-12-14_
 
 ## What it does
 
@@ -62,6 +62,21 @@ interval.
 - It does not draw contours over a raster on Map yet. They are drawn over a study area or a polygon layer.
 
 ## History
+
+### 2026-12-14 · A drawing in Configure… (0.5.0)
+
+**Added:** Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and
+draws them again as they change. It says how many levels and lines that gives. Run the workflow once to see it.
+
+**Fixed:** with **Bands below each level, every** set, the drawing shows the bands, as a run gives them.
+
+**Fixed:** with no raster connected, the drawing asks for a run instead of showing the raster that was connected.
+
+**Fixed:** an interval finer than ten decimals, such as 0.00000000001, gives each level once. Each was given ten times.
+
+**Changed:** where tracing would take more than three seconds, Configure… says how many more levels, over how many cells,
+and about how long, and draws them when you choose **Draw anyway**. **Run workflow** asks the same; answer Cancel and the
+step stops, saying why. The time is estimated on your device from the first level traced.
 
 ### 2026-12-10 · Bands below each level (0.4.0)
 

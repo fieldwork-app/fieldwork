@@ -27,6 +27,13 @@ export const test=base.extend({
     if(process.env.FIELDWORK_STRIP)await page.addInitScript(selectors=>{
       const strip=()=>document.querySelectorAll(selectors).forEach(el=>el.remove());
       new MutationObserver(strip).observe(document,{childList:true,subtree:true});},process.env.FIELDWORK_STRIP);
+    // CONTOUR LINES ASKS BEFORE LONG TRACING (2026-12-14), and a run under the gate's load can cross the three seconds
+    // where the same run alone does not (Rio de Janeiro's 28 levels, 2.6 s alone). Answered OK, as the practitioner who
+    // ran the example would: Playwright otherwise dismisses it and the run stops. A test with its own dialog handler,
+    // as the one that asserts the question, answers it itself.
+    // Any other dialog is dismissed, as Playwright does where nothing listens.
+    page.on('dialog',dialog=>{if(page.listenerCount('dialog')>1)return;
+      void (/ Trace them\?$/.test(dialog.message())?dialog.accept():dialog.dismiss()).catch(()=>{});});
     await use(page);
   },
 });

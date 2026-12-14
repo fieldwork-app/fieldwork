@@ -69,6 +69,7 @@ import {productFor} from './satellite-products.js';
 import {rowsOf} from './regression.js';
 import {besideName} from './group-table.js';
 import {onRunDetail} from './run-progress.js';
+import {onRunAsk} from './run-ask.js';
 import {appendLabel,appendPort,appendTableCount} from './append-rows.js';
 import {GRID_KEYS,gridReaderFor} from './satellite-grid-sample.js';
 import {treeSvg} from './transmission-tree.js';
@@ -109,7 +110,7 @@ import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,exe
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
-import {lineLayersOf} from './map-lines.js';
+import {lineLayersOf,lineLayersSvg} from './map-lines.js';
 import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT,type MapLayer} from './map-layer-list.js';
 import {applyFeatureEdits,applyTableEdits,editsAt,valueText,type CellEdit,type EditEntry} from './cell-edits.js';
 import {openEditRecords,type RecordsView} from './edit-records-ui.js';
@@ -3389,7 +3390,7 @@ function renderResults(){
     const chartContext={sourceId:chartSourceId,runId:result?.runId,
       sourceLabel:runWorkflow?.nodes.find(n=>n.id===chartSourceId)?.params.label};
     const spec=chartVegaSpec(output.chart,chartNode.params,chartContext);
-    $('#bars-panel').innerHTML=`<p class="muted">${esc(output.chart.caption)} · ${output.chart.records!==undefined?`${output.chart.total.toLocaleString('en')} cases from ${output.chart.records.toLocaleString('en')} records`:`${output.chart.total.toLocaleString('en')} records`} · grouping: ${esc(output.chart.field)}</p>${output.chart.field==='total'?'<p class="notice">The chart source does not declare a physical unit for this numeric total. Check the source and method before interpreting it.</p>':''}<div id="vega-chart" role="figure" aria-label="${esc(output.chart.caption)}"></div><details><summary>Underlying chart values</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody>${output.chart.bins.map(b=>`<tr><td>${esc(b.label)}</td><td>${b.count}</td></tr>`).join('')}</tbody></table></details><details><summary>Vega-Lite specification</summary><pre>${esc(JSON.stringify(spec,null,2))}</pre></details>`;
+    $('#bars-panel').innerHTML=`<p class="muted">${esc(output.chart.caption)} · ${output.chart.records!==undefined?`${output.chart.total.toLocaleString('en')} cases from ${output.chart.records.toLocaleString('en')} records`:`${output.chart.total.toLocaleString('en')} records`}</p>${output.chart.field==='total'?'<p class="notice">The chart source does not declare a physical unit for this numeric total. Check the source and method before interpreting it.</p>':''}<div id="vega-chart" role="figure" aria-label="${esc(output.chart.caption)}"></div><details><summary>Underlying chart values</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody>${output.chart.bins.map(b=>`<tr><td>${esc(b.label)}</td><td>${b.count}</td></tr>`).join('')}</tbody></table></details><details><summary>Vega-Lite specification</summary><pre>${esc(JSON.stringify(spec,null,2))}</pre></details>`;
     const host=$('#vega-chart');void renderVegaChart(host,output.chart,chartNode.params,chartContext).catch(e=>{if(host.isConnected)host.textContent=`Chart could not render: ${errorMessage(e)}. Underlying values remain available below.`;});
   }else if((output as {kind?:string}|undefined)?.kind==='prisma-flow'){
     // THE PRISMA 2020 FLOW DIAGRAM (0.225): its sentence above, in the result statement; the diagram here.
@@ -3856,7 +3857,10 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   // inset unnamed while another workflow was open).
   const own=o.offPage?.workflow??workflow;
   const rasterPanels=(result as {rasterPanels?:import('./raster-panels.js').DrawnDensity[]}).rasterPanels;
-  const hidden=o.hidden??new Set<string>();
+  // WHAT MANAGE LAYERS SWITCHED OFF IS HIDDEN TOO (Gemini's review of PR #51, 2026-12-14): the Results tab passed only its
+  // own checkboxes' state, so a line layer turned off in Manage layers was left out of the key and Notes and drawn here.
+  const hidden=new Set<string>([...(o.hidden??[]),...((result as {mapLayers?:MapLayer[]}).mapLayers??[])
+    .filter(l=>!l.drawn).map(l=>l.sourceNodeId??l.id)]);
   // WITHOUT GROUND, CUES (the practitioner, 2026-11-18: "With no basemap the dot in the middle of light green emptiness
   // is hard to interpret"): where no basemap or plate is drawn, a scale bar gives the emptiness a size, and the figure
   // says the basemap is not shown. A FEW MARKS ARE NAMED EITHER WAY (the practitioner, the same day, of Oswego over its
@@ -3996,8 +4000,12 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     }).join('');
     const rasterLinks=(result as {links?:import('./map-links.js').MapLink[]}).links;
     const rasterScale=(result as {rasterScale?:import('./raster-panels.js').PanelScale}).rasterScale,rasterRelief=(result as import("./results.js").DisplayValue).rasterRelief;
-    svg.innerHTML=rasterSvg(result.raster,(rasterLinks?.length?linkLinesSvg(rasterLinks,rows,c=>frame.project(c) as [number,number],hidden):'')+marks,
+    // LINES OVER THE CELLS, UNDER THE POINTS (2026-12-14). Reported on the sea-level example: the key named the contours wired
+    // beside the raster and this renderer drew none of them -- the sixth renderer to drop a layer `map-layer-list.ts` lists.
+    const rasterLines=lineLayersSvg(lineLayersOf(result),c=>frame.project(c) as [number,number],1,mapNode?.params.lineArrows);
+    svg.innerHTML=rasterSvg(result.raster,rasterLines+(rasterLinks?.length?linkLinesSvg(rasterLinks,rows,c=>frame.project(c) as [number,number],hidden):'')+marks,
       rasterScale,rasterRelief);
+    svg.querySelectorAll<SVGElement>('[data-line-layer]').forEach(el=>{el.style.display=hidden.has(el.dataset.lineLayer!)?'none':'';});
     // FRAMED TO HOLD THE KEY rasterSvg draws below the cells (300 to 362), and the line on relief under it.
     applyFrame(svg,rasterScale||rasterRelief?`<rect width="850" height="${rasterRelief&&rasterRelief.relief!=='hillshade'?395:375}"/>`:svg.innerHTML);
     return true;
@@ -4457,7 +4465,7 @@ async function run(){if(busy)return;
   // A FETCHED TABLE NOT YET HERE waits the same way (0.228): it was "Run failed", in a failure's tone.
   {const waiting=waitingStep(workflow);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(waiting.message,waiting.nodeId));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();/* THE FILLED WORKFLOW CHECKED INSIDE THE TRY THAT LETS GO OF THE PAGE (PR #42's review): a throw there left busy set. */let snapshot=checked;try{if(await fillPlacedImages())snapshot=validateWorkflow(workflow);}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)||result?.contourRasters){result=null;renderResults();}{const key=storageKey(workflow);const held=runsByWorkflow.get(key??'')?.run;if(key&&(held?.outputs.some(o=>o.raster)||held?.contourRasters))runsByWorkflow.delete(key);}render();/* THE FILLED WORKFLOW CHECKED INSIDE THE TRY THAT LETS GO OF THE PAGE (PR #42's review): a throw there left busy set. */let snapshot=checked;try{if(await fillPlacedImages())snapshot=validateWorkflow(workflow);}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}
   // THE PAGE DRAWS "RUNNING…" AND TAKES THE CLICK BEFORE THE FIRST STEP: without this the steps began inside the click,
   // and nothing on the page answered until one of them waited on something. A frame, so the button is drawn; and at most
   // 100 ms, since a hidden tab draws no frames and its run must still start.
@@ -4845,6 +4853,7 @@ function stepKit():StepKit{
   return {...inspectorKit(),method:id=>result?.receipts.find(r=>r.nodeId===id)?.method,
     unfinished:id=>whyUnfinished(id),
     tableOn:(id,port)=>tableOnPort(workflow,id,port)??undefined,title:type=>TYPES[type].title,
+    contourRasters:id=>result?.contourRasters?.[id],
     keep:edit=>{change(edit,{requirePersistence:true});}};
 }
 /** RULESET'S KIT (ruleset-ui.ts): the step kit, with the columns the records arriving carry. */
@@ -5182,7 +5191,7 @@ $('#canvas').addEventListener('click',event=>{
   dismissedAlerts.add(alertKey(button.dataset.dismissAlert!));
   render();
 });
-$('#run-button').onclick=run;onRunDetail(detail=>{runProgress=detail;drawRunProgress();});$('#node-search').oninput=e=>renderLibrary(control(e).value);$('#zoom-in').onclick=()=>flow?.zoomIn();$('#zoom-out').onclick=()=>flow?.zoomOut();$('#fit-button').onclick=()=>flow?.fit();
+$('#run-button').onclick=run;onRunDetail(detail=>{runProgress=detail;drawRunProgress();});onRunAsk(question=>confirm(question));$('#node-search').oninput=e=>renderLibrary(control(e).value);$('#zoom-in').onclick=()=>flow?.zoomIn();$('#zoom-out').onclick=()=>flow?.zoomOut();$('#fit-button').onclick=()=>flow?.fit();
 // Columns in the order the work happens. Offered rather than applied: a canvas somebody has
 // arranged is theirs, and a canvas grown step by step is the moment it stops being readable.
 /** Each widget's drawn box in canvas units: an element's own layout size, which the canvas zoom does not change. */

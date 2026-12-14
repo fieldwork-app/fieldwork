@@ -1,6 +1,6 @@
 # Limits outside the ledger
 
-_Created 2026-12-03 · Updated 2026-12-12_
+_Created 2026-12-03 · Updated 2026-12-14_
 
 `widgets/caps.json` is meant to list every number that can refuse a practitioner's work, and `npm run validate:caps`
 enforces it, but only over the 11 files in its `watchedFiles`. On 2026-12-03, while 0.213's item 0 was being started
@@ -275,6 +275,37 @@ pushed.
 **Lifted the same day** (the practitioner, 2026-12-12): the workflow's steps and connections, and a point record's
 attributes, have no ceiling. tests/a-workflow-and-a-record-are-not-refused-by-their-size.test.mjs failed first. The
 canvas's ±10,000 for a step's place stays and is not pushed; the trial had to lay 385 steps out in a grid to stay inside it.
+
+### 2026-12-14: Contour lines' levels measured, not capped (Gemini's review of PR #51)
+
+Contour lines has no limit on its levels. An interval small for the raster's range asks for more levels than a page can
+hold: 1e-11 on a 0 to 1,000 m raster stopped with *Invalid array length*, in a run and in the Configure… preview, which
+traces on every change. Two defects on the way were fixed with tests seen failing first: a level was rounded to ten
+decimals, so an interval of 1e-11 gave each level ten times; and past 2^53 a step count stopped growing and the loop
+never ended.
+
+Measured in Node 22 (V8, Chromium's engine), the development Mac (Apple M3 Max), on the sea-level example's DeltaDTM
+for Manila and on synthetic cones, intervals chosen to give the levels shown, shape smoothed at 45 m:
+
+| Raster | Cells | 10 levels | 100 | 1,000 | 3,000 | 10,000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Manila DeltaDTM | 517,680 | 0.13 s | 0.77 s | 8.2 s | 29 s | 150 s |
+| cone, 500 × 500 | 250,000 | 0.05 s | 0.43 s | 4.5 s | 6.4 s | 21 s |
+| cone, 1,000 × 1,000 | 1,000,000 | 0.08 s | 0.75 s | 8.0 s | 24 s | 82 s |
+| cone, 2,000 × 2,000 | 4,000,000 | 0.29 s | 2.8 s | 30 s | 91 s | – |
+
+The area below each level, for the same rasters: Manila 0.43 s, 3.1 s and 31 s at 10, 100 and 1,000 levels; the
+cones 1.1 to 4 times their lines. Time goes with cells times levels, about 8 to 15 ns each for lines (most where the
+ground makes many small lines, as Manila's does), so a level count alone is not the measure. Manila at 1,000 levels
+made 618,249 lines.
+
+**Decided 2026-12-14** (the practitioner: *"Ask when above 1 sec"*, then, the same day, *"I think we can up the 1s
+to 3s"*): Configure… and a run ask before tracing whatever is estimated past three seconds. The first level is traced
+and timed on the device, and what is left is its time times the levels (and bands, and rasters) still to trace, so
+nothing is traced twice and a step of one level is never asked about. A first design timed a separate level before
+tracing; the gate of 2026-12-14 failed on it where a one-level step over Manila, 251,865 cells, was asked about 1.3
+seconds. It is a question, not a limit: Draw anyway, or OK, traces it. Not measured: in the browser, with the drawing;
+on another machine.
 
 ## Capacity and time limits
 

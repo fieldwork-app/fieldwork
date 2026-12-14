@@ -1213,6 +1213,69 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          state the z criterion in their verdicts. **Merged 2026-12-13**; the parity entries for 58, 27 and 30 updated and
          the lab pinned at f7792e2. The review's two notes (each case's level passed to R; check 27's z signed) in
          [lab PR #5](https://github.com/fieldwork-app/validation-lab/pull/5), merged; the lab pinned at 2344429.
+  - **0.230, opened 2026-12-14** (0.229 merged as PR #50).
+    1. **Done 2026-12-14: the sea-level example, a count beside the map, and contours over the basemap** (the practitioner, 2026-12-14:
+       *"we need a bar chart that shows how many facilities will be under 2100 level in addition to the map. The map is
+       hard to interpret without context cues. Perhaps it would be good to do contour lines also without hill shade
+       but over basemap?"*; the chart in w3 and beside the later maps, *"Both"*). Example at
+       5e99c70: w3 and Manila's map count the hospitals by whether the 2100 rise reaches them, 6 Reaches and 69
+       StaysBelow, in a bar chart beside the map; Manila's ground carries contours every 5 m, a major line every 10 m
+       (1 m drew 14,886 pieces, a solid mass). Surigao left as it was (item 6). The test reads both counts from the bars.
+    2. **Done 2026-12-14: lines over a raster** (Map 0.63.3). Found while building item 1: the key named the contours
+       wired beside the ground's raster and the map drew none. Not established: lines over several raster panels.
+    3. **Done 2026-12-14: a drawn preview in Contour lines' Configure…** (Contour lines 0.5.0; the practitioner, 2026-12-14: *"I also noticed that there is
+       no preview for contour lines widget"*). Beside the settings, as other previews are.
+    4. **Done 2026-12-14: cleanup from the audit of audits and the TODO sweep.** Two, both stale records:
+       - the [gains ledger](docs/audits/efficiency-and-effectiveness-gains.md)'s Queued table listed six 0.214 items
+         already measured under Recorded (2026-12-04); taken out, with a dated note.
+       - the [worked-example audit](docs/audits/worked-example-audit.md)'s R5 said one from-scratch test and no
+         example rebuilt; it is now read from `tests/*-from-scratch.browser.mjs`: 13 tests, 13 of 20 pinned examples,
+         the seven others named.
+    5. **Done 2026-12-14: chart and map labels that are Fieldwork's, not the data's** (the practitioner, 2026-12-14: *"We should review the
+       Vega lite gallery example for Vega lite artifacts showing up in chart and map labels"*; the review of all 46 of
+       the charts example's workflows found no Vega-Lite default, and these, each Fieldwork's own; *"Agree with chart and
+       map label fixes"*). In 0.230: a y-axis title typed for panel charts is kept on every panel; the line above a
+       chart no longer ends *· grouping: value*; a regression term reads *age_group7:
+       10-14*, not *age_group710-14*; category labels are not cut short; an inset's name covers no mark.
+    6. **Done 2026-12-14: a story map for the sea-level example** (the practitioner, 2026-12-14: *"for sea level rise, let's also make a
+       story map"*, then *"Yes to 5 sections and draft notes"*): Manila and its gauges, with the inset; the rise at the
+       gauge; which hospitals the rise reaches; where the ground is below the 2100 level; how fast the sea is rising.
+       Notes drafted for the practitioner's review. Also in the example: Manila enlarged in an inset (*"Manila and
+       faciltities need to be in a zoom in inset"*); Surigao left as it was (*"let's focus on Manila, drop Surigao (we
+       can pick it up later)"*). The project writes towards a publication and a story map, ticked in New project:
+       a story map alone hides IMRaD, which the example's notes use. Found on the way: Configure…'s preview beside
+       the settings could not be scrolled from the keyboard (the a11y scan, on Contour lines); now it can.
+  - **0.231, agreed 2026-12-14.** First, [experiment 256](docs/experiments/256-science-and-art-both-done-well.md)'s
+    proposals (the practitioner, 2026-12-14: *"Let's prioritize 256 in 0.231"*), each with a test that fails first;
+    widget changes go in the manual's History, not in new experiments:
+    1. **Re-measure 244's smallest print** on the charts example, full and half width, on screen and printed (256's
+       step 2). Passes if every figure's smallest text is 14 px or more on screen; the printed result recorded either
+       way. Tells whether A1 is closed.
+    2. **Classes on polygons** (256's step 3): Map's polygons shaded by quantiles, equal steps, or breaks at values
+       given. Failing first: *Classes: at 10* draws two classes split at 10, and the key says so. Tried on HIVDR's
+       provincial map, WHO's 10% line.
+    3. **A count shaded on areas is flagged** (256's step 4): a data issue on the step when the shaded column is a
+       count; the map is still drawn. Salmonella's Länder map will raise it: a finding, not a fault in the example.
+       Shares with item 7 knowing that a column is a count.
+    4. **A diverging ramp at a stated centre** (256's step 5), colour-blind safe. Failing first: values from −3 to +5
+       centred at 0 put 0 in the neutral class.
+    5. **256's practitioner observation**, written before item 2 is tried: given the HIVDR map in quantiles and split
+       at 10%, does a practitioner name the provinces above WHO's line faster, and read the quantile map as saying
+       more than it does? The practitioner's to run.
+
+    Then, from the label review (0.230 item 5):
+    6. **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
+       (the practitioner: *"name source when written, otherwise say \"no source\""*). Today it names the step
+       before it, *Source: Tabular data.*
+    7. **A count named for what it counts**: Group table and Cases by period name a count after what a row is, by
+       the mechanism that already says *works*; where the records are not described, *rows* stays and is reported as
+       undescribed. Covers *rows*, *Cases* on emergency visits, and *Recorded count*.
+    8. **Detection's output columns renamed** from *period*, *value*, *measure*, *statistic* and *limit*, with a
+       release note and the examples re-pinned (*"agree with repin"*).
+    9. **Cleanup from the audit of audits and the TODO sweep**: to be named.
+  - **0.232, agreed 2026-12-14:**
+    1. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
+       accuracy in the tropics, observation dates), then a worked use.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -3139,6 +3202,28 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
 
    Suggested order: Measure distance and Rate first — both have unambiguous references, and a rate ratio recomputed
    with the wrong estimator would agree about nothing.
+
+### 37. CHMv2, a global tree canopy height map at 1 m, as a raster source (2026-12-14)
+
+The practitioner, 2026-12-14, asked where [the article](https://www.nature.com/articles/s41597-026-07882-0) is useful in
+Fieldwork, then *"Yes to CHMv2 - isn't it hosted on Zenodo?"*. **In 0.232** (the practitioner, 2026-12-14: *"Agree
+with TODO we will put it in 0.232"*).
+
+- **What it is.** Brandt et al. 2026, *Scientific Data*, CC BY 4.0. Heights are estimated from Vantor (Maxar) Vivid2
+  satellite imagery, 2016 mosaic, by a model built on DINOv3 and trained on airborne laser scans. It is a model's
+  estimate, to be said as one. Open copy of the paper: [arXiv:2603.06382](https://arxiv.org/abs/2603.06382).
+- **Where it is.** [Zenodo record 20628959](https://doi.org/10.5281/zenodo.20628959) holds only a README; it points to
+  the [AWS Open Data Registry](https://registry.opendata.aws/dataforgood-fb-forestsv2/): Cloud-Optimized GeoTIFFs and
+  GeoJSON of observation dates in `s3://dataforgood-fb-data/forests/v2/global/dinov3_global_chm_v2_ml3/`, us-east-1,
+  managed by Meta with WRI. A viewer on Earth Engine.
+- **Uses, all through existing widgets** (Raster input, Clip raster, Sample raster, Contour lines): forest edge and
+  gaps where people, bats and livestock meet (Ituri and North Kivu); forest-fringe malaria and shaded breeding sites;
+  mangroves and coastal trees around Manila Bay, beside the sea-level example; shade and heat near Manila's hospitals;
+  dense forest slowing travel on foot, beside the street network.
+- **To check, not assumed:** whether the bucket answers a browser's byte-range requests (CORS), as cdn.proj.org does
+  for EGM2008; the tile layout and the size of a clip for one study area; accuracy in tropical forest and on the
+  Philippine coast, as the paper reports by biome; what the observation-date GeoJSON says for each place. Ask before
+  downloading any file.
 
 ## Deferred — decided to do later, which is not a decision to do it
 

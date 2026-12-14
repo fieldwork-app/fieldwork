@@ -192,7 +192,9 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
         ?'<div class="config-beside"><div class="config-beside-settings">'+section('Settings',parts.settings)+section('Presentation',parts.presentation)
           +section('Decisions',parts.decisions)+(parts.act?section(parts.act.heading,parts.act.body):'')
           +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):'')
-          +`</div><div class="config-beside-preview">${section('Preview',parts.preview)}</div></div>`
+          // A PREVIEW THAT SCROLLS IS REACHED BY KEYBOARD (the a11y scan, 2026-12-14: Contour lines' 720 x 520 drawing overflowed
+          // its column, and a region that scrolls with nothing to focus cannot be scrolled without a mouse).
+          +`</div><div class="config-beside-preview" tabindex="0" role="region" aria-label="Preview">${section('Preview',parts.preview)}</div></div>`
       :section('Settings',parts.settings)+section('Presentation',parts.presentation)+section('Preview',parts.preview)+section('Decisions',parts.decisions)
         +(parts.act?section(parts.act.heading,parts.act.body):'')
         +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):'');

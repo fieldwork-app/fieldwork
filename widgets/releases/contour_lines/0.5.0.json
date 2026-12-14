@@ -1,0 +1,118 @@
+{
+  "schema": "fieldwork/widget-release/1",
+  "id": "urn:fieldwork:widget:contour_lines",
+  "version": "0.5.0",
+  "nodeType": "contour_lines",
+  "title": "Contour lines",
+  "released": "2026-12-14",
+  "implementationStatus": "implemented",
+  "standardization": "shared",
+  "configuration": {
+    "typescriptFile": "src/types.ts",
+    "typescriptType": "ParamsByType['contour_lines']",
+    "planClass": "http://www.w3.org/ns/prov#Plan",
+    "validationStatus": "application-only",
+    "shaclShapes": [],
+    "note": "The interval and the level it counts from, or levels typed one by one; which levels are major (every fifth by default); how each line is drawn (as traced, simplified by Douglas-Peucker, or smoothed by one round of Chaikin and then simplified, the default, at 45 m) and the tolerance in metres. 0.2.0: or the column of a table connected to levels, each distinct number in it a level; the interval, typed levels and major lines are then not used. 0.3.0: yields, the area below each level as polygons in place of lines; polygons are drawn as traced, and major lines do not apply."
+  },
+  "ports": {
+    "inputs": [
+      {
+        "name": "raster",
+        "type": "raster"
+      },
+      {
+        "name": "levels",
+        "type": "table"
+      }
+    ],
+    "output": "lines",
+    "optionalInputs": [
+      "levels"
+    ],
+    "note": "A raster in, such as an elevation model from Raster input; out, a line layer, one feature per line, each carrying its height, whether it is major, and its name (the height and unit). 0.2.0: more rasters, each its own port (raster_2, raster_3, ...), made as rasters are connected, all traced at the same levels; and an optional table on levels. 0.3.0: out, a polygon layer where it yields the area below each level, one feature per level and raster, named by its level, with its area."
+  },
+  "ontology": {
+    "status": "gap",
+    "mappings": [],
+    "note": "GAP, meaning no mapping to an external vocabulary: fw:ContourTracing and fw:ContourLines are declared in ontology/runtime.ttl with their properties. The receipt states the method, the levels, how the lines were drawn and at what tolerance, and the count, positions and length of the lines. 0.2.0: fw:contourLevelColumn, where the levels come from a table; prov:used names every raster traced and the table. 0.3.0: fw:ContourAreaBelow and fw:contourYields; fw:polygonCount and fw:areaSquareMetres on the polygons.",
+    "emits": {
+      "classes": [
+        "ContourAreaBelow",
+        "ContourLines",
+        "ContourTracing"
+      ],
+      "properties": [
+        "areaSquareMetres",
+        "contourBase",
+        "contourInterval",
+        "contourLevelColumn",
+        "contourLevels",
+        "contourMethod",
+        "contourUnit",
+        "contourYields",
+        "lengthKm",
+        "levelCount",
+        "lineCount",
+        "lineShape",
+        "polygonCount",
+        "simplificationToleranceM",
+        "vertexCount"
+      ]
+    }
+  },
+  "compatibility": {
+    "workflowSchema": "fieldwork/workflow/1",
+    "versionPersistence": "not-yet-persisted",
+    "migrationFrom": [],
+    "replacementCandidate": null
+  },
+  "implementation": {
+    "files": [
+      "src/app.ts",
+      "src/catchment-map.ts",
+      "src/contour-levels.ts",
+      "src/contour-lines-ui.ts",
+      "src/contour-lines.ts",
+      "src/contour-receipt.ts",
+      "src/core.ts",
+      "src/map-lines.ts",
+      "src/raster-panels.ts",
+      "src/run-raster.ts",
+      "src/step-runners.ts",
+      "src/types.ts",
+      "src/raster-image.ts"
+    ],
+    "definition": "src/contour-receipt.ts"
+  },
+  "changes": [
+    {
+      "kind": "added",
+      "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
+    },
+    {
+      "kind": "fixed",
+      "description": "the preview draws the area below in bands where a band step is set, as the run makes them; the band step changed nothing drawn."
+    },
+    {
+      "kind": "fixed",
+      "description": "the preview draws the raster the last run traced only while a raster is still connected; disconnected, it asks for a run."
+    },
+    {
+      "kind": "changed",
+      "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
+    },
+    {
+      "kind": "fixed",
+      "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
+    },
+    {
+      "kind": "changed",
+      "description": "where tracing would take more than three seconds, Configure… says how many more levels over how many cells and about how long, timed on the first level traced on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
+    }
+  ],
+  "evidence": {
+    "status": "not-individually-certified",
+    "note": "PREVIEW (2026-12-14). tests/contour-lines.browser.mjs: Configure… draws the cone's lines beside the settings, its labels at 14 px or more, and draws them again when the interval and the major lines change (seen failing: no drawing). The run keeps the rasters each Contour lines step traced, the same objects, to the next run. NOT established: the area below each level drawn in the preview, levels from a table, several rasters; WebKit.\n\nPR #42 REVIEW (2026-12-11). tests/contour-below.test.mjs: a step of 0, below 0, NaN or infinite gives the level alone (seen failing: a step of 0 ran out of memory); a step of 1e-7 gives four distinct depths; every outer ring anticlockwise and every hole clockwise (seen failing). NOT done: no ceiling on how many bands a step can make, which is the practitioner's decision; the dialog's refusal of an infinite step has no test of its own.\n\nBANDS BELOW EACH LEVEL (2026-12-10). tests/contour-below.test.mjs: the bands' depths for a step, none past the lowest cell, a step that does not divide the depth; each band inside the one above it, carrying its depth, level and name; the receipt's area counting each level once (each seen failing before). tests/contour-lines.browser.mjs (Chromium): bands drawn on Map in blues, darker for deeper, the key naming the depth below the level. The sea-level example's fifth workflow replayed from its manual with 0.5 m bands (stubbed geoid). NOT established: WebKit, which CI runs; how many bands a reader can tell apart, beyond the five classes the key draws.\n\ntests/contour-lines.test.mjs, as 0.1.0, and: one raster port per raster with only the first required; two rasters of different ranges traced at one set of levels, their ids apart; levels from a column, each distinct number once, a text cell not a level, a missing column named; the sentence says where the levels came from and how many rasters were traced. Lab check 66 covers the tracing of one raster; several rasters and a table's levels are not in it. 0.3.0: tests/contour-below.test.mjs (the whole raster below, a hollow, an island as a hole, a cell with no value as a hole, nothing below, two hollows apart, nesting three deep; the step's polygons, names, areas and receipt; a level with nothing below said) and tests/contour-lines.browser.mjs, Chromium (drawn on Map; Configure… switching back to lines removes the Map's polygon connection). NOT COMPARED with gdal_contour -p: the lab's GDAL (check 66) is a pending PR. Rings that touch at a cell beside one with no value may be nested wrongly: not established.\n\nGemini's review of PR #51 (2026-12-14): each fix with a test seen failing first.\n\nThe second (the practitioner, 2026-12-14: \"Ask when above 1 sec\", raised the same day: \"I think we can up the 1s to 3s\") follows the timings in docs/audits/limits-outside-the-ledger.md, 2026-12-14."
+  }
+}

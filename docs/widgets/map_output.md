@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-12_
+_Created 2026-10-14 · Updated 2026-12-14_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -390,6 +390,18 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-14 · Lines over a raster; an inset's name and scale bar clear of its marks (0.63.3)
+
+**Fixed:** contours, routes and other lines connected beside a raster are drawn over its cells. The key named them and
+the map drew none.
+
+**Fixed:** a focus inset's name is above its circle and its scale bar below it, so neither covers a mark. Both were
+drawn inside the circle, over the marks it enlarges. The inset is placed where its name, circle and scale bar all
+cover nothing, and a long name near the edge stays on the page.
+
+**Fixed:** a layer switched off in **Manage layers** is not drawn on the Results tab's map. It was drawn there while
+the key and Notes left it out.
 
 ### 2026-12-12 · Every ground sheet in the layer list, each polygon layer measured on its own, one row per kind (0.63.2)
 

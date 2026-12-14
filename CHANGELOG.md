@@ -3,7 +3,32 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.229.0 — In development
+## 0.230.0 — In development
+
+- **Lines over a raster.** Contours, routes and other lines connected to a Map beside a raster are drawn over its
+  cells. The key named them and the map drew none (Map 0.63.3).
+- **Labels that are the figure's, not Fieldwork's.** A y-axis title typed for panels is on every panel; a panel named
+  by a number says by what; the line above a chart no longer ends *grouping: value*; a long category name is shown
+  whole (Chart 0.32.3). A regression term reads *age_group7: 10-14*, not *age_group710-14* (Regression 0.11.3). A
+  focus inset's name and scale bar sit outside its circle, clear of the marks (Map 0.63.3). Found by reading every
+  label of the charts example's 46 workflows.
+- **Contour lines draws its lines in Configure….** Beside the settings, over the raster the last run traced, and again
+  as the interval, the major lines or the shape change (Contour lines 0.5.0).
+- **From Gemini's review of PR #51:**
+  - a focus inset's name and scale bar are checked against the marks as its circle is;
+  - a layer switched off in Manage layers is not drawn on the Results tab's map;
+  - Contour lines' preview draws depth bands and asks for a run once its raster is disconnected, and holds one raster,
+    not each, without keeping it on the device;
+  - a forest plot's names are shown whole, and the regression sentence names a level as its table does;
+  - Contour lines gives each level once at an interval finer than ten decimals, and a list of levels that stops
+    moving ends instead of looping;
+  - Contour lines asks before tracing anything that would take more than three seconds, in Configure… and in a run.
+- **A preview beside the settings can be scrolled from the keyboard.** Tab reaches it and the arrow keys scroll it,
+  where a drawing is larger than its column (found by the accessibility scan, on Contour lines' preview).
+- **Sea-level rise at Manila's health facilities**: Manila in a zoom-in inset, the hospitals the 2100 rise reaches
+  counted beside the map (6 of 75), the ground's contours, and a story map of five chapters. Surigao is unchanged.
+
+## 0.229.0
 
 - **Travel time along the streets.** Measure distance along a street network read from an extract for driving gives
   `d2_minutes`, the time along the streets: each road at the speed for its class, or the speed posted on it where

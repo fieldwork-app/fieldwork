@@ -14,13 +14,16 @@ export interface ContourGrid {width:number; height:number; origin:readonly [numb
   values:ArrayLike<number>}
 
 /** The levels: from `base` every `interval`, over the range the raster holds; or levels given one by one. */
-export function contourLevels(min:number,max:number,interval:number,base=0):number[]{
-  if(!(interval>0)||!Number.isFinite(min)||!Number.isFinite(max))return [];
-  const out:number[]=[];
-  // A level is kept to the interval's own decimals, so 0.1 steps read 0.3 and not 0.30000000000000004.
-  const decimals=Math.min(10,Math.max(0,-Math.floor(Math.log10(interval))+1));
-  for(let k=Math.ceil((min-base)/interval);base+k*interval<=max;k++)out.push(+(base+k*interval).toFixed(decimals));
-  return out;
+export function contourLevels(min:number,max:number,interval:number,base=0):number[]{return [...eachLevel(min,max,interval,base)];}
+/** THE LEVELS ONE AT A TIME (2026-12-14), so tracing can start, and be asked about, before a list of them is made. */
+export function* eachLevel(min:number,max:number,interval:number,base=0):Generator<number>{
+  if(!(interval>0)||!Number.isFinite(min)||!Number.isFinite(max))return;
+  // A level is kept to the interval's own decimals, so 0.1 steps read 0.3 and not 0.30000000000000004. Up to the 100
+  // toFixed allows: capped at ten, an interval of 1e-11 gave each level ten times over (2026-12-14).
+  const decimals=Math.min(100,Math.max(0,-Math.floor(Math.log10(interval))+1));
+  // A LEVEL THAT DOES NOT MOVE ENDS THE LIST: past 2^53 a step count no longer grows by one, and the loop never ended.
+  for(let k=Math.ceil((min-base)/interval),last=NaN;base+k*interval<=max;k++){
+    const at=base+k*interval;if(at===last)return;last=at;yield +at.toFixed(decimals);}
 }
 
 /** The smallest and largest value the raster holds, cells with no value left out. */
@@ -252,7 +255,10 @@ export interface ContourOptions {interval:number; base?:number; levels?:number[]
    *  Absent, the raster's own. */
   range?:{min:number;max:number}|null;
   /** Prefixed to each line's id, so the lines of several rasters do not share one. */
-  idPrefix?:string}
+  idPrefix?:string;
+  /** Called once the first level is traced, with how long it took and how many are left: where tracing should not go on,
+   *  it throws (2026-12-14). */
+  afterFirst?:(firstMs:number,left:number)=>void}
 export interface ContourCounts {levels:number; lines:number; closed:number; vertices:number; tracedVertices:number;
   lengthKm:number; min:number|null; max:number|null}
 
@@ -263,14 +269,17 @@ const kmBetween=(a:[number,number],b:[number,number])=>{
 export function contourLines(grid:ContourGrid,options:ContourOptions):{layer:LineLayer;counts:ContourCounts}{
   const own=valueRange(grid.values),range=options.range===undefined?own:options.range;
   const base=options.base??0,majorEvery=Math.max(0,Math.floor(options.majorEvery??5));
-  const levels=options.levels?.length?[...options.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,options.interval,base):[];
+  const given=options.levels?.length?[...options.levels].sort((a,b)=>a-b):null;
+  const total=given?given.length:range?levelCount(range.min,range.max,options.interval,base):0;
+  const levels:Iterable<number>=given??(range?eachLevel(range.min,range.max,options.interval,base):[]);
   const shape=options.shape??'traced',tolerance=options.toleranceM??0,unit=options.unit??'';
   const lat=grid.origin[1]+grid.resolution[1]*grid.height/2;
   const features:LineFeature[]=[];
-  const counts:ContourCounts={levels:levels.length,lines:0,closed:0,vertices:0,tracedVertices:0,lengthKm:0,min:own?.min??null,max:own?.max??null};
+  const counts:ContourCounts={levels:total,lines:0,closed:0,vertices:0,tracedVertices:0,lengthKm:0,min:own?.min??null,max:own?.max??null};
+  let done=0;const started=performance.now();
   for(const level of levels){
     // MAJOR: every `majorEvery`-th interval from the base, as a printed map draws its index contours.
-    const step=options.levels?.length?null:Math.round((level-base)/options.interval);
+    const step=given?null:Math.round((level-base)/options.interval);
     const major=majorEvery>0&&step!==null&&step%majorEvery===0;
     traceLevel(grid,level).forEach((traced,i)=>{
       const line=shapeLine(traced,shape,tolerance,lat);
@@ -280,7 +289,40 @@ export function contourLines(grid:ContourGrid,options:ContourOptions):{layer:Lin
       features.push({type:'Feature',id:`${options.idPrefix??''}${level}-${i+1}`,properties:{name:`${level}${unit?` ${unit}`:''}`,height:level,major:major?'yes':'no'},
         geometry:{type:'LineString',coordinates:line}});
     });
+    // AFTER THE FIRST LEVEL, THE REST IS ASKED ABOUT (2026-12-14): the first is the timing, so nothing is traced twice.
+    if(++done===1)options.afterFirst?.(performance.now()-started,total-1);
   }
-  return {layer:{kind:'lines',features,source:'contours',contours:{interval:options.levels?.length?null:options.interval,base,unit,majorEvery,
-    levels:levels.length}},counts};
+  return {layer:{kind:'lines',features,source:'contours',contours:{interval:given?null:options.interval,base,unit,majorEvery,
+    levels:total}},counts};
 }
+
+/** HOW MANY LEVELS an interval gives over a range, counted without making them, so a count of a hundred trillion is a
+ *  number to say and not a list to run out of memory on (2026-12-14). */
+export function levelCount(min:number,max:number,interval:number,base=0):number{
+  if(!(interval>0)||!Number.isFinite(interval)||!Number.isFinite(min)||!Number.isFinite(max))return 0;
+  return Math.max(0,Math.floor((max-base)/interval)-Math.ceil((min-base)/interval)+1);
+}
+
+/** ASKED BEFORE TRACING PAST THREE SECONDS (the practitioner, 2026-12-14: *"Ask when above 1 sec"*, then *"I think we
+ *  can up the 1s to 3s"*, after the time was
+ *  measured: it goes with cells times levels, and twice as long where the ground makes many small lines; the limits
+ *  audit, 2026-12-14). Not a limit: what is asked can always be drawn. */
+export const ASK_AFTER_MS=3000;
+/** WHAT IS ASKED, from the time the first level took and how many are left (and on how many cells). Null where the
+ *  rest is estimated at ASK_AFTER_MS or less. */
+export function longTraceQuestion(firstMs:number,left:number,cells:number):string|null{
+  const ms=firstMs*left;
+  if(!(ms>ASK_AFTER_MS))return null;
+  const s=ms/1000,time=s<90?`${s<10?s.toFixed(1):Math.round(s)} seconds`:s<5400?`${Math.round(s/60)} minutes`:`${Math.round(s/3600).toLocaleString('en')} hours`;
+  return `${left.toLocaleString('en')} more level${left===1?'':'s'} over ${cells.toLocaleString('en')} cells: `
+    +`about ${time} to trace on this device, timed on the first. A larger interval takes less.`;
+}
+/** HOW MANY TIMES THE AREA BELOW IS TRACED for a list of levels: once a level, or once a band where a band step is set,
+ *  as bandsBelow makes them, counted without making them. */
+export function belowCount(levels:{first:number;last:number;count:number},step:number|undefined,min:number):number{
+  if(!step||!(step>0))return levels.count;
+  const bands=(level:number)=>Math.max(1,Math.floor((level-min)/step)+1);
+  return Math.round(levels.count*(bands(levels.first)+bands(levels.last))/2);
+}
+/** Thrown where the rest was not to be traced: the question, to be said. */
+export class NotTraced extends Error{constructor(readonly question:string){super(`Not traced, as asked. ${question}`);}}

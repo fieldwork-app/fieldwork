@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/run-ask.ts"],
+  "sourcesContent": ["/** A QUESTION A STEP ASKS BEFORE LONG WORK (2026-12-14: Contour lines asks before tracing past three seconds). The page\n *  answers it; where nothing is listening, as in a test with no page, the work goes on. No imports, as run-progress. */\n/** Answered at once, as the page's confirm is: the step asks in the middle of its work, after the first level is timed. */\ntype Asker=(question:string)=>boolean;\nlet asker:Asker|null=null;\nexport function onRunAsk(answer:Asker|null):void{asker=answer;}\nexport function askToGoOn(question:string):boolean{return asker?asker(question):true;}\n"],
+  "mappings": "AAIA,IAAIA,EAAiB,KACd,SAASC,EAASC,EAAuB,CAACF,EAAME,CAAO,CACvD,SAASC,EAAUC,EAAwB,CAAC,OAAOJ,EAAMA,EAAMI,CAAQ,EAAE,EAAK",
+  "names": ["asker", "onRunAsk", "answer", "askToGoOn", "question"]
+}

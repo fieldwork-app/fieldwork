@@ -491,7 +491,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.32.2",
+   "currentVersion": "0.32.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -762,6 +762,11 @@
      "version": "0.32.2",
      "path": "widgets/releases/chart_output/0.32.2.json",
      "sha256": "6222a317ec49f34e6385e1070a2af7cf64887f060fdd51e3a69f469780bcd2a7"
+    },
+    {
+     "version": "0.32.3",
+     "path": "widgets/releases/chart_output/0.32.3.json",
+     "sha256": "3092e62597953c643a3e38cf1b9fc3de33687a81045545da95a0fc53334fb67f"
     }
    ]
   },
@@ -1632,7 +1637,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.63.2",
+   "currentVersion": "0.63.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -2138,6 +2143,11 @@
      "version": "0.63.2",
      "path": "widgets/releases/map_output/0.63.2.json",
      "sha256": "cfb01d9edd1631bd7a8f012acd58469eaa44c6c63a92cf25b0d4e20cf8bce71b"
+    },
+    {
+     "version": "0.63.3",
+     "path": "widgets/releases/map_output/0.63.3.json",
+     "sha256": "948f2836f1b3ddd59f9b4f331d0dea40f7159cb3c87fd0a903a21b0055f8b69a"
     }
    ]
   },
@@ -4555,7 +4565,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.11.2",
+   "currentVersion": "0.11.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -4641,6 +4651,11 @@
      "version": "0.11.2",
      "path": "widgets/releases/regression/0.11.2.json",
      "sha256": "a9f928384e05ac993b8b7efd3145172c45822d5a04628063a058ab58b9cc555a"
+    },
+    {
+     "version": "0.11.3",
+     "path": "widgets/releases/regression/0.11.3.json",
+     "sha256": "5709031abb62cb6a82d5cf57a988efe1f148da22cd19e7c65e4184af41cd32dd"
     }
    ]
   },
@@ -5229,7 +5244,7 @@
   {
    "id": "urn:fieldwork:widget:contour_lines",
    "nodeType": "contour_lines",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5255,6 +5270,11 @@
      "version": "0.4.0",
      "path": "widgets/releases/contour_lines/0.4.0.json",
      "sha256": "33f0b574eef882aacf7a5263bcf1ad717aef35fcc308222ea84b3c39fd716461"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/contour_lines/0.5.0.json",
+     "sha256": "5ca6973676aa5e98f9891801636b6045c8f7a382b04e169b80a10417612fb0b5"
     }
    ]
   },

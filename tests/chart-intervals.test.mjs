@@ -56,9 +56,11 @@ test('without the declaration the lags are categories, evenly spaced in order; t
   const chart=tableChart(exposure(plain),'lag');
   assert.equal(chart.numericCategory,undefined);
   assert.equal(chartVegaSpec(chart,{label:'Lag'}).layer[2].encoding.x.type,'nominal');
+  // A TERM'S NAME IS SHOWN WHOLE on a forest plot too (Gemini's review of PR #51): *column: level* made them longer.
+  assert.equal(chartVegaSpec(chart,{label:'Lag'}).layer[2].encoding.x.axis.labelLimit,0);
   const both=tableChart(plain,'lag');
   assert.equal(both.bins.length,10,'two terms per lag, not merged');
-  assert.match(both.bins[1].label,/^0 \(mes\[2\]\)$/);
+  assert.match(both.bins[1].label,/^0 \(mes: 2\)$/);
 });
 
 test('a missing limit draws the point alone and says so; a ratio at or below zero stops',()=>{

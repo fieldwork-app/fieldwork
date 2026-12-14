@@ -48,7 +48,10 @@ export const runFingerprint=(w:Workflow):string=>{
 const PART='\u0000part';
 const plain=(v:unknown):v is Record<string,unknown>|unknown[]=>
   Array.isArray(v)||(v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype);
-export function splitRun(run:WorkflowRun):{skeleton:unknown;parts:unknown[]}{
+export function splitRun(whole:WorkflowRun):{skeleton:unknown;parts:unknown[]}{
+  // THE CONTOUR PREVIEW'S RASTER IS NOT KEPT (Gemini's review of PR #51, 2026-12-14): it shares its cells with a Map's
+  // raster, and kept as a part of its own those cells were written twice. After a reload the preview asks for a run.
+  const {contourRasters:_preview,...run}=whole as WorkflowRun&{contourRasters?:unknown};
   const parts:unknown[]=[],seen=new Map<object,number>();
   const place=(v:unknown):unknown=>{
     if(v===null||typeof v!=='object')return v;
