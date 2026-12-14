@@ -1,6 +1,6 @@
 # 245 · A review that pools HIV drug resistance
 
-_Created 2026-12-07 · Updated 2026-12-10_
+_Created 2026-12-07 · Updated 2026-12-13_
 
 **Status:** tried 2026-12-08: the pooling step was admitted by the review below and built the same day on the 0.221
 branch as **Pool estimates across studies** 0.1.0, the logit model first (the practitioner, 2026-12-08: *"Pooling start
@@ -344,3 +344,43 @@ reviewer's judgement.
 - Which scale or estimator is right for these data. That is chosen in the admission review, with its sources.
 - That the gaps listed are all of them. They are what a reading of the manuals found, not what a review run through
   the steps would find.
+
+## Addendum 2026-12-13 · Resistance scoring as an Apply ruleset step (Phase B)
+
+The practitioner asked on 2026-12-13 whether Phase B's mutation-to-resistance scoring step can live in **Apply ruleset**
+rather than a bespoke resistance-scoring widget.
+
+**Yes, when sequence alignment is separated from clinical/surveillance interpretation:**
+
+1. **Sequence → mutation table (small bioinformatics step, Phase B domain pack):** Reading nucleotide FASTA (`pol`
+   PR/RT/IN), aligning against HXB2, handling indels/frameshifts and IUPAC mixed bases, and emitting canonical
+   amino-acid substitutions (`pr_mutations`, `rt_mutations`, `in_mutations`, plus QC flags) belongs in a dedicated
+   sequence-calling widget — not in the ruleset reasoner.
+2. **Mutation table → resistance call (`Apply ruleset`):** Once mutations are tabular, resistance classification *is* a
+   versioned ruleset, gaining `Apply ruleset`'s existing version pins, `mustNotBeReadAs` warnings,
+   `requiredDeclarations` (gene region, subtype, sequencing assay/threshold), and auditable receipts without hardcoding
+   HIV logic in the engine:
+   - **WHO 2009 SDRM surveillance list** (Bennett et al., *PLOS ONE* 2009, CC BY 4.0) is pure presence/absence by drug
+     class and fits a published data-only `fieldFrom` ruleset directly, once `Apply ruleset` adds a **token-aware
+     comparator** (`containsToken` on delimited mutation lists) so unanchored substring matching cannot collide (e.g.,
+     `M41L` vs. `M141L`).
+   - **ANRS and Rega** clinical algorithms are boolean `any`/`all` combinations that need only a **`countMatches`**
+     helper for threshold rules (such as *"≥ 2 thymidine-analogue mutations"*).
+   - **Stanford HIVdb (ASI XML)** assigns additive integer penalty scores per mutation plus combination bonuses (e.g.,
+     `K103N + P225H`) mapped to five susceptibility tiers (`0–9` Susceptible through `≥ 60` High-Level). Adding
+     **additive point-sum scoring** to `Apply ruleset` unlocks Stanford ASI HIVDR rulesets *and* general clinical/epi
+     scores (qSOFA, CURB-65, Wells) in the same engine.
+
+For the *systematic review* workflow in this experiment, calling mutations from raw sequences remains out of scope when
+extracting published study counts; the `call_mutations → Apply ruleset` split defines the boundary for Phase B when raw
+public sequences (such as Steegen et al.'s 277 South African GenBank `pol` records `KT892975–KT893251`) are scored
+directly inside Fieldwork.
+
+**Source verification update (2026-12-13):** Live inspection of Europe PMC JATS XML showed that Ngoufack Jagni Semengue
+et al. (`PMC10021461`, Table 1 and Table 3) lacks per-study integer resistance counts in its XML tables, whereas
+Steegen et al. (`PMC5132262`, South Africa PDR, 9 provinces, exact integer counts + 25 mutation profiles) and Henerico
+et al. (`PMC12390731`, Tanzania ADR & subtypes, 25 cohorts, back-calculated from rounded Table 1 percentages with
+upstream anomalies flagged) supplied open tables exercised in the local Phase A worked example
+(`example-2025-africa-hiv-drug-resistance`), where `Pool estimates across studies` (`binomial-normal` vs. `logit + 0.5`)
+demonstrated the 3.8× zero-event inflation on South Africa PI PDR (`0.72%` vs. `2.73%`, 7/9 provinces at zero) and
+Tanzania's post-2019 dolutegravir-era INSTI ADR (`5.5%`, *k* = 4).
