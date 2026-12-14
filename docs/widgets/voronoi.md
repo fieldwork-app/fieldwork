@@ -1,6 +1,6 @@
 # Voronoi catchments
 
-_Created 2026-11-22 · Updated 2026-11-27_
+_Created 2026-11-22 · Updated 2026-12-13_
 
 **A spatial operation.** It takes a study area and a set of sites, and gives back one polygon per site: the part of
 the area closer to that site than to any other, in a straight line.
@@ -47,7 +47,7 @@ Out come polygons, one per site. Count cases into them with **Summarize points t
 
 ## How it was checked
 
-The lab's [Voronoi notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=15-voronoi-vs-shapely.ipynb) rebuilds the catchments with Shapely and compares them
+The lab's [Voronoi notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=15-voronoi-vs-shapely.ipynb) rebuilds the catchments with Shapely and compares them
 to this widget's.
 
 ## History

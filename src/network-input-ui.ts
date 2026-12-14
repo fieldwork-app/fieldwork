@@ -208,7 +208,7 @@ export const networkInspector:OwnInspector<'network_input'>={
               :`<div class="field"><label class="field-label" for="network-travel-mode">Travel mode to ${d.inputMethod==='osm'?'download':'read'} for</label><select id="network-travel-mode">`
                 +(['walking','driving'] as const).map(v=>`<option value="${v}"${d.travelMode===v?' selected':''}>${v[0]!.toUpperCase()+v.slice(1)}</option>`).join('')+'</select>'
                 +(d.inputMethod==='detections'?'<small>A detected road carries no class, access or direction, so both modes read the same roads, both ways.</small></div>'
-                  :'<small>Walking keeps footways, paths and steps; driving keeps roads and their one-way rules.</small></div>')
+                  :`<small>Walking keeps footways, paths and steps; driving keeps roads and their one-way rules${d.inputMethod==='extract'?', private roads, rest areas and service areas among them':''}.</small></div>`)
                 +(p.travelMode===undefined&&d.travelMode===fallback&&fallback==='driving'
                   ?`<p class="muted">Default for a published ${kit.esc(/-(ADM[0-9])-/i.exec(boundaryID??'')?.[1]?.toUpperCase()??'')} unit.</p>`:'')
                 +num('marginM',`${d.inputMethod==='osm'?'Download':'Clip'} margin outside the study area (metres)`,0,2000))
@@ -264,7 +264,7 @@ export const networkInspector:OwnInspector<'network_input'>={
                   read.push(await flatInWorker(f,{...request,everyNode:true,
                     onPhase:m=>say(`${f.name}, ${i+1} of ${files.length}: ${m}`)}));}
                 reading=undefined;say('Joining the extracts where their roads meet…');
-                const joined=joinAndCollapse(read);
+                const joined=joinAndCollapse(read,{driving:request.mode==='driving'});
                 const built=networkFromBuffers(joined.nodes,joined.edges,request,0,joined.junctions);
 network={...built,source:extractsSource(request,files.map((f,i)=>({name:f.name,bytes:f.size,parts:read[i]!.parts})),joined.junctions)};}
               say('Keeping it on this device…');

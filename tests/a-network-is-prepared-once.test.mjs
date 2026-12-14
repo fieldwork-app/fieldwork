@@ -36,7 +36,9 @@ test('a second run over the same network neither checks nor prepares it again',a
   assert.deepEqual({...networkWork},after1,'nothing done again for the same network');
   // An edit that changes the data drops its key: a network without one is done again, per object.
   const {dataRef,...rest}=w.nodes[1].params;void dataRef;
-  const edited={...w,nodes:w.nodes.map(n=>n.id==='net'?{...n,params:rest}:n)};
+  // A NEW NETWORK, as an edit makes one (0.229: a validated workflow shares its network rather than copying it, so the
+  // same object without its key is the same network and is not done again).
+  const edited={...w,nodes:w.nodes.map(n=>n.id==='net'?{...n,params:{...rest,data:structuredClone(rest.data)}}:n)};
   await executeWorkflow(validateWorkflow(edited),ready);
   assert.equal(networkWork.checked,2);
 });

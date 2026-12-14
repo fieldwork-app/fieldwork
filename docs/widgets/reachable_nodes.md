@@ -1,6 +1,6 @@
 # Reachable junctions
 
-_Created 2026-11-23 · Updated 2026-12-12_
+_Created 2026-11-23 · Updated 2026-12-13_
 
 **A spatial operation.** It takes sites and a street network and gives back the street junctions each site can reach
 within a travel time, each junction carrying the time and distance it took and the budget left on arrival.
@@ -44,7 +44,7 @@ Each junction reached is a point carrying the site it was reached from, the metr
 
 ## How it was checked
 
-The lab's [reachability notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=07-reachability-vs-networkx.ipynb) recomputes the junctions with networkx.
+The lab's [reachability notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=07-reachability-vs-networkx.ipynb) recomputes the junctions with networkx.
 
 ## History
 

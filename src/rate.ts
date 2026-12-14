@@ -286,7 +286,9 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
     +`fw:numeratorField ${quote(o.numeratorField)}; fw:denominatorField ${quote(o.denominatorField)}; `
     +`fw:denominatorUnit ${quote(o.denominatorUnit)}; fw:rateKind ${quote(o.rateKind)}; `
     +`fw:rateMultiplier "${o.multiplier}"^^xsd:decimal; fw:minimumDenominator "${o.minimumDenominator}"^^xsd:decimal; `
-    +`fw:numeratorPeriod ${quote(o.numeratorPeriod)}; fw:denominatorVintage ${quote(o.denominatorVintage)}.\n`
+    +`fw:numeratorPeriod ${quote(o.numeratorPeriod)}; fw:denominatorVintage ${quote(o.denominatorVintage)}`
+    // WHERE THE INTERVAL CHANGES METHOD, as the method sentence says it (0.229).
+    +(o.interval?`; fw:exactIntervalBelow "${RATE_EXACT_BELOW}"^^xsd:decimal`:'')+'.\n'
     +`${entity} a fw:RateResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:denominatorUnit ${quote(o.denominatorUnit)}; fw:rateKind ${quote(o.rateKind)}; `
     +`fw:suppressedGroupCount "${result.suppressed}"^^xsd:integer; fw:vintagesAgree ${result.vintagesAgree}`

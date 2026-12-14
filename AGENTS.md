@@ -291,6 +291,18 @@ for the browsers it ran on still decides what may be reported.
 somebody reading rather than with waiting. This is scheduling, not rigour, and it is where
 most of the waste was.
 
+### A worked example lands on a green gate
+
+A pull request that adds or changes a worked example ends with `scripts/gate.sh` green on its last commit, and quotes
+the gate's exit line in the pull request. One command, not a list of checks: a list is what gets chosen from. Two
+examples merged on 2026-12-13 without a gate or the CI verify run, and `validate:sentence-numbers` then failed on main
+for both (a count and a threshold their sentences stated and their receipts did not).
+
+A new statistical method in an example is checked against an independent implementation in the Validation Lab, at
+the same settings, through a pull request there, with `widgets/parity.json` updated, before the example is called
+done. Nothing enforces this yet: `validate:parity` lists a widget used by an example and checked by no lab check as
+"example only", and passes. A lab check that agrees says two implementations match; probe the edge cases too.
+
 ### Generated files, and the order they are written in
 
 Several files in this repository are written by a script and checked by a gate: a generator
@@ -316,6 +328,16 @@ The general rule the ordering comes from: **a generator that writes into `docs/`
 the stamper, and a generator that writes anywhere else does not care.** If a gate reports drift
 in a file you have just rebuilt, check whether something else wrote to it afterwards before
 looking for a defect in the generator.
+
+## Working here as an agent
+
+These hold for any agent working in this repository and its sibling repositories.
+
+- **Branch and pull request.** Nothing goes to `main` directly. The Validation Lab's `main` requires a pull request.
+- **No AI co-author.** Commits and pull requests carry no AI co-author trailer and no "generated with" line.
+- **Ask before downloading a file.** A dataset, a paper or an archive is fetched only after the practitioner agrees.
+- **A repair has a failing test.** A defect is not fixed until a test fails while it is there and passes once it is
+  gone.
 
 ## Fieldwork's address, written once
 

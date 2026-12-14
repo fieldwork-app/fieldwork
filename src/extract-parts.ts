@@ -28,7 +28,7 @@ export function halves([w,s,e,n]:Bounds):[Bounds,Bounds]{
 }
 
 export async function buildInParts(whole:Uint8Array,bounds:Bounds,everyNode:boolean,build:Build,
-  onPhase:(message:string)=>void=()=>{}):Promise<Built&{parts:number;joinedHere:boolean}>{
+  onPhase:(message:string)=>void=()=>{},{driving=false}:{driving?:boolean}={}):Promise<Built&{parts:number;joinedHere:boolean}>{
   try{return {...await build(whole,everyNode),parts:1,joinedHere:false};}
   catch(error){if(!(error instanceof EngineStopped))throw error;}
   const graphs:Built[]=[];
@@ -59,5 +59,5 @@ export async function buildInParts(whole:Uint8Array,bounds:Bounds,everyNode:bool
   // joinedHere: the chains were collapsed by src/flat-join.ts, not by the engine, even when one part held the whole box:
   // over the border provinces the engine built walking with every node kept where it could not collapse it. With every
   // node asked for, nothing is collapsed here, so nothing is said to be.
-  return {...joinAndCollapse(graphs,{collapse:!everyNode}),parts:graphs.length,joinedHere:!everyNode};
+  return {...joinAndCollapse(graphs,{collapse:!everyNode,driving}),parts:graphs.length,joinedHere:!everyNode};
 }

@@ -16,12 +16,15 @@ export const block=(strings,{dense=[],ways=[]}={})=>{
   const table=bytes(1,strings.flatMap(s=>bytes(1,utf8(s))));
   const groups=[];
   if(dense.length){
-    const ids=[],lats=[],lons=[];let pid=0,plat=0,plon=0;
-    for(const [id,lon,lat] of dense){
+    const ids=[],lats=[],lons=[],keysVals=[];let pid=0,plat=0,plon=0;
+    // A NODE'S TAGS, as DenseNodes keeps them (field 10): each node's key and value string indices, then 0.
+    const tagged=dense.some(d=>d[3]?.length);
+    for(const [id,lon,lat,tags=[]] of dense){
       const la=Math.round(lat*1e7),lo=Math.round(lon*1e7);
       ids.push(zig(id-pid));lats.push(zig(la-plat));lons.push(zig(lo-plon));pid=id;plat=la;plon=lo;
+      if(tagged){for(const [k,v] of tags)keysVals.push(strings.indexOf(k),strings.indexOf(v));keysVals.push(0);}
     }
-    groups.push(bytes(2,bytes(2,[...packed(1,ids),...packed(8,lats),...packed(9,lons)])));
+    groups.push(bytes(2,bytes(2,[...packed(1,ids),...packed(8,lats),...packed(9,lons),...(tagged?packed(10,keysVals):[])])));
   }
   if(ways.length)groups.push(bytes(2,ways.flatMap(w=>{
     const refs=[];let p=0;for(const r of w.refs){refs.push(zig(r-p));p=r;}

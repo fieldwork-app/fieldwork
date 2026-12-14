@@ -1,6 +1,6 @@
 # Snap to network
 
-_Created 2026-10-14 · Updated 2026-12-12_
+_Created 2026-10-14 · Updated 2026-12-13_
 
 **A process widget.** It finds the nearest junction of a street network to each of your sites,
 so that steps which travel along streets have somewhere to start.
@@ -53,7 +53,7 @@ network where it stops short, or accept the list and say so in what you publish.
 
 ## Checking it yourself
 
-The lab's [snapping notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
+The lab's [snapping notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=19-snap-vs-pyproj.ipynb)
 checks the junction choice against pyproj and measures each displacement against a five-minute
 walking budget.
 

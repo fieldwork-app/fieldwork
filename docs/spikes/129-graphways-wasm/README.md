@@ -1,6 +1,6 @@
 # Spike · Graphways in WebAssembly
 
-_Created 2026-10-22 · Updated 2026-10-22_
+_Created 2026-10-22 · Updated 2026-12-13_
 
 Everything needed to reproduce the measurements in
 [experiment 129](../../experiments/129-graphways-and-the-pbf-question.md), kept because the work
@@ -15,7 +15,7 @@ direction, not the start of one.
 
 | file | what it is |
 |---|---|
-| `graphways-bf2184f.patch` | the change to Graphways itself: `read_pbf_bytes`, because every PBF entry takes a `Path` and wasm32 has no filesystem, and a study-area bbox applied while the extract is decoded. 68 lines against commit `bf2184f`. |
+| `graphways-bf2184f.patch` | the change to Graphways itself: `read_pbf_bytes`, because every PBF entry takes a `Path` and wasm32 has no filesystem, and a study-area bbox applied while the extract is decoded; since 0.229 also `posted_m` on each edge, the metres timed at a posted `maxspeed`, summed when a chain is collapsed, for travel time; and the tags of traffic-signal nodes kept by the two-pass reader, which dropped every node's tags, so no signal added its 2 seconds (found by the lab's road-times check, 2026-12-13). And `Profile::split_where_speed_changes`, set for driving builds: a chain node where the roads through it differ in class, speed or posted state stays a junction, so each segment carries one speed rule and a class's speed can be set in Measure distance. Against commit `bf2184f`; `probe/Cargo.lock` pins the crates the vendored engine was built with (rustc 1.99.1). |
 | `probe/` | a `cdylib` around the patched crate exporting four C functions: `rayon_probe`, `alloc`, `set_bbox`, `graph_from_pbf`. No wasm-bindgen — the module is instantiated directly and the extract is written into its memory. |
 | `run.mjs` | loads the module, copies an extract into wasm memory, applies a bbox and reports junctions, seconds and the module's memory. |
 | `pbf-reader-spike.mjs` | the other half of experiment 129: a PBF reader in JavaScript with no dependency, against `DecompressionStream` and typed arrays. It is what the browser measurements were taken with, and it is what a fieldwork implementation would start from if the Rust path is not taken. |
@@ -24,10 +24,11 @@ direction, not the start of one.
 
 ```sh
 rustup target add wasm32-unknown-unknown            # rustc 1.99.1 was used
-git clone https://github.com/kyleloving/graphways   # into ../graphways-fork
+# Beside the repository, not in it (since 0.229): inside docs/ the repository's own checks read Graphways' documents.
+git clone https://github.com/kyleloving/graphways ../graphways-fork   # from the repository's root
 git -C ../graphways-fork checkout bf2184f
-git -C ../graphways-fork apply .../graphways-bf2184f.patch
-cd probe && cargo build --release --target wasm32-unknown-unknown
+git -C ../graphways-fork apply ../fieldwork-batch/docs/spikes/129-graphways-wasm/graphways-bf2184f.patch
+probe/build.sh   # cargo build --release, every local path remapped, so the same source gives the same bytes
 node run.mjs target/wasm32-unknown-unknown/release/graphways_wasm_probe.wasm \
   ~/Downloads/drc.osm.pbf driving "28.9,0.3,31.5,3.7"
 ```

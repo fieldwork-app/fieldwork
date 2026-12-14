@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-12_
+_Created 2026-12-03 · Updated 2026-12-13_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -126,6 +126,8 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-12 | Each polygon layer on a Map measured on its own, in one pass (0.228) | speed, effectiveness | Map step 310 ms at 48 layers, 5,440 ms at 192 (N layers times every vertex); a small layer beside a large one never said to be small | 158 ms at 48, 619 at 192, 1,223 at 384, 2,549 at 768; the small layer named | Node 22, the development Mac, 20 areas of 200 vertices a layer, the layer caps lifted in a scratch bundle only | [limits](limits-outside-the-ledger.md), tests/each-polygon-layer-is-measured-on-its-own.test.mjs |
 | 2026-12-12 | Polygon layer reads an OpenStreetMap extract in slices (0.228 item 6) | memory, speed | the extract read whole on the page, then handed to the worker: peak 457 to 461 MB in Node; 11.8 to 11.9 s | read a block at a time where it sits: peak 218 to 231 MB, nothing of it held on the page; 12.5 to 12.6 s, 6% slower, the three passes each reading the file again; the same 136 areas | Greater London's 129,877,457-byte extract, South London's water, Node 22, two runs each, the same Mac | tests/osm-areas.test.mjs |
 | 2026-12-12 | Tidy puts outputs on the right and reduces crossings (0.228 item 6a) | effectiveness | tidied: 54 of 248 outputs left of a processing step, 360 crossings | 0 outputs, 249 crossings; tidying 42 steps 60 ms, 200 steps 2.9 s | the worked examples' 137 workflows; made-up workflows for the time, Node | [canvas hygiene](canvas-hygiene.md) |
+| 2026-12-13 | Traffic signals delay drivers, 2 s each and unscaled (0.229 item 1) | effectiveness, speed | no signal delayed anybody; a wait, had there been one, stretched to 2.002 s or 1.989 s; central London's network 86,345 s of driving, built in 5.03 s | 1,543 signals, 89,431 s (+3.6%); every wait 2 s; built in 4.95 s. Rwanda: 18 signals, +36 s, 9.7 to 10.1 s both | Fieldwork's two-pass build in Node on the development Mac, London (-0.16,51.49,-0.07,51.53) and Rwanda extracts; [lab check 69](https://github.com/fieldwork-app/validation-lab) | tests/engine-build.test.mjs, tests/earth-measure-standards.test.mjs |
+| 2026-12-13 | choosing and running a workflow that holds a large street network | speed | 2.44 s the page held on choosing the DRC example's Uganda workflow, 2.48 s on Run | 0.23 s and 0.22 s | the DRC example, 432,381 junctions (166 MB), Chromium, the same build and machine; longest task in the page, measured twice | `validateWorkflow` shares a network instead of copying it; the canvas's description names a payload by its digest (`tests/a-plan-names-its-payload-not-its-bytes.test.mjs`) |
 
 ## Baselines
 

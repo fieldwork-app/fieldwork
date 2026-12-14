@@ -2,8 +2,8 @@
   "schema": "fieldwork/parity-evidence/1",
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
   "lab": {
-    "repository": "https://github.com/digital-twin-ph/validation-lab",
-    "commit": "47e8baee03fd40f08715a1f486b57fc6bd5a670f",
+    "repository": "https://github.com/fieldwork-app/validation-lab",
+    "commit": "2344429c200e8ae852e48c730472e390cc0bf589",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -472,7 +472,7 @@
       "coversRelease": "0.1.0",
       "check": "27-rate-ratio",
       "result": "content/results/check-27-rate-ratio.json",
-      "sha256": "005855b655890efa498635a164a5839b6827ce5355a3ff9bd4955b42810a041e",
+      "sha256": "e62d3b9da1fa23ea5b5aa9a1591fe1a81929b50af5b42a28f598217ae10e35f3",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -494,7 +494,7 @@
       "coversRelease": "0.8.3",
       "check": "27-rate-ratio",
       "result": "content/results/check-27-two-by-two-rates.json",
-      "sha256": "c77342aae4fecfa708dcd654b7709547f9731474e705d84b7ae1ef1b16d78fa2",
+      "sha256": "422d059019658ef53dbb3cff0e6aa5ee75fe36044d051632a293a47464b71ea3",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -578,7 +578,7 @@
       "coversRelease": "0.8.3",
       "check": "30-two-by-two",
       "result": "content/results/check-30-two-by-two.json",
-      "sha256": "acec6998a447dff1ca26e0f4972598a9bf3246dee6ad54707337efcb3af16f58",
+      "sha256": "20d6a75aa89a3475248b59ed0d7ddafd39aecfa0aad77c1d18b1646047ae1ca7",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -1085,15 +1085,15 @@
       "coversRelease": "0.9.0",
       "check": "58-two-by-two-strata",
       "result": "content/results/check-58-two-by-two-strata.json",
-      "sha256": "d3d5ba3c26f447519cb34d6a7df6bd03428aa50fa8c1cbb5a03b486028d1e449",
+      "sha256": "b82a98a16af1cfe8a887e98f0f9a60bb95b9e32a3a7a2b6e2636b9c3c1b3d0d6",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1",
         "epiR 2.0.91 (R 4.4.1), where R is installed"
       ],
-      "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula and 1e-6 of epiR",
+      "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula, and within 1e-6 of each of epiR and metafor that answers; an error from R is recorded, and a case neither answers diverges",
       "outcome": "agrees",
-      "measured": "six cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, a stratum where everyone is a case, 50 matched pairs): every figure agrees; the risk ratio's interval three ways where epiR gives one",
+      "measured": "six cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, a stratum where everyone is a case, 50 matched pairs): every figure agrees; the risk ratio's interval three ways; on MERS through metafor, as epiR gives none",
       "ranAt": "2026-12-02T02:49:05.802704+00:00",
       "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper; epiR, by other authors, guards against a misreading both share. Copilot's review of PR #16 then found what this check had also missed: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (62/51, not 2). Both corrected; the case is in the fixture.",
       "notebook": "58-two-by-two-strata-vs-statsmodels.ipynb"
@@ -1295,6 +1295,38 @@
       ],
       "note": "The fixture lays the files side by side with Fieldwork's own planTiles and readTiles in Node (scripts/export-validation-fixture.mjs, raster-tiles-001). Choosing the files is checked too: those reaching the widened area, as Raster input chooses them.",
       "notebook": "68-raster-tiles-vs-rasterio-merge.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:measure_distance",
+      "coversRelease": "0.13.0",
+      "check": "69-road-times-osmnx",
+      "result": "content/results/check-69-road-times-osmnx.json",
+      "sha256": "6ee0317107290adec282966c2386c767c59cb630e5593978b4e42126cd52a2c7",
+      "computation": {
+        "files": [
+          "src/street-engine.ts",
+          "src/street-routes.ts"
+        ],
+        "sha256": "aab5eb0bee15bb034e904dff887875206eb1f175578b25b768f0961687ca9401"
+      },
+      "external": [
+        "osmnx 2.2.0",
+        "networkx 3.6",
+        "pyproj (WGS84 geodesic)"
+      ],
+      "criterion": "for each probe road whose rule is the same on both sides: the same segments in the same directions and each speed within 1e-9 km/h; every segment's length within 1e-9 relative of the WGS84 geodesic and its time within 1e-6 s of its length at OSMnx's speed plus the wait; 2 s within 0.01 s on exactly the segments entering a signal in its direction; each journey the same path, D2 and its minutes within 1e-9 relative of the path's sums. Probes whose rules differ are recorded, not counted",
+      "outcome": "agrees",
+      "measured": "a made-up town of 25 junctions and 23 probe roads: 15 whose rules are the same agree; 76 segments, the worst length 2.0e-12 relative, the worst time 1.4e-14 s; 2 s at the 4 segments entering a signal and none elsewhere; 3 journeys on the same paths. 8 probes differ as their rules do: maxspeed '50;70' (50 against 45), '60|80' (60 against 70), 'RU:urban' (45 against 60), '40,5' (40 against 40.5), '0' (30 against 0), and access=private, rest_area and services, driven by the engine and left out by OSMnx's drive filter",
+      "ranAt": "2026-12-13T22:22:23.088544+00:00",
+      "notEstablished": [
+        "That a class speed is right for a road: it is a default, not a measurement.",
+        "That a real extract's tags are read as these are: the town is made up.",
+        "Congestion, turns, road surface or time of day, which neither side models.",
+        "That 2 s is the right wait at a signal: OSMnx has none to compare.",
+        "The street engine itself is not in the computation digest: it is vendor/street-engine.wasm, rebuilt from docs/spikes/129-graphways-wasm."
+      ],
+      "note": "Writing the check found two defects, repaired in 0.229 with failing tests first: no traffic signal delayed anybody (the engine's second pass dropped node tags), and a signal's 2 s were scaled as a length. The fixture's figures are Fieldwork's own buildWith, networkFromBuffers and nearestAlongStreets in Node (scripts/export-validation-fixture.mjs, road-times-001). CPython only: OSMnx is not in the browser kernel.",
+      "notebook": "69-road-times-vs-osmnx.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

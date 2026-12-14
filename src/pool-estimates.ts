@@ -182,6 +182,8 @@ export function poolReceipt(node:{id:string},result:PoolResult,runId:string,sour
     +`fw:intervalLevel ${num(POOL_LEVEL)}.\n`
     +`${entity} a fw:PoolingResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:excludedStudyCount "${result.excluded.length}"^^xsd:integer`
+    // HOW MANY WERE CORRECTED, as the method sentence says it (0.229): each study says whether, and no fact said how many.
+    +(bn?'':`; fw:continuityCorrectedStudyCount "${result.groups.reduce((n,g)=>n+g.studies.filter(s=>s.corrected).length,0)}"^^xsd:integer`)
     +(result.between?`; fw:betweenGroupQ ${num(result.between.q)}; fw:betweenGroupP ${num(result.between.p)}`:'')+'.\n';
   for(const [index,g] of result.groups.entries()){
     const pool=`<${base}output:${node.id}:pool:${index}>`;

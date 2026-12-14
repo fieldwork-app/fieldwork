@@ -1,6 +1,6 @@
 # Street network
 
-_Created 2026-10-19 · Updated 2026-12-11_
+_Created 2026-10-19 · Updated 2026-12-14_
 
 **An input widget.** It supplies the streets that walking-distance work is measured along: a graph
 of points joined by segments, each with a length.
@@ -173,6 +173,25 @@ driving networks over Ituri and North Kivu, and over Central Equatoria and Ituri
 the border.
 
 ## History
+
+### 2026-12-14 · Signals reach the engine from every extract (0.19.0)
+
+**Fixed:** reading an extract in pieces kept each node and dropped its tags, so a traffic signal delayed nobody in any
+file read. Signals now keep their tags. Where junctions within 5 m are merged, a road's metres at a posted speed are
+rescaled with its length.
+
+### 2026-12-13 · Driving times on each road (0.19.0)
+
+**Added:** a network read from an extract for driving keeps each road's driving time, at the speed for its class or
+the speed posted on it, and its class. **Measure distance** adds the times along a route. A network saved before
+2026-12-13 has no times: read it again from its extract.
+
+**Fixed:** a traffic signal adds 2 seconds to each road entering it, in the direction OpenStreetMap says. Before, no
+signal added any time.
+
+**Changed:** read for driving from an extract, a junction is kept wherever a road's class or its speed changes, so each
+road between junctions has one speed. A driving network keeps private roads, rest areas and service areas, and
+Configure… says so.
 
 ### 2026-12-11 · An area's parts unioned in the kernel (0.18.3)
 

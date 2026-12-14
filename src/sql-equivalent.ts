@@ -13,15 +13,19 @@
 import {wideRecords,type DataTable} from './data-table.js';
 import type {ParamsByType} from './types.js';
 
-export interface SqlShown {sql?:string; notShown?:string}
+export interface SqlShown {sql?:string; notShown?:string;
+  /** A published ruleset's contract as a query of its own (experiment 254): one row for each finding the step makes of it. */
+  contractSql?:string}
 /** THE AS SQL SECTION'S BODY, the same in every table step's Inspector: the query, or why none is shown, or that the
  *  tables have not arrived. `make` runs only when they have; a step's refusal is said as its run says it. */
 export function sqlSectionBody(ready:boolean,make:()=>SqlShown,esc:(v:unknown)=>string,inputs='the input'):string{
   if(!ready)return '<p class="muted">Shown once the table arrives: run the workflow.</p>';
   let shown:SqlShown;try{shown=make();}catch(e){shown={notShown:(e as Error).message};}
-  return shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${esc(shown.sql)}</pre>`
+  const contract=shown.contractSql?`<pre class="sql-equivalent" aria-label="The contract's checks as SQL">${esc(shown.contractSql)}</pre>`
+    +`<small class="muted">The contract's checks as a query: one row for each finding the step makes of the table. Query tables runs it as it is.</small>`:'';
+  return contract+(shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${esc(shown.sql)}</pre>`
     +`<small class="muted">The query that makes this table in SQLite from ${inputs}, named by ${inputs==='the input'?'its step':'their steps'}. Nothing runs it.</small>`
-    :`<p class="muted">${esc(shown.notShown??'')}</p>`;
+    :`<p class="muted">${esc(shown.notShown??'')}</p>`);
 }
 
 /** A name in a query: double quotes, a double quote doubled. */
@@ -265,9 +269,39 @@ export interface RulesSql {
   otherwise?:{predicate:string;value:string}[];
   order?:{by?:string};
 }
+/** A PUBLISHED RULESET'S TABLE CONTRACT, AS IT DECLARES IT (experiment 254). */
+export interface TableContractSql {requiredKeys?:string[]; allowedUnits?:string[]; closedVocabulary?:{column:string;values:string[]}[]}
+/** THE CONTRACT'S CHECKS AS ONE QUERY, made from what the ruleset declares (the practitioner, 2026-12-13: "We need the AR6
+ *  ruleset also expressed in the SQL widget as a validation that it's not a hardcoded ruleset."). One row for each
+ *  finding `tableContractFindings` makes: a key column it declares that the table lacks, and each value outside a set
+ *  it declares, with how many rows hold it. The unit is the table's stated unit, not a value in its rows, so it is
+ *  said in a comment and not checked. */
+export function contractSql(title:string,contract:TableContractSql,table:DataTable,input:string):string{
+  const file=sqlRowsOf(table),from=ident(input);
+  const keys=contract.requiredKeys??[];
+  // A COMMENT IS ONE LINE (review of PR #50): a line break in a title or a stated unit ended the comment, and what
+  // followed it was SQL.
+  const said=(text:string)=>text.replace(/[\r\n\u2028\u2029]+/g,' ');
+  // EVERY PART NAMES ITS COLUMNS (review of PR #50): with no key column declared, the first part was a set of values,
+  // and its columns were named for the literals in it.
+  const parts=[...(keys.length?[`SELECT 'FieldMissing' AS kind, k.name AS "column", NULL AS value, NULL AS records\n`
+      +`FROM (${keys.map(k=>`SELECT ${literal(k)} AS name`).join(' UNION ALL ')}) AS k\n`
+      // THE TABLE'S KEY COLUMNS, as the step reads them (review of PR #50): its columns in the file include the value
+      // column, which is not a key, and a wide table's measure is a key with no column of its own.
+      +`WHERE k.name NOT IN (${(table.keys??[]).map(literal).join(', ')||'NULL'})`]:[]),
+    // A SET ON A COLUMN THE TABLE LACKS is not checked, as the step does not: its absence is the finding above.
+    ...(contract.closedVocabulary??[]).filter(c=>file.columns.includes(c.column)).map(c=>
+      `SELECT 'ValueNotCoded' AS kind, ${literal(c.column)} AS "column", ${ident(c.column)} AS value, COUNT(*) AS records\nFROM ${from}\n`
+      +`WHERE ${ident(c.column)} <> '' AND ${ident(c.column)} NOT IN (${c.values.map(literal).join(', ')})\nGROUP BY ${ident(c.column)}`)];
+  const units=contract.allowedUnits??[];
+  return [said(`-- ${title}'s contract: a row for each key column it declares that the table lacks, and each value outside a set it declares.`),
+    ...(units.length?[said(`-- Its unit, ${units.join(' or ')}, is checked against the table's stated unit${table.unit?` ("${table.unit}")`:''}, which is not in its rows.`)]:[]),
+    parts.length?parts.join('\nUNION ALL\n')+';':`SELECT NULL AS kind WHERE 0;`].join('\n');
+}
 export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|null|undefined>,table:DataTable,input:string,
-    contract?:string):SqlShown{
-  const not=(why:string):SqlShown=>({notShown:`${why} SQL is not shown for it yet.`});
+    contract?:{title:string;table?:TableContractSql}):SqlShown{
+  const withContract=(shown:SqlShown):SqlShown=>contract?.table?{...shown,contractSql:contractSql(contract.title,contract.table,table,input)}:shown;
+  const not=(why:string):SqlShown=>withContract({notShown:`${why} SQL is not shown for it yet.`});
   if(wideRecords(table))return not('This table is one row per record with a column per measure, which the rules read whole.');
   if(r.order?.by)return not('These rules sort the records first.');
   const file=sqlRowsOf(table),from=ident(input);
@@ -397,10 +431,10 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     const select=[...file.columns.map(c=>made.has(c)?`${made.get(c)} AS ${ident(c)}`:ident(c)),
       ...order.filter(c=>!file.columns.includes(c)).map(c=>`${made.get(c)} AS ${ident(c)}`)];
     const conflict=order.some(c=>new Set(byColumn.get(c)!.map(x=>x.then.value)).size>1);
-    return {sql:[
-      ...(contract?[`-- Before the rules, Fieldwork checks the table against ${contract}'s contract; that check is not SQL.`]:[]),
+    return withContract({sql:[
+      ...(contract?.table?[`-- Before the rules, Fieldwork checks the table against ${contract.title}'s contract: the query above.`]:[]),
       ...(conflict?['-- Where two rules that match give a column different values, it is left as it was.']:[]),
       ...[...new Set(comments)],
-      `SELECT`,select.map(s=>`  ${s}`).join(',\n'),`FROM ${from};`].join('\n')};
+      `SELECT`,select.map(s=>`  ${s}`).join(',\n'),`FROM ${from};`].join('\n')});
   }catch(e){return not(`Here ${(e as Error).message}.`);}
 }

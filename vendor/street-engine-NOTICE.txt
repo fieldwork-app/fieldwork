@@ -4,15 +4,22 @@ Street engine (vendor/street-engine.wasm)
 Built from Graphways (https://github.com/kyleloving/graphways), MIT licensed —
 see graphways-LICENSE.txt — at commit bf2184f, compiled for
 wasm32-unknown-unknown with default features off, plus the patch kept at
-docs/spikes/129-graphways-wasm/graphways-bf2184f.patch. That patch adds three
-things the published crate does not have, all needed because a browser has no
+docs/spikes/129-graphways-wasm/graphways-bf2184f.patch. That patch adds what
+the published crate does not have, the first two because a browser has no
 filesystem and a study area is not a country:
 
   * read_pbf_bytes / read_pbf_bytes_two_pass — read an extract already in
     memory, and read the ways first so only the nodes a road refers to are kept
   * a study-area bounding box applied while the extract is decoded, to nodes
     AND to ways
-  * nothing else; the graph building, routing and isochrone code is unmodified
+  * since 0.229, posted_m on each edge, the metres timed at a posted maxspeed,
+    summed when a chain is collapsed, for travel time
+  * since 0.229, the tags of traffic-signal nodes kept by the two-pass reader,
+    which dropped every node's tags, so a signal's 2 seconds were never added
+  * since 0.229, Profile::split_where_speed_changes, set for driving: a node
+    where the roads through it differ in class, speed or posted state is kept
+    as a junction when chains are collapsed
+  * nothing else; routing and the isochrone code are unmodified
 
 The module exports plain C functions and is instantiated directly. It carries
 no JavaScript glue and no wasm-bindgen.

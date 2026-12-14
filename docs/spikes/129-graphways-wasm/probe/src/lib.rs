@@ -58,6 +58,8 @@ pub extern "C" fn graph_from_pbf(pointer: *mut u8, len: usize, drive: i32) -> i3
     let retain = *RETAIN_ALL.lock().unwrap();
     let mut options = graphways::profile::BuildOptions::retain_all(retain);
     if speed > 0.0 { options.profile.walk_speed_kph = speed; }
+    // Driving: one speed rule a segment, so a class's speed can be changed on it in Configure… (0.229).
+    options.profile.split_where_speed_changes = drive != 0;
     let graph = SpatialGraph::from_osm_data_with(data, network, &options).expect("profile");
     let count = graph.graph.node_count() as i32;
     *GRAPH.lock().unwrap() = Some(graph);
@@ -83,16 +85,36 @@ pub extern "C" fn export_nodes() -> *const f64 {
 #[no_mangle]
 pub extern "C" fn node_values() -> usize { NODES.lock().unwrap().len() }
 
-/// `(from index, to index, metres)` per directed segment.
+/// Road classes by number, in Graphways' speed table's order; any other class is -1. The street engine's reader in
+/// Fieldwork (src/street-engine.ts, `ROAD_CLASSES`) holds the same list.
+const ROAD_CLASSES: [&str; 16] = ["motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link",
+    "secondary", "secondary_link", "tertiary", "tertiary_link", "unclassified", "residential", "living_street",
+    "service", "track", "road"];
+
+/// Values per segment in `export_edges`.
+const EDGE_STRIDE: usize = 7;
+
+/// `(from index, to index, metres, driving seconds, metres at a posted speed, road class, seconds waiting at signals)`
+/// per directed segment (0.229; until then the first three only). Seconds are Graphways' drive time: each road's class
+/// speed, or its posted `maxspeed` where one is tagged, and its traffic signals. The class is the first road's where a
+/// segment joins several. The wait is said apart so a reader that rescales the length rescales only the driving part,
+/// as Graphways does when it shortens a segment (found by the lab's check 69, 2026-12-13).
 #[no_mangle]
 pub extern "C" fn export_edges() -> *const f64 {
     let held = GRAPH.lock().unwrap();
     let Some(graph) = held.as_ref() else { return std::ptr::null() };
-    let mut out = Vec::with_capacity(graph.graph.edge_count() * 3);
+    let mut out = Vec::with_capacity(graph.graph.edge_count() * EDGE_STRIDE);
     for edge in graph.graph.edge_references() {
+        let weight = edge.weight();
         out.push(edge.source().index() as f64);
         out.push(edge.target().index() as f64);
-        out.push(edge.weight().length);
+        out.push(weight.length);
+        out.push(weight.drive_travel_time);
+        out.push(weight.posted_m);
+        let class = weight.tags.iter().find(|tag| tag.key == "highway")
+            .and_then(|tag| ROAD_CLASSES.iter().position(|c| *c == tag.value));
+        out.push(class.map_or(-1.0, |c| c as f64));
+        out.push(weight.signal_delay_s);
     }
     let pointer = out.as_ptr();
     *EDGES.lock().unwrap() = out;
@@ -238,6 +260,7 @@ pub extern "C" fn graph_from_xml(pointer: *mut u8, len: usize, drive: i32) -> i3
     let mut options = graphways::profile::BuildOptions::retain_all(retain);
     let speed = *WALK_KPH.lock().unwrap();
     if speed > 0.0 { options.profile.walk_speed_kph = speed; }
+    options.profile.split_where_speed_changes = drive != 0;
     match SpatialGraph::from_osm_with(xml, network, &options) {
         Ok(graph) => {
             let count = graph.graph.node_count() as i32;

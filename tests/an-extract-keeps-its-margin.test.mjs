@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
+import {EDGE_STRIDE} from '../build/flat-join.js';
 
 /* AN EXTRACT KEEPS ITS MARGIN (experiment 243, 0.217). Street network says it keeps the study area "and 250 m around
  * it", and a network downloaded from OpenStreetMap does. One read from an extract was clipped to the outline itself: the
@@ -38,7 +39,7 @@ const crossesWith=async ring=>{const module=await WebAssembly.compile(readFileSy
   const {bytes}=await thinExtract(new Blob([file]),{bounds});
   const built=await buildWith(module,{bounds,ring,driving:true},bytes,true);
   const ids=[];for(let i=0;i<built.nodes.length;i+=3)ids.push(built.nodes[i]);
-  return {bridge:ids.includes(2),edges:built.edges.length/3};};
+  return {bridge:ids.includes(2),edges:built.edges.length/EDGE_STRIDE};};
 
 test('read with the outline itself, the road loses the node over the water and is cut', async()=>{
   const r=await crossesWith(engine.ringOf(pinched));

@@ -22,8 +22,12 @@ export function addressSettings(project){
 export function addressProblems(text,settings,{reads=false}={}){
   const {owner,name,site,siteBase}=settings;
   const repository=new RegExp(`(?:github\\.com|raw\\.githubusercontent\\.com)/([\\w-]+)/([\\w-]+)(?![\\w-])`,'g');
-  // A Pages address under any owner whose first segment is Fieldwork's name, or anything at the homepage's host.
-  const pages=new RegExp(`(?<![\\w.-])(?:[\\w-]+\\.github\\.io/${escape(name)}(?![\\w-])[^\\s)"'\`<>\\]]*|${escape(site.host)}(?![\\w.-])[^\\s)"'\`<>\\]]*)`,'g');
+  // A Pages address under any owner whose first segment is Fieldwork's name, or anything at the homepage's host. At a
+  // github.io host the owner's other projects have sites too (the Validation Lab, 2026-12-13), so there only the
+  // homepage's own first segment is the site's; a custom domain's host is the site's whatever the path.
+  const first=site.pathname.split('/').filter(Boolean)[0];
+  const at=site.host.endsWith('.github.io')&&first?`${escape(site.host)}/${escape(first)}(?![\\w-])`:`${escape(site.host)}(?![\\w.-])`;
+  const pages=new RegExp(`(?<![\\w.-])(?:[\\w-]+\\.github\\.io/${escape(name)}(?![\\w-])[^\\s)"'\`<>\\]]*|${at}[^\\s)"'\`<>\\]]*)`,'g');
   const other=[],typed=[];
   text.split('\n').forEach((line,i)=>{
     for(const m of line.matchAll(repository)){

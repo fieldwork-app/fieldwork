@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "0c0005e0df1c8e6d4ec913f28f79c65956aee9a7",
+      "commit": "0b17f0185c60eb54d1a3f007c8e989c865736e45",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -830,13 +830,13 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "68774d3a9d03ee138affef7e6d934a7a1c96296e4c8525d2df0b66aaf395c219",
-          "bytes": 38412
+          "sha256": "05128f675add4068a4b1b0b6b38db38cc1253beec9ef643da48c46bba24a23e8",
+          "bytes": 38717
         },
         {
           "path": "manual.json",
-          "sha256": "35a17da9bb86391953fb040ed1959581dafdab93534394e45712df73e104de04",
-          "bytes": 208908
+          "sha256": "e8b22d8d143f8225428799185f1893c402b6eb76c0ebcae551bfcbbd52dad89c",
+          "bytes": 211588
         },
         {
           "path": "README.md",
@@ -1433,7 +1433,7 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "984cf83c7bd3ddcea0a78d677b4bb5b30902fcfb",
+      "commit": "514f44701da054eba7fe2bd4231f87b457098f55",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
@@ -1461,8 +1461,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "d4c367cab9cffa715bf0a1fca5a387a001042f4021781e836b079a313624d382",
-          "bytes": 48820713
+          "sha256": "ec01e3d4a8320dc0f8ec0625be097533d6b1fa7b0b8f95c1738e26bb8c17f9b5",
+          "bytes": 57285071
         },
         {
           "path": "provenance.json",
@@ -1471,8 +1471,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "4d5ba05121c3f5d5f85e29a6ec531470cb00434db62554105701053e176f0175",
-          "bytes": 12590
+          "sha256": "1b51b4a503fae26653fb1013e122f8c51a1f423764743ac3938eab25db5a7455",
+          "bytes": 13437
         },
         {
           "path": "NOTICE.txt",

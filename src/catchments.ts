@@ -42,7 +42,7 @@ export const defaultTravelMode=(boundaryID?:string):NetworkTravelMode=>{
   const level=/-(ADM[0-9])-/i.exec(boundaryID??'')?.[1]?.toUpperCase();
   return level==='ADM0'||level==='ADM1'?'driving':'walking';
 };
-export interface Network {nodes:{id:string;coordinates:Position}[];edges:{from:string;to:string;lengthM:number;geometry?:Position[]}[];source:string;provenance?:Record<string,unknown>;limits?:{maxNodes:number;maxEdges:number}}
+export interface Network {nodes:{id:string;coordinates:Position}[];edges:{from:string;to:string;lengthM:number;geometry?:Position[];driveS?:number;postedM?:number;roadClass?:string;waitS?:number}[];source:string;provenance?:Record<string,unknown>;limits?:{maxNodes:number;maxEdges:number}}
 
 /** The default graph ceiling, and the only value measured. Raising it is a knob rather than a
  *  widget by the test experiment 107 derived -- the contract does not move with it: ports, output

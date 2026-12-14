@@ -16,7 +16,7 @@
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
-//                   | raster-tiles-001
+//                   | raster-tiles-001 | road-times-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -2224,6 +2224,105 @@ const builders={
         semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). The layer\'s z = (I - E[I]) / sqrt(V[I]) with V[I] under randomization (Cliff and Ord, esda VI_rand), and p two-tailed from the normal curve, as ArcGIS states them (global.variance, global.z, global.p; since Spatial autocorrelation 0.4.0). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). Shuffled p-values (global.pShuffled, each area\'s p): the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
       source:'Layers made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'road-times-001'(){
+    // TRAVEL TIME ALONG THE STREETS (0.229 item 1, Measure distance 0.13.0): a made-up town of 25 junctions, written here,
+    // each road a probe of how a driving speed is read -- a class speed, a posted speed in each of the forms OpenStreetMap
+    // allows, a one-way, a traffic signal, and the roads a driving network leaves out. The same town is written as a .osm.pbf,
+    // which the street engine reads as Fieldwork does, and as OSM XML, which OSMnx reads. Fieldwork's figures are the
+    // network the widgets read (every OSM node kept, so each segment is one), and three journeys measured by Measure
+    // distance along the streets as shipped (junctions only).
+    const {block,pbf}=await import('../tests/pbf-fixture.mjs');
+    const {buildWith}=await import('../build/engine-build.js');
+    const {networkFromBuffers,ROAD_CLASSES}=await import('../build/street-engine.js');
+    const {nearestAlongStreets}=await import('../build/street-routes.js');
+    const {ROAD_SPEEDS_KMH,OTHER_ROAD_KMH,NOT_DRIVEN}=await import('../build/road-speeds.js');
+    const module=await WebAssembly.compile(readFileSync(new URL('../vendor/street-engine.wasm',import.meta.url)));
+    // 5 by 5 junctions about 220 m apart near Bunia, each moved by a fixed amount so no two routes are the same length.
+    const id=(r,c)=>1+r*5+c,step=0.002,lon0=30.24,lat0=1.55;
+    const jitter=(r,c)=>[((r*7+c*3)%5-2)*0.00012,((r*3+c*5)%5-2)*0.00012];
+    const signals={[id(0,2)]:[['highway','traffic_signals']],
+      [id(1,3)]:[['highway','traffic_signals'],['traffic_signals:direction','forward']]};
+    const nodes=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++){const [dx,dy]=jitter(r,c);
+      nodes.push([id(r,c),+(lon0+c*step+dx).toFixed(7),+(lat0+r*step+dy).toFixed(7),signals[id(r,c)]??[]]);}
+    const row=(r,a,b)=>Array.from({length:b-a+1},(_,i)=>id(r,a+i)),col=(c,a,b)=>Array.from({length:b-a+1},(_,i)=>id(a+i,c));
+    const ways=[
+      ['A class speed, nothing posted',[['highway','residential']],row(0,0,4)],
+      ['Posted in km/h',[['highway','primary'],['maxspeed','50']],row(1,0,2)],
+      ['Posted in mph',[['highway','secondary'],['maxspeed','30 mph']],row(1,2,4)],
+      ['Two values with a semicolon',[['highway','tertiary'],['maxspeed','50;70']],row(2,0,2)],
+      ['Two lanes with a bar',[['highway','trunk'],['maxspeed','60|80']],row(2,2,4)],
+      ['An implicit limit by country',[['highway','unclassified'],['maxspeed','RU:urban']],row(3,0,2)],
+      ['No limit',[['highway','primary'],['maxspeed','none']],row(3,2,4)],
+      ['At walking pace',[['highway','residential'],['maxspeed','walk']],row(4,0,2)],
+      ['A road of unknown class',[['highway','road']],row(4,2,4)],
+      ['A class the speed table does not list',[['highway','busway']],col(0,0,2)],
+      ['A driveway',[['highway','service'],['service','driveway']],col(0,2,4)],
+      ['Private access',[['highway','residential'],['access','private']],col(1,0,2)],
+      ['A rest area',[['highway','rest_area']],col(1,2,4)],
+      ['One way, forward',[['highway','primary'],['oneway','yes']],col(2,0,2)],
+      ['One way, against the drawing',[['highway','secondary'],['oneway','-1']],col(2,2,4)],
+      ['One way at some hours',[['highway','residential'],['oneway','reversible']],col(3,0,2)],
+      ['A roundabout',[['highway','residential'],['junction','roundabout']],col(3,2,4)],
+      ['A decimal comma',[['highway','tertiary'],['maxspeed','40,5']],col(4,0,2)],
+      ['A living street',[['highway','living_street']],col(4,2,4)],
+      ['Posted with its unit',[['highway','motorway_link'],['maxspeed','50 km/h']],[id(0,0),id(1,1)]],
+      ['No motor vehicles',[['highway','residential'],['motor_vehicle','no']],[id(1,1),id(2,2)]],
+      ['A service area',[['highway','services']],[id(2,2),id(3,3)]],
+      ['Posted as zero',[['highway','residential'],['maxspeed','0']],[id(3,3),id(4,4)]],
+    ].map(([name,tags,refs],i)=>({id:1000+i,name,tags,refs}));
+    const strings=['',...new Set([...ways.flatMap(w=>w.tags.flat()),...nodes.flatMap(n=>n[3].flat())])];
+    const file=pbf([block(strings,{dense:nodes}),block(strings,{ways})]);
+    const x=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    const xml=`<?xml version="1.0" encoding="UTF-8"?>\n<osm version="0.6" generator="Fieldwork validation fixture road-times-001">\n`
+      +nodes.map(([n,lon,lat,tags])=>tags.length?`  <node id="${n}" lat="${lat}" lon="${lon}">\n${tags.map(([k,v])=>`    <tag k="${x(k)}" v="${x(v)}"/>`).join('\n')}\n  </node>`
+        :`  <node id="${n}" lat="${lat}" lon="${lon}"/>`).join('\n')+'\n'
+      +ways.map(w=>`  <way id="${w.id}">\n${w.refs.map(r=>`    <nd ref="${r}"/>`).join('\n')}\n${w.tags.map(([k,v])=>`    <tag k="${x(k)}" v="${x(v)}"/>`).join('\n')}\n  </way>`).join('\n')
+      +'\n</osm>\n';
+    const bounds=[lon0-0.001,lat0-0.001,lon0+4*step+0.001,lat0+4*step+0.001];
+    const request=mode=>({boundary:{name:'A made-up town'},mode,everyNode:mode==='every'});
+    const built=async every=>{const b=await buildWith(module,{bounds,driving:true},file,every);
+      return networkFromBuffers(b.nodes,b.edges,{...request('driving'),everyNode:every},file.length,b.junctions);};
+    const every=await built(true),shipped=await built(false);
+    // WHICH WAY EACH SEGMENT IS ON, read back from its ends, so the lab can say which probe a difference is about.
+    const wayOf=(a,b)=>ways.find(w=>w.refs.some((r,i)=>i&&((w.refs[i-1]===a&&r===b)||(w.refs[i-1]===b&&r===a))))?.name;
+    const osm=s=>Number(s.replace('osm-',''));
+    const segments=every.edges.map(e=>({from:osm(e.from),to:osm(e.to),way:wayOf(osm(e.from),osm(e.to)),lengthM:e.lengthM,
+      driveS:e.driveS??null,postedM:e.postedM??0,roadClass:e.roadClass??null}));
+    const at=n=>{const [,lon,lat]=nodes.find(m=>m[0]===n);return [lon,lat];};
+    const point=(pid,n)=>({type:'Feature',id:pid,geometry:{type:'Point',coordinates:at(n)},properties:{name:pid}});
+    const journeys=[['From the north-west corner to the south-east',id(0,0),id(4,4)],
+      ['Across the signals, west to east',id(0,0),id(0,4)],['Up the one-way streets',id(4,2),id(0,3)]];
+    const out=[];
+    for(const [name,from,to] of journeys){
+      const res=nearestAlongStreets({type:'FeatureCollection',features:[point('from',from)]},
+        {type:'FeatureCollection',features:[point('to',to)]},shipped,{unit:'metres'});
+      const r=res.rows[0],route=res.routes.features[0];
+      out.push({name,from,to,d1:r.legs?.d1??null,d2:r.legs?.d2??null,d3:r.legs?.d3??null,d2Minutes:r.d2Minutes??null,
+        d2AtPostedSpeed:r.d2AtPostedSpeed??null,reason:r.reason??null,
+        // The route's corners are the engine's coordinates (float32), so each is matched to the nearest node of the town.
+        path:route?route.geometry.coordinates.slice(1,-1).map(([lon,lat])=>nodes.reduce((best,m)=>{
+          const d=(m[1]-lon)**2+(m[2]-lat)**2;return d<best.d?{d,n:m[0]}:best;},{d:Infinity,n:null}))
+          .map(b=>b.d<1e-10?b.n:null):null});
+    }
+    const speeds=Object.fromEntries(ROAD_CLASSES.map((c,i)=>[c,ROAD_SPEEDS_KMH[i]]));
+    return {fixture:{
+      ...base('road-times-001','measure_distance','Measure distance: time along the streets, each road at its speed',
+        'vendor/street-engine.wasm (Graphways bf2184f as patched: graph.rs way_speed, clean_maxspeed and signal_direction, filters.rs way_passes_road_filter); src/street-engine.ts#networkFromBuffers; src/street-routes.ts#nearestAlongStreets'),
+      declaredParameters:{network:'driving',classSpeedsKmh:speeds,otherRoadKmh:OTHER_ROAD_KMH,notDriven:NOT_DRIVEN,trafficSignalS:2,
+        semantics:'A driving network keeps a way unless its highway, access-free tags or service exclude it (Graphways filters.rs, Drive). '
+          +'A way is timed at the speed posted on it where its maxspeed starts with a number above 0 (mph if the value says so, times 1.60934), '
+          +'and otherwise at its class speed, or the other-road speed for a class not listed. A segment entering a node tagged '
+          +'highway=traffic_signals gains 2 s (only along the way, or only against it, by traffic_signals:direction). '
+          +'Each segment\'s length is the engine\'s haversine on a 6,371,000 m sphere, scaled to the WGS84 geodesic between its ends, '
+          +'and its driving seconds are scaled by the same ratio; the 2 s at a signal are not. D2 is the shortest route by length between the junctions the points join, '
+          +'and d2_minutes the sum of its segments\' seconds over 60.',
+        town:'Each node: OSM id, longitude, latitude, its tags. Each way: id, the probe it is, tags, node ids.'},
+      source:'A town made up for this check, written in this builder as a .osm.pbf for the street engine and as OSM XML for OSMnx.',
+      input:{nodes:nodes.map(([n,lon,lat,tags])=>({id:n,lon,lat,tags:Object.fromEntries(tags)})),
+        ways:ways.map(w=>({id:w.id,name:w.name,tags:Object.fromEntries(w.tags),refs:w.refs})),
+        osmXml:'road-times-001.osm'},
+      output:{segments,journeys:out}},files:{'road-times-001.osm':Buffer.from(xml,'utf8')}};
   },
   async 'query-tables-001'(){
     // QUERY TABLES WITH SQL (2026-12-11, lab check 67, experiment 248's D8): made-up tables, written here. Each query is

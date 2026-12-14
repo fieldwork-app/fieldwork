@@ -298,12 +298,10 @@
     {
       "id": "ruleset-pin-has-no-digest",
       "claim": "A node pins a ruleset by id and version only, and a run receipt cites it the same way, so neither can prove WHICH TEXT was applied. rulesetCitation records id, version, title and basis; nothing records or checks a digest of the ruleset document. Two builds can resolve urn:fieldwork:ruleset:extent-review@1.1.0 to different rules and nothing detects it, and a composition that fixes a ruleset pin reports no drift when that ruleset changes, because drift is checked on member widget digests.",
-      "blocks": [
-        "Reproducing a rule result from its receipt alone"
-      ],
+      "blocks": [],
       "recorded": "2026-10-14",
-      "lastRevisited": "2026-12-12",
-      "status": "standing",
+      "lastRevisited": "2026-12-13",
+      "status": "lifted",
       "liftTest": "A receipt carries a digest of the ruleset document it applied, and resolving a pin checks it, so a changed ruleset at an unchanged version fails rather than runs. Composition members already work this way: a member pin is {node, type, version, sha256} and validateComposition refuses a mismatch.",
       "why": "Found 2026-10-14 by asking whether a pin is unique. It is unique as a lookup key within a build and not as a content identity, which is the sense reproducibility needs.",
       "revisits": [
@@ -322,8 +320,13 @@
         {
           "date": "2026-12-12",
           "found": "Re-derived for 0.228 item 8. src/rulesets.ts:177-179: RulesetCitation is still {id, version, title, basis}; nothing records or checks a digest of the rule text, so the claim stands for the four bundled rulesets. Narrowed: experiment 113's composite ran as a Micro-workflow, retired, and extent-review, the ruleset the claim names, is retired (RETIRED_RULESETS), so that block is removed."
+        },
+        {
+          "date": "2026-12-13",
+          "found": "Lifted with experiment 255's D3, decided by the practitioner the same day. pinnedRuleset (src/rule-application.ts) records sha256, the digest of the ruleset's canonical JSON (src/rulesets.ts rulesetDigest), and RulesetCitation repeats it, so the receipt names WHICH TEXT was applied; resolveRuleset refuses a ruleset whose digest differs at the same id and version. tests/a-ruleset-pin-carries-its-digest.test.mjs failed before the code. Not lifted for a pin saved before 0.229, which carries no digest and resolves by id and version as before; nor for composition drift, which no composition now exercises."
         }
-      ]
+      ],
+      "whatChanged": "Lifted 2026-12-13: a pin and a receipt carry the ruleset's digest, and resolving a pin checks it. A pin with no digest, saved before the change, is still resolved by id and version alone."
     },
     {
       "id": "output-mode-set-before-the-shape-arrives",

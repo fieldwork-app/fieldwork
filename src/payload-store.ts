@@ -92,7 +92,7 @@ export async function loadPayloads():Promise<PayloadStoreKind>{
   try{
     const tx=database.transaction(STORE,'readonly'),store=tx.objectStore(STORE);
     const keys=await request(store.getAllKeys()),values=await request(store.getAll());
-    keys.forEach((key,index)=>memory.set(String(key),values[index]));
+    for(const [key,value] of assemble(keys,values))memory.set(key,value);
   }catch{/* an unreadable store is an empty one; the references it cannot answer refuse by name */}
   // Carry the old store across, and drop from it ONLY what the new store is confirmed to hold.
   //
@@ -115,6 +115,33 @@ export async function loadPayloads():Promise<PayloadStoreKind>{
   return kind;
 }
 
+/** A PAYLOAD KEPT IN PARTS: the record under its digest names how many, each part under `digest#part:N`. A part is
+ *  16 million characters of the payload's JSON, 32 MB at most as the browser serializes text. */
+const PART_CHARS=16_000_000,PART=(digest:string,i:number)=>`${digest}#part:${i}`;
+interface PartsRecord {fieldworkPayloadParts:number}
+const isParts=(value:unknown):value is PartsRecord=>!!value&&typeof value==='object'&&typeof (value as PartsRecord).fieldworkPayloadParts==='number'
+  &&Object.keys(value).length===1;
+async function putParts(db:IDBDatabase,digest:string,text:string):Promise<void>{
+  const count=Math.max(1,Math.ceil(text.length/PART_CHARS));
+  const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE);
+  for(let i=0;i<count;i++)store.put(text.slice(i*PART_CHARS,(i+1)*PART_CHARS),PART(digest,i));
+  store.put({fieldworkPayloadParts:count} satisfies PartsRecord,digest);
+  await committed(tx);
+}
+/** The store's records as payloads: parts joined and read back under their digest, and no part kept as a payload. */
+function assemble(keys:IDBValidKey[],values:unknown[]):Map<string,unknown>{
+  const byKey=new Map(keys.map((key,index)=>[String(key),values[index]])),out=new Map<string,unknown>();
+  for(const [key,value] of byKey){
+    if(key.includes('#part:'))continue;
+    if(!isParts(value)){out.set(key,value);continue;}
+    const parts:string[]=[];
+    for(let i=0;i<value.fieldworkPayloadParts;i++){const part=byKey.get(PART(key,i));if(typeof part!=='string'){parts.length=0;break;}parts.push(part);}
+    // A part missing is a payload missing: its reference then refuses by name, as an unreadable store's does.
+    if(parts.length)try{out.set(key,JSON.parse(parts.join('')));}catch{/* unreadable: left out */}
+  }
+  return out;
+}
+
 /** Keep a payload, and say WHERE it is kept rather than whether something somewhere worked.
  *
  *  Three outcomes, and the caller needs to tell them apart: in the large store, in the small one,
@@ -124,9 +151,19 @@ export async function putPayload(digest:string,payload:unknown):Promise<PayloadS
   memory.set(digest,payload);
   if(database)
     try{
-      const tx=database.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).put(payload,digest);
-      await committed(tx);
+      try{
+        const tx=database.transaction(STORE,'readwrite');
+        tx.objectStore(STORE).put(payload,digest);
+        await committed(tx);
+      }catch(whole){
+        // ONE VALUE HAS A CEILING (0.229): a profile held in memory, a private window's and every test's, refuses a value
+        // past 133,169,152 bytes, which Uganda's driving network passed at 166 MB. Its text is kept instead as parts in one
+        // transaction, under a record that names them; a profile on disk takes the value whole and never comes here.
+        if(ArrayBuffer.isView(payload)||payload instanceof ArrayBuffer)throw whole;
+        // Its size is known once written out, so it is not measured again (review of PR #50).
+        const text=JSON.stringify(payload);notePayloadBytes(digest,text.length);
+        await putParts(database,digest,text);
+      }
       return 'indexeddb';
     }catch(error){
       // A database that opened and then refused is the dangerous state: it looks healthy and is
@@ -157,7 +194,8 @@ export async function dropPayload(digest:string):Promise<void>{
   if(database)
     try{
       const tx=database.transaction(STORE,'readwrite');
-      tx.objectStore(STORE).delete(digest);
+      // Its parts too, where it was kept in parts: every key from `digest#part:` up to the next character after it.
+      tx.objectStore(STORE).delete(digest);tx.objectStore(STORE).delete(IDBKeyRange.bound(`${digest}#part:`,`${digest}#part;`,false,true));
       await committed(tx);
     }catch{/* A store that will not delete keeps the payload; it is still unreferenced. */}
   try{

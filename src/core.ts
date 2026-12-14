@@ -459,7 +459,11 @@ export function distancesAsTable(value:{rows?:NearestRow[]}|undefined):DataTable
     ...theirs.map(k=>[`nearest_${k}`,(r:NearestRow)=>(r.center?.attributes as Record<string,unknown>|undefined)?.[k]] as [string,(row:NearestRow)=>unknown]),
     // ALONG THE STREETS (0.215): the three legs whose sum is the distance, and the minutes at the stated speed.
     ...(rows.some(r=>r.legs)?(['d1','d2','d3'] as const).map(k=>[k,(r:NearestRow)=>r.legs?.[k]] as [string,(row:NearestRow)=>unknown]):[]),
-    ...(rows.some(r=>typeof r.minutes==='number')?[['minutes',(r:NearestRow)=>r.minutes] as [string,(row:NearestRow)=>unknown]]:[])];
+    ...(rows.some(r=>typeof r.minutes==='number')?[['minutes',(r:NearestRow)=>r.minutes] as [string,(row:NearestRow)=>unknown]]:[]),
+    // A STATED RANGE (0.229): the minutes at its low and its high.
+    ...(rows.some(r=>typeof r.minutesLow==='number')?[['minutes_low',(r:NearestRow)=>r.minutesLow],['minutes_high',(r:NearestRow)=>r.minutesHigh]] as [string,(row:NearestRow)=>unknown][]:[]),
+    // D2'S TIME FROM THE NETWORK (0.229), where the network carries one.
+    ...(rows.some(r=>typeof r.d2Minutes==='number')?[['d2_minutes',(r:NearestRow)=>r.d2Minutes],['d2_at_posted_speed',(r:NearestRow)=>r.d2AtPostedSpeed]] as [string,(row:NearestRow)=>unknown][]:[])];
   const out=rows.map(row=>({key:Object.fromEntries(columns.map(([name,read])=>[name,said(read(row))])) as Record<string,string>,
     value:typeof row.distance==='number'&&Number.isFinite(row.distance)?row.distance:null}));
   // NUMERIC WHERE THE ATTRIBUTE WAS A NUMBER on every row that has it: a sampled height, a population. Not guessed from text.
@@ -736,7 +740,14 @@ export function validateWorkflow(raw:unknown):Workflow {
   // 0.228 item 5, 385 steps and 384 connections ran; the practitioner lifted all three the same day.
   // Individual node/edge fields are checked below before this value leaves the boundary. THE ONLY COPY: a caller need
   // not copy first, since nothing here touches `raw` after this line.
-  const w = structuredClone(raw) as unknown as Workflow, ids = new Set<string>();
+  // A STREET NETWORK IS SHARED, NOT COPIED (0.229): it is read here and never changed in place after (a new one replaces
+  // it whole), and copying Uganda's 166 MB network was most of the 2.4 s that choosing its workflow held the page.
+  const networks=new Map<number,unknown>();
+  const bare={...raw,nodes:raw.nodes.map((n,i)=>{
+    if(!isRecord(n)||n.type!=='network_input'||!isRecord(n.params)||!isRecord(n.params.data))return n;
+    networks.set(i,n.params.data);const {data:_shared,...params}=n.params;return {...n,params};})};
+  const w = structuredClone(bare) as unknown as Workflow, ids = new Set<string>();
+  for(const [i,data] of networks)(w.nodes[i]!.params as {data:unknown}).data=data;
   copies++;(globalThis as {__fieldworkWorkflowCopies?:number}).__fieldworkWorkflowCopies=copies;
   referencedPDFs(w);
   assertProjectManifest(w);
@@ -942,6 +953,9 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(r===undefined)continue;
       if(!r||!/^urn:fieldwork:ruleset:[a-z0-9-]+$/.test(r.id||'')||!/^\d+\.\d+\.\d+$/.test(r.version||''))
         throw new Error('A rule application names a ruleset by id and version. A rule change changes results, so the version is pinned.');
+      // A DIGEST THAT IS NOT ONE is refused by name here (review of PR #50), not as a TypeError when it is compared.
+      if(r.sha256!==undefined&&!(typeof r.sha256==='string'&&/^[0-9a-f]{64}$/.test(r.sha256)))
+        throw new Error(`${r.title||r.id} ${r.version} is pinned with a digest that is not a sha256 (64 hexadecimal characters), so which rules it names cannot be told.`);
       if(!Array.isArray(r.inputs)||!r.inputs.length||!r.output)
         throw new Error(`${r.title||r.id} pins no ports, so nothing could connect to it.`);
       // Resolving it here is what makes a workflow naming a ruleset this build does not carry
@@ -1893,7 +1907,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // any value, so this does not need to know which widgets report omissions.
   const alerts:WorkflowRun['alerts']=plan.flatMap(node=>{
     const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value);
-    const gaps=declarationGaps(value),dataIssues=dataIssuesOf(value,node.id);
+    const gaps=declarationGaps(value,node.id),dataIssues=dataIssuesOf(value,node.id);
     return unconnected.length||offNetwork.length||gaps.length||dataIssues.length
       ?[{nodeId:node.id,unconnected,offNetwork,...(gaps.length?{gaps}:{}),
          ...(dataIssues.length?{dataIssues}:{})}]:[];

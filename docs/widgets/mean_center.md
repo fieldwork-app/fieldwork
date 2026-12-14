@@ -1,6 +1,6 @@
 # Mean center
 
-_Created 2026-11-22 · Updated 2026-11-30_
+_Created 2026-11-22 · Updated 2026-12-13_
 
 **A spatial operation.** It takes points and gives back one point: their average position, each point counted once or
 in proportion to a number it carries.
@@ -35,7 +35,7 @@ Out comes one point. **Measure distance** reads two of them to say how far a cen
 
 ## How it was checked
 
-The lab's [mean centre notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=06-mean-center-vs-pyproj.ipynb) recomputes the centre with pyproj.
+The lab's [mean centre notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=06-mean-center-vs-pyproj.ipynb) recomputes the centre with pyproj.
 
 ## History
 

@@ -1,4 +1,5 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
+import {dataIssueNotice as issueNotice} from './data-issue-notice.js';
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
@@ -1206,7 +1207,14 @@ function distancesColumns(up:WorkflowNode):Record<string,string[]>{
   held.nearest_id=pointLayerIds(layer('candidates'));
   for(const [k,values] of Object.entries(pointLayerColumns(layer('candidates'))))held[`nearest_${k}`]=values;
   // ALONG THE STREETS (0.215): the three legs, and the minutes where a speed is set.
-  if(layer('network')){held.d1=[];held.d2=[];held.d3=[];if((up.params as {speedMPerMin?:number}).speedMPerMin)held.minutes=[];}
+  const network=layer('network');
+  if(network){held.d1=[];held.d2=[];held.d3=[];if((up.params as {speedMPerMin?:number}).speedMPerMin)held.minutes=[];
+    // D2's time (0.229) where the street network is read from an extract for driving, which is what carries times.
+    const p=network.params as {travelMode?:string;inputMethod?:string};
+    if(network.type==='network_input'&&p.travelMode==='driving'&&p.inputMethod==='extract'){held.d2_minutes=[];held.d2_at_posted_speed=[];}}
+  // IN A STRAIGHT LINE, A STATED TIME (0.229): the minutes, and their low and high where a range is stated.
+  const stated=(up.params as {statedTime?:{low?:number;high?:number}}).statedTime;
+  if(!network&&stated){held.minutes=[];if(typeof stated.low==='number'&&typeof stated.high==='number'){held.minutes_low=[];held.minutes_high=[];}}
   return held;
 }
 /** THE ATTRIBUTES A POINT LAYER CARRIES, known before a run: a point layer's own, a retrieval's, and each attribute a
@@ -1631,27 +1639,13 @@ const badgeFor=(id:string)=>dismissedAlerts.has(alertKey(id))?undefined:nodeAler
 /** The two findings read differently, so they are said separately: one is an omission from the
  *  counts, the other an assumption inside them. Both are acted on the same way -- by looking at
  *  where the streets stop -- which is why they share one alert. */
-/** One line naming every step whose records it could not read, or nothing when all was read.
- *
- *  Names the STEPS, because the practitioner's next action is to open one. The detail lives in
- *  the Inspector, where there is room for it and where the records themselves are a click away. */
+/** One line naming every step whose records it could not read, or nothing when all was read (src/data-issue-notice.ts). */
 function dataIssueNotice(run:WorkflowRun){
   const found=run.alerts.filter(a=>a.dataIssues?.length);
-  if(!found.length)return '';
-  // TWO DIFFERENT FINDINGS, counted apart (2026-11-08): a value the column could not be read as, and a cell that is
-  // empty. "Could not be read" said of an empty cell overstated it: the three genuine gaps left after a repair were
-  // still reported as unreadable.
-  const count=(why:'missing'|'unreadable')=>found.reduce((n,a)=>n+(a.dataIssues??[]).filter(i=>i.why===why).reduce((m,i)=>m+i.count,0),0);
-  const unreadable=count('unreadable'),missing=count('missing');
-  const records=(n:number)=>`${n} record${n===1?'':'s'}`;
-  const named=found.map(a=>{
+  return issueNotice(found,found.map(a=>{
     const node=run.outputs.find(o=>o.nodeId===a.nodeId);
     return node?.label||workflow.nodes.find(n=>n.id===a.nodeId)?.params.label||a.nodeId;
-  });
-  const said=[unreadable?`${records(unreadable)} could not be read as declared`:'',
-    missing?`${records(missing)} ${missing===1?'has':'have'} no value`:''].filter(Boolean).join(', and ');
-  return `${said.charAt(0).toUpperCase()+said.slice(1)}, in a column the rules read: ${named.join(', ')}. `
-    +`The rules treated each as not recorded. Open the step to see which column, and how many.`;
+  }));
 }
 
 function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
@@ -1669,8 +1663,8 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.gaps?.length)said.push(
     `${alert.gaps.length} thing${alert.gaps.length===1?' this step has'
       :'s this step has'} not declared. Every number here is computed and usable; what is missing is `
-    +`what a reader would need in order to check where it came from. Fill the fields below, or `
-    +`publish as it is and say that the source is undeclared.`);
+    +`what a reader would need in order to check where it came from. Say it in Describe source on the step the data `
+    +`comes from, or publish as it is and say that the source is undeclared.`);
   if(alert.unconnected.length)said.push(
     `${alert.unconnected.length} site${alert.unconnected.length===1?'':'s'} got no result at all: the leg to the nearest street alone spends the whole travel budget. Every count and area from this widget is over the sites that reached something.`);
   if(alert.offNetwork.length)said.push(
@@ -1692,7 +1686,7 @@ function alertRows(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   return [
     // WHAT HAPPENED, IN THE ONTOLOGY'S WORDS (experiment 207): the label each kind of data issue carries in the receipt.
     ...(alert.dataIssues??[]).map(issue=>({name:issue.field,
-      outcome:ISSUE_LABEL[issue.why==='absent'?'FieldMissing':issue.why==='missing'?'ValueAbsent':'ValueUnreadable'],detail:issue.says})),
+      outcome:ISSUE_LABEL[issue.kind??(issue.why==='absent'?'FieldMissing':issue.why==='missing'?'ValueAbsent':'ValueUnreadable')],detail:issue.says})),
     ...(alert.gaps??[]).map(gap=>({name:gap.field,outcome:ISSUE_LABEL.DeclarationAbsent,detail:gap.says})),
     ...alert.unconnected.map(u=>({name:u.name,outcome:ISSUE_LABEL.SiteUnreachable,
       detail:`${Math.round(u.distanceM)} m to the nearest street, from a ${Math.round(u.budgetM)} m budget`})),

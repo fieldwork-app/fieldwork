@@ -27,9 +27,13 @@ export interface Sample {id:string; name:string; coordinates:Position; attribute
  *  `minutes` is filled only by `travel_time`, never by `nearest`. It is a derived measure under a
  *  stated assumption -- a straight-line distance walked at a constant speed -- and not a unit of
  *  distance, which is why it is a separate step and not a third value of `unit`. */
-export interface NearestRow {id:string; name:string; coordinates:Position|null; distance:number|null; unit:DistanceUnit; center:Sample|null; reason?:string; minutes?:number|null; attributes?:Record<string,Scalar>;
+export interface NearestRow {id:string; name:string; coordinates:Position|null; distance:number|null; unit:DistanceUnit; center:Sample|null; reason?:string; minutes?:number|null;
+  /** The minutes at the low and the high of a stated range (0.229). */ minutesLow?:number; minutesHigh?:number; attributes?:Record<string,Scalar>;
   /** Along the streets (0.215): the three route distance legs, in the row's unit (docs/glossary.md#route-distance-legs). */
-  legs?:{d1:number;d2:number;d3:number}}
+  legs?:{d1:number;d2:number;d3:number};
+  /** D2's time from the network (0.229): its segments' seconds at each road's speed, in minutes, and how much of D2, in
+   *  the row's unit, was timed at a speed posted on the road. Only where every segment of D2 has a time. */
+  d2Minutes?:number;d2AtPostedSpeed?:number}
 export interface LayerSummary {sourceNodeId:string; label:string; count:number; port?:string}
 export interface PointRow {id:string; recordId:string; sourceNodeId:string; layerLabel:string; attributeTypes:Record<string,AttributeType>; name:string; attributes:Record<string,Scalar>; coordinates:Position|null}
 /** `fill` is the class the map RESOLVED this row to, by its own fillEncoding. The renderer draws
@@ -178,8 +182,13 @@ export interface RunAlert {nodeId:string;
   dataIssues?:import('./authored-application.js').DataIssue[]}
 /** Declaration gaps a value carries, read without knowing what the value is -- the same way
  *  `unconnectedSites` reads any value, so the run does not need to know which widgets declare. */
-export function declarationGaps(value:unknown):DeclarationGap[]{
-  const carried=(value as {projection?:{gaps?:unknown}}|null|undefined)?.projection?.gaps;
+export function declarationGaps(value:unknown,nodeId?:string):DeclarationGap[]{
+  // WHAT A RULESET FOUND UNSAID OF THE TABLE'S SOURCE (2026-12-13), attributed as data issues are: only the step that
+  // found them raises them, though the value travels on.
+  const held=value as {declarationGaps?:unknown;issuedBy?:unknown;projection?:{gaps?:unknown}}|null|undefined;
+  const own=held?.declarationGaps!==undefined&&(nodeId===undefined||held.issuedBy===undefined||held.issuedBy===nodeId)
+    ?held.declarationGaps:undefined;
+  const carried=own??held?.projection?.gaps;
   return Array.isArray(carried)
     ?carried.filter((gap):gap is DeclarationGap=>
       typeof (gap as DeclarationGap)?.field==='string'&&typeof (gap as DeclarationGap)?.says==='string')

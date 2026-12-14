@@ -34,7 +34,7 @@ test('Apply ruleset, published: the Preview shows the rows with what the ruleset
   const cells=await row.locator('td').allTextContents();
   expect(cells[header.indexOf('days_to_detect')]).toBe('9');
   // A RULESET THAT GOES TO THE REASONER is not run in the dialog: the Preview says where its conclusions are.
-  await dialog.locator('#ruleset-choice').selectOption('urn:fieldwork:ruleset:extract-contract@1.0.0');
+  await dialog.locator('#ruleset-choice').selectOption('urn:fieldwork:ruleset:extract-contract@1.1.0');
   await expect(dialog.locator('[data-config-section="preview"]')).toContainText('What these rules conclude over the records is in the Result after a run.');
   await expect(dialog.locator('[data-config-section="preview"] .rule-live-table')).toHaveCount(0);
   await dialog.locator('#config-cancel').click();

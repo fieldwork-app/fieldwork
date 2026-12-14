@@ -1,6 +1,6 @@
 # Audit of Audits — Open Issues, Ledger Hygiene & Re-run Queue
 
-_Created 2026-12-11 · Updated 2026-12-11_
+_Created 2026-12-11 · Updated 2026-12-13_
 
 **Audited state:** `next-batch-0.226` @ `02e2303b` (`0.226.0` in development; Validation Lab pinned at `3ccf026e`).
 **Scope:** All **50** audit documents in [`docs/audits/`](.) plus the live tracking ledgers [`widgets/audit-queue.json`](../../widgets/audit-queue.json), [`widgets/blockers.json`](../../widgets/blockers.json), [`widgets/check-coverage.json`](../../widgets/check-coverage.json), [`widgets/parity.json`](../../widgets/parity.json), [`widgets/caps.json`](../../widgets/caps.json), and [`widgets/registry.json`](../../widgets/registry.json).
@@ -14,6 +14,7 @@ _Created 2026-12-11 · Updated 2026-12-11_
 - **The audit queue.** A widget leaves the queue only by being audited (`scripts/validate-audit-queue.mjs`), so the five retired widgets move to `audited`, each pointing at its retirement audit, rather than being deleted.
   *Corrected 2026-12-11 (Gemini's review of PR #43): the five point at one document, [audit-queue-retired-entries-2026-12-11.md](audit-queue-retired-entries-2026-12-11.md), which records where each was retired (`alert` in experiment 64, `slr_threshold_comparison` in experiment 197, among them). The validator refuses a retired widget left in `pending`; it does not refuse an entry deleted from the queue outright, since the queue may shrink.*
 - **Later the same day.** The TODO was checked item by item ([todo-sweep-2026-12-11.md](todo-sweep-2026-12-11.md)) and sixteen early release files were reworded ([widgets/release-amendments.json](../../widgets/release-amendments.json)); several re-runs listed here repeat open TODO items, which the next batch takes together.
+- **Lifted 2026-12-13.** `ruleset-pin-has-no-digest`, named standing below, is lifted in 0.229: a pin and its receipt carry the ruleset's digest and a changed ruleset at the same version is refused (experiment [255](../experiments/255-rulesets-curated-and-read-from-a-repository.md), `tests/a-ruleset-pin-carries-its-digest.test.mjs`).
 
 ---
 
@@ -77,9 +78,9 @@ Items already resolved in `0.150–0.226` (such as `apply_ruleset` bugs 1–11, 
 
 ### B. Provenance, Correctness & Security
 
-- **`apply_ruleset` direct-eval receipts omit rules (`High` — [`apply_ruleset_audit-2026-12-08.md`](apply_ruleset_audit-2026-12-08.md#L123-L143)):** `src/run-ruleset.ts:114` still passes `rules = ''` and `conclusions = []` into `authoredReceipt(...)` on the direct-evaluation path.
+- **`apply_ruleset` direct-eval receipts omit rules (`High` — [`apply_ruleset_audit-2026-12-08.md`](apply_ruleset_audit-2026-12-08.md#L123-L143)):** `src/run-ruleset.ts:114` still passes `rules = ''` and `conclusions = []` into `authoredReceipt(...)` on the direct-evaluation path. **Corrected 2026-12-13:** this was already fixed when the audit was written. 0.227 (c2571129, 2026-12-11) passes `writtenRules(authored,bound)` there, and `tests/apply-ruleset-audit.test.mjs` (lines 137–140) holds that the receipt names its rules and that its input contains them. `conclusions = []` stands: a direct evaluation has no reasoner conclusions, and what it concluded is in the receipt's facts.
 - **Ruleset pins carry no content digest (`Medium` — [`widgets/blockers.json`](../../widgets/blockers.json#L296-L320)):** `ruleset-pin-has-no-digest` remains standing; receipts cite `id`/`version` only, without verifying the ruleset text digest.
-- **`snap_to_network` provenance & incomplete retirement (`Medium` — [`widgets/audit-queue.json`](../../widgets/audit-queue.json#L58-L62), [`widget_audit.md`](widget_audit.md#L686-L692)):** `src/network-snap.ts:107` still sets `sourceKind: 'input-points'` after moving every point to a junction; retirement steps 3–4 remain unfinished despite the step-4 objection being withdrawn.
+- **`snap_to_network` provenance & incomplete retirement (`Medium` — [`widgets/audit-queue.json`](../../widgets/audit-queue.json#L58-L62), [`widget_audit.md`](widget_audit.md#L686-L692)):** `src/network-snap.ts:107` still sets `sourceKind: 'input-points'` after moving every point to a junction; retirement steps 3–4 remain unfinished despite the step-4 objection being withdrawn. **Corrected 2026-12-13:** step 3 done in 0.228 (Snap to network 0.4.0): the point stays where the site is, so `sourceKind: 'input-points'` (now line 103) says what it is; lab check 19 holds the returned position to be the site's own. Step 4, the retirement flag, is the practitioner's.
 - **Missing N3 facts on `append_rows` and `measure_distance` (`Medium` — [`compare-point-sets-retirement.md`](compare-point-sets-retirement.md#L69-L72), [`ontology-gaps-and-drift-2026-11-29.md`](ontology-gaps-and-drift-2026-11-29.md#L151)):** Neither module emits `fw:` facts, leaving `snow-geoprivacy`'s N3 graph without centre/pump distances.
 - **Sealed-file authenticity & unclassified plain exports (`Medium` — [`independent-review-2026-12-02.md`](independent-review-2026-12-02.md#L244-L246), [`export-encryption-audit.md`](export-encryption-audit.md#L21-L28)):** `.fwsealed` headers remain unsigned (`encryption-4`); post-Nov-21 plain exports (`Edit records… → Download as CSV`, `Save as StoryMapJS…`, `Save as TimelineJS…`, `.ruleset.json`, SVG/PNG figures, Gallery/Drafts) are not yet classified in the encryption inventory.
 
@@ -99,7 +100,7 @@ Items already resolved in `0.150–0.226` (such as `apply_ruleset` bugs 1–11, 
 ### D. Table UX, Inspector, Previews & Codebase Health
 
 - **Remaining wide-format leaks & table UX gaps (`High` / `Medium` — [`table-widgets-audit-2026-12-08.md`](table-widgets-audit-2026-12-08.md#L31-L158), [`melted-counts-audit.md`](melted-counts-audit.md#L52-L57)):**
-  - **`table-4` (`High`):** `relate_table` **And also bring** (`src/relate-ui.ts:270`, `src/relate-table.ts:388,595`) still excludes wide numeric columns.
+  - **`table-4` (`High`):** `relate_table` **And also bring** (`src/relate-ui.ts:270`, `src/relate-table.ts:388,595`) still excludes wide numeric columns. **Corrected 2026-12-13:** fixed in 0.228 item 6 (Relate a column 0.20.1): And also bring offers a wide table's columns, each a number in the table's unit (`tests/relate-wide.test.mjs`); after Gemini's review of PR #45, each record's own.
   - **`table-5` & remaining melted-count leaks (`Medium`):** `src/relate-ui.ts:346,396–397` (`"one value per row"` + `table.rowCount`), `src/data-table-ui.ts:364` (`${shown.length} of ${table.rowCount} rows shown.`), `src/table-viewer.ts:296–298` fallback, and provenance `fw:artifactRowCount` in `src/artifact-notes.ts:254` (no record-count companion).
   - **`table-8` / `table-13` & Sections 2–3 (`Medium`):** `two_by_two` on aggregated wide tables needs a worked case; `table_input` melt prose awaits wording; Configure progressive disclosure / `"Shape in → Shape out"` banner / cold-start pre-run fixes and "Show me how" walkthrough alignment remain unacted.
 - **Inspector & dialog preview gaps (`High` / `Medium` — [`inspector-surface-audit-2026-12-04.md`](inspector-surface-audit-2026-12-04.md#L53-L212), [`preview-audit.md`](preview-audit.md#L42-L268)):**
@@ -184,7 +185,7 @@ Items already resolved in `0.150–0.226` (such as `apply_ruleset` bugs 1–11, 
 | # | Audit document | Last covered | Classification | Re-run? | Key open / stale signal |
 | ---: | --- | --- | --- | --- | --- |
 | 1 | [`antimeridian-study-areas.md`](antimeridian-study-areas.md) | Dec 4 (`0.215`) | Living gap inventory | **Partial** | Maps don't unwrap (`unwrapped()` unused); check post-Dec-4 spatial steps |
-| 2 | [`apply_ruleset_audit-2026-12-08.md`](apply_ruleset_audit-2026-12-08.md) | Dec 8 (`0.221`) | Sec 1 closed; Sec 2–3 roadmap | **No** | Fix direct-eval receipt `rules: ''` (`src/run-ruleset.ts:114`); prioritize Sec 2–3 |
+| 2 | [`apply_ruleset_audit-2026-12-08.md`](apply_ruleset_audit-2026-12-08.md) | Dec 8 (`0.221`) | Sec 1 closed; Sec 2–3 roadmap | **No** | ~~Fix direct-eval receipt `rules: ''`~~ fixed in 0.227 (corrected 2026-12-13); prioritize Sec 2–3 |
 | 3 | [`buttons-and-ports-audit.md`](buttons-and-ports-audit.md) | Nov 27 (`0.204`) | Closed; CI-gated | **Partial** | `unstyled` buttons 23→35; new multi-input widgets untested |
 | 4 | [`chart-gallery-inventory.md`](chart-gallery-inventory.md) | Dec 9 (`0.222`) | Living inventory | **Partial** | Update Chart `0.30–0.32` & residuals; check 2 open IDSR rows |
 | 5 | [`ci-verification-audit.md`](ci-verification-audit.md) | Dec 7 (`0.220`) | Living ops audit | **Yes** | `live-check.yml` hardcoded to 6/18 examples; stale counts/timings; WebKit flakes |
@@ -246,9 +247,9 @@ Items already resolved in `0.150–0.226` (such as `apply_ruleset` bugs 1–11, 
    - Fix or retire [`scripts/audit-metre-conversions.mjs`](../../scripts/audit-metre-conversions.mjs) (`npm run audit:metres`).
    - Revisit both 44-day-old standing blockers in [`widgets/blockers.json`](../../widgets/blockers.json) (noting `slr_site_assignment` is now retired).
 2. **Concrete code defects surfaced by the audits:**
-   - Emit rules in direct-evaluation receipts (`src/run-ruleset.ts:114`).
-   - Fix `relate_table` **And also bring** for wide numeric columns (`table-4`, `src/relate-ui.ts:270`, `src/relate-table.ts:388`).
-   - Fix `snap_to_network` `sourceKind: 'input-points'` (`src/network-snap.ts:107`) or finish its retirement.
+   - ~~Emit rules in direct-evaluation receipts (`src/run-ruleset.ts:114`).~~ Done in 0.227; corrected 2026-12-13.
+   - ~~Fix `relate_table` **And also bring** for wide numeric columns (`table-4`).~~ Done in 0.228; corrected 2026-12-13.
+   - ~~Fix `snap_to_network` `sourceKind: 'input-points'`~~ true since 0.4.0 (corrected 2026-12-13); its retirement's step 4 is the practitioner's.
 3. **Highest-leverage audit re-runs next:**
    - [`validation-lab-audit.md`](validation-lab-audit.md) + [`lab-checks-hardening.md`](lab-checks-hardening.md) (address the 44 drifted parity entries + hardening backlog + checks `59–67`).
    - [`section-508-audit.md`](section-508-audit.md) + [`story-map-wcag-audit.md`](story-map-wcag-audit.md) (expand axe coverage to `0.214–0.226` widgets, confirm WebKit, schedule VoiceOver & PDF tag passes).

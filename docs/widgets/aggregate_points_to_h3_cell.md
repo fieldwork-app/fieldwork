@@ -1,6 +1,6 @@
 # Aggregate points to H3 cells
 
-_Created 2026-11-22 · Updated 2026-11-28_
+_Created 2026-11-22 · Updated 2026-12-13_
 
 **A geoprivacy teaching step.** It takes points and gives back hexagonal cells, each carrying how many of the points
 fall in it, leaving out any cell with fewer than a stated number.
@@ -34,7 +34,7 @@ Out come the cells, each with its count. Draw them on a Map.
 
 ## How it was checked
 
-The lab's [hex notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=21-hex-vs-h3py.ipynb) recounts the cells with h3-py.
+The lab's [hex notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=21-hex-vs-h3py.ipynb) recounts the cells with h3-py.
 
 ## History
 

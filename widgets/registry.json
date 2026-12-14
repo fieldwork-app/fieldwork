@@ -131,7 +131,7 @@
   {
    "id": "urn:fieldwork:widget:apply_ruleset",
    "nodeType": "apply_ruleset",
-   "currentVersion": "0.23.0",
+   "currentVersion": "0.24.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -292,6 +292,11 @@
      "version": "0.23.0",
      "path": "widgets/releases/apply_ruleset/0.23.0.json",
      "sha256": "681c767598c2dd3f7ac09499807e6b8dfdbd1f16ef1499ce67abc127eaa4be36"
+    },
+    {
+     "version": "0.24.0",
+     "path": "widgets/releases/apply_ruleset/0.24.0.json",
+     "sha256": "7f73316798d5b6db1c9e12e1720deef8777547ec1092fa739ff4e053f8e37a88"
     }
    ]
   },
@@ -2213,7 +2218,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.12.2",
+   "currentVersion": "0.13.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2284,6 +2289,11 @@
      "version": "0.12.2",
      "path": "widgets/releases/measure_distance/0.12.2.json",
      "sha256": "c6df6c373b8b6584603f57d6921949f3e3da82b2d62d76717f1e6541855c072f"
+    },
+    {
+     "version": "0.13.0",
+     "path": "widgets/releases/measure_distance/0.13.0.json",
+     "sha256": "9830475d1740892613ebb1536a32a2f4f87a1b5394afd3f3565bb657f0e334e5"
     }
    ],
    "previousNodeTypes": [
@@ -2315,7 +2325,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.18.3",
+   "currentVersion": "0.19.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2426,6 +2436,11 @@
      "version": "0.18.3",
      "path": "widgets/releases/network_input/0.18.3.json",
      "sha256": "c494c30d60e60edc6617894a139e87380b1930efe62a34ddaf3e3ff6751a81e4"
+    },
+    {
+     "version": "0.19.0",
+     "path": "widgets/releases/network_input/0.19.0.json",
+     "sha256": "071e8ea7b83e2c05b466054ff1fd146fe0d78e1f1be35bfcbccb627394c2f460"
     }
    ]
   },
@@ -2902,7 +2917,7 @@
   {
    "id": "urn:fieldwork:widget:rate",
    "nodeType": "rate",
-   "currentVersion": "0.8.1",
+   "currentVersion": "0.8.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -2978,6 +2993,11 @@
      "version": "0.8.1",
      "path": "widgets/releases/rate/0.8.1.json",
      "sha256": "3adf32cf60a3f00a079d39326d38f90ab4db4a6a8bac1c276cef5143e2cfc6b8"
+    },
+    {
+     "version": "0.8.2",
+     "path": "widgets/releases/rate/0.8.2.json",
+     "sha256": "202438647bb8786956b7a41a1bd871e3b95b07a724504450f494a6fb62e09d3e"
     }
    ]
   },
@@ -3919,7 +3939,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.29.3",
+   "currentVersion": "0.30.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4140,6 +4160,11 @@
      "version": "0.29.3",
      "path": "widgets/releases/table_input/0.29.3.json",
      "sha256": "2a08a33459f784f889ca7bad5c6dd916b16c5e4999a991598d07da494468de05"
+    },
+    {
+     "version": "0.30.0",
+     "path": "widgets/releases/table_input/0.30.0.json",
+     "sha256": "cf953fc7311bacd1ff04015bc209bfd6ab1497d740b22ac616b67a203028ccbf"
     }
    ]
   },
@@ -5145,7 +5170,7 @@
   {
    "id": "urn:fieldwork:widget:pool_estimates",
    "nodeType": "pool_estimates",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.2.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -5156,6 +5181,11 @@
      "version": "0.2.0",
      "path": "widgets/releases/pool_estimates/0.2.0.json",
      "sha256": "bc8089fedca21ebfd045f0ba70eba7a13d5a1a577856fc77c122353c96ea6e03"
+    },
+    {
+     "version": "0.2.1",
+     "path": "widgets/releases/pool_estimates/0.2.1.json",
+     "sha256": "00e3c75a47570a24837f759b21389c1396600b81b85ad9f23ef6f760ff16aede"
     }
    ]
   },

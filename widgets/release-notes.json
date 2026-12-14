@@ -66,16 +66,52 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.23.0",
-   "released": "2026-12-12",
+   "version": "0.24.0",
+   "released": "2026-12-13",
    "changes": [
     {
-     "kind": "added",
-     "description": "A description of what the rules do, written in the author's own words in the rules dialog, kept with the rules and in their JSON, and shown in the Inspector; a published ruleset's own description is shown there too."
+     "kind": "changed",
+     "description": "A table that misses a key column a published ruleset declares, states a unit it does not read, or holds a value outside a set it declares no longer stops the run. The rules run, and each failure is a finding on the step, shown with its other findings and kept in the receipt: Field missing, Unit not read, or Not among its codes. Provenance requirements are not changed."
     },
     {
      "kind": "added",
-     "description": "As SQL in the Inspector, where the records are a table: the query that gives the step's table in SQLite, each column a CASE of the rules that give it, with none where two rules that match disagree and the column's otherwise where none gives one. Where SQL cannot say what the step does (a rule reading another's conclusion, a previous row, a sort, a date, an item starting with a word, a wide table), it says so rather than approximating."
+     "description": "As SQL shows a published ruleset's contract as a query of its own, made from what the ruleset declares: a row for each key column the table lacks and each value outside a declared set, with its count. Query tables runs it as it is. The unit, stated about the table and not in its rows, is named in a comment."
+    },
+    {
+     "kind": "added",
+     "description": "A published ruleset can declare what the table's source must say -- a dataset by its DOI, a licence -- and the step checks it against what the steps upstream say of their source. Each one unstated, or stated otherwise, is flagged on the step as Not declared, and the run goes on. Published projection extract 1.1.0 declares the AR6 dataset and CC BY 4.0."
+    },
+    {
+     "kind": "added",
+     "description": "A published ruleset's citation note is shown in the Inspector and the ruleset chooser beside its references, with what the table's source must say. Published projection extract 1.1.0 names the three works to cite."
+    },
+    {
+     "kind": "added",
+     "description": "A step's ruleset pin, and its receipt's citation, carry a digest of the ruleset it was made against. A ruleset that has changed at the same version is refused at run time rather than applied."
+    },
+    {
+     "kind": "fixed",
+     "description": "A step pinned to other rules than this build's opens in Configure…, which says so, and Apply pins this build's rules with their digest, keeping the step's wiring. Before, Configure… did not open, and the steps after it could not be configured either."
+    },
+    {
+     "kind": "fixed",
+     "description": "A ruleset's digest is of the rules it is given, not of the copy this build carries with the same id and version."
+    },
+    {
+     "kind": "fixed",
+     "description": "A table's contract findings (a key column missing, a unit not read, a value outside the declared set) are in the receipt when the rules go to the reasoner, are said as what they are when the rules are evaluated directly, and the line after a run names them."
+    },
+    {
+     "kind": "fixed",
+     "description": "A second Apply ruleset after another raises only its own findings, not the first one's again."
+    },
+    {
+     "kind": "fixed",
+     "description": "The contract query in As SQL names its columns for any contract, keeps a stated unit with a line break inside its comment, and finds a key column among the table's keys, as the step does."
+    },
+    {
+     "kind": "fixed",
+     "description": "A workflow pinning a digest that is not a sha256 is refused by name when it is opened."
     }
    ],
    "breaking": false,
@@ -512,16 +548,36 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.12.2",
-   "released": "2026-12-11",
+   "version": "0.13.0",
+   "released": "2026-12-13",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The nearest candidate is found in the kernel, the geodesic solved only where a lower bound cannot rule a candidate out: 5,000 points against 2,000 candidates in 660 ms, from 8,542. The same candidate and distance, ties to the first."
+     "kind": "added",
+     "description": "Along a street network built for driving from an extract, d2_minutes is the time along the streets: each segment's seconds at its road class's speed, or at the speed posted on it, summed over the same segments as d2. d2_at_posted_speed is the part of d2 timed at a posted speed. The Inspector names the speeds."
+    },
+    {
+     "kind": "added",
+     "description": "In a straight line, Time for each line takes a stated speed in km an hour or a stated time in minutes: a central figure, an optional low and high, and where the figure comes from. The run gives minutes, with minutes_low and minutes_high for a range, and its method names the figures and the source. A stated time with no central figure asks for one."
     },
     {
      "kind": "fixed",
-     "description": "A candidate whose position is not a number is never the nearest; it had been, at NaN km, when it came first."
+     "description": "D2's time now includes 2 s at each traffic signal entered, as the Inspector says. Before, no signal added any time."
+    },
+    {
+     "kind": "added",
+     "description": "Along a driving network, Configure… offers Speeds for D2's time: the street engine's speeds first, or a speed set for each road class. A road with a speed posted on it keeps that speed either way. The Result and the method name the speeds used, each one set marked, and say that private roads, rest areas and service areas are driven."
+    },
+    {
+     "kind": "fixed",
+     "description": "A point and its candidate joining the streets at one junction get no time for D2 on a network with no driving times, a walking one among them."
+    },
+    {
+     "kind": "fixed",
+     "description": "A stated time out of order (low above the central, high below it), at 0 or infinite, and a speed set that is not a speed above 0, are said before the step runs, rather than giving minutes out of order or the engine's speed under the set one's name."
+    },
+    {
+     "kind": "fixed",
+     "description": "A speed set for a road class is shown in Configure… only when it is a number."
     }
    ],
    "breaking": false,
@@ -541,20 +597,28 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.18.3",
-   "released": "2026-12-11",
+   "version": "0.19.0",
+   "released": "2026-12-13",
    "changes": [
     {
+     "kind": "added",
+     "description": "A network read from an extract for driving keeps each segment's driving seconds, at its road class's speed or the speed posted on it, the metres of it timed at a posted speed, and its road class. A network saved before has none of them; read it again from its extract."
+    },
+    {
+     "kind": "fixed",
+     "description": "A traffic signal now delays a driver by 2 s on each segment entering it, in the direction traffic_signals:direction says. The street engine read a signal's position and dropped its tags, so no signal delayed anybody. The 2 s are not scaled as a segment's length is."
+    },
+    {
      "kind": "changed",
-     "description": "An area’s overlapping parts are unioned in the kernel (i_overlay 9.3.0), where polyclip-ts did it, before the streets inside it are kept."
+     "description": "Read for driving from an extract, a junction is kept wherever a road's class, its speed or whether a speed is posted changes, so each road between junctions has one speed and a class's speed can be set in Measure distance. Over central London this keeps 2.0% more junctions, over Rwanda 0.4%; building takes as long. Configure… says a driving network keeps private roads, rest areas and service areas."
     },
     {
      "kind": "fixed",
-     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
+     "description": "Traffic signals in an extract reach the street engine: reading the extract in pieces kept each node and dropped its tags, so a signal delayed nobody in any file read."
     },
     {
      "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "description": "Where junctions within 5 m of each other are merged, a segment's metres at a posted speed are rescaled with its length."
     }
    ],
    "breaking": false,
@@ -667,12 +731,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.8.1",
-   "released": "2026-12-09",
+   "version": "0.8.2",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The Inspector's sentence said a wide file was 'a table with one row per measure'. It now says the table has both numbers on each row, as the file does (the table widgets audit, 2026-12-08)."
+     "description": "The receipt states the denominator below which a proportion's interval is exact (fw:exactIntervalBelow), as the method sentence says it."
     }
    ],
    "breaking": false,
@@ -914,12 +978,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.29.3",
-   "released": "2026-12-12",
+   "version": "0.30.0",
+   "released": "2026-12-13",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "a wide table with many key columns names as many as fit in the step's description and says how many more, with every one on hover. It listed them all, so thirty key columns made the step run down the canvas."
+     "kind": "added",
+     "description": "Describe source… on the step: who published the table, its DOI or address, its licence and where the licence is stated, said by the practitioner and shown under Result as Where it came from. A map's credits, a write-up's references, the study design checklist and a ruleset's check of the source read it. A table typed by hand is pointed here, not to Describe columns, which has no such field."
     }
    ],
    "breaking": false,
@@ -1221,16 +1285,12 @@
    "migrationFrom": []
   },
   "pool_estimates": {
-   "version": "0.2.0",
-   "released": "2026-12-09",
+   "version": "0.2.1",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "added",
-     "description": "The binomial-normal model (experiment 245): each study's events binomial on its own logit, the logits normal about the pooled one, by maximum likelihood with adaptive Gauss-Hermite quadrature; no correction at zero; the standard error from the full Hessian in the pooled logit and tau²; the interval and prediction interval on the normal or on t with k - 1; I² from the typical within-study variance; heterogeneity by the likelihood ratio test. Checked against metafor 4.8.0's rma.glmm and scipy (lab check 65)."
-    },
-    {
-     "kind": "added",
-     "description": "A study left out of a pool, and a study named twice in one, are findings on the result's Data quality."
+     "kind": "fixed",
+     "description": "The receipt states how many studies had 0.5 added to events and non-events (fw:continuityCorrectedStudyCount), as the method sentence says it."
     }
    ],
    "breaking": false,

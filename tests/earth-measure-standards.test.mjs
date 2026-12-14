@@ -27,13 +27,44 @@ test('earth-2: how far a study area reaches past a raster is measured on WGS84',
 import {networkFromBuffers} from '../build/street-engine.js';
 test('earth-7: a street\'s length from the engine is on WGS84, its bends kept; a loop keeps the engine\'s length',()=>{
   const nodes=new Float64Array([1,10,60, 2,11,60, 3,-0.137,51.513, 4,-0.133,51.514, 5,120.97,14.58, 6,120.99,14.6]);
-  const edges=new Float64Array([0,1,55596.934071140866, 2,3,298.2992968720198*1.2, 4,5,3094.773672644376, 4,4,25]);
+  const edges=new Float64Array([0,1,55596.934071140866,0,0,-1,0, 2,3,298.2992968720198*1.2,0,0,-1,0, 4,5,3094.773672644376,0,0,-1,0, 4,4,25,0,0,-1,0]);
   const n=networkFromBuffers(nodes,edges,{mode:'walk',boundary:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]}},1,6);
   const close=(a,b,what)=>assert.ok(Math.abs(a-b)<1e-6,`${what}: ${a} against ${b}`);
   close(n.edges[0].lengthM,55799.47039326038,'60°N, a straight street');
   close(n.edges[1].lengthM,299.1396714090349*1.2,'Soho, a street 1.2 times its ends\' distance');
   close(n.edges[2].lengthM,3088.8770693138513,'Manila');
   assert.equal(n.edges[3].lengthM,25,'a loop');
+  assert.ok(n.edges.every(e=>e.driveS===undefined&&e.postedM===undefined&&e.roadClass===undefined),'walking keeps no driving time');
+});
+
+/** TRAVEL TIME ON THE ROAD LEGS (0.229, TODO item 1). A network built for driving keeps the engine's driving seconds,
+ *  the metres timed at a posted speed and the road class, the seconds and metres scaled to WGS84 as the length is, so a
+ *  route's time and its kilometres come from the same segments. */
+test('a driving network keeps each segment\'s seconds, its posted metres and its road class, on WGS84 as its length',()=>{
+  const nodes=new Float64Array([1,10,60, 2,11,60, 3,120.97,14.58, 4,120.99,14.6]);
+  const sphere=55596.934071140866,seconds=sphere/(90/3.6);
+  const edges=new Float64Array([0,1,sphere,seconds,sphere/2,2,0, 2,3,3094.773672644376,Infinity,0,-1,0]);
+  const n=networkFromBuffers(nodes,edges,{mode:'driving',boundary:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]}},1,4);
+  const scale=55799.47039326038/sphere;
+  assert.ok(Math.abs(n.edges[0].driveS-seconds*scale)<1e-6,`seconds ${n.edges[0].driveS}`);
+  assert.ok(Math.abs(n.edges[0].postedM-n.edges[0].lengthM/2)<1e-6,'half of it at a posted speed');
+  assert.equal(n.edges[0].roadClass,'trunk');
+  assert.equal(n.edges[1].driveS,undefined,'a road with no driving speed has no time, not an infinite one');
+  assert.equal(n.edges[1].roadClass,undefined);
+});
+
+/** A SIGNAL'S WAIT IS NOT A DISTANCE (0.229, found by the lab's check 69 against OSMnx, 2026-12-13). A segment's
+ *  seconds were scaled from the engine's sphere to WGS84 whole, so the 2 s at a traffic signal became 2.002 s on one
+ *  segment and 1.989 s on another. Only the driving part scales with the length; the wait is the engine's own, as
+ *  Graphways scales a segment it shortens (simplify.rs). */
+test('a traffic signal\'s 2 s stays 2 s when a segment\'s seconds are scaled to WGS84',()=>{
+  const nodes=new Float64Array([1,10,60, 2,11,60]);
+  const sphere=55596.934071140866,free=sphere/(30/3.6);
+  const edges=new Float64Array([0,1,sphere,free+2,0,11,2, 1,0,sphere,free,0,11,0]);
+  const n=networkFromBuffers(nodes,edges,{mode:'driving',boundary:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]}},1,2);
+  const scale=55799.47039326038/sphere;
+  assert.ok(Math.abs(n.edges[0].driveS-(free*scale+2))<1e-6,`with the signal ${n.edges[0].driveS}`);
+  assert.ok(Math.abs(n.edges[0].driveS-n.edges[1].driveS-2)<1e-9,'the wait is 2 s, not 2 s scaled');
 });
 
 /** earth-7, the download: an Overpass answer's segments were haversines on a 6,371,008.8 m sphere. Each segment is one

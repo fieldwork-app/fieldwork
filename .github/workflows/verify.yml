@@ -94,7 +94,7 @@ jobs:
       # someone happens to have the repository beside this one -- a notebook renamed there breaks
       # the links in a practitioner's browser and nowhere else.
       #
-      # Public, so no token: the repository is digital-twin-ph/validation-lab, visibility public.
+      # Public, so no token: the repository is fieldwork-app/validation-lab, visibility public.
       #
       # At the commit widgets/parity.json pins, not at whatever its default branch holds today.
       # Those are not the same thing, and on 2026-10-14 they differed: a check and its notebook
@@ -109,7 +109,7 @@ jobs:
         run: echo "commit=$(jq -r .lab.commit widgets/parity.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
         with:
-          repository: digital-twin-ph/validation-lab
+          repository: fieldwork-app/validation-lab
           ref: ${{ steps.lab.outputs.commit }}
           # A commit reachable from any branch, which a shallow default-branch clone would miss.
           fetch-depth: 0

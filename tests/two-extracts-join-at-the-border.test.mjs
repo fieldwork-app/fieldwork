@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {joinAndCollapse} from '../build/street-engine.js';
 
-// The fixtures as the engine hands an extract back: [OSM id, lon, lat] per node, [from, to, length] per edge.
+// The fixtures as the engine hands an extract back: [OSM id, lon, lat] per node, [from, to, length, driving seconds,
+// posted metres, road class, seconds waiting at signals] per edge (seven since 0.229).
 const flat=n=>{const at=new Map(n.nodes.map((x,i)=>[x.id,i]));
   return {nodes:Float64Array.from(n.nodes.flatMap(x=>[Number(x.id.slice(4)),...x.coordinates])),
-    edges:Float64Array.from(n.edges.flatMap(e=>[at.get(e.from),at.get(e.to),e.lengthM]))};};
+    edges:Float64Array.from(n.edges.flatMap(e=>[at.get(e.from),at.get(e.to),e.lengthM,e.driveS??0,e.postedM??0,e.roadClass??-1,e.waitS??0]))};};
 const back=g=>{const nodes=[];for(let i=0;i<g.nodes.length;i+=3)nodes.push({id:'osm-'+g.nodes[i],coordinates:[g.nodes[i+1],g.nodes[i+2]]});
-  const edges=[];for(let i=0;i<g.edges.length;i+=3)edges.push({from:nodes[g.edges[i]].id,to:nodes[g.edges[i+1]].id,lengthM:g.edges[i+2]});return {nodes,edges};};
+  const edges=[];for(let i=0;i<g.edges.length;i+=7)edges.push({from:nodes[g.edges[i]].id,to:nodes[g.edges[i+1]].id,lengthM:g.edges[i+2],
+    driveS:g.edges[i+3],postedM:g.edges[i+4],roadClass:g.edges[i+5],waitS:g.edges[i+6]});return {nodes,edges};};
 const collapseChains=n=>back(joinAndCollapse([flat(n)]));
 
 /* TWO EXTRACTS JOIN WHERE THEIR ROADS DO (0.215). A country's extract holds its roads and some of its neighbour's; a
@@ -47,4 +49,28 @@ test('a ring of chain nodes keeps one junction', ()=>{
   const c=collapseChains(n);
   assert.equal(c.nodes.length,1);
   assert.equal(c.edges.reduce((t,e)=>t+e.lengthM,0),6);
+});
+
+/* TRAVEL TIME THROUGH THE JOIN (0.229, TODO item 1). A chain's driving seconds, posted metres and waits at signals are
+ * summed as its length is, and it keeps its first edge's road class, as the engine's own collapse does. */
+test('a collapsed chain adds up its seconds and posted metres and keeps its first road\'s class', ()=>{
+  const e=(a,b,m,s,p,c,w=0)=>({from:'osm-'+a,to:'osm-'+b,lengthM:m,driveS:s,postedM:p,roadClass:c,waitS:w});
+  const n={nodes:[1,2,3].map(i=>node(i,i)),edges:[e(1,2,100,6,100,2,2),e(2,1,100,4,100,2),e(2,3,300,26,0,4,2),e(3,2,300,24,0,4)],source:'x'};
+  const c=collapseChains(n);
+  const one=c.edges.find(x=>x.from==='osm-1'&&x.to==='osm-3');
+  assert.deepEqual([one.lengthM,one.driveS,one.postedM,one.roadClass,one.waitS],[400,32,100,2,4]);
+  const back=c.edges.find(x=>x.from==='osm-3'&&x.to==='osm-1');
+  assert.deepEqual([back.lengthM,back.driveS,back.postedM,back.roadClass,back.waitS],[400,28,100,4,0]);
+});
+
+/* ONE SPEED RULE A SEGMENT THROUGH THE JOIN (0.229). Joined for driving, a chain node where the class, the speed or
+ * whether it is posted changes stays a junction, as the engine keeps it; joined for walking, it collapses as before. */
+test('joined for driving, a chain splits where the road class or the posted speed changes; for walking it does not',()=>{
+  const e=(a,b,m,s,p,c)=>({from:'osm-'+a,to:'osm-'+b,lengthM:m,driveS:s,postedM:p,roadClass:c});
+  const both=(a,b,m,s,p,c)=>[e(a,b,m,s,p,c),e(b,a,m,s,p,c)];
+  const n={nodes:[1,2,3,4,5].map(i=>node(i,i)),edges:[...both(1,2,100,12,0,11),...both(2,3,100,100/(65/3.6),0,4),
+    ...both(3,4,100,18,100,4),...both(4,5,100,18,100,4)],source:'x'};
+  const ids=g=>g.nodes.map(x=>x.id).sort();
+  assert.deepEqual(ids(back(joinAndCollapse([flat(n)],{driving:true}))),['osm-1','osm-2','osm-3','osm-5']);
+  assert.deepEqual(ids(collapseChains(n)),['osm-1','osm-5']);
 });

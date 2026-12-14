@@ -1,8 +1,91 @@
+diff --git a/src/graph.rs b/src/graph.rs
+index c983663..ade71a0 100644
+--- a/src/graph.rs
++++ b/src/graph.rs
+@@ -138,6 +138,9 @@ pub struct Edge {
+     /// counted at the edge's end: a trip over only part of the edge pays it
+     /// only if it reaches the end.
+     pub signal_delay_s: f64,
++    /// The part of `length`, in metres, timed at a speed posted on the road
++    /// (`maxspeed`) rather than at its road class's speed.
++    pub posted_m: f64,
+     /// Intermediate shape as `(lat, lon)` points. Empty means a straight
+     /// segment between the endpoints, which is what unsimplified edges use.
+     /// Read it through [`Edge::oriented_geometry`], which handles both cases
+@@ -175,6 +178,7 @@ impl Edge {
+     /// Set the length and recompute all three travel times from the edge's
+     /// driving speed and `profile`'s walking and cycling paces.
+     pub(crate) fn set_length(&mut self, length: f64, profile: &Profile) {
++        self.posted_m = if self.length > 0.0 { self.posted_m * length / self.length } else { 0.0 };
+         self.length = length;
+         self.walk_travel_time = calculate_travel_time(length, profile.walk_speed_kph);
+         self.bike_travel_time = calculate_travel_time(length, profile.bike_speed_kph);
+@@ -401,13 +405,15 @@ fn assess_path_directionality(tags: &[OsmTag]) -> Direction {
+     }
+ }
+ 
+-fn way_speed_kph(tags: &[OsmTag], profile: &Profile) -> f64 {
++/// The way's driving speed, and whether it is the speed posted on the road.
++fn way_speed(tags: &[OsmTag], profile: &Profile) -> (f64, bool) {
+     profile
+         .use_maxspeed
+         .then(|| find_tag(tags, "maxspeed").and_then(|tag| clean_maxspeed(&tag.value)))
+         .flatten()
++        .map(|kph| (kph, true))
+         .unwrap_or_else(|| {
+-            profile.drive_speed_kph(find_tag(tags, "highway").map(|t| t.value.as_str()))
++            (profile.drive_speed_kph(find_tag(tags, "highway").map(|t| t.value.as_str())), false)
+         })
+ }
+ 
+@@ -492,7 +498,7 @@ fn build_graph(
+ 
+     for way in ways {
+         let traversals = assess_path_directionality(&way.tags).traversals(bidirectional);
+-        let speed_kph = way_speed_kph(&way.tags, profile);
++        let (speed_kph, posted) = way_speed(&way.tags, profile);
+         let tags = useful_tags(way.tags);
+ 
+         for pair in way.nodes.windows(2) {
+@@ -508,6 +514,7 @@ fn build_graph(
+                 let (from, to) = if reversed { (b, a) } else { (a, b) };
+                 let mut edge =
+                     Edge::with_profile(way.id, Arc::clone(&tags), length, speed_kph, profile);
++                if posted { edge.posted_m = length; }
+                 let entered = if reversed { &pair[0] } else { &pair[1] };
+                 let delayed = match signals.get(&entered.node_id) {
+                     Some(SignalDirection::Both) => true,
+@@ -1587,6 +1594,25 @@ mod tests {
+         assert_eq!(graph.edge_weights().next().unwrap().speed_kph, 30.0);
+     }
+ 
++    #[test]
++    fn posted_metres_follow_maxspeed_through_simplification() {
++        use std::collections::HashSet;
++        let nodes = vec![make_node(1, 0.0, 0.0), make_node(2, 0.001, 0.0), make_node(3, 0.003, 0.0)];
++        let posted = make_way_raw(vec![1, 2], vec![("highway", "residential"), ("maxspeed", "20")]);
++        let unposted = make_way_raw(vec![2, 3], vec![("highway", "residential")]);
++        let graph = create_graph(nodes, vec![posted, unposted], true, false);
++        for edge in graph.edge_weights() {
++            let expected = if edge.speed_kph == 20.0 { edge.length } else { 0.0 };
++            assert!((edge.posted_m - expected).abs() < 1e-9, "a segment is posted or not");
++        }
++        let joined = crate::simplify::simplify_graph(graph, &Profile::default(), &HashSet::new());
++        assert!(joined.edge_count() > 0);
++        for edge in joined.edge_weights() {
++            assert!(edge.posted_m > 0.0 && edge.posted_m < edge.length, "only the posted road's metres");
++            assert!((edge.posted_m / edge.length - 1.0 / 3.0).abs() < 1e-3, "one metre in three is posted");
++        }
++    }
++
+     #[test]
+     fn test_graph_parses_mph_maxspeed_tag() {
+         let nodes = [make_node(1, 0.0, 0.0), make_node(2, 0.001, 0.0)];
 diff --git a/src/pbf.rs b/src/pbf.rs
-index 32af0af..2e1fdcd 100644
+index 32af0af..2e5f816 100644
 --- a/src/pbf.rs
 +++ b/src/pbf.rs
-@@ -112,9 +112,118 @@ fn pbf_error(error: impl ToString) -> OsmGraphError {
+@@ -112,9 +112,135 @@ fn pbf_error(error: impl ToString) -> OsmGraphError {
      OsmGraphError::PbfError(error.to_string())
  }
  
@@ -33,19 +116,26 @@ index 32af0af..2e1fdcd 100644
 +    needed.sort_unstable();
 +    needed.dedup();
 +
-+    // Pass two: the coordinates of exactly those ids.
++    // Pass two: the coordinates of exactly those ids, and the tags of those that are traffic signals.
++    // A SIGNAL'S TAGS ARE KEPT (Fieldwork 0.229): pass two kept only positions, so a node tagged
++    // highway=traffic_signals reached the graph with no tags and delayed nobody. Only a signal's are
++    // kept, so the memory this pass saves is still saved.
 +    let mut coords: Vec<(i64, f64, f64)> = Vec::with_capacity(needed.len());
++    let mut signal_tags: HashMap<i64, Vec<OsmTag>> = HashMap::new();
 +    for blob in BlobReader::new(std::io::Cursor::new(bytes)) {
 +        let blob = blob.map_err(pbf_error)?;
 +        if let BlobDecode::OsmData(block) = blob.decode().map_err(pbf_error)? {
 +            for element in block.elements() {
-+                let (id, lat, lon) = match &element {
-+                    Element::Node(node) => (node.id(), node.lat(), node.lon()),
-+                    Element::DenseNode(node) => (node.id(), node.lat(), node.lon()),
++                let (id, lat, lon, signal) = match &element {
++                    Element::Node(node) => (node.id(), node.lat(), node.lon(), signal_of(node.tags())),
++                    Element::DenseNode(node) => (node.id(), node.lat(), node.lon(), signal_of(node.tags())),
 +                    _ => continue,
 +                };
 +                if !inside(lon, lat) { continue; }
-+                if needed.binary_search(&id).is_ok() { coords.push((id, lat, lon)); }
++                if needed.binary_search(&id).is_ok() {
++                    coords.push((id, lat, lon));
++                    if let Some(tags) = signal { signal_tags.insert(id, tags); }
++                }
 +            }
 +        }
 +    }
@@ -66,7 +156,7 @@ index 32af0af..2e1fdcd 100644
 +        .filter_map(|&id| {
 +            let index = coords.binary_search_by_key(&id, |&(id, ..)| id).ok()?;
 +            let (_, lat, lon) = coords[index];
-+            Some(OsmNode { id, lat, lon, tags: Vec::new() })
++            Some(OsmNode { id, lat, lon, tags: signal_tags.remove(&id).unwrap_or_default() })
 +        })
 +        .collect();
 +    let ways = roads
@@ -78,6 +168,16 @@ index 32af0af..2e1fdcd 100644
 +        })
 +        .collect();
 +    Ok((OsmData { nodes, ways, relations: Vec::new() }, Vec::new()))
++}
++
++/// A node's tags where it is a traffic signal (`highway=traffic_signals`, and its direction), or nothing.
++fn signal_of<'a>(tags: impl Iterator<Item = (&'a str, &'a str)>) -> Option<Vec<OsmTag>> {
++    let kept: Vec<(&str, &str)> = tags
++        .filter(|&(k, _)| k == "highway" || k == "traffic_signals:direction")
++        .collect();
++    kept.iter().any(|&(k, v)| k == "highway" && v == "traffic_signals").then(|| {
++        kept.iter().map(|&(k, v)| OsmTag { key: k.to_owned(), value: v.to_owned() }).collect()
++    })
 +}
 +
 +/// The ways of one block that pass the filter, and nothing else.
@@ -123,7 +223,7 @@ index 32af0af..2e1fdcd 100644
          .enumerate()
          .par_bridge()
          .map(|(position, blob)| {
-@@ -152,6 +261,103 @@ fn scan_pbf(path: &Path, network_types: &[NetworkType]) -> Result<PbfScan, OsmGr
+@@ -152,6 +278,103 @@ fn scan_pbf(path: &Path, network_types: &[NetworkType]) -> Result<PbfScan, OsmGr
      Ok(scan)
  }
  
@@ -227,7 +327,7 @@ index 32af0af..2e1fdcd 100644
  fn scan_block(block: &PrimitiveBlock, network_types: &[NetworkType]) -> PbfScan {
      let mut chunk = PbfScan {
          roads: network_types.iter().map(|_| Vec::new()).collect(),
-@@ -167,11 +373,13 @@ fn scan_block(block: &PrimitiveBlock, network_types: &[NetworkType]) -> PbfScan
+@@ -167,11 +390,13 @@ fn scan_block(block: &PrimitiveBlock, network_types: &[NetworkType]) -> PbfScan
      for element in block.elements() {
          let (id, lat, lon) = match &element {
              Element::Node(node) => {
@@ -241,3 +341,184 @@ index 32af0af..2e1fdcd 100644
                  tags.clear();
                  tags.extend(node.tags());
                  (node.id(), node.lat(), node.lon())
+diff --git a/src/persist.rs b/src/persist.rs
+index 73885b0..0bc25ab 100644
+--- a/src/persist.rs
++++ b/src/persist.rs
+@@ -219,6 +219,8 @@ impl SpatialGraph {
+                     bike_travel_time: e.times[1],
+                     drive_travel_time: e.times[2],
+                     signal_delay_s: e.signal_delay_s,
++                    // Not saved: a graph read back does not say where a posted speed was used.
++                    posted_m: 0.0,
+                     geometry: e.geometry,
+                 },
+             );
+diff --git a/src/profile.rs b/src/profile.rs
+index 66cd920..b825540 100644
+--- a/src/profile.rs
++++ b/src/profile.rs
+@@ -31,6 +31,11 @@ pub struct Profile {
+     pub traffic_signal_s: f64,
+     /// Time lost turning at junctions when driving.
+     pub turn_costs: TurnCosts,
++    /// Keep a node as a junction where the roads through it differ in class,
++    /// speed or whether a speed is posted, so each simplified edge carries one
++    /// speed rule and a class's speed can be changed on it afterwards, as
++    /// OSMnx's `simplify_graph(edge_attrs_differ=...)` keeps such nodes.
++    pub split_where_speed_changes: bool,
+ }
+ 
+ /// Time lost turning at a junction when driving, modelled on OSRM's car
+@@ -183,6 +188,7 @@ impl Default for Profile {
+             merge_distance_m: 5.0,
+             traffic_signal_s: 2.0,
+             turn_costs: TurnCosts::default(),
++            split_where_speed_changes: false,
+         }
+     }
+ }
+diff --git a/src/routing.rs b/src/routing.rs
+index 30cad43..11375f3 100644
+--- a/src/routing.rs
++++ b/src/routing.rs
+@@ -337,6 +337,7 @@ mod tests {
+             bike_travel_time: length / (15.0 / 3.6),
+             drive_travel_time,
+             signal_delay_s: 0.0,
++            posted_m: 0.0,
+             geometry: Vec::new(),
+         }
+     }
+@@ -356,6 +357,7 @@ mod tests {
+             bike_travel_time: walk_travel_time,
+             drive_travel_time,
+             signal_delay_s: 0.0,
++            posted_m: 0.0,
+             geometry: Vec::new(),
+         }
+     }
+diff --git a/src/simplify.rs b/src/simplify.rs
+index 3f13e31..310a281 100644
+--- a/src/simplify.rs
++++ b/src/simplify.rs
+@@ -24,7 +24,11 @@ pub fn simplify_graph(graph: RoadGraph, profile: &Profile, protected: &HashSet<i
+ 
+     let mut is_endpoint: Vec<bool> = graph
+         .node_indices()
+-        .map(|node| protected.contains(&graph[node].id) || is_endpoint(&graph, node))
++        .map(|node| {
++            protected.contains(&graph[node].id)
++                || is_endpoint(&graph, node)
++                || (profile.split_where_speed_changes && speed_rule_changes(&graph, node))
++        })
+         .collect();
+     keep_roads_distinct(&graph, &mut is_endpoint);
+     let endpoints = || graph.node_indices().filter(|n| is_endpoint[n.index()]);
+@@ -178,6 +182,7 @@ fn collapse_path_edges(graph: &RoadGraph, edges: &[EdgeIndex]) -> Edge {
+         way.bike_travel_time += part.bike_travel_time;
+         way.drive_travel_time += part.drive_travel_time;
+         way.signal_delay_s += part.signal_delay_s;
++        way.posted_m += part.posted_m;
+         weighted_speed_sum += part.speed_kph * part.length;
+ 
+         // Consecutive edges share their joint point; keep it only once.
+@@ -225,6 +230,29 @@ fn is_endpoint(graph: &RoadGraph, node: NodeIndex) -> bool {
+     !(has_out && has_in) || distinct != 2
+ }
+ 
++/// Whether the roads through `node` differ in class (`highway`), in driving
++/// speed, or in whether that speed is posted: such a node ends a chain when
++/// `Profile::split_where_speed_changes` is set.
++fn speed_rule_changes(graph: &RoadGraph, node: NodeIndex) -> bool {
++    let rule = |edge: &Edge| {
++        let class = edge.tags.iter().find(|tag| tag.key == "highway").map(|tag| tag.value.clone());
++        (class, edge.speed_kph.to_bits(), edge.posted_m > 0.0)
++    };
++    let mut first = None;
++    for edge in graph
++        .edges_directed(node, Outgoing)
++        .chain(graph.edges_directed(node, Incoming))
++    {
++        let this = rule(edge.weight());
++        match &first {
++            None => first = Some(this),
++            Some(seen) if *seen != this => return true,
++            _ => {}
++        }
++    }
++    false
++}
++
+ /// Merge nodes within `merge_distance_m` of a cluster seed into one node.
+ ///
+ /// Returns the consolidated graph and, for every old node index, the index of
+@@ -303,6 +331,8 @@ fn refit_length(edge: &mut Edge, span: f64, profile: &Profile) {
+         // Signal waits do not grow with the road.
+         let delay = edge.signal_delay_s;
+         edge.drive_travel_time = (edge.drive_travel_time - delay) * scale + delay;
++        // The posted metres are a part of the length, and grow with it (review of Fieldwork PR #50).
++        edge.posted_m *= scale;
+         edge.length = length;
+     } else {
+         edge.set_length(length, profile);
+@@ -374,6 +404,15 @@ mod tests {
+     use super::*;
+     use crate::graph::{OsmNode, OsmTag};
+ 
++    #[test]
++    fn refitting_a_length_keeps_the_posted_metres_inside_it() {
++        let mut edge = Edge::from_length(1, std::sync::Arc::from(Vec::new()), 100.0, 40.0);
++        edge.posted_m = 100.0;
++        refit_length(&mut edge, 120.0, &Profile::default());
++        assert!((edge.length - 120.0).abs() < 1e-9);
++        assert!((edge.posted_m - 120.0).abs() < 1e-9, "posted {} of {}", edge.posted_m, edge.length);
++    }
++
+     fn make_node(id: i64, lat: f64, lon: f64) -> OsmNode {
+         OsmNode {
+             id,
+@@ -476,6 +515,31 @@ mod tests {
+         assert_eq!(collapsed.drive_travel_time, 30.0);
+     }
+ 
++    #[test]
++    fn a_chain_splits_where_the_speed_rule_changes_only_when_asked() {
++        let build = |split: bool| {
++            let mut graph = DiGraph::new();
++            let a = graph.add_node(make_node(1, 0.0, 0.0));
++            let b = graph.add_node(make_node(2, 0.001, 0.0));
++            let c = graph.add_node(make_node(3, 0.002, 0.0));
++            let d = graph.add_node(make_node(4, 0.003, 0.0));
++            let road = |id, class: &str, kph| Edge {
++                tags: vec![make_tag("highway", class)].into(),
++                speed_kph: kph,
++                ..make_way_with_length(id, 10.0, 100.0)
++            };
++            graph.add_edge(a, b, road(1, "residential", 30.0));
++            graph.add_edge(b, c, road(2, "primary", 65.0));
++            graph.add_edge(c, d, road(3, "primary", 65.0));
++            let profile = Profile { split_where_speed_changes: split, ..Profile::default() };
++            simplify_graph(graph, &profile, &HashSet::new())
++        };
++        assert_eq!(build(false).node_count(), 2, "one chain, as before");
++        let split = build(true);
++        assert_eq!(split.node_count(), 3, "node 2 stays where residential meets primary; node 3 joins two primaries");
++        assert_eq!(split.edge_count(), 2);
++    }
++
+     #[test]
+     fn linear_chain_collapses_to_single_summed_edge() {
+         let mut graph = DiGraph::new();
+diff --git a/src/transit.rs b/src/transit.rs
+index cbb15da..2b9fd61 100644
+--- a/src/transit.rs
++++ b/src/transit.rs
+@@ -586,6 +586,7 @@ fn transit_edge(tags: Arc<[OsmTag]>, length: f64, seconds: f64) -> Edge {
+         bike_travel_time: f64::INFINITY,
+         drive_travel_time: f64::INFINITY,
+         signal_delay_s: 0.0,
++        posted_m: 0.0,
+         geometry: Vec::new(),
+     }
+ }

@@ -1,6 +1,6 @@
 # Measure distance
 
-_Created 2026-11-09 · Updated 2026-12-11_
+_Created 2026-11-09 · Updated 2026-12-14_
 
 **For each point, the nearest of a set of candidates, and how far it is**: in a straight line, or along the streets of
 a connected street network. Each facility's nearest tide gauge; each sampled location's nearest clinic; the route from a
@@ -42,7 +42,10 @@ columns, one row for each point:
 | `nearest_<attribute>` | Each of that candidate's own attributes: `nearest_name`, `nearest_site_id` |
 | `distance` | The distance, in the unit chosen |
 | `d1`, `d2`, `d3` | With a street network: the three legs, in the unit chosen |
-| `minutes` | With a street network and a speed: the distance at that speed |
+| `minutes` | With a street network and a speed: the distance at that speed. In a straight line with a stated time: that time, or the distance at the stated speed |
+| `minutes_low`, `minutes_high` | With a stated time that has a low and a high: the minutes at each |
+| `d2_minutes` | With a street network read from an extract for driving: the time along the streets, at each road's speed |
+| `d2_at_posted_speed` | With `d2_minutes`: how much of `d2` was timed at a speed posted on the road, in the unit chosen |
 
 So **Relate** can bring a value that belongs to the candidate onto each point: the sea-level example matches
 `nearest_site_id` to the projections' `site_id`.
@@ -55,6 +58,8 @@ The step's panel holds its **Label**, its two inputs, one sentence saying what i
 | --- | --- |
 | **Distances in** | kilometres or metres |
 | **Speed, km an hour** | With a street network: one speed for the whole route, for the minutes. Empty gives distances only |
+| **Speeds for D2’s time** | Along a driving network read from an extract: **The street engine’s speeds**, or **Speeds set here, by road class**, one box a class, filled with the engine's speed. A road with a speed posted on it keeps that speed |
+| **Time for each line** | In a straight line: **No time**, **At a stated speed** (km an hour) or **A stated time** (minutes), each with a **Central** figure, an optional **Low** and **High**, and **Where the figure comes from** |
 | **Eligible candidates** | Conditions on a candidate's own attribute: its value is, or is not, one of those you list. A candidate without the attribute does not match |
 | **Which candidate** | **The nearest**, or **The one each point names**: a column of the points (**The point names it in**) matched to a column of the candidates (**The candidate’s name is in**) |
 
@@ -64,10 +69,22 @@ origin is measured to its own destination, in a straight line or along the stree
 names a value no candidate has, keeps its row with no distance and the reason. A point naming two or more candidates is
 measured to the nearer, and the method says how many points did.
 
+**Timing a flight or a crossing by boat.** A leg with no streets has no road to time. Choose **A stated time** or **At
+a stated speed**, give the central figure, the low and the high where your sources give a range, and where the figure
+comes from. The step's sentence and the run's method name the figures and the source.
+
+**Changing the speeds a road is driven at.** Along a driving network, `d2_minutes` uses the speed posted on each road
+where OpenStreetMap has one, otherwise the street engine's speed for its class. To use your own, choose **Speeds set
+here, by road class** and change the classes you know better. The Result lists the speeds used, each one you set marked
+*(set here)*. Traffic signals add 2 seconds each. Private roads, rest areas and service areas are driven.
+
 ## What it will not do
 
 - **Without a street network it will not follow roads or water.** A straight-line distance is not a travel distance.
-- **It will not vary the speed by road.** The minutes are the whole distance at one speed.
+- **It will not time the straight legs by road.** `d2_minutes` covers `d2` only; `d1` and `d3` have no road. The
+  `minutes` are the whole distance at the one speed you set.
+- **It will not time a network that has no times.** A walking network, a downloaded one, or one saved before
+  2026-12-13 gives no `d2_minutes`: read the network again from its extract, for driving.
 - **It will not draw a street's bends where the network has none.** A route is drawn from junction to junction. A network
   read with the chains between junctions collapsed keeps only the junctions, so a long rural road is drawn straight.
 - **It will not say a point belongs to its nearest candidate.** Nearest is a fact about distance; what it means is yours
@@ -82,6 +99,28 @@ The sea-level example (each facility's nearest tide gauge).
 hospital across the border to Bunia's.
 
 ## History
+
+### 2026-12-14 · Stated times and speeds are checked (0.13.0)
+
+**Fixed:** a stated time out of order, at 0 or infinite, and a speed set that is not a speed above 0, are said before
+the step runs. On a network with no driving times, a point and its candidate at one junction get no `d2_minutes`.
+
+### 2026-12-13 · The time along the streets, and a stated time (0.13.0)
+
+**Added:** in a straight line, **Time for each line** takes a stated speed or time, with a range and its source, and
+gives `minutes`, with `minutes_low` and `minutes_high` for a range.
+
+**Added:** along a street network read from an extract for driving, `d2_minutes` is the time along the streets. Each
+road is timed at the speed for its class, or at the speed posted on it where OpenStreetMap has one, on the same roads
+`d2` is measured along. `d2_at_posted_speed` says how much of `d2` used a posted speed. The step's panel names the
+speeds.
+
+**Fixed:** each traffic signal on the route adds 2 seconds to `d2_minutes`, as the step's panel says. Before, signals
+added nothing.
+
+**Added:** **Speeds for D2's time** in Configure…, along a driving network: the street engine's speeds first, or a
+speed you set for each road class. A road with a speed posted on it keeps that speed either way. The Result names the
+speeds used and marks the ones you set.
 
 ### 2026-12-11 · The nearest is found in the kernel (0.12.2)
 

@@ -1,6 +1,6 @@
 # 110 — One projection per workflow, stated where a reader can query it
 
-_Created 2026-10-13 · Updated 2026-10-15_
+_Created 2026-10-13 · Updated 2026-12-13_
 
 **Status:** validated
 
@@ -74,7 +74,7 @@ What a reader now gets, on all three executable examples:
 
 Nine widgets carried a zone field. **None of them said anywhere what a zone is**,
 or what picking the wrong-but-plausible one costs. A Dive Deeper section was
-added to [`01-reproject-vs-pyproj.ipynb`](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=01-reproject-vs-pyproj.ipynb),
+added to [`01-reproject-vs-pyproj.ipynb`](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=01-reproject-vs-pyproj.ipynb),
 answering the sentence that notebook already ended on — that it does not establish
 the declared zone is the right one.
 

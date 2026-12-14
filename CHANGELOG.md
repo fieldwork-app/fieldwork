@@ -3,7 +3,54 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.228.0 — In development
+## 0.229.0 — In development
+
+- **Travel time along the streets.** Measure distance along a street network read from an extract for driving gives
+  `d2_minutes`, the time along the streets: each road at the speed for its class, or the speed posted on it where
+  OpenStreetMap has one, on the same roads `d2` is measured along. `d2_at_posted_speed` says how much of `d2` used a
+  posted speed, and the step's panel names the speeds (Measure distance 0.13.0). A driving network keeps each road's
+  time and class; a network saved before has none and is read again from its extract (Street network 0.19.0).
+- **Traffic signals add their 2 seconds.** The street engine dropped every signal's tags while reading an extract, so
+  no signal delayed anybody while Measure distance said each adds 2 seconds. Over central London that is 3.6% more
+  driving time. The 2 seconds are also no longer stretched as a road's length is (Street network 0.19.0, Measure
+  distance 0.13.0). Found by writing the Validation Lab's check of road times against OSMnx, which agrees on every road
+  whose rule is the same on both sides, and records eight it reads differently.
+- **Fixes from the review of this batch.** Signals reach the street engine from every extract, not only a small test
+  file: reading an extract in pieces had dropped their tags. A step pinned to other rules than this build's opens in
+  Configure… and is pinned again on Apply (Apply ruleset 0.24.0). Contract findings are in every receipt and named
+  after a run. A stated time out of order and a speed set that is not a speed are said before Measure distance runs.
+- **The outline names a part as the draft does.** Where one format uses a part, the Notes outline names it with that
+  format's heading: a story map's **Works cited**, no longer *Sources and references* beside *Sources and credits*. An
+  empty one says it is filled from the works the notes cite and the sources and methods the workflows declare.
+- **Choosing a workflow with a large street network no longer holds the page.** The DRC example's Uganda workflow held
+  it 2.4 s on choosing it and on Run; now 0.2 s. The network is shared rather than copied when a workflow is checked.
+- **A street network past 127 MB is kept in a private window.** A browser that holds its storage in memory refuses
+  one value past 133,169,152 bytes, so the DRC example's 166 MB network for Uganda could not be imported there. Such a
+  payload is now kept in parts and read back whole.
+- **A ruleset pin carries its digest.** A step that applies a published ruleset records a digest of the ruleset's text
+  beside its id and version, and the receipt cites it. A ruleset changed at the same version is refused, not applied
+  (Apply ruleset 0.24.0).
+- **Set the speeds D2's time is at.** Measure distance's Configure… offers the street engine's speeds first, or a speed
+  for each road class you set; a road with a speed posted on it keeps it. The Result and the method name the speeds,
+  each set one marked. For this a driving network now keeps a junction wherever a road's class or speed changes (2.0%
+  more junctions over central London, 0.4% over Rwanda), and says it drives private roads, rest areas and service
+  areas (Measure distance 0.13.0, Street network 0.19.0).
+- **A stated time for a leg with no streets.** Measure distance in a straight line takes a stated speed or time, with
+  a low and a high and where the figure comes from, for a flight or a crossing by boat. Its table gives `minutes`,
+  with `minutes_low` and `minutes_high` for a range, and its method names the figures and the source (Measure
+  distance 0.13.0).
+- **A table outside its ruleset's contract is run, and what it fails is named.** A missing key column, a unit the
+  ruleset does not read, or a value outside a set it declares, such as a third `family` in the sea-level
+  projections, no longer stops Apply ruleset. Each is a finding on the step, and As SQL shows the contract's checks
+  as a query that Query tables runs as it is (Apply ruleset 0.24.0).
+- **Say where a table came from, and a ruleset checks it.** Describe source… on Tabular data states who published the
+  table, its DOI or address and its licence, and Where it came from says it under Result (Tabular data 0.30.0). It is the
+  record a map's credits read. Published projection extract 1.1.0 says the table's source must name the
+  AR6 dataset's DOI and its licence; what is not said is flagged on Apply ruleset as Not declared, and the run goes on.
+  Its citation note names the three works to cite, beside its references, and its text no longer says a row is refused
+  or that the run stops. A workflow pinned to 1.0.0 keeps running on it unchanged (Apply ruleset 0.24.0).
+
+## 0.228.0
 
 - **Worked examples open faster.** The DR Congo street-networks example opened in 9.7 s and opens in 7.7 s: the
   published document is kept as the file whose digest was checked, not written a second time, and a save writes a

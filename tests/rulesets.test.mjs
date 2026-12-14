@@ -49,7 +49,8 @@ test('a ruleset declares its basis, and every shipped ruleset carries resolvable
   // Nine version files on 2026-10-26, with extract-contract: the AR6 contract that
   // slr_extract_import held in TypeScript, declared as data so the ledger can count its debt.
   // Four version files on 2026-11-12: seven-one-seven 2.0.0 beside 1.0.0, which workflows may pin.
-  assert.equal(sets.length,4);
+  // Five on 2026-12-13: extract-contract 1.1.0 beside 1.0.0, flagging rather than refusing, and checking the source.
+  assert.equal(sets.length,5);
   for(const set of sets){
     assert.ok(set.basis.status&&set.basis.statedBy,`${set.id} must say what its basis is and who says so`);
     assert.ok(set.mustNotBeReadAs?.trim(),`${set.id} must say what it is not`);
@@ -77,8 +78,8 @@ test('a ruleset declares its basis, and every shipped ruleset carries resolvable
   const resolvable=sets.filter(s=>s.basis.evidence.length>0);
   assert.deepEqual([...new Set(resolvable.map(s=>s.id))].sort(),['urn:fieldwork:ruleset:compare-level-to-elevation','urn:fieldwork:ruleset:extract-contract','urn:fieldwork:ruleset:seven-one-seven'],
     'If one of the uncited four now carries a URL or a digested PDF, lower uncitedCeiling in rulesets/ledger.json.');
-  const dois=resolvable.find(s=>s.id==='urn:fieldwork:ruleset:extract-contract').basis.evidence.map(e=>e.locator);
-  assert.deepEqual(dois,['10.1017/9781009157896.011','10.5194/gmd-16-7461-2023','10.5281/zenodo.5914709'],
+  for(const contract of resolvable.filter(s=>s.id==='urn:fieldwork:ruleset:extract-contract'))
+  assert.deepEqual(contract.basis.evidence.map(e=>e.locator),['10.1017/9781009157896.011','10.5194/gmd-16-7461-2023','10.5281/zenodo.5914709'],
     'the chapter, the FACTS paper and the dataset version: the three the licence obliges');
 });
 

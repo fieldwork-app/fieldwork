@@ -19,9 +19,12 @@
  *  travel time". Those are honest and they are not citations, and a template literal in an
  *  execution path kept the difference invisible.
  */
+import {sha256OfText} from './sha256-stream.js';
 import type {EvidenceReference} from './evidence.js';
+import {normaliseDoi,UNSTATED,type InputProvenance} from './input-provenance.js';
 import type {PortType} from './types.js';
 import extractContract from '../rulesets/extract-contract/1.0.0.json' with {type:'json'};
+import extractContract11 from '../rulesets/extract-contract/1.1.0.json' with {type:'json'};
 import compareLevel from '../rulesets/compare-level-to-elevation/1.0.0.json' with {type:'json'};
 import sevenOneSeven from '../rulesets/seven-one-seven/1.0.0.json' with {type:'json'};
 import sevenOneSeven2 from '../rulesets/seven-one-seven/2.0.0.json' with {type:'json'};
@@ -72,7 +75,11 @@ export interface RulesetChange {
 export interface RequiredDeclaration {
   name:string;
   label:string;
-  kind:'doi'|'text'|'version';
+  /** `doi` and `licence` are read from what the table's source says (`sourceDeclarationGaps`); `text` and `version`
+   *  have no place on a source yet, and are read only from what is stated beside the ruleset. */
+  kind:'doi'|'licence'|'text'|'version';
+  /** WHAT IT MUST SAY, where the ruleset is for one dataset: its DOI, its SPDX licence. Absent, any statement does. */
+  expect?:string;
   meaning:string;
   obligation:'licence'|'interpretation';
   expectType?:string;
@@ -168,19 +175,41 @@ export interface RulesetBasis {
   evidence:EvidenceReference[];
   unresolvedCitations:{citation:string; supports?:string; whatWouldResolveIt:string}[];
   note?:string;
+  /** THE CITATION CONDITIONS, AS A NOTE TO THE PERSON APPLYING IT (experiment 254, 2026-12-13). The practitioner,
+   *  2026-12-12: "There could be a field, special note, that informs the user of the citation conditions"; and, of
+   *  experiment 140's provenance port, the note sits "beside it", not in its place. Shown in the Inspector beside the
+   *  references, and carried on every receipt with the basis. It requires nothing and checks nothing. */
+  citationNote?:string;
 }
 
 /** What a run records about the ruleset it applied. Carried on the receipt and emitted into
  *  provenance — never into the facts or the rules. A citation in a rule premise would let the
  *  reasoner draw conclusions from a bibliography, which `tests/evidence.test.mjs` has asserted
  *  against for node references since before rulesets existed. */
-export interface RulesetCitation {id:string; version:string; title:string; basis:RulesetBasis}
+export interface RulesetCitation {id:string; version:string; title:string; basis:RulesetBasis;
+  /** The sha256 of the ruleset's canonical JSON (0.229, experiment 255's D3): which text was applied. */
+  sha256:string}
 export const rulesetCitation=(ruleset:Ruleset):RulesetCitation=>
-  ({id:ruleset.id,version:ruleset.version,title:ruleset.title,basis:structuredClone(ruleset.basis)});
+  ({id:ruleset.id,version:ruleset.version,title:ruleset.title,basis:structuredClone(ruleset.basis),sha256:rulesetDigest(ruleset)});
+
+/** WHICH TEXT A PIN NAMES (0.229, experiment 255's D3; lifts the blocker ruleset-pin-has-no-digest, 2026-10-14): the
+ *  sha256 of the ruleset's canonical JSON, keys sorted and no whitespace, as a worked example is checked by its file's
+ *  digest. The same text gives the same digest in any build. */
+const canonicalJson=(v:unknown):string=>Array.isArray(v)?`[${v.map(canonicalJson).join(',')}]`
+  :v&&typeof v==='object'?`{${Object.keys(v).sort().filter(k=>(v as Record<string,unknown>)[k]!==undefined)
+    .map(k=>`${JSON.stringify(k)}:${canonicalJson((v as Record<string,unknown>)[k])}`).join(',')}}`:JSON.stringify(v);
+/** Each object's digest, held while the object is: the digest is of the text given, never of the bundled copy with the
+ *  same id and version (review of PR #50), so a changed text has its own. */
+const DIGESTS=new WeakMap<object,string>();
+export function rulesetDigest(ruleset:Ruleset):string{
+  let digest=DIGESTS.get(ruleset);
+  if(digest===undefined){digest=sha256OfText(canonicalJson(ruleset));DIGESTS.set(ruleset,digest);}
+  return digest;
+}
 
 // Both versions of each changed ruleset are carried: a saved workflow pins the version that
 // produced its results, and a port type change does not entitle this build to forget the old one.
-const BUNDLED=[extractContract,compareLevel,sevenOneSeven,sevenOneSeven2] as unknown as Ruleset[];
+const BUNDLED=[extractContract,extractContract11,compareLevel,sevenOneSeven,sevenOneSeven2] as unknown as Ruleset[];
 /** RETIRED 2026-11-11 with the examples they existed for (docs/audits/old-naledi-audit.md): each ran through code
  *  written for it alone, and Apply ruleset carries no bespoke ruleset code now. A saved pin to one is refused by name. */
 export const RETIRED_RULESETS:Readonly<Record<string,string>>={
@@ -193,8 +222,22 @@ export const RETIRED_RULESETS:Readonly<Record<string,string>>={
  *  published ruleset's identity until 2026-11-11, which tied every step that wrote its own rules to that ruleset. */
 export const WRITTEN_IN_WORKFLOW='urn:fieldwork:ruleset:written-in-this-workflow';
 /** The published ruleset a pin names, or nothing when the pin is rules written in the workflow. */
-export const publishedRuleset=(pin:{id:string;version:string}|undefined):Ruleset|undefined=>
-  !pin||pin.id===WRITTEN_IN_WORKFLOW?undefined:resolveRuleset(pin.id,pin.version);
+export const publishedRuleset=(pin:{id:string;version:string;sha256?:string}|undefined):Ruleset|undefined=>
+  !pin||pin.id===WRITTEN_IN_WORKFLOW?undefined:resolveRuleset(pin.id,pin.version,pin.sha256);
+/** THE TEXT THIS BUILD CARRIES FOR A PIN, to show and to choose again (review of PR #50). A pin whose digest is not
+ *  this build's text is refused by a run, and the refusal says to choose the ruleset again in Configure…; resolving it
+ *  there threw, so Configure… never opened. Nothing for rules written in the workflow, or an id or version this build
+ *  does not carry. */
+export function rulesetToShow(pin:{id:string;version:string}|undefined):Ruleset|undefined{
+  const found=pin&&pin.id!==WRITTEN_IN_WORKFLOW?INDEX.get(rulesetKey(pin.id,pin.version)):undefined;
+  return found?structuredClone(found):undefined;
+}
+/** Whether a pin names this build's text: it carries the digest of the ruleset this build has at its id and version.
+ *  A pin with no digest (saved before 0.229) or another one does not, and choosing it again pins this build's. */
+export function pinIsCurrent(pin:{id:string;version:string;sha256?:string}|undefined):boolean{
+  const found=pin?INDEX.get(rulesetKey(pin.id,pin.version)):undefined;
+  return !!found&&pin!.sha256===rulesetDigest(found);
+}
 /** The version of this ruleset a practitioner would be offered today, if it is not the one
  *  pinned. Returns nothing when the pin is current.
  *
@@ -236,8 +279,13 @@ const INDEX=new Map(BUNDLED.map(r=>[rulesetKey(r.id,r.version),r]));
 
 export const bundledRulesets=():Ruleset[]=>BUNDLED.map(r=>structuredClone(r));
 
-export function resolveRuleset(id:string,version:string):Ruleset{
+export function resolveRuleset(id:string,version:string,sha256?:string):Ruleset{
   const found=INDEX.get(rulesetKey(id,version));
+  // A CHANGED RULESET AT AN UNCHANGED VERSION IS REFUSED (experiment 255's D3): a pin made with a digest runs only the
+  // text it was made against. A pin saved before 0.229 has none, and resolves by id and version as it did.
+  if(found&&sha256&&rulesetDigest(found)!==sha256)
+    throw new Error(`${found.title} ${version} has changed since this workflow pinned it: its rules are not the text the `
+      +`pin names (digest ${sha256.slice(0,12)}, this build ${rulesetDigest(found).slice(0,12)}). Choose the ruleset again in Configure… to apply this build's text.`);
   if(found)return structuredClone(found);
   if(RETIRED_RULESETS[id])throw new Error(`This workflow applies ${RETIRED_RULESETS[id]}, a ruleset retired on 2026-11-11. `
     +'Write its rules in Apply ruleset, or rebuild the step, and save the workflow again.');
@@ -257,36 +305,39 @@ export function resolveRuleset(id:string,version:string):Ruleset{
  *
  *  Decimals are fixed per parameter rather than chosen here, because the shipped rules were
  *  assembled with `toFixed(9)` and the byte-identity test depends on reproducing exactly that. */
-/** What a table fails, as sentences a practitioner can act on.
+/** WHAT A TABLE FAILS OF ITS RULESET'S CONTRACT, as findings a practitioner can act on (experiment 254).
  *
- *  Returns every failure rather than the first: a file missing three columns and stating no unit
- *  should say so once, not across four runs. Empty means the table satisfies the contract. */
-export function tableContractFailures(
+ *  Every failure at once: a file missing three columns and stating no unit says so once, not across four runs. Until
+ *  2026-12-13 these stopped the run; the practitioner: "diagnose never refuse if the table is valid (esp SQL
+ *  expression) outside of provenance requirements". A table that reaches here was read, so the rules run and each
+ *  failure is a data issue on the step. Empty means the table satisfies the contract. */
+export function tableContractFindings(
   contract:NonNullable<Ruleset['inputContract']['tableContract']>|undefined,
   table:{keys?:string[]; unit?:string; rows?:{key:Record<string,unknown>}[]}|undefined,
-):string[]{
+):import('./authored-application.js').DataIssue[]{
   if(!contract||!table)return [];
-  const problems:string[]=[];
-  const keys=table.keys??[];
-  const missing=(contract.requiredKeys??[]).filter((key:string)=>!keys.includes(key));
-  if(missing.length)
-    problems.push(`The table is missing key columns: ${missing.join(', ')}. `
-      +`A value without its full key cannot be interpreted. Its key columns are: ${keys.join(', ')||'none'}.`);
+  const found:import('./authored-application.js').DataIssue[]=[];
+  const keys=table.keys??[],rows=table.rows??[];
+  for(const key of (contract.requiredKeys??[]).filter((k:string)=>!keys.includes(k)))
+    found.push({field:key,why:'contract',kind:'FieldMissing',count:rows.length,of:rows.length,
+      says:`The table has no key column ${key}, which this ruleset reads as part of each value's key. Its key columns `
+        +`are: ${keys.join(', ')||'none'}. A value without its full key may be read as another's.`});
   if(contract.allowedUnits?.length&&!contract.allowedUnits.includes(String(table.unit??'')))
-    problems.push(`The table states its values are in "${table.unit??'an unstated unit'}". `
-      +`This ruleset reads ${contract.allowedUnits.join(' or ')}, and will not guess at a unit it `
-      +'cannot interpret.');
+    found.push({field:'unit',why:'contract',kind:'UnitNotRead',count:rows.length,of:rows.length,
+      says:`The table states its values are in "${table.unit??'an unstated unit'}". This ruleset reads `
+        +`${contract.allowedUnits.join(' or ')}; the values are kept as stated and not converted.`});
   for(const closed of contract.closedVocabulary??[]){
     if(!keys.includes(closed.column))continue;
     const allowed=new Set(closed.values);
-    const seen=new Set((table.rows??[]).map(row=>String(row.key[closed.column])).filter(Boolean));
-    const outside=[...seen].filter(value=>!allowed.has(value));
+    const at=rows.flatMap((row,i)=>{const v=String(row.key[closed.column]??'');return v&&!allowed.has(v)?[i]:[];});
+    const outside=[...new Set(at.map(i=>String(rows[i]!.key[closed.column])))];
     if(outside.length)
-      problems.push(`"${closed.column}" holds ${outside.slice(0,3).map(v=>JSON.stringify(v)).join(', ')}`
-        +`${outside.length>3?` and ${outside.length-3} more`:''}, outside the declared set `
-        +`${closed.values.map((v:string)=>JSON.stringify(v)).join(', ')}. ${closed.meaning}`);
+      found.push({field:closed.column,why:'contract',kind:'ValueNotCoded',count:at.length,of:rows.length,records:at,
+        says:`"${closed.column}" holds ${outside.slice(0,3).map(v=>JSON.stringify(v)).join(', ')}`
+          +`${outside.length>3?` and ${outside.length-3} more`:''}, outside the declared set `
+          +`${closed.values.map((v:string)=>JSON.stringify(v)).join(', ')}. ${closed.meaning}`});
   }
-  return problems;
+  return found;
 }
 
 export function bindParameters(ruleset:Ruleset,values:Record<string,number|string>):string{
@@ -340,6 +391,37 @@ export function declarationGaps(
       : `${d.meaning} Without it a reader cannot tell what these numbers mean.`,
   }));
 }
+
+/** WHAT THE TABLE'S SOURCE MUST SAY, CHECKED AGAINST WHAT IT SAYS (experiment 115's P2, finished 2026-12-13).
+ *
+ *  The practitioner, 2026-10-17: *"The input table should carry those citations and those can be checked as required in
+ *  the ruleset widget."* And 2026-12-13: *"the user is responsible for identifying the required columns and provenance
+ *  as required by the AR6 projection."* So the ruleset says what is required and the steps upstream say what their data
+ *  is: `sources` is what each of them states of its source (`provenanceOf`). A DOI is read from the citation or from a
+ *  DOI address; a licence is any but `unstated`. Each declaration that none of them states, or states otherwise than
+ *  `expect`, is a gap: an alert on the step, never a stop. A `text` or `version` declaration has no place on a source,
+ *  and is said to be unchecked rather than passed. */
+export function sourceDeclarationGaps(ruleset:Pick<Ruleset,'requiredDeclarations'>,sources:InputProvenance[]):DeclarationGapSaid[]{
+  const dois=[...new Set(sources.flatMap(s=>[normaliseDoi(s.citation?.doi),normaliseDoi(s.url)])
+    .filter((d):d is string=>!!d).map(d=>d.toLowerCase()))];
+  const licences=[...new Set(sources.map(s=>s.licence?.trim()).filter((l):l is string=>!!l&&l!==UNSTATED))];
+  const why=(d:RequiredDeclaration)=>d.obligation==='licence'
+    ?' The licence this data is published under makes it obligatory, so this is a term of use and not a preference.'
+    :' Without it a reader cannot tell what these numbers mean.';
+  return (ruleset.requiredDeclarations??[]).flatMap(d=>{
+    if(d.kind!=='doi'&&d.kind!=='licence')
+      return [{field:d.label,says:`${d.meaning} This application cannot read it from a source, so it is not checked.`}];
+    const stated=d.kind==='doi'?dois:licences;
+    const named=d.kind==='doi'?(v:string)=>`doi:${v}`:(v:string)=>v;
+    const wanted=d.expect?(d.kind==='doi'?d.expect.toLowerCase():d.expect):undefined;
+    if(!stated.length)return [{field:d.label,says:`${d.meaning} The table's source does not say it${wanted?`: state ${named(d.expect!)}`:''}, `
+      +'in Describe source on the step the table comes from.'+why(d)}];
+    if(wanted&&!stated.some(v=>d.kind==='doi'?v===wanted:v.toLowerCase()===wanted.toLowerCase()))
+      return [{field:d.label,says:`${d.meaning} The table's source says ${stated.map(named).join(', ')}; this ruleset is for ${named(d.expect!)}.`}];
+    return [];
+  });
+}
+export interface DeclarationGapSaid {field:string; says:string}
 
 /** The roles a ruleset needs bound to columns, and the ones it derives for itself.
  *

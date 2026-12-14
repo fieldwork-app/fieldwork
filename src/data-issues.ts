@@ -3,7 +3,7 @@
  *  ontology, label and all, so the screen and the evidence cannot say two things. */
 export type DataIssueKind='ValueAbsent'|'ValueUnreadable'|'KeyAbsent'|'KeyRepeated'|'ColumnUndescribed'|'DescriptionUnconfirmed'
   |'DictionaryMismatch'|'DeclarationAbsent'|'DivisionByZero'|'ConclusionsConflict'|'SiteUnreachable'|'RoutedOffNetwork'
-  |'FieldMissing'|'ValueEmpty'|'BeyondFence'|'AreaBeyondRaster'|'ValueTrimmed'|'ValueNotCoded'|'ColumnNamed'|'TextNotUtf8';
+  |'FieldMissing'|'ValueEmpty'|'BeyondFence'|'AreaBeyondRaster'|'ValueTrimmed'|'ValueNotCoded'|'ColumnNamed'|'TextNotUtf8'|'UnitNotRead';
 
 export const ISSUE_LABEL:Record<DataIssueKind,string>={
   ValueAbsent:'No value',ValueUnreadable:'Not the declared kind',KeyAbsent:'No key',KeyRepeated:'Key repeated',
@@ -12,6 +12,7 @@ export const ISSUE_LABEL:Record<DataIssueKind,string>={
   ConclusionsConflict:'Rules disagree',SiteUnreachable:'No result',RoutedOffNetwork:'Routed off the network',
   FieldMissing:'Field missing',ValueEmpty:'Empty',BeyondFence:'Beyond 1.5×IQR',AreaBeyondRaster:'Area beyond the raster',
   ValueTrimmed:'Spaces trimmed',ValueNotCoded:'Not among its codes',ColumnNamed:'Column named here',TextNotUtf8:'Read as Windows-1252',
+  UnitNotRead:'Unit not read',
 };
 
 export interface FoundIssue {kind:DataIssueKind; column?:string; count?:number; of?:number; says?:string}

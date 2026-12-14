@@ -1,6 +1,6 @@
 # Observed extent (convex hull)
 
-_Created 2026-10-14 · Updated 2026-12-11_
+_Created 2026-10-14 · Updated 2026-12-13_
 
 **A process widget.** It takes points and gives back one polygon: the smallest convex outline
 that contains them, with the area it encloses.
@@ -53,7 +53,7 @@ Ruleset to make a judgement about its size.
 
 ## Checking it yourself
 
-The lab's [hull notebook](https://digital-twin-ph.github.io/validation-lab/lab/index.html?path=10-hull-vs-shapely.ipynb)
+The lab's [hull notebook](https://fieldwork-app.github.io/validation-lab/lab/index.html?path=10-hull-vs-shapely.ipynb)
 recomputes the outline and the area with Shapely and compares them to this widget's.
 
 ## History
