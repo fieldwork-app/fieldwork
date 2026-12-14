@@ -1211,7 +1211,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          practitioner to merge: check 58 fails on an exception instead of reading it as agreement, and MERS agrees
          three ways through `metafor`, not `epiR`; check 27 reads its counts from the input tables; checks 27 and 30
          state the z criterion in their verdicts. **Merged 2026-12-13**; the parity entries for 58, 27 and 30 updated and
-         the lab pinned at f7792e2.
+         the lab pinned at f7792e2. The review's two notes (each case's level passed to R; check 27's z signed) in
+         [lab PR #5](https://github.com/fieldwork-app/validation-lab/pull/5), merged; the lab pinned at 2344429.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

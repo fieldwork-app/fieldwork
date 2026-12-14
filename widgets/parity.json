@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
   "lab": {
     "repository": "https://github.com/fieldwork-app/validation-lab",
-    "commit": "f7792e22b9a7f99e86968090c51779c14ade53b7",
+    "commit": "2344429c200e8ae852e48c730472e390cc0bf589",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -472,7 +472,7 @@
       "coversRelease": "0.1.0",
       "check": "27-rate-ratio",
       "result": "content/results/check-27-rate-ratio.json",
-      "sha256": "62453e5c7283e3e9692a3b4d8166e496592901fdea20d49c0df3613f5f4b7d9a",
+      "sha256": "e62d3b9da1fa23ea5b5aa9a1591fe1a81929b50af5b42a28f598217ae10e35f3",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -494,7 +494,7 @@
       "coversRelease": "0.8.3",
       "check": "27-rate-ratio",
       "result": "content/results/check-27-two-by-two-rates.json",
-      "sha256": "8e1675c4924836bed0674054d90534313ec0a16fe4d7785d89dd6e9e74f48277",
+      "sha256": "422d059019658ef53dbb3cff0e6aa5ee75fe36044d051632a293a47464b71ea3",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -1085,7 +1085,7 @@
       "coversRelease": "0.9.0",
       "check": "58-two-by-two-strata",
       "result": "content/results/check-58-two-by-two-strata.json",
-      "sha256": "fa9c2081d74944e5d680afd64e2e30f92eab1c8a3a7b7b9823e8018ace284d0e",
+      "sha256": "b82a98a16af1cfe8a887e98f0f9a60bb95b9e32a3a7a2b6e2636b9c3c1b3d0d6",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1",
