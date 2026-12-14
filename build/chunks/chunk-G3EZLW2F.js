@@ -66,4 +66,4 @@ ${h} a fw:MapView, prov:Activity; prov:used <urn:fieldwork:run:${s}:output:${c}>
 `));let k=wt(y,m),b=_t(de(d.id,d.version),p),v=await n(k+`
 `+b),_=Ge(y,m),S=bt(y,m,v);return u={...S.table??{type:"FeatureCollection",features:S.features,rows:S.rows,kind:"ruleset-applied",centers:[],method:d.title},..._.length?{dataIssues:_,issuedBy:e.id}:{}},l.push({nodeId:e.id,kind:"computation",facts:k,rules:b,input:k+`
 `+b,conclusions:v,ruleset:kt(de(d.id,d.version))}),u}throw new Error(`${d.title} declares no columns to read its facts from, so this build cannot apply it.`)}export{Ss as a,Cs as b,Rs as c,Ds as d,jl as e,Di as f,Oi as g,ul as h,Is as i,Bi as j,U as k,Jd as l,Yd as m,Wi as n,dl as o,Bt as p,ei as q,et as r,cl as s,Ki as t,ue as u,zi as v,Ii as w,Ze as x,Ei as y,me as z,Ot as A,ml as B,Xd as C,Gi as D,fl as E,fe as F,Zd as G,ec as H,Zs as I,Re as J,yl as K,Fi as L,Li as M,qi as N,tc as O,ti as P,ri as Q,ni as R,oi as S,ai as T,si as U,ii as V};
-//# sourceMappingURL=chunk-VKSSCLKM.js.map
+//# sourceMappingURL=chunk-G3EZLW2F.js.map
