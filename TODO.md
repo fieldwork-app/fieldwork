@@ -1246,6 +1246,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        undescribed. Covers *rows*, *Cases* on emergency visits, and *Recorded count*.
     3. **Detection's output columns renamed** from *period*, *value*, *measure*, *statistic* and *limit*, with a
        release note and the examples re-pinned (*"agree with repin"*).
+  - **0.232, agreed 2026-12-14:**
+    1. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
+       accuracy in the tropics, observation dates), then a worked use.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -3176,7 +3179,8 @@ contrast after Sierra Leone"*. The first pass is a review, not a build:
 ### 37. CHMv2, a global tree canopy height map at 1 m, as a raster source (2026-12-14)
 
 The practitioner, 2026-12-14, asked where [the article](https://www.nature.com/articles/s41597-026-07882-0) is useful in
-Fieldwork, then *"Yes to CHMv2 - isn't it hosted on Zenodo?"*. Not scheduled.
+Fieldwork, then *"Yes to CHMv2 - isn't it hosted on Zenodo?"*. **In 0.232** (the practitioner, 2026-12-14: *"Agree
+with TODO we will put it in 0.232"*).
 
 - **What it is.** Brandt et al. 2026, *Scientific Data*, CC BY 4.0. Heights are estimated from Vantor (Maxar) Vivid2
   satellite imagery, 2016 mosaic, by a model built on DINOv3 and trained on airborne laser scans. It is a model's
