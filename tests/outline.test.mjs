@@ -110,3 +110,20 @@ test('the render: Results by objective, a component after the note it supports a
   assert.match(html,/3\.2 Recompute it per person \(objective 2\)<\/h3><div class="pub-prompt">/);
   assert.match(html,/<strong>Figure 1\.<\/strong> <strong>Map 2/,'numbered in reading order');
 });
+
+/** ONE PART, ONE NAME (0.229, the practitioner on the DRC story map, 2026-12-13: "The sources and references says
+ *  'empty' on the Notes dashboard, but the story map itself has sources"). A story map's Works cited stood in the
+ *  outline as Sources and references, beside its Sources and credits, and said nothing of where it fills from. */
+test('a part one target uses is named as that target names it, and an empty references part says what fills it',()=>{
+  const outline=projectOutline(['story-map'],[],{'role:storyCredits':'Roads: OpenStreetMap.'},0);
+  const html=outlineMarkup(outline,esc,true);
+  const refs=html.match(/<li class="outline-slot[^"]*" data-outline-role="references">.*?<\/li><\/ul><\/li>/s)?.[0]??'';
+  assert.match(refs,/<strong>Works cited<\/strong>/);
+  assert.doesNotMatch(html,/Sources and references/);
+  assert.match(refs,/the works the notes cite, and the sources and methods the workflows declare/);
+  const credits=html.match(/data-outline-role="storyCredits">.*?<\/li><\/ul><\/li>/s)?.[0]??'';
+  assert.match(credits,/<strong>Sources and credits<\/strong> <span class="outline-state">written<\/span>/);
+  // Used by two targets, a part keeps the name of its role, and each target's own heading is listed under it.
+  const both=outlineMarkup(projectOutline(['story-map','publication'],[],{},0),esc,true);
+  assert.match(both,/data-outline-role="references"><p><strong>Sources and references<\/strong>/);
+});

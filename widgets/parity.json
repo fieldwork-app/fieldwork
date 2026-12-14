@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
   "lab": {
     "repository": "https://github.com/fieldwork-app/validation-lab",
-    "commit": "613a5e8d3660618d82cc5a07e8a7fef77a1d1591",
+    "commit": "f7792e22b9a7f99e86968090c51779c14ade53b7",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -472,7 +472,7 @@
       "coversRelease": "0.1.0",
       "check": "27-rate-ratio",
       "result": "content/results/check-27-rate-ratio.json",
-      "sha256": "005855b655890efa498635a164a5839b6827ce5355a3ff9bd4955b42810a041e",
+      "sha256": "62453e5c7283e3e9692a3b4d8166e496592901fdea20d49c0df3613f5f4b7d9a",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -494,7 +494,7 @@
       "coversRelease": "0.8.3",
       "check": "27-rate-ratio",
       "result": "content/results/check-27-two-by-two-rates.json",
-      "sha256": "c77342aae4fecfa708dcd654b7709547f9731474e705d84b7ae1ef1b16d78fa2",
+      "sha256": "8e1675c4924836bed0674054d90534313ec0a16fe4d7785d89dd6e9e74f48277",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -578,7 +578,7 @@
       "coversRelease": "0.8.3",
       "check": "30-two-by-two",
       "result": "content/results/check-30-two-by-two.json",
-      "sha256": "acec6998a447dff1ca26e0f4972598a9bf3246dee6ad54707337efcb3af16f58",
+      "sha256": "20d6a75aa89a3475248b59ed0d7ddafd39aecfa0aad77c1d18b1646047ae1ca7",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1"
@@ -1085,15 +1085,15 @@
       "coversRelease": "0.9.0",
       "check": "58-two-by-two-strata",
       "result": "content/results/check-58-two-by-two-strata.json",
-      "sha256": "d3d5ba3c26f447519cb34d6a7df6bd03428aa50fa8c1cbb5a03b486028d1e449",
+      "sha256": "fa9c2081d74944e5d680afd64e2e30f92eab1c8a3a7b7b9823e8018ace284d0e",
       "external": [
         "statsmodels 0.15.0",
         "scipy 1.18.1",
         "epiR 2.0.91 (R 4.4.1), where R is installed"
       ],
-      "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula and 1e-6 of epiR",
+      "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula, and within 1e-6 of each of epiR and metafor that answers; an error from R is recorded, and a case neither answers diverges",
       "outcome": "agrees",
-      "measured": "six cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, a stratum where everyone is a case, 50 matched pairs): every figure agrees; the risk ratio's interval three ways where epiR gives one",
+      "measured": "six cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, a stratum where everyone is a case, 50 matched pairs): every figure agrees; the risk ratio's interval three ways; on MERS through metafor, as epiR gives none",
       "ranAt": "2026-12-02T02:49:05.802704+00:00",
       "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper; epiR, by other authors, guards against a misreading both share. Copilot's review of PR #16 then found what this check had also missed: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (62/51, not 2). Both corrected; the case is in the fixture.",
       "notebook": "58-two-by-two-strata-vs-statsmodels.ipynb"
@@ -1301,13 +1301,13 @@
       "coversRelease": "0.13.0",
       "check": "69-road-times-osmnx",
       "result": "content/results/check-69-road-times-osmnx.json",
-      "sha256": "924884281dd095cfa111690fdb0213c99c424d2b7476515ffdbc086d9046de9a",
+      "sha256": "6ee0317107290adec282966c2386c767c59cb630e5593978b4e42126cd52a2c7",
       "computation": {
         "files": [
           "src/street-engine.ts",
           "src/street-routes.ts"
         ],
-        "sha256": "2ac71a2f4c78feb6a629e0fd34ff69765805714ac11373b9a76656e01c0f2822"
+        "sha256": "aab5eb0bee15bb034e904dff887875206eb1f175578b25b768f0961687ca9401"
       },
       "external": [
         "osmnx 2.2.0",

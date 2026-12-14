@@ -1,6 +1,6 @@
 # 255 · Rulesets curated and read from a repository
 
-_Created 2026-12-14 · Updated 2026-12-14_
+_Created 2026-12-13 · Updated 2026-12-13_
 
 **Status:** asked 2026-12-13: a design for TODO 0.229 item 4, written before anything is built. The four questions
 at the end were decided the same day (below); D3 is built in 0.229 (below), the repository after.

@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "1545b381bbb42dfb7c76a64a827b2a2a5e6b4d07",
+      "commit": "0b17f0185c60eb54d1a3f007c8e989c865736e45",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -830,8 +830,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "68774d3a9d03ee138affef7e6d934a7a1c96296e4c8525d2df0b66aaf395c219",
-          "bytes": 38412
+          "sha256": "05128f675add4068a4b1b0b6b38db38cc1253beec9ef643da48c46bba24a23e8",
+          "bytes": 38717
         },
         {
           "path": "manual.json",
@@ -1433,7 +1433,7 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "ab667878e1103bf27ffc1de8c0940a26b6869b1a",
+      "commit": "514f44701da054eba7fe2bd4231f87b457098f55",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
@@ -1461,8 +1461,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "dafed990f404b2a5b0ec6cb450e787c1962938739aa3f391fd6b989b77b1c4b7",
-          "bytes": 57284625
+          "sha256": "ec01e3d4a8320dc0f8ec0625be097533d6b1fa7b0b8f95c1738e26bb8c17f9b5",
+          "bytes": 57285071
         },
         {
           "path": "provenance.json",

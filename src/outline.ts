@@ -118,8 +118,13 @@ export function outlineMarkup(outline:Outline,esc:(v:unknown)=>string,canWrite:b
     const add=canWrite&&!slot.filled&&slot.source==='notes'&&slot.part
       ?`<button type="button" class="button small" data-add-note="${esc(slot.part)}" data-add-fn="${esc(slot.fns?.[0]??'')}">Write it</button>`
       :canWrite&&!slot.filled&&slot.source==='written'?`<button type="button" class="button small" data-publication>Write it in the draft</button>`:'';
+    // ONE TARGET, ITS OWN NAME (0.229): a story map's Works cited stood here as Sources and references, beside its
+    // Sources and credits. A part two targets share keeps its role's name, each target's heading listed under it.
+    const own=Object.values(slot.byTarget),label=own.length===1?own[0]!.heading:slot.label;
+    const fills=!slot.filled&&slot.source==='references'
+      ?'<p class="muted">Filled from the works the notes cite, and the sources and methods the workflows declare.</p>':'';
     return `<li class="outline-slot is-${slot.filled?'filled':'empty'}" data-outline-role="${esc(slot.role)}">`
-      +`<p><strong>${esc(slot.label)}</strong> <span class="outline-state">${esc(state)}</span> ${add}</p><ul>${wants}</ul>`
+      +`<p><strong>${esc(label)}</strong> <span class="outline-state">${esc(state)}</span> ${add}</p>${fills}<ul>${wants}</ul>`
       +(slot.objectives?.length?`<ol class="outline-objectives">${slot.objectives.map(o=>`<li data-objective="${esc(o.id)}">`
         +`${esc(o.text)}: <span class="outline-state">${o.answered?'answered':'no answer yet'}</span>, `
         +`${o.components} ${o.components===1?'table, chart or map':'tables, charts or maps'}, `

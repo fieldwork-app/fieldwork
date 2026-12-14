@@ -1053,12 +1053,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        **Built 2026-12-13:** speeds set by road class in Measure distance's Configure… (0.13.0), for which a driving
        network keeps a junction wherever a road's class or posted speed changes (Street network 0.19.0; 2.0% more
        junctions over London, 0.4% over Rwanda); lab check 69's fixture re-exported and still agreeing
-       ([lab PR #4](https://github.com/fieldwork-app/validation-lab/pull/4), the pin after it merges); the flight and the
+       ([lab PR #4](https://github.com/fieldwork-app/validation-lab/pull/4), merged; the lab pinned at f7792e2); the flight and the
        boat given stated times with their sources; Uganda's network read again (432,381 junctions); the story's times
        drafted for the author's review, in its chapters, two Explore notes, conclusion, method and credits; the example
-       re-pinned at ab66787. By car on the shortest roads: Nebbi to Arua 81.0 min, Entebbe to Kibuli 40.8, Ntoroko to
+       re-pinned at ab66787, then at 514f447 (below). By car on the shortest roads: Nebbi to Arua 81.0 min, Entebbe to Kibuli 40.8, Ntoroko to
        Nakasero 322.9; the flight 80 (70 to 95), the boat 180 (150 to 300), stated. **Not established:** a bus's time,
        any wait, or that a road was open.
+       **The story's works, 2026-12-13** (the practitioner: *"The sources and references says 'empty' on the Notes
+       dashboard, but the story map itself has sources"*; then *"Let's add a Title and Subtitle"*): its works were named
+       only in the credits paragraph, so Works cited had nothing to list. The letter (title and ten authors from
+       Crossref), the Daily Monitor, IOM's DTM, FlightConnections and The Cooperator now cited on the notes that use
+       them; the credits keep the data and the photos; a title and a subtitle drafted for review; re-pinned at 514f447.
+       The outline names a part one format uses by that format's heading (Works cited), and an empty references part
+       says what fills it (`tests/outline.test.mjs`). The two web pages' titles are read from their addresses, to check.
+       Found on the way: a payload past 133,169,152 bytes was refused in a browser holding storage in memory, so the
+       example would not import in a private window or a test; kept in parts now
+       (`tests/a-payload-past-one-value-is-kept.browser.mjs`).
     2. **Done in 0.228 (01ecf3c1, 2026-12-12): the DRC story map's Explore notes**, five Explore stops with pictures
        in the example pinned at 984cf83; the journey times wait for item 1. (Drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once
@@ -1098,6 +1108,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        did not exist (Tabular data 0.30.0); the citation note beside the references. **Left:** the sea-level example's
        manual moved to 1.1.0 with a Describe source step, committed in its repository and not pushed; then the pin, and
        its project bundle re-exported; the note's words read by the practitioner; 140's port.
+       **Re-exported 2026-12-13:** the manual was pinned at 1545b38 already; the bundle exported from it on 0.229.0
+       pins 1.1.0 with the ruleset's digest on every step applying a published ruleset, its 28 notes unchanged;
+       pinned at 0b17f01. **Left:** the note's words read by the practitioner; 140's port.
     4. **Rulesets curated and read from a repository** (the practitioner, 2026-12-12: *"We also planned before for
        rulesets to be reusable but never really made this concrete, except for a few hard coded rulesets that show up
        as drop downs. We should have the ability to curate them and read them off a repo but somehow we never really
@@ -1197,7 +1210,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          **Fixed 2026-12-13** in [lab PR #3](https://github.com/fieldwork-app/validation-lab/pull/3), for the
          practitioner to merge: check 58 fails on an exception instead of reading it as agreement, and MERS agrees
          three ways through `metafor`, not `epiR`; check 27 reads its counts from the input tables; checks 27 and 30
-         state the z criterion in their verdicts. The parity entries for 58, 27 and 30, and the pin, after it merges.
+         state the z criterion in their verdicts. **Merged 2026-12-13**; the parity entries for 58, 27 and 30 updated and
+         the lab pinned at f7792e2.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

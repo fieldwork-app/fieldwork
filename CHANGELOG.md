@@ -15,6 +15,9 @@ shown in a local build is not a claim that it has been published.
   driving time. The 2 seconds are also no longer stretched as a road's length is (Street network 0.19.0, Measure
   distance 0.13.0). Found by writing the Validation Lab's check of road times against OSMnx, which agrees on every road
   whose rule is the same on both sides, and records eight it reads differently.
+- **The outline names a part as the draft does.** Where one format uses a part, the Notes outline names it with that
+  format's heading: a story map's **Works cited**, no longer *Sources and references* beside *Sources and credits*. An
+  empty one says it is filled from the works the notes cite and the sources and methods the workflows declare.
 - **A street network past 127 MB is kept in a private window.** A browser that holds its storage in memory refuses
   one value past 133,169,152 bytes, so the DRC example's 166 MB network for Uganda could not be imported there. Such a
   payload is now kept in parts and read back whole.

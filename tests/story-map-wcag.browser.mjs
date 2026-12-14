@@ -54,8 +54,9 @@ test('the story map: axe-core finds nothing at WCAG 2.0 and 2.1 A and AA; keyboa
   }
   const stops=reached.filter(r=>r.stop).map(r=>r.stop);
   expect(stops.slice(0,1)).toEqual(['introduction']);
-  expect(stops).toEqual(expect.arrayContaining(['conclusion','explore','about','credits']));
-  expect(stops.filter(s=>!['introduction','conclusion','explore','about','credits'].includes(s)&&!s.startsWith('explore:'))).toHaveLength(7);
+  // WORKS CITED A STOP OF ITS OWN since the example's works are cited on its notes (0.229).
+  expect(stops).toEqual(expect.arrayContaining(['conclusion','explore','about','credits','references']));
+  expect(stops.filter(s=>!['introduction','conclusion','explore','about','credits','references'].includes(s)&&!s.startsWith('explore:'))).toHaveLength(7);
   // EACH EXPLORE NOTE A STOP, reached by Tab after Explore's heading.
   expect(stops.filter(s=>s.startsWith('explore:'))).toHaveLength(5);
   for(const r of reached)expect(r.outline,`focus visible on ${r.stop??r.text}`).toBe(true);
