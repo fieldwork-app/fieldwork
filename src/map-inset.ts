@@ -230,6 +230,8 @@ export function outerTangents(a:{x:number;y:number;r:number},b:{x:number;y:numbe
   const theta=Math.atan2(dy,dx),gamma=Math.acos((a.r-b.r)/d);
   return [theta+gamma,theta-gamma].map(t=>[a.x+a.r*Math.cos(t),a.y+a.r*Math.sin(t),b.x+b.r*Math.cos(t),b.y+b.r*Math.sin(t)]);
 }
+/** The room above a focus circle for its name, and below it for its scale bar. */
+const NAME_ROOM=26,BAR_ROOM=30;
 /** A name on a white backing, centred at (cx, y): the page's 15 units, its width estimated at 0.58 of the size a character. */
 function nameAt(cx:number,y:number,name:string,attr:string):string{
   const size=15,width=Math.ceil(name.length*size*0.58)+10;
@@ -248,11 +250,15 @@ function composeFocus(whole:Drawing,part:Drawing,settings:InsetSettings,points:r
   // the part's drawing; the ring was the box's own circle, larger or smaller by however the box was shaped.
   const ring={x:r.x+r.w/2,y:r.y+r.h/2,r:Math.max(Math.min(850,part.height)/2*whole.scale/part.scale,9)};
   const avoid={x:ring.x-ring.r,y:ring.y-ring.r,w:2*ring.r,h:2*ring.r};
-  let frame:Rect,corner:Corner,band=0,moved=false;
+  // THE NAME ABOVE THE CIRCLE AND THE SCALE BAR BELOW IT, in room placed with it (the label review, 2026-12-14): drawn
+  // inside the circle, Manila's name and its 5 km bar covered hospitals the inset exists to show apart.
+  const named=!!labels.focus?.trim(),above=named?NAME_ROOM:0,tall=w+above+BAR_ROOM;
+  let block:Rect,corner:Corner,band=0,moved=false;
   if(features){
-    const placed=placeFrame(w,w,whole.height,occupancy(features,whole.height,[avoid,NORTH_ARROW]),true,settings.corner,[ring.x,ring.y]);
-    ({frame,corner,band,moved}=placed);
-  }else{corner=settings.corner??chooseCorner(points.map(p=>whole.project(p)),w,w,whole.height,avoid);frame=frameAt(corner,w,w,whole.height);}
+    const placed=placeFrame(w,tall,whole.height,occupancy(features,whole.height,[avoid,NORTH_ARROW]),true,settings.corner,[ring.x,ring.y]);
+    ({frame:block,corner,band,moved}=placed);
+  }else{corner=settings.corner??chooseCorner(points.map(p=>whole.project(p)),w,tall,whole.height,avoid);block=frameAt(corner,w,tall,whole.height);}
+  const frame:Rect={x:block.x,y:block.y+above,w,h:w};
   const big={x:frame.x+w/2,y:frame.y+w/2,r:w/2};
   const id=`focus-${Math.round(frame.x)}-${Math.round(frame.y)}`;
   // The part's drawing fills the circle: its box is drawn 850 wide, so the circle shows its middle, as wide as the box.
@@ -263,11 +269,11 @@ function composeFocus(whole:Drawing,part:Drawing,settings:InsetSettings,points:r
   // As enlarged on the page: the frame is filled, so the part is scaled by the larger of the two ratios.
   const k=Math.max(w/850,w/part.height),metresPerPixel=metresPerPixelAt(part.scale)/k;
   const metres=niceMetres(metresPerPixel*w/4),length=metres/metresPerPixel;
-  const bx=big.x-length/2,by=big.y+big.r*0.72;
-  const bar=`<g data-inset-scale><rect x="${bx-4}" y="${by-20}" width="${length+8}" height="26" fill="#ffffff" fill-opacity="0.85"/>`
+  const bx=big.x-length/2,by=frame.y+w+4+22;
+  const bar=`<g data-inset-scale><rect x="${bx-4}" y="${by-22}" width="${length+8}" height="28" fill="#ffffff" fill-opacity="0.85"/>`
     +`<path d="M${bx},${by-4}V${by}H${bx+length}V${by-4}" fill="none" stroke="#1f2a24" stroke-width="1.5"/>`
-    +`<text x="${bx}" y="${by-8}" font-size="13" fill="#1f2a24">${metresLabel(metres)}</text></g>`;
-  const name=labels.focus?.trim()?nameAt(big.x,frame.y+big.r*0.22,labels.focus.trim(),'data-inset-name'):'';
+    +`<text x="${bx}" y="${by-8}" font-size="14" fill="#1f2a24">${metresLabel(metres)}</text></g>`;
+  const name=named?nameAt(big.x,block.y,labels.focus!.trim(),'data-inset-name'):'';
   const height=whole.height+band;
   const content=(band?`<rect width="850" height="${height}" fill="#ffffff"/>`:'')+whole.content
     +`<circle data-inset-box cx="${ring.x}" cy="${ring.y}" r="${ring.r}" fill="none" stroke="#1f2a24" stroke-width="2"/>`

@@ -391,10 +391,13 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
-### 2026-12-14 · Lines over a raster (0.63.3)
+### 2026-12-14 · Lines over a raster; an inset's name and scale bar clear of its marks (0.63.3)
 
 **Fixed:** contours, routes and other lines connected beside a raster are drawn over its cells. The key named them and
 the map drew none.
+
+**Fixed:** a focus inset's name is above its circle and its scale bar below it, so neither covers a mark. Both were
+drawn inside the circle, over the marks it enlarges.
 
 ### 2026-12-12 · Every ground sheet in the layer list, each polygon layer measured on its own, one row per kind (0.63.2)
 

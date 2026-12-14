@@ -491,7 +491,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.32.2",
+   "currentVersion": "0.32.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -762,6 +762,11 @@
      "version": "0.32.2",
      "path": "widgets/releases/chart_output/0.32.2.json",
      "sha256": "6222a317ec49f34e6385e1070a2af7cf64887f060fdd51e3a69f469780bcd2a7"
+    },
+    {
+     "version": "0.32.3",
+     "path": "widgets/releases/chart_output/0.32.3.json",
+     "sha256": "ae8dd69a51eca9c567c15d80d9b60fc25cba69431745c8aa3cc6b6722cd83f07"
     }
    ]
   },
@@ -2142,7 +2147,7 @@
     {
      "version": "0.63.3",
      "path": "widgets/releases/map_output/0.63.3.json",
-     "sha256": "d287a53bdf17c3245a28176b92d02a0a586ab71155feeacce98ce166f5c90b89"
+     "sha256": "7a139f2b53fb6d0f0bfc61e124427ef92b08c72d06136acb5fbbc0e68df67eec"
     }
    ]
   },
@@ -4560,7 +4565,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.11.2",
+   "currentVersion": "0.11.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -4646,6 +4651,11 @@
      "version": "0.11.2",
      "path": "widgets/releases/regression/0.11.2.json",
      "sha256": "a9f928384e05ac993b8b7efd3145172c45822d5a04628063a058ab58b9cc555a"
+    },
+    {
+     "version": "0.11.3",
+     "path": "widgets/releases/regression/0.11.3.json",
+     "sha256": "966989f2b4a5218a80022ccac98eafca58c80dbb9b1fe249ffa4c1a628d943f4"
     }
    ]
   },

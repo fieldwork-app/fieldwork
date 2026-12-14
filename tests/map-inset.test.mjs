@@ -205,3 +205,17 @@ test('the centroid holds whichever way a source wound its rings, and a hole is t
   const [fx,fy]=inset.areaCentroid({type:'Polygon',coordinates:[far]});
   assert.ok(Math.abs(fx-179.50005)<1e-9&&Math.abs(fy+89.49995)<1e-9,`${fx},${fy}`);
 });
+
+/** THE NAME AND THE SCALE BAR COVER NOTHING IN THE CIRCLE (the label review, 2026-12-14): on the sea-level example's
+ *  Manila inset, the name "Manila coastal study area" and the 5 km bar were drawn inside the circle, over hospitals. */
+test('the focus inset\'s name sits above its circle and its scale bar below, the bar\'s words at 14 or more',()=>{
+  const r=composeInset(drawing(),drawing(box),{box},hospitals,{focus:'Gyeonggi'});
+  const circle=/<circle data-inset-circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/.exec(r.content).slice(1).map(Number);
+  const [,cy,radius]=circle;
+  const nameBox=/<g data-inset-name><rect x="[-\d.]+" y="([-\d.]+)" width="[\d.]+" height="([\d.]+)"/.exec(r.content).slice(1).map(Number);
+  assert.ok(nameBox[0]+nameBox[1]<=cy-radius,`the name ends at ${nameBox[0]+nameBox[1]}, the circle starts at ${cy-radius}`);
+  const barBox=/<g data-inset-scale><rect x="[-\d.]+" y="([-\d.]+)"/.exec(r.content).slice(1).map(Number);
+  assert.ok(barBox[0]>=cy+radius,`the bar starts at ${barBox[0]}, the circle ends at ${cy+radius}`);
+  const size=Number(/<g data-inset-scale>[\s\S]*?font-size="([\d.]+)"/.exec(r.content)[1]);
+  assert.ok(size>=14,`the bar's words at ${size}`);
+});

@@ -7,6 +7,11 @@ shown in a local build is not a claim that it has been published.
 
 - **Lines over a raster.** Contours, routes and other lines connected to a Map beside a raster are drawn over its
   cells. The key named them and the map drew none (Map 0.63.3).
+- **Labels that are the figure's, not Fieldwork's.** A y-axis title typed for panels is on every panel; a panel named
+  by a number says by what; the line above a chart no longer ends *grouping: value*; a long category name is shown
+  whole (Chart 0.32.3). A regression term reads *age_group7: 10-14*, not *age_group710-14* (Regression 0.11.3). A
+  focus inset's name and scale bar sit outside its circle, clear of the marks (Map 0.63.3). Found by reading every
+  label of the charts example's 46 workflows.
 - **Contour lines draws its lines in Configure….** Beside the settings, over the raster the last run traced, and again
   as the interval, the major lines or the shape change (Contour lines 0.5.0).
 

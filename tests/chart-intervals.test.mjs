@@ -58,7 +58,7 @@ test('without the declaration the lags are categories, evenly spaced in order; t
   assert.equal(chartVegaSpec(chart,{label:'Lag'}).layer[2].encoding.x.type,'nominal');
   const both=tableChart(plain,'lag');
   assert.equal(both.bins.length,10,'two terms per lag, not merged');
-  assert.match(both.bins[1].label,/^0 \(mes\[2\]\)$/);
+  assert.match(both.bins[1].label,/^0 \(mes: 2\)$/);
 });
 
 test('a missing limit draws the point alone and says so; a ratio at or below zero stops',()=>{

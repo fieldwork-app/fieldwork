@@ -54,7 +54,7 @@ test('the result is a table of term by statistic, and a sentence that names what
   const r=fitRegression(rows,specFrom(params));
   const table=regressionTable(r);
   assert.deepEqual(table.keys,['term','statistic']);
-  assert.deepEqual(table.rows.filter(x=>x.key.term==='ateY').map(x=>x.key.statistic),['odds ratio','lower 95%','upper 95%','p']);
+  assert.deepEqual(table.rows.filter(x=>x.key.term==='ate: Y').map(x=>x.key.statistic),['odds ratio','lower 95%','upper 95%','p']);
   assert.match(regressionSentence(r,params),/^Logistic regression of ill on ate, adjusted for sex: odds ratio .* likelihood-ratio \(profile\) intervals, 200 rows\./);
 });
 
@@ -130,4 +130,15 @@ test('audit-of-audits: a category with no cases is a separated term, said so wit
   const facts=regressionReceipt({id:'m'},r,params,'t','src',false).facts;
   assert.match(facts,/fw:modelTerm "ageold"; fw:estimateUnavailable "separated: age old has no cases"/);
   assert.doesNotMatch(facts,/NaN/);
+});
+
+/** A LEVEL READS AS ITS COLUMN AND ITS VALUE (the label review, 2026-12-14): the charts example's forest plot read
+ *  "age_group710-14" and "sexMale", R's names run together. The estimate keeps R's name, which the lab reads. */
+test('the table names a level as its column and its value; the estimate keeps R\'s name',()=>{
+  const rows=[...Array(40)].map((_,i)=>({ill:i%3===0?'Y':'N',ate:i%2===0?'Y':'N'}));
+  const r=fitRegression(rows,{family:'logistic',outcome:'ill',cases:['Y'],controls:['N'],exposure:{column:'ate',as:'categorical',reference:'N'}});
+  assert.ok(r.estimates.some(e=>e.term==='ateY'));
+  const terms=[...new Set(regressionTable(r).rows.map(x=>x.key.term))];
+  assert.ok(terms.includes('ate: Y'),terms.join(', '));
+  assert.ok(!terms.includes('ateY'));
 });

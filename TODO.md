@@ -1225,6 +1225,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     3. **Done 2026-12-14: a drawn preview in Contour lines' Configure…** (Contour lines 0.5.0; the practitioner, 2026-12-14: *"I also noticed that there is
        no preview for contour lines widget"*). Beside the settings, as other previews are.
     4. **Cleanup from the audit of audits and the TODO sweep**: to be named.
+    5. **Chart and map labels that are Fieldwork's, not the data's** (the practitioner, 2026-12-14: *"We should review the
+       Vega lite gallery example for Vega lite artifacts showing up in chart and map labels"*; the review of all 46 of
+       the charts example's workflows found no Vega-Lite default, and these, each Fieldwork's own; *"Agree with chart and
+       map label fixes"*). In 0.230: a y-axis title typed for panel charts is kept on every panel; the line above a
+       chart names the column as the table spells it, not *grouping: value*; a regression term reads *age_group7:
+       10-14*, not *age_group710-14*; category labels are not cut short; an inset's name covers no mark.
+    6. **A story map for the sea-level example** (the practitioner, 2026-12-14: *"for sea level rise, let's also make a
+       story map"*, then *"Yes to 5 sections and draft notes"*): Manila and its gauges, with the inset; the rise at the
+       gauge; which hospitals the rise reaches; where the ground is below the 2100 level; how fast the sea is rising.
+       Notes drafted for the practitioner's review. Also in the example: Manila enlarged in an inset (*"Manila and
+       faciltities need to be in a zoom in inset"*); Surigao left as it was (*"let's focus on Manila, drop Surigao (we
+       can pick it up later)"*).
+  - **0.231, agreed 2026-12-14** (from the label review, 0.230 item 5):
+    1. **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
+       (the practitioner: *"name source when written, otherwise say \"no source\""*). Today it names the step
+       before it, *Source: Tabular data.*
+    2. **A count named for what it counts**: Group table and Cases by period name a count after what a row is, by
+       the mechanism that already says *works*; where the records are not described, *rows* stays and is reported as
+       undescribed. Covers *rows*, *Cases* on emergency visits, and *Recorded count*.
+    3. **Detection's output columns renamed** from *period*, *value*, *measure*, *statistic* and *limit*, with a
+       release note and the examples re-pinned (*"agree with repin"*).
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

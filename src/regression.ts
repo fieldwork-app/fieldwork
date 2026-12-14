@@ -46,6 +46,9 @@ export const strataOf=(strata:string|string[]|undefined):string[]=>
   (Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
 /** `ratio` is the estimate as reported: a ratio for logistic and Poisson, a difference for linear regression. */
+/** A TERM AS A TABLE NAMES IT (the label review, 2026-12-14): a level as its column and its value, "age_group7: 10-14",
+ *  not R's "age_group710-14". The estimate keeps R's name, which the Validation Lab reads. */
+export const termName=(e:Pick<Estimate,'term'|'column'|'level'>):string=>e.level!==undefined&&e.level!==''?`${e.column}: ${e.level}`:e.term;
 export interface Estimate {term:string; column:string; level?:string; ratio:number; lower:number; upper:number;
   coefficient:number; se:number; p:number;
   /** Why this term has no estimate: its category, or the reference, has no cases, no controls or no events, so the
@@ -340,12 +343,12 @@ export function regressionTable(result:RegressionResult,columns?:Record<string,{
   // EACH TERM'S MEANING, from the column it comes from, where that column has an accepted description (experiment 172).
   const meaningOf=(column:string)=>{const m=columns?.[column];if(!m?.confirmed)return '';
     const text=m.label?.trim()||m.description?.trim()||'';return text?`${text}${m.unit?.trim()?` (${m.unit.trim()})`:''}`:'';};
-  const meanings=Object.fromEntries(result.estimates.map(e=>[e.term,meaningOf(e.column)+(e.level&&meaningOf(e.column)?`: ${e.level}`:'')]).filter(([,m])=>m));
+  const meanings=Object.fromEntries(result.estimates.map(e=>[termName(e),meaningOf(e.column)+(e.level&&meaningOf(e.column)?`: ${e.level}`:'')]).filter(([,m])=>m));
   const name=result.measure;
   const statistics:[string,(e:Estimate)=>number][]=[[name,e=>e.ratio],[`lower ${result.level}%`,e=>e.lower],
     [`upper ${result.level}%`,e=>e.upper],['p',e=>e.p]];
   // A SEPARATED TERM'S STATISTICS ARE MISSING, not NaN: it has no estimate to show.
-  const rows=result.estimates.flatMap(e=>statistics.map(([statistic,read])=>({key:{term:e.term,statistic},value:e.unavailable?null:read(e)})));
+  const rows=result.estimates.flatMap(e=>statistics.map(([statistic,read])=>({key:{term:termName(e),statistic},value:e.unavailable?null:read(e)})));
   return {kind:'data-table' as const,keys:['term','statistic'],valueField:'value',rows,rowCount:rows.length,
     missingValueCount:rows.filter(r=>r.value===null).length,
     // THE INTERVAL, DECLARED: which statistic is the estimate and which are its limits (experiment 181).
@@ -505,7 +508,7 @@ export function regressionsTable(models:ModelRow[],columns?:Record<string,{label
       ...(shifted?{shift_days:m.shiftDays===undefined?'':String(m.shiftDays)}:{}),role,term,statistic});
     if(!m.result){for(const [statistic] of statistics)rows.push({key:keyOf(m.column,'exposure',statistic),value:null});continue;}
     for(const e of m.result.estimates)for(const [statistic,read] of statistics)
-      rows.push({key:keyOf(e.term,e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
+      rows.push({key:keyOf(termName(e),e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
   }
   const single=regressionTable(first,columns);
   const meanings=Object.assign({},...models.filter(m=>m.result).map(m=>(regressionTable(m.result!,columns) as {meanings?:Record<string,string>}).meanings??{}));

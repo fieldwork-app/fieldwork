@@ -172,7 +172,9 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // `parity` drops every other label and repeats until they fit, so the ones that remain are
   // evenly spaced and the axis stays readable at any bin count. No data is hidden: the bars are
   // all drawn and the tooltip names each one.
-  const categoryAxis={labelOverlap:'parity' as const,labelSeparation:2};
+  // AND EACH NAME WHOLE (the label review, 2026-12-14): Vega-Lite cuts a label at 180 pixels by default, so Snow's
+  // water companies read "Lambeth Company and S…", a limit nobody chose. 0 is no limit.
+  const categoryAxis={labelOverlap:'parity' as const,labelSeparation:2,labelLimit:0};
   // IN ORDER BY THE SCALE'S DOMAIN, not a sort list (2026-12-07): Vega-Lite turns a sort list into one expression as long
   // as the list, and past about 1,000 bars that expression overflowed the stack and nothing was drawn.
   const weeks=weekly(values.map(b=>b.displayLabel)),weekLabels=weeks?{labelExpr:`replace(datum.label,${JSON.stringify(WEEK_PREFIX)},'')`}:{};
@@ -709,6 +711,12 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
   // A BLANK PANEL IS NAMED AS BLANK, and its rows are drawn: matched by expression, since a filter on an empty string
   // matched nothing and left the panel empty with no name (the 11 Hagelloch children with no gender, 2026-11-12).
   const nameOf=(panel:string)=>panel===''?`${params.panelsBy?.trim()||'value'} blank`:panel;
+  // A PANEL NAMED BY A NUMBER SAYS BY WHAT, and THE TITLE TYPED IS ON EVERY PANEL (the label review, 2026-12-14):
+  // Salmonella's panels by a 0/1 column read only "0" and "1"; the MERS panels' "Cases infected" was on none.
+  const by=params.panelsBy?.trim()||chart.groupedBy,typed=params.yAxisTitle?.trim();
+  const headOf=(panel:string)=>by&&/^-?\d+(?:\.\d+)?$/.test(panel)?`${by} ${panel}`:nameOf(panel);
+  const titleOf=(panel:string)=>{const lines=[headOf(panel),...(chart.meanings?.[panel]?wrapToWidth(chart.meanings[panel]!,height):[]),...(typed?[typed]:[])];
+    return lines.length>1?lines:lines[0]!;};
   // PERIODS BEHIND EVERY PANEL on the shared time axis, each label once, on the first (experiment 244, 2026-12-07).
   const shaded=temporal?(()=>{
     const dates=chart.bins.map(b=>b.label).sort();
@@ -745,12 +753,12 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
           :{type:'line' as const,color:FIGURE_ROLE.primary,strokeWidth:1.4,invalid:'break-paths-show-path-domains' as const},
         encoding:{x,
           // The name as the file spells it, its meaning beside it, over two lines so a long meaning fits the panel.
-          y:{field:'count',type:'quantitative' as const,title:chart.meanings?.[panel]?[nameOf(panel),...wrapToWidth(chart.meanings[panel]!,height)]:nameOf(panel),
+          y:{field:'count',type:'quantitative' as const,title:titleOf(panel),
             // TRAILING ZEROS DROPPED: a panel whose values are all 0, as WorldPop's and GRID3's differences from the census
             // are, labelled its axis "0.000000" (2026-11-23).
             scale:{zero:mark==='bar'},axis:{format:',~r'}},
           tooltip:[{field:'label',type:temporal?'temporal' as const:'nominal' as const,title:chart.categoryTitle??'',...(temporal?{format:'%-d %b %Y'}:{})},
-            {field:'count',type:'quantitative' as const,title:nameOf(panel)}]}};
+            {field:'count',type:'quantitative' as const,title:headOf(panel)}]}};
       // MARKED DATES across every panel, on the shared time axis; the label once, on the first (experiment 210).
       const dated=temporal?(params.markedDates??[]).map(m=>({date:m.date,text:m.label.trim()||m.date})):[];
       const rules=dated.length?[{data:{values:dated},mark:{type:'rule' as const,color:FIGURE_ROLE.ink,strokeWidth:1.5,strokeDash:[5,3]},

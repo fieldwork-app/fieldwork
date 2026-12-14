@@ -213,8 +213,8 @@ test('four questions about a Salmonella outbreak, each its own short workflow',a
       'Logistic regression of fall on galiamelo_apr2 (categorical), adjusted for age_group7, sex, with likelihood-ratio intervals.');
     await show(page,model,'Galia melon, adjusted for age group and sex');
     await run(page);
-    const galia=await rowOf(page,'galiamelo_apr21');
-    expect(galia,'the galiamelo_apr21 row').toBeTruthy();
+    const galia=await rowOf(page,'galiamelo_apr2: 1');
+    expect(galia,'the galiamelo_apr2: 1 row').toBeTruthy();
     expect(galia.slice(1).map(v=>Number(v.replace(/,/g,'')))).toEqual(expect.arrayContaining([expect.closeTo(96.4,1)]));
     await page.screenshot({path:'test-results/salmonella-regression.png'});
     await page.locator('[data-view="workflow"]').click();await tidy(page);

@@ -335,6 +335,15 @@ it.
 
 ## History
 
+### 2026-12-14 · Labels that are the chart's, not Fieldwork's (0.32.3)
+
+**Fixed:** a y-axis title typed for a chart in panels is on every panel, under the panel's name. A panel named by a
+number says by what, *fall 0*, not *0*.
+
+**Fixed:** the line above a chart no longer ends *grouping: value*.
+
+**Fixed:** a category's name is shown whole on the axis. Names longer than 180 pixels were cut short.
+
 ### 2026-12-12 · A draft's chart at its column's width (0.32.2)
 
 **Fixed:** a chart in a draft is fitted to the width of the page's column, labels included, so its text reads at 14 px.
