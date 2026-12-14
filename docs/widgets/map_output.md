@@ -391,6 +391,11 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-14 · Lines over a raster (0.63.3)
+
+**Fixed:** contours, routes and other lines connected beside a raster are drawn over its cells. The key named them and
+the map drew none.
+
 ### 2026-12-12 · Every ground sheet in the layer list, each polygon layer measured on its own, one row per kind (0.63.2)
 
 **Fixed:** a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first

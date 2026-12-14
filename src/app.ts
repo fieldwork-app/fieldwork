@@ -109,7 +109,7 @@ import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,exe
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
-import {lineLayersOf} from './map-lines.js';
+import {lineLayersOf,lineLayersSvg} from './map-lines.js';
 import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT,type MapLayer} from './map-layer-list.js';
 import {applyFeatureEdits,applyTableEdits,editsAt,valueText,type CellEdit,type EditEntry} from './cell-edits.js';
 import {openEditRecords,type RecordsView} from './edit-records-ui.js';
@@ -3996,8 +3996,12 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
     }).join('');
     const rasterLinks=(result as {links?:import('./map-links.js').MapLink[]}).links;
     const rasterScale=(result as {rasterScale?:import('./raster-panels.js').PanelScale}).rasterScale,rasterRelief=(result as import("./results.js").DisplayValue).rasterRelief;
-    svg.innerHTML=rasterSvg(result.raster,(rasterLinks?.length?linkLinesSvg(rasterLinks,rows,c=>frame.project(c) as [number,number],hidden):'')+marks,
+    // LINES OVER THE CELLS, UNDER THE POINTS (2026-12-14). Reported on the sea-level example: the key named the contours wired
+    // beside the raster and this renderer drew none of them -- the sixth renderer to drop a layer `map-layer-list.ts` lists.
+    const rasterLines=lineLayersSvg(lineLayersOf(result),c=>frame.project(c) as [number,number],1,mapNode?.params.lineArrows);
+    svg.innerHTML=rasterSvg(result.raster,rasterLines+(rasterLinks?.length?linkLinesSvg(rasterLinks,rows,c=>frame.project(c) as [number,number],hidden):'')+marks,
       rasterScale,rasterRelief);
+    svg.querySelectorAll<SVGElement>('[data-line-layer]').forEach(el=>{el.style.display=hidden.has(el.dataset.lineLayer!)?'none':'';});
     // FRAMED TO HOLD THE KEY rasterSvg draws below the cells (300 to 362), and the line on relief under it.
     applyFrame(svg,rasterScale||rasterRelief?`<rect width="850" height="${rasterRelief&&rasterRelief.relief!=='hillshade'?395:375}"/>`:svg.innerHTML);
     return true;

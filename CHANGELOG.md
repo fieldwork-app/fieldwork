@@ -3,7 +3,12 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.229.0 — In development
+## 0.230.0 — In development
+
+- **Lines over a raster.** Contours, routes and other lines connected to a Map beside a raster are drawn over its
+  cells. The key named them and the map drew none (Map 0.63.3).
+
+## 0.229.0
 
 - **Travel time along the streets.** Measure distance along a street network read from an extract for driving gives
   `d2_minutes`, the time along the streets: each road at the speed for its class, or the speed posted on it where

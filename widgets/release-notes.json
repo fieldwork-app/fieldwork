@@ -490,28 +490,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.63.2",
-   "released": "2026-12-12",
+   "version": "0.63.3",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "fixed",
-     "description": "a second, third or fourth georeferenced sheet connected as ground is listed in Manage layers, as the first was, so it can be renamed, reordered or switched off and reaches the run's receipt. It was drawn and listed nowhere."
-    },
-    {
-     "kind": "fixed",
-     "description": "a small polygon layer drawn beside a large one is said, in the map's note, to be smaller than the marks over it. Every polygon layer was measured at the size of all of them together, so it never was."
-    },
-    {
-     "kind": "changed",
-     "description": "a Map with many polygon layers runs in time that grows with the layers. 192 layers of 20 areas took 5.4 s, and now take 0.6 s."
-    },
-    {
-     "kind": "changed",
-     "description": "the canvas shows at most four rows of inputs, however many layers arrive. Past four layers, layers of one kind share a row that says how many and names them, *3 Areas: Districts 1, Districts 2, Districts 3*; past four kinds, the last row counts the rest, *3 more: 1 Points, 2 Lines*. A Map of 24 layers was about 720 px tall. Drop another layer on a shared row to add it. Each layer is still listed by name in the Inspector and in Manage layers."
-    },
-    {
-     "kind": "fixed",
-     "description": "a map in a draft is drawn at the width of the page's column, its words inside the map enlarged to match, so every one reads at 14 px. It was drawn 850 px wide and shrunk into the column, where its text read at 10.2 px."
+     "description": "contours, routes and other lines wired beside a raster are drawn over its cells. The key named them and the map drew none."
     }
    ],
    "breaking": false,

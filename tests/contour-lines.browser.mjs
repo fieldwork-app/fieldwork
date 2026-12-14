@@ -164,3 +164,19 @@ test('bands below a level are drawn in blues, darker for deeper, and keyed by de
   await expect(page.locator('#map')).toContainText(/At least 100/);
   expect(errors).toEqual([]);
 });
+
+test('contours wired beside the raster they trace are drawn over its cells, not only named in the key',async({page})=>{
+  // Reported 2026-12-14 on the sea-level example: the Map over a raster drew its cells and points, and its key named the
+  // contours, but the raster renderer never drew a line layer.
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const f=flow();f.edges.push({id:'e8',from:'surface',to:'map',port:'raster'});
+  await seed(page,f);
+  await page.locator('[data-view="results"]').click();
+  const map=page.locator('#map');
+  await expect(map.locator('image')).not.toHaveCount(0);
+  await expect(page.locator('#map-communication-key')).toContainText('Contour lines every 100 m, thicker every 500 m');
+  await expect(map.locator('path[data-contour]')).not.toHaveCount(0);
+  await expect(map.locator('[data-contour-label]').first()).toHaveText('500');
+  expect(errors).toEqual([]);
+});

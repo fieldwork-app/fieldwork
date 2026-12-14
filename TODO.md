@@ -1213,6 +1213,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          state the z criterion in their verdicts. **Merged 2026-12-13**; the parity entries for 58, 27 and 30 updated and
          the lab pinned at f7792e2. The review's two notes (each case's level passed to R; check 27's z signed) in
          [lab PR #5](https://github.com/fieldwork-app/validation-lab/pull/5), merged; the lab pinned at 2344429.
+  - **0.230, opened 2026-12-14** (0.229 merged as PR #50).
+    1. **The sea-level example: a count beside the map, and contours over the basemap** (the practitioner, 2026-12-14:
+       *"we need a bar chart that shows how many facilities will be under 2100 level in addition to the map. The map is
+       hard to interpret without context cues. Perhaps it would be good to do contour lines also without hill shade
+       but over basemap?"*; the chart in w3 and beside the later maps, *"Both"*). In progress: w3 gains a count by
+       whether the 2100 rise reaches each hospital (6 Reaches, 69 StaysBelow) and a map of them; the Manila and
+       Surigao maps gain the ground's contours every 1 m, thicker every 5 m. Then the bundle, the pin, the gate.
+    2. **Done 2026-12-14: lines over a raster** (Map 0.63.3). Found while building item 1: the key named the contours
+       wired beside the ground's raster and the map drew none. Not established: lines over several raster panels.
+    3. **A drawn preview in Contour lines' Configure…** (the practitioner, 2026-12-14: *"I also noticed that there is
+       no preview for contour lines widget"*). Beside the settings, as other previews are.
+    4. **Cleanup from the audit of audits and the TODO sweep**: to be named.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
