@@ -12,7 +12,8 @@ import type {Escape} from './types.js';
 export interface SourceDraft {what:string; source:string; address:string; licence:string; licenceSource:string; retrieved:string; note:string}
 
 export const sourceDraft=(p:InputProvenance|undefined):SourceDraft=>({what:p?.what??'',source:p?.source??'',
-  address:p?.citation?.doi?`https://doi.org/${p.citation.doi}`:p?.url??'',
+  // A DOI held in another form (doi:…, an address) is shown once as its address (review of PR #50).
+  address:p?.citation?.doi?`https://doi.org/${normaliseDoi(p.citation.doi)??p.citation.doi}`:p?.url??'',
   licence:p?.licence&&p.licence!==UNSTATED?p.licence:'',licenceSource:p?.licenceSource??'',retrieved:p?.retrieved??'',note:p?.note??''});
 
 /** The draft as provenance. A DOI typed in any of the forms a reader copies is kept as its doi.org address, and on the
@@ -47,7 +48,7 @@ export function openSourceDialog(step:string,held:InputProvenance|undefined,appl
       +field('address','DOI or web address',d.address,'10.1234/example or https://…')
       +'<p class="description">A DOI is kept as one, so a reader can resolve it.</p>'
       +field('licence','Licence',d.licence,'CC-BY-4.0','source-licences')
-      +`<datalist id="source-licences">${[...Object.keys(KNOWN_OBLIGATIONS),NONE_APPLIES].map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`
+      +`<datalist id="source-licences">${[...new Set([...Object.keys(KNOWN_OBLIGATIONS),NONE_APPLIES])].map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`
       +'<p class="description">Left empty, the licence is not stated. none-applies says that no terms attach.</p>'
       +field('licenceSource','Where the licence is stated',d.licenceSource,'https://…')
       +field('retrieved','Retrieved',d.retrieved,'2026-10-17')

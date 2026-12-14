@@ -28,6 +28,15 @@ test('the digest is the sha256 of the ruleset file\'s canonical JSON, on the pin
   assert.notEqual(pinnedRuleset(ID,'1.0.0').sha256,expected,'each version its own');
 });
 
+/** The digest is of the text it is given (review of PR #50): it hashed the bundled copy whenever the id and version
+ *  were this build's, so a changed text at the same version had the bundled digest. */
+test('a ruleset changed at the same id and version has a digest of its own', ()=>{
+  const changed={...resolveRuleset(ID,'1.1.0'),rules:'TAMPERED'};
+  assert.notEqual(rulesetDigest(changed),expected);
+  assert.equal(rulesetDigest(changed),createHash('sha256').update(canonical(changed),'utf8').digest('hex'));
+  assert.equal(rulesetDigest(resolveRuleset(ID,'1.1.0')),expected,'the bundled text still has its own');
+});
+
 test('a pin whose digest does not match the ruleset this build carries is refused; one with none still resolves', ()=>{
   assert.throws(()=>resolveRuleset(ID,'1.1.0','0'.repeat(64)),/changed since this workflow pinned it/);
   assert.equal(resolveRuleset(ID,'1.1.0',expected).version,'1.1.0');
@@ -54,4 +63,10 @@ test('a run\'s receipt cites the digest; a pin with a changed digest does not ru
     said=JSON.stringify(changed.unfinished??changed.errors??changed);}
   catch(error){said=error.message;}
   assert.match(said,/changed since this workflow pinned it/);
+});
+
+/** Review of PR #50: a digest that is not a string failed as "sha256.slice is not a function" when compared. */
+test('a workflow pinning a digest that is not a sha256 is refused by name', ()=>{
+  for(const sha256 of [123,'abc','Z'.repeat(64)])
+    assert.throws(()=>flow({...pinnedRuleset(ID,'1.1.0'),sha256}),/not a sha256/);
 });

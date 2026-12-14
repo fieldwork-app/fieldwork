@@ -15,6 +15,10 @@ shown in a local build is not a claim that it has been published.
   driving time. The 2 seconds are also no longer stretched as a road's length is (Street network 0.19.0, Measure
   distance 0.13.0). Found by writing the Validation Lab's check of road times against OSMnx, which agrees on every road
   whose rule is the same on both sides, and records eight it reads differently.
+- **Fixes from the review of this batch.** Signals reach the street engine from every extract, not only a small test
+  file: reading an extract in pieces had dropped their tags. A step pinned to other rules than this build's opens in
+  Configure… and is pinned again on Apply (Apply ruleset 0.24.0). Contract findings are in every receipt and named
+  after a run. A stated time out of order and a speed set that is not a speed are said before Measure distance runs.
 - **The outline names a part as the draft does.** Where one format uses a part, the Notes outline names it with that
   format's heading: a story map's **Works cited**, no longer *Sources and references* beside *Sources and credits*. An
   empty one says it is filled from the works the notes cite and the sources and methods the workflows declare.

@@ -207,3 +207,17 @@ test('the method names the speeds D2\'s time is at, the ones set marked, and the
   const w=await spatial.runMeasureDistance({inputs:{points:fc([home]),candidates:fc([clinic]),network:plain},node:{id:'m',type:'measure_distance',params:{unit:'kilometres'}}});
   assert.doesNotMatch(w.method,/D2's time/,'no time, so no speeds');
 });
+
+/** A WALKING NETWORK HAS NO TIME FOR D2, EVEN A D2 OF NOTHING (0.229, review of PR #50). A point and its candidate
+ *  joining the streets at one junction gave a route of no segments, which counted as timed, so a walking network got
+ *  d2_minutes 0 and a receipt naming driving speeds. */
+test('on a network with no driving times, a point and candidate at one junction get no time for D2', ()=>{
+  const r=routes.nearestAlongStreets(fc([pt('home',at(0,-5))]),fc([pt('clinic',at(0,-8))]),network,{unit:'metres'});
+  const row=r.rows[0];
+  assert.equal(row.legs.d2,0,'both join at s0');
+  assert.equal(row.d2Minutes,undefined);
+  assert.equal(r.routes.features[0].properties.d2_minutes,undefined);
+  // On a driving network the same route is timed: no segments, no seconds.
+  const driving={...network,edges:network.edges.map(e=>({...e,driveS:e.lengthM/10}))};
+  assert.equal(routes.nearestAlongStreets(fc([pt('home',at(0,-5))]),fc([pt('clinic',at(0,-8))]),driving,{unit:'metres'}).rows[0].d2Minutes,0);
+});

@@ -953,6 +953,9 @@ export function validateWorkflow(raw:unknown):Workflow {
       if(r===undefined)continue;
       if(!r||!/^urn:fieldwork:ruleset:[a-z0-9-]+$/.test(r.id||'')||!/^\d+\.\d+\.\d+$/.test(r.version||''))
         throw new Error('A rule application names a ruleset by id and version. A rule change changes results, so the version is pinned.');
+      // A DIGEST THAT IS NOT ONE is refused by name here (review of PR #50), not as a TypeError when it is compared.
+      if(r.sha256!==undefined&&!(typeof r.sha256==='string'&&/^[0-9a-f]{64}$/.test(r.sha256)))
+        throw new Error(`${r.title||r.id} ${r.version} is pinned with a digest that is not a sha256 (64 hexadecimal characters), so which rules it names cannot be told.`);
       if(!Array.isArray(r.inputs)||!r.inputs.length||!r.output)
         throw new Error(`${r.title||r.id} pins no ports, so nothing could connect to it.`);
       // Resolving it here is what makes a workflow naming a ruleset this build does not carry

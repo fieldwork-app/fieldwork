@@ -399,7 +399,7 @@ index 30cad43..11375f3 100644
          }
      }
 diff --git a/src/simplify.rs b/src/simplify.rs
-index 3f13e31..84cf9f2 100644
+index 3f13e31..310a281 100644
 --- a/src/simplify.rs
 +++ b/src/simplify.rs
 @@ -24,7 +24,11 @@ pub fn simplify_graph(graph: RoadGraph, profile: &Profile, protected: &HashSet<i
@@ -453,7 +453,32 @@ index 3f13e31..84cf9f2 100644
  /// Merge nodes within `merge_distance_m` of a cluster seed into one node.
  ///
  /// Returns the consolidated graph and, for every old node index, the index of
-@@ -476,6 +504,31 @@ mod tests {
+@@ -303,6 +331,8 @@ fn refit_length(edge: &mut Edge, span: f64, profile: &Profile) {
+         // Signal waits do not grow with the road.
+         let delay = edge.signal_delay_s;
+         edge.drive_travel_time = (edge.drive_travel_time - delay) * scale + delay;
++        // The posted metres are a part of the length, and grow with it (review of Fieldwork PR #50).
++        edge.posted_m *= scale;
+         edge.length = length;
+     } else {
+         edge.set_length(length, profile);
+@@ -374,6 +404,15 @@ mod tests {
+     use super::*;
+     use crate::graph::{OsmNode, OsmTag};
+ 
++    #[test]
++    fn refitting_a_length_keeps_the_posted_metres_inside_it() {
++        let mut edge = Edge::from_length(1, std::sync::Arc::from(Vec::new()), 100.0, 40.0);
++        edge.posted_m = 100.0;
++        refit_length(&mut edge, 120.0, &Profile::default());
++        assert!((edge.length - 120.0).abs() < 1e-9);
++        assert!((edge.posted_m - 120.0).abs() < 1e-9, "posted {} of {}", edge.posted_m, edge.length);
++    }
++
+     fn make_node(id: i64, lat: f64, lon: f64) -> OsmNode {
+         OsmNode {
+             id,
+@@ -476,6 +515,31 @@ mod tests {
          assert_eq!(collapsed.drive_travel_time, 30.0);
      }
  

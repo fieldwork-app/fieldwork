@@ -21,6 +21,7 @@ import {satisfies,namedBy} from './nearest-neighbour.js';
 import {geodesicMetres} from './earth.js';
 import {nearestTargetRoute} from './network-search.js';
 import {keptByNetwork,networkWork} from './network-measures.js';
+import {isSpeed} from './road-speeds.js';
 
 type Adjacency=Map<string,{to:string;lengthM:number;driveS?:number;postedM?:number;roadClass?:string;waitS?:number}[]>;
 /** The network as the search and the snap read it, kept for what the network is (experiment 252). */
@@ -77,8 +78,11 @@ export function nearestAlongStreets(places:PointCollection,centers:PointCollecti
   // 0.229 a driving network's segment holds one class and is posted all along or not at all, so this is exact.
   const secondsOf=(arc:{lengthM:number;driveS?:number;postedM?:number;roadClass?:string;waitS?:number})=>{
     const kmh=roadSpeedsKmh?.[arc.roadClass??'other'];
-    return kmh!==undefined&&kmh>0&&!(arc.postedM!>0)?arc.lengthM/(kmh/3.6)+(arc.waitS??0):arc.driveS!;};
-  const along=(path:string[])=>{let m=0,s=0,posted=0,timed=true;for(let i=1;i<path.length;i++){
+    return isSpeed(kmh)&&!(arc.postedM!>0)?arc.lengthM/(kmh/3.6)+(arc.waitS??0):arc.driveS!;};
+  // A ROUTE OF NO SEGMENTS is timed only on a network that carries driving times (review of PR #50): a point and its
+  // candidate at one junction gave a walking network a D2 time of 0 and a receipt naming driving speeds.
+  const driven=[...adjacency.values()].some(arcs=>arcs.some(a=>typeof a.driveS==='number'));
+  const along=(path:string[])=>{let m=0,s=0,posted=0,timed=driven;for(let i=1;i<path.length;i++){
     const arc=adjacency.get(path[i-1]!)!.filter(a=>a.to===path[i]).reduce((a,b)=>b.lengthM<a.lengthM?b:a);
     m+=arc.lengthM;posted+=arc.postedM??0;if(typeof arc.driveS==='number')s+=secondsOf(arc);else timed=false;}
     return {metres:m,...(timed?{seconds:s,postedM:posted}:{})};};

@@ -198,12 +198,12 @@ export const rulesetCitation=(ruleset:Ruleset):RulesetCitation=>
 const canonicalJson=(v:unknown):string=>Array.isArray(v)?`[${v.map(canonicalJson).join(',')}]`
   :v&&typeof v==='object'?`{${Object.keys(v).sort().filter(k=>(v as Record<string,unknown>)[k]!==undefined)
     .map(k=>`${JSON.stringify(k)}:${canonicalJson((v as Record<string,unknown>)[k])}`).join(',')}}`:JSON.stringify(v);
-const DIGESTS=new Map<string,string>();
+/** Each object's digest, held while the object is: the digest is of the text given, never of the bundled copy with the
+ *  same id and version (review of PR #50), so a changed text has its own. */
+const DIGESTS=new WeakMap<object,string>();
 export function rulesetDigest(ruleset:Ruleset):string{
-  const key=rulesetKey(ruleset.id,ruleset.version),held=DIGESTS.get(key),own=INDEX.get(key);
-  if(held&&own)return held;
-  const digest=sha256OfText(canonicalJson(own??ruleset));
-  if(own)DIGESTS.set(key,digest);
+  let digest=DIGESTS.get(ruleset);
+  if(digest===undefined){digest=sha256OfText(canonicalJson(ruleset));DIGESTS.set(ruleset,digest);}
   return digest;
 }
 
@@ -224,6 +224,20 @@ export const WRITTEN_IN_WORKFLOW='urn:fieldwork:ruleset:written-in-this-workflow
 /** The published ruleset a pin names, or nothing when the pin is rules written in the workflow. */
 export const publishedRuleset=(pin:{id:string;version:string;sha256?:string}|undefined):Ruleset|undefined=>
   !pin||pin.id===WRITTEN_IN_WORKFLOW?undefined:resolveRuleset(pin.id,pin.version,pin.sha256);
+/** THE TEXT THIS BUILD CARRIES FOR A PIN, to show and to choose again (review of PR #50). A pin whose digest is not
+ *  this build's text is refused by a run, and the refusal says to choose the ruleset again in Configure…; resolving it
+ *  there threw, so Configure… never opened. Nothing for rules written in the workflow, or an id or version this build
+ *  does not carry. */
+export function rulesetToShow(pin:{id:string;version:string}|undefined):Ruleset|undefined{
+  const found=pin&&pin.id!==WRITTEN_IN_WORKFLOW?INDEX.get(rulesetKey(pin.id,pin.version)):undefined;
+  return found?structuredClone(found):undefined;
+}
+/** Whether a pin names this build's text: it carries the digest of the ruleset this build has at its id and version.
+ *  A pin with no digest (saved before 0.229) or another one does not, and choosing it again pins this build's. */
+export function pinIsCurrent(pin:{id:string;version:string;sha256?:string}|undefined):boolean{
+  const found=pin?INDEX.get(rulesetKey(pin.id,pin.version)):undefined;
+  return !!found&&pin!.sha256===rulesetDigest(found);
+}
 /** The version of this ruleset a practitioner would be offered today, if it is not the one
  *  pinned. Returns nothing when the pin is current.
  *

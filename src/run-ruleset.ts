@@ -41,6 +41,14 @@ function sourcesUpstream(workflow:StepContext<'apply_ruleset'>['workflow'],id:st
   walk(id);
   return found;
 }
+/** WHAT THIS STEP READS, WITHOUT WHAT A STEP BEFORE IT FOUND (review of PR #50). The table out is the table in, spread,
+ *  so one Apply ruleset after another carried the first one's data issues and gaps on, and once the second set
+ *  `issuedBy` to itself for findings of its own, the first one's were raised again under it. */
+function withoutFindings<T>(value:T):T{
+  if(!value||typeof value!=='object')return value;
+  const {dataIssues:_d,declarationGaps:_g,issuedBy:_i,...rest}=value as Record<string,unknown>;
+  return rest as T;
+}
 /** THE GAPS IN WHAT THE SOURCE SAYS, carried on the value as data issues are, by the step that found them. */
 const withGaps=(value:unknown,gaps:{field:string;says:string}[],nodeId:string)=>
   gaps.length?{...(value as object),declarationGaps:gaps,issuedBy:nodeId}:value;
@@ -77,7 +85,7 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     // the Manila extract step. `subjects` remains the fallback: it is the port the authored
     // default declares for a node that was holding no pin.
     const port=node.params.ruleset?.inputs[0]?.[0]??'subjects';
-    const subjects=(inputs as unknown as Record<string,unknown>)[port] as PointCollection;
+    const subjects=withoutFindings((inputs as unknown as Record<string,unknown>)[port] as PointCollection);
     // A COLUMN CHOSEN FOR A RULESET'S INPUT MUST BE ONE THE RECORDS CARRY: refused, naming the columns there are,
     // rather than read as a column of empty values and reported as unknown on every row (experiment 200).
     if(directly&&node.params.bindings){
@@ -195,7 +203,7 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     ?.map(b=>({...b,attribute:node.params.bindings?.[b.predicate]||b.attribute}));
   if(bindings?.length){
     const port=node.params.ruleset?.inputs[0]?.[0];
-    const subjects=port?(inputs as unknown as Record<string,unknown>)[port]:undefined;
+    const subjects=port?withoutFindings((inputs as unknown as Record<string,unknown>)[port]):undefined;
     if(!subjects)throw new Error(`${pinned.title} reads its facts from the `
       +`"${port??'first'}" input, and nothing is connected to it.`);
     const typed=subjects as PointCollection|import('./data-table.js').DataTable;
@@ -214,7 +222,12 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
       ...(dataIssues.length?{dataIssues,issuedBy:node.id}:{})}) as unknown as DisplayValue;
     // WHAT THE TABLE'S SOURCE SAYS, against what the ruleset requires of it: an alert, never a stop (115's P2).
     value=withGaps(value,sourceDeclarationGaps(resolveRuleset(pinned.id,pinned.version,pinned.sha256),sourcesUpstream(workflow,node.id)),node.id);
-    receipts.push({nodeId:node.id,kind:'computation',facts,rules,input:facts+'\n'+rules,
+    // WHAT IT FOUND, IN THE RECEIPT (review of PR #50): the contract's findings and the values it could not read reached
+    // the alerts and not the receipt's N3 on this path, as they do when the rules are evaluated directly.
+    const found=issueFacts(`<urn:fieldwork:run:${runId}:ruleset:${node.id}>`,dataOrigin(workflow,node.id,runId),`urn:fieldwork:run:${runId}:ruleset:${node.id}`,
+      dataIssues.map(i=>({kind:i.kind??(i.why==='absent'?'FieldMissing':i.why==='missing'?'ValueAbsent':'ValueUnreadable'),
+        column:i.field,count:i.count,of:i.of,says:i.says})));
+    receipts.push({nodeId:node.id,kind:'computation',facts:facts+found,rules,input:facts+found+'\n'+rules,
       conclusions,ruleset:rulesetCitation(resolveRuleset(pinned.id,pinned.version,pinned.sha256))});
     return value;
   }

@@ -160,7 +160,9 @@ export async function putPayload(digest:string,payload:unknown):Promise<PayloadS
         // past 133,169,152 bytes, which Uganda's driving network passed at 166 MB. Its text is kept instead as parts in one
         // transaction, under a record that names them; a profile on disk takes the value whole and never comes here.
         if(ArrayBuffer.isView(payload)||payload instanceof ArrayBuffer)throw whole;
-        await putParts(database,digest,JSON.stringify(payload));
+        // Its size is known once written out, so it is not measured again (review of PR #50).
+        const text=JSON.stringify(payload);notePayloadBytes(digest,text.length);
+        await putParts(database,digest,text);
       }
       return 'indexeddb';
     }catch(error){

@@ -46,6 +46,14 @@ test('ruleset-5: a published ruleset announces the columns it concludes before i
   assert.ok(added.categories.includes('detectionWithinTarget'),JSON.stringify(added));
 });
 
+/** Review of PR #50: a pin naming other rules than this build's threw here, from every step that asks what a table
+ *  carries downstream of it. The columns are announced from this build's text; a run still refuses the pin. */
+test('a pin whose digest is not this build\'s text still announces its columns, without throwing',()=>{
+  const ruleset={...pinnedRuleset('urn:fieldwork:ruleset:seven-one-seven','2.0.0'),sha256:'0'.repeat(64)};
+  const added=rulesAddColumns({id:'r',type:'apply_ruleset',params:{label:'r',parameters:{},ruleset}});
+  assert.ok(added.categories.includes('detectionWithinTarget'),JSON.stringify(added));
+});
+
 test('ruleset-5: a column called name is offered, and a column of dates is offered as dates',()=>{
   const kinds=Object.fromEntries(candidateColumns([{name:'Ana',onset:'2024-01-15',at:'2024-01-15T08:30',n:2},
     {name:'Ben',onset:'2024-01-16',at:'2024-01-16T09:00',n:3}]).map(c=>[c.attribute,c.kind]));

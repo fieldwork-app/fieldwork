@@ -87,6 +87,14 @@
     {
       "kind": "changed",
       "description": "Read for driving from an extract, a junction is kept wherever a road's class, its speed or whether a speed is posted changes, so each road between junctions has one speed and a class's speed can be set in Measure distance. Over central London this keeps 2.0% more junctions, over Rwanda 0.4%; building takes as long. Configure… says a driving network keeps private roads, rest areas and service areas."
+    },
+    {
+      "kind": "fixed",
+      "description": "Traffic signals in an extract reach the street engine: reading the extract in pieces kept each node and dropped its tags, so a signal delayed nobody in any file read."
+    },
+    {
+      "kind": "fixed",
+      "description": "Where junctions within 5 m of each other are merged, a segment's metres at a posted speed are rescaled with its length."
     }
   ],
   "evidence": {

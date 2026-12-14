@@ -1,6 +1,6 @@
 # 249 · HIV and TB drug resistance by place
 
-_Created 2026-12-09 · Updated 2026-12-09_
+_Created 2026-12-09 · Updated 2026-12-13_
 
 **Status:** asked; answered 2026-12-09. Written before anything is built. Two examples, the data chosen and downloaded. The practitioner, 2026-12-09: *"drug resistance
 focusing on HIV and TB, also for genomic epi worked example"*, then *"Yes to downloads"*.

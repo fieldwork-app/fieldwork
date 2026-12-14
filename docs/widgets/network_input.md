@@ -174,6 +174,12 @@ the border.
 
 ## History
 
+### 2026-12-14 · Signals reach the engine from every extract (0.19.0)
+
+**Fixed:** reading an extract in pieces kept each node and dropped its tags, so a traffic signal delayed nobody in any
+file read. Signals now keep their tags. Where junctions within 5 m are merged, a road's metres at a posted speed are
+rescaled with its length.
+
 ### 2026-12-13 · Driving times on each road (0.19.0)
 
 **Added:** a network read from an extract for driving keeps each road's driving time, at the speed for its class or

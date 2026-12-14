@@ -32,7 +32,7 @@ test('the engine ships in this build, runs offline and returns a fieldwork netwo
     const nodes=new Float64Array(engine.memory.buffer,nodePointer,nodeValues).slice();
     const edges=new Float64Array(engine.memory.buffer,edgePointer,edgeValues).slice();
     engine.drop_graph();engine.drop_buffers();
-    return {url:ENGINE_URL,built,junctions:nodes.length/3,segments:edges.length/3,
+    return {url:ENGINE_URL,built,junctions:nodes.length/3,segments:edges.length/7,// EDGE_STRIDE: from, to, metres, seconds, posted metres, class, wait
       first:[nodes[1],nodes[2]],metres:edges.length?edges[2]:null,
       source:extractSource({boundary:{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,0]]]},mode:'walking'},3_500_000,4)};
   },OSM);

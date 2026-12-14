@@ -12,6 +12,13 @@ export const OTHER_ROAD_KMH=50;
 export const NOT_DRIVEN:readonly string[]=['service','track'];
 /** The classes a driving network holds, in the table's order: the ones whose speed can be set. */
 export const DRIVEN_CLASSES=ROAD_CLASSES.filter(c=>!NOT_DRIVEN.includes(c));
+/** A SPEED, km an hour, as a speed set in Configure… must be (review of PR #50): a number above nothing and below no
+ *  limit. Infinity gave 0 seconds; 0, a negative or not a number fell back to the engine's speed while the receipt said
+ *  "residential 0 (set here)". */
+export const isSpeed=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+/** The speeds set that are not speeds, each as "residential 0", for the step to say before it runs. */
+export const notSpeeds=(set:Readonly<Record<string,unknown>>|undefined)=>
+  Object.entries(set??{}).filter(([,v])=>!isSpeed(v)).map(([c,v])=>`${c==='other'?'any other road':c.replace(/_/g,' ')} ${typeof v==='string'?JSON.stringify(v):String(v)}`);
 /** The engine's speed for a class, km an hour; `other` for any class the table does not list. */
 export const engineSpeedKmh=(roadClass:string)=>roadClass==='other'?OTHER_ROAD_KMH:ROAD_SPEEDS_KMH[ROAD_CLASSES.indexOf(roadClass as typeof ROAD_CLASSES[number])]??OTHER_ROAD_KMH;
 /** The speeds, as a reader is told them: the engine's, or those set in Configure… (0.229), each set one marked. */

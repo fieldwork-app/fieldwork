@@ -3,7 +3,7 @@
 import type {WorkflowNode} from './types.js';
 import type {AuthoredConclusion,AuthoredOtherwise} from './authored-rules.js';
 import {isNamePart} from './date-parts.js';
-import {publishedRuleset} from './rulesets.js';
+import {rulesetToShow} from './rulesets.js';
 import {dayNumber,minuteNumber} from './authored-application.js';
 
 const local=(predicate:string)=>predicate.slice(predicate.indexOf(':')+1);
@@ -15,7 +15,7 @@ const local=(predicate:string)=>predicate.slice(predicate.indexOf(':')+1);
  *  published ruleset announced nothing until it ran. */
 export function rulesAddColumns(node:WorkflowNode):{computed:string[]; categories:string[]}{
   if(node.type!=='apply_ruleset')return {computed:[],categories:[]};
-  const held=node.params.authored??publishedRuleset(node.params.ruleset)?.authored as {rules:{then:AuthoredConclusion[]}[];otherwise?:AuthoredOtherwise[]}|undefined;
+  const held=node.params.authored??rulesetToShow(node.params.ruleset)?.authored as {rules:{then:AuthoredConclusion[]}[];otherwise?:AuthoredOtherwise[]}|undefined;
   if(!held)return {computed:[],categories:[]};
   const then=held.rules.flatMap(r=>r.then);
   const named=(c:AuthoredConclusion)=>c.column?.trim()||local(c.predicate);

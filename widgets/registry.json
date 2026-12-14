@@ -296,7 +296,7 @@
     {
      "version": "0.24.0",
      "path": "widgets/releases/apply_ruleset/0.24.0.json",
-     "sha256": "b0272d3f1701665462277d71c9605a7cdddbcdcedefce20a4428ea877caaa2fb"
+     "sha256": "7f73316798d5b6db1c9e12e1720deef8777547ec1092fa739ff4e053f8e37a88"
     }
    ]
   },
@@ -2293,7 +2293,7 @@
     {
      "version": "0.13.0",
      "path": "widgets/releases/measure_distance/0.13.0.json",
-     "sha256": "fca5ffc830737e152be2f037458767995a26bd0aef181e46fed4a3fac7157173"
+     "sha256": "9830475d1740892613ebb1536a32a2f4f87a1b5394afd3f3565bb657f0e334e5"
     }
    ],
    "previousNodeTypes": [
@@ -2440,7 +2440,7 @@
     {
      "version": "0.19.0",
      "path": "widgets/releases/network_input/0.19.0.json",
-     "sha256": "75493d6f156ead691438f2c801d725275a7de061825e9489f238c54e21487f8c"
+     "sha256": "071e8ea7b83e2c05b466054ff1fd146fe0d78e1f1be35bfcbccb627394c2f460"
     }
    ]
   },

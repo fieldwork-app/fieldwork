@@ -94,6 +94,30 @@
   {
    "kind": "added",
    "description": "A step's ruleset pin, and its receipt's citation, carry a digest of the ruleset it was made against. A ruleset that has changed at the same version is refused at run time rather than applied."
+  },
+  {
+   "kind": "fixed",
+   "description": "A step pinned to other rules than this build's opens in Configure…, which says so, and Apply pins this build's rules with their digest, keeping the step's wiring. Before, Configure… did not open, and the steps after it could not be configured either."
+  },
+  {
+   "kind": "fixed",
+   "description": "A ruleset's digest is of the rules it is given, not of the copy this build carries with the same id and version."
+  },
+  {
+   "kind": "fixed",
+   "description": "A table's contract findings (a key column missing, a unit not read, a value outside the declared set) are in the receipt when the rules go to the reasoner, are said as what they are when the rules are evaluated directly, and the line after a run names them."
+  },
+  {
+   "kind": "fixed",
+   "description": "A second Apply ruleset after another raises only its own findings, not the first one's again."
+  },
+  {
+   "kind": "fixed",
+   "description": "The contract query in As SQL names its columns for any contract, keeps a stated unit with a line break inside its comment, and finds a key column among the table's keys, as the step does."
+  },
+  {
+   "kind": "fixed",
+   "description": "A workflow pinning a digest that is not a sha256 is refused by name when it is opened."
   }
  ],
  "evidence": {

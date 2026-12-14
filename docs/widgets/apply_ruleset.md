@@ -422,6 +422,13 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-14 · A pin naming other rules is chosen again (0.24.0)
+
+**Fixed:** a step pinned to other rules than this build's opens in **Configure…**, which says so, and **Apply** pins
+this build's rules, keeping the step's wiring. A table's contract findings are in the receipt on every path, and the
+line after a run names them. A second Apply ruleset raises only its own findings. **As SQL**'s contract query names its
+columns for any contract, and finds a key column among the table's keys, as the step does.
+
 ### 2026-12-13 · A table outside its contract is run and named (0.24.0)
 
 **Changed:** a table that misses a key column a published ruleset declares, states a unit it does not read, or holds

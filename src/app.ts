@@ -1,4 +1,5 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
+import {dataIssueNotice as issueNotice} from './data-issue-notice.js';
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
 import {metresEast} from './earth.js';
@@ -1638,27 +1639,13 @@ const badgeFor=(id:string)=>dismissedAlerts.has(alertKey(id))?undefined:nodeAler
 /** The two findings read differently, so they are said separately: one is an omission from the
  *  counts, the other an assumption inside them. Both are acted on the same way -- by looking at
  *  where the streets stop -- which is why they share one alert. */
-/** One line naming every step whose records it could not read, or nothing when all was read.
- *
- *  Names the STEPS, because the practitioner's next action is to open one. The detail lives in
- *  the Inspector, where there is room for it and where the records themselves are a click away. */
+/** One line naming every step whose records it could not read, or nothing when all was read (src/data-issue-notice.ts). */
 function dataIssueNotice(run:WorkflowRun){
   const found=run.alerts.filter(a=>a.dataIssues?.length);
-  if(!found.length)return '';
-  // TWO DIFFERENT FINDINGS, counted apart (2026-11-08): a value the column could not be read as, and a cell that is
-  // empty. "Could not be read" said of an empty cell overstated it: the three genuine gaps left after a repair were
-  // still reported as unreadable.
-  const count=(why:'missing'|'unreadable')=>found.reduce((n,a)=>n+(a.dataIssues??[]).filter(i=>i.why===why).reduce((m,i)=>m+i.count,0),0);
-  const unreadable=count('unreadable'),missing=count('missing');
-  const records=(n:number)=>`${n} record${n===1?'':'s'}`;
-  const named=found.map(a=>{
+  return issueNotice(found,found.map(a=>{
     const node=run.outputs.find(o=>o.nodeId===a.nodeId);
     return node?.label||workflow.nodes.find(n=>n.id===a.nodeId)?.params.label||a.nodeId;
-  });
-  const said=[unreadable?`${records(unreadable)} could not be read as declared`:'',
-    missing?`${records(missing)} ${missing===1?'has':'have'} no value`:''].filter(Boolean).join(', and ');
-  return `${said.charAt(0).toUpperCase()+said.slice(1)}, in a column the rules read: ${named.join(', ')}. `
-    +`The rules treated each as not recorded. Open the step to see which column, and how many.`;
+  }));
 }
 
 function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){

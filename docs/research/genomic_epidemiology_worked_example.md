@@ -1,6 +1,6 @@
 # Open Data Sets for Genomic Epidemiology Worked Examples
 
-_Created 2026-12-08 · Updated 2026-12-08_
+_Created 2026-12-08 · Updated 2026-12-13_
 
 Asked by the practitioner, 2026-12-08: *"Are there open data sets to create genomic epidemiology worked examples?"* and *"Are there genomic epi for HIV drug resistance"*. Researched the same day from open documentation and repository pages; no sequence or metadata file has been downloaded or bundled yet. Connects to the earlier exploratory note in [`TODO.md`](../../TODO.md) (*A future case study: genomic epidemiology*, 2026-11-14), the domain-pack plan in [`docs/experiments/215-domain-packs-of-widgets-and-examples.md`](../experiments/215-domain-packs-of-widgets-and-examples.md), and the HIV drug resistance pooling record in [`docs/experiments/245-a-review-that-pools-hiv-drug-resistance.md`](../experiments/245-a-review-that-pools-hiv-drug-resistance.md).
 

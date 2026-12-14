@@ -8,5 +8,8 @@ cd "$(dirname "$0")"
 fork=$(cd ../../../../../graphways-fork && pwd)
 registry=${CARGO_HOME:-$HOME/.cargo}/registry/src
 toolchain=$(rustc --print sysroot)
-RUSTFLAGS="--remap-path-prefix=$fork=/graphways --remap-path-prefix=$registry=/crates --remap-path-prefix=$toolchain=/rust --remap-path-prefix=$PWD=/probe" \
-  cargo build --release --target wasm32-unknown-unknown
+# The flags are passed one by one (separated by the unit separator, as Cargo reads CARGO_ENCODED_RUSTFLAGS), so a path
+# with a space in it stays one flag; and the dependencies are the ones Cargo.lock names (review of PR #50).
+us=$(printf '\037')
+CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$fork=/graphways$us--remap-path-prefix=$registry=/crates$us--remap-path-prefix=$toolchain=/rust$us--remap-path-prefix=$PWD=/probe" \
+  cargo build --locked --release --target wasm32-unknown-unknown

@@ -9,7 +9,7 @@ import {applyRulesetSql,sqlSectionBody} from './sql-equivalent.js';
 import {escapeHtml as esc} from './html-escape.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {Workflow,WorkflowNode,NodeType} from './types.js';
-import {resolveRuleset,bundledRulesets,supersession,publishedRuleset,WRITTEN_IN_WORKFLOW} from './rulesets.js';
+import {resolveRuleset,bundledRulesets,supersession,rulesetToShow,pinIsCurrent,WRITTEN_IN_WORKFLOW} from './rulesets.js';
 import type {Ruleset} from './rulesets.js';
 import {pinnedRuleset} from './rule-application.js';
 import {settingNamed,isWordComparator} from './authored-rules.js';
@@ -194,7 +194,7 @@ export function forkedRules(held:{id:string;version:string}|undefined,label:stri
     // cannot even provide the view of how it's used? Defeats the purpose of a worked example."
     // A worked example is a teaching artifact and a regression fixture at once, and a step whose
     // rules open blank teaches nothing about the step. Resetting the example puts it back.
-    const source=publishedRuleset(held);
+    const source=rulesetToShow(held);
     const bindings=source?.inputContract.fieldFrom;
     const seeded=bindings?.length?source:undefined;
     const authored={title:label||'Rules for this step',
@@ -375,7 +375,8 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
   const node=getNode(kit.workflow(),nodeId,'apply_ruleset');
   const held=node.params.ruleset;
   type Draft={choice:string; parameters:Record<string,number>; bindings:Record<string,string>};
-  const heldRuleset=publishedRuleset(held);
+  const heldRuleset=rulesetToShow(held);
+  const heldIsCurrent=pinIsCurrent(held);
   // THE CONNECTED RECORDS' COLUMNS, for choosing which holds each of the ruleset's inputs (experiment 200).
   const columns=[...new Set(kit.candidateFields(nodeId).map(f=>(f as {attribute:string}).attribute))];
   openConfigDialog<Draft>({
@@ -391,7 +392,9 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
         +[...new Map([...currentRulesets(),...(heldRuleset?[heldRuleset]:[])].map(r=>[`${r.id}@${r.version}`,r])).values()]
           .map(r=>`<option value="${esc(r.id+'@'+r.version)}" ${draft.choice===`${r.id}@${r.version}`?'selected':''}>`
           +`${esc(r.title)} ${esc(r.version)} · ${esc(r.inputContract.ports.inputs.map(([,t])=>t).join(', '))} → ${esc(r.inputContract.ports.output)}</option>`).join('')
-        +'</select><p class="muted">Changing the ruleset disconnects what is wired here; Undo restores it.</p></div>';
+        +'</select><p class="muted">Changing the ruleset disconnects what is wired here; Undo restores it.</p>'
+        +(heldRuleset&&!heldIsCurrent&&held?.sha256?`<p class="profile-flag">This step's pin names other rules than this build's ${esc(heldRuleset.title)} ${esc(heldRuleset.version)}. Apply pins this build's rules.</p>`:'')
+        +'</div>';
       if(chosen?.parameters.length)settings+=chosen.parameters.map(q=>`<div class="field"><label class="field-label" for="ruleset-${esc(q.name)}">${esc(q.meaning.split('.')[0])}</label>`
         +`<div class="input-unit"><input id="ruleset-${esc(q.name)}" data-ruleset-parameter="${esc(q.name)}" type="number" min="${q.min}" max="${q.max}" step="0.5" value="${draft.parameters[q.name]??q.default??''}">`
         +`<span>${esc(q.unitLabel||'')}</span></div><p class="muted">${esc(q.meaning)}</p></div>`).join('');
@@ -475,11 +478,14 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
       const chosen=id&&version?bundledRulesets().find((r:Ruleset)=>r.id===id&&r.version===version):undefined;
       kit.change(w=>{
         const target=getNode(w,nodeId,'apply_ruleset');
+        // The same ruleset keeps its wiring; a pin not naming this build's text (or saved before pins named it) is
+        // pinned again to this build's text, its digest with it (review of PR #50).
         const same=held&&`${held.id}@${held.version}`===draft.choice;
         if(!chosen){delete (target.params as {ruleset?:unknown}).ruleset;target.params.parameters={};delete target.params.bindings;}
         else{
           const generic=!target.params.label||target.params.label===kit.title('apply_ruleset')||currentRulesets().some(r=>r.title===target.params.label);
-          if(!same){target.params.ruleset=pinnedRuleset(chosen.id,chosen.version);if(generic)target.params.label=chosen.title;}
+          if(!same||!pinIsCurrent(held))target.params.ruleset=pinnedRuleset(chosen.id,chosen.version);
+          if(!same&&generic)target.params.label=chosen.title;
           target.params.parameters={...draft.parameters};
           if(Object.keys(draft.bindings).length)target.params.bindings={...draft.bindings};else delete target.params.bindings;
         }

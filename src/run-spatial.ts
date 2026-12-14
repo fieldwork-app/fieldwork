@@ -2,7 +2,7 @@
  *  and catchments. Moved out of `executeWorkflow` on 2026-11-25 (code review), one function per step type, each given
  *  the run's context rather than reaching into the executor. The text of each step is as it stood in the switch; a
  *  step that ended there now returns its value. */
-import {roadSpeedsWords} from './road-speeds.js';
+import {notSpeeds,roadSpeedsWords} from './road-speeds.js';
 import {networkFromLines} from './network-from-lines.js';
 import {knowNetworkKey,keptByNetwork,networkWork} from './network-measures.js';
 import facilityRegisters from '../widgets/facility-registers.json' with {type:'json'};
@@ -237,7 +237,8 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   // ALONG THE STREETS where a network is connected (0.215): src/street-routes.ts.
   if(inputs.network)return measureAlongStreets(ctx);
   const stated=node.params.statedTime;
-  if(stated&&!(stated.central>0))throw new Error(`State the central ${stated.by==='speed'?'speed':'time'} in this step\u2019s Configure…`);
+  const problem=stated&&statedTimeProblem(stated);
+  if(problem)throw new Error(problem);
   const searched=nearestPlaces(inputs.points,inputs.candidates,node.params.unit,node.params.candidateFilter,node.params.named);
   const narrowed=node.params.candidateFilter?.length
     ? ` Candidates narrowed by ${node.params.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`
@@ -252,6 +253,20 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
     candidateCount:searched.candidateCount,eligibleCount:searched.eligibleCount,
     locationSource:{nodeId:from.sourceNodeId,kind:from.sourceKind==='generated-grid'?from.sourceKind:'input-points'}} as unknown as DisplayValue;
   return value;
+}
+
+/** WHAT IS WRONG WITH A STATED TIME, or nothing (review of PR #50): a workflow read from a file can carry any number.
+ *  Each a number above 0 and finite; a low and a high around the central one, so the low minutes are the fewest. */
+export function statedTimeProblem(stated:StatedTime):string|undefined{
+  const what=stated.by==='speed'?'speed':'time';
+  const ok=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+  if(!ok(stated.central))return `State the central ${what} in this step\u2019s Configure…`;
+  for(const k of ['low','high'] as const)if(stated[k]!==undefined&&!ok(stated[k]))
+    return `The ${k} ${what} stated, ${String(stated[k])}, is not a ${what} above 0. Set it again in this step\u2019s Configure…`;
+  if(stated.low!==undefined&&stated.low>stated.central||stated.high!==undefined&&stated.high<stated.central)
+    return `The stated ${what}s are out of order: low ${stated.low??'none'}, central ${stated.central}, high ${stated.high??'none'}. `
+      +`The low is at most the central and the high at least it. Set them again in this step\u2019s Configure…`;
+  return undefined;
 }
 
 /** A LEG'S MINUTES AS STATED (0.229): the stated time itself, or the distance at the stated speed, the high speed giving
@@ -284,6 +299,10 @@ function passedOverSaid({points,candidates}:{points:number;candidates:number}):s
 
 function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
   const {inputs,node}=ctx,p=node.params;
+  // A SPEED SET THAT IS NOT A SPEED is said before anything is measured (review of PR #50), not used as the engine's.
+  const unusable=notSpeeds(p.roadSpeedsKmh);
+  if(unusable.length)throw new Error(`Speeds set for D2\u2019s time that are not speeds above 0 in km an hour: ${unusable.join(', ')}. `
+    +'Set them again in this step\u2019s Configure…');
   const searched=nearestAlongStreets(inputs.points,inputs.candidates,inputs.network,{unit:p.unit,candidateFilter:p.candidateFilter,speedMPerMin:p.speedMPerMin,named:p.named,roadSpeedsKmh:p.roadSpeedsKmh});
   const narrowed=p.candidateFilter?.length
     ? ` Candidates narrowed by ${p.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`

@@ -279,16 +279,23 @@ export interface TableContractSql {requiredKeys?:string[]; allowedUnits?:string[
 export function contractSql(title:string,contract:TableContractSql,table:DataTable,input:string):string{
   const file=sqlRowsOf(table),from=ident(input);
   const keys=contract.requiredKeys??[];
+  // A COMMENT IS ONE LINE (review of PR #50): a line break in a title or a stated unit ended the comment, and what
+  // followed it was SQL.
+  const said=(text:string)=>text.replace(/[\r\n\u2028\u2029]+/g,' ');
+  // EVERY PART NAMES ITS COLUMNS (review of PR #50): with no key column declared, the first part was a set of values,
+  // and its columns were named for the literals in it.
   const parts=[...(keys.length?[`SELECT 'FieldMissing' AS kind, k.name AS "column", NULL AS value, NULL AS records\n`
       +`FROM (${keys.map(k=>`SELECT ${literal(k)} AS name`).join(' UNION ALL ')}) AS k\n`
-      +`WHERE k.name NOT IN (SELECT name FROM pragma_table_info(${literal(input)}))`]:[]),
+      // THE TABLE'S KEY COLUMNS, as the step reads them (review of PR #50): its columns in the file include the value
+      // column, which is not a key, and a wide table's measure is a key with no column of its own.
+      +`WHERE k.name NOT IN (${(table.keys??[]).map(literal).join(', ')||'NULL'})`]:[]),
     // A SET ON A COLUMN THE TABLE LACKS is not checked, as the step does not: its absence is the finding above.
     ...(contract.closedVocabulary??[]).filter(c=>file.columns.includes(c.column)).map(c=>
-      `SELECT 'ValueNotCoded', ${literal(c.column)}, ${ident(c.column)}, COUNT(*)\nFROM ${from}\n`
+      `SELECT 'ValueNotCoded' AS kind, ${literal(c.column)} AS "column", ${ident(c.column)} AS value, COUNT(*) AS records\nFROM ${from}\n`
       +`WHERE ${ident(c.column)} <> '' AND ${ident(c.column)} NOT IN (${c.values.map(literal).join(', ')})\nGROUP BY ${ident(c.column)}`)];
   const units=contract.allowedUnits??[];
-  return [`-- ${title}'s contract: a row for each key column it declares that the table lacks, and each value outside a set it declares.`,
-    ...(units.length?[`-- Its unit, ${units.join(' or ')}, is checked against the table's stated unit${table.unit?` ("${table.unit}")`:''}, which is not in its rows.`]:[]),
+  return [said(`-- ${title}'s contract: a row for each key column it declares that the table lacks, and each value outside a set it declares.`),
+    ...(units.length?[said(`-- Its unit, ${units.join(' or ')}, is checked against the table's stated unit${table.unit?` ("${table.unit}")`:''}, which is not in its rows.`)]:[]),
     parts.length?parts.join('\nUNION ALL\n')+';':`SELECT NULL AS kind WHERE 0;`].join('\n');
 }
 export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|null|undefined>,table:DataTable,input:string,

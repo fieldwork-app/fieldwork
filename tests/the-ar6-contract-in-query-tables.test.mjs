@@ -68,3 +68,34 @@ test('a missing key column is found by both', async () => {
   assert.deepEqual(step,['FieldMissing quantile']);
   assert.deepEqual(query,step);
 });
+
+/** THE CONTRACT QUERY, FOR ANY CONTRACT AND ANY TABLE (review of PR #50): its columns named whatever the contract
+ *  declares; a stated unit with a line break in it kept inside its comment; and a key column found as the step finds
+ *  it, among the table's keys, so the value column is not taken for a key. */
+const {contractSql}=await import('../build/sql-equivalent.js');
+const {tableContractFindings}=await import('../build/rulesets.js');
+const run=(contract,t)=>queryTables(SQL,[{name:'Projections',table:t}],{label:'Contract',query:contractSql('Rules',contract,t,'Projections')});
+const found=got=>got.table.rows.map(r=>`${r.key.kind} ${r.key.column}${r.key.kind==='ValueNotCoded'?` ${r.key.value} ${cnt(r)}`:''}`).sort();
+const stepFinds=(contract,t)=>tableContractFindings(contract,t).filter(i=>i.kind!=='UnitNotRead')
+  .map(i=>`${i.kind} ${i.field}${i.kind==='ValueNotCoded'?` ${i.says.match(/holds "([^"]+)"/)?.[1]} ${i.count}`:''}`).sort();
+
+test('a contract with only a set of values names its columns', ()=>{
+  const contract={closedVocabulary:[{column:'family',values:['with_vlm','without_vlm'],meaning:''}]};
+  const t=table([row('260','with_gia',590)]);
+  assert.deepEqual(found(run(contract,t)),['ValueNotCoded family with_gia 1']);
+  assert.deepEqual(found(run(contract,t)),stepFinds(contract,t));
+});
+
+test('a stated unit with a line break stays in its comment', ()=>{
+  const t={...table([row('145','with_vlm',650)]),unit:'mm\nDROP TABLE Projections;'};
+  const sql=contractSql('Rules\nSELECT 1;',{requiredKeys:['site_id'],allowedUnits:['millimetre']},t,'Projections');
+  for(const line of sql.split('\n'))assert.ok(!/^(DROP|SELECT 1)/.test(line),line);
+  assert.deepEqual(found(run({requiredKeys:['site_id'],allowedUnits:['millimetre']},t)),[]);
+});
+
+test('the value column is not a key column, in the query as in the step', ()=>{
+  const contract={requiredKeys:['site_id','value_mm']};
+  const t=table([row('145','with_vlm',650)]);
+  assert.deepEqual(stepFinds(contract,t),['FieldMissing value_mm']);
+  assert.deepEqual(found(run(contract,t)),stepFinds(contract,t));
+});

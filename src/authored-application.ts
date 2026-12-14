@@ -406,9 +406,10 @@ export function authoredReceipt(
     +`<${NS}run:${runId}:ruleset:${node.id}:issue:${i+1}> a fw:ReadingProblem, fw:DataIssue; dqv:computedOn ${upstream}; prov:wasGeneratedBy ${activity}; `
     +`fw:issueKind ${issue.kind?`fw:${issue.kind}`:issue.why==='absent'?'fw:FieldMissing':issue.why==='missing'?'fw:ValueAbsent':'fw:ValueUnreadable'}; fw:issueColumn ${JSON.stringify(issue.field)}; `
     +`rdfs:comment ${JSON.stringify(issue.says)}; `
-    +`dqv:isMeasurementOf ${issue.why==='unreadable'?'fw:unreadableValues':'fw:absentValues'}; `
+    // A FINDING AGAINST THE RULESET'S CONTRACT is measured as its own kind, not as absent values (review of PR #50).
+    +`dqv:isMeasurementOf ${issue.why==='contract'&&issue.kind?`fw:${issue.kind}`:issue.why==='unreadable'?'fw:unreadableValues':'fw:absentValues'}; `
     +`fw:boundAttribute ${JSON.stringify(issue.field)}; `
-    +`fw:problemKind ${issue.why==='unreadable'?'fw:ValueUnreadable':'fw:ValueAbsent'}; `
+    +`fw:problemKind ${issue.why==='contract'&&issue.kind?`fw:${issue.kind}`:issue.why==='unreadable'?'fw:ValueUnreadable':'fw:ValueAbsent'}; `
     +`fw:affectedRecordCount ${issue.count}; fw:consideredRecordCount ${issue.of}.`).join('\n');
   const statement=`@prefix fw: <${NS}>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
     +(problems?`@prefix dqv: <http://www.w3.org/ns/dqv#>.\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>.\n`:'')
@@ -427,7 +428,7 @@ export function authoredReceipt(
       // Stated in the method too, because a reader scanning what this step did should not have
       // to parse N3 to learn that some of its conclusions are about absences.
       +(dataIssues.length
-        ?dataIssues.map(issue=>`${issue.count} of ${issue.of} records had `
+        ?dataIssues.map(issue=>issue.why==='contract'?issue.says:`${issue.count} of ${issue.of} records had `
           +`${issue.why==='unreadable'?'an unreadable value':issue.why==='absent'?'no column':'no value'} for ${issue.field}, and the rules were `
           +`told it was not recorded.`).join(' ')
         :'Every bound value was readable.')};

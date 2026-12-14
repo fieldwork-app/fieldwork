@@ -11,7 +11,7 @@ import {satisfies} from './nearest-neighbour.js';
 import {previewDrawing} from './spatial-walkthroughs.js';
 import type {Position} from './types.js';
 import type {Network} from './catchments.js';
-import {roadSpeedsWords,DRIVEN_CLASSES,engineSpeedKmh,speedsChanged} from './road-speeds.js';
+import {roadSpeedsWords,DRIVEN_CLASSES,engineSpeedKmh,isSpeed,speedsChanged} from './road-speeds.js';
 import {nearestAlongStreets} from './street-routes.js';
 
 export interface DistanceKit extends StepKit {
@@ -145,13 +145,13 @@ function whichCandidate(kit:DistanceKit,nodeId:string,draft:WorkflowNode<'measur
 /** SPEEDS FOR D2'S TIME (0.229; the practitioner, 2026-12-13: "Yes to editable speed as option but we put default first,
  *  max speed if available and indicate so if used in default"). Offered where the network connected has driving times:
  *  the engine's speeds first, or a speed set for each road class. */
-function roadSpeedFields(set:Record<string,number>|undefined):string{
+export function roadSpeedFields(set:Record<string,number>|undefined):string{
   const classes=[...DRIVEN_CLASSES,'other'];
   return `<div class="field"><label class="field-label" for="distance-road-speeds">Speeds for D2\u2019s time</label><select id="distance-road-speeds">`
     +`<option value=""${set?'':' selected'}>The street engine\u2019s speeds</option><option value="set"${set?' selected':''}>Speeds set here, by road class</option></select>`
     +'<p class="description">A road with a speed posted on it in OpenStreetMap keeps that speed either way. Traffic signals add 2 seconds each. Private roads, rest areas and service areas are driven.</p></div>'
     +(set?'<div data-road-speed-fields>'+classes.map(c=>`<div class="field"><label class="field-label" for="distance-road-speed-${c}">`
-      +`${c==='other'?'Any other road':c.replace(/_/g,' ')}, km an hour</label><input id="distance-road-speed-${c}" data-road-speed="${c}" type="number" min="1" step="any" value="${set[c]??engineSpeedKmh(c)}"></div>`).join('')+'</div>':'');
+      +`${c==='other'?'Any other road':c.replace(/_/g,' ')}, km an hour</label><input id="distance-road-speed-${c}" data-road-speed="${c}" type="number" min="1" step="any" value="${isSpeed(set[c])?set[c]:engineSpeedKmh(c)}"></div>`).join('')+'</div>':'');
 }
 
 /** MEASURE DISTANCE'S CONFIGURATION DIALOG (experiment 186): the unit, and the conditions a candidate must meet, on a

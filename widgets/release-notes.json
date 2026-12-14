@@ -88,6 +88,30 @@
     {
      "kind": "added",
      "description": "A step's ruleset pin, and its receipt's citation, carry a digest of the ruleset it was made against. A ruleset that has changed at the same version is refused at run time rather than applied."
+    },
+    {
+     "kind": "fixed",
+     "description": "A step pinned to other rules than this build's opens in Configure…, which says so, and Apply pins this build's rules with their digest, keeping the step's wiring. Before, Configure… did not open, and the steps after it could not be configured either."
+    },
+    {
+     "kind": "fixed",
+     "description": "A ruleset's digest is of the rules it is given, not of the copy this build carries with the same id and version."
+    },
+    {
+     "kind": "fixed",
+     "description": "A table's contract findings (a key column missing, a unit not read, a value outside the declared set) are in the receipt when the rules go to the reasoner, are said as what they are when the rules are evaluated directly, and the line after a run names them."
+    },
+    {
+     "kind": "fixed",
+     "description": "A second Apply ruleset after another raises only its own findings, not the first one's again."
+    },
+    {
+     "kind": "fixed",
+     "description": "The contract query in As SQL names its columns for any contract, keeps a stated unit with a line break inside its comment, and finds a key column among the table's keys, as the step does."
+    },
+    {
+     "kind": "fixed",
+     "description": "A workflow pinning a digest that is not a sha256 is refused by name when it is opened."
     }
    ],
    "breaking": false,
@@ -542,6 +566,18 @@
     {
      "kind": "added",
      "description": "Along a driving network, Configure… offers Speeds for D2's time: the street engine's speeds first, or a speed set for each road class. A road with a speed posted on it keeps that speed either way. The Result and the method name the speeds used, each one set marked, and say that private roads, rest areas and service areas are driven."
+    },
+    {
+     "kind": "fixed",
+     "description": "A point and its candidate joining the streets at one junction get no time for D2 on a network with no driving times, a walking one among them."
+    },
+    {
+     "kind": "fixed",
+     "description": "A stated time out of order (low above the central, high below it), at 0 or infinite, and a speed set that is not a speed above 0, are said before the step runs, rather than giving minutes out of order or the engine's speed under the set one's name."
+    },
+    {
+     "kind": "fixed",
+     "description": "A speed set for a road class is shown in Configure… only when it is a number."
     }
    ],
    "breaking": false,
@@ -575,6 +611,14 @@
     {
      "kind": "changed",
      "description": "Read for driving from an extract, a junction is kept wherever a road's class, its speed or whether a speed is posted changes, so each road between junctions has one speed and a class's speed can be set in Measure distance. Over central London this keeps 2.0% more junctions, over Rwanda 0.4%; building takes as long. Configure… says a driving network keeps private roads, rest areas and service areas."
+    },
+    {
+     "kind": "fixed",
+     "description": "Traffic signals in an extract reach the street engine: reading the extract in pieces kept each node and dropped its tags, so a signal delayed nobody in any file read."
+    },
+    {
+     "kind": "fixed",
+     "description": "Where junctions within 5 m of each other are merged, a segment's metres at a posted speed are rescaled with its length."
     }
    ],
    "breaking": false,

@@ -141,3 +141,18 @@ test('audit-of-audits: rules evaluated directly are written into the receipt, as
   // The input is still N3 a reasoner can read.
   await reason(r.input);
 });
+
+/** ONE APPLY RULESET AFTER ANOTHER RAISES ONLY ITS OWN FINDINGS (0.229, review of PR #50). The table out is the table in,
+ *  spread, so the second step carried the first one's gaps and issues; once it set `issuedBy` to itself for a finding of
+ *  its own, the first one's were raised again under it. */
+test('a second Apply ruleset carries no finding of the first',async()=>{
+  const layer={kind:'data-table',keys:['id','onset'],valueField:'n',rows:[{key:{id:'a',onset:'soon'},value:1}],rowCount:1,missingValueCount:0,
+    dataIssues:[{field:'x',why:'missing',count:1,of:1,says:'from r1'}],declarationGaps:[{field:'licence',says:'from r1'}],issuedBy:'r1'};
+  const node={id:'r2',type:'apply_ruleset',params:{label:'Second',ruleset:written('table'),parameters:{},
+    authored:{title:'Second',mustNotBeReadAs:'',parameters:[],fields:[{attribute:'onset',predicate:'fwa:onset',kind:'date'}],
+      rules:[{any:[{all:[{field:'fwa:onset',comparator:'equals',value:'2024-01-15'}]}],then:[{predicate:'fwa:first',value:'fwa:Yes'}]}]}}};
+  const value=await runApplyRuleset({inputs:{subjects:layer},node,reasoner:reason,receipts:[],runId:'t',workflow:{nodes:[node],edges:[]}});
+  assert.equal(value.issuedBy,'r2');
+  assert.deepEqual(value.dataIssues.map(i=>i.field),['onset'],'its own unreadable date, and not r1\'s');
+  assert.equal(value.declarationGaps,undefined);
+});

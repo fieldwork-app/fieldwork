@@ -7,7 +7,7 @@
  *  A .osm.pbf is a run of self-contained blocks, each a few megabytes, so it can be read a block at a time from the
  *  file where it sits. This reads it so, and writes a small .osm.pbf holding only what the engine would keep from the
  *  box: every way with a `highway` tag that has a node inside the box, with all its tags and all its node references,
- *  and the nodes inside the box those ways use. The engine reads that file as it read the whole one. It drops a node
+ *  and the nodes inside the box those ways use, a traffic signal with its tags. The engine reads that file as it read the whole one. It drops a node
  *  outside the box as it decodes it and keeps a way only when one of its nodes survived
  *  (docs/spikes/129-graphways-wasm/graphways-bf2184f.patch), so a node it would drop is simply not there to drop, and
  *  the network it builds is the same.
@@ -207,6 +207,15 @@ function find(ids:Float64Array,id:number):number{
   return -1;
 }
 
+/** Where a string is in a block's table, or -1. */
+function stringAt(b:Uint8Array,block:Block,text:Uint8Array):number{
+  for(let k=0;k<block.strings.length;k++){const [s,e]=block.strings[k]!;
+    if(e-s!==text.length)continue;let same=true;for(let j=0;j<text.length;j++)if(b[s+j]!==text[j]){same=false;break;}
+    if(same)return k;}
+  return -1;
+}
+const SIGNALS=UTF8.encode('traffic_signals'),SIGNAL_DIRECTION=UTF8.encode('traffic_signals:direction');
+
 /** A file's size as a reader says it: 7.98 GB, 416 MB, 2.5 KB. */
 export const sizeWords=(n:number):string=>n>=1e9?`${(n/1e9).toFixed(2)} GB`:n>=1e6?`${Math.round(n/1e6).toLocaleString('en')} MB`
   :n>=1e3?`${(n/1e3).toFixed(1)} KB`:`${n} bytes`;
@@ -230,37 +239,55 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
   let current=new WayBlock();
   let needed:Uint8Array|null=null;
   const HIGHWAY=UTF8.encode('highway');
+  /** TRAFFIC SIGNALS KEEP THEIR TAGS (0.229, review of PR #50). The nodes were written with no tags, so a node tagged
+   *  highway=traffic_signals reached the engine as a plain node and delayed nobody, while Measure distance said "Traffic
+   *  signals add 2 seconds each". The engine reads a node's tags only for a signal and its direction
+   *  (docs/spikes/129-graphways-wasm/graphways-bf2184f.patch), so those are the tags kept: an in-box signal's id, and
+   *  its traffic_signals:direction, or '' where it has none. */
+  const signals=new Map<number,string>();
 
   const flushWays=async()=>{if(!current.count)return;out.push(await framed('OSMData',current.bytes()));current=new WayBlock();};
 
   const nodesOf=(b:Uint8Array,block:Block)=>{
     const g=block.granularity,lo=block.latOffset,oo=block.lonOffset;
+    const highway=stringAt(b,block,HIGHWAY),signal=stringAt(b,block,SIGNALS),direction=stringAt(b,block,SIGNAL_DIRECTION);
+    const text=(k:number)=>{const [s,e]=block.strings[k]!;return new TextDecoder().decode(b.subarray(s,e));};
     for(const [gs,ge] of block.groups){
       const p=new Pb(b,gs,ge);
       while(p.i<p.end){const tag=p.varint(),f=tag>>>3,w=tag&7;
         if(f===2&&w===2){// DenseNodes
-          const n=p.varint(),end=p.i+n;let idA=0,idE=0,latA=0,latE=0,lonA=0,lonE=0;
+          const n=p.varint(),end=p.i+n;let idA=0,idE=0,latA=0,latE=0,lonA=0,lonE=0,kvA=0,kvE=0;
           while(p.i<end){const t=p.varint(),ff=t>>>3,ww=t&7;
-            if(ww===2){const m=p.varint();if(ff===1){idA=p.i;idE=p.i+m;}else if(ff===8){latA=p.i;latE=p.i+m;}else if(ff===9){lonA=p.i;lonE=p.i+m;}p.i+=m;}
+            if(ww===2){const m=p.varint();if(ff===1){idA=p.i;idE=p.i+m;}else if(ff===8){latA=p.i;latE=p.i+m;}else if(ff===9){lonA=p.i;lonE=p.i+m;}else if(ff===10){kvA=p.i;kvE=p.i+m;}p.i+=m;}
             else p.skip(ww);}
-          const pi=new Pb(b,idA,idE),pa=new Pb(b,latA,latE),po=new Pb(b,lonA,lonE);
+          const pi=new Pb(b,idA,idE),pa=new Pb(b,latA,latE),po=new Pb(b,lonA,lonE),pkv=new Pb(b,kvA,kvE);
+          const tags=kvE>kvA&&highway>=0&&signal>=0;
           let id=0,la=0,lo_=0;
           while(pi.i<pi.end){
             id+=unzig(pi.varint());la+=unzig(pa.varint());lo_+=unzig(po.varint());
+            // This node's keys and values, up to the 0 that ends them.
+            let isSignal=false,dir='';
+            if(tags)for(;pkv.i<pkv.end;){const k=pkv.varint();if(k===0)break;const v=pkv.varint();
+              if(k===highway&&v===signal)isSignal=true;else if(k===direction)dir=text(v);}
             const nLat=lo+g*la,nLon=oo+g*lo_;
             const lat=1e-9*nLat,lon=1e-9*nLon;
             if(id<lastNode)idsInOrder=false;lastNode=id;
             if(lon>=west&&lon<=east&&lat>=south&&lat<=north){ids.push(id);lats.push(nLat);lons.push(nLon);buckets.add(id);
-              inCore?.push(lon>=cw&&lon<=ce&&lat>=cs&&lat<=cn?1:0);}
+              inCore?.push(lon>=cw&&lon<=ce&&lat>=cs&&lat<=cn?1:0);if(isSignal)signals.set(id,dir);}
           }
         }else if(f===1&&w===2){// a plain Node
-          const n=p.varint(),end=p.i+n;let id=0,la=0,lo_=0;
+          const n=p.varint(),end=p.i+n;let id=0,la=0,lo_=0,kA=0,kE=0,vA=0,vE=0;
           while(p.i<end){const t=p.varint(),ff=t>>>3,ww=t&7;
-            if(ff===1&&ww===0)id=unzig(p.varint());else if(ff===8&&ww===0)la=unzig(p.varint());else if(ff===9&&ww===0)lo_=unzig(p.varint());else p.skip(ww);}
+            if(ff===1&&ww===0)id=unzig(p.varint());else if(ff===8&&ww===0)la=unzig(p.varint());else if(ff===9&&ww===0)lo_=unzig(p.varint());
+            else if(ww===2&&(ff===2||ff===3)){const m=p.varint();if(ff===2){kA=p.i;kE=p.i+m;}else{vA=p.i;vE=p.i+m;}p.i+=m;}
+            else p.skip(ww);}
+          let isSignal=false,dir='';
+          if(kE>kA&&highway>=0&&signal>=0){const pk=new Pb(b,kA,kE),pv=new Pb(b,vA,vE);
+            while(pk.i<pk.end){const k=pk.varint(),v=pv.varint();if(k===highway&&v===signal)isSignal=true;else if(k===direction)dir=text(v);}}
           const nLat=lo+g*la,nLon=oo+g*lo_,lat=1e-9*nLat,lon=1e-9*nLon;
           if(id<lastNode)idsInOrder=false;lastNode=id;
           if(lon>=west&&lon<=east&&lat>=south&&lat<=north){ids.push(id);lats.push(nLat);lons.push(nLon);buckets.add(id);
-              inCore?.push(lon>=cw&&lon<=ce&&lat>=cs&&lat<=cn?1:0);}
+              inCore?.push(lon>=cw&&lon<=ce&&lat>=cs&&lat<=cn?1:0);if(isSignal)signals.set(id,dir);}
         }else p.skip(w);}
     }
   };
@@ -277,9 +304,7 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
 
   /** The ways of one block: those with a highway tag and a node in the box are written out whole. */
   const waysOf=async(b:Uint8Array,block:Block,inBox:Float64Array,mark:Uint8Array)=>{
-    let highway=-1;
-    for(let k=0;k<block.strings.length;k++){const [s,e]=block.strings[k]!;
-      if(e-s===HIGHWAY.length){let same=true;for(let j=0;j<HIGHWAY.length;j++)if(b[s+j]!==HIGHWAY[j]){same=false;break;}if(same){highway=k;break;}}}
+    const highway=stringAt(b,block,HIGHWAY);
     if(highway<0)return;
     const refs:number[]=[];
     for(const [gs,ge] of block.groups){const p=new Pb(b,gs,ge);
@@ -361,15 +386,22 @@ export async function thinExtract(file:Blob,request:ThinRequest):Promise<Thinned
     const la=1e-9*latv[i]!,lo=1e-9*lonv[i]!;if(lo<ew)ew=lo;if(lo>ee)ee=lo;if(la<es)es=la;if(la>en)en=la;}
   const extent:Bounds|null=ew<=ee?[ew,es,ee,en]:null;
   for(let start=0;start<idv.length;){
-    const pi=new Out(),pa=new Out(),po=new Out();let count=0,pid=0,pla=0,plo=0;
+    const pi=new Out(),pa=new Out(),po=new Out(),kv=new Out();let count=0,pid=0,pla=0,plo=0,tagged=0;
+    // A signal's tags, against this block's own string table; every other node ends its (empty) tags with a 0.
+    const table=['','highway','traffic_signals','traffic_signals:direction'];
     for(;start<idv.length&&count<8000;start++){if(!needed[start])continue;
       const id=idv[start]!,la=latv[start]!,lo=lonv[start]!;
-      pi.sint(id-pid);pa.sint(la-pla);po.sint(lo-plo);pid=id;pla=la;plo=lo;count++;}
+      pi.sint(id-pid);pa.sint(la-pla);po.sint(lo-plo);pid=id;pla=la;plo=lo;count++;
+      const dir=signals.get(id);
+      if(dir!==undefined){tagged++;kv.varint(1);kv.varint(2);
+        if(dir){let at=table.indexOf(dir);if(at<0){at=table.length;table.push(dir);}kv.varint(3);kv.varint(at);}}
+      kv.varint(0);}
     if(!count)break;
     nodes+=count;
     const dense=new Out();dense.bytes(1,pi.done());dense.bytes(8,pa.done());dense.bytes(9,po.done());
+    if(tagged)dense.bytes(10,kv.done());
     const group=new Out();group.bytes(2,dense.done());
-    const block=new Out();block.bytes(1,(()=>{const t=new Out();t.bytes(1,new Uint8Array(0));return t.done();})());
+    const block=new Out();block.bytes(1,(()=>{const t=new Out();for(const s of tagged?table:['']) t.bytes(1,UTF8.encode(s));return t.done();})());
     block.bytes(2,group.done());block.key(17,0);block.varint(1);
     out.push(await framed('OSMData',block.done()));
   }

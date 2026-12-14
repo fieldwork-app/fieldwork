@@ -100,6 +100,11 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-14 · Stated times and speeds are checked (0.13.0)
+
+**Fixed:** a stated time out of order, at 0 or infinite, and a speed set that is not a speed above 0, are said before
+the step runs. On a network with no driving times, a point and its candidate at one junction get no `d2_minutes`.
+
 ### 2026-12-13 · The time along the streets, and a stated time (0.13.0)
 
 **Added:** in a straight line, **Time for each line** takes a stated speed or time, with a range and its source, and

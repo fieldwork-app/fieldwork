@@ -82,7 +82,12 @@ test('a traffic signal adds 2 s to the segments entering it, in the direction it
     const strings=['','highway','residential','traffic_signals','traffic_signals:direction','forward'];
     const dense=[[1,30.24,1.55],[2,30.242,1.55,signal],[3,30.244,1.55]];
     const file=pbf([block(strings,{dense}),block(strings,{ways:[{id:10,tags:[['highway','residential']],refs:[1,2,3]}]})]);
-    const built=await buildWith(module,{bounds:[30.23,1.54,30.25,1.56],driving:true},file,true);
+    const bounds=[30.23,1.54,30.25,1.56];
+    // Directly, and as every extract reaches the engine: through thinExtract (review of PR #50: it wrote nodes with no
+    // tags, so a signal delayed nobody in any real file).
+    for(const thinned of [false,true]){
+    const bytes=thinned?(await thinExtract(new Blob([file]),{bounds})).bytes:file;
+    const built=await buildWith(module,{bounds,driving:true},bytes,true);
     const id=i=>built.nodes[built.edges[i]*3];
     const found=[];
     for(let i=0;i<built.edges.length;i+=EDGE_STRIDE){
@@ -90,7 +95,8 @@ test('a traffic signal adds 2 s to the segments entering it, in the direction it
       if(extra>1e-6)found.push([id(i),id(i+1),Math.round(extra*1e6)/1e6]);
       assert.ok(Math.abs(built.edges[i+6]-(extra>1e-6?2:0))<1e-9,'the engine says which part of the seconds is the wait');
     }
-    assert.deepEqual(found.sort(),delayed.map(([a,b])=>[a,b,2]).sort(),`signal ${direction??'both ways'}`);
+    assert.deepEqual(found.sort(),delayed.map(([a,b])=>[a,b,2]).sort(),`signal ${direction??'both ways'}${thinned?', thinned':''}`);
+    }
   }
 });
 
@@ -115,4 +121,31 @@ test('built for driving, a segment keeps one road class and one posted speed; a 
   }
   const walking=await buildWith(module,{bounds,driving:false},file,false);
   assert.deepEqual(ids(walking),[1,5],'a walking network collapses the chain as before');
+});
+
+/** THE POSTED METRES STAY INSIDE THE LENGTH (0.229, review of PR #50). Merging junctions within 5 m of each other
+ *  refits an edge's length, and rescaled its seconds but not its metres at a posted speed, so a segment had more metres
+ *  at its posted speed than it had metres (two maxspeed=40 roads meeting 3.3 m apart), or fewer, where it grew. */
+test('built for driving, junctions merged, every metre of a road with a posted speed is timed at it',async()=>{
+  const module=await WebAssembly.compile(readFileSync(new URL('../vendor/street-engine.wasm',import.meta.url)));
+  const strings=['','highway','residential','maxspeed','40'];
+  const tags=[['highway','residential'],['maxspeed','40']];
+  // Two junctions of three roads each, 3.3 m apart, no road between them: merged into one.
+  const dense=[[1,30.240,1.55],[2,30.242,1.55],[3,30.24203,1.55],[4,30.24403,1.55],[5,30.242,1.552],[6,30.24203,1.548],
+    [7,30.242,1.548],[8,30.24203,1.552]];
+  const ways=[{id:10,tags,refs:[1,2]},{id:11,tags,refs:[3,4]},{id:12,tags,refs:[5,2]},{id:13,tags,refs:[6,3]},
+    {id:14,tags,refs:[7,2]},{id:15,tags,refs:[8,3]}];
+  const file=pbf([block(strings,{dense}),block(strings,{ways})]);
+  const bounds=[30.23,1.54,30.26,1.56];
+  for(const bytes of [file,(await thinExtract(new Blob([file]),{bounds})).bytes]){
+    const built=await buildWith(module,{bounds,driving:true},bytes,false);
+    let posted=0;
+    for(let i=0;i<built.edges.length;i+=EDGE_STRIDE){
+      const metres=built.edges[i+2],postedM=built.edges[i+4];
+      if(postedM>0)posted++;
+      // Every road here is posted, so every metre is: neither more nor fewer than the segment has.
+      assert.ok(Math.abs(postedM-metres)<1e-6,`${postedM} m posted of ${metres} m`);
+    }
+    assert.ok(posted>0);
+  }
 });

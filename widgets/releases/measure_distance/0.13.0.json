@@ -82,6 +82,18 @@
     {
       "kind": "added",
       "description": "Along a driving network, Configure… offers Speeds for D2's time: the street engine's speeds first, or a speed set for each road class. A road with a speed posted on it keeps that speed either way. The Result and the method name the speeds used, each one set marked, and say that private roads, rest areas and service areas are driven."
+    },
+    {
+      "kind": "fixed",
+      "description": "A point and its candidate joining the streets at one junction get no time for D2 on a network with no driving times, a walking one among them."
+    },
+    {
+      "kind": "fixed",
+      "description": "A stated time out of order (low above the central, high below it), at 0 or infinite, and a speed set that is not a speed above 0, are said before the step runs, rather than giving minutes out of order or the engine's speed under the set one's name."
+    },
+    {
+      "kind": "fixed",
+      "description": "A speed set for a road class is shown in Configure… only when it is a number."
     }
   ],
   "evidence": {
