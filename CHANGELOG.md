@@ -18,6 +18,8 @@ shown in a local build is not a claim that it has been published.
 - **The outline names a part as the draft does.** Where one format uses a part, the Notes outline names it with that
   format's heading: a story map's **Works cited**, no longer *Sources and references* beside *Sources and credits*. An
   empty one says it is filled from the works the notes cite and the sources and methods the workflows declare.
+- **Choosing a workflow with a large street network no longer holds the page.** The DRC example's Uganda workflow held
+  it 2.4 s on choosing it and on Run; now 0.2 s. The network is shared rather than copied when a workflow is checked.
 - **A street network past 127 MB is kept in a private window.** A browser that holds its storage in memory refuses
   one value past 133,169,152 bytes, so the DRC example's 166 MB network for Uganda could not be imported there. Such a
   payload is now kept in parts and read back whole.

@@ -740,7 +740,14 @@ export function validateWorkflow(raw:unknown):Workflow {
   // 0.228 item 5, 385 steps and 384 connections ran; the practitioner lifted all three the same day.
   // Individual node/edge fields are checked below before this value leaves the boundary. THE ONLY COPY: a caller need
   // not copy first, since nothing here touches `raw` after this line.
-  const w = structuredClone(raw) as unknown as Workflow, ids = new Set<string>();
+  // A STREET NETWORK IS SHARED, NOT COPIED (0.229): it is read here and never changed in place after (a new one replaces
+  // it whole), and copying Uganda's 166 MB network was most of the 2.4 s that choosing its workflow held the page.
+  const networks=new Map<number,unknown>();
+  const bare={...raw,nodes:raw.nodes.map((n,i)=>{
+    if(!isRecord(n)||n.type!=='network_input'||!isRecord(n.params)||!isRecord(n.params.data))return n;
+    networks.set(i,n.params.data);const {data:_shared,...params}=n.params;return {...n,params};})};
+  const w = structuredClone(bare) as unknown as Workflow, ids = new Set<string>();
+  for(const [i,data] of networks)(w.nodes[i]!.params as {data:unknown}).data=data;
   copies++;(globalThis as {__fieldworkWorkflowCopies?:number}).__fieldworkWorkflowCopies=copies;
   referencedPDFs(w);
   assertProjectManifest(w);
