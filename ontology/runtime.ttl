@@ -533,6 +533,10 @@ fw:rateKind a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "A proportion, whose numerator is part of its denominator and so cannot exceed it, or a ratio of events per unit, which can. Snow's data yields both and they are not interchangeable.".
 fw:rateMultiplier a owl:DatatypeProperty; rdfs:range xsd:decimal.
 fw:minimumDenominator a owl:DatatypeProperty; rdfs:range xsd:decimal.
+# The denominator from which the Wilson score interval is used, and below which the exact one (0.229): the method
+# sentence states it, so the receipt does.
+fw:exactIntervalBelow a owl:DatatypeProperty; rdfs:range xsd:decimal;
+  rdfs:label "Denominator below which a proportion's interval is exact (Clopper-Pearson)"; fw:implementationStatus "implemented".
 fw:numeratorPeriod a owl:DatatypeProperty; rdfs:range xsd:string.
 fw:denominatorVintage a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "When the population at risk was counted. Recorded beside the numerator's period so a reader can see whether the two describe the same moment; they often do not.".
@@ -832,6 +836,9 @@ fw:poolingModel a owl:DatatypeProperty; rdfs:domain fw:PoolingComputation; rdfs:
   fw:implementationStatus "implemented".
 fw:excludedStudyCount a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:integer;
   rdfs:label "Studies left out"; fw:implementationStatus "implemented".
+# The count the method sentence states (0.229): each study says whether it was corrected, and this says how many were.
+fw:continuityCorrectedStudyCount a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:integer;
+  rdfs:label "Studies with 0.5 added to events and non-events"; fw:implementationStatus "implemented".
 fw:betweenGroupQ a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:double;
   rdfs:label "Cochran's Q between groups"; fw:implementationStatus "implemented".
 fw:betweenGroupP a owl:DatatypeProperty; rdfs:domain fw:PoolingResult; rdfs:range xsd:double;

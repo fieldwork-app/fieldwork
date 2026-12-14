@@ -731,12 +731,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.8.1",
-   "released": "2026-12-09",
+   "version": "0.8.2",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The Inspector's sentence said a wide file was 'a table with one row per measure'. It now says the table has both numbers on each row, as the file does (the table widgets audit, 2026-12-08)."
+     "description": "The receipt states the denominator below which a proportion's interval is exact (fw:exactIntervalBelow), as the method sentence says it."
     }
    ],
    "breaking": false,
@@ -1285,16 +1285,12 @@
    "migrationFrom": []
   },
   "pool_estimates": {
-   "version": "0.2.0",
-   "released": "2026-12-09",
+   "version": "0.2.1",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "added",
-     "description": "The binomial-normal model (experiment 245): each study's events binomial on its own logit, the logits normal about the pooled one, by maximum likelihood with adaptive Gauss-Hermite quadrature; no correction at zero; the standard error from the full Hessian in the pooled logit and tau²; the interval and prediction interval on the normal or on t with k - 1; I² from the typical within-study variance; heterogeneity by the likelihood ratio test. Checked against metafor 4.8.0's rma.glmm and scipy (lab check 65)."
-    },
-    {
-     "kind": "added",
-     "description": "A study left out of a pool, and a study named twice in one, are findings on the result's Data quality."
+     "kind": "fixed",
+     "description": "The receipt states how many studies had 0.5 added to events and non-events (fw:continuityCorrectedStudyCount), as the method sentence says it."
     }
    ],
    "breaking": false,
