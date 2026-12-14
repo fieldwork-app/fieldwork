@@ -21,7 +21,9 @@ export const EDGE_STRIDE=7;
  *  edges, and as objects with string keys the tab's heap reached 1,340 MB. Only the collapsed network becomes objects. */
 /** `collapse:false` joins and stops there (0.216): parts of one extract, built with every node kept, that are joined to
  *  another extract afterwards keep the nodes the two share. */
-export function joinAndCollapse(parts:readonly FlatGraph[],{collapse=true}:{collapse?:boolean}={}):FlatGraph&{junctions:number}{
+/** `driving` (0.229): a node where the roads through it differ in class, in speed or in whether a speed is posted stays
+ *  a junction, as the engine keeps it for driving, so each segment carries one speed rule. */
+export function joinAndCollapse(parts:readonly FlatGraph[],{collapse=true,driving=false}:{collapse?:boolean;driving?:boolean}={}):FlatGraph&{junctions:number}{
   // Every node once, by OSM id.
   const index=new Map<number,number>();const lon:number[]=[],lat:number[]=[],ids:number[]=[];
   const local:Int32Array[]=parts.map(p=>{const m=new Int32Array(p.nodes.length/3);
@@ -50,6 +52,13 @@ export function joinAndCollapse(parts:readonly FlatGraph[],{collapse=true}:{coll
     for(let k=os;k<oe;k++){const w=to[out.list[k]!]!;if(w===v)self=true;if(!near.includes(w))near.push(w);}
     for(let k=is;k<ie;k++){const w=from[into.list[k]!]!;if(w===v)self=true;if(!near.includes(w))near.push(w);}
     if(self||near.length!==2)continue;
+    if(driving){
+      const rule=(e:number)=>`${cls[e]} ${posted[e]!>0} ${len[e]!>0?Math.round((sec[e]!-wait[e]!)/len[e]!*1e9):0}`;
+      const first=rule(out.list[os]!);let differs=false;
+      for(let k=os;k<oe&&!differs;k++)differs=rule(out.list[k]!)!==first;
+      for(let k=is;k<ie&&!differs;k++)differs=rule(into.list[k]!)!==first;
+      if(differs)continue;
+    }
     if(no===1){onChain[v]=to[out.list[os]!]!!==from[into.list[is]!]!?1:0;continue;}
     const outs=[to[out.list[os]!]!,to[out.list[os+1]!]!],ins=[from[into.list[is]!]!,from[into.list[is+1]!]!];
     onChain[v]=near.every(w=>outs.includes(w)&&ins.includes(w))?1:0;

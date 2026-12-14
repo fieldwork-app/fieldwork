@@ -19,6 +19,7 @@
  *  travel time". Those are honest and they are not citations, and a template literal in an
  *  execution path kept the difference invisible.
  */
+import {sha256OfText} from './sha256-stream.js';
 import type {EvidenceReference} from './evidence.js';
 import {normaliseDoi,UNSTATED,type InputProvenance} from './input-provenance.js';
 import type {PortType} from './types.js';
@@ -185,9 +186,26 @@ export interface RulesetBasis {
  *  provenance — never into the facts or the rules. A citation in a rule premise would let the
  *  reasoner draw conclusions from a bibliography, which `tests/evidence.test.mjs` has asserted
  *  against for node references since before rulesets existed. */
-export interface RulesetCitation {id:string; version:string; title:string; basis:RulesetBasis}
+export interface RulesetCitation {id:string; version:string; title:string; basis:RulesetBasis;
+  /** The sha256 of the ruleset's canonical JSON (0.229, experiment 255's D3): which text was applied. */
+  sha256:string}
 export const rulesetCitation=(ruleset:Ruleset):RulesetCitation=>
-  ({id:ruleset.id,version:ruleset.version,title:ruleset.title,basis:structuredClone(ruleset.basis)});
+  ({id:ruleset.id,version:ruleset.version,title:ruleset.title,basis:structuredClone(ruleset.basis),sha256:rulesetDigest(ruleset)});
+
+/** WHICH TEXT A PIN NAMES (0.229, experiment 255's D3; lifts the blocker ruleset-pin-has-no-digest, 2026-10-14): the
+ *  sha256 of the ruleset's canonical JSON, keys sorted and no whitespace, as a worked example is checked by its file's
+ *  digest. The same text gives the same digest in any build. */
+const canonicalJson=(v:unknown):string=>Array.isArray(v)?`[${v.map(canonicalJson).join(',')}]`
+  :v&&typeof v==='object'?`{${Object.keys(v).sort().filter(k=>(v as Record<string,unknown>)[k]!==undefined)
+    .map(k=>`${JSON.stringify(k)}:${canonicalJson((v as Record<string,unknown>)[k])}`).join(',')}}`:JSON.stringify(v);
+const DIGESTS=new Map<string,string>();
+export function rulesetDigest(ruleset:Ruleset):string{
+  const key=rulesetKey(ruleset.id,ruleset.version),held=DIGESTS.get(key),own=INDEX.get(key);
+  if(held&&own)return held;
+  const digest=sha256OfText(canonicalJson(own??ruleset));
+  if(own)DIGESTS.set(key,digest);
+  return digest;
+}
 
 // Both versions of each changed ruleset are carried: a saved workflow pins the version that
 // produced its results, and a port type change does not entitle this build to forget the old one.
@@ -204,8 +222,8 @@ export const RETIRED_RULESETS:Readonly<Record<string,string>>={
  *  published ruleset's identity until 2026-11-11, which tied every step that wrote its own rules to that ruleset. */
 export const WRITTEN_IN_WORKFLOW='urn:fieldwork:ruleset:written-in-this-workflow';
 /** The published ruleset a pin names, or nothing when the pin is rules written in the workflow. */
-export const publishedRuleset=(pin:{id:string;version:string}|undefined):Ruleset|undefined=>
-  !pin||pin.id===WRITTEN_IN_WORKFLOW?undefined:resolveRuleset(pin.id,pin.version);
+export const publishedRuleset=(pin:{id:string;version:string;sha256?:string}|undefined):Ruleset|undefined=>
+  !pin||pin.id===WRITTEN_IN_WORKFLOW?undefined:resolveRuleset(pin.id,pin.version,pin.sha256);
 /** The version of this ruleset a practitioner would be offered today, if it is not the one
  *  pinned. Returns nothing when the pin is current.
  *
@@ -247,8 +265,13 @@ const INDEX=new Map(BUNDLED.map(r=>[rulesetKey(r.id,r.version),r]));
 
 export const bundledRulesets=():Ruleset[]=>BUNDLED.map(r=>structuredClone(r));
 
-export function resolveRuleset(id:string,version:string):Ruleset{
+export function resolveRuleset(id:string,version:string,sha256?:string):Ruleset{
   const found=INDEX.get(rulesetKey(id,version));
+  // A CHANGED RULESET AT AN UNCHANGED VERSION IS REFUSED (experiment 255's D3): a pin made with a digest runs only the
+  // text it was made against. A pin saved before 0.229 has none, and resolves by id and version as it did.
+  if(found&&sha256&&rulesetDigest(found)!==sha256)
+    throw new Error(`${found.title} ${version} has changed since this workflow pinned it: its rules are not the text the `
+      +`pin names (digest ${sha256.slice(0,12)}, this build ${rulesetDigest(found).slice(0,12)}). Choose the ruleset again in Configure… to apply this build's text.`);
   if(found)return structuredClone(found);
   if(RETIRED_RULESETS[id])throw new Error(`This workflow applies ${RETIRED_RULESETS[id]}, a ruleset retired on 2026-11-11. `
     +'Write its rules in Apply ruleset, or rebuild the step, and save the workflow again.');

@@ -183,6 +183,7 @@ export function networkFromBuffers(flatNodes:Float64Array,flatEdges:Float64Array
       // The wait at signals is not a distance: only the driving part scales (lab check 69, 2026-12-13).
       const wait=flatEdges[i+6]!;
       if(Number.isFinite(seconds))edge.driveS=(seconds-wait)*scale+wait;
+      if(wait>0)edge.waitS=wait;
       if(posted>0)edge.postedM=posted*scale;
       if(road)edge.roadClass=road;
     }

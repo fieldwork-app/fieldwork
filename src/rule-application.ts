@@ -5,7 +5,7 @@ import type {ParamsByType} from './types.js';
 import type {NearestRow} from './results.js';
 
 import type {PointFeature} from './types.js';
-import {resolveRuleset} from './rulesets.js';
+import {resolveRuleset,rulesetDigest} from './rulesets.js';
 
 
 export interface Distances {rows:NearestRow[]; centers:PointFeature[]; method:string}
@@ -14,7 +14,7 @@ export interface Distances {rows:NearestRow[]; centers:PointFeature[]; method:st
 export function pinnedRuleset(rulesetId:string,version:string):ParamsByType['apply_ruleset']['ruleset']{
   const ruleset=resolveRuleset(rulesetId,version);
   const ports=(ruleset.inputContract as {ports:{inputs:[string,string][]; output:string}}).ports;
-  return {id:ruleset.id,version:ruleset.version,title:ruleset.title,
+  return {id:ruleset.id,version:ruleset.version,title:ruleset.title,sha256:rulesetDigest(ruleset),
     inputs:structuredClone(ports.inputs) as NonNullable<ParamsByType['apply_ruleset']['ruleset']>['inputs'],
     output:ports.output as NonNullable<ParamsByType['apply_ruleset']['ruleset']>['output']};
 }

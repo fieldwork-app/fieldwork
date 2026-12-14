@@ -354,6 +354,30 @@ index 73885b0..0bc25ab 100644
                      geometry: e.geometry,
                  },
              );
+diff --git a/src/profile.rs b/src/profile.rs
+index 66cd920..b825540 100644
+--- a/src/profile.rs
++++ b/src/profile.rs
+@@ -31,6 +31,11 @@ pub struct Profile {
+     pub traffic_signal_s: f64,
+     /// Time lost turning at junctions when driving.
+     pub turn_costs: TurnCosts,
++    /// Keep a node as a junction where the roads through it differ in class,
++    /// speed or whether a speed is posted, so each simplified edge carries one
++    /// speed rule and a class's speed can be changed on it afterwards, as
++    /// OSMnx's `simplify_graph(edge_attrs_differ=...)` keeps such nodes.
++    pub split_where_speed_changes: bool,
+ }
+ 
+ /// Time lost turning at a junction when driving, modelled on OSRM's car
+@@ -183,6 +188,7 @@ impl Default for Profile {
+             merge_distance_m: 5.0,
+             traffic_signal_s: 2.0,
+             turn_costs: TurnCosts::default(),
++            split_where_speed_changes: false,
+         }
+     }
+ }
 diff --git a/src/routing.rs b/src/routing.rs
 index 30cad43..11375f3 100644
 --- a/src/routing.rs
@@ -375,10 +399,23 @@ index 30cad43..11375f3 100644
          }
      }
 diff --git a/src/simplify.rs b/src/simplify.rs
-index 3f13e31..7331be5 100644
+index 3f13e31..84cf9f2 100644
 --- a/src/simplify.rs
 +++ b/src/simplify.rs
-@@ -178,6 +178,7 @@ fn collapse_path_edges(graph: &RoadGraph, edges: &[EdgeIndex]) -> Edge {
+@@ -24,7 +24,11 @@ pub fn simplify_graph(graph: RoadGraph, profile: &Profile, protected: &HashSet<i
+ 
+     let mut is_endpoint: Vec<bool> = graph
+         .node_indices()
+-        .map(|node| protected.contains(&graph[node].id) || is_endpoint(&graph, node))
++        .map(|node| {
++            protected.contains(&graph[node].id)
++                || is_endpoint(&graph, node)
++                || (profile.split_where_speed_changes && speed_rule_changes(&graph, node))
++        })
+         .collect();
+     keep_roads_distinct(&graph, &mut is_endpoint);
+     let endpoints = || graph.node_indices().filter(|n| is_endpoint[n.index()]);
+@@ -178,6 +182,7 @@ fn collapse_path_edges(graph: &RoadGraph, edges: &[EdgeIndex]) -> Edge {
          way.bike_travel_time += part.bike_travel_time;
          way.drive_travel_time += part.drive_travel_time;
          way.signal_delay_s += part.signal_delay_s;
@@ -386,6 +423,68 @@ index 3f13e31..7331be5 100644
          weighted_speed_sum += part.speed_kph * part.length;
  
          // Consecutive edges share their joint point; keep it only once.
+@@ -225,6 +230,29 @@ fn is_endpoint(graph: &RoadGraph, node: NodeIndex) -> bool {
+     !(has_out && has_in) || distinct != 2
+ }
+ 
++/// Whether the roads through `node` differ in class (`highway`), in driving
++/// speed, or in whether that speed is posted: such a node ends a chain when
++/// `Profile::split_where_speed_changes` is set.
++fn speed_rule_changes(graph: &RoadGraph, node: NodeIndex) -> bool {
++    let rule = |edge: &Edge| {
++        let class = edge.tags.iter().find(|tag| tag.key == "highway").map(|tag| tag.value.clone());
++        (class, edge.speed_kph.to_bits(), edge.posted_m > 0.0)
++    };
++    let mut first = None;
++    for edge in graph
++        .edges_directed(node, Outgoing)
++        .chain(graph.edges_directed(node, Incoming))
++    {
++        let this = rule(edge.weight());
++        match &first {
++            None => first = Some(this),
++            Some(seen) if *seen != this => return true,
++            _ => {}
++        }
++    }
++    false
++}
++
+ /// Merge nodes within `merge_distance_m` of a cluster seed into one node.
+ ///
+ /// Returns the consolidated graph and, for every old node index, the index of
+@@ -476,6 +504,31 @@ mod tests {
+         assert_eq!(collapsed.drive_travel_time, 30.0);
+     }
+ 
++    #[test]
++    fn a_chain_splits_where_the_speed_rule_changes_only_when_asked() {
++        let build = |split: bool| {
++            let mut graph = DiGraph::new();
++            let a = graph.add_node(make_node(1, 0.0, 0.0));
++            let b = graph.add_node(make_node(2, 0.001, 0.0));
++            let c = graph.add_node(make_node(3, 0.002, 0.0));
++            let d = graph.add_node(make_node(4, 0.003, 0.0));
++            let road = |id, class: &str, kph| Edge {
++                tags: vec![make_tag("highway", class)].into(),
++                speed_kph: kph,
++                ..make_way_with_length(id, 10.0, 100.0)
++            };
++            graph.add_edge(a, b, road(1, "residential", 30.0));
++            graph.add_edge(b, c, road(2, "primary", 65.0));
++            graph.add_edge(c, d, road(3, "primary", 65.0));
++            let profile = Profile { split_where_speed_changes: split, ..Profile::default() };
++            simplify_graph(graph, &profile, &HashSet::new())
++        };
++        assert_eq!(build(false).node_count(), 2, "one chain, as before");
++        let split = build(true);
++        assert_eq!(split.node_count(), 3, "node 2 stays where residential meets primary; node 3 joins two primaries");
++        assert_eq!(split.edge_count(), 2);
++    }
++
+     #[test]
+     fn linear_chain_collapses_to_single_summed_edge() {
+         let mut graph = DiGraph::new();
 diff --git a/src/transit.rs b/src/transit.rs
 index cbb15da..2b9fd61 100644
 --- a/src/transit.rs

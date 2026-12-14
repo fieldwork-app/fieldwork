@@ -14,6 +14,7 @@ _Created 2026-12-11 · Updated 2026-12-13_
 - **The audit queue.** A widget leaves the queue only by being audited (`scripts/validate-audit-queue.mjs`), so the five retired widgets move to `audited`, each pointing at its retirement audit, rather than being deleted.
   *Corrected 2026-12-11 (Gemini's review of PR #43): the five point at one document, [audit-queue-retired-entries-2026-12-11.md](audit-queue-retired-entries-2026-12-11.md), which records where each was retired (`alert` in experiment 64, `slr_threshold_comparison` in experiment 197, among them). The validator refuses a retired widget left in `pending`; it does not refuse an entry deleted from the queue outright, since the queue may shrink.*
 - **Later the same day.** The TODO was checked item by item ([todo-sweep-2026-12-11.md](todo-sweep-2026-12-11.md)) and sixteen early release files were reworded ([widgets/release-amendments.json](../../widgets/release-amendments.json)); several re-runs listed here repeat open TODO items, which the next batch takes together.
+- **Lifted 2026-12-13.** `ruleset-pin-has-no-digest`, named standing below, is lifted in 0.229: a pin and its receipt carry the ruleset's digest and a changed ruleset at the same version is refused (experiment [255](../experiments/255-rulesets-curated-and-read-from-a-repository.md), `tests/a-ruleset-pin-carries-its-digest.test.mjs`).
 
 ---
 

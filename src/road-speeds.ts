@@ -10,6 +10,15 @@ export const OTHER_ROAD_KMH=50;
 /** Not in a network built for driving: Graphways leaves service roads and tracks out, as OSMnx's `drive` network does,
  *  so their speeds are never used and never said (tests/engine-build.test.mjs). */
 export const NOT_DRIVEN:readonly string[]=['service','track'];
-/** The speeds, as a reader is told them. */
-export const roadSpeedsWords=()=>ROAD_CLASSES.flatMap((c,i)=>NOT_DRIVEN.includes(c)?[]:[`${c.replace(/_/g,' ')} ${ROAD_SPEEDS_KMH[i]}`]).join(', ')
-  +`, any other road ${OTHER_ROAD_KMH} km an hour`;
+/** The classes a driving network holds, in the table's order: the ones whose speed can be set. */
+export const DRIVEN_CLASSES=ROAD_CLASSES.filter(c=>!NOT_DRIVEN.includes(c));
+/** The engine's speed for a class, km an hour; `other` for any class the table does not list. */
+export const engineSpeedKmh=(roadClass:string)=>roadClass==='other'?OTHER_ROAD_KMH:ROAD_SPEEDS_KMH[ROAD_CLASSES.indexOf(roadClass as typeof ROAD_CLASSES[number])]??OTHER_ROAD_KMH;
+/** The speeds, as a reader is told them: the engine's, or those set in Configure… (0.229), each set one marked. */
+export const roadSpeedsWords=(set:Readonly<Record<string,number>>={})=>{
+  const one=(c:string,label:string)=>`${label} ${set[c]??engineSpeedKmh(c)}${set[c]!==undefined&&set[c]!==engineSpeedKmh(c)?' (set here)':''}`;
+  return DRIVEN_CLASSES.map(c=>one(c,c.replace(/_/g,' '))).join(', ')+`, ${one('other','any other road')} km an hour`;
+};
+/** Whether any speed set differs from the engine's. */
+export const speedsChanged=(set:Readonly<Record<string,number>>|undefined)=>
+  !!set&&Object.entries(set).some(([c,v])=>v!==engineSpeedKmh(c));

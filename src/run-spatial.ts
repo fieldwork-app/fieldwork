@@ -2,6 +2,7 @@
  *  and catchments. Moved out of `executeWorkflow` on 2026-11-25 (code review), one function per step type, each given
  *  the run's context rather than reaching into the executor. The text of each step is as it stood in the switch; a
  *  step that ended there now returns its value. */
+import {roadSpeedsWords} from './road-speeds.js';
 import {networkFromLines} from './network-from-lines.js';
 import {knowNetworkKey,keptByNetwork,networkWork} from './network-measures.js';
 import facilityRegisters from '../widgets/facility-registers.json' with {type:'json'};
@@ -283,7 +284,7 @@ function passedOverSaid({points,candidates}:{points:number;candidates:number}):s
 
 function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
   const {inputs,node}=ctx,p=node.params;
-  const searched=nearestAlongStreets(inputs.points,inputs.candidates,inputs.network,{unit:p.unit,candidateFilter:p.candidateFilter,speedMPerMin:p.speedMPerMin,named:p.named});
+  const searched=nearestAlongStreets(inputs.points,inputs.candidates,inputs.network,{unit:p.unit,candidateFilter:p.candidateFilter,speedMPerMin:p.speedMPerMin,named:p.named,roadSpeedsKmh:p.roadSpeedsKmh});
   const narrowed=p.candidateFilter?.length
     ? ` Candidates narrowed by ${p.candidateFilter.map(c=>`${c.field} ${c.comparator==='in'?'in':'not in'} {${c.values.join(', ')}}`).join('; ')}: ${searched.eligibleCount} of ${searched.candidateCount} eligible.`
     : '';
@@ -296,6 +297,9 @@ function measureAlongStreets(ctx:StepContext<'measure_distance'>):unknown{
       +`way where the network says so. A route is drawn junction to junction, so where a network's chains between `
       +`junctions were collapsed its bends are not drawn. Distances in ${p.unit}`
       +(p.speedMPerMin?`; minutes at ${p.speedMPerMin} m/min over all three legs.`:'.')
+      +(searched.rows.some(r=>typeof r.d2Minutes==='number')?` D2's time: each road at the speed posted on it where OpenStreetMap has one, `
+        +`otherwise at its class speed, ${roadSpeedsWords(p.roadSpeedsKmh)}; 2 seconds at each traffic signal entered; `
+        +`private roads, rest areas and service areas are driven.`:'')
       +(searched.passedOver.points+searched.passedOver.candidates?` ${passedOverSaid(searched.passedOver)}`:'')
       +(searched.unreached?` ${searched.unreached} point${searched.unreached===1?'':'s'} reached no candidate along the streets.`:'')
       +narrowed+namedSaid(p.named,searched.namedSeveral)+` Network: ${inputs.network.source}`,

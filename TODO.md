@@ -1047,6 +1047,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        second pass dropped node tags), and a signal's 2 s were scaled as a length. The engine now says each segment's
        wait apart, seven numbers a segment. A stated time for the flight and boat legs is in Measure distance (a8fe502f); the
        story's figures are not. Lab PR #2 merged; the lab pinned at 613a5e8.
+       **Decided 2026-12-13** (asked after check 69: keep, drop as OSMnx does, or a choice): a driving network keeps
+       private-access roads, rest areas and service areas, and says so (*"Keep, and say so"*); a mine's or a
+       plantation's roads can be real routes.
+       **Built 2026-12-13:** speeds set by road class in Measure distance's Configure… (0.13.0), for which a driving
+       network keeps a junction wherever a road's class or posted speed changes (Street network 0.19.0; 2.0% more
+       junctions over London, 0.4% over Rwanda); lab check 69's fixture re-exported and still agreeing
+       ([lab PR #4](https://github.com/fieldwork-app/validation-lab/pull/4), the pin after it merges); the flight and the
+       boat given stated times with their sources; Uganda's network read again (432,381 junctions); the story's times
+       drafted for the author's review, in its chapters, two Explore notes, conclusion, method and credits; the example
+       re-pinned at ab66787. By car on the shortest roads: Nebbi to Arua 81.0 min, Entebbe to Kibuli 40.8, Ntoroko to
+       Nakasero 322.9; the flight 80 (70 to 95), the boat 180 (150 to 300), stated. **Not established:** a bus's time,
+       any wait, or that a road was open.
     2. **Done in 0.228 (01ecf3c1, 2026-12-12): the DRC story map's Explore notes**, five Explore stops with pictures
        in the example pinned at 984cf83; the journey times wait for item 1. (Drafted 2026-12-12 at the practitioner's request, *"you draft"*): the
        question broken into its parts, each with a screenshot of the steps that answer it; into the example once
@@ -1097,6 +1109,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        in the rule editor, but nothing publishes one for others or reads one from outside the build. Item 3 bears on
        it: what a curated ruleset should hold is the question item 3 found unanswered. Since 0.228 a ruleset carries
        a description in its author's words.
+       **Designed 2026-12-13** as [255](docs/experiments/255-rulesets-curated-and-read-from-a-repository.md);
+       **decided the same day**: the practitioner curates alone for now; one repository, `fieldwork-app/rulesets`,
+       others later; the bundled three move there and the build keeps copies; the digest on pins and receipts (D3)
+       built in 0.229, the repository after. **D3 built 2026-12-13** (Apply ruleset 0.24.0): a pin and its receipt
+       carry the ruleset's digest, and a changed ruleset at the same version is refused;
+       `tests/a-ruleset-pin-carries-its-digest.test.mjs`; the blocker `ruleset-pin-has-no-digest` lifted. The
+       repository, D1, D2, D4 and D5, carry to the next batch.
     5. **The Validation Lab moved to fieldwork-app** (the practitioner, 2026-12-13: *"We are supposed to move
        validation lab also to fieldwork-app organization to remove Claude in contributors like we did for the
        fieldwork repo from digital-twin-ph. We can do this for next batch. Then archive the old one when done."*).
@@ -1131,6 +1150,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Researched from open sources, each point with the source that states it and its date; a point or two added to
        the story only where one is worth mentioning, and none if nothing is. Drafts for the practitioner to review
        before they go into the example (re-pinned). Any download asked about first.
+       **Researched 2026-12-13** (pages read in full, nothing downloaded; two PDFs held back). **Decided the same day**
+       (the practitioner, on the notes: *"Those notes above yours and agent looks great"*; on the drafted paragraph:
+       *"Yes, as drafted"*): one paragraph, *Screened, or not, where the boat lands*, at the Explore stop Across Lake
+       Albert, from the Daily Monitor (4 August 2026) and IOM's DTM (October 2019), both added to the credits.
+       **Done 2026-12-13:** in the example as pinned at ab66787, with item 1's times.
     7. **The FHIR spike's local servers** (moved here from the FHIR section, 2026-12-13). Two HAPI FHIR servers in
        Docker on this Mac, one patient (8090), one non-patient (8091), CORS on, the compose file, Synthea settings and
        conversion script in a sibling repository: Synthea's synthetic patients generated locally; health facilities as
@@ -1141,11 +1165,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        were found on FHIR nowhere, so MeasureReport is dropped. Downloads each approved before fetching, size stated:
        the `hapiproject/hapi` image and Synthea's jar (Apache-2.0). Measures: CORS, paging, time for 10,000 records,
        both kinds encrypted alike.
+       **Downloads approved 2026-12-13** (*"Both"*): `hapiproject/hapi` v9.0.0-1 (465 MB compressed, arm64) and
+       Synthea's `synthea-with-dependencies.jar` (197 MB), both Apache-2.0.
+       **Built 2026-12-13** in `fhir-local-servers`, a sibling repository on this Mac, not yet published: 8090 holds
+       230,152 records, 125 Synthea patients and 98,139 Observations among them; 8091 holds 94 Organizations and 94
+       Locations, from the sea-level example's Department of Health registry. CORS to 4196, 4198 and 4199 only.
+       10,000 Observations read in 1.84 to 6.5 s, by page size. **Found:** HAPI refuses a request over 50 MiB, and
+       paging past record 2,000 failed until the search was given stages (13, 503, 2,003, 20,003, 200,003,
+       2,000,000,003), which sets a ceiling of about two billion records, for the practitioner to look at; a sibling
+       CSV spells "ParaÃ±aque", a garbled "Parañaque". **For the practitioner:** the ceiling, whether to publish the
+       repository, and the facility positions' licence (not established; the registry's records are kept apart in
+       the example for that reason).
     8. **Cleanup from the audit of audits and the TODO sweep** (0.228 item 8's rule; the practitioner, 2026-12-13, on
        three proposed: *"Yes. We should prioritize foundation items and also those that impact efficiency and
        effectiveness."*). Foundations first: speed, fewer calls, less memory, right results.
        - **`ruleset-pin-has-no-digest` lifted with item 4:** a ruleset read from a repository is checked by its
-         digest, as a worked example is by sha256, and the step and its receipt record that digest.
+         digest, as a worked example is by sha256, and the step and its receipt record that digest. **Lifted
+         2026-12-13** (item 4's D3): the pin and the receipt carry the digest; the audit given a dated note.
+       - **Done 2026-12-13, found done:** the direct-evaluation receipt's rules (below), fixed in 0.227 and held by
+         `tests/apply-ruleset-audit.test.mjs`; the audit corrected the same day.
        - **The direct-evaluation receipt's rules** ([audit of audits](docs/audits/audit_of_audits-2026-12-11.md),
          High): the finding says `src/run-ruleset.ts:114` passes `rules = ''`; the code now passes
          `writtenRules(authored,bound)`. A test that the rules are in the receipt, then a dated correction in the audit.
@@ -1155,6 +1193,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          `epiR` exception into `None`, so a failure can read as agreement; its notebook claims three-way agreement on
          MERS) and `hardening-4` (check 27 reads its counts from Fieldwork's output, not the input tables; checks 27
          and 30 compare against a literal 1.96) ([lab-checks-hardening.md](docs/audits/lab-checks-hardening.md)).
+         **Agreed 2026-12-13** (*"Yes, in 0.229"*): the three fixed through lab pull requests.
+         **Fixed 2026-12-13** in [lab PR #3](https://github.com/fieldwork-app/validation-lab/pull/3), for the
+         practitioner to merge: check 58 fails on an exception instead of reading it as agreement, and MERS agrees
+         three ways through `metafor`, not `epiR`; check 27 reads its counts from the input tables; checks 27 and 30
+         state the z criterion in their verdicts. The parity entries for 58, 27 and 30, and the pin, after it merges.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

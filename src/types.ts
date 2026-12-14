@@ -571,6 +571,8 @@ export interface ParamsByType {
    *  ruleset, which grew with every ruleset and again with every version of one. */
   apply_ruleset:{label:string;
     ruleset?:{id:string;version:string;title:string;
+      /** The sha256 of the ruleset's canonical JSON when it was chosen (0.229); absent on a pin saved before. */
+      sha256?:string;
       inputs:[string,PortType][];output:PortType};
     /** WHAT THE CONNECTED RECORDS ARE, before a ruleset is chosen (0.221): set by the connection, never asked. */
     records?:'points'|'table'|'polygons';
@@ -804,7 +806,10 @@ export interface ParamsByType {
     speedMPerMin?:number;
     /** In a straight line, a leg's time as stated (0.229): a speed in km an hour or a time in minutes, a central figure
      *  with a low and a high where the sources give a range, and where the figure comes from. */
-    statedTime?:StatedTime};
+    statedTime?:StatedTime;
+    /** Along a driving network, speeds set for D2's time, km an hour by road class (`other` for a class the engine's
+     *  table does not list), in place of the engine's (0.229). Absent: the engine's speeds. */
+    roadSpeedsKmh?:Record<string,number>};
   travel_time:{label:string; speedMPerMin:number};
   policy:{thresholdKm:number};
   measure_area:{unit:AreaUnit;label?:string};

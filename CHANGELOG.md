@@ -15,6 +15,17 @@ shown in a local build is not a claim that it has been published.
   driving time. The 2 seconds are also no longer stretched as a road's length is (Street network 0.19.0, Measure
   distance 0.13.0). Found by writing the Validation Lab's check of road times against OSMnx, which agrees on every road
   whose rule is the same on both sides, and records eight it reads differently.
+- **A street network past 127 MB is kept in a private window.** A browser that holds its storage in memory refuses
+  one value past 133,169,152 bytes, so the DRC example's 166 MB network for Uganda could not be imported there. Such a
+  payload is now kept in parts and read back whole.
+- **A ruleset pin carries its digest.** A step that applies a published ruleset records a digest of the ruleset's text
+  beside its id and version, and the receipt cites it. A ruleset changed at the same version is refused, not applied
+  (Apply ruleset 0.24.0).
+- **Set the speeds D2's time is at.** Measure distance's Configure… offers the street engine's speeds first, or a speed
+  for each road class you set; a road with a speed posted on it keeps it. The Result and the method name the speeds,
+  each set one marked. For this a driving network now keeps a junction wherever a road's class or speed changes (2.0%
+  more junctions over central London, 0.4% over Rwanda), and says it drives private roads, rest areas and service
+  areas (Measure distance 0.13.0, Street network 0.19.0).
 - **A stated time for a leg with no streets.** Measure distance in a straight line takes a stated speed or time, with
   a low and a high and where the figure comes from, for a flight or a crossing by boat. Its table gives `minutes`,
   with `minutes_low` and `minutes_high` for a range, and its method names the figures and the source (Measure

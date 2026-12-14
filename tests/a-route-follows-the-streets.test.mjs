@@ -170,3 +170,40 @@ test('a network with no times, a walking one among them, gives no D2 minutes, ra
   const part={...network,edges:network.edges.map((e,i)=>i===0?{...e,driveS:12}:e)};
   assert.equal(routes.nearestAlongStreets(fc([home]),fc([clinic]),part,{unit:'kilometres'}).rows[0].d2Minutes,undefined);
 });
+
+/* SPEEDS SET IN CONFIGURE… (0.229, TODO item 1; the practitioner, 2026-12-13: "Yes to editable speed as option but we
+ * put default first, max speed if available and indicate so if used in default"). A speed set for a road class times
+ * that class's segments where nothing is posted; a posted segment keeps its posted speed, another class keeps the
+ * engine's, and a signal's wait stays as it was. */
+test('a speed set for a road class times its unposted segments at it; posted segments, other classes and waits are kept', ()=>{
+  const timed=(a,b,lengthM,driveS,postedM,roadClass,waitS)=>[a,b].map((x,i)=>({from:i?b:a,to:i?a:b,lengthM,driveS,postedM,roadClass,...(waitS?{waitS}:{})}));
+  const driving={source:'a square, driven',nodes:network.nodes.slice(0,4),
+    edges:[...timed('s0','s1',100,12+2,0,'residential',2),...timed('s1','s2',100,8,100,'residential'),...timed('s2','s3',100,100/(65/3.6),0,'primary')]};
+  const engine=routes.nearestAlongStreets(fc([home]),fc([clinic]),driving,{unit:'kilometres'}).rows[0];
+  const set=routes.nearestAlongStreets(fc([home]),fc([clinic]),driving,{unit:'kilometres',roadSpeedsKmh:{residential:20}}).rows[0];
+  assert.ok(Math.abs(engine.d2Minutes-(14+8+100/(65/3.6))/60)<1e-12);
+  assert.ok(Math.abs(set.d2Minutes-(100/(20/3.6)+2+8+100/(65/3.6))/60)<1e-12,
+    `residential at 20 km/h with its 2 s, the posted 100 m as it was, primary at 65: ${set.d2Minutes}`);
+  assert.equal(set.legs.d2,engine.legs.d2,'the route and its kilometres do not change');
+});
+
+/* THE RECEIPT NAMES THE SPEEDS (0.229; the decision of 2026-12-13: "the speeds used are named in the receipt"). Along a
+ * driving network the method says how D2's time was reached: posted speeds where tagged, class speeds otherwise, each
+ * set one marked, the 2 s at a signal, and that private roads, rest areas and service areas are driven. */
+const spatial=await bundle('src/run-spatial.ts');
+test('the method names the speeds D2\'s time is at, the ones set marked, and the roads a driving network drives', async ()=>{
+  const timed=(a,b,lengthM,driveS,roadClass)=>[a,b].map((x,i)=>({from:i?b:a,to:i?a:b,lengthM,driveS,postedM:0,roadClass}));
+  const driving={source:'a square, driven',nodes:network.nodes.slice(0,4),
+    edges:[...timed('s0','s1',100,12,'residential'),...timed('s1','s2',100,12,'residential'),...timed('s2','s3',100,12,'residential')]};
+  const run=params=>spatial.runMeasureDistance({inputs:{points:fc([home]),candidates:fc([clinic]),network:driving},
+    node:{id:'m',type:'measure_distance',params:{unit:'kilometres',...params}}});
+  const engine=await run({});
+  assert.match(engine.method,/D2's time: each road at the speed posted on it where OpenStreetMap has one, otherwise at its class speed, motorway 110, .*residential 30,/);
+  assert.match(engine.method,/2 seconds at each traffic signal/);
+  assert.match(engine.method,/private roads, rest areas and service areas are driven/);
+  const set=await run({roadSpeedsKmh:{residential:20}});
+  assert.match(set.method,/residential 20 \(set here\)/);
+  const plain={...driving,edges:driving.edges.map(({driveS,...e})=>e)};
+  const w=await spatial.runMeasureDistance({inputs:{points:fc([home]),candidates:fc([clinic]),network:plain},node:{id:'m',type:'measure_distance',params:{unit:'kilometres'}}});
+  assert.doesNotMatch(w.method,/D2's time/,'no time, so no speeds');
+});

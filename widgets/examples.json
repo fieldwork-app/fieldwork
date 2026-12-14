@@ -1433,7 +1433,7 @@
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
-      "commit": "984cf83c7bd3ddcea0a78d677b4bb5b30902fcfb",
+      "commit": "ab667878e1103bf27ffc1de8c0940a26b6869b1a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
         "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
@@ -1461,8 +1461,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "d4c367cab9cffa715bf0a1fca5a387a001042f4021781e836b079a313624d382",
-          "bytes": 48820713
+          "sha256": "dafed990f404b2a5b0ec6cb450e787c1962938739aa3f391fd6b989b77b1c4b7",
+          "bytes": 57284625
         },
         {
           "path": "provenance.json",
@@ -1471,8 +1471,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "4d5ba05121c3f5d5f85e29a6ec531470cb00434db62554105701053e176f0175",
-          "bytes": 12590
+          "sha256": "1b51b4a503fae26653fb1013e122f8c51a1f423764743ac3938eab25db5a7455",
+          "bytes": 13437
         },
         {
           "path": "NOTICE.txt",

@@ -62,7 +62,7 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
   // A PUBLISHED RULESET THAT COMPUTES VALUES (experiment 197) runs the way rules written on a step do: its fields
   // are its declared bindings, each with the unit its contract expects. The reasoner cannot compute a value, so
   // a published ruleset that does could otherwise conclude nothing.
-  const published=node.params.authored?undefined:resolveRuleset(pinned.id,pinned.version);
+  const published=node.params.authored?undefined:resolveRuleset(pinned.id,pinned.version,pinned.sha256);
   const directly=published?publishedAsAuthored(published,node.params.bindings):undefined;
   const authored=node.params.authored??directly as typeof node.params.authored;
   if(authored){
@@ -191,7 +191,7 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
   // conclusions become key columns on a table or properties on a point layer, by `authoredProjection`, the path
   // rules written in a workflow have always taken.
   // EACH READ FROM THE COLUMN CHOSEN FOR IT (audit ruleset-10), as the direct path reads it.
-  const bindings=resolveRuleset(pinned.id,pinned.version).inputContract.fieldFrom
+  const bindings=resolveRuleset(pinned.id,pinned.version,pinned.sha256).inputContract.fieldFrom
     ?.map(b=>({...b,attribute:node.params.bindings?.[b.predicate]||b.attribute}));
   if(bindings?.length){
     const port=node.params.ruleset?.inputs[0]?.[0];
@@ -202,10 +202,10 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     // THE CONTRACT IS CHECKED BEFORE THE RULES SEE ANYTHING, every failure at once, and each is a finding on the step,
     // not a stop (experiment 254, 2026-12-13): the table was read, so it is diagnosed. Provenance is the other kind.
     const contract=tableContractFindings(
-      resolveRuleset(pinned.id,pinned.version).inputContract.tableContract,
+      resolveRuleset(pinned.id,pinned.version,pinned.sha256).inputContract.tableContract,
       typed as {keys?:string[];unit?:string;rows?:{key:Record<string,unknown>}[]});
     const facts=authoredFacts(typed,bindings);
-    const rules=bindParameters(resolveRuleset(pinned.id,pinned.version),bound);
+    const rules=bindParameters(resolveRuleset(pinned.id,pinned.version,pinned.sha256),bound);
     const conclusions=await reasoner(facts+'\n'+rules);
     const dataIssues=[...contract,...authoredDataIssues(typed,bindings)];
     const judged=authoredProjection(typed,bindings,conclusions);
@@ -213,9 +213,9 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
       rows:judged.rows,kind:'ruleset-applied',centers:[],method:pinned.title}),
       ...(dataIssues.length?{dataIssues,issuedBy:node.id}:{})}) as unknown as DisplayValue;
     // WHAT THE TABLE'S SOURCE SAYS, against what the ruleset requires of it: an alert, never a stop (115's P2).
-    value=withGaps(value,sourceDeclarationGaps(resolveRuleset(pinned.id,pinned.version),sourcesUpstream(workflow,node.id)),node.id);
+    value=withGaps(value,sourceDeclarationGaps(resolveRuleset(pinned.id,pinned.version,pinned.sha256),sourcesUpstream(workflow,node.id)),node.id);
     receipts.push({nodeId:node.id,kind:'computation',facts,rules,input:facts+'\n'+rules,
-      conclusions,ruleset:rulesetCitation(resolveRuleset(pinned.id,pinned.version))});
+      conclusions,ruleset:rulesetCitation(resolveRuleset(pinned.id,pinned.version,pinned.sha256))});
     return value;
   }
   // NO BESPOKE RULESET CODE (the practitioner, 2026-11-11: "There should be no bespoke ruleset widgets"). Six

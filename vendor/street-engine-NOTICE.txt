@@ -16,6 +16,9 @@ filesystem and a study area is not a country:
     summed when a chain is collapsed, for travel time
   * since 0.229, the tags of traffic-signal nodes kept by the two-pass reader,
     which dropped every node's tags, so a signal's 2 seconds were never added
+  * since 0.229, Profile::split_where_speed_changes, set for driving: a node
+    where the roads through it differ in class, speed or posted state is kept
+    as a junction when chains are collapsed
   * nothing else; routing and the isochrone code are unmodified
 
 The module exports plain C functions and is instantiated directly. It carries

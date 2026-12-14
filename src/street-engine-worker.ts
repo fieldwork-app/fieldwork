@@ -50,7 +50,7 @@ self.onmessage=async(event:MessageEvent<ExtractRequestMessage>)=>{
     const {bytes}=await thinExtract(request.file,{bounds:request.bounds,onPhase:say});
     say(`Building the street network from the ${sizeWords(bytes.length)} of it in the box…`);
     let built:Built&{parts:number;joinedHere:boolean};
-    try{built=await buildInParts(bytes,request.bounds,!!request.everyNode,(b,every)=>buildWith(module,{...request,driving:request.mode==='driving'},b,every),say);}
+    try{built=await buildInParts(bytes,request.bounds,!!request.everyNode,(b,every)=>buildWith(module,{...request,driving:request.mode==='driving'},b,every),say,{driving:request.mode==='driving'});}
     catch(error){
       if(error instanceof EngineStopped)throw new Error(`${error.message} Nothing was changed. A smaller study area, `
         +'or the other travel mode, may get through.');

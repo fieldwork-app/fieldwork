@@ -62,3 +62,15 @@ test('a collapsed chain adds up its seconds and posted metres and keeps its firs
   const back=c.edges.find(x=>x.from==='osm-3'&&x.to==='osm-1');
   assert.deepEqual([back.lengthM,back.driveS,back.postedM,back.roadClass,back.waitS],[400,28,100,4,0]);
 });
+
+/* ONE SPEED RULE A SEGMENT THROUGH THE JOIN (0.229). Joined for driving, a chain node where the class, the speed or
+ * whether it is posted changes stays a junction, as the engine keeps it; joined for walking, it collapses as before. */
+test('joined for driving, a chain splits where the road class or the posted speed changes; for walking it does not',()=>{
+  const e=(a,b,m,s,p,c)=>({from:'osm-'+a,to:'osm-'+b,lengthM:m,driveS:s,postedM:p,roadClass:c});
+  const both=(a,b,m,s,p,c)=>[e(a,b,m,s,p,c),e(b,a,m,s,p,c)];
+  const n={nodes:[1,2,3,4,5].map(i=>node(i,i)),edges:[...both(1,2,100,12,0,11),...both(2,3,100,100/(65/3.6),0,4),
+    ...both(3,4,100,18,100,4),...both(4,5,100,18,100,4)],source:'x'};
+  const ids=g=>g.nodes.map(x=>x.id).sort();
+  assert.deepEqual(ids(back(joinAndCollapse([flat(n)],{driving:true}))),['osm-1','osm-2','osm-3','osm-5']);
+  assert.deepEqual(ids(collapseChains(n)),['osm-1','osm-5']);
+});

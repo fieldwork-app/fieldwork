@@ -430,6 +430,8 @@ a value outside a set it declares no longer stops the run. The rules run, and ea
 **Added:** a published ruleset can say what the table's source must state, and a source that does not say it is
 **Not declared** on the step. Its **Citation note** is shown beside its references. Published projection extract 1.1.0
 does both.
+**Added:** the step keeps a digest of the published ruleset it was set up with, and the run's record cites it. If that
+ruleset has changed at the same version, the run stops and says so.
 
 ### 2026-12-13 · A rule's column, and SQL said as it is
 

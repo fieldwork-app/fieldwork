@@ -58,6 +58,8 @@ pub extern "C" fn graph_from_pbf(pointer: *mut u8, len: usize, drive: i32) -> i3
     let retain = *RETAIN_ALL.lock().unwrap();
     let mut options = graphways::profile::BuildOptions::retain_all(retain);
     if speed > 0.0 { options.profile.walk_speed_kph = speed; }
+    // Driving: one speed rule a segment, so a class's speed can be changed on it in Configure… (0.229).
+    options.profile.split_where_speed_changes = drive != 0;
     let graph = SpatialGraph::from_osm_data_with(data, network, &options).expect("profile");
     let count = graph.graph.node_count() as i32;
     *GRAPH.lock().unwrap() = Some(graph);
@@ -258,6 +260,7 @@ pub extern "C" fn graph_from_xml(pointer: *mut u8, len: usize, drive: i32) -> i3
     let mut options = graphways::profile::BuildOptions::retain_all(retain);
     let speed = *WALK_KPH.lock().unwrap();
     if speed > 0.0 { options.profile.walk_speed_kph = speed; }
+    options.profile.split_where_speed_changes = drive != 0;
     match SpatialGraph::from_osm_with(xml, network, &options) {
         Ok(graph) => {
             let count = graph.graph.node_count() as i32;

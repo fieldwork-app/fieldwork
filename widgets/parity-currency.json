@@ -70,6 +70,6 @@
   "urn:fieldwork:widget:contour_lines 66-contour-lines": "not-recorded",
   "urn:fieldwork:widget:query_tables 67-query-tables-duckdb": "not-recorded",
   "urn:fieldwork:widget:raster_input 68-raster-tiles": "current",
-  "urn:fieldwork:widget:measure_distance 69-road-times-osmnx": "current"
+  "urn:fieldwork:widget:measure_distance 69-road-times-osmnx": "computation-changed"
  }
 }

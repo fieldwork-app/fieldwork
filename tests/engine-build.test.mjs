@@ -93,3 +93,26 @@ test('a traffic signal adds 2 s to the segments entering it, in the direction it
     assert.deepEqual(found.sort(),delayed.map(([a,b])=>[a,b,2]).sort(),`signal ${direction??'both ways'}`);
   }
 });
+
+/** ONE SPEED RULE A SEGMENT (0.229, TODO item 1: speeds edited in Configure…). Collapsed, a chain joined roads of
+ *  different classes into one segment that kept the first one's class, so a class's speed could not be changed on it
+ *  exactly. Built for driving, a node where the class, the posted speed or whether one is posted changes stays a
+ *  junction; walking networks are collapsed as before. */
+test('built for driving, a segment keeps one road class and one posted speed; a walking network still collapses',async()=>{
+  const module=await WebAssembly.compile(readFileSync(new URL('../vendor/street-engine.wasm',import.meta.url)));
+  const strings=['','highway','residential','primary','maxspeed','20'];
+  const dense=[[1,30.24,1.55],[2,30.242,1.55],[3,30.244,1.55],[4,30.246,1.55],[5,30.248,1.55]];
+  const ways=[{id:10,tags:[['highway','residential']],refs:[1,2]},{id:11,tags:[['highway','primary']],refs:[2,3]},
+    {id:12,tags:[['highway','primary'],['maxspeed','20']],refs:[3,4]},{id:13,tags:[['highway','primary'],['maxspeed','20']],refs:[4,5]}];
+  const file=pbf([block(strings,{dense}),block(strings,{ways})]);
+  const bounds=[30.23,1.54,30.26,1.56];
+  const ids=b=>Array.from({length:b.nodes.length/3},(_,i)=>b.nodes[i*3]).sort((x,y)=>x-y);
+  const driving=await buildWith(module,{bounds,driving:true},file,false);
+  assert.deepEqual(ids(driving),[1,2,3,5],'2 and 3 stay junctions where the rule changes; 4 joins two posted primaries');
+  for(let i=0;i<driving.edges.length;i+=EDGE_STRIDE){
+    const posted=driving.edges[i+4],metres=driving.edges[i+2];
+    assert.ok(posted===0||Math.abs(posted-metres)<1e-9,'a segment is posted all along or not at all');
+  }
+  const walking=await buildWith(module,{bounds,driving:false},file,false);
+  assert.deepEqual(ids(walking),[1,5],'a walking network collapses the chain as before');
+});

@@ -58,6 +58,7 @@ The step's panel holds its **Label**, its two inputs, one sentence saying what i
 | --- | --- |
 | **Distances in** | kilometres or metres |
 | **Speed, km an hour** | With a street network: one speed for the whole route, for the minutes. Empty gives distances only |
+| **Speeds for D2’s time** | Along a driving network read from an extract: **The street engine’s speeds**, or **Speeds set here, by road class**, one box a class, filled with the engine's speed. A road with a speed posted on it keeps that speed |
 | **Time for each line** | In a straight line: **No time**, **At a stated speed** (km an hour) or **A stated time** (minutes), each with a **Central** figure, an optional **Low** and **High**, and **Where the figure comes from** |
 | **Eligible candidates** | Conditions on a candidate's own attribute: its value is, or is not, one of those you list. A candidate without the attribute does not match |
 | **Which candidate** | **The nearest**, or **The one each point names**: a column of the points (**The point names it in**) matched to a column of the candidates (**The candidate’s name is in**) |
@@ -71,6 +72,11 @@ measured to the nearer, and the method says how many points did.
 **Timing a flight or a crossing by boat.** A leg with no streets has no road to time. Choose **A stated time** or **At
 a stated speed**, give the central figure, the low and the high where your sources give a range, and where the figure
 comes from. The step's sentence and the run's method name the figures and the source.
+
+**Changing the speeds a road is driven at.** Along a driving network, `d2_minutes` uses the speed posted on each road
+where OpenStreetMap has one, otherwise the street engine's speed for its class. To use your own, choose **Speeds set
+here, by road class** and change the classes you know better. The Result lists the speeds used, each one you set marked
+*(set here)*. Traffic signals add 2 seconds each. Private roads, rest areas and service areas are driven.
 
 ## What it will not do
 
@@ -106,6 +112,10 @@ speeds.
 
 **Fixed:** each traffic signal on the route adds 2 seconds to `d2_minutes`, as the step's panel says. Before, signals
 added nothing.
+
+**Added:** **Speeds for D2's time** in Configure…, along a driving network: the street engine's speeds first, or a
+speed you set for each road class. A road with a speed posted on it keeps that speed either way. The Result names the
+speeds used and marks the ones you set.
 
 ### 2026-12-11 · The nearest is found in the kernel (0.12.2)
 

@@ -11,7 +11,7 @@ import {satisfies} from './nearest-neighbour.js';
 import {previewDrawing} from './spatial-walkthroughs.js';
 import type {Position} from './types.js';
 import type {Network} from './catchments.js';
-import {roadSpeedsWords} from './road-speeds.js';
+import {roadSpeedsWords,DRIVEN_CLASSES,engineSpeedKmh,speedsChanged} from './road-speeds.js';
 import {nearestAlongStreets} from './street-routes.js';
 
 export interface DistanceKit extends StepKit {
@@ -42,6 +42,7 @@ export function distanceSentence(w:Workflow,n:WorkflowNode<'measure_distance'>):
       :`the nearest of ${from('candidates')||'the candidates connected'}`)
     +`${narrowed?`, among those ${narrowed}`:''}, in ${n.params.unit}`
     +(streets?(speed?`, and the minutes at ${kmh(speed)} km an hour.`:'. Set a speed for the minutes.')
+      +(speedsChanged(n.params.roadSpeedsKmh)?' D2\u2019s time is at speeds set here for some road classes.':'')
       :n.params.statedTime?`, and ${statedWords(n.params.statedTime)}.`:'.');
 }
 /** A stated time in words, for the sentence: the figure, its range, and where it comes from. */
@@ -83,7 +84,7 @@ function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,d
   draft={...draft,named:draft.named?.pointColumn&&draft.named.candidateColumn?draft.named:undefined};
   // ALONG THE STREETS where the network is on this device (0.215): the run's own search, and its routes drawn.
   const network=kit.workflow().edges.some(e=>e.to===node.id&&e.port==='network')?kit.networkOn(node.id):undefined;
-  const streets=network?nearestAlongStreets(points,candidates,network,{unit:draft.unit,candidateFilter:draft.candidateFilter,speedMPerMin:draft.speedMPerMin,named:draft.named}):undefined;
+  const streets=network?nearestAlongStreets(points,candidates,network,{unit:draft.unit,candidateFilter:draft.candidateFilter,speedMPerMin:draft.speedMPerMin,named:draft.named,roadSpeedsKmh:draft.roadSpeedsKmh}):undefined;
   const {rows,candidateCount,eligibleCount}=streets??nearestPlaces(points,candidates,draft.unit,draft.candidateFilter,draft.named);
   const measured=(rows as {distance:number|null}[]).filter(r=>typeof r.distance==='number')
     .map(r=>r.distance as number).sort((a:number,b:number)=>a-b);
@@ -141,6 +142,18 @@ function whichCandidate(kit:DistanceKit,nodeId:string,draft:WorkflowNode<'measur
       +pick('distance-candidate-column','The candidate\u2019s name is in',columns(kit.layerOn(nodeId,'candidates')),named.candidateColumn):'');
 }
 
+/** SPEEDS FOR D2'S TIME (0.229; the practitioner, 2026-12-13: "Yes to editable speed as option but we put default first,
+ *  max speed if available and indicate so if used in default"). Offered where the network connected has driving times:
+ *  the engine's speeds first, or a speed set for each road class. */
+function roadSpeedFields(set:Record<string,number>|undefined):string{
+  const classes=[...DRIVEN_CLASSES,'other'];
+  return `<div class="field"><label class="field-label" for="distance-road-speeds">Speeds for D2\u2019s time</label><select id="distance-road-speeds">`
+    +`<option value=""${set?'':' selected'}>The street engine\u2019s speeds</option><option value="set"${set?' selected':''}>Speeds set here, by road class</option></select>`
+    +'<p class="description">A road with a speed posted on it in OpenStreetMap keeps that speed either way. Traffic signals add 2 seconds each. Private roads, rest areas and service areas are driven.</p></div>'
+    +(set?'<div data-road-speed-fields>'+classes.map(c=>`<div class="field"><label class="field-label" for="distance-road-speed-${c}">`
+      +`${c==='other'?'Any other road':c.replace(/_/g,' ')}, km an hour</label><input id="distance-road-speed-${c}" data-road-speed="${c}" type="number" min="1" step="any" value="${set[c]??engineSpeedKmh(c)}"></div>`).join('')+'</div>':'');
+}
+
 /** MEASURE DISTANCE'S CONFIGURATION DIALOG (experiment 186): the unit, and the conditions a candidate must meet, on a
  *  draft written by Apply. A condition names the candidate's own attribute and the values to match. */
 function openDistanceConfig(kit:DistanceKit,nodeId:string){
@@ -156,6 +169,7 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
         +(streets?`<div class="field"><label class="field-label" for="distance-speed">Speed, km an hour</label>`
           +`<input id="distance-speed" type="number" min="0.1" step="any" value="${draft.speedMPerMin?kmh(draft.speedMPerMin):''}">`
           +'<p class="description">One speed over the whole route, so the minutes are the distance at that speed. Leave it empty for distances only.</p></div>'
+          +(kit.networkOn(nodeId)?.edges.some(e=>typeof e.driveS==='number')?roadSpeedFields(draft.roadSpeedsKmh):'')
           :statedFields(draft.statedTime))
         +whichCandidate(kit,nodeId,draft)
         +'<h4 class="field-label">Eligible candidates</h4>'
@@ -181,6 +195,11 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
         const s=draft.statedTime!,raw=(e.target as HTMLInputElement).value.trim(),v=Number(raw);
         if(raw&&Number.isFinite(v)&&v>0)s[k]=v;else if(k==='central')s.central=0;else delete s[k];redraw();});
       root.querySelector<HTMLInputElement>('#distance-stated-source')?.addEventListener('change',e=>{draft.statedTime!.source=(e.target as HTMLInputElement).value;redraw();});
+      root.querySelector<HTMLSelectElement>('#distance-road-speeds')?.addEventListener('change',e=>{
+        if((e.target as HTMLSelectElement).value==='set')draft.roadSpeedsKmh={};else delete draft.roadSpeedsKmh;redraw();});
+      root.querySelectorAll<HTMLInputElement>('[data-road-speed]').forEach(el=>el.addEventListener('change',()=>{
+        const c=el.dataset.roadSpeed!,v=Number(el.value),set=draft.roadSpeedsKmh!;
+        if(el.value.trim()&&Number.isFinite(v)&&v>0&&v!==engineSpeedKmh(c))set[c]=v;else delete set[c];redraw();}));
       root.querySelector<HTMLSelectElement>('#distance-which')?.addEventListener('change',e=>{
         if((e.target as HTMLSelectElement).value==='named')draft.named={pointColumn:'',candidateColumn:''};else delete draft.named;redraw();});
       root.querySelector<HTMLSelectElement>('#distance-point-column')?.addEventListener('change',e=>{draft.named!.pointColumn=(e.target as HTMLSelectElement).value;redraw();});
@@ -207,7 +226,7 @@ export const distanceInspector:OwnInspector<'measure_distance'>={
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
         :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):measured.keys.includes('minutes')?', and minutes, as stated'+(measured.keys.includes('minutes_low')?', with minutes_low and minutes_high':''):''}${measured.keys.includes('d2_minutes')?', and d2_minutes, the time along the streets, with d2_at_posted_speed, the part of d2 timed at a speed posted on the road':''}.`:'Not run yet.')}</p>`
-        +(measured?.keys.includes('d2_minutes')?`<p class="standard-result">D2's time is each road's speed for its class, or the speed posted on it where OpenStreetMap has one: ${esc(roadSpeedsWords())}. Traffic signals add 2 seconds each.</p>`:''));
+        +(measured?.keys.includes('d2_minutes')?`<p class="standard-result" data-road-speeds-said>D2's time is the speed posted on each road where OpenStreetMap has one, otherwise its class speed: ${esc(roadSpeedsWords(n.params.roadSpeedsKmh))}. Traffic signals add 2 seconds each. Private roads, rest areas and service areas are driven.</p>`:''));
   },
   wire:(n,kitIn,root)=>{
     const kit=kitIn as DistanceKit;

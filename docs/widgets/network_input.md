@@ -183,6 +183,10 @@ the speed posted on it, and its class. **Measure distance** adds the times along
 **Fixed:** a traffic signal adds 2 seconds to each road entering it, in the direction OpenStreetMap says. Before, no
 signal added any time.
 
+**Changed:** read for driving from an extract, a junction is kept wherever a road's class or its speed changes, so each
+road between junctions has one speed. A driving network keeps private roads, rest areas and service areas, and
+Configure… says so.
+
 ### 2026-12-11 · An area's parts unioned in the kernel (0.18.3)
 
 **Changed:** an area's overlapping parts are unioned in the kernel, where polyclip-ts did it, before the streets inside

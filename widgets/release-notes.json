@@ -84,6 +84,10 @@
     {
      "kind": "added",
      "description": "A published ruleset's citation note is shown in the Inspector and the ruleset chooser beside its references, with what the table's source must say. Published projection extract 1.1.0 names the three works to cite."
+    },
+    {
+     "kind": "added",
+     "description": "A step's ruleset pin, and its receipt's citation, carry a digest of the ruleset it was made against. A ruleset that has changed at the same version is refused at run time rather than applied."
     }
    ],
    "breaking": false,
@@ -534,6 +538,10 @@
     {
      "kind": "fixed",
      "description": "D2's time now includes 2 s at each traffic signal entered, as the Inspector says. Before, no signal added any time."
+    },
+    {
+     "kind": "added",
+     "description": "Along a driving network, Configure… offers Speeds for D2's time: the street engine's speeds first, or a speed set for each road class. A road with a speed posted on it keeps that speed either way. The Result and the method name the speeds used, each one set marked, and say that private roads, rest areas and service areas are driven."
     }
    ],
    "breaking": false,
@@ -563,6 +571,10 @@
     {
      "kind": "fixed",
      "description": "A traffic signal now delays a driver by 2 s on each segment entering it, in the direction traffic_signals:direction says. The street engine read a signal's position and dropped its tags, so no signal delayed anybody. The 2 s are not scaled as a segment's length is."
+    },
+    {
+     "kind": "changed",
+     "description": "Read for driving from an extract, a junction is kept wherever a road's class, its speed or whether a speed is posted changes, so each road between junctions has one speed and a class's speed can be set in Measure distance. Over central London this keeps 2.0% more junctions, over Rwanda 0.4%; building takes as long. Configure… says a driving network keeps private roads, rest areas and service areas."
     }
    ],
    "breaking": false,
