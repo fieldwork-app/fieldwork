@@ -22,7 +22,7 @@ shown in a local build is not a claim that it has been published.
   - a forest plot's names are shown whole, and the regression sentence names a level as its table does;
   - Contour lines gives each level once at an interval finer than ten decimals, and a list of levels that stops
     moving ends instead of looping;
-  - Contour lines asks before tracing anything that would take more than a second, in Configure… and in a run.
+  - Contour lines asks before tracing anything that would take more than three seconds, in Configure… and in a run.
 - **A preview beside the settings can be scrolled from the keyboard.** Tab reaches it and the arrow keys scroll it,
   where a drawing is larger than its column (found by the accessibility scan, on Contour lines' preview).
 - **Sea-level rise at Manila's health facilities**: Manila in a zoom-in inset, the hospitals the 2100 rise reaches

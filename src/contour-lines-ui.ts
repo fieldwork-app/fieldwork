@@ -8,7 +8,7 @@ import type {ContourShape} from './contour-lines.js';
 import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 import {nodeInputs,outputOf,portAccepts} from './core.js';
 import type {Workflow} from './types.js';
-import {areaBelow,bandsBelow,contourLevels,contourLines,traceQuestion} from './contour-lines.js';
+import {areaBelow,bandsBelow,belowCount,contourLines,eachLevel,levelCount,longTraceQuestion,NotTraced} from './contour-lines.js';
 import type {ContourRaster} from './results.js';
 import {rasterPortsOf} from './raster-panels.js';
 import {levelsFromColumn} from './contour-levels.js';
@@ -86,31 +86,43 @@ export function contourPreview(held:ContourRaster|undefined,p:Params,esc:(s:stri
   const unit=grid.asset?rasterUnitsOf(grid.asset)?.units??'':'';
   const range=held.range;
   const contour={width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values};
-  // ASKED BEFORE TRACING PAST A SECOND (the practitioner, 2026-12-14: "Ask when above 1 sec"): the preview traces on every
-  // change, so it says how long these settings would take and draws them only when asked to.
-  if(!o.drawAnyway){
-    const question=traceQuestion([contour],{levels:fromTable??(p.levels?.length?p.levels:undefined),interval:p.interval,base:p.base,range,
-      yields:p.yields==='below'?'below':'lines',...(p.bandStep?{bandStep:p.bandStep}:{}),shape:p.shape,toleranceM:p.toleranceM});
-    if(question)return `<p data-contour-ask>${esc(question)}</p><button type="button" class="button" data-contour-draw-anyway>Draw anyway</button>`;
-  }
+  // ASKED BEFORE TRACING PAST THREE SECONDS (the practitioner, 2026-12-14: "up the 1s to 3s"): the preview traces on every
+  // change, so once the first level is timed it says how long the rest would take, and draws them only when asked to.
+  const goOn=(firstMs:number,left:number)=>{
+    const question=o.drawAnyway?null:longTraceQuestion(firstMs,left,grid.metadata.width*grid.metadata.height);
+    if(question)throw new NotTraced(question);};
+  try{return drawPreview(grid,contour,range,unit,p,esc,fromTable,goOn,held.count);}
+  catch(e){if(!(e instanceof NotTraced))throw e;
+    return `<p data-contour-ask>${esc(e.question)}</p><button type="button" class="button" data-contour-draw-anyway>Draw anyway</button>`;}
+}
+function drawPreview(grid:NonNullable<ContourRaster['grid']>,contour:Parameters<typeof areaBelow>[0],range:ContourRaster['range'],unit:string,p:Params,
+  esc:(s:string)=>string,fromTable:number[]|undefined,goOn:(firstMs:number,left:number)=>void,rasters:number):string{
   // ITS OWN FRAME, drawn one unit to a pixel so its labels and key are the 14 px they are on a map: the raster's figure
   // is 850 wide and would be shrunk into the column, its text with it.
   const [west,south,east,north]=grid.metadata.bounds,cos=Math.cos((north+south)/2*Math.PI/180);
   const fit=Math.min(PREVIEW_WIDTH/((east-west)*cos),PREVIEW_HEIGHT/(north-south)),width=(east-west)*cos*fit,height=(north-south)*fit;
   const x=(PREVIEW_WIDTH-width)/2,y=4;
   const project=(c:[number,number]):[number,number]=>[x+(c[0]-west)*cos*fit,y+(north-c[1])*fit];
-  const levels=fromTable??(p.levels?.length?[...p.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,p.interval,p.base):[]);
+  const given=fromTable??(p.levels?.length?[...p.levels].sort((a,b)=>a-b):null);
   let overlay='',said='';
   if(p.yields==='below'){
     // IN BANDS WHERE A BAND STEP IS SET, as the run makes them (Gemini's review of PR #51): each band the area at least
     // that far below, drawn over the one above it, so deeper ground reads darker.
-    const parts=levels.flatMap(level=>(p.bandStep?bandsBelow(level,p.bandStep,range?.min??level):[{below:level,depth:0}])
-      .map(({below})=>areaBelow(contour,below))).filter(shape=>shape.coordinates.length);
+    const levels:number[]=[],parts:ReturnType<typeof areaBelow>[]=[];
+    const count=given?given.length:range?levelCount(range.min,range.max,p.interval,p.base):0;
+    const first=given?given[0]??0:range?Math.ceil((range.min-p.base)/p.interval)*p.interval+p.base:0;
+    const times=belowCount({first,last:given?given[given.length-1]??0:first+(count-1)*p.interval,count},p.bandStep,range?.min??first);
+    let calls=0;const started=performance.now();
+    for(const level of given??(range?eachLevel(range.min,range.max,p.interval,p.base):[])){levels.push(level);
+      for(const {below} of p.bandStep?bandsBelow(level,p.bandStep,range?.min??level):[{below:level,depth:0}]){
+        const shape=areaBelow(contour,below);
+        if(++calls===1)goOn(performance.now()-started,times-1);
+        if(shape.coordinates.length)parts.push(shape);}}
     overlay=parts.map(shape=>`<path data-contour-below="" d="${shape.coordinates.flatMap(poly=>poly.map(ring=>'M'+ring.map(c=>project(c).map(v=>+v.toFixed(1)).join(',')).join('L')+'Z')).join('')}" `
       +'fill="#2166ac" fill-opacity="0.25" fill-rule="evenodd" stroke="#2166ac" stroke-width="1"/>').join('');
     said=`${levels.length.toLocaleString('en')} level${levels.length===1?'':'s'}; ${parts.length.toLocaleString('en')} ${p.bandStep?`area${parts.length===1?'':'s'} below a level or a band`:'with ground below'}.`;
   }else{
-    const {layer,counts}=contourLines(contour,{interval:p.interval,base:p.base,...(fromTable?{levels:fromTable}:p.levels?.length?{levels:p.levels}:{}),
+    const {layer,counts}=contourLines(contour,{interval:p.interval,base:p.base,...(given?{levels:given}:{}),afterFirst:goOn,
       majorEvery:fromTable?0:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit,range});
     overlay=lineLayersSvg([{...layer,sourceNodeId:'preview',label:p.label||'Contour lines'}],project);
     said=`${counts.levels.toLocaleString('en')} level${counts.levels===1?'':'s'}, ${counts.lines.toLocaleString('en')} line${counts.lines===1?'':'s'}, ${counts.closed.toLocaleString('en')} of them closed.`;
@@ -120,7 +132,7 @@ export function contourPreview(held:ContourRaster|undefined,p:Params,esc:(s:stri
   return `<svg id="contour-preview" viewBox="0 0 ${PREVIEW_WIDTH} ${total.toFixed(0)}" width="${PREVIEW_WIDTH}" style="max-width:none" role="img" aria-label="${esc(`The lines these settings give over the raster: ${said}`)}">`
     +`<image href="${rasterImage(grid,undefined,scale)}" x="${x.toFixed(1)}" y="${y}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`
     +overlay+scaleKeySvg(scale,keyTop,scaleWords(scale,'single'),v=>esc(String(v)))+'</svg>'
-    +`<p>${esc(said)}${held.count>1?esc(` Drawn over the first of the ${held.count} rasters; each is traced at the same levels.`):''} ${esc('The raster as the last run read it.')}</p>`;
+    +`<p>${esc(said)}${rasters>1?esc(` Drawn over the first of the ${rasters} rasters; each is traced at the same levels.`):''} ${esc('The raster as the last run read it.')}</p>`;
 }
 
 function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){

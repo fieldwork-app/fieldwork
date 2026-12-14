@@ -191,28 +191,34 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const ranges=grids.map(grid=>valueRange(grid.values)).filter((r):r is {min:number;max:number}=>!!r);
   const range=ranges.length?{min:Math.min(...ranges.map(r=>r.min)),max:Math.max(...ranges.map(r=>r.max))}:null;
   const sources=wired.map(port=>workflow.edges.find(e=>e.to===node.id&&e.port===port)!.from);
-  // ASKED BEFORE TRACING PAST A SECOND (the practitioner, 2026-12-14): the time estimated on this device, one level timed.
-  {const {traceQuestion}=await import('./contour-lines.js'),{askToGoOn}=await import('./run-ask.js');
-   const question=traceQuestion(grids.map(grid=>({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
-     resolution:grid.metadata.resolution,values:grid.values})),{levels:fromColumn?.levels??(p.levels?.length?p.levels:undefined),
-     interval:p.interval,base:p.base,range,yields:p.yields==='below'?'below':'lines',...(p.bandStep?{bandStep:p.bandStep}:{}),shape:p.shape,toleranceM:p.toleranceM});
-   if(question&&!await askToGoOn(`${p.label||'Contour lines'}: ${question} Trace them?`))
-     throw new Error(`Not traced, as asked. ${question}`);}
+  // ASKED BEFORE TRACING PAST THREE SECONDS (the practitioner, 2026-12-14): the first level traced is timed, and the rest
+  // asked about once, across every raster, before it is traced.
+  const {longTraceQuestion,NotTraced,levelCount,eachLevel,belowCount}=await import('./contour-lines.js'),{askToGoOn}=await import('./run-ask.js');
+  const cells=grids.reduce((a,grid)=>a+grid.metadata.width*grid.metadata.height,0);
+  const goOn=(firstMs:number,left:number)=>{
+    const question=longTraceQuestion(firstMs,left,cells);
+    if(question&&!askToGoOn(`${p.label||'Contour lines'}: ${question} Trace them?`))throw new NotTraced(question);};
+  const given=fromColumn?fromColumn.levels:p.levels?.length?[...p.levels].sort((a,b)=>a-b):null;
   // THE AREA BELOW EACH LEVEL, AS POLYGONS (2026-12-10): one feature per level and raster, named by its level.
   if(p.yields==='below'){
-    const {areaBelow,contourLevels,bandsBelow}=await import('./contour-lines.js');
+    const {areaBelow,bandsBelow}=await import('./contour-lines.js');
     const step=p.bandStep;
     const {polygonAreaM2}=await import('./earth.js');
     const {contourBelowReceipt}=await import('./contour-receipt.js');
-    const levels=fromColumn?fromColumn.levels:p.levels?.length?[...p.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,p.interval,p.base):[];
-    const features:import('./catchments.js').Catchment[]=[],empty:number[]=[];
+    const count=given?given.length:range?levelCount(range.min,range.max,p.interval,p.base):0;
+    const first=given?given[0]??0:range?Math.ceil((range.min-p.base)/p.interval)*p.interval+p.base:0;
+    const last=given?given[given.length-1]??0:first+(count-1)*p.interval;
+    const times=belowCount({first,last,count},step,range?.min??first)*grids.length;
+    const levels:number[]=[],features:import('./catchments.js').Catchment[]=[],empty:number[]=[];
     const u=unit?` ${unit}`:'';
-    for(const level of levels){let any=false;
+    let calls=0;const started=performance.now();
+    for(const level of given??(range?eachLevel(range.min,range.max,p.interval,p.base):[])){let any=false;levels.push(level);
       grids.forEach((grid,i)=>{
         const raster=grids.length>1?nameOf(sources[i]!):undefined;
         // DEPTH IN BANDS (2026-12-10): the level, then a step below it, and on while any ground of this raster is lower.
         for(const {below,depth} of step?bandsBelow(level,step,range?.min??level):[{below:level,depth:0}]){
           const shape=areaBelow({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values},below);
+          if(++calls===1)goOn(performance.now()-started,times-1);
           if(!shape.coordinates.length)continue;any=true;
           features.push({id:`${grids.length>1?`r${i+1}-`:''}below-${level}${step?`-d${depth}`:''}`,
             name:`${depth?`At least ${depth}${u} below ${level}`:`Below ${level}`}${depth?'':u}${raster?`, ${raster}`:''}`,
@@ -228,9 +234,10 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
     return {features,sites:[],method:receipt.method,crs:'CRS84',notes:[receipt.method],layerName:p.label||'Below each level',
       ...(step?{valueName:`Depth below the level${unit?`, ${unit}`:''}`,ramp:'Blues' as const}:{valueName:'level'}),...(unit?{valueUnit:unit}:{})};
   }
+  // THE FIRST RASTER'S FIRST LEVEL is timed; what is left is its other levels and every level of the rasters after it.
   const traced=grids.map((grid,i)=>contourLines({width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,
     resolution:grid.metadata.resolution,values:grid.values},{interval:p.interval,base:p.base,
-    ...(fromColumn?{levels:fromColumn.levels}:p.levels?.length?{levels:p.levels}:{}),
+    ...(given?{levels:given}:{}),...(i===0?{afterFirst:(ms:number,left:number)=>goOn(ms,(left+1)*grids.length-1)}:{}),
     majorEvery:fromColumn?0:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit,range,...(grids.length>1?{idPrefix:`r${i+1}-`}:{})}));
   const layer={...traced[0]!.layer,features:traced.flatMap(t=>t.layer.features)};
   const sum=(k:'lines'|'closed'|'vertices'|'tracedVertices'|'lengthKm')=>traced.reduce((a,t)=>a+t.counts[k],0);

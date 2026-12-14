@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../src/run-ask.ts"],
-  "sourcesContent": ["/** A QUESTION A STEP ASKS BEFORE LONG WORK (2026-12-14: Contour lines asks before tracing past a second). The page\n *  answers it; where nothing is listening, as in a test with no page, the work goes on. No imports, as run-progress. */\ntype Asker=(question:string)=>boolean|Promise<boolean>;\nlet asker:Asker|null=null;\nexport function onRunAsk(answer:Asker|null):void{asker=answer;}\nexport async function askToGoOn(question:string):Promise<boolean>{return asker?await asker(question):true;}\n"],
-  "mappings": "AAGA,IAAIA,EAAiB,KACd,SAASC,EAASC,EAAuB,CAACF,EAAME,CAAO,CAC9D,eAAsBC,EAAUC,EAAiC,CAAC,OAAOJ,EAAM,MAAMA,EAAMI,CAAQ,EAAE,EAAK",
-  "names": ["asker", "onRunAsk", "answer", "askToGoOn", "question"]
-}

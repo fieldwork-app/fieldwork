@@ -1350,7 +1350,7 @@
     },
     {
      "kind": "changed",
-     "description": "where tracing would take more than a second, Configure… says how many levels over how many cells and about how long, timed on one level on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
+     "description": "where tracing would take more than three seconds, Configure… says how many more levels over how many cells and about how long, timed on the first level traced on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
     }
    ],
    "breaking": false,

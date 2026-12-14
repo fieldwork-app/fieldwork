@@ -299,10 +299,13 @@ cones 1.1 to 4 times their lines. Time goes with cells times levels, about 8 to 
 ground makes many small lines, as Manila's does), so a level count alone is not the measure. Manila at 1,000 levels
 made 618,249 lines.
 
-**Decided 2026-12-14** (the practitioner: *"Ask when above 1 sec"*): Configure… and a run ask before tracing
-whatever is estimated past one second, the estimate one level traced on the device and multiplied by the levels. It
-is a question, not a limit: Draw anyway, or OK, traces it. Not measured: in the browser, with the drawing; on another
-machine.
+**Decided 2026-12-14** (the practitioner: *"Ask when above 1 sec"*, then, the same day, *"I think we can up the 1s
+to 3s"*): Configure… and a run ask before tracing whatever is estimated past three seconds. The first level is traced
+and timed on the device, and what is left is its time times the levels (and bands, and rasters) still to trace, so
+nothing is traced twice and a step of one level is never asked about. A first design timed a separate level before
+tracing; the gate of 2026-12-14 failed on it where a one-level step over Manila, 251,865 cells, was asked about 1.3
+seconds. It is a question, not a limit: Draw anyway, or OK, traces it. Not measured: in the browser, with the drawing;
+on another machine.
 
 ## Capacity and time limits
 

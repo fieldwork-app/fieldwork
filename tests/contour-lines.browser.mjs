@@ -197,8 +197,8 @@ test('contours switched off in Manage layers are not drawn over the raster on th
   expect(errors).toEqual([]);
 });
 
-test('settings that would take more than a second to trace are asked about, in Configure… and in a run',async({page})=>{
-  // The practitioner, 2026-12-14: "Ask when above 1 sec". The time is estimated on this device by tracing one level.
+test('settings that would take more than three seconds to trace are asked about, in Configure… and in a run',async({page})=>{
+  // The practitioner, 2026-12-14: "Ask when above 1 sec", then "up the 1s to 3s". The first level traced is timed, and the rest asked about.
   test.setTimeout(180000);
   const errors=collectPageErrors(page);
   await seed(page,flow());
@@ -209,7 +209,7 @@ test('settings that would take more than a second to trace are asked about, in C
   await expect(dialog.locator('#contour-preview')).toHaveCount(1);
   // AN INTERVAL OF A HUNDRED-MILLIONTH: ten billion levels, asked about, not traced and not "Invalid array length".
   await dialog.locator('#contour-interval').fill('0.0000001');await dialog.locator('#contour-interval').dispatchEvent('change');
-  await expect(dialog.locator('[data-contour-ask]')).toContainText(/These settings give [\d,]+ levels over [\d,]+ cells: about .* to trace on this device, timed on one level\./);
+  await expect(dialog.locator('[data-contour-ask]')).toContainText(/^[\d,]+ more levels over [\d,]+ cells: about .* to trace on this device, timed on the first\./);
   await expect(dialog.locator('[data-contour-draw-anyway]')).toHaveText('Draw anyway');
   await expect(dialog.locator('#contour-preview')).toHaveCount(0);
   // Settings back where they trace quickly: drawn, without asking.
@@ -222,7 +222,7 @@ test('settings that would take more than a second to trace are asked about, in C
   let asked='';page.once('dialog',d=>{asked=d.message();void d.dismiss();});
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run failed',{timeout:60000});
-  expect(asked).toMatch(/^Contour lines: These settings give [\d,]+ levels .* Trace them\?$/);
+  expect(asked).toMatch(/^Contour lines: [\d,]+ more levels .* Trace them\?$/);
   await expect(page.locator('#toast')).toContainText('Not traced, as asked.');
   expect(errors).toEqual([]);
 });
