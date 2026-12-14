@@ -8,13 +8,14 @@ import type {ContourShape} from './contour-lines.js';
 import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 import {nodeInputs,outputOf,portAccepts} from './core.js';
 import type {Workflow} from './types.js';
-import {areaBelow,contourLevels,contourLines,valueRange} from './contour-lines.js';
+import {areaBelow,bandsBelow,contourLevels,contourLines} from './contour-lines.js';
+import type {ContourRaster} from './results.js';
+import {rasterPortsOf} from './raster-panels.js';
 import {levelsFromColumn} from './contour-levels.js';
 import {lineLayersSvg} from './map-lines.js';
 import {rasterImage,scaleKeySvg,scaleWords} from './raster-image.js';
 import {singleRasterScale} from './raster-panels.js';
 import {rasterUnitsOf} from './raster-units.js';
-import type {RasterGrid} from './raster.js';
 
 type Params=WorkflowNode<'contour_lines'>['params'];
 
@@ -52,6 +53,13 @@ const BAND_WARNING='Bands below each level are a step greater than 0, or empty f
 const badBand=(d:Draft)=>d.yields==='below'&&d.bandStep.trim()!==''&&!(Number(d.bandStep)>0&&Number.isFinite(Number(d.bandStep)));
 type Draft={interval:string;base:string;levels:string;majorEvery:number;shape:ContourShape;toleranceM:string;levelColumn:string;yields:'lines'|'below';bandStep:string};
 
+/** THE RASTER THE LAST RUN TRACED, while a raster is still connected (Gemini's review of PR #51): disconnected, the
+ *  preview asks for a run rather than drawing the raster that was there. */
+function heldRaster(kit:StepKit,nodeId:string){
+  const w=kit.workflow(),node=w.nodes.find(n=>n.id===nodeId);
+  const wired=!!node&&rasterPortsOf(node.params as Params).some(port=>w.edges.some(e=>e.to===nodeId&&e.port===port));
+  return wired?kit.contourRasters?.(nodeId):undefined;
+}
 /** The step feeding the levels port, by name, where one is connected. */
 function levelTableName(kit:StepKit,nodeId:string):string|undefined{
   const w=kit.workflow(),e=w.edges.find(x=>x.to===nodeId&&x.port==='levels'),from=e&&w.nodes.find(x=>x.id===e.from);
@@ -70,12 +78,11 @@ function unfitting(w:Workflow,node:WorkflowNode<'contour_lines'>,yields:'lines'|
  *  widget"*): the raster the last run traced, traced again at the settings in the dialog by the step's own functions, so
  *  what is drawn here is what Apply and a run give. The first raster only, where several are connected. */
 const PREVIEW_WIDTH=720,PREVIEW_HEIGHT=520;
-export function contourPreview(grids:readonly RasterGrid[],p:Params,esc:(s:string)=>string,fromTable?:number[]):string{
-  const grid=grids[0];
+export function contourPreview(held:ContourRaster|undefined,p:Params,esc:(s:string)=>string,fromTable?:number[]):string{
+  const grid=held?.grid;
   if(!grid)return '<p>Run the workflow to draw the lines these settings give over the raster.</p>';
   const unit=grid.asset?rasterUnitsOf(grid.asset)?.units??'':'';
-  const ranges=grids.map(g=>valueRange(g.values)).filter((r):r is {min:number;max:number}=>!!r);
-  const range=ranges.length?{min:Math.min(...ranges.map(r=>r.min)),max:Math.max(...ranges.map(r=>r.max))}:null;
+  const range=held.range;
   const contour={width:grid.metadata.width,height:grid.metadata.height,origin:grid.metadata.origin,resolution:grid.metadata.resolution,values:grid.values};
   // ITS OWN FRAME, drawn one unit to a pixel so its labels and key are the 14 px they are on a map: the raster's figure
   // is 850 wide and would be shrunk into the column, its text with it.
@@ -86,10 +93,13 @@ export function contourPreview(grids:readonly RasterGrid[],p:Params,esc:(s:strin
   const levels=fromTable??(p.levels?.length?[...p.levels].sort((a,b)=>a-b):range?contourLevels(range.min,range.max,p.interval,p.base):[]);
   let overlay='',said='';
   if(p.yields==='below'){
-    const parts=levels.map(level=>areaBelow(contour,level)).filter(shape=>shape.coordinates.length);
+    // IN BANDS WHERE A BAND STEP IS SET, as the run makes them (Gemini's review of PR #51): each band the area at least
+    // that far below, drawn over the one above it, so deeper ground reads darker.
+    const parts=levels.flatMap(level=>(p.bandStep?bandsBelow(level,p.bandStep,range?.min??level):[{below:level,depth:0}])
+      .map(({below})=>areaBelow(contour,below))).filter(shape=>shape.coordinates.length);
     overlay=parts.map(shape=>`<path data-contour-below="" d="${shape.coordinates.flatMap(poly=>poly.map(ring=>'M'+ring.map(c=>project(c).map(v=>+v.toFixed(1)).join(',')).join('L')+'Z')).join('')}" `
       +'fill="#2166ac" fill-opacity="0.25" fill-rule="evenodd" stroke="#2166ac" stroke-width="1"/>').join('');
-    said=`${levels.length.toLocaleString('en')} level${levels.length===1?'':'s'}; ${parts.length.toLocaleString('en')} with ground below.`;
+    said=`${levels.length.toLocaleString('en')} level${levels.length===1?'':'s'}; ${parts.length.toLocaleString('en')} ${p.bandStep?`area${parts.length===1?'':'s'} below a level or a band`:'with ground below'}.`;
   }else{
     const {layer,counts}=contourLines(contour,{interval:p.interval,base:p.base,...(fromTable?{levels:fromTable}:p.levels?.length?{levels:p.levels}:{}),
       majorEvery:fromTable?0:p.majorEvery,shape:p.shape,toleranceM:p.toleranceM,unit,range});
@@ -101,7 +111,7 @@ export function contourPreview(grids:readonly RasterGrid[],p:Params,esc:(s:strin
   return `<svg id="contour-preview" viewBox="0 0 ${PREVIEW_WIDTH} ${total.toFixed(0)}" width="${PREVIEW_WIDTH}" style="max-width:none" role="img" aria-label="${esc(`The lines these settings give over the raster: ${said}`)}">`
     +`<image href="${rasterImage(grid,undefined,scale)}" x="${x.toFixed(1)}" y="${y}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`
     +overlay+scaleKeySvg(scale,keyTop,scaleWords(scale,'single'),v=>esc(String(v)))+'</svg>'
-    +`<p>${esc(said)}${grids.length>1?esc(` Drawn over the first of the ${grids.length} rasters; each is traced at the same levels.`):''} ${esc('The raster as the last run read it.')}</p>`;
+    +`<p>${esc(said)}${held.count>1?esc(` Drawn over the first of the ${held.count} rasters; each is traced at the same levels.`):''} ${esc('The raster as the last run read it.')}</p>`;
 }
 
 function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
@@ -126,7 +136,7 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
         if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
         const tableLevels=held&&column?levelsFromColumn(held,column):undefined;
         return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft),table,column))}</p>`
-          +(tableLevels?.length?contourPreview(kit.contourRasters?.(node.id)??[],applied(p,draft),esc,tableLevels):'')};
+          +(tableLevels?.length?contourPreview(heldRaster(kit,node.id),applied(p,draft),esc,tableLevels):'')};
       }
       const settings=yieldsField(esc,draft,dropped(draft))+`<div class="field"><label class="field-label" for="contour-interval">Interval, in the raster's unit</label>`
         +`<input id="contour-interval" type="number" min="0" step="any" value="${esc(draft.interval)}"></div>`
@@ -144,7 +154,7 @@ function openContourConfig(kit:StepKit,node:WorkflowNode<'contour_lines'>){
       if(badBand(draft))return {settings,message:{tone:'warning',text:BAND_WARNING},blocked:true};
       const ran=kit.method(node.id);
       return {settings,preview:`<p>${esc(contourSettingsSentence(applied(p,draft)))}</p>`
-        +contourPreview(kit.contourRasters?.(node.id)??[],applied(p,draft),esc)
+        +contourPreview(heldRaster(kit,node.id),applied(p,draft),esc)
         +(ran?`<p>The last run: ${esc(ran)}</p>`:'')};
     },
     wire:(root,draft,redraw)=>{

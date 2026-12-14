@@ -38,7 +38,7 @@ export interface StepKit extends InspectorKit {
   /** The table on one of the step's input ports, where the last run left one. */
   tableOn:(nodeId:string,port:string)=>import('./data-table.js').DataTable|undefined;
   /** The rasters a Contour lines step traced in the last run, where it ran on this workflow as it stands. */
-  contourRasters?:(nodeId:string)=>import('./raster.js').RasterGrid[]|undefined;
+  contourRasters?:(nodeId:string)=>import('./results.js').ContourRaster|undefined;
   /** A widget's title, as the library names it. */
   title:(type:NodeType)=>string;
   /** A change the project must keep: refused, and said, where storage is full. */

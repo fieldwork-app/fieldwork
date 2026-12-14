@@ -269,12 +269,12 @@ refused, and that workflow runs again on reload as before. Writing the run takes
 
 *Corrected 2026-12-14 (0.230 item 4, from the [audit of audits](audit_of_audits-2026-12-11.md)): the six 0.214 rows —
 satellite files per period, CARTO vector tiles, worker-1, worker-5 to 7, parser-5 and payloads shared by digest — were
-measured on 2026-12-04 and are under Recorded, so they are no longer listed here.*
+measured on 2026-12-04 and are under Recorded, so they are no longer listed here; and the 0.213 row for bilinear
+sampling, convex hull and donut displacement, measured on 2026-12-11 (Gemini's review of PR #51).*
 
 | Batch | Item | Kind | Measure, before and after |
 | --- | --- | --- | --- |
 | 0.213 | each kind of input pushed to the brink | capacity | table rows, layer vertices, raster cells, network junctions, satellite files, works in a search, caps lifted for the trial: the size at which the tab slows past use, runs out of memory, hangs or crashes, and what gave |
-| 0.213 | bilinear sampling, convex hull, donut displacement | speed | time per point or per cell |
 | 0.215 | the review's remaining findings | effectiveness | each as the review states it |
 | 0.225 | the DRC example after experiment 252 | speed | still on the page's thread: the network checked on a first run (226 ms), drawing the map (610 ms); time from a click to its answer. The double keying on save done 2026-12-12 (890 to 531 ms, above) |
 

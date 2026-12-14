@@ -68,6 +68,10 @@ interval.
 **Added:** Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and
 draws them again as they change. It says how many levels and lines that gives. Run the workflow once to see it.
 
+**Fixed:** with **Bands below each level, every** set, the drawing shows the bands, as a run gives them.
+
+**Fixed:** with no raster connected, the drawing asks for a run instead of showing the raster that was connected.
+
 ### 2026-12-10 · Bands below each level (0.4.0)
 
 **Added:** **Bands below each level, every**, in **Configure…**, gives the area below each level again for every step

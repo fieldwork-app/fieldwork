@@ -181,6 +181,22 @@ test('contours wired beside the raster they trace are drawn over its cells, not 
   expect(errors).toEqual([]);
 });
 
+test('contours switched off in Manage layers are not drawn over the raster on the Results tab',async({page})=>{
+  // Gemini's review of PR #51, 2026-12-14: the Results tab's static map hid only what its own checkboxes switched off,
+  // so a line layer turned off in Manage layers was left out of the key and Notes and still drawn here.
+  test.setTimeout(120000);
+  const errors=collectPageErrors(page);
+  const f=flow();f.edges.push({id:'e8',from:'surface',to:'map',port:'raster'});
+  f.nodes.find(n=>n.id==='map').params.layers={lines:{drawn:false}};
+  await seed(page,f);
+  await page.locator('[data-view="results"]').click();
+  const map=page.locator('#map');
+  await expect(map.locator('image')).not.toHaveCount(0);
+  await expect(map.locator('path[data-contour]').first()).toBeHidden();
+  expect(await map.locator('path[data-contour]').evaluateAll(ps=>ps.filter(p=>p.getBoundingClientRect().width>0).length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('Configure… draws the lines its settings give over the raster, beside the settings, and draws them again as they change',async({page})=>{
   // The practitioner, 2026-12-14: "I also noticed that there is no preview for contour lines widget".
   test.setTimeout(120000);
@@ -210,5 +226,12 @@ test('Configure… draws the lines its settings give over the raster, beside the
   await expect(dialog.locator('.config-beside-preview')).toContainText('5 levels,');
   await expect(drawn.locator('[data-contour-label]',{hasText:'750'})).not.toHaveCount(0);
   await expect(drawn.locator('[data-contour-label]',{hasText:'600'})).toHaveCount(0);
+  // THE AREA BELOW, IN BANDS AS THE RUN MAKES THEM (Gemini's review of PR #51: the band step changed nothing drawn).
+  await dialog.locator('#contour-yields').selectOption('below');
+  const below=dialog.locator('#contour-preview path[data-contour-below]');
+  await expect(below).not.toHaveCount(0);
+  const levelsOnly=await below.count();
+  await dialog.locator('#contour-band-step').fill('100');await dialog.locator('#contour-band-step').dispatchEvent('change');
+  await expect.poll(()=>below.count()).toBeGreaterThan(levelsOnly);
   expect(errors).toEqual([]);
 });

@@ -766,7 +766,7 @@
     {
      "version": "0.32.3",
      "path": "widgets/releases/chart_output/0.32.3.json",
-     "sha256": "ae8dd69a51eca9c567c15d80d9b60fc25cba69431745c8aa3cc6b6722cd83f07"
+     "sha256": "3092e62597953c643a3e38cf1b9fc3de33687a81045545da95a0fc53334fb67f"
     }
    ]
   },
@@ -2147,7 +2147,7 @@
     {
      "version": "0.63.3",
      "path": "widgets/releases/map_output/0.63.3.json",
-     "sha256": "7a139f2b53fb6d0f0bfc61e124427ef92b08c72d06136acb5fbbc0e68df67eec"
+     "sha256": "948f2836f1b3ddd59f9b4f331d0dea40f7159cb3c87fd0a903a21b0055f8b69a"
     }
    ]
   },
@@ -4655,7 +4655,7 @@
     {
      "version": "0.11.3",
      "path": "widgets/releases/regression/0.11.3.json",
-     "sha256": "966989f2b4a5218a80022ccac98eafca58c80dbb9b1fe249ffa4c1a628d943f4"
+     "sha256": "5709031abb62cb6a82d5cf57a988efe1f148da22cd19e7c65e4184af41cd32dd"
     }
    ]
   },
@@ -5274,7 +5274,7 @@
     {
      "version": "0.5.0",
      "path": "widgets/releases/contour_lines/0.5.0.json",
-     "sha256": "4f98111009d22abb007ac67b013d453f5b909e211dcf7965c7dbe356c7dc5594"
+     "sha256": "5d69f7830e0f55678f7d3edf80cb42e48cd708a82c85c673552eb6df821ffd65"
     }
    ]
   },

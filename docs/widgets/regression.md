@@ -101,7 +101,7 @@ matched studies, or exact methods.
 ### 2026-12-14 · A level named by its column and its value (0.11.3)
 
 **Fixed:** a term in the table, and on its chart, reads *age_group7: 10-14* and *sex: Male*, not *age_group710-14* and
-*sexMale*. The estimate in the receipt keeps R's name.
+*sexMale*, and so does the sentence above the table. The estimate in the receipt keeps R's name.
 
 ### 2026-12-11 · A p-value never above one (0.11.2)
 

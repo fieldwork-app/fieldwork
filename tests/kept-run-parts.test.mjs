@@ -22,3 +22,15 @@ test('a run split into parts joins back to the same run, with shared objects sha
   assert.equal(back.outputs[3].literature,back.tables.a.literature);
   assert.ok(back.outputs[0].raster.values instanceof Float32Array);
 });
+
+/** THE CONTOUR PREVIEW'S RASTER IS NOT KEPT (Gemini's review of PR #51, 2026-12-14): it shares its cells with a Map's
+ *  raster, which the kept run stores in a part of its own, so the same cells were written to the device twice. */
+test('a kept run leaves out the raster held for a contour preview, and keeps the Map\'s',()=>{
+  const values=new Float32Array([1,2,3]);
+  const run={runId:'r',provenanceN3:'',trace:[],outputs:[{nodeId:'map',label:'Map',view:'map',raster:{values}}],
+    contourRasters:{contours:{grid:{values},range:{min:1,max:3},count:1}}};
+  const {skeleton,parts}=splitRun(run);
+  assert.equal(Object.hasOwn(skeleton,'contourRasters'),false);
+  assert.equal(parts.filter(p=>p&&typeof p==='object'&&p.values===values).length,1,'the cells are in one part');
+  assert.equal(joinRun(skeleton,parts).outputs[0].raster.values,values);
+});

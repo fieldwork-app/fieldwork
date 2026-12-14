@@ -219,3 +219,23 @@ test('the focus inset\'s name sits above its circle and its scale bar below, the
   const size=Number(/<g data-inset-scale>[\s\S]*?font-size="([\d.]+)"/.exec(r.content)[1]);
   assert.ok(size>=14,`the bar's words at ${size}`);
 });
+
+/** A FOCUS CIRCLE WITH ITS NAME ABOVE AND ITS BAR BELOW IS PLACED AS THAT SHAPE (Gemini's review of PR #51, 2026-12-14):
+ *  the block is taller than it is wide, and the check read it as one circle centred in the block, so the name's strip
+ *  and the bar's strip went unchecked and either could land on a mark. */
+test('a focus block is free only where its name, its circle and its bar all cover nothing',()=>{
+  const w=200,top=26,tall=w+top+30,x=850-12-w,y=12;
+  const onName=occupancy({rings:[],points:[[x+w/2,y+8]]},600);
+  assert.equal(placeFrame(w,tall,600,onName,{top},'ne').moved,true,'a mark under the name moves the block');
+  const onBar=occupancy({rings:[],points:[[x+w/2,y+top+w+20]]},600);
+  assert.equal(placeFrame(w,tall,600,onBar,{top},'ne').moved,true,'a mark under the scale bar moves the block');
+  const besideCircle=occupancy({rings:[],points:[[x+2,y+top+20]]},600);
+  assert.equal(placeFrame(w,tall,600,besideCircle,{top},'ne').moved,false,'a mark outside the circle, beside it, does not');
+});
+test('a long focus name near the edge stays on the page',()=>{
+  const long='A study area whose name is long enough to reach past the page';
+  const out=composeInset(drawing(),drawing(box),{box,corner:'ne'},[],{focus:long});
+  const m=/data-inset-name><rect x="([-\d.]+)" y="[-\d.]+" width="([\d.]+)"/.exec(out.content);
+  assert.ok(m,'the name is drawn');
+  assert.ok(Number(m[1])>=12&&Number(m[1])+Number(m[2])<=850-12,`the name's box ${m[1]}+${m[2]} is within the page`);
+});

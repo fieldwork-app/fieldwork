@@ -14,6 +14,12 @@ shown in a local build is not a claim that it has been published.
   label of the charts example's 46 workflows.
 - **Contour lines draws its lines in Configure….** Beside the settings, over the raster the last run traced, and again
   as the interval, the major lines or the shape change (Contour lines 0.5.0).
+- **From Gemini's review of PR #51:**
+  - a focus inset's name and scale bar are checked against the marks as its circle is;
+  - a layer switched off in Manage layers is not drawn on the Results tab's map;
+  - Contour lines' preview draws depth bands and asks for a run once its raster is disconnected, and holds one raster,
+    not each, without keeping it on the device;
+  - a forest plot's names are shown whole, and the regression sentence names a level as its table does.
 - **A preview beside the settings can be scrolled from the keyboard.** Tab reaches it and the arrow keys scroll it,
   where a drawing is larger than its column (found by the accessibility scan, on Contour lines' preview).
 - **Sea-level rise at Manila's health facilities**: Manila in a zoom-in inset, the hospitals the 2100 rise reaches

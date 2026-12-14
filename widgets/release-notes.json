@@ -213,6 +213,10 @@
     {
      "kind": "fixed",
      "description": "a category's name is shown whole on the axis. Names longer than 180 pixels were cut short, *Lambeth Company and S…*."
+    },
+    {
+     "kind": "fixed",
+     "description": "a forest plot's category names are shown whole too, as a bar chart's are."
     }
    ],
    "breaking": false,
@@ -504,6 +508,14 @@
     {
      "kind": "fixed",
      "description": "a focus inset's name is above its circle and its scale bar below it, in room placed with the circle, so neither covers a mark; the bar's words are 14 px. Both were drawn inside the circle, over the marks it enlarges."
+    },
+    {
+     "kind": "fixed",
+     "description": "a focus inset is placed where its name, its circle and its scale bar each cover no mark: the name's and the bar's strips went unchecked. A long name near the edge is kept on the page."
+    },
+    {
+     "kind": "fixed",
+     "description": "a layer switched off in Manage layers is not drawn on the Results tab's static map; it was left out of the key and Notes and drawn there."
     }
    ],
    "breaking": false,
@@ -1083,6 +1095,10 @@
     {
      "kind": "fixed",
      "description": "a term in the table, and on its chart, names a level as its column and its value, *age_group7: 10-14* and *sex: Male*, not R's *age_group710-14* and *sexMale*. The estimate in the receipt keeps R's name."
+    },
+    {
+     "kind": "fixed",
+     "description": "the sentence above the table names a level as the table does, *for ate: Y*, not *for ateY*."
     }
    ],
    "breaking": false,
@@ -1315,6 +1331,18 @@
     {
      "kind": "added",
      "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
+    },
+    {
+     "kind": "fixed",
+     "description": "the preview draws the area below in bands where a band step is set, as the run makes them; the band step changed nothing drawn."
+    },
+    {
+     "kind": "fixed",
+     "description": "the preview draws the raster the last run traced only while a raster is still connected; disconnected, it asks for a run."
+    },
+    {
+     "kind": "changed",
+     "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
     }
    ],
    "breaking": false,

@@ -1235,7 +1235,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Vega lite gallery example for Vega lite artifacts showing up in chart and map labels"*; the review of all 46 of
        the charts example's workflows found no Vega-Lite default, and these, each Fieldwork's own; *"Agree with chart and
        map label fixes"*). In 0.230: a y-axis title typed for panel charts is kept on every panel; the line above a
-       chart names the column as the table spells it, not *grouping: value*; a regression term reads *age_group7:
+       chart no longer ends *· grouping: value*; a regression term reads *age_group7:
        10-14*, not *age_group710-14*; category labels are not cut short; an inset's name covers no mark.
     6. **Done 2026-12-14: a story map for the sea-level example** (the practitioner, 2026-12-14: *"for sea level rise, let's also make a
        story map"*, then *"Yes to 5 sections and draft notes"*): Manila and its gauges, with the inset; the rise at the

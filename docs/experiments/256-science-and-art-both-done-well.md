@@ -53,8 +53,8 @@ The wrong ones:
 
 | The draft says | What is there |
 | --- | --- |
-| A3: *Basemap: None* leaves the study area on blank white; a quiet offline land, water and border ground is needed | It exists. **Natural Earth 1:110m · bundled**: land, lakes, countries and provinces in muted greys, drawn in the figure's own projection, offline, public domain (`src/natural-earth.ts`:1–33; `src/basemaps.ts`:20, :104). OpenFreeMap Positron is also offered (`src/basemaps.ts`:20) |
-| A1: half-width Chart figures in drafts still read small | Chart 0.32.2 (2026-12-12) fits a draft's chart to its column, *"so its text reads at 14 px"* (`docs/widgets/chart_output.md`:338–342). Printed, a tall chart is still smaller. Whether gallery half-width figures now meet 14 px has not been re-measured; examples.json's `notYet` for the charts example still says small |
+| A3: *Basemap: None* leaves the study area on blank white; a quiet offline land, water and border ground is needed | It exists. **Natural Earth 1:110m · bundled**: land, lakes, countries and provinces in muted greys, drawn in the figure's own projection, offline, public domain (`src/natural-earth.ts`:1–33; `src/basemaps.ts`:20, :104). OpenFreeMap Positron is also offered (`src/basemaps.ts`:20). *Corrected 2026-12-14 (Gemini's review of PR #51): Natural Earth is offered on static figures only, and only where the map spans 50 km or more (`src/basemaps.ts`:55–64), so not on an interactive map or a city-scale one such as Snow's, Oswego's or Manila's; Positron is an online vector style, not offline. The draft is right for those maps.* |
+| A1: half-width Chart figures in drafts still read small | Chart 0.32.2 (2026-12-12) fits a draft's chart to its column, *"so its text reads at 14 px"* (`docs/widgets/chart_output.md`:349, after Chart 0.32.3's entry was added above it). Printed, a tall chart is still smaller. Whether gallery half-width figures now meet 14 px has not been re-measured; examples.json's `notYet` for the charts example still says small |
 | Section 1: polygon colour ramps (Map 0.57.0) arrived after the charts example was built | Map 0.57.0 is in 0.223 (CHANGELOG), the version the charts example was built with (`example-charts/provenance.json`) |
 | Section 1: *lines over rasters* (Map 0.63.3) shipped in 0.224–0.229 | Map 0.63.3 is in 0.230, in development (`widgets/registry.json` at `d772e959` reads 0.63.2) |
 | S5: the static map has no projection note and Web Mercator inflates its areas | The static plot is equirectangular with one cosine, not Web Mercator (`src/basemap-tiles.ts`:70). Map conformance already traces north and scale to Buckley on projections (`src/map-conformance.ts`:109–113). The gap that remains is narrower: no equal-area choice for a continental or world figure |
@@ -72,8 +72,9 @@ In part:
   intervals (`docs/widgets/rate.md`:50–58). Spatial autocorrelation adjusts rates for size (Assunção and Reis). What is
   true: the map shades every value alike and shows no interval.
 - **S1, classes.** Polygons are classed by quantile only, as the draft says (`src/presentation.ts`:551). But
-  `classifyValues` already has an equal-interval method (`src/presentation.ts`:422–437), used for catchments
-  (`src/catchment-output.ts`:304–306). Exposing it on polygons is smaller work than the draft implies.
+  `classifyValues` already has an equal-interval method (`src/presentation.ts`:422–437). *Corrected 2026-12-14
+  (Gemini's review of PR #51): it was said to be used for catchments; no caller passes it. `src/catchment-output.ts`:304–306
+  only words the key for it.* Exposing it on polygons is still smaller work than the draft implies.
 - The *"~3.8× inflation"* is one example's result (HIVDR workflow 3: PI 0.7% to 2.7%), not a property of Fieldwork.
 - The enforcement labels the draft attaches (*out-of-scope decision*, *hard stop*, *run-time check*) are its own. The
   manual says *"not offered"* and *"refused, naming how many"*; it does not classify them.
@@ -137,7 +138,7 @@ No citation looks made up.
 
 | Item | Evidence |
 | --- | --- |
-| A3, quiet offline ground | Natural Earth 1:110m, bundled; Positron |
+| A3, quiet offline ground | Natural Earth 1:110m, bundled, on static figures spanning 50 km or more; not for interactive or city-scale maps (corrected 2026-12-14) |
 | A1, column-width text | Chart 0.32.2, Map 0.63.2, on screen; print and gallery half-width open |
 | S4(5), weekly threshold | a column, Series together, dashed |
 | A5, focus on points | Pick out |
@@ -153,7 +154,7 @@ No citation looks made up.
 | A2, dated arrows on an epidemic curve | Marked dates with an arrow and words, as IDSR asks | Chart | Within the agreed first family, labels and annotation |
 | S4(1–4) | Wilkinson dot curve, histogram, box plot, step and cumulative curves, 100% bars | Chart | Each a family in the agreed order; not reordered here |
 | A4, sections in a gallery | headings the practitioner writes | `src/publication.ts` gallery layout | Medium. The headings are theirs |
-| Re-measure 244's small print | the same table, at 0.229 | the charts example | An hour; it tells whether A1 is closed |
+| Re-measure 244's small print | the same table, at the current release | the charts example | An hour; it tells whether A1 is closed |
 
 **Unsound, or in conflict with how Fieldwork is run:**
 
@@ -170,11 +171,11 @@ No citation looks made up.
 
 ## Proposed, small and testable
 
-Each is a step for the practitioner to take or leave. None is scheduled.
+Each is a step for the practitioner to take or leave. *Scheduled 2026-12-14: steps 2 to 5 lead 0.231.*
 
 1. **Correct the draft** before it is committed, or leave it uncommitted: the five wrong statements above, and its
-   status as an AI draft reviewed here.
-2. **Re-measure 244's smallest print** on the charts example at 0.229, full and half width, on screen and printed.
+   status as an AI draft reviewed here. *Done 2026-12-14: committed as written, with a dated note pointing here.*
+2. **Re-measure 244's smallest print** on the charts example at the current release, full and half width, on screen and printed.
    Passes if every figure's smallest text is 14 px or more on screen; the printed result is recorded either way.
 3. **Classes on polygons.** A test that fails today: a polygon layer with **Classes: at 10** draws two classes split at
    10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question.

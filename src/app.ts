@@ -3856,7 +3856,10 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   // inset unnamed while another workflow was open).
   const own=o.offPage?.workflow??workflow;
   const rasterPanels=(result as {rasterPanels?:import('./raster-panels.js').DrawnDensity[]}).rasterPanels;
-  const hidden=o.hidden??new Set<string>();
+  // WHAT MANAGE LAYERS SWITCHED OFF IS HIDDEN TOO (Gemini's review of PR #51, 2026-12-14): the Results tab passed only its
+  // own checkboxes' state, so a line layer turned off in Manage layers was left out of the key and Notes and drawn here.
+  const hidden=new Set<string>([...(o.hidden??[]),...((result as {mapLayers?:MapLayer[]}).mapLayers??[])
+    .filter(l=>!l.drawn).map(l=>l.sourceNodeId??l.id)]);
   // WITHOUT GROUND, CUES (the practitioner, 2026-11-18: "With no basemap the dot in the middle of light green emptiness
   // is hard to interpret"): where no basemap or plate is drawn, a scale bar gives the emptiness a size, and the figure
   // says the basemap is not shown. A FEW MARKS ARE NAMED EITHER WAY (the practitioner, the same day, of Oswego over its
@@ -4461,7 +4464,7 @@ async function run(){if(busy)return;
   // A FETCHED TABLE NOT YET HERE waits the same way (0.228): it was "Run failed", in a failure's tone.
   {const waiting=waitingStep(workflow);
    if(waiting){runIncomplete=true;showIncomplete(new IncompleteWorkflow(waiting.message,waiting.nodeId));render();return;}}
-  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)){result=null;renderResults();}{const key=storageKey(workflow);if(key&&runsByWorkflow.get(key)?.run.outputs.some(o=>o.raster))runsByWorkflow.delete(key);}render();/* THE FILLED WORKFLOW CHECKED INSIDE THE TRY THAT LETS GO OF THE PAGE (PR #42's review): a throw there left busy set. */let snapshot=checked;try{if(await fillPlacedImages())snapshot=validateWorkflow(workflow);}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}
+  busy=true;runStartedAt=performance.now();statuses={};stoppedWhy=null;justFinished.clear();lastRunMs=null;keptRunAt=null;/* THE LAST RUN'S RASTER IS LET GO AS THIS ONE STARTS (2026-11-17): held while the next run loaded its own, two windows were in memory at once, measured on Nigeria at 100 m. */if(result?.outputs.some(o=>o.raster)||result?.contourRasters){result=null;renderResults();}{const key=storageKey(workflow);const held=runsByWorkflow.get(key??'')?.run;if(key&&(held?.outputs.some(o=>o.raster)||held?.contourRasters))runsByWorkflow.delete(key);}render();/* THE FILLED WORKFLOW CHECKED INSIDE THE TRY THAT LETS GO OF THE PAGE (PR #42's review): a throw there left busy set. */let snapshot=checked;try{if(await fillPlacedImages())snapshot=validateWorkflow(workflow);}catch(e){busy=false;queueMicrotask(runSettled);toast(errorMessage(e),{tone:'failure'});runFailed=true;render();return;}
   // THE PAGE DRAWS "RUNNING…" AND TAKES THE CLICK BEFORE THE FIRST STEP: without this the steps began inside the click,
   // and nothing on the page answered until one of them waited on something. A frame, so the button is drawn; and at most
   // 100 ms, since a hidden tab draws no frames and its run must still start.

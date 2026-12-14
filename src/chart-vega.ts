@@ -449,7 +449,7 @@ function intervalVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceI
     ?{field:'at',type:'quantitative' as const,title:params.xAxisTitle?.trim()||chart.categoryTitle||'Category',
       scale:{zero:false,nice:false,padding:24},axis:{values:values.map(v=>v.at as number),grid:false}}
     :{field:'at',type:'nominal' as const,sort:values.map(v=>v.label),title:params.xAxisTitle?.trim()||chart.categoryTitle||'Category',
-      axis:{labelOverlap:'parity' as const,labelSeparation:2}};
+      axis:{labelOverlap:'parity' as const,labelSeparation:2,labelLimit:0}};
   // A LINE AT A VALUE, OR AT THE MEAN OR MEDIAN OF THE ESTIMATES (0.220; experiment 245): a threshold across estimates
   // drawn with their intervals. Not on a log scale at or below zero, where no such value has a place.
   const given=levelOf(params.level,values.map(v=>v.estimate));

@@ -368,8 +368,9 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
   const left=result.rows.leftOut?` ${result.rows.leftOut.toLocaleString('en')} row${result.rows.leftOut===1?'':'s'} left out: ${reasons}.`:'';
   const strata=result.strata?` ${result.strata.used.toLocaleString('en')} strata${result.strata.dropped?`, ${result.strata.dropped} without events dropped`:''}.`:'';
   return `${model} of ${params.outcome} on ${params.exposure.column}${adjusted}: `
-    +(e.unavailable?`no ${result.measure} for ${e.term}, ${e.unavailable}`
-      :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${e.term}`)
+    // THE TERM AS THE TABLE BELOW NAMES IT (Gemini's review of PR #51): *age_group7: 10-14*, not R's *age_group710-14*.
+    +(e.unavailable?`no ${result.measure} for ${termName(e)}, ${e.unavailable}`
+      :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${termName(e)}`)
     +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`;
 }
 
@@ -534,7 +535,7 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
   // EACH MODEL'S OWN COUNTS: rows, strata and dispersion differ from model to model, so none is stated once for all.
   const dispersed=/\(\d+(\.\d+)?\)$/.test(first.errors);
   const fitted=models.filter(m=>m.result).map(m=>{const r=m.result!,e=r.estimates[0]!;
-    return `${m.column}: ${e.unavailable?`no estimate, ${e.unavailable},`:`${round(e.ratio)} (${round(e.lower)} to ${round(e.upper)})`} for ${e.term}, `
+    return `${m.column}: ${e.unavailable?`no estimate, ${e.unavailable},`:`${round(e.ratio)} (${round(e.lower)} to ${round(e.upper)})`} for ${e.level!==undefined&&e.level!==''?e.level:e.term}, `
       +`${r.rows.used.toLocaleString('en')} rows${r.rows.leftOut?`, ${r.rows.leftOut.toLocaleString('en')} left out`:''}`
       +(r.strata?`, ${r.strata.used.toLocaleString('en')} strata${r.strata.dropped?`, ${r.strata.dropped.toLocaleString('en')} without events dropped`:''}`:'')
       +(dispersed?`, dispersion ${r.dispersion.toFixed(3)}`:'')

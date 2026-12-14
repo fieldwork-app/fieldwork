@@ -142,3 +142,10 @@ test('the table names a level as its column and its value; the estimate keeps R\
   assert.ok(terms.includes('ate: Y'),terms.join(', '));
   assert.ok(!terms.includes('ateY'));
 });
+test('the sentence above the table names a level as the table does (Gemini\'s review of PR #51)',()=>{
+  const rows=[...Array(40)].map((_,i)=>({ill:i%3===0?'Y':'N',ate:i%2===0?'Y':'N'}));
+  const params={family:'logistic',outcome:'ill',cases:['Y'],controls:['N'],exposure:{column:'ate',as:'categorical',reference:'N'},errors:'wald'};
+  const said=regressionSentence(fitRegression(rows,specFrom(params)),params);
+  assert.match(said,/ for ate: Y, /);
+  assert.doesNotMatch(said,/ateY/);
+});
