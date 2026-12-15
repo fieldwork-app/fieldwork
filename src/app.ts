@@ -6500,7 +6500,10 @@ async function versionNote(id:string){
   const last=note.versions?.at(-1);
   if(last&&last.digest===version.digest&&(last.signature||!version.signature))return;
   notes[at]={...note,versions:[...(note.versions||[]),version]} as Note;
-  if(writeNotes(notes))refreshNotesIfOpen();
+  // A NOTE'S NEW VERSION IS DRAWN AT ONCE (found 2026-12-15, the identity test failing 3 of 3 since b217d573): the 50 ms
+  // wait is for figures arriving together, and in it Notes held the note without the version just kept, so a note opened
+  // then showed none.
+  if(writeNotes(notes)){if(currentView==='notes'&&!redrawDraft)renderNotesView();else refreshNotesIfOpen();}
 }
 function writeInNoteDialog(note:Note){
   // AND THE DIALOG IS READ-ONLY WHERE A NOTE CANNOT BE KEPT. `openNoteDialog` decides whether to
