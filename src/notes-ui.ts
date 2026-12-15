@@ -303,7 +303,10 @@ export function notesPanel(notes:readonly Note[],
     // THE PUBLICATION (experiment 202): the same notes laid out as a paper, to print or save as PDF.
     +(extent.notes?(drafts.length?drafts.map(d=>`<button class="button small" data-publication data-publication-open="${esc(d.kind)}">Draft: ${esc(d.label)}</button>`).join(' ')
       :`<button class="button small" data-publication>Draft</button>`):'')
-    +(drafts.length?` <button class="button small" data-notes-audit>Notes audit</button>`:'')+`</div>`;
+    +(drafts.length?` <button class="button small" data-notes-audit>Notes audit</button>`:'')
+    // HOW TO MAKE ONE (the practitioner, 2026-12-15: "Do we have a step by step manual for how to create a story map?"):
+    // the steps on one page, docs/surfaces/story-map.md, beside the drafts whenever a story map is one of them.
+    +(drafts.some(d=>d.kind==='story-map')&&hasManual('surface:story-map')?` <button class="button small" data-story-howto>How to make a story map</button>`:'')+`</div>`;
 
   // THE MARKERS A NOTE'S WORKS GET, numbered as References lists them, so a work cited by two notes
   // carries one number in both. Placed at the end of the note's last paragraph.

@@ -14,6 +14,8 @@ shown in a local build is not a claim that it has been published.
   step does now (Chart 0.33.1, Map 0.64.1, Detect unusual counts 0.5.1).
 - **ColorBrewer's colours for the number of classes.** A map shaded in three to nine classes takes Brewer's colours
   for that many; five, the default, is unchanged (Map 0.65.0).
+- **How to make a story map.** A page of steps, from the parts to sharing, opened by **How to make a story map**
+  beside the drafts in Notes whenever a story map is one of them.
 - **A middle line and its range.** Chart draws a column of three values, such as a projection's 17th, 50th and 83rd
   percentiles, as a line through the middle shaded from the low to the high, one for each scenario (Chart 0.34.0).
 

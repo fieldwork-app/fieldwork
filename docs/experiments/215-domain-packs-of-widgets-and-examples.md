@@ -279,6 +279,15 @@ Health concern with its own data and practice. So movement may have layers: dail
 commuting), population movement (migration, displacement, seasonal movement), and animal movement beside them. One
 domain or several is the boundary question this section asks; not decided.
 
+## Which steps follow an input, measured 2026-12-15
+
+The practitioner asked which steps are likely after an input, and whether a domain's widgets need load before they
+are used. Measured in [which-steps-follow-an-input.md](../audits/which-steps-follow-an-input.md): across 148 workflows
+in 20 worked examples, the steps that follow four kinds of input are table work (Total within groups, Select rows by
+value, Apply ruleset, Relate a column from another table, Join a table to the study area). The domain-shaped steps
+follow one kind and travel in groups: literature, outbreaks, earth observation. Of the 7.29 MB that loads when
+Fieldwork opens, domain-shaped code is about 9% and data files 30%.
+
 ## Admission review
 
 D1: no new widget in this experiment. Six existing widgets move; the two new ones are admitted by their own reviews.

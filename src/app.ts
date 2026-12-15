@@ -9017,6 +9017,7 @@ document.addEventListener('click',event=>{
 // THE NOTES TAB'S OWN CONTROLS: open one, add one, move one.
 document.addEventListener('click',event=>{
   const target=event.target as HTMLElement;
+  if(target.closest('[data-story-howto]')){openManual('surface:story-map','Making a story map',esc);return;}
   const opened=target.closest('[data-note-open]')?.getAttribute('data-note-open');
   if(opened){
     const note=shownNotes.find(n=>noteKey(n)===opened);

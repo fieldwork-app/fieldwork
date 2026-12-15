@@ -252,6 +252,9 @@ part enlarged in a round frame in a corner, two lines joining them, and the part
 
 A worked example that ships with Fieldwork shows its story map with no controls.
 
+**How to make a story map**, beside the drafts, opens the steps from the start: the parts, the chapters, Explore and
+the journey.
+
 **Each figure and table has a width and a place**, set above it:
 
 - **Width**: full, half or a third of the text column.

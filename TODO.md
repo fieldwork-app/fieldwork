@@ -1309,7 +1309,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     5. **Sea level, asked 2026-12-15:** the story map's second stop, the heights diagram (done, example 3599fd65, not
        pushed); Chart's middle line and its range (done, Chart 0.34.0), for the Kopp-style projections figure, which
        waits on the lab's extract by decade; the SSP and RCP explanation, drafted for review.
-    6. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
+    6. **Asked 2026-12-15, after the colours and the Chart form:**
+       - **The charts example's gallery, with the new maps and charts** (the practitioner: "We should update the
+         gallery with new maps and charts"): the middle line and its range from the sea-level projections, a map in
+         ColorBrewer's classes other than five, the diverging map at a centre, the sea level's contours and the area
+         below it in Blues.
+       - **Descriptive statistics in the worked examples, built-ins first** (the practitioner: "beginning with built
+         ins"): Hagelloch's line list (ages and days ill, by gender and by class), then Snow's.
+       - **A tide gauge photograph** for the sea-level story: no open photo of Manila's gauge found; Commons and US
+         public-domain candidates listed for the practitioner to choose. Ask before downloading.
+       - **Data quality reaching an output** (the practitioner: "Should we make Charts output data quality metrics as
+         well?"): open; see the reply of 2026-12-15.
+       - **Gosling.js and similar tools** for the genomic epidemiology examples' Phase B visualisation: study first.
+       - **Experiment 215, which steps follow an input**, and loading a domain's code only when it is used: measure
+         from the worked examples' workflows first.
+       - **A step-by-step manual for making a story map**: none exists; the pieces are in Map's manual, experiments
+         251 and 253, and the sea-level example's manual.
+    7. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
