@@ -414,8 +414,7 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 **Changed:** a layer shaded in three to nine classes takes ColorBrewer's colours for that many (YlGnBu, YlOrRd to eight,
 Blues), not that many of the five. Five, the default, is unchanged; a map in four classes, such as Salmonella's
-Länder, is drawn in Brewer's four. Asked for by the practitioner, of JLT's palette links: "For class colors we can
-perhaps also use color brewer (Cynthia Brewer) palettes."
+Länder, is drawn in Brewer's four.
 
 ### 2026-12-15 · A count over a context layer, and one class said as one (0.64.1)
 

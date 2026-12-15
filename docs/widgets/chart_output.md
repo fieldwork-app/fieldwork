@@ -344,7 +344,7 @@ it.
 **Added:** **Middle line and its range**, a fifth form under Every row a mark. It draws a column of three values, such as
 a projection's 17th, 50th and 83rd percentiles, as a line through the middle, shaded from the low to the high, one line
 and shade for each value of **Colour by**. It is drawn as Kopp and others (2014) drew each tide gauge's projected sea
-level by scenario. Asked for by the practitioner for the sea-level example: "We should also include our projections."
+level by scenario.
 
 ### 2026-12-15 · The source note's placeholder (0.33.1)
 
