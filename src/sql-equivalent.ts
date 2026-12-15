@@ -265,7 +265,8 @@ export function relateTableSql(p:ParamsByType['relate_table'],left:DataTable,rig
 export interface RulesSql {
   fields:{attribute:string;predicate:string;kind:string}[];
   rules:{any:{all:{field:string;comparator:string;value:unknown}[]}[];then:{predicate:string;value?:string;column?:string;
-    compute?:{left:unknown;operator:string;right:unknown;per?:string};datetime?:unknown;datePart?:unknown}[]}[];
+    compute?:{left:unknown;operator:string;right:unknown;per?:string};datetime?:unknown;datePart?:unknown;
+    countTokens?:{field:string;tokens:string};addPoints?:number|{setting:string}}[]}[];
   otherwise?:{predicate:string;value:string}[];
   order?:{by?:string};
 }
@@ -312,7 +313,8 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
   // not have SQL"): the column it is written in, and whether a rule computes it, so a later layer of the query reads it.
   const columnOfThen=(t:{predicate:string;column?:string})=>t.column?.trim()||(t.predicate.includes(':')?t.predicate.slice(t.predicate.indexOf(':')+1):t.predicate);
   const concludedColumn=new Map<string,{column:string;computed:boolean}>();
-  for(const x of r.rules)for(const t of x.then)if(!concludedColumn.has(t.predicate))concludedColumn.set(t.predicate,{column:columnOfThen(t),computed:!!t.compute});
+  for(const x of r.rules)for(const t of x.then)if(!concludedColumn.has(t.predicate))
+    concludedColumn.set(t.predicate,{column:columnOfThen(t),computed:!!(t.compute||t.countTokens||t.addPoints!==undefined)});
   for(const o of r.otherwise??[])if(!concludedColumn.has(o.predicate))concludedColumn.set(o.predicate,{column:columnOfThen(o),computed:false});
   const numericKeys=table.numericKeys??{};
   const plain=(v:string)=>/^\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/.test(v);
@@ -360,6 +362,19 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
       if(c.comparator!=='equals'&&c.comparator!=='notEquals')throw new Error('a rule looks for words in what another rule concludes');
       const match=`${f.value} = ${literal(local(String(c.value)).replace(/_/g,' '))}`;
       return c.comparator==='equals'?`(${f.known} AND ${match})`:`(${f.known} AND NOT (${match}))`;
+    }
+    const paddedTokens=(valSql:string,attribute:string)=>{
+      const unlike=file.rows.map(row=>String(row[attribute]??'')).find(v=>v.replace(/[A-Z]/g,ch=>ch.toLowerCase())!==v.toLowerCase());
+      if(unlike!==undefined)throw new Error(`${attribute} holds "${unlike}", which SQLite's LOWER does not lower as the step does (it changes A to Z only)`);
+      return `' ' || replace(replace(replace(replace(replace(replace(replace(lower(${valSql}), ',', ' '), ';', ' '), '/', ' '), '&', ' '), char(9), ' '), char(10), ' '), char(13), ' ') || ' '`;
+    };
+    if(c.comparator==='containsToken'||c.comparator==='notContainsToken'){
+      if(f.kind!=='term')throw new Error('a rule looks for tokens in a number');
+      const attribute=r.fields.find(x=>x.predicate===c.field)!.attribute;
+      const padded=paddedTokens(f.value,attribute);
+      const any=words(c.value).map(w=>`instr(${padded}, ${literal(` ${w} `)}) > 0`);
+      const found=any.length?`(${any.join(' OR ')})`:'0';
+      return `(${f.known} AND ${c.comparator==='containsToken'?found:`NOT ${found}`})`;
     }
     if(c.comparator==='contains'||c.comparator==='notContains'){
       if(f.kind!=='term')throw new Error('a rule looks for words in a number');
@@ -417,6 +432,30 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     const expression=(column:string)=>{
       const list=byColumn.get(column)!,kept=file.columns.includes(column)?ident(column):"''";
       const fallback=otherwiseOf.has(column)?literal(shown(otherwiseOf.get(column)!.value)):kept;
+      if(list.some(x=>x.then.addPoints!==undefined)){
+        if(list.some(x=>x.then.addPoints===undefined)||otherwiseOf.has(column))
+          throw new Error(`${column} mixes additive points with fixed or computed conclusions`);
+        const terms=list.map(x=>{
+          const pts=numberOf(x.then.addPoints);
+          if(pts===undefined)throw new Error(`additive points for ${column} has no bound number`);
+          return `(CASE WHEN ${conditions[x.rule]} THEN ${pts} ELSE 0 END)`;
+        });
+        return terms.length?`(${terms.join(' + ')})`:'0';
+      }
+      if(list.some(x=>x.then.countTokens)){
+        if(list.length>1||otherwiseOf.has(column))throw new Error(`${column} is counted by more than one rule`);
+        const ct=list[0]!.then.countTokens!;
+        const f=read(ct.field);
+        if(f.kind!=='term')throw new Error('a rule counts tokens in a number');
+        const attribute=r.fields.find(x=>x.predicate===ct.field)?.attribute;
+        if(!attribute)throw new Error(`a rule counts tokens in ${local(ct.field)}, which is not a table column`);
+        const unlike=file.rows.map(row=>String(row[attribute]??'')).find(v=>v.replace(/[A-Z]/g,ch=>ch.toLowerCase())!==v.toLowerCase());
+        if(unlike!==undefined)throw new Error(`${attribute} holds "${unlike}", which SQLite's LOWER does not lower as the step does (it changes A to Z only)`);
+        const padded=`' ' || replace(replace(replace(replace(replace(replace(replace(lower(${f.value}), ',', ' '), ';', ' '), '/', ' '), '&', ' '), char(9), ' '), char(10), ' '), char(13), ' ') || ' '`;
+        const targets=[...new Set(words(ct.tokens))];
+        const sum=targets.length?targets.map(w=>`(CASE WHEN instr(${padded}, ${literal(` ${w} `)}) > 0 THEN 1 ELSE 0 END)`).join(' + '):'0';
+        return `CASE WHEN ${conditions[list[0]!.rule]} THEN CASE WHEN ${f.known} THEN (${sum}) ELSE ${kept} END ELSE ${kept} END`;
+      }
       if(list.some(x=>x.then.compute)){
         if(list.length>1||otherwiseOf.has(column))throw new Error(`${column} is computed by more than one rule`);
         const {left,operator,right,per}=list[0]!.then.compute!;
@@ -447,6 +486,7 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     // A RULE READS ALL ITS OPERANDS TOGETHER, as the step fires it: it waits until every value it computes from is known
     // (evaluateAuthored), so a rule concluding a, and d from c, waits on c (checked on PR #59's re-review, 2026-12-15).
     const fieldsRead=(rule:RulesSql['rules'][number])=>[...rule.any.flatMap(g=>g.all.map(c=>c.field.replace(/Known$/,''))),
+      ...rule.then.flatMap(t=>t.countTokens?[t.countTokens.field]:[]),
       ...rule.then.flatMap(t=>t.compute?[t.compute.left,t.compute.right]:[]).flatMap(o=>typeof o==='object'&&o!==null&&'field' in o?[(o as {field:string}).field]:[])];
     const reads=new Map(order.map(c=>[c,new Set((byColumn.get(c)??[]).flatMap(x=>fieldsRead(r.rules[x.rule]!))
       .map(p=>concludedColumn.get(p)?.column).filter((d):d is string=>!!d))]));

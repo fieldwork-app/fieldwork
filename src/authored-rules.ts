@@ -37,8 +37,10 @@
  *  diagnosis written "J10.1;R50.9" is the two codes J10.1 and R50.9, and "J10" starts the first. That is ESSENCE's
  *  `^[;/ ]J10^`, a code preceded by a semicolon, a slash or a space, with `&` added because an ICD-11 cluster joins an
  *  extension code with it (1E30&XN297). Evaluated directly, like contains. */
+/** `containsToken` and `notContainsToken` (Genomic Epi Phase B Spike 3): exact whole-item match in a list separated
+ *  by `,`, `;`, `/`, `&` or whitespace, ignoring capitals — prevents substring collisions like M41L matching M141L. */
 export type Comparator='equals'|'notEquals'|'greaterThan'|'notGreaterThan'|'lessThan'|'notLessThan'|'contains'|'notContains'
-  |'startsWith'|'notStartsWith';
+  |'startsWith'|'notStartsWith'|'containsToken'|'notContainsToken';
 /** The words a word condition looks for: split at commas, trimmed, lower case, empty ones dropped. A word written in
  *  double quotes keeps its spaces (2026-11-26): " flu " is flu with a space each side, which "influenza" does not
  *  contain (nor "stomach flu" alone: the text's end is not a space), as ESSENCE's ^ flu ^ is. Without quotes it would be trimmed to flu, which influenza does contain. */
@@ -47,11 +49,14 @@ export const containedWords=(value:unknown):string[]=>typeof value!=='string'?[]
     .filter(w=>w.trim().length>0);
 /** The items a starts-with condition reads: the text split at `;`, `/`, `&` and spaces, lower case. */
 export const textItems=(text:string):string[]=>text.toLowerCase().split(/[;/&\s]+/).filter(Boolean);
-export const isWordComparator=(c:string)=>c==='contains'||c==='notContains'||c==='startsWith'||c==='notStartsWith';
+/** Whole tokens for `containsToken` and `countTokens`: text split at `,`, `;`, `/`, `&` and spaces, lower case. */
+export const tokenItems=(text:string):string[]=>text.toLowerCase().split(/[,;/&\s]+/).filter(Boolean);
+export const isWordComparator=(c:string)=>c==='contains'||c==='notContains'||c==='startsWith'||c==='notStartsWith'
+  ||c==='containsToken'||c==='notContainsToken';
 
 /** The N3 builtin each comparator compiles to. `equals` has none: it is a term match in the
  *  subject clause, which is why it is the only comparator that works on a non-numeric value. */
-const BUILTIN:Record<Exclude<Comparator,'equals'|'notEquals'|'contains'|'notContains'|'startsWith'|'notStartsWith'>,string>={
+const BUILTIN:Record<Exclude<Comparator,'equals'|'notEquals'|'contains'|'notContains'|'startsWith'|'notStartsWith'|'containsToken'|'notContainsToken'>,string>={
   greaterThan:'math:greaterThan',
   notGreaterThan:'math:notGreaterThan',
   lessThan:'math:lessThan',
@@ -115,6 +120,12 @@ export interface AuthoredConclusion {predicate:string; value?:string;
   /** A PART OF A DATE (2026-12-08): its epi week or epi year, its month or weekday, from a date column or a date a rule
    *  writes. */
   datePart?:{date:string; part:import('./date-parts.js').DatePart};
+  /** COUNT DISTINCT TOKENS from a comma-separated list present as whole items in a text column (Spike 3: ANRS/Rega
+   *  "≥ 2 TAMs", WHO SDRM counts per class, multi-code syndromic counts). */
+  countTokens?:{field:string; tokens:string};
+  /** ADDITIVE POINTS (Spike 3: Stanford HIVdb ASI scores, qSOFA, CURB-65, Wells): every firing rule for this column
+   *  adds its points (default 0 when none fire) rather than conflicting; downstream rules read the summed score. */
+  addPoints?:number|SettingReference;
   /** THE NEW COLUMN AS ITS AUTHOR NAMED IT, for a computed value: "1854 deaths per 1849 death". The predicate is the
    *  rules' own word for it; this is the table's. Absent: the predicate's local name. */
   column?:string;
@@ -126,8 +137,10 @@ export const isComputed=(c:AuthoredConclusion):c is AuthoredConclusion&{compute:
 /** Whether any rule computes a value. Such a ruleset is evaluated directly, not by the reasoner (experiment 188). */
 export const isWrittenDateTime=(c:AuthoredConclusion):c is AuthoredConclusion&{datetime:WrittenDateTime}=>!!c.datetime;
 export const isDatePart=(c:AuthoredConclusion):c is AuthoredConclusion&{datePart:NonNullable<AuthoredConclusion['datePart']>}=>!!c.datePart;
+export const isCountTokens=(c:AuthoredConclusion):c is AuthoredConclusion&{countTokens:NonNullable<AuthoredConclusion['countTokens']>}=>!!c.countTokens;
+export const isAddPoints=(c:AuthoredConclusion):c is AuthoredConclusion&{addPoints:NonNullable<AuthoredConclusion['addPoints']>}=>c.addPoints!==undefined;
 export const computesValues=(ruleset:{rules:{then:AuthoredConclusion[]}[]}):boolean=>
-  ruleset.rules.some(rule=>rule.then.some(c=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c)));
+  ruleset.rules.some(rule=>rule.then.some(c=>isComputed(c)||isWrittenDateTime(c)||isDatePart(c)||isCountTokens(c)||isAddPoints(c)));
 export interface AuthoredRule {
   any:AuthoredGroup[];
   /** A LIST, because the rulesets that exist refute a single conclusion: access-review concludes a
@@ -156,6 +169,7 @@ export function fieldsRead(rules:AuthoredRule[]):Set<string>{
       if(typeof o==='object'&&o&&'field' in o)read.add(o.field);
     for(const t of rule.then)if(t.datetime){if(t.datetime.on===undefined)read.add(t.datetime.date);if(t.datetime.time)read.add(t.datetime.time);}
     for(const t of rule.then)if(t.datePart?.date)read.add(t.datePart.date);
+    for(const t of rule.then)if(t.countTokens?.field)read.add(t.countTokens.field);
   }
   return read;
 }
@@ -300,7 +314,7 @@ export function compileAuthoredRuleset(ruleset:AuthoredRuleset):string{
         }
         if(isWordComparator(condition.comparator))throw new AuthoredRulesetError('Rules that look for words are evaluated directly, '
           +'not compiled to N3: run them with evaluateAuthored instead.');
-        const builtin=BUILTIN[condition.comparator as Exclude<Comparator,'equals'|'notEquals'|'contains'|'notContains'|'startsWith'|'notStartsWith'>];
+        const builtin=BUILTIN[condition.comparator as Exclude<Comparator,'equals'|'notEquals'|'contains'|'notContains'|'startsWith'|'notStartsWith'|'containsToken'|'notContainsToken'>];
         if(!builtin)throw new AuthoredRulesetError(`Unknown comparator ${JSON.stringify(condition.comparator)}.`);
         if(typeof condition.value!=='number'&&!isPlaceholder(condition.value)&&!isSettingReference(condition.value))
           throw new AuthoredRulesetError(`${condition.comparator} compares numbers, so its value must be a number `
@@ -455,7 +469,9 @@ export function authoredUnitProblems(authored:{
       // AN ITEM HOLDS NO SEPARATOR (2026-11-26): the text is split at ; / & and spaces before an item is compared, so a
       // prefix holding one can start no item. It would match nothing, and its negation everything.
       const split=condition.comparator==='startsWith'||condition.comparator==='notStartsWith'
-        ?containedWords(condition.value).filter(w=>/[;/&\s]/.test(w)):[];
+        ?containedWords(condition.value).filter(w=>/[;/&\s]/.test(w))
+        :condition.comparator==='containsToken'||condition.comparator==='notContainsToken'
+          ?containedWords(condition.value).filter(w=>/[,;/&\s]/.test(w)):[];
       if(split.length)problems.push({field:condition.field,says:`Rule ${r+1}: ${split.map(w=>`"${w}"`).join(', ')} cannot start an item. `
         +'Items are the parts of the text between ; / & and spaces, so a starting word holds none of these. Write one code or word per '
         +'starting word, such as J10, B05. To find words with their spaces, use contains any of.'});

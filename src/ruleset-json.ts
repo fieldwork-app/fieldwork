@@ -68,7 +68,7 @@ export function parseJson(text:string):{value?:unknown;positions:Positions;error
     return {positions,error:{line:where.line,column:where.column,says:(error as Error).message}};}
 }
 
-export const COMPARATORS:Comparator[]=['equals','notEquals','greaterThan','notGreaterThan','lessThan','notLessThan','contains','notContains','startsWith','notStartsWith'];
+export const COMPARATORS:Comparator[]=['equals','notEquals','greaterThan','notGreaterThan','lessThan','notLessThan','contains','notContains','startsWith','notStartsWith','containsToken','notContainsToken'];
 export const KINDS=['number','boolean','term','date','datetime'];
 /** The parts every ruleset has; the rest are optional. */
 export const REQUIRED_PARTS=['title','mustNotBeReadAs','fields','rules'] as const;
@@ -146,7 +146,7 @@ export function checkRulesetJson(text:string,arriving?:ArrivingColumns):{ruleset
     if(!Array.isArray(rule.any)||!rule.any.length)say(`${p}.any`,`Rule ${r+1}: "any" lists one group of conditions or more.`);
     (Array.isArray(rule.any)?rule.any:[]).forEach((group,g)=>{const q=`${p}.any.${g}`;
       // A VALUE FOR EVERY RECORD is a rule whose one group has no condition: it computes, and holds for each record.
-      const computes=Array.isArray(rule.then)&&rule.then.some(t=>isObj(t)&&(isObj(t.compute)||isObj(t.datetime)||isObj(t.datePart)));
+      const computes=Array.isArray(rule.then)&&rule.then.some(t=>isObj(t)&&(isObj(t.compute)||isObj(t.datetime)||isObj(t.datePart)||isObj(t.countTokens)||t.addPoints!==undefined));
       if(!isObj(group)||!Array.isArray(group.all)||(!group.all.length&&!computes)){say(q,`Rule ${r+1}, group ${g+1}: "all" lists one condition or more.`);return;}
       group.all.forEach((c,k)=>{const s=`${q}.all.${k}`;
         if(!isObj(c)){say(s,`Rule ${r+1}, condition ${k+1} is an object: { "field", "comparator", "value" }.`);return;}
@@ -175,6 +175,14 @@ export function checkRulesetJson(text:string,arriving?:ArrivingColumns):{ruleset
         if(!isObj(d)||typeof d.date!=='string'||!d.date)say(`${q}.datePart`,`${where}: "datePart" names its "date", such as fwa:onset.`);
         if(!isObj(d)||!(DATE_PARTS as readonly string[]).includes(String(d.part)))
           say(`${q}.datePart.part`,`${where}: "part" is one of ${DATE_PARTS.join(', ')}.`);
+      }
+      if(t.countTokens!==undefined){const ct=t.countTokens;
+        if(!isObj(ct)||typeof ct.field!=='string'||!ct.field)say(`${q}.countTokens`,`${where}: "countTokens" names its "field", such as fwa:rt_mutations.`);
+        if(!isObj(ct)||!containedWords(ct.tokens).length)say(`${q}.countTokens.tokens`,`${where}: "tokens" lists comma-separated tokens to count.`);
+      }
+      if(t.addPoints!==undefined){const pts=t.addPoints;
+        const ok=(typeof pts==='number'&&Number.isFinite(pts))||(isObj(pts)&&typeof pts.setting==='string'&&!!pts.setting);
+        if(!ok)say(`${q}.addPoints`,`${where}: "addPoints" is a finite number or { "setting": "…" }.`);
       }});
   });
   // EACH OTHERWISE names its column and the value it gives (audit ruleset-11).
