@@ -2,8 +2,9 @@
 
 _Created 2026-12-15 · Updated 2026-12-15_
 
-**Status:** proposed 2026-12-15 and agreed the same day (the practitioner: "Agree with Notes suggestions"); built on the
-0.232 branch.
+**Status:** tried 2026-12-15: proposed and agreed the same day (the practitioner: "Agree with Notes suggestions"), built
+on the 0.232 branch. Open until the practitioner's observation below; it closes when they have used the tabs on a
+project with more than one target.
 
 ## The question
 
