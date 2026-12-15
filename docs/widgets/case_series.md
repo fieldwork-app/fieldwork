@@ -99,6 +99,13 @@ the date and time put together from the line list's two columns by Apply ruleset
 
 ## History
 
+### 2026-12-14 · Counted as what the records are (0.13.0)
+
+**Added:** records counted once each are counted as what one record is, where Describe columns… says it: emergency
+visits as **visits**, the chart's axis **Visits**. Not said, the count is **cases**. A weighted count keeps its unit.
+
+**Added:** the count is marked a count, so a Map shading it on areas says so.
+
 ### 2026-12-08 · Counted in every period a record spans (0.12.0)
 
 A staff list gives the staff in post each month: each row is counted in every period from its date to its end, and a

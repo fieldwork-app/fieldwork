@@ -151,7 +151,7 @@ No citation looks made up.
 | Item | Evidence |
 | --- | --- |
 | A3, quiet offline ground | Natural Earth 1:110m, bundled, on static figures spanning 50 km or more; not for interactive or city-scale maps (corrected 2026-12-14) |
-| A1, column-width text | Chart 0.32.2, Map 0.63.2, on screen; print and gallery half-width open |
+| A1, column-width text | Chart 0.32.2, Map 0.63.2, on screen; re-measured 2026-12-14 (step 2): the gallery 0 of 46 figures at 14 px, the publication 38 of 46; still open |
 | S4(5), weekly threshold | a column, Series together, dashed |
 | A5, focus on points | Pick out |
 
@@ -189,6 +189,24 @@ Each is a step for the practitioner to take or leave. *Scheduled 2026-12-14: ste
    status as an AI draft reviewed here. *Done 2026-12-14: committed as written, with a dated note pointing here.*
 2. **Re-measure 244's smallest print** on the charts example at the current release, full and half width, on screen and printed.
    Passes if every figure's smallest text is 14 px or more on screen; the printed result is recorded either way.
+   *Measured 2026-12-14 at 0.231 (196705c1), Chromium: **not passed**, so A1 stays open.* Each figure's smallest text,
+   its font size times its scale on the page, on the charts example's draft (46 figures: 38 charts, 6 maps and 2
+   networks, at the example's pinned commit 80b0066), with the window 1,400 px wide on screen and 794 px
+   wide with print styles for an A4 page:
+
+   | View | Figure width | Figures at 14 px or more | Smallest of the smallest | Median of the smallest |
+   | --- | --- | --- | --- | --- |
+   | Gallery, screen | 314 px | 0 of 46 | 2.2 px | 6.7 px |
+   | Gallery, printed | 389 px | 0 of 46 | 2.8 px | 8.4 px |
+   | Publication, screen | 640 px | 38 of 46 | 4.7 px | 14.0 px |
+   | Publication, printed | 794 px | 39 of 46 | 5.6 px | 17.5 px |
+
+   The smallest text everywhere is the north arrow, *N ↑*, on two of the six maps (4.7 and 5.6 px in the publication). Below
+   14 px in the publication on screen also: the side-by-side pyramids' age labels (11 px), Argmax's and the
+   difference-from-average axes (11.2, 11.7 px), the trellis bars (12.5 px) and both networks' node labels (12.7 px).
+   Printed, Aggregate Bar Chart (Sorted) falls to 7.9 px. In the gallery the figures are drawn for a wider column and
+   shrunk to 314 px, so every label shrinks with them. NOT established: WebKit; other examples' drafts; whether a
+   label at 12 px reads for the practitioner.
 3. **Classes on polygons.** A test that fails today: a polygon layer with **Classes: at 10** draws two classes split at
    10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question. *Done 2026-12-14 (Map 0.64.0), `tests/polygon-classes.test.mjs`.*
 4. **A count shaded on areas is flagged.** A test that fails today: a Map shading a column the table declares a count

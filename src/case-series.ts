@@ -38,6 +38,8 @@ export interface CaseSeries {
   undated:{id:string; name:string; value:string}[]; firstPeriod:string|null; lastPeriod:string|null;
   /** The unit of each count, where the table read declares one: Brazil's "notified cases/week". */
   unit?:string;
+  /** WHAT EACH RECORD COUNTED IS, where it is said (0.231 item 7): emergency visits are counted as visits, not cases. */
+  record?:{one:string;many:string};
   /** A SPAN (2026-12-08): the column each record ends at, so it counts in every period from its date's to its end's,
    *  and the date a blank end runs to. A count of who was in post in a period, never of who began in it. */
   endField?:string; openUntil?:string;
@@ -241,9 +243,10 @@ function splitBins(bins:SeriesBin[],splitBy:string|null,byGroup:Map<string,Map<s
 export const SERIES_TABLE_KEYS=['period'] as const;
 
 export function seriesTable(series:CaseSeries):SeriesTable{
-  return {kind:'data-table',keys:[...SERIES_TABLE_KEYS,...(series.splitBy?[series.splitBy]:[])],valueField:'cases',
+  const counted=series.record?.many??'cases';
+  return {kind:'data-table',keys:[...SERIES_TABLE_KEYS,...(series.splitBy?[series.splitBy]:[])],valueField:counted,
     rows:series.bins.map(bin=>({key:{period:bin.key,...(series.splitBy?{[series.splitBy]:bin.group??''}:{})},value:bin.count})),
-    rowCount:series.bins.length,missingValueCount:0,...(series.unit?{unit:series.unit}:{}),counts:['cases'],series};
+    rowCount:series.bins.length,missingValueCount:0,...(series.unit?{unit:series.unit}:{}),counts:[counted],series};
 }
 
 /** The chart a Chart output renders: ordered period bins, which is what an epidemic curve is. */
@@ -257,6 +260,8 @@ export function seriesChart(series:CaseSeries):ChartSummary{
     ...(series.splitBy?{panels:series.groups??[],temporal:series.period==='day',groupedBy:series.splitBy}:{}),
     ...(series.weightField?{records}:{}),
     ...(series.unit?{unit:series.unit}:{}),
+    // WHAT IS COUNTED, NAMED (0.231 item 7): "Visits", where the records are said to be visits.
+    ...(series.record?{valueTitle:series.record.many.charAt(0).toUpperCase()+series.record.many.slice(1)}:{}),
     // The axis says WHICH date, not merely that there are dates. "Date of onset, by day" rather
     // than "Category", and the declared kind travels with it so a chart cannot quietly relabel
     // the series it was built from.

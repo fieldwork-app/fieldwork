@@ -23,8 +23,11 @@ export interface ColumnsDialogOptions {
   own?:{name:string; entries:Map<string,DictionaryEntry>; savedAt:string};
   /** The data dictionary imported with the table (experiment 211), offered first. */
   imported?:{name:string; sheets:Sheet[]};
-  /** `loaded` is a dictionary file read here, for the table to keep as its own. */
-  onSave:(declared:ColumnDeclarations,check?:DictionaryCheck,loaded?:{name:string;bytes:Uint8Array;sheets:Sheet[]})=>boolean|Promise<boolean>;
+  /** WHAT ONE ROW IS (0.231 item 7), as said before; `row` is what the step calls one: a row of a table, a record of points. */
+  record?:{one:string;many:string}; row?:'row'|'record';
+  /** `loaded` is a dictionary file read here, for the table to keep as its own. `record`: what one row is, or nothing said. */
+  onSave:(declared:ColumnDeclarations,check?:DictionaryCheck,loaded?:{name:string;bytes:Uint8Array;sheets:Sheet[]},
+    record?:{one:string;many:string})=>boolean|Promise<boolean>;
 }
 
 /** A dictionary file as sheets of headers and rows: one sheet for CSV and Stata, each sheet of a workbook. */
@@ -40,6 +43,15 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
   const dialog=document.createElement('dialog');dialog.id='columns-dialog';dialog.className='wide-dialog columns-dialog';
   document.body.append(dialog);
   let declared:ColumnDeclarations=structuredClone(options.held);
+  // WHAT ONE ROW IS (0.231 item 7): kept as typed while the dialog redraws, saved only when both are given.
+  const record={one:options.record?.one??'',many:options.record?.many??''};
+  const rowWord=options.row??'row';
+  const recordFields=()=>`<fieldset class="column-meaning" data-record><legend>What one ${rowWord} is</legend>`
+    +`<label class="field-label" for="columns-record-one">One ${rowWord} is one</label>`
+    +`<input id="columns-record-one" data-record-part="one" maxlength="60" placeholder="visit" value="${esc(record.one)}">`
+    +`<label class="field-label" for="columns-record-many">Many ${rowWord}s are</label>`
+    +`<input id="columns-record-many" data-record-part="many" maxlength="60" placeholder="visits" value="${esc(record.many)}">`
+    +`<p class="description">A count of the ${rowWord}s is named in it: 69 visits, not 69 ${rowWord}s.</p></fieldset>`;
   let check:DictionaryCheck|undefined;
   let sheets:Sheet[]=[],sheetName='',source='';
   let loaded:{name:string;bytes:Uint8Array;sheets:Sheet[]}|undefined;
@@ -121,7 +133,7 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
     const described=options.columns.filter(c=>isDescribed(declared[c])).length;
     dialog.innerHTML=`<div class="dialog-heading"><h2>What the columns mean</h2></div>`
       +`<p class="description">${esc(options.title)}: ${options.columns.length} kept columns. The name stays as the file spells it; a label is shown beside it. Describing what each column means is your step, and a data quality check: a column nobody has described is a finding.</p>`
-      +sourcePicker()+summary()
+      +recordFields()+sourcePicker()+summary()
       +`<p class="muted" id="columns-count">${described} of ${options.columns.length} described.</p>`
       +(Object.values(declared).some(m=>!m.confirmed)?`<button type="button" class="button small" id="columns-accept-all">Accept every proposal</button>`:'')
       +options.columns.map(row).join('')
@@ -198,12 +210,16 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
       set.querySelector<HTMLInputElement>('[data-accept]')?.addEventListener('change',e=>{
         if((e.target as HTMLInputElement).checked&&declared[column]){declared[column]!.confirmed=true;render();}});
     });
+    dialog.querySelectorAll<HTMLInputElement>('[data-record-part]').forEach(input=>input.addEventListener('input',()=>{
+      record[input.dataset.recordPart as 'one'|'many']=input.value;}));
     q<HTMLButtonElement>('#columns-cancel')?.addEventListener('click',()=>dialog.close());
     q<HTMLButtonElement>('#columns-save')?.addEventListener('click',async()=>{
       // An emptied declaration is no declaration.
       for(const [c,m] of Object.entries(declared))if(!m.label&&!m.unit&&!m.description&&!m.scale&&!m.codes?.length)delete declared[c];
+      const one=record.one.trim(),many=record.many.trim();
+      if(!one!==!many){showError(new Error(`Say both what one ${rowWord} is and what many are, or neither.`));return;}
       // A file read here and proposed from is kept with the table, as one imported with it is.
-      if(await options.onSave(declared,check,check&&loaded&&check.source===loaded.name?loaded:undefined))dialog.close();
+      if(await options.onSave(declared,check,check&&loaded&&check.source===loaded.name?loaded:undefined,one?{one,many}:undefined))dialog.close();
       else showError(new Error('The descriptions could not be saved.'));
     });
   };

@@ -392,7 +392,7 @@
   {
    "id": "urn:fieldwork:widget:case_series",
    "nodeType": "case_series",
-   "currentVersion": "0.12.0",
+   "currentVersion": "0.13.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -468,6 +468,11 @@
      "version": "0.12.0",
      "path": "widgets/releases/case_series/0.12.0.json",
      "sha256": "70ad042979d8be0ecdbb69a82e3adb3e6f3d82c1133bb2fe93d0554bbae5f530"
+    },
+    {
+     "version": "0.13.0",
+     "path": "widgets/releases/case_series/0.13.0.json",
+     "sha256": "b91e365d8bc68a0dc4d6a5aa75a8ce6a8437ae87662cd7e8aa7431162487cd38"
     }
    ]
   },
@@ -776,7 +781,7 @@
     {
      "version": "0.33.0",
      "path": "widgets/releases/chart_output/0.33.0.json",
-     "sha256": "1d82c6618e7b9f8043e7c520326109670fc1a1e3c20e2f6c364910fd7551e33e"
+     "sha256": "41185dc0417d097e8bb54a91a48061a83b5d731476016b9f6cffe10a20202ca7"
     }
    ]
   },
@@ -1324,7 +1329,7 @@
   {
    "id": "urn:fieldwork:widget:group_table",
    "nodeType": "group_table",
-   "currentVersion": "0.12.2",
+   "currentVersion": "0.13.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1430,6 +1435,11 @@
      "version": "0.12.2",
      "path": "widgets/releases/group_table/0.12.2.json",
      "sha256": "f02bfc2be148990f23460b813278ef22d18b6e44d4a36c7fe8c618f838bbd3fd"
+    },
+    {
+     "version": "0.13.0",
+     "path": "widgets/releases/group_table/0.13.0.json",
+     "sha256": "c3aad006249db0a8ffb96ed6443576cba04da96dba4b78aae2b9ab5d67c40381"
     }
    ]
   },
@@ -1508,7 +1518,7 @@
   {
    "id": "urn:fieldwork:widget:join_table_to_area",
    "nodeType": "join_table_to_area",
-   "currentVersion": "0.9.2",
+   "currentVersion": "0.9.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -1574,6 +1584,11 @@
      "version": "0.9.2",
      "path": "widgets/releases/join_table_to_area/0.9.2.json",
      "sha256": "29320a0919a44a3fbae2abfccbda264429f394c80903980ef47eb96f2108111a"
+    },
+    {
+     "version": "0.9.3",
+     "path": "widgets/releases/join_table_to_area/0.9.3.json",
+     "sha256": "5bca25d06459ebc8dc829d016e54549328cdca9cb3aae501c0ed90747eb499a2"
     }
    ]
   },
@@ -2556,7 +2571,7 @@
   {
    "id": "urn:fieldwork:widget:point_input",
    "nodeType": "point_input",
-   "currentVersion": "0.22.0",
+   "currentVersion": "0.23.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2682,6 +2697,11 @@
      "version": "0.22.0",
      "path": "widgets/releases/point_input/0.22.0.json",
      "sha256": "79bc5a3f4f95881fa2dd30a469440f105d73374d49aeba6d5ce3def716a2a17b"
+    },
+    {
+     "version": "0.23.0",
+     "path": "widgets/releases/point_input/0.23.0.json",
+     "sha256": "bfa9763c2b01e3039d1798dd7eee3d6755a91cce9a1f26d09d8f7232e410dfa2"
     }
    ],
    "previousNodeTypes": [
@@ -3135,7 +3155,7 @@
   {
    "id": "urn:fieldwork:widget:relate_table",
    "nodeType": "relate_table",
-   "currentVersion": "0.20.1",
+   "currentVersion": "0.20.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -3301,6 +3321,11 @@
      "version": "0.20.1",
      "path": "widgets/releases/relate_table/0.20.1.json",
      "sha256": "a33c2a5179cd0c9d557fc0c81cca26a5ba0ec305144d89ca795d510a1646ef7f"
+    },
+    {
+     "version": "0.20.2",
+     "path": "widgets/releases/relate_table/0.20.2.json",
+     "sha256": "3d888a8d052c748352900f425282f04e8f05f8693ebf74c96b89a3ab7a96ddc5"
     }
    ]
   },
@@ -3964,7 +3989,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.30.0",
+   "currentVersion": "0.31.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4190,6 +4215,11 @@
      "version": "0.30.0",
      "path": "widgets/releases/table_input/0.30.0.json",
      "sha256": "cf953fc7311bacd1ff04015bc209bfd6ab1497d740b22ac616b67a203028ccbf"
+    },
+    {
+     "version": "0.31.0",
+     "path": "widgets/releases/table_input/0.31.0.json",
+     "sha256": "ebe203d91b9967014a58590b3ebb3db50f891ff94a11ea96411dc8ed50a5ccbd"
     }
    ]
   },
@@ -4850,7 +4880,7 @@
   {
    "id": "urn:fieldwork:widget:detect_unusual_counts",
    "nodeType": "detect_unusual_counts",
-   "currentVersion": "0.4.4",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4896,6 +4926,11 @@
      "version": "0.4.4",
      "path": "widgets/releases/detect_unusual_counts/0.4.4.json",
      "sha256": "8f82773805a1d74234988dff17fd6052b5f87d69837affa0297077176803117f"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/detect_unusual_counts/0.5.0.json",
+     "sha256": "1da2f99121121e9006aa0908b6a9d728e4c085d2eb4388ee7cde7387a776b302"
     }
    ]
   },

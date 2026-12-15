@@ -52,7 +52,7 @@ const seriesChart=async(page,chart,{by,marks,on,title,curve=false})=>{
   if(by)await dialog.locator('#chart-series-by').selectOption(by);
   for(const [series,mark] of Object.entries(marks??{}))await dialog.locator(`[data-series-mark="${series}"]`).selectOption(mark);
   await dialog.locator('#chart-title').fill(title);await dialog.locator('#chart-title').press('Tab');
-  if(on){await dialog.locator('#chart-signal-from').selectOption('signal');await dialog.locator('#chart-signal-on').selectOption(on);
+  if(on){await dialog.locator('#chart-signal-from').selectOption('signals');await dialog.locator('#chart-signal-on').selectOption(on);
     await dialog.locator('#chart-signal-label').fill('signal');await dialog.locator('#chart-signal-label').press('Tab');}
   await dialog.locator('#config-apply').click();await expect(dialog).toBeHidden();
 };
@@ -167,10 +167,10 @@ test('syndromic surveillance: syndromes from complaints, counted by day, each da
     const against=await chartOf(page,gi,'Gastrointestinal visits against the threshold');
     await seriesChart(page,against,{by:'measure',marks:{observed:'bar',threshold:'dashed'},on:'observed',title:'Gastrointestinal visits by day against the CUSUM threshold'});
     const sum=await chartOf(page,gi,'CUSUM: the running sum against h');
-    await seriesChart(page,sum,{by:'measure',marks:{statistic:'line',limit:'dashed'},on:'statistic',title:'CUSUM of gastrointestinal visits against its limit h'});
+    await seriesChart(page,sum,{by:'measure',marks:{'CUSUM statistic':'line','CUSUM limit':'dashed'},on:'CUSUM statistic',title:'CUSUM of gastrointestinal visits against its limit h'});
     await run(page);
     await open(page,against);
-    await expect(page.locator('#inspector-content .standard-sentence')).toContainText('observed as bars, threshold as a dashed line, a triangle on observed where signal is 1');
+    await expect(page.locator('#inspector-content .standard-sentence')).toContainText('observed as bars, threshold as a dashed line, a triangle on observed where signals is 1');
   }
 
   // 3. HOW DO THE METHODS DIFFER? Gastrointestinal visits by day, through CUSUM, EWMA and EARS C2, each drawn as it computes.
@@ -193,9 +193,11 @@ test('syndromic surveillance: syndromes from complaints, counted by day, each da
     const detects=[];
     for(const [method,name,settings] of methods)detects.push([await detectBy(page,gi,method,name,settings),name]);
     await run(page);
+    // EACH METHOD'S STATISTIC AND LIMIT BY ITS NAME (0.231 item 8).
+    const short={CUSUM:'CUSUM',EWMA:'EWMA','EARS C2':'C2'};
     for(const [detect,name] of detects){
-      const chart=await chartOf(page,detect,`${name.split(',')[0]}: its statistic against its limit`);
-      await seriesChart(page,chart,{by:'measure',marks:{statistic:'line',limit:'dashed'},on:'statistic',title:`${name.split(',')[0]} of gastrointestinal visits against its limit`});
+      const chart=await chartOf(page,detect,`${name.split(',')[0]}: its statistic against its limit`),m=short[name.split(',')[0]];
+      await seriesChart(page,chart,{by:'measure',marks:{[`${m} statistic`]:'line',[`${m} limit`]:'dashed'},on:`${m} statistic`,title:`${name.split(',')[0]} of gastrointestinal visits against its limit`});
     }
     await run(page);
   }

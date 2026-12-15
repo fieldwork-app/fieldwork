@@ -85,6 +85,7 @@ import {derivedNotes,keptPassageNotes} from './notes-derived.js';
 import type {MachinedNote} from './notes.js';
 import {STEP_RUNNERS} from './step-runners.js';
 import {migrateGroupTableNulls} from './group-table.js';
+import {migrateDetectionMeasures} from './aberration.js';
 import {basemapLimitation,DEFAULT_BASEMAP} from './basemaps.js';
 import {migrateSurveillanceDesign} from './study-design.js';
 import {pinnedRuleset} from './rule-application.js';
@@ -901,6 +902,7 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateHealthsitesNodes(w);
   migrateOutputNodes(w);
   migrateGroupTableNulls(w);
+  migrateDetectionMeasures(w as never);
   migrateRateKeyName(w as never);
   migrateSurveillanceDesign(w);
   shortenMadeIds(w,given);

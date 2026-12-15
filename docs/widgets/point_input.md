@@ -53,7 +53,8 @@ The step's panel holds its **Label**, its input, one sentence saying what it hol
 Then check the column kinds, open **Data quality** to see what is missing or malformed, and name the step for what
 the records are, not where they came from.
 
-**What the columns mean.** For points held here, **Describe columns…** works as it does in Tabular data: a label, a
+**What the columns mean.** For points held here, **Describe columns…** works as it does in Tabular data: what one
+record is, and for each column a label, a
 unit, a description, what kind of values each column holds, and its codes, typed or proposed from a data dictionary.
 A dictionary chosen there is kept with the records, and **View the data dictionary** shows it as published. Points
 from a table take their meanings from that table's Tabular data step.
@@ -152,6 +153,10 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-14 · What one record is (0.23.0)
+
+**Added:** **What one record is**, in Describe columns…, as on Tabular data. Cases by period names its count for it.
 
 ### 2026-12-08 · A workbook as Planner exports it, and its dates (0.22.0)
 

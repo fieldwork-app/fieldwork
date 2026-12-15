@@ -220,6 +220,11 @@ table. Nothing else changes: the rows are the same.
 terms and a chart's panels. Describing the columns is your step, and a data quality check: a column nobody has
 described is a finding in Data quality and in the write-up's Methods, never a reason to refuse the table.
 
+**What one row is.** At the top of the dialog, say what one row is and what many are: *visit* and *visits*. A count
+of the rows is then named for it: Group table counts **visits**, and Cases by period counts visits and draws its axis
+as **Visits**. Give both or neither. Not said, a count reads **rows**, and its step says what one row is was not
+described.
+
 **From a data dictionary.** Under *Propose from a data dictionary*, choose a CSV, Excel workbook or Stata file with one
 row per variable, or, for a table fetched from a zip, a file in the same archive (read from this device). Say which of
 its columns holds the variable name, label, description, unit and missing count; a first guess from its headers is
@@ -291,6 +296,11 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-14 · What one row is (0.31.0)
+
+**Added:** **What one row is**, in Describe columns…: one row is one *visit*, many are *visits*. A count of the rows
+is named for it downstream.
 
 ### 2026-12-13 · Describe source… (0.30.0)
 

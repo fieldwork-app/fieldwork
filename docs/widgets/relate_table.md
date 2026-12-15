@@ -236,6 +236,10 @@ brings the ground reading, the second table's value, across.
 
 ## History
 
+### 2026-12-14 · A count brought stays a count (0.20.2)
+
+**Changed:** a count brought from the second table stays a count, so a Map shading it on areas says so.
+
 ### 2026-12-13 · Each record's own columns
 
 **Fixed:** a second table read wide that holds a subject twice brings each record's columns together. Two records for

@@ -1248,7 +1248,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   - **0.231, agreed 2026-12-14.** First, [experiment 256](docs/experiments/256-science-and-art-both-done-well.md)'s
     proposals (the practitioner, 2026-12-14: *"Let's prioritize 256 in 0.231"*), each with a test that fails first;
     widget changes go in the manual's History, not in new experiments:
-    1. **Re-measure 244's smallest print** on the charts example, full and half width, on screen and printed (256's
+    1. **Done 2026-12-14: not passed, A1 open** ([256](docs/experiments/256-science-and-art-both-done-well.md), step 2: the gallery 0 of 46 figures at 14 px, the publication 38 of 46). **Re-measure 244's smallest print** on the charts example, full and half width, on screen and printed (256's
        step 2). Passes if every figure's smallest text is 14 px or more on screen; the printed result recorded either
        way. Tells whether A1 is closed.
     2. **Done 2026-12-14 (Map 0.64.0).** **Classes on polygons** (256's step 3): Map's polygons shaded by quantiles, equal steps, or breaks at values
@@ -1267,11 +1267,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     6. **Done 2026-12-14 (Chart 0.33.0, Map 0.64.0).** **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
        (the practitioner: *"name source when written, otherwise say \"no source\""*). Today it names the step
        before it, *Source: Tabular data.*
-    7. **A count named for what it counts**: Group table and Cases by period name a count after what a row is, by
+    7. **Done 2026-12-14 (Tabular data 0.31.0, Point data 0.23.0, Group table 0.13.0, Cases by period 0.13.0).** **A count named for what it counts**: Group table and Cases by period name a count after what a row is, by
        the mechanism that already says *works*; where the records are not described, *rows* stays and is reported as
        undescribed. Covers *rows*, *Cases* on emergency visits, and *Recorded count*.
-    8. **Detection's output columns renamed** from *period*, *value*, *measure*, *statistic* and *limit*, with a
+       Decided 2026-12-14: what one row is, singular and plural, is said in **Describe columns…**, on Tabular data and
+       Point data.
+    8. **Done 2026-12-14 (Detect unusual counts 0.5.0).** **Detection's output columns renamed** from *period*, *value*, *measure*, *statistic* and *limit*, with a
        release note and the examples re-pinned (*"agree with repin"*).
+       Decided 2026-12-14: **wide, named by method**: one row per period, the input's time column, observed, expected,
+       threshold, the method's statistic and limit by name, and whether it signals; no measure or value column.
     9. **Cleanup from the audit of audits and the TODO sweep**: to be named.
   - **0.232, agreed 2026-12-14:**
     1. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,

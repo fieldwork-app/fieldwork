@@ -126,24 +126,16 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.12.0",
-   "released": "2026-12-08",
+   "version": "0.13.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "For a table whose rows are each one record, an end column: each record is counted in every period from its date to its end, a blank end running to a date the practitioner states, so a staff list gives the staff in post each month. Without that date a blank end stops the step and names the records; an end before its date stops it too. Not over day of the week or month of the year."
+     "description": "Records counted once each are counted as what one record is, where Describe columns… says it: emergency visits are counted as visits, the column named visits and the chart's axis Visits. Not said, the count is cases, as before. A weighted count keeps its unit."
     },
     {
-     "kind": "fixed",
-     "description": "The method line in the Inspector ended in two full stops."
-    },
-    {
-     "kind": "changed",
-     "description": "A date of unstated kind is named on the chart's axis by its column, such as Start, by month, rather than Date of unstated kind."
-    },
-    {
-     "kind": "fixed",
-     "description": "A span of more than 5,000 periods stops at its record before it is counted, and by the hour a blank end needs a time as well as a date, rather than sending every open record to the undated (found by the review of 0.221)."
+     "kind": "added",
+     "description": "Its count is marked a count, so a Map shading it on areas says so."
     }
    ],
    "breaking": false,
@@ -169,6 +161,10 @@
     {
      "kind": "changed",
      "description": "A chart's source line is its Source note where one is written, and otherwise says No source. It named the step before it, such as Source: Tabular data., a step's name and not a source."
+    },
+    {
+     "kind": "changed",
+     "description": "A count's axis is named for what is counted where the records are described: Visits, not Recorded count or Cases. A y-axis title typed is kept."
     }
    ],
    "breaking": false,
@@ -394,12 +390,16 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.12.2",
-   "released": "2026-12-11",
+   "version": "0.13.0",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "When empty cells are left out of a total, the note saying so now reaches the step's evidence. It reached the write-up only: it was attached before the step's own evidence existed. Its evidence also no longer begins with the word undefined."
+     "kind": "added",
+     "description": "A count of rows nobody has described says so in the step's receipt: what one row of the table it came from is is not described, and where to say it. Described, the count is named for it, as works are."
+    },
+    {
+     "kind": "added",
+     "description": "A count stays a count: Group table's count, and a sum, least or greatest of a count, mark the column a count, so a Map shading it on areas says so. A mean, median or share does not."
     }
    ],
    "breaking": false,
@@ -426,12 +426,12 @@
    "migrationFrom": []
   },
   "join_table_to_area": {
-   "version": "0.9.2",
-   "released": "2026-12-09",
+   "version": "0.9.3",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Before said 'The first 1,000 of N rows' from a wide file's melted rows, so a file of 400 records read as 1,200 rows, of which 1,000 shown. It now counts records, and says so only where records are left out of the view (the table widgets audit, 2026-12-08)."
+     "kind": "changed",
+     "description": "A count joined to the areas is marked a count on the polygons, so a Map shading it says so."
     }
    ],
    "breaking": false,
@@ -619,16 +619,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.22.0",
-   "released": "2026-12-08",
+   "version": "0.23.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
-    },
-    {
-     "kind": "fixed",
-     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read, and one far to its right adds no empty columns (found by the review of 0.221)."
+     "description": "What one record is, in Describe columns…, as on Tabular data: Cases by period counting the records names its count in it."
     }
    ],
    "breaking": false,
@@ -735,12 +731,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.20.1",
-   "released": "2026-12-12",
+   "version": "0.20.2",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "a second table read wide offered its columns to **Bring across** and none to **And also bring**, so a second column of numbers took a second Relate. Its other columns are offered now, and each comes across as a number in the table's unit."
+     "kind": "changed",
+     "description": "A count brought from the second table stays a count, so a Map shading it on areas says so (Salmonella's cases by Land)."
     }
    ],
    "breaking": false,
@@ -930,12 +926,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.30.0",
-   "released": "2026-12-13",
+   "version": "0.31.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "Describe source… on the step: who published the table, its DOI or address, its licence and where the licence is stated, said by the practitioner and shown under Result as Where it came from. A map's credits, a write-up's references, the study design checklist and a ruleset's check of the source read it. A table typed by hand is pointed here, not to Describe columns, which has no such field."
+     "description": "What one row is, in Describe columns…: one row is one visit, and many rows are visits. Both or neither are kept. A count of the rows is named in it downstream: Group table counts visits, Cases by period counts visits and its chart's axis says Visits."
     }
    ],
    "breaking": false,
@@ -1113,12 +1109,12 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.4.4",
-   "released": "2026-12-11",
+   "version": "0.5.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "changed",
-     "description": "Farrington's model is fitted by the same routine as Regression's. Its figures move by at most 1e-12 relative, and its alarms are the same. With Noufaily's settings a long series is judged faster (158 ms against 197 over twenty years); with the defaults, slower (16.6 ms against 13.5)."
+     "description": "Its table reads one row per period (and series), each measure a column named for what it holds: observed, expected, threshold, the method's statistic and limit by name (CUSUM statistic, C2 limit), and signals (1 where the period signals). The columns statistic, limit and signal are gone. A chart or a Select rows saved reading the old names reads the new ones on open; the syndromic surveillance and charts examples are re-pinned."
     }
    ],
    "breaking": false,

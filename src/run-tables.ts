@@ -128,11 +128,27 @@ export async function runRelateTable(ctx:StepContext<'relate_table'>):Promise<un
   return value;
 }
 
+/** THE STEP A TABLE'S ROWS CAME FROM, by its label (0.231 item 7): followed up the records it was given to the Tabular data
+ *  or Point data that read them, where its Describe columns… says what one row is. */
+function originLabel(workflow:import('./types.js').Workflow,nodeId:string):string{
+  const seen=new Set<string>();let at=nodeId;
+  for(;;){
+    if(seen.has(at))break;seen.add(at);
+    const edge=workflow.edges.find(e=>e.to===at&&e.port==='records')??workflow.edges.find(e=>e.to===at);
+    const from=edge&&workflow.nodes.find(n=>n.id===edge.from);
+    if(!from)break;
+    if(from.type==='table_input'||from.type==='point_input')return from.params.label||'the table';
+    at=from.id;
+  }
+  return 'the table';
+}
 export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unknown>{
-  const {inputs,machined,node,receipts,runId,withNote}=ctx;
+  const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
   let value:unknown;
   const table=inputs.records as unknown as import('./data-table.js').DataTable;
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step totals the rows of one.');
+  // A COUNT OF ROWS NOBODY HAS DESCRIBED (0.231 item 7) is said as rows, and where to say what one row is.
+  const undescribed=(node.params.aggregate??'sum')==='count'&&!table.record?` What one row of ${originLabel(workflow,node.id)} is is not described: say it in its Describe columns…, and the count is named for it.`:'';
   const result=groupTable(table,node.params);
   value=result.table as unknown as DisplayValue;
   // AND THE WRITE-UP CARRIES IT, automatically. The practitioner, 2026-10-31: *"Once we
@@ -192,7 +208,8 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
       +(result.blankKeys?`; ${result.blankKeys.rows} row${result.blankKeys.rows===1?'':'s'} with a blank ${node.params.by.join(' or ')}, totalled as a group of ${result.blankKeys.rows===1?'its':'their'} own`:'')
       +(result.nearKeys?`; ${result.nearKeys.map(n=>n.map(x=>`“${x}”`).join(' and ')).join(', ')} differ only in capitals or spaces and were totalled apart`:'')
       // EACH ROW KEPT (experiment 244): the groups' values put beside the rows they came from.
-      +(node.params.beside?`; every row kept, its group's value beside it in “${besideName(result.aggregate,node.params.total||table.valueField||'value',node.params.by)}”`:''),
+      +(node.params.beside?`; every row kept, its group's value beside it in “${besideName(result.aggregate,node.params.total||table.valueField||'value',node.params.by)}”`:'')
+      +(undescribed?`.${undescribed}`:''),
     groups:result.groups,collapsedFrom:result.collapsedFrom,
     dropped:result.dropped,gaps:result.gaps,
     ...(result.blankKeys?{blankKeys:result.blankKeys}:{}),...(result.nearKeys?{nearKeys:result.nearKeys}:{})} as unknown as Receipt);

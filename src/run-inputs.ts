@@ -37,7 +37,7 @@ export async function runPointInput(ctx:StepContext<'point_input'>):Promise<unkn
   const editLog=node.params.edits??[],edited=applyFeatureEdits(applyRepairs(read?read.points.features:node.params.data.features??[],node.params.repairs??[]),editsAt(editLog));
   const emitted=edited.features;
   const tableEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
-  value={...node.params.data,features:emitted,sourceNodeId:node.id,sourceKind:'input-points',
+  value={...node.params.data,features:emitted,sourceNodeId:node.id,sourceKind:'input-points',...(node.params.record?{record:node.params.record}:{}),
     sourceInfo:read?{format:'table',from:tableEdge?.from??''}:structuredClone(node.params.sourceInfo),
     spatialReference:structuredClone(node.params.spatialReference),
     ...(read&&mapping?{sentence:tablePointsSentence(read,mapping)}:{}),
@@ -247,9 +247,11 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   // A UNIT CONFIRMED FOR A COLUMN OF "4 hours" makes it numeric in that unit; a value in another unit is a finding
   // (2026-12-08).
   const united=declaredUnits(declared,p.columns);
-  const described=p.columns&&Object.keys(p.columns).length?{...united.table,columns:p.columns}:united.table;
+  const columned=p.columns&&Object.keys(p.columns).length?{...united.table,columns:p.columns}:united.table;
+  // WHAT ONE ROW IS, where the practitioner said it (0.231 item 7): a count of the rows is named in it.
+  const described=p.record?{...columned,record:p.record}:columned;
   const imported=tableReceipt(node,described,runId);
-  value={...imported.value,...(described.columns?{columns:described.columns}:{})} as unknown as DisplayValue;
+  value={...imported.value,...(described.columns?{columns:described.columns}:{}),...(p.record?{record:p.record}:{})} as unknown as DisplayValue;
   // WHAT THE DATA QUALITY INSPECTOR SHOWS, IN THE RECEIPT (experiment 207): its findings and each column's profile,
   // as data issues. The kinds a step downstream declares are the inspector's to show; here the table's own.
   // A cell in the declared unit is profiled as its number; one in another unit as written, so the profile shows it.

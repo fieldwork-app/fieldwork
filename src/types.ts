@@ -33,7 +33,8 @@ export interface FormField extends AttributeDefinition {label:string; required?:
 /** A photo on a pin: a JPEG of at most 2,048 px, kept by its digest; no location or camera details are in it. */
 export interface PinPhoto {sha256:string; mime:'image/jpeg'; bytes:number; width:number; height:number; addedAt:string; caption?:string}
 export interface PointFeature {type:'Feature'; id:string; properties:Record<string,Scalar> & {name:string}; geometry:Point|null}
-export interface PointCollection {type:'FeatureCollection'; features:PointFeature[]}
+export interface PointCollection {type:'FeatureCollection'; features:PointFeature[];
+  /** What one record is, where Point data's Describe columns… says it (0.231 item 7). */ record?:{one:string;many:string}}
 export interface SpatialReference {datum:'WGS84'; geodeticCRS:'EPSG:4326'; geometryCRS:'OGC:CRS84'; axisOrder:'longitude-latitude'; units:'degree'}
 /** The frame of a value that has been projected to metres mid-workflow. Deliberately NOT allowed
  *  in a saved node's params: `validateSpatialReference` still accepts the geographic one only, so
@@ -90,7 +91,9 @@ export interface ObservationParams extends PointParams {
    *  (experiments 172, 211). Hagelloch's `class` is read here, which is why Point data has them too. */
   columns?:import('./column-metadata.js').ColumnDeclarations;
   dictionaryCheck?:import('./column-metadata.js').DictionaryCheck;
-  dictionary?:import('./column-metadata.js').TableDictionary; dictionaryRef?:string}
+  dictionary?:import('./column-metadata.js').TableDictionary; dictionaryRef?:string;
+  /** WHAT ONE RECORD IS, said in Describe columns… (0.231 item 7): a count of the records is named in it. */
+  record?:{one:string;many:string}}
 /** One committed extent of a study area: the shape, how it was drawn, and when it was kept. */
 /** Where an acquired boundary came from, carried so the receipt can say whose line it is.
  *
@@ -237,6 +240,8 @@ export interface ParamsByType {
     /** Where the table is fetched from, kept in place of its rows when the project leaves the device. Experiment 170. */
     remote?:import('./remote-table.js').RemoteTableSource;
     keys:string[];valueField:string;unit?:string;data:import('./data-table.js').DataTable;dataRef?:string;source?:import('./data-table.js').DataTableSource;
+    /** WHAT ONE ROW IS, said in Describe columns… (0.231 item 7): a count of the rows is named in it. */
+    record?:{one:string;many:string};
     /** Key columns whose DISTINCT values this input derives and carries.
      *
      *  P3 of experiment 115: the distinct values are a knob on the input widget, not a

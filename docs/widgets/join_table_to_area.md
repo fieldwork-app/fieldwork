@@ -106,6 +106,10 @@ the last frame's. A key repeated across frames is expected; a key repeated withi
 
 ## History
 
+### 2026-12-14 · A count joined stays a count (0.9.3)
+
+**Changed:** a count joined to the areas stays a count, so a Map shading it says **A count shaded on areas**.
+
 ### 2026-12-09 · Before counts records (0.9.2)
 
 **Fixed:** Before counted a wide file's values, one per record per column, so a file of 400 records read as 1,200 rows.

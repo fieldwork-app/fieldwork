@@ -3149,16 +3149,17 @@ function renderInspector(){
     const points=getNode(workflow,n.id,'point_input').params;
     const features=points.data.features??[];
     const columns=[...new Set(features.flatMap(f=>Object.keys(f.properties??{})))];
-    openColumnsDialog({title:n.params.label||'Point data',columns,held:points.columns??{},
+    openColumnsDialog({title:n.params.label||'Point data',columns,held:points.columns??{},row:'record',...(points.record?{record:points.record}:{}),
       rows:features.map(f=>columns.map(c=>{const v=f.properties?.[c];return v===null||v===undefined?'':String(v);})),
       ...(points.dictionary?{imported:{name:points.dictionary.name,sheets:points.dictionary.sheets}}:{}),
-      onSave:async(declared,check,loaded)=>{
+      onSave:async(declared,check,loaded,record)=>{
         const dictionary:TableDictionary|undefined=loaded?{name:loaded.name,sha256:await contentHash(loaded.bytes as Uint8Array<ArrayBuffer>),
           sheets:loaded.sheets.map(s=>({name:s.name,headers:s.headers,rows:s.rows})),readAt:new Date().toISOString()}:undefined;
         if(dictionary&&!await keepDataset(dictionaryKeyOf(dictionary.sha256),dictionary))return false;
         await runFinished();
         const saved=change(w=>{const node=getNode(w,n.id,'point_input');
           if(Object.keys(declared).length)node.params.columns=declared;else delete node.params.columns;
+          if(record)node.params.record=record;else delete node.params.record;
           if(dictionary){node.params.dictionary=dictionary;node.params.dictionaryRef=dictionaryKeyOf(dictionary.sha256);}
           if(check)node.params.dictionaryCheck=check;})!==false;
         if(saved&&dictionary)listDictionary(n.id,dictionary,points.sourceInfo?.format??n.params.label??'Point data');
@@ -3169,12 +3170,12 @@ function renderInspector(){
     const columns=describableColumns(table.data,table.wide);
     const archive=table.remote?await archiveOnDevice(table.remote):undefined;
     const key=dictionaryKey(table),own=key?ownDictionaries()[key]:undefined;
-    openColumnsDialog({title:n.params.label||'Tabular data',columns,held:table.columns??{},
+    openColumnsDialog({title:n.params.label||'Tabular data',columns,held:table.columns??{},...(table.record?{record:table.record}:{}),
       rows:fileRows(table.data,table.wide),
       ...(archive?{archive:{entries:archive.entries,read:async entry=>archive.read(entry)}}:{}),
       ...(own?{own:{name:own.name,entries:new Map(Object.entries(own.entries)),savedAt:own.savedAt}}:{}),
       ...(table.dictionary?{imported:{name:table.dictionary.name,sheets:table.dictionary.sheets}}:{}),
-      onSave:async(declared,check,loaded)=>{
+      onSave:async(declared,check,loaded,record)=>{
         // A DICTIONARY READ IN THIS DIALOG becomes the table's own, kept and listed as one imported with it is.
         const dictionary:TableDictionary|undefined=loaded?{name:loaded.name,sha256:await contentHash(loaded.bytes as Uint8Array<ArrayBuffer>),
           sheets:loaded.sheets.map(s=>({name:s.name,headers:s.headers,rows:s.rows})),readAt:new Date().toISOString()}:undefined;
@@ -3182,6 +3183,7 @@ function renderInspector(){
         await runFinished();
         const saved=change(w=>{const node=getNode(w,n.id,'table_input');
           if(Object.keys(declared).length)node.params.columns=declared;else delete node.params.columns;
+          if(record)node.params.record=record;else delete node.params.record;
           if(dictionary){node.params.dictionary=dictionary;node.params.dictionaryRef=dictionaryKeyOf(dictionary.sha256);}
           if(check)node.params.dictionaryCheck=check;})!==false;
         if(saved&&dictionary)listDictionary(n.id,dictionary,table.source?.filename??table.data.source?.filename??'');

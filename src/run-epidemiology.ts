@@ -253,7 +253,12 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
 export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;
-  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,weightField:node.params.weightField,splitBy:node.params.splitBy});value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));return value;
+  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,weightField:node.params.weightField,splitBy:node.params.splitBy});
+  // A RECORD COUNTED ONCE IS COUNTED AS WHAT IT IS (0.231 item 7), where the records are said; a weighted count is in its unit.
+  const record=node.params.source==='table'?(node.params.rowAsCase?(inputs.cases as {record?:{one:string;many:string}}|undefined)?.record:undefined)
+    :series.weightField?undefined:(inputs.points as {record?:{one:string;many:string}}|undefined)?.record;
+  if(record)series.record=record;
+  value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));return value;
 }
 
 /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): the polygon layer tested in the kernel; the layer handed on with

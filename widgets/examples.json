@@ -1170,7 +1170,7 @@
       "id": "urn:fieldwork:example:syndromic-surveillance-2026",
       "title": "Syndromic surveillance, 2026: a made-up district's emergency departments",
       "repository": "https://github.com/digital-twin-ph/example-2026-syndromic-surveillance",
-      "commit": "9c09950378258992c7ee910047e6aca56b726b6b",
+      "commit": "1a5aa3a4ec7a295d1e4ce3b82563f9b824644bfc",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-syndromic-surveillance",
       "licence": {
         "data": "CC-BY-4.0",
@@ -1196,8 +1196,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "52401861279d72f2bd5e8e2b1b02c9e4d64741ce0c3545bb0ce72e7de31375d2",
-          "bytes": 2314356
+          "sha256": "7e96b01e61bfea9aec303b2065fd2684507dc7ee76f3eb7c7cfb31f5d7165537",
+          "bytes": 2314389
         },
         {
           "path": "data/visits.csv",
@@ -1493,7 +1493,7 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "80b006669f6989b22324a24bdfc9ae60aa0a7322",
+      "commit": "d295c29133d7f070fbdfab973a6e3b9985b07d6d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
@@ -1506,7 +1506,7 @@
         "data": true,
         "geography": false
       },
-      "notYet": "2 gallery examples Chart draws, or draws after a step, are not here yet; the README names each and what stands in the way. The smallest print of a half-width chart in the gallery is small (experiment 244).",
+      "notYet": "2 gallery examples Chart draws, or draws after a step, are not here yet; the README names each and what stands in the way. The smallest print in the gallery is under 14 px on every figure, 6.7 px at the median, and in the publication on 8 of 46 (experiment 256, re-measured 2026-12-14).",
       "uses": [
         "append_rows",
         "apply_ruleset",
@@ -1540,8 +1540,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "36e49ba3214fae3543280a1dc26f96682a37d0c9101510c98d3c648bb7fcafee",
-          "bytes": 16507141
+          "sha256": "efb6dce498b51e6c12c8370d1f29bf5468dc437e94428172f9f0121d7da6d702",
+          "bytes": 16507171
         },
         {
           "path": "sources.json",

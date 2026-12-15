@@ -340,6 +340,9 @@ it.
 **Changed:** with no source note written, the chart's source line says **No source.** It named the step before
 it, such as *Source: Tabular data.*
 
+**Changed:** a count's axis is named for what is counted, where its records are described: **Visits**, not
+*Recorded count* or *Cases*. A y-axis title you type is kept.
+
 ### 2026-12-14 · Labels that are the chart's, not Fieldwork's (0.32.3)
 
 **Fixed:** a y-axis title typed for a chart in panels is on every panel, under the panel's name. A panel named by a

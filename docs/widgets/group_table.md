@@ -128,6 +128,14 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-14 · A count named for what it counts (0.13.0)
+
+**Added:** a count of rows is named for what one row is, where Describe columns… on the table's source says it:
+**visits**, not **rows**. Where nobody has said it, the count reads **rows** and the step's receipt says so.
+
+**Added:** a count, and a sum, least or greatest of one, stays a count, so a Map shading it on areas says
+**A count shaded on areas**. A mean, median or share does not.
+
 ### 2026-12-11 · The note on empty cells reaches the evidence (0.12.2)
 
 **Fixed:** when empty cells are left out of a total, the note saying so is now in the step's evidence as well as
