@@ -18,8 +18,8 @@ asset shows up.
 
 | Reach | Widgets |
 | --- | --- |
-| Used by no workflow | **12** |
-| Used by exactly one | 9 |
+| Used by no workflow | **11** |
+| Used by exactly one | 10 |
 | Used by two or more | **40** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
@@ -31,7 +31,6 @@ fixed — see experiment 64.
 
 - `buffer_point`
 - `clip_points_to_area`
-- `descriptive_statistics`
 - `fill_interior_gaps`
 - `map_terms_to_vocabulary`
 - `measure_area`
@@ -49,6 +48,7 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 | Widget | Its only example |
 | --- | --- |
 | `space_time_scan` | hagelloch-cluster |
+| `descriptive_statistics` | hagelloch-people |
 | `clip_raster` | sea-level-rise-philippines |
 | `query_tables` | sea-level-rise-philippines |
 | `find_health_facilities` | sierra-leone-measles |
@@ -119,6 +119,7 @@ rows above `case_series` are the ones that have genuinely done both.
 | --- | --- |
 | snow-geoprivacy | **3** — `aggregate_points_to_h3_cell`, `donut_geomask`, `mean_center` |
 | sea-level-rise-philippines | **2** — `clip_raster`, `query_tables` |
+| hagelloch-people | **1** — `descriptive_statistics` |
 | sierra-leone-measles | **1** — `find_health_facilities` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
@@ -296,7 +297,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
-**R2. Ask D11 of the 10 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `descriptive_statistics`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
+**R2. Ask D11 of the 9 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 2 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 
