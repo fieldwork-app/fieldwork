@@ -424,6 +424,11 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-15 · A column computed from itself (0.25.0)
+
+**Fixed:** **As SQL** is not shown for a rule that computes a new column from itself, and says why. The step leaves
+that column unknown.
+
 ### 2026-12-14 · As SQL for rules that build on each other (0.25.0)
 
 **Added:** **As SQL** shows the query where a rule reads or computes from what another rule concludes, such as the

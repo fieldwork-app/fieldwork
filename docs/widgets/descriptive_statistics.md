@@ -1,6 +1,6 @@
 # Descriptive statistics
 
-_Created 2026-12-14 · Updated 2026-12-14_
+_Created 2026-12-14 · Updated 2026-12-15_
 
 ## What it does
 
@@ -65,6 +65,7 @@ by how many. Every value is listed in every group, with n 0 where a group has no
 **Fixed:** the number column is named **number**, not **value** beside a key column **value**. A group whose value is
 **All** or **not recorded** keeps its own records: the step's own groups take a number after the name instead, and the
 step says so. No column ticked blocks Apply, where it was read as every column.
+The preview's **Next rows** and **Previous rows** turn its pages.
 
 ### 2026-12-14 · Added (0.1.0)
 

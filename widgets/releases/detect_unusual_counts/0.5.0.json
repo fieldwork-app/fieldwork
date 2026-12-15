@@ -23,7 +23,7 @@
     ],
     "output": "table",
     "optionalInputs": [],
-    "note": "A table of counts per period in, one series or one per value of a chosen column; a table out, each period's observed, expected, threshold, statistic and signal under a measure column."
+    "note": "A table of counts per period in, one series or one per value of a chosen column; a table out, one row per period: observed, expected and threshold, the method's statistic and limit by name, such as CUSUM statistic and CUSUM limit, and signals (1 where the period signals)."
   },
   "ontology": {
     "status": "gap",

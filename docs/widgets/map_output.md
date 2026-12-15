@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-14_
+_Created 2026-10-14 · Updated 2026-12-15_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -408,7 +408,11 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 ### 2026-12-15 · Two repairs from the review (0.64.0)
 
 **Fixed:** **At values I give** reads *1,000* as one value. A story map's inset removed as it opens no longer raises an
-error.
+error, and nothing inside its frame is reached by Tab. Colours and classes chosen in Configure… show in Results and
+Notes on Apply, and the default colours come back when chosen again. A diverging key reads low to high and starts as
+far below the centre as it ends above it; a value as far below the centre as another is above it is as many classes
+from neutral. A key of whole numbers names the numbers each class holds, or **none**. The step's evidence says the
+classes drawn and a count shaded on areas.
 
 ### 2026-12-14 · Classes for a value (0.64.0)
 
@@ -418,6 +422,9 @@ interactive map and the preview say the classes chosen.
 
 **Changed:** with no source note written, the source line says **No source**, then the coordinates and method. It
 named the map's inputs.
+
+**Added:** a story map draws the map's focus inset too: a ring round the part, the part enlarged in a round frame,
+two lines joining them, its name and a scale.
 
 **Added:** a map shading areas by a count, such as cases, says so on the step: **A count shaded on areas**, with the
 column and how many areas. The map is drawn as asked. To shade how common something is, divide the count by the

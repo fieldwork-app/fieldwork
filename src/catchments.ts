@@ -299,6 +299,9 @@ export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
   ramp?:import('./presentation.js').SequentialRamp;
   /** HOW ITS VALUES ARE CLASSED, as the Map chose (0.231 item 2); absent is quantiles. Carried as the ramp is. */
   classing?:import('./presentation.js').PolygonClassing;
+  /** THE LAYER'S OWN COLOURS, kept where the Map's replaced them on a run, so the Map's put back to the default shows
+   *  them again without a run (PR #59's re-review, 2026-12-15). Null where the layer asked for none. */
+  layerRamp?:import('./presentation.js').SequentialRamp|null;
   /** THE COLOURS A STEP STATES FOR ITS OWN CLASSES (2026-12-09), by label, in the order its key lists them. */
   categoryColours?:Readonly<Record<string,string>>;
   /** MORAN'S I AGAINST CHANCE (2026-12-10), from Spatial autocorrelation: drawn as a bell curve under the map. */
@@ -785,7 +788,10 @@ export function summarizePolygons(input:Polygons,points:PointCollection,params:W
   // shades a polygon by `value` alone, so a summary that carried only count and total was drawn one hue per unit, keyed
   // by name, and Show me how's scale was a claim about a figure Map never drew.
   for(const f of features)(f as {value?:number}).value=params.valueField?f.total:f.count;
-  return {...structuredClone(input),features,valueName:params.valueField?`Total ${params.valueField}`:'Points inside',observations:structuredClone(points),summary:{records:points.features.length,matched,unmatched,missingLocation,multiple,valueField:params.valueField},notes:[...input.notes,`Boundary: ${params.boundary}. All memberships retained; ${multiple} locations have multiple memberships. Do not add overlapping catchment counts as a unique total.`]};
+  // A COUNT OF POINTS INSIDE IS A COUNT; a total of a field is not said to be one, whatever the layer summed into said
+  // (PR #59's re-review, 2026-12-15: the first was never flagged on a map, and the second kept the input's flag).
+  const {valueCounted:_was,...held}=structuredClone(input);
+  return {...held,...(params.valueField?{}:{valueCounted:true as const}),features,valueName:params.valueField?`Total ${params.valueField}`:'Points inside',observations:structuredClone(points),summary:{records:points.features.length,matched,unmatched,missingLocation,multiple,valueField:params.valueField},notes:[...input.notes,`Boundary: ${params.boundary}. All memberships retained; ${multiple} locations have multiple memberships. Do not add overlapping catchment counts as a unique total.`]};
 }
 export function catchmentReceipt(node:WorkflowNode,value:Polygons|Network,runId:string,sources:string[]):Receipt{
   // `fw:metricCRS` means a PROJECTED CRS a computation used; clip and summarize project nothing,

@@ -41,6 +41,11 @@ and their deaths, counted into eight catchments, is John Snow's.
 
 ## History
 
+### 2026-12-15 · Points inside is a count (0.8.1)
+
+**Fixed:** **Points inside** is marked a count, so a Map shading it says **A count shaded on areas**. A total of a
+field is not marked one.
+
 ### 2026-11-27 · The Preview draws, with the numbers it adds up (0.8.0)
 
 **Configure…**'s Preview draws the polygons shaded by what each is given, on the scale Map uses and with its key, and

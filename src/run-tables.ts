@@ -267,7 +267,10 @@ export async function runDescriptiveStatistics(ctx:StepContext<'descriptive_stat
   const p=node.params;
   const result=describeTable(table,{...(p.columns?{columns:p.columns}:{}),...(p.by?{by:p.by}:{}),...(p.within?{within:p.within}:{}),
     ...(p.percentOf?{percentOf:p.percentOf}:{})},scalesOf(declaredUpstream(workflow.nodes,workflow.edges,node.id)));
+  // EVERY NUMBER THE SENTENCE STATES, HELD (PR #59's re-review, 2026-12-15; experiment 208's rule).
+  const kinds=(k:string)=>result.described.filter(d=>d.kind===k).length;
   receipts.push({nodeId:node.id,kind:'computation',method:result.sentence,records:result.records,
+    numberColumns:kinds('numbers'),categoryColumns:kinds('categories'),noBy:result.noBy,noWithin:result.noWithin,quartileType:7,
     described:result.described.map(d=>`${d.column}: ${d.kind}, ${d.read==='declared'?'as declared':'read from its values'}`)} as unknown as Receipt);
   return result.table as unknown as DisplayValue;
 }

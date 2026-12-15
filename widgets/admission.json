@@ -125,8 +125,8 @@
  "setChanged": {
   "at": "2026-12-14",
   "registry": 87,
-  "live": 63,
-  "retired": 24,
-  "note": "descriptive_statistics added, reviewed in docs/experiments/257-descriptive-statistics.md (2026-12-14). D1: a summary of many columns at once, each by the statistics its kind has, asked for by name by the practitioner; a primitive, on the palette. D2: Total within groups summarises one column a step; the column profile describes columns and hands nothing on; Two by two measures association for two values a side. Underneath, the profile's reading of a value and the columns' declared scales."
+  "live": 61,
+  "retired": 26,
+  "note": "Counts corrected 2026-12-15 (PR #59's re-review): 61 live and 26 retired, as widgets/budget.json and widgets/classification.json have them; this record said 63 and 24, carried on from 62 and 24 on 2026-12-10. descriptive_statistics added, reviewed in docs/experiments/257-descriptive-statistics.md (2026-12-14). D1: a summary of many columns at once, each by the statistics its kind has, asked for by name by the practitioner; a primitive, on the palette. D2: Total within groups summarises one column a step; the column profile describes columns and hands nothing on; Two by two measures association for two values a side. Underneath, the profile's reading of a value and the columns' declared scales."
  }
 }

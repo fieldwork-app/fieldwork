@@ -23,7 +23,7 @@ import {polygonMapBounds} from './catchment-output.js';
 import {isRasterPort} from './raster-panels.js';
 import {isPolygonPort} from './polygon-layers.js';
 import {isPointPort,MAX_POINT_LAYERS,LABEL_CEILING} from './point-layers.js';
-import {LAYER_SHAPES,resolveLayerSymbol,type LayerShape,FIGURE_PALETTE,MARK_RADIUS_MIN,MARK_RADIUS_MAX,isPolygonClassing} from './presentation.js';
+import {withMapShading,LAYER_SHAPES,resolveLayerSymbol,type LayerShape,FIGURE_PALETTE,MARK_RADIUS_MIN,MARK_RADIUS_MAX} from './presentation.js';
 import {TILE_DEFAULT_MAX_ZOOM,TILE_MAX_ZOOMS,TILE_SOURCE,drawnBounds,importTiles} from './tile-extract.js';
 import {DEFAULT_FIGURE_SECTIONS,figureSection,type FigureSection} from './notes.js';
 import {partsTable} from './map-parts-table.js';
@@ -442,8 +442,8 @@ function mapPolygonSection(n:WorkflowNode<'map_output'>):string{
 /** THE POLYGONS AS THE DRAFT WOULD SHADE THEM (0.231): its colours and classes, so the preview changes as they do. Classes
  *  come only from the Map, so the draft's are the layer's; colours a layer asks for itself are kept where none is chosen. */
 function previewPolygons(polygons:import('./catchments.js').Polygons,draft:WorkflowNode<'map_output'>['params']):import('./catchments.js').Polygons{
-  const {classing:_held,...rest}=polygons,c=draft.polygonClasses;
-  return {...rest,...(draft.polygonRamp?{ramp:draft.polygonRamp}:{}),...(isPolygonClassing(c)?{classing:c}:{})};
+  // THE DEFAULT PUT BACK IS THE DEFAULT SHOWN (PR #59's re-review, 2026-12-15): the colours chosen on the last run stayed.
+  return withMapShading(polygons,draft);
 }
 /** HOW A VALUE IS CLASSED (0.231 items 2 and 4, experiment 256): quantiles, as before; equal steps; at values given, such
  *  as WHO's 10% line; or diverging at a value, for a change either side of 0. */

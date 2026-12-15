@@ -39,3 +39,12 @@ test('Select rows on another column keeps its values',()=>{
   migrateDetectionMeasures(w);
   assert.deepEqual(w.nodes.find(n=>n.id==='pick').params.values,['limit','signal']);
 });
+
+// PR #59'S RE-REVIEW (2026-12-15): what one record is, said on Point data, was lost when its records became a table.
+test('Point data’s records as a table keep what one record is, so a count of them is named for it',async()=>{
+  const {pointsAsTable}=await import('../build/core.js');
+  const t=pointsAsTable({type:'FeatureCollection',record:{one:'visit',many:'visits'},
+    features:[{id:'1',geometry:{type:'Point',coordinates:[0,0]},properties:{ward:'A'}},{id:'2',geometry:{type:'Point',coordinates:[0,0]},properties:{ward:'A'}}]});
+  assert.deepEqual(t.record,{one:'visit',many:'visits'});
+  assert.equal(groupTable(t,{by:['ward'],aggregate:'count'}).table.valueField,'visits');
+});

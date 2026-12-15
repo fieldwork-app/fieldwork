@@ -99,6 +99,17 @@ export type PolygonClassing={by:'equal'}|{by:'at';at:number[]}|{by:'diverging';c
 export const isPolygonClassing=(v:unknown):v is PolygonClassing=>{const o=v as PolygonClassing|null;
   return !!o&&typeof o==='object'&&(o.by==='equal'||(o.by==='at'&&Array.isArray(o.at)&&o.at.length>0&&o.at.every(Number.isFinite))
     ||(o.by==='diverging'&&Number.isFinite(o.centre)));};
+/** A POLYGON LAYER SHADED AS ITS MAP SAYS NOW, not as it said on the last run (PR #59's re-review, 2026-12-15): the
+ *  colours are presentation, so Configure… says "Apply keeps them; nothing is run again", and the figure kept the last
+ *  run's until the next. The Map's colours, or the layer's own where the Map has none; the Map's classes, or quantiles. */
+export function withMapShading<P extends {ramp?:SequentialRamp;classing?:PolygonClassing;layerRamp?:SequentialRamp|null}>(polygons:P,
+  params:{polygonRamp?:SequentialRamp|undefined;polygonClasses?:unknown}):P{
+  const {ramp:held,classing:_classing,...rest}=polygons;
+  const own='layerRamp' in polygons?polygons.layerRamp??undefined:held;
+  const ramp=params.polygonRamp??own;
+  // The layer's own kept on what it returns, so drawing it twice, or on a run output already drawn once, reads the same.
+  return {...rest,layerRamp:own??null,...(ramp?{ramp}:{}),...(isPolygonClassing(params.polygonClasses)?{classing:params.polygonClasses}:{})} as P;
+}
 /** HOW A LAYER ASKS TO BE SHADED: the Map's ramp for a value, how its values are classed, and the colours a step states
  *  for its classes. */
 export interface ShadingStyle {ramp?:SequentialRamp; classing?:PolygonClassing; categoryColours?:Readonly<Record<string,string>>}
@@ -469,7 +480,10 @@ export function classifyValues(values:(number|null|undefined)[],
     const centre=options.centre??0,far=Math.max(...present.map(v=>Math.abs(v-centre)));
     if(!(far>0))return {method,classes:1,breaks:[centre],counts:[present.length],colours:[DIVERGING_RAMP[2]],centre,classOf:finite(()=>0)};
     const step=far/2.5,breaks=[-1.5,-0.5,0.5,1.5,2.5].map(k=>centre+k*step);
-    const of=(v:number)=>{for(let i=0;i<4;i++)if(v<=breaks[i]!)return i;return 4;};
+    // THE SAME DISTANCE EITHER SIDE IS THE SAME STEP (PR #59's re-review, 2026-12-15): a class below the centre is closed
+    // at its far end and one above at its top, so -3 and 3 are each one step from neutral; with "at or below" on both
+    // sides, -3 was two.
+    const of=(v:number)=>v<breaks[0]!?0:v<breaks[1]!?1:v<=breaks[2]!?2:v<=breaks[3]!?3:4;
     return {method,classes:5,breaks,counts:count(of,5),colours:[...DIVERGING_RAMP],centre,classOf:finite(of)};
   }
   const classes=Math.max(1,Math.min(options.classes??ORDERED_PALETTE.length,present.length));
@@ -507,6 +521,27 @@ export function classRanges(values:readonly number[],breaks:readonly number[],at
     const low=i===0?lowestValue:whole?Math.floor(breaks[i-1]!)+1:breaks[i-1]!;
     const say=whole?(v:number)=>v.toLocaleString('en'):round;
     return low===top?say(top):`${say(low)} to ${say(top)}`;
+  });
+}
+
+/** EACH CLASS IN WORDS, from the classes themselves (PR #59's re-review, 2026-12-15): a diverging key starts as far below
+ *  its centre as it ends above it, and a class of whole numbers names the whole numbers it holds, low to high, or "none"
+ *  where it holds none. Read from breaks alone, a diverging class read "0 to -6" and equal steps "2 to 1.4". */
+export function classRangesOf(values:readonly number[],classed:ValueClasses):string[]{
+  if(classed.at?.length)return classRanges(values,classed.breaks,classed.at);
+  const whole=values.every(v=>Number.isInteger(v)),b=classed.breaks,n=b.length;
+  const round=(v:number)=>{const a=Math.abs(v);return Number(a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');};
+  const say=whole?(v:number)=>v.toLocaleString('en'):round;
+  const diverging=classed.method==='diverging'&&n>1;
+  const first=diverging?2*classed.centre!-b[n-1]!:lowest(values);
+  return b.map((top,i)=>{
+    const low=i===0?first:b[i-1]!;
+    if(!whole)return low===top?say(top):`${say(low)} to ${say(top)}`;
+    // Below a diverging centre a class runs from its low end up to, not including, its top; the neutral class and the
+    // first holds both ends; every other runs from above its low end to its top.
+    const closedLow=i===0||diverging&&i<=2,openTop=diverging&&i<2;
+    const lo=closedLow?Math.ceil(low):Math.floor(low)+1,hi=openTop?Math.ceil(top)-1:Math.floor(top);
+    return lo>hi?'none':lo===hi?say(lo):`${say(lo)} to ${say(hi)}`;
   });
 }
 

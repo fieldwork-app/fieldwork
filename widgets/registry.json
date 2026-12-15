@@ -301,7 +301,7 @@
     {
      "version": "0.25.0",
      "path": "widgets/releases/apply_ruleset/0.25.0.json",
-     "sha256": "cbbb176073ddbf3cb130db8e5e76e4afd8532955dc0c24f59b9dd922f0807149"
+     "sha256": "6cdae2dbbbb2d963b0f070fab24e95fa69c51beb2581abeef6a61a7f8c846eab"
     }
    ]
   },
@@ -472,7 +472,7 @@
     {
      "version": "0.13.0",
      "path": "widgets/releases/case_series/0.13.0.json",
-     "sha256": "96cd267783d49e15c596c4aeea5f63dfd4e3c60d1c8a7969efbc136d349b1961"
+     "sha256": "0664d931d20e689a19be41f0407dbfc9c59871c44464b0478035e76045ac72fd"
     }
    ]
   },
@@ -781,7 +781,7 @@
     {
      "version": "0.33.0",
      "path": "widgets/releases/chart_output/0.33.0.json",
-     "sha256": "41185dc0417d097e8bb54a91a48061a83b5d731476016b9f6cffe10a20202ca7"
+     "sha256": "b9e23c2490a33eb31d7407a2b8701e9035492552fcafd7ad2b7ac9423cfa13ea"
     }
    ]
   },
@@ -2177,7 +2177,7 @@
     {
      "version": "0.64.0",
      "path": "widgets/releases/map_output/0.64.0.json",
-     "sha256": "c67055be9c7872367700fe1ab2c7624f1c90a05ed90142963b8a8a7e53e5e5f5"
+     "sha256": "6948a190c95b34546386cdc977562d53772a08a14b5c2b805a1aef5639734c5e"
     }
    ]
   },
@@ -2701,7 +2701,7 @@
     {
      "version": "0.23.0",
      "path": "widgets/releases/point_input/0.23.0.json",
-     "sha256": "ef49b1d4a2a4ae17d2ab5811502acae7490812ea76fd2a9b9c139b5fb114c2ec"
+     "sha256": "68facacecf5cda683f6111d4d56a09b3ccff2bd439ecf2d880306d04e5c31158"
     }
    ],
    "previousNodeTypes": [
@@ -3155,7 +3155,7 @@
   {
    "id": "urn:fieldwork:widget:relate_table",
    "nodeType": "relate_table",
-   "currentVersion": "0.20.3",
+   "currentVersion": "0.20.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -3325,12 +3325,7 @@
     {
      "version": "0.20.2",
      "path": "widgets/releases/relate_table/0.20.2.json",
-     "sha256": "3d888a8d052c748352900f425282f04e8f05f8693ebf74c96b89a3ab7a96ddc5"
-    },
-    {
-     "version": "0.20.3",
-     "path": "widgets/releases/relate_table/0.20.3.json",
-     "sha256": "d3c622d20db3501e2e1a1da4c4b1c5e2e9be47f95795fa3f099f97f46f138694"
+     "sha256": "55cd4f9a6228fdb8e73d5351f33ffed764dbbfd7bf2b24d1d280b15125a37600"
     }
    ]
   },
@@ -3944,7 +3939,7 @@
   {
    "id": "urn:fieldwork:widget:summarize_points_to_polygon",
    "nodeType": "summarize_points_to_polygon",
-   "currentVersion": "0.8.0",
+   "currentVersion": "0.8.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3985,6 +3980,11 @@
      "version": "0.8.0",
      "path": "widgets/releases/summarize_points_to_polygon/0.8.0.json",
      "sha256": "e9a2e5bf135cceed6de12e8a9bf456553a5e757652a554931e892dd73720c16e"
+    },
+    {
+     "version": "0.8.1",
+     "path": "widgets/releases/summarize_points_to_polygon/0.8.1.json",
+     "sha256": "0d71748ffa36ed68fb53d4e088afe4840290bdb6b5c004f56ef703e45c02d9a3"
     }
    ],
    "previousNodeTypes": [
@@ -4935,7 +4935,7 @@
     {
      "version": "0.5.0",
      "path": "widgets/releases/detect_unusual_counts/0.5.0.json",
-     "sha256": "bdd6af36cf0177c901c9bbd49e4f4c84f9bbc04a281c1b64bdfff13a50ddb456"
+     "sha256": "f86185c0e5e8ff9840e22153f1db64f67e03332d6c65f1f5f5f7745dbe4a145d"
     }
    ]
   },
@@ -5353,7 +5353,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/descriptive_statistics/0.1.0.json",
-     "sha256": "7954de74ecf8fb57a4a6f57fff0a7d5fdb38aa280576424793f6f2752e656d88"
+     "sha256": "5bd321c8051023f9c5ccf85a21a1545b3bacdb961100fa454ec1bb3a9d18cf95"
     }
    ]
   }

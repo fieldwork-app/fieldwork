@@ -76,6 +76,10 @@
     {
      "kind": "fixed",
      "description": "A step's new columns come in the order its rules are written, whichever row first has a value, and the column the table measures stays last. Before, the first row decided: at Surigao, whose first gauge has no sea surface, the 2100 level at the gauge named the rise in metres before the sea above the geoid, and Manila's the other way round, from the same rules. As SQL now selects its columns in that order too."
+    },
+    {
+     "kind": "fixed",
+     "description": "As SQL is not shown for a rule computing a new column from itself, and says why: the step leaves the column unknown, and a query added 1 to the column’s name."
     }
    ],
    "breaking": false,
@@ -484,6 +488,22 @@
     {
      "kind": "fixed",
      "description": "At values I give reads 1,000 as one value; it was read as 0 and 1."
+    },
+    {
+     "kind": "fixed",
+     "description": "Colours and classes chosen in Configure… show in Results and Notes on Apply, with no run again, and the default colours come back when chosen again."
+    },
+    {
+     "kind": "fixed",
+     "description": "A diverging key reads low to high and starts as far below the centre as it ends above it; a value as far below the centre as another is above it is as many classes from neutral. A key of whole numbers names the whole numbers each class holds, or none."
+    },
+    {
+     "kind": "fixed",
+     "description": "The step’s evidence says the classes drawn and a count shaded on areas: both were added to a receipt the drawing never handed back. A layer with categories is drawn by category, so no count is flagged on it."
+    },
+    {
+     "kind": "fixed",
+     "description": "Nothing inside a story map inset’s frame is reached by Tab: the frame is a picture."
     }
    ],
    "breaking": false,
@@ -649,6 +669,10 @@
     {
      "kind": "fixed",
      "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
+    },
+    {
+     "kind": "fixed",
+     "description": "What one record is travels with the records when they are read as a table, so a count of them in Total within groups is named for it."
     }
    ],
    "breaking": false,
@@ -755,9 +779,13 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.20.3",
-   "released": "2026-12-15",
+   "version": "0.20.2",
+   "released": "2026-12-14",
    "changes": [
+    {
+     "kind": "changed",
+     "description": "A count brought from the second table stays a count, so a Map shading it on areas says so (Salmonella's cases by Land)."
+    },
     {
      "kind": "fixed",
      "description": "The preview's count of the table the next step reads is its records: a table read wide, held melted, said 6 rows for two counties with three columns each, and now says 2 records (the table widgets audit, table-5)."
@@ -938,12 +966,12 @@
    "migrationFrom": []
   },
   "summarize_points_to_polygon": {
-   "version": "0.8.0",
-   "released": "2026-11-27",
+   "version": "0.8.1",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Preview draws the polygons shaded by what the step gives each, on Map's scale with its key, and the points that fall in none drawn faint. It also reads the points with their values: it had read the picker's names and locations, so a number to add up, such as DEATHS, was missing from every point in the Preview."
+     "kind": "fixed",
+     "description": "Points inside is marked a count, so a Map shading it says A count shaded on areas; a total of a field is not, whatever the layer summed into said."
     }
    ],
    "breaking": false,
@@ -1367,6 +1395,14 @@
     {
      "kind": "fixed",
      "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
+    },
+    {
+     "kind": "fixed",
+     "description": "Every number the step’s sentence states is in its receipt: the quartile type, the columns of numbers and of categories, and the records with no by or within value."
+    },
+    {
+     "kind": "fixed",
+     "description": "The preview’s Next rows and Previous rows turn its pages."
     }
    ],
    "breaking": false,

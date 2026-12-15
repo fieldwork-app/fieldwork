@@ -45,7 +45,9 @@ test('a diverging ramp centred at 0 puts 0 in the neutral class, the same distan
   assert.deepEqual(classed.colours,[...DIVERGING_RAMP]);
   assert.equal(classed.colours[classed.classOf(0)],'#f7f7f7','0 is neutral');
   assert.equal(classed.classOf(0),2);
-  assert.equal(classed.classOf(-3),0,'3 below');assert.equal(classed.classOf(3),3,'3 above: as far as -3, one step from neutral the other way');
+  // THE SAME DISTANCE EITHER SIDE IS THE SAME STEP (PR #59's re-review, 2026-12-15): -3 was two steps from neutral and 3 one.
+  assert.equal(classed.classOf(-3),1,'3 below: one step from neutral');assert.equal(classed.classOf(3),3,'3 above: one step from neutral the other way');
+  assert.equal(classed.classOf(-1),2);assert.equal(classed.classOf(1),2,'1 either side is neutral');
   assert.equal(classed.classOf(5),4);
   assert.deepEqual(classed.breaks,[-3,-1,1,3,5]);
   assert.match(keyLine(polygonSvg(p,String)),/5 classes diverging at 0, equal steps either side/);

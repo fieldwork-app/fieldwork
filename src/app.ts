@@ -39,7 +39,7 @@ import {catchmentPlot,polygonSvg,polygonPanelsSvg,panelColumns,catchmentFrame,po
 import {rasterMapPlan} from './raster-map-plan.js';
 import {rasterPanelsSvg,rasterOneMapSvg,overlapWords,densityImage,rampFor,scaleWords,drawnWords} from './raster-image.js';
 import {mapPresentation,standaloneMapSvg} from './map-communication.js';
-import {metresPerPixel} from './presentation.js';
+import {withMapShading,metresPerPixel} from './presentation.js';
 import {rateTableKeys} from './rate.js';
 import {SERIES_TABLE_KEYS} from './case-series.js';
 import {installCredentials} from './credentials-ui.js';
@@ -3887,6 +3887,8 @@ const roundTo=(v:number|undefined)=>v===undefined?'':Number(Math.abs(v)>=100?v.t
 async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:WorkflowNode<'map_output'>|undefined,
   o:{selected?:string|null;hidden?:Set<string>;offPage?:{workflow:Workflow}}={}):Promise<boolean>{
   result=withoutLeftOutAreas(result,mapNode?.params.leftOutAreas);
+  // ITS COLOURS AND CLASSES AS THE MAP SAYS NOW, in Results and in the write-up alike (PR #59's re-review, 2026-12-15).
+  if(result.polygons&&mapNode)result={...result,polygons:withMapShading(result.polygons,mapNode.params)};
   const rows=result.rows||[],arranged=mapNode?.params.arrangement;
   // THE MAP'S OWN WORKFLOW: in Notes a figure may come from a workflow other than the one open (2026-11-18: MERS's
   // inset unnamed while another workflow was open).
@@ -4154,6 +4156,8 @@ function renderMap(){
   // The country outline's drawing is presentation too, read from the live node (0.216).
   if(result&&mapNode)(result as {outlineStyle?:unknown}).outlineStyle=mapNode.params.outlineStyle;
   if(result&&mapNode)(result as {areaBorders?:unknown}).areaBorders=mapNode.params.areaBorders;
+  // A POLYGON LAYER'S COLOURS AND CLASSES are presentation too, read from the live node (PR #59's re-review, 2026-12-15).
+  if(result?.polygons&&mapNode)result.polygons=withMapShading(result.polygons,mapNode.params);
   // AND THE LAYERS IN THE ORDER SET NOW (2026-11-12, the practitioner: the pumps would not come to the top). Moving a layer
   // in Manage layers is presentation too, so it is drawn from the live node, not from the order the last run recorded.
   if(result&&mapNode&&(result as {mapLayers?:unknown}).mapLayers){

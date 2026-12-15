@@ -1,6 +1,6 @@
 # Point data
 
-_Created 2026-10-19 · Updated 2026-12-14_
+_Created 2026-10-19 · Updated 2026-12-15_
 
 **An input widget.** It brings located records into a workflow — one row per thing, each with a
 position and whatever attributes came with it.
@@ -158,6 +158,7 @@ events is something your labels and your weights have to say.
 
 **Fixed:** saving what one record is renames the count named for it in the steps after it, so a Rate or a Chart reading
 the count still finds it.
+Read as a table, the records keep what one record is, so **Total within groups** names its count for it.
 
 ### 2026-12-14 · What one record is (0.23.0)
 

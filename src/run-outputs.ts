@@ -23,7 +23,7 @@ import {tableOutput} from './table-output.js';
 import type {PointCollection} from './types.js';
 import type {StepContext} from './core.js';
 import {drawnMode,inMetres,polygonsAsTable,shownMode} from './core.js';
-import {resolveLayerSymbol,CARRIED_POINT_COLOUR,isPolygonClassing,polygonShading,classMethodWords} from './presentation.js';
+import {resolveLayerSymbol,CARRIED_POINT_COLOUR,isPolygonClassing,polygonShading,classMethodWords,withMapShading} from './presentation.js';
 import {layerSummary} from './point-layers.js';
 
 export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<unknown>{
@@ -134,28 +134,40 @@ export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknow
   const flagged=countOnAreas(v?.polygons,ctx,value);
   // HOW ITS VALUES ARE CLASSED (0.231 item 2) goes on the layer with the colours, read by every renderer and the key.
   if(!(ramp||classing)||!v?.polygons)return flagged;
-  const polygons={...v.polygons,...(ramp?{ramp}:{}),...(classing?{classing}:{})};
+  const polygons=withMapShading(v.polygons,ctx.node.params);
   // SAID IN THE RECEIPT: the classes chosen, in the key line's words.
   const classed=classing?polygonShading(polygons.features,polygons).classed:null;
-  const r=(value as {receipt?:{facts:string}}).receipt;
-  if(classed&&r)r.facts+=`<urn:fieldwork:run:${ctx.runId}:map:${ctx.node.id}> fw:drawnAs ${JSON.stringify(`polygons: ${classMethodWords(classed)}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`;
+  if(classed)addToMapReceipt(ctx,`<${mapView(ctx)}> fw:drawnAs ${JSON.stringify(`polygons: ${classMethodWords(classed)}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`);
   return {...(flagged as object),polygons};
+}
+/** THE MAP'S OWN RECEIPT, as the drawing pushed it, and the view it describes (PR #59's re-review, 2026-12-15): the facts
+ *  were added to a receipt read off the value handed back, which has none, so neither the classes nor the finding
+ *  reached the evidence. */
+const mapView=(ctx:StepContext<'map_output'>)=>`urn:fieldwork:run:${ctx.runId}:output:${ctx.node.id}:view`;
+function addToMapReceipt(ctx:StepContext<'map_output'>,facts:string):void{
+  const r=[...ctx.receipts].reverse().find(x=>x.nodeId===ctx.node.id);if(!r)return;
+  r.facts+=facts;r.input=(r.input??'')+facts;
+}
+/** HOW MANY AREAS A COUNT IS SHADED ON: none where the layer is not a count, or where any area has a category, since a
+ *  layer with categories is drawn by category alone (PR #59's re-review, 2026-12-15). */
+export function countShadedOn(polygons:import('./catchments.js').Polygons|undefined):number{
+  if(!polygons?.valueCounted||polygonShading(polygons.features,polygons).grouped)return 0;
+  return polygons.features.filter(f=>typeof f.value==='number'&&!f.category).length;
 }
 /** A COUNT SHADED ON AREAS, SAID (0.231 item 3, experiment 256's step 4): a data issue on the Map, the map drawn as asked.
  *  An area larger, or holding more people, has more by its size alone; the step that knows the column is a count said so. */
 function countOnAreas(polygons:import('./catchments.js').Polygons|undefined,ctx:StepContext<'map_output'>,value:unknown):unknown{
   const nodeId=ctx.node.id;
-  if(!polygons?.valueCounted)return value;
-  const shaded=polygons.features.filter(f=>typeof f.value==='number'&&!f.category).length;
-  if(!shaded)return value;
+  const shaded=countShadedOn(polygons);
+  if(!shaded||!polygons)return value;
   const column=polygons.valueName||'The value';
   const issue:import('./authored-application.js').DataIssue={field:column,why:'design',kind:'CountOnAreas',count:shaded,of:polygons.features.length,
     says:`“${column}” is a count, shaded on ${shaded} areas. An area that is larger, or holds more people, has more by its size alone, `
       +'so the shades show where areas are big or full as much as where the count is common. A rate per person or per area says how common.'};
   // IN THE RECEIPT, as every data issue is: about the layer shaded, found by the Map.
-  const r=(value as {receipt?:{facts:string}}).receipt,source=ctx.workflow.edges.find(e=>e.to===nodeId&&e.port==='polygons')?.from;
-  if(r&&source)r.facts+=issueFacts(`<urn:fieldwork:run:${ctx.runId}:map:${nodeId}>`,`<urn:fieldwork:run:${ctx.runId}:output:${source}>`,
-    `urn:fieldwork:run:${ctx.runId}:map:${nodeId}`,[{kind:'CountOnAreas',column:issue.field,count:issue.count,of:issue.of,says:issue.says}]);
+  const source=ctx.workflow.edges.find(e=>e.to===nodeId&&isPolygonPort(e.port))?.from;
+  if(source)addToMapReceipt(ctx,issueFacts(`<${mapView(ctx)}>`,`<urn:fieldwork:run:${ctx.runId}:output:${source}>`,
+    mapView(ctx),[{kind:'CountOnAreas',column:issue.field,count:issue.count,of:issue.of,says:issue.says}]));
   return {...(value as object),dataIssues:[issue],issuedBy:nodeId};
 }
 async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{

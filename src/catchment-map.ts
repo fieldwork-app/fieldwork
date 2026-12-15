@@ -44,7 +44,7 @@ import type {Polygons} from './catchments.js';
 import type {PointCollection,Escape,Position} from './types.js';
 
 import {basemapOptions,BASEMAP_LABELS,basemapKey,keyedProvider,PROVIDER_NAMES,type BasemapChoice} from './basemaps.js';
-import {groupedKey,RING_RED,RING_BLUE,bandColour,BAND_OPACITY,layerSymbol,markPath,markRadius,polygonShading,shadedValues,classRanges,classMethodWords,categoricalSteps,FIGURE_ROLE,CARRIED_POINT_COLOUR} from './presentation.js';
+import {groupedKey,RING_RED,RING_BLUE,bandColour,BAND_OPACITY,layerSymbol,markPath,markRadius,polygonShading,shadedValues,classRangesOf,classMethodWords,categoricalSteps,FIGURE_ROLE,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {LayerShape,FillClass,FillEncoding} from './presentation.js';
 import {fillClass,SPATIAL_RELATION_FILL,MARK_HALO} from './presentation.js';
 import {rasterImage} from './raster-image.js';
@@ -867,7 +867,7 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
       box.innerHTML=(p.valueName?.trim()?`<p class="map-class-name">${esc(p.valueName.trim())}</p>`:'')
         +`<div class="map-class-ramp">`+classed.colours.map(c=>`<i style="background:${c}"></i>`).join('')
         +(values.every(v=>Number.isInteger(v))||classed.at
-          ?`</div><div class="map-class-edges ranges">`+classRanges(values,classed.breaks,classed.at).map(r=>`<span>${esc(r)}</span>`).join('')
+          ?`</div><div class="map-class-edges ranges">`+classRangesOf(values,classed).map(r=>`<span>${esc(r)}</span>`).join('')
           :`</div><div class="map-class-edges">`+edges.map(v=>`<span>${said(v)}</span>`).join(''))
         +`</div><p>${esc(classMethodWords(classed,true))}</p>`;
       L.DomEvent.disableClickPropagation(box);

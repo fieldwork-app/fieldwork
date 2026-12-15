@@ -14,7 +14,7 @@ shown in a local build is not a claim that it has been published.
   otherwise *No source*. It named the step before it, such as *Source: Tabular data.* (Chart 0.33.0, Map 0.64.0).
 - **Relate's preview counts records.** A table read wide was previewed by its rows as stored, *6 rows* for two
   counties; it now says *2 records*. A published table held melted states its records in the evidence too (Relate a
-  column 0.20.3).
+  column 0.20.2).
 - **Descriptive statistics.** A new step describes each column of a table: numbers by n, not recorded, mean, standard
   deviation, median, quartiles and range; categories by each value's n and percent. Choose **By** to compare groups,
   and **Within** to repeat that for each stratum of a third column. A column's scale, given in Describe columns…,
@@ -30,8 +30,9 @@ shown in a local build is not a claim that it has been published.
   threshold, the method's statistic and limit by name, such as *CUSUM statistic*, and *signals*. Saved charts read the
   new names on open; the syndromic surveillance and charts examples are re-pinned (Detect unusual counts 0.5.0).
 - **A count shaded on areas is said.** A map shading areas by a count, such as Salmonella's cases by Land, raises
-  *A count shaded on areas* on the step, and is still drawn: a larger or fuller area has more by its size alone (Map
-  0.64.0).
+  *A count shaded on areas* on the step, and is still drawn: a larger or fuller area has more by its size alone. A count
+  brought beside a table, or joined to the areas, stays a count (Map 0.64.0, Relate a column 0.20.2, Join a table to the
+  study area 0.9.3).
 - **A ruleset's new columns keep their order.** They come as the rules are written, the measured column last, whichever
   row first has a value: Surigao's 2100 level at the gauge gave two of them the other way round from Manila's. As SQL
   selects them in that order (Apply ruleset 0.25.0).
@@ -45,6 +46,15 @@ shown in a local build is not a claim that it has been published.
   Select rows. Detection's renamed measures reach a chart after Select rows. **At values I give** reads *1,000* as one
   value, and a story map's inset removed as it opens raises no error (Descriptive statistics 0.1.0, Cases by period
   0.13.0, Group table 0.13.0, Tabular data 0.31.0, Point data 0.23.0, Detect unusual counts 0.5.0, Map 0.64.0).
+- **A map's classes and colours, as chosen.** Applied in Configure…, they show in Results and Notes at once, and the
+  default colours come back. A diverging key reads low to high, as far below its centre as above, and a value as far
+  either side is as many classes from neutral; a key of whole numbers names what each class holds, or *none*. The
+  evidence says the classes drawn and a count shaded on areas; *Points inside* is flagged as a count, and a layer drawn
+  by category is not. Nothing inside a story map inset is reached by Tab (Map 0.64.0, Summarize points to polygons
+  0.8.1).
+- **More from the review.** Descriptive statistics' receipt holds every number its sentence states, and its preview
+  turns pages. Point data's records read as a table keep what one record is. As SQL is not shown for a rule computing
+  a column from itself (Descriptive statistics 0.1.0, Point data 0.23.0, Apply ruleset 0.25.0).
 
 ## 0.230.0
 

@@ -34,7 +34,10 @@ export function mountStoryInset(host:HTMLElement,map:L.Map,inset:StoryInset,moun
     const d=Math.round(Math.min(w*(settings.size==='half'?0.5:1/3),FOCUS_LIMIT*Math.min(w,h)));
     block.style.width=`${d}px`;frame.style.width=frame.style.height=`${d}px`;};
   size();
-  const disposePart=mountPart(frame,m=>{part=m;});
+  // A PICTURE HOLDS NOTHING TO OPERATE (PR #59's re-review, 2026-12-15): the frame is role img, and the map mounted in it,
+  // its markers among them, was reached by Tab (WCAG 4.1.2). Mounted inert: still drawn, never focused nor read twice.
+  const inner=document.createElement('div');inner.className='story-inset-part';inner.inert=true;frame.append(inner);
+  const disposePart=mountPart(inner,m=>{part=m;});
   const still=(m:L.Map)=>{for(const h of [m.dragging,m.touchZoom,m.doubleClickZoom,m.scrollWheelZoom,m.boxZoom,m.keyboard])h?.disable();
     m.zoomControl?.remove();m.attributionControl?.remove();};
   /** THE CORNER, where none was chosen: the one covering neither the ring nor the map's own controls, nearest the ring,

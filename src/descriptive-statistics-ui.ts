@@ -5,7 +5,8 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector} from './inspector-kit.js';
 import type {TableStepKit} from './table-steps-ui.js';
 import {openConfigDialog} from './config-dialog.js';
-import {dataTableMarkup} from './data-table-ui.js';
+import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
+import type {DataTable} from './data-table.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import {declaredUpstream,scalesOf} from './column-metadata.js';
 import {describeTable,recordsOf} from './descriptive-statistics.js';
@@ -25,6 +26,8 @@ function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_stat
   const w=kit.workflow(),scales=scalesOf(declaredUpstream(w.nodes,w.edges,node.id));
   // COLUMNS UNSET IS EVERY COLUMN; AN EMPTY LIST IS NONE TICKED, and blocks Apply (PR #59's review, 2026-12-15).
   type Draft={columns?:string[];by:string;within:string;percentOf:'group'|'value'};
+  // THE TABLE PREVIEWED, so its page buttons turn its pages (PR #59's re-review, 2026-12-15: they did nothing).
+  let shown:DataTable|undefined;
   const choose=(id:string,label:string,value:string,hint:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
     +`<select id="${id}"><option value="">None</option>`+columns.map(c=>`<option value="${esc(c)}" ${c===value?'selected':''}>${esc(c)}</option>`).join('')
     +`</select><small>${hint}</small></div>`;
@@ -41,14 +44,17 @@ function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_stat
         +(draft.by?`<fieldset class="field"><legend class="field-label">A category’s percent is of</legend>`
           +`<label class="check-row"><input type="radio" name="describe-percent" value="group" ${draft.percentOf==='group'?'checked':''}> Each group’s recorded values</label>`
           +`<label class="check-row"><input type="radio" name="describe-percent" value="value" ${draft.percentOf==='value'?'checked':''}> Each value’s recorded values across the groups</label></fieldset>`:'');
+      shown=undefined;
       if(!table)return {settings,preview:'<p>Run the workflow once to see the table this makes.</p>'};
       try{
         const made=describeTable(table,{...(draft.columns?{columns:draft.columns}:{}),...(draft.by?{by:draft.by}:{}),
           ...(draft.within?{within:draft.within}:{}),percentOf:draft.percentOf},scales);
-        return {settings,preview:`<p class="select-preview-count">${esc(made.sentence)}</p>`+dataTableMarkup(made.table,esc,{pageSize:PREVIEW_ROWS})};
+        shown=made.table;
+        return {settings,preview:`<p class="select-preview-count">${esc(made.sentence)}</p><div class="describe-preview">`+dataTableMarkup(made.table,esc,{pageSize:PREVIEW_ROWS})+'</div>'};
       }catch(error){return {settings,message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
     },
     wire:(root,draft,redraw)=>{
+      if(shown)wireTablePages(root.querySelector<HTMLElement>('.describe-preview'),shown,esc,{pageSize:PREVIEW_ROWS});
       root.querySelectorAll<HTMLInputElement>('[data-describe-column]').forEach(box=>box.addEventListener('change',()=>{
         const all=[...root.querySelectorAll<HTMLInputElement>('[data-describe-column]')];
         // EVERY COLUMN TICKED IS KEPT AS NONE NAMED, so a column the table gains later is described too.

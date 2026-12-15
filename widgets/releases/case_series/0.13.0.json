@@ -54,7 +54,8 @@
       "tests/a-count-is-named-for-what-it-counts.test.mjs",
       "src/downstream-names.ts",
       "tests/a-renamed-column-is-renamed-where-it-is-read.test.mjs",
-      "tests/a-count-renamed-where-it-is-read.browser.mjs"
+      "tests/a-count-renamed-where-it-is-read.browser.mjs",
+      "src/run-epidemiology.ts"
     ],
     "definition": "src/core.ts#TYPES"
   },

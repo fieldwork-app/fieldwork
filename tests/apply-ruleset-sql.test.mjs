@@ -215,3 +215,27 @@ test('a rule that reads what another concludes, a word or a computed number, and
     computed('fwa:a','a',{field:'fwa:b'},'plus',1),computed('fwa:b','b',{field:'fwa:a'},'plus',1)]},{},gauges,'Gauges');
   assert.match(circle.notShown??'',/conclude from each other in a circle/);
 });
+
+/** PR #59'S RE-REVIEW (2026-12-15): three places chained rules and their query parted. A query that is shown must give
+ *  the step's rows; one that cannot says why it is not shown. */
+const authoredOf=rules=>({title:'Chained',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules});
+async function sameOrSaid(rules,why){
+  const shown=applyRulesetSql(authoredOf(rules),{},gauges,'Gauges');
+  if(shown.sql)return same(gauges,{ruleset:written('table'),authored:authoredOf(rules)},{name:'Gauges'});
+  assert.match(shown.notShown,why);
+}
+test('a rule computing a column from itself is the step’s or not shown',async()=>{
+  await sameOrSaid([computed('fwa:a','a',{field:'fwa:a'},'plus',1)],/from what it concludes|circle/);
+});
+// NOT A FALSE CIRCLE (checked 2026-12-15): the step fires a rule's conclusions together, once all it computes from is
+// known, so the rule concluding a, and d from c, waits on c, and c's rule on a. The step leaves d unknown; the query is
+// not shown, saying why, rather than computing a column the step does not.
+test('a rule with two conclusions waits on what either computes from, as the step fires it',async()=>{
+  const two=rule([],[{predicate:'fwa:a',column:'a',compute:{left:{field:'fwa:egm2008M'},operator:'plus',right:1},unit:'metres'},
+    {predicate:'fwa:d',column:'d',compute:{left:{field:'fwa:c'},operator:'plus',right:1},unit:'metres'}]);
+  await sameOrSaid([two,computed('fwa:c','c',{field:'fwa:a'},'plus',1)],/circle/);
+});
+test('a rule writing over a column the table has, read by another rule, is the step’s or not shown',async()=>{
+  await sameOrSaid([computed('fwa:egm2008M','egm2008_m',{field:'fwa:egm2008M'},'plus',100),
+    computed('fwa:e','e',{field:'fwa:egm2008M'},'plus',1)],/writes over|table has/);
+});

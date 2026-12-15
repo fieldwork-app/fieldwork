@@ -63,3 +63,15 @@ test('a mean of counts is not a count, so shaded it raises nothing',async()=>{
   assert.ok(run.outputs.find(o=>o.nodeId==='map'));
   assert.equal(run.alerts.find(a=>a.nodeId==='map')?.dataIssues?.some(i=>i.kind==='CountOnAreas')??false,false);
 });
+
+// PR #59'S RE-REVIEW (2026-12-15): the Map's receipt never held the finding nor the classes chosen. Its receipt is
+// pushed by the drawing and the value handed back has none, so both were added to nothing.
+test('the Map’s receipt says the count shaded on areas and the classes it was drawn in',async()=>{
+  const w=workflow('sum');w.nodes.find(n=>n.id==='map').params.polygonClasses={by:'equal'};
+  const run=await executeWorkflow(w,reason);
+  const facts=run.receipts.filter(r=>r.nodeId==='map').map(r=>r.facts).join('\n');
+  assert.match(facts,/CountOnAreas/,'the finding is in the receipt');
+  assert.match(facts,/fw:drawnAs "polygons: /,'the classes are in the receipt');
+  const view=`urn:fieldwork:run:${run.runId}:output:map:view`;
+  assert.ok(facts.includes(`<${view}> fw:drawnAs`),'said of the Map’s own view, the activity its receipt describes');
+});

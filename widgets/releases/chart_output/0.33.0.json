@@ -85,7 +85,8 @@
       "src/types.ts",
       "src/workflow-template.ts",
       "tests/a-figure-names-its-source-or-says-none.test.mjs",
-      "tests/a-count-is-named-for-what-it-counts.test.mjs"
+      "tests/a-count-is-named-for-what-it-counts.test.mjs",
+      "src/run-outputs.ts"
     ],
     "definition": "src/core.ts#TYPES"
   },

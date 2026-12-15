@@ -395,7 +395,7 @@ export function distancesAsLines(value:{rows?:NearestRow[];routes?:import('./typ
  *  since a table has none (48). No value column: a point has no one number that is the record's. Hagelloch's cases
  *  are a point layer, and relating them to themselves on `infector` needs them as a table. A column whose values are
  *  all numbers is declared numeric, as a distances table's are. */
-export function pointsAsTable(value:{features?:{id?:unknown;properties?:Record<string,unknown>|null}[]}|undefined):DataTable{
+export function pointsAsTable(value:{features?:{id?:unknown;properties?:Record<string,unknown>|null}[];record?:{one:string;many:string}}|undefined):DataTable{
   const features=value?.features??[];
   const own:string[]=[];
   for(const f of features)for(const k of Object.keys(f.properties??{}))if(!own.includes(k)&&k!=='id')own.push(k);
@@ -404,7 +404,9 @@ export function pointsAsTable(value:{features?:{id?:unknown;properties?:Record<s
   const numeric=own.filter(k=>features.some(f=>typeof f.properties?.[k]==='number')
     &&features.every(f=>{const v=f.properties?.[k];return v===undefined||v===null||typeof v==='number';}));
   return {kind:'data-table',keys:['id',...own],valueField:'',rows:rows as DataTable['rows'],rowCount:rows.length,missingValueCount:0,
-    ...(numeric.length?{numericKeys:Object.fromEntries(numeric.map(n=>[n,'']))}:{})};
+    ...(numeric.length?{numericKeys:Object.fromEntries(numeric.map(n=>[n,'']))}:{}),
+    // WHAT ONE RECORD IS travels with the records (PR #59's re-review, 2026-12-15): a count of them in Group table was "rows".
+    ...(value?.record?{record:{...value.record}}:{})};
 }
 /** A STUDY AREA'S NAMED UNITS, ONE AREA EACH, with all of its parts (2026-11-13). The units list one entry per part, so
  *  Rwanda's Ngoma, a district and a 1 m\u00b2 sliver beside it, was totalled as two areas, the sliver with no cell and no

@@ -1,5 +1,5 @@
 import {areaBorderWidth,type AreaBorders} from './outline-style.js';
-import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRanges,classMethodWords,type ShadingStyle,type classifyValues,classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
+import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRangesOf,classMethodWords,type ShadingStyle,type classifyValues,classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {Polygons} from './catchments.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {lineKeyLabel,lineLayersOf,lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
@@ -149,7 +149,7 @@ export function rampLayout(features:Polygons['features'],style?:ShadingStyle):{w
   const values=shadedValues(features);
   // CLASSES AT VALUES GIVEN are named by those values, whole numbers or not.
   if(!values.length||!(classed.at||values.every(v=>Number.isInteger(v))))return null;
-  const ranges=classRanges(values,classed.breaks,classed.at),fit=(texts:string[])=>Math.max(90,Math.ceil(Math.max(...texts.map(t=>t.length))*8+16));
+  const ranges=classRangesOf(values,classed),fit=(texts:string[])=>Math.max(90,Math.ceil(Math.max(...texts.map(t=>t.length))*8+16));
   const one=fit(ranges);
   if(one*ranges.length<=RAMP_SPAN)return {width:one,lines:ranges.map(r=>[r])};
   const two=ranges.map(r=>{const at=r.indexOf(' to ');return at<0?[r]:[r.slice(0,at),r.slice(at+1)];});
@@ -345,7 +345,7 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   // WHOLE NUMBERS ARE LABELLED BY CLASS, under each shade: a count's class above 1 and up to 5 holds 2 to 5, and an
   // edge "1" between two shades said neither (Salmonella's Länder, 2026-11-15).
   const edges=classed.at||values.every(v=>Number.isInteger(v))
-    ?(layout?.lines??classRanges(values,classed.breaks,classed.at).map(r=>[r])).map((said,i)=>said.map((line,j)=>
+    ?(layout?.lines??classRangesOf(values,classed).map(r=>[r])).map((said,i)=>said.map((line,j)=>
       `<text data-plot-key="range" x="${left+i*width+width/2}" y="${top+23+j*KEY_LINE}" font-size="14" text-anchor="middle" `
       +`fill="${FIGURE_ROLE.quietInk}">${esc(line)}</text>`).join('')).join('')
     // A DIVERGING KEY STARTS AS FAR BELOW THE CENTRE AS IT ENDS ABOVE IT.

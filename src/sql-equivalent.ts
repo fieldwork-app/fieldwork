@@ -444,10 +444,16 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     const made=new Map(order.map(c=>[c,expression(c)]));
     // EACH COLUMN IN THE FIRST LAYER WHERE WHAT ITS RULES READ IS THERE: a column read from another rule's comes a layer
     // after it, the layer selecting from the one inside it.
+    // A RULE READS ALL ITS OPERANDS TOGETHER, as the step fires it: it waits until every value it computes from is known
+    // (evaluateAuthored), so a rule concluding a, and d from c, waits on c (checked on PR #59's re-review, 2026-12-15).
     const fieldsRead=(rule:RulesSql['rules'][number])=>[...rule.any.flatMap(g=>g.all.map(c=>c.field.replace(/Known$/,''))),
       ...rule.then.flatMap(t=>t.compute?[t.compute.left,t.compute.right]:[]).flatMap(o=>typeof o==='object'&&o!==null&&'field' in o?[(o as {field:string}).field]:[])];
-    const needs=new Map(order.map(c=>[c,new Set((byColumn.get(c)??[]).flatMap(x=>fieldsRead(r.rules[x.rule]!))
-      .map(p=>concludedColumn.get(p)?.column).filter((d):d is string=>!!d&&d!==c))]));
+    const reads=new Map(order.map(c=>[c,new Set((byColumn.get(c)??[]).flatMap(x=>fieldsRead(r.rules[x.rule]!))
+      .map(p=>concludedColumn.get(p)?.column).filter((d):d is string=>!!d))]));
+    // A COLUMN COMPUTED FROM ITSELF has no first value to compute from; the step leaves it unknown and a query would add to
+    // the column's name. Not shown (PR #59's re-review, 2026-12-15), unless the table has the column to start from.
+    for(const [c,from] of reads)if(from.has(c)&&!file.columns.includes(c))throw new Error(`a rule computes ${c} from what it concludes`);
+    const needs=new Map([...reads].map(([c,from])=>[c,new Set([...from].filter(d=>d!==c))]));
     const layer=new Map<string,number>(),visiting=new Set<string>();
     const layerOf=(c:string):number=>{const known=layer.get(c);if(known!==undefined)return known;
       if(visiting.has(c))throw new Error('rules conclude from each other in a circle');

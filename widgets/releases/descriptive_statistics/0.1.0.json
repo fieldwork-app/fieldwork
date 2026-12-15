@@ -51,7 +51,9 @@
       "src/step-runners.ts",
       "src/table-steps-ui.ts",
       "src/types.ts",
-      "tests/descriptive-statistics.browser.mjs"
+      "tests/descriptive-statistics.browser.mjs",
+      "tests/descriptive-statistics-sentence-numbers.test.mjs",
+      "tests/descriptive-statistics-preview-pages.browser.mjs"
     ],
     "definition": "src/descriptive-statistics.ts"
   },
@@ -71,10 +73,18 @@
     {
       "kind": "fixed",
       "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
+    },
+    {
+      "kind": "fixed",
+      "description": "Every number the step’s sentence states is in its receipt: the quartile type, the columns of numbers and of categories, and the records with no by or within value."
+    },
+    {
+      "kind": "fixed",
+      "description": "The preview’s Next rows and Previous rows turn its pages."
     }
   ],
   "evidence": {
     "status": "not-individually-certified",
-    "note": "PR #59’s review (2026-12-15): tests/descriptive-statistics.test.mjs (three tests, each failing before the repair) and tests/descriptive-statistics.browser.mjs (unticking every column), Chromium.\n\ntests/descriptive-statistics.test.mjs: a made-up line list of six people, the numbers worked by hand and the quartiles against R's type 7 printed in the test; a code column declared nominal described as categories; not recorded counted apart; by, within, and percent of a group and of a value. tests/descriptive-statistics.browser.mjs (Chromium): Configure… previews and applies on a made-up line list. A lab check against R's summary, sd, quantile and table is owed."
+    "note": "PR #59’s re-review (2026-12-15): tests/descriptive-statistics-sentence-numbers.test.mjs and tests/descriptive-statistics-preview-pages.browser.mjs (Chromium), each failing before its repair.\n\nPR #59’s review (2026-12-15): tests/descriptive-statistics.test.mjs (three tests, each failing before the repair) and tests/descriptive-statistics.browser.mjs (unticking every column), Chromium.\n\ntests/descriptive-statistics.test.mjs: a made-up line list of six people, the numbers worked by hand and the quartiles against R's type 7 printed in the test; a code column declared nominal described as categories; not recorded counted apart; by, within, and percent of a group and of a value. tests/descriptive-statistics.browser.mjs (Chromium): Configure… previews and applies on a made-up line list. A lab check against R's summary, sd, quantile and table is owed."
   }
 }
