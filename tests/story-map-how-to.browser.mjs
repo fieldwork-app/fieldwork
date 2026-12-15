@@ -21,6 +21,8 @@ test('Notes of a project writing a story map open the steps for making one',asyn
   await page.locator('[data-open-example="urn:fieldwork:example:sea-level-rise-philippines"]').click();
   await expect(page.locator('[data-example-status="urn:fieldwork:example:sea-level-rise-philippines"]')).toContainText('digest matched',{timeout:30000});
   await page.locator('[data-view="notes"]').click();
+  // IN THE STORY MAP'S TAB since experiment 258 (2026-12-15).
+  await page.locator('#notes-tab-story-map').click();
   const howTo=page.getByRole('button',{name:'How to make a story map'});
   await expect(howTo).toBeVisible({timeout:20000});
   await howTo.click();

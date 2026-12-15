@@ -122,7 +122,7 @@ import {TARGETS,hasOutline,projectOutline,outlineMarkup,slotsForNote} from './ou
 import {chartFormName} from './chart-proposals.js';
 import {networkFormName} from './network-forms.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
-import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
+import {auditTarget,auditableTargets,openAuditDialog,auditMarkup} from './notes-audit.js';
 import {publicationParts,citedList,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxMeets,composeInset,insetWidth,focusDiameter,insetBoxOf,focusBox,drawnBounds} from './map-inset.js';
@@ -5875,6 +5875,32 @@ function writeUpNow():WriteUpEntry[]{
   // its workflow to the end of the write-up.
   return keys.flatMap(key=>entries.filter(e=>e.workflowKey===key));
 }
+/** THE TAB SHOWN IN NOTES (experiment 258), kept while the project is open: a note saved redraws Notes on the same tab. */
+let notesTab={project:undefined as string|undefined,tab:'notes'};
+function drawNotesTabs(panels:readonly {id:string;label:string;html:string}[],projectId:string|undefined){
+  const host=document.querySelector<HTMLElement>('#notes-view [data-notes-tabs]'),first=document.querySelector<HTMLElement>('#notes-view [data-notes-panel="notes"]');
+  if(!host||!first)return;
+  if(notesTab.project!==projectId)notesTab={project:projectId,tab:'notes'};
+  const all=[{id:'notes',label:'Notes'},...panels];
+  if(!all.some(p=>p.id===notesTab.tab))notesTab.tab='notes';
+  host.innerHTML=`<div role="tablist" aria-label="Notes" class="notes-tablist">`+all.map(p=>`<button type="button" role="tab" class="button small"`
+    +` id="notes-tab-${esc(p.id)}" aria-controls="notes-panel-${esc(p.id)}" data-notes-tab="${esc(p.id)}"`
+    +` aria-selected="${p.id===notesTab.tab}" tabindex="${p.id===notesTab.tab?0:-1}">${esc(p.label)}</button>`).join('')+`</div>`;
+  first.insertAdjacentHTML('afterend',panels.map(p=>`<section class="notes-tab-panel" role="tabpanel" id="notes-panel-${esc(p.id)}"`
+    +` aria-labelledby="notes-tab-${esc(p.id)}" data-notes-panel="${esc(p.id)}">${p.html}</section>`).join(''));
+  const show=(id:string,focus=false)=>{notesTab.tab=id;
+    for(const b of host.querySelectorAll<HTMLButtonElement>('[data-notes-tab]')){const on=b.dataset.notesTab===id;
+      b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;if(on&&focus)b.focus();}
+    for(const panel of document.querySelectorAll<HTMLElement>('#notes-view [data-notes-panel]'))panel.hidden=panel.dataset.notesPanel!==id;};
+  for(const b of host.querySelectorAll<HTMLButtonElement>('[data-notes-tab]')){
+    b.onclick=()=>show(b.dataset.notesTab!);
+    // THE ARROW KEYS MOVE BETWEEN TABS, as a tab list's do.
+    b.onkeydown=e=>{const ids=all.map(p=>p.id),i=ids.indexOf(b.dataset.notesTab!);
+      const to=e.key==='ArrowRight'?ids[(i+1)%ids.length]:e.key==='ArrowLeft'?ids[(i-1+ids.length)%ids.length]
+        :e.key==='Home'?ids[0]:e.key==='End'?ids[ids.length-1]:undefined;
+      if(to){e.preventDefault();show(to,true);}};}
+  show(notesTab.tab);
+}
 function renderNotesView(){
   const project=projectNow();
   const entries=writeUpNow();
@@ -6126,16 +6152,15 @@ function renderNotesView(){
   // THE OUTLINE OF WHAT THE PROJECT IS WRITING TOWARDS (experiment 202, Stage A), above the notes it is filled from.
   {const stored=project&&readProjects().find(p=>p.id===project.id);
    const targets=stored?.targets??project?.targets??[];
-   if(targets.length)$('#notes-view').insertAdjacentHTML('afterbegin',outlineMarkup(projectOutline(targets,
+   // EACH TARGET'S OWN OUTLINE (experiment 258): its parts in its order, and its coverage alone.
+   const outlineOf=(target:string)=>outlineMarkup(projectOutline([target],
      [...(project?.notes||[]),...derived,...machined],stored?.publication??project?.publication??{},
-     references.filter(r=>!r.uncited).length,{isComponent,workflowName:nameOfKey}),esc,!keptHere(project)));
+     references.filter(r=>!r.uncited).length,{isComponent,workflowName:nameOfKey}),esc,!keptHere(project));
    // THE NOTES AUDIT, ON REQUEST AND PER TARGET (the practitioner, 2026-11-18).
    const auditOf=(target:string)=>auditTarget(target,[...(project?.notes||[]),...derived,...machined],
      stored?.publication??project?.publication??{},stored?.plan??project?.plan,
      {works:references.filter(r=>!r.uncited).length,uncited:references.filter(r=>r.uncited).length},{isComponent,workflowName:nameOfKey});
    const auditTargets=auditableTargets(targets);
-   const auditButton=document.querySelector<HTMLButtonElement>('#notes-view [data-notes-audit]');
-   if(auditButton){auditButton.hidden=!auditTargets.length;auditButton.onclick=()=>openAuditDialog(auditTargets,auditTargets[0]!.id,auditOf,esc);}
    lastAudit={targets:auditTargets,of:auditOf};
    // THE PLAN, above the outline (experiment 202, 2026-11-18): never in a product, so drawn here and nowhere else.
    if(targets.length){
@@ -6145,7 +6170,19 @@ function renderNotesView(){
          componentKind:note=>{const type=note.kind==='machined'?note.widget?.type??workflow.nodes.find(n=>n.id===note.nodeId)?.type:undefined;
            return type==='map_output'?'map':type==='chart_output'?'chart':type==='table_output'?'table':undefined;}});
      const label=(id:string)=>TARGETS.find(t=>t.id===id)?.label??id;
-     $('#notes-view').insertAdjacentHTML('afterbegin',planMarkup(view,esc,!keptHere(project),label));
+     // NOTES IN TABS (experiment 258; the practitioner, 2026-12-15: "Agree with Notes suggestions"): the notes, the plan
+     // the targets share, then a tab for each target with its own outline and its notes audit.
+     const panels=[{id:'plan',label:'Plan',html:planMarkup(view,esc,!keptHere(project),label)},
+       ...targets.map(t=>{
+         const audit=auditTargets.some(a=>a.id===t)?auditMarkup(auditOf(t),esc):'';
+         const outline=outlineOf(t);
+         const own=t==='story-map'&&hasManual('surface:story-map')
+           ?`<p><button class="button small" data-story-howto>How to make a story map</button></p>`:'';
+         const none=outline||audit?'':`<p class="muted">${t==='gallery'
+           ?'A gallery has no parts to write: it shows the project’s charts and maps, each captioned by its note.'
+           :'This target has no parts to write.'}</p>`;
+         return {id:t,label:label(t),html:own+outline+audit+none};})];
+     drawNotesTabs(panels,project?.id);
      for(const b of document.querySelectorAll<HTMLButtonElement>('#notes-view [data-plan-role]'))b.onclick=()=>{
        const role=b.dataset.planRole!,part=view.parts.find(p=>p.role===role),kept=view.unplaced.find(p=>p.role===role);
        const wants=part?Object.entries(part.byTarget).map(([t,w])=>`${esc(label(t))}: <em>${esc(w.heading)}</em>, ${esc(w.length)}`).join('; ')

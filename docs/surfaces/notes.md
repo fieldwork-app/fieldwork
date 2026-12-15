@@ -29,6 +29,17 @@ Each note has a **function**, which says what it does for a reader (context, rat
 A picture goes above the note's words, on the board and in the write-up. It is kept on this device by its digest, and
 an exported project carries it. A note whose picture is not on this device says so, with its caption.
 
+**Tabs.** Once the project names what it is writing towards, Notes has tabs under its top bar:
+
+| Tab | What it holds |
+| --- | --- |
+| **Notes** | Every note, by part. Notes opens on it. |
+| **Plan** | What each part will hold, shared by the targets |
+| One for each target, such as **Publication** or **Story map** | That target's outline, then its notes audit |
+
+The **Draft** buttons are in the top bar, so a draft opens from any tab. Notes stays on the tab you chose while the
+project is open. Left and right arrow keys move between tabs.
+
 A note can be moved to another part by dragging its card. Editing a machined note does not change it: the edit becomes an authored note that keeps the wording it was taken from.
 
 ## The parts of the write-up
@@ -141,13 +152,13 @@ the step becomes a section of the story, marked **Story** on the canvas. Each se
 per leg. **Remove this section** takes one away; unticking **In the story map** takes them all. A note written for a
 section stays in Notes.
 
-Once one is named, Notes opens on its **outline**: every part those products need, in reading order. Each part says:
+Once one is named, each target's tab shows its **outline**: every part that target needs, in reading order. Each part says:
 
 - **how much fills it**: the notes that fill it, or that it is written in the draft, or **empty**;
-- **which products use it**, and the heading and length it takes in each: a background of 150 to 300 words in the
-  publication is one or two sentences in the situation report.
+- **the heading and length it takes** in this target: a background of 150 to 300 words in the publication is one or
+  two sentences in the situation report, each in its own tab.
 
-Above the parts, each product's **coverage**: how many of its parts are filled.
+Above the parts, the target's **coverage**: how many of its parts are filled.
 
 A note fills a part by its section and its function together: a note in Methods whose function is *verification*
 fills **Data checks**. **Write it**, beside an empty part, adds a note with that section and function already set.
@@ -175,7 +186,7 @@ says what belongs there.
 
 ## The plan: what each part will hold
 
-Once a project names what it is writing towards, Notes shows its **plan** above the outline. It has one part for each
+Once a project names what it is writing towards, the **Plan** tab shows its plan. It has one part for each
 slot of the outline, shared by the targets that use it. Each part starts empty, with the slot's heading and length.
 
 - **Plan it** opens a box for what that part will hold. Write it before the analysis, in a line or two.
@@ -195,7 +206,7 @@ The plan is never part of any product: not the draft, the publication, a report 
 
 ## The notes audit
 
-**Notes audit**, beside the draft buttons and in the draft's own bar, shows where a target's write-up has gaps. It
+**The notes audit**, under each target's outline in its tab and as **Notes audit** in the draft's own bar, shows where a target's write-up has gaps. It
 opens on request and never stops a draft. One target at a time, as tabs:
 
 - How many of the target's parts are written, as a number and a bar.
@@ -252,7 +263,7 @@ part enlarged in a round frame in a corner, two lines joining them, and the part
 
 A worked example that ships with Fieldwork shows its story map with no controls.
 
-**How to make a story map**, beside the drafts, opens the steps from the start: the parts, the chapters, Explore and
+**How to make a story map**, in the **Story map** tab, opens the steps from the start: the parts, the chapters, Explore and
 the journey.
 
 **Each figure and table has a width and a place**, set above it:

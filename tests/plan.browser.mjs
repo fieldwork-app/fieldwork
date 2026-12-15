@@ -18,7 +18,9 @@ test('a plan is written part by part, marked complete and undone, and never rend
   await page.locator('input[name="project-target-new"][value="publication"]').check();
   await page.locator('#project-create').click();
   await page.locator('[data-view="notes"]').click();
-  const plan=page.locator('.notes-plan');
+  // THE PLAN IN ITS OWN TAB (experiment 258, 2026-12-15).
+  await page.locator('#notes-tab-plan').click();
+  const plan=page.locator('#notes-panel-plan .notes-plan');
   await expect(plan).toContainText(/0 of \d+ parts written · Not marked complete/);
   await expect(plan.locator('[data-plan-mark]')).toBeDisabled();
   // The objectives part is the objectives note's, and offers no plan box of its own.
@@ -49,13 +51,12 @@ test('a plan is written part by part, marked complete and undone, and never rend
     .find(p=>p.name==='Measles in a district').notes.at(-1));
   expect([started.section,started.fn,started.fromPlan,started.text]).toEqual(['Introduction','context','background','Why this district.']);
   await page.keyboard.press('Escape');
-  // The audit, on request: the target's parts, the background written.
-  await page.locator('.notes-head [data-notes-audit]').click();
-  const audit=page.locator('#notes-audit-dialog');
+  // The audit, in the target's tab since experiment 258: the target's parts, the background written.
+  await page.locator('#notes-tab-publication').click();
+  const audit=page.locator('#notes-panel-publication .notes-audit');
   await expect(audit).toContainText(/\d+ of \d+ parts written/);
   await expect(audit.locator('[data-audit-role="background"]')).toContainText('written');
   await expect(audit.locator('[data-audit-role="background"]')).toContainText('shorter than asked');
-  await audit.locator('#notes-audit-close').click();
   // Never rendered: the publication carries none of it.
   await page.locator('#notes-view [data-publication]').first().click();
   await expect(page.locator('#publication-view')).toBeVisible();

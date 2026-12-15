@@ -1323,6 +1323,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        - **Gosling.js and similar tools** for the genomic epidemiology examples' Phase B visualisation: study first.
        - **Experiment 215, which steps follow an input**, and loading a domain's code only when it is used: measure
          from the worked examples' workflows first.
+       - **Notes in tabs** (experiment 258; the practitioner: "Agree with Notes suggestions"): Notes, Plan, a tab per
+         target with its outline and audit. Done. **Finding:** the sea-level story map's own Title is empty, so the
+         story falls back to the project's name.
        - **A step-by-step manual for making a story map**: done, docs/surfaces/story-map.md, the general order. A worked
          example teaches its own (the practitioner: "worked examples have to teach users how a particular example's
          story map workflow [was] assembled"): the sea-level manual now says which chapter each marked step is, and its

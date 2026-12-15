@@ -117,7 +117,8 @@ test('an identity made here signs a note, the signature checks, and storage keep
   if(info.project.name==='chromium')await page.locator('header').first().screenshot({path:'test-results/identity-button.png'});
   // A note written and saved with the identity open is signed; its dialog says the signature checks.
   await page.locator('[data-view="notes"]').click();
-  await page.locator('.notes-outline [data-outline-role="objectives"] [data-add-note]').click();
+  await page.locator('#notes-tab-publication').click();
+  await page.locator('#notes-panel-publication .notes-outline [data-outline-role="objectives"] [data-add-note]').click();
   const note=page.locator('#note-dialog');
   await note.locator('#note-text').fill('Our objectives were to:');
   await note.locator('#note-item-add').click();
@@ -125,6 +126,8 @@ test('an identity made here signs a note, the signature checks, and storage keep
   await note.locator('#note-save').click();
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-projects-v1'))
     .find(p=>p.name==='Measles in a district').notes.find(n=>n.fn==='objective')?.versions?.length??0)).toBe(1);
+  // The note is in the Notes tab; saving it from the Publication tab kept that tab (experiment 258).
+  await page.locator('#notes-tab-notes').click();
   await page.locator('#notes-view [data-note-open]').first().click();
   await note.locator('#note-versions summary').click();
   await expect(note.locator('#note-versions li')).toHaveText(/Ada Lovelace · @ada: signed, and the signature checks/);

@@ -46,6 +46,8 @@ Each chapter is a step of a workflow, usually a **Map**.
 1. Open the **Notes** tab.
 2. Press **Draft: Story map**. It is there once the project is writing a story map.
 
+The **Story map** tab in Notes shows which of the story's parts are written, and what is still empty.
+
 The story fills the screen. Scroll, or press Tab, to move through it.
 
 ### 4. Write the parts
