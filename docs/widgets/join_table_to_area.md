@@ -1,6 +1,6 @@
 # Join a table to the study area
 
-_Created 2026-10-25 · Updated 2026-12-11_
+_Created 2026-10-25 · Updated 2026-12-14_
 
 **A join.** It takes a table of values and a study area whose parts are named, matches each row to
 the part it names, and hands on polygons that carry the value. A map downstream can then shade
@@ -105,6 +105,10 @@ Each part then carries one value per frame, and an interactive map can play thro
 the last frame's. A key repeated across frames is expected; a key repeated within a frame is reported.
 
 ## History
+
+### 2026-12-14 · A count joined stays a count (0.9.3)
+
+**Changed:** a count joined to the areas stays a count, so a Map shading it says **A count shaded on areas**.
 
 ### 2026-12-09 · Before counts records (0.9.2)
 

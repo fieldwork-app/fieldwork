@@ -48,7 +48,7 @@ than the table beside it.
      value. And the orientation, for bars and dots. Bars read best horizontally when the labels are long or there are many of them;
      32 sub-districts is many.
    - A title, a subtitle, axis titles and a source note, if you want them in the figure. Each may take words from the
-     workflow, below.
+     workflow, below. With no source note, the figure says **No source.**
    - Optionally the category legend, which colours each bar. It holds at most six categories, because the validated
      palette is six hues; past that, group the tail upstream rather than ask for a seventh colour.
 4. Run the workflow. Afterwards, **Configure…** shows a **Preview** at the bottom: the last run drawn with the
@@ -334,6 +334,14 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-14 · No source, said so (0.33.0)
+
+**Changed:** with no source note written, the chart's source line says **No source.** It named the step before
+it, such as *Source: Tabular data.*
+
+**Changed:** a count's axis is named for what is counted, where its records are described: **Visits**, not
+*Recorded count* or *Cases*. A y-axis title you type is kept.
 
 ### 2026-12-14 · Labels that are the chart's, not Fieldwork's (0.32.3)
 

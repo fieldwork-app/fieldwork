@@ -1,5 +1,5 @@
 import {areaBorderWidth,type AreaBorders} from './outline-style.js';
-import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRanges,type classifyValues,classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
+import {RING_RED,RING_BLUE,bandColour,MATPLOTLIB_TAB10,BAND_OPACITY,orderedSteps,categoricalSteps,polygonShading,shadedValues,classRangesOf,classMethodWords,type ShadingStyle,type classifyValues,classifyCategories,FIGURE_ROLE,markPath,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {Polygons} from './catchments.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {lineKeyLabel,lineLayersOf,lineLayersSvg,lineVerticesOf,type LineLayerOnMap} from './map-lines.js';
@@ -123,7 +123,7 @@ export function polygonFrame(p:Polygons,area?:Boundary|null,box?:readonly [numbe
   // AN ENLARGED PART'S GROUND IS WHAT ITS DRAWING COVERS (PR #42's review): the whole layer's extent fetched the whole
   // layer's tiles, at the whole layer's zoom, for a drawing of one part of it.
   return {bounds:box?drawnBounds(over,frame.height,frame.scale):[west,south,east,north],scale:frame.scale,
-    height:frame.height+(withKey?keyBand(p.features):0),project:frame.project};
+    height:frame.height+(withKey?keyBand(p.features,p):0),project:frame.project};
 }
 /** THE WHOLE OF A POLYGON MAP, its areas, its study area and its lines, which an inset picked on it is a part of (PR
  *  #42's review: picked against `staticMapFrame`, which leaves polygon layers out, an inset centred on a study area inside
@@ -143,20 +143,21 @@ export const KEY_BAND=56;
  *  as wide as its longest range; where five or more such ranges do not fit across, each is said on two lines, "31,641" over
  *  "to 111,254", and the band is one line taller. At 14 px a digit or comma is taken as 8 px. */
 const KEY_LINE=16,RAMP_SPAN=790;
-export function rampLayout(features:Polygons['features']):{width:number;lines:string[][]}|null{
-  const {classed}=polygonShading(features);
+export function rampLayout(features:Polygons['features'],style?:ShadingStyle):{width:number;lines:string[][]}|null{
+  const {classed}=polygonShading(features,style);
   if(!classed)return null;
   const values=shadedValues(features);
-  if(!values.length||!values.every(v=>Number.isInteger(v)))return null;
-  const ranges=classRanges(values,classed.breaks),fit=(texts:string[])=>Math.max(90,Math.ceil(Math.max(...texts.map(t=>t.length))*8+16));
+  // CLASSES AT VALUES GIVEN are named by those values, whole numbers or not.
+  if(!values.length||!(classed.at||values.every(v=>Number.isInteger(v))))return null;
+  const ranges=classRangesOf(values,classed),fit=(texts:string[])=>Math.max(90,Math.ceil(Math.max(...texts.map(t=>t.length))*8+16));
   const one=fit(ranges);
   if(one*ranges.length<=RAMP_SPAN)return {width:one,lines:ranges.map(r=>[r])};
   const two=ranges.map(r=>{const at=r.indexOf(' to ');return at<0?[r]:[r.slice(0,at),r.slice(at+1)];});
   return {width:Math.min(fit(two.flat()),Math.floor(RAMP_SPAN/ranges.length)),lines:two};
 }
 /** The key's band for these features: one line taller where the ranges are said on two. */
-export function keyBand(features:Polygons['features']):number{
-  return KEY_BAND+(rampLayout(features)?.lines.some(l=>l.length>1)?KEY_LINE:0)+classRowsExtra(features);
+export function keyBand(features:Polygons['features'],style?:ShadingStyle):number{
+  return KEY_BAND+(rampLayout(features,style)?.lines.some(l=>l.length>1)?KEY_LINE:0)+classRowsExtra(features);
 }
 /** CLASSES PAST TWO ROWS (2026-12-09): the band held two rows of two, and a fifth class, a cluster map's "not
  *  distinguishable from chance", was printed over the key's line. Each row past the second makes the band a row taller,
@@ -190,7 +191,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
       if(c[1]<south)south=c[1];if(c[1]>north)north=c[1];
     }
     const framed=plotFrame(over?.box?[...over.box] as [number,number,number,number]:[west,south,east,north],{width:790,margin:60});
-    const project=framed.project,height=framed.height+(over?.withKey===false?0:keyBand(p.features));
+    const project=framed.project,height=framed.height+(over?.withKey===false?0:keyBand(p.features,p));
     // SHADED BY COUNT (2026-11-26, PR 6's review): one blue for every cell said only that a cell was released. A cell
     // carries its count as its value, classed as every classed layer is; a layer saved before then keeps the one blue.
     const {classed}=polygonShading(p.features,p);
@@ -202,7 +203,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
   const rings=p.features.flatMap(f=>f.geometry.type==='Polygon'?f.geometry.coordinates:f.geometry.coordinates.flat()),coords=[...rings.flat(),...contextRings(area).flat(),...p.sites.flatMap(f=>f.geometry?[f.geometry.coordinates]:[]),...(p.observations?.features||[]).flatMap(f=>f.geometry?[f.geometry.coordinates]:[]),...lineVerticesOf(over?.lines??[])];if(!coords.length)return '<text x="30" y="40">No intersecting polygons or located points</text>';
   const [west,south,east,north]=coords.reduce(([w,s,e,n],c)=>[Math.min(w,c[0]),Math.min(s,c[1]),Math.max(e,c[0]),Math.max(n,c[1])],[Infinity,Infinity,-Infinity,-Infinity]);
   const framed=plotFrame(over?.box?[...over.box] as [number,number,number,number]:[west,south,east,north],{width:790,margin:60});
-  const project=framed.project,height=framed.height+(over?.withKey===false?0:keyBand(p.features));
+  const project=framed.project,height=framed.height+(over?.withKey===false?0:keyBand(p.features,p));
   // COLOURED BY VALUE WHERE THERE IS ONE, by position where there is not. A catchment's colour
   // says which catchment; a choropleth's colour says how much, and reading the second as the
   // first is the misreading this whole figure exists to avoid. `classifyValues` returns null
@@ -266,7 +267,7 @@ export function polygonSvg(p:Polygons,esc:Escape,area?:Boundary|null,
     // reader to take them as two scales, and the classes are the same either way because both drawings are made
     // from the same features -- only the extent differs.
     +(over?.withKey===false?''
-      :`<rect data-plot-key-band x="0" y="${height-keyBand(p.features)}" width="850" height="${keyBand(p.features)}" fill="#f7faf8"/>`+plotKey(p,classed,esc,grouped,height,over?.lines));
+      :`<rect data-plot-key-band x="0" y="${height-keyBand(p.features,p)}" width="850" height="${keyBand(p.features,p)}" fill="#f7faf8"/>`+plotKey(p,classed,esc,grouped,height,over?.lines));
 }
 
 // THE KEY NAMES WHAT IS DRAWN, and nothing else. This line was a fixed string -- "Squares:
@@ -301,9 +302,7 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   for(const layer of lines??[])if(layer.features.length)marks.push(`lines: ${lineKeyLabel(layer)}`);
   // The method belongs on the key line, not beside the ramp: set beside it, the sentence ran
   // across the polygons it was explaining.
-  const method=classed?` · ${classed.classes} ${classed.method==='quantile'
-    ?`quantile classes, ${classed.merged?'tied values kept in one class':'about equal counts'}, so the shade shows rank`
-    :'equal-interval classes, equal value spans, so the shade shows magnitude'}`
+  const method=classed?` · ${classMethodWords(classed)}`
     // SAID, so a reader is not left to infer from the absence of breaks that there is an order.
     :grouped?` · polygon shade: the class each part belongs to, which has no order`:'';
   const key=`<text data-plot-key="line" x="20" y="${foot+(classed||grouped?290:282)}" font-size="14">`
@@ -337,7 +336,7 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   const lowestValue=lowest(values);
   // THE RAMP WITH ITS EDGES, as the practitioner reads it (2026-11-13: "The legend is readable"), each class 90 pixels wide
   // so seven-figure edges with their separators stand apart: at 56, Botswana's 143454 and 217031 touched.
-  const layout=rampLayout(p.features),extra=layout?.lines.some(l=>l.length>1)?KEY_LINE:0;
+  const layout=rampLayout(p.features,p),extra=layout?.lines.some(l=>l.length>1)?KEY_LINE:0;
   const width=layout?.width??90,left=40,top=foot+250-extra;
   const round=(v:number)=>{const a=Math.abs(v);return Number(a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');};
   const swatches=classed.colours.map((colour,i)=>
@@ -345,11 +344,12 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
     +`fill-opacity=".78" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".4"/>`).join('');
   // WHOLE NUMBERS ARE LABELLED BY CLASS, under each shade: a count's class above 1 and up to 5 holds 2 to 5, and an
   // edge "1" between two shades said neither (Salmonella's Länder, 2026-11-15).
-  const edges=values.every(v=>Number.isInteger(v))
-    ?(layout?.lines??classRanges(values,classed.breaks).map(r=>[r])).map((said,i)=>said.map((line,j)=>
+  const edges=classed.at||values.every(v=>Number.isInteger(v))
+    ?(layout?.lines??classRangesOf(values,classed).map(r=>[r])).map((said,i)=>said.map((line,j)=>
       `<text data-plot-key="range" x="${left+i*width+width/2}" y="${top+23+j*KEY_LINE}" font-size="14" text-anchor="middle" `
       +`fill="${FIGURE_ROLE.quietInk}">${esc(line)}</text>`).join('')).join('')
-    :[lowestValue,...classed.breaks].map((v,i)=>
+    // A DIVERGING KEY STARTS AS FAR BELOW THE CENTRE AS IT ENDS ABOVE IT.
+    :[classed.method==='diverging'&&classed.classes>1?2*classed.centre!-classed.breaks[classed.breaks.length-1]!:lowestValue,...classed.breaks].map((v,i)=>
     `<text x="${left+i*width}" y="${top+23}" font-size="14" text-anchor="middle" `
     +`fill="${FIGURE_ROLE.quietInk}">${round(v)}</text>`).join('');
   return swatches+edges+key;

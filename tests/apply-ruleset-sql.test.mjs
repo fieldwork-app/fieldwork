@@ -50,6 +50,9 @@ async function same(table,params,{name='Visits',contract}={}){
   const keys=[...new Set(out.rows.flatMap(r=>Object.keys(r.key)))];
   const expected=out.rows.map(r=>[...keys.map(k=>cell(r.key[k])),cell(r.value)].join(' | '));
   assert.deepEqual(got.map(r=>[...keys.map(k=>cell(r[k])),cell(r[table.valueField])].join(' | ')),expected,shown.sql);
+  // THE STEP'S COLUMNS, IN ITS ORDER (0.231): the table's own, the new ones as the rules are written, the measured one last.
+  const step=run.tables?.r;
+  if(step&&got.length)assert.deepEqual(Object.keys(got[0]),[...step.keys,...(step.valueField?[step.valueField]:[])],`the query's columns are the step's\n${shown.sql}`);
   return shown.sql;
 }
 
@@ -107,8 +110,9 @@ test('the published projection extract, by the reasoner, says its contract is ch
 test('what SQL cannot say as the step does is said as not shown',()=>{
   const t=visits,base={title:'x',mustNotBeReadAs:'',parameters:[],fields};
   const notShown=authored=>applyRulesetSql({...base,...authored},{},t,'Visits').notShown;
-  assert.match(notShown({rules:[rule([],[{predicate:'fwa:a',value:'fwa:A'}]),rule([{field:'fwa:a',comparator:'equals',value:'fwa:A'}],[{predicate:'fwa:b',value:'fwa:B'}])]}),
-    /reads what another rule concludes/);
+  // A RULE READING WHAT ANOTHER CONCLUDES is shown since 0.231, and run against the step below; whether it is recorded is not.
+  assert.match(notShown({rules:[rule([],[{predicate:'fwa:a',value:'fwa:A'}]),rule([{field:'fwa:aKnown',comparator:'equals',value:false}],[{predicate:'fwa:b',value:'fwa:B'}])]}),
+    /asks whether what another rule concludes is recorded/);
   assert.match(notShown({order:{by:'visit',within:[],previous:'row'},rules:[rule([],[{predicate:'fwa:d',compute:{left:{field:'fwa:temp'},operator:'minus',right:{field:'fwa:temp',previous:true}}}])]}),
     /sort the records first/);
   assert.match(notShown({rules:[rule([{field:'fwa:complaint',comparator:'startsWith',value:'J10'}],[{predicate:'fwa:a',value:'fwa:A'}])]}),
@@ -152,4 +156,86 @@ test('a value that is not a number, in a column declared numeric, is said as it 
   const said=weight=>applyRulesetSql(base,{},{...visits,rows:[...visits.rows,{key:{visit:'v6',complaint:'',age:'',weight},value:37}]},'Visits').notShown;
   assert.match(said('unknown'),/weight holds "unknown", which is not a number/);
   assert.match(said('12 kg'),/number written with its unit, "12 kg"/);
+});
+
+/** A RULE THAT READS WHAT ANOTHER CONCLUDES (0.231; the practitioner, 2026-12-14, on the sea-level example's "The 2100
+ *  level at the gauge": "This apply ruleset from sea level rise does not have SQL"). Its four rules compute, each from the
+ *  one before: the sea above the geoid, the rise in metres, the baseline, the level. Each layer of the query computes the
+ *  columns the one inside it gave, so the rows are the step's. */
+const gauges={kind:'data-table',keys:['site_id','egm2008_m','mss_m'],valueField:'rise_mm',numericKeys:{egm2008_m:'metre',mss_m:'metre'},
+  rows:[
+    {key:{site_id:'site-1',egm2008_m:'44.1',mss_m:'45.0'},value:610},
+    {key:{site_id:'site-2',egm2008_m:'',mss_m:'45.2'},value:640},
+    {key:{site_id:'site-3',egm2008_m:'43.9',mss_m:'44.5'},value:null},
+    {key:{site_id:'site-4',egm2008_m:'44.0',mss_m:'44.0'},value:0}],
+  rowCount:4,missingValueCount:1};
+const gaugeFields=[{attribute:'site_id',predicate:'fwa:siteId',kind:'term'},
+  {attribute:'egm2008_m',predicate:'fwa:egm2008M',kind:'number',unit:'http://qudt.org/vocab/unit/M'},
+  {attribute:'mss_m',predicate:'fwa:mssM',kind:'number',unit:'http://qudt.org/vocab/unit/M'},
+  {attribute:'rise_mm',predicate:'fwa:riseMm',kind:'number',unit:'http://qudt.org/vocab/unit/MilliM'}];
+const computed=(predicate,column,left,operator,right)=>rule([],[{predicate,column,compute:{left,operator,right},unit:'metres'}]);
+const levelRules=[
+  computed('fwa:c_sea_above_geoid_m','sea_above_geoid_m',{field:'fwa:mssM'},'minus',{field:'fwa:egm2008M'}),
+  computed('fwa:c_rise_m','rise_m',{field:'fwa:riseMm'},'dividedBy',1000),
+  computed('fwa:c_baseline_m','baseline_m',{field:'fwa:c_sea_above_geoid_m'},'plus',0.02935),
+  computed('fwa:c_level_m','level_m',{field:'fwa:c_baseline_m'},'plus',{field:'fwa:c_rise_m'})];
+
+test('rules that compute from what other rules compute: the sea-level example’s 2100 level at the gauge',async()=>{
+  const sql=await same(gauges,{ruleset:written('table'),authored:{title:'The 2100 level',mustNotBeReadAs:'',parameters:[],
+    fields:gaugeFields,rules:levelRules}},{name:'Gauges'});
+  assert.match(sql,/FROM \(/,'a layer computes from the one inside it');
+});
+
+// SURIGAO'S FIRST GAUGE HAS NO SEA SURFACE (found 2026-12-14, running each shown query on the sea-level example): the
+// first rule had nothing to compute from on the first row, so the step named the second rule's column first, and its
+// columns came out in another order than Manila's from the same rules.
+test('a step’s new columns are in the order its rules are written, whichever row has a value first',async()=>{
+  const first={...gauges,rows:[{key:{site_id:'site-0',egm2008_m:'44.2',mss_m:''},value:590},...gauges.rows],rowCount:5};
+  await same(first,{ruleset:written('table'),authored:{title:'The 2100 level',mustNotBeReadAs:'',parameters:[],
+    fields:gaugeFields,rules:levelRules}},{name:'Gauges'});
+  const run=await executeWorkflow(validateWorkflow({schema:'fieldwork/workflow/1',name:'Order',nodes:[
+    {id:'t',type:'table_input',x:0,y:0,params:{label:'Gauges',keys:first.keys,valueField:first.valueField,data:first}},
+    {id:'r',type:'apply_ruleset',x:300,y:0,params:{label:'Rules',parameters:{},ruleset:written('table'),authored:{title:'L',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules:levelRules}}},
+    {id:'out',type:'table_output',x:600,y:0,params:{label:'Out',inputMode:'table'}}],
+    edges:[{id:'e',from:'t',to:'r',port:'subjects'},{id:'e2',from:'r',to:'out',port:'table'}]}),reason);
+  assert.deepEqual(run.tables.r.keys.slice(3),['sea_above_geoid_m','rise_m','baseline_m','level_m']);
+});
+
+test('a rule that reads what another concludes, a word or a computed number, and rules that conclude from each other',async()=>{
+  await same(gauges,{ruleset:written('table'),authored:{title:'Above',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules:[
+    ...levelRules,
+    rule([{field:'fwa:c_level_m',comparator:'greaterThan',value:1.5}],[{predicate:'fwa:high',value:'fwa:Above'}]),
+    rule([{field:'fwa:c_level_m',comparator:'notGreaterThan',value:1.5}],[{predicate:'fwa:high',value:'fwa:Below'}]),
+    rule([{field:'fwa:high',comparator:'equals',value:'fwa:Above'}],[{predicate:'fwa:flag',value:'fwa:Look'}])]}},{name:'Gauges'});
+  await same(visits,{ruleset:written('table'),authored:{title:'Chained words',mustNotBeReadAs:'',parameters:[],fields,rules:[
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:band',value:'fwa:Child'}]),
+    rule([{field:'fwa:band',comparator:'equals',value:'fwa:Child'}],[{predicate:'fwa:dose',value:'fwa:Half_dose'}]),
+    rule([{field:'fwa:band',comparator:'notEquals',value:'fwa:Child'}],[{predicate:'fwa:dose',value:'fwa:Full_dose'}])]}});
+  const circle=applyRulesetSql({title:'Circle',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules:[
+    computed('fwa:a','a',{field:'fwa:b'},'plus',1),computed('fwa:b','b',{field:'fwa:a'},'plus',1)]},{},gauges,'Gauges');
+  assert.match(circle.notShown??'',/conclude from each other in a circle/);
+});
+
+/** PR #59'S RE-REVIEW (2026-12-15): three places chained rules and their query parted. A query that is shown must give
+ *  the step's rows; one that cannot says why it is not shown. */
+const authoredOf=rules=>({title:'Chained',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules});
+async function sameOrSaid(rules,why){
+  const shown=applyRulesetSql(authoredOf(rules),{},gauges,'Gauges');
+  if(shown.sql)return same(gauges,{ruleset:written('table'),authored:authoredOf(rules)},{name:'Gauges'});
+  assert.match(shown.notShown,why);
+}
+test('a rule computing a column from itself is the step’s or not shown',async()=>{
+  await sameOrSaid([computed('fwa:a','a',{field:'fwa:a'},'plus',1)],/from what it concludes|circle/);
+});
+// NOT A FALSE CIRCLE (checked 2026-12-15): the step fires a rule's conclusions together, once all it computes from is
+// known, so the rule concluding a, and d from c, waits on c, and c's rule on a. The step leaves d unknown; the query is
+// not shown, saying why, rather than computing a column the step does not.
+test('a rule with two conclusions waits on what either computes from, as the step fires it',async()=>{
+  const two=rule([],[{predicate:'fwa:a',column:'a',compute:{left:{field:'fwa:egm2008M'},operator:'plus',right:1},unit:'metres'},
+    {predicate:'fwa:d',column:'d',compute:{left:{field:'fwa:c'},operator:'plus',right:1},unit:'metres'}]);
+  await sameOrSaid([two,computed('fwa:c','c',{field:'fwa:a'},'plus',1)],/circle/);
+});
+test('a rule writing over a column the table has, read by another rule, is the step’s or not shown',async()=>{
+  await sameOrSaid([computed('fwa:egm2008M','egm2008_m',{field:'fwa:egm2008M'},'plus',100),
+    computed('fwa:e','e',{field:'fwa:egm2008M'},'plus',1)],/writes over|table has/);
 });

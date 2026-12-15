@@ -61,11 +61,13 @@ export const chartOrientation=(params:{orientation?:'horizontal'|'vertical'}):'h
  *  evidence for method -- so this follows it rather than inventing a second convention. The run
  *  id is not lost: it is in the receipt, which is where a reader checking reproducibility looks
  *  and where a reader of the figure does not. */
-export function chartSourceNote(given:ChartParams,sourceId?:string,sourceLabel?:string){
+export function chartSourceNote(given:ChartParams,_sourceId?:string,_sourceLabel?:string){
   const params=filledParams(given,figureWords());
   if(params.sourceNote?.trim())return params.sourceNote.trim();
-  const named=sourceLabel?.trim()||sourceId;
-  return `Source: ${named||'connected workflow result'}.`;
+  // NO SOURCE WRITTEN, SAID SO (0.231; the practitioner, 2026-12-14: "name source when written, otherwise say \"no
+  // source\""). It named the step before it, "Source: Tabular data.": a step's name, not a source. Where the data came
+  // from is the receipt's to trace; the figure says only what was written of it.
+  return 'No source.';
 }
 
 /** A deliberately small, offline Vega-Lite profile over already computed bins.
@@ -189,7 +191,7 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   const quantityTitle=difference
     ?(chart.field==='total'?'Numeric total in this band alone':'Records in this band alone')
     :chart.measure==='value'?(chart.unit?.trim()||chart.valueTitle?.trim()||'Value')
-    :(chart.field==='total'?'Recorded numeric total':'Recorded count');
+    :(chart.field==='total'?'Recorded numeric total':chart.valueTitle?.trim()||'Recorded count');
   // lag over the bands innermost-first, then subtract. The first band has no inner
   // neighbour, so its difference is its own count.
   const transform=difference?{transform:[
@@ -534,10 +536,10 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
   const behind=periodLayers(periodSpans(periodsOf(params),periodBins,labels),labels,'x',width);
   const drawn={mark:{type:'bar' as const},encoding:{
     x:{field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:labels},...(({title,labelExpr})=>({title,axis:{labelOverlap:'parity' as const,labelSeparation:2,...(labelExpr?{labelExpr}:{})}}))(weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle))},
-    y:{field:'count',type:'quantitative' as const,stack:'zero' as const,title:params.yAxisTitle?.trim()||'Cases'},
+    y:{field:'count',type:'quantitative' as const,stack:'zero' as const,title:params.yAxisTitle?.trim()||chart.valueTitle?.trim()||'Cases'},
     color:{field:'group',type:'nominal' as const,scale:{domain:groups.map(name),range:FIGURE_PALETTE.slice(0,groups.length)},legend:{title:by,orient:'top' as const,labelLimit:400}},
     order:{field:'order',type:'quantitative' as const},
-    tooltip:[{field:'displayLabel',type:'nominal' as const,title:chart.categoryTitle??'period'},{field:'group',type:'nominal' as const,title:by},{field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||'Cases'}]}};
+    tooltip:[{field:'displayLabel',type:'nominal' as const,title:chart.categoryTitle??'period'},{field:'group',type:'nominal' as const,title:by},{field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||chart.valueTitle?.trim()||'Cases'}]}};
   return {
     $schema:'https://vega.github.io/schema/vega-lite/v6.json',
     background:FIGURE_ROLE.background,

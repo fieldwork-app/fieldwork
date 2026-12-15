@@ -35,12 +35,12 @@ test('the counts as bars, the threshold dashed, and a triangle on each day that 
   // THE SENTENCE, AND THE DIALOG'S SETTINGS.
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="chart"]').click();
-  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('as series together on one scale, one per measure: observed as bars, threshold as a dashed line, a triangle on observed where signal is 1');
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('as series together on one scale, one per measure: observed as bars, threshold as a dashed line, a triangle on observed where signals is 1');
   await page.locator('#configure-step').click();
   const dialog=page.locator('#chart-config');
   await expect(dialog.locator('#chart-figure')).toHaveValue('series');
   await expect(dialog.locator('[data-series-mark="observed"]')).toHaveValue('bar');
-  await expect(dialog.locator('[data-series-mark="statistic"]')).toHaveValue('');
-  await expect(dialog.locator('#chart-signal-from')).toHaveValue('signal');
+  await expect(dialog.locator('[data-series-mark="C1 statistic"]')).toHaveValue('');
+  await expect(dialog.locator('#chart-signal-from')).toHaveValue('signals');
   expect(errors).toEqual([]);
 });

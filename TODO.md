@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-14_
+_Created 2026-10-10 · Updated 2026-12-15_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -1248,31 +1248,48 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   - **0.231, agreed 2026-12-14.** First, [experiment 256](docs/experiments/256-science-and-art-both-done-well.md)'s
     proposals (the practitioner, 2026-12-14: *"Let's prioritize 256 in 0.231"*), each with a test that fails first;
     widget changes go in the manual's History, not in new experiments:
-    1. **Re-measure 244's smallest print** on the charts example, full and half width, on screen and printed (256's
+    1. **Done 2026-12-14: not passed, A1 open** ([256](docs/experiments/256-science-and-art-both-done-well.md), step 2: the gallery 0 of 46 figures at 14 px, the publication 38 of 46). **Re-measure 244's smallest print** on the charts example, full and half width, on screen and printed (256's
        step 2). Passes if every figure's smallest text is 14 px or more on screen; the printed result recorded either
        way. Tells whether A1 is closed.
-    2. **Classes on polygons** (256's step 3): Map's polygons shaded by quantiles, equal steps, or breaks at values
+    2. **Done 2026-12-14 (Map 0.64.0).** **Classes on polygons** (256's step 3): Map's polygons shaded by quantiles, equal steps, or breaks at values
        given. Failing first: *Classes: at 10* draws two classes split at 10, and the key says so. Tried on HIVDR's
        provincial map, WHO's 10% line.
-    3. **A count shaded on areas is flagged** (256's step 4): a data issue on the step when the shaded column is a
+    3. **Done 2026-12-14 (Map 0.64.0).** **A count shaded on areas is flagged** (256's step 4): a data issue on the step when the shaded column is a
        count; the map is still drawn. Salmonella's Länder map will raise it: a finding, not a fault in the example.
        Shares with item 7 knowing that a column is a count.
-    4. **A diverging ramp at a stated centre** (256's step 5), colour-blind safe. Failing first: values from −3 to +5
+    4. **Done 2026-12-14 (Map 0.64.0).** **A diverging ramp at a stated centre** (256's step 5), colour-blind safe. Failing first: values from −3 to +5
        centred at 0 put 0 in the neutral class.
     5. **256's practitioner observation**, written before item 2 is tried: given the HIVDR map in quantiles and split
        at 10%, does a practitioner name the provinces above WHO's line faster, and read the quantile map as saying
        more than it does? The practitioner's to run.
 
     Then, from the label review (0.230 item 5):
-    6. **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
+    6. **Done 2026-12-14 (Chart 0.33.0, Map 0.64.0).** **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
        (the practitioner: *"name source when written, otherwise say \"no source\""*). Today it names the step
        before it, *Source: Tabular data.*
-    7. **A count named for what it counts**: Group table and Cases by period name a count after what a row is, by
+    7. **Done 2026-12-14 (Tabular data 0.31.0, Point data 0.23.0, Group table 0.13.0, Cases by period 0.13.0).** **A count named for what it counts**: Group table and Cases by period name a count after what a row is, by
        the mechanism that already says *works*; where the records are not described, *rows* stays and is reported as
        undescribed. Covers *rows*, *Cases* on emergency visits, and *Recorded count*.
-    8. **Detection's output columns renamed** from *period*, *value*, *measure*, *statistic* and *limit*, with a
+       Decided 2026-12-14: what one row is, singular and plural, is said in **Describe columns…**, on Tabular data and
+       Point data.
+    8. **Done 2026-12-14 (Detect unusual counts 0.5.0).** **Detection's output columns renamed** from *period*, *value*, *measure*, *statistic* and *limit*, with a
        release note and the examples re-pinned (*"agree with repin"*).
-    9. **Cleanup from the audit of audits and the TODO sweep**: to be named.
+       Decided 2026-12-14: **wide, named by method**: one row per period, the input's time column, observed, expected,
+       threshold, the method's statistic and limit by name, and whether it signals; no measure or value column.
+    9. **Done 2026-12-15: cleanup from the audit of audits and the TODO sweep**, chosen for right results (the
+       practitioner's rule of 2026-12-13, foundations first): **table-5**, the last of the melted-count leaks. Relate's
+       preview said a wide table's melted rows (*6 rows* for two counties) and now its records (Relate a column 0.20.2);
+       a published table held melted states its records beside its rows in the evidence (`fw:artifactRecordCount`). The
+       other two sites the audit named were found right already. Both audits given dated notes.
+
+    Then, asked for during the batch:
+    10. **Done 2026-12-14 (Map 0.64.0).** **The story map's map shows its focus inset** (the practitioner, 2026-12-14:
+        *"That inset is an art piece in the science"*): the sea-level example's first chapter enlarges Manila beside its
+        eight gauges.
+    11. **Done 2026-12-14 (Descriptive statistics 0.1.0, [257](docs/experiments/257-descriptive-statistics.md)).**
+        **Descriptive statistics** (*"Let's include the descriptive statistics in 0.231"*): each column by its kind, by
+        and within other columns. Still open: the tests between groups, each with its kernel function and a lab check;
+        the lab check of the descriptions against R; the name review.
   - **0.232, agreed 2026-12-14:**
     1. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.

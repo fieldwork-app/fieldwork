@@ -3,7 +3,60 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.230.0 — In development
+## 0.231.0 — In development
+
+- **Classes on a map's polygons.** Quantiles, equal steps, at values you give, such as WHO's 10% line, or diverging at a
+  value in blue and red, chosen in Configure… and said on the figure, its key and the interactive map (Map 0.64.0).
+- **As SQL for rules that build on each other.** A rule computing from what another rule computes, such as the
+  sea-level example's 2100 level at the gauge, is shown as a query, each column in a query around the one it reads
+  (Apply ruleset 0.25.0).
+- **A figure with no source says so.** A chart's or map's source line is the source note where one is written, and
+  otherwise *No source*. It named the step before it, such as *Source: Tabular data.* (Chart 0.33.0, Map 0.64.0).
+- **Relate's preview counts records.** A table read wide was previewed by its rows as stored, *6 rows* for two
+  counties; it now says *2 records*. A published table held melted states its records in the evidence too (Relate a
+  column 0.20.2).
+- **Descriptive statistics.** A new step describes each column of a table: numbers by n, not recorded, mean, standard
+  deviation, median, quartiles and range; categories by each value's n and percent. Choose **By** to compare groups,
+  and **Within** to repeat that for each stratum of a third column. A column's scale, given in Describe columns…,
+  decides numbers or categories; one with none is read from its values, and the step says so. Nothing is tested
+  (Descriptive statistics 0.1.0).
+- **A story map's map shows its focus inset.** Where a map has a focus inset, the story map draws it too: a ring round
+  the part, the part enlarged in a round frame, two lines joining them, its name and a scale. The sea-level example's
+  first chapter enlarges Manila beside its eight gauges (Map 0.64.0).
+- **A count named for what it counts.** Say what one row is in Describe columns…, *visit* and *visits*, and Group
+  table, Cases by period and Chart name the count for it; not said, it reads *rows* and the step says so (Tabular data
+  0.31.0, Point data 0.23.0, Group table 0.13.0, Cases by period 0.13.0, Chart 0.33.0).
+- **Detection's columns are named.** Detect unusual counts' table reads one row per period: observed, expected,
+  threshold, the method's statistic and limit by name, such as *CUSUM statistic*, and *signals*. Saved charts read the
+  new names on open; the syndromic surveillance and charts examples are re-pinned (Detect unusual counts 0.5.0).
+- **A count shaded on areas is said.** A map shading areas by a count, such as Salmonella's cases by Land, raises
+  *A count shaded on areas* on the step, and is still drawn: a larger or fuller area has more by its size alone. A count
+  brought beside a table, or joined to the areas, stays a count (Map 0.64.0, Relate a column 0.20.2, Join a table to the
+  study area 0.9.3).
+- **A ruleset's new columns keep their order.** They come as the rules are written, the measured column last, whichever
+  row first has a value: Surigao's 2100 level at the gauge gave two of them the other way round from Manila's. As SQL
+  selects them in that order (Apply ruleset 0.25.0).
+- **Opening a draft is quicker.** Notes behind it is not drawn again, and figures that arrive together draw it once:
+  South London's draft was drawn 7 times on opening, holding the page 7.2 s on Chromium.
+- **A message waiting on you stays.** "Fetch the table" and its Fetch and run are not replaced by the notice that an
+  example was updated, and moving a step no longer says "Ready to run" while a table is still to be fetched.
+- **Repairs from the review of this release.** Descriptive statistics names its number column **number**, keeps a real
+  *All* or *not recorded* apart from its own, and blocks Apply with no column ticked. A count named for what a row is
+  never takes a key column's name, and saving what a row is renames it in the steps after it, such as a Rate after
+  Select rows. Detection's renamed measures reach a chart after Select rows. **At values I give** reads *1,000* as one
+  value, and a story map's inset removed as it opens raises no error (Descriptive statistics 0.1.0, Cases by period
+  0.13.0, Group table 0.13.0, Tabular data 0.31.0, Point data 0.23.0, Detect unusual counts 0.5.0, Map 0.64.0).
+- **A map's classes and colours, as chosen.** Applied in Configure…, they show in Results and Notes at once, and the
+  default colours come back. A diverging key reads low to high, as far below its centre as above, and a value as far
+  either side is as many classes from neutral; a key of whole numbers names what each class holds, or *none*. The
+  evidence says the classes drawn and a count shaded on areas; *Points inside* is flagged as a count, and a layer drawn
+  by category is not. Nothing inside a story map inset is reached by Tab (Map 0.64.0, Summarize points to polygons
+  0.8.1).
+- **More from the review.** Descriptive statistics' receipt holds every number its sentence states, and its preview
+  turns pages. Point data's records read as a table keep what one record is. As SQL is not shown for a rule computing
+  a column from itself (Descriptive statistics 0.1.0, Point data 0.23.0, Apply ruleset 0.25.0).
+
+## 0.230.0
 
 - **Lines over a raster.** Contours, routes and other lines connected to a Map beside a raster are drawn over its
   cells. The key named them and the map drew none (Map 0.63.3).

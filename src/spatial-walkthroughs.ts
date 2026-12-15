@@ -16,7 +16,7 @@ import {sampleRaster,cellAt} from './sample-raster.js';
 import {totalOver} from './raster-areas.js';
 import {pointRelation} from './spatial-predicates.js';
 import type {RasterGrid} from './raster.js';
-import {polygonShading,shadedValues,classRanges} from './presentation.js';
+import {polygonShading,shadedValues,classRangesOf} from './presentation.js';
 import type {AreaUnit} from './types.js';
 import {joinTableToAreas} from './area-join.js';
 import {convexHull} from './convex-hull.js';
@@ -38,7 +38,7 @@ interface Shape {kind:Kind;rings?:Position[][][];point?:Position;label?:string;a
 export function classedScale(features:Polygons['features']):{fill:(f:Polygons['features'][number])=>string;scale:{label:string;color:string}[]}|null{
   const {classed}=polygonShading(features);
   if(!classed)return null;
-  const ranges=classRanges(shadedValues(features),classed.breaks);
+  const ranges=classRangesOf(shadedValues(features),classed);
   return {fill:f=>classed.colours[classed.classOf(f.value)??0]!,scale:ranges.map((label,i)=>({label,color:classed.colours[i]!}))};
 }
 type Scale={title:string;entries:{label:string;color:string}[]};

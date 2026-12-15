@@ -55,6 +55,7 @@ import type {DataTable,WideRecord} from './data-table.js';
 import {wideRecords,unitNumber} from './data-table.js';
 import type {Workflow} from './types.js';
 import {lowest,highest} from './extremes.js';
+import {clearOf} from './downstream-names.js';
 
 /** THE AGGREGATES THIS STEP CAN POLICE, and no others.
  *
@@ -165,6 +166,15 @@ function ownRows<T extends {primaryKey?:string[];secondaryKeys?:string[];alterna
 }
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   if(request.beside)return besideRows(table,request);
+  // A COUNT STAYS A COUNT (0.231 item 3): a count of rows is one, and so is a sum, least or greatest of counts; a mean,
+  // a median or a share is not. Said on the table, so a map shading the column on areas can say what it is shading.
+  const aggregate=request.aggregate??'sum',of=request.total&&request.total!==table.valueField?request.total:table.valueField;
+  const counts=!request.share&&(aggregate==='count'||(['sum','minimum','maximum'].includes(aggregate)&&!!table.counts?.includes(of)));
+  const result=groupTableOf(table,request);
+  const {counts:_counts,...rest}=result.table;
+  return {...result,table:counts?{...rest,counts:[rest.valueField]}:rest};
+}
+function groupTableOf(table:DataTable,request:GroupRequest):GroupResult {
   // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
   // by its subject alone, a melted table added total, male and female into one number. The melt's key joins the
   // groups, so the result stays wide, a column per measure. A count counts records: one column's rows, never one row
@@ -390,7 +400,7 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
     // A COUNT OF WORKS IS SAID AS WORKS (2026-11-30): where the table says what a row is, the count is named and
     // measured in it; otherwise it counts rows, in no unit.
     const {unit:_unit,record,...rest}=table;
-    return {aggregate,table:{...ownRows(rest,by),keys:by,valueField:record?.many??'rows',...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
+    return {aggregate,table:{...ownRows(rest,by),keys:by,valueField:clearOf(record?.many??'rows',by),...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
       missingValueCount:0},groups:rows.length,collapsedFrom:table.rows.length,dropped,gaps:[]};
   }
   /** AN EXTREMUM OF NOTHING IS NOT ZERO, which is where this differs from a sum. A group whose

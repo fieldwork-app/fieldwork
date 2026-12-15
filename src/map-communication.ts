@@ -8,7 +8,7 @@ import type {WorkflowNode,Workflow} from './types.js';
 import {basemapAvailable,basemapOf,keyedProvider} from './basemaps.js';
 import {attributionsFor,provenanceOf} from './input-provenance.js';
 import type {LayerShape} from './presentation.js';
-import {groupedKey,polygonShading,shadedValues,classRanges,markPath,resolveLayerSymbol,SPATIAL_RELATION_FILL,FIGURE_PALETTE_NAME,FIGURE_PALETTE_AUTHORITY,MARK_VOCABULARY,FIGURE_ROLE,FIGURE_TYPE,FIGURE_PALETTE,scaleBarSvg,northArrowSvg,classifyValues,categoricalSteps} from './presentation.js';
+import {groupedKey,polygonShading,shadedValues,classRangesOf,markPath,resolveLayerSymbol,SPATIAL_RELATION_FILL,FIGURE_PALETTE_NAME,FIGURE_PALETTE_AUTHORITY,MARK_VOCABULARY,FIGURE_ROLE,FIGURE_TYPE,FIGURE_PALETTE,scaleBarSvg,northArrowSvg,classifyValues,categoricalSteps} from './presentation.js';
 import {applyDesignRules,figureDesign,designRuleFacts,designRuleDeclarations,designChoiceFacts} from './map-conformance.js';
 import {lowest,highest} from './extremes.js';
 
@@ -34,7 +34,7 @@ function classedItems(polygons:{valueName?:string;ramp?:import('./presentation.j
   // A CLASS DRAWN ONLY AS RINGS is keyed as a ring, and a ring among filled ones beside them: the rule both maps share.
   if(grouped)return groupedKey(polygons.features,polygons);
   if(!classed)return null;
-  const ranges=classRanges(shadedValues(polygons.features),classed.breaks);
+  const ranges=classRangesOf(shadedValues(polygons.features),classed);
   // WHAT THE NUMBERS ARE, on the first class, where the layer says (2026-11-13: Botswana's districts read "31005 to 61001").
   const named=polygons.valueName?.trim();
   return classed.colours.map((color,i)=>({label:`${i===0&&named?`${named}: `:''}${ranges[i]}`,color}));
@@ -75,8 +75,9 @@ function categoricalKey(polygons:{layerName?:string;featuresNamed?:boolean;featu
 }
 
 export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,workflow:Workflow):MapPresentation{
-  const upstream=workflow.edges.filter(e=>e.to===node.id).map(e=>workflow.nodes.find(n=>n.id===e.from)?.params.label||e.from);
-  const sourceNote=fillWords(node.params.mapSourceNote?.trim(),figureWords())||`Sources: ${upstream.join(', ')||'connected workflow inputs'} · CRS84. ${output.polygons?.method||output.method||''}`.trim();
+  // NO SOURCE WRITTEN, SAID SO (0.231, as a chart's): the inputs' labels were named as sources. The coordinates and the
+  // method still follow.
+  const sourceNote=fillWords(node.params.mapSourceNote?.trim(),figureWords())||`No source · CRS84. ${output.polygons?.method||output.method||''}`.trim();
   // Colours come from FIGURE_ROLE, so the same meaning carries the same hue here, in the plot and
   // in a chart placed beside it. They were eight unrelated hex literals until 2026-10-13.
   const R=FIGURE_ROLE;

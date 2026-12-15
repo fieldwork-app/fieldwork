@@ -1,6 +1,6 @@
 # Detect unusual counts
 
-_Created 2026-11-21 · Updated 2026-12-11_
+_Created 2026-11-21 · Updated 2026-12-15_
 
 **An epidemiology widget.** It reads a table of counts per period, such as Cases by period gives, and flags each period
 whose count passes a threshold set from the series' own past. A signal says a count passed a threshold set for few
@@ -21,9 +21,10 @@ held to its own season: they need those years first.
 | --- | --- |
 | **records** | a table of counts: one row per period, or per period and series |
 
-Its output is a table: for each period (and series), six rows under a `measure` column: **observed**, **expected**,
-**threshold** (in counts), **statistic** and **limit** (on the method's own scale), and **signal** (1 where the period
-signals, 0 where it does not, empty before there is a baseline). A Chart draws it; a Table lists it; Select rows keeps the signals.
+Its output is a table, one row per period (and series), each measure a column: **observed**, **expected**,
+**threshold** (in counts), the method's statistic and limit by name, such as **CUSUM statistic** and **CUSUM limit**
+(on the method's own scale), and **signals** (1 where the period signals, 0 where it does not, empty before there is a
+baseline). A Chart draws it; a Table lists it; Select rows keeps the signals.
 
 ## How to use it
 
@@ -65,6 +66,16 @@ years: the weeks read, what the method expects and its upper limit.
   splits the series, or select one measure first.
 
 ## History
+
+### 2026-12-15 · Saved charts after Select rows (0.5.0)
+
+**Fixed:** a saved workflow's old measure names are renamed past Select rows and the other steps that pass rows on, so a
+chart after them still marks its signals. Select rows on another column keeps its values.
+
+### 2026-12-14 · Columns named for what they hold (0.5.0)
+
+**Changed:** one row per period, each measure a column: observed, expected, threshold, the method's statistic and limit
+by name (**C2 statistic**, **C2 limit**), and **signals**. A chart saved with the old names reads the new ones.
 
 ### 2026-12-11 · Farrington fitted by Regression's routine (0.4.4)
 

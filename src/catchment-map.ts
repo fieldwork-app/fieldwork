@@ -44,7 +44,7 @@ import type {Polygons} from './catchments.js';
 import type {PointCollection,Escape,Position} from './types.js';
 
 import {basemapOptions,BASEMAP_LABELS,basemapKey,keyedProvider,PROVIDER_NAMES,type BasemapChoice} from './basemaps.js';
-import {groupedKey,RING_RED,RING_BLUE,bandColour,BAND_OPACITY,layerSymbol,markPath,markRadius,polygonShading,shadedValues,classRanges,categoricalSteps,FIGURE_ROLE,CARRIED_POINT_COLOUR} from './presentation.js';
+import {groupedKey,RING_RED,RING_BLUE,bandColour,BAND_OPACITY,layerSymbol,markPath,markRadius,polygonShading,shadedValues,classRangesOf,classMethodWords,categoricalSteps,FIGURE_ROLE,CARRIED_POINT_COLOUR} from './presentation.js';
 import type {LayerShape,FillClass,FillEncoding} from './presentation.js';
 import {fillClass,SPATIAL_RELATION_FILL,MARK_HALO} from './presentation.js';
 import {rasterImage} from './raster-image.js';
@@ -856,21 +856,20 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
   // `classifyValues`, so the two renderers cannot state different breaks for one figure.
   if(classed){
     const values=shadedValues(p.features);
-    const edges=[lowest(values),...classed.breaks];
+    // A DIVERGING KEY STARTS AS FAR BELOW THE CENTRE AS IT ENDS ABOVE IT, so its edges are the steps' own.
+    const edges=[classed.method==='diverging'&&classed.classes>1?2*classed.centre!-classed.breaks[classed.breaks.length-1]!:lowest(values),...classed.breaks];
     const legend=new L.Control({position:'bottomleft'});
     legend.onAdd=()=>{
-      const box=L.DomUtil.create('div',values.every(v=>Number.isInteger(v))?'map-class-legend ranges':'map-class-legend');
+      const box=L.DomUtil.create('div',values.every(v=>Number.isInteger(v))||classed.at?'map-class-legend ranges':'map-class-legend');
       // THE STATIC FIGURE'S KEY, the ramp with its edges (2026-11-13: the practitioner reads that one, and this one's six-digit
       // edges ran together under 30-pixel classes). Each class is now as wide as an edge's number needs; the shade is named.
       const said=(v:number)=>Number(round(v)).toLocaleString('en');
       box.innerHTML=(p.valueName?.trim()?`<p class="map-class-name">${esc(p.valueName.trim())}</p>`:'')
         +`<div class="map-class-ramp">`+classed.colours.map(c=>`<i style="background:${c}"></i>`).join('')
-        +(values.every(v=>Number.isInteger(v))
-          ?`</div><div class="map-class-edges ranges">`+classRanges(values,classed.breaks).map(r=>`<span>${esc(r)}</span>`).join('')
+        +(values.every(v=>Number.isInteger(v))||classed.at
+          ?`</div><div class="map-class-edges ranges">`+classRangesOf(values,classed).map(r=>`<span>${esc(r)}</span>`).join('')
           :`</div><div class="map-class-edges">`+edges.map(v=>`<span>${said(v)}</span>`).join(''))
-        +`</div><p>${classed.classes} ${classed.method==='quantile'
-          ?'quantile classes · the shade shows rank'
-          :'equal-interval classes · the shade shows magnitude'}</p>`;
+        +`</div><p>${esc(classMethodWords(classed,true))}</p>`;
       L.DomEvent.disableClickPropagation(box);
       return box;
     };

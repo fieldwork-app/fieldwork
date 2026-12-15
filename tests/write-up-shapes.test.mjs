@@ -60,6 +60,14 @@ test('a table that does not count its empty cells is refused',async()=>{
     +machinedNoteFacts(OUT,[DESCRIPTION]));
 });
 
+test('a table held melted counts its records beside its rows; two record counts are refused',async()=>{
+  // The audit of audits, 2026-12-11, table-5: the melted rows were said and the file's records were not.
+  await conforms(publishedArtifactFacts(OUT,{kind:'table',rowCount:6,missingValueCount:3,recordCount:3,section:'Results',sectionDeclared:false})
+    +machinedNoteFacts(OUT,[DESCRIPTION]));
+  await refused(`${OUT} fw:publishesArtifact [ a fw:PublishedArtifact; fw:artifactKind "table"; fw:artifactRowCount 6; `
+    +`fw:missingValueCount 3; fw:artifactRecordCount 3; fw:artifactRecordCount 2 ].\n`+machinedNoteFacts(OUT,[DESCRIPTION]));
+});
+
 test('a chart counts its bars and a map counts the layers it drew',async()=>{
   await conforms(publishedArtifactFacts(OUT,{kind:'chart',barCount:32,section:'Results',sectionDeclared:false})
     +machinedNoteFacts(OUT,[DESCRIPTION]));

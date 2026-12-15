@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-08_
+_Created 2026-11-07 · Updated 2026-12-15_
 
 **An epidemic curve's counts.** Cases per day, week or month, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -98,6 +98,18 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-15 · The count's name kept and carried (0.13.0)
+
+**Fixed:** a count named for what one record is never takes the name of **period** or the split-by column. When what a
+record is is said or changed, the steps after it that read the count, such as a Rate after Select rows, read the new name.
+
+### 2026-12-14 · Counted as what the records are (0.13.0)
+
+**Added:** records counted once each are counted as what one record is, where Describe columns… says it: emergency
+visits as **visits**, the chart's axis **Visits**. Not said, the count is **cases**. A weighted count keeps its unit.
+
+**Added:** the count is marked a count, so a Map shading it on areas says so.
 
 ### 2026-12-08 · Counted in every period a record spans (0.12.0)
 

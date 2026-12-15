@@ -231,8 +231,9 @@ export function readValue(raw:Scalar|null|undefined,kind:FieldBinding['kind']):V
  *  that I can then read and close."* A run that quietly bands a third of its records Unrecorded
  *  has answered the question it was asked and hidden the thing worth knowing. */
 /** `absent`: no record carries the column at all (7-1-7's response date on MERS, 2026-11-12), not a value left out. */
-export interface DataIssue {field:string; why:'missing'|'unreadable'|'absent'|'contract'; count:number; of:number; says:string;
-  /** `contract` (experiment 254): what the table fails of its ruleset's contract, in the ontology's kind. */
+export interface DataIssue {field:string; why:'missing'|'unreadable'|'absent'|'contract'|'design'; count:number; of:number; says:string;
+  /** `contract` (experiment 254): what the table fails of its ruleset's contract, in the ontology's kind. `design` (0.231
+   *  item 3): how a figure is drawn from data that is right, such as a count shaded on areas. */
   kind?:import('./data-issues.js').DataIssueKind;
   /** WHICH RECORDS, by position (experiment 207): a count across issues is the size of their union, never a sum. */
   records?:number[]}
@@ -325,8 +326,12 @@ export function authoredConclusions(conclusions:ReasonerQuad[]):Map<string,Recor
  *
  *  The subject comes back whole, as extent-review 1.1.0 returns its polygons: a decision about a
  *  record that cannot be drawn is a decision nothing downstream can use. */
+const inOrder=(columns:string[],order:string[])=>{const at=(c:string)=>{const i=order.indexOf(c);return i<0?Infinity:i;};
+  return columns.map((c,i)=>({c,i})).sort((a,b)=>at(a.c)-at(b.c)||a.i-b.i).map(x=>x.c);};
 export function authoredProjection(
   input:PointCollection|DataTable,bindings:FieldBinding[],conclusions:ReasonerQuad[],
+  /** The rules' columns in the order they are written: the order the new columns take, whichever row is reached first (0.231). */
+  columnOrder:string[]=[],
 ):{features:PointFeature[];rows:Record<string,Scalar|null>[];unmatched:string[];table?:DataTable}{
   const reached=authoredConclusions(conclusions);
   const subjects=authoredSubjects(input);
@@ -348,7 +353,7 @@ export function authoredProjection(
       if(!seen.has(s))seen.set(s,concludedFor(subjects[s]!));
       return {...row,key:{...row.key,...seen.get(s)}};});
     const table:DataTable={...input,rows,
-      keys:[...input.keys,...[...new Set(rows.flatMap(r=>Object.keys(r.key)))].filter(k=>!input.keys.includes(k))]};
+      keys:[...input.keys,...inOrder([...new Set(rows.flatMap(r=>Object.keys(r.key)))].filter(k=>!input.keys.includes(k)),columnOrder)]};
     return {features:[],
       rows:rows.map(row=>({...row.key,[input.valueField]:row.value})),
       unmatched,table};

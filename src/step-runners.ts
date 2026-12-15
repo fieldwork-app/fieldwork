@@ -5,7 +5,7 @@ import type {StepRunner} from './core.js';
 import {runLineInput,runMapImageInput,runPointInput,runPolygonInput,runStudyArea,runTableInput} from './run-inputs.js';
 import {runBufferPoint,runCatchmentSteps,runClipPointsToArea,runFillInteriorGaps,runFindHealthFacilities,runGeomask,runJoinTableToArea,runMeanCenter,runMeasureArea,runMeasureDistance,runPointGrid,runReachableNodes,runSnapToNetwork,runSummarizeCombinedArea,runSummarizeHull,runTravelOverGround} from './run-spatial.js';
 import {runClipRaster,runContourLines,runFindSatelliteProducts,runRasterInput,runSampleRaster,runSearchSatelliteCatalog} from './run-raster.js';
-import {runAppendRows,runQueryTables,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runShapeTableAsNetwork,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows,runOneRowPerValue} from './run-tables.js';
+import {runAppendRows,runQueryTables,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runShapeTableAsNetwork,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows,runOneRowPerValue,runDescriptiveStatistics} from './run-tables.js';
 import {runApplyRuleset} from './run-ruleset.js';
 import {runPoolEstimates,runSpatialAutocorrelation,runCaseSeries,runDetectUnusualCounts,runRate,runRegression,runSpaceTimeScan,runStudyDesign,runTransmissionChains,runTwoByTwo} from './run-epidemiology.js';
 import {runChartOutput,runMapOutput,runNetworkOutput,runTableOutput} from './run-outputs.js';
@@ -55,6 +55,7 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   query_tables:runQueryTables,
   select_rows:runSelectRows,
   one_row_per_value:runOneRowPerValue,
+  descriptive_statistics:runDescriptiveStatistics,
   pool_estimates:runPoolEstimates,
   spatial_autocorrelation:runSpatialAutocorrelation,
   deduplicate_records:runDeduplicatePoints,

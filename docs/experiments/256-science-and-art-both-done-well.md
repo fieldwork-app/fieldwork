@@ -5,7 +5,8 @@ _Created 2026-12-14 · Updated 2026-12-14_
 **Status:** asked 2026-12-14. A review of an outside draft, written before anything is built. Committed in 0.230 at the
 practitioner's word (*"Yes to commit 256 in this batch"*). **Scheduled 2026-12-14:** steps 2 to 5 and the
 practitioner observation lead 0.231 (*"Let's prioritize 256 in 0.231"*); step 1 was done by keeping the draft as
-written with a dated note pointing here.
+written with a dated note pointing here. **Updated 2026-12-14:** steps 1, 3, 4 and 5 are done (Map 0.64.0); step 2 was
+measured and did not pass, so A1 stays open; the practitioner observation has not been run.
 Follows [244](244-a-gallery-of-a-projects-figures.md) and [the chart gallery inventory](../audits/chart-gallery-inventory.md).
 
 ## The question
@@ -20,6 +21,18 @@ this record in 0.230 as written, with one dated line at its top pointing here:
 
 Two questions follow. Is what the draft says about Fieldwork true? Which of its recommendations would make Fieldwork's
 figures both harder to misread (the science) and easier to read (the art)?
+
+**The science, as the practitioner names it** (2026-12-14): *"For the science part of Experiment 256 that would
+include epidemiology, GIS, health informatics, open science, learning and education,"* and then *"science also
+includes public health"*, and *"and data science."* The review below took the
+science to be the figures' only (harder to misread), as the draft does; see *What this does not establish*.
+
+**The art, as the practitioner explored it** (2026-12-14), recorded as said: *"Wouldn't art also include how it's
+presented?"*; *"I think when art and science are mentioned together, art is construed to mean something else. But when
+art is by itself, it has a different meaning"*; *"There's a bit of creativity too in art of art and science"*; *"Or a way
+to make something stand out when it not be otherwise obvious, like highlighting inequality."* Read together: paired with
+science, art is the craft of each field (skill, judgement, creativity, presentation), not art on its own. Making
+something stand out has to be true as well: the science checks the emphasis.
 
 ## Already settled
 
@@ -139,7 +152,7 @@ No citation looks made up.
 | Item | Evidence |
 | --- | --- |
 | A3, quiet offline ground | Natural Earth 1:110m, bundled, on static figures spanning 50 km or more; not for interactive or city-scale maps (corrected 2026-12-14) |
-| A1, column-width text | Chart 0.32.2, Map 0.63.2, on screen; print and gallery half-width open |
+| A1, column-width text | Chart 0.32.2, Map 0.63.2, on screen; re-measured 2026-12-14 (step 2): the gallery 0 of 46 figures at 14 px, the publication 38 of 46; still open |
 | S4(5), weekly threshold | a column, Series together, dashed |
 | A5, focus on points | Pick out |
 
@@ -177,12 +190,34 @@ Each is a step for the practitioner to take or leave. *Scheduled 2026-12-14: ste
    status as an AI draft reviewed here. *Done 2026-12-14: committed as written, with a dated note pointing here.*
 2. **Re-measure 244's smallest print** on the charts example at the current release, full and half width, on screen and printed.
    Passes if every figure's smallest text is 14 px or more on screen; the printed result is recorded either way.
+   *Measured 2026-12-14 at 0.231 (196705c1), Chromium: **not passed**, so A1 stays open.* Each figure's smallest text,
+   its font size times its scale on the page, on the charts example's draft (46 figures: 38 charts, 6 maps and 2
+   networks, at the example's pinned commit 80b0066), with the window 1,400 px wide on screen and 794 px
+   wide with print styles for an A4 page:
+
+   | View | Figure width | Figures at 14 px or more | Smallest of the smallest | Median of the smallest |
+   | --- | --- | --- | --- | --- |
+   | Gallery, screen | 314 px | 0 of 46 | 2.2 px | 6.7 px |
+   | Gallery, printed | 389 px | 0 of 46 | 2.8 px | 8.4 px |
+   | Publication, screen | 640 px | 38 of 46 | 4.7 px | 14.0 px |
+   | Publication, printed | 794 px | 39 of 46 | 5.6 px | 17.5 px |
+
+   The smallest text everywhere is the north arrow, *N ↑*, on two of the six maps (4.7 and 5.6 px in the publication). Below
+   14 px in the publication on screen also: the side-by-side pyramids' age labels (11 px), Argmax's and the
+   difference-from-average axes (11.2, 11.7 px), the trellis bars (12.5 px) and both networks' node labels (12.7 px).
+   Printed, Aggregate Bar Chart (Sorted) falls to 7.9 px. In the gallery the figures are drawn for a wider column and
+   shrunk to 314 px, so every label shrinks with them. NOT established: WebKit; other examples' drafts; whether a
+   label at 12 px reads for the practitioner.
 3. **Classes on polygons.** A test that fails today: a polygon layer with **Classes: at 10** draws two classes split at
-   10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question.
+   10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question. *Done 2026-12-14 (Map 0.64.0), `tests/polygon-classes.test.mjs`.*
 4. **A count shaded on areas is flagged.** A test that fails today: a Map shading a column the table declares a count
-   raises a data issue on the step, and the figure is still drawn.
+   raises a data issue on the step, and the figure is still drawn. *Done 2026-12-14 (Map 0.64.0): Group table's
+   count, Cases by period, and a sum of counts carried through Relate and the join mark the column a count;
+   `tests/a-count-shaded-on-areas-is-flagged.test.mjs` failed before. Raised in the Map's run, not in
+   `src/map-conformance.ts`, because the Map's own step is where it is said. Fires on Salmonella's Länder map and on the
+   open-access example's countries.*
 5. **A diverging ramp at a stated centre.** A test that fails today: values from −3 to +5 centred at 0 put 0 at the
-   neutral class.
+   neutral class. *Done 2026-12-14 (Map 0.64.0), `tests/polygon-classes.test.mjs`.*
 
 The practitioner observation, written before any is tried: given the HIVDR map in quantiles and the same map split at
 10%, does a practitioner name the provinces above WHO's line faster, and do they read the quantile map as saying more
@@ -193,6 +228,11 @@ than it does?
 - That any proposed change helps a practitioner read a figure. Nothing was shown to anyone.
 - That the 44 statements that hold are all there are: the check covered what the draft says, not all of Fieldwork's
   figures.
-- WebKit: nothing was run. No test was run at all; the evidence is code and documents.
+- WebKit: nothing was run. No test was run for the review itself; the evidence is code and documents. *Updated
+  2026-12-14:* steps 2 to 5 were since run, on Chromium only: step 2's measurement and the tests named in steps 3 to 5.
 - The IDSR PDFs were not re-read, and no paper behind a paywall was read.
+- The science in the practitioner's wider sense (2026-12-14): public health, epidemiology, GIS, health informatics,
+  data science, open science, learning and education. The review checked the draft's statements about figures. Some of
+  them touch epidemiology (S2, small denominators) and GIS (S1 and S3, classes and ramps). None was checked for public
+  health beyond its figures, health informatics, data science, open science, or learning and education.
 - Whether "science and art, both done well" can be measured as one thing. This review treats them as two lists.

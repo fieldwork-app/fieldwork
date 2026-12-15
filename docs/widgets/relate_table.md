@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-12-13_
+_Created 2026-10-26 · Updated 2026-12-15_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -235,6 +235,15 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-15 · The preview counts records (0.20.2)
+
+**Fixed:** the preview counts the records of the table the next step reads. A table read wide said its rows as
+stored, 6 for two counties with three columns each; it now says 2 records.
+
+### 2026-12-14 · A count brought stays a count (0.20.2)
+
+**Changed:** a count brought from the second table stays a count, so a Map shading it on areas says so.
 
 ### 2026-12-13 · Each record's own columns
 

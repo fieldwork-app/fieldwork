@@ -1231,6 +1231,10 @@ fw:ValueNotCoded a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefL
 fw:UnitNotRead a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Unit not read"; dqv:inDimension fw:consistency;
   skos:definition "A table whose stated unit is none of the units the ruleset applied to it reads. The values are kept as stated and not converted; the rules read them as numbers in a unit they do not declare.".
 fw:plausibility a dqv:Dimension; rdfs:label "Whether a value sits where most of its column does".
+# HOW A FIGURE SHOWS ITS VALUES (0.231 item 3, experiment 256's step 4): the data are right; the drawing may mislead.
+fw:representation a dqv:Dimension; rdfs:label "Whether a figure shows its values for what they are".
+fw:CountOnAreas a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "A count shaded on areas"; dqv:inDimension fw:representation;
+  skos:definition "A map shading areas by a count, such as cases. An area that is larger, or holds more people, has more by its size alone, so the shades show where areas are big or full as much as where the thing counted is common. The map is drawn as asked; a rate per person or per area says how common it is.".
 fw:absentValues skos:exactMatch fw:ValueAbsent.
 fw:unreadableValues skos:exactMatch fw:ValueUnreadable.
 

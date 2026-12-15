@@ -66,52 +66,20 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.24.0",
-   "released": "2026-12-13",
+   "version": "0.25.0",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A table that misses a key column a published ruleset declares, states a unit it does not read, or holds a value outside a set it declares no longer stops the run. The rules run, and each failure is a finding on the step, shown with its other findings and kept in the receipt: Field missing, Unit not read, or Not among its codes. Provenance requirements are not changed."
-    },
-    {
      "kind": "added",
-     "description": "As SQL shows a published ruleset's contract as a query of its own, made from what the ruleset declares: a row for each key column the table lacks and each value outside a declared set, with its count. Query tables runs it as it is. The unit, stated about the table and not in its rows, is named in a comment."
-    },
-    {
-     "kind": "added",
-     "description": "A published ruleset can declare what the table's source must say -- a dataset by its DOI, a licence -- and the step checks it against what the steps upstream say of their source. Each one unstated, or stated otherwise, is flagged on the step as Not declared, and the run goes on. Published projection extract 1.1.0 declares the AR6 dataset and CC BY 4.0."
-    },
-    {
-     "kind": "added",
-     "description": "A published ruleset's citation note is shown in the Inspector and the ruleset chooser beside its references, with what the table's source must say. Published projection extract 1.1.0 names the three works to cite."
-    },
-    {
-     "kind": "added",
-     "description": "A step's ruleset pin, and its receipt's citation, carry a digest of the ruleset it was made against. A ruleset that has changed at the same version is refused at run time rather than applied."
+     "description": "As SQL shows the query where a rule reads or computes from what another rule concludes, such as the sea-level example's 2100 level at the gauge, computed from the baseline and the rise, each computed by a rule before it. Each such column is computed in a query around the one that gives what it reads. Rules that conclude from each other in a circle, and a rule asking whether another rule's conclusion is recorded, are still said as not shown."
     },
     {
      "kind": "fixed",
-     "description": "A step pinned to other rules than this build's opens in Configure…, which says so, and Apply pins this build's rules with their digest, keeping the step's wiring. Before, Configure… did not open, and the steps after it could not be configured either."
+     "description": "A step's new columns come in the order its rules are written, whichever row first has a value, and the column the table measures stays last. Before, the first row decided: at Surigao, whose first gauge has no sea surface, the 2100 level at the gauge named the rise in metres before the sea above the geoid, and Manila's the other way round, from the same rules. As SQL now selects its columns in that order too."
     },
     {
      "kind": "fixed",
-     "description": "A ruleset's digest is of the rules it is given, not of the copy this build carries with the same id and version."
-    },
-    {
-     "kind": "fixed",
-     "description": "A table's contract findings (a key column missing, a unit not read, a value outside the declared set) are in the receipt when the rules go to the reasoner, are said as what they are when the rules are evaluated directly, and the line after a run names them."
-    },
-    {
-     "kind": "fixed",
-     "description": "A second Apply ruleset after another raises only its own findings, not the first one's again."
-    },
-    {
-     "kind": "fixed",
-     "description": "The contract query in As SQL names its columns for any contract, keeps a stated unit with a line break inside its comment, and finds a key column among the table's keys, as the step does."
-    },
-    {
-     "kind": "fixed",
-     "description": "A workflow pinning a digest that is not a sha256 is refused by name when it is opened."
+     "description": "As SQL is not shown for a rule computing a new column from itself, and says why: the step leaves the column unknown, and a query added 1 to the column’s name."
     }
    ],
    "breaking": false,
@@ -162,24 +130,20 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.12.0",
-   "released": "2026-12-08",
+   "version": "0.13.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "For a table whose rows are each one record, an end column: each record is counted in every period from its date to its end, a blank end running to a date the practitioner states, so a staff list gives the staff in post each month. Without that date a blank end stops the step and names the records; an end before its date stops it too. Not over day of the week or month of the year."
+     "description": "Records counted once each are counted as what one record is, where Describe columns… says it: emergency visits are counted as visits, the column named visits and the chart's axis Visits. Not said, the count is cases, as before. A weighted count keeps its unit."
+    },
+    {
+     "kind": "added",
+     "description": "Its count is marked a count, so a Map shading it on areas says so."
     },
     {
      "kind": "fixed",
-     "description": "The method line in the Inspector ended in two full stops."
-    },
-    {
-     "kind": "changed",
-     "description": "A date of unstated kind is named on the chart's axis by its column, such as Start, by month, rather than Date of unstated kind."
-    },
-    {
-     "kind": "fixed",
-     "description": "A span of more than 5,000 periods stops at its record before it is counted, and by the hour a blank end needs a time as well as a date, rather than sending every open record to the undated (found by the review of 0.221)."
+     "description": "A count named for what one record is is kept clear of period and the split-by column, and is renamed in the steps after it, past Select rows and the others that pass rows on, when what a record is is said or changed."
     }
    ],
    "breaking": false,
@@ -199,24 +163,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.32.3",
+   "version": "0.33.0",
    "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "a y-axis title typed for a chart in panels is on every panel, under the panel's name; a panel named by a number says by what, *fall 0*, not *0*. The title typed was on no panel."
+     "kind": "changed",
+     "description": "A chart's source line is its Source note where one is written, and otherwise says No source. It named the step before it, such as Source: Tabular data., a step's name and not a source."
     },
     {
-     "kind": "fixed",
-     "description": "the line above a chart no longer ends *grouping: value*, a kind Fieldwork's code uses, named as if it were a column."
-    },
-    {
-     "kind": "fixed",
-     "description": "a category's name is shown whole on the axis. Names longer than 180 pixels were cut short, *Lambeth Company and S…*."
-    },
-    {
-     "kind": "fixed",
-     "description": "a forest plot's category names are shown whole too, as a bar chart's are."
+     "kind": "changed",
+     "description": "A count's axis is named for what is counted where the records are described: Visits, not Recorded count or Cases. A y-axis title typed is kept."
     }
    ],
    "breaking": false,
@@ -442,12 +398,20 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.12.2",
-   "released": "2026-12-11",
+   "version": "0.13.0",
+   "released": "2026-12-14",
    "changes": [
     {
+     "kind": "added",
+     "description": "A count of rows nobody has described says so in the step's receipt: what one row of the table it came from is is not described, and where to say it. Described, the count is named for it, as works are."
+    },
+    {
+     "kind": "added",
+     "description": "A count stays a count: Group table's count, and a sum, least or greatest of a count, mark the column a count, so a Map shading it on areas says so. A mean, median or share does not."
+    },
+    {
      "kind": "fixed",
-     "description": "When empty cells are left out of a total, the note saying so now reaches the step's evidence. It reached the write-up only: it was attached before the step's own evidence existed. Its evidence also no longer begins with the word undefined."
+     "description": "A count of rows named for what a row is is kept clear of the columns grouped by, and is renamed in the steps after it when what a row is is said or changed."
     }
    ],
    "breaking": false,
@@ -474,12 +438,12 @@
    "migrationFrom": []
   },
   "join_table_to_area": {
-   "version": "0.9.2",
-   "released": "2026-12-09",
+   "version": "0.9.3",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Before said 'The first 1,000 of N rows' from a wide file's melted rows, so a file of 400 records read as 1,200 rows, of which 1,000 shown. It now counts records, and says so only where records are left out of the view (the table widgets audit, 2026-12-08)."
+     "kind": "changed",
+     "description": "A count joined to the areas is marked a count on the polygons, so a Map shading it says so."
     }
    ],
    "breaking": false,
@@ -498,24 +462,48 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.63.3",
+   "version": "0.64.0",
    "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "contours, routes and other lines wired beside a raster are drawn over its cells. The key named them and the map drew none."
+     "kind": "added",
+     "description": "Classes for a value, in Configure… → Polygons: quantiles, as before; equal steps from lowest to highest; at values given, such as 10, a value at one in the class above it; or diverging at a value, blue below and red above (ColorBrewer's RdBu, colour-blind safe), the neutral class holding the centre. The figure, its key, the interactive map's legend, the dialog's preview and the receipt say the classes chosen. Classes at values given are named by those values, Under 10 and 10 or more, and a class with nothing in it is kept."
+    },
+    {
+     "kind": "changed",
+     "description": "A map's source line is its Source note where one is written, and otherwise says No source, followed by its coordinates and method. It named the map's inputs, such as Sources: Registry hospitals, AR6 projection sites."
+    },
+    {
+     "kind": "added",
+     "description": "A count shaded on areas is said: where the value the polygons are shaded by is a count, such as cases counted by Group table or Cases by period and carried through Relate, a sum and the join, the Map raises a data issue, A count shaded on areas, naming the column and how many areas it shades. The map is drawn as asked. An area that is larger, or holds more people, has more by its size alone; a rate per person or per area says how common."
+    },
+    {
+     "kind": "added",
+     "description": "A focus inset is drawn on a story map's map too, as the figure draws it: a ring round the part, the part enlarged in a round frame in the corner that covers neither the ring nor the map's controls, the two joined along their outer tangents, and the part's name and a scale bar beside the frame. The frame is the same layers again, fitted to the part and still. It drew the whole extent alone, so the sea-level example's 75 Manila hospitals were a blot beside the eight gauges. A locator is not drawn there."
     },
     {
      "kind": "fixed",
-     "description": "a focus inset's name is above its circle and its scale bar below it, in room placed with the circle, so neither covers a mark; the bar's words are 14 px. Both were drawn inside the circle, over the marks it enlarges."
+     "description": "A story map’s inset removed before its first frame draws nothing and throws nothing; it drew on a map already removed."
     },
     {
      "kind": "fixed",
-     "description": "a focus inset is placed where its name, its circle and its scale bar each cover no mark: the name's and the bar's strips went unchecked. A long name near the edge is kept on the page."
+     "description": "At values I give reads 1,000 as one value; it was read as 0 and 1."
     },
     {
      "kind": "fixed",
-     "description": "a layer switched off in Manage layers is not drawn on the Results tab's static map; it was left out of the key and Notes and drawn there."
+     "description": "Colours and classes chosen in Configure… show in Results and Notes on Apply, with no run again, and the default colours come back when chosen again."
+    },
+    {
+     "kind": "fixed",
+     "description": "A diverging key reads low to high and starts as far below the centre as it ends above it; a value as far below the centre as another is above it is as many classes from neutral. A key of whole numbers names the whole numbers each class holds, or none."
+    },
+    {
+     "kind": "fixed",
+     "description": "The step’s evidence says the classes drawn and a count shaded on areas: both were added to a receipt the drawing never handed back. A layer with categories is drawn by category, so no count is flagged on it."
+    },
+    {
+     "kind": "fixed",
+     "description": "Nothing inside a story map inset’s frame is reached by Tab: the frame is a picture."
     }
    ],
    "breaking": false,
@@ -671,16 +659,20 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.22.0",
-   "released": "2026-12-08",
+   "version": "0.23.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "An Excel workbook as Microsoft Planner exports it is read: tags with a namespace prefix, cells written without an address, and a header under a block of details and an empty row, which the dialog names. A number in a date format is read as ISO with its time of day, 2025-08-20T15:00, or 2025-08-20 for a whole day, in either of Excel's date systems."
+     "description": "What one record is, in Describe columns…, as on Tabular data: Cases by period counting the records names its count in it."
     },
     {
      "kind": "fixed",
-     "description": "An Excel cell showing a time of day or a duration is read as a time, 04:30 or 26:30, not as a date in 1899; a formatted empty cell far below a table no longer stops the read, and one far to its right adds no empty columns (found by the review of 0.221)."
+     "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
+    },
+    {
+     "kind": "fixed",
+     "description": "What one record is travels with the records when they are read as a table, so a count of them in Total within groups is named for it."
     }
    ],
    "breaking": false,
@@ -787,12 +779,16 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.20.1",
-   "released": "2026-12-12",
+   "version": "0.20.2",
+   "released": "2026-12-14",
    "changes": [
     {
+     "kind": "changed",
+     "description": "A count brought from the second table stays a count, so a Map shading it on areas says so (Salmonella's cases by Land)."
+    },
+    {
      "kind": "fixed",
-     "description": "a second table read wide offered its columns to **Bring across** and none to **And also bring**, so a second column of numbers took a second Relate. Its other columns are offered now, and each comes across as a number in the table's unit."
+     "description": "The preview's count of the table the next step reads is its records: a table read wide, held melted, said 6 rows for two counties with three columns each, and now says 2 records (the table widgets audit, table-5)."
     }
    ],
    "breaking": false,
@@ -970,24 +966,28 @@
    "migrationFrom": []
   },
   "summarize_points_to_polygon": {
-   "version": "0.8.0",
-   "released": "2026-11-27",
+   "version": "0.8.1",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Preview draws the polygons shaded by what the step gives each, on Map's scale with its key, and the points that fall in none drawn faint. It also reads the points with their values: it had read the picker's names and locations, so a number to add up, such as DEATHS, was missing from every point in the Preview."
+     "kind": "fixed",
+     "description": "Points inside is marked a count, so a Map shading it says A count shaded on areas; a total of a field is not, whatever the layer summed into said."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.30.0",
-   "released": "2026-12-13",
+   "version": "0.31.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "added",
-     "description": "Describe source… on the step: who published the table, its DOI or address, its licence and where the licence is stated, said by the practitioner and shown under Result as Where it came from. A map's credits, a write-up's references, the study design checklist and a ruleset's check of the source read it. A table typed by hand is pointed here, not to Describe columns, which has no such field."
+     "description": "What one row is, in Describe columns…: one row is one visit, and many rows are visits. Both or neither are kept. A count of the rows is named in it downstream: Group table counts visits, Cases by period counts visits and its chart's axis says Visits."
+    },
+    {
+     "kind": "fixed",
+     "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
     }
    ],
    "breaking": false,
@@ -1165,12 +1165,16 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.4.4",
-   "released": "2026-12-11",
+   "version": "0.5.0",
+   "released": "2026-12-14",
    "changes": [
     {
      "kind": "changed",
-     "description": "Farrington's model is fitted by the same routine as Regression's. Its figures move by at most 1e-12 relative, and its alarms are the same. With Noufaily's settings a long series is judged faster (158 ms against 197 over twenty years); with the defaults, slower (16.6 ms against 13.5)."
+     "description": "Its table reads one row per period (and series), each measure a column named for what it holds: observed, expected, threshold, the method's statistic and limit by name (CUSUM statistic, C2 limit), and signals (1 where the period signals). The columns statistic, limit and signal are gone. A chart or a Select rows saved reading the old names reads the new ones on open; the syndromic surveillance and charts examples are re-pinned."
+    },
+    {
+     "kind": "fixed",
+     "description": "A saved workflow’s measures are renamed past Select rows and the other steps that pass rows on, so a chart after them still draws its signals; Select rows’ values are renamed only where it selects on the measure column."
     }
    ],
    "breaking": false,
@@ -1367,6 +1371,38 @@
     {
      "kind": "fixed",
      "description": "A query that writes is refused even when it touches no row: the database is read-only once the tables are in, where a WITH … DELETE that matched nothing ran and gave a table of no columns. A table of keys, with no column of numbers, is read with its own columns only, where a column named \"\" was added. The tables are copied in one transaction. In the form, Order by names a joined column's table, where SQLite refused the bare name as ambiguous, and puts an empty text cell last as it says; Keep groups where stays shown while it holds a condition that blocks Apply; a divisor set back to none is forgotten; a column of text chosen as it is is not kept for a sum; Replace the query with the form's says why when the form cannot write one; and a ninth table or more is named, not \"undefined\" (PR #42 review)."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "descriptive_statistics": {
+   "version": "0.1.0",
+   "released": "2026-12-14",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
+    },
+    {
+     "kind": "fixed",
+     "description": "The number column is named number, kept clear of the key columns: it was named value beside a key column value, and a table described again had each category written over by its number."
+    },
+    {
+     "kind": "fixed",
+     "description": "A group whose value is All or not recorded keeps its records: the step’s own All, for every record, and its not recorded, for blank cells, take a number after them where the file has the name, and the sentence says so."
+    },
+    {
+     "kind": "fixed",
+     "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
+    },
+    {
+     "kind": "fixed",
+     "description": "Every number the step’s sentence states is in its receipt: the quartile type, the columns of numbers and of categories, and the records with no by or within value."
+    },
+    {
+     "kind": "fixed",
+     "description": "The preview’s Next rows and Previous rows turn its pages."
     }
    ],
    "breaking": false,

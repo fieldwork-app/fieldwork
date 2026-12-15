@@ -38,6 +38,7 @@
  *  amendment of 2026-10-30 settled that a figure's number is computed when a document is
  *  rendered, from its position in the IMRaD outline and the venue's own convention.
  */
+import {wideRecords} from './data-table.js';
 import type {DataTable} from './data-table.js';
 import {MARK_RADIUS_DEFAULT} from './presentation.js';
 import {recordsSaid} from './data-table.js';
@@ -235,6 +236,9 @@ export interface PublishedArtifact {
   kind:'table'|'chart'|'map';
   rowCount?:number;
   missingValueCount?:number;
+  /** RECORDS, where a table is held melted, one row per record per column (the audit of audits, table-5): the rows are
+   *  not the file's, and the records are. Absent on a long table, whose rows are its records. */
+  recordCount?:number;
   barCount?:number;
   layerCount?:number;
   /** Where the figure goes in the write-up, and whether the practitioner chose it or it is the widget's default. */
@@ -242,6 +246,14 @@ export interface PublishedArtifact {
   sectionDeclared?:boolean;
   /** Left out of the write-up by the practitioner's choice: shown in Results, no note, no section. */
   leftOut?:boolean;
+}
+
+/** A PUBLISHED TABLE'S COUNTS: its rows and missing values as it holds them, and its records where it is held melted,
+ *  read wide or shown wide by the step that made it (the audit of audits, 2026-12-11, table-5). */
+export function tableArtifactCounts(table:import('./data-table.js').DataTable):{rowCount:number;missingValueCount:number;recordCount?:number}{
+  const wide=table.wide??table.shownWide;
+  const records=wide?wideRecords({keys:table.keys,rows:table.rows,wide})?.records.length:undefined;
+  return {rowCount:table.rowCount,missingValueCount:table.missingValueCount,...(records!==undefined?{recordCount:records}:{})};
 }
 
 export function publishedArtifactFacts(subject:string,artifact:PublishedArtifact):string{
@@ -252,7 +264,8 @@ export function publishedArtifactFacts(subject:string,artifact:PublishedArtifact
     // refuses, and emitting one alone would make the receipt fail rather than the generator.
     ?(whole(artifact.rowCount)===undefined||whole(artifact.missingValueCount)===undefined?null
       :`fw:artifactRowCount ${whole(artifact.rowCount)}; `
-        +`fw:missingValueCount ${whole(artifact.missingValueCount)}`)
+        +`fw:missingValueCount ${whole(artifact.missingValueCount)}`
+        +(whole(artifact.recordCount)===undefined?'':`; fw:artifactRecordCount ${whole(artifact.recordCount)}`))
     :artifact.kind==='chart'
     ?(whole(artifact.barCount)===undefined?null:`fw:artifactBarCount ${whole(artifact.barCount)}`)
     :(whole(artifact.layerCount)===undefined?null

@@ -308,12 +308,20 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
   const local=(c:string)=>c.includes(':')?c.slice(c.indexOf(':')+1):c;
   const term=(v:unknown)=>`fwa:${String(v).trim().replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'None'}`;
   const words=(v:unknown)=>typeof v!=='string'?[]:v.split(',').map(w=>{const t=w.trim();return /^".*"$/.test(t)&&t.length>=2?t.slice(1,-1).toLowerCase():t.toLowerCase();}).filter(w=>w.trim().length>0);
-  const concluded=new Set(r.rules.flatMap(x=>x.then.map(t=>t.predicate)));
+  // WHAT A RULE CONCLUDES, READ BY ANOTHER (0.231; the practitioner, 2026-12-14: "This apply ruleset from sea level rise does
+  // not have SQL"): the column it is written in, and whether a rule computes it, so a later layer of the query reads it.
+  const columnOfThen=(t:{predicate:string;column?:string})=>t.column?.trim()||(t.predicate.includes(':')?t.predicate.slice(t.predicate.indexOf(':')+1):t.predicate);
+  const concludedColumn=new Map<string,{column:string;computed:boolean}>();
+  for(const x of r.rules)for(const t of x.then)if(!concludedColumn.has(t.predicate))concludedColumn.set(t.predicate,{column:columnOfThen(t),computed:!!t.compute});
+  for(const o of r.otherwise??[])if(!concludedColumn.has(o.predicate))concludedColumn.set(o.predicate,{column:columnOfThen(o),computed:false});
   const numericKeys=table.numericKeys??{};
   const plain=(v:string)=>/^\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/.test(v);
   const comments:string[]=[];
   // A FIELD AS THE RULES READ IT: whether it is recorded, and its value, both never NULL in a condition.
   const read=(predicate:string):{known:string;value:string;kind:string}=>{
+    // CONCLUDED BY A RULE: the column the layer inside this one gave, empty where no rule gave it a value.
+    const made=concludedColumn.get(predicate);
+    if(made){const c=ident(made.column);return {known:`COALESCE(${c}, '') <> ''`,value:c,kind:made.computed?'number':'term'};}
     const f=r.fields.find(x=>x.predicate===predicate);
     if(!f)throw new Error(`a rule reads ${local(predicate)}, which no column gives`);
     if(f.kind==='date'||f.kind==='datetime')throw new Error('a rule reads a date');
@@ -336,8 +344,9 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
   const numberOf=(v:unknown):number|undefined=>{const s=settingOf(v);if(s!==undefined){const n=Number(settings[s]);return settings[s]===null||settings[s]===undefined||!Number.isFinite(n)?undefined:n;}
     return typeof v==='number'?v:undefined;};
   const condition=(c:{field:string;comparator:string;value:unknown}):string=>{
-    if(concluded.has(c.field)||concluded.has(c.field.replace(/Known$/,'')))throw new Error('a rule reads what another rule concludes');
     // IS RECORDED, and IS NOT: the field's own reading.
+    // WHETHER A CONCLUSION IS RECORDED is not a reading the step makes as it makes a column's: not said in SQL.
+    if(c.field.endsWith('Known')&&concludedColumn.has(c.field.slice(0,-'Known'.length)))throw new Error('a rule asks whether what another rule concludes is recorded');
     if(c.field.endsWith('Known')&&!r.fields.some(f=>f.predicate===c.field)){
       const base=read(c.field.slice(0,-'Known'.length));
       if(c.comparator!=='equals'&&c.comparator!=='notEquals')throw new Error('a rule compares whether a value is recorded');
@@ -346,6 +355,12 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     }
     const f=read(c.field);
     if(c.comparator==='startsWith'||c.comparator==='notStartsWith')throw new Error('a rule looks for a word at the start of an item');
+    if(concludedColumn.has(c.field)&&f.kind==='term'){
+      // A WORD ANOTHER RULE WROTE is the word as written: its value, its underscores read as spaces.
+      if(c.comparator!=='equals'&&c.comparator!=='notEquals')throw new Error('a rule looks for words in what another rule concludes');
+      const match=`${f.value} = ${literal(local(String(c.value)).replace(/_/g,' '))}`;
+      return c.comparator==='equals'?`(${f.known} AND ${match})`:`(${f.known} AND NOT (${match}))`;
+    }
     if(c.comparator==='contains'||c.comparator==='notContains'){
       if(f.kind!=='term')throw new Error('a rule looks for words in a number');
       // SQLITE'S LOWER CHANGES A TO Z ONLY (Gemini's review of PR #45, 2026-12-13): "Ébola suspect" holds "ébola" to the
@@ -411,7 +426,6 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
           if(settingOf(o)!==undefined)return {known:'0',value:'NULL'};
           const p=o as {field:string;previous?:boolean};
           if(p.previous)throw new Error('a rule reads the previous row');
-          if(concluded.has(p.field))throw new Error('a rule computes from what another rule concludes');
           const f=read(p.field);if(f.kind!=='number')throw new Error('a rule computes from a value that is not a number');
           return f;};
         const a=side(left),b=side(right);
@@ -428,13 +442,42 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
         +values.map(v=>`\n    WHEN ${any(v)} THEN ${literal(v)}`).join('')+`\n    ELSE ${fallback}\n  END`;
     };
     const made=new Map(order.map(c=>[c,expression(c)]));
-    const select=[...file.columns.map(c=>made.has(c)?`${made.get(c)} AS ${ident(c)}`:ident(c)),
-      ...order.filter(c=>!file.columns.includes(c)).map(c=>`${made.get(c)} AS ${ident(c)}`)];
+    // EACH COLUMN IN THE FIRST LAYER WHERE WHAT ITS RULES READ IS THERE: a column read from another rule's comes a layer
+    // after it, the layer selecting from the one inside it.
+    // A RULE READS ALL ITS OPERANDS TOGETHER, as the step fires it: it waits until every value it computes from is known
+    // (evaluateAuthored), so a rule concluding a, and d from c, waits on c (checked on PR #59's re-review, 2026-12-15).
+    const fieldsRead=(rule:RulesSql['rules'][number])=>[...rule.any.flatMap(g=>g.all.map(c=>c.field.replace(/Known$/,''))),
+      ...rule.then.flatMap(t=>t.compute?[t.compute.left,t.compute.right]:[]).flatMap(o=>typeof o==='object'&&o!==null&&'field' in o?[(o as {field:string}).field]:[])];
+    const reads=new Map(order.map(c=>[c,new Set((byColumn.get(c)??[]).flatMap(x=>fieldsRead(r.rules[x.rule]!))
+      .map(p=>concludedColumn.get(p)?.column).filter((d):d is string=>!!d))]));
+    // A COLUMN COMPUTED FROM ITSELF has no first value to compute from; the step leaves it unknown and a query would add to
+    // the column's name. Not shown (PR #59's re-review, 2026-12-15), unless the table has the column to start from.
+    for(const [c,from] of reads)if(from.has(c)&&!file.columns.includes(c))throw new Error(`a rule computes ${c} from what it concludes`);
+    const needs=new Map([...reads].map(([c,from])=>[c,new Set([...from].filter(d=>d!==c))]));
+    const layer=new Map<string,number>(),visiting=new Set<string>();
+    const layerOf=(c:string):number=>{const known=layer.get(c);if(known!==undefined)return known;
+      if(visiting.has(c))throw new Error('rules conclude from each other in a circle');
+      visiting.add(c);const at=Math.max(-1,...[...needs.get(c)??[]].map(layerOf))+1;visiting.delete(c);layer.set(c,at);return at;};
+    order.forEach(layerOf);
+    const layers=Math.max(0,...layer.values())+1;
+    // THE STEP'S COLUMN ORDER: the table's own, the new ones as the rules are written, and the column it measures last,
+    // where the step keeps it (0.231).
+    const measured=!wideRecords(table)&&table.valueField&&file.columns.includes(table.valueField)?[table.valueField]:[];
+    const columns=[...file.columns.filter(c=>!measured.includes(c)),...order.filter(c=>!file.columns.includes(c)),...measured];
+    let body=`FROM ${from}`;
+    for(let k=0;k<layers;k++){
+      // The table's own columns in every layer, so a rule's "left as it was" reads them; a new column from its layer on.
+      const here=columns.filter(c=>file.columns.includes(c)||layer.get(c)!<=k);
+      const select=here.map(c=>layer.get(c)===k?`${made.get(c)} AS ${ident(c)}`:ident(c));
+      const query=`SELECT\n${select.map(s=>`  ${s}`).join(',\n')}\n${body}`;
+      body=k<layers-1?`FROM (\n${query.split('\n').map(l=>`  ${l}`).join('\n')}\n) AS layer_${k+1}`:query;
+    }
     const conflict=order.some(c=>new Set(byColumn.get(c)!.map(x=>x.then.value)).size>1);
     return withContract({sql:[
       ...(contract?.table?[`-- Before the rules, Fieldwork checks the table against ${contract.title}'s contract: the query above.`]:[]),
       ...(conflict?['-- Where two rules that match give a column different values, it is left as it was.']:[]),
+      ...(layers>1?['-- A rule that reads what another rule concludes is computed in a query around the one that concludes it.']:[]),
       ...[...new Set(comments)],
-      `SELECT`,select.map(s=>`  ${s}`).join(',\n'),`FROM ${from};`].join('\n')});
+      body+';'].join('\n')});
   }catch(e){return not(`Here ${(e as Error).message}.`);}
 }

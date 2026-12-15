@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-14_
+_Created 2026-10-14 · Updated 2026-12-15_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -60,7 +60,8 @@ You connect what you want drawn. There is no setting that says what kind of map 
 - The **key** names every layer drawn.
 - The **scale bar** and **north arrow** appear on a static plot. An interactive map has no
   single scale, so it shows neither.
-- The **source note** carries whatever you wrote, plus the licence of anything the map used.
+- The **source note** carries whatever you wrote, plus the licence of anything the map used. With none written it says
+  **No source**.
 
 ### Symbols and colour
 
@@ -188,8 +189,8 @@ Sudan and Democratic Republic of the Congo*. A word the workflow does not state 
 ## Shading by value
 
 A polygon layer carrying a value, such as a rate joined to districts, is shaded in five classes, and the key prints
-the value at each class edge. The classes are quantiles: each holds about the same number of places, so the shade
-shows rank. Each place counts once, however many parts its outline has; a district of 83 islands is one district,
+the value at each class edge. Unless you choose otherwise, the classes are quantiles: each holds about the same number
+of places, so the shade shows rank. Each place counts once, however many parts its outline has; a district of 83 islands is one district,
 and every one of its parts is drawn in its class.
 
 **Tied values make fewer classes.** Where many places share one value, two class edges can fall on it. They are
@@ -201,6 +202,19 @@ about equal numbers of places.
 (YlOrRd), viridis or blues. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The
 figure, its key and the interactive map use the colours chosen. Left at the first, a layer that asks for its own
 colours keeps them: Contour lines' bands below a level ask for blues.
+
+**The classes are chosen in Configure… → Polygons → Classes for a value**:
+
+- **Quantiles**, about as many places in each, the shade showing rank.
+- **Equal steps** from the lowest value to the highest, the shade showing how large a value is.
+- **At values I give**, such as *10*, or *5, 10*. Each value starts a class: a place at 10 is in the class *10 or more*.
+  The key names each class by the values given, *Under 10* and *10 or more*, and keeps a class with no place in it.
+- **Diverging at a value**, such as 0 for a change: blue below it, red above, and a pale neutral class around it. The
+  classes are equal steps either side, so a place 3 below and a place 3 above are each the same number of steps from
+  the neutral class. These colours, ColorBrewer's RdBu, are read by most people with colour-blindness, and replace the
+  colours for a value.
+
+The figure, its key, the interactive map and the preview in Configure… use the classes chosen.
 
 **The key has its own band under the map**, as tall as it needs, so a basemap never runs under the class labels.
 
@@ -390,6 +404,31 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-15 · Two repairs from the review (0.64.0)
+
+**Fixed:** **At values I give** reads *1,000* as one value. A story map's inset removed as it opens no longer raises an
+error, and nothing inside its frame is reached by Tab. Colours and classes chosen in Configure… show in Results and
+Notes on Apply, and the default colours come back when chosen again. A diverging key reads low to high and starts as
+far below the centre as it ends above it; a value as far below the centre as another is above it is as many classes
+from neutral. A key of whole numbers names the numbers each class holds, or **none**. The step's evidence says the
+classes drawn and a count shaded on areas.
+
+### 2026-12-14 · Classes for a value (0.64.0)
+
+**Added:** **Classes for a value**, in Configure… → Polygons: quantiles, as before; equal steps; at values you give,
+such as 10; or diverging at a value, in blue and red either side of a neutral class. The figure, its key, the
+interactive map and the preview say the classes chosen.
+
+**Changed:** with no source note written, the source line says **No source**, then the coordinates and method. It
+named the map's inputs.
+
+**Added:** a story map draws the map's focus inset too: a ring round the part, the part enlarged in a round frame,
+two lines joining them, its name and a scale.
+
+**Added:** a map shading areas by a count, such as cases, says so on the step: **A count shaded on areas**, with the
+column and how many areas. The map is drawn as asked. To shade how common something is, divide the count by the
+people or the area first, with **Rate with a denominator**.
 
 ### 2026-12-14 · Lines over a raster; an inset's name and scale bar clear of its marks (0.63.3)
 

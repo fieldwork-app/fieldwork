@@ -89,8 +89,30 @@ export const SEQUENTIAL_RAMPS={YlGnBu:ORDERED_PALETTE,
    *  level, *"can we shade what's below the 2100 level in shades of blue?"* */
   Blues:['#eff3ff','#bdd7e7','#6baed6','#3182bd','#08519c']} as const;
 export type SequentialRamp=keyof typeof SEQUENTIAL_RAMPS;
-/** HOW A LAYER ASKS TO BE SHADED: the Map's ramp for a value, and the colours a step states for its classes. */
-export interface ShadingStyle {ramp?:SequentialRamp; categoryColours?:Readonly<Record<string,string>>}
+/** A DIVERGING RAMP AT A STATED CENTRE (0.231 item 4, experiment 256's step 5): ColorBrewer's 5-class RdBu, marked
+ *  colour-blind safe there, lowest first: blue below the centre, the neutral class at it, red above. */
+export const DIVERGING_RAMP=['#0571b0','#92c5de','#f7f7f7','#f4a582','#ca0020'] as const;
+/** HOW A LAYER'S VALUES ARE CLASSED (0.231 item 2, experiment 256's step 3), as the Map chose: absent is quantiles.
+ *  At values given, a value at one is in the class above it, so "at 10" puts 10% with WHO's line and over. Diverging,
+ *  the classes are equal steps either side of the centre, the same distance from it the same shade either way. */
+export type PolygonClassing={by:'equal'}|{by:'at';at:number[]}|{by:'diverging';centre:number};
+export const isPolygonClassing=(v:unknown):v is PolygonClassing=>{const o=v as PolygonClassing|null;
+  return !!o&&typeof o==='object'&&(o.by==='equal'||(o.by==='at'&&Array.isArray(o.at)&&o.at.length>0&&o.at.every(Number.isFinite))
+    ||(o.by==='diverging'&&Number.isFinite(o.centre)));};
+/** A POLYGON LAYER SHADED AS ITS MAP SAYS NOW, not as it said on the last run (PR #59's re-review, 2026-12-15): the
+ *  colours are presentation, so Configure… says "Apply keeps them; nothing is run again", and the figure kept the last
+ *  run's until the next. The Map's colours, or the layer's own where the Map has none; the Map's classes, or quantiles. */
+export function withMapShading<P extends {ramp?:SequentialRamp;classing?:PolygonClassing;layerRamp?:SequentialRamp|null}>(polygons:P,
+  params:{polygonRamp?:SequentialRamp|undefined;polygonClasses?:unknown}):P{
+  const {ramp:held,classing:_classing,...rest}=polygons;
+  const own='layerRamp' in polygons?polygons.layerRamp??undefined:held;
+  const ramp=params.polygonRamp??own;
+  // The layer's own kept on what it returns, so drawing it twice, or on a run output already drawn once, reads the same.
+  return {...rest,layerRamp:own??null,...(ramp?{ramp}:{}),...(isPolygonClassing(params.polygonClasses)?{classing:params.polygonClasses}:{})} as P;
+}
+/** HOW A LAYER ASKS TO BE SHADED: the Map's ramp for a value, how its values are classed, and the colours a step states
+ *  for its classes. */
+export interface ShadingStyle {ramp?:SequentialRamp; classing?:PolygonClassing; categoryColours?:Readonly<Record<string,string>>}
 export const isSequentialRamp=(v:unknown):v is SequentialRamp=>typeof v==='string'&&Object.hasOwn(SEQUENTIAL_RAMPS,v);
 export function orderedSteps(n:number,ramp:SequentialRamp='YlGnBu'):string[]{
   const ORDERED_PALETTE=SEQUENTIAL_RAMPS[ramp];
@@ -419,7 +441,7 @@ export function markPath(shape:LayerShape,x:number,y:number,r:number):string{
  *
  *  References: Brewer C A, *Designing Better Maps*, on class count and sequential schemes;
  *  Slocum et al, *Thematic Cartography and Geovisualization*, on the choice of method. */
-export type ClassMethod='quantile'|'equal-interval';
+export type ClassMethod='quantile'|'equal-interval'|'at'|'diverging';
 export interface ValueClasses {
   method:ClassMethod; classes:number;
   /** Upper bound of each class, ascending. One per class. */
@@ -429,14 +451,41 @@ export interface ValueClasses {
   colours:string[];
   /** True where quantile breaks fell on one tied value and were merged, so the classes do not hold about equal counts. */
   merged?:boolean;
+  /** The values given, where the classes are at them: a value at one is in the class above it. */
+  at?:number[];
+  /** The centre of a diverging ramp: its neutral class holds it. */
+  centre?:number;
   /** The class a value falls in, or null where there is no value: absent is not a class. */
   classOf:(value:number|null|undefined)=>number|null;
 }
 export function classifyValues(values:(number|null|undefined)[],
-  options:{method?:ClassMethod; classes?:number; ramp?:SequentialRamp}={}):ValueClasses|null{
+  options:{method?:ClassMethod; classes?:number; ramp?:SequentialRamp; at?:number[]; centre?:number}={}):ValueClasses|null{
   const method=options.method??'quantile';
   const present=values.filter((v):v is number=>typeof v==='number'&&Number.isFinite(v)).sort((a,b)=>a-b);
   if(!present.length)return null;
+  const count=(classOf:(v:number)=>number,n:number)=>{const counts=Array.from({length:n},()=>0);
+    for(const value of present)counts[classOf(value)]!++;return counts;};
+  const finite=(f:(v:number)=>number)=>(value:number|null|undefined)=>typeof value==='number'&&Number.isFinite(value)?f(value):null;
+  // AT VALUES GIVEN: one class below the first, one from each to the next, one from the last up. Every class is kept,
+  // an empty one with its count of 0, so a key split at WHO's line says when nothing is over it.
+  if(method==='at'&&options.at?.length){
+    const at=[...new Set(options.at.filter(Number.isFinite))].sort((a,b)=>a-b);
+    const of=(v:number)=>{let i=0;while(i<at.length&&v>=at[i]!)i++;return i;};
+    return {method,classes:at.length+1,breaks:[...at,Math.max(present[present.length-1]!,at[at.length-1]!)],
+      counts:count(of,at.length+1),colours:orderedSteps(at.length+1,options.ramp),at,classOf:finite(of)};
+  }
+  // DIVERGING AT A CENTRE: five equal steps, two either side of a neutral class that holds the centre, each as wide as
+  // the farthest value from the centre needs. Values all at the centre are one neutral class.
+  if(method==='diverging'){
+    const centre=options.centre??0,far=Math.max(...present.map(v=>Math.abs(v-centre)));
+    if(!(far>0))return {method,classes:1,breaks:[centre],counts:[present.length],colours:[DIVERGING_RAMP[2]],centre,classOf:finite(()=>0)};
+    const step=far/2.5,breaks=[-1.5,-0.5,0.5,1.5,2.5].map(k=>centre+k*step);
+    // THE SAME DISTANCE EITHER SIDE IS THE SAME STEP (PR #59's re-review, 2026-12-15): a class below the centre is closed
+    // at its far end and one above at its top, so -3 and 3 are each one step from neutral; with "at or below" on both
+    // sides, -3 was two.
+    const of=(v:number)=>v<breaks[0]!?0:v<breaks[1]!?1:v<=breaks[2]!?2:v<=breaks[3]!?3:4;
+    return {method,classes:5,breaks,counts:count(of,5),colours:[...DIVERGING_RAMP],centre,classOf:finite(of)};
+  }
   const classes=Math.max(1,Math.min(options.classes??ORDERED_PALETTE.length,present.length));
   const lowest=present[0],highest=present[present.length-1];
   const cut=method==='equal-interval'
@@ -461,14 +510,38 @@ export function classifyValues(values:(number|null|undefined)[],
 
 /** EACH CLASS IN WORDS: its lowest and highest value, one value where they are the same. Whole numbers, a count of
  *  cases, are labelled in whole numbers: a class above 1 and up to 5 holds 2 to 5, and "1.00 to 5.00" said otherwise. */
-export function classRanges(values:readonly number[],breaks:readonly number[]):string[]{
+export function classRanges(values:readonly number[],breaks:readonly number[],at?:readonly number[]):string[]{
   const whole=values.every(v=>Number.isInteger(v));
   const round=(v:number)=>{const a=Math.abs(v);return Number(a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');};
+  // AT VALUES GIVEN, each class named by the values that bound it, as given, whatever the data holds.
+  if(at?.length){const say=(v:number)=>v.toLocaleString('en',{maximumFractionDigits:6});
+    return [`Under ${say(at[0]!)}`,...at.slice(1).map((v,i)=>`${say(at[i]!)} to under ${say(v)}`),`${say(at[at.length-1]!)} or more`];}
   const lowestValue=lowest(values);
   return breaks.map((top,i)=>{
     const low=i===0?lowestValue:whole?Math.floor(breaks[i-1]!)+1:breaks[i-1]!;
     const say=whole?(v:number)=>v.toLocaleString('en'):round;
     return low===top?say(top):`${say(low)} to ${say(top)}`;
+  });
+}
+
+/** EACH CLASS IN WORDS, from the classes themselves (PR #59's re-review, 2026-12-15): a diverging key starts as far below
+ *  its centre as it ends above it, and a class of whole numbers names the whole numbers it holds, low to high, or "none"
+ *  where it holds none. Read from breaks alone, a diverging class read "0 to -6" and equal steps "2 to 1.4". */
+export function classRangesOf(values:readonly number[],classed:ValueClasses):string[]{
+  if(classed.at?.length)return classRanges(values,classed.breaks,classed.at);
+  const whole=values.every(v=>Number.isInteger(v)),b=classed.breaks,n=b.length;
+  const round=(v:number)=>{const a=Math.abs(v);return Number(a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');};
+  const say=whole?(v:number)=>v.toLocaleString('en'):round;
+  const diverging=classed.method==='diverging'&&n>1;
+  const first=diverging?2*classed.centre!-b[n-1]!:lowest(values);
+  return b.map((top,i)=>{
+    const low=i===0?first:b[i-1]!;
+    if(!whole)return low===top?say(top):`${say(low)} to ${say(top)}`;
+    // Below a diverging centre a class runs from its low end up to, not including, its top; the neutral class and the
+    // first holds both ends; every other runs from above its low end to its top.
+    const closedLow=i===0||diverging&&i<=2,openTop=diverging&&i<2;
+    const lo=closedLow?Math.ceil(low):Math.floor(low)+1,hi=openTop?Math.ceil(top)-1:Math.floor(top);
+    return lo>hi?'none':lo===hi?say(lo):`${say(lo)} to ${say(hi)}`;
   });
 }
 
@@ -548,7 +621,25 @@ export function polygonShading(features:readonly {id?:string;value?:number|null;
   const grouped=classifyCategories(features.map(f=>f.category),style?.categoryColours);
   // A LAYER WITH FRAMES IS CLASSED OVER EVERY FRAME, so the figure, its key and every frame of the
   // interactive map share one set of breaks (experiment 168), and over each unit once, not each part.
-  return {grouped,classed:grouped?null:classifyValues(shadedValues(features),{ramp})};
+  const c=style?.classing;
+  return {grouped,classed:grouped?null:classifyValues(shadedValues(features),{ramp,
+    ...(c?.by==='equal'?{method:'equal-interval' as const}:c?.by==='at'&&c.at.length?{method:'at' as const,at:c.at}
+      :c?.by==='diverging'?{method:'diverging' as const,centre:c.centre}:{})})};
+}
+/** WHAT THE CLASSES ARE AND WHAT THEIR SHADE SHOWS, in the words the figure's key line and the interactive map's
+ *  legend both use, so the two cannot say different things. */
+export function classMethodWords(classed:ValueClasses,short=false):string{
+  const n=classed.classes,say=(v:number)=>v.toLocaleString('en',{maximumFractionDigits:6});
+  switch(classed.method){
+    case 'quantile':return short?`${n} quantile classes · the shade shows rank`
+      :`${n} quantile classes, ${classed.merged?'tied values kept in one class':'about equal counts'}, so the shade shows rank`;
+    case 'equal-interval':return short?`${n} equal-interval classes · the shade shows magnitude`
+      :`${n} equal-interval classes, equal value spans, so the shade shows magnitude`;
+    case 'at':return short?`${n} classes at ${classed.at!.map(say).join(', ')}`
+      :`${n} classes at ${classed.at!.map(say).join(', ')}, as given, a value at one in the class above`;
+    case 'diverging':return short?`${n} class${n===1?'':'es'} diverging at ${say(classed.centre!)}`
+      :`${n} class${n===1?'':'es'} diverging at ${say(classed.centre!)}, equal steps either side, so the shade shows distance from it`;
+  }
 }
 
 /** THE RINGS' COLOURS (2026-11-15, the practitioner: "Make the rings red border so it contrasts against black and white

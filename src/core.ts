@@ -1,6 +1,7 @@
 import {dropUnreadSettings} from './unread-settings.js';
 import {valueRange} from './contour-lines.js';
 import {validatePresentation} from './table-presentation.js';
+import {isPolygonClassing} from './presentation.js';
 import {carried} from './carried.js';
 import {keptSearchProblem} from './literature-sources.js';
 import {readPinPhotos} from './pin-photos.js';
@@ -78,12 +79,13 @@ import {machinedNoteFacts}
 // WHAT AN ARTIFACT DECLARES ABOUT ITSELF. A table, a map and a chart are what a Results
 // section is mostly made of, and until now not one of them put a word into the write-up. NOT a
 // caption: that is the author's, and 141 records why.
-import {tableDescriptionNote,mapDescriptionNote,chartDescriptionNote,publishedArtifactFacts,
+import {tableDescriptionNote,mapDescriptionNote,chartDescriptionNote,publishedArtifactFacts,tableArtifactCounts,
   type PublishedArtifact} from './artifact-notes.js';
 import {derivedNotes,keptPassageNotes} from './notes-derived.js';
 import type {MachinedNote} from './notes.js';
 import {STEP_RUNNERS} from './step-runners.js';
 import {migrateGroupTableNulls} from './group-table.js';
+import {migrateDetectionMeasures} from './aberration.js';
 import {basemapLimitation,DEFAULT_BASEMAP} from './basemaps.js';
 import {migrateSurveillanceDesign} from './study-design.js';
 import {pinnedRuleset} from './rule-application.js';
@@ -159,6 +161,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   pool_estimates:{title:'Pool estimates across studies',group:'Epidemiology',icon:'◆',color:'teal',
     description:'Pool each study\u2019s proportion into one estimate, weighting studies by their precision and by how much they differ',
     inputs:[['studies','table']],output:'table'},
+  // DESCRIPTIVE STATISTICS (experiment 257): each column's statistics, by its kind, in groups and strata.
+  descriptive_statistics:{title:'Descriptive statistics',group:'Summaries',icon:'σ',color:'teal',
+    description:'Describe each column: numbers by their mean, spread and quartiles, categories by each value\u2019s count and percent, by and within the groups of other columns',
+    inputs:[['records','table']],output:'table'},
   one_row_per_value:{title:'One row per value',group:'Summaries',icon:'⋔',color:'teal',
     description:'Copy each row once for each value a column lists, such as the people a task is assigned to, with each copy\u2019s share',
     inputs:[['records','table']],output:'table'},
@@ -389,7 +395,7 @@ export function distancesAsLines(value:{rows?:NearestRow[];routes?:import('./typ
  *  since a table has none (48). No value column: a point has no one number that is the record's. Hagelloch's cases
  *  are a point layer, and relating them to themselves on `infector` needs them as a table. A column whose values are
  *  all numbers is declared numeric, as a distances table's are. */
-export function pointsAsTable(value:{features?:{id?:unknown;properties?:Record<string,unknown>|null}[]}|undefined):DataTable{
+export function pointsAsTable(value:{features?:{id?:unknown;properties?:Record<string,unknown>|null}[];record?:{one:string;many:string}}|undefined):DataTable{
   const features=value?.features??[];
   const own:string[]=[];
   for(const f of features)for(const k of Object.keys(f.properties??{}))if(!own.includes(k)&&k!=='id')own.push(k);
@@ -398,7 +404,9 @@ export function pointsAsTable(value:{features?:{id?:unknown;properties?:Record<s
   const numeric=own.filter(k=>features.some(f=>typeof f.properties?.[k]==='number')
     &&features.every(f=>{const v=f.properties?.[k];return v===undefined||v===null||typeof v==='number';}));
   return {kind:'data-table',keys:['id',...own],valueField:'',rows:rows as DataTable['rows'],rowCount:rows.length,missingValueCount:0,
-    ...(numeric.length?{numericKeys:Object.fromEntries(numeric.map(n=>[n,'']))}:{})};
+    ...(numeric.length?{numericKeys:Object.fromEntries(numeric.map(n=>[n,'']))}:{}),
+    // WHAT ONE RECORD IS travels with the records (PR #59's re-review, 2026-12-15): a count of them in Group table was "rows".
+    ...(value?.record?{record:{...value.record}}:{})};
 }
 /** A STUDY AREA'S NAMED UNITS, ONE AREA EACH, with all of its parts (2026-11-13). The units list one entry per part, so
  *  Rwanda's Ngoma, a district and a 1 m\u00b2 sliver beside it, was totalled as two areas, the sliver with no cell and no
@@ -900,6 +908,7 @@ export function validateWorkflow(raw:unknown):Workflow {
   migrateHealthsitesNodes(w);
   migrateOutputNodes(w);
   migrateGroupTableNulls(w);
+  migrateDetectionMeasures(w as never);
   migrateRateKeyName(w as never);
   migrateSurveillanceDesign(w);
   shortenMadeIds(w,given);
@@ -1255,6 +1264,9 @@ export function validateWorkflow(raw:unknown):Workflow {
       throw new Error(`A map takes 1 to ${MAX_POLYGON_LAYERS} polygon layers.`);
     if(n.type==='map_output'&&n.params.linesInputCount!==undefined&&!(Number.isInteger(n.params.linesInputCount)&&n.params.linesInputCount>=1))
       throw new Error('A map takes 1 or more line layers.');
+    if(n.type==='map_output'&&n.params.polygonClasses!==undefined&&!(isPolygonClassing(n.params.polygonClasses)
+      ||(n.params.polygonClasses as {by?:unknown;at?:unknown}).by==='at'&&Array.isArray((n.params.polygonClasses as {at?:unknown}).at)&&!((n.params.polygonClasses as {at:unknown[]}).at.length)))
+      throw new Error('A map\u2019s polygon classes are quantiles, equal steps, at values given as numbers, or diverging at a number.');
     if(n.type==='map_output'&&n.params.rasterShading!==undefined&&!validRasterShading(n.params.rasterShading))
       throw new Error('A map\u2019s raster panels show a count per km² or the cell value, in YlOrRd or viridis, in quantile classes or equal steps.');
     if(n.type==='map_output'&&n.params.arrangement!==undefined){const a=n.params.arrangement;
@@ -1706,11 +1718,9 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       // FILED WHERE THE PRACTITIONER PUT IT, Results unless they chose otherwise.
       const note=described&&{...described,section:figureSection(node.params,node.type)};
       const table=value as unknown as import('./data-table.js').DataTable;
-      if(!inWriteUp(node.params))withArtifact(receipts,runId,node.id,{kind:'table',rowCount:table.rowCount,
-        missingValueCount:table.missingValueCount,leftOut:true});
+      if(!inWriteUp(node.params))withArtifact(receipts,runId,node.id,{kind:'table',...tableArtifactCounts(table),leftOut:true});
       else if(note){machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);
-        withArtifact(receipts,runId,node.id,{kind:'table',rowCount:table.rowCount,
-          missingValueCount:table.missingValueCount,section:figureSection(node.params,node.type),
+        withArtifact(receipts,runId,node.id,{kind:'table',...tableArtifactCounts(table),section:figureSection(node.params,node.type),
           sectionDeclared:figureSectionDeclared(node.params)});}
     }
     if(node.type==='chart_output'&&isRecord(value)&&(value as {chart?:ChartSummary}).chart){

@@ -47,5 +47,7 @@ export function collectPolygonLayers(layers:Polygons[],names:string[]=[]):Polygo
   return {features,sites:present.flatMap(l=>l.sites??[]),method:[...new Set(present.map(l=>l.method).filter(Boolean))].join('; '),
     ...(valueNames.length===1&&present.every(l=>l.valueName?.trim())?{valueName:valueNames[0]}:{}),
     ...(ramps.length===1&&ramps[0]?{ramp:ramps[0]}:{}),
+    // A COUNT WHERE EVERY LAYER IS ONE (PR #59's re-review, 2026-12-15): a second layer dropped the flag.
+    ...(present.every(l=>l.valueCounted)?{valueCounted:true as const}:{}),
     crs:[...crs][0],notes,...(present[0]!.siteSourceNodeId?{siteSourceNodeId:present[0]!.siteSourceNodeId}:{})};
 }

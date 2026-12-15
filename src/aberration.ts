@@ -18,6 +18,7 @@
  *
  *  A threshold is a decision about false alarms, stated (α, h, L); nothing here says a signal is an outbreak. */
 import {kernel} from './kernel.js';
+import {stepsFed,renameColumnIn} from './downstream-names.js';
 
 export type DetectMethod='ears-c1'|'ears-c2'|'ears-c3'|'cusum'|'ewma'|'farrington'|'farrington-noufaily'|'historical-limits';
 export const DETECT_METHODS:DetectMethod[]=['ears-c1','ears-c2','ears-c3','cusum','ewma','farrington','farrington-noufaily','historical-limits'];
@@ -114,6 +115,15 @@ export function detect(series:readonly number[],settings:DetectSettings):DetectR
 export const METHOD_NAMES:Record<DetectMethod,string>={'ears-c1':'EARS C1','ears-c2':'EARS C2','ears-c3':'EARS C3',cusum:'CUSUM',ewma:'EWMA',
   farrington:'Farrington flexible','farrington-noufaily':'Farrington flexible, Noufaily’s settings','historical-limits':'Historical limits (CDC)'};
 export const MEASURES=['observed','expected','threshold','statistic','limit','signal'] as const;
+/** EACH METHOD'S OWN NAME FOR ITS STATISTIC AND LIMIT (0.231 item 8; decided 2026-12-14, "wide, named by method"): a
+ *  column "statistic" said nothing of whose. Farrington's two settings share one statistic. */
+export const METHOD_SHORT:Record<DetectMethod,string>={'ears-c1':'C1','ears-c2':'C2','ears-c3':'C3',cusum:'CUSUM',ewma:'EWMA',
+  farrington:'Farrington','farrington-noufaily':'Farrington','historical-limits':'Historical limits'};
+/** The column each measure is handed on as: observed, expected and threshold as they are, the statistic and limit by
+ *  the method's name, and whether the period signals. */
+export function measureColumn(measure:typeof MEASURES[number],method:DetectMethod):string{
+  return measure==='statistic'||measure==='limit'?`${METHOD_SHORT[method]} ${measure}`:measure==='signal'?'signals':measure;
+}
 
 export interface DetectTableSettings extends DetectSettings {timeField:string;groupField?:string}
 /** THE OUTPUT'S MEASURE COLUMN, `measure` unless the table's own period or grouping column has that name (an outside
@@ -156,13 +166,17 @@ export function detectTable(table:import('./data-table.js').DataTable,s:DetectTa
     const result=detect(periods.map(p=>counts.get(p)??0),s);
     result.forEach((d,i)=>{const p=periods[i]!;
       for(const m of MEASURES){const v=m==='signal'?(d.signal===null?null:d.signal?1:0):d[m];
-        rows.push({key:{[s.timeField]:p,...(s.groupField?{[s.groupField]:name}:{}),[column]:m},value:v===null?null:Number(v)});}});
+        rows.push({key:{[s.timeField]:p,...(s.groupField?{[s.groupField]:name}:{}),[column]:measureColumn(m,s.method)},value:v===null?null:Number(v)});}});
     series.push({name,watched:result.filter(d=>d.signal!==null).length,signals:result.filter(d=>d.signal).map(d=>periods[d.index]!),filled});
   }
   const keys=[s.timeField,...(s.groupField?[s.groupField]:[]),column];
+  // ONE ROW PER PERIOD (0.231 item 8): shown wide, each measure its own column, as a line list reads. Shown, not declared
+  // `wide`: declared, Chart read it as a file of columns and titled the figure "date, one panel for each of its columns".
+  const subjectKeys=[s.timeField,...(s.groupField?[s.groupField]:[])];
+  const short=METHOD_SHORT[s.method];
   return {periods,series,table:{kind:'data-table',keys,valueField:'value',rows,rowCount:rows.length,
-    missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:keys,
-    columns:{[column]:{label:'Measure',description:`observed, expected, threshold (a count), statistic and limit (the method's own scale), and signal (1 where the period signals) by ${METHOD_NAMES[s.method]}`,origin:'file',confirmed:true}}} as import('./data-table.js').DataTable};
+    missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:keys,shownWide:{measureKey:column,subjectKeys},
+    columns:{[column]:{label:'Measure',description:`observed, expected, threshold (a count), ${short} statistic and ${short} limit (the method's own scale), and signals (1 where the period signals) by ${METHOD_NAMES[s.method]}`,origin:'file',confirmed:true}}} as import('./data-table.js').DataTable};
 }
 
 /** One sentence of what a detection found, for the Inspector, the receipt and Notes. */
@@ -172,4 +186,20 @@ export function detectSentence(r:DetectTableResult,s:DetectTableSettings):string
   const filled=r.series.reduce((t,x)=>t+x.filled,0);
   return `${METHOD_NAMES[s.method]} over ${n(r.periods.length)} periods${r.series.length>1?` in ${r.series.length} series`:''}: ${said.join('; ')}.`
     +(filled?` ${n(filled)} period${filled===1?'':'s'} with no row counted as 0.`:'');
+}
+
+/** WORKFLOWS SAVED BEFORE DETECTION'S COLUMNS WERE NAMED (0.231 item 8): a chart, or a selection of rows, reading the
+ *  measures as "statistic", "limit" and "signal" reads them by their names now, so it draws what it drew. Only the steps
+ *  a Detection feeds, and only the names it gave. */
+export function migrateDetectionMeasures(workflow:{nodes:{id:string;type:string;params:unknown}[];edges:{from:string;to:string}[]}):void{
+  for(const detection of workflow.nodes){
+    if(detection.type!=='detect_unusual_counts')continue;
+    const method=(detection.params as {method?:DetectMethod}).method;
+    if(!method||!(method in METHOD_SHORT))continue;
+    const renamed=(name:unknown)=>name==='statistic'||name==='limit'||name==='signal'?measureColumn(name,method):name;
+    // PAST THE STEPS THAT PASS ROWS ON, and Select rows' values only where it selects on the measure column (PR #59's
+    // review, 2026-12-15: a chart after Select rows kept "signal", and a selection on another column was renamed).
+    const p=detection.params as {timeField?:string;groupField?:string};
+    renameColumnIn(stepsFed(workflow,detection.id),renamed,{valuesOf:detectMeasureColumn({timeField:p.timeField??'',...(p.groupField?{groupField:p.groupField}:{})})});
+  }
 }

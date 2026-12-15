@@ -60,6 +60,9 @@ export interface Evaluation {
   unmatched:number;
   /** The columns that hold computed numbers, as against categories. */
   computedColumns:string[];
+  /** THE NEW COLUMNS IN THE ORDER THE RULES ARE WRITTEN, then the otherwise columns (0.231): the order the table gives them
+   *  and its SQL selects them in, whichever row first holds a value. */
+  columnOrder?:string[];
   /** Dates and times a rule writes from their parts, as ISO text (2026-11-15). */
   writtenColumns?:string[];
   /** Parts of a date a rule writes, numbers and names (2026-12-08). */
@@ -348,21 +351,29 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
         // A NUMBERED PART OF A DATE is in weeks, years, months or weekdays; a name has no unit.
         :c.datePart?(DATE_PART_UNITS[c.datePart.part]?{unit:DATE_PART_UNITS[c.datePart.part]!}:{})
         :c.compute!.per?{unit:c.compute!.per}:isDate(c.compute!.left)&&isDate(c.compute!.right)?{unit:'days'}:{})}]));
+  const columnOrder=[...new Set([...rules.flatMap(r=>r.then.map(c=>c.column?.trim()||localName(c.predicate))),...otherwise.map(o=>columnOf(o.predicate))])];
   const partColumns=[...new Set(rules.flatMap(r=>r.then.filter(isDatePart).map(c=>c.column?.trim()||localName(c.predicate))))];
   const looksForWords=rules.some(r=>r.any.some(g=>g.all.some(c=>isWordComparator(c.comparator))));
-  return {records:outcomes,matchedByRule,unmatched,computedColumns,writtenColumns,computedMeta,
+  return {records:outcomes,matchedByRule,unmatched,computedColumns,columnOrder,writtenColumns,computedMeta,
     ...(partColumns.length?{partColumns}:{}),...(looksForWords?{looksForWords}:{}),sequence,...(order?.by?{order}:{}),
     ...(otherwise.length?{defaultedByColumn}:{})};
 }
 
 /** The records with what was concluded: new key columns on a table's rows, new properties on points. A computed number
  *  is written as its digits, an empty value as nothing, as a key column holds text. */
+/** New columns in the order the rules are written, not the order the first row happened to receive them: a row whose
+ *  first rule had nothing to compute from gave the second rule's column first, so one step's columns came out in two
+ *  orders for two tables (0.231, found running its SQL on the sea-level example). */
+function inRuleOrder(columns:string[],evaluation:Evaluation):string[]{
+  const at=(c:string)=>{const i=evaluation.columnOrder?.indexOf(c)??-1;return i<0?Infinity:i;};
+  return columns.map((c,i)=>({c,i})).sort((a,b)=>at(a.c)-at(b.c)||a.i-b.i).map(x=>x.c);
+}
 export function evaluatedTable(table:DataTable,evaluation:Evaluation):DataTable{
   if(isWide(table))return evaluatedWideTable(table,evaluation);
   // IN THE STEP'S ORDER: a table sorted for its rules comes out sorted, as the preview's Sorted table shows it.
   const rows=evaluation.sequence.map(i=>{const row=table.rows[i]!;return {...row,key:{...row.key,...Object.fromEntries(
     Object.entries(evaluation.records[i]?.values??{}).map(([k,v])=>[k,v===null?'':String(v)]))}};});
-  const added=[...new Set(rows.flatMap(r=>Object.keys(r.key)))].filter(k=>!table.keys.includes(k));
+  const added=inRuleOrder([...new Set(rows.flatMap(r=>Object.keys(r.key)))].filter(k=>!table.keys.includes(k)),evaluation);
   // Every row carries every new column, empty where nothing was concluded, so a column is never missing from a row.
   for(const row of rows)for(const k of added)if(!(k in row.key))row.key[k]='';
   // A COMPUTED COLUMN IS A NUMBER, declared so, with the unit its author stated: a ruleset after this one reads it as a
@@ -417,7 +428,7 @@ function evaluatedWideTable(table:DataTable&{wide:NonNullable<DataTable['wide']>
   const computed=new Set(evaluation.computedColumns);
   const categoriesOf=(s:number)=>Object.fromEntries(Object.entries(evaluation.records[s]?.values??{})
     .filter(([k])=>!computed.has(k)).map(([k,v])=>[k,v===null?'':String(v)]));
-  const categoryColumns=[...new Set(evaluation.records.flatMap(r=>Object.keys(r.values).filter(k=>!computed.has(k))))];
+  const categoryColumns=inRuleOrder([...new Set(evaluation.records.flatMap(r=>Object.keys(r.values).filter(k=>!computed.has(k))))],evaluation);
   const withCategories=(key:Record<string,string>,s:number)=>{const c=categoriesOf(s);
     return {...key,...Object.fromEntries(categoryColumns.map(k=>[k,c[k]??'']))};};
   const rows=table.rows.map((row,i)=>({...row,key:withCategories(row.key,rowSubject[i]!)}));

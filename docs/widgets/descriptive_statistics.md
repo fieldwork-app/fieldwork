@@ -1,0 +1,72 @@
+# Descriptive statistics
+
+_Created 2026-12-14 · Updated 2026-12-15_
+
+## What it does
+
+It describes each column of a table by what the column holds:
+
+| A column of | Is described by |
+| --- | --- |
+| Numbers, such as age | n, not recorded, mean, standard deviation, median, lower and upper quartiles, minimum, maximum |
+| Categories, such as sex or outcome | each value's n and percent, and how many are not recorded |
+
+A percent is of the recorded values: a value not recorded is in no n, mean or percent, and is counted on its own.
+
+**By** compares two columns: each column is described within each group of the by column, beside **All**. Age by sex
+gives age for F, for M and for everyone. Outcome by sex gives each outcome's n and percent for each sex.
+
+**Within** adds a third: the same comparison for each stratum of the within column, beside All. Outcome by sex within
+district repeats outcome by sex for each district.
+
+It is a step that **takes a table** (`records`) and **gives a table**. It sits under **Summaries**.
+
+## How to use it
+
+1. Connect a table to **Descriptive statistics**.
+2. Press **Configure…**.
+   - Tick the columns to describe. All are ticked to begin with.
+   - Choose **By** to compare groups, and **Within** to repeat that in strata.
+   - With By chosen, choose what a category's percent is of: each group's recorded values, or each value's recorded
+     values across the groups.
+3. The preview beside the settings shows the table the last run's records make. Press **Apply**.
+4. Connect the result to **Table** to show it, or to the write-up.
+
+## Numbers or categories
+
+A column is numbers or categories by the scale given in **Describe columns…** on the step that read the file.
+Nominal or ordinal is categories, even if the values are numbers: a district written as 1 to 9 has no mean. Interval
+or ratio is numbers.
+
+A column with no scale given is read from its values: numbers if every recorded value is a number, otherwise
+categories. The step names each column read that way. Give its scale in Describe columns… to be sure.
+
+An ordinal column's values are listed in their declared order, and a nominal column's in the order of its codes, then
+by how many. Every value is listed in every group, with n 0 where a group has none.
+
+## How the numbers are worked out
+
+- The standard deviation divides by n − 1.
+- The quartiles and the median are R's `quantile` with its default, type 7.
+- A record with nothing in the by or within column is not dropped: it forms a group of its own, **not recorded**.
+
+## What it will not do
+
+- It does not test a difference between groups. For two values a side, use **Two by two**, which gives chi-squares,
+  exact tests and Mantel-Haenszel across strata. A test for more than two values, or for numbers by group, is not built
+  yet.
+- It does not give a correlation between two columns of numbers.
+- It does not weight records, as a survey's design would.
+
+## History
+
+### 2026-12-15 · Three repairs from the review (0.1.0)
+
+**Fixed:** the number column is named **number**, not **value** beside a key column **value**. A group whose value is
+**All** or **not recorded** keeps its own records: the step's own groups take a number after the name instead, and the
+step says so. No column ticked blocks Apply, where it was read as every column.
+The preview's **Next rows** and **Previous rows** turn its pages.
+
+### 2026-12-14 · Added (0.1.0)
+
+Describes each column of a table by its kind, by and within the groups of other columns.

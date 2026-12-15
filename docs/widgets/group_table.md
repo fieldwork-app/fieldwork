@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-11_
+_Created 2026-10-26 · Updated 2026-12-15_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -127,6 +127,19 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-15 · The count's name kept and carried (0.13.0)
+
+**Fixed:** a count of rows never takes the name of a column grouped by. When what a row is is said or changed, the steps
+after it that read the count read the new name.
+
+### 2026-12-14 · A count named for what it counts (0.13.0)
+
+**Added:** a count of rows is named for what one row is, where Describe columns… on the table's source says it:
+**visits**, not **rows**. Where nobody has said it, the count reads **rows** and the step's receipt says so.
+
+**Added:** a count, and a sum, least or greatest of one, stays a count, so a Map shading it on areas says
+**A count shaded on areas**. A mean, median or share does not.
 
 ### 2026-12-11 · The note on empty cells reaches the evidence (0.12.2)
 

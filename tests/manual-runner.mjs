@@ -167,7 +167,13 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
         const shown=await field.locator(`option[value="${step.value}"]`).textContent();
         expect(shown.trim(),`${where}: the option the manual names`).toContain(step.shown);
       }
-      await field.selectOption(step.value);
+      // AN OPTION BY ITS WORDS (2026-12-14): a note offered to the story map's Explore is listed by its opening words, and
+      // its value is an id made when it was written, which a manual cannot know.
+      if(step.option){
+        const option=field.locator('option').filter({hasText:step.option}).first();
+        await expect(option,`${where}: an option reading "${step.option}"`).toHaveCount(1);
+        await field.selectOption(await option.getAttribute('value'));
+      }else await field.selectOption(step.value);
       if(step.view)await view(page,'workflow');
       continue;
     }
