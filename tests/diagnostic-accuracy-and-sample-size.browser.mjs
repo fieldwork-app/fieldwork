@@ -75,3 +75,24 @@ test('How many to study follows the design: cases and controls for a case-contro
   await dialog.locator('[data-sample-size] summary').click();
   await expect(dialog.locator('[data-sample-size]')).toContainText('counts groups already defined');
 });
+
+test('How the sample was drawn sets the survey calculation: a simple random sample has no design effect and no clusters',async({page})=>{
+  await open(page);
+  const dialog=page.locator('#study-design-dialog');
+  await dialog.locator('[name="design-kind"][value="cross-sectional"]').check();
+  await dialog.locator('[data-sample-size] summary').click();
+  await dialog.locator('[data-sample-kind]').selectOption({label:'A survey’s proportion'});
+  await expect(dialog.locator('[data-sample-sampling]')).toContainText('How was the sample drawn');
+  await dialog.locator('#sample-population').fill('10000');
+  await dialog.locator('#sample-expectedPercent').fill('50');
+  await dialog.locator('#sample-designEffect').fill('2');
+  await dialog.locator('#sample-clusters').fill('10');
+  await expect(dialog.locator('[data-sample-result]')).toContainText('740');
+  for(let i=0;i<14&&!(await dialog.locator('[data-question="X4"]').count());i++)await dialog.locator('#design-next').click();
+  await dialog.locator('[data-answer="X4"][value="X4.1"]').check();
+  for(let i=0;i<14&&!(await dialog.locator('[data-sample-size]').count());i++)await dialog.locator('#design-back').click();
+  await expect(dialog.locator('#sample-designEffect')).toHaveCount(0);
+  await expect(dialog.locator('#sample-clusters')).toHaveCount(0);
+  await expect(dialog.locator('[data-sample-sampling]')).toContainText('simple random');
+  await expect(dialog.locator('[data-sample-result]')).toContainText('370');
+});

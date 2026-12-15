@@ -27,6 +27,9 @@ shown in a local build is not a claim that it has been published.
   values (Study design 0.9.0, Two-by-two 0.10.0).
 - **How many to study.** Study design works out a sample size, for a survey's proportion, two groups or cases and
   controls, from what you type; the sentence in Methods says every input (Study design 0.9.0).
+- **How the sample was drawn.** Study design names simple random, systematic, stratified, cluster, multistage and
+  convenience samples, asks whenever the data came from a survey, and sets a survey's design effect and clusters in
+  How many to study from the answer (Study design 0.9.0).
 - **Sea level's story has its own title and a photo of a tide gauge**, both drafts for review, in the worked example.
 
 ## 0.231.0

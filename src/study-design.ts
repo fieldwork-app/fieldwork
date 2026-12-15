@@ -25,8 +25,8 @@
  */
 import type {ParamsByType,Workflow,WorkflowNode} from './types.js';
 import type {TwoByTwoResult} from './two-by-two.js';
-import {designQuestions,investigatorAllocated} from './study-design-questions.js';
-import {SAMPLE_SIZES_FOR,sampleSize,sampleSizeSentence,type SampleSizeParams} from './sample-size.js';
+import {designQuestions,investigatorAllocated,samplingOf} from './study-design-questions.js';
+import {SAMPLE_SIZES_FOR,sampleSize,sampleSizeSentence,underSampling,type SampleSizeParams} from './sample-size.js';
 import {DIAGNOSTIC_MEASURES,PREDICTIVE_VALUES,diagnosticEstimates,predictiveValuesBecause,predictiveValuesStand} from './diagnostic-accuracy.js';
 
 /** THE STUDY DESIGNS THIS APPLICATION SERVES, as a closed set.
@@ -343,13 +343,14 @@ export const studyDesignSentence=(node:WorkflowNode<'study_design'>):string=>{
 
 /** HOW MANY TO STUDY, where the design offers the calculation kept (2026-12-15): its sentence, which carries every
  *  input beside the answer, and its facts. An unfinished calculation says what it still needs, and is not a number. */
-export function plannedSample(params:Pick<ParamsByType['study_design'],'design'|'sampleSize'>):{sentence:string|null;facts:string}|null{
-  const held=params.sampleSize;
-  if(!held||!(SAMPLE_SIZES_FOR[params.design]??[]).includes(held.kind))return null;
+export function plannedSample(params:Pick<ParamsByType['study_design'],'design'|'sampleSize'|'answers'>):{sentence:string|null;facts:string}|null{
+  if(!params.sampleSize||!(SAMPLE_SIZES_FOR[params.design]??[]).includes(params.sampleSize.kind))return null;
+  // UNDER THE SAMPLING ANSWERED: the receipt records the numbers the size was worked out from, and which sampling set them.
+  const sampling=samplingOf(params.answers),held=underSampling(params.sampleSize as SampleSizeParams,sampling);
   const q=(v:unknown)=>JSON.stringify(String(v));
   const inputs=Object.entries(held.inputs).flatMap(([name,value])=>name==='effect'
     ?[['effectKind',(value as {kind:string}).kind],['effectValue',(value as {value:number}).value]]:[[name,value]]);
-  let facts=`;\n  fw:sampleSizeCalculation ${q(held.kind)}`
+  let facts=`;\n  fw:sampleSizeCalculation ${q(held.kind)}`+(sampling?`;\n  fw:sampleSizeSampling ${q(sampling)}`:'')
     +inputs.map(([name,value])=>`;\n  fw:sampleSizeInput [ fw:inputName ${q(name)}; fw:inputValue ${q(value)} ]`).join('');
   try{
     const result=sampleSize(held as SampleSizeParams);

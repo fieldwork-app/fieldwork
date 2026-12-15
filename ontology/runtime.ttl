@@ -603,6 +603,8 @@ fw:secondGroupSize a owl:DatatypeProperty; rdfs:label "second group size"; rdfs:
   rdfs:comment "The unexposed, or the controls." .
 fw:sampleSizeUnfinished a owl:DatatypeProperty; rdfs:label "sample size unfinished"; rdfs:range xsd:string;
   rdfs:comment "What the calculation still needs, where an input is missing or cannot be read: no number is given." .
+fw:sampleSizeSampling a owl:DatatypeProperty; rdfs:label "sample size sampling"; rdfs:range xsd:string;
+  rdfs:comment "How the sample was drawn, as the calculation read it: simple (simple random or systematic), stratified, clustered (cluster or multistage) or convenience. Simple sets the design effect and the clusters to 1, stratified the clusters." .
 fw:refinementAnswer a owl:DatatypeProperty; rdfs:label "refinement answer";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
   rdfs:comment "The option chosen for one stage 2 question, by its identifier. A claim by the practitioner, which the application records and cannot check." .

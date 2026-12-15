@@ -145,3 +145,13 @@ export function sampleSizeSentence(params:SampleSizeParams,result:SampleSizeResu
       +result.methods.map(m=>`${n(m.first)} ${first} and ${n(m.second)} ${second} by ${m.method==='Kelsey'?'Kelsey et al.':m.method==='Fleiss'?'Fleiss':'Fleiss with a continuity correction'}`).join('; ')+'.';}
   return '';
 }
+
+/** A CALCULATION UNDER THE SAMPLING ANSWERED. A simple random or systematic sample has no design effect and no clusters,
+ *  and a stratified one no clusters, whatever was typed: the typed numbers are kept, unchanged, for a change of answer.
+ *  Cluster, multistage, convenience and an unanswered question leave the numbers as typed. */
+export function underSampling(params:SampleSizeParams,sampling?:'simple'|'stratified'|'clustered'|'convenience'):SampleSizeParams{
+  if(params.kind!=='survey')return params;
+  if(sampling==='simple')return {kind:'survey',inputs:{...params.inputs,designEffect:1,clusters:1}};
+  if(sampling==='stratified')return {kind:'survey',inputs:{...params.inputs,clusters:1}};
+  return params;
+}

@@ -4,8 +4,9 @@
  *  A fold on the dialog's first page, under the design, so the calculation offered follows the design as it is chosen
  *  and a design with none says so. Every input is typed; the answer is worked out as it is typed and shown with the
  *  sentence the Methods note will carry, so the number is never seen without its assumptions. */
-import {SAMPLE_SIZES_FOR,SAMPLE_SIZE_WORDS,sampleSize,sampleSizeSentence,type SampleSizeKind,type SampleSizeParams,
+import {SAMPLE_SIZES_FOR,SAMPLE_SIZE_WORDS,sampleSize,sampleSizeSentence,underSampling,type SampleSizeKind,type SampleSizeParams,
   type SurveyInputs,type TwoGroupInputs} from './sample-size.js';
+import {samplingOf,type Sampling} from './study-design-questions.js';
 import type {Escape,ParamsByType} from './types.js';
 
 type DesignParams=ParamsByType['study_design'];
@@ -39,6 +40,17 @@ const FIELDS:Record<SampleSizeKind,[string,string,string][]>={
 };
 const shown=(v:number)=>Number.isFinite(v)?String(v):'';
 
+/** WHAT HOW THE SAMPLE WAS DRAWN DOES TO A SURVEY'S INPUTS, said where they are typed (the practitioner, 2026-12-15:
+ *  "Do we also need to add sampling design?"; "Yes"). The question is among the design's later pages, so before it is
+ *  answered the note points to it, and the two inputs it would set are typed. */
+const SAMPLING_NOTE:Record<Sampling|'unanswered',string>={
+  unanswered:'How was the sample drawn, among this design’s questions, sets the design effect and the clusters.',
+  simple:'A simple random or systematic sample, from How was the sample drawn: no design effect and no clusters.',
+  stratified:'A stratified sample, from How was the sample drawn: no clusters, and a design effect that can be below 1.',
+  clustered:'A cluster or multistage sample, from How was the sample drawn: state its design effect, usually above 1, from an earlier survey of the same kind.',
+  convenience:'A convenience sample, from How was the sample drawn, describes itself only: this many gives the margin only if the sample had been drawn at random.'};
+const SET_BY:Record<Sampling,string[]>={simple:['designEffect','clusters'],stratified:['clusters'],clustered:[],convenience:[]};
+
 /** The result, or why there is none, with its sentence. */
 export function sampleSizeResultMarkup(params:SampleSizeParams,esc:Escape):string{
   try{
@@ -57,11 +69,13 @@ export function sampleSizeResultMarkup(params:SampleSizeParams,esc:Escape):strin
 }
 
 export function sampleSizeMarkup(params:DesignParams,esc:Escape):string{
-  const kinds=SAMPLE_SIZES_FOR[params.design]??[],held=offeredFor(params);
+  const kinds=SAMPLE_SIZES_FOR[params.design]??[],held=offeredFor(params),sampling=samplingOf(params.answers);
+  const set=held?.kind==='survey'&&sampling?SET_BY[sampling]:[];
   const body=!kinds.length?`<p class="description">${esc(NONE_BECAUSE[params.design]??'No calculation is offered for this design.')}</p>`
     :`<div class="field"><label class="field-label" for="design-sample-kind">Calculation</label><select id="design-sample-kind" data-sample-kind>`
       +`<option value="">None</option>`+kinds.map(k=>`<option value="kind:${k}" ${held?.kind===k?'selected':''}>${esc(SAMPLE_SIZE_WORDS[k])}</option>`).join('')+'</select></div>'
-      +(held?FIELDS[held.kind].map(([key,label,help])=>`<div class="field"><label class="field-label" for="sample-${key}">${esc(label)}</label>`
+      +(held?.kind==='survey'?`<p class="description" data-sample-sampling>${esc(SAMPLING_NOTE[sampling??'unanswered'])}</p>`:'')
+      +(held?FIELDS[held.kind].filter(([key])=>!set.includes(key)).map(([key,label,help])=>`<div class="field"><label class="field-label" for="sample-${key}">${esc(label)}</label>`
         +`<input id="sample-${key}" type="number" step="any" inputmode="decimal" data-sample-input="${key}" `
         +`value="${esc(shown((held.inputs as unknown as Record<string,number>)[key]!))}"><p class="muted">${esc(help)}</p></div>`).join('')
         +(held.kind==='survey'?'':(()=>{const e=(held.inputs as TwoGroupInputs).effect;
@@ -71,7 +85,7 @@ export function sampleSizeMarkup(params:DesignParams,esc:Escape):string{
               +`${k==='percent'?(held.kind==='case-control'?'% of cases exposed':'% among the exposed'):k}</option>`).join('')+'</select></div>'
             +`<div class="field"><label class="field-label" for="sample-effect">Its value</label>`
             +`<input id="sample-effect" type="number" step="any" inputmode="decimal" data-sample-effect value="${esc(shown(e.value))}"></div>`;})())
-        +`<div data-sample-result>${sampleSizeResultMarkup(held,esc)}</div>`:'');
+        +`<div data-sample-result>${sampleSizeResultMarkup(underSampling(held,sampling),esc)}</div>`:'');
   return `<details class="design-sample-size" data-sample-size ${held?'open':''}><summary class="field-label">How many to study</summary>${body}</details>`;
 }
 
@@ -84,7 +98,8 @@ export function wireSampleSize(dialog:HTMLElement,current:DesignParams,apply:(ne
     const {sampleSize:_old,...rest}=current;
     apply(v?{...rest,sampleSize:startingInputs(v)}:rest);});
   const held=()=>offeredFor(current);
-  const show=()=>{const at=dialog.querySelector('[data-sample-result]'),h=held();if(at&&h)at.innerHTML=sampleSizeResultMarkup(h,esc);};
+  const show=()=>{const at=dialog.querySelector('[data-sample-result]'),h=held();
+    if(at&&h)at.innerHTML=sampleSizeResultMarkup(underSampling(h,samplingOf(current.answers)),esc);};
   const num=(v:string)=>v.trim()===''?Number.NaN:Number(v);
   dialog.querySelectorAll<HTMLInputElement>('[data-sample-input]').forEach(box=>box.addEventListener('input',()=>{
     const h=held();if(!h)return;

@@ -1,6 +1,6 @@
 # Study design
 
-_Created 2026-10-31 · Updated 2026-12-11_
+_Created 2026-10-31 · Updated 2026-12-15_
 
 **A workflow declares HOW as well as WHERE.** `study_area` says where a study is; nothing said what
 kind of study it is. This declares the design and the study period, and states which measures that
@@ -129,6 +129,17 @@ offered follows the design:
 3. The answer appears as you type, with the sentence the Methods note will carry. For two groups it gives three
    methods, as published: Kelsey et al., Fleiss, and Fleiss with a continuity correction. Every size is rounded up,
    so the study is never one short.
+
+For a survey, the answer to **How was the sample drawn?** sets two inputs:
+
+| Sampling | Design effect | Clusters |
+| --- | --- | --- |
+| Simple random or systematic | 1, not asked | 1, not asked |
+| Stratified | You type it; it can be below 1 | 1, not asked |
+| Cluster or multistage | You type it, usually above 1 | You type it |
+| Convenience, or not answered yet | You type it | You type it |
+
+A note above the inputs says which applies. Numbers you typed are kept, so changing the answer brings them back.
 4. Press **Apply**. The sentence goes into Methods and every input into the receipt.
 
 A sample size is only as sound as what was typed. The sentence says each input, so a reader can see what it rests on.
@@ -152,6 +163,10 @@ and whether the outcome can spread or cluster. If exposure was decided outside t
 more follow: what supports that claim, and whether to call this a natural experiment. That term has
 more than one definition, so the note always names which one it means, and it never licenses causal
 language.
+
+**How was the sample drawn?** is asked of a cross-sectional study, and of any study whose data came from a survey:
+simple random, systematic, stratified, cluster, multistage, convenience, or not sure. After a stratified, cluster or
+multistage sample, **Does the analysis account for the sampling design?** follows.
 
 ## The checklist
 
@@ -208,7 +223,9 @@ where people were enrolled as they came, the positive and negative predictive va
 come into the study?*, decides the predictive values.
 
 **Added:** **How many to study**: a survey's proportion, two groups compared, or cases and controls, offered by the
-design, its sentence carried into Methods and every input into the receipt.
+design, its sentence carried into Methods and every input into the receipt. **How was the sample drawn?** names systematic, stratified, cluster and
+multistage sampling, is asked whenever the data came from a survey, and sets a survey's design effect and clusters;
+**Does the analysis account for the sampling design?** follows a stratified, cluster or multistage sample.
 
 ### 2026-12-07 · On the standard Inspector (0.8.2)
 
