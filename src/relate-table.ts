@@ -306,6 +306,8 @@ interface RelatePlan {
   /** THE BROUGHT COLUMNS THE SECOND TABLE DECLARES NUMERIC, other than its value, each with its unit (2026-12-10): a
    *  column the rules computed stays a number when brought. */
   numericBrought?:Record<string,string>;
+  /** The second table's columns that hold counts (0.231 item 3): a count brought is still a count. */
+  rightCounts?:string[];
   lookup:Map<string,string>;
   /** THE MORE COLUMNS brought, and for each key the distinct rows it matched: the brought value with theirs. */
   also:string[]; rowsOf?:Map<string,{value:string;extra:Record<string,string>}[]>;
@@ -564,7 +566,7 @@ function planRelate(left:DataTable,right:DataTable,request:RelateRequest):Relate
   // ONE ROW PER MATCH with more columns: a row for each distinct row matched, not each distinct value.
   const each=rowsOf?new Map([...rowsOf].map(([k,list])=>[k,list.map(t=>t.value)])):all;
   return {on,keys,bring,as,normalisation,keyOf,lookup,also,...(rowsOf?{rowsOf}:{}),...(request.several==='each'?{lookupAll:each}:{}),fold,gaps,overlap,shares,...(matches?{matches,matchColumn}:{}),
-    bringsValue,...(right.unit?{bringsUnit:right.unit}:{}),
+    bringsValue,...(right.unit?{bringsUnit:right.unit}:{}),...(right.counts?.length?{rightCounts:right.counts}:{}),
     ...(()=>{const n=Object.fromEntries([bring,...also].filter(c=>c!==right.valueField&&right.numericKeys&&c in right.numericKeys)
       .map(c=>[c,right.numericKeys![c]!]));return Object.keys(n).length?{numericBrought:n}:{};})(),
     signature:gapSignature(gaps,normalisation),values,matched,left};
@@ -611,7 +613,11 @@ function buildRows(plan:RelatePlan,label:string|undefined):DataTable {
     .map(([c,unit])=>[c===plan.bring?as:c,unit] as const);
   const declared={...(plan.bringsValue&&numberLabel?{[as]:plan.bringsUnit??''}:{}),...Object.fromEntries(brought)};
   const numeric=Object.keys(declared).length?{numericKeys:{...left.numericKeys,...declared}}:{};
-  return {...left,...numeric,keys:[...left.keys,as,...also,...(matchColumn?[matchColumn]:[])],rows,rowCount:rows.length,
+  // A COUNT BROUGHT STAYS A COUNT (0.231 item 3), where it is brought as a number.
+  const countsBrought=[...(plan.bringsValue&&numberLabel&&plan.rightCounts?.includes(plan.bring)?[as]:[]),
+    ...Object.keys(plan.numericBrought??{}).filter(c=>(c!==plan.bring||numberLabel)&&plan.rightCounts?.includes(c)).map(c=>c===plan.bring?as:c)];
+  const counts=[...new Set([...(left.counts??[]),...countsBrought])];
+  return {...left,...numeric,...(counts.length?{counts}:{}),keys:[...left.keys,as,...also,...(matchColumn?[matchColumn]:[])],rows,rowCount:rows.length,
     missingValueCount:rows.filter(row=>row.value===null).length};
 }
 

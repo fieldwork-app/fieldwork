@@ -60,7 +60,8 @@ You connect what you want drawn. There is no setting that says what kind of map 
 - The **key** names every layer drawn.
 - The **scale bar** and **north arrow** appear on a static plot. An interactive map has no
   single scale, so it shows neither.
-- The **source note** carries whatever you wrote, plus the licence of anything the map used.
+- The **source note** carries whatever you wrote, plus the licence of anything the map used. With none written it says
+  **No source**.
 
 ### Symbols and colour
 
@@ -409,6 +410,13 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 **Added:** **Classes for a value**, in Configure… → Polygons: quantiles, as before; equal steps; at values you give,
 such as 10; or diverging at a value, in blue and red either side of a neutral class. The figure, its key, the
 interactive map and the preview say the classes chosen.
+
+**Changed:** with no source note written, the source line says **No source**, then the coordinates and method. It
+named the map's inputs.
+
+**Added:** a map shading areas by a count, such as cases, says so on the step: **A count shaded on areas**, with the
+column and how many areas. The map is drawn as asked. To shade how common something is, divide the count by the
+people or the area first, with **Rate with a denominator**.
 
 ### 2026-12-14 · Lines over a raster; an inset's name and scale bar clear of its marks (0.63.3)
 

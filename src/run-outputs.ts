@@ -3,6 +3,7 @@
  *  than reaching into the executor. The text of each step is as it stood in the switch; a step that ended there now
  *  returns its value. */
 import {isLinesPort} from './map-lines.js';
+import {issueFacts} from './data-issues.js';
 import {areasBehindPolygons} from './areas-behind.js';
 import {seriesChart} from './case-series.js';
 import {polygonDisplay,polygonPresentationReceipt,shadeFeaturesOf} from './catchment-output.js';
@@ -130,14 +131,32 @@ export async function runChartOutput(ctx:StepContext<'chart_output'>):Promise<un
 export async function runMapOutput(ctx:StepContext<'map_output'>):Promise<unknown>{
   const value=await drawMap(ctx),ramp=ctx.node.params.polygonRamp,classing=isPolygonClassing(ctx.node.params.polygonClasses)?ctx.node.params.polygonClasses:undefined;
   const v=value as {polygons?:import('./catchments.js').Polygons}|undefined;
+  const flagged=countOnAreas(v?.polygons,ctx,value);
   // HOW ITS VALUES ARE CLASSED (0.231 item 2) goes on the layer with the colours, read by every renderer and the key.
-  if(!(ramp||classing)||!v?.polygons)return value;
+  if(!(ramp||classing)||!v?.polygons)return flagged;
   const polygons={...v.polygons,...(ramp?{ramp}:{}),...(classing?{classing}:{})};
   // SAID IN THE RECEIPT: the classes chosen, in the key line's words.
   const classed=classing?polygonShading(polygons.features,polygons).classed:null;
   const r=(value as {receipt?:{facts:string}}).receipt;
   if(classed&&r)r.facts+=`<urn:fieldwork:run:${ctx.runId}:map:${ctx.node.id}> fw:drawnAs ${JSON.stringify(`polygons: ${classMethodWords(classed)}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`;
-  return {...v,polygons};
+  return {...(flagged as object),polygons};
+}
+/** A COUNT SHADED ON AREAS, SAID (0.231 item 3, experiment 256's step 4): a data issue on the Map, the map drawn as asked.
+ *  An area larger, or holding more people, has more by its size alone; the step that knows the column is a count said so. */
+function countOnAreas(polygons:import('./catchments.js').Polygons|undefined,ctx:StepContext<'map_output'>,value:unknown):unknown{
+  const nodeId=ctx.node.id;
+  if(!polygons?.valueCounted)return value;
+  const shaded=polygons.features.filter(f=>typeof f.value==='number'&&!f.category).length;
+  if(!shaded)return value;
+  const column=polygons.valueName||'The value';
+  const issue:import('./authored-application.js').DataIssue={field:column,why:'design',kind:'CountOnAreas',count:shaded,of:polygons.features.length,
+    says:`“${column}” is a count, shaded on ${shaded} areas. An area that is larger, or holds more people, has more by its size alone, `
+      +'so the shades show where areas are big or full as much as where the count is common. A rate per person or per area says how common.'};
+  // IN THE RECEIPT, as every data issue is: about the layer shaded, found by the Map.
+  const r=(value as {receipt?:{facts:string}}).receipt,source=ctx.workflow.edges.find(e=>e.to===nodeId&&e.port==='polygons')?.from;
+  if(r&&source)r.facts+=issueFacts(`<urn:fieldwork:run:${ctx.runId}:map:${nodeId}>`,`<urn:fieldwork:run:${ctx.runId}:output:${source}>`,
+    `urn:fieldwork:run:${ctx.runId}:map:${nodeId}`,[{kind:'CountOnAreas',column:issue.field,count:issue.count,of:issue.of,says:issue.says}]);
+  return {...(value as object),dataIssues:[issue],issuedBy:nodeId};
 }
 async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
   const {inputs,node,pointInputs,receipts,runId,values,workflow}=ctx;

@@ -190,11 +190,15 @@ Each is a step for the practitioner to take or leave. *Scheduled 2026-12-14: ste
 2. **Re-measure 244's smallest print** on the charts example at the current release, full and half width, on screen and printed.
    Passes if every figure's smallest text is 14 px or more on screen; the printed result is recorded either way.
 3. **Classes on polygons.** A test that fails today: a polygon layer with **Classes: at 10** draws two classes split at
-   10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question.
+   10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question. *Done 2026-12-14 (Map 0.64.0), `tests/polygon-classes.test.mjs`.*
 4. **A count shaded on areas is flagged.** A test that fails today: a Map shading a column the table declares a count
-   raises a data issue on the step, and the figure is still drawn.
+   raises a data issue on the step, and the figure is still drawn. *Done 2026-12-14 (Map 0.64.0): Group table's
+   count, Cases by period, and a sum of counts carried through Relate and the join mark the column a count;
+   `tests/a-count-shaded-on-areas-is-flagged.test.mjs` failed before. Raised in the Map's run, not in
+   `src/map-conformance.ts`, because the Map's own step is where it is said. Fires on Salmonella's Länder map and on the
+   open-access example's countries.*
 5. **A diverging ramp at a stated centre.** A test that fails today: values from −3 to +5 centred at 0 put 0 at the
-   neutral class.
+   neutral class. *Done 2026-12-14 (Map 0.64.0), `tests/polygon-classes.test.mjs`.*
 
 The practitioner observation, written before any is tried: given the HIVDR map in quantiles and the same map split at
 10%, does a practitioner name the provinces above WHO's line faster, and do they read the quantile map as saying more

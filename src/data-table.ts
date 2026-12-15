@@ -53,6 +53,9 @@ export interface DataTable {
   /** WHAT ONE ROW IS, where the step that made the table knows it (2026-11-30, literature as data: a table of works was
    *  counted as "rows", a "value in an unstated unit"). A count of its rows is a count of these, and says so. */
   record?:{one:string;many:string};
+  /** THE COLUMNS THAT HOLD COUNTS, where the step that made them knows it (0.231 item 3): a count of rows, and a sum of
+   *  counts. Carried where the column is carried, so a map shading one on areas says so. */
+  counts?:string[];
   /** THE WORKS WHOLE, where the table is a search's (0.210, Appraise works): every author, institution and country,
    *  which a row of columns cannot hold. A step between may keep fewer rows; a reader takes the works its rows name.
    *  `decisions` are Appraise works', where it has run. */

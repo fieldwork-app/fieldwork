@@ -72,6 +72,10 @@
     {
      "kind": "added",
      "description": "As SQL shows the query where a rule reads or computes from what another rule concludes, such as the sea-level example's 2100 level at the gauge, computed from the baseline and the rise, each computed by a rule before it. Each such column is computed in a query around the one that gives what it reads. Rules that conclude from each other in a circle, and a rule asking whether another rule's conclusion is recorded, are still said as not shown."
+    },
+    {
+     "kind": "fixed",
+     "description": "A step's new columns come in the order its rules are written, whichever row first has a value, and the column the table measures stays last. Before, the first row decided: at Surigao, whose first gauge has no sea surface, the 2100 level at the gauge named the rise in metres before the sea above the geoid, and Manila's the other way round, from the same rules. As SQL now selects its columns in that order too."
     }
    ],
    "breaking": false,
@@ -159,24 +163,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.32.3",
+   "version": "0.33.0",
    "released": "2026-12-14",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "a y-axis title typed for a chart in panels is on every panel, under the panel's name; a panel named by a number says by what, *fall 0*, not *0*. The title typed was on no panel."
-    },
-    {
-     "kind": "fixed",
-     "description": "the line above a chart no longer ends *grouping: value*, a kind Fieldwork's code uses, named as if it were a column."
-    },
-    {
-     "kind": "fixed",
-     "description": "a category's name is shown whole on the axis. Names longer than 180 pixels were cut short, *Lambeth Company and S…*."
-    },
-    {
-     "kind": "fixed",
-     "description": "a forest plot's category names are shown whole too, as a bar chart's are."
+     "kind": "changed",
+     "description": "A chart's source line is its Source note where one is written, and otherwise says No source. It named the step before it, such as Source: Tabular data., a step's name and not a source."
     }
    ],
    "breaking": false,
@@ -464,6 +456,14 @@
     {
      "kind": "added",
      "description": "Classes for a value, in Configure… → Polygons: quantiles, as before; equal steps from lowest to highest; at values given, such as 10, a value at one in the class above it; or diverging at a value, blue below and red above (ColorBrewer's RdBu, colour-blind safe), the neutral class holding the centre. The figure, its key, the interactive map's legend, the dialog's preview and the receipt say the classes chosen. Classes at values given are named by those values, Under 10 and 10 or more, and a class with nothing in it is kept."
+    },
+    {
+     "kind": "changed",
+     "description": "A map's source line is its Source note where one is written, and otherwise says No source, followed by its coordinates and method. It named the map's inputs, such as Sources: Registry hospitals, AR6 projection sites."
+    },
+    {
+     "kind": "added",
+     "description": "A count shaded on areas is said: where the value the polygons are shaded by is a count, such as cases counted by Group table or Cases by period and carried through Relate, a sum and the join, the Map raises a data issue, A count shaded on areas, naming the column and how many areas it shades. The map is drawn as asked. An area that is larger, or holds more people, has more by its size alone; a rate per person or per area says how common."
     }
    ],
    "breaking": false,

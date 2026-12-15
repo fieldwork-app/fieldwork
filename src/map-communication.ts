@@ -75,8 +75,9 @@ function categoricalKey(polygons:{layerName?:string;featuresNamed?:boolean;featu
 }
 
 export function mapPresentation(node:WorkflowNode<'map_output'>,output:Output,workflow:Workflow):MapPresentation{
-  const upstream=workflow.edges.filter(e=>e.to===node.id).map(e=>workflow.nodes.find(n=>n.id===e.from)?.params.label||e.from);
-  const sourceNote=fillWords(node.params.mapSourceNote?.trim(),figureWords())||`Sources: ${upstream.join(', ')||'connected workflow inputs'} · CRS84. ${output.polygons?.method||output.method||''}`.trim();
+  // NO SOURCE WRITTEN, SAID SO (0.231, as a chart's): the inputs' labels were named as sources. The coordinates and the
+  // method still follow.
+  const sourceNote=fillWords(node.params.mapSourceNote?.trim(),figureWords())||`No source · CRS84. ${output.polygons?.method||output.method||''}`.trim();
   // Colours come from FIGURE_ROLE, so the same meaning carries the same hue here, in the plot and
   // in a chart placed beside it. They were eight unrelated hex literals until 2026-10-13.
   const R=FIGURE_ROLE;

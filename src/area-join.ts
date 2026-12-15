@@ -91,7 +91,9 @@ export interface AreaJoinResult {
     valueColumnDefaulted?:boolean;
     /** What the joined value is, in words, for the map's key: a share where every row is one, such as "% within source",
      *  else the value column and its unit (2026-11-13: GHS-POP's shares were keyed "the joined value"). */
-    valueName?:string};
+    valueName?:string;
+    /** WHETHER THE VALUE IS A COUNT (0.231 item 3), as the table says it is: a map shading it on areas says so. */
+    counted?:true};
   /** The frames, in the order the table first gives them. */
   frames?:string[];
 }
@@ -270,7 +272,8 @@ export function joinTableToAreas(
   const unitOf=(p:JoinedPart)=>p.id||`part ${p.index}`;
   const unitCount=new Set(parts.map(unitOf)).size,matchedUnits=new Set(parts.filter(p=>p.matched).map(unitOf)).size;
   return {parts,diagnostics,
-    declared:{keyField,valueField:table.valueField,normalisation,matchedOn,...(mapped&&defaulted?{valueColumnDefaulted:true}:{}),valueName:(()=>{
+    declared:{keyField,valueField:table.valueField,normalisation,matchedOn,...(mapped&&defaulted?{valueColumnDefaulted:true}:{}),
+      ...(table.counts?.includes(table.valueField)?{counted:true as const}:{}),valueName:(()=>{
         const shares=table.keys.includes('statistic')?new Set(table.rows.map(r=>r.key.statistic)):undefined;
         const unit=table.unit?.trim();
         // A column named for its unit ("per 1,000 people") is not named twice.
@@ -316,6 +319,7 @@ export function joinedPolygons(boundary:Boundary|undefined,result:AreaJoinResult
     // what they will look for when they toggle it beside the study area.
     layerName:label,
     ...(result.declared.valueName?{valueName:result.declared.valueName}:{}),
+    ...(result.declared.counted?{valueCounted:true as const}:{}),
     ...(result.frames?{frames:result.frames}:{}),
     method:`Keyed join on ${result.declared.keyField}${result.declared.matchedOn==='id'?', matched to each part’s ID':result.declared.matchedOn==='code'?', matched to each part’s ISO code':''}, ${result.declared.normalisation} normalisation: `
       +`${counts.units!==undefined&&counts.units<counts.parts?`${counts.matchedUnits} of ${counts.units} units (${counts.matchedParts} of ${counts.parts} polygons)`:`${counts.matchedParts} of ${counts.parts} parts`} carry a value from ${counts.matchedRows} of ${counts.rows} rows.`,

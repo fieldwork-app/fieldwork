@@ -429,6 +429,9 @@ version is under **Decisions**: the step stays on the version it was built on un
 **Added:** **As SQL** shows the query where a rule reads or computes from what another rule concludes, such as the
 sea-level example's 2100 level at the gauge. It was said as not shown.
 
+**Fixed:** a step's new columns come in the order its rules are written, and the column the table measures stays
+last, whichever row first has a value. **As SQL** selects them in the same order.
+
 ### 2026-12-14 · A pin naming other rules is chosen again (0.24.0)
 
 **Fixed:** a step pinned to other rules than this build's opens in **Configure…**, which says so, and **Apply** pins

@@ -50,12 +50,22 @@ test('sea-level rise at Manila’s health facilities, built by following the man
     await expect.poll(bars,{timeout:30000}).toMatch(/StaysBelow\b[^|]*(?<![\d.])69(?![\d.])/);
     console.log(`workflow ${index+1} bars:`,await bars());
   }
-  // THE STORY MAP (2026-12-14): five chapters, marked in the steps' Inspectors, in the order they were marked.
+  // THE STORY MAP WRITTEN WHOLE (2026-12-14, the practitioner: "Not a half filled template"): a chapter for each workflow,
+  // marked in the steps' Inspectors in the order they were marked; its parts written in it; five Explore stops, each a
+  // note with its diagram.
   await page.locator('[data-view="notes"]').click();
   await page.locator('[data-publication-open="story-map"]').click();
   const chapters=page.locator('#publication-view .story-section:not(.story-explore-stop) h2');
   await expect(chapters).toHaveText(['Manila and its tide gauges','How much the sea will rise','Which hospitals the rise reaches',
     'Where Manila’s ground is below the 2100 level','How fast the sea is rising'],{timeout:60000});
+  const stops=page.locator('#publication-view .story-explore-stop');
+  await expect(stops).toHaveCount(5);
+  await expect(stops.locator('figure img, figure svg')).toHaveCount(5);
+  await expect(stops.first()).toContainText('One question, seven workflows');
+  await expect(stops.last()).toContainText('What this does not say');
+  for(const part of ['role:storySubtitle','role:storyIntroduction','role:conclusion','role:storyAbout','role:storyCredits'])
+    await expect(page.locator(`#publication-view [data-pub-part="${part}"]:not(.story-unwritten)`),`the story map’s ${part} is written`).toBeVisible();
+  await expect(page.locator('#publication-view .story-unwritten')).toHaveCount(0);
   await page.screenshot({path:'test-results/sea-level-story.png'});
   await page.locator('#publication-view [data-publication-back]').click();
   await page.locator('[data-view="project"]').click();

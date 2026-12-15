@@ -165,6 +165,15 @@ function ownRows<T extends {primaryKey?:string[];secondaryKeys?:string[];alterna
 }
 export function groupTable(table:DataTable,request:GroupRequest):GroupResult {
   if(request.beside)return besideRows(table,request);
+  // A COUNT STAYS A COUNT (0.231 item 3): a count of rows is one, and so is a sum, least or greatest of counts; a mean,
+  // a median or a share is not. Said on the table, so a map shading the column on areas can say what it is shading.
+  const aggregate=request.aggregate??'sum',of=request.total&&request.total!==table.valueField?request.total:table.valueField;
+  const counts=!request.share&&(aggregate==='count'||(['sum','minimum','maximum'].includes(aggregate)&&!!table.counts?.includes(of)));
+  const result=groupTableOf(table,request);
+  const {counts:_counts,...rest}=result.table;
+  return {...result,table:counts?{...rest,counts:[rest.valueField]}:rest};
+}
+function groupTableOf(table:DataTable,request:GroupRequest):GroupResult {
   // A WIDE FILE'S COLUMNS ARE TOTALLED EACH ON ITS OWN (the practitioner, 2026-11-29, group C of the pickers): grouped
   // by its subject alone, a melted table added total, male and female into one number. The melt's key joins the
   // groups, so the result stays wide, a column per measure. A count counts records: one column's rows, never one row

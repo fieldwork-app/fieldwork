@@ -454,7 +454,10 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
       visiting.add(c);const at=Math.max(-1,...[...needs.get(c)??[]].map(layerOf))+1;visiting.delete(c);layer.set(c,at);return at;};
     order.forEach(layerOf);
     const layers=Math.max(0,...layer.values())+1;
-    const columns=[...file.columns,...order.filter(c=>!file.columns.includes(c))];
+    // THE STEP'S COLUMN ORDER: the table's own, the new ones as the rules are written, and the column it measures last,
+    // where the step keeps it (0.231).
+    const measured=!wideRecords(table)&&table.valueField&&file.columns.includes(table.valueField)?[table.valueField]:[];
+    const columns=[...file.columns.filter(c=>!measured.includes(c)),...order.filter(c=>!file.columns.includes(c)),...measured];
     let body=`FROM ${from}`;
     for(let k=0;k<layers;k++){
       // The table's own columns in every layer, so a rule's "left as it was" reads them; a new column from its layer on.

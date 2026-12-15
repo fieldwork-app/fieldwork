@@ -243,7 +243,7 @@ export const SERIES_TABLE_KEYS=['period'] as const;
 export function seriesTable(series:CaseSeries):SeriesTable{
   return {kind:'data-table',keys:[...SERIES_TABLE_KEYS,...(series.splitBy?[series.splitBy]:[])],valueField:'cases',
     rows:series.bins.map(bin=>({key:{period:bin.key,...(series.splitBy?{[series.splitBy]:bin.group??''}:{})},value:bin.count})),
-    rowCount:series.bins.length,missingValueCount:0,...(series.unit?{unit:series.unit}:{}),series};
+    rowCount:series.bins.length,missingValueCount:0,...(series.unit?{unit:series.unit}:{}),counts:['cases'],series};
 }
 
 /** The chart a Chart output renders: ordered period bins, which is what an epidemic curve is. */

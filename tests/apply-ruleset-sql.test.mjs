@@ -50,6 +50,9 @@ async function same(table,params,{name='Visits',contract}={}){
   const keys=[...new Set(out.rows.flatMap(r=>Object.keys(r.key)))];
   const expected=out.rows.map(r=>[...keys.map(k=>cell(r.key[k])),cell(r.value)].join(' | '));
   assert.deepEqual(got.map(r=>[...keys.map(k=>cell(r[k])),cell(r[table.valueField])].join(' | ')),expected,shown.sql);
+  // THE STEP'S COLUMNS, IN ITS ORDER (0.231): the table's own, the new ones as the rules are written, the measured one last.
+  const step=run.tables?.r;
+  if(step&&got.length)assert.deepEqual(Object.keys(got[0]),[...step.keys,...(step.valueField?[step.valueField]:[])],`the query's columns are the step's\n${shown.sql}`);
   return shown.sql;
 }
 
@@ -181,6 +184,21 @@ test('rules that compute from what other rules compute: the sea-level example’
   const sql=await same(gauges,{ruleset:written('table'),authored:{title:'The 2100 level',mustNotBeReadAs:'',parameters:[],
     fields:gaugeFields,rules:levelRules}},{name:'Gauges'});
   assert.match(sql,/FROM \(/,'a layer computes from the one inside it');
+});
+
+// SURIGAO'S FIRST GAUGE HAS NO SEA SURFACE (found 2026-12-14, running each shown query on the sea-level example): the
+// first rule had nothing to compute from on the first row, so the step named the second rule's column first, and its
+// columns came out in another order than Manila's from the same rules.
+test('a step’s new columns are in the order its rules are written, whichever row has a value first',async()=>{
+  const first={...gauges,rows:[{key:{site_id:'site-0',egm2008_m:'44.2',mss_m:''},value:590},...gauges.rows],rowCount:5};
+  await same(first,{ruleset:written('table'),authored:{title:'The 2100 level',mustNotBeReadAs:'',parameters:[],
+    fields:gaugeFields,rules:levelRules}},{name:'Gauges'});
+  const run=await executeWorkflow(validateWorkflow({schema:'fieldwork/workflow/1',name:'Order',nodes:[
+    {id:'t',type:'table_input',x:0,y:0,params:{label:'Gauges',keys:first.keys,valueField:first.valueField,data:first}},
+    {id:'r',type:'apply_ruleset',x:300,y:0,params:{label:'Rules',parameters:{},ruleset:written('table'),authored:{title:'L',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules:levelRules}}},
+    {id:'out',type:'table_output',x:600,y:0,params:{label:'Out',inputMode:'table'}}],
+    edges:[{id:'e',from:'t',to:'r',port:'subjects'},{id:'e2',from:'r',to:'out',port:'table'}]}),reason);
+  assert.deepEqual(run.tables.r.keys.slice(3),['sea_above_geoid_m','rise_m','baseline_m','level_m']);
 });
 
 test('a rule that reads what another concludes, a word or a computed number, and rules that conclude from each other',async()=>{

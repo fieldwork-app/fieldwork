@@ -313,6 +313,8 @@ export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
   valueColumn?:string;
   /** THE UNIT OF THAT VALUE, as the step that made it declares it (2026-11-20): a table of these parts carries it. */
   valueUnit?:string;
+  /** WHETHER THE VALUE IS A COUNT (0.231 item 3): shaded on areas, a count says how many, not how common. */
+  valueCounted?:true;
   /** THE FRAMES each part carries a value for, in order, where a join was given a frame column. */
   frames?:string[];
   /** Whether the features are NAMED THINGS or numbered parts of one layer. A read numbers what

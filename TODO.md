@@ -1254,7 +1254,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     2. **Done 2026-12-14 (Map 0.64.0).** **Classes on polygons** (256's step 3): Map's polygons shaded by quantiles, equal steps, or breaks at values
        given. Failing first: *Classes: at 10* draws two classes split at 10, and the key says so. Tried on HIVDR's
        provincial map, WHO's 10% line.
-    3. **A count shaded on areas is flagged** (256's step 4): a data issue on the step when the shaded column is a
+    3. **Done 2026-12-14 (Map 0.64.0).** **A count shaded on areas is flagged** (256's step 4): a data issue on the step when the shaded column is a
        count; the map is still drawn. Salmonella's Länder map will raise it: a finding, not a fault in the example.
        Shares with item 7 knowing that a column is a count.
     4. **Done 2026-12-14 (Map 0.64.0).** **A diverging ramp at a stated centre** (256's step 5), colour-blind safe. Failing first: values from −3 to +5
@@ -1264,7 +1264,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        more than it does? The practitioner's to run.
 
     Then, from the label review (0.230 item 5):
-    6. **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
+    6. **Done 2026-12-14 (Chart 0.33.0, Map 0.64.0).** **A chart's or map's source line** names the source note where one is written, and otherwise says *No source*
        (the practitioner: *"name source when written, otherwise say \"no source\""*). Today it names the step
        before it, *Source: Tabular data.*
     7. **A count named for what it counts**: Group table and Cases by period name a count after what a row is, by

@@ -10,6 +10,14 @@ shown in a local build is not a claim that it has been published.
 - **As SQL for rules that build on each other.** A rule computing from what another rule computes, such as the
   sea-level example's 2100 level at the gauge, is shown as a query, each column in a query around the one it reads
   (Apply ruleset 0.25.0).
+- **A figure with no source says so.** A chart's or map's source line is the source note where one is written, and
+  otherwise *No source*. It named the step before it, such as *Source: Tabular data.* (Chart 0.33.0, Map 0.64.0).
+- **A count shaded on areas is said.** A map shading areas by a count, such as Salmonella's cases by Land, raises
+  *A count shaded on areas* on the step, and is still drawn: a larger or fuller area has more by its size alone (Map
+  0.64.0).
+- **A ruleset's new columns keep their order.** They come as the rules are written, the measured column last, whichever
+  row first has a value: Surigao's 2100 level at the gauge gave two of them the other way round from Manila's. As SQL
+  selects them in that order (Apply ruleset 0.25.0).
 - **Opening a draft is quicker.** Notes behind it is not drawn again, and figures that arrive together draw it once:
   South London's draft was drawn 7 times on opening, holding the page 7.2 s on Chromium.
 - **A message waiting on you stays.** "Fetch the table" and its Fetch and run are not replaced by the notice that an

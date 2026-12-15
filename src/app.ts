@@ -1664,11 +1664,19 @@ function dataIssueNotice(run:WorkflowRun){
   }));
 }
 
+/** HOW A FIGURE IS DRAWN (0.231 item 3) apart from what the rules could not read: the first is about the drawing, the
+ *  second about the records. */
+const readIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why!=='design');
+const designIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why==='design');
+/** The heading of a finding about the drawing alone: its kind's label, or the labels of several. */
+const designHeading=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>
+  [...new Set(designIssues(alert).map(i=>ISSUE_LABEL[i.kind??'CountOnAreas']))].join(' · ');
 function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const said=[];
+  if(designIssues(alert).length)said.push('The figure is drawn as asked. What it shows, and what it may be read as showing, is below.');
   // Said first, because it changes how every number below it should be read: these records were
   // classified on the basis that a value was not there.
-  if(alert.dataIssues?.length)said.push(
+  if(readIssues(alert).length)said.push(
     `This step applied its rules to records whose values it could not read, and told the rules `
     +`they were not recorded. The result is complete and the conclusions for those records are `
     +`conclusions about an absence, which is not the same as a conclusion about a number.`);
@@ -1691,7 +1699,7 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   // found teaches a reader to stop reading the advice.
   if(alert.unconnected.length||alert.offNetwork.length)
     said.push('Raise the snap limit or the travel time on this widget, extend the street network where it stops short, or accept what is listed and say so in what you publish.');
-  if(alert.dataIssues?.length)
+  if(readIssues(alert).length)
     said.push('Correct the column at its source, bind it to a kind the values actually are, or accept the count below and say in what you publish how many records it covers.'
       +(offersFor(alert)?' Where the values are numbers written as text, they can be read as numbers below.':''));
   return said.join(' ');
@@ -1736,7 +1744,7 @@ function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof node
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
   const offers=repairsOffered(n,alert);
   const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
-  const heading=issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds';
+  const heading=issuesOnly?(readIssues(alert).length?'Read as not recorded':designHeading(alert)):gapsOnly?'Not declared':'Out of bounds';
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
       +`<table class="alert-table"><thead><tr><th>${first}</th><th>What happened</th><th>${third}</th></tr></thead><tbody>`
@@ -1753,8 +1761,9 @@ function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const parts=[];
   // ONE COLUMN IN RECORDS, SEVERAL IN COLUMNS. Summing records across columns counted a record once per column it
   // lacked: MERS's 162 cases were "189 records the rules could not read" (2026-11-12).
-  const unread=unreadHeadline(alert.dataIssues??[]);
+  const unread=unreadHeadline(readIssues(alert));
   if(unread)parts.push(unread);
+  for(const issue of designIssues(alert))parts.push(`${issue.field}, on ${issue.count} of ${issue.of} areas`);
   if(alert.gaps?.length)parts.push(`${alert.gaps.length} undeclared`);
   if(alert.unconnected.length)parts.push(`${alert.unconnected.length} with no result`);
   if(alert.offNetwork.length)parts.push(`${alert.offNetwork.length} routed off-network`);
@@ -2701,7 +2710,7 @@ function renderInspector(){
     &&!alert.unconnected.length&&!alert.offNetwork.length;
   // THE WARNING IS READ WHOLE, in a dialog (the practitioner, 2026-11-12: its rightmost columns fell off the Inspector).
   // The Inspector keeps what was found and the way in.
-  if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${issuesOnly?'Read as not recorded':gapsOnly?'Not declared':'Out of bounds'} · ${esc(alertHeadline(alert))}</strong>`
+  if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${issuesOnly?(readIssues(alert).length?'Read as not recorded':designHeading(alert)):gapsOnly?'Not declared':'Out of bounds'} · ${esc(alertHeadline(alert))}</strong>`
     +`<p><button type="button" class="button" id="alert-details">See what was found</button></p>${dirty?'<p class="muted">From the previous run — rerun after changes.</p>':''}</div>`;
   if(!standard)content+=diveDeeperPanel(n.type,esc);
   if(Object.hasOwn(AREA_STEP_INSPECTORS,n.type)){

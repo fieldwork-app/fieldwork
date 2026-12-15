@@ -168,7 +168,8 @@ export async function runApplyRuleset(ctx:StepContext<'apply_ruleset'>):Promise<
     const conclusions=await reasoner(facts+'\n'+rules);
     // What the records could not say, counted before anything is concluded from them.
     const dataIssues=authoredDataIssues(subjects,authored.fields.filter(f=>fieldsRead(authored.rules as never).has(f.predicate)));
-    const judged=authoredProjection(subjects,authored.fields,conclusions);
+    const judged=authoredProjection(subjects,authored.fields,conclusions,
+      [...authored.rules.flatMap(r=>r.then.map(c=>localName(c.predicate))),...(authored.otherwise??[]).map(o=>localName(o.predicate))]);
     // POLYGONS IN, POLYGONS OUT, each a row with a geometry: the conclusion is a property of
     // the record and its class on the map. A part no rule reached has no class, and is drawn
     // in the neutral. The practitioner, 2026-11-02: "apply_ruleset should apply to polygon
