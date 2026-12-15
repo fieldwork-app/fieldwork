@@ -19,7 +19,7 @@
 import type {ParamsByType} from './types.js';
 import type {Escape} from './types.js';
 import {DATE_PARTS,DATE_PART_WORDS,isNamePart} from './date-parts.js';
-import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProblems,settingNamed,isComputed,isWrittenDateTime,isDatePart,DIFFERENCE_UNITS,computesValues,
+import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProblems,settingNamed,isComputed,isWrittenDateTime,isDatePart,isCountTokens,isAddPoints,DIFFERENCE_UNITS,computesValues,
   COMPUTE_OPERATORS,readsPrevious,readsPreviousRows,evaluatedDirectly,otherwiseProblems,type Operand,type AuthoredOrder,
   type AuthoredOtherwise,bandRules,targetRules,isWordComparator,isSettingReference} from './authored-rules.js';
 import {checkRulesetJson,rulesetText,autoBracket,highlightJson,rulesetTemplate,RULESET_TEMPLATES,arrivingProblems,parseJson,type JsonProblem,type RulesetFile,type TemplateId,type ArrivingColumns} from './ruleset-json.js';
@@ -41,7 +41,7 @@ const COMPARATORS:Record<Field['kind'],{value:string;label:string}[]>={
   number:[{value:'equals',label:'is (=)'},{value:'notEquals',label:'is not (≠)'},{value:'greaterThan',label:'is more than (>)'},
     {value:'notLessThan',label:'is at least (≥)'},{value:'lessThan',label:'is less than (<)'},
     {value:'notGreaterThan',label:'is at most (≤)'}],
-  term:[{value:'equals',label:'is (=)'},{value:'notEquals',label:'is not (≠)'},{value:'contains',label:'contains any of'},{value:'notContains',label:'contains none of'},{value:'startsWith',label:'has an item starting with any of'},{value:'notStartsWith',label:'has no item starting with any of'}],
+  term:[{value:'equals',label:'is (=)'},{value:'notEquals',label:'is not (≠)'},{value:'contains',label:'contains any of'},{value:'notContains',label:'contains none of'},{value:'startsWith',label:'has an item starting with any of'},{value:'notStartsWith',label:'has no item starting with any of'},{value:'containsToken',label:'has exact item'},{value:'notContainsToken',label:'has none of exact items'}],
   boolean:[{value:'equals',label:'is'}],
   // A DATE is a day, matched or not; it is compared through the days between two dates (experiment 200).
   date:[{value:'equals',label:'is'},{value:'notEquals',label:'is not'}],
@@ -290,7 +290,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       // A COLUMN A RULE COMPUTES IS A NUMBER (audit ruleset-2): compared by "is more than", as a target's days are. A part
       // of a date that is a name (Saturday, March) is a category; its number, a number; a date and time a rule writes, one.
       const kindOfConclusion=(c:Authored['rules'][number]['then'][number]):Field['kind']=>isComputed(c)?'number'
-        :isWrittenDateTime(c)?'datetime':isDatePart(c)?(isNamePart(c.datePart.part)?'term':'number'):'term';
+        :isWrittenDateTime(c)?'datetime':isCountTokens(c)||isAddPoints(c)?'number':isDatePart(c)?(isNamePart(c.datePart.part)?'term':'number'):'term';
       const seen=new Map<string,{predicate:string;label:string;kind:Field['kind']}>();
       for(const r of rules)for(const c of r.then)if(!own.has(c.predicate)&&!seen.has(c.predicate))
         seen.set(c.predicate,{predicate:c.predicate,label:(c as {column?:string}).column?.trim()||localName(c.predicate),kind:kindOfConclusion(c)});
@@ -557,15 +557,34 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         +(dates.some(x=>x.predicate===d.date)?'':`<option value="" selected>Choose a date</option>`)
         +dates.map(x=>`<option value="${esc(x.predicate)}" ${x.predicate===d.date?'selected':''}>${esc(x.label)}</option>`).join('')+`</select>`;
     };
+    const countTokensRow=(r:number,t:number,conclusion:Authored['rules'][number]['then'][number]&{countTokens:NonNullable<Authored['rules'][number]['then'][number]['countTokens']>})=>{
+      const where=`data-rule="${r}" data-then="${t}"`,ct=conclusion.countTokens;
+      const texts=fields.filter(f=>f.kind==='term').map(f=>({predicate:f.predicate,label:f.attribute}));
+      return `<input ${where} data-part="column" aria-label="New column" value="${esc(conclusion.column??localName(conclusion.predicate))}" placeholder="new column">`
+        +`<span class="rule-is">counts</span><input ${where} data-part="ct-tokens" aria-label="Tokens to count" value="${esc(ct.tokens)}" placeholder="M41L, D67N, K70R">`
+        +`<span class="rule-is">in</span><select ${where} data-part="ct-field" aria-label="Text column">`
+        +(texts.some(x=>x.predicate===ct.field)?'':`<option value="" selected>Choose a column</option>`)
+        +texts.map(x=>`<option value="${esc(x.predicate)}" ${x.predicate===ct.field?'selected':''}>${esc(x.label)}</option>`).join('')+`</select>`;
+    };
+    const addPointsRow=(r:number,t:number,conclusion:Authored['rules'][number]['then'][number]&{addPoints:NonNullable<Authored['rules'][number]['then'][number]['addPoints']>})=>{
+      const where=`data-rule="${r}" data-then="${t}"`;
+      const pts=typeof conclusion.addPoints==='number'?String(conclusion.addPoints):'';
+      return `<input ${where} data-part="column" aria-label="Score column" value="${esc(conclusion.column??localName(conclusion.predicate))}" placeholder="score">`
+        +`<span class="rule-is">adds</span><input ${where} data-part="ap-points" type="number" step="any" aria-label="Points to add" value="${esc(pts)}" placeholder="10"><span class="rule-is">points</span>`;
+    };
     const conclusionRow=(r:number,t:number,conclusion:Authored['rules'][number]['then'][number],rule:Authored['rules'][number])=>
       `<div class="rule-condition">`
       +`<select data-rule="${r}" data-then="${t}" data-part="then-kind" aria-label="Kind of conclusion">`
-        +`<option value="category" ${isComputed(conclusion)||isWrittenDateTime(conclusion)||isDatePart(conclusion)?'':'selected'}>a category</option>`
+        +`<option value="category" ${isComputed(conclusion)||isWrittenDateTime(conclusion)||isDatePart(conclusion)||isCountTokens(conclusion)||isAddPoints(conclusion)?'':'selected'}>a category</option>`
         +`<option value="computed" ${isComputed(conclusion)?'selected':''}>a computed value</option>`
+        +`<option value="count-tokens" ${isCountTokens(conclusion)?'selected':''}>a token count</option>`
+        +`<option value="add-points" ${isAddPoints(conclusion)?'selected':''}>additive points</option>`
         +`<option value="datetime" ${isWrittenDateTime(conclusion)?'selected':''}>a date and time</option>`
         +`<option value="date-part" ${isDatePart(conclusion)?'selected':''}>a part of a date</option></select>`
       +(isWrittenDateTime(conclusion)?dateTimeRow(r,t,conclusion)
       :isDatePart(conclusion)?datePartRow(r,t,conclusion)
+      :isCountTokens(conclusion)?countTokensRow(r,t,conclusion)
+      :isAddPoints(conclusion)?addPointsRow(r,t,conclusion)
       :isComputed(conclusion)
         ?`<input data-rule="${r}" data-then="${t}" data-part="column" aria-label="New column" value="${esc(conclusion.column??localName(conclusion.predicate))}" placeholder="new column">`
           +`<span class="rule-is">is</span>`
@@ -980,6 +999,13 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
               const first=fields.find(f=>f.kind==='date'||f.kind==='datetime')?.predicate??'';
               rules[r].then[t]={predicate:conclusion.predicate.startsWith('fwa:c_')?conclusion.predicate:`fwa:c_${localName(conclusion.predicate)}`,
                 column:localName(conclusion.predicate),datePart:{date:first,part:'epi-week'}} as never;
+            }else if(value==='count-tokens'){
+              const first=fields.find(f=>f.kind==='term')?.predicate??'';
+              rules[r].then[t]={predicate:conclusion.predicate.startsWith('fwa:c_')?conclusion.predicate:`fwa:c_${localName(conclusion.predicate)}`,
+                column:localName(conclusion.predicate),countTokens:{field:first,tokens:''}} as never;
+            }else if(value==='add-points'){
+              rules[r].then[t]={predicate:conclusion.predicate.startsWith('fwa:c_')?conclusion.predicate:`fwa:c_${localName(conclusion.predicate)}`,
+                column:localName(conclusion.predicate),addPoints:1} as never;
             }else rules[r].then[t]={predicate:conclusion.predicate,value:'fwa:Stated'};
           }
           if(conclusion&&isWrittenDateTime(conclusion)){
@@ -1000,6 +1026,15 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
             if(part==='column'){conclusion.column=value.trim();conclusion.predicate=`fwa:c_${value.trim().replace(/[^A-Za-z0-9]+/g,'_')||'value'}`;}
             if(part==='dp-part')conclusion.datePart.part=value as never;
             if(part==='dp-date')conclusion.datePart.date=value;
+          }
+          if(conclusion&&isCountTokens(conclusion)){
+            if(part==='column'){conclusion.column=value.trim();conclusion.predicate=`fwa:c_${value.trim().replace(/[^A-Za-z0-9]+/g,'_')||'value'}`;}
+            if(part==='ct-tokens')conclusion.countTokens.tokens=value;
+            if(part==='ct-field')conclusion.countTokens.field=value;
+          }
+          if(conclusion&&isAddPoints(conclusion)){
+            if(part==='column'){conclusion.column=value.trim();conclusion.predicate=`fwa:c_${value.trim().replace(/[^A-Za-z0-9]+/g,'_')||'value'}`;}
+            if(part==='ap-points'){const n=Number(value);if(value.trim()!==''&&Number.isFinite(n))conclusion.addPoints=n;}
           }
           if(conclusion&&isComputed(conclusion)){
             if(part==='column'){

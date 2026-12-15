@@ -68,7 +68,8 @@ export function rulesList(rules:ShownRule[],
   otherwise:import('./authored-rules.js').AuthoredOtherwise[]=[]):string{
   const comparator=(c:string)=>({equals:'is',notEquals:'is not',greaterThan:'is more than',notGreaterThan:'is at most',
     lessThan:'is less than',notLessThan:'is at least',contains:'contains any of',notContains:'contains none of',
-    startsWith:'has an item starting with any of',notStartsWith:'has no item starting with any of'}[c]??c);
+    startsWith:'has an item starting with any of',notStartsWith:'has no item starting with any of',
+    containsToken:'has exact item',notContainsToken:'has none of exact items'}[c]??c);
   // The column, as the file spells it. Not a label somebody wrote over it: a reader checking
   // this rule against their data is looking for the column, and a rule that names something
   // the file does not contain makes them translate. 2026-10-16.
@@ -112,6 +113,14 @@ export function rulesList(rules:ShownRule[],
             +`<span class="rule-op">is</span>`
             +`<span class="rule-value">${esc(`the ${DATE_PART_WORDS[conclusion.datePart.part]} of `
               +(rules.flatMap(r=>r.then).find(t=>t.predicate===conclusion.datePart!.date)?.column?.trim()||named(conclusion.datePart.date)))}</span>`
+        :conclusion.countTokens
+          ?`<span class="rule-field">${esc(conclusion.column?.trim()||conclusion.predicate.slice(conclusion.predicate.indexOf(':')+1))}</span>`
+            +`<span class="rule-op">counts</span>`
+            +`<span class="rule-value">${esc(`${conclusion.countTokens.tokens} in ${named(conclusion.countTokens.field)}`)}</span>`
+        :conclusion.addPoints!==undefined
+          ?`<span class="rule-field">${esc(conclusion.column?.trim()||conclusion.predicate.slice(conclusion.predicate.indexOf(':')+1))}</span>`
+            +`<span class="rule-op">adds</span>`
+            +`<span class="rule-value">${esc(`${typeof conclusion.addPoints==='number'?conclusion.addPoints:readable(conclusion.addPoints)} points`)}</span>`
         // A COMPUTED VALUE reads as its sum (experiment 188): "change 2005 to 2024 is dtp1_2024 minus dtp1_2005".
         :conclusion.compute
           ?`<span class="rule-field">${esc(conclusion.column?.trim()||conclusion.predicate.slice(conclusion.predicate.indexOf(':')+1))}</span>`
