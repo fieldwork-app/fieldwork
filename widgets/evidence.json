@@ -255,9 +255,10 @@
   {
    "nodeType": "descriptive_statistics",
    "exampleUses": [
-    "hagelloch-people"
+    "hagelloch-people",
+    "snow-deaths"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -487,9 +488,10 @@
     "charts-from-the-worked-examples",
     "drc-street-networks",
     "sea-level-rise-philippines",
+    "snow-deaths",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -500,9 +502,10 @@
    "exampleUses": [
     "charts-from-the-worked-examples",
     "drc-street-networks",
+    "snow-deaths",
     "snow-isochrone"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],

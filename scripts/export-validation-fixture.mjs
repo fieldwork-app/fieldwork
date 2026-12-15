@@ -17,7 +17,7 @@
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
-//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -27,7 +27,7 @@ import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
 import {computeMeanCenter} from '../build/mean-center.js';
 import {snapToNetwork} from '../build/network-snap.js';
 import {reachableNodes} from '../build/reachable-nodes.js';
-import {johnSnowExample,snowCurveExample} from '../build/john-snow.js';
+import {johnSnowExample,snowCurveExample,snowDeathsExample} from '../build/john-snow.js';
 import {convexHull} from '../build/convex-hull.js';
 import {fillInteriorGaps} from '../build/fill-interior-gaps.js';
 import {combinedArea} from '../build/combined-area.js';
@@ -1929,6 +1929,30 @@ const builders={
       input:{records:cases.features.map(f=>({age:f.properties.age,gender:f.properties.gender,class:f.properties.class,complications:f.properties.complications})),
         steps:steps.map(s=>({id:s.id,settings:s.settings}))},
       output:{steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
+  },
+  async 'descriptive-snow-001'(){
+    // DEATHS AT EACH ADDRESS, OVERALL AND BY THE NEAREST PUMP ON FOOT (Descriptive statistics 0.1.0 and Measure distance
+    // along the streets, in Snow's "Where were the deaths?", 2026-12-15). The addresses, the pumps and the street network
+    // as the workflow reads them; each address's nearest pump and its three legs; the two tables the steps make.
+    const workflow=snowDeathsExample();
+    const ready=async()=>[{subject:'urn:fieldwork:area:study',predicate:'urn:fieldwork:readyForSpatialAnalysis',object:'true'}];
+    const run=await executeWorkflow(validateWorkflow(structuredClone(workflow)),ready);
+    const node=id=>workflow.nodes.find(n=>n.id===id);
+    const nearest=run.tables['nearest-on-foot'];
+    const steps=['describe-deaths','describe-by-pump'].map(id=>{const table=run.outputs.find(o=>o.nodeId===`${id}-table`);
+      return {id,settings:{columns:node(id).params.columns,by:node(id).params.by??null},
+        table:{keys:table.keys,rows:table.rows.map(r=>({key:r.key,value:r.value}))}};});
+    const network=node('network').params.data;
+    return {fixture:{
+      ...base('descriptive-snow-001','descriptive_statistics','Descriptive statistics: deaths at each address, by the nearest pump on foot, Soho 1854','src/descriptive-statistics.ts#describeTable; src/street-routes.ts'),
+      declaredParameters:{semantics:'Nearest pump on foot: D1 the WGS84 geodesic from an address to its nearest junction, D3 from a pump\'s nearest junction to the pump, D2 the least total of the streets\' stated lengths between the two junctions (Dijkstra, each street followed in the direction the network lists it); the nearest pump the one whose D1 + D2 + D3 is least. Distances in metres. Then, as descriptive-hagelloch-001: for a column of numbers, in each group and in All, n, not recorded, mean, the sample standard deviation (n - 1), median, quartiles by Hyndman and Fan type 7, minimum and maximum. Overall has no by column: All only.'},
+      source:'examples/john-snow/points.json (Snow 1855, digitised by Robin Wilson) and examples/john-snow/network.json (OpenStreetMap contributors, ODbL; a present-day graph), as Fieldwork bundles them.',
+      input:{addresses:node('locations').params.data.features.map(f=>({name:f.properties.name,DEATHS:f.properties.DEATHS,coordinates:f.geometry.coordinates})),
+        pumps:node('pumps').params.data.features.map(f=>({name:f.properties.name,coordinates:f.geometry.coordinates})),
+        network:{nodes:network.nodes,edges:network.edges.map(e=>({from:e.from,to:e.to,lengthM:e.lengthM}))},
+        steps:steps.map(s=>({id:s.id,settings:s.settings}))},
+      output:{nearest:nearest.rows.map(r=>({name:r.key.point_name,pump:r.key.nearest_name,d1:Number(r.key.d1),d2:Number(r.key.d2),d3:Number(r.key.d3),distance:r.value})),
+        steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
   },
   'sample-size-001'(){
     // HOW MANY TO STUDY (Study design 0.9.0; 2026-12-15). The worked cases of the program the formulas were taken from,

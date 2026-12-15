@@ -140,6 +140,33 @@ time. Complications is "yes" for all 188, as the source holds it, so the column 
 **Not established:** a described column with values not recorded, which Hagelloch's age and complications do not
 have; Snow's line list, which comes next.
 
+## Snow's deaths at each address, 2026-12-15
+
+The practitioner, asked whether Snow's deaths per house should be described overall or by the nearest pump: *"can be
+both?"*, then *"Nearest pump by walking distance"*. Snow's built-in *Where were the deaths?* now has two more steps:
+the deaths at each of the 250 addresses overall, and, after **Measure distance** with the Soho street network
+connected, the deaths at an address and the walk to the pump, by each address's nearest pump on foot.
+
+| Nearest pump on foot | Addresses | Deaths | Mean deaths at an address | Median walk |
+| --- | --- | --- | --- | --- |
+| Broadwick Street | 175 | 370 | 2.11 | 185 m |
+| Kingly Street | 44 | 81 | 1.84 | 148 m |
+| Bridle Lane | 29 | 36 | 1.24 | 283 m |
+| Warwick Street | 2 | 2 | 1.00 | 237 m |
+
+| What | Result |
+| --- | --- |
+| The numbers, against numpy and networkx, in Fieldwork's own tests | `tests/snow-deaths-described.test.mjs`: 2 tests pass, overall and by pump |
+| Each address's pump and walk, against pyproj and networkx, and the rows against numpy and R 4.4.1, in the Validation Lab | check 73, [pull request 8](https://github.com/fieldwork-app/validation-lab/pull/8), open: agrees; every address the same pump, every leg within 2 × 10⁻⁹ m; 9 and 90 rows; an address given another pump, a walk 1 mm longer and a median 10⁻⁶ high each diverge |
+
+**Found:** on foot, four pumps are nearest an address; in a straight line, six. Rupert Street and Ramillies Place,
+nearest 21 addresses in a straight line, are nearest none by the streets, and Broadwick Street's deaths rise from 340
+to 370. Six addresses have a second pump within 5 m of the same walk; Fieldwork and the lab give each the same pump.
+
+**Not established:** that the streets are Soho's in 1854 (the network is a present-day OpenStreetMap graph); which
+pump anyone drank from; a house's risk, since every address in the file has at least one death, so the tables
+describe stricken houses.
+
 ## For the practitioner to review
 
 - The name, **Descriptive statistics**, through the name review.

@@ -19,8 +19,8 @@ asset shows up.
 | Reach | Widgets |
 | --- | --- |
 | Used by no workflow | **11** |
-| Used by exactly one | 10 |
-| Used by two or more | **40** |
+| Used by exactly one | 9 |
+| Used by two or more | **41** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
 2026-10-29: use of the monolith is use of its components. Four of the unused names below are
@@ -48,7 +48,6 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 | Widget | Its only example |
 | --- | --- |
 | `space_time_scan` | hagelloch-cluster |
-| `descriptive_statistics` | hagelloch-people |
 | `clip_raster` | sea-level-rise-philippines |
 | `query_tables` | sea-level-rise-philippines |
 | `find_health_facilities` | sierra-leone-measles |
@@ -82,7 +81,8 @@ evidence about that example.
 | `append_rows` | 6 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, drc-street-networks, population-models-census, salmonella-germany-2021, snow-geoprivacy |
 | `rate` | 6 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014 |
 | `regression` | 6 | brazil-dengue-rj-2024, charts-from-the-worked-examples, london-ozone-2002-2006, nyc-asthma-ozone-2016-2025, salmonella-germany-2021, west-africa-ebola-genomics-2014 |
-| `measure_distance` | 4 | charts-from-the-worked-examples, drc-street-networks, sea-level-rise-philippines, snow-geoprivacy |
+| `measure_distance` | 5 | charts-from-the-worked-examples, drc-street-networks, sea-level-rise-philippines, snow-deaths, snow-geoprivacy |
+| `network_input` | 4 | charts-from-the-worked-examples, drc-street-networks, snow-deaths, snow-isochrone |
 | `polygon_input` | 4 | charts-from-the-worked-examples, nigeria-immunization-2024, salmonella-germany-2021, south-london-1854 |
 | `sample_raster` | 4 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, population-models-census, sea-level-rise-philippines |
 | `study_design` | 4 | charts-from-the-worked-examples, los-angeles-endometrial-1976, salmonella-germany-2021, south-london-1854 |
@@ -92,7 +92,6 @@ evidence about that example.
 | `find_literature_for_terms` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
 | `isochrone` | 3 | charts-from-the-worked-examples, drc-street-networks, snow-isochrone |
 | `map_image_input` | 3 | hagelloch-cluster, hagelloch-sheet, south-london-1854 |
-| `network_input` | 3 | charts-from-the-worked-examples, drc-street-networks, snow-isochrone |
 | `network_output` | 3 | charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026 |
 | `raster_input` | 3 | brazil-dengue-rj-2024, population-models-census, sea-level-rise-philippines |
 | `shape_table_as_network` | 3 | charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026 |
@@ -100,6 +99,7 @@ evidence about that example.
 | `transmission_chains` | 3 | charts-from-the-worked-examples, hagelloch-chains, mers-korea-2015 |
 | `clip_polygons` | 2 | snow-isochrone, snow-voronoi |
 | `contour_lines` | 2 | brazil-dengue-rj-2024, sea-level-rise-philippines |
+| `descriptive_statistics` | 2 | hagelloch-people, snow-deaths |
 | `detect_unusual_counts` | 2 | charts-from-the-worked-examples, syndromic-surveillance-2026 |
 | `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `line_input` | 2 | charts-from-the-worked-examples, drc-street-networks |
@@ -119,7 +119,6 @@ rows above `case_series` are the ones that have genuinely done both.
 | --- | --- |
 | snow-geoprivacy | **3** — `aggregate_points_to_h3_cell`, `donut_geomask`, `mean_center` |
 | sea-level-rise-philippines | **2** — `clip_raster`, `query_tables` |
-| hagelloch-people | **1** — `descriptive_statistics` |
 | sierra-leone-measles | **1** — `find_health_facilities` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
@@ -142,7 +141,7 @@ that does not can be rebuilt only by copying this file.
 
 | Example | Nodes | Carry data | Declare a source | Data with no source | Drawn extents | Attached widgets |
 | --- | ---: | ---: | ---: | --- | ---: | --- |
-| `snow-deaths` | 5 | 3 | 2 | — | 1 | — |
+| `snow-deaths` | 11 | 4 | 3 | — | 1 | — |
 | `snow-curve` | 3 | 1 | 1 | — | — | — |
 | `snow-voronoi` | 9 | 3 | 2 | — | 1 | — |
 | `snow-isochrone` | 12 | 5 | 4 | — | 1 | — |
@@ -185,10 +184,10 @@ different things: an example can be four nodes and complete, or eighteen and not
 | `hagelloch-chains` | 15 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-isochrone` | 12 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-people` | 12 | 2 / 4 | published files, rebuilt from scratch |
+| `snow-deaths` | 11 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-cluster` | 10 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-voronoi` | 9 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch` | 8 | 2 / 4 | published files, rebuilt from scratch |
-| `snow-deaths` | 5 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-extent` | 4 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-sheet` | 4 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-curve` | 3 | 2 / 4 | published files, rebuilt from scratch |

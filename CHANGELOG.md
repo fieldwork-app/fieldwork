@@ -8,6 +8,10 @@ shown in a local build is not a claim that it has been published.
 - **A Wilson interval names its quantile.** Wilson score intervals are computed at z = 1.96. The method now says so and
   gives the interval at the exact quantile, z = 1.959964, beside it; the receipt records both. The interval shown is
   unchanged (Rate 0.9.0, 2×2 table 0.10.0, Cases by period 0.14.0).
+- **Snow's deaths at each address, overall and by the nearest pump on foot.** *Where were the deaths?* describes the
+  deaths at each of the 250 addresses, and, with the Soho street network, the deaths and the walk by each address's
+  nearest pump along the streets: Broadwick Street 175 addresses and 370 deaths. Every address has at least one death,
+  so these describe stricken houses, not each house's risk.
 - **A workflow's name is kept whole.** The name field and the heading's rename cut a name at 80 characters without
   saying so. A longer name is now kept, and shown to 80 characters with "…" in the workflow list, the title and the template picker, the whole of
   it on hover.

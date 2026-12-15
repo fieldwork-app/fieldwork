@@ -619,7 +619,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      binomial-normal model checked against metafor); the table widgets audit validated, table-1 to table-13, and its fixes
      made; London ozone done as a worked example (Regression's per, date spline, groups of equal size, 64 columns);
      the Brazil dengue example's seventh workflow replays, after two defects it found were fixed. **Open, waiting on the
-     practitioner:** Snow's deaths per house by distance and the trend and sample size steps have no design yet;
+     practitioner:** the trend step has no design yet (Snow's deaths per house: done 2026-12-15, overall and by the nearest
+     pump on foot, lab check 73; sample size: done in 0.232);
      epi-kernel-1 deferred (it removes no wrong result and risks parity with R); 236's record format and mockup to review;
      238 asks to download Kraemer's Dryad files (CC0, 7.0 MB) and what to build.
   10. **0.223, proposed 2026-12-08, not yet ordered by the practitioner: a genomic epidemiology worked example with
