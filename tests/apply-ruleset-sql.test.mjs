@@ -107,8 +107,9 @@ test('the published projection extract, by the reasoner, says its contract is ch
 test('what SQL cannot say as the step does is said as not shown',()=>{
   const t=visits,base={title:'x',mustNotBeReadAs:'',parameters:[],fields};
   const notShown=authored=>applyRulesetSql({...base,...authored},{},t,'Visits').notShown;
-  assert.match(notShown({rules:[rule([],[{predicate:'fwa:a',value:'fwa:A'}]),rule([{field:'fwa:a',comparator:'equals',value:'fwa:A'}],[{predicate:'fwa:b',value:'fwa:B'}])]}),
-    /reads what another rule concludes/);
+  // A RULE READING WHAT ANOTHER CONCLUDES is shown since 0.231, and run against the step below; whether it is recorded is not.
+  assert.match(notShown({rules:[rule([],[{predicate:'fwa:a',value:'fwa:A'}]),rule([{field:'fwa:aKnown',comparator:'equals',value:false}],[{predicate:'fwa:b',value:'fwa:B'}])]}),
+    /asks whether what another rule concludes is recorded/);
   assert.match(notShown({order:{by:'visit',within:[],previous:'row'},rules:[rule([],[{predicate:'fwa:d',compute:{left:{field:'fwa:temp'},operator:'minus',right:{field:'fwa:temp',previous:true}}}])]}),
     /sort the records first/);
   assert.match(notShown({rules:[rule([{field:'fwa:complaint',comparator:'startsWith',value:'J10'}],[{predicate:'fwa:a',value:'fwa:A'}])]}),
@@ -152,4 +153,47 @@ test('a value that is not a number, in a column declared numeric, is said as it 
   const said=weight=>applyRulesetSql(base,{},{...visits,rows:[...visits.rows,{key:{visit:'v6',complaint:'',age:'',weight},value:37}]},'Visits').notShown;
   assert.match(said('unknown'),/weight holds "unknown", which is not a number/);
   assert.match(said('12 kg'),/number written with its unit, "12 kg"/);
+});
+
+/** A RULE THAT READS WHAT ANOTHER CONCLUDES (0.231; the practitioner, 2026-12-14, on the sea-level example's "The 2100
+ *  level at the gauge": "This apply ruleset from sea level rise does not have SQL"). Its four rules compute, each from the
+ *  one before: the sea above the geoid, the rise in metres, the baseline, the level. Each layer of the query computes the
+ *  columns the one inside it gave, so the rows are the step's. */
+const gauges={kind:'data-table',keys:['site_id','egm2008_m','mss_m'],valueField:'rise_mm',numericKeys:{egm2008_m:'metre',mss_m:'metre'},
+  rows:[
+    {key:{site_id:'site-1',egm2008_m:'44.1',mss_m:'45.0'},value:610},
+    {key:{site_id:'site-2',egm2008_m:'',mss_m:'45.2'},value:640},
+    {key:{site_id:'site-3',egm2008_m:'43.9',mss_m:'44.5'},value:null},
+    {key:{site_id:'site-4',egm2008_m:'44.0',mss_m:'44.0'},value:0}],
+  rowCount:4,missingValueCount:1};
+const gaugeFields=[{attribute:'site_id',predicate:'fwa:siteId',kind:'term'},
+  {attribute:'egm2008_m',predicate:'fwa:egm2008M',kind:'number',unit:'http://qudt.org/vocab/unit/M'},
+  {attribute:'mss_m',predicate:'fwa:mssM',kind:'number',unit:'http://qudt.org/vocab/unit/M'},
+  {attribute:'rise_mm',predicate:'fwa:riseMm',kind:'number',unit:'http://qudt.org/vocab/unit/MilliM'}];
+const computed=(predicate,column,left,operator,right)=>rule([],[{predicate,column,compute:{left,operator,right},unit:'metres'}]);
+const levelRules=[
+  computed('fwa:c_sea_above_geoid_m','sea_above_geoid_m',{field:'fwa:mssM'},'minus',{field:'fwa:egm2008M'}),
+  computed('fwa:c_rise_m','rise_m',{field:'fwa:riseMm'},'dividedBy',1000),
+  computed('fwa:c_baseline_m','baseline_m',{field:'fwa:c_sea_above_geoid_m'},'plus',0.02935),
+  computed('fwa:c_level_m','level_m',{field:'fwa:c_baseline_m'},'plus',{field:'fwa:c_rise_m'})];
+
+test('rules that compute from what other rules compute: the sea-level example’s 2100 level at the gauge',async()=>{
+  const sql=await same(gauges,{ruleset:written('table'),authored:{title:'The 2100 level',mustNotBeReadAs:'',parameters:[],
+    fields:gaugeFields,rules:levelRules}},{name:'Gauges'});
+  assert.match(sql,/FROM \(/,'a layer computes from the one inside it');
+});
+
+test('a rule that reads what another concludes, a word or a computed number, and rules that conclude from each other',async()=>{
+  await same(gauges,{ruleset:written('table'),authored:{title:'Above',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules:[
+    ...levelRules,
+    rule([{field:'fwa:c_level_m',comparator:'greaterThan',value:1.5}],[{predicate:'fwa:high',value:'fwa:Above'}]),
+    rule([{field:'fwa:c_level_m',comparator:'notGreaterThan',value:1.5}],[{predicate:'fwa:high',value:'fwa:Below'}]),
+    rule([{field:'fwa:high',comparator:'equals',value:'fwa:Above'}],[{predicate:'fwa:flag',value:'fwa:Look'}])]}},{name:'Gauges'});
+  await same(visits,{ruleset:written('table'),authored:{title:'Chained words',mustNotBeReadAs:'',parameters:[],fields,rules:[
+    rule([{field:'fwa:age',comparator:'equals',value:'fwa:Under_5'}],[{predicate:'fwa:band',value:'fwa:Child'}]),
+    rule([{field:'fwa:band',comparator:'equals',value:'fwa:Child'}],[{predicate:'fwa:dose',value:'fwa:Half_dose'}]),
+    rule([{field:'fwa:band',comparator:'notEquals',value:'fwa:Child'}],[{predicate:'fwa:dose',value:'fwa:Full_dose'}])]}});
+  const circle=applyRulesetSql({title:'Circle',mustNotBeReadAs:'',parameters:[],fields:gaugeFields,rules:[
+    computed('fwa:a','a',{field:'fwa:b'},'plus',1),computed('fwa:b','b',{field:'fwa:a'},'plus',1)]},{},gauges,'Gauges');
+  assert.match(circle.notShown??'',/conclude from each other in a circle/);
 });

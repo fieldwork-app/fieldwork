@@ -30,8 +30,10 @@ ruleset shows its own.
 
 **As SQL**, in the Inspector, shows the query that gives the step's table in SQLite, once the table has arrived. Each
 new column is a `CASE`: the value of the rule that matches, the column left as it was where two matching rules
-disagree, and its otherwise where no rule gives one. Where SQL cannot say what the step does, such as a rule that
-reads another rule's conclusion, a previous row, a sort or a date, the section says so and shows no query. It changes
+disagree, and its otherwise where no rule gives one. A rule that reads what another rule concludes, such as a level
+computed from a baseline another rule computes, is computed in a query around the one that gives it. Where SQL cannot
+say what the step does, such as rules that conclude from each other in a circle, a previous row, a sort or a date, the
+section says so and shows no query. It changes
 nothing; copy it to run elsewhere.
 
 A **published ruleset with a contract** shows the contract's checks as a query of their own, above the rules': a row
@@ -421,6 +423,11 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-14 · As SQL for rules that build on each other (0.25.0)
+
+**Added:** **As SQL** shows the query where a rule reads or computes from what another rule concludes, such as the
+sea-level example's 2100 level at the gauge. It was said as not shown.
 
 ### 2026-12-14 · A pin naming other rules is chosen again (0.24.0)
 

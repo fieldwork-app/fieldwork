@@ -66,52 +66,12 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.24.0",
-   "released": "2026-12-13",
+   "version": "0.25.0",
+   "released": "2026-12-14",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A table that misses a key column a published ruleset declares, states a unit it does not read, or holds a value outside a set it declares no longer stops the run. The rules run, and each failure is a finding on the step, shown with its other findings and kept in the receipt: Field missing, Unit not read, or Not among its codes. Provenance requirements are not changed."
-    },
-    {
      "kind": "added",
-     "description": "As SQL shows a published ruleset's contract as a query of its own, made from what the ruleset declares: a row for each key column the table lacks and each value outside a declared set, with its count. Query tables runs it as it is. The unit, stated about the table and not in its rows, is named in a comment."
-    },
-    {
-     "kind": "added",
-     "description": "A published ruleset can declare what the table's source must say -- a dataset by its DOI, a licence -- and the step checks it against what the steps upstream say of their source. Each one unstated, or stated otherwise, is flagged on the step as Not declared, and the run goes on. Published projection extract 1.1.0 declares the AR6 dataset and CC BY 4.0."
-    },
-    {
-     "kind": "added",
-     "description": "A published ruleset's citation note is shown in the Inspector and the ruleset chooser beside its references, with what the table's source must say. Published projection extract 1.1.0 names the three works to cite."
-    },
-    {
-     "kind": "added",
-     "description": "A step's ruleset pin, and its receipt's citation, carry a digest of the ruleset it was made against. A ruleset that has changed at the same version is refused at run time rather than applied."
-    },
-    {
-     "kind": "fixed",
-     "description": "A step pinned to other rules than this build's opens in Configure…, which says so, and Apply pins this build's rules with their digest, keeping the step's wiring. Before, Configure… did not open, and the steps after it could not be configured either."
-    },
-    {
-     "kind": "fixed",
-     "description": "A ruleset's digest is of the rules it is given, not of the copy this build carries with the same id and version."
-    },
-    {
-     "kind": "fixed",
-     "description": "A table's contract findings (a key column missing, a unit not read, a value outside the declared set) are in the receipt when the rules go to the reasoner, are said as what they are when the rules are evaluated directly, and the line after a run names them."
-    },
-    {
-     "kind": "fixed",
-     "description": "A second Apply ruleset after another raises only its own findings, not the first one's again."
-    },
-    {
-     "kind": "fixed",
-     "description": "The contract query in As SQL names its columns for any contract, keeps a stated unit with a line break inside its comment, and finds a key column among the table's keys, as the step does."
-    },
-    {
-     "kind": "fixed",
-     "description": "A workflow pinning a digest that is not a sha256 is refused by name when it is opened."
+     "description": "As SQL shows the query where a rule reads or computes from what another rule concludes, such as the sea-level example's 2100 level at the gauge, computed from the baseline and the rise, each computed by a rule before it. Each such column is computed in a query around the one that gives what it reads. Rules that conclude from each other in a circle, and a rule asking whether another rule's conclusion is recorded, are still said as not shown."
     }
    ],
    "breaking": false,

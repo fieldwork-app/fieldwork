@@ -13,7 +13,7 @@ const MANUAL=new URL('manual.json',REPO);
 const skip=existsSync(MANUAL)?false:'example-2026-sea-level-rise-philippines is not checked out beside this repository.';
 
 test('sea-level rise at Manila’s health facilities, built by following the manual',async({page})=>{test.skip(!!skip,skip);
-  test.setTimeout(600_000);
+  test.setTimeout(1_800_000); // SEVEN WORKFLOWS BUILT BY HAND, rasters among them: 8.2 minutes in Linux WebKit here, past 10 on a CI runner (2026-12-14), as Brazil's gets.
   await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/example-2026-sea-level-rise-philippines\//,route=>{
     const path=new URL(route.request().url()).pathname.split('/').slice(4).join('/');
     route.fulfill({status:200,body:readFileSync(new URL(path,REPO)),headers:{'access-control-allow-origin':'*','content-type':'text/plain'}});

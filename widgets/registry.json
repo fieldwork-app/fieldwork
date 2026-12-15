@@ -131,7 +131,7 @@
   {
    "id": "urn:fieldwork:widget:apply_ruleset",
    "nodeType": "apply_ruleset",
-   "currentVersion": "0.24.0",
+   "currentVersion": "0.25.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -297,6 +297,11 @@
      "version": "0.24.0",
      "path": "widgets/releases/apply_ruleset/0.24.0.json",
      "sha256": "7f73316798d5b6db1c9e12e1720deef8777547ec1092fa739ff4e053f8e37a88"
+    },
+    {
+     "version": "0.25.0",
+     "path": "widgets/releases/apply_ruleset/0.25.0.json",
+     "sha256": "da918965c87d5512ff0758e47d169c9a00d9ad0a62e8d190e996ce0dd03e0642"
     }
    ]
   },

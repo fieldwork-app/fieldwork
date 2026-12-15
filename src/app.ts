@@ -701,7 +701,17 @@ const REVISIONS='fieldwork-example-revisions-v1';
 let runningBuild:string|undefined;
 /** Declared as a function so it may be called before `currentView` is initialised; it reads it
  *  only when the manifest resolves, which is after this module has finished evaluating. */
-function refreshNotesIfOpen(){if(currentView==='notes')renderNotesView();redrawDraft?.();}
+// ONE REDRAW FOR FIGURES THAT ARRIVE TOGETHER, AND NOTES LEFT BEHIND AN OPEN DRAFT (0.231, found by WebKit's verify run):
+// each map, chart or network drawn for the write-up called this as it arrived, and each call drew Notes and the whole
+// draft again. South London's draft was drawn 7 times and Notes behind it 5 on opening, 7 s on Chromium and past
+// WebKit's 15 s click timeout. Closing the draft draws Notes, so while it is open only the draft is drawn.
+let refreshQueued:ReturnType<typeof setTimeout>|undefined;
+function refreshNotesIfOpen(){
+  if(refreshQueued!==undefined)return;
+  refreshQueued=setTimeout(()=>{refreshQueued=undefined;
+    if(redrawDraft){redrawDraft();return;}
+    if(currentView==='notes')renderNotesView();},50);
+}
 /** AN OPEN DRAFT REDRAWN when a figure it shows arrives (experiment 244, 2026-12-06): a map drawn after the draft opened
  *  stayed "Drawing the map…" until the kind was changed. Not while a part is being written, whose words would go. */
 let redrawDraft:(()=>void)|null=null;
@@ -935,6 +945,9 @@ function noticeIfRepublished(key:string){
   if(!divergedFromExample(key)){recordRevision(key);return;}
   const held=readRevisions()[key];
   if(held===publishedRevision(key))return;
+  // NOR OVER A MESSAGE WAITING ON THE PERSON (0.231, found by WebKit's verify run): arriving after Run, it took the place of
+  // "Fetch the table" and its Fetch and run. The bar over the canvas says it as well.
+  if(incompleteShown)return;
   toast('This worked example has been updated since this copy was made. Loading the updated example replaces this copy.',
     {tone:'warning',action:{label:'Load the updated example',run:()=>loadPublished(key)}});
 }
@@ -1405,7 +1418,9 @@ const runFinished=():Promise<void>=>new Promise(resolve=>{const wait=()=>busy?se
 function change(fn:(w:Workflow)=>void,{spatial=true,requirePersistence=false}={}){if(busy)return false;const previous=structuredClone(workflow);const heldPayloads=heldPayloadsOf(workflow);try{fn(workflow);reconcilePayloadRefs(heldPayloads,workflow);syncProjectManifest(workflow,true);workflow=validateWorkflow(workflow);const persisted=save();if(requirePersistence&&!persisted){const bytes=JSON.stringify(workflow).length;workflow=previous;dropFocus();render();toast(storageRefusal(bytes),{tone:'failure'});return false;}history.push(previous);if(history.length>40)history.shift();future=[];if(spatial){dirty=true;runFailed=false;stoppedWhy=null;statuses={};}
   // A WORKFLOW NOT READY TO RUN IS CHECKED AGAIN ON EACH CHANGE (2026-11-20): the message saying what was missing stayed
   // on screen after the practitioner had connected it. Now it goes, and "Not ready to run" with it, once nothing is missing.
-  if(runIncomplete){try{executionPlan(workflow);runIncomplete=false;if(incompleteShown){$('#toast').classList.remove('visible');incompleteShown=false;}}
+  // A TABLE WAITING TO BE FETCHED IS STILL MISSING (0.231, found by WebKit's verify run): this check did not count it, so a
+  // step moved after Run said "Ready to run" and took the message and its Fetch and run away.
+  if(runIncomplete){try{executionPlan(workflow);if(!waitingStep(workflow)){runIncomplete=false;if(incompleteShown){$('#toast').classList.remove('visible');incompleteShown=false;}}}
     catch(e){if(incompleteShown&&e instanceof IncompleteWorkflow)showIncomplete(e);}}
   dropFocus();render();return persisted;}catch(e){
   // The edit is rolled back and the panel is rewritten -- WHILE the control that made the edit
@@ -1799,7 +1814,8 @@ function render(){
   // tab a practitioner is already looking at has to be rebuilt when one finishes: `switchView`
   // returns early for the view you are on, so clicking the tab again does nothing. Found by a
   // test that ran the workflow with Notes open and saw none of what the run had produced.
-  if(currentView==='notes')renderNotesView();
+  // NOT BEHIND AN OPEN DRAFT (0.231): closing it draws Notes.
+  if(currentView==='notes'&&!redrawDraft)renderNotesView();
   // NO CAPTION BORROWED FROM ANOTHER EXAMPLE: the heat example's were every workflow's fallback until 2026-11-11, and
   // the heat and Old Naledi examples have retired (docs/audits/old-naledi-audit.md). A workflow says only its own name.
   if(currentView==='project')renderProjectView();$('#project-title').textContent=workflow.name||'Untitled workflow';$('#project-description').textContent='';$('#example-note').textContent='';$('#canvas-example').textContent=(workflow.name||'This workflow').toUpperCase();$('#footer-context').textContent='';
