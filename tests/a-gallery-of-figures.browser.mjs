@@ -125,11 +125,13 @@ test('Draft as Gallery: a picture put in a note is a figure, captioned by its no
   const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
   await view.locator('[data-publication-kind]').selectOption('gallery');
   // EVERY PICTURE IN A NOTE, each a figure with its number: the cross-section and, since 2026-12-14, the five diagrams
-  // the example's notes hold (the workflows, the ruler, the steps, the dot plot, the cards).
+  // the example's notes hold (the workflows, the ruler, the steps, the dot plot, the cards), and since 2026-12-15 the
+  // heights on a low coast, drawn at the story's width.
   const pictures=paper.locator('.pub-gallery > .pub-figure:has([data-note-image])');
-  await expect(pictures).toHaveCount(6);
-  await expect(pictures.locator('.pub-caption > strong:first-child')).toHaveText(Array(6).fill(/^Figure \d+\.$/));
-  const picture=pictures.filter({has:page.locator('img[alt*="cross-section of a low coast"]')});
+  await expect(pictures).toHaveCount(7);
+  await expect(pictures.locator('.pub-caption > strong:first-child')).toHaveText(Array(7).fill(/^Figure \d+\.$/));
+  // The Introduction's cross-section, read from the bottom up; the story's, at its width, is read from the top.
+  const picture=pictures.filter({has:page.locator('img[alt*="cross-section of a low coast, not to scale. From the bottom"]')});
   await expect(picture).toHaveCount(1);
   await expect(picture.locator('.pub-caption > strong:first-child')).toHaveText(/^Figure \d+\.$/);
   await expect(picture.locator('.pub-caption')).toContainText('A projected rise is a change in the sea');
