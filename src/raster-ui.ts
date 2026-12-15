@@ -8,6 +8,7 @@ import {geometryBounds} from './study-area.js';
 import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 import type {RasterAsset,RasterGrid,RasterMetadata} from './raster.js';
 import {rasterImage,rasterImageFactor,scaleKeySvg,scaleWords} from './raster-image.js';
+import {rasterClassesSaid} from './raster-panels.js';
 import {reliefWords} from './relief.js';
 export {rasterImage} from './raster-image.js';
 import {inspectRaster,rasterWindow,readRasterWindow,encodeRaster,savedWindowCells,rasterOverhang,overhangSentence,rasterFileByteLimit,MAX_RASTER_CELLS,overWindowLimit,reductionFactor,reduceWindow} from './raster.js';
@@ -422,7 +423,7 @@ function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<nu
     // ON TOP, WITH A WHITE EDGE, so a name reads over any shade; the click passes through it to the file's box.
     +shown.map(({i},j)=>labels[j]?`<text data-raster-tile-label="${i}" x="${(boxes[j]!.x+boxes[j]!.w/2).toFixed(1)}" y="${(boxes[j]!.y+boxes[j]!.h/2+5).toFixed(1)}" `
       +`text-anchor="middle" font-size="14" font-weight="600" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" pointer-events="none">${esc(labels[j])}</text>`:'').join('')
-    +(keyed?scaleKeySvg(scale!,top,{shade:`Cell shade: ${scale!.label}`,classes:`${scale!.breaks.length+1} quantile classes of the drawn cells; clear: no value`},esc):'')
+    +(keyed?scaleKeySvg(scale!,top,{shade:`Cell shade: ${scale!.label}`,classes:`${rasterClassesSaid(scale!.breaks.length+1)} of the drawn cells; clear: no value`},esc):'')
     +notes.map((note,k)=>`<text x="20" y="${noteTop+22*k}" font-size="14">${esc(note)}</text>`).join('')
     +'</svg>';
 }

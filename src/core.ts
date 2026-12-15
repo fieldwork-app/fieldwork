@@ -1265,7 +1265,8 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='map_output'&&n.params.linesInputCount!==undefined&&!(Number.isInteger(n.params.linesInputCount)&&n.params.linesInputCount>=1))
       throw new Error('A map takes 1 or more line layers.');
     if(n.type==='map_output'&&n.params.polygonClasses!==undefined&&!(isPolygonClassing(n.params.polygonClasses)
-      ||(n.params.polygonClasses as {by?:unknown;at?:unknown}).by==='at'&&Array.isArray((n.params.polygonClasses as {at?:unknown}).at)&&!((n.params.polygonClasses as {at:unknown[]}).at.length)))
+      // NULL IS NOT A CLASSING (Gemini on PR #59, carried to 0.232): read past, it threw a TypeError for the sentence below.
+      ||(n.params.polygonClasses as {by?:unknown;at?:unknown}|null)?.by==='at'&&Array.isArray((n.params.polygonClasses as {at?:unknown}).at)&&!((n.params.polygonClasses as {at:unknown[]}).at.length)))
       throw new Error('A map\u2019s polygon classes are quantiles, equal steps, at values given as numbers, or diverging at a number.');
     if(n.type==='map_output'&&n.params.rasterShading!==undefined&&!validRasterShading(n.params.rasterShading))
       throw new Error('A map\u2019s raster panels show a count per km² or the cell value, in YlOrRd or viridis, in quantile classes or equal steps.');

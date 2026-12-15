@@ -230,3 +230,6 @@ export const RASTER_POINT_COLOURS=['#1f2a24','#2b5cab','#6a3d9a','#0b6e4f'] as c
  *  A raster carries its cells and its area's outline; points their marks; the Map's study area its outline. */
 export type RasterMapLayer={label:string;group?:string;drawn:boolean}&(
   {kind:'raster';panel:DrawnDensity}|{kind:'points';points:RasterPoints;colour:string}|{kind:'area';outline:number[][][]});
+
+/** A RASTER'S CLASSES, COUNTED (Gemini on PR #59, carried to 0.232): "3 quantile classes", and one said as one. */
+export const rasterClassesSaid=(n:number,classes?:string)=>classes==='equal'?`${n} equal step${n===1?'':'s'}`:`${n} quantile class${n===1?'':'es'}`;

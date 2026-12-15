@@ -3,7 +3,17 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.231.0 — In development
+## 0.232.0 — In development
+
+- **A count over a context layer is still a count.** A count map drawn with a second polygon layer that only outlines
+  areas keeps its name, its colours and its note that a count is shaded on areas (Map 0.64.1).
+- **A count beside each row is named for what a row is.** *visits within ward*, not *rows within ward*, and the steps
+  after it are offered it by that name before any run (Group table 0.13.1).
+- **Said as many as there are.** *1 visit counted*, *1 quantile class*; a wide table's records in what one record is,
+  *3 districts* (Group table 0.13.1, Map 0.64.1, Tabular data 0.31.1). Placeholders and a preview note say what the
+  step does now (Chart 0.33.1, Map 0.64.1, Detect unusual counts 0.5.1).
+
+## 0.231.0
 
 - **Classes on a map's polygons.** Quantiles, equal steps, at values you give, such as WHO's 10% line, or diverging at a
   value in blue and red, chosen in Configure… and said on the figure, its key and the interactive map (Map 0.64.0).

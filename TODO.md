@@ -1290,8 +1290,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         **Descriptive statistics** (*"Let's include the descriptive statistics in 0.231"*): each column by its kind, by
         and within other columns. Still open: the tests between groups, each with its kernel function and a lab check;
         the lab check of the descriptions against R; the name review.
-  - **0.232, agreed 2026-12-14:**
-    1. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
+  - **0.232, agreed 2026-12-14, opened 2026-12-15** after PR #59 merged (the practitioner: *"Yes open 0.232"*), the
+    carry-forwards from 0.231 first, then CHMv2:
+    1. **Done 2026-12-15: AGENTS.md's verify paragraph** (the practitioner: *"Fix AGENTS.md in next batch"*): it said
+       CI's verify ran Chromium and WebKit on every push; it runs WebKit only, nightly and when dispatched.
+    2. **Done 2026-12-15 (Map 0.64.1): a count over a context layer** (Gemini's non-blocking note on PR #59, the
+       practitioner: *"We can address that in the next batch"*): a polygon layer carrying no value dropped the count's
+       flag, the shade's name and its colours. Decided now from the shaded layers only.
+    3. **Done 2026-12-15: PR #59's smaller notes** (Group table 0.13.1, Map 0.64.1, Chart 0.33.1, Detect unusual counts
+       0.5.1, Tabular data 0.31.1): *1 visits counted*; a count beside each row named *rows*; the canvas offering a
+       count as *rows* where the run names it *visits*; a wide table's records; *1 quantile classes*; two stale
+       placeholders; *five measures*; empty classes refused with a TypeError. Checked and not changed: the story inset
+       made with no size (already redrawn when it gets one, a test kept), its lines (Leaflet clips its container) and
+       `place()`'s offset (the inset's host is the map's own container). **For the practitioner:** classes at five or
+       more values give six or more classes, and past the ramp's five colours the top classes share the darkest,
+       as [layer-symbols.test.mjs](tests/layer-symbols.test.mjs) records was chosen; a key can then show two classes
+       in one colour.
+    4. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)

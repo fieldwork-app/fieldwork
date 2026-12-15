@@ -335,6 +335,10 @@ it.
 
 ## History
 
+### 2026-12-15 · The source note's placeholder (0.33.1)
+
+**Fixed:** the source note's placeholder says what an empty note gives, *No source.*
+
 ### 2026-12-14 · No source, said so (0.33.0)
 
 **Changed:** with no source note written, the chart's source line says **No source.** It named the step before

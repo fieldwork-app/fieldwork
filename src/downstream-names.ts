@@ -3,7 +3,7 @@
  *  rows kept the old name and drew nothing. The steps fed are followed past those that hand their rows on unchanged. */
 
 type Node={id:string;type:string;params:unknown};
-type Flow={nodes:Node[];edges:{from:string;to:string}[]};
+type Flow={nodes:Node[];edges:{from:string;to:string;port?:string}[]};
 
 /** The steps that hand their rows on as they were given them, so a column's name is the same after them. */
 export const PASS_THROUGH:ReadonlySet<string>=new Set(['select_rows','one_row_per_value','relate_table','append_rows','apply_ruleset','transmission_chains']);
@@ -43,6 +43,25 @@ export function renameColumnIn(steps:readonly Node[],renamed:(name:unknown)=>unk
 }
 
 type Record_={one:string;many:string}|undefined;
+
+/** WHAT ONE ROW IS, AS THE TABLE A STEP READS SAYS (Gemini on PR #59, carried to 0.232): Describe columns… on the Tabular
+ *  data or Point data that feeds it, past the steps that hand rows on. The canvas names a count before any run from this,
+ *  as the run names it from the table; it said "rows" where the run said "visits". */
+export function recordFeeding(workflow:Flow,id:string,seen=new Set<string>()):Record_{
+  if(seen.has(id))return undefined;
+  seen.add(id);
+  const into=workflow.edges.filter(e=>e.to===id);
+  const edge=into.find(e=>e.port==='records')??into[0];
+  const up=edge&&workflow.nodes.find(n=>n.id===edge.from);
+  if(!up)return undefined;
+  if(up.type==='table_input'||up.type==='point_input')return (up.params as {record?:Record_}).record;
+  return PASS_THROUGH.has(up.type)?recordFeeding(workflow,up.id,seen):undefined;
+}
+
+/** The column that holds a group's value beside each row: "mean of cases within region", "rows within region"; a count
+ *  is named for what a row is, "visits within region", as one row per group's count is. */
+export const besideName=(aggregate:string,value:string,by:readonly string[],many='rows')=>
+  `${aggregate==='count'?many:`${aggregate} of ${value}`} ${by.length?`within ${by.join(' and ')}`:'over all rows'}`;
 /** THE NAME A COUNTING STEP GIVES ITS COUNT, from what one row is: Cases by period's "cases" and Group table's "rows"
  *  where nothing is said, kept clear of the step's key columns (a row said to be a "period" is not counted as one). */
 export function countNameOf(step:Node,record:Record_):string|undefined{
@@ -51,7 +70,9 @@ export function countNameOf(step:Node,record:Record_):string|undefined{
     const counted=p.source==='table'?!!p.rowAsCase:!p.weightField;
     return clearOf(counted?record?.many??'cases':'cases',['period',p.splitBy as string|undefined]);
   }
-  if(step.type==='group_table'&&p.aggregate==='count')return clearOf(record?.many??'rows',(p.by as string[]|undefined)??[]);
+  if(step.type==='group_table'&&p.aggregate==='count')return p.beside
+    ?besideName('count','',(p.by as string[]|undefined)??[],record?.many)
+    :clearOf(record?.many??'rows',(p.by as string[]|undefined)??[]);
   return undefined;
 }
 

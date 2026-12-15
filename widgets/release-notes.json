@@ -163,16 +163,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.33.0",
-   "released": "2026-12-14",
+   "version": "0.33.1",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A chart's source line is its Source note where one is written, and otherwise says No source. It named the step before it, such as Source: Tabular data., a step's name and not a source."
-    },
-    {
-     "kind": "changed",
-     "description": "A count's axis is named for what is counted where the records are described: Visits, not Recorded count or Cases. A y-axis title typed is kept."
+     "kind": "fixed",
+     "description": "The source note's placeholder says what an empty note gives, No source. It said the connected result and run, as before 0.33.0."
     }
    ],
    "breaking": false,
@@ -398,20 +394,20 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.13.0",
-   "released": "2026-12-14",
+   "version": "0.13.1",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "added",
-     "description": "A count of rows nobody has described says so in the step's receipt: what one row of the table it came from is is not described, and where to say it. Described, the count is named for it, as works are."
-    },
-    {
-     "kind": "added",
-     "description": "A count stays a count: Group table's count, and a sum, least or greatest of a count, mark the column a count, so a Map shading it on areas says so. A mean, median or share does not."
+     "kind": "fixed",
+     "description": "One row counted is said as one: \"1 visit counted\", \"1 row counted\"."
     },
     {
      "kind": "fixed",
-     "description": "A count of rows named for what a row is is kept clear of the columns grouped by, and is renamed in the steps after it when what a row is is said or changed."
+     "description": "A count beside each row is named for what a row is, \"visits within ward\", as a count of each group is; it said \"rows\"."
+    },
+    {
+     "kind": "fixed",
+     "description": "The steps after a count are offered it by the name the run gives it, before any run: a Rate after a count of visits was offered \"rows\"."
     }
    ],
    "breaking": false,
@@ -462,48 +458,24 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.64.0",
-   "released": "2026-12-14",
+   "version": "0.64.1",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "added",
-     "description": "Classes for a value, in Configure… → Polygons: quantiles, as before; equal steps from lowest to highest; at values given, such as 10, a value at one in the class above it; or diverging at a value, blue below and red above (ColorBrewer's RdBu, colour-blind safe), the neutral class holding the centre. The figure, its key, the interactive map's legend, the dialog's preview and the receipt say the classes chosen. Classes at values given are named by those values, Under 10 and 10 or more, and a class with nothing in it is kept."
-    },
-    {
-     "kind": "changed",
-     "description": "A map's source line is its Source note where one is written, and otherwise says No source, followed by its coordinates and method. It named the map's inputs, such as Sources: Registry hospitals, AR6 projection sites."
-    },
-    {
-     "kind": "added",
-     "description": "A count shaded on areas is said: where the value the polygons are shaded by is a count, such as cases counted by Group table or Cases by period and carried through Relate, a sum and the join, the Map raises a data issue, A count shaded on areas, naming the column and how many areas it shades. The map is drawn as asked. An area that is larger, or holds more people, has more by its size alone; a rate per person or per area says how common."
-    },
-    {
-     "kind": "added",
-     "description": "A focus inset is drawn on a story map's map too, as the figure draws it: a ring round the part, the part enlarged in a round frame in the corner that covers neither the ring nor the map's controls, the two joined along their outer tangents, and the part's name and a scale bar beside the frame. The frame is the same layers again, fitted to the part and still. It drew the whole extent alone, so the sea-level example's 75 Manila hospitals were a blot beside the eight gauges. A locator is not drawn there."
+     "kind": "fixed",
+     "description": "A count shaded on areas, drawn with a context polygon layer whose areas carry no value, is still a count: the shade's name, its colours and the count's data issue are the shaded layers'. The context layer dropped all three."
     },
     {
      "kind": "fixed",
-     "description": "A story map’s inset removed before its first frame draws nothing and throws nothing; it drew on a map already removed."
+     "description": "One class is said as one: \"1 quantile class\", on the key, the interactive legend and a raster's key and receipt."
     },
     {
      "kind": "fixed",
-     "description": "At values I give reads 1,000 as one value; it was read as 0 and 1."
+     "description": "The source note's placeholder says what an empty note gives: No source, CRS84, and the method."
     },
     {
      "kind": "fixed",
-     "description": "Colours and classes chosen in Configure… show in Results and Notes on Apply, with no run again, and the default colours come back when chosen again."
-    },
-    {
-     "kind": "fixed",
-     "description": "A diverging key reads low to high and starts as far below the centre as it ends above it; a value as far below the centre as another is above it is as many classes from neutral. A key of whole numbers names the whole numbers each class holds, or none."
-    },
-    {
-     "kind": "fixed",
-     "description": "The step’s evidence says the classes drawn and a count shaded on areas: both were added to a receipt the drawing never handed back. A layer with categories is drawn by category, so no count is flagged on it."
-    },
-    {
-     "kind": "fixed",
-     "description": "Nothing inside a story map inset’s frame is reached by Tab: the frame is a picture."
+     "description": "Classes saved as empty are refused with the sentence that says what classes are, not a TypeError."
     }
    ],
    "breaking": false,
@@ -978,16 +950,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.31.0",
-   "released": "2026-12-14",
+   "version": "0.31.1",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "added",
-     "description": "What one row is, in Describe columns…: one row is one visit, and many rows are visits. Both or neither are kept. A count of the rows is named in it downstream: Group table counts visits, Cases by period counts visits and its chart's axis says Visits."
-    },
-    {
      "kind": "fixed",
-     "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
+     "description": "A table read wide counts its records in what one record is, \"3 districts\", where Describe columns… says it. It said \"3 records\"."
     }
    ],
    "breaking": false,
@@ -1165,16 +1133,12 @@
    "migrationFrom": []
   },
   "detect_unusual_counts": {
-   "version": "0.5.0",
-   "released": "2026-12-14",
+   "version": "0.5.1",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its table reads one row per period (and series), each measure a column named for what it holds: observed, expected, threshold, the method's statistic and limit by name (CUSUM statistic, C2 limit), and signals (1 where the period signals). The columns statistic, limit and signal are gone. A chart or a Select rows saved reading the old names reads the new ones on open; the syndromic surveillance and charts examples are re-pinned."
-    },
-    {
      "kind": "fixed",
-     "description": "A saved workflow’s measures are renamed past Select rows and the other steps that pass rows on, so a chart after them still draws its signals; Select rows’ values are renamed only where it selects on the measure column."
+     "description": "With several series, the preview says each period is handed on with the columns shown. It said five measures, as before 0.5.0."
     }
    ],
    "breaking": false,

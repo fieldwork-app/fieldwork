@@ -1,5 +1,5 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
-import {renameCountsDownstream} from './downstream-names.js';
+import {renameCountsDownstream,recordFeeding,countNameOf} from './downstream-names.js';
 import {dataIssueNotice as issueNotice} from './data-issue-notice.js';
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
@@ -1041,7 +1041,7 @@ function valueFieldOf(up:WorkflowNode|undefined,seen=new Set<string>()):string|u
   // A COUNT IS NAMED "rows"; a sum, a mean or an extremum keeps the name of what it summarised (group-table.ts). Found
   // 2026-11-09: a Rate after Relate after a count was offered every column but the count.
   if(up.type==='group_table')return up.params.beside?upstreamValueField(up,seen)
-    :up.params.aggregate==='count'?'rows':up.params.total||upstreamValueField(up,seen);
+    :up.params.aggregate==='count'?countNameOf(up,recordFeeding(workflow,up.id))!:up.params.total||upstreamValueField(up,seen);
   return undefined;
 }
 function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):readonly string[]{
@@ -1092,7 +1092,7 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
     case 'group_table':{if(!node.params.beside)return node.params.by;
       const up=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
       return [...tableKeyColumns(up?workflow.nodes.find(m=>m.id===up.from):undefined,new Set(seen)),
-        besideName(node.params.aggregate??'sum',node.params.total||upstreamValueField(node)||'value',node.params.by)];}
+        besideName(node.params.aggregate??'sum',node.params.total||upstreamValueField(node)||'value',node.params.by,recordFeeding(workflow,node.id)?.many)];}
     // A REGRESSION'S TABLE is always its terms by its statistics (experiment 181).
     // With several exposure columns (experiment 185), one table of every model: the keys `regressionsTable` writes.
     // GIVING ROWS (experiment 247), the table it read, each row with its fitted value and residual: its columns are that
@@ -1404,7 +1404,7 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
     const below=upstreamKeyValues(up,seen);
     if(!below)return undefined;
     const kept=up.params.by.filter(name=>name.trim());
-    if(up.params.beside)return {...below,[besideName(up.params.aggregate??'sum',up.params.total||upstreamValueField(up)||'value',up.params.by)]:[]};
+    if(up.params.beside)return {...below,[besideName(up.params.aggregate??'sum',up.params.total||upstreamValueField(up)||'value',up.params.by,recordFeeding(workflow,up.id)?.many)]:[]};
     return kept.length?Object.fromEntries(kept.filter(name=>name in below)
       .map(name=>[name,below[name]])):below;
   }

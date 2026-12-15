@@ -562,7 +562,9 @@ export function fileKeyColumns(table:Pick<DataTable,'keys'|'wide'>):string[]{
 /** That count said: "18,409 records" for a melted table, "92,045 rows" for one the file already held long. */
 export const recordsSaid=(table:Pick<DataTable,'wide'|'rows'|'rowCount'|'record'>&{keys?:string[]}):string=>{
   const {count,noun}=recordsOf(table);
-  if(table.record&&noun==='row')return `${count.toLocaleString('en-US')} ${count===1?table.record.one:table.record.many}`;
+  // WHAT ONE RECORD IS, wide or long (Gemini on PR #59, carried to 0.232): a melted table's records are its file's rows,
+  // which Describe columns… named, and were said as "records" over it.
+  if(table.record)return `${count.toLocaleString('en-US')} ${count===1?table.record.one:table.record.many}`;
   return `${count.toLocaleString('en-US')} ${noun}${count===1?'':'s'}`;
 };
 

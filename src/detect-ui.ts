@@ -230,7 +230,7 @@ export function openDetectConfig(view:DetectView,esc:Escape):void{
         +detectChart(found,first,esc)+detectMethodChart(found,first,d.method,esc)
         +'<div class="table-scroll"><table><thead><tr>'+[d.timeField,'observed','expected','threshold',measureColumn('statistic',d.method),measureColumn('limit',d.method),'signals'].map(c=>`<th scope="col">${esc(c)}</th>`).join('')
         +'</tr></thead><tbody>'+wide.map(r=>`<tr${r[6]==='yes'?' class="detect-signal-row"':''}>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>'
-        +(found.series.length>1?`<p class="muted">The first of ${found.series.length} series shown; the step hands on every series, each period’s five measures.</p>`:'')+'</fieldset>';
+        +(found.series.length>1?`<p class="muted">The first of ${found.series.length} series shown; the step hands on every series, each period with the columns shown here.</p>`:'')+'</fieldset>';
       return {settings,preview:before+after};
     },
     wire:(root,d,redraw)=>{

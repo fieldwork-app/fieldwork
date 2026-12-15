@@ -29,3 +29,23 @@ test('a layer with categories is drawn by category, so no count is shaded on it'
   const partly={...shaded,features:[{...shaded.features[0],category:'North'},shaded.features[1]]};
   assert.equal(countShadedOn(partly),0);
 });
+
+/** A CONTEXT LAYER IS NOT SHADED (Gemini on PR #59, 2026-12-15, carried to 0.232): districts outlined under a count
+ *  choropleth carry no value, so they say nothing about what the shade is. The count, the shade's name and its colours
+ *  are the shaded layers'. */
+test('a count drawn over an unshaded context layer is still a count, with its name and colours',()=>{
+  const counted={...layer({valueCounted:true,valueName:'Points inside',ramp:'Blues'}),
+    features:layer().features.map(x=>({...x,id:'n'+x.id,value:2}))};
+  const context=layer();
+  const drawn=collectPolygonLayers([counted,context]);
+  assert.equal(drawn.valueCounted,true);
+  assert.equal(drawn.valueName,'Points inside');
+  assert.equal(drawn.ramp,'Blues');
+  assert.equal(countShadedOn(drawn),2);
+});
+
+test('a count shaded beside a shaded total is not one count',()=>{
+  const counted={...layer({valueCounted:true}),features:layer().features.map(x=>({...x,id:'n'+x.id,value:2}))};
+  const total={...layer(),features:layer().features.map(x=>({...x,id:'t'+x.id,value:9}))};
+  assert.equal(collectPolygonLayers([counted,total]).valueCounted,undefined);
+});

@@ -630,13 +630,15 @@ export function polygonShading(features:readonly {id?:string;value?:number|null;
  *  legend both use, so the two cannot say different things. */
 export function classMethodWords(classed:ValueClasses,short=false):string{
   const n=classed.classes,say=(v:number)=>v.toLocaleString('en',{maximumFractionDigits:6});
+  // ONE CLASS SAID AS ONE (Gemini on PR #59, carried to 0.232): "1 quantile classes", where every value is the same.
+  const es=n===1?'':'es';
   switch(classed.method){
-    case 'quantile':return short?`${n} quantile classes · the shade shows rank`
-      :`${n} quantile classes, ${classed.merged?'tied values kept in one class':'about equal counts'}, so the shade shows rank`;
-    case 'equal-interval':return short?`${n} equal-interval classes · the shade shows magnitude`
-      :`${n} equal-interval classes, equal value spans, so the shade shows magnitude`;
-    case 'at':return short?`${n} classes at ${classed.at!.map(say).join(', ')}`
-      :`${n} classes at ${classed.at!.map(say).join(', ')}, as given, a value at one in the class above`;
+    case 'quantile':return short?`${n} quantile class${es} · the shade shows rank`
+      :`${n} quantile class${es}, ${classed.merged?'tied values kept in one class':'about equal counts'}, so the shade shows rank`;
+    case 'equal-interval':return short?`${n} equal-interval class${es} · the shade shows magnitude`
+      :`${n} equal-interval class${es}, equal value spans, so the shade shows magnitude`;
+    case 'at':return short?`${n} class${es} at ${classed.at!.map(say).join(', ')}`
+      :`${n} class${es} at ${classed.at!.map(say).join(', ')}, as given, a value at one in the class above`;
     case 'diverging':return short?`${n} class${n===1?'':'es'} diverging at ${say(classed.centre!)}`
       :`${n} class${n===1?'':'es'} diverging at ${say(classed.centre!)}, equal steps either side, so the shade shows distance from it`;
   }

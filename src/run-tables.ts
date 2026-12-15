@@ -176,7 +176,8 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
     // and is now one of four. A receipt that still said "totalled" over a maximum would
     // be the kind of stale sentence this project keeps finding.
     // WHAT A ROW IS, where the table says (2026-12-01): "25634 rows counted" over a table of works.
-    method:`${result.collapsedFrom} ${table.record?.many??'rows'} ${result.aggregate==='sum'?'totalled'
+    // ONE ROW SAID AS ONE (Gemini on PR #59, carried to 0.232): "1 visits counted".
+    method:`${result.collapsedFrom} ${result.collapsedFrom===1?table.record?.one??'row':table.record?.many??'rows'} ${result.aggregate==='sum'?'totalled'
       :result.aggregate==='minimum'?'reduced to their minimum'
       :result.aggregate==='maximum'?'reduced to their maximum'
       :result.aggregate==='mean'?'reduced to their mean'
@@ -208,7 +209,7 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
       +(result.blankKeys?`; ${result.blankKeys.rows} row${result.blankKeys.rows===1?'':'s'} with a blank ${node.params.by.join(' or ')}, totalled as a group of ${result.blankKeys.rows===1?'its':'their'} own`:'')
       +(result.nearKeys?`; ${result.nearKeys.map(n=>n.map(x=>`“${x}”`).join(' and ')).join(', ')} differ only in capitals or spaces and were totalled apart`:'')
       // EACH ROW KEPT (experiment 244): the groups' values put beside the rows they came from.
-      +(node.params.beside?`; every row kept, its group's value beside it in “${besideName(result.aggregate,node.params.total||table.valueField||'value',node.params.by)}”`:'')
+      +(node.params.beside?`; every row kept, its group's value beside it in “${besideName(result.aggregate,node.params.total||table.valueField||'value',node.params.by,table.record?.many)}”`:'')
       +(undescribed?`.${undescribed}`:''),
     groups:result.groups,collapsedFrom:result.collapsedFrom,
     dropped:result.dropped,gaps:result.gaps,

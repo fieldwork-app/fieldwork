@@ -405,6 +405,14 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-15 · A count over a context layer, and one class said as one (0.64.1)
+
+**Fixed:** a count shaded on areas, drawn with a context polygon layer whose areas carry no value, keeps its name,
+its colours and its data issue, *A count shaded on areas*. The context layer dropped all three.
+
+**Fixed:** one class reads *1 quantile class*, on the key and a raster's key. The source note's placeholder says what an
+empty note gives. Classes saved empty are refused in words.
+
 ### 2026-12-15 · Two repairs from the review (0.64.0)
 
 **Fixed:** **At values I give** reads *1,000* as one value. A story map's inset removed as it opens no longer raises an
