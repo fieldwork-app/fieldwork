@@ -6188,7 +6188,11 @@ function renderNotesView(){
         html:note?.kind==='authored'?toHTML(note.text):'',...(figure?{figure}:{}),lines,focus,
         ...(out&&mapNode?{map:{key:`${mark.workflow}/${mapNode.id}`,layers:{...layers!,...(mapNode.params.lineArrows?{lineArrows:mapNode.params.lineArrows}:{})},
           ...(out.contextPoints?{context:out.contextPoints}:{}),basemap:basemapOf(mapNode.params.basemap),
-          ...(mapNode.params.tileExtract?{tileExtract:mapNode.params.tileExtract}:{})}}:{})};
+          ...(mapNode.params.tileExtract?{tileExtract:mapNode.params.tileExtract}:{}),
+          // A FOCUS INSET, as the figure draws it (2026-12-14); a locator is the figure's own arrangement and is not drawn here.
+          ...(mapNode.params.inset&&mapNode.params.inset.arrange!=='locator'?{inset:{settings:mapNode.params.inset,
+            name:insetNames(wf!.nodes.find(x=>x.id===wf!.edges.find(e=>e.to===mapNode.id&&e.port==='area')?.from)?.params as AreaParams|undefined,
+              mapNode.params.inset.box,out.boundary as Boundary|undefined).focus}}:{})}}:{})};
     });
     const change=(next:Story)=>{if(!writeStory(next))toast('That could not be kept on this device.',{tone:'failure'});redraw();};
     // ITS WRITTEN PARTS (experiment 253), kept with the draft's other written parts: the title and subtitle as words, the

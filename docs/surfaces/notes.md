@@ -239,6 +239,8 @@ out, and tick it again to bring it back.
 section to the next. The map moves to each section's place and plays its legs one after another, an icon travelling
 along each leg's line. With **Reduce motion** set on your computer, each leg is drawn whole with its icon at its end.
 Where sections have dates, a strip under the map lists them in date order; choose one to go to that section.
+A map with a focus inset, set in the Map's **Configure…**, shows it here as in its figure: a ring round the part, the
+part enlarged in a round frame in a corner, two lines joining them, and the part's name and a scale beside the frame.
 
 - **Configure…** chooses the journey: the column that puts the legs in order, the column that says how each leg was
   travelled, and an icon for each of its values: plane, boat, bus, car, on foot or none. Until it is chosen, the

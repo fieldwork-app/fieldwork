@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import {mountCatchmentMap,type MapLayers} from './catchment-map.js';
+import {mountStoryInset,type StoryInset} from './story-inset.js';
 import type {BasemapChoice} from './basemaps.js';
 import type {Escape,PointCollection} from './types.js';
 import {iconForWord,iconSvg,legsInOrder,placeOf,playMilliseconds,pointAlong,
@@ -25,7 +26,9 @@ export const STORY_PART_FALLBACKS:Readonly<Record<string,readonly string[]>>={'r
 
 /** THE MAP A SECTION SHOWS: a Map step's layers from the run kept for the write-up, by the Map's id. Its offline tile
  *  extract with it, so a story map draws the same basemap the Map does where there is no connection. */
-export interface StoryMapOf {key:string; layers:MapLayers; context?:PointCollection; basemap:BasemapChoice; tileExtract?:TileExtractSpec}
+export interface StoryMapOf {key:string; layers:MapLayers; context?:PointCollection; basemap:BasemapChoice; tileExtract?:TileExtractSpec;
+  /** The map's focus inset, as its figure draws it (2026-12-14): drawn on the live map too. */
+  inset?:StoryInset}
 /** WHERE A STORY MAP WAS, to be drawn again there: the chapter or part shown, how far the narrative had scrolled and the
  *  control that had focus (PR #42's review: Move up, Use this view and Cancel drew it again at the introduction, with
  *  focus lost to the page). */
@@ -249,6 +252,12 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     const inner=document.createElement('div');inner.className='story-map-inner';mapHost.append(inner);
     dispose=mountCatchmentMap(inner,of.layers.polygons?{...of.layers,polygons:of.layers.polygons}:of.layers,of.context,esc,of.basemap,
       undefined,`story:${of.key}`,of.tileExtract,undefined,undefined,{onMap:m=>{map=m;}});
+    // THE PART ENLARGED (2026-12-14): the same layers again, in the inset's frame, without a remembered view.
+    const shown=map as L.Map|undefined;
+    if(shown&&of.inset){const whole=dispose,layers=of.layers.polygons?{...of.layers,polygons:of.layers.polygons}:of.layers;
+      const undo=mountStoryInset(shown.getContainer(),shown,of.inset,(el,onMap)=>mountCatchmentMap(el,layers,of.context,esc,of.basemap,
+        undefined,undefined,of.tileExtract,undefined,undefined,{onMap}));
+      dispose=()=>{undo();whole?.();};}
     shownKey=of.key;
     played=map?L.layerGroup().addTo(map):undefined;
   };

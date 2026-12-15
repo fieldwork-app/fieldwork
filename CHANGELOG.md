@@ -12,6 +12,9 @@ shown in a local build is not a claim that it has been published.
   (Apply ruleset 0.25.0).
 - **A figure with no source says so.** A chart's or map's source line is the source note where one is written, and
   otherwise *No source*. It named the step before it, such as *Source: Tabular data.* (Chart 0.33.0, Map 0.64.0).
+- **A story map's map shows its focus inset.** Where a map has a focus inset, the story map draws it too: a ring round
+  the part, the part enlarged in a round frame, two lines joining them, its name and a scale. The sea-level example's
+  first chapter enlarges Manila beside its eight gauges (Map 0.64.0).
 - **A count named for what it counts.** Say what one row is in Describe columns…, *visit* and *visits*, and Group
   table, Cases by period and Chart name the count for it; not said, it reads *rows* and the step says so (Tabular data
   0.31.0, Point data 0.23.0, Group table 0.13.0, Cases by period 0.13.0, Chart 0.33.0).
