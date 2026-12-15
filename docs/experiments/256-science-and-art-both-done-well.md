@@ -5,7 +5,8 @@ _Created 2026-12-14 · Updated 2026-12-14_
 **Status:** asked 2026-12-14. A review of an outside draft, written before anything is built. Committed in 0.230 at the
 practitioner's word (*"Yes to commit 256 in this batch"*). **Scheduled 2026-12-14:** steps 2 to 5 and the
 practitioner observation lead 0.231 (*"Let's prioritize 256 in 0.231"*); step 1 was done by keeping the draft as
-written with a dated note pointing here.
+written with a dated note pointing here. **Updated 2026-12-14:** steps 1, 3, 4 and 5 are done (Map 0.64.0); step 2 was
+measured and did not pass, so A1 stays open; the practitioner observation has not been run.
 Follows [244](244-a-gallery-of-a-projects-figures.md) and [the chart gallery inventory](../audits/chart-gallery-inventory.md).
 
 ## The question
@@ -227,7 +228,8 @@ than it does?
 - That any proposed change helps a practitioner read a figure. Nothing was shown to anyone.
 - That the 44 statements that hold are all there are: the check covered what the draft says, not all of Fieldwork's
   figures.
-- WebKit: nothing was run. No test was run at all; the evidence is code and documents.
+- WebKit: nothing was run. No test was run for the review itself; the evidence is code and documents. *Updated
+  2026-12-14:* steps 2 to 5 were since run, on Chromium only: step 2's measurement and the tests named in steps 3 to 5.
 - The IDSR PDFs were not re-read, and no paper behind a paywall was read.
 - The science in the practitioner's wider sense (2026-12-14): public health, epidemiology, GIS, health informatics,
   data science, open science, learning and education. The review checked the draft's statements about figures. Some of

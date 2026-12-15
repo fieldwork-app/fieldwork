@@ -124,9 +124,13 @@ test('Draft as Gallery: a picture put in a note is a figure, captioned by its no
   await page.locator('[data-publication]').first().click();
   const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
   await view.locator('[data-publication-kind]').selectOption('gallery');
-  const picture=paper.locator('.pub-gallery > .pub-figure:has([data-note-image])');
+  // EVERY PICTURE IN A NOTE, each a figure with its number: the cross-section and, since 2026-12-14, the five diagrams
+  // the example's notes hold (the workflows, the ruler, the steps, the dot plot, the cards).
+  const pictures=paper.locator('.pub-gallery > .pub-figure:has([data-note-image])');
+  await expect(pictures).toHaveCount(6);
+  await expect(pictures.locator('.pub-caption > strong:first-child')).toHaveText(Array(6).fill(/^Figure \d+\.$/));
+  const picture=pictures.filter({has:page.locator('img[alt*="cross-section of a low coast"]')});
   await expect(picture).toHaveCount(1);
-  await expect(picture.locator('img')).toHaveAttribute('alt',/cross-section of a low coast/);
   await expect(picture.locator('.pub-caption > strong:first-child')).toHaveText(/^Figure \d+\.$/);
   await expect(picture.locator('.pub-caption')).toContainText('A projected rise is a change in the sea');
   expect(errors).toEqual([]);
