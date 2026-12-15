@@ -17,6 +17,7 @@
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
+//                   | diagnostic-accuracy-001 | sample-size-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -47,6 +48,8 @@ import {computeRateTwoByTwo} from '../build/two-by-two-rates.js';
 import {tablePoints} from '../build/table-points.js';
 import {groupTable as totalWithin} from '../build/group-table.js';
 import {rateTwoByTwoSentence,computeTwoByTwo} from '../build/two-by-two.js';
+import {DESIGN_LICENCES,includedMeasures,boxedMeasures,readUnderDesign} from '../build/study-design.js';
+import {surveySampleSize,twoGroupSampleSize} from '../build/sample-size.js';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
 import {inspectRaster,readRasterWindow,rasterWindow} from '../build/raster.js';
 import {sampleRaster} from '../build/sample-raster.js';
@@ -1880,6 +1883,52 @@ const builders={
         estimates:r.estimates.map(({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable})=>
           ({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable}))}
     },files:{}};
+  },
+  'diagnostic-accuracy-001'(){
+    // A TEST AGAINST ITS REFERENCE (Study design 0.9.0, Two-by-two 0.10.0; 2026-12-15). Tables chosen for their edges:
+    // a denominator either side of 300, where the interval changes method; a zero cell each way; everyone with the
+    // condition. Each read under a declared diagnostic accuracy design, enrolled as they came,
+    // as the step reads it.
+    const table=(a,b,c,d)=>({kind:'data-table',keys:['test','truth'],valueField:'n',rowCount:4,missingValueCount:0,
+      rows:[['positive','present',a],['positive','absent',b],['negative','present',c],['negative','absent',d]].map(([test,truth,value])=>({key:{test,truth},value}))});
+    const request={exposureColumn:'test',exposed:'positive',unexposed:'negative',outcomeColumn:'truth',caseValue:'present',nonCaseValue:'absent',level:95};
+    const params={design:'diagnostic-accuracy',answers:{DA1:{option:'DA1.1'}}};
+    const included=includedMeasures(params),licence=DESIGN_LICENCES['diagnostic-accuracy'];
+    const declared={kind:'study-design',design:'diagnostic-accuracy',period:'',unitOfAnalysis:'person',licence,sentence:'',included,
+      withheld:boxedMeasures('diagnostic-accuracy',params.answers).filter(n=>!included.includes(n)),answers:params.answers};
+    const cases=[['moderate',90,30,10,870],['small',8,2,1,9],['denominators at 299 and 300',250,30,49,270],
+      ['a zero false negative',40,5,0,55],['a zero false positive',40,0,5,55],['everyone has the condition',30,0,10,0],
+      ['large',4500,300,500,94700]];
+    // NOBODY TESTING NEGATIVE IS NOT A CASE HERE: the two-by-two refuses a table with an empty group, as for every design.
+    const tables=cases.map(([name,a,b,c,d])=>{const r=readUnderDesign(computeTwoByTwo(table(a,b,c,d),request),declared);
+      return {name,cells:r.cells,estimates:r.estimates.map(({name,value,lower,upper,method,level,unavailable})=>({name,value,lower,upper,method,level,unavailable}))};});
+    return {fixture:{
+      ...base('diagnostic-accuracy-001','two_by_two','Two-by-two table: a test against its reference standard','src/diagnostic-accuracy.ts#diagnosticEstimates; src/study-design.ts#readUnderDesign'),
+      declaredParameters:{semantics:'Rows the test, positive then negative; columns the reference standard, present then absent. Sensitivity a/(a+c), specificity d/(b+d), positive predictive value a/(a+b), negative predictive value d/(c+d). Each 95% interval exact (Clopper-Pearson) below a denominator of 300, the Wilson score from 300. A denominator of 0 gives no value.',
+        level:95,exactBelow:300},
+      source:'Tables written here, chosen for their edges.',
+      input:{tables:cases.map(([name,a,b,c,d])=>({name,a,b,c,d}))},
+      output:{tables}},files:{}};
+  },
+  'sample-size-001'(){
+    // HOW MANY TO STUDY (Study design 0.9.0; 2026-12-15). The worked cases of the program the formulas were taken from,
+    // and cases at the edges: unequal groups, a protective effect, high power, a small population, many clusters.
+    const surveys=[[999999,50,5,1,1,95],[999999,50,5,1,1,99.99],[10000,50,5,2,10,95],[500,20,3,1,1,95],[50000,5,1,1.5,30,90],[200,90,10,1,1,80]]
+      .map(([population,expectedPercent,marginPercent,designEffect,clusters,confidencePercent])=>{const inputs={population,expectedPercent,marginPercent,designEffect,clusters,confidencePercent};
+        return {inputs,result:surveySampleSize(inputs)};});
+    const two=(kind,confidencePercent,powerPercent,ratio,baselinePercent,effectKind,value)=>{
+      const inputs={confidencePercent,powerPercent,ratio,baselinePercent,effect:{kind:effectKind,value}};
+      return {kind,inputs,result:twoGroupSampleSize(kind,inputs)};};
+    const groups=[two('two-groups',95,80,1,5,'odds ratio',24),two('two-groups',95,80,2,10,'odds ratio',2),
+      two('two-groups',95,90,1,20,'risk ratio',0.5),two('two-groups',99,95,3,2,'risk ratio',3),two('two-groups',90,80,0.5,30,'percent',45),
+      two('case-control',95,80,1,40,'odds ratio',10),two('case-control',95,80,2,20,'odds ratio',3),
+      two('case-control',95,80,4,10,'odds ratio',0.4),two('case-control',90,85,1,60,'odds ratio',1.5)];
+    return {fixture:{
+      ...base('sample-size-001','study_design','Study design: how many to study','src/sample-size.ts#surveySampleSize, twoGroupSampleSize'),
+      declaredParameters:{semantics:'Survey: n0 = z^2 p(100-p)/e^2 with p and e in percent and z = qnorm(1-(1-c)/2); n = n0/(1+n0/N); per cluster ceil(deff n / clusters), rounded up once, at the end; total per cluster times clusters. Two groups: p1 from the effect (odds ratio: p0 OR/(1+p0(OR-1)); risk ratio: p0 RR; percent: as typed), r of the second group for each of the first, pbar = (p1 + r p0)/(1+r); Kelsey n1 = (za+zb)^2 pbar qbar (r+1)/(r d^2); Fleiss n1 = [za sqrt((r+1) pbar qbar) + zb sqrt(r p1 q1 + p0 q0)]^2/(r d^2); with continuity correction n1/4 (1+sqrt(1+2(r+1)/(n1 r |d|)))^2; za two-sided, zb = qnorm(power); first group ceil(n1), second ceil(r n1).'},
+      source:'Cases written here; the first of each kind is the worked case of the program the formulas were taken from.',
+      input:{surveys:surveys.map(s=>s.inputs),groups:groups.map(g=>({kind:g.kind,inputs:g.inputs}))},
+      output:{surveys:surveys.map(s=>s.result),groups:groups.map(g=>g.result)}},files:{}};
   },
   async 'two-by-two-tests-001'(){
     // TWO-BY-TWO'S TESTS AND ITS CONDITIONAL MLE (experiment 237, step 1; 2026-12-01). Snow's people as the South London

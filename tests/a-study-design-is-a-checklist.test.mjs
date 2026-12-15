@@ -22,7 +22,8 @@ const workflow=(design='case-control',over={})=>({nodes:[
 const status=(items,id)=>items.find(i=>i.id===id)?.status;
 
 test('surveillance is not a study design',()=>{
-  assert.deepEqual([...STUDY_DESIGNS],['cohort','case-control','cross-sectional','ecological','case-series']);
+  // A SIXTH SINCE 2026-12-15, diagnostic accuracy: a design that licenses measures, not a source of data.
+  assert.deepEqual([...STUDY_DESIGNS],['cohort','case-control','cross-sectional','ecological','case-series','diagnostic-accuracy']);
 });
 
 test('a saved surveillance declaration is removed with its edges',()=>{

@@ -8,7 +8,7 @@ design can actually support.
 
 ## What it does
 
-It computes nothing. It declares one of five designs and the period the study covers, and the
+It declares one of six designs and the period the study covers, and the
 computations downstream find it by walking upstream from themselves.
 
 | Design | What one row counts | What a two-by-two may estimate under it |
@@ -18,6 +18,9 @@ computations downstream find it by walking upstream from themselves.
 | **cross-sectional** | a person | prevalence, prevalence ratio, prevalence odds ratio |
 | **ecological** | **a group** | the same measures, as group-level quantities |
 | **case-series** | a person | counts and intervals — no comparison group, so no ratio |
+| **diagnostic-accuracy** | a person | sensitivity, specificity, and the positive and negative predictive values |
+
+It also works out **how many to study**, from what you type, when the design has a calculation.
 
 ## Why case-control is the one that matters
 
@@ -86,6 +89,50 @@ Three consequences worth knowing:
 If you are not sure which design you have, leave it out. Everything computes as it did before, and
 a guessed declaration is worse than none.
 
+## A test against its reference standard
+
+Choose **diagnostic-accuracy** when the study reads a test against a reference standard. In the two-by-two, the rows
+are the test's result, positive then negative, and the columns the reference standard's, present then absent. Name
+the two-by-two's groups that way: the positive result as the first group, *present* as the case.
+
+| Measure | What it is | From |
+| --- | --- | --- |
+| **Sensitivity** | Of those with the condition, the share the test finds | a/(a+c) |
+| **Specificity** | Of those without it, the share the test clears | d/(b+d) |
+| **Positive predictive value** | Of those testing positive, the share who have it | a/(a+b) |
+| **Negative predictive value** | Of those testing negative, the share who do not | d/(c+d) |
+
+**The predictive values depend on how common the condition is**, so the dialog asks *How did people come into the
+study?*
+
+- **As they came, consecutively or at random:** the table's prevalence is that of the people tested, and all four
+  are reported.
+- **Chosen by their reference result**, a number with the condition and a number without: the prevalence is the
+  study's choice, so only sensitivity and specificity are reported.
+- **Not sure or not stated:** only sensitivity and specificity are reported, until you say.
+
+## How many to study
+
+**How many to study**, on the dialog's first page, works out a sample size from what you type. The calculation
+offered follows the design:
+
+| Design | Calculation |
+| --- | --- |
+| cohort | Two groups compared: the exposed and the unexposed |
+| case-control | Cases and controls |
+| cross-sectional | A survey's proportion, or two groups compared |
+| ecological, case-series, diagnostic-accuracy | None, and the fold says why |
+
+1. Open **How many to study** and choose the **Calculation**.
+2. Type what the study assumes. Confidence starts at 95%, power at 80% and the groups at one for one. The population,
+   the expected frequency, the baseline and the effect are left for you.
+3. The answer appears as you type, with the sentence the Methods note will carry. For two groups it gives three
+   methods, as published: Kelsey et al., Fleiss, and Fleiss with a continuity correction. Every size is rounded up,
+   so the study is never one short.
+4. Press **Apply**. The sentence goes into Methods and every input into the receipt.
+
+A sample size is only as sound as what was typed. The sentence says each input, so a reader can see what it rests on.
+
 ## What is asked after you select a design
 
 **Surveillance is not on the list.** It says where data came from, and a study of any design can use
@@ -145,7 +192,7 @@ were compared, and does not compare each with the declared groups.
 
 ## What it does not do yet
 
-**It governs the two-by-two only.** A connected design decides what `two_by_two` reports: case-control keeps the odds ratio and drops the word risk, cross-sectional reports prevalence measures, and a case series reports no comparison measure. `rate_ratio` carries the design and is not changed by it.
+**It governs the two-by-two only.** A connected design decides what `two_by_two` reports: case-control keeps the odds ratio and drops the word risk, cross-sectional reports prevalence measures, a case series reports no comparison measure, and diagnostic accuracy reports the test's measures. `rate_ratio` carries the design and is not changed by it.
 
 **An undeclared design is reported, not punished.** With no design connected, every measure is still computed, under a name for its arithmetic: ratio of row proportions, cross-product ratio, difference of row proportions. A line says no design is connected. The numbers are the same as before; only the names differ, because `a/(a+b)` is a risk only under some designs.
 
@@ -153,6 +200,15 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-15 · A test against its reference, and how many to study (0.9.0)
+
+**Added:** a sixth design, **diagnostic-accuracy**, which has the two-by-two report sensitivity, specificity and,
+where people were enrolled as they came, the positive and negative predictive values. Its question, *How did people
+come into the study?*, decides the predictive values.
+
+**Added:** **How many to study**: a survey's proportion, two groups compared, or cases and controls, offered by the
+design, its sentence carried into Methods and every input into the receipt.
 
 ### 2026-12-07 · On the standard Inspector (0.8.2)
 

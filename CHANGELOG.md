@@ -22,6 +22,11 @@ shown in a local build is not a claim that it has been published.
   percentiles, as a line through the middle shaded from the low to the high, one for each scenario (Chart 0.34.0).
 - **A 3-day epidemic curve.** Cases by period counts in periods of several days, how many you choose, the first
   beginning on the earliest date (Cases by period 0.14.0).
+- **A test against its reference standard.** Study design's sixth design, diagnostic accuracy, has the two-by-two
+  report sensitivity, specificity and, where people were enrolled as they came, the positive and negative predictive
+  values (Study design 0.9.0, Two-by-two 0.10.0).
+- **How many to study.** Study design works out a sample size, for a survey's proportion, two groups or cases and
+  controls, from what you type; the sentence in Methods says every input (Study design 0.9.0).
 - **Sea level's story has its own title and a photo of a tide gauge**, both drafts for review, in the worked example.
 
 ## 0.231.0

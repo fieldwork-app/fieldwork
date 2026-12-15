@@ -992,24 +992,28 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.8.2",
-   "released": "2026-12-07",
+   "version": "0.9.0",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On the standard Inspector, as 186 had recorded since 0.165.0 while the code did not: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
+     "kind": "added",
+     "description": "A sixth design, diagnostic accuracy: a test read against a reference standard, the test's result in the rows and the reference's in the columns. It licenses sensitivity, specificity and the positive and negative predictive values (the practitioner, 2026-12-15: \"when appropriate can we add sensitivity and specificity, PPV to 2x2 computation?\"; \"Agree with study design based approach\"). A question, How did people come into the study?, decides the predictive values: reported where people were enrolled as they came, not estimable where they were chosen by their reference result, not reported where it is not stated."
+    },
+    {
+     "kind": "added",
+     "description": "How many to study, on the dialog's first page, the calculation following the design: a survey's proportion (cross-sectional), two groups compared (cohort, cross-sectional) and cases and controls (case-control), by Kelsey, Fleiss, and Fleiss with continuity correction for two groups (the practitioner, 2026-12-15: \"Can we also add a sample size calculator perhaps in study design widget?\"). Every input is carried into the receipt and the Methods sentence beside the answer. Ecological, case-series and diagnostic accuracy designs say why none is offered."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.9.2",
-   "released": "2026-12-04",
+   "version": "0.10.0",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+     "kind": "added",
+     "description": "Under a declared diagnostic accuracy design, the table reports sensitivity a/(a+c), specificity d/(b+d), and, where enrolment allows, the positive and negative predictive values a/(a+b) and d/(c+d), each with the interval Rate gives a proportion: exact (Clopper-Pearson) below a denominator of 300, the Wilson score from 300, at 95%. At 90% or 99% each value stands and its interval says it is computed at 95% only. The Methods note writes each formula with its numbers; the risk and odds ratios are listed as not reported."
     }
    ],
    "breaking": false,

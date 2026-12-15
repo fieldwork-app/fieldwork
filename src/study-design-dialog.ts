@@ -11,10 +11,11 @@
  *  EVERY DESIGN SHOWS ITS CONSEQUENCE BEFORE IT IS CHOSEN, which answers the doubt 154 carried: a
  *  practitioner unsure which design they have can decide by reading what each would license. */
 import {openConfigDialog} from './config-dialog.js';
-import {DESIGN_LICENCES,STUDY_DESIGNS,includedMeasures,notEstimable,boxedMeasures} from './study-design.js';
+import {DESIGN_LICENCES,STUDY_DESIGNS,includedMeasures,notEstimable,notEstimableBecause,boxedMeasures} from './study-design.js';
 import {answerSentence,chosenOptions,designQuestions,inheritedFill,slotsIn,DESIGN_TABLES,tableSentences} from './study-design-questions.js';
 import type {DeclaredCell,DeclaredTable,DesignQuestion} from './study-design-questions.js';
 import type {ChecklistItem} from './study-design-checklist.js';
+import {sampleSizeMarkup,wireSampleSize} from './sample-size-ui.js';
 import type {StudyDesign} from './study-design.js';
 import type {Escape,ParamsByType} from './types.js';
 
@@ -23,7 +24,7 @@ type DesignParams=ParamsByType['study_design'];
 /** The next params after a tick. `computations` stays absent while everything is ticked, so a
  *  design with no choice made reads as "all it licenses" rather than as a frozen list. */
 export function withMeasure(params:DesignParams,measure:string,on:boolean):DesignParams{
-  const licensed=boxedMeasures(params.design);
+  const licensed=boxedMeasures(params.design,params.answers);
   const held=new Set(includedMeasures(params).filter(name=>licensed.includes(name)));
   if(on)held.add(measure);else held.delete(measure);
   const computations=licensed.filter(name=>held.has(name));
@@ -180,10 +181,10 @@ export function checklistMarkup(items:readonly ChecklistItem[],esc:Escape):strin
 export function designMarkup(params:DesignParams,esc:Escape):string{
   const licence=DESIGN_LICENCES[params.design];
   const included=includedMeasures(params);
-  const measures=boxedMeasures(params.design).map(name=>`<label class="check"><input type="checkbox" `
+  const measures=boxedMeasures(params.design,params.answers).map(name=>`<label class="check"><input type="checkbox" `
     +`data-design-measure="${esc(name)}" ${included.includes(name)?'checked':''}> ${esc(name)}`
     +`</label>`).join('');
-  const refused=notEstimable(params.design);
+  const refused=notEstimable(params.design,params.answers),refusedBecause=notEstimableBecause(params.design,params.answers);
   return `<div class="mapping-body"><p class="description">Declared and never inferred: four `
     +`counts look the same whichever study produced them, so only you can say which this is.</p>`
     +`<fieldset class="design-choices"><legend class="field-label">Study design</legend>`
@@ -198,10 +199,12 @@ export function designMarkup(params:DesignParams,esc:Escape):string{
     +(measures||`<p class="description">This design licenses no comparison measure.</p>`)
     +`</fieldset>`
     +(refused.length?`<p class="description">Not estimable under ${esc(params.design)}: `
-      +`${esc(refused.join(', '))}.</p>`:'')
+      +`${esc(refused.join(', '))}.${refusedBecause?` ${esc(refusedBecause)}`:''}</p>`:'')
     +(included.length<licence.estimates.length?`<p class="description">An unticked measure is `
       +`left out of the table, the note and the write-up, and the receipt records that it was `
       +`withheld.</p>`:'')
+    // HOW MANY TO STUDY (2026-12-15), under the design it follows.
+    +sampleSizeMarkup(params,esc)
     // THE PERIOD, THE UNIT AND THE NOTE, in the dialog with the design (2026-11-22, moved from the Inspector onto the
     // standard). The period is the title's <time>, the one place it is read by machine; the unit is what one row counts.
     +`<div class="field"><label class="field-label" for="design-period">Study period, as it should read in a title</label>`
@@ -311,5 +314,6 @@ export function openDesignDialog(params:DesignParams,esc:Escape,
     dialog.querySelectorAll<HTMLInputElement>('[data-design-measure]').forEach(box=>{
       box.onchange=()=>apply(withMeasure(current,box.dataset.designMeasure!,box.checked));
     });
+    wireSampleSize(dialog,current,apply,esc);
   }
 }

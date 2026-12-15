@@ -35,7 +35,7 @@ const estimates=page=>page.locator('.two-by-two-estimates tbody th');
 test('every design shows what it licenses before it is chosen',async({page})=>{
   await open(page);
   const dialog=page.locator('#study-design-dialog');
-  await expect(dialog.locator('[name="design-kind"]')).toHaveCount(5);
+  await expect(dialog.locator('[name="design-kind"]')).toHaveCount(6);
   await expect(dialog.locator('.design-choice').filter({hasText:'case-control'})).toContainText('odds ratio');
   await expect(dialog.locator('[data-design-measure]')).toHaveCount(3);
 });

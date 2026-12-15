@@ -547,7 +547,8 @@ export interface ParamsByType {
     box?:[number,number,number,number];
     search?:import('./satellite-catalog.js').CatalogSearch; kept?:string[];
     /** Where the search's items are kept in the payload store (experiment 182). Written on save. */ searchRef?:string};
-  study_design:{label:string;design:StudyDesign;period:string;unitOfAnalysis:string;note:string;computations?:string[];answers?:Record<string,import('./study-design-questions.js').DesignAnswer>;table?:import('./study-design-questions.js').DeclaredTable};
+  study_design:{label:string;design:StudyDesign;period:string;unitOfAnalysis:string;note:string;computations?:string[];answers?:Record<string,import('./study-design-questions.js').DesignAnswer>;table?:import('./study-design-questions.js').DeclaredTable;
+    /** HOW MANY TO STUDY (2026-12-15): the calculation and every input typed for it. */ sampleSize?:import('./sample-size.js').SampleSizeParams};
   case_series:{label:string;source?:'points'|'table';dateField:string;dateKind:import('./case-series.js').DateKind;period:import('./case-series.js').Period;/** With `days`: how many days each period holds. */days?:number;weightField?:string;
     /** Split by a record column (experiment 210). */ splitBy?:string;
     /** From a table, each row one case rather than as many as its value (2026-11-15). */ rowAsCase?:boolean;
