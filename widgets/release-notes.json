@@ -130,20 +130,16 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.13.0",
-   "released": "2026-12-14",
+   "version": "0.14.0",
+   "released": "2026-12-15",
    "changes": [
     {
      "kind": "added",
-     "description": "Records counted once each are counted as what one record is, where Describe columns… says it: emergency visits are counted as visits, the column named visits and the chart's axis Visits. Not said, the count is cases, as before. A weighted count keeps its unit."
-    },
-    {
-     "kind": "added",
-     "description": "Its count is marked a count, so a Map shading it on areas says so."
+     "description": "Several days: a period of a stated number of days, 3 unless another is chosen, the first beginning on the earliest dated record, for a 3-day epidemic curve (the practitioner, 2026-12-15: \"For Epi curve widget can we add a 3-day Epi curve?\"). Its dialog asks how many days. The axis, caption, method and receipt name it as \"3-day period\"; each bar reads \"3 days beginning 2026-03-04\"; empty periods are kept, as for every period."
     },
     {
      "kind": "fixed",
-     "description": "A count named for what one record is is kept clear of period and the split-by column, and is renamed in the steps after it, past Select rows and the others that pass rows on, when what a record is is said or changed."
+     "description": "A receipt by the hour, by day of the week or by month of the year did not conform to its shape: the shape listed day, week, week starting Sunday and month only, and asked a period's key to be four characters long, which Monday's \"1\" is not."
     }
    ],
    "breaking": false,

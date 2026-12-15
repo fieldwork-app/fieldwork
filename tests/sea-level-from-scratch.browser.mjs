@@ -51,7 +51,7 @@ test('sea-level rise at Manila’s health facilities, built by following the man
     console.log(`workflow ${index+1} bars:`,await bars());
   }
   // THE STORY MAP WRITTEN WHOLE (2026-12-14, the practitioner: "Not a half filled template"): a chapter for each workflow,
-  // marked in the steps' Inspectors in the order they were marked; its parts written in it; six Explore stops, each a
+  // marked in the steps' Inspectors in the order they were marked; its parts written in it; seven Explore stops, each a
   // note with its diagram.
   await page.locator('[data-view="notes"]').click();
   await page.locator('[data-publication-open="story-map"]').click();
@@ -61,14 +61,22 @@ test('sea-level rise at Manila’s health facilities, built by following the man
   const stops=page.locator('#publication-view .story-explore-stop');
   // SIX SINCE 2026-12-15: the write-up's diagram of heights, at the story's width, second (the practitioner: "We also should
   // include our diagram about tide gauges which are in the notes").
-  await expect(stops).toHaveCount(6);
-  await expect(stops.locator('figure img, figure svg')).toHaveCount(6);
+  // SEVEN SINCE 2026-12-15: a photo of a tide gauge, second (the practitioner: "Can we look for a picture or tide gauge?").
+  await expect(stops).toHaveCount(7);
+  await expect(stops.locator('figure img, figure svg')).toHaveCount(7);
   await expect(stops.first()).toContainText('One question, seven workflows');
-  await expect(stops.nth(1)).toContainText('Heights on a low coast');
+  await expect(stops.nth(1)).toContainText('What a tide gauge is');
+  await expect(stops.nth(1).locator('figure img')).toHaveAttribute('alt',/cone-shaped sensor/);
+  await expect(stops.nth(1).locator('figure')).toContainText('Kerry Raymond, CC BY 4.0');
+  await expect(stops.nth(2)).toContainText('Heights on a low coast');
   await expect(stops.last()).toContainText('What this does not say');
   for(const part of ['role:storySubtitle','role:storyIntroduction','role:conclusion','role:storyAbout','role:storyCredits'])
     await expect(page.locator(`#publication-view [data-pub-part="${part}"]:not(.story-unwritten)`),`the story map’s ${part} is written`).toBeVisible();
   await expect(page.locator('#publication-view .story-unwritten')).toHaveCount(0);
+  // ITS OWN TITLE, NOT THE PROJECT'S NAME (the practitioner, 2026-12-15: "For sea level example just add a draft title"):
+  // drawn either way, so the button says whether one was written.
+  await expect(page.locator('#publication-view [data-pub-write="role:title"]')).toHaveText('Edit title');
+  await expect(page.locator('#publication-view h1[data-pub-part="role:title"]')).toHaveText('Which of Manila’s hospitals stand below the sea projected for 2100?');
   // THE INTRODUCTION COUNTS THE CHAPTERS THERE ARE (2026-12-15): it told readers "Read through the seven chapters" of a
   // story with five, a count no check read.
   const said=(await page.locator('#publication-view [data-pub-part="role:storyIntroduction"]').innerText()).match(/(\w+) chapters/)?.[1];

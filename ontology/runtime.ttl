@@ -380,6 +380,8 @@ fw:eventDateField a owl:DatatypeProperty; rdfs:range xsd:string;
 fw:eventDateKind a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "Which date this is: onset, report, death, specimen-collection or other. Required, because series of different kinds must never be merged or compared as though they were the same quantity.".
 fw:seriesPeriod a owl:DatatypeProperty; rdfs:range xsd:string; rdfs:label "Series period".
+fw:seriesPeriodDays a owl:DatatypeProperty; rdfs:range xsd:integer; rdfs:label "Series period days";
+  rdfs:comment "With a series period of days: how many days each period holds, the first beginning on the earliest dated record.".
 fw:caseWeightField a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "The attribute holding how many cases a record stands for. Absent means one case per record, which is a claim about the data and not a default to be assumed quietly.".
 fw:seriesTotal a owl:DatatypeProperty; rdfs:range xsd:decimal.

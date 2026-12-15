@@ -108,13 +108,15 @@ fw:PointsFromTableShape a sh:NodeShape; sh:targetClass fw:PointsFromTable;
 fw:CaseSeriesShape a sh:NodeShape; sh:targetClass fw:CaseSeries;
   sh:property [ sh:path fw:eventDateKind; sh:minCount 1; sh:maxCount 1;
                 sh:in ( "onset" "report" "death" "specimen-collection" "other" ) ];
-  sh:property [ sh:path fw:seriesPeriod; sh:minCount 1; sh:maxCount 1; sh:in ( "day" "week" "week-sunday" "month" ) ];
+  sh:property [ sh:path fw:seriesPeriod; sh:minCount 1; sh:maxCount 1;
+                sh:in ( "hour" "day" "days" "week" "week-sunday" "month" "weekday" "month-of-year" ) ];
+  sh:property [ sh:path fw:seriesPeriodDays; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 1 ];
   sh:property [ sh:path fw:seriesTotal; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:decimal; sh:minInclusive 0 ];
   sh:property [ sh:path fw:datedRecordCount; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:integer ];
   sh:property [ sh:path fw:undatedRecordCount; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:integer ];
   sh:property [ sh:path fw:seriesBin; sh:minCount 1; sh:class fw:SeriesBin ].
 fw:SeriesBinShape a sh:NodeShape; sh:targetClass fw:SeriesBin;
-  sh:property [ sh:path fw:periodKey; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:minLength 4 ];
+  sh:property [ sh:path fw:periodKey; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:minLength 1 ];
   sh:property [ sh:path fw:caseCount; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:decimal; sh:minInclusive 0 ].
 fw:PackCatalogShape a sh:NodeShape; sh:targetClass fw:PackCatalog;
   sh:property [ sh:path fw:packCatalogVersion; sh:minCount 1; sh:maxCount 1; sh:pattern "^[0-9]+[.][0-9]+[.][0-9]+$" ];

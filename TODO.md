@@ -1333,6 +1333,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          table*, the default; for the practitioner whether to name them.
     7. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.
+    8. **Asked 2026-12-15, in this batch** (the practitioner: *"Do everything we planned for 0.232 plus those few above in
+       this batch"*), as proposed the same day:
+       - **A 3-day epidemic curve:** Cases by period gains *Several days*, how many days a number (3 to begin), the
+         first period starting on the earliest dated record.
+       - **Sensitivity, specificity, PPV and NPV in the two-by-two:** Study design gains a sixth design, *diagnostic
+         accuracy* (a test read against a reference standard), with how people were enrolled: consecutively, so the
+         table's prevalence stands and PPV and NPV are reported; or chosen by disease status, so only sensitivity and
+         specificity are. Each with an interval; checked against R in the lab, through a PR.
+       - **A sample-size calculator in Study design:** a survey's proportion (design effect, clusters), cohort or
+         cross-sectional and unmatched case-control (Kelsey; Fleiss, with and without continuity correction), the one
+         offered following the design declared; every assumption carried into the receipt and the write-up. Checked
+         against R in the lab, through a PR, before anything is said to agree.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

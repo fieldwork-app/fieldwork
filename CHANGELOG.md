@@ -20,6 +20,9 @@ shown in a local build is not a claim that it has been published.
 - **How to make a story map.** A page of steps, from the parts to sharing, opened from the **Story map** tab in Notes.
 - **A middle line and its range.** Chart draws a column of three values, such as a projection's 17th, 50th and 83rd
   percentiles, as a line through the middle shaded from the low to the high, one for each scenario (Chart 0.34.0).
+- **A 3-day epidemic curve.** Cases by period counts in periods of several days, how many you choose, the first
+  beginning on the earliest date (Cases by period 0.14.0).
+- **Sea level's story has its own title and a photo of a tide gauge**, both drafts for review, in the worked example.
 
 ## 0.231.0
 
