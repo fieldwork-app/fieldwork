@@ -123,6 +123,23 @@ percent of a group and of a value. A browser test through Configure… on the ma
 - That it composes with a real workflow: no worked example uses it.
 - WebKit: its browser tests were run on Chromium only.
 
+## A worked example, 2026-12-15
+
+D10 said a worked example describing a line list was owed. Hagelloch's built-in *Who fell ill?* now has two steps:
+age and complications, by gender and by school class, over the 188 children.
+
+| What | Result |
+| --- | --- |
+| The numbers, against numpy, in Fieldwork's own tests | `tests/hagelloch-described.test.mjs`: 2 tests pass, on n, mean, standard deviation, median, quartiles, minimum and maximum per group |
+| The rows, against numpy and R 4.4.1, in the Validation Lab | check 72, [pull request 8](https://github.com/fieldwork-app/validation-lab/pull/8), open: agrees, 44 rows a step; an upper quartile 10⁻⁶ high and a dropped row both diverge |
+| The Results tabs, in Chromium | `tests/hagelloch-people-example.browser.mjs` passes, six tabs |
+
+**Found:** gender is blank for 11 children, so the step's *not recorded* group is exercised on real data for the first
+time. Complications is "yes" for all 188, as the source holds it, so the column shows as one category at 100%.
+
+**Not established:** a described column with values not recorded, which Hagelloch's age and complications do not
+have; Snow's line list, which comes next.
+
 ## For the practitioner to review
 
 - The name, **Descriptive statistics**, through the name review.

@@ -31,6 +31,8 @@ shown in a local build is not a claim that it has been published.
   convenience samples, asks whenever the data came from a survey, and sets a survey's design effect and clusters in
   How many to study from the answer (Study design 0.9.0).
 - **Sea level's story has its own title and a photo of a tide gauge**, both drafts for review, in the worked example.
+- **Hagelloch's children, described.** *Who fell ill?* describes age and complications by gender and by school
+  class with Descriptive statistics, the 11 children with no gender recorded a group of their own.
 - **Sea level's rise every decade to 2150.** An eighth workflow in the worked example draws Manila's projected rise
   under each of AR6's five scenarios as Chart's middle line and its range, from the lab's extract by decade.
 

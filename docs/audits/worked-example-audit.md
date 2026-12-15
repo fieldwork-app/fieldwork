@@ -151,7 +151,7 @@ that does not can be rebuilt only by copying this file.
 | `hagelloch-chains` | 15 | 2 | 1 | — | 1 | — |
 | `hagelloch-cluster` | 10 | 3 | 2 | — | 1 | — |
 | `hagelloch-sheet` | 4 | 3 | 2 | — | 1 | — |
-| `hagelloch-people` | 8 | 1 | 1 | — | — | — |
+| `hagelloch-people` | 12 | 1 | 1 | — | — | — |
 
 Across the shipped examples, **0 nodes carry data and declare no source**. That is the list a from-scratch rebuild would have to copy rather than fetch. A further 8 study areas carry a drawn geometry with no declared source; those are redrawn rather than fetched, which the sized-box control makes an entry rather than a tracing.
 
@@ -183,10 +183,10 @@ different things: an example can be four nodes and complete, or eighteen and not
 | `snow-geoprivacy` | 19 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-chains` | 15 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-isochrone` | 12 | 2 / 4 | published files, rebuilt from scratch |
+| `hagelloch-people` | 12 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-cluster` | 10 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-voronoi` | 9 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch` | 8 | 2 / 4 | published files, rebuilt from scratch |
-| `hagelloch-people` | 8 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-deaths` | 5 | 2 / 4 | published files, rebuilt from scratch |
 | `snow-extent` | 4 | 2 / 4 | published files, rebuilt from scratch |
 | `hagelloch-sheet` | 4 | 2 / 4 | published files, rebuilt from scratch |

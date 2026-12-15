@@ -17,7 +17,7 @@
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
-//                   | diagnostic-accuracy-001 | sample-size-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -51,6 +51,7 @@ import {rateTwoByTwoSentence,computeTwoByTwo} from '../build/two-by-two.js';
 import {DESIGN_LICENCES,includedMeasures,boxedMeasures,readUnderDesign} from '../build/study-design.js';
 import {surveySampleSize,twoGroupSampleSize} from '../build/sample-size.js';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
+import {hagellochPeopleExample} from '../build/hagelloch-example.js';
 import {inspectRaster,readRasterWindow,rasterWindow} from '../build/raster.js';
 import {sampleRaster} from '../build/sample-raster.js';
 import {nearestPlaces,distancesAsTable,pointsAsTable} from '../build/core.js';
@@ -1909,6 +1910,25 @@ const builders={
       source:'Tables written here, chosen for their edges.',
       input:{tables:cases.map(([name,a,b,c,d])=>({name,a,b,c,d}))},
       output:{tables}},files:{}};
+  },
+  async 'descriptive-hagelloch-001'(){
+    // WHO FELL ILL, DESCRIBED (Descriptive statistics 0.1.0 in Hagelloch's "Who fell ill?", 2026-12-15): age, a column of
+    // numbers, and complications, of categories, by gender (11 children blank) and by school class, as the workflow's two
+    // steps compute them over the 188 children.
+    const workflow=hagellochPeopleExample();
+    const run=await executeWorkflow(validateWorkflow(structuredClone(workflow)),async()=>[]);
+    const cases=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8'));
+    const steps=['describe-gender','describe-class'].map(id=>{const node=workflow.nodes.find(n=>n.id===id);
+      const table=run.outputs.find(o=>o.nodeId===`${id}-table`);
+      return {id,settings:{columns:node.params.columns,by:node.params.by},
+        table:{keys:table.keys,rows:table.rows.map(r=>({key:r.key,value:r.value}))}};});
+    return {fixture:{
+      ...base('descriptive-hagelloch-001','descriptive_statistics','Descriptive statistics: who fell ill, Hagelloch 1861','src/descriptive-statistics.ts#describeTable'),
+      declaredParameters:{semantics:'For a column of numbers, in each group and in All: n, not recorded, mean, the sample standard deviation (n - 1), median, lower and upper quartiles by Hyndman and Fan type 7 (R quantile type 7, numpy linear), minimum and maximum. For a column of categories: n and percent of the group for each value. A blank by value is its own group, not recorded; All is every record.'},
+      source:'examples/hagelloch-1861/cases.json, outbreaks 1.9.0 measles_hagelloch_1861, as Fieldwork bundles it.',
+      input:{records:cases.features.map(f=>({age:f.properties.age,gender:f.properties.gender,class:f.properties.class,complications:f.properties.complications})),
+        steps:steps.map(s=>({id:s.id,settings:s.settings}))},
+      output:{steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
   },
   'sample-size-001'(){
     // HOW MANY TO STUDY (Study design 0.9.0; 2026-12-15). The worked cases of the program the formulas were taken from,
