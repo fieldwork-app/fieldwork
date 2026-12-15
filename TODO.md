@@ -1330,8 +1330,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        - **A step-by-step manual for making a story map**: done, docs/surfaces/story-map.md, the general order. A worked
          example teaches its own (the practitioner: "worked examples have to teach users how a particular example's
          story map workflow [was] assembled"): the sea-level manual now says which chapter each marked step is, and its
-         README tables what is marked where. **Finding:** chapters 2 and 5 sit on Table steps still named *Point
-         table*, the default; for the practitioner whether to name them.
+         README tables what is marked where. **Finding:** chapters 2 and 5 sat on Table steps still named *Point
+         table*, the default; named for what they show 2026-12-15 (example 2081164a), as examples teach widget features.
     7. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.
     8. **Asked 2026-12-15, in this batch** (the practitioner: *"Do everything we planned for 0.232 plus those few above in
