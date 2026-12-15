@@ -236,6 +236,11 @@ brings the ground reading, the second table's value, across.
 
 ## History
 
+### 2026-12-15 · The preview counts records (0.20.3)
+
+**Fixed:** the preview counts the records of the table the next step reads. A table read wide said its rows as
+stored, 6 for two counties with three columns each; it now says 2 records.
+
 ### 2026-12-14 · A count brought stays a count (0.20.2)
 
 **Changed:** a count brought from the second table stays a count, so a Map shading it on areas says so.

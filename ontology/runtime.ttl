@@ -253,6 +253,8 @@ fw:artifactKind a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "table, chart or map. A CLOSED set, unlike fw:noteFunction: these three are the output widgets this application has, and a fourth would be a new widget rather than a new word for an existing one.".
 fw:artifactRowCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
   rdfs:comment "Rows in a published table, as the table reports them rather than as a figure drew them -- a figure may draw fewer and says so.".
+fw:artifactRecordCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:comment "Records in a published table held melted, one row per record per column: the file's records, where fw:artifactRowCount counts the melted rows. Absent on a long table, whose rows are its records (the audit of audits, 2026-12-11, table-5).".
 fw:artifactBarCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
   rdfs:comment "Bars in a published chart. A bar at zero is counted: a withheld value and a measured zero are drawn the same way, and the count is what lets a reader find the difference in the table.".
 fw:artifactLayerCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;

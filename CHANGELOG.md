@@ -12,6 +12,9 @@ shown in a local build is not a claim that it has been published.
   (Apply ruleset 0.25.0).
 - **A figure with no source says so.** A chart's or map's source line is the source note where one is written, and
   otherwise *No source*. It named the step before it, such as *Source: Tabular data.* (Chart 0.33.0, Map 0.64.0).
+- **Relate's preview counts records.** A table read wide was previewed by its rows as stored, *6 rows* for two
+  counties; it now says *2 records*. A published table held melted states its records in the evidence too (Relate a
+  column 0.20.3).
 - **Descriptive statistics.** A new step describes each column of a table: numbers by n, not recorded, mean, standard
   deviation, median, quartiles and range; categories by each value's n and percent. Choose **By** to compare groups,
   and **Within** to repeat that for each stratum of a third column. A column's scale, given in Describe columns…,

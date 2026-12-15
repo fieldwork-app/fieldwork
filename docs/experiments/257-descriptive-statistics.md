@@ -1,6 +1,6 @@
 # 257 · Descriptive statistics of a table's columns
 
-_Created 2026-12-15 · Updated 2026-12-15_
+_Created 2026-12-14 · Updated 2026-12-14_
 
 **Status:** tried 2026-12-14: admitted (the review below) and built the same day on the 0.231 branch. The tests between groups
 are not built: each waits for its kernel function and a Validation Lab check.

@@ -53,6 +53,9 @@ fw:PublishedArtifactShape a sh:NodeShape; sh:targetClass fw:PublishedArtifact;
       # This application refuses to compute a two-by-two over a missing value for that reason;
       # a published table whose gaps are unstated hands a reader measured absence.
       sh:property [ sh:path fw:missingValueCount; sh:minCount 1; sh:maxCount 1;
+                    sh:datatype xsd:integer; sh:minInclusive 0 ];
+      # A TABLE HELD MELTED counts its records beside its rows; a long table's rows are its records.
+      sh:property [ sh:path fw:artifactRecordCount; sh:maxCount 1;
                     sh:datatype xsd:integer; sh:minInclusive 0 ] ]
     [ sh:property [ sh:path fw:artifactKind; sh:hasValue "chart" ];
       sh:property [ sh:path fw:artifactBarCount; sh:minCount 1; sh:maxCount 1;

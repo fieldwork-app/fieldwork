@@ -735,12 +735,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.20.2",
-   "released": "2026-12-14",
+   "version": "0.20.3",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A count brought from the second table stays a count, so a Map shading it on areas says so (Salmonella's cases by Land)."
+     "kind": "fixed",
+     "description": "The preview's count of the table the next step reads is its records: a table read wide, held melted, said 6 rows for two counties with three columns each, and now says 2 records (the table widgets audit, table-5)."
     }
    ],
    "breaking": false,

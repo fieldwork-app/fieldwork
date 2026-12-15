@@ -1276,7 +1276,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        release note and the examples re-pinned (*"agree with repin"*).
        Decided 2026-12-14: **wide, named by method**: one row per period, the input's time column, observed, expected,
        threshold, the method's statistic and limit by name, and whether it signals; no measure or value column.
-    9. **Cleanup from the audit of audits and the TODO sweep**: to be named.
+    9. **Done 2026-12-15: cleanup from the audit of audits and the TODO sweep**, chosen for right results (the
+       practitioner's rule of 2026-12-13, foundations first): **table-5**, the last of the melted-count leaks. Relate's
+       preview said a wide table's melted rows (*6 rows* for two counties) and now its records (Relate a column 0.20.3);
+       a published table held melted states its records beside its rows in the evidence (`fw:artifactRecordCount`). The
+       other two sites the audit named were found right already. Both audits given dated notes.
 
     Then, asked for during the batch:
     10. **Done 2026-12-14 (Map 0.64.0).** **The story map's map shows its focus inset** (the practitioner, 2026-12-14:

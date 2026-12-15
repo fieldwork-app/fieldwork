@@ -79,7 +79,7 @@ import {machinedNoteFacts}
 // WHAT AN ARTIFACT DECLARES ABOUT ITSELF. A table, a map and a chart are what a Results
 // section is mostly made of, and until now not one of them put a word into the write-up. NOT a
 // caption: that is the author's, and 141 records why.
-import {tableDescriptionNote,mapDescriptionNote,chartDescriptionNote,publishedArtifactFacts,
+import {tableDescriptionNote,mapDescriptionNote,chartDescriptionNote,publishedArtifactFacts,tableArtifactCounts,
   type PublishedArtifact} from './artifact-notes.js';
 import {derivedNotes,keptPassageNotes} from './notes-derived.js';
 import type {MachinedNote} from './notes.js';
@@ -1716,11 +1716,9 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       // FILED WHERE THE PRACTITIONER PUT IT, Results unless they chose otherwise.
       const note=described&&{...described,section:figureSection(node.params,node.type)};
       const table=value as unknown as import('./data-table.js').DataTable;
-      if(!inWriteUp(node.params))withArtifact(receipts,runId,node.id,{kind:'table',rowCount:table.rowCount,
-        missingValueCount:table.missingValueCount,leftOut:true});
+      if(!inWriteUp(node.params))withArtifact(receipts,runId,node.id,{kind:'table',...tableArtifactCounts(table),leftOut:true});
       else if(note){machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);
-        withArtifact(receipts,runId,node.id,{kind:'table',rowCount:table.rowCount,
-          missingValueCount:table.missingValueCount,section:figureSection(node.params,node.type),
+        withArtifact(receipts,runId,node.id,{kind:'table',...tableArtifactCounts(table),section:figureSection(node.params,node.type),
           sectionDeclared:figureSectionDeclared(node.params)});}
     }
     if(node.type==='chart_output'&&isRecord(value)&&(value as {chart?:ChartSummary}).chart){

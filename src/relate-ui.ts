@@ -10,6 +10,7 @@ import {normaliseName} from './deduplicate-points.js';
 import type {ParamsByType} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
 import {dataTableMarkup,wideFrame,wireTablePages,type ColumnRoles} from './data-table-ui.js';
+import {recordsSaid} from './data-table.js';
 import {openWalkthrough} from './table-walkthrough.js';
 import {relateWalkthrough} from './relate-walkthrough.js';
 import type {Escape} from './types.js';
@@ -394,7 +395,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
             ...(draft.reason.trim()?{reason:draft.reason.trim()}:{})}}:{})},
           {left:view.leftLabel,right:view.rightLabel}).map(note=>`<p>${esc(note.text)}</p>`).join('')+'</div>'
         +`<h4>${keeping?'The table \u00b7 every row kept':'The table \u00b7 matched rows only'}</h4>`
-        +`<p class="muted">${count(table.rowCount)} row${table.rowCount===1?'':'s'}. This is the table the next step reads.</p>`
+        // THE RECORDS THE NEXT STEP READS (table-5): a table held melted is counted by its records, not its rows.
+        +`<p class="muted">${esc(recordsSaid(table))}. This is the table the next step reads.</p>`
         +(wideFrame(table)?'':`<p class="muted">This table has ${table.keys.length} key columns, so it is shown as stored, one value per row.</p>`)
         +`<div class="relate-preview">${(()=>{shown={table,options:{pageSize:PREVIEW_ROWS,
           roles:{...Object.fromEntries(keysOn.filter(Boolean).map(k=>[k,'key'])),[draft.bringAs.trim()||draft.bring]:'brought',...Object.fromEntries(draft.alsoBring.map(c=>[c,'brought']))} as ColumnRoles}};return dataTableMarkup(table,esc,shown.options);})()}</div>`;
