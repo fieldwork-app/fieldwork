@@ -156,7 +156,9 @@ Once one is named, each target's tab shows its **outline**: every part that targ
 
 - **how much fills it**: the notes that fill it, or that it is written in the draft, or **empty**;
 - **the heading and length it takes** in this target: a background of 150 to 300 words in the publication is one or
-  two sentences in the situation report, each in its own tab.
+  two sentences in the situation report, each in its own tab;
+- once written, **how long it is against that length**: *shorter than asked*, *within the length* or *longer than
+  asked*, where the length is given in words or sentences.
 
 Above the parts, the target's **coverage**: how many of its parts are filled.
 
@@ -207,10 +209,11 @@ The plan is never part of any product: not the draft, the publication, a report 
 ## The notes audit
 
 **The notes audit**, under each target's outline in its tab and as **Notes audit** in the draft's own bar, shows where a target's write-up has gaps. It
-opens on request and never stops a draft. One target at a time, as tabs:
+never stops a draft. In a target's tab it leaves out the list of parts, since the outline above it already gives
+each part and its length. In the draft's bar it opens on request, one target at a time, as tabs:
 
 - How many of the target's parts are written, as a number and a bar.
-- Each part marked *written* (●), *planned, not written* (◐) or *empty* (○), with the length it asks for. Where the
+- Each part (in the draft's bar only) marked *written* (●), *planned, not written* (◐) or *empty* (○), with the length it asks for. Where the
   length is given in words or sentences, the written part is counted against it: *shorter than asked*, *within the
   length* or *longer than asked*.
 - Parts planned and not written; parts written and not planned; notes this target does not use.

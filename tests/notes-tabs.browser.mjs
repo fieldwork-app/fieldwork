@@ -36,6 +36,12 @@ test('Notes opens on the notes, with the plan and a tab for each target, each ho
   await tabs.nth(2).click();
   await expect(shown.locator('.notes-outline .outline-coverage li')).toHaveText([/^Publication:/]);
   await expect(shown.locator('.notes-audit')).toHaveAttribute('data-audit-target','publication');
+  // NOT THE PARTS TWICE (the practitioner, 2026-12-15, of the outline and the audit: "it may look like repetition
+  // indeed"): the outline lists the parts, and the audit's one fact more, a written part's length against what is
+  // asked, is on the outline's row.
+  await expect(shown.locator('.notes-audit .audit-slots')).toHaveCount(0);
+  await expect(shown.locator('.notes-audit .audit-summary')).toHaveCount(1);
+  await expect(shown.locator('.notes-outline .outline-fit').first()).toHaveText(/\d+ (words|sentences?), (shorter than asked|within the length|longer than asked)/);
   await expect(shown.getByRole('button',{name:'How to make a story map'})).toHaveCount(0);
   await tabs.nth(3).click();
   await expect(shown.locator('.notes-outline .outline-coverage li')).toHaveText([/^Story map:/]);

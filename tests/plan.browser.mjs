@@ -55,8 +55,8 @@ test('a plan is written part by part, marked complete and undone, and never rend
   await page.locator('#notes-tab-publication').click();
   const audit=page.locator('#notes-panel-publication .notes-audit');
   await expect(audit).toContainText(/\d+ of \d+ parts written/);
-  await expect(audit.locator('[data-audit-role="background"]')).toContainText('written');
-  await expect(audit.locator('[data-audit-role="background"]')).toContainText('shorter than asked');
+  // The background's length against what is asked, on the outline's row beside the audit (experiment 258).
+  await expect(page.locator('#notes-panel-publication .notes-outline [data-outline-role="background"]')).toContainText('shorter than asked');
   // Never rendered: the publication carries none of it.
   await page.locator('#notes-view [data-publication]').first().click();
   await expect(page.locator('#publication-view')).toBeVisible();

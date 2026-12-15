@@ -15,7 +15,8 @@ shown in a local build is not a claim that it has been published.
 - **ColorBrewer's colours for the number of classes.** A map shaded in three to nine classes takes Brewer's colours
   for that many; five, the default, is unchanged (Map 0.65.0).
 - **Notes in tabs.** **Notes**, **Plan**, then a tab for each target the project writes towards, holding that target's
-  outline and its notes audit. Notes opens on the notes; the drafts open from any tab.
+  outline and its notes audit. Each written part's length against what is asked is on its outline row, so the audit
+  below no longer repeats the parts. Notes opens on the notes; the drafts open from any tab.
 - **How to make a story map.** A page of steps, from the parts to sharing, opened from the **Story map** tab in Notes.
 - **A middle line and its range.** Chart draws a column of three values, such as a projection's 17th, 50th and 83rd
   percentiles, as a line through the middle shaded from the low to the high, one for each scenario (Chart 0.34.0).

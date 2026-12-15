@@ -6153,9 +6153,9 @@ function renderNotesView(){
   {const stored=project&&readProjects().find(p=>p.id===project.id);
    const targets=stored?.targets??project?.targets??[];
    // EACH TARGET'S OWN OUTLINE (experiment 258): its parts in its order, and its coverage alone.
-   const outlineOf=(target:string)=>outlineMarkup(projectOutline([target],
+   const outlineOf=(target:string,fits:Parameters<typeof outlineMarkup>[3]={})=>outlineMarkup(projectOutline([target],
      [...(project?.notes||[]),...derived,...machined],stored?.publication??project?.publication??{},
-     references.filter(r=>!r.uncited).length,{isComponent,workflowName:nameOfKey}),esc,!keptHere(project));
+     references.filter(r=>!r.uncited).length,{isComponent,workflowName:nameOfKey}),esc,!keptHere(project),fits);
    // THE NOTES AUDIT, ON REQUEST AND PER TARGET (the practitioner, 2026-11-18).
    const auditOf=(target:string)=>auditTarget(target,[...(project?.notes||[]),...derived,...machined],
      stored?.publication??project?.publication??{},stored?.plan??project?.plan,
@@ -6174,8 +6174,11 @@ function renderNotesView(){
      // the targets share, then a tab for each target with its own outline and its notes audit.
      const panels=[{id:'plan',label:'Plan',html:planMarkup(view,esc,!keptHere(project),label)},
        ...targets.map(t=>{
-         const audit=auditTargets.some(a=>a.id===t)?auditMarkup(auditOf(t),esc):'';
-         const outline=outlineOf(t);
+         // THE PARTS ONCE (the practitioner, 2026-12-15: "it may look like repetition indeed"): the outline lists them,
+         // with the audit's length against what is asked on each row; the audit keeps its summary and its lists.
+         const audited=auditTargets.some(a=>a.id===t)?auditOf(t):undefined;
+         const audit=audited?auditMarkup(audited,esc,{slots:false}):'';
+         const outline=outlineOf(t,Object.fromEntries((audited?.slots??[]).flatMap(s=>s.measure?[[s.role,s.measure]]:[])));
          const own=t==='story-map'&&hasManual('surface:story-map')
            ?`<p><button class="button small" data-story-howto>How to make a story map</button></p>`:'';
          const none=outline||audit?'':`<p class="muted">${t==='gallery'

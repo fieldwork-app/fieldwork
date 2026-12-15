@@ -106,7 +106,11 @@ export function objectiveStates(notes:readonly Note[],record:OutlineRecord):Obje
 
 /** THE OUTLINE ON THE NOTES BOARD: coverage per target, then each slot with its state, the targets that use it and
  *  what it wants in each. An empty slot filled by notes offers a note of its section and function, ready to write. */
-export function outlineMarkup(outline:Outline,esc:(v:unknown)=>string,canWrite:boolean):string{
+/** `fits`: a written part's length against what is asked, by role, as the notes audit counts it (experiment 258), so a
+ *  target's tab says it once, on the part's row. */
+export function outlineMarkup(outline:Outline,esc:(v:unknown)=>string,canWrite:boolean,
+  fits:Readonly<Record<string,{count:number;unit:string;fits:'short'|'within'|'long'}>>={}):string{
+  const FIT={short:'shorter than asked',within:'within the length',long:'longer than asked'} as const;
   if(!outline.coverage.length)return '';
   const cover=outline.coverage.map(c=>`<li><strong>${esc(c.label)}</strong>: ${c.filled} of ${c.of} filled</li>`).join('');
   const rows=outline.slots.map(slot=>{
@@ -124,7 +128,9 @@ export function outlineMarkup(outline:Outline,esc:(v:unknown)=>string,canWrite:b
     const fills=!slot.filled&&slot.source==='references'
       ?'<p class="muted">Filled from the works the notes cite, and the sources and methods the workflows declare.</p>':'';
     return `<li class="outline-slot is-${slot.filled?'filled':'empty'}" data-outline-role="${esc(slot.role)}">`
-      +`<p><strong>${esc(label)}</strong> <span class="outline-state">${esc(state)}</span> ${add}</p>${fills}<ul>${wants}</ul>`
+      +`<p><strong>${esc(label)}</strong> <span class="outline-state">${esc(state)}</span>`
+      +(fits[slot.role]?` <span class="outline-fit is-${fits[slot.role]!.fits}">${fits[slot.role]!.count} ${esc(fits[slot.role]!.unit)}, ${FIT[fits[slot.role]!.fits]}</span>`:'')
+      +` ${add}</p>${fills}<ul>${wants}</ul>`
       +(slot.objectives?.length?`<ol class="outline-objectives">${slot.objectives.map(o=>`<li data-objective="${esc(o.id)}">`
         +`${esc(o.text)}: <span class="outline-state">${o.answered?'answered':'no answer yet'}</span>, `
         +`${o.components} ${o.components===1?'table, chart or map':'tables, charts or maps'}, `

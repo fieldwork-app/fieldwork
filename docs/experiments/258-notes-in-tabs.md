@@ -59,6 +59,10 @@ between formats". Split by target, a note would be copied into each tab or missi
   pointed at the tabs: identity, outline (two), plan and the story-map how-to. They pass now. Chromium.
 - Found while building it: a note saved from a target's tab returns to that tab, so its card is in **Notes**, not in
   view. That is the design (the tab is kept), and it is what a practitioner may find surprising.
+- The practitioner, on seeing it: "For audit it may look like repetition indeed." In a target's tab the audit listed
+  the same parts as the outline above it. The tab's audit now leaves its parts list out, and each written part's length
+  against what is asked moved onto its outline row. tests/notes-tabs.browser.mjs and tests/plan.browser.mjs were changed
+  first and failed (the parts list was still there, no length on the outline); both pass after. Chromium.
 
 ## For the practitioner to observe, written before the result
 
