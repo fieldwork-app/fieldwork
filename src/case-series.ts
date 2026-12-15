@@ -1,4 +1,5 @@
 import type {DataTable} from './data-table.js';
+import {clearOf} from './downstream-names.js';
 import type {PointCollection,WorkflowNode} from './types.js';
 import type {ChartSummary,Receipt} from './results.js';
 
@@ -243,7 +244,8 @@ function splitBins(bins:SeriesBin[],splitBy:string|null,byGroup:Map<string,Map<s
 export const SERIES_TABLE_KEYS=['period'] as const;
 
 export function seriesTable(series:CaseSeries):SeriesTable{
-  const counted=series.record?.many??'cases';
+  // KEPT CLEAR OF THE KEYS (PR #59's review, 2026-12-15): records said to be "periods" are not counted under the period's own name.
+  const counted=clearOf(series.record?.many??'cases',[...SERIES_TABLE_KEYS,series.splitBy]);
   return {kind:'data-table',keys:[...SERIES_TABLE_KEYS,...(series.splitBy?[series.splitBy]:[])],valueField:counted,
     rows:series.bins.map(bin=>({key:{period:bin.key,...(series.splitBy?{[series.splitBy]:bin.group??''}:{})},value:bin.count})),
     rowCount:series.bins.length,missingValueCount:0,...(series.unit?{unit:series.unit}:{}),counts:[counted],series};

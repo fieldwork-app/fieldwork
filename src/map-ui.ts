@@ -1,4 +1,5 @@
 import {isLinesPort} from './map-lines.js';
+import {readClassValues} from './class-values.js';
 import {wordsHint} from './figure-words.js';
 /** MAP: ITS INSPECTOR AND ITS CONFIGURE DIALOG, out of app.ts (2026-11-19; the practitioner: "We can be opportunistic
  *  again with app.ts like we did with widgets"). The standard sections (experiment 186) are drawn here from the kit;
@@ -262,7 +263,7 @@ export function openMapConfig(nodeId:string){
         else if(v==='at')draft.polygonClasses={by:'at',at:held?.by==='at'?held.at:[]};
         else if(v==='diverging')draft.polygonClasses={by:'diverging',centre:held?.by==='diverging'?held.centre:0};
         else delete draft.polygonClasses;});
-      on('#polygon-classes-at',el=>{draft.polygonClasses={by:'at',at:[...new Set(el.value.split(/[,;\s]+/).filter(Boolean).map(Number).filter(Number.isFinite))].sort((a,b)=>a-b)};});
+      on('#polygon-classes-at',el=>{draft.polygonClasses={by:'at',at:readClassValues(el.value)};});
       on('#polygon-centre',el=>{const v=Number(el.value);draft.polygonClasses={by:'diverging',centre:el.value.trim()&&Number.isFinite(v)?v:0};});
       on('#polygon-shading',el=>{const v=el.value;if(v==='each'||v==='plain')draft.shadeFeatures=v;else delete draft.shadeFeatures;});
       on('#line-arrows',el=>{const v=el.value;if(v==='all'||v==='none')draft.lineArrows=v;else delete draft.lineArrows;});
@@ -455,7 +456,7 @@ function polygonClassesField(n:WorkflowNode<'map_output'>):string{
       .map(([v,t])=>`<option value="${v}" ${by===v?'selected':''}>${t}</option>`).join('')+'</select>'
     +(c?.by==='at'?'<label class="field-label" for="polygon-classes-at">At</label>'
       +`<input id="polygon-classes-at" type="text" inputmode="decimal" value="${c.at.map(say).join(', ')}" placeholder="10, or 5, 10">`
-      +`<small>${c.at.length?'A value at one is in the class above it.':'Give one value or more, separated by commas. Until then the classes are quantiles.'}</small>`:'')
+      +`<small>${c.at.length?'A value at one is in the class above it.':'Give one value or more, separated by commas: 1,000 is one value. Until then the classes are quantiles.'}</small>`:'')
     +(c?.by==='diverging'?'<label class="field-label" for="polygon-centre">Centre</label>'
       +`<input id="polygon-centre" type="number" step="any" value="${say(c.centre)}">`
       +'<small>The neutral class holds it. The colours replace those chosen above.</small>':'')

@@ -39,6 +39,12 @@ shown in a local build is not a claim that it has been published.
   South London's draft was drawn 7 times on opening, holding the page 7.2 s on Chromium.
 - **A message waiting on you stays.** "Fetch the table" and its Fetch and run are not replaced by the notice that an
   example was updated, and moving a step no longer says "Ready to run" while a table is still to be fetched.
+- **Repairs from the review of this release.** Descriptive statistics names its number column **number**, keeps a real
+  *All* or *not recorded* apart from its own, and blocks Apply with no column ticked. A count named for what a row is
+  never takes a key column's name, and saving what a row is renames it in the steps after it, such as a Rate after
+  Select rows. Detection's renamed measures reach a chart after Select rows. **At values I give** reads *1,000* as one
+  value, and a story map's inset removed as it opens raises no error (Descriptive statistics 0.1.0, Cases by period
+  0.13.0, Group table 0.13.0, Tabular data 0.31.0, Point data 0.23.0, Detect unusual counts 0.5.0, Map 0.64.0).
 
 ## 0.230.0
 

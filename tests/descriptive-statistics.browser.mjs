@@ -59,4 +59,11 @@ test('Configure… previews the description beside its settings, and the run des
   await expect(page.locator('#describe-by')).toHaveValue('sex');
   await expect(page.locator('#describe-within')).toHaveValue('district');
   await expect(dialog.locator('[data-describe-column="id"]')).not.toBeChecked();
+
+  // PR #59 REVIEW (2026-12-15): unticking every column leaves none ticked and blocks Apply, not every column ticked again.
+  await dialog.locator('[data-describe-column="outcome"]').uncheck();
+  await dialog.locator('[data-describe-column="age"]').uncheck();
+  await expect(dialog.locator('[data-describe-column]:checked')).toHaveCount(0);
+  await expect(dialog).toContainText('Choose at least one column');
+  await expect(page.locator('#config-apply')).toBeDisabled();
 });

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../src/class-values.ts"],
+  "sourcesContent": ["/** THE VALUES TYPED FOR A MAP'S CLASSES, \"At values I give\" (PR #59's review, 2026-12-15): split on every comma, 1,000\n *  was read as 0 and 1. A comma between a digit and exactly three digits is a thousands separator, as a population is\n *  written; any other comma, a semicolon or a space separates two values. The box shows back what was read. */\nexport function readClassValues(typed:string):number[]{\n  const joined=typed.replace(/(\\d),(?=\\d{3}(?!\\d))/g,'$1');\n  return [...new Set(joined.split(/[,;\\s]+/).filter(Boolean).map(Number).filter(Number.isFinite))].sort((a,b)=>a-b);\n}\n"],
+  "mappings": "AAGO,SAASA,EAAgBC,EAAsB,CACpD,IAAMC,EAAOD,EAAM,QAAQ,wBAAwB,IAAI,EACvD,MAAO,CAAC,GAAG,IAAI,IAAIC,EAAO,MAAM,SAAS,EAAE,OAAO,OAAO,EAAE,IAAI,MAAM,EAAE,OAAO,OAAO,QAAQ,CAAC,CAAC,EAAE,KAAK,CAACC,EAAEC,IAAID,EAAEC,CAAC,CAClH",
+  "names": ["readClassValues", "typed", "joined", "a", "b"]
+}

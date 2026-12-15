@@ -99,6 +99,11 @@ the date and time put together from the line list's two columns by Apply ruleset
 
 ## History
 
+### 2026-12-15 · The count's name kept and carried (0.13.0)
+
+**Fixed:** a count named for what one record is never takes the name of **period** or the split-by column. When what a
+record is is said or changed, the steps after it that read the count, such as a Rate after Select rows, read the new name.
+
 ### 2026-12-14 · Counted as what the records are (0.13.0)
 
 **Added:** records counted once each are counted as what one record is, where Describe columns… says it: emergency

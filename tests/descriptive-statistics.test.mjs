@@ -100,3 +100,32 @@ test('every column by default, the by and within columns left out of what is des
   const {described}=describeTable(lineList,{by:'sex'},nominal);
   assert.deepEqual(described.map(d=>[d.column,d.kind]),[['id','numbers'],['district','categories'],['outcome','categories'],['age','numbers']]);
 });
+
+// PR #59 REVIEW (2026-12-15): three defects, each failing here before its repair.
+test('the value column is not also a key column: the table this makes can be described again',()=>{
+  const {table}=describeTable(lineList,{columns:['outcome']});
+  assert.ok(!table.keys.includes(table.valueField),`${table.valueField} is both a key and the value column`);
+  const again=describeTable(table,{columns:['value']}).table;
+  const levels=new Set(again.rows.map(r=>r.key.value).filter(v=>v!==NOT_RECORDED));
+  assert.ok(levels.has('recovered')&&levels.has('died'),'the levels were overwritten by their numbers');
+});
+
+test('a real value All or not recorded is not taken for the step’s own groups',()=>{
+  const t={kind:'data-table',keys:['id','arm'],valueField:'age',rowCount:5,missingValueCount:0,rows:[
+    {key:{id:'1',arm:'All'},value:10},{key:{id:'2',arm:'All'},value:20},{key:{id:'3',arm:'Partial'},value:30},
+    {key:{id:'4',arm:'not recorded'},value:40},{key:{id:'5',arm:''},value:50}]};
+  const made=describeTable(t,{columns:['age'],by:'arm'});
+  const groups=[...new Set(made.table.rows.map(r=>r.key.arm))];
+  assert.equal(groups.length,5,`groups ${groups.join(' | ')}`);
+  const ids=made.table.rows.map(r=>made.table.keys.map(k=>r.key[k]).join('\u0001'));
+  assert.equal(new Set(ids).size,ids.length,'two rows have the same keys');
+  const n=g=>made.table.rows.find(r=>r.key.arm===g&&r.key.statistic==='n').value;
+  assert.equal(n('All'),2,'the real All group holds its own two records');
+  assert.equal(n('Partial'),1);assert.equal(n('not recorded'),1,'the real not recorded value holds its own record');
+  const everyone=groups.find(g=>g!=='All'&&g!=='Partial'&&g!=='not recorded'&&n(g)===5);
+  assert.ok(everyone,'a group of every record is still there, under a name of its own');
+});
+
+test('no column chosen is refused, not read as every column',()=>{
+  assert.throws(()=>describeTable(lineList,{columns:[]}),/Choose at least one column/);
+});

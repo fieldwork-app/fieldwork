@@ -136,6 +136,10 @@
     {
      "kind": "added",
      "description": "Its count is marked a count, so a Map shading it on areas says so."
+    },
+    {
+     "kind": "fixed",
+     "description": "A count named for what one record is is kept clear of period and the split-by column, and is renamed in the steps after it, past Select rows and the others that pass rows on, when what a record is is said or changed."
     }
    ],
    "breaking": false,
@@ -400,6 +404,10 @@
     {
      "kind": "added",
      "description": "A count stays a count: Group table's count, and a sum, least or greatest of a count, mark the column a count, so a Map shading it on areas says so. A mean, median or share does not."
+    },
+    {
+     "kind": "fixed",
+     "description": "A count of rows named for what a row is is kept clear of the columns grouped by, and is renamed in the steps after it when what a row is is said or changed."
     }
    ],
    "breaking": false,
@@ -468,6 +476,14 @@
     {
      "kind": "added",
      "description": "A focus inset is drawn on a story map's map too, as the figure draws it: a ring round the part, the part enlarged in a round frame in the corner that covers neither the ring nor the map's controls, the two joined along their outer tangents, and the part's name and a scale bar beside the frame. The frame is the same layers again, fitted to the part and still. It drew the whole extent alone, so the sea-level example's 75 Manila hospitals were a blot beside the eight gauges. A locator is not drawn there."
+    },
+    {
+     "kind": "fixed",
+     "description": "A story map’s inset removed before its first frame draws nothing and throws nothing; it drew on a map already removed."
+    },
+    {
+     "kind": "fixed",
+     "description": "At values I give reads 1,000 as one value; it was read as 0 and 1."
     }
    ],
    "breaking": false,
@@ -629,6 +645,10 @@
     {
      "kind": "added",
      "description": "What one record is, in Describe columns…, as on Tabular data: Cases by period counting the records names its count in it."
+    },
+    {
+     "kind": "fixed",
+     "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
     }
    ],
    "breaking": false,
@@ -936,6 +956,10 @@
     {
      "kind": "added",
      "description": "What one row is, in Describe columns…: one row is one visit, and many rows are visits. Both or neither are kept. A count of the rows is named in it downstream: Group table counts visits, Cases by period counts visits and its chart's axis says Visits."
+    },
+    {
+     "kind": "fixed",
+     "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
     }
    ],
    "breaking": false,
@@ -1119,6 +1143,10 @@
     {
      "kind": "changed",
      "description": "Its table reads one row per period (and series), each measure a column named for what it holds: observed, expected, threshold, the method's statistic and limit by name (CUSUM statistic, C2 limit), and signals (1 where the period signals). The columns statistic, limit and signal are gone. A chart or a Select rows saved reading the old names reads the new ones on open; the syndromic surveillance and charts examples are re-pinned."
+    },
+    {
+     "kind": "fixed",
+     "description": "A saved workflow’s measures are renamed past Select rows and the other steps that pass rows on, so a chart after them still draws its signals; Select rows’ values are renamed only where it selects on the measure column."
     }
    ],
    "breaking": false,
@@ -1327,6 +1355,18 @@
     {
      "kind": "added",
      "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
+    },
+    {
+     "kind": "fixed",
+     "description": "The number column is named number, kept clear of the key columns: it was named value beside a key column value, and a table described again had each category written over by its number."
+    },
+    {
+     "kind": "fixed",
+     "description": "A group whose value is All or not recorded keeps its records: the step’s own All, for every record, and its not recorded, for blank cells, take a number after them where the file has the name, and the sentence says so."
+    },
+    {
+     "kind": "fixed",
+     "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
     }
    ],
    "breaking": false,

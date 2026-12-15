@@ -77,16 +77,25 @@ function kindOf(column:string,values:readonly unknown[],scales:Scales,numericKey
   return {column,kind:present.length&&present.every(v=>asNumber(v)!==undefined&&typeof v!=='boolean')?'numbers':'categories',read:'values'};
 }
 
-/** The values of a grouping column, in declared order where there is one, otherwise as first met; not recorded last. */
-function groupsOf(records:readonly Record<string,unknown>[],column:string,scales:Scales):string[]{
+/** A name of the step's own, All or not recorded, kept clear of the values the file has: a real value keeps its
+ *  name and the step's takes a number after it (PR #59's review, 2026-12-15). */
+const ownName=(base:string,values:ReadonlySet<string>)=>{let n=base;for(let i=2;values.has(n);i++)n=`${base} ${i}`;return n;};
+/** A group or stratum: the name it is shown by and the records it holds. */
+interface Group{label:string;holds:(r:Record<string,unknown>)=>boolean}
+/** A grouping column's groups: All first, then its values in declared order where there is one, otherwise as first
+ *  met; not recorded last. All and not recorded are the step's own and never taken for a value the file has. */
+function groupsOf(records:readonly Record<string,unknown>[],column:string|undefined,scales:Scales):{groups:Group[];all:string;none:string}{
   const seen:string[]=[],had=new Set<string>();let none=false;
-  for(const r of records){const v=r[column];if(absent(v)){none=true;continue;}const s=String(v).trim();if(!had.has(s)){had.add(s);seen.push(s);}}
-  const codes=scales[column]?.codes??[];
+  if(column)for(const r of records){const v=r[column];if(absent(v)){none=true;continue;}const s=String(v).trim();if(!had.has(s)){had.add(s);seen.push(s);}}
+  const codes=column?scales[column]?.codes??[]:[];
   const rank=(v:string)=>{const at=codes.findIndex(c=>c.value===v);return at<0?codes.length:at;};
   const ordered=codes.length?seen.map((v,at)=>({v,at})).sort((a,b)=>rank(a.v)-rank(b.v)||a.at-b.at).map(x=>x.v):seen;
-  return none?[...ordered,NOT_RECORDED]:ordered;
+  const allName=ownName(ALL,had),noneName=ownName(NOT_RECORDED,had);
+  const groups:Group[]=[{label:allName,holds:()=>true},
+    ...ordered.map(v=>({label:v,holds:(r:Record<string,unknown>)=>!absent(r[column!])&&String(r[column!]).trim()===v})),
+    ...(none?[{label:noneName,holds:(r:Record<string,unknown>)=>absent(r[column!])}]:[])];
+  return {groups,all:allName,none:noneName};
 }
-const valueIn=(r:Record<string,unknown>,column:string)=>absent(r[column])?NOT_RECORDED:String(r[column]).trim();
 
 export function describeTable(table:DataTable,settings:DescribeSettings={},scales:Scales={}):DescribeResult{
   const {columns:all,records}=recordsOf(table);
@@ -94,7 +103,8 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
   for(const [what,column] of [['by',by],['within',within]] as const)
     if(column&&!all.includes(column))throw new Error(`This table has no "${column}" column to describe ${what}. Its columns are ${all.join(', ')}.`);
   if(by&&by===within)throw new Error('Describe by one column and within another: the two are the same column.');
-  const asked=settings.columns?.length?settings.columns:all.filter(c=>c!==by&&c!==within);
+  // NO COLUMNS NAMED IS EVERY COLUMN; AN EMPTY LIST IS NONE CHOSEN, and refused below (PR #59's review, 2026-12-15).
+  const asked=settings.columns?settings.columns:all.filter(c=>c!==by&&c!==within);
   const missing=asked.filter(c=>!all.includes(c));
   if(missing.length)throw new Error(`This table has no ${missing.map(c=>`"${c}"`).join(', ')} column. Its columns are ${all.join(', ')}.`);
   const chosen=asked.filter(c=>c!==by&&c!==within);
@@ -103,20 +113,22 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
   const percentOf=settings.percentOf??'group';
 
   // THE TABLE'S HEADINGS: the file's own names for by and within; ours kept clear of them.
+  // The value column is named with the keys, so it is never also one of them (PR #59's review, 2026-12-15).
   const taken=new Set([by,within].filter(Boolean) as string[]);
-  const name=(base:string)=>{let n=base;for(let i=2;taken.has(n);i++)n=`${base} ${i}`;taken.add(n);return n;};
-  const [cVariable,cKind,cValue,cStatistic]=[name('column'),name('kind'),name('value'),name('statistic')];
+  const name=(base:string)=>{const n=ownName(base,taken);taken.add(n);return n;};
+  const [cVariable,cKind,cValue,cStatistic,cNumber]=[name('column'),name('kind'),name('value'),name('statistic'),name('number')];
   const keys=[cVariable,cKind,cValue,...(within?[within]:[]),...(by?[by]:[]),cStatistic];
 
-  const strata=within?[ALL,...groupsOf(records,within,scales)]:[ALL];
-  const groups=by?[ALL,...groupsOf(records,by,scales)]:[ALL];
-  const subset=(stratum:string,group:string)=>records.filter(r=>(stratum===ALL||valueIn(r,within!)===stratum)&&(group===ALL||valueIn(r,by!)===group));
+  const strataOf=groupsOf(records,within,scales),groupsBy=groupsOf(records,by,scales);
+  const strata=strataOf.groups,groups=groupsBy.groups,everyGroup=groups[0]!;
+  const subset=(stratum:Group,group:Group)=>records.filter(r=>stratum.holds(r)&&group.holds(r));
 
   const rows:DataTable['rows']=[];
-  const push=(d:Described,value:string,stratum:string,group:string,statistic:string,v:number|null)=>rows.push({key:{
-    [cVariable]:d.column,[cKind]:d.kind,[cValue]:value,...(within?{[within]:stratum}:{}),...(by?{[by]:group}:{}),[cStatistic]:statistic},
+  const push=(d:Described,value:string,stratum:Group,group:Group,statistic:string,v:number|null)=>rows.push({key:{
+    [cVariable]:d.column,[cKind]:d.kind,[cValue]:value,...(within?{[within]:stratum.label}:{}),...(by?{[by]:group.label}:{}),[cStatistic]:statistic},
     value:v===null||!Number.isFinite(v)?null:v});
 
+  const unnamed:string[]=[];
   for(const d of described){
     // EVERY VALUE IN EVERY GROUP, in the column's declared order where it has one, else by how many over all records.
     let levels:string[]=[];
@@ -127,10 +139,12 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
       const rank=(v:string)=>{const at=codes.findIndex(c=>c.value===v);return at<0?codes.length:at;};
       levels=[...count.keys()].sort((a,b)=>rank(a)-rank(b)||(scales[d.column]?.scale==='ordinal'?0:count.get(b)!-count.get(a)!));
     }
+    const noneLevel=ownName(NOT_RECORDED,new Set(levels));
+    if(noneLevel!==NOT_RECORDED&&records.some(r=>absent(r[d.column])))unnamed.push(`${d.column}’s records with no value are “${noneLevel}”`);
     for(const stratum of strata){
       // A VALUE'S PERCENT ACROSS THE GROUPS: of its recorded values in this stratum, the All group's included.
       const across=new Map<string,number>();
-      if(percentOf==='value')for(const r of subset(stratum,ALL))if(!absent(r[d.column]))
+      if(percentOf==='value')for(const r of subset(stratum,everyGroup))if(!absent(r[d.column]))
         {const s=String(r[d.column]).trim();across.set(s,(across.get(s)??0)+1);}
       for(const group of groups){
         const held=subset(stratum,group),present=held.filter(r=>!absent(r[d.column]));
@@ -150,13 +164,16 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
             push(d,level,stratum,group,'n',n);push(d,level,stratum,group,'percent',of?100*n/of:null);
           }
           const none=held.length-present.length;
-          if(records.some(r=>absent(r[d.column]))){push(d,NOT_RECORDED,stratum,group,'n',none);push(d,NOT_RECORDED,stratum,group,'percent',null);}
+          if(records.some(r=>absent(r[d.column]))){push(d,noneLevel,stratum,group,'n',none);push(d,noneLevel,stratum,group,'percent',null);}
         }
       }
     }
   }
   const noBy=by?records.filter(r=>absent(r[by])).length:0,noWithin=within?records.filter(r=>absent(r[within])).length:0;
-  const out:DataTable={kind:'data-table',keys,valueField:'value',rows,rowCount:rows.length,
+  for(const [column,of] of [[by,groupsBy],[within,strataOf]] as const)if(column){
+    if(of.all!==ALL)unnamed.push(`${column} has a value ${ALL}, so every record together is “${of.all}”`);
+    if(of.none!==NOT_RECORDED&&records.some(r=>absent(r[column])))unnamed.push(`${column} has a value ${NOT_RECORDED}, so its records with none are “${of.none}”`);}
+  const out:DataTable={kind:'data-table',keys,valueField:cNumber,rows,rowCount:rows.length,
     missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:keys,
     shownWide:{measureKey:cStatistic,subjectKeys:keys.filter(k=>k!==cStatistic)}};
   const numbers=described.filter(d=>d.kind==='numbers'),categories=described.filter(d=>d.kind==='categories');
@@ -168,8 +185,9 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
     +(fromValues.length?`${list(fromValues)} ${fromValues.length===1?'has':'have'} no declared scale and ${fromValues.length===1?'was':'were'} read from ${fromValues.length===1?'its':'their'} values: say the scale in Describe columns… to be sure. `:'')
     +(categories.length?`A percent is of the recorded values ${percentOf==='value'?'of each value across the groups':'in each group'}. `:'')
     +(numbers.length?'Quartiles are R’s type 7; the standard deviation divides by n − 1. ':'')
-    +(noBy?`${plural(noBy,'record')} with no ${by} ${noBy===1?'is':'are'} a group of ${noBy===1?'its':'their'} own, ${NOT_RECORDED}. `:'')
-    +(noWithin?`${plural(noWithin,'record')} with no ${within} ${noWithin===1?'is':'are'} a stratum of ${noWithin===1?'its':'their'} own, ${NOT_RECORDED}. `:'')
+    +(noBy?`${plural(noBy,'record')} with no ${by} ${noBy===1?'is':'are'} a group of ${noBy===1?'its':'their'} own, ${groupsBy.none}. `:'')
+    +(noWithin?`${plural(noWithin,'record')} with no ${within} ${noWithin===1?'is':'are'} a stratum of ${noWithin===1?'its':'their'} own, ${strataOf.none}. `:'')
+    +(unnamed.length?`${unnamed.map(u=>u[0]!.toUpperCase()+u.slice(1)).join('. ')}. `:'')
     +'Nothing here tests a difference.';
   return {table:out,described,records:records.length,noBy,noWithin,sentence:sentence.trim()};
 }

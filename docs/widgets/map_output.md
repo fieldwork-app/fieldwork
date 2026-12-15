@@ -405,6 +405,11 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-15 · Two repairs from the review (0.64.0)
+
+**Fixed:** **At values I give** reads *1,000* as one value. A story map's inset removed as it opens no longer raises an
+error.
+
 ### 2026-12-14 · Classes for a value (0.64.0)
 
 **Added:** **Classes for a value**, in Configure… → Polygons: quantiles, as before; equal steps; at values you give,

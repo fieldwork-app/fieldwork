@@ -297,6 +297,11 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-15 · A count renamed where it is read (0.31.0)
+
+**Fixed:** saving what one row is renames the count named for it in the steps after it, so a Rate or a Chart reading
+the count still finds it.
+
 ### 2026-12-14 · What one row is (0.31.0)
 
 **Added:** **What one row is**, in Describe columns…: one row is one *visit*, many are *visits*. A count of the rows

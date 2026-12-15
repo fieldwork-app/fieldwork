@@ -72,11 +72,13 @@ export function mountStoryInset(host:HTMLElement,map:L.Map,inset:StoryInset,moun
       const metres=niceMetres(mpp*f.width/4),length=metres/mpp;
       bar.innerHTML=`<span class="story-inset-scale-label">${metresLabel(metres)}</span><span class="story-inset-scale-bar" style="width:${Math.round(length)}px"></span>`;}
   };
-  let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);};
-  const ready=()=>{if(part)still(part);size();place();fitPart();draw();};
-  requestAnimationFrame(ready);
+  // REMOVED IS REMOVED: the first frame is cancelled with the rest, and nothing queued draws on a map already gone
+  // (PR #59's review, 2026-12-15: removed in the frame it was made, it threw).
+  let raf=0,gone=false;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!gone)draw();});};
+  const ready=()=>{if(gone)return;if(part)still(part);size();place();fitPart();draw();};
+  const first=requestAnimationFrame(ready);
   map.on('move zoom resize viewreset',later);
   const settled=()=>{place();later();};map.on('moveend',settled);
   const resized=new ResizeObserver(()=>{size();place();fitPart();later();});resized.observe(host);
-  return ()=>{map.off('move zoom resize viewreset',later);map.off('moveend',settled);resized.disconnect();cancelAnimationFrame(raf);disposePart?.();layer.remove();};
+  return ()=>{gone=true;map.off('move zoom resize viewreset',later);map.off('moveend',settled);resized.disconnect();cancelAnimationFrame(first);cancelAnimationFrame(raf);disposePart?.();layer.remove();};
 }

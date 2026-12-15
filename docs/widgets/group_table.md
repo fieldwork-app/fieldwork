@@ -128,6 +128,11 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-15 · The count's name kept and carried (0.13.0)
+
+**Fixed:** a count of rows never takes the name of a column grouped by. When what a row is is said or changed, the steps
+after it that read the count read the new name.
+
 ### 2026-12-14 · A count named for what it counts (0.13.0)
 
 **Added:** a count of rows is named for what one row is, where Describe columns… on the table's source says it:

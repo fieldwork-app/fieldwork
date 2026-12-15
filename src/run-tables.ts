@@ -258,7 +258,6 @@ export async function runAppendRows(ctx:StepContext<'append_rows'>):Promise<unkn
   return value;
 }
 
-/** ONE ROW PER VALUE (experiment 246): the copies, the sentence of what was done, and a note on what a copy carries. */
 /** DESCRIPTIVE STATISTICS (experiment 257): each column described by its kind, the scales its sources declared read by name. */
 export async function runDescriptiveStatistics(ctx:StepContext<'descriptive_statistics'>):Promise<unknown>{
   const {inputs,node,receipts,workflow}=ctx;
@@ -266,13 +265,14 @@ export async function runDescriptiveStatistics(ctx:StepContext<'descriptive_stat
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step describes its columns.');
   const [{describeTable},{declaredUpstream,scalesOf}]=await Promise.all([import('./descriptive-statistics.js'),import('./column-metadata.js')]);
   const p=node.params;
-  const result=describeTable(table,{...(p.columns?.length?{columns:p.columns}:{}),...(p.by?{by:p.by}:{}),...(p.within?{within:p.within}:{}),
+  const result=describeTable(table,{...(p.columns?{columns:p.columns}:{}),...(p.by?{by:p.by}:{}),...(p.within?{within:p.within}:{}),
     ...(p.percentOf?{percentOf:p.percentOf}:{})},scalesOf(declaredUpstream(workflow.nodes,workflow.edges,node.id)));
   receipts.push({nodeId:node.id,kind:'computation',method:result.sentence,records:result.records,
     described:result.described.map(d=>`${d.column}: ${d.kind}, ${d.read==='declared'?'as declared':'read from its values'}`)} as unknown as Receipt);
   return result.table as unknown as DisplayValue;
 }
 
+/** ONE ROW PER VALUE (experiment 246): the copies, the sentence of what was done, and a note on what a copy carries. */
 export async function runOneRowPerValue(ctx:StepContext<'one_row_per_value'>):Promise<unknown>{
   const {inputs,machined,node,receipts,runId,withNote}=ctx;
   const table=inputs.records as unknown as import('./data-table.js').DataTable;

@@ -472,7 +472,7 @@
     {
      "version": "0.13.0",
      "path": "widgets/releases/case_series/0.13.0.json",
-     "sha256": "b91e365d8bc68a0dc4d6a5aa75a8ce6a8437ae87662cd7e8aa7431162487cd38"
+     "sha256": "96cd267783d49e15c596c4aeea5f63dfd4e3c60d1c8a7969efbc136d349b1961"
     }
    ]
   },
@@ -1439,7 +1439,7 @@
     {
      "version": "0.13.0",
      "path": "widgets/releases/group_table/0.13.0.json",
-     "sha256": "c3aad006249db0a8ffb96ed6443576cba04da96dba4b78aae2b9ab5d67c40381"
+     "sha256": "a0f91d7ab0f23dda5c7d61e196a2dff344163b4a1c92ac1b3aa871dd29f422f0"
     }
    ]
   },
@@ -2177,7 +2177,7 @@
     {
      "version": "0.64.0",
      "path": "widgets/releases/map_output/0.64.0.json",
-     "sha256": "93c1c2e1f27ebe105facab681e0163f42077b588650b3267dc9cf5630222c8f3"
+     "sha256": "c67055be9c7872367700fe1ab2c7624f1c90a05ed90142963b8a8a7e53e5e5f5"
     }
    ]
   },
@@ -2701,7 +2701,7 @@
     {
      "version": "0.23.0",
      "path": "widgets/releases/point_input/0.23.0.json",
-     "sha256": "bfa9763c2b01e3039d1798dd7eee3d6755a91cce9a1f26d09d8f7232e410dfa2"
+     "sha256": "ef49b1d4a2a4ae17d2ab5811502acae7490812ea76fd2a9b9c139b5fb114c2ec"
     }
    ],
    "previousNodeTypes": [
@@ -4224,7 +4224,7 @@
     {
      "version": "0.31.0",
      "path": "widgets/releases/table_input/0.31.0.json",
-     "sha256": "ebe203d91b9967014a58590b3ebb3db50f891ff94a11ea96411dc8ed50a5ccbd"
+     "sha256": "48f601304df8e7777536e1ea80b358972e65b0dda240d7b680e4d00a0e02a811"
     }
    ]
   },
@@ -4935,7 +4935,7 @@
     {
      "version": "0.5.0",
      "path": "widgets/releases/detect_unusual_counts/0.5.0.json",
-     "sha256": "1da2f99121121e9006aa0908b6a9d728e4c085d2eb4388ee7cde7387a776b302"
+     "sha256": "bdd6af36cf0177c901c9bbd49e4f4c84f9bbc04a281c1b64bdfff13a50ddb456"
     }
    ]
   },
@@ -5353,7 +5353,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/descriptive_statistics/0.1.0.json",
-     "sha256": "d995c915f203bce3b9446b18feacfc8f5b97b545bf8810d7a6de2df43a556501"
+     "sha256": "7954de74ecf8fb57a4a6f57fff0a7d5fdb38aa280576424793f6f2752e656d88"
     }
    ]
   }

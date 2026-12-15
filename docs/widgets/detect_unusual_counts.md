@@ -67,6 +67,11 @@ years: the weeks read, what the method expects and its upper limit.
 
 ## History
 
+### 2026-12-15 · Saved charts after Select rows (0.5.0)
+
+**Fixed:** a saved workflow's old measure names are renamed past Select rows and the other steps that pass rows on, so a
+chart after them still marks its signals. Select rows on another column keeps its values.
+
 ### 2026-12-14 · Columns named for what they hold (0.5.0)
 
 **Changed:** one row per period, each measure a column: observed, expected, threshold, the method's statistic and limit

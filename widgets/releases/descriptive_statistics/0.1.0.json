@@ -50,7 +50,8 @@
       "src/run-tables.ts",
       "src/step-runners.ts",
       "src/table-steps-ui.ts",
-      "src/types.ts"
+      "src/types.ts",
+      "tests/descriptive-statistics.browser.mjs"
     ],
     "definition": "src/descriptive-statistics.ts"
   },
@@ -58,10 +59,22 @@
     {
       "kind": "added",
       "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
+    },
+    {
+      "kind": "fixed",
+      "description": "The number column is named number, kept clear of the key columns: it was named value beside a key column value, and a table described again had each category written over by its number."
+    },
+    {
+      "kind": "fixed",
+      "description": "A group whose value is All or not recorded keeps its records: the step’s own All, for every record, and its not recorded, for blank cells, take a number after them where the file has the name, and the sentence says so."
+    },
+    {
+      "kind": "fixed",
+      "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
     }
   ],
   "evidence": {
     "status": "not-individually-certified",
-    "note": "tests/descriptive-statistics.test.mjs: a made-up line list of six people, the numbers worked by hand and the quartiles against R's type 7 printed in the test; a code column declared nominal described as categories; not recorded counted apart; by, within, and percent of a group and of a value. tests/descriptive-statistics.browser.mjs (Chromium): Configure… previews and applies on a made-up line list. A lab check against R's summary, sd, quantile and table is owed."
+    "note": "PR #59’s review (2026-12-15): tests/descriptive-statistics.test.mjs (three tests, each failing before the repair) and tests/descriptive-statistics.browser.mjs (unticking every column), Chromium.\n\ntests/descriptive-statistics.test.mjs: a made-up line list of six people, the numbers worked by hand and the quartiles against R's type 7 printed in the test; a code column declared nominal described as categories; not recorded counted apart; by, within, and percent of a group and of a value. tests/descriptive-statistics.browser.mjs (Chromium): Configure… previews and applies on a made-up line list. A lab check against R's summary, sd, quantile and table is owed."
   }
 }

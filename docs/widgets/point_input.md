@@ -154,6 +154,11 @@ events is something your labels and your weights have to say.
 
 ## History
 
+### 2026-12-15 · A count renamed where it is read (0.23.0)
+
+**Fixed:** saving what one record is renames the count named for it in the steps after it, so a Rate or a Chart reading
+the count still finds it.
+
 ### 2026-12-14 · What one record is (0.23.0)
 
 **Added:** **What one record is**, in Describe columns…, as on Tabular data. Cases by period names its count for it.

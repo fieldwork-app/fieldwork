@@ -18,6 +18,7 @@
  *
  *  A threshold is a decision about false alarms, stated (α, h, L); nothing here says a signal is an outbreak. */
 import {kernel} from './kernel.js';
+import {stepsFed,renameColumnIn} from './downstream-names.js';
 
 export type DetectMethod='ears-c1'|'ears-c2'|'ears-c3'|'cusum'|'ewma'|'farrington'|'farrington-noufaily'|'historical-limits';
 export const DETECT_METHODS:DetectMethod[]=['ears-c1','ears-c2','ears-c3','cusum','ewma','farrington','farrington-noufaily','historical-limits'];
@@ -196,16 +197,9 @@ export function migrateDetectionMeasures(workflow:{nodes:{id:string;type:string;
     const method=(detection.params as {method?:DetectMethod}).method;
     if(!method||!(method in METHOD_SHORT))continue;
     const renamed=(name:unknown)=>name==='statistic'||name==='limit'||name==='signal'?measureColumn(name,method):name;
-    for(const edge of workflow.edges.filter(e=>e.from===detection.id)){
-      const step=workflow.nodes.find(n=>n.id===edge.to);
-      const p=step?.params as Record<string,unknown>|undefined;if(!p)continue;
-      if(step!.type==='chart_output'){
-        const marks=p.seriesMarks as Record<string,unknown>|undefined;
-        if(marks)p.seriesMarks=Object.fromEntries(Object.entries(marks).map(([k,v])=>[renamed(k) as string,v]));
-        const signals=p.signals as {from?:unknown;on?:unknown}|undefined;
-        if(signals){signals.from=renamed(signals.from);signals.on=renamed(signals.on);}
-      }
-      if(step!.type==='select_rows'&&Array.isArray(p.values))p.values=p.values.map(renamed);
-    }
+    // PAST THE STEPS THAT PASS ROWS ON, and Select rows' values only where it selects on the measure column (PR #59's
+    // review, 2026-12-15: a chart after Select rows kept "signal", and a selection on another column was renamed).
+    const p=detection.params as {timeField?:string;groupField?:string};
+    renameColumnIn(stepsFed(workflow,detection.id),renamed,{valuesOf:detectMeasureColumn({timeField:p.timeField??'',...(p.groupField?{groupField:p.groupField}:{})})});
   }
 }

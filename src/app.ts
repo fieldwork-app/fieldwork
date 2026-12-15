@@ -1,4 +1,5 @@
 // THE KERNEL, loaded before anything runs, so code shared with workers finds the page's instance (kernel-handle.ts).
+import {renameCountsDownstream} from './downstream-names.js';
 import {dataIssueNotice as issueNotice} from './data-issue-notice.js';
 import {withObjectUrls,releaseObjectUrls,objectUrlsIn} from './object-urls.js';
 import './kernel.js';
@@ -1035,7 +1036,7 @@ function valueFieldOf(up:WorkflowNode|undefined,seen=new Set<string>()):string|u
   if(up.type==='detect_unusual_counts')return 'value';
   // A QUERY'S VALUE is known once it has run (experiment 248): the columns are the query's.
   if(up.type==='query_tables')return result?.tables?.[up.id]?.valueField||undefined;
-  if(up.type==='descriptive_statistics')return 'value';
+  if(up.type==='descriptive_statistics')return result?.tables?.[up.id]?.valueField||'number';
   if(['select_rows','one_row_per_value','relate_table','append_rows','apply_ruleset','transmission_chains'].includes(up.type))return upstreamValueField(up,seen);
   // A COUNT IS NAMED "rows"; a sum, a mean or an extremum keeps the name of what it summarised (group-table.ts). Found
   // 2026-11-09: a Rate after Relate after a count was offered every column but the count.
@@ -3162,6 +3163,8 @@ function renderInspector(){
         await runFinished();
         const saved=change(w=>{const node=getNode(w,n.id,'point_input');
           if(Object.keys(declared).length)node.params.columns=declared;else delete node.params.columns;
+          // A COUNT NAMED FOR WHAT A ROW IS is renamed where the steps after it read it (PR #59's review, 2026-12-15).
+          renameCountsDownstream(w,n.id,node.params.record,record);
           if(record)node.params.record=record;else delete node.params.record;
           if(dictionary){node.params.dictionary=dictionary;node.params.dictionaryRef=dictionaryKeyOf(dictionary.sha256);}
           if(check)node.params.dictionaryCheck=check;})!==false;
@@ -3186,6 +3189,8 @@ function renderInspector(){
         await runFinished();
         const saved=change(w=>{const node=getNode(w,n.id,'table_input');
           if(Object.keys(declared).length)node.params.columns=declared;else delete node.params.columns;
+          // A COUNT NAMED FOR WHAT A ROW IS is renamed where the steps after it read it (PR #59's review, 2026-12-15).
+          renameCountsDownstream(w,n.id,node.params.record,record);
           if(record)node.params.record=record;else delete node.params.record;
           if(dictionary){node.params.dictionary=dictionary;node.params.dictionaryRef=dictionaryKeyOf(dictionary.sha256);}
           if(check)node.params.dictionaryCheck=check;})!==false;

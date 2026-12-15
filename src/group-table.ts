@@ -55,6 +55,7 @@ import type {DataTable,WideRecord} from './data-table.js';
 import {wideRecords,unitNumber} from './data-table.js';
 import type {Workflow} from './types.js';
 import {lowest,highest} from './extremes.js';
+import {clearOf} from './downstream-names.js';
 
 /** THE AGGREGATES THIS STEP CAN POLICE, and no others.
  *
@@ -399,7 +400,7 @@ function groupTotals(table:DataTable,request:GroupRequest,totalled=false):GroupR
     // A COUNT OF WORKS IS SAID AS WORKS (2026-11-30): where the table says what a row is, the count is named and
     // measured in it; otherwise it counts rows, in no unit.
     const {unit:_unit,record,...rest}=table;
-    return {aggregate,table:{...ownRows(rest,by),keys:by,valueField:record?.many??'rows',...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
+    return {aggregate,table:{...ownRows(rest,by),keys:by,valueField:clearOf(record?.many??'rows',by),...(record?{unit:record.many}:{}),rows,rowCount:rows.length,
       missingValueCount:0},groups:rows.length,collapsedFrom:table.rows.length,dropped,gaps:[]};
   }
   /** AN EXTREMUM OF NOTHING IS NOT ZERO, which is where this differs from a sum. A group whose
