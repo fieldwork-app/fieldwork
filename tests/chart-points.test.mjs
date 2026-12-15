@@ -171,3 +171,46 @@ test('a heat map refuses two blank rows in one cell, whether empty or spaces',()
     {key:{district:'',month:'2024-01'},value:3},{key:{district:'   ',month:'2024-01'},value:4}]};
   assert.throws(()=>pointChart(t,'heatmap',{rows:'district',along:'month'}),/Two rows share district "district blank" and month "2024-01"/);
 });
+
+// MIDDLE LINE AND ITS RANGE (2026-12-15): a projection's 17th, 50th and 83rd percentiles by year and scenario, as Kopp
+// et al. 2014 draw a tide gauge's projections. The rows are the file's, one per quantile, as AR6 publishes them.
+const proj={kind:'data-table',keys:['scenario','year','quantile'],valueField:'rise',unit:'m',primaryKey:['scenario','year','quantile'],
+  rows:[['SSP1-2.6',[0.1,0.2,0.3],[0.3,0.45,0.6]],['SSP5-8.5',[0.15,0.25,0.35],[0.6,0.8,1.0]]].flatMap(([scenario,...years])=>
+    years.flatMap((q,i)=>['0.17','0.5','0.83'].map((quantile,j)=>({key:{scenario,year:String(2050+50*i),quantile},value:q[j]})))),
+  rowCount:12,missingValueCount:0};
+
+test('band: proposed for a column of three values, read as low, middle and high, one line per scenario',()=>{
+  const p=pointProposals(proj).find(x=>x.form==='band');
+  assert.ok(p.fits,p.because);
+  const s=suggestedSettings(proj,'band');
+  assert.deepEqual([s.bandBy,s.bandLow,s.bandMid,s.bandHigh,s.along,s.colourBy],['quantile','0.17','0.5','0.83','year','scenario']);
+  const c=pointChart(proj,'band',s);
+  assert.equal(c.points.rows.length,4);
+  const late=c.points.rows.find(r=>r.g==='SSP5-8.5'&&r.x===2100);
+  assert.deepEqual([late.lo,late.y,late.hi],[0.6,0.8,1.0]);
+  assert.match(c.caption,/quantile 0\.5 as a line, shaded from 0\.17 to 0\.83, one colour for each scenario/);
+});
+
+test('band: two lines at one year without a colour to tell them apart are refused by the column that differs',()=>{
+  assert.throws(()=>pointChart(proj,'band',{along:'year',bandBy:'quantile',bandLow:'0.17',bandMid:'0.5',bandHigh:'0.83'}),/differ in scenario/);
+});
+
+test('band: a point missing its high is counted and not drawn',()=>{
+  const t={...proj,rows:proj.rows.filter(r=>!(r.key.year==='2050'&&r.key.scenario==='SSP1-2.6'&&r.key.quantile==='0.83'))};
+  const c=pointChart(t,'band',suggestedSettings(t,'band'));
+  assert.equal(c.points.rows.length,3);
+  assert.match(c.caption,/1 point missing its low, middle or high, not drawn/);
+});
+
+test('band: drawn as a shaded area from low to high under a line through the middle',async()=>{
+  const vl=await import('vega-lite');
+  const c=pointChart(proj,'band',suggestedSettings(proj,'band'));
+  const given=chartVegaSpec(c,{label:'c',figure:'band',points:suggestedSettings(proj,'band')});
+  assert.doesNotThrow(()=>vl.compile(given));
+  const spec=JSON.stringify(given);
+  assert.match(spec,/"type":"area"/);
+  assert.match(spec,/"y2":\{"field":"hi"\}/);
+  assert.match(spec,/"type":"line"/);
+  // Ticked at the years in the file, not between them.
+  assert.match(spec,/"values":\[2050,2100\]/);
+});

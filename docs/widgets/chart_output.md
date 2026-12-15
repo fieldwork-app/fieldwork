@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-14_
+_Created 2026-10-28 · Updated 2026-12-15_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -195,9 +195,9 @@ counts' `signal` is 1 on the days it signals.
 One scale says the series measure the same thing. Draw a count with its threshold together; draw a count and a
 standardized statistic in panels (below), each on its own scale.
 
-### Every row a mark: dots, ranges, a heat map, two numbers
+### Every row a mark: dots, ranges, a heat map, two numbers, a middle line and its range
 
-Four forms draw a table's rows themselves rather than a bar per category, for a table with many rows on each date or
+Five forms draw a table's rows themselves rather than a bar per category, for a table with many rows on each date or
 for each subject. Nothing is added up.
 
 | **Draw** | What it shows | What you choose in Configure… |
@@ -206,6 +206,7 @@ for each subject. Nothing is added up.
 | **Range of each** | One row for each subject, a tick for each of its values, the highest median first | **One row for each**; **Colour by** |
 | **Heat map** | A cell for each subject and date, shaded light to dark by its value | **One row for each**, **Along the top**, and **One at a time**: a column whose values are a choice under the chart |
 | **Two numbers against each other** | A dot for each row, one number across and the value up | **Numbers across**, a column of numbers; or **Or pair two values of** a column, one **Across** and one **Up**, paired on the rows that agree on the columns you tick, with a dashed line where they are equal |
+| **Middle line and its range** | A line through the middle values along the bottom, shaded from the low to the high, a line and a shade for each colour | **Along the bottom**, numbers such as years or dates; **Low, middle and high from**, a column of three values, such as a projection's quantiles 0.17, 0.5 and 0.83, with **The low**, **The middle** and **The high** filled in from it in order; **Colour by** |
 
 **Shade by a number**, on Every value through time and Two numbers against each other, names a column of numbers, such
 as cases per 100,000: each mark is shaded on the ordered ramp, light to dark, with its key above. A mark with no number
@@ -219,7 +220,10 @@ where marks are shaded, since a ramp's light end fades into the page, and can be
 the rest fade; double-click lets it go. On Every value through time the one picked is drawn as a line through the
 dates, broken where it has no value.
 
-A row with no value is not drawn and is counted in the caption; in the heat map its cell is blank. The range and the
+A row with no value is not drawn and is counted in the caption; in the heat map its cell is blank. On Middle line and
+its range, the rows that agree on every column but the three values' make one point; a point missing its low, middle or
+high is not drawn, and is counted. Two lines at one place along the bottom are refused, naming the column they differ
+in: colour by it, or select rows first. The range and the
 heat map order their rows by each subject's median, the one number these forms compute, and the caption says so. A heat
 map with two rows in one cell is refused, naming them: choose a column to show one value at a time, or select rows first.
 Opened, each form fills the columns that suit it, and you can change them. These forms are drawn by the Vega-Lite
@@ -334,6 +338,13 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-15 · A middle line and its range (0.34.0)
+
+**Added:** **Middle line and its range**, a fifth form under Every row a mark. It draws a column of three values, such as
+a projection's 17th, 50th and 83rd percentiles, as a line through the middle, shaded from the low to the high, one line
+and shade for each value of **Colour by**. It is drawn as Kopp and others (2014) drew each tide gauge's projected sea
+level by scenario. Asked for by the practitioner for the sea-level example: "We should also include our projections."
 
 ### 2026-12-15 · The source note's placeholder (0.33.1)
 

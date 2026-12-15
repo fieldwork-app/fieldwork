@@ -15,7 +15,7 @@ import {tableChart,chartMarkup,orderableBins} from './chart-output.js';
 import {proposeChartForms,proposalOrder,chartFormOf,type ChartForm,type ChartProposal} from './chart-proposals.js';
 import {scalesOf,declaredUpstream} from './column-metadata.js';
 import {TYPES} from './core.js';
-import {isPointForm,pointProposals,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp} from './chart-points.js';
+import {isPointForm,pointProposals,formChart,suggestedSettings,SHADE_RAMPS,type PointForm,type PointSettings,type ShadeRamp,bandValuesOf} from './chart-points.js';
 /** THE MELT'S KEY, WHERE THE TABLE CAME FROM A WIDE FILE (2026-11-30, the pickers' group B): the step that read the file
  *  states it, or the last run's table carries it. Undefined for a table read long. */
 function meltKeyOf(kit:{result:()=>unknown},up:WorkflowNode|undefined):string|undefined{
@@ -271,6 +271,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
     return (p.figure==='dots'?`Draws every row of ${source} as a dot${s.along?` along ${s.along}`:''}${s.colourBy?`, one colour for each ${s.colourBy}`:''}`
       :p.figure==='strip'?`Draws the range of each ${s.rows??'row'} in ${source}, a mark for each value, ordered by its median`
       :p.figure==='heatmap'?`Draws ${source} as a heat map${s.rows&&s.along?` of ${s.rows} by ${s.along}`:''}${s.oneAtATime?`, one ${s.oneAtATime} at a time`:''}`
+      :p.figure==='band'?`Draws ${source} as a middle line and its range${s.along?` along ${s.along}`:''}${s.bandBy&&s.bandMid?`: ${s.bandBy} ${s.bandMid} as the line, shaded from ${s.bandLow??'?'} to ${s.bandHigh??'?'}`:''}${s.colourBy?`, one colour for each ${s.colourBy}`:''}`
       :`Draws ${source} as two numbers against each other${s.pairBy?`: ${s.pairX} across, ${s.pairY} up`:s.x?`: ${s.x} across, the value up`:''}`)
       +(s.shadeBy?`, shaded by ${s.shadeBy}`:'')
       +picked+(p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:'')+'.';}
@@ -434,6 +435,10 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         if(key==='matchOn'){const held=new Set(points.matchOn??[]);if((el as HTMLElement as HTMLInputElement).checked)held.add(el.value);else held.delete(el.value);points.matchOn=[...held];}
         else if(el.value)(points as Record<string,string>)[key]=el.value;else delete points[key];
         if(key==='pairBy'){delete points.pairX;delete points.pairY;}
+        // A COLUMN OF THREE VALUES FILLS THE THREE: a projection's quantiles are its low, middle and high in their order.
+        if(key==='bandBy'){delete points.bandLow;delete points.bandMid;delete points.bandHigh;
+          const b=arrivedTable&&el.value?bandValuesOf(arrivedTable,el.value):undefined;
+          if(b){points.bandLow=b.low;points.bandMid=b.mid;points.bandHigh=b.high;}}
         draft.points=points;});
       // SERIES TOGETHER: the column the series come from, a mark for each, and the periods to mark.
       on('#chart-series-by',el=>{if(el.value)draft.panelsBy=el.value;else delete draft.panelsBy;delete draft.seriesMarks;delete draft.signals;});
@@ -576,9 +581,9 @@ function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],
     +`<option value="">${optional?'None':'Choose a column\u2026'}</option>`
     +columns.map(c=>`<option value="${esc(c)}" ${s[key]===c?'selected':''}>${esc(c)}</option>`).join('')+`</select><small>${hint}</small></div>`;
   const values=(column?:string)=>column&&table?[...new Set(table.rows.map(r=>r.key[column]??'').filter(v=>v!==''))]:[];
-  const value=(key:'pairX'|'pairY',label:string)=>`<div class="field"><label class="field-label" for="chart-points-${key}">${label}</label>`
+  const value=(key:'pairX'|'pairY'|'bandLow'|'bandMid'|'bandHigh',label:string,of=s.pairBy)=>`<div class="field"><label class="field-label" for="chart-points-${key}">${label}</label>`
     +`<select id="chart-points-${key}" data-points="${key}"><option value="">Choose a value\u2026</option>`
-    +values(s.pairBy).map(v=>`<option value="${esc(v)}" ${s[key]===v?'selected':''}>${esc(v)}</option>`).join('')+'</select></div>';
+    +values(of).map(v=>`<option value="${esc(v)}" ${s[key]===v?'selected':''}>${esc(v)}</option>`).join('')+'</select></div>';
   const pick=select('pickBy','Pick out','A value of this column can be picked from a list under the chart, or by clicking a mark.');
   const notice=columns.length?'':'<p class="notice">Run the workflow once to list the table\u2019s columns.</p>';
   // THE RAMP AND THE EDGE (the practitioner, 2026-12-01: "change the hue of the points like in Python seaborn or
@@ -593,6 +598,10 @@ function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],
     +select('colourBy','Colour by','At most six values, one colour each.')+shade+pick;
   if(form==='strip')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
     +select('colourBy','Colour by','At most six values, one colour each.')+pick;
+  if(form==='band')return notice+select('along','Along the bottom','A column of numbers, such as years, or of dates.',false)
+    +select('bandBy','Low, middle and high from','The column whose values say which row is the low, the middle and the high of each point.',false)
+    +(s.bandBy?value('bandLow','The low',s.bandBy)+value('bandMid','The middle, drawn as the line',s.bandBy)+value('bandHigh','The high',s.bandBy):'')
+    +select('colourBy','Colour by','At most six values, a line and a range each.')+pick;
   if(form==='heatmap')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
     +select('along','Along the top','A column of dates, or of categories.',false)
     +select('oneAtATime','One at a time','Its values are a choice under the chart; one cell each per row and column.')+ramp+pick;

@@ -17,7 +17,7 @@ export interface ChartProposal {form:ChartForm; question:string; name:string; be
 /** EACH FORM'S NAME, as Draw lists it. The proposals below use these names, and a test holds them to it. */
 export const CHART_FORM_NAMES:Record<ChartForm,string>={bars:'Bars',curve:'Epidemic curve',stacked:'Stacked epidemic curve',
   series:'Series together',tree:'Transmission tree',flow:'PRISMA 2020 flow diagram',pyramid:'Population pyramid',dots:'Every value through time',
-  strip:'Range of each',heatmap:'Heat map',xy:'Two numbers against each other'};
+  strip:'Range of each',heatmap:'Heat map',xy:'Two numbers against each other',band:'Middle line and its range'};
 /** THE FORM A CHART IS DRAWN AS, from its settings, as the run draws it: a form drawing every row whatever arrived; a
  *  case series otherwise a curve unless stacked or drawn together; any other table bars unless another form is chosen. */
 export const chartFormOf=(params:{figure?:string},fromCaseSeries:boolean):ChartForm=>isPointForm(params.figure)?params.figure

@@ -78,7 +78,7 @@ None of the gallery's own data is needed for these. Penguins (CC0), Seattle weat
 
 Bars (drawn as bars, dots or a line; horizontal or upright; up to six category colours) · Epidemic curve · Stacked
 epidemic curve · Series together · Transmission tree · Population pyramid · Every value through time · Range of each ·
-Heat map · Two numbers against each other · An estimate with its interval (forest or lag-response).
+Heat map · Two numbers against each other · Middle line and its range (since 0.34.0) · An estimate with its interval (forest or lag-response).
 
 ## Bar charts
 
@@ -235,7 +235,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | --- | --- | --- |
 | Error bars, confidence interval (`layer_point_errorbar_ci`) | Draws | An estimate with its interval |
 | Error bars, standard deviation (`layer_point_errorbar_stdev`) | Gap | an interval is drawn with its level, as lower and upper n%; a standard deviation has none |
-| Line with a confidence band (`layer_line_errorband_ci`) | Draws | An estimate with its interval, lag-response |
+| Line with a confidence band (`layer_line_errorband_ci`) | Draws | An estimate with its interval, lag-response; Middle line and its range, a line and band for each colour (since 0.34.0) |
 | Mean and standard deviation over a scatter (`layer_scatter_errorband_1D_stdev_global_mean`) | Gap | |
 | Box Plot, min and max (`boxplot_minmax_2D_vertical`) | Gap | |
 | Tukey Box Plot (`boxplot_2D_vertical`) | Gap | |

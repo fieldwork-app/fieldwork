@@ -163,12 +163,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.33.1",
+   "version": "0.34.0",
    "released": "2026-12-15",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The source note's placeholder says what an empty note gives, No source. It said the connected result and run, as before 0.33.0."
+     "kind": "added",
+     "description": "Middle line and its range, a fifth form under Every row a mark: a column of three values, such as a projection's 17th, 50th and 83rd percentiles, drawn as a line through the middle and shaded from the low to the high, a line and shade for each value of Colour by, as Kopp et al. 2014 drew each tide gauge's projected sea level. Choosing the column fills the three in order. A point missing one of its three is counted and not drawn; two lines at one place along the bottom are refused, naming the column they differ in. A few years along the bottom are ticked where they are."
     }
    ],
    "breaking": false,
