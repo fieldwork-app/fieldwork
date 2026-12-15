@@ -73,6 +73,10 @@
   {
    "kind": "fixed",
    "description": "A receipt by the hour, by day of the week or by month of the year did not conform to its shape: the shape listed day, week, week starting Sunday and month only, and asked a period's key to be four characters long, which Monday's \"1\" is not."
+  },
+  {
+   "kind": "added",
+   "description": "Where the preview shows a rate on the Wilson score interval, it says z = 1.96 and gives the interval at the exact quantile, z = 1.959964, beside it."
   }
  ],
  "evidence": {

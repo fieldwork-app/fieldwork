@@ -17,7 +17,7 @@
  *  and says so, as the matched odds ratio's exact interval does. */
 import {kernel} from './kernel.js';
 import type {EpiEstimate,IntervalLevel} from './epi-estimate.js';
-import {RATE_EXACT_BELOW} from './rate.js';
+import {RATE_EXACT_BELOW,exactQuantileOf} from './rate.js';
 import type {TwoByTwoCells} from './two-by-two.js';
 
 export const DIAGNOSTIC_MEASURES=['sensitivity','specificity','positive predictive value','negative predictive value'] as const;
@@ -71,6 +71,8 @@ export function diagnosticEstimates(cells:TwoByTwoCells,level:IntervalLevel):Epi
     if(!n)return {...base,value:null,lower:null,upper:null,unavailable:NONE[name]};
     if(level!==95)return {...base,value:k/n,lower:null,upper:null,unavailable:null,
       intervalUnavailable:`Its interval is computed at 95% only; this step is set to ${level}%.`};
-    return {...base,value:k/n,lower:kernel.frequency_ci_lower(k,n),upper:kernel.frequency_ci_upper(k,n),unavailable:null};
+    const exact=exactQuantileOf(k,n);
+    return {...base,value:k/n,lower:kernel.frequency_ci_lower(k,n),upper:kernel.frequency_ci_upper(k,n),unavailable:null,
+      ...(exact?{exactQuantile:exact}:{})};
   });
 }

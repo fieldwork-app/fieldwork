@@ -461,6 +461,8 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
       ?`fw:estimateUnavailable ${quote(estimate.unavailable??'')}`
       :estimate.lower!==null&&estimate.upper!==null
         ?`fw:estimateValue ${num(estimate.value)}; fw:intervalLower ${num(estimate.lower)}; fw:intervalUpper ${num(estimate.upper)}`
+          +(estimate.exactQuantile?`; fw:intervalZ ${num(1.96)}; fw:exactQuantileZ ${num(estimate.exactQuantile.z)}; `
+            +`fw:exactQuantileLower ${num(estimate.exactQuantile.lower)}; fw:exactQuantileUpper ${num(estimate.exactQuantile.upper)}`:'')
         // A VALUE WITH AN INTERVAL NOT WHOLE: the bounds it has, and why (Copilot's review of PR #16).
         :`fw:estimateValue ${num(estimate.value)}`
           +(estimate.lower!==null?`; fw:intervalLower ${num(estimate.lower)}`:'')
@@ -607,6 +609,8 @@ export interface TwoByTwoEstimateRow {
   /** Null where there is none, in which case `unavailable` says why. */
   interval:{lower:number;upper:number;level:IntervalLevel}|null;
   method:string;
+  /** Wilson's interval at the exact quantile, beside the method, where the interval is the kernel's Wilson. */
+  exactQuantile?:{z:number;lower:number;upper:number};
   unavailable:string|null;
   /** The conventional name for the same quantity, where a source has been read for it. */
   conventionalLabel:string|null;
@@ -617,6 +621,7 @@ export const twoByTwoEstimateRows=(result:Pick<TwoByTwoResult,'estimates'>):TwoB
     name:e.reportedAs??e.name,value:e.value,
     interval:e.lower===null||e.upper===null?null:{lower:e.lower,upper:e.upper,level:e.level},
     method:e.method,unavailable:e.unavailable??e.intervalUnavailable??null,conventionalLabel:e.conventionalLabel,
+    ...(e.exactQuantile?{exactQuantile:e.exactQuantile}:{}),
   }));
 
 /** THE RATE LAYOUT'S SENTENCE AND RECEIPT, here with the four-cell ones so the widget's receipts are written in one

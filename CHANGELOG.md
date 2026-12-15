@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.232.0 — In development
 
+- **A Wilson interval names its quantile.** Wilson score intervals are computed at z = 1.96. The method now says so and
+  gives the interval at the exact quantile, z = 1.959964, beside it; the receipt records both. The interval shown is
+  unchanged (Rate 0.9.0, 2×2 table 0.10.0, Cases by period 0.14.0).
+- **A workflow's name is kept whole.** The name field and the heading's rename cut a name at 80 characters without
+  saying so. A longer name is now kept, and shown to 80 characters with "…" in the workflow list, the title and the template picker, the whole of
+  it on hover.
 - **A count over a context layer is still a count.** A count map drawn with a second polygon layer that only outlines
   areas keeps its name, its colours and its note that a count is shaded on areas (Map 0.64.1).
 - **A count beside each row is named for what a row is.** *visits within ward*, not *rows within ward*, and the steps
@@ -35,6 +41,8 @@ shown in a local build is not a claim that it has been published.
   class with Descriptive statistics, the 11 children with no gender recorded a group of their own.
 - **Sea level's rise every decade to 2150.** An eighth workflow in the worked example draws Manila's projected rise
   under each of AR6's five scenarios as Chart's middle line and its range, from the lab's extract by decade.
+  Its chart is the story map's sixth chapter, *How the rise grows to 2150*, and the story's introduction and its first
+  Explore note count eight questions.
 
 ## 0.231.0
 

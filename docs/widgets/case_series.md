@@ -113,6 +113,9 @@ period begins on the earliest date.
 **Fixed:** a run by the hour, by day of the week or by month of the year now records its period in a form the receipt
 checks accept.
 
+**Added:** where the preview shows a rate on the Wilson score interval, it says z = 1.96 and gives the interval at the
+exact quantile, z = 1.959964, beside it.
+
 ### 2026-12-15 · The count's name kept and carried (0.13.0)
 
 **Fixed:** a count named for what one record is never takes the name of **period** or the split-by column. When what a

@@ -221,6 +221,7 @@ import {repositoryFiles} from './project-repository.js';
 import {ZipWriter,BlobWriter,TextReader} from '@zip.js/zip.js';
 import {designChecklist} from './study-design-checklist.js';
 import type {TwoByTwoResult} from './two-by-two.js';
+import {shownName} from './workflow-name.js';
 
 const KEY='fieldwork-workflow-v1';
 $('#app-version').textContent=`v${appPackage.version}`;
@@ -1831,7 +1832,7 @@ function render(){
   if(currentView==='notes'&&!redrawDraft)renderNotesView();
   // NO CAPTION BORROWED FROM ANOTHER EXAMPLE: the heat example's were every workflow's fallback until 2026-11-11, and
   // the heat and Old Naledi examples have retired (docs/audits/old-naledi-audit.md). A workflow says only its own name.
-  if(currentView==='project')renderProjectView();$('#project-title').textContent=workflow.name||'Untitled workflow';$('#project-description').textContent='';$('#example-note').textContent='';$('#canvas-example').textContent=(workflow.name||'This workflow').toUpperCase();$('#footer-context').textContent='';
+  if(currentView==='project')renderProjectView();{const title=workflow.name||'Untitled workflow',shown=shownName(title),at=$('#project-title');at.textContent=shown;if(shown===title)at.removeAttribute('title');else at.setAttribute('title',title);}$('#project-description').textContent='';$('#example-note').textContent='';$('#canvas-example').textContent=(workflow.name||'This workflow').toUpperCase();$('#footer-context').textContent='';
   // Captions per example were removed on 2026-11-11 (the practitioner: commentary about design belongs in design
   // documents, not the UI). A workflow changed from its example still says so, below: that is status.
   // The practitioner met this twice before it was fixed, which is why it is withdrawn here rather
@@ -5551,6 +5552,10 @@ function renderProjectOptions(){
 
   const optionFor=(value:string,label:string,workflowKeys?:readonly string[])=>
     `<option value="${esc(value)}"${workflowKeys?` data-workflows="${esc(workflowKeys.join(' '))}"`:''}>${esc(label)}</option>`;
+  // A WORKFLOW'S NAME shown to 80 characters, the whole of it on hover (the practitioner, 2026-12-15). The list shows the
+  // option's label; its text stays the whole name, so finding a workflow by its name still finds it.
+  const nameOption=(value:string,name:string)=>{const shown=shownName(name);
+    return `<option value="${esc(value)}"${shown===name?'':` label="${esc(shown)}" title="${esc(name)}"`}>${esc(name)}</option>`;};
   const group=(label:string,body:string)=>body?`<optgroup label="${esc(label)}">${body}</optgroup>`:'';
   const count=(project:Project)=>project.workflows.length===1?'1 workflow':`${project.workflows.length} workflows`;
   // "No project" is ALWAYS offered, not only while the open canvas is in none. Without it a
@@ -5570,8 +5575,8 @@ function renderProjectOptions(){
   // The workflows of the chosen project, plus -- only when the open canvas belongs to none --
   // the unfiled ones, so a workflow can never become unreachable by having no project.
   const keys=current?current.workflows:[...new Set(['blank',...unfiled])];
-  workflows.innerHTML=keys.map(k=>optionFor(k,(saved[k] as {name?:string}|undefined)?.name||workflowTitle(k))).join('')
-    +(keys.includes(key)?'':optionFor(key,workflow.name||'This canvas'));
+  workflows.innerHTML=keys.map(k=>nameOption(k,(saved[k] as {name?:string}|undefined)?.name||workflowTitle(k))).join('')
+    +(keys.includes(key)?'':nameOption(key,workflow.name||'This canvas'));
 
   // THE TEMPLATE PICKER lists every workflow on this device that has something to copy, because a
   // method is worth reusing across projects as well as inside one -- the next province is a new
@@ -5587,11 +5592,11 @@ function renderProjectOptions(){
   const owners=[...(current?[current]:[]),...allProjects().filter(p=>p.id!==current?.id)];
   const placed=new Set<string>();
   const groups=owners.map(p=>{const inIt=copyable.filter(([k])=>p.workflows.includes(k)&&!placed.has(k));inIt.forEach(([k])=>placed.add(k));
-    return group(p.id===current?.id?`This project: ${p.name}`:p.name,inIt.map(([k,label])=>optionFor(k,label)).join(''));});
+    return group(p.id===current?.id?`This project: ${p.name}`:p.name,inIt.map(([k,label])=>nameOption(k,label)).join(''));});
   const loose=copyable.filter(([k])=>!placed.has(k));
   const candidates=copyable;
   template.innerHTML=`<option value="">＋ From a template…</option>`+groups.join('')
-    +group('No project',loose.map(([k,label])=>optionFor(k,label)).join(''));
+    +group('No project',loose.map(([k,label])=>nameOption(k,label)).join(''));
   template.hidden=!candidates.length;
   template.disabled=busy;
 
@@ -5662,7 +5667,8 @@ function editInPlace(element:HTMLElement,current:string,apply:(value:string)=>vo
   if(refuse){toast(refuse,{tone:'warning'});return;}
   if(busy||element.querySelector('input'))return;
   const input=document.createElement('input');
-  input.className='inline-rename';input.value=current;input.maxLength=80;
+  // NO LENGTH LIMIT: a name is kept whole and shown to 80 characters (the practitioner, 2026-12-15).
+  input.className='inline-rename';input.value=current;
   input.setAttribute('aria-label',element.dataset.renameLabel||'Rename');
   const previous=element.textContent||'';
   element.textContent='';element.append(input);input.focus();input.select();
@@ -6943,7 +6949,7 @@ function renderUnfiled():void{
   // somebody is most likely to be looking for how to start.
   panel.hidden=filed;
   if(panel.hidden)return;
-  $('#project-unfiled-name').textContent=workflow.name||WORKFLOW_LABELS[key]||key;
+  {const name=workflow.name||WORKFLOW_LABELS[key]||key,shown=shownName(name),at=$('#project-unfiled-name');at.textContent=shown;if(shown===name)at.removeAttribute('title');else at.setAttribute('title',name);}
   const select=$('#project-file-under');
   select.innerHTML=stored.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   select.disabled=!stored.length;

@@ -66,14 +66,16 @@ test('sea-level rise at Manila’s health facilities, built by following the man
   await page.locator('[data-publication-open="story-map"]').click();
   const chapters=page.locator('#publication-view .story-section:not(.story-explore-stop) h2');
   await expect(chapters).toHaveText(['Manila and its tide gauges','How much the sea will rise','Which hospitals the rise reaches',
-    'Where Manila’s ground is below the 2100 level','How fast the sea is rising'],{timeout:60000});
+    'Where Manila’s ground is below the 2100 level','How fast the sea is rising',
+    // SIX SINCE 2026-12-15: workflow 8's chart, every decade and scenario (the practitioner: "Yes to Kopp style figure").
+    'How the rise grows to 2150'],{timeout:60000});
   const stops=page.locator('#publication-view .story-explore-stop');
   // SIX SINCE 2026-12-15: the write-up's diagram of heights, at the story's width, second (the practitioner: "We also should
   // include our diagram about tide gauges which are in the notes").
   // SEVEN SINCE 2026-12-15: a photo of a tide gauge, second (the practitioner: "Can we look for a picture or tide gauge?").
   await expect(stops).toHaveCount(7);
   await expect(stops.locator('figure img, figure svg')).toHaveCount(7);
-  await expect(stops.first()).toContainText('One question, seven workflows');
+  await expect(stops.first()).toContainText('One question, eight workflows');
   await expect(stops.nth(1)).toContainText('What a tide gauge is');
   await expect(stops.nth(1).locator('figure img')).toHaveAttribute('alt',/cone-shaped sensor/);
   await expect(stops.nth(1).locator('figure')).toContainText('Kerry Raymond, CC BY 4.0');

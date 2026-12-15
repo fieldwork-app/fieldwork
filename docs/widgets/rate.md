@@ -67,6 +67,11 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-12-15 · Both quantiles named (0.9.0)
+
+**Added:** a Wilson score interval says it is computed at z = 1.96 and gives the interval at the exact quantile,
+z = 1.959964, beside it, from a denominator of 300. The receipt records both. The interval shown is unchanged.
+
 ### 2026-12-09 · A wide file said as wide (0.8.1)
 
 **Fixed:** the Inspector said a wide file was a table with one row per measure. It now says both numbers are on each row.

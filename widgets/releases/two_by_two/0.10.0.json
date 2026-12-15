@@ -60,6 +60,9 @@
     "estimateName",
     "estimateUnavailable",
     "estimateValue",
+    "exactQuantileLower",
+    "exactQuantileUpper",
+    "exactQuantileZ",
     "exposedCaseCount",
     "exposedGroup",
     "exposedNonCaseCount",
@@ -71,6 +74,7 @@
     "intervalMethod",
     "intervalUnavailable",
     "intervalUpper",
+    "intervalZ",
     "matchedPairCount",
     "matchedSetAttribute",
     "noDesignDeclared",
@@ -117,7 +121,8 @@
    "src/two-by-two-ui.ts",
    "src/two-by-two-view.ts",
    "src/two-by-two.ts",
-   "src/diagnostic-accuracy.ts"
+   "src/diagnostic-accuracy.ts",
+   "src/sample-size.ts"
   ],
   "definition": "src/two-by-two.ts"
  },
@@ -125,6 +130,10 @@
   {
    "kind": "added",
    "description": "Under a declared diagnostic accuracy design, the table reports sensitivity a/(a+c), specificity d/(b+d), and, where enrolment allows, the positive and negative predictive values a/(a+b) and d/(c+d), each with the interval Rate gives a proportion: exact (Clopper-Pearson) below a denominator of 300, the Wilson score from 300, at 95%. At 90% or 99% each value stands and its interval says it is computed at 95% only. The Methods note writes each formula with its numbers; the risk and odds ratios are listed as not reported."
+  },
+  {
+   "kind": "added",
+   "description": "A Wilson score interval names its quantile: the method says z = 1.96, as computed, and gives the interval at the exact quantile, z = 1.959964, beside it. The receipt records both (fw:intervalZ, fw:exactQuantileZ, fw:exactQuantileLower, fw:exactQuantileUpper). The interval shown is unchanged."
   }
  ],
  "evidence": {

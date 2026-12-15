@@ -82,6 +82,8 @@ export interface EpiEstimate {
   intervalUnavailable?:string;
   /** Said with the estimate rather than left for a venue. */
   notes:string[];
+  /** WILSON'S INTERVAL AT THE EXACT QUANTILE, where the interval is the kernel's Wilson at z = 1.96 (rate.ts). */
+  exactQuantile?:{z:number; lower:number; upper:number};
 }
 
 /** The sources a label may come from, narrowest claim first.

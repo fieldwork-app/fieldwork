@@ -257,6 +257,9 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 **Added:** under a declared diagnostic accuracy design, sensitivity, specificity and the positive and negative
 predictive values, each with its interval and formula in the Methods note.
 
+**Added:** a Wilson score interval says it is computed at z = 1.96 and gives the interval at the exact quantile,
+z = 1.959964, beside it. The receipt records both.
+
 ### 2026-12-04 · Run and view this table, first in Result (0.9.2)
 
 **Run and view this table** is the first thing under Result, the same place on every step that makes a table.

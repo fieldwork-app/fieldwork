@@ -523,6 +523,14 @@ fw:comparedUnitsAtRisk a owl:DatatypeProperty; rdfs:label "compared units at ris
 fw:referenceEventCount a owl:DatatypeProperty; rdfs:label "reference event count"; rdfs:domain fw:RateRatio.
 fw:referenceUnitsAtRisk a owl:DatatypeProperty; rdfs:label "reference units at risk"; rdfs:domain fw:RateRatio.
 fw:ratioValue a owl:DatatypeProperty; rdfs:label "ratio value"; rdfs:domain fw:RateRatio.
+fw:intervalZ a owl:DatatypeProperty; rdfs:label "interval z"; rdfs:range xsd:decimal;
+  rdfs:comment "The normal quantile a Wilson interval was computed at: 1.96, as the kernel computes it." .
+fw:exactQuantileZ a owl:DatatypeProperty; rdfs:label "exact quantile z"; rdfs:range xsd:decimal;
+  rdfs:comment "qnorm(0.975), 1.959963984540054: the quantile the same Wilson interval is also given at." .
+fw:exactQuantileLower a owl:DatatypeProperty; rdfs:label "exact quantile lower bound"; rdfs:range xsd:decimal;
+  rdfs:comment "The lower bound of the Wilson interval at the exact quantile, beside the kernel's at z = 1.96." .
+fw:exactQuantileUpper a owl:DatatypeProperty; rdfs:label "exact quantile upper bound"; rdfs:range xsd:decimal;
+  rdfs:comment "The upper bound of the Wilson interval at the exact quantile, beside the kernel's at z = 1.96." .
 fw:intervalLower a owl:DatatypeProperty; rdfs:label "interval lower bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
 fw:intervalUpper a owl:DatatypeProperty; rdfs:label "interval upper bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
 fw:intervalLevel a owl:DatatypeProperty; rdfs:label "interval level";

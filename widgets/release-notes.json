@@ -140,6 +140,10 @@
     {
      "kind": "fixed",
      "description": "A receipt by the hour, by day of the week or by month of the year did not conform to its shape: the shape listed day, week, week starting Sunday and month only, and asked a period's key to be four characters long, which Monday's \"1\" is not."
+    },
+    {
+     "kind": "added",
+     "description": "Where the preview shows a rate on the Wilson score interval, it says z = 1.96 and gives the interval at the exact quantile, z = 1.959964, beside it."
     }
    ],
    "breaking": false,
@@ -683,12 +687,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.8.2",
-   "released": "2026-12-14",
+   "version": "0.9.0",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The receipt states the denominator below which a proportion's interval is exact (fw:exactIntervalBelow), as the method sentence says it."
+     "kind": "added",
+     "description": "A Wilson score interval names its quantile. The method and the table say z = 1.96, as computed, and give the interval at the exact quantile, z = 1.959964, beside it, from a denominator of 300. The receipt records both (fw:intervalZ, fw:exactQuantileZ, fw:exactQuantileLower, fw:exactQuantileUpper). The interval shown is unchanged."
     }
    ],
    "breaking": false,
@@ -1014,6 +1018,10 @@
     {
      "kind": "added",
      "description": "Under a declared diagnostic accuracy design, the table reports sensitivity a/(a+c), specificity d/(b+d), and, where enrolment allows, the positive and negative predictive values a/(a+b) and d/(c+d), each with the interval Rate gives a proportion: exact (Clopper-Pearson) below a denominator of 300, the Wilson score from 300, at 95%. At 90% or 99% each value stands and its interval says it is computed at 95% only. The Methods note writes each formula with its numbers; the risk and odds ratios are listed as not reported."
+    },
+    {
+     "kind": "added",
+     "description": "A Wilson score interval names its quantile: the method says z = 1.96, as computed, and gives the interval at the exact quantile, z = 1.959964, beside it. The receipt records both (fw:intervalZ, fw:exactQuantileZ, fw:exactQuantileLower, fw:exactQuantileUpper). The interval shown is unchanged."
     }
    ],
    "breaking": false,

@@ -5,7 +5,7 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
-import {computeRate,fromTable,fromWideTable} from './rate.js';
+import {computeRate,fromTable,fromWideTable,exactQuantileWords} from './rate.js';
 import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries} from './case-series.js';
 
 export interface SeriesRateKit extends StepKit {
@@ -249,6 +249,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
             +`<td${r.rate===null?' class="profile-flag"':''}>${r.rate===null?esc(r.reason??'no rate'):r.rate.toLocaleString(undefined,{maximumFractionDigits:2})}</td>`
             +(draft.interval?`<td>${r.lower!==undefined&&r.upper!==undefined
               ?`${r.lower.toLocaleString(undefined,{maximumFractionDigits:2})} to ${r.upper.toLocaleString(undefined,{maximumFractionDigits:2})}, ${esc(r.intervalMethod??'')}`
+                +(r.exactQuantile?` <span class="tbt-quantile" data-exact-quantile>(${esc(exactQuantileWords(r.exactQuantile,(v:number)=>v.toLocaleString(undefined,{maximumFractionDigits:2})))})</span>`:'')
               :esc(r.intervalReason??'')}</td>`:'')+'</tr>').join('')
           +'</tbody></table>';
         return {settings,preview};
