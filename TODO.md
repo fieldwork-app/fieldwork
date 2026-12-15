@@ -1307,8 +1307,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        colours at three to nine classes): three to nine classes now take Brewer's colours for that many (Map 0.65.0);
        only past nine, or YlOrRd's eight, does a key show two classes in one colour.
     5. **Sea level, asked 2026-12-15:** the story map's second stop, the heights diagram (done, example 3599fd65, not
-       pushed); Chart's middle line and its range (done, Chart 0.34.0), for the Kopp-style projections figure, which
-       waits on the lab's extract by decade; the SSP and RCP explanation, drafted for review.
+       pushed); Chart's middle line and its range (done, Chart 0.34.0), and the Kopp-style projections figure (done
+       2026-12-15, example 4d4f1ce9: an eighth workflow, after lab PR #6 merged; not yet a story chapter); the SSP and
+       RCP explanation, drafted for review (pushed, example 17aeacc).
     6. **Asked 2026-12-15, after the colours and the Chart form:**
        - **The charts example's gallery, with the new maps and charts** (the practitioner: "We should update the
          gallery with new maps and charts"): the middle line and its range from the sea-level projections, a map in

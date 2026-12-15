@@ -42,6 +42,15 @@ test('sea-level rise at Manila’s health facilities, built by following the man
     // containing each in data/deltadtm-manila.tif, the level 2.0809 m): 6 hospitals on ground below the projected sea
     // level, 69 above it. Read since 2026-12-14 from the bars of its chart, in the third workflow and again at Manila in
     // the fifth, by the bars' own labels.
+    // EVERY DECADE, EVERY SCENARIO (2026-12-15): the eighth workflow's Middle line and its range, from the lab's extract
+    // by decade, one shaded range and one line for each of AR6's five scenarios at medium confidence.
+    if(index===7){
+      const chart=page.locator('#vega-chart');
+      await expect(chart.locator('path[aria-roledescription="area mark"]')).toHaveCount(5,{timeout:30000});
+      await expect(chart.locator('path[aria-roledescription="line mark"]')).toHaveCount(5);
+      await expect(chart.locator('svg').first()).toContainText('Projected rise at Manila, South Harbor, every decade to 2150');
+      continue;
+    }
     if(index!==2&&index!==4)continue;
     await page.locator('[data-view="results"]').click();
     await page.locator('#result-tabs button').filter({hasText:/How many of Manila’s hospitals|How many facilities/}).first().click();
