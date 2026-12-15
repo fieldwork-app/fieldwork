@@ -16,7 +16,7 @@ const ID='urn:fieldwork:example:sea-level-rise-philippines';
 const example=JSON.parse(readFileSync(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id===ID);
 const DIR=new URL('../../example-2026-sea-level-rise-philippines/',import.meta.url);
 
-test('each of the seven workflows runs to the end, opened in a fresh browser',async({page,browserName})=>{
+test('each of the eight workflows runs to the end, opened in a fresh browser',async({page,browserName})=>{
   test.skip(browserName==='webkit','the example tests run on Chromium');
   test.skip(!existsSync(new URL('.git',DIR)),'the example is not checked out beside this repository');
   test.setTimeout(900000);
@@ -44,7 +44,7 @@ test('each of the seven workflows runs to the end, opened in a fresh browser',as
   await expect(page.locator(`[data-example-status="${ID}"]`)).toContainText('digest matched',{timeout:120000});
   await page.locator('[data-view="workflow"]').click();
   const names=await page.locator('#workflow-select option').allTextContents();
-  expect(names.length).toBe(7);
+  expect(names.length).toBe(8);
   for(const name of names){
     await page.locator('#workflow-select').selectOption({label:name});
     await expect(page.locator('#run-button')).toBeEnabled({timeout:60000});
