@@ -68,19 +68,21 @@ Consistent with [Experiment 215](215-domain-packs-of-widgets-and-examples.md) an
 
 **D7, the names.** Proposed names (all pending practitioner name review): **Sequence data** (`sequence_input`), **Call mutations** (`call_mutations`), **Genetic distance** (`genetic_distance`), **Phylogenetic tree** (`tree_input`). No new widget is added for drug-resistance scoring (`Apply ruleset` hosts it).
 
-**D8, the evidence tests the distinctions.** Measured across 5 spikes (`fieldwork-spike-genomic-b1`, 36/36 unit tests passing, `tsc --noEmit` 0 errors across app + workers) on real public-domain GenBank HIV-1 *pol* data (Steegen et al. 2016, `KT892975.1–KT893251.1`, 433 KB, 4,400 Sanger IUPAC mixed bases across 262/277 isolates) and Ebola-scale benchmarks:
+**D8, the evidence tests the distinctions.** Measured across 5 TypeScript spikes plus the Rust/WASM epi kernel prototype (`fieldwork-spike-genomic-b1`, `cargo test` 150/150 passing, 45/45 JS unit + parity tests passing, `tsc --noEmit` 0 errors across app + workers) on real public-domain GenBank HIV-1 *pol* data (Steegen et al. 2016, `KT892975.1–KT893251.1`, 433 KB, 4,400 Sanger IUPAC mixed bases across 262/277 isolates) and Ebola-scale benchmarks:
 
-| Spike / Primitive | Compiled size | Measured runtime & accuracy |
+| Spike / Primitive | Compiled size | Measured runtime & accuracy (TypeScript vs. Rust/WASM kernel) |
 | --- | --- | --- |
-| `sequence-set.ts` (FASTA + QC table) | 11.3 KB | 277 real HIV-1 *pol*: **20.1 ms**; 1,610×18,959 bp Ebola: **363 ms**, 2 IDB parts (`payload-store`), **0.73 MB** `.json.gz` |
-| `pairwise-align-and-call.ts` (align + call) | 14.8 KB | 277 unaligned GenBank HIV-1 *pol* vs HXB2: **984 ms** (3.55 ms/seq), **277/277 exact WHO 2009 SDRM matches** to Steegen Table 2 (including 9/9 single-base IUPAC mixtures, 7 real 1-bp frameshifts isolated, 0 false stops) |
-| `Apply ruleset` (`containsToken`, `countTokens`, `addPoints`) | +~3 KB | WHO 2009 SDRM (**34.8 ms**) + HIVdb EFV/TDF scoring (**47.8 ms**): **277/277 exact matches** to Steegen CSV and **277/277 SQLite `As SQL` parity** |
-| `genetic-distance.ts` (TN93/SNP + mask) | 9.2 KB | 277 Steegen (38,226 pairs × 1,302 bp, 129 SDRM nt masked): **179 ms** (3 same-province clusters ≤ 1.5% TN93 into `shapeAsNetwork`); 1,000×1,050 bp (499,500 pairs): **2.21 s** |
-| `phylo-tree.ts` (Newick/Auspice + SVG) | 17.4 KB | 1,610-tip tree: parse **8.6 ms**, `phyloTipTable` **0.9 ms**, native SVG **6.7 ms** (214.7 KB, all text ≥ 14 px) |
+| `sequence-set.ts` (FASTA + QC table) | 11.3 KB (TS) | 277 real HIV-1 *pol*: **20.1 ms**; 1,610×18,959 bp Ebola: **363 ms**, 2 IDB parts (`payload-store`), **0.73 MB** `.json.gz` |
+| `pairwise-align-and-call.ts` + `kernel/src/sequence_align.rs` | 18.4 KB (TS) + **WASM** | 277 unaligned GenBank HIV-1 *pol* vs HXB2: align **1,369 ms → 295.9 ms (4.6×, 1.07 ms/isolate)**; end-to-end align + call **1,131 ms → 375.6 ms (3.0×)**; **277/277 bit-for-bit alignment & WHO 2009 SDRM parity** to Steegen Table 2. Ebola 10×18,959 bp: **988 ms → 204.9 ms (4.8×, 20.5 ms/genome)** |
+| `Apply ruleset` (`containsToken`, `countTokens`, `addPoints`) | +~3 KB (TS) | WHO 2009 SDRM (**34.8 ms**) + HIVdb EFV/TDF scoring (**47.8 ms**): **277/277 exact matches** to Steegen CSV and **277/277 SQLite `As SQL` parity** |
+| `genetic-distance.ts` + `kernel/src/genetic_distance.rs` | 11.4 KB (TS) + **WASM** | 277 Steegen (38,226 pairs × 1,302 bp, 129 SDRM nt masked, Sanger IUPAC+gaps): **190.1 ms → 90.5 ms (2.1×)**, exact parity across all 3 metrics × 3 ambiguity modes. 1,000×1,050 bp (499,500 pairs): canonical **1,614 ms → 334.9 ms (4.8×)**; Sanger IUPAC+gaps **2,925 ms → 1,412 ms (2.1×)** |
+| `phylo-tree.ts` (Newick/Auspice + SVG) | 17.4 KB (TS) | 1,610-tip tree: parse **8.6 ms**, `phyloTipTable` **0.9 ms**, native SVG **6.7 ms** (214.7 KB, all text ≥ 14 px) |
+
+**Rust/WASM kernel footprint:** Both `kernel/src/sequence_align.rs` (9-mer CSR seed index + rolling 2-row banded Gotoh semi-global aligner) and `kernel/src/genetic_distance.rs` (exact `/144` rational 16×16 IUPAC tables + 8-byte `u64` canonical XOR fast path + sparse present-mask histogram) compile in `#![no_std]` with **zero new crate dependencies**, growing `kernel/fieldwork-kernel.wasm` by only **+12,443 bytes (+12.15 KiB, 412,875 → 425,318 bytes, +3.0%)**.
 
 Paired `validation-lab` checks (**Checks 73, 74, 75**) verify `call_mutations`, `genetic_distance` (TN93/SNP/DRM-masking), and `phylo_tree` (Newick/Auspice/root-to-tip) independently in Python (`scipy`/`numpy`/`networkx`).
 
-**D9, effort.** Total compiled footprint of all four genomic primitives is **~53 KB** uncompressed (~0.7% of Fieldwork's 7.29 MB startup load) with zero external packages. Every downstream table, chart, network, regression, and map step is already built.
+**D9, effort.** Total compiled footprint of all four genomic primitives is **~59 KB** of ESM plus **+12.2 KiB** of raw WASM (~0.9% of Fieldwork's 7.29 MB startup load) with zero external JS or Rust packages. FASTA parsing, Newick/Auspice parsing, SVG tree rendering, and codon translation stay in TypeScript; only the compute-heavy banded Gotoh DP and $O(N^2 \cdot L)$ TN93 matrix sit in the Rust epi kernel. Every downstream table, chart, network, regression, and map step is already built.
 
 **D10, worked examples.** Directly upgrades two catalogued worked examples (`example-2025-africa-hiv-drug-resistance` and `example-2014-west-africa-ebola-genomics`) from upstream summary tables to reproducible sequence-to-map workflows once admitted.
 
@@ -89,7 +91,7 @@ Paired `validation-lab` checks (**Checks 73, 74, 75**) verify `call_mutations`, 
 ## What this does not establish
 
 - **WebKit / mobile browser timing:** All spike benchmarks ran in Node 22 (V8); Chromium and WebKit main-thread / Web Worker timings for 1,610-genome Ebola alignments and 1,000-sequence TN93 need browser measurement before shipping.
-- **Pairwise alignment of whole viral genomes (> 10 kb):** Spike 2 was verified on 1,017–1,643 bp HIV-1 *pol* amplicons against 9,719 bp HXB2 (~1.0 s for 277 sequences). Whole-genome Ebola (19 kb) or SARS-CoV-2 (30 kb) pairwise alignment in JS will be ~10–15× slower per sequence unless run in a Web Worker or pre-aligned.
+- **Whole-genome alignment at 1,000+ viral genomes:** In Rust/WASM, aligning 18,959 bp Ebola genomes takes **20.5 ms/genome** (4.8× faster than TypeScript's 98.8 ms/genome), making small-to-medium outbreak sets (e.g., 50–200 genomes in 1–4 s) practical inside a Web Worker; aligning 1,610 × 19 kb Ebola genomes end-to-end would still take ~33 s and should show progress in a Web Worker or accept pre-aligned FASTA.
 - **External bioinformatics tool parity in R / Stanford Sierra API:** `validation-lab` checks 73–75 run in CPython/Pyodide against independent Python re-implementations and Steegen et al.'s published Stanford CPR v6.0 calls (277/277); live parity against R's `ape::dist.dna` / `BioPython` / `hivtrace` CLI is owed where those packages are installed.
 - **Full Stanford HIVdb ASI XML import:** Spike 3 verified the additive scoring engine on illustrative EFV and TDF rules; importing and version-pinning the full curated Stanford HIVdb / WHO TB mutation catalogue as a bundled ruleset pack is a separate data-curation step.
 - **Practitioner usability:** None of the four new widgets' Configure… dialogs or the native SVG phylogram has been observed with a practitioner yet.

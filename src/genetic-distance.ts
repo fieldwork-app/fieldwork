@@ -13,6 +13,7 @@
  *     and direct handoff of thresholded links into Fieldwork's existing `shapeAsNetwork`.
  */
 import type {DataTable} from './data-table.js';
+import {kernelHere} from './kernel-handle.js';
 import type {PairwiseAlignment} from './pairwise-align-and-call.js';
 import type {SequenceSet} from './sequence-set.js';
 import {assertAlignedNucleotide} from './sequence-set.js';
@@ -351,6 +352,70 @@ export function computeGeneticDistances(set:SequenceSet,opts:GeneticDistanceOpti
     comparablePairs,
     skippedLowOverlap,
     saturatedPairs,
+    links,
+  };
+}
+
+/** Compute pairwise genetic distances using the Rust/WASM epi kernel (`genetic_distance.rs`).
+ *  Produces identical outputs to `computeGeneticDistances` with zero-copy linear-memory transfer. */
+export function computeGeneticDistancesWithKernel(set:SequenceSet,opts:GeneticDistanceOptions):GeneticDistanceResult{
+  assertAlignedNucleotide(set,{minSequences:2});
+  const mode=opts.ambiguityMode??'resolve';
+  const metric=opts.metric;
+  const maxDist=opts.maxDistance??Infinity;
+  const minOverlap=opts.minOverlap??100;
+  const mask=opts.siteMask;
+
+  const N=set.sequences.length;
+  const L=set.summary.lengthMin;
+  if(mask&&mask.length!==L)
+    throw new Error(`Site mask length (${mask.length}) does not match alignment length (${L}).`);
+
+  const k=kernelHere();
+  if(k.gen_dist_prepare(N,L)!==1)throw new Error('WASM genetic distance kernel could not allocate buffers.');
+
+  const seqView=new Uint8Array(k.memory.buffer,k.gen_dist_ptr(0),N*L);
+  const ids=new Array<string>(N);
+  for(let i=0;i<N;i++){
+    const rec=set.sequences[i]!;
+    ids[i]=rec.id;
+    const s=rec.sequence;
+    const base=i*L;
+    for(let c=0;c<L;c++)seqView[base+c]=s.charCodeAt(c)&0x7f;
+  }
+  if(mask){
+    const maskView=new Uint8Array(k.memory.buffer,k.gen_dist_ptr(1),L);
+    maskView.set(mask);
+  }
+
+  const metricCode=metric==='tn93'?0:metric==='snp'?1:2;
+  const modeCode=mode==='resolve'?0:mode==='average'?1:2;
+  const count=k.gen_dist_run(metricCode,modeCode,maxDist,minOverlap)>>>0;
+  if(count===0xffffffff)throw new Error('WASM genetic distance kernel failed.');
+
+  const stats=new Float64Array(k.memory.buffer,k.gen_dist_ptr(2),6);
+  const out=new Float64Array(k.memory.buffer,k.gen_dist_ptr(3),count*5);
+  const links:GeneticLink[]=new Array(count);
+  for(let idx=0;idx<count;idx++){
+    const o=idx*5;
+    links[idx]={
+      source:ids[out[o]!]!,
+      target:ids[out[o+1]!]!,
+      distance:Math.round(out[o+2]!*1e8)/1e8,
+      overlapBp:out[o+3]!,
+      differences:Math.round(out[o+4]!*1e4)/1e4,
+    };
+  }
+  return {
+    metric,
+    ambiguityMode:mode,
+    sequenceCount:N,
+    alignmentLength:L,
+    maskedSites:stats[4]!,
+    totalPairs:stats[0]!,
+    comparablePairs:stats[1]!,
+    skippedLowOverlap:stats[2]!,
+    saturatedPairs:stats[3]!,
     links,
   };
 }

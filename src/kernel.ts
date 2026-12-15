@@ -160,6 +160,17 @@ export interface Kernel {
   neighbours_run():number;
   /** Student's t (experiment 247, linear regression): the two-sided p of t on df, and the t whose two-sided tail is alpha. */
   t_two_sided_p(t:number,df:number):number; t_quantile_two_sided(alpha:number,df:number):number;
+  // Banded Gotoh semi-global pairwise nucleotide aligner (kernel/src/sequence_align.rs, experiment 259):
+  // reference bytes at seq_align_ref_ptr(), query bytes at seq_align_ptr(0); result header i32[12] at (1),
+  // ref_aligned u8[span] at (2), insertion triples u32[3*ins] at (3), insertion bytes u8[ins_bytes] at (4).
+  seq_align_prepare_ref(refLen:number):number; seq_align_ref_ptr():number; seq_align_index_ref():number;
+  seq_align_prepare_query(maxQueryLen:number,band:number):number; seq_align_ptr(which:number):number;
+  seq_align_run(rawQueryLen:number,band:number,matchScore:number,ambigMatchScore:number,mismatchScore:number,
+    gapOpen:number,gapExtend:number):number;
+  // Pairwise genetic distances — TN93, SNP, p-distance (kernel/src/genetic_distance.rs, experiment 259):
+  // raw sequences u8[N*L] at gen_dist_ptr(0), site mask u8[L] at (1), summary stats f64[6] at (2), links f64[5*k] at (3).
+  gen_dist_prepare(n:number,len:number):number; gen_dist_ptr(which:number):number;
+  gen_dist_run(metric:number,ambiguityMode:number,maxDistance:number,minOverlap:number):number;
 }
 const bytes=Uint8Array.from(atob(KERNEL_BASE64),character=>character.charCodeAt(0));
 export const kernel=(await WebAssembly.instantiate(bytes,{})).instance.exports as unknown as Kernel;

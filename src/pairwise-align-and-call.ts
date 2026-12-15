@@ -12,6 +12,7 @@
  *     `Group table`, `Chart`, and `Map`.
  */
 import type {DataTable} from './data-table.js';
+import {kernelHere} from './kernel-handle.js';
 import type {SequenceRecord, SequenceSet} from './sequence-set.js';
 
 export interface GeneRegion {
@@ -524,7 +525,7 @@ export function callMutationsFromAlignment(
   };
 }
 
-/** Run pairwise alignment + mutation calling across a whole SequenceSet. */
+/** Run pairwise alignment + mutation calling across a whole SequenceSet (pure TypeScript reference implementation). */
 export function callMutationsOnSet(set:SequenceSet,panel:ReferencePanel,opts?:CallMutationsOptions):SequenceMutationCall[]{
   const index=buildReferenceIndex(panel.sequence);
   const policy=opts?.ambiguousCodonPolicy??'strict-phased';
@@ -532,6 +533,104 @@ export function callMutationsOnSet(set:SequenceSet,panel:ReferencePanel,opts?:Ca
     const aln=alignQueryToReference(index,rec.id,rec.sequence,opts);
     return callMutationsFromAlignment(panel.sequence,panel.genes,aln,rec.description,policy);
   });
+}
+
+const ASCII_CHARS:readonly string[]=Array.from({length:128},(_,i)=>i===0?'':String.fromCharCode(i));
+
+/** Batch-align a whole SequenceSet against a single reference using the Rust/WASM epi kernel (`sequence_align.rs`).
+ *  Builds the 9-mer reference index once in WASM and reuses a pre-warmed I/O + DP arena across all queries. */
+export function alignSetWithKernel(
+  set:SequenceSet,
+  reference:string,
+  opts:{band?:number;match?:number;ambigMatch?:number;mismatch?:number;gapOpen?:number;gapExtend?:number}={},
+):PairwiseAlignment[]{
+  if(set.sequences.length===0)return [];
+  const k=kernelHere();
+  const refLen=reference.length;
+  if(k.seq_align_prepare_ref(refLen)!==1)throw new Error('WASM sequence aligner could not allocate reference buffer.');
+  const refPtr=k.seq_align_ref_ptr();
+  const refView=new Uint8Array(k.memory.buffer,refPtr,refLen);
+  for(let i=0;i<refLen;i++)refView[i]=reference.charCodeAt(i)&0x7f;
+  k.seq_align_index_ref();
+
+  const band=opts.band??64;
+  const matchScore=opts.match??2;
+  const ambigMatchScore=opts.ambigMatch??1;
+  const mismatchScore=opts.mismatch??-2;
+  const gapOpen=opts.gapOpen??-6;
+  const gapExtend=opts.gapExtend??-1;
+
+  let maxQ=0;
+  for(const rec of set.sequences)if(rec.sequence.length>maxQ)maxQ=rec.sequence.length;
+  if(maxQ===0)return [];
+  if(k.seq_align_prepare_query(maxQ,band)!==1)throw new Error('WASM sequence aligner could not allocate query buffer.');
+
+  const out:PairwiseAlignment[]=new Array(set.sequences.length);
+  for(let s=0;s<set.sequences.length;s++){
+    const rec=set.sequences[s]!;
+    const raw=rec.sequence;
+    const qPtr=k.seq_align_ptr(0);
+    const qView=new Uint8Array(k.memory.buffer,qPtr,raw.length);
+    for(let i=0;i<raw.length;i++)qView[i]=raw.charCodeAt(i)&0x7f;
+
+    const ok=k.seq_align_run(raw.length,band,matchScore,ambigMatchScore,mismatchScore,gapOpen,gapExtend);
+    if(ok!==1)throw new Error(`WASM sequence aligner failed on sequence ${rec.id}.`);
+
+    const hdr=new Int32Array(k.memory.buffer,k.seq_align_ptr(1),12);
+    const strand:'+'|'-'=hdr[0]===1?'-':'+';
+    const refStart1=hdr[1]!;
+    const refEnd1=hdr[2]!;
+    const queryLenClean=hdr[3]!;
+    const score=hdr[4]!;
+    const matches=hdr[5]!;
+    const compared=hdr[6]!;
+    const gapOpens=hdr[7]!;
+    const gapBases=hdr[8]!;
+    const span=hdr[9]!;
+    const insCount=hdr[10]!;
+    const insTotalBytes=hdr[11]!;
+
+    const alignedBytes=new Uint8Array(k.memory.buffer,k.seq_align_ptr(2),span);
+    const refAligned=new Array<string>(span);
+    for(let i=0;i<span;i++)refAligned[i]=ASCII_CHARS[alignedBytes[i]!]??'';
+
+    const insertions=new Map<number,string>();
+    if(insCount>0){
+      const insMeta=new Uint32Array(k.memory.buffer,k.seq_align_ptr(3),3*insCount);
+      const insBytes=new Uint8Array(k.memory.buffer,k.seq_align_ptr(4),insTotalBytes);
+      for(let c=0;c<insCount;c++){
+        const after1=insMeta[3*c]!;
+        const off=insMeta[3*c+1]!;
+        const len=insMeta[3*c+2]!;
+        let str='';
+        for(let b=0;b<len;b++)str+=ASCII_CHARS[insBytes[off+b]!]??'';
+        insertions.set(after1,str);
+      }
+    }
+
+    out[s]={
+      queryId:rec.id,
+      strand,
+      refStart1,
+      refEnd1,
+      queryStart1:1,
+      queryEnd1:queryLenClean,
+      score,
+      identityPercent:compared>0?Math.round((matches/compared)*10000)/100:0,
+      refAligned,
+      insertions,
+      gapOpens,
+      gapBases,
+    };
+  }
+  return out;
+}
+
+/** Run pairwise alignment (Rust/WASM kernel) + IUPAC mutation calling (TypeScript) across a whole SequenceSet. */
+export function callMutationsOnSetWithKernel(set:SequenceSet,panel:ReferencePanel,opts?:CallMutationsOptions):SequenceMutationCall[]{
+  const alignments=alignSetWithKernel(set,panel.sequence,opts);
+  const policy=opts?.ambiguousCodonPolicy??'strict-phased';
+  return alignments.map((aln,i)=>callMutationsFromAlignment(panel.sequence,panel.genes,aln,set.sequences[i]!.description,policy));
 }
 
 /** Emit mutation calls as a standard Fieldwork DataTable (1 row per isolate), ready for Apply ruleset / Group / Map. */
