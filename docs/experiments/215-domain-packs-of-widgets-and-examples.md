@@ -1,6 +1,6 @@
 # 215 · Domain packs: widgets with their worked examples
 
-_Created 2026-11-14 · Updated 2026-11-14_
+_Created 2026-11-14 · Updated 2026-12-15_
 
 **Status:** asked — design and admission review, written before the code.
 

@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "3599fd658b24e0bdad956113f74acf60a1ac2998",
+      "commit": "e0d920b5fcfe336703d70b1b799cc868223eb583",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -832,18 +832,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "d597e1a155b794532858bc2e01b0006ce21620599c00177aed2c4a96b5bf4cba",
-          "bytes": 57457
+          "sha256": "bcd8f6217ee2f6f4590a98c20001c511afb33f43fa0195c7da007a201b03581e",
+          "bytes": 57448
         },
         {
           "path": "manual.json",
-          "sha256": "6458a91c98222c2dadad851d8338aebdc924e26cc3a34424daf188ea038fc5b0",
-          "bytes": 256511
+          "sha256": "16369acb5a6ee08dcae893ecdb01e2dc1665aef31235e75d8afa005546c1d26e",
+          "bytes": 257460
         },
         {
           "path": "README.md",
-          "sha256": "3cdd199fc6ac84aba6997862d36e0809565f4c11ba36423b90f9cb74a35db876",
-          "bytes": 19485
+          "sha256": "e7e5b65cfa651b68280d99ba6672c47e86d820f481750e19ae816be607490019",
+          "bytes": 20839
         },
         {
           "path": "CITATION.cff",
@@ -917,8 +917,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "1835b35cd1e0c23523a184fe2e315b475fbb4ceaf5cd6522eb983c0ae30df57c",
-          "bytes": 108837
+          "sha256": "fa6d7c2e5020a6867f568438ef9d48aa58826adaf4acfbded1836445a73394c2",
+          "bytes": 110148
         },
         {
           "path": "scripts/make_grid_subsets.py",

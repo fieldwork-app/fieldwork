@@ -69,6 +69,10 @@ test('sea-level rise at Manila’s health facilities, built by following the man
   for(const part of ['role:storySubtitle','role:storyIntroduction','role:conclusion','role:storyAbout','role:storyCredits'])
     await expect(page.locator(`#publication-view [data-pub-part="${part}"]:not(.story-unwritten)`),`the story map’s ${part} is written`).toBeVisible();
   await expect(page.locator('#publication-view .story-unwritten')).toHaveCount(0);
+  // THE INTRODUCTION COUNTS THE CHAPTERS THERE ARE (2026-12-15): it told readers "Read through the seven chapters" of a
+  // story with five, a count no check read.
+  const said=(await page.locator('#publication-view [data-pub-part="role:storyIntroduction"]').innerText()).match(/(\w+) chapters/)?.[1];
+  expect(said,'the introduction says how many chapters').toBe(['none','one','two','three','four','five','six','seven','eight','nine'][await chapters.count()]);
   await page.screenshot({path:'test-results/sea-level-story.png'});
   await page.locator('#publication-view [data-publication-back]').click();
   await page.locator('[data-view="project"]').click();

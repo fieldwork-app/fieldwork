@@ -95,11 +95,14 @@ If a map draws a route, such as a patient's travel, the story can play it leg by
 - Each chapter's map shows what its note is about. If not, set **Use this view**.
 - Every picture has alt text, saying what it shows, for readers who cannot see it.
 
-## A worked example
+## In a worked example
 
-The worked example *Sea-level rise at Manila’s health facilities* has a story map made this way: five chapters and
-six Explore notes, each with a diagram. Open it from the **Project** tab, under the worked examples. Then open
-**Notes** and press **Draft: Story map**.
+This page is the general order. A worked example teaches its own story map, step by step, inside its workflows: its
+manual says which step to mark as which chapter, at the point in the workflow where that step has run, then when to add
+the Explore notes and write the parts. Follow the example's manual, not this page, to build its story map.
+
+*Sea-level rise at Manila’s health facilities* has a story map assembled this way. It has five chapters, marked in
+workflows 1, 2, 3, 5 and 7, and six Explore notes, each with a diagram. Its README has a table of what is marked where.
 
 ## What it will not do
 
