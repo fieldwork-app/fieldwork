@@ -458,24 +458,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.64.1",
+   "version": "0.65.0",
    "released": "2026-12-15",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A count shaded on areas, drawn with a context polygon layer whose areas carry no value, is still a count: the shade's name, its colours and the count's data issue are the shaded layers'. The context layer dropped all three."
-    },
-    {
-     "kind": "fixed",
-     "description": "One class is said as one: \"1 quantile class\", on the key, the interactive legend and a raster's key and receipt."
-    },
-    {
-     "kind": "fixed",
-     "description": "The source note's placeholder says what an empty note gives: No source, CRS84, and the method."
-    },
-    {
-     "kind": "fixed",
-     "description": "Classes saved as empty are refused with the sentence that says what classes are, not a TypeError."
+     "kind": "changed",
+     "description": "A layer shaded in three to nine classes takes ColorBrewer's colours for that many (YlGnBu and Blues to nine, YlOrRd to eight, as colorbrewer2.org's file holds them, in src/colorbrewer.ts with its Apache 2.0 notice), not that many of the five. Five, the default, is unchanged; past the most a scheme has, the darkest is shared, as before; viridis is unchanged."
     }
    ],
    "breaking": false,

@@ -1677,7 +1677,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.64.1",
+   "currentVersion": "0.65.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2198,6 +2198,11 @@
      "version": "0.64.1",
      "path": "widgets/releases/map_output/0.64.1.json",
      "sha256": "c1dcd82478e3f21a642ea1016ffba58278c2277bdc40b146a2608f7a29a4c35e"
+    },
+    {
+     "version": "0.65.0",
+     "path": "widgets/releases/map_output/0.65.0.json",
+     "sha256": "1337ef6e7d7f440578f46bfa391f947674bb42b42a366faac32c3610e2f78548"
     }
    ]
   },

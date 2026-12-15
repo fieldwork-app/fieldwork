@@ -12,6 +12,8 @@ shown in a local build is not a claim that it has been published.
 - **Said as many as there are.** *1 visit counted*, *1 quantile class*; a wide table's records in what one record is,
   *3 districts* (Group table 0.13.1, Map 0.64.1, Tabular data 0.31.1). Placeholders and a preview note say what the
   step does now (Chart 0.33.1, Map 0.64.1, Detect unusual counts 0.5.1).
+- **ColorBrewer's colours for the number of classes.** A map shaded in three to nine classes takes Brewer's colours
+  for that many; five, the default, is unchanged (Map 0.65.0).
 - **A middle line and its range.** Chart draws a column of three values, such as a projection's 17th, 50th and 83rd
   percentiles, as a line through the middle shaded from the low to the high, one for each scenario (Chart 0.34.0).
 

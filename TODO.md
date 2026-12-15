@@ -1302,11 +1302,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        count as *rows* where the run names it *visits*; a wide table's records; *1 quantile classes*; two stale
        placeholders; *five measures*; empty classes refused with a TypeError. Checked and not changed: the story inset
        made with no size (already redrawn when it gets one, a test kept), its lines (Leaflet clips its container) and
-       `place()`'s offset (the inset's host is the map's own container). **For the practitioner:** classes at five or
-       more values give six or more classes, and past the ramp's five colours the top classes share the darkest,
-       as [layer-symbols.test.mjs](tests/layer-symbols.test.mjs) records was chosen; a key can then show two classes
-       in one colour.
-    4. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
+       `place()`'s offset (the inset's host is the map's own container). Classes at five or more
+       values give six or more classes: **answered 2026-12-15** (the practitioner, "Yes to all", of ColorBrewer's
+       colours at three to nine classes): three to nine classes now take Brewer's colours for that many (Map 0.65.0);
+       only past nine, or YlOrRd's eight, does a key show two classes in one colour.
+    5. **Sea level, asked 2026-12-15:** the story map's second stop, the heights diagram (done, example 3599fd65, not
+       pushed); Chart's middle line and its range (done, Chart 0.34.0), for the Kopp-style projections figure, which
+       waits on the lab's extract by decade; the SSP and RCP explanation, drafted for review.
+    6. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)

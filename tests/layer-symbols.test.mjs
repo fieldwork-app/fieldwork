@@ -47,13 +47,30 @@ test('a chosen symbol wins, and says that it was chosen',()=>{
 test('an ordered quantity gets an ordered ramp, spread across the scheme',()=>{
   assert.deepEqual(orderedSteps(0),[]);
   assert.deepEqual(orderedSteps(1),[ORDERED_PALETTE[4]],'one band takes the darkest, not the palest');
-  const three=orderedSteps(3);
-  assert.deepEqual(three,[ORDERED_PALETTE[0],ORDERED_PALETTE[2],ORDERED_PALETTE[4]],
-    'three bands use light, middle and dark rather than three pale neighbours');
-  assert.equal(orderedSteps(5).length,5);
-  const many=orderedSteps(8);
-  assert.equal(many.length,8);
-  assert.equal(many[7],ORDERED_PALETTE[4],'past the scheme the tail shares the darkest class');
+  assert.deepEqual(orderedSteps(2),[ORDERED_PALETTE[0],ORDERED_PALETTE[4]],'two bands, light and dark');
+  assert.deepEqual(orderedSteps(5),[...ORDERED_PALETTE],'five, the default, as before');
+});
+
+// BREWER'S OWN COLOURS AT EACH NUMBER OF CLASSES (2026-12-15; the practitioner, "Yes to all", of taking them at three to
+// nine): ColorBrewer chose each scheme's colours for its count, so three classes are Brewer's three, not three of five,
+// and eight are eight distinct steps, not five with the darkest shared. Past the most the file has, the tail shares.
+test('three to nine classes take ColorBrewer\'s colours for that many, and only past those the darkest is shared',async()=>{
+  const {COLORBREWER}=await import('../build/presentation.js');
+  assert.deepEqual(orderedSteps(3),['#edf8b1','#7fcdbb','#2c7fb8'],'YlGnBu at three, as Brewer gives it');
+  assert.deepEqual(orderedSteps(7,'Blues'),[...COLORBREWER.Blues[7]]);
+  const eight=orderedSteps(8);
+  assert.equal(new Set(eight).size,8,'eight classes, eight colours');
+  assert.deepEqual(orderedSteps(9),[...COLORBREWER.YlGnBu[9]]);
+  // YlOrRd is in the file at three to eight only, so its ninth class shares its eighth's colour.
+  const nine=orderedSteps(9,'YlOrRd');
+  assert.deepEqual(nine.slice(0,8),[...COLORBREWER.YlOrRd[8]]);
+  assert.equal(nine[8],nine[7]);
+  const twelve=orderedSteps(12);
+  assert.equal(twelve[11],COLORBREWER.YlGnBu[9][8],'past nine the tail shares the darkest class');
+  // Five is each scheme's five exactly, so a map nobody configured is drawn as it was.
+  for(const ramp of ['YlGnBu','YlOrRd','Blues'])assert.deepEqual(orderedSteps(5,ramp),[...COLORBREWER[ramp][5]]);
+  // viridis is matplotlib's, not Brewer's: unchanged.
+  assert.deepEqual(orderedSteps(3,'viridis'),['#440154','#21918c','#fde725']);
 });
 
 test('the ordered palette is not the categorical one',()=>{
