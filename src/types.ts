@@ -334,6 +334,9 @@ export interface ParamsByType {
    *  ends included; an empty end is open. `values` is kept so switching back loses nothing. */
   /** ONE ROW PER VALUE (experiment 246): the column whose cells list several values, and the separator between them. */
   one_row_per_value:{label:string;column?:string;separator?:string};
+  /** DESCRIPTIVE STATISTICS (experiment 257): the columns to describe (absent: every column), the column whose groups
+   *  each is described within, the column whose strata repeat that, and what a category's percent is of. */
+  descriptive_statistics:{label:string;columns?:string[];by?:string;within?:string;percentOf?:'group'|'value'};
   /** POOL ESTIMATES ACROSS STUDIES (experiment 245): the columns naming each study and holding its events and total, an
    *  optional column to pool within, and the between-study variance estimator and interval, each stated in the receipt. */
   /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): one numeric column, or events and a population standardised

@@ -1319,6 +1319,18 @@
    ],
    "breaking": false,
    "migrationFrom": []
+  },
+  "descriptive_statistics": {
+   "version": "0.1.0",
+   "released": "2026-12-14",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }

@@ -32,7 +32,9 @@ test('a story map draws its map\'s focus inset: the ring, the frame, the two lin
   // The first chapter, Manila and its tide gauges: its map is the one the inset is set on.
   const first=view.locator('.story-section[data-story-section]').first();
   await expect(first.locator('h2')).toHaveText('Manila and its tide gauges',{timeout:60000});
-  await first.scrollIntoViewIfNeeded();await first.click();
+  // THE SECTIONS ARE DRAWN ONCE MORE as the view settles (seen in the gate, 2026-12-14): the chapter is reached again
+  // until it holds still.
+  await expect(async()=>{await first.scrollIntoViewIfNeeded({timeout:2000});await first.click({timeout:2000});}).toPass({timeout:30000});
   const inset=view.locator('.story-inset');
   await expect(inset).toHaveCount(1,{timeout:30000});
   const frame=inset.locator('[data-inset-frame]');

@@ -5339,6 +5339,18 @@
      "sha256": "74f80cdc4d85a32c4ddd3c724d9fbfeee61a4dec4d8be9c81908382578fe803b"
     }
    ]
+  },
+  {
+   "id": "urn:fieldwork:widget:descriptive_statistics",
+   "nodeType": "descriptive_statistics",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/descriptive_statistics/0.1.0.json",
+     "sha256": "d995c915f203bce3b9446b18feacfc8f5b97b545bf8810d7a6de2df43a556501"
+    }
+   ]
   }
  ]
 }

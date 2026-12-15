@@ -411,6 +411,21 @@
         }
       ]
     },
+    "descriptive_statistics": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "records",
+              "table"
+            ]
+          ],
+          "optional": []
+        }
+      ]
+    },
     "one_row_per_value": {
       "output": "table",
       "contracts": [

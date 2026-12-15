@@ -6,11 +6,11 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-13",
+ "measuredAt": "2026-12-14",
  "counts": {
-  "widgets": 60,
+  "widgets": 61,
   "covered": 39,
-  "awaiting": 8,
+  "awaiting": 9,
   "none": 12,
   "blocked": 1
  },
@@ -90,6 +90,13 @@
    "computes": "Cross-source record linkage: a blocking distance, a Jaro-Winkler or exact name comparison, binary contributions to a score, and three classes from two thresholds. The merge is what the classification licences.",
    "reason": "Worth recomputing independently because every part of it has a reference implementation to disagree with. Jaro-Winkler is a published algorithm with published values -- martha/marhta is 0.961 and dwayne/duane is 0.840 -- and the prefix adjustment has three parameters any of which can be got wrong silently. The clustering has its own rule, one record per source, which decides whether a third record joins a pair or is refused. And a lab notebook can answer the question this widget cannot: what the thresholds SHOULD be on real OSM and Overture data, which the release says are proposals rather than measurements.",
    "check": "26-deduplicate"
+  },
+  {
+   "nodeType": "descriptive_statistics",
+   "expectation": "parity",
+   "computes": "Each column's n, values not recorded, mean, standard deviation (n − 1), median and quartiles (R's type 7) and range; each category's n and percent, of a group or of a value across groups; within by and within columns.",
+   "reason": "Worth recomputing because a description is what a reader trusts first: the quartile definition differs between implementations, and the percent's denominator and the handling of values not recorded are where a description goes wrong. R's summary, sd, quantile and table at the same settings would recompute it.",
+   "awaiting": true
   },
   {
    "nodeType": "detect_unusual_counts",

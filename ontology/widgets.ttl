@@ -157,3 +157,5 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/contour_lines.md>.
 <urn:fieldwork:widget:query_tables> a fw:WidgetDefinition; fw:nodeType "query_tables"; rdfs:label "Query tables with SQL";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/query_tables.md>.
+<urn:fieldwork:widget:descriptive_statistics> a fw:WidgetDefinition; fw:nodeType "descriptive_statistics"; rdfs:label "Descriptive statistics";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/descriptive_statistics.md>.

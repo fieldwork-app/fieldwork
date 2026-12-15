@@ -12,6 +12,11 @@ shown in a local build is not a claim that it has been published.
   (Apply ruleset 0.25.0).
 - **A figure with no source says so.** A chart's or map's source line is the source note where one is written, and
   otherwise *No source*. It named the step before it, such as *Source: Tabular data.* (Chart 0.33.0, Map 0.64.0).
+- **Descriptive statistics.** A new step describes each column of a table: numbers by n, not recorded, mean, standard
+  deviation, median, quartiles and range; categories by each value's n and percent. Choose **By** to compare groups,
+  and **Within** to repeat that for each stratum of a third column. A column's scale, given in Describe columns…,
+  decides numbers or categories; one with none is read from its values, and the step says so. Nothing is tested
+  (Descriptive statistics 0.1.0).
 - **A story map's map shows its focus inset.** Where a map has a focus inset, the story map draws it too: a ring round
   the part, the part enlarged in a round frame, two lines joining them, its name and a scale. The sea-level example's
   first chapter enlarges Manila beside its eight gauges (Map 0.64.0).

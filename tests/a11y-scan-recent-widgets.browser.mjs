@@ -66,7 +66,8 @@ for(const {id,widgets} of EXAMPLES)test(`${id.split(':').pop()}: ${widgets.join(
   expect(report(info,found,`recent-${id.split(':').pop()}`)).toEqual([]);
 });
 
-// The two no example uses, from the made-up tables of tests/pool-estimates.browser.mjs and tests/one-row-per-value.browser.mjs.
+// The three no example uses, from the made-up tables of tests/pool-estimates.browser.mjs, tests/one-row-per-value.browser.mjs
+// and (2026-12-14) tests/descriptive-statistics.browser.mjs, described by sex.
 const studies=[['S1',12,100],['S2',3,40],['S3',0,30],['S4',25,150],['S5',8,60]];
 const poolRows=studies.flatMap(([study,events,total])=>[{key:{study,measure:'events'},value:events},{key:{study,measure:'total'},value:total}]);
 const keys=['Task','Assigned to'];
@@ -80,10 +81,15 @@ const NODES=[
     data:{kind:'data-table',keys,valueField:'n',primaryKey:['Task'],
       rows:[[['1','Ana, Ben'],1],[['2','Ben'],1],[['3','Ana, Cy'],1]].map(([k,v])=>({key:Object.fromEntries(keys.map((c,i)=>[c,k[i]])),value:v})),
       rowCount:3,missingValueCount:0}}},
-  {id:'split',type:'one_row_per_value',x:320,y:260,params:{label:'One row per person'}}];
-const EDGES=[{id:'e1',from:'studies',to:'pool',port:'studies'},{id:'e2',from:'tasks',to:'split',port:'records'}];
+  {id:'split',type:'one_row_per_value',x:320,y:260,params:{label:'One row per person'}},
+  {id:'people',type:'table_input',x:40,y:480,params:{label:'Line list',keys:['id','sex','outcome'],valueField:'age',
+    data:{kind:'data-table',keys:['id','sex','outcome'],valueField:'age',primaryKey:['id'],
+      rows:[['1','F','recovered',30],['2','M','died',40],['3','F','recovered',50],['4','M','',null]].map(([id,sex,outcome,age])=>({key:{id,sex,outcome},value:age})),
+      rowCount:4,missingValueCount:1}}},
+  {id:'describe',type:'descriptive_statistics',x:320,y:480,params:{label:'Described by sex',by:'sex'}}];
+const EDGES=[{id:'e1',from:'studies',to:'pool',port:'studies'},{id:'e2',from:'tasks',to:'split',port:'records'},{id:'e3',from:'people',to:'describe',port:'records'}];
 
-test('pool_estimates and one_row_per_value, each Inspector and its dialogs',async({page,browserName},info)=>{
+test('pool_estimates, one_row_per_value and descriptive_statistics, each Inspector and its dialogs',async({page,browserName},info)=>{
   test.skip(browserName==='webkit','Inspector markup is scanned on Chromium, as in tests/a11y-scan.browser.mjs');
   test.setTimeout(300000);
   const found=[],scan=scanner(page,info,found);
@@ -99,6 +105,6 @@ test('pool_estimates and one_row_per_value, each Inspector and its dialogs',asyn
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText(/Run complete|Not ready|failed/i,{timeout:60000});
   await page.locator('[data-view="workflow"]').click();
-  await scanInspectors(page,scan,{ids:['pool','split'],label:'blank',theme:'light'});
+  await scanInspectors(page,scan,{ids:['pool','split','describe'],label:'blank',theme:'light'});
   expect(report(info,found,'recent-blank')).toEqual([]);
 });

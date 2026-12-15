@@ -1,0 +1,67 @@
+{
+  "schema": "fieldwork/widget-release/1",
+  "id": "urn:fieldwork:widget:descriptive_statistics",
+  "version": "0.1.0",
+  "nodeType": "descriptive_statistics",
+  "title": "Descriptive statistics",
+  "released": "2026-12-14",
+  "implementationStatus": "implemented",
+  "standardization": "shared",
+  "configuration": {
+    "typescriptFile": "src/types.ts",
+    "typescriptType": "ParamsByType['descriptive_statistics']",
+    "planClass": "http://www.w3.org/ns/prov#Plan",
+    "validationStatus": "application-only",
+    "shaclShapes": [],
+    "note": "The columns to describe (absent: every column), a by column whose groups each is described within, a within column whose strata repeat that, and what a category's percent is of. A column's kind is its declared scale; a column with none is read from its values, and said so."
+  },
+  "ports": {
+    "inputs": [
+      {
+        "name": "records",
+        "type": "table"
+      }
+    ],
+    "output": "table",
+    "optionalInputs": [],
+    "note": "Any table in; one row for each numeric column, and for each value of a categorical column, in each group and stratum, with its statistics shown as columns."
+  },
+  "ontology": {
+    "status": "gap",
+    "mappings": [],
+    "note": "No ontology mapping yet. The receipt states the columns described, each one's kind and whether it was declared or read from its values, the by and within columns, what a percent is of, the quartile definition and that nothing is tested.",
+    "emits": {
+      "classes": [],
+      "properties": []
+    }
+  },
+  "compatibility": {
+    "workflowSchema": "fieldwork/workflow/1",
+    "versionPersistence": "not-yet-persisted",
+    "migrationFrom": [],
+    "replacementCandidate": null
+  },
+  "implementation": {
+    "files": [
+      "src/app.ts",
+      "src/core.ts",
+      "src/descriptive-statistics.ts",
+      "src/descriptive-statistics-ui.ts",
+      "src/run-tables.ts",
+      "src/step-runners.ts",
+      "src/table-steps-ui.ts",
+      "src/types.ts"
+    ],
+    "definition": "src/descriptive-statistics.ts"
+  },
+  "changes": [
+    {
+      "kind": "added",
+      "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
+    }
+  ],
+  "evidence": {
+    "status": "not-individually-certified",
+    "note": "tests/descriptive-statistics.test.mjs: a made-up line list of six people, the numbers worked by hand and the quartiles against R's type 7 printed in the test; a code column declared nominal described as categories; not recorded counted apart; by, within, and percent of a group and of a value. tests/descriptive-statistics.browser.mjs (Chromium): Configure… previews and applies on a made-up line list. A lab check against R's summary, sd, quantile and table is owed."
+  }
+}

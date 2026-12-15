@@ -162,7 +162,8 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // 62 on 2026-12-10: query_tables, one SQL query over the tables connected to it (experiment 248); name pending review.
   // 60 on 2026-12-11: reachable_corridor and travel_time_band retired into Network isochrone
   // (docs/audits/reachable-corridor-retired.md).
-  assert.equal(review.reviews.length,60);
+  // 61 on 2026-12-14: descriptive_statistics, each column described by its kind (experiment 257); name pending review.
+  assert.equal(review.reviews.length,61);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

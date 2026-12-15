@@ -1,0 +1,175 @@
+/** DESCRIPTIVE STATISTICS OF A TABLE'S COLUMNS (experiment 257, 2026-12-14).
+ *
+ *  The practitioner: *"We do not seem to have a widget for basic descriptive statistics that we can use for tables with
+ *  numeric and categorical variables"*, then *"Can it do two variable and three variable comparisons?"*. Each column is
+ *  described by what its kind has: a column of numbers by n, not recorded, mean, standard deviation, median, quartiles
+ *  and range; a column of categories by the n and percent of each value. A **by** column describes each column within
+ *  its groups, and a **within** column does that within each of its strata, beside an **All** group.
+ *
+ *  A CODE IS NOT A QUANTITY. A column the practitioner declared nominal or ordinal is categories whatever its values look
+ *  like; one declared interval or ratio is numbers. A column nobody declared is read from its values, and said so.
+ *
+ *  NOT RECORDED IS NOT A VALUE: it is in no n, mean or percent, and is counted on its own. A record with no value in the
+ *  by or within column forms its own group, so nothing is dropped.
+ *
+ *  DESCRIBING IS NOT TESTING. No test is computed here: a difference between two groups in this table is not a finding.
+ */
+import type {DataTable} from './data-table.js';
+import {fileKeyColumns,wideRecords} from './data-table.js';
+import type {Scale,Code} from './column-metadata.js';
+
+export interface DescribeSettings {
+  /** The columns to describe, in this order. Absent: every column but by and within, as the table has them. */
+  columns?:string[];
+  by?:string; within?:string;
+  /** What a category's percent is of: each group's recorded values (the default), or each value's across the groups. */
+  percentOf?:'group'|'value';
+}
+export type Scales=Record<string,{scale?:Scale;codes?:readonly Code[]}>;
+export interface Described {column:string; kind:'numbers'|'categories'; read:'declared'|'values'}
+export interface DescribeResult {
+  table:DataTable; described:Described[]; records:number;
+  /** Records with no value in the by and the within column. */
+  noBy:number; noWithin:number;
+  sentence:string;
+}
+
+export const ALL='All';
+export const NOT_RECORDED='not recorded';
+export const NUMBER_STATISTICS=['n',NOT_RECORDED,'mean','standard deviation','median','lower quartile','upper quartile','minimum','maximum'] as const;
+export const CATEGORY_STATISTICS=['n','percent'] as const;
+
+const absent=(v:unknown)=>v===undefined||v===null||(typeof v==='string'&&!v.trim());
+/** Numeric text is a number; an empty string is not 0. As the column profile reads it. */
+const asNumber=(v:unknown):number|undefined=>{
+  if(typeof v==='number')return Number.isFinite(v)?v:undefined;
+  if(typeof v!=='string'||!v.trim())return undefined;
+  const n=Number(v.trim());return Number.isFinite(n)?n:undefined;
+};
+/** R's `quantile` type 7, its default: interpolated between the order statistics at (n − 1)p. */
+export function quantile7(sorted:readonly number[],p:number):number{
+  const h=(sorted.length-1)*p,lo=Math.floor(h),hi=Math.ceil(h);
+  return sorted[lo]!+(h-lo)*(sorted[hi]!-sorted[lo]!);
+}
+/** Mean and the sample standard deviation (n − 1), by Welford's update, so a large column keeps its precision. */
+function meanAndSd(values:readonly number[]):{mean:number;sd:number|null}{
+  let mean=0,m2=0;
+  values.forEach((x,i)=>{const d=x-mean;mean+=d/(i+1);m2+=d*(x-mean);});
+  return {mean,sd:values.length>1?Math.sqrt(m2/(values.length-1)):null};
+}
+const plural=(n:number,one:string,many=`${one}s`)=>`${n.toLocaleString('en')} ${n===1?one:many}`;
+const list=(items:readonly string[])=>items.length<=1?items.join(''):`${items.slice(0,-1).join(', ')} and ${items.at(-1)}`;
+
+/** The table's records, each with its columns by name, as the file had them: a table read wide put back together. */
+export function recordsOf(table:DataTable):{columns:string[];records:Record<string,unknown>[]}{
+  const whole=wideRecords(table);
+  if(whole)return {columns:[...whole.subject,...whole.columns],records:whole.records.map(r=>({...r.key,...r.values}))};
+  const columns=[...fileKeyColumns(table),table.valueField].filter((c,i,all)=>c&&all.indexOf(c)===i);
+  return {columns,records:table.rows.map(r=>({...r.key,[table.valueField]:r.value}))};
+}
+
+/** A column's kind: declared, or read from its values (every value recorded reads as a number). */
+function kindOf(column:string,values:readonly unknown[],scales:Scales,numericKeys:Record<string,string>|undefined):Described{
+  const scale=scales[column]?.scale;
+  if(scale==='nominal'||scale==='ordinal')return {column,kind:'categories',read:'declared'};
+  if(scale==='interval'||scale==='ratio'||numericKeys?.[column]!==undefined)return {column,kind:'numbers',read:'declared'};
+  const present=values.filter(v=>!absent(v));
+  return {column,kind:present.length&&present.every(v=>asNumber(v)!==undefined&&typeof v!=='boolean')?'numbers':'categories',read:'values'};
+}
+
+/** The values of a grouping column, in declared order where there is one, otherwise as first met; not recorded last. */
+function groupsOf(records:readonly Record<string,unknown>[],column:string,scales:Scales):string[]{
+  const seen:string[]=[],had=new Set<string>();let none=false;
+  for(const r of records){const v=r[column];if(absent(v)){none=true;continue;}const s=String(v).trim();if(!had.has(s)){had.add(s);seen.push(s);}}
+  const codes=scales[column]?.codes??[];
+  const rank=(v:string)=>{const at=codes.findIndex(c=>c.value===v);return at<0?codes.length:at;};
+  const ordered=codes.length?seen.map((v,at)=>({v,at})).sort((a,b)=>rank(a.v)-rank(b.v)||a.at-b.at).map(x=>x.v):seen;
+  return none?[...ordered,NOT_RECORDED]:ordered;
+}
+const valueIn=(r:Record<string,unknown>,column:string)=>absent(r[column])?NOT_RECORDED:String(r[column]).trim();
+
+export function describeTable(table:DataTable,settings:DescribeSettings={},scales:Scales={}):DescribeResult{
+  const {columns:all,records}=recordsOf(table);
+  const by=settings.by?.trim()||undefined,within=settings.within?.trim()||undefined;
+  for(const [what,column] of [['by',by],['within',within]] as const)
+    if(column&&!all.includes(column))throw new Error(`This table has no "${column}" column to describe ${what}. Its columns are ${all.join(', ')}.`);
+  if(by&&by===within)throw new Error('Describe by one column and within another: the two are the same column.');
+  const asked=settings.columns?.length?settings.columns:all.filter(c=>c!==by&&c!==within);
+  const missing=asked.filter(c=>!all.includes(c));
+  if(missing.length)throw new Error(`This table has no ${missing.map(c=>`"${c}"`).join(', ')} column. Its columns are ${all.join(', ')}.`);
+  const chosen=asked.filter(c=>c!==by&&c!==within);
+  if(!chosen.length)throw new Error('Choose at least one column to describe, other than the by and within columns.');
+  const described=chosen.map(c=>kindOf(c,records.map(r=>r[c]),scales,table.numericKeys));
+  const percentOf=settings.percentOf??'group';
+
+  // THE TABLE'S HEADINGS: the file's own names for by and within; ours kept clear of them.
+  const taken=new Set([by,within].filter(Boolean) as string[]);
+  const name=(base:string)=>{let n=base;for(let i=2;taken.has(n);i++)n=`${base} ${i}`;taken.add(n);return n;};
+  const [cVariable,cKind,cValue,cStatistic]=[name('column'),name('kind'),name('value'),name('statistic')];
+  const keys=[cVariable,cKind,cValue,...(within?[within]:[]),...(by?[by]:[]),cStatistic];
+
+  const strata=within?[ALL,...groupsOf(records,within,scales)]:[ALL];
+  const groups=by?[ALL,...groupsOf(records,by,scales)]:[ALL];
+  const subset=(stratum:string,group:string)=>records.filter(r=>(stratum===ALL||valueIn(r,within!)===stratum)&&(group===ALL||valueIn(r,by!)===group));
+
+  const rows:DataTable['rows']=[];
+  const push=(d:Described,value:string,stratum:string,group:string,statistic:string,v:number|null)=>rows.push({key:{
+    [cVariable]:d.column,[cKind]:d.kind,[cValue]:value,...(within?{[within]:stratum}:{}),...(by?{[by]:group}:{}),[cStatistic]:statistic},
+    value:v===null||!Number.isFinite(v)?null:v});
+
+  for(const d of described){
+    // EVERY VALUE IN EVERY GROUP, in the column's declared order where it has one, else by how many over all records.
+    let levels:string[]=[];
+    if(d.kind==='categories'){
+      const count=new Map<string,number>();
+      for(const r of records)if(!absent(r[d.column])){const s=String(r[d.column]).trim();count.set(s,(count.get(s)??0)+1);}
+      const codes=scales[d.column]?.codes??[];
+      const rank=(v:string)=>{const at=codes.findIndex(c=>c.value===v);return at<0?codes.length:at;};
+      levels=[...count.keys()].sort((a,b)=>rank(a)-rank(b)||(scales[d.column]?.scale==='ordinal'?0:count.get(b)!-count.get(a)!));
+    }
+    for(const stratum of strata){
+      // A VALUE'S PERCENT ACROSS THE GROUPS: of its recorded values in this stratum, the All group's included.
+      const across=new Map<string,number>();
+      if(percentOf==='value')for(const r of subset(stratum,ALL))if(!absent(r[d.column]))
+        {const s=String(r[d.column]).trim();across.set(s,(across.get(s)??0)+1);}
+      for(const group of groups){
+        const held=subset(stratum,group),present=held.filter(r=>!absent(r[d.column]));
+        if(d.kind==='numbers'){
+          const numbers=present.map(r=>asNumber(r[d.column])).filter((n):n is number=>n!==undefined).sort((a,b)=>a-b);
+          const unread=present.length-numbers.length,n=numbers.length;
+          const {mean,sd}=n?meanAndSd(numbers):{mean:null,sd:null};
+          const stat:Record<string,number|null>={n,[NOT_RECORDED]:held.length-present.length+unread,mean,'standard deviation':sd,
+            median:n?quantile7(numbers,0.5):null,'lower quartile':n?quantile7(numbers,0.25):null,'upper quartile':n?quantile7(numbers,0.75):null,
+            minimum:n?numbers[0]!:null,maximum:n?numbers[n-1]!:null};
+          for(const s of NUMBER_STATISTICS)push(d,'',stratum,group,s,stat[s]!);
+        }else{
+          const count=new Map<string,number>();
+          for(const r of present){const s=String(r[d.column]).trim();count.set(s,(count.get(s)??0)+1);}
+          for(const level of levels){
+            const n=count.get(level)??0,of=percentOf==='value'?across.get(level)??0:present.length;
+            push(d,level,stratum,group,'n',n);push(d,level,stratum,group,'percent',of?100*n/of:null);
+          }
+          const none=held.length-present.length;
+          if(records.some(r=>absent(r[d.column]))){push(d,NOT_RECORDED,stratum,group,'n',none);push(d,NOT_RECORDED,stratum,group,'percent',null);}
+        }
+      }
+    }
+  }
+  const noBy=by?records.filter(r=>absent(r[by])).length:0,noWithin=within?records.filter(r=>absent(r[within])).length:0;
+  const out:DataTable={kind:'data-table',keys,valueField:'value',rows,rowCount:rows.length,
+    missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:keys,
+    shownWide:{measureKey:cStatistic,subjectKeys:keys.filter(k=>k!==cStatistic)}};
+  const numbers=described.filter(d=>d.kind==='numbers'),categories=described.filter(d=>d.kind==='categories');
+  const fromValues=described.filter(d=>d.read==='values').map(d=>d.column);
+  const sentence=`Described ${plural(described.length,'column')} of ${plural(records.length,'record')}: `
+    +[numbers.length?`${plural(numbers.length,'column')} of numbers (${list(numbers.map(d=>d.column))})`:'',
+      categories.length?`${plural(categories.length,'column')} of categories (${list(categories.map(d=>d.column))})`:''].filter(Boolean).join(' and ')
+    +(by?`, by ${by}`:'')+(within?`, within ${within}`:'')+'. '
+    +(fromValues.length?`${list(fromValues)} ${fromValues.length===1?'has':'have'} no declared scale and ${fromValues.length===1?'was':'were'} read from ${fromValues.length===1?'its':'their'} values: say the scale in Describe columns… to be sure. `:'')
+    +(categories.length?`A percent is of the recorded values ${percentOf==='value'?'of each value across the groups':'in each group'}. `:'')
+    +(numbers.length?'Quartiles are R’s type 7; the standard deviation divides by n − 1. ':'')
+    +(noBy?`${plural(noBy,'record')} with no ${by} ${noBy===1?'is':'are'} a group of ${noBy===1?'its':'their'} own, ${NOT_RECORDED}. `:'')
+    +(noWithin?`${plural(noWithin,'record')} with no ${within} ${noWithin===1?'is':'are'} a stratum of ${noWithin===1?'its':'their'} own, ${NOT_RECORDED}. `:'')
+    +'Nothing here tests a difference.';
+  return {table:out,described,records:records.length,noBy,noWithin,sentence:sentence.trim()};
+}

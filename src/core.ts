@@ -161,6 +161,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   pool_estimates:{title:'Pool estimates across studies',group:'Epidemiology',icon:'◆',color:'teal',
     description:'Pool each study\u2019s proportion into one estimate, weighting studies by their precision and by how much they differ',
     inputs:[['studies','table']],output:'table'},
+  // DESCRIPTIVE STATISTICS (experiment 257): each column's statistics, by its kind, in groups and strata.
+  descriptive_statistics:{title:'Descriptive statistics',group:'Summaries',icon:'σ',color:'teal',
+    description:'Describe each column: numbers by their mean, spread and quartiles, categories by each value\u2019s count and percent, by and within the groups of other columns',
+    inputs:[['records','table']],output:'table'},
   one_row_per_value:{title:'One row per value',group:'Summaries',icon:'⋔',color:'teal',
     description:'Copy each row once for each value a column lists, such as the people a task is assigned to, with each copy\u2019s share',
     inputs:[['records','table']],output:'table'},

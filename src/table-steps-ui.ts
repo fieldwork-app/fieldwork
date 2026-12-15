@@ -15,6 +15,7 @@ import {openSelectConfig,selectDraftOf,applySelectDraft,selectSentence} from './
 import {openGroupConfig,groupDraftOf,applyGroupDraft,groupSentence} from './group-ui.js';
 import {selectRowsSql,groupTableSql,sqlSectionBody,type SqlShown} from './sql-equivalent.js';
 import {oneRowInspector} from './one-row-per-value-ui.js';
+import {describeInspector} from './descriptive-statistics-ui.js';
 import {queryInspector} from './query-tables-ui.js';
 import {autocorrelationInspector} from './spatial-autocorrelation-ui.js';
 import {poolInspector} from './pool-estimates-ui.js';
@@ -396,5 +397,5 @@ export const twoByTwoInspector:OwnInspector<'two_by_two'>={
         apply:d=>{k.keep(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='two_by_two')applyTwoByTwoDraft(t.params,d);});},
       },kit.esc);});},
 };
-export const TABLE_STEP_INSPECTORS={query_tables:queryInspector,regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,pool_estimates:poolInspector,spatial_autocorrelation:autocorrelationInspector,
+export const TABLE_STEP_INSPECTORS={query_tables:queryInspector,regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,descriptive_statistics:describeInspector,pool_estimates:poolInspector,spatial_autocorrelation:autocorrelationInspector,
   group_table:groupTableInspector,two_by_two:twoByTwoInspector} as const;

@@ -1277,6 +1277,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Decided 2026-12-14: **wide, named by method**: one row per period, the input's time column, observed, expected,
        threshold, the method's statistic and limit by name, and whether it signals; no measure or value column.
     9. **Cleanup from the audit of audits and the TODO sweep**: to be named.
+
+    Then, asked for during the batch:
+    10. **Done 2026-12-14 (Map 0.64.0).** **The story map's map shows its focus inset** (the practitioner, 2026-12-14:
+        *"That inset is an art piece in the science"*): the sea-level example's first chapter enlarges Manila beside its
+        eight gauges.
+    11. **Done 2026-12-14 (Descriptive statistics 0.1.0, [257](docs/experiments/257-descriptive-statistics.md)).**
+        **Descriptive statistics** (*"Let's include the descriptive statistics in 0.231"*): each column by its kind, by
+        and within other columns. Still open: the tests between groups, each with its kernel function and a lab check;
+        the lab check of the descriptions against R; the name review.
   - **0.232, agreed 2026-12-14:**
     1. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.
