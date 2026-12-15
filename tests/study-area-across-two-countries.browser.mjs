@@ -241,8 +241,12 @@ test('reopened after a reload, removing a country keeps the other country outlin
   await expect(page.locator('#area-boundary-terms')).not.toContainText('Western Equatoria');
   await expect(page.locator('#area-feedback')).not.toContainText('Reading the country outline');
   await page.locator('#area-apply').click();
-  const outline=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
+  // APPLY SAVES ONCE THE OUTLINE IS READ, after the click returns (seen in the gate, 2026-12-15: read at once, under
+  // load, the workflow still held the outline from before the removal). Waited for, not read at once.
+  const outlineSaved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
     .nodes.find(n=>n.type==='study_area').params.countryOutline);
+  await expect.poll(async()=>JSON.stringify((await outlineSaved())?.others??null),{timeout:20000}).toBe('null');
+  const outline=await outlineSaved();
   expect(outline?.provenance.boundaryID).toBe('COD-ADM0-33333333');
   expect(outline.others).toBeUndefined();
   expect(errors).toEqual([]);
