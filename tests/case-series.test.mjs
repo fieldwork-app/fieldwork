@@ -63,7 +63,8 @@ test('a week starting Sunday keys every day by the Sunday on or before it, and a
 test('the kind of date is required and travels into the caption', () => {
   assert.throws(()=>caseSeries(snow,{...options,dateKind:'guess'}),/State which kind of date/);
   assert.throws(()=>caseSeries(snow,{...options,dateField:' '}),/reads no date it was not told about/);
-  assert.throws(()=>caseSeries(snow,{...options,period:'quarter'}),/Choose a period/);
+  // Quarter was this line's unknown period until the practitioner asked for it (2026-12-16); a fortnight is not counted.
+  assert.throws(()=>caseSeries(snow,{...options,period:'fortnight'}),/Choose a period/);
   assert.match(seriesChart(caseSeries(snow,options)).caption,/Cases by day of date of death/);
   assert.match(seriesChart(caseSeries(snow,{...options,dateKind:'onset'})).caption,/date of onset/);
 });
@@ -189,4 +190,26 @@ test('day of the week runs Monday to Sunday as ISO 8601 numbers them',()=>{
     {dateField:'onset',dateKind:'onset',period:'weekday'});
   assert.deepEqual(series.bins.map(b=>`${b.label} ${b.count}`),
     ['Monday 1','Tuesday 0','Wednesday 1','Thursday 0','Friday 0','Saturday 0','Sunday 2']);
+});
+
+// A QUARTER IS A PERIOD TOO (the practitioner, 2026-12-16: "the narrative here mentions quarters but quarter labels do
+// not show up with dates"). Dates spanning a year end, so the empty quarter between them has to be kept and the key has
+// to carry the year.
+test('cases counted by quarter are keyed as the narrative writes them, and an empty quarter between two years is kept',()=>{
+  const across=points(feature('a',1,'2014-02-10'),feature('b',1,'2014-03-31'),feature('c',1,'2014-12-01'),
+    feature('d',1,'2015-04-02'));
+  const series=caseSeries(across,{dateField:'death_date',dateKind:'death',period:'quarter'});
+  assert.deepEqual(series.bins.map(b=>[b.key,b.count,b.label]),
+    [['2014-Q1',2,'2014-Q1'],['2014-Q2',0,'2014-Q2'],['2014-Q3',0,'2014-Q3'],['2014-Q4',1,'2014-Q4'],
+      ['2015-Q1',0,'2015-Q1'],['2015-Q2',1,'2015-Q2']]);
+  assert.match(series.periodWord??seriesChart(series).categoryTitle,/quarter/);
+});
+
+// THE DIALOG OFFERS EVERY PERIOD THE RUN ACCEPTS. Quarter was added to the run and the hand-written list of choices did
+// not know it (2026-12-16); this holds the two together, in the same order.
+test('Cases by period offers every period it can count, in the order the periods are declared',async()=>{
+  const {PERIOD_CHOICES}=await import('../build/series-rate-ui.js');
+  const {PERIODS}=await import('../build/case-series.js');
+  assert.deepEqual(PERIOD_CHOICES.map(([v])=>v),[...PERIODS]);
+  for(const [,words] of PERIOD_CHOICES)assert.ok(words.length>0,'each choice says what it is in words');
 });

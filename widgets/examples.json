@@ -21,7 +21,7 @@
       "licence": {
         "data": "CC0-1.0, except geo/sub-districts-csds.geojson which is BSD-2-Clause and geo/thames-reaches.geojson and geo/thames-tidal-limit.geojson which are ODbL-1.0",
         "source": "Public domain. John Snow, On the Mode of Communication of Cholera, 1855.",
-        "note": "Why this is recorded per example rather than assumed: the mechanism exists so an example may carry terms this project could not adopt. Here the terms are none, because the figures were transcribed from an 1855 publication rather than from HistData (GPL) or causaldata (MIT). One file is an exception and is named in the licence field: the sub-district polygons are redistributed under BSD-2-Clause, which asks for attribution and does not restrict who may receive a map derived from them. That is why this example can carry them where the UK Data Service's sub-district shapefile, whose licence reaches derived datasets, could not be carried by anyone. A second exception was added on 2026-10-28 and it is the first SHARE-ALIKE one: the two Thames files are derived from OpenStreetMap, so a Derivative Database of them must be offered under the ODbL and a Produced Work must credit the contributors. That reaches only those two files -- they are additions beside the CC0 content, neither derived from it nor it from them -- which is why this example can still be used by a project under any licence, as long as it carries OpenStreetMap’s notice with the river."
+        "note": "Why this is recorded per example rather than assumed: the mechanism exists so an example may carry terms this project could not adopt. Here the terms are none, because the figures were transcribed from an 1855 publication rather than from HistData (GPL) or causaldata (MIT). One file is an exception and is named in the licence field: the sub-district polygons are redistributed under BSD-2-Clause, which asks for attribution and does not restrict who may receive a map derived from them. That is why this example can carry them where the UK Data Service's sub-district shapefile, whose licence reaches derived datasets, could not be carried by anyone. A second exception was added on 2026-10-28 and it is the first SHARE-ALIKE one: the two Thames files are derived from OpenStreetMap, so a Derivative Database of them must be offered under the ODbL and a Produced Work must credit the contributors. That reaches only those two files -- they are additions beside the CC0 content, neither derived from it nor it from them -- which is why this example can still be used by a project under any licence, as long as it carries OpenStreetMap\u2019s notice with the river."
       },
       "description": "An investigation and its questions. Deaths per 1,000 people across the 32 sub-districts behind Snow's Table IX, the boundaries themselves as a 33-part study area with every part named, and 1849 against 1854 across Lambeth moving its intake upstream. Four transcribed tables, a georeferenced plate and three traced supply zones, with the terms of each.",
       "carries": {
@@ -319,10 +319,10 @@
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2021-salmonella-germany",
       "licence": {
         "data": "CC-BY-4.0",
-        "source": "Łuczyńska et al., dataset on Zenodo, doi:10.5281/zenodo.7333295",
-        "note": "Stated on the Zenodo record. Attribution is in NOTICE.txt. The boundaries are © GeoBasis-DE / BKG, dl-de/by-2-0, via geoBoundaries."
+        "source": "\u0141uczy\u0144ska et al., dataset on Zenodo, doi:10.5281/zenodo.7333295",
+        "note": "Stated on the Zenodo record. Attribution is in NOTICE.txt. The boundaries are \u00a9 GeoBasis-DE / BKG, dl-de/by-2-0, via geoBoundaries."
       },
-      "description": "A case-control study with two control groups: 32 cases against 110 classical controls and against 81 matched panel controls, six melon items each, with a declared case-control design so only odds ratios are reported; who the cases were, all 34 fruit items, where the cases shopped, and where they lived over Germany's 16 Länder.",
+      "description": "A case-control study with two control groups: 32 cases against 110 classical controls and against 81 matched panel controls, six melon items each, with a declared case-control design so only odds ratios are reported; who the cases were, all 34 fruit items, where the cases shopped, and where they lived over Germany's 16 L\u00e4nder.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -399,7 +399,7 @@
     },
     {
       "id": "urn:fieldwork:example:nyc-asthma-ozone-2016-2025",
-      "title": "Ozone and child asthma emergency visits, New York City, 2016–2025",
+      "title": "Ozone and child asthma emergency visits, New York City, 2016\u20132025",
       "repository": "https://github.com/digital-twin-ph/example-2025-nyc-ozone",
       "commit": "862661f8d34e006d4e43709e570a93cc221e0d9e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-nyc-ozone",
@@ -408,7 +408,7 @@
         "source": "Lian et al., Zenodo doi:10.5281/zenodo.22757330; counts from NYC DOHMH EpiQuery",
         "note": "The daily counts are fetched from the authors' Zenodo package when the example is opened and checked by digest. NYC.gov reserves all rights to them, so this repository holds none."
       },
-      "description": "Daily asthma emergency visits among children aged 5 to 17 in New York City with ozone, PM2.5 and weather, the tables fetched from where they are published. The June 2023 smoke days, ten years of daily visits, visits with ozone, PM2.5 and temperature in aligned panels, the authors' ozone model, a study-area map of the five boroughs and six ozone monitors for the Introduction, and Sentinel-5P NO₂ at the four NO₂ monitors beside their own readings.",
+      "description": "Daily asthma emergency visits among children aged 5 to 17 in New York City with ozone, PM2.5 and weather, the tables fetched from where they are published. The June 2023 smoke days, ten years of daily visits, visits with ozone, PM2.5 and temperature in aligned panels, the authors' ozone model, a study-area map of the five boroughs and six ozone monitors for the Introduction, and Sentinel-5P NO\u2082 at the four NO\u2082 monitors beside their own readings.",
       "carries": {
         "workflow": true,
         "data": false,
@@ -460,7 +460,7 @@
     },
     {
       "id": "urn:fieldwork:example:london-ozone-2002-2006",
-      "title": "Ozone and deaths in London, 2002–2006",
+      "title": "Ozone and deaths in London, 2002\u20132006",
       "repository": "https://github.com/digital-twin-ph/example-2002-london-ozone",
       "commit": "00eeb8528383baca2e35cee641f9d1527950e354",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2002-london-ozone",
@@ -469,7 +469,7 @@
         "source": "Bhaskaran and others 2013, Int J Epidemiol, doi:10.1093/ije/dyt092; the authors' code and data repository",
         "note": "The paper states no data terms and publishes the file so readers can reproduce its analyses; NOTICE.txt gives the basis, which is our reading, not a stated licence."
       },
-      "description": "A daily time series of deaths, ozone and temperature in London, 2002 to 2006, from a tutorial paper on time-series regression. Three quasi-Poisson models of deaths on ozone per 10 µg/m³: unadjusted, then with a spline of time for season and trend, then with temperature in tenths, each checked against the paper.",
+      "description": "A daily time series of deaths, ozone and temperature in London, 2002 to 2006, from a tutorial paper on time-series regression. Three quasi-Poisson models of deaths on ozone per 10 \u00b5g/m\u00b3: unadjusted, then with a spline of time for season and trend, then with temperature in tenths, each checked against the paper.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -522,10 +522,10 @@
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
-        "source": "Sánchez-Marqués and Sánchez, DATASET_MULTIMODAL_V8, Zenodo, doi:10.5281/zenodo.22029053; counts from InfoDengue; boundaries from geoBoundaries (IBGE), CC BY 3.0 IGO",
+        "source": "S\u00e1nchez-Marqu\u00e9s and S\u00e1nchez, DATASET_MULTIMODAL_V8, Zenodo, doi:10.5281/zenodo.22029053; counts from InfoDengue; boundaries from geoBoundaries (IBGE), CC BY 3.0 IGO",
         "note": "Stated on the Zenodo record and by geoBoundaries. Attribution is in NOTICE.txt."
       },
-      "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010–2025, comparing weeks within a municipality, month and year and adjusting for rainfall. The temperature workflow maps the ground through 2024, period by period, and each municipality's median, and draws every row four ways; a sixth sets each municipality's height, from Copernicus DEM, beside its median ground temperature, and traces the DEM into contour lines over the state. A seventh asks whether neighbouring municipalities are alike: in ground temperature, in what height leaves of it, and in dengue per person, each rate standardised first.",
+      "description": "Weekly notified dengue cases in the 92 municipalities of Rio de Janeiro state during Brazil's largest epidemic on record: the state's epidemic curve, notified cases per 100,000 residents by municipality on a map, and MODIS land surface temperature over each municipality for every 8-day period of 2024. A fourth workflow sets weekly cases beside the temperature 0 to 8 weeks earlier, in Poisson models drawn as a lag-response plot, with two leads as a falsification test. A fifth workflow widens it to 2010\u20132025, comparing weeks within a municipality, month and year and adjusting for rainfall. The temperature workflow maps the ground through 2024, period by period, and each municipality's median, and draws every row four ways; a sixth sets each municipality's height, from Copernicus DEM, beside its median ground temperature, and traces the DEM into contour lines over the state. A seventh asks whether neighbouring municipalities are alike: in ground temperature, in what height leaves of it, and in dengue per person, each rate standardised first.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -625,7 +625,7 @@
       "licence": {
         "data": "CC0-1.0",
         "source": "Made up for this example; no person, place or count is real.",
-        "note": "Stated in the repository’s LICENSE. Every value is written in scripts/make-data.mjs."
+        "note": "Stated in the repository\u2019s LICENSE. Every value is written in scripts/make-data.mjs."
       },
       "description": "Seven questions on made-up data that exercise every feature of Apply ruleset: categories and values computed under conditions, a value read by a second rule, a setting with its unit, a division by zero, disagreeing rules, new cases from the previous row after a sort, rules the reasoner runs, rules over points on a map with counts stored as text, and a case definition in stages with is not and otherwise.",
       "carries": {
@@ -719,11 +719,11 @@
       "commit": "ef62913165dcbd6f3af11b637f529e3f4543890d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
-        "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
+        "data": "Used with the Sierra Leone FETP\u2019s agreement for distributable training materials; modified for a public teaching repository",
         "source": "Sierra Leone Field Epidemiology Training Program, measles line list; de-identified and made semi-synthetic by the Fieldwork project",
-        "note": "Stated in the repository’s README and CITATION.cff, which credit both contributions. No row is a person; the file is not surveillance data."
+        "note": "Stated in the repository\u2019s README and CITATION.cff, which credit both contributions. No row is a person; the file is not surveillance data."
       },
-      "description": "A semi-synthetic measles line list of 2,606 suspected cases: the epidemic curve by month of onset, the facilities that saw ten cases or more, found by name in GRID3’s register and mapped by band, and cases per 100,000 people by district over the 2021 census, on OCHA’s districts, and a heat map of cases by district and month.",
+      "description": "A semi-synthetic measles line list of 2,606 suspected cases: the epidemic curve by month of onset, the facilities that saw ten cases or more, found by name in GRID3\u2019s register and mapped by band, and cases per 100,000 people by district over the 2021 census, on OCHA\u2019s districts, and a heat map of cases by district and month.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -792,20 +792,20 @@
         }
       ],
       "workflowCount": 5,
-      "notYet": "The case classification by WHO’s definition, waiting on the FETP’s data dictionary."
+      "notYet": "The case classification by WHO\u2019s definition, waiting on the FETP\u2019s data dictionary."
     },
     {
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
-      "title": "Sea-level rise at Manila’s health facilities",
+      "title": "Sea-level rise at Manila\u2019s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "commit": "a84f43fd1928e6ac5059666fb267c71fa0c422ba",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
         "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; DOH National Health Facility Registry, September 2026 snapshot, with National Housing Authority positions, via PhilFacilities, read 2026-12-12",
-        "note": "Stated in the repository’s README and CITATION.cff."
+        "note": "Stated in the repository\u2019s README and CITATION.cff."
       },
-      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and the hospitals of the Department of Health’s registry in coastal Manila (75) and Surigao (4): which gauge’s projection applies to each hospital and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which hospitals stand on ground below that projected level: 6 of 75 at Manila, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and at Surigao, a workflow each, and the rise at Manila every decade to 2150 under each of five scenarios, drawn as a middle line and its range. Not a flood model: its write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
+      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and the hospitals of the Department of Health\u2019s registry in coastal Manila (75) and Surigao (4): which gauge\u2019s projection applies to each hospital and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which hospitals stand on ground below that projected level: 6 of 75 at Manila, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge\u2019s record says about the AR6 baseline, and the ground below the 2100 level at Manila and at Surigao, a workflow each, and the rise at Manila every decade to 2150 under each of five scenarios, drawn as a middle line and its range. Not a flood model: its write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -962,7 +962,7 @@
         }
       ],
       "workflowCount": 8,
-      "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA’s mean sea level period remains unstated; the third workflow does without it."
+      "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA\u2019s mean sea level period remains unstated; the third workflow does without it."
     },
     {
       "id": "urn:fieldwork:example:mers-korea-2015",
@@ -971,11 +971,11 @@
       "commit": "a73d2336205744c8716dc6eedb7c8988d65557a7",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2015-mers-korea",
       "licence": {
-        "data": "No licence stated for the data; used for teaching, as the outbreaks package describes it. The repository’s own files are CC0-1.0.",
-        "source": "The R package outbreaks (reconverse), mers_korea_2015, compiled by ECDC’s Epidemic Intelligence from public information in the outbreak’s first weeks.",
+        "data": "No licence stated for the data; used for teaching, as the outbreaks package describes it. The repository\u2019s own files are CC0-1.0.",
+        "source": "The R package outbreaks (reconverse), mers_korea_2015, compiled by ECDC\u2019s Epidemic Intelligence from public information in the outbreak\u2019s first weeks.",
         "note": "Decided 2026-11-11 by the practitioner: used in an example repository for teaching, attributed, never in the application."
       },
-      "description": "A line list of 162 cases, each case’s onset, diagnosis and report set against the 7-1-7 targets by a published ruleset and each verdict counted; and the 98 probable links, counted by source and by setting of exposure; and each hospital named for cases, placed and mapped over South Korea’s 17 provinces, coloured by its cases. Deaths by age class and by sex in a two-by-two; the days from exposure to onset, with its median by outcome, and from onset to death; and the secondary cases per source and the serial interval by setting; and how many each case infected, the offspring distribution; and each case its transmission chain, the epidemic curve by generation and the chains by size, and an inset over the hospitals at Pyeongtaek.",
+      "description": "A line list of 162 cases, each case\u2019s onset, diagnosis and report set against the 7-1-7 targets by a published ruleset and each verdict counted; and the 98 probable links, counted by source and by setting of exposure; and each hospital named for cases, placed and mapped over South Korea\u2019s 17 provinces, coloured by its cases. Deaths by age class and by sex in a two-by-two; the days from exposure to onset, with its median by outcome, and from onset to death; and the secondary cases per source and the serial interval by setting; and how many each case infected, the offspring distribution; and each case its transmission chain, the epidemic curve by generation and the chains by size, and an inset over the hospitals at Pyeongtaek.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1360,11 +1360,11 @@
       "commit": "209a55c834363bbc9a54af6841c3c4a703106f12",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1976-los-angeles-endometrial",
       "licence": {
-        "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository’s own files are CC0-1.0.",
+        "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository\u2019s own files are CC0-1.0.",
         "source": "The R package Epi 2.66 (Carstensen, Plummer, Laara, Hills), dataset bdendo11, from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.",
-        "note": "Created 2026-12-02 on the practitioner’s agreement; column meanings the package leaves out are taken from Breslow and Day, cited in the data dictionary."
+        "note": "Created 2026-12-02 on the practitioner\u2019s agreement; column meanings the package leaves out are taken from Breslow and Day, cited in the data dictionary."
       },
-      "description": "A matched case-control study of endometrial cancer: 63 cases, each with one control matched by date of birth, marital status and residence. Oestrogen use in the pairs, in a two-by-two: the discordant pairs, the matched odds ratio with its exact interval, and McNemar’s test.",
+      "description": "A matched case-control study of endometrial cancer: 63 cases, each with one control matched by date of birth, marital status and residence. Oestrogen use in the pairs, in a two-by-two: the discordant pairs, the matched odds ratio with its exact interval, and McNemar\u2019s test.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1438,11 +1438,11 @@
       "commit": "514f44701da054eba7fe2bd4231f87b457098f55",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-street-networks",
       "licence": {
-        "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert’s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository’s own files are CC0-1.0.",
+        "data": "Street networks from OpenStreetMap (Geofabrik), Overture Maps transportation and Microsoft RoadDetections, all ODbL 1.0, so the project file is distributed under ODbL 1.0; hospitals from OpenStreetMap (ODbL 1.0) and Overture Maps Places (CDLA Permissive 2.0); boundaries from geoBoundaries (ODbL 1.0 and CC BY 3.0 IGO).; Lake Albert\u2019s two ports from the African Transport Systems Database (CC BY 4.0), their country corrected. The repository\u2019s own files are CC0-1.0.",
         "source": "Geofabrik extracts of the DRC and South Sudan dated 2026-12-04 and of Uganda dated 2026-12-05; Overture Maps 2026-11-18.0; Microsoft RoadDetections, Middle Africa; geoBoundaries.",
-        "note": "Each input’s size and digest is in provenance.json."
+        "note": "Each input\u2019s size and digest is in provenance.json."
       },
-      "description": "Which streets reach Bunia’s and Goma’s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road. Across Lake Albert: Bunia by road to Port de Kasenyi and by boat to Ntoroko, and the two journeys that carried Ebola into Uganda in 2026, each leg along the roads or in a straight line, told as a story map. Over water: the Wanseko–Panyimur ferry and the Albert Nile from Pakwach to Nimule, along their mapped lines; and the landings across the lake that no dataset holds.",
+      "description": "Which streets reach Bunia\u2019s and Goma\u2019s general hospitals on foot, from Geofabrik, Overture and Microsoft side by side; and how far, and how long at 40 km an hour, from Bunia to Goma and from Juba across the border to Bunia, by road. Across Lake Albert: Bunia by road to Port de Kasenyi and by boat to Ntoroko, and the two journeys that carried Ebola into Uganda in 2026, each leg along the roads or in a straight line, told as a story map. Over water: the Wanseko\u2013Panyimur ferry and the Albert Nile from Pakwach to Nimule, along their mapped lines; and the landings across the lake that no dataset holds.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1491,7 +1491,7 @@
     },
     {
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
-      "title": "Vega-Lite’s gallery, from the worked examples",
+      "title": "Vega-Lite\u2019s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
       "commit": "82ed8e0c71bd7a07156b9125927d9616f6ca078d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
@@ -1500,7 +1500,7 @@
         "source": "Fieldwork's worked examples: South London 1854, Oswego 1940, MERS in Korea 2015, Salmonella in Germany 2021, vaccination coverage in Nigeria 2024, Ebola, bats and mining 2026, syndromic surveillance 2026, street networks 2026, and open-access field epidemiology 2026; Kenya's and Rwanda's census counts by age and sex from census-tables (UNdata's terms; NISR, CC BY 4.0)",
         "note": "Listed example by example in NOTICE.txt. The repository's own files are CC0-1.0."
       },
-      "description": "Vega-Lite’s example gallery drawn by Chart from the worked examples’ own data: 46 workflows: one for each of 37 of the 39 gallery examples Chart draws, six of the gallery’s maps drawn by Map, and two networks drawn by Network, which the gallery has none of, each built from a worked example’s own steps; and Kenya’s and Rwanda’s census pyramids side by side, from census-tables. The project writes towards a gallery, so the Notes tab shows every chart, map and network on one page.",
+      "description": "Vega-Lite\u2019s example gallery drawn by Chart from the worked examples\u2019 own data: 46 workflows: one for each of 37 of the 39 gallery examples Chart draws, six of the gallery\u2019s maps drawn by Map, and two networks drawn by Network, which the gallery has none of, each built from a worked example\u2019s own steps; and Kenya\u2019s and Rwanda\u2019s census pyramids side by side, from census-tables. The project writes towards a gallery, so the Notes tab shows every chart, map and network on one page.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1568,22 +1568,22 @@
     },
     {
       "id": "urn:fieldwork:example:west-africa-ebola-genomics-2014",
-      "title": "West Africa Ebola genomic epidemiology, 2014–2015",
+      "title": "West Africa Ebola genomic epidemiology, 2014\u20132015",
       "repository": "https://github.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
-      "commit": "03bd1af2a567d10f317b8edb3aa666efec58b276",
+      "commit": "cd516264c652035b41624da934f59fe3b97325b7",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
       "licence": {
         "data": "CC BY-SA 4.0 for data derived from ebov/space-time (Dudas et al., Nature 2017) and diagrams; CC BY 3.0 IGO for administrative boundaries from geoBoundaries gbOpen (GIN/ADM2, LBR/ADM1, SLE/ADM2); public domain (Natural Earth 1:50m) for the three country outlines drawn as context; Apache-2.0 for scripts.",
         "source": "ebov/space-time pinned at commit 9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4 (Dudas et al., Nature 2017, doi:10.1038/nature22040; underlying sequences in INSDC/GenBank); geoBoundaries gbOpen snapshot 1c423398 (WFP, UNMIL, Government of Sierra Leone, OCHA ROWCA); Natural Earth 5.1.2 Admin 0 countries at 1:50m for the Guinea, Sierra Leone and Liberia outlines.",
         "note": "Honours ebov/space-time LICENSE file (CC BY-SA 4.0). Upstream Data/location_data_v3.geojson carries GADM v2 IDs and is excluded; all 63 administrative units come from geoBoundaries under CC BY 3.0 IGO. Full digests in provenance.json and NOTICE.txt."
       },
-      "description": "Five workflows and an interactive Story Map examining 1,610 Ebola virus (Makona) genomes beside 21,803 cumulative WHO cases across 63 administrative units of Guinea (34 prefectures), Liberia (15 counties), and Sierra Leone (14 districts): district sequencing coverage and 10 zero-genome blind spots (Moran’s I = −0.067), weekly sequencing curves across harmonised platforms (Illumina, Ion Torrent, portable MinION), the GP82 (A82V) sweep across three countries (99.6% in Sierra Leone & Liberia vs. 67.7% in Guinea, ratio 1.47), Poisson and linear regression of sequencing effort and viral introductions, and random-effects pooling across 18 contributing studies.",
+      "description": "Five workflows and an interactive Story Map examining 1,610 Ebola virus (Makona) genomes beside 21,803 cumulative WHO cases across 63 administrative units of Guinea (34 prefectures), Liberia (15 counties), and Sierra Leone (14 districts): district sequencing coverage and 10 zero-genome blind spots (Moran\u2019s I = \u22120.067), weekly sequencing curves across harmonised platforms (Illumina, Ion Torrent, portable MinION), the GP82 (A82V) sweep across three countries (99.6% in Sierra Leone & Liberia vs. 67.7% in Guinea, ratio 1.47), Poisson and linear regression of sequencing effort and viral introductions, and random-effects pooling across 18 contributing studies.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "Phase A uses existing tabular, spatial, statistical, and meta-analysis widgets only: nucleotide FASTA alignment, phylogenetic tree viewing, and phylogeographic import/export inference belong to a future genomic epidemiology pack (experiment 215); Workflow 4’s district introductions come from Dudas et al.’s upstream BEAST analysis and are labelled as upstream.",
+      "notYet": "Phase A uses existing tabular, spatial, statistical, and meta-analysis widgets only: nucleotide FASTA alignment, phylogenetic tree viewing, and phylogeographic import/export inference belong to a future genomic epidemiology pack (experiment 215); Workflow 4\u2019s district introductions come from Dudas et al.\u2019s upstream BEAST analysis and are labelled as upstream.",
       "uses": [
         "apply_ruleset",
         "case_series",
@@ -1606,8 +1606,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "ed2c2fc10e95d265518789351163539f4f993c263cad36b15fc26c82c237c5c1",
-          "bytes": 1778334
+          "sha256": "23bbc9da385c2977b02f9b6aedbb8bb1abb9de4d0e022ceefec4ffa8393859f9",
+          "bytes": 1778333
         },
         {
           "path": "manual.json",
@@ -1616,8 +1616,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "88377716e87c36fbd02267ca1b7391676b4ca1ce9337bd483a5b155c3f0afb36",
-          "bytes": 8954
+          "sha256": "6daeb9f86e556bca2a7a8eafffb7cb1f7f8bd404ad34aefc8659cfd63789f743",
+          "bytes": 9027
         },
         {
           "path": "NOTICE.txt",
@@ -1699,16 +1699,16 @@
     },
     {
       "id": "urn:fieldwork:example:africa-hiv-drug-resistance-2025",
-      "title": "Africa HIV drug resistance genomic epidemiology, 2013–2025",
+      "title": "Africa HIV drug resistance genomic epidemiology, 2013\u20132025",
       "repository": "https://github.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
       "commit": "f7650f707bc52cba249978f8ca12a3fc6f819a23",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
       "licence": {
-        "data": "CC BY 4.0 for data derived from Steegen et al. (PLOS ONE 2016, PMC5132262), Henerico et al. (Viruses 2025, PMC12390731), Tanzania ADM1 boundaries (Tanzania NBS via geoBoundaries), and conceptual diagrams; INSDC public archive for NCBI GenBank isolate metadata (KT892975–KT893251); CC BY 3.0 IGO for South Africa ADM1 boundaries (OCHA ROSEA / Municipal Demarcation Board via geoBoundaries); Apache-2.0 for scripts.",
-        "source": "Steegen et al., PLOS ONE 2016 (doi:10.1371/journal.pone.0167565, PMC5132262); NCBI GenBank accessions KT892975–KT893251; Henerico et al., Viruses 2025 (doi:10.3390/v17081115, PMC12390731); geoBoundaries gbOpen snapshot 1c423398 (ZAF/ADM1, TZA/ADM1).",
+        "data": "CC BY 4.0 for data derived from Steegen et al. (PLOS ONE 2016, PMC5132262), Henerico et al. (Viruses 2025, PMC12390731), Tanzania ADM1 boundaries (Tanzania NBS via geoBoundaries), and conceptual diagrams; INSDC public archive for NCBI GenBank isolate metadata (KT892975\u2013KT893251); CC BY 3.0 IGO for South Africa ADM1 boundaries (OCHA ROSEA / Municipal Demarcation Board via geoBoundaries); Apache-2.0 for scripts.",
+        "source": "Steegen et al., PLOS ONE 2016 (doi:10.1371/journal.pone.0167565, PMC5132262); NCBI GenBank accessions KT892975\u2013KT893251; Henerico et al., Viruses 2025 (doi:10.3390/v17081115, PMC12390731); geoBoundaries gbOpen snapshot 1c423398 (ZAF/ADM1, TZA/ADM1).",
         "note": "Zero controlled-access cohort data (no PHIA or PANGEA), zero Stanford HIVdb All-Rights-Reserved flat files, and zero GADM polygons are redistributed. Tanzania cohort event counts are explicitly flagged as back-calculated from rounded Table 1 percentages with upstream source-table anomalies logged in data_quality_note and provenance.json."
       },
-      "description": "Five workflows and a 10-chapter live Story Map pairing South Africa’s first national pretreatment HIV-1 drug resistance survey (9 provinces, 277 public NCBI GenBank pol sequences KT892975–KT893251 reconciled 1-to-1 with Steegen et al. 2016) beside Tanzania’s 25-cohort acquired HIVDR and HIV-1 subtype synthesis (31 regions, Henerico et al. 2025): WHO 10% NNRTI action ruleset alongside exact Clopper-Pearson 95% confidence intervals, daily GenBank collection timeline and K103N dominance (16/25 = 64%), live side-by-side binomial-normal vs. logit (+0.5) pooling exposing 3.8× PI inflation across zero-event strata (0.72% vs. 2.73%), Tanzania acquired HIVDR by drug class (NNRTI 87.1%, post-2019 dolutegravir-era INSTI 5.5%) and age (Adults 91.3% vs. Children 77.8%), and Tanzania’s Subtype C gradient across 6 surveyed regions with 25 unsampled regions left blank.",
+      "description": "Five workflows and a 10-chapter live Story Map pairing South Africa\u2019s first national pretreatment HIV-1 drug resistance survey (9 provinces, 277 public NCBI GenBank pol sequences KT892975\u2013KT893251 reconciled 1-to-1 with Steegen et al. 2016) beside Tanzania\u2019s 25-cohort acquired HIVDR and HIV-1 subtype synthesis (31 regions, Henerico et al. 2025): WHO 10% NNRTI action ruleset alongside exact Clopper-Pearson 95% confidence intervals, daily GenBank collection timeline and K103N dominance (16/25 = 64%), live side-by-side binomial-normal vs. logit (+0.5) pooling exposing 3.8\u00d7 PI inflation across zero-event strata (0.72% vs. 2.73%), Tanzania acquired HIVDR by drug class (NNRTI 87.1%, post-2019 dolutegravir-era INSTI 5.5%) and age (Adults 91.3% vs. Children 77.8%), and Tanzania\u2019s Subtype C gradient across 6 surveyed regions with 25 unsampled regions left blank.",
       "carries": {
         "workflow": true,
         "data": true,

@@ -108,7 +108,7 @@ The tree draws the reconstruction of who infected whom that the table holds; it 
 Where the chart's axis is dates, as an epidemic curve's is, **Configure…** has **Marked dates**: a day and a label in
 your own words, such as *Pump handle removed*, and **+ Add a date** for more. Each is drawn as a dashed line at the day,
 in the bar that holds it for a weekly or monthly curve, with its label beside it, by the enhanced renderer; the classic
-bars do not draw them. A day of the week or a month of the year is a cycle, not a date, and is not offered. The run's
+bars do not draw them. A day of the week or a month of the year is a cycle, not a date, and is not offered; neither is a quarter, whose *2014-Q1* is a period and not a day. The run's
 receipt records each date and its label. John Snow's *When did people die?* marks 8 September 1854.
 
 ### A line across the chart: a threshold, the mean or the median
@@ -338,6 +338,12 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-16 · No marked date on a quarterly curve (0.37.0)
+
+**Fixed:** a marked date is no longer offered on a curve counted by quarter. A quarter's key is *2014-Q1*, a period and
+not a day, so no line could be placed on it; a day of the week and a month of the year were already left out for the
+same reason.
 
 ### 2026-12-16 · Period labels that would meet, behind panels (0.36.0)
 

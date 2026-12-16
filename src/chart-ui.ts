@@ -99,7 +99,8 @@ function datedRange(kit:ChartKit,nodeId:string):{first:string;last:string}|null|
   if(bins?.length){const keys=bins.map(b=>b.key);if(!keys.every(k=>/^\d{4}-\d{2}(-\d{2})?$/.test(k)))return null;
     const pad=(k:string)=>k.length===7?`${k}-01`:k;return {first:pad(keys[0]!),last:pad(keys.at(-1)!)};}
   const up=kit.workflow().nodes.find(m=>m.id===kit.workflow().edges.find(e=>e.to===nodeId)?.from);
-  if(up?.type==='case_series')return ['weekday','month-of-year'].includes(up.params.period)?null:'later';
+  // A quarter's key is 2014-Q1, not a date, so a marked date cannot be placed on it either (2026-12-16).
+  if(up?.type==='case_series')return ['weekday','month-of-year','quarter'].includes(up.params.period)?null:'later';
   return null;
 }
 function markedDatesControls(kit:ChartKit,nodeId:string,draft:WorkflowNode<'chart_output'>['params']):string{

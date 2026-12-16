@@ -1517,6 +1517,32 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        four-colour palette by layer order and its width is fixed, so only the study area's outline can be asked for
        a colour; and a line is named on hover and in the layer list, never printed along the line, which only
        contours do.
+    11. **Done 2026-12-16: p values and estimates written the same way wherever a table prints them** (the
+       practitioner, 2026-12-16, with a photograph of the regression panel: *"Note p value here is not uniformly
+       presented. One is exponential the other decimal"*, and, asked which forms: *three figures, small ones in powers
+       of ten*, and *yes, four significant figures* for the estimates). A table's default rule keeps whatever
+       precision a number arrives with, so `3.0e-10` printed as `0.0000000003` beside `0.6495`, and an estimate of
+       `1.0738124` beside `1.47`. `DataTable.interval` now also names which column holds the p value, and
+       `presentValue` writes a named statistic in its own form: a p value to three significant figures, below 0.001 as
+       a mantissa and a power of ten with superscript digits (`7.99 x 10^-11`); an estimate, lower and upper limit to
+       four significant figures, with the table's own thousands rule at or above 1,000. Where the practitioner has
+       chosen decimal places, their choice still wins. `tests/regression.test.mjs` fails on the old code with "the step
+       says which statistic is the p value".
+       **One deviation from the option as it was shown:** the preview wrote `8.0 x 10^-11`, two figures, and the
+       answer said three, so three it is -- `7.99 x 10^-11`. One line in `pValueSaid` if two is wanted.
+    12. **Done 2026-12-16: Cases by period counts by quarter** (the practitioner, 2026-12-16, with a photograph of the
+       Ebola story map's GP82 chapter: *"The narrative here mentions quarters but quarter labels do not show up with
+       dates. We already have that feature to characterize dates by week, month, quarter."*). The feature was not
+       there: `PERIODS` held hour, day, several days, week, week starting Sunday, month, day of the week and month of
+       the year, and the narrative's 2014-Q1, 2014-Q3 and 2015-Q2 had no bars to point at -- the chart beneath the text
+       was counted by month, so a reader had to add three bars in their head to find any figure quoted. Cases by period
+       0.15.0 counts by quarter, keyed and labelled as the narrative writes it, a time axis like month and not a cycle,
+       so 2014-Q4 and 2015-Q4 are separate and an empty quarter between two dated ones is kept. A quarter's key is not
+       a date, so Chart 0.37.0 does not offer a marked date on a quarterly curve, as it already withheld one from a day
+       of the week. **Found on the way:** the dialog's list of periods was written by hand beside the list the run
+       accepts, so a period added to the run was simply not offered; the dialog now reads `PERIOD_CHOICES` and a check
+       holds the two in the same order. The example's GP82 series, chart title and README now say quarterly, pinned at
+       `cd51626`.
     9. **Gemini's genomic epidemiology Phase C spikes, to be checked and pinned into this batch** (the
        practitioner, 2026-12-16: *"let's also include the genomic epi Phase C spikes by Gemini in this batch"*).
        **Where they are:** not on GitHub at all -- no branch and no pull request in `fieldwork-app` or

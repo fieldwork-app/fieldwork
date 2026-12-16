@@ -15,7 +15,7 @@ const stacked=(params={})=>appendTables(LIVE.map(([,r,l,u])=>model(r,l,u)),
 const exposure=table=>({...table,rows:table.rows.filter(r=>r.key.term==='LST_Day_1km')});
 
 test('Regression declares its interval, so nothing is read off the statistic names',()=>{
-  assert.deepEqual(model(1,1,1).interval,{column:'statistic',estimate:'rate ratio',lower:'lower 95%',upper:'upper 95%',level:95,ratio:true});
+  assert.deepEqual(model(1,1,1).interval,{column:'statistic',estimate:'rate ratio',lower:'lower 95%',upper:'upper 95%',level:95,ratio:true,p:'p'});
 });
 
 test('each lag is one point with its whisker, placed as a number in weeks, equal to the regression to every digit',()=>{

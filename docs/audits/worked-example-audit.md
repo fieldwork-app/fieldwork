@@ -93,6 +93,7 @@ evidence about that example.
 | `deduplicate_records` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
 | `find_literature_for_terms` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
 | `isochrone` | 3 | charts-from-the-worked-examples, drc-street-networks, snow-isochrone |
+| `line_input` | 3 | charts-from-the-worked-examples, drc-street-networks, west-africa-ebola-genomics-2014 |
 | `map_image_input` | 3 | hagelloch-cluster, hagelloch-sheet, south-london-1854 |
 | `raster_input` | 3 | brazil-dengue-rj-2024, population-models-census, sea-level-rise-philippines |
 | `spatial_autocorrelation` | 3 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, west-africa-ebola-genomics-2014 |
@@ -104,7 +105,6 @@ evidence about that example.
 | `detect_unusual_counts` | 2 | charts-from-the-worked-examples, syndromic-surveillance-2026 |
 | `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `genetic_distance` | 2 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples |
-| `line_input` | 2 | charts-from-the-worked-examples, drc-street-networks |
 | `pool_estimates` | 2 | africa-hiv-drug-resistance-2025, west-africa-ebola-genomics-2014 |
 | `search_satellite_catalog` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `sequence_input` | 2 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples |

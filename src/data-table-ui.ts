@@ -1460,7 +1460,15 @@ export function dataTableMarkup(table:DataTable,esc:Escape,{query='',page=0,page
    /** A preview's rows: the first this many, with no pager (Table's Configure…, PR 10's review). */ limit?:number}={}){
   // A VALUE AS THE TABLE'S PRESENTATION WRITES IT (Table 0.15.0): its precision and separators, an absent one in the
   // table's words, a number right-aligned. A cell the shape does not have at all keeps its dash.
-  const value=(v:string|number|null,column:string,attributes:string)=>{const shown=presentValue(v,column,present,esc);
+  // A STATISTIC WRITTEN AS THAT STATISTIC IS WRITTEN (2026-12-16): the step declares which of its statistics is the
+  // estimate, which are its limits and which is the p value, so a table never has to read a column called "p" and
+  // guess. Both shapes name the statistic in the same place -- the wide frame's column, the long shape's measure key.
+  const statisticOf=(column:string):'p'|'estimate'|undefined=>{
+    const declared=table.interval;
+    if(!declared)return undefined;
+    if(declared.p&&column===declared.p)return 'p';
+    return column===declared.estimate||column===declared.lower||column===declared.upper?'estimate':undefined;};
+  const value=(v:string|number|null,column:string,attributes:string)=>{const shown=presentValue(v,column,present,esc,{statistic:statisticOf(column)});
     return `<td${attributes}${shown.number?' data-number':''}${shown.absent?' data-absent':''}>${shown.html}</td>`;};
   headingLabels=table.columns;headingPresent={p:present,numbers:noteNumbers(present,[...table.keys,table.valueField])};
   const matching=query?table.rows.filter(row=>Object.values(row.key).some(v=>String(v).toLowerCase().includes(query.toLowerCase()))):table.rows;

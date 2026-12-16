@@ -149,3 +149,24 @@ test('the sentence above the table names a level as the table does (Gemini\'s re
   assert.match(said,/ for ate: Y, /);
   assert.doesNotMatch(said,/ateY/);
 });
+
+/** THE TABLE AS A READER SEES IT (the practitioner, 2026-12-16, on the West Africa Ebola example's Part 4 table:
+ *  *"Note p value here is not uniformly presented. One is exponential the other decimal."*). One column held
+ *  7.991234062602128e-11 beside 0.75094894878654, and the estimate beside them ran to sixteen digits. The step now
+ *  declares which statistic is the estimate, which are its limits and which is the p value, and the table writes each
+ *  as that statistic is written. */
+test('a regression table writes its p values and estimates as statistics, not as raw numbers', async () => {
+  const {dataTableMarkup}=await import('../build/data-table-ui.js');
+  // A linear fit whose p values straddle a thousandth: the exposure is informative, the noise column is not.
+  const rows=Array.from({length:200},(_,i)=>({y:String(i%40+2*Math.floor(i/40)),x:String(i%40),noise:String(i%3)}));
+  const r=fitRegression(rows,specFrom({family:'linear',outcome:'y',
+    exposure:{column:'x',as:'numeric'},adjust:[{column:'noise',as:'numeric'}]}));
+  const table=regressionTable(r);
+  assert.equal(table.interval.p,'p','the step says which statistic is the p value');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const html=dataTableMarkup(table,esc);
+  // No cell is written in JavaScript's own exponential form, and none runs past five figures after the point.
+  assert.ok(!/>-?\d+(\.\d+)?e[-+]\d+</i.test(html),'no cell is left in JavaScript exponential form');
+  const longest=[...html.matchAll(/>(-?\d+\.(\d+))</g)].map(m=>m[2].length).sort((a,b)=>b-a)[0]??0;
+  assert.ok(longest<=5,`a cell is written to ${longest} decimal places`);
+});

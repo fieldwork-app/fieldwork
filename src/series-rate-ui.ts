@@ -6,7 +6,14 @@ import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
 import {computeRate,fromTable,fromWideTable,exactQuantileWords} from './rate.js';
-import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries} from './case-series.js';
+import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries,type Period} from './case-series.js';
+
+/** EVERY PERIOD THE DIALOG OFFERS, in the order the list reads: each with the words the practitioner chooses it by, which
+ *  say more than the period's bare name (which Monday, which Sunday). A test holds it to PERIODS, because the list was
+ *  written by hand and a period added to the run was not offered in the dialog (quarter, 2026-12-16). */
+export const PERIOD_CHOICES:readonly (readonly [Period,string])[]=[['hour','hour, for dates and times'],['day','day'],
+  ['days','several days'],['week','week, starting Monday (ISO 8601)'],['week-sunday','week, starting Sunday (epidemiological week)'],
+  ['month','month'],['quarter','quarter of the year'],['weekday','day of the week'],['month-of-year','month of the year']];
 
 export interface SeriesRateKit extends StepKit {
   /** The columns of the records arriving, by their attribute names. */
@@ -144,8 +151,7 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
         +`<div class="field"><label class="field-label" for="series-kind">Which date is it?</label><select id="series-kind" data-series="dateKind">`
         +DATE_KINDS.map(k=>`<option value="${k}" ${d.dateKind===k?'selected':''}>${k}</option>`).join('')+'</select></div>'
         +`<div class="field"><label class="field-label" for="series-period">Period</label><select id="series-period" data-series="period">`
-        +([['hour','hour, for dates and times'],['day','day'],['days','several days'],['week','week, starting Monday (ISO 8601)'],['week-sunday','week, starting Sunday (epidemiological week)'],['month','month'],['weekday','day of the week'],['month-of-year','month of the year']] as const)
-          .map(([v,t])=>`<option value="${v}" ${d.period===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
+        +PERIOD_CHOICES.map(([v,t])=>`<option value="${v}" ${d.period===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
         // SEVERAL DAYS (the practitioner, 2026-12-15: "can we add a 3-day Epi curve?"): how many, the first period beginning
         // on the earliest dated record.
         +(d.period==='days'?`<div class="field"><label class="field-label" for="series-days">Days in each period</label>`

@@ -186,20 +186,16 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.14.0",
-   "released": "2026-12-15",
+   "version": "0.15.0",
+   "released": "2026-12-16",
    "changes": [
     {
      "kind": "added",
-     "description": "Several days: a period of a stated number of days, 3 unless another is chosen, the first beginning on the earliest dated record, for a 3-day epidemic curve (the practitioner, 2026-12-15: \"For Epi curve widget can we add a 3-day Epi curve?\"). Its dialog asks how many days. The axis, caption, method and receipt name it as \"3-day period\"; each bar reads \"3 days beginning 2026-03-04\"; empty periods are kept, as for every period."
+     "description": "Quarter: cases counted by quarter of the year, keyed and labelled as a narrative writes them -- 2014-Q1 for January to March (the practitioner, 2026-12-16: \"the narrative here mentions quarters but quarter labels do not show up with dates\"). A time axis like month, not a cycle, so 2014-Q4 and 2015-Q4 are separate periods and an empty quarter between two dated ones is kept. A quarter's key is not a date, so a marked date cannot be placed on a quarterly chart, and the Chart step does not offer one."
     },
     {
      "kind": "fixed",
-     "description": "A receipt by the hour, by day of the week or by month of the year did not conform to its shape: the shape listed day, week, week starting Sunday and month only, and asked a period's key to be four characters long, which Monday's \"1\" is not."
-    },
-    {
-     "kind": "added",
-     "description": "Where the preview shows a rate on the Wilson score interval, it says z = 1.96 and gives the interval at the exact quantile, z = 1.959964, beside it."
+     "description": "The dialog's list of periods was written by hand beside the list the run accepts, so a period added to the run was not offered to the practitioner. The dialog now reads the one list, and a check holds the two in the same order."
     }
    ],
    "breaking": false,
@@ -219,12 +215,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.36.0",
+   "version": "0.37.0",
    "released": "2026-12-16",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Labels of periods close together behind panels are each set a row lower, as they have been behind bars since 0.219. Three shaded windows beginning within five weeks of each other, each country's national surge in the West Africa Ebola story map, printed their names over each other at the top of the first panel: on a 99-week axis the last two begin about seven pixels apart, and every label was drawn in one layer at one height."
+     "description": "A marked date is no longer offered on a curve counted by quarter: a quarter's key is 2014-Q1, a period and not a day, so no line could be placed on it. A day of the week and a month of the year were already left out for the same reason."
     }
    ],
    "breaking": false,

@@ -98,7 +98,34 @@ const NUMBER=/^-?(\d+\.?\d*|\.\d+)$/;
 
 /** One value, written to the table's presentation: its text, and whether it is a number (right-aligned) or absent.
  *  `measure` is false for identifiers and coordinates, which keep their own digits but still align as numbers. */
-export function presentValue(value:unknown,column:string,p:TablePresentation|undefined,esc:Escape,{measure=true}={}):{html:string;number:boolean;absent:boolean}{
+/** A P VALUE, WRITTEN AS A P VALUE IS WRITTEN (the practitioner, 2026-12-16, on a regression table: *"Note p value here
+ *  is not uniformly presented. One is exponential the other decimal."*): three significant figures, and below a
+ *  thousandth in powers of ten, which is how the same practitioner writes p in prose. One column held
+ *  7.991234062602128e-11 beside 0.75094894878654, because JavaScript writes a number below 1e-7 in powers of ten and
+ *  the rest in full, and a table's rule is that a number keeps its precision. Decimal places cannot settle it: three
+ *  places would write the first as 0.000, which is not what it is. */
+const SUPERSCRIPT:Record<string,string>={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+export function pValueSaid(value:number):string{
+  if(!Number.isFinite(value))return String(value);
+  if(value===0)return '0';
+  // Three figures kept as three, trailing zeros included: a column of p values that wrote 0.751 beside 1 would be
+  // uniform in rule and ragged on the page.
+  if(Math.abs(value)>=0.001)return value.toPrecision(3);
+  const [mantissa,exponent]=value.toExponential(2).split('e');
+  return `${mantissa} × 10${[...exponent!].map(c=>SUPERSCRIPT[c]??c).join('')}`;
+}
+/** AN ESTIMATE AND ITS LIMITS, to four significant figures (the practitioner, the same day): a regression wrote
+ *  1.0588617941882924 and 1.1047613450458726, sixteen digits of a precision no regression has. Figures before the
+ *  point are never dropped, so a count of 21,803 is itself. */
+export function estimateSaid(value:number,grouped:boolean):string{
+  if(!Number.isFinite(value))return String(value);
+  if(value===0)return '0';
+  // Four figures counted from the first one that is not a leading zero, so 0.4983 keeps four and 66.22 keeps four.
+  // Figures before the point are never dropped: 21,803 is a count, and 21,800 would be a different number.
+  const places=Math.max(0,4-(Math.floor(Math.log10(Math.abs(value)))+1));
+  return Number(value.toFixed(places)).toLocaleString('en',{minimumFractionDigits:0,maximumFractionDigits:places,useGrouping:grouped});
+}
+export function presentValue(value:unknown,column:string,p:TablePresentation|undefined,esc:Escape,{measure=true,statistic}:{measure?:boolean;statistic?:'p'|'estimate'}={}):{html:string;number:boolean;absent:boolean}{
   if(value===null||value===undefined||value==='')
     return {absent:true,number:false,html:(p?.absent??'dash')==='blank'?'':(p?.absent??'dash')==='dash'?'<span aria-label="no value">—</span>':'unknown'};
   // TEXT IS SHOWN AS WRITTEN (PR 10's review): "00123" is an identifier, not 123, and a long code loses digits through
@@ -111,6 +138,10 @@ export function presentValue(value:unknown,column:string,p:TablePresentation|und
   if(decimals!==p?.decimals)p={...p,decimals};
   if(!Number.isFinite(value))return {html:esc(String(value)),number:false,absent:false};
   if(!measure)return {html:esc(String(value)),number:true,absent:false};
+  // A STATISTIC THE STEP DECLARED, written as that statistic is written, where no decimal places were chosen for it.
+  if(p?.decimals===undefined&&statistic)
+    return {html:esc(statistic==='p'?pValueSaid(value)
+      :estimateSaid(value,p?.separators!==false&&!YEARS.test(column)&&Math.abs(value)>=1000)),number:true,absent:false};
   // A NUMBER KEEPS ITS PRECISION unless decimal places are chosen: 7e-8 is not 0. Separators go into the whole part only.
   if(p?.decimals===undefined){
     const said=String(value);

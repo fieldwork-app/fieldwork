@@ -2,7 +2,7 @@
 
 _Created 2026-11-07 · Updated 2026-12-15_
 
-**An epidemic curve's counts.** Cases per day, week or month, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
+**An epidemic curve's counts.** Cases per day, week, month or quarter, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
 
 ## What it does
@@ -37,7 +37,7 @@ set and applied with **Apply**:
 | **Records arrive as** | Points, one per record; a table, each row a count; or a table, each row one case |
 | **Date column** | The column holding the date, written as an ISO 8601 date (2024-01-07) |
 | **Which date is it?** | Onset, report, death, specimen collection, or other. It is written on the chart's axis and caption |
-| **Period** | Hour, for dates and times; day; several days; week, starting Monday (ISO 8601); week, starting Sunday (the epidemiological week); month; day of the week; or month of the year |
+| **Period** | Hour, for dates and times; day; several days; week, starting Monday (ISO 8601); week, starting Sunday (the epidemiological week); month; quarter of the year; day of the week; or month of the year |
 | **Days in each period** | With several days: how many, 3 to begin |
 | **Cases per record** | Points only, optional: a column holding how many cases each record stands for |
 
@@ -50,6 +50,11 @@ week of the Monday six days before it, and every bar is labelled a day early. A 
 curve. The first period begins on the earliest date, so it is never cut short, and each is labelled by its first day:
 *3 days beginning 2026-03-04*. Choose a period short enough to show the shape of the outbreak: often a third to an
 eighth of the disease's usual incubation period.
+
+**By quarter of the year**, the dates are counted in three-month quarters, each labelled as a narrative writes it:
+*2014-Q1* for January to March. It is a time axis, not a cycle, so 2014-Q4 and 2015-Q4 are separate periods and a
+quarter with no cases between two that have them is kept. A quarter is not a date, so a marked date cannot be placed on
+a quarterly chart.
 
 **By day of the week**, the dates are counted Monday to Sunday, all seven kept, so a weekly rhythm can be seen: a
 clinic closed on Sundays, reports filed on Mondays. It is a cycle, not a time axis, and it does not say whether the
@@ -104,6 +109,15 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-16 · Quarter of the year (0.15.0)
+
+**Added:** cases counted by quarter, keyed and labelled as a narrative writes them -- *2014-Q1* for January to March.
+It is a time axis like month, not a cycle, so 2014-Q4 and 2015-Q4 are separate periods and an empty quarter between two
+dated ones is kept. A quarter's key is not a date, so the Chart step does not offer a marked date on a quarterly chart.
+
+**Fixed:** the dialog's list of periods was written by hand beside the list the run accepts, so a period added to the
+run was not among the periods offered. The dialog now reads the one list.
 
 ### 2026-12-15 · Several days (0.14.0)
 

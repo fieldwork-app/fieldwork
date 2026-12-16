@@ -421,9 +421,10 @@
    "nodeType": "line_input",
    "exampleUses": [
     "charts-from-the-worked-examples",
-    "drc-street-networks"
+    "drc-street-networks",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],

@@ -165,3 +165,34 @@ test('the rounding note rounds a tie the way the cells are written',async()=>{
   assert.equal(presentValue(0.15,'share',present,esc).html,'0.2','the cell is written 0.2');
   assert.equal(roundingShows([{column:'share',value:0.05},{column:'share',value:0.15}],0.2,present),true,'0.1 + 0.2 is not 0.2');
 });
+
+/** A STATISTIC IS WRITTEN AS THAT STATISTIC IS WRITTEN (the practitioner, 2026-12-16, reading the Ebola example's
+ *  regression table: *"Note p value here is not uniformly presented. One is exponential the other decimal."*). Two p
+ *  values in one column came out as 7.991234062602128e-11 and 0.75094894878654, because JavaScript writes a number
+ *  below 1e-7 in powers of ten and everything above it in full, and the table's rule is that a number keeps its
+ *  precision. Decimal places cannot fix it: three places would make the first 0.000. */
+test('a p value is written to three significant figures, and in powers of ten below 0.001',()=>{
+  const p=(v)=>presentValue(v,'p',{},esc,{statistic:'p'}).html;
+  assert.equal(p(0.75094894878654),'0.751');
+  assert.equal(p(0.0032412),'0.00324');
+  assert.equal(p(0.587),'0.587');
+  assert.equal(p(7.991234062602128e-11),'7.99 × 10⁻¹¹');
+  assert.equal(p(3.0e-10),'3.00 × 10⁻¹⁰');
+  assert.equal(p(0.0009),'9.00 × 10⁻⁴','below a thousandth, however near it');
+  assert.equal(p(1),'1.00','a p value of exactly 1');
+  assert.equal(p(0),'0','a p value of exactly 0 is not a power of ten');
+  // THE PRACTITIONER'S OWN CHOICE STILL WINS: decimal places chosen for the column are what the column gets.
+  assert.equal(presentValue(0.75094894878654,'p',{decimals:2},esc,{statistic:'p'}).html,'0.75');
+});
+
+test('an estimate and its limits are written to four significant figures',()=>{
+  const e=(v)=>presentValue(v,'difference',{},esc,{statistic:'estimate'}).html;
+  assert.equal(e(1.0588617941882924),'1.059');
+  assert.equal(e(1.1047613450458726),'1.105');
+  assert.equal(e(-1.1768030772217144),'-1.177');
+  assert.equal(e(0.49829205689234),'0.4983');
+  assert.equal(e(66.21739130434783),'66.22');
+  assert.equal(e(1235),'1,235','a whole number of four figures keeps them, with the table\u2019s separators');
+  assert.equal(e(21803),'21,803','more than four figures before the point keeps them all, with separators');
+  assert.equal(presentValue(1.0588617941882924,'difference',{decimals:2},esc,{statistic:'estimate'}).html,'1.06');
+});
