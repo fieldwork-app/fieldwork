@@ -6,12 +6,12 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-14",
+ "measuredAt": "2026-12-15",
  "counts": {
   "widgets": 61,
-  "covered": 39,
-  "awaiting": 9,
-  "none": 12,
+  "covered": 41,
+  "awaiting": 8,
+  "none": 11,
   "blocked": 1
  },
  "widgets": [
@@ -95,8 +95,8 @@
    "nodeType": "descriptive_statistics",
    "expectation": "parity",
    "computes": "Each column's n, values not recorded, mean, standard deviation (n − 1), median and quartiles (R's type 7) and range; each category's n and percent, of a group or of a value across groups; within by and within columns.",
-   "reason": "Worth recomputing because a description is what a reader trusts first: the quartile definition differs between implementations, and the percent's denominator and the handling of values not recorded are where a description goes wrong. R's summary, sd, quantile and table at the same settings would recompute it.",
-   "awaiting": true
+   "reason": "Worth recomputing because a description is what a reader trusts first: the quartile definition differs between implementations, and the percent's denominator and the handling of values not recorded are where a description goes wrong. R's summary, sd, quantile and table at the same settings would recompute it. Checked against numpy and R: Hagelloch by gender and class (72), and Snow's deaths at each address by the nearest pump on foot (73).",
+   "check": "72-descriptive-hagelloch"
   },
   {
    "nodeType": "detect_unusual_counts",
@@ -241,7 +241,7 @@
    "nodeType": "raster_input",
    "expectation": "parity",
    "check": "68-raster-tiles",
-   "computes": "Lays several files' cells side by side into one window over the study area (0.19.0); one file's window is retained as given."
+   "computes": "Lays several files' cells side by side into one window over the study area (0.19.0); one file's window is retained as given. Reads a Web Mercator file onto square cells of latitude and longitude, each cell the file's cell under its centre (0.20.0)."
   },
   {
    "nodeType": "rate",
@@ -310,8 +310,10 @@
   },
   {
    "nodeType": "study_design",
-   "expectation": "none",
-   "reason": "Declares a study design and its period and computes nothing, so there is no value an independent implementation could recompute. What it owes is not a parity check but a FIELD question -- whether a practitioner knows which design they have, recorded in docs/field-questions.md and in experiment 147 -- and no laboratory notebook can answer that."
+   "expectation": "parity",
+   "reason": "The design declaration itself computes nothing, and what it owes there is a FIELD question -- whether a practitioner knows which design they have, recorded in docs/field-questions.md and in experiment 147 -- which no laboratory notebook can answer. Its sample sizes do compute, and they are checked (71).",
+   "check": "71-sample-size",
+   "computes": "How many to study: a survey's sample size from the population, the expected percent, the margin, the design effect and the clusters; and two groups from the exposed share, the effect, power and the ratio of their sizes (0.9.0)."
   },
   {
    "nodeType": "summarize_combined_area",

@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
   "lab": {
     "repository": "https://github.com/fieldwork-app/validation-lab",
-    "commit": "2344429c200e8ae852e48c730472e390cc0bf589",
+    "commit": "736e90da580d7fe7c4025783e0370918a3961f2b",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:dive-deeper` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1355,7 +1355,7 @@
         "Whether the predictive values should be reported: it follows how people were enrolled, the practitioner's answer.",
         "A table with an empty group, which the two-by-two refuses before any measure is computed."
       ],
-      "notebook": "content/70-diagnostic-accuracy-vs-scipy-statsmodels-and-epir.ipynb"
+      "notebook": "70-diagnostic-accuracy-vs-scipy-statsmodels-and-epir.ipynb"
     },
     {
       "widget": "urn:fieldwork:widget:study_design",
@@ -1381,7 +1381,7 @@
         "That the inputs are right for the study: they are the practitioner's assumptions, each carried into the receipt.",
         "A matched design, a cluster-randomised one, or a test's sensitivity: none is offered."
       ],
-      "notebook": "content/71-sample-size-vs-scipy-statsmodels-and-epir.ipynb"
+      "notebook": "71-sample-size-vs-scipy-statsmodels-and-epir.ipynb"
     },
     {
       "widget": "urn:fieldwork:widget:descriptive_statistics",
@@ -1408,7 +1408,7 @@
         "Any quartile type but 7, which Fieldwork does not offer.",
         "A column with values not recorded: Hagelloch's age and complications have none."
       ],
-      "notebook": "content/72-descriptive-statistics-vs-numpy-and-r.ipynb"
+      "notebook": "72-descriptive-statistics-vs-numpy-and-r.ipynb"
     },
     {
       "widget": "urn:fieldwork:widget:descriptive_statistics",
@@ -1439,7 +1439,7 @@
         "A house's risk: every address in the file has at least one death.",
         "Fieldwork's sinusoidal junction search on a network larger than Soho's."
       ],
-      "notebook": "content/73-snow-deaths-by-pump-on-foot-vs-networkx-and-r.ipynb"
+      "notebook": "73-snow-deaths-by-pump-on-foot-vs-networkx-and-r.ipynb"
     },
     {
       "widget": "urn:fieldwork:widget:raster_input",
@@ -1467,7 +1467,7 @@
         "Files in other projections, which Raster input refuses.",
         "The dialog's pictures drawn from a file's overview."
       ],
-      "notebook": "content/74-web-mercator-vs-rasterio.ipynb"
+      "notebook": "74-web-mercator-vs-rasterio.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."
