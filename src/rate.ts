@@ -48,7 +48,15 @@ export interface RateRow {
 /** THE KERNEL'S INTERVAL FOR A FREQUENCY, at 95%: exact (Clopper-Pearson) for a denominator below 300 and the Wilson score
  *  from 300, the rule of the program its tables are checked against. Reused rather than written again for Rate. */
 export const RATE_INTERVAL_LEVEL=95,RATE_EXACT_BELOW=300;
-const intervalMethodFor=(denominator:number)=>denominator<RATE_EXACT_BELOW?'exact (Clopper-Pearson)':'Wilson score';
+/** WHICH RULE THE INTERVAL FOLLOWED. Below 300 observations it is exact (Clopper-Pearson); from 300 it is Wilson's
+ *  score -- except where the category holds every observation, where the kernel keeps the reference program's
+ *  convention and reports 100% to 100%. Wilson's own lower bound at 300 of 300 is 0.987357, so calling that interval
+ *  "Wilson score" put two rules under one name and made a 1.26-point difference read as rounding (PR #60 review,
+ *  2026-12-16). The numerator is given so the convention can be named where it was used. */
+export const proportionIntervalMethod=(denominator:number,numerator?:number)=>
+  denominator<RATE_EXACT_BELOW?'exact (Clopper-Pearson)'
+  :numerator!==undefined&&numerator===denominator?'all observations (100% by convention)':'Wilson score';
+const intervalMethodFor=proportionIntervalMethod;
 /** WILSON'S SCORE AT TWO QUANTILES (the practitioner, 2026-12-15: "For interval can't both be shown with provenance?").
  *  The kernel computes Wilson's interval at z = 1.96; the exact quantile, qnorm(0.975), is 1.959963984540054. Both are
  *  shown, each named: the kernel's is the interval, and the other says what the exact quantile gives. The bounds differ
@@ -151,7 +159,7 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
       if(!Number.isFinite(lower)||!Number.isFinite(upper))return {...row,
         intervalReason:'No interval: it counts whole events among whole units, and these counts are not whole numbers.'};
       const exact=exactQuantileOf(numerator,denominator,multiplier);
-      return {...row,lower:lower*multiplier,upper:upper*multiplier,intervalMethod:intervalMethodFor(denominator),...(exact?{exactQuantile:exact}:{})};
+      return {...row,lower:lower*multiplier,upper:upper*multiplier,intervalMethod:intervalMethodFor(denominator,numerator),...(exact?{exactQuantile:exact}:{})};
     });
   const totalNumerator=rows.reduce((sum,row)=>sum+row.numerator,0);
   const totalDenominator=rows.reduce((sum,row)=>sum+row.denominator,0);

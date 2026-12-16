@@ -17,7 +17,7 @@
  *  and says so, as the matched odds ratio's exact interval does. */
 import {kernel} from './kernel.js';
 import type {EpiEstimate,IntervalLevel} from './epi-estimate.js';
-import {RATE_EXACT_BELOW,exactQuantileOf} from './rate.js';
+import {exactQuantileOf,proportionIntervalMethod} from './rate.js';
 import type {TwoByTwoCells} from './two-by-two.js';
 
 export const DIAGNOSTIC_MEASURES=['sensitivity','specificity','positive predictive value','negative predictive value'] as const;
@@ -59,14 +59,14 @@ const NONE:Record<DiagnosticMeasure,string>={
 };
 
 /** The interval method for a denominator, as Rate words it. */
-export const proportionIntervalMethod=(denominator:number)=>denominator<RATE_EXACT_BELOW?'exact (Clopper-Pearson)':'Wilson score';
+export {proportionIntervalMethod} from './rate.js';  // named where the threshold is
 
 /** The four measures of one table, in the order a reader of a diagnostic accuracy study reads them. */
 export function diagnosticEstimates(cells:TwoByTwoCells,level:IntervalLevel):EpiEstimate[]{
   const letter={a:cells.exposedCases,b:cells.exposedNonCases,c:cells.unexposedCases,d:cells.unexposedNonCases};
   const total=(over:string)=>over.split('+').reduce((sum,l)=>sum+letter[l as keyof typeof letter],0);
   return DIAGNOSTIC_MEASURES.map(name=>{
-    const {of,over}=DIAGNOSTIC_FORMULA[name],k=letter[of],n=total(over),method=proportionIntervalMethod(n);
+    const {of,over}=DIAGNOSTIC_FORMULA[name],k=letter[of],n=total(over),method=proportionIntervalMethod(n,k);
     const base={name,level,method,conventionalLabel:null,conventionalLabelSource:null,notes:[]};
     if(!n)return {...base,value:null,lower:null,upper:null,unavailable:NONE[name]};
     if(level!==95)return {...base,value:k/n,lower:null,upper:null,unavailable:null,
