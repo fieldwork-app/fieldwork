@@ -129,3 +129,28 @@ test('a real value All or not recorded is not taken for the step’s own groups'
 test('no column chosen is refused, not read as every column',()=>{
   assert.throws(()=>describeTable(lineList,{columns:[]}),/Choose at least one column/);
 });
+
+/** THE MODE OF A COLUMN OF NUMBERS (the practitioner, 2026-12-16: "descriptive stats has no mode").
+ *
+ *  A wide row holds one cell for each statistic, so a tie cannot be a list. The practitioner settled it the same day:
+ *  the mode is the SMALLEST of the values that tie, and "values tied as mode" says how many tied, so a column with two
+ *  modes never reads as a column with one. Where no value repeats, there is no mode: both are empty. */
+test('the mode is the most frequent value, the smallest where several tie, with the tie counted',()=>{
+  const ages=[4,4,7,9,9,2];
+  const table={kind:'data-table',keys:['id'],valueField:'age',
+    rows:ages.map((age,i)=>({key:{id:String(i)},value:age})),rowCount:ages.length,missingValueCount:0};
+  const s=cell(describeTable(table,{columns:['age']}).table,{column:'age'});
+  assert.equal(s.mode,4,'4 and 9 both occur twice; the smaller is the mode');
+  assert.equal(s['values tied as mode'],2);
+
+  const one=[4,4,7,9,2];
+  const unique=cell(describeTable({...table,rows:one.map((age,i)=>({key:{id:String(i)},value:age})),rowCount:one.length},
+    {columns:['age']}).table,{column:'age'});
+  assert.equal(unique.mode,4);assert.equal(unique['values tied as mode'],1);
+
+  // No value repeats: there is no mode to report, and the tie count is empty too, not 5.
+  const distinct=[1,2,3,4,5];
+  const none=cell(describeTable({...table,rows:distinct.map((age,i)=>({key:{id:String(i)},value:age})),rowCount:distinct.length},
+    {columns:['age']}).table,{column:'age'});
+  assert.equal(none.mode,null);assert.equal(none['values tied as mode'],null);
+});

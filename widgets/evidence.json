@@ -47,11 +47,11 @@
  "weakest": "exampleUseCount 0 and a lab check still owed. That is the bottom of the ladder and the population the pending exemption is about.",
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
-  "declared only": 4,
-  "example only": 6,
+  "declared only": 3,
+  "example only": 9,
   "parity only": 6,
   "example, lab not applicable": 10,
-  "example+parity": 33,
+  "example+parity": 35,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -142,6 +142,18 @@
    "labOwed": false,
    "fieldUse": [],
    "rung": "parity only"
+  },
+  {
+   "nodeType": "call_mutations",
+   "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
+    "charts-from-the-worked-examples"
+   ],
+   "exampleUseCount": 2,
+   "lab": "awaiting",
+   "labOwed": true,
+   "fieldUse": [],
+   "rung": "example only"
   },
   {
    "nodeType": "case_series",
@@ -254,12 +266,15 @@
   },
   {
    "nodeType": "descriptive_statistics",
-   "exampleUses": [],
-   "exampleUseCount": 0,
-   "lab": "awaiting",
-   "labOwed": true,
+   "exampleUses": [
+    "hagelloch-people",
+    "snow-deaths"
+   ],
+   "exampleUseCount": 2,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "declared only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "detect_unusual_counts",
@@ -328,6 +343,18 @@
    "labOwed": false,
    "fieldUse": [],
    "rung": "example, lab not applicable"
+  },
+  {
+   "nodeType": "genetic_distance",
+   "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
+    "charts-from-the-worked-examples"
+   ],
+   "exampleUseCount": 2,
+   "lab": "awaiting",
+   "labOwed": true,
+   "fieldUse": [],
+   "rung": "example only"
   },
   {
    "nodeType": "group_table",
@@ -485,9 +512,10 @@
     "charts-from-the-worked-examples",
     "drc-street-networks",
     "sea-level-rise-philippines",
+    "snow-deaths",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -498,9 +526,10 @@
    "exampleUses": [
     "charts-from-the-worked-examples",
     "drc-street-networks",
+    "snow-deaths",
     "snow-isochrone"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -509,11 +538,12 @@
   {
    "nodeType": "network_output",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "charts-from-the-worked-examples",
     "hagelloch-chains",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -728,13 +758,26 @@
    "rung": "example+parity"
   },
   {
+   "nodeType": "sequence_input",
+   "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
+    "charts-from-the-worked-examples"
+   ],
+   "exampleUseCount": 2,
+   "lab": "none",
+   "labOwed": false,
+   "fieldUse": [],
+   "rung": "example, lab not applicable"
+  },
+  {
    "nodeType": "shape_table_as_network",
    "exampleUses": [
+    "africa-hiv-drug-resistance-2025",
     "charts-from-the-worked-examples",
     "hagelloch-chains",
     "open-access-epi-journals-2026"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -814,10 +857,10 @@
     "south-london-1854"
    ],
    "exampleUseCount": 4,
-   "lab": "none",
+   "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "example, lab not applicable"
+   "rung": "example+parity"
   },
   {
    "nodeType": "summarize_combined_area",
@@ -886,6 +929,7 @@
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
+    "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "drc-street-networks",
     "hagelloch",
@@ -911,7 +955,7 @@
     "west-africa-ebola-genomics-2014",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 26,
+   "exampleUseCount": 27,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -938,6 +982,18 @@
    "labOwed": true,
    "fieldUse": [],
    "rung": "declared only"
+  },
+  {
+   "nodeType": "tree_input",
+   "exampleUses": [
+    "charts-from-the-worked-examples",
+    "west-africa-ebola-genomics-2014"
+   ],
+   "exampleUseCount": 2,
+   "lab": "awaiting",
+   "labOwed": true,
+   "fieldUse": [],
+   "rung": "example only"
   },
   {
    "nodeType": "two_by_two",

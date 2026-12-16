@@ -198,6 +198,11 @@ merged, so no class is empty: Salmonella's 16 Länder, nine of them with no case
 classes, 0, 1, 2 to 5 and 6 to 11, and the key says the tied values were kept in one class. Those classes do not hold
 about equal numbers of places.
 
+**The colours for that many classes.** Five classes are the default. A layer in three to nine classes, from tied
+values or classes you set, is drawn in ColorBrewer's colours for that many, as Cynthia Brewer chose them: three
+classes are Brewer's three, not three of the five. YlOrRd goes to eight. Past the most a scheme has, the darkest class
+is shared, and the key says so. viridis is drawn as before.
+
 **The colours are chosen in Configure… → Polygons → Colours for a value**: yellow to blue (YlGnBu), yellow to red
 (YlOrRd), viridis or blues. The lowest class is the lightest, except in viridis, which runs from dark to yellow. The
 figure, its key and the interactive map use the colours chosen. Left at the first, a layer that asks for its own
@@ -404,6 +409,20 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-15 · ColorBrewer's colours for the number of classes (0.65.0)
+
+**Changed:** a layer shaded in three to nine classes takes ColorBrewer's colours for that many (YlGnBu, YlOrRd to eight,
+Blues), not that many of the five. Five, the default, is unchanged; a map in four classes, such as Salmonella's
+Länder, is drawn in Brewer's four.
+
+### 2026-12-15 · A count over a context layer, and one class said as one (0.64.1)
+
+**Fixed:** a count shaded on areas, drawn with a context polygon layer whose areas carry no value, keeps its name,
+its colours and its data issue, *A count shaded on areas*. The context layer dropped all three.
+
+**Fixed:** one class reads *1 quantile class*, on the key and a raster's key. The source note's placeholder says what an
+empty note gives. Classes saved empty are refused in words.
 
 ### 2026-12-15 · Two repairs from the review (0.64.0)
 

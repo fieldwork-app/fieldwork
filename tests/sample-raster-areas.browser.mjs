@@ -28,6 +28,7 @@ const prepare=async page=>{
   await page.locator('.react-flow__node[data-id="grid"]').click();
   await page.locator('#prepare-raster').click();
   await page.locator('#raster-file').setInputFiles({name:'people.tif',mimeType:'image/tiff',buffer:grid()});
+  await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled({timeout:30000});
   await page.locator('#raster-source-sourceURL').fill('https://example.org/people');
   await page.locator('#raster-source-citation').fill('Synthetic grid made by tests/sample-raster-areas.browser.mjs');
   await page.locator('#raster-source-units').fill('people');

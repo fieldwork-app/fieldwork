@@ -1,6 +1,6 @@
 # Audit — the Validation Lab
 
-_Created 2026-11-26 · Updated 2026-11-26_
+_Created 2026-11-26 · Updated 2026-12-15_
 
 Asked by the practitioner on 2026-11-26, in two questions:
 
@@ -236,7 +236,8 @@ widgets are mature enough to teach from. Sixteen lab notebooks still ended in tw
 widgets through `parity.json`. They were taken out, and their text stays in the lab's history at 202cc775.
 
 - **The Inspector's Dive Deeper panel** offers only the lessons in the dive-deeper repository.
-- **`validate:dive-deeper`** fails if a lab notebook or a parity entry carries a teaching section.
+- **`validate:dive-deeper`** fails if a lab notebook or a parity entry carries a teaching section. (Named
+  `validate:lab-notebooks` since 2026-12-15, because most of what it checks is parity notebook links.)
 - **The UTM zone.** The eight widgets that take a zone had linked to the projection section, which the practitioner's
   rule of 2026-10-13 requires: a reachable explanation of the zone choice. The practitioner chose a manual page for it,
   `docs/surfaces/utm-zone.md`. Each of those widgets' learn blocks now opens it.

@@ -1,6 +1,7 @@
 import {test as base,expect as baseExpect} from '@playwright/test';
-import {appendFileSync} from 'node:fs';
+import {appendFileSync,readFileSync} from 'node:fs';
 import {answerFromRecordedCopies} from './recorded-copies.mjs';
+const APP_VERSION=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
 
 /** EVERY BROWSER TEST, WITH NO TILE SERVER BEHIND IT. From 0.87.0 a map that states no basemap draws OpenStreetMap (the
  *  practitioner, 2026-11-10: "The default should be OSM"), so every test that draws a map would otherwise fetch real
@@ -11,8 +12,25 @@ import {answerFromRecordedCopies} from './recorded-copies.mjs';
  *  Outside services with a recorded copy are answered from it the same way (recorded-copies.mjs). */
 const BLANK=Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a4944415478'  +'9c6360000002000154a24f7e0000000049454e44ae426082','hex');
 const TILES=/^https:\/\/([abc]\.)?tile\.(openstreetmap|opentopomap)\.org\//;
+/** A SECOND DEVICE IS STILL NOT A FIRST VISIT (2026-12-15). A test that makes its own context with browser.newContext
+ *  does not get the page fixture below, so nothing seeded the seen version there and the opening dialog intercepted the
+ *  clean-device and offline runs. Every test that needs a context of its own makes it here instead, and gets the same
+ *  seeding; a test about the opening dialog itself uses browser.newContext directly. */
+export async function freshContext(browser,options={}){
+  const context=await browser.newContext(options);
+  await context.addInitScript(version=>{
+    try{if(!localStorage.getItem('fieldwork-seen-version-v1'))localStorage.setItem('fieldwork-seen-version-v1',version);}catch{/* unavailable */}
+  },APP_VERSION);
+  return context;
+}
 export const test=base.extend({
-  page:async({page},use,testInfo)=>{
+  /** Set `test.use({openingDialog:true})` in tests that verify the first-visit / version-update opening dialog.
+   *  All other browser tests pre-seed the seen version so the opening modal does not intercept unrelated workflows. */
+  openingDialog:[false,{option:true}],
+  page:async({page,openingDialog},use,testInfo)=>{
+    if(!openingDialog)await page.addInitScript(version=>{
+      try{if(!localStorage.getItem('fieldwork-seen-version-v1'))localStorage.setItem('fieldwork-seen-version-v1',version);}catch{/* unavailable */}
+    },APP_VERSION);
     // WHAT A TEST ASKS OF THE OUTSIDE WORLD (2026-11-20, gating audit), with FIELDWORK_NETLOG naming a file: registered
     // first, so it runs last, after every answer a test or a recorded copy gives; what reaches it goes to the network.
     if(process.env.FIELDWORK_NETLOG)await page.route(()=>true,route=>{const url=new URL(route.request().url());

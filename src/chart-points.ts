@@ -7,7 +7,11 @@
  *  - **strip**: each subject's range, one row per subject and a tick per value, ordered by the subject's median;
  *  - **heatmap**: subject by period, a cell per row shaded by its value, one value of a third column at a time;
  *  - **xy**: two numbers against each other, either a number column across, or two values of one column paired on
- *    the rows that agree on every other column named.
+ *    the rows that agree on every other column named;
+ *  - **band**: a middle line and its range, three values of one column (a projection's 17th, 50th and 83rd percentiles)
+ *    read as the low, the middle and the high of each point, drawn along a column of numbers or dates, a line and a
+ *    shaded range for each value of a colour column (the practitioner, 2026-12-15, of Kopp et al. 2014's tide-gauge
+ *    projections: "We should also include our projections").
  *
  *  Nothing is summed. A row with no value is not drawn, and is counted in the caption; in the heat map its cell is
  *  blank. The one computation is the strip's order, each subject's median, and the caption says so. A subject can be
@@ -19,11 +23,11 @@ import {filledParams,figureWords} from './figure-words.js';
 import {FIGURE_PALETTE,FIGURE_ROLE,FIGURE_TYPE,FIGURE_GRID,TUFTE_AXIS,ORDERED_PALETTE} from './presentation.js';
 
 type ChartParams=WorkflowNode<'chart_output'>['params'];
-export type PointForm='dots'|'strip'|'heatmap'|'xy';
+export type PointForm='dots'|'strip'|'heatmap'|'xy'|'band';
 export const SHADE_RAMPS={ordered:'Yellow, green, blue (ColorBrewer, the default)',viridis:'Viridis',magma:'Magma',plasma:'Plasma',
   cividis:'Cividis',yelloworangered:'Yellow, orange, red (ColorBrewer)'} as const;
 export type ShadeRamp=keyof typeof SHADE_RAMPS;
-export const POINT_FORMS:readonly PointForm[]=['dots','strip','heatmap','xy'];
+export const POINT_FORMS:readonly PointForm[]=['dots','strip','heatmap','xy','band'];
 export const isPointForm=(figure:unknown):figure is PointForm=>POINT_FORMS.includes(figure as PointForm);
 
 /** WHAT EACH FORM READS, all columns of the table by name. */
@@ -53,15 +57,21 @@ export interface PointSettings {
   x?:string;
   /** xy: or two values of this column, `pairX` across and `pairY` up, paired on the rows that agree on `matchOn`. */
   pairBy?:string; pairX?:string; pairY?:string; matchOn?:string[];
+  /** band: the column whose values say which row is the low, the middle and the high of a point, and those three values.
+   *  A file read wide is one row per value already, so its three columns are three values of the column that names them. */
+  bandBy?:string; bandLow?:string; bandMid?:string; bandHigh?:string;
 }
 
 /** One drawn mark. `x` is a date or a category (dots, heatmap) or a number (xy); `y` the value. */
-export interface PointRow {x:string|number; y:number|null; g?:string; p?:string; r?:string; o?:string; n?:number|null}
+export interface PointRow {x:string|number; y:number|null; g?:string; p?:string; r?:string; o?:string; n?:number|null;
+  /** band: the low and the high of the point's range. */ lo?:number|null; hi?:number|null}
 export interface PointChart {form:PointForm; rows:PointRow[]; xTitle:string; yTitle:string; unit?:string;
   colours?:string[]; picks?:string[]; pickTitle?:string; order?:string[]; rowsTitle?:string; only?:{title:string;values:string[]};
   colourTitle?:string; temporal?:boolean; diagonal?:boolean; absent:number;
   /** The column shading the marks, and how many marks have no number in it (drawn grey). */
-  shadeTitle?:string; unshaded?:number; ramp?:ShadeRamp; outline?:boolean}
+  shadeTitle?:string; unshaded?:number; ramp?:ShadeRamp; outline?:boolean;
+  /** band: the column the three values are of, and the three, as the tooltip and the key name them. */
+  band?:{by:string;low:string;mid:string;high:string}}
 
 /** The table's own limit, as panels have it (experiment 175). */
 export const POINT_LIMIT=250_000;
@@ -87,6 +97,17 @@ export function pointColumns(table:Pick<DataTable,'keys'|'rows'>){
   return {dates,few,subjects,numbers};
 }
 
+/** A COLUMN OF THREE VALUES that can be a range's low, middle and high: three numbers, taken in order, or three names. */
+function bandable(table:Pick<DataTable,'keys'|'rows'>):{by:string;low:string;mid:string;high:string}|undefined{
+  for(const c of table.keys){if(isDate(table,c))continue;const b=bandValuesOf(table,c);if(b)return {by:c,...b};}
+  return undefined;
+}
+/** A column's three values as a low, a middle and a high: numbers in their order, names in the file's. */
+export function bandValuesOf(table:Pick<DataTable,'keys'|'rows'>,column:string):{low:string;mid:string;high:string}|undefined{
+  const v=distinct(table,column);if(v.length!==3)return undefined;
+  const [low,mid,high]=v.every(x=>Number.isFinite(Number(x)))?[...v].sort((a,b)=>Number(a)-Number(b)):v;
+  return {low:low!,mid:mid!,high:high!};
+}
 /** A column of exactly two values that the table is keyed by: its two values can be paired row by row. */
 const pairable=(table:Pick<DataTable,'keys'|'rows'|'primaryKey'>,subject?:string)=>
   (table.primaryKey??[]).find(c=>c!==subject&&distinct(table,c).length===2);
@@ -99,6 +120,10 @@ export function suggestedSettings(table:Pick<DataTable,'keys'|'rows'|'primaryKey
   if(form==='dots')return {...(date?{along:date}:{}),...(colour?{colourBy:colour}:{}),...(subject?{pickBy:subject}:{})};
   if(form==='strip')return {...(subject?{rows:subject,pickBy:subject}:{}),...(colour?{colourBy:colour}:{})};
   if(form==='heatmap')return {...(subject?{rows:subject,pickBy:subject}:{}),...(date?{along:date}:{}),...(colour?{oneAtATime:colour}:{})};
+  if(form==='band'){const b=bandable(table);if(!b)return {};
+    const along=table.keys.find(c=>c!==b.by&&(isDate(table,c)||isNumber(table,c))&&distinct(table,c).length>1);
+    const by=few.find(c=>c!==b.by&&c!==along);
+    return {bandBy:b.by,bandLow:b.low,bandMid:b.mid,bandHigh:b.high,...(along?{along}:{}),...(by?{colourBy:by}:{})};}
   // TWO VALUES OF A COLUMN THE ROWS ARE KEYED BY are two measurements of one thing (Terra and Aqua over a municipality in
   // a period), so they are paired before a number column is offered; a column like `cells` is a count beside the value.
   const pair=pairable(table,subject),[a,b]=pair?distinct(table,pair):[];
@@ -180,6 +205,44 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
       ...(only?{o:row.key[only]??''}:{}),...pick(row)}));
     points={form,rows,xTitle:along??yTitle,yTitle,...(unit?{unit}:{}),order,rowsTitle:by,temporal:!!along&&isDate(table,along),
       ...(colours?{colours,colourTitle:s.colourBy}:{}),...(only?{only:{title:only,values:distinct(table,only)}}:{}),absent:rows.filter(r=>r.y===null).length};
+  }else if(form==='band'){
+    const along=need(table,s.along,'along the bottom');
+    const by=need(table,s.bandBy,'whose values are the low, the middle and the high');
+    if(by===along)throw new Error(`${by} cannot be both along the bottom and the column of the low, middle and high.`);
+    // NOR THE COLOUR (PR #60 review, 2026-12-16): one point is three rows holding three different values of this
+    // column, so every line would take whichever of them was seen first as its colour.
+    if(by===s.colourBy)throw new Error(`${by} cannot be both the colour and the column of the low, middle and high.`);
+    const [low,mid,high]=[s.bandLow,s.bandMid,s.bandHigh];
+    if(!low||!mid||!high||new Set([low,mid,high]).size<3)throw new Error(`Choose three different values of ${by}: the low, the middle and the high.`);
+    const dated=isDate(table,along);
+    if(!dated&&!isNumber(table,along))throw new Error(`${along} holds values that are neither numbers nor dates, so it cannot be an axis along the bottom.`);
+    const colours=colourCheck(table,s.colourBy);
+    // ONE POINT FOR THE ROWS THAT AGREE ON EVERY OTHER COLUMN: its low, middle and high are three of its rows.
+    const others=table.keys.filter(c=>c!==by);
+    const groups=new Map<string,{row:DataTable['rows'][number];held:Partial<Record<'lo'|'y'|'hi',number|null>>}>();
+    for(const row of table.rows){const v=row.key[by];const which=v===low?'lo':v===mid?'y':v===high?'hi':null;if(!which)continue;
+      const k=others.map(c=>row.key[c]??'').join('\u0000');const g=groups.get(k)??groups.set(k,{row,held:{}}).get(k)!;
+      if(which in g.held)throw new Error(`Two rows agree on every column but ${by} and are both its ${v}, so the range cannot say which. Select rows first.`);
+      g.held[which]=row.value;}
+    // ONE LINE FOR EACH COLOUR: a second point at the same place on the same line would be drawn as a zigzag, so the
+    // columns that tell them apart are named, to select rows by or to colour by.
+    const series=new Map<string,DataTable['rows'][number]>(),apart=new Set<string>();
+    for(const {row} of groups.values()){const k=[row.key[along]??'',s.colourBy?row.key[s.colourBy]??'':''].join('\u0000');const was=series.get(k);
+      if(was)for(const c of others)if(c!==along&&c!==s.colourBy&&(was.key[c]??'')!==(row.key[c]??''))apart.add(c);
+      series.set(k,row);}
+    if(apart.size)throw new Error(`More than one ${s.colourBy?`line for each ${s.colourBy}`:'line'} at each ${along}: the rows differ in ${[...apart].join(', ')}. `
+      +`Select rows to keep one, or colour by ${[...apart][0]}.`);
+    // A PLACE ALONG THE BOTTOM, OR NOT DRAWN (PR #60 review, 2026-12-16): Number('') is 0, so a row whose year was
+    // blank was drawn at the year 0 and took the whole axis with it. The cell is read as it is written, before it is
+    // turned into a number, because by then a blank has already become a place.
+    const placed=(row:DataTable['rows'][number])=>{const written=String(row.key[along]??'').trim();
+      return written!==''&&(dated||Number.isFinite(Number(written)));};
+    const rows:PointRow[]=[...groups.values()].map(({row,held})=>({x:dated?row.key[along]??'':Number(row.key[along]),y:held.y??null,lo:held.lo??null,hi:held.hi??null,
+      ...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...pick(row),...(placed(row)?{}:{unplaced:true})}));
+    const kept=rows.filter(r=>!('unplaced' in r)&&r.y!==null&&r.lo!==null&&r.hi!==null&&r.lo!==undefined&&r.hi!==undefined);
+    kept.sort((a,b)=>dated?String(a.x).localeCompare(String(b.x)):(a.x as number)-(b.x as number));
+    points={form,rows:kept,xTitle:along,yTitle,...(unit?{unit}:{}),temporal:dated,...(colours?{colours,colourTitle:s.colourBy}:{}),
+      band:{by,low,mid,high},absent:rows.length-kept.length};
   }else{
     const colours=colourCheck(table,s.colourBy);
     if(s.pairBy){
@@ -216,6 +279,7 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
   const what=p.form==='dots'?`${value} by ${p.xTitle}, every row a dot${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :p.form==='strip'?`${value} for each ${p.rowsTitle}, every row a mark, ordered by each ${p.rowsTitle}'s median, highest first${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :p.form==='heatmap'?`${value} by ${p.rowsTitle} and ${p.xTitle}, a cell for each row, ordered by each ${p.rowsTitle}'s median, highest first${p.only?`, one ${p.only.title} at a time`:''}`
+    :p.form==='band'?`${value} by ${p.xTitle}: ${p.band!.by} ${p.band!.mid} as a line, shaded from ${p.band!.low} to ${p.band!.high}${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :`${value} against ${p.xTitle}`;
   return summary(table,p,picks,pickBy,what,s);
 }
@@ -223,7 +287,7 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
 function summary(table:DataTable,points:PointChart,picks:string[]|undefined,pickBy:string|undefined,what:string,settings:PointSettings={}):ChartSummary{
   const absent=points.absent;
   const caption=what+(points.shadeTitle?`, shaded by ${points.shadeTitle}`:'')
-    +(absent?` · ${absent.toLocaleString('en')} row${absent===1?'':'s'} with no value, ${points.form==='heatmap'?'left blank':'not drawn'}`:'')
+    +(absent?` · ${absent.toLocaleString('en')} ${points.form==='band'?`point${absent===1?'':'s'} missing its low, middle or high, not drawn`:`row${absent===1?'':'s'} with no value, ${points.form==='heatmap'?'left blank':'not drawn'}`}`:'')
     +(points.unshaded?` · ${points.unshaded.toLocaleString('en')} with no ${points.shadeTitle}, drawn grey`:'');
   return {field:'value',measure:'value',...(table.unit?{unit:table.unit}:{}),caption,total:table.rows.length,bins:[],
     points:{...points,...(picks?{picks,pickTitle:pickBy}:{}),...(settings.ramp&&settings.ramp in SHADE_RAMPS?{ramp:settings.ramp}:{}),
@@ -257,13 +321,28 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   const tip=[...(p.picks?.length?[{field:'p',type:'nominal' as const,title:p.pickTitle}]:[]),
     ...(p.form==='strip'||p.form==='heatmap'?p.rowsTitle!==p.pickTitle?[{field:'r',type:'nominal' as const,title:p.rowsTitle}]:[]:[]),
     ...(p.form==='xy'?[{field:'x',type:'quantitative' as const,title:xTitle,format:',.2f'}]
-      :p.form==='strip'?[]:p.temporal?[{...time('x'),title:xTitle,format:'%-d %b %Y'}]:[{field:'x',type:'nominal' as const,title:xTitle}]),
+      :p.form==='strip'?[]:p.form==='band'&&!p.temporal?[{field:'x',type:'quantitative' as const,title:xTitle,format:'d'}]:p.temporal?[{...time('x'),title:xTitle,format:'%-d %b %Y'}]:[{field:'x',type:'nominal' as const,title:xTitle}]),
     ...(p.colours?[{field:'g',type:'nominal' as const,title:p.colourTitle}]:[]),...(p.only?[{field:'o',type:'nominal' as const,title:p.only.title}]:[]),
     ...(p.shadeTitle?[{field:'n',type:'quantitative' as const,title:p.shadeTitle,format:',.2f'}]:[]),
     {field:'y',type:'quantitative' as const,title:yTitle,format:',.2f'}];
   const valid={filter:'isValid(datum.y)'};
   let body:object;
-  if(p.form==='dots'){
+  if(p.form==='band'){
+    // A LINE AND ITS RANGE FOR EACH COLOUR, as Kopp et al. 2014 draw a projection: the range shaded light, the middle a
+    // line over it, a point at each value along the bottom so a reader sees where the values are.
+    const b=p.band!;
+    // A FEW YEARS ARE TICKED WHERE THEY ARE: AR6's decades, 2020 to 2150, and not 2054, 2058 between them.
+    const at=[...new Set(p.rows.map(r=>r.x as number))].sort((a,b)=>a-b);
+    const x=p.temporal?{...time('x'),title:xTitle}:{field:'x',type:'quantitative' as const,title:xTitle,scale:{zero:false,nice:false},
+      axis:{format:'d',...(at.length<=15?{values:at}:{tickMinStep:1})}};
+    const bandTip=[...tip.filter(t=>t.field!=='y'),{field:'y',type:'quantitative' as const,title:`${b.by} ${b.mid}`,format:',.2f'},
+      {field:'lo',type:'quantitative' as const,title:`${b.by} ${b.low}`,format:',.2f'},{field:'hi',type:'quantitative' as const,title:`${b.by} ${b.high}`,format:',.2f'}];
+    body={height:360,layer:[
+      {mark:{type:'area' as const,opacity:0.2},encoding:{x,y:{field:'lo',type:'quantitative' as const,title:yTitle,scale:{zero:false}},y2:{field:'hi'},...colour,
+        ...(p.picks?.length?{opacity:{condition:{param:'pick',empty:true,value:0.2},value:0.04}}:{})}},
+      {params:picked,mark:{type:'line' as const,strokeWidth:2.5,point:{filled:true,size:36}},
+        encoding:{x,y:{field:'y',type:'quantitative' as const,title:yTitle},...colour,...faded(1,0.15),tooltip:bandTip}}]};
+  }else if(p.form==='dots'){
     body={height:360,layer:[
       {transform:[valid],params:picked,mark:{type:'point' as const,filled:true,size:28,...edged},
         encoding:{x:{...time('x'),title:xTitle,axis:{format:'%b %Y',labelOverlap:true}},y:{field:'y',type:'quantitative' as const,title:yTitle,scale:{zero:false}},
@@ -308,7 +387,7 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
       title:{fontSize:FIGURE_TYPE.title,subtitleFontSize:FIGURE_TYPE.subtitle,color:FIGURE_ROLE.ink,subtitleColor:FIGURE_ROLE.quietInk,subtitlePadding:8,offset:12}}} as unknown as import('vega-lite').TopLevelSpec;
 }
 
-/** WHICH OF THE FOUR SUIT A TABLE, question first, as Chart's other proposals (experiment 210). */
+/** WHICH OF THE FIVE SUIT A TABLE, question first, as Chart's other proposals (experiment 210). */
 export function pointProposals(table:Pick<DataTable,'keys'|'rows'|'primaryKey'>){
   const {dates,subjects,numbers}=pointColumns(table);
   const date=dates[0],subject=subjects[0],pair=pairable(table,subject);
@@ -320,6 +399,9 @@ export function pointProposals(table:Pick<DataTable,'keys'|'rows'|'primaryKey'>)
       because:subject?`one row for each ${subject}, a mark for each of its values`:'needs a column naming subjects, each on several rows',fits:!!subject},
     {form:'heatmap' as const,question:'When, and which ones?',name:'Heat map',
       because:subject&&date?`a cell for each ${subject} and ${date}, shaded by its value`:'needs a column naming subjects and a column of dates',fits:!!(subject&&date)},
+    ((b,along)=>({form:'band' as const,question:'How does the middle move, and how wide is its range?',name:'Middle line and its range',
+      because:b&&along?`${b.by} ${b.mid} as a line along ${along}, shaded from ${b.low} to ${b.high}`:'needs a column with three values, a low, a middle and a high, and a column of numbers or dates',
+      fits:!!(b&&along)}))(bandable(table),table.keys.find(c=>c!==bandable(table)?.by&&(isDate(table,c)||isNumber(table,c))&&distinct(table,c).length>1)),
     {form:'xy' as const,question:'Do two numbers go together?',name:'Two numbers against each other',
       because:pair?`the two values of ${pair}, one across and one up, paired row by row`:numbers[0]?`${numbers[0]} across, the value up`
         :'needs a column of numbers, or a column with two values to pair',fits:!!(numbers[0]||pair)}];

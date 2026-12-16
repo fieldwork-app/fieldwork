@@ -303,7 +303,8 @@ export function notesPanel(notes:readonly Note[],
     // THE PUBLICATION (experiment 202): the same notes laid out as a paper, to print or save as PDF.
     +(extent.notes?(drafts.length?drafts.map(d=>`<button class="button small" data-publication data-publication-open="${esc(d.kind)}">Draft: ${esc(d.label)}</button>`).join(' ')
       :`<button class="button small" data-publication>Draft</button>`):'')
-    +(drafts.length?` <button class="button small" data-notes-audit>Notes audit</button>`:'')+`</div>`;
+    // THE NOTES AUDIT AND HOW TO MAKE A STORY MAP are in each target's tab since experiment 258 (2026-12-15).
+    +`</div>`;
 
   // THE MARKERS A NOTE'S WORKS GET, numbered as References lists them, so a work cited by two notes
   // carries one number in both. Placed at the end of the note's last paragraph.
@@ -417,17 +418,21 @@ export function notesPanel(notes:readonly Note[],
         +(note?card(note,note.section,false):`<p class="muted">No story note yet. Write it in the step’s Inspector, under In the story map.</p>`)+`</section>`;}).join('');
     const others=all.filter(n=>!('id' in n&&inChapters.has(n.id)));
     const add=`<button class="button small" data-add-note="Results"${blocked}>+ note</button>`;
-    return head
+    return tabbed(head,''
       +(story.chapters.length?chapters:`<section class="notes-part is-empty"><h3>Chapters <span class="muted">none yet</span></h3>`
         +`<p class="muted">Mark a step with In the story map in its Inspector: each marked step is a chapter.</p></section>`)
       +`<section class="notes-part" data-story-others><h3>Other notes <span class="muted">${others.length} note${others.length===1?'':'s'}</span>${add}</h3>`
       +`<p class="muted">Notes that are not a chapter’s story note. The story map does not show them.</p>`
       +others.map(n=>card(n,n.section,false)).join('')+`</section>`
       // WORKS CITED, as References lists them where IMRaD is shown (PR #42's review: a chapter's [1] pointed at nothing).
-      +(references.length?`<section class="notes-part" data-story-references><h3>Works cited</h3>${referenceBlock(references,esc)}${online}</section>`:'');
+      +(references.length?`<section class="notes-part" data-story-references><h3>Works cited</h3>${referenceBlock(references,esc)}${online}</section>`:''));
   }
-  return head+body;
+  // NOTES IN TABS (experiment 258; the practitioner, 2026-12-15: "Agree with Notes suggestions"): the notes are the first
+  // panel; the plan and a panel for each target are added beside it by the caller, which holds them.
+  return tabbed(head,body);
 }
+const tabbed=(head:string,body:string)=>head+`<div class="notes-tabs" data-notes-tabs></div>`
+  +`<section class="notes-tab-panel" role="tabpanel" id="notes-panel-notes" aria-labelledby="notes-tab-notes" data-notes-panel="notes">${body}</section>`;
 
 /** A note's handle, stable enough to find it again in a list rebuilt from scratch.
  *

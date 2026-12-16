@@ -94,7 +94,9 @@ const slotIsWritten=(outline:ReturnType<typeof projectOutline>,role:string)=>out
 
 /** THE AUDIT, DRAWN: a bar for the target's slots filled, then each slot with a word and a mark (never colour alone),
  *  then the lists. Words, not grades. */
-export function auditMarkup(audit:Audit,esc:(v:unknown)=>string):string{
+/** `slots:false` leaves out the list of parts, where an outline beside it lists them (experiment 258; the practitioner,
+ *  2026-12-15: "it may look like repetition indeed"). */
+export function auditMarkup(audit:Audit,esc:(v:unknown)=>string,{slots=true}:{slots?:boolean}={}):string{
   const pct=audit.of?Math.round(100*audit.filled/audit.of):0;
   const mark={empty:'○',planned:'◐',filled:'●'} as const;
   const word={empty:'empty',planned:'planned, not written',filled:'written'} as const;
@@ -109,8 +111,8 @@ export function auditMarkup(audit:Audit,esc:(v:unknown)=>string):string{
   return `<section class="notes-audit" data-audit-target="${esc(audit.target)}" aria-label="Notes audit: ${esc(audit.label)}">`
     +`<p class="audit-summary"><strong>${audit.filled} of ${audit.of} parts written</strong> for ${esc(audit.label)}</p>`
     +`<div class="audit-bar" role="img" aria-label="${audit.filled} of ${audit.of} parts written"><span style="width:${pct}%"></span></div>`
-    +`<p class="muted">● written · ◐ planned, not written · ○ empty. Lengths are counted where they are given in words or sentences.</p>`
-    +`<ol class="audit-slots">${rows}</ol>`
+    +(slots?`<p class="muted">● written · ◐ planned, not written · ○ empty. Lengths are counted where they are given in words or sentences.</p>`:'')
+    +(slots?`<ol class="audit-slots">${rows}</ol>`:'')
     +list('Planned, not yet written',audit.plannedEmpty.map(esc),'Every planned part has notes.')
     +list('Written, not planned',audit.unplanned.map(esc),'Every written part was planned.')
     +list('Notes this target does not use',audit.unplaced.map(u=>`${esc(u.section)}: a note of ${u.words} words`),'Every note has a place in this target.')

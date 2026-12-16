@@ -2,6 +2,7 @@ import {metresEast,metresNorth} from './earth.js';
 import {pictureOrValues} from './geotiff-picture.js';
 import {TiffHeader} from './tiff-header.js';
 import {openRaster,readCells,type TerrioDataset} from './terrio.js';
+import {mercatorGrid,readMercatorWindow,type MercatorSource} from './web-mercator.js';
 /** A GEOTIFF FROM THIS DEVICE OR AT A URL (experiment 198). A URL is read by HTTP range: only the header and the window's
  *  blocks are fetched, so a published grid of tens of megabytes yields a window of a few kilobytes. */
 /** A GeoTIFF read from a file, a URL, or bytes already in memory. Bytes in memory are read in place: a 1 GB window kept on
@@ -47,7 +48,10 @@ import {MAX_RASTER_CELLS,MAX_DECODE_BYTES} from './raster-limits.js';
 export interface RasterMetadata {width:number;height:number;bands:number;bounds:Bounds;origin:[number,number];resolution:[number,number];crs:'EPSG:4326';rasterType:'PixelIsArea';
   /** The source's registration where its values sit at grid nodes, as a geoid grid's do. `origin` and `bounds` are
    *  then the cell corners around those nodes, half a cell out, and the window kept is written as area cells. */
-  sourceRegistration?:'PixelIsPoint';noData:number|string|null;bits:number;sampleFormat:number;compression:number;blockWidth:number;blockHeight:number;bytesPerPixel:number;geoKeys:Record<string,unknown>;gdal:Record<string,unknown>|null;band:Record<string,unknown>|null;description:string}
+  sourceRegistration?:'PixelIsPoint';
+  /** A FILE IN WEB MERCATOR (0.20.0): the grid above is the one its cells are read onto, and this is the file's own; see
+   *  src/web-mercator.ts. */
+  sourceProjection?:MercatorSource;noData:number|string|null;bits:number;sampleFormat:number;compression:number;blockWidth:number;blockHeight:number;bytesPerPixel:number;geoKeys:Record<string,unknown>;gdal:Record<string,unknown>|null;band:Record<string,unknown>|null;description:string}
 export interface RasterAsset {
   /** A WINDOW PAST WHAT A TAB HOLDS (2026-11-19): what is kept is a copy reduced by `factor` in each direction, summed
    *  (a count) or averaged (a value); `window` is still the full window in the source, which Sample raster reads in strips. */
@@ -90,9 +94,15 @@ export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   const kind=pictureOrValues({samplesPerPixel:h.samplesPerPixel,bitsPerSample:h.bitsPerSample,photometric:h.photometric,sampleFormat:h.sampleFormat});
   check(kind.kind==='values',`This GeoTIFF holds ${kind.said}. Add it with Georeferenced map image, which draws it as ground under a map; Raster input measures values.`);
   check(h.samplesPerPixel===1,'Choose a single-band GeoTIFF. Multi-band selection is not implemented yet.');
-  check(keys.GeographicTypeGeoKey===4326&&keys.GTModelTypeGeoKey===2,'This raster needs reprojection: the prototype requires explicit WGS84 / EPSG:4326.');
+  // WEB MERCATOR IS READ ONTO LATITUDE AND LONGITUDE (0.20.0, 2026-12-15): CHMv2 is published in it. Any other is refused.
+  const mercator=keys.GTModelTypeGeoKey===1&&keys.ProjectedCSTypeGeoKey===3857;
+  check(mercator||keys.GeographicTypeGeoKey===4326&&keys.GTModelTypeGeoKey===2,
+    'Raster input reads a GeoTIFF in WGS84 (EPSG:4326) or Web Mercator (EPSG:3857). This one is in another coordinate system: reproject it to EPSG:4326 first.');
   check(keys.GTRasterTypeGeoKey===1||keys.GTRasterTypeGeoKey===2,
     'This GeoTIFF does not say whether its tie point is a cell centre or a cell corner, so its cells cannot be placed on the ground.');
+  // WHAT THE FILE DOES NOT SAY IS SAID FIRST (PR #60 review, 2026-12-16): a Mercator GeoTIFF with no
+  // GTRasterTypeGeoKey was told it places its values at grid nodes, which it never said.
+  check(!mercator||keys.GTRasterTypeGeoKey===1,'This Web Mercator GeoTIFF places its values at grid nodes, which Raster input does not read in Web Mercator.');
   /** A COVERAGE PLACED BY A MATRIX IS STILL NORTH-UP, where the matrix only scales and shifts (2026-11-24).
    *
    *  A GeoTIFF states where its cells sit either as a pixel scale with a tie point, or as one 4×4
@@ -124,8 +134,10 @@ export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   // A POINT-REGISTERED GRID's tie point is its first node; the cell around that node starts half a cell out. Read as
   // cells, its corners are shifted by half a cell, and that is recorded, not hidden (experiment 198).
   const point=keys.GTRasterTypeGeoKey===2;
-  const tie=h.origin,resolution=h.resolution,nodata=h.gdalNoData,width=h.width,height=h.height;
-  const origin=point?[tie[0]-resolution[0]/2,tie[1]-resolution[1]/2]:tie;
+  const tie=h.origin,nodata=h.gdalNoData,width=h.width;
+  const read=mercator?mercatorGrid(tie,h.resolution,width,h.height):undefined;
+  const resolution=read?read.resolution:h.resolution,height=read?read.height:h.height;
+  const origin=read?read.origin:point?[tie[0]-resolution[0]/2,tie[1]-resolution[1]/2]:tie;
   const bounds=[origin[0],origin[1]+height*resolution[1],origin[0]+width*resolution[0],origin[1]];
   // Half a cell beyond the world's edge is a point grid's outer cells, not an error; and a global grid may carry a cell
   // more at the edges, as GHS-POP R2023A's does: 432,002 columns of 3 arc-seconds, from 180.0004° W to 180.0012° E
@@ -133,7 +145,7 @@ export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   const slack=Math.max(resolution[0],-resolution[1])*2+1e-9;
   check(origin.slice(0,2).every(Number.isFinite)&&resolution[0]>0&&resolution[1]<0&&bounds.every(Number.isFinite)&&bounds[0]>=-180-slack&&bounds[2]<=180+slack&&bounds[1]>=-90-slack&&bounds[3]<=90+slack,'Unsupported raster coordinates or resolution.');
   check([1,2,3].includes(h.sampleFormat)&&[8,16,32,64].includes(h.bitsPerSample)&&(h.bitsPerSample!==64||h.sampleFormat===3),'Unsupported raster sample type.');
-  const result:RasterMetadata={width,height,bands:1,bounds:bounds as Bounds,origin:[origin[0]!,origin[1]!],resolution:[resolution[0],resolution[1]],crs:'EPSG:4326',rasterType:'PixelIsArea',...(point?{sourceRegistration:'PixelIsPoint' as const}:{}),noData:nodata===null?null:Number.isFinite(nodata)?nodata:'NaN',bits:h.bitsPerSample,sampleFormat:h.sampleFormat,compression:h.compression,blockWidth:h.blockWidth,blockHeight:h.blockHeight,bytesPerPixel:h.bytesPerPixel,geoKeys:JSON.parse(JSON.stringify(keys)),gdal:h.gdalMetadata(),band:h.gdalMetadata(0),description:h.description};
+  const result:RasterMetadata={width,height,bands:1,bounds:bounds as Bounds,origin:[origin[0]!,origin[1]!],resolution:[resolution[0],resolution[1]],crs:'EPSG:4326',rasterType:'PixelIsArea',...(point?{sourceRegistration:'PixelIsPoint' as const}:{}),...(read?{sourceProjection:read.source}:{}),noData:nodata===null?null:Number.isFinite(nodata)?nodata:'NaN',bits:h.bitsPerSample,sampleFormat:h.sampleFormat,compression:h.compression,blockWidth:h.blockWidth,blockHeight:h.blockHeight,bytesPerPixel:h.bytesPerPixel,geoKeys:JSON.parse(JSON.stringify(keys)),gdal:h.gdalMetadata(),band:h.gdalMetadata(0),description:h.description};
   check(JSON.stringify(result).length<=65536,'Raster metadata exceeds the 64 KB prototype limit.');return result;
 }
 /** A WINDOW'S EDGES IN WHOLE CELLS, past the drift of floating point (Gemini's review of PR #45, 2026-12-13): (120.3 −
@@ -167,14 +179,15 @@ export function overWindowLimit(metadata:RasterMetadata,window:readonly [number,
 export const REDUCED_CELLS=5_300_000;
 export const reductionFactor=(width:number,height:number)=>Math.max(2,Math.ceil(Math.sqrt(width*height/REDUCED_CELLS)));
 /** A SOURCE READ A STRIP AT A TIME by terrio, a remote one retried as `readRasterWindow` retries. */
-export async function openStripReader(blob:RasterSource,retryMs=RETRY_MS):Promise<{read:(window:[number,number,number,number])=>Promise<ArrayLike<number>>;free:()=>void}>{
+/** `metadata`, for a file in Web Mercator, says how its rows are read onto latitude and longitude. */
+export async function openStripReader(blob:RasterSource,retryMs=RETRY_MS,metadata?:Pick<RasterMetadata,'sourceProjection'>):Promise<{read:(window:[number,number,number,number])=>Promise<ArrayLike<number>>;free:()=>void}>{
   let dataset:TerrioDataset=await openRaster(blob),stale=false;
   const remote=typeof blob==='string';
   return {read:async window=>{
       for(let attempt=1;;attempt++){
         try{
           if(stale){try{dataset.free();}catch{/* already gone */}dataset=await openRaster(blob);stale=false;}
-          return await readCells(dataset,window);
+          return await cellsOf(dataset,metadata,window);
         }catch(error){
           if(!remote||attempt>=RETRIES)throw error;
           stale=true;await new Promise(resolve=>setTimeout(resolve,retryMs*2**(attempt-1)));
@@ -190,7 +203,7 @@ export async function reduceWindow(blob:RasterSource,metadata:RasterMetadata,win
   const sums=new Float64Array(rw*rh),counts=new Uint32Array(rw*rh);
   const noData=typeof metadata.noData==='number'?metadata.noData:metadata.noData===null?undefined:Number(metadata.noData);
   const strip=factor*Math.max(1,Math.floor(64e6/(Math.max(1,width)*8*factor)));
-  const reader=await openStripReader(blob);
+  const reader=await openStripReader(blob,RETRY_MS,metadata);
   try{
     for(let top=0;top<height;top+=strip){
       const rows=Math.min(strip,height-top);
@@ -237,12 +250,17 @@ export const overhangSentence=(o:ReturnType<typeof rasterOverhang>):string=>!o.l
  *  a remote file that fails is now tried again, after a pause that grows; one that keeps failing is said in plain words,
  *  and the bands already read stay in this page, so Apply again carries on from there. A file on this device is not
  *  retried: a read that failed there would fail the same way again. */
+/** A window's cells as the file holds them, its rows taken from the file's own where the file is in Web Mercator. */
+function cellsOf(dataset:TerrioDataset,metadata:Pick<RasterMetadata,'sourceProjection'>|undefined,window:[number,number,number,number]):Promise<ArrayLike<number>>{
+  const source=metadata?.sourceProjection;
+  return source?readMercatorWindow(source,window,w=>readCells(dataset,w)):readCells(dataset,window);
+}
 const RETRIES=4,RETRY_MS=1500,bandsRead=new Map<string,{values:RasterValues;bands:number}>();
 export async function readRasterWindow(blob:RasterSource,metadata:RasterMetadata,window:[number,number,number,number],
   onProgress?:(rows:number,of:number,note?:string)=>void,retryMs=RETRY_MS,into?:RasterValues):Promise<{metadata:RasterMetadata;values:RasterValues}>{
   let dataset:TerrioDataset=await openRaster(blob);try{const width=window[2]-window[0],height=window[3]-window[1],origin:[number,number]=[metadata.origin[0]+window[0]*metadata.resolution[0],metadata.origin[1]+window[1]*metadata.resolution[1]];
     let values:RasterValues;
-    if(!onProgress)values=rasterValues(await readCells(dataset,window),metadata);
+    if(!onProgress)values=rasterValues(await cellsOf(dataset,metadata,window),metadata);
     else{
       const tile=Math.max(1,metadata.blockHeight||1),band=Math.max(tile,Math.ceil(height/20/tile)*tile);
       const remote=typeof blob==='string',key=remote?`${blob}|${window.join(',')}`:'';
@@ -258,7 +276,7 @@ export async function readRasterWindow(blob:RasterSource,metadata:RasterMetadata
           try{
             // A FRESH CONNECTION after a failure, so nothing half-received is reused; opening it can fail too, and is retried.
             if(stale){try{dataset.free();}catch{/* already gone */}dataset=await openRaster(blob);stale=false;}
-            fillValues(state.values,await readCells(dataset,[window[0],top,window[2],bottom]),done*width,metadata);
+            fillValues(state.values,await cellsOf(dataset,metadata,[window[0],top,window[2],bottom]),done*width,metadata);
             state.bands++;break;}
           catch(error){
             if(!remote)throw error;

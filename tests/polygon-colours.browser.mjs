@@ -11,8 +11,11 @@ test.use({serviceWorkers:'block'});
 const BUNDLE=new URL('../../example-2021-salmonella-germany/fieldwork-project.json.gz',import.meta.url);
 const skip=existsSync(BUNDLE)?false:'example-2021-salmonella-germany is not checked out beside this repository.';
 const ID='urn:fieldwork:example:salmonella-germany-2021';
-const YLGNBU=['#ffffcc','#a1dab4','#41b6c4','#2c7fb8','#253494'];
-const YLORRD=['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026'];
+// SALMONELLA'S LÄNDER ARE IN FOUR CLASSES (tied values merged), so since Map 0.65.0 (2026-12-15) they are drawn in
+// ColorBrewer's four-class colours, not four of the five.
+import {COLORBREWER} from '../build/presentation.js';
+const YLGNBU=[...COLORBREWER.YlGnBu[4]];
+const YLORRD=[...COLORBREWER.YlOrRd[4]];
 const colours=(page,selector,attr)=>page.locator(selector).evaluateAll((ps,a)=>[...new Set(ps.map(p=>(p.getAttribute(a)||'').toLowerCase()))],attr);
 
 test('a value shaded yellow to red, as chosen in Configure, on the figure, its key and the interactive map',async({page})=>{

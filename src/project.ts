@@ -53,8 +53,8 @@ import hagellochNotes from '../examples/hagelloch-1861/notes.json';
  *  honest reading of that is NEVER EXPORTED. Saying "backed up" of a project whose export nobody
  *  recorded would be the interface making a promise the data cannot keep. */
 /** A STEP A GALLERY TAKES: the step, what its figure is, and its name when the mark was made. */
-export interface GalleryMark {node:string; figure:'chart'|'map'|'network'|'image'; label?:string}
-const GALLERY_FIGURES=['chart','map','network','image'] as const;
+export interface GalleryMark {node:string; figure:'chart'|'map'|'network'|'image'|'tree'; label?:string}
+const GALLERY_FIGURES=['chart','map','network','image','tree'] as const;
 /** Marks read as targets are: a workflow the project does not list, or a mark that cannot be read, is dropped. */
 export function readGalleryMarks(raw:unknown,workflows:readonly string[]):Record<string,GalleryMark[]>{
   if(!isRecord(raw))return {};
@@ -389,7 +389,7 @@ export function validateProject(raw:unknown):Project{
  *  workflows by digest without the palette, which is the evidence that the two mechanisms are
  *  separable. */
 export const SHAREABLE_INPUT_TYPES:readonly string[]=
-  ['point_input','table_input','network_input','polygon_input'];
+  ['point_input','table_input','network_input','polygon_input','sequence_input','tree_input'];
 
 export interface SiblingInput {workflowKey:string; workflowName:string; nodeId:string; type:string; label:string; records:number|null; dataRef?:string}
 
@@ -425,6 +425,8 @@ export function siblingInputs(currentKey:string,projects:readonly Project[],save
       const data=params.data;
       const records=isRecord(data)&&Array.isArray(data.features)?data.features.length
         :isRecord(data)&&Array.isArray(data.rows)?data.rows.length
+        :isRecord(data)&&Array.isArray(data.sequences)?data.sequences.length
+        :isRecord(data)&&isRecord(data.summary)&&typeof data.summary.tipCount==='number'?data.summary.tipCount
         :isRecord(data)&&Array.isArray(data.nodes)?data.nodes.length:null;
       found.push({workflowKey:key,workflowName,nodeId:String(node.id??''),type:node.type,
         label:typeof params.label==='string'&&params.label?params.label:node.type,

@@ -1,6 +1,6 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-12-11_
+_Created 2026-10-26 · Updated 2026-12-15_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
@@ -163,6 +163,14 @@ expected count is under 5, so Fisher's exact test applies*. Where nobody is a ca
 and each test says it has no value. The rate layout has no tests. With strata, the Mantel-Haenszel chi-square and Breslow-Day join the table; with matched pairs, McNemar's and the
 exact tests ([experiment 237](../experiments/237-tests-inside-two-by-two.md)).
 
+### A test against its reference
+
+Under a **diagnostic-accuracy** design in *Study design*, the table reports **sensitivity**, **specificity** and, where
+people were enrolled as they came, the **positive** and **negative predictive values**. Each has a 95% interval:
+exact (Clopper-Pearson) where its denominator is below 300, the Wilson score from 300, as Rate's proportions do. Set to
+90% or 99%, each value is reported and its interval says it is computed at 95% only. The risk and odds ratios are
+listed as not reported.
+
 ### Strata
 
 **Stratify by** names a third column, such as age group. Each of its values is a table of its own, listed with its own
@@ -243,6 +251,14 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-12-15 · A test against its reference (0.10.0)
+
+**Added:** under a declared diagnostic accuracy design, sensitivity, specificity and the positive and negative
+predictive values, each with its interval and formula in the Methods note.
+
+**Added:** a Wilson score interval says it is computed at z = 1.96 and gives the interval at the exact quantile,
+z = 1.959964, beside it. The receipt records both.
 
 ### 2026-12-04 · Run and view this table, first in Result (0.9.2)
 

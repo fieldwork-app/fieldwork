@@ -798,14 +798,14 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "74d78b64d25c7b443d979736a02d99bb5f1bb061",
+      "commit": "a84f43fd1928e6ac5059666fb267c71fa0c422ba",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
         "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; DOH National Health Facility Registry, September 2026 snapshot, with National Housing Authority positions, via PhilFacilities, read 2026-12-12",
         "note": "Stated in the repository’s README and CITATION.cff."
       },
-      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and the hospitals of the Department of Health’s registry in coastal Manila (75) and Surigao (4): which gauge’s projection applies to each hospital and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which hospitals stand on ground below that projected level: 6 of 75 at Manila, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and at Surigao, a workflow each. Not a flood model: its write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
+      "description": "Published IPCC AR6 projections for eight Philippine tide gauges and the hospitals of the Department of Health’s registry in coastal Manila (75) and Surigao (4): which gauge’s projection applies to each hospital and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which hospitals stand on ground below that projected level: 6 of 75 at Manila, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and at Surigao, a workflow each, and the rise at Manila every decade to 2150 under each of five scenarios, drawn as a middle line and its range. Not a flood model: its write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -832,18 +832,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "3f986797e02e20c9eccfd5ff4bbddf6871faeffc47529ae424d86469c564bb64",
-          "bytes": 55834
+          "sha256": "1a54168df1f2f7f5b630eb6fd94c944c713dadb10d6b5f02331e462e40d26aa1",
+          "bytes": 203820
         },
         {
           "path": "manual.json",
-          "sha256": "79e6759d7cbed9b041f91568232b8093d1acfc40dd75102356e29c3b46f768f6",
-          "bytes": 254516
+          "sha256": "f5322f24ca0d71cb2df480e67353b5caedb81e491bcfb08b26fdb13faabacf65",
+          "bytes": 271747
         },
         {
           "path": "README.md",
-          "sha256": "619f7e96388e57df74d3799e71f12a4ab30d681fe9f0c5eeb287ed6fdbf78284",
-          "bytes": 19227
+          "sha256": "007fd582229bee9645a69f5b391e47605e8a9c42609ee9c40c6be8170431a233",
+          "bytes": 22908
         },
         {
           "path": "CITATION.cff",
@@ -917,8 +917,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "495d1214a82eed50dc4fa3cae5625498f1ff9038d07d5605376fbcef151d7c6b",
-          "bytes": 107443
+          "sha256": "6af4b64eaebc3cb4790ec4fce522a2cc349a6768cb5741a79cbe7e232d627a8e",
+          "bytes": 117526
         },
         {
           "path": "scripts/make_grid_subsets.py",
@@ -961,7 +961,7 @@
           "bytes": 620
         }
       ],
-      "workflowCount": 7,
+      "workflowCount": 8,
       "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA’s mean sea level period remains unstated; the third workflow does without it."
     },
     {
@@ -1493,7 +1493,7 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "d295c29133d7f070fbdfab973a6e3b9985b07d6d",
+      "commit": "82ed8e0c71bd7a07156b9125927d9616f6ca078d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
@@ -1512,11 +1512,13 @@
         "apply_ruleset",
         "appraise_works",
         "appraised_works_table",
+        "call_mutations",
         "case_series",
         "chart_output",
         "deduplicate_records",
         "detect_unusual_counts",
         "find_literature_for_terms",
+        "genetic_distance",
         "group_table",
         "isochrone",
         "join_table_to_area",
@@ -1531,22 +1533,25 @@
         "regression",
         "relate_table",
         "select_rows",
+        "sequence_input",
         "shape_table_as_network",
         "study_area",
         "study_design",
         "table_input",
-        "transmission_chains"
+        "table_output",
+        "transmission_chains",
+        "tree_input"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "efb6dce498b51e6c12c8370d1f29bf5468dc437e94428172f9f0121d7da6d702",
-          "bytes": 16507171
+          "sha256": "c7b0b7820fd84099bd960366ce096e95c731ab5d49810106e5a1f7d828049b75",
+          "bytes": 16850978
         },
         {
           "path": "sources.json",
-          "sha256": "1f613f022a2e63f27123a9f4e2552dc286fa2deb0215cd3af531cbd25a2738f0",
-          "bytes": 26602
+          "sha256": "4fe71009f8e872c6813d091f97c8ddb687ddaa1c2023da53c09cff60cff74195",
+          "bytes": 29540
         },
         {
           "path": "provenance.json",
@@ -1559,13 +1564,13 @@
           "bytes": 4835
         }
       ],
-      "workflowCount": 46
+      "workflowCount": 51
     },
     {
       "id": "urn:fieldwork:example:west-africa-ebola-genomics-2014",
       "title": "West Africa Ebola genomic epidemiology, 2014–2015",
       "repository": "https://github.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
-      "commit": "0ad2a5f6e3049f2fabf58f863264a3a5abbd6a0e",
+      "commit": "0e5af00158a862173235e56531505f56119daa8d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
       "licence": {
         "data": "CC BY-SA 4.0 for data derived from ebov/space-time (Dudas et al., Nature 2017) and diagrams; CC BY 3.0 IGO for administrative boundaries from geoBoundaries gbOpen (GIN/ADM2, LBR/ADM1, SLE/ADM2); Apache-2.0 for scripts.",
@@ -1594,13 +1599,14 @@
         "study_area",
         "table_input",
         "table_output",
+        "tree_input",
         "two_by_two"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "4da7061b2004388a51826323aa04243a3dfb3aea86901950c49e4c407d2a479b",
-          "bytes": 1637089
+          "sha256": "03813ab2a9a844ac2347b844f398f929325f17d9dc93871f3db2c975190216ab",
+          "bytes": 1744198
         },
         {
           "path": "manual.json",
@@ -1683,13 +1689,13 @@
           "bytes": 281529
         }
       ],
-      "workflowCount": 5
+      "workflowCount": 6
     },
     {
       "id": "urn:fieldwork:example:africa-hiv-drug-resistance-2025",
       "title": "Africa HIV drug resistance genomic epidemiology, 2013–2025",
       "repository": "https://github.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
-      "commit": "313b2e77f9fc8c378be2eeb768be0c263fcae16b",
+      "commit": "f7650f707bc52cba249978f8ca12a3fc6f819a23",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
       "licence": {
         "data": "CC BY 4.0 for data derived from Steegen et al. (PLOS ONE 2016, PMC5132262), Henerico et al. (Viruses 2025, PMC12390731), Tanzania ADM1 boundaries (Tanzania NBS via geoBoundaries), and conceptual diagrams; INSDC public archive for NCBI GenBank isolate metadata (KT892975–KT893251); CC BY 3.0 IGO for South Africa ADM1 boundaries (OCHA ROSEA / Municipal Demarcation Board via geoBoundaries); Apache-2.0 for scripts.",
@@ -1706,14 +1712,19 @@
       "uses": [
         "append_rows",
         "apply_ruleset",
+        "call_mutations",
         "case_series",
         "chart_output",
+        "genetic_distance",
         "group_table",
         "join_table_to_area",
         "map_output",
+        "network_output",
         "pool_estimates",
         "rate",
         "select_rows",
+        "sequence_input",
+        "shape_table_as_network",
         "spatial_autocorrelation",
         "study_area",
         "table_input",
@@ -1723,8 +1734,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "981c75694de4efc21768b35af0c4352d99d917aecc5341e285eaaad1b3527b58",
-          "bytes": 1401146
+          "sha256": "3c4630616304c1e193e8804008f63286f4debe9d8b30ad65a23650842456b7e4",
+          "bytes": 1452421
         },
         {
           "path": "manual.json",
@@ -1812,7 +1823,7 @@
           "bytes": 299027
         }
       ],
-      "workflowCount": 5
+      "workflowCount": 6
     }
   ]
 }

@@ -32,6 +32,7 @@
 import type {Escape} from './types.js';
 import type {TwoByTwoResult,TwoByTwoTest} from './two-by-two.js';
 import {twoByTwoGrid,twoByTwoEstimateRows,SMALL_CELL} from './two-by-two.js';
+import {exactQuantileWords} from './rate.js';
 import {isRateLayout,rateTableMarkup,type RateTwoByTwoResult} from './two-by-two-rates.js';
 
 const count=(value:number):string=>value.toLocaleString('en-US');
@@ -100,7 +101,8 @@ export function twoByTwoEstimatesMarkup(result:TwoByTwoResult|RateTwoByTwoResult
       +`<td class="tbt-value">${esc(estimateValue(row.value))}</td>`
       +`<td class="tbt-interval">${interval}</td>`
       +`<td class="tbt-level">${esc(level)}</td>`
-      +`<td class="tbt-method">${esc(row.method)}</td></tr>`;
+      +`<td class="tbt-method">${esc(row.method)}${row.exactQuantile?`<span class="tbt-quantile" data-exact-quantile>`
+        +`${esc(exactQuantileWords(row.exactQuantile,estimateValue))}</span>`:''}</td></tr>`;
   }).join('');
   return `<table class="two-by-two-estimates"><thead><tr>`
     +`<th scope="col">Estimate</th><th scope="col">Value</th>`

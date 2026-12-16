@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures.mjs';
+import {test,expect,freshContext} from './fixtures.mjs';
 import {downloadNetwork} from './network-config.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -80,7 +80,7 @@ test('a project holding a graph larger than the old 5 MB cap packages, opens and
     `the graph is ${graphBytes} bytes, which must exceed the cap the payload store replaces`);
   assert.ok(zip.length<graphBytes,'and the package is smaller than the graph it carries');
 
-  const fresh=await browser.newContext({viewport:{width:1280,height:900},baseURL});
+  const fresh=await freshContext(browser,{viewport:{width:1280,height:900},baseURL});
   const target=await fresh.newPage();
   try{
     await target.goto('/?example=blank');

@@ -297,6 +297,10 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-15 · A wide table's records named (0.31.1)
+
+**Fixed:** a table read wide counts its records in what one record is, *3 districts*, where Describe columns… says it.
+
 ### 2026-12-15 · A count renamed where it is read (0.31.0)
 
 **Fixed:** saving what one row is renames the count named for it in the steps after it, so a Rate or a Chart reading

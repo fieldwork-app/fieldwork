@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-14_
+_Created 2026-12-03 · Updated 2026-12-15_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -129,6 +129,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-13 | Traffic signals delay drivers, 2 s each and unscaled (0.229 item 1) | effectiveness, speed | no signal delayed anybody; a wait, had there been one, stretched to 2.002 s or 1.989 s; central London's network 86,345 s of driving, built in 5.03 s | 1,543 signals, 89,431 s (+3.6%); every wait 2 s; built in 4.95 s. Rwanda: 18 signals, +36 s, 9.7 to 10.1 s both | Fieldwork's two-pass build in Node on the development Mac, London (-0.16,51.49,-0.07,51.53) and Rwanda extracts; [lab check 69](https://github.com/fieldwork-app/validation-lab) | tests/engine-build.test.mjs, tests/earth-measure-standards.test.mjs |
 | 2026-12-13 | choosing and running a workflow that holds a large street network | speed | 2.44 s the page held on choosing the DRC example's Uganda workflow, 2.48 s on Run | 0.23 s and 0.22 s | the DRC example, 432,381 junctions (166 MB), Chromium, the same build and machine; longest task in the page, measured twice | `validateWorkflow` shares a network instead of copying it; the canvas's description names a payload by its digest (`tests/a-plan-names-its-payload-not-its-bytes.test.mjs`) |
 | 2026-12-14 | Opening the draft draws it, not Notes behind it, and once for figures that arrive together (0.231) | speed | South London's draft drawn 7 times and Notes behind it 5; the click held the page 7.2 s | drawn 3 times, Notes 0; 1.9 s | Chromium on this Mac; before on the shipped build, after on an unminified build (the shipped build after was not timed) | tests/draft-opens-once.browser.mjs |
+| 2026-12-15 | The manual's pages load when a Manual is first opened, not when Fieldwork opens (0.232, experiment 215) | speed, memory | 7.34 MB at startup (scripts/audit-startup-bytes.mjs); a blank start read 5.35 MB of script in 245 files; ready in 473 ms (median of 7; 463 to 549) | 6.60 MB at startup; 4.60 MB of script in 245 files; ready in 458 ms (455 to 472). The heap after opening is unchanged, 57 MB. The cost moves to the first Manual opened: 189 ms against 130 ms for the next (median of 5), so about 60 ms once | Chromium, served from this Mac, no network delay; bytes before the network's compression | [215](../experiments/215-domain-packs-of-widgets-and-examples.md), `tests/data-files-load-on-first-use.test.mjs` |
 
 ## Baselines
 

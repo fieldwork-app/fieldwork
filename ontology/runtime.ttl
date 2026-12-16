@@ -380,6 +380,8 @@ fw:eventDateField a owl:DatatypeProperty; rdfs:range xsd:string;
 fw:eventDateKind a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "Which date this is: onset, report, death, specimen-collection or other. Required, because series of different kinds must never be merged or compared as though they were the same quantity.".
 fw:seriesPeriod a owl:DatatypeProperty; rdfs:range xsd:string; rdfs:label "Series period".
+fw:seriesPeriodDays a owl:DatatypeProperty; rdfs:range xsd:integer; rdfs:label "Series period days";
+  rdfs:comment "With a series period of days: how many days each period holds, the first beginning on the earliest dated record.".
 fw:caseWeightField a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:comment "The attribute holding how many cases a record stands for. Absent means one case per record, which is a claim about the data and not a default to be assumed quietly.".
 fw:seriesTotal a owl:DatatypeProperty; rdfs:range xsd:decimal.
@@ -521,6 +523,14 @@ fw:comparedUnitsAtRisk a owl:DatatypeProperty; rdfs:label "compared units at ris
 fw:referenceEventCount a owl:DatatypeProperty; rdfs:label "reference event count"; rdfs:domain fw:RateRatio.
 fw:referenceUnitsAtRisk a owl:DatatypeProperty; rdfs:label "reference units at risk"; rdfs:domain fw:RateRatio.
 fw:ratioValue a owl:DatatypeProperty; rdfs:label "ratio value"; rdfs:domain fw:RateRatio.
+fw:intervalZ a owl:DatatypeProperty; rdfs:label "interval z"; rdfs:range xsd:decimal;
+  rdfs:comment "The normal quantile a Wilson interval was computed at: 1.96, as the kernel computes it." .
+fw:exactQuantileZ a owl:DatatypeProperty; rdfs:label "exact quantile z"; rdfs:range xsd:decimal;
+  rdfs:comment "qnorm(0.975), 1.959963984540054: the quantile the same Wilson interval is also given at." .
+fw:exactQuantileLower a owl:DatatypeProperty; rdfs:label "exact quantile lower bound"; rdfs:range xsd:decimal;
+  rdfs:comment "The lower bound of the Wilson interval at the exact quantile, beside the kernel's at z = 1.96." .
+fw:exactQuantileUpper a owl:DatatypeProperty; rdfs:label "exact quantile upper bound"; rdfs:range xsd:decimal;
+  rdfs:comment "The upper bound of the Wilson interval at the exact quantile, beside the kernel's at z = 1.96." .
 fw:intervalLower a owl:DatatypeProperty; rdfs:label "interval lower bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
 fw:intervalUpper a owl:DatatypeProperty; rdfs:label "interval upper bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
 fw:intervalLevel a owl:DatatypeProperty; rdfs:label "interval level";
@@ -565,7 +575,7 @@ fw:StudyDesign a owl:Class;
   rdfs:comment "What kind of study a workflow is, DECLARED by a practitioner and never inferred from data. A design is not a property of a table: the same four counts arise from a cohort, a case-control study and a cross-sectional survey, and which measures are estimable differs in each, so nothing here reads a design off the numbers. Six are admitted, each one reachable with the computations this application has; a seventh that licenses nothing would be a declaration doing no work. What a design licenses is carried on this entity rather than left to a reader, because the refusal it causes downstream has to be explainable.".
 fw:studyDesignKind a owl:DatatypeProperty; rdfs:label "study design kind";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
-  rdfs:comment "One of cohort, case-control, cross-sectional, ecological or case-series. A closed set: an open one would let a workflow declare a design that gates nothing, which is indistinguishable from declaring none.".
+  rdfs:comment "One of cohort, case-control, cross-sectional, ecological, case-series or diagnostic-accuracy (added 2026-12-15: a test read against a reference standard). A closed set: an open one would let a workflow declare a design that gates nothing, which is indistinguishable from declaring none.".
 fw:studyPeriod a owl:DatatypeProperty; rdfs:label "study period";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
   rdfs:comment "When the study ran, as a practitioner writes it for a reader -- 1854, or July-September 1854. A property of the STUDY and not of any one computation, which is why it is here rather than beside a numerator or a denominator vintage. Free text, so it can fill a title's time element; checking that a denominator period COVERS a numerator period needs a structured period and is not built, and the check `rate` performs today is string equality where the condition is coverage.".
@@ -581,6 +591,28 @@ fw:withheldEstimate a owl:DatatypeProperty; rdfs:label "withheld estimate";
 fw:designStopped a owl:DatatypeProperty; rdfs:label "design stopped";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:boolean;
   rdfs:comment "Investigators allocated exposure, so no study design is declared: the five designs are observational." .
+fw:sampleSizeCalculation a owl:DatatypeProperty; rdfs:label "sample size calculation";
+  rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
+  rdfs:comment "Which calculation of how many to study was kept: survey (a proportion within a margin), two-groups (a cohort's or a cross-sectional study's exposed and unexposed) or case-control. Added 2026-12-15." .
+fw:sampleSizeInput a owl:ObjectProperty; rdfs:label "sample size input";
+  rdfs:domain fw:StudyDesign;
+  rdfs:comment "One input typed for the calculation, as typed: a sample size is an assumption, so every input is recorded beside the answer." .
+fw:inputName a owl:DatatypeProperty; rdfs:label "input name"; rdfs:range xsd:string.
+fw:inputValue a owl:DatatypeProperty; rdfs:label "input value"; rdfs:range xsd:string.
+fw:sampleSizeResult a owl:ObjectProperty; rdfs:label "sample size result";
+  rdfs:domain fw:StudyDesign;
+  rdfs:comment "The answer by one method: Kelsey, Fleiss, or Fleiss with continuity correction for two groups; the survey proportion's for a survey." .
+fw:sampleSizeMethod a owl:DatatypeProperty; rdfs:label "sample size method"; rdfs:range xsd:string.
+fw:sampleSizeTotal a owl:DatatypeProperty; rdfs:label "sample size total"; rdfs:range xsd:integer.
+fw:perClusterSize a owl:DatatypeProperty; rdfs:label "per cluster size"; rdfs:range xsd:integer.
+fw:firstGroupSize a owl:DatatypeProperty; rdfs:label "first group size"; rdfs:range xsd:integer;
+  rdfs:comment "The exposed, or the cases." .
+fw:secondGroupSize a owl:DatatypeProperty; rdfs:label "second group size"; rdfs:range xsd:integer;
+  rdfs:comment "The unexposed, or the controls." .
+fw:sampleSizeUnfinished a owl:DatatypeProperty; rdfs:label "sample size unfinished"; rdfs:range xsd:string;
+  rdfs:comment "What the calculation still needs, where an input is missing or cannot be read: no number is given." .
+fw:sampleSizeSampling a owl:DatatypeProperty; rdfs:label "sample size sampling"; rdfs:range xsd:string;
+  rdfs:comment "How the sample was drawn, as the calculation read it: simple (simple random or systematic), stratified, clustered (cluster or multistage) or convenience. Simple sets the design effect and the clusters to 1, stratified the clusters." .
 fw:refinementAnswer a owl:DatatypeProperty; rdfs:label "refinement answer";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
   rdfs:comment "The option chosen for one stage 2 question, by its identifier. A claim by the practitioner, which the application records and cannot check." .

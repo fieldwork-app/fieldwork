@@ -1,0 +1,164 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:map_output",
+ "version": "0.64.1",
+ "nodeType": "map_output",
+ "title": "Map",
+ "released": "2026-12-15",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['map_output']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "polygons",
+    "type": "polygons"
+   },
+   {
+    "name": "context",
+    "type": "points"
+   },
+   {
+    "name": "raster",
+    "type": "raster"
+   },
+   {
+    "name": "ground",
+    "type": "ground"
+   },
+   {
+    "name": "network",
+    "type": "network"
+   },
+   {
+    "name": "lines",
+    "type": "lines"
+   }
+  ],
+  "output": null,
+  "dynamicInputs": {
+   "kind": "point-layers",
+   "minimum": 1,
+   "maximum": 8,
+   "implementation": "src/core.ts#nodeInputs"
+  },
+  "note": "Every layer port, on every map, whatever its parameters say. The ports used to vary with an inputMode parameter -- reasoningInput, rasterInput, polygonInput, networkInput were four separate declarations of that -- so the port a connection needed might not exist on the node. Which renderer draws is now read from what is wired: src/core.ts#drawnMode."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:MapView",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "configuration",
+    "iri": "urn:fieldwork:MapSpecification",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Map presentation plan and MapView activity are implemented; broader map artifact and cartographic contracts remain open. 0.11.0 declared fw:MapSpecification and the fifteen encoding properties here. That was wrong: emits records what the module named in implementation.definition asserts, and this widget is defined in src/core.ts#TYPES, which asserts nothing. The encoding terms are asserted by src/map-communication.ts and are gated by validate:ontology-coupling, which holds at zero undeclared. A release file is immutable, so 0.11.0 keeps the over-declaration and this one corrects it.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/areas-behind.ts",
+   "src/artifact-notes.ts",
+   "src/basemaps.ts",
+   "src/catchment-map.ts",
+   "src/catchment-output.ts",
+   "src/core.ts",
+   "src/figure-words.ts",
+   "src/line-layer.ts",
+   "src/map-communication.ts",
+   "src/map-inset.ts",
+   "src/map-layer-list.ts",
+   "src/map-lines.ts",
+   "src/map-links.ts",
+   "src/map-output.ts",
+   "src/map-parts-table.ts",
+   "src/map-ui.ts",
+   "src/mean-center.ts",
+   "src/notes.ts",
+   "src/outline-style.ts",
+   "src/point-layers.ts",
+   "src/polygon-layers.ts",
+   "src/presentation.ts",
+   "src/publication.ts",
+   "src/raster-image.ts",
+   "src/raster-map-plan.ts",
+   "src/raster-panels.ts",
+   "src/run-outputs.ts",
+   "src/static-map.ts",
+   "src/workflow-template.ts",
+   "styles.css",
+   "src/moran-curve.ts",
+   "src/relief.ts",
+   "src/story-map.ts",
+   "tests/a-figure-names-its-source-or-says-none.test.mjs",
+   "src/story-inset.ts",
+   "src/class-values.ts",
+   "tests/story-inset-removed-before-it-draws.browser.mjs",
+   "tests/class-values-keep-thousands.test.mjs",
+   "src/story-map-view.ts",
+   "tests/map-shading-applies-without-a-run.browser.mjs",
+   "tests/class-ranges-read-the-right-way-round.test.mjs",
+   "tests/a-count-on-areas-is-known-where-it-is.test.mjs",
+   "src/raster-ui.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [
+   {
+    "nodeType": "output",
+    "adapterVersion": "1",
+    "implementation": "src/output-contract.ts#migrateOutputNodes"
+   }
+  ],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "A count shaded on areas, drawn with a context polygon layer whose areas carry no value, is still a count: the shade's name, its colours and the count's data issue are the shaded layers'. The context layer dropped all three."
+  },
+  {
+   "kind": "fixed",
+   "description": "One class is said as one: \"1 quantile class\", on the key, the interactive legend and a raster's key and receipt."
+  },
+  {
+   "kind": "fixed",
+   "description": "The source note's placeholder says what an empty note gives: No source, CRS84, and the method."
+  },
+  {
+   "kind": "fixed",
+   "description": "Classes saved as empty are refused with the sentence that says what classes are, not a TypeError."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "PR #59’s re-review (2026-12-15): tests/map-shading-applies-without-a-run.browser.mjs, tests/class-ranges-read-the-right-way-round.test.mjs, tests/polygon-classes.test.mjs (its diverging assertion corrected), tests/a-count-shaded-on-areas-is-flagged.test.mjs, tests/a-count-on-areas-is-known-where-it-is.test.mjs and tests/story-inset-removed-before-it-draws.browser.mjs, each failing before its repair; browser tests on Chromium.\n\nPR #59’s review (2026-12-15): tests/story-inset-removed-before-it-draws.browser.mjs (Chromium) and tests/class-values-keep-thousands.test.mjs, each failing before the repair.\n\nFocus inset on a story map (2026-12-14): tests/story-map-inset.browser.mjs runs the sea-level example's gauges workflow, opens its story map and finds on the first chapter's map the ring, the frame with a map of its own, two lines, the name and a scale, the frame round and at least 0.3 of the map's shorter side, its text 15 px. Chromium only.\n\nA COUNT SHADED ON AREAS (0.231 item 3, experiment 256's step 4, 2026-12-14). tests/a-count-shaded-on-areas-is-flagged.test.mjs, built as Salmonella's Länder map is (a count by district, brought beside the districts, summed, joined, shaded): the Map carries a CountOnAreas data issue, raised on the Map alone, the map still drawn with its values; the run's closing line says how a figure is drawn, not records the rules could not read; a mean of counts raises nothing. Failing before: no finding on the Map. Run in Node over every example project that runs there: raised on Salmonella's Länder map (cases, 16 areas) and on the open-access example's countries (works in a country, 1,370 areas), and on no other. NOT established: the examples that need the network or the browser to run (Brazil's incidence, Sierra Leone's, the sea-level maps); WebKit; whether a practitioner reads the finding and changes the map.\n\nNO SOURCE, SAID SO (0.231 item 6; the practitioner, 2026-12-14: \"name source when written, otherwise say \\\"no source\\\"\"). tests/a-figure-names-its-source-or-says-none.test.mjs: a map with no source note says No source, not its inputs’ labels (failing before: \"Sources: Registry hospitals · CRS84.\"); a written note is kept. NOT established: WebKit; which worked examples' figures now say No source, which is the finding the change is for.\n\nCLASSES ON POLYGONS (0.231 items 2 and 4, experiment 256's steps 3 and 5, 2026-12-14). tests/polygon-classes.test.mjs: classes at 10 put 10 in the class above and the key says Under 10 and 10 or more; a class with nothing in it kept; equal steps chosen on the Map; diverging at 0 puts 0 in the neutral class, -3 and 3 one step from it either way, five ColorBrewer RdBu colours; values all at the centre one neutral class; no values given yet is quantiles (each seen failing: no such option). tests/polygon-colours.browser.mjs (Chromium): on Salmonella's Länder, classes at 10 chosen in Configure…, kept in the params, on the figure's key and line and on the interactive map's legend; diverging asks its centre. NOT established: WebKit; the HIVDR provincial map, which item 5's observation is to use; whether a reader names the provinces over WHO's line faster (item 5, the practitioner's).\n\nRASTER AND LINES (2026-12-14). tests/contour-lines.browser.mjs: contours wired beside the raster they trace are drawn over its cells, with their labels (seen failing: the key named the contours, no path was drawn). tests/map-inset.test.mjs: the focus inset's name above its circle, its scale bar below, the bar's words at 14 or more (seen failing). NOT established: lines over a map of several raster panels; WebKit.\n\nPR #42 REVIEW (2026-12-11). tests/map-inset.test.mjs: two parts wound opposite ways, a hole wound as its ring, a small area at 179.5° (seen failing: the centroid at x 17). tests/relief.test.mjs: hillshade alone states no classes, hillshade under colours does (seen failing). Hillshade's GDAL datasets are freed if shading fails: no test makes it fail.\n\nFROM PR #42'S REVIEW (2026-12-11). tests/polygon-inset-frame.test.mjs: a frame without its key as tall as the drawing, an enlarged part grounded on what its drawing covers, and an inset centred on a study area inside wider polygons accepted (each seen failing first). NOT established: the Configure… choices (mode before order, a new order column) by a browser test; WebKit.\n\nA STORY MAP'S JOURNEY (2026-12-11). tests/a-story-map.browser.mjs (Chromium): Configure… on the DRC street-networks example's Map shows the two columns chosen, the five icons and five legs in order; a leg reversed in it ends away from the pin it is measured to. tests/story-chapters.test.mjs: a reversed leg's path, and the journey's reversed legs kept. NOT established: WebKit, which CI runs; a journey spread over several workflows, whose legs each Map lists only for its own workflow; that the practitioner can say from Configure… alone what each leg is and how it plays.\n\nBLUES (2026-12-10). tests/contour-lines.browser.mjs (Chromium): a layer asking for blues shaded in them on the figure and the interactive map, darker for deeper. NOT established: WebKit, which CI runs; blues chosen in Configure… over a layer with no colours of its own, which no test drives.\n\nTHE INSET (2026-12-10). tests/map-inset.test.mjs: a view reaching past the map's edge kept as viewed, a view outside or of nearly the whole map refused; the ring's radius on the map within 1% of the ground the circular frame shows, for three box shapes; every corner of the view inside the circle; the centroid of an L-shaped area and of two parts weighted by area, and the box round it holding the area. tests/inset-has-its-ground.browser.mjs (Chromium): basemap tiles inside the focus and the overview frames (seen failing before), and Configure… centring the inset on a study area among points far from it. tests/mers-chains-inset.browser.mjs: Oswego's overview inset over its basemap (seen failing before). NOT established: WebKit, which CI runs; real tiles in the inset, which the tests stub; that the practitioner's own view of the sea-level map now reads as intended.\n\ntests/contour-lines.test.mjs checks the figure's minor and major lines, labels of 14 px or more on the major lines only, and the key's words. tests/contour-lines.browser.mjs (Chromium) reads a DEM from satellite files and checks the figure's lines, label and key, the interactive map's labels placed again after a zoom, and Configure…. Writing it found two defects, fixed before release: the labels were placed before the interactive map had a view, which threw and left the map empty, and a group of labels inside the lines' group broke the map's fit to its layers.\n\nMORAN’S I AGAINST CHANCE (2026-12-10). tests/moran-curve.test.mjs: the bands, a z beyond the scale, p as the shuffles count it, the layer carrying I, z and p, and the curve under its map’s write-up figure; tests/spatial-autocorrelation.browser.mjs: the curve once under a Map in Results (Chromium). The Brazil example’s three maps drawn with it by hand, z 8.88, 5.33 and 5.58. NOT established: WebKit, which CI runs; that a reader takes the curve as an approximation, as its caption says.\n\nRELIEF (2026-12-10). tests/relief.test.mjs: flat ground shaded as the light's altitude says, a ridge's north-west face the brighter, cells measured in metres at their latitude, no height left clear, shading at the drawn size, and the multiply blend. tests/map-hillshade.browser.mjs (Chromium): under the colours and alone in the static figure, the key and the lighting line inside the frame (seen failing on the old 295 frame), the key naming hillshade alone, and the interactive map's image grey with the west face the brighter. NOT established: WebKit, which CI runs; a real DEM in an example (the sea-level example is next); whether a reader takes the multiplied colours for different classes.\n\nSTREETS IN STROKES (0.63.1, 2026-12-11). tests/street-network-strokes.browser.mjs: a 40 by 40 grid, 3,120 segments, in strokes of at most 500, every one drawn, opaque in a pane at 0.9, one Street network in the layer control; failing before the code (one stroke of 3,120), passing on Chromium and WebKit. The story map’s 174,907 segments replayed in WebKit: 7,144 ms to the next frame in one stroke, 34 ms in strokes of 500; Chromium 32 ms either way. tests/a-story-map.browser.mjs on WebKit: failed 3 of 3 before, passed 2 of 2 after. Screenshots of the grid before and after differ by at most 29 levels in a channel, in 36 pixels by more than 8. WHY (sampled in WebKit's GPU process): every sample in CG::Path::move_to_point under PathCG::create, building the path, not drawing it. At that zoom 129,037 of the segments begin and end on one pixel; WebKit draws a lineTo to the current point as nothing, leaving a lone moveTo, and a moveTo after a moveTo, once the path holds a line, takes time in proportion to the path so far: 20,000 such took 238 ms, 40,000 took 916; the same count of real segments, or of lone moves before any line, 35 ms. Not read in WebKit's source. NOT established: Safari itself (Playwright's WebKit on the system's CoreGraphics); other large multi-part layers on a canvas, such as outlines with many islands; the Inspector preview and the static map, which draw with SVG and were not changed; whether an SVG path of that size stalls WebKit as the canvas did. 0.63.2: tests/every-ground-sheet-is-a-layer.test.mjs, tests/each-polygon-layer-is-measured-on-its-own.test.mjs, tests/port-rows.test.mjs and tests/a-widget-shows-one-row-per-kind.browser.mjs failed first; tests/write-up-figures-are-not-fine-print.browser.mjs failed first (10.2 px) for the figure at the column width. Chromium.\n\nGemini's review of PR #51 (2026-12-14): each fix with a test seen failing first."
+ }
+}

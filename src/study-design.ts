@@ -25,7 +25,9 @@
  */
 import type {ParamsByType,Workflow,WorkflowNode} from './types.js';
 import type {TwoByTwoResult} from './two-by-two.js';
-import {designQuestions,investigatorAllocated} from './study-design-questions.js';
+import {designQuestions,investigatorAllocated,samplingOf} from './study-design-questions.js';
+import {SAMPLE_SIZES_FOR,sampleSize,sampleSizeSentence,underSampling,type SampleSizeParams} from './sample-size.js';
+import {DIAGNOSTIC_MEASURES,PREDICTIVE_VALUES,diagnosticEstimates,predictiveValuesBecause,predictiveValuesStand} from './diagnostic-accuracy.js';
 
 /** THE STUDY DESIGNS THIS APPLICATION SERVES, as a closed set.
  *
@@ -36,7 +38,10 @@ import {designQuestions,investigatorAllocated} from './study-design-questions.js
  *  Here rather than in `types.ts` because that file is types only and emits no JavaScript -- a
  *  runtime value there resolves to a module that does not exist. The vocabulary belongs beside
  *  the thing that gives it meaning anyway. */
-export const STUDY_DESIGNS=['cohort','case-control','cross-sectional','ecological','case-series'] as const;
+/** A SIXTH, 2026-12-15: diagnostic accuracy, a test read against a reference standard (the practitioner: "when
+ *  appropriate can we add sensitivity and specificity, PPV to 2x2 computation?"; "Agree with study design based
+ *  approach"). It licenses the measures a two-by-two of a test gives, which none of the five does. */
+export const STUDY_DESIGNS=['cohort','case-control','cross-sectional','ecological','case-series','diagnostic-accuracy'] as const;
 export type StudyDesign=typeof STUDY_DESIGNS[number];
 
 /** What a design licenses, in the letters `two_by_two` is written in.
@@ -94,6 +99,13 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
       +'hold between individuals.'},
   'case-series':{rowProportion:null,estimates:[],unitOfAnalysis:'person',
     because:'A case series has no comparison group, so there is no ratio to form.'},
+  // THE ROWS ARE THE TEST, THE COLUMNS THE REFERENCE STANDARD: a true positive, false positive, false negative and true
+  // negative. a/(a+b) is the positive predictive value, reported by name, so it is no "row proportion" here.
+  'diagnostic-accuracy':{rowProportion:null,estimates:[...DIAGNOSTIC_MEASURES],unitOfAnalysis:'person',
+    because:'A diagnostic accuracy study reads a test against a reference standard: the rows are the test\'s result, '
+      +'positive then negative, and the columns the reference standard\'s, the condition present then absent. '
+      +'Sensitivity and specificity are proportions within each column; the predictive values, within each row, '
+      +'stand only where the table\'s prevalence is the population\'s.'},
 };
 
 /** THE ARITHMETIC BEHIND A LICENSED NAME. A prevalence ratio is computed exactly as a risk ratio
@@ -120,16 +132,29 @@ export const FOLLOWS:Record<string,string>={
   'prevalence odds ratio, conditional MLE':'prevalence odds ratio','prevalence odds ratio, Mantel-Haenszel':'prevalence odds ratio',
   'prevalence odds ratio, matched pairs':'prevalence odds ratio','prevalence ratio, Mantel-Haenszel':'prevalence ratio'};
 /** The measures a practitioner ticks or unticks: what the design licenses, less those that follow another. */
-export const boxedMeasures=(design:StudyDesign):string[]=>DESIGN_LICENCES[design].estimates.filter(name=>!FOLLOWS[name]);
-export const includedMeasures=(params:Pick<ParamsByType['study_design'],'design'|'computations'>):string[]=>
-  DESIGN_LICENCES[params.design].estimates
+type Answers=ParamsByType['study_design']['answers'];
+/** HOW PEOPLE WERE ENROLLED, where a diagnostic accuracy study says (DA1): consecutive, chosen by their reference
+ *  result, or not stated. */
+export const enrolmentOf=(answers:Answers):string|undefined=>({'DA1.1':'consecutive','DA1.2':'by-reference'} as Record<string,string>)[answers?.DA1?.option??''];
+/** WHAT THIS DECLARATION CAN ESTIMATE: the design's licence, less the predictive values where a diagnostic accuracy
+ *  study's prevalence is not the population's. A design question decides it, so it is not a box to tick. */
+const licensedFor=(design:StudyDesign,answers?:Answers):readonly string[]=>
+  design==='diagnostic-accuracy'&&!predictiveValuesStand(enrolmentOf(answers))
+    ?DESIGN_LICENCES[design].estimates.filter(name=>!PREDICTIVE_VALUES.includes(name)):DESIGN_LICENCES[design].estimates;
+export const boxedMeasures=(design:StudyDesign,answers?:Answers):string[]=>licensedFor(design,answers).filter(name=>!FOLLOWS[name]);
+export const includedMeasures=(params:Pick<ParamsByType['study_design'],'design'|'computations'>&{answers?:Answers}):string[]=>
+  licensedFor(params.design,params.answers)
     .filter(name=>!params.computations||params.computations.includes(FOLLOWS[name]??name));
 
 /** Computed measures this design cannot estimate at all, as distinct from ones somebody unticked. */
-export const notEstimable=(design:StudyDesign):string[]=>{
+export const notEstimable=(design:StudyDesign,answers?:Answers):string[]=>{
   const reachable=DESIGN_LICENCES[design].estimates.map(computedAs);
-  return COMPUTED.filter(name=>!FOLLOWS[name]&&!reachable.includes(name));
+  const predictive=design==='diagnostic-accuracy'&&!predictiveValuesStand(enrolmentOf(answers))?PREDICTIVE_VALUES:[];
+  return [...COMPUTED.filter(name=>!FOLLOWS[name]&&!reachable.includes(name)),...predictive];
 };
+/** Why the predictive values are not reported, where a diagnostic accuracy study does not report them. */
+export const notEstimableBecause=(design:StudyDesign,answers?:Answers):string|null=>
+  design==='diagnostic-accuracy'&&!predictiveValuesStand(enrolmentOf(answers))?predictiveValuesBecause(enrolmentOf(answers)):null;
 
 /** WHAT A DECLARED DESIGN LICENSES FROM A REGRESSION, kept apart from `DESIGN_LICENCES` so the two-by-two's list of
  *  measures does not grow a rate ratio it cannot compute. Experiment 176; the practitioner chose, 2026-11-04, a rate
@@ -147,6 +172,7 @@ export const REGRESSION_LICENCES:Record<StudyDesign,{logistic:RegressionLicence;
   'ecological':{logistic:{name:'odds ratio'},poisson:{name:'rate ratio'}},
   'case-series':{logistic:{stops:'A case series has no comparison group, so there is no ratio to estimate.'},
     poisson:{stops:'A case series has no comparison group, so there is no ratio to estimate.'}},
+  'diagnostic-accuracy':{logistic:{stops:'A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.'},poisson:{stops:'A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.'}},
 };
 
 /** WHAT A DECLARED DESIGN LICENSES FROM THE TWO-BY-TWO'S RATE LAYOUT: the rate ratio under the designs that license
@@ -163,6 +189,7 @@ export const RATE_RATIO_LICENCES:Record<StudyDesign,{name:string;because:string}
   'ecological':{name:'rate ratio',because:'Exposure is known only for GROUPS, so the rate ratio is a group-level '
     +'quantity. A relation between group-level measures need not hold between individuals.'},
   'case-series':{stops:'A case series has no comparison group, so there is no ratio to estimate.'},
+  'diagnostic-accuracy':{stops:'A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.'},
 };
 
 /** The declaration's sentence for the rate layout: the design, period and unit as declared, and the rate-ratio
@@ -200,6 +227,13 @@ export function regressionMeasure(declared:DeclaredDesign|undefined,family:'logi
  *  Filtered HERE, once, before anything is worded, so the table, the sentence, the equation note,
  *  the receipt and the write-up cannot disagree about which measures were reported. */
 export function readUnderDesign(result:TwoByTwoResult,declared:DeclaredDesign):TwoByTwoResult{
+  // A TEST AGAINST ITS REFERENCE: the four proportions of the table, computed here and only here, so no other design's
+  // two-by-two grows them; the tests of association stay, folded, as under every design.
+  if(declared.design==='diagnostic-accuracy'){
+    const estimates=diagnosticEstimates(result.cells,result.request.level).filter(e=>declared.included.includes(e.name));
+    return {...result,estimates,reading:{design:declared.design,rowProportion:null,withheld:declared.withheld,
+      notEstimable:notEstimable(declared.design,declared.answers)}};
+  }
   // EVERY ESTIMATE OF A LICENSED NAME: the conditional MLE comes twice, with its Fisher and its mid-P interval.
   const estimates=declared.included.flatMap(measure=>result.estimates.filter(e=>e.name===computedAs(measure))
     .map(found=>measure===found.name?found:{...found,reportedAs:measure}));
@@ -302,10 +336,33 @@ export const studyDesignSentence=(node:WorkflowNode<'study_design'>):string=>{
   // article is decided by the set rather than by a rule about vowels that would be wrong for a
   // seventh nobody has added.
   const article=design==='ecological'?'an':'a';
-  return `Declared as ${article} ${design} study`
+  return `Declared as ${article} ${design==='diagnostic-accuracy'?'diagnostic accuracy':design} study`
     +(period.trim()?`, ${period.trim()}`:'')
     +`. The unit of analysis is the ${unit}. ${licence.because}`;
 };
+
+/** HOW MANY TO STUDY, where the design offers the calculation kept (2026-12-15): its sentence, which carries every
+ *  input beside the answer, and its facts. An unfinished calculation says what it still needs, and is not a number. */
+export function plannedSample(params:Pick<ParamsByType['study_design'],'design'|'sampleSize'|'answers'>):{sentence:string|null;facts:string}|null{
+  if(!params.sampleSize||!(SAMPLE_SIZES_FOR[params.design]??[]).includes(params.sampleSize.kind))return null;
+  // UNDER THE SAMPLING ANSWERED: the receipt records the numbers the size was worked out from, and which sampling set them.
+  const sampling=samplingOf(params.answers),held=underSampling(params.sampleSize as SampleSizeParams,sampling);
+  const q=(v:unknown)=>JSON.stringify(String(v));
+  const inputs=Object.entries(held.inputs).flatMap(([name,value])=>name==='effect'
+    ?[['effectKind',(value as {kind:string}).kind],['effectValue',(value as {value:number}).value]]:[[name,value]]);
+  let facts=`;\n  fw:sampleSizeCalculation ${q(held.kind)}`+(sampling?`;\n  fw:sampleSizeSampling ${q(sampling)}`:'')
+    +inputs.map(([name,value])=>`;\n  fw:sampleSizeInput [ fw:inputName ${q(name)}; fw:inputValue ${q(value)} ]`).join('');
+  try{
+    const result=sampleSize(held as SampleSizeParams);
+    facts+=result.kind==='survey'
+      ?`;\n  fw:sampleSizeResult [ fw:sampleSizeMethod "survey proportion, finite population corrected"; fw:sampleSizeTotal "${result.total}"^^<http://www.w3.org/2001/XMLSchema#integer>; fw:perClusterSize "${result.perCluster}"^^<http://www.w3.org/2001/XMLSchema#integer> ]`
+      :result.methods.map(m=>`;\n  fw:sampleSizeResult [ fw:sampleSizeMethod ${q(m.method)}; fw:firstGroupSize "${m.first}"^^<http://www.w3.org/2001/XMLSchema#integer>; `
+        +`fw:secondGroupSize "${m.second}"^^<http://www.w3.org/2001/XMLSchema#integer>; fw:sampleSizeTotal "${m.total}"^^<http://www.w3.org/2001/XMLSchema#integer> ]`).join('');
+    return {sentence:sampleSizeSentence(held as SampleSizeParams,result),facts};
+  }catch(error){
+    return {sentence:null,facts:facts+`;\n  fw:sampleSizeUnfinished ${q(error instanceof Error?error.message:String(error))}`};
+  }
+}
 
 /** THE DECLARATION AS FACTS, so it is auditable rather than a comment on a canvas.
  *
@@ -332,6 +389,8 @@ export interface DeclaredDesign {
   /** Of `licence.estimates`, what the practitioner kept and what they withheld. */
   included:string[];
   withheld:string[];
+  /** The stage 2 answers, where one decides what is estimable: a diagnostic accuracy study's enrolment (DA1). */
+  answers?:Answers;
 }
 
 export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:string){
@@ -340,15 +399,15 @@ export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:strin
   const licence=DESIGN_LICENCES[node.params.design];
   const unit=node.params.unitOfAnalysis.trim()||licence.unitOfAnalysis;
   const included=includedMeasures(node.params);
-  const withheld=boxedMeasures(node.params.design).filter(name=>!included.includes(name));
+  const withheld=boxedMeasures(node.params.design,node.params.answers).filter(name=>!included.includes(name));
   const stopped=investigatorAllocated(node.params);
   const facts=`@prefix fw: <urn:fieldwork:>.\n`
     +`${entity} a fw:StudyDesign;\n`
     +(stopped?`  fw:designStopped true`:`  fw:studyDesignKind ${quote(node.params.design)};\n`
     +(node.params.period.trim()?`  fw:studyPeriod ${quote(node.params.period.trim())};\n`:'')
     +`  fw:unitOfAnalysis ${quote(unit)}`)
-    +(!stopped&&licence.estimates.length
-      ?`;\n`+licence.estimates.map(name=>`  fw:licensedEstimate ${quote(name)}`).join(';\n')
+    +(!stopped&&licensedFor(node.params.design,node.params.answers).length
+      ?`;\n`+licensedFor(node.params.design,node.params.answers).map(name=>`  fw:licensedEstimate ${quote(name)}`).join(';\n')
       :'')
     // A MEASURE WITHHELD ON PURPOSE IS A FACT ABOUT THE ANALYSIS, not a presentation choice, so a
     // reader can tell one nobody ran from one somebody decided to leave out.
@@ -357,6 +416,7 @@ export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:strin
       const answer=node.params.answers?.[q.id]?.option;
       return answer?answer.split(' ').map(id=>`;\n  fw:refinementAnswer ${quote(id)}`):[];
     }).join('')
+    +(stopped?'':plannedSample(node.params)?.facts??'')
     +`.\n`;
   // THE SAME SHAPE EVERY OTHER RECEIPT HAS, including the empty fields. `receiptText` renders a
   // receipt by its kind and falls through to a RULE node's shape, which reads `conclusions` --
@@ -368,5 +428,5 @@ export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:strin
   return {nodeId:node.id,kind:'declaration' as const,facts,rules:'',input:facts,conclusions:[],
     method:studyDesignSentence(node),
     design:node.params.design,period:node.params.period,unitOfAnalysis:unit,
-    licenses:[...licence.estimates],withheld};
+    licenses:[...licensedFor(node.params.design,node.params.answers)],withheld};
 }

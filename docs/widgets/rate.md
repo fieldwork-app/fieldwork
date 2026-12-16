@@ -1,6 +1,6 @@
 # Rate with a denominator
 
-_Created 2026-11-08 · Updated 2026-12-09_
+_Created 2026-11-08 · Updated 2026-12-15_
 
 **Counts divided by a population at risk, with what the population counts said.** Cases per 100,000 people,
 deaths per 1,000 houses.
@@ -66,6 +66,11 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-15 · Both quantiles named (0.9.0)
+
+**Added:** a Wilson score interval says it is computed at z = 1.96 and gives the interval at the exact quantile,
+z = 1.959964, beside it, from a denominator of 300. The receipt records both. The interval shown is unchanged.
 
 ### 2026-12-09 · A wide file said as wide (0.8.1)
 

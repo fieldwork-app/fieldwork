@@ -7,7 +7,7 @@
 import {readFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
-import {coverage,turtle,compiledPages,surfacePages,leftOver} from './widget-manual.mjs';
+import {coverage,turtle,compiledPages,surfacePages,leftOver,pageKeys} from './widget-manual.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const ledgerPath=join(root,'widgets/manual-coverage.json');
@@ -37,6 +37,11 @@ else if(readFileSync(compiledPath,'utf8')!==JSON.stringify(compiledPages(),null,
   problems.push('widgets/manual-pages.json has drifted from docs/widgets/. The manual shown IN THE '
     +'APPLICATION is the compiled file, so a page edited and not recompiled is a page the '
     +'practitioner never sees. Run `npm run manual:widgets`.');
+// WHICH PAGES EXIST, read when the application opens, while the pages load on first use (experiment 215, 2026-12-15).
+const keysPath=join(root,'widgets/manual-page-keys.json');
+if(!existsSync(keysPath)||readFileSync(keysPath,'utf8')!==JSON.stringify(pageKeys(compiledPages()))+'\n')
+  problems.push('widgets/manual-page-keys.json is missing or has drifted from the compiled pages, so a Manual button '
+    +'would be offered for a page that is not there, or not offered for one that is. Run `npm run manual:widgets`.');
 
 // MARKDOWN LEFT AS TEXT (the practitioner, 2026-12-04, of Find literature's manual: "the table for the search terms does
 // not appear as a table", then "Let's make sure Manual content does not have these kinds of defects"). The compiler

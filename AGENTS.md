@@ -1,6 +1,6 @@
 # Fieldwork semantic development checkpoints
 
-_Created 2026-10-07 · Updated 2026-12-14_
+_Created 2026-10-07 · Updated 2026-12-15_
 
 ## Developmental evaluation
 
@@ -245,8 +245,12 @@ anything on the day, and a method that happens to be lucky is not a method.
 **The local gate runs Chromium only, since 2026-11-03.** The practitioner: *"Since we are not deploying on Linux can
 we hold off on WebKit, it's slowing us down"*, and, told that WebKit stands for Safari and the macOS desktop app,
 *"And I am testing on Chromium anyway not Safari."* WebKit roughly doubled each gate and caused most of its flaky
-failures. CI's `verify` job still runs Chromium and WebKit on every push, so a WebKit-only break surfaces there,
-after the push and not before it. A local result is therefore a Chromium result and is reported as one;
+failures. WebKit runs only in CI's `Verify on WebKit` (`.github/workflows/verify.yml`): nightly at 06:00 UTC against
+whatever main holds, and when dispatched; never on a push or a pull request (since 2026-11-24,
+[the CI verification audit](docs/audits/ci-verification-audit.md)). So a WebKit-only break surfaces the morning after a
+merge, or not until verify is dispatched, and a batch's pull request has no WebKit result unless one was asked for.
+Corrected 2026-12-15: this paragraph said `verify` ran Chromium and WebKit on every push, three weeks after it stopped
+doing either. A local result is therefore a Chromium result and is reported as one;
 `FIELDWORK_BROWSERS=chromium,webkit scripts/gate.sh` gates both when a change is aimed at Safari.
 
 ### Where a gate runs, and when to start one
@@ -312,7 +316,7 @@ hand is pointless because the next run overwrites it.
 | Generated | Written by | Checked by |
 | --- | --- | --- |
 | `widgets/port-contracts.json` | `npm run contracts:ports` | `validate:port-contracts` |
-| `widgets/manual-pages.json`, `ontology/widgets.ttl` | `npm run manual:widgets` | `validate:manual` |
+| `widgets/manual-pages.json`, `widgets/manual-page-keys.json`, `ontology/widgets.ttl` | `npm run manual:widgets` | `validate:manual` |
 | `widgets/release-notes.json` | `npm run notes:releases` | `validate:release-notes` |
 | `docs/widget-names.md` | `npm run names:widgets` | `validate:names` |
 | the date stamp in every `docs/**.md` | `npm run stamp:docs` | `validate:docs` |

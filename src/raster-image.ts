@@ -1,5 +1,5 @@
 import {cellAreaM2} from './earth.js';
-import {RAMPS,RASTER_POINT_COLOURS,classOfDensity,overlappingCells,type DrawnDensity,type PanelScale,type RampName,type RasterPoints,type RasterMapLayer} from './raster-panels.js';
+import {RAMPS,RASTER_POINT_COLOURS,classOfDensity,rasterClassesSaid,overlappingCells,type DrawnDensity,type PanelScale,type RampName,type RasterPoints,type RasterMapLayer} from './raster-panels.js';
 import type {RasterGrid} from './raster.js';
 import {shadeColour,type DrawnRelief,type Relief} from './relief.js';
 
@@ -92,10 +92,10 @@ export const rampFor=(breaks:readonly number[],ramp:RampName='YlOrRd'):string[]=
 };
 /** WHAT A SCALE'S KEY SAYS, in words: the shade, its classes and what is clear. One people scale reads as it always has. */
 export function scaleWords(scale:PanelScale,only:boolean|'single'|'together'):{shade:string;classes:string}{
-  const counted=scale.mode==='density',n=scale.breaks.length+1,how=scale.classes==='equal'?'equal steps':'quantile classes';
+  const counted=scale.mode==='density',n=scale.breaks.length+1,said=rasterClassesSaid(n,scale.classes);
   return {shade:only==='single'?`Cell shade: ${scale.label}`:only==='together'?`Cell shade: ${scale.label} (${scale.layers.join(', ')})`:`Cell shade: ${scale.label}${only?', one scale for every panel':` (${scale.layers.join(', ')})`}; side by side, not a difference`,
-    classes:counted?`${n} ${how} of the cells with ${scale.noun||'a count'}; clear: ${scale.noun==='people'?'no one modelled':'none counted'}`
-      :`${n} ${how} of the cells with a value; clear: no value`};
+    classes:counted?`${said} of the cells with ${scale.noun||'a count'}; clear: ${scale.noun==='people'?'no one modelled':'none counted'}`
+      :`${said} of the cells with a value; clear: no value`};
 }
 export function drawnWords(scales:readonly PanelScale[],metres:number):string{
   const counted=scales.find(x=>x.mode==='density'),valued=scales.some(x=>x.mode==='value');

@@ -1,13 +1,14 @@
 # Raster input
 
-_Created 2026-11-09 · Updated 2026-12-13_
+_Created 2026-11-09 · Updated 2026-12-15_
 
 **A window of a GeoTIFF or NetCDF grid around the study area, kept in the project.** A population surface, a terrain model, a geoid.
 
 ## What it does
 
-It reads a single-band GeoTIFF in latitude and longitude (WGS84, EPSG:4326), or one grid from a NetCDF-4 file, and
-keeps only the cells around the connected study area, at the file's own resolution. Nothing is resampled or reprojected. What it keeps travels with the
+It reads a single-band GeoTIFF in latitude and longitude (WGS84, EPSG:4326) or in Web Mercator (EPSG:3857), or one grid
+from a NetCDF-4 file, and keeps only the cells around the connected study area, at the file's own resolution. A Web
+Mercator file is read onto latitude and longitude; nothing else is resampled or reprojected. What it keeps travels with the
 project, so a run does not read the file or its address again.
 
 ## What you connect
@@ -127,9 +128,14 @@ where it stopped; what was read is kept while the page is open, and **Apply** ag
 and the run records it as a data issue, *Area beyond the raster*. Only an area that
 does not overlap the raster at all is refused.
 
+**A file in Web Mercator**, such as Meta's canopy heights (CHMv2), is read onto square cells of latitude and
+longitude, as wide as the file's columns. Each cell takes the value of the file's cell under its centre, so values are
+copied, never averaged. Some of the file's rows fall between cell centres and are not read: about 3 in 100 near Manila,
+half at 60° north. The dialog says the file's own size beside the grid it is read onto.
+
 ## What it will not do
 
-- **It will not reproject.** A GeoTIFF in another coordinate system is refused, named.
+- **It will not reproject any other coordinate system.** A GeoTIFF in neither WGS84 nor Web Mercator is refused, named.
 - **It will not read a picture.** A GeoTIFF of colour bands, such as a scanned map, is named as one and sent to
   Georeferenced map image, which draws it as ground; its colours are ink, not values to measure.
 - **It will not read a file at a URL whose host forbids it.** A browser can read another site's file in parts only if
@@ -161,6 +167,12 @@ does not overlap the raster at all is refused.
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-15 · Web Mercator files read
+
+**Added:** a GeoTIFF in Web Mercator (EPSG:3857) is read onto square cells of latitude and longitude, each cell the
+file's cell under its centre, instead of being refused. Tiles of one Mercator tiling still lie side by side. For Meta's
+canopy height map, CHMv2, published this way at 1.19 m. Checked against rasterio in the lab (check 74).
 
 ### 2026-12-13 · The whole window, the file drawn beside the settings
 

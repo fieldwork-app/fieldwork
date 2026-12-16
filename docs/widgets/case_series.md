@@ -37,13 +37,19 @@ set and applied with **Apply**:
 | **Records arrive as** | Points, one per record; a table, each row a count; or a table, each row one case |
 | **Date column** | The column holding the date, written as an ISO 8601 date (2024-01-07) |
 | **Which date is it?** | Onset, report, death, specimen collection, or other. It is written on the chart's axis and caption |
-| **Period** | Hour, for dates and times; day; week, starting Monday (ISO 8601); week, starting Sunday (the epidemiological week); month; day of the week; or month of the year |
+| **Period** | Hour, for dates and times; day; several days; week, starting Monday (ISO 8601); week, starting Sunday (the epidemiological week); month; day of the week; or month of the year |
+| **Days in each period** | With several days: how many, 3 to begin |
 | **Cases per record** | Points only, optional: a column holding how many cases each record stands for |
 
 **Choose the week your data uses.** Brazil's notification system and the United States count epidemiological weeks
 from Sunday, and Brazil's `data_iniSE` is that Sunday. Counted by the Monday week instead, each Sunday falls into the
 week of the Monday six days before it, and every bar is labelled a day early. A week is labelled by its first day:
 *Week beginning 2024-01-07*.
+
+**By several days**, the dates are counted in periods of the number of days you choose, such as a 3-day epidemic
+curve. The first period begins on the earliest date, so it is never cut short, and each is labelled by its first day:
+*3 days beginning 2026-03-04*. Choose a period short enough to show the shape of the outbreak: often a third to an
+eighth of the disease's usual incubation period.
 
 **By day of the week**, the dates are counted Monday to Sunday, all seven kept, so a weekly rhythm can be seen: a
 clinic closed on Sundays, reports filed on Mondays. It is a cycle, not a time axis, and it does not say whether the
@@ -98,6 +104,17 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-15 · Several days (0.14.0)
+
+**Added:** **Several days** as a period, with **Days in each period**, 3 to begin, for a 3-day epidemic curve. The first
+period begins on the earliest date.
+
+**Fixed:** a run by the hour, by day of the week or by month of the year now records its period in a form the receipt
+checks accept.
+
+**Added:** where the preview shows a rate on the Wilson score interval, it says z = 1.96 and gives the interval at the
+exact quantile, z = 1.959964, beside it.
 
 ### 2026-12-15 · The count's name kept and carried (0.13.0)
 

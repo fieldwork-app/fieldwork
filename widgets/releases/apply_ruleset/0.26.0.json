@@ -1,0 +1,93 @@
+{
+  "schema": "fieldwork/widget-release/1",
+  "id": "urn:fieldwork:widget:apply_ruleset",
+  "version": "0.26.0",
+  "nodeType": "apply_ruleset",
+  "title": "Apply ruleset",
+  "released": "2026-12-15",
+  "implementationStatus": "implemented",
+  "standardization": "shared",
+  "configuration": {
+    "typescriptFile": "src/types.ts",
+    "typescriptType": "ParamsByType['apply_ruleset']",
+    "planClass": "http://www.w3.org/ns/prov#Plan",
+    "shaclShapes": [],
+    "validationStatus": "application-only"
+  },
+  "ports": {
+    "inputs": [],
+    "output": null
+  },
+  "ontology": {
+    "status": "gap",
+    "mappings": [],
+    "note": "The semantic contract belongs to the ruleset, which declares its own output vocabulary and basis; do not infer one from this widget.",
+    "emits": {
+      "classes": [],
+      "properties": []
+    }
+  },
+  "implementation": {
+    "files": [
+      "src/rule-application.ts",
+      "src/rulesets.ts",
+      "src/core.ts",
+      "src/rule-evaluation.ts",
+      "src/rule-editor.ts",
+      "src/authored-application.ts",
+      "src/authored-rules.ts",
+      "src/config-dialog.ts",
+      "src/ruleset-json.ts",
+      "scripts/ruleset-schema.mjs",
+      "src/ruleset-ui.ts",
+      "src/run-ruleset.ts",
+      "src/data-table.ts",
+      "src/date-parts.ts",
+      "src/app.ts",
+      "src/rule-columns.ts",
+      "src/sql-equivalent.ts",
+      "src/data-issues.ts",
+      "src/results.ts",
+      "src/input-provenance.ts",
+      "tests/apply-ruleset-sql.test.mjs",
+      "tests/apply-ruleset-tokens-and-scoring.test.mjs"
+    ],
+    "definition": "src/core.ts#TYPES"
+  },
+  "compatibility": {
+    "workflowSchema": "fieldwork/workflow/1",
+    "versionPersistence": "not-yet-persisted",
+    "migrationFrom": [
+      {
+        "nodeType": "policy",
+        "adapterVersion": "1",
+        "implementation": "src/core.ts#validateWorkflow"
+      },
+      {
+        "nodeType": "access_policy",
+        "adapterVersion": "1",
+        "implementation": "src/core.ts#validateWorkflow"
+      },
+      {
+        "nodeType": "xpert",
+        "adapterVersion": "1",
+        "implementation": "src/core.ts#validateWorkflow"
+      }
+    ],
+    "replacementCandidate": null
+  },
+  "changes": [
+    {
+      "kind": "added",
+      "description": "Whole-token text comparators containsToken (has an item matching any of) and notContainsToken (has no item matching any of), matching complete delimited items (separated by commas, semicolons, slashes, ampersands or spaces, ignoring capitals) so short codes or mutations such as M41L do not collide with M141L. Evaluated directly and shown in As SQL."
+    },
+    {
+      "kind": "added",
+      "description": "Distinct token counting (countTokens) to count how many listed tokens appear in a delimited text column, and additive point scoring (addPoints) to sum points across every matching rule targeting a dedicated score column (supporting literal or setting-bound weights and combination interactions, while refusing any column that mixes addPoints with fixed conclusions). Both evaluate directly and compile to exact SQLite queries in As SQL."
+    }
+  ],
+  "evidence": {
+    "status": "not-individually-certified",
+    "note": "WHOLE-TOKEN MATCHING, TOKEN COUNTING AND ADDITIVE SCORING (0.26.0, 2026-12-15, Experiment 259 Stage 1). tests/apply-ruleset-tokens-and-scoring.test.mjs (3) checks checkRulesetJson validation (accepting valid containsToken, notContainsToken, countTokens, and literal/setting-bound addPoints; refusing empty tokens, tokens containing delimiters, non-numeric addPoints, and mixed addPoints + fixed conclusions on the same column), evaluates combined rulesets directly and via SQLite (sql.js) As SQL against identical inputs, and verifies rulesList plain-language rendering. Also verified in Experiment 259 Spike 3 against 277 real GenBank HIV-1 pol isolates (Steegen et al. 2016) with 277/277 WHO 2009 SDRM matches and 277/277 SQLite As SQL parity for WHO SDRM and Stanford HIVdb-style additive drug scoring. NOT established: WebKit or interactive rule-editor UI flows for countTokens/addPoints (currently authored via JSON/ruleset files, while containsToken/notContainsToken are offered in the visual editor dropdown); non-ASCII case folding past A to Z in SQLite LOWER (guarded by As SQL as before)."
+  }
+}

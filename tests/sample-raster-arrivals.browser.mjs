@@ -21,6 +21,9 @@ test('Configure says what the raster holds, fills its stated units, and offers t
   await page.locator('.react-flow__node[data-id="grid"]').click();
   await page.locator('#prepare-raster').click();
   await page.locator('#raster-file').setInputFiles({name:'people.tif',mimeType:'image/tiff',buffer:grid()});
+  // THE FILE IS READ BEFORE ITS UNITS ARE WRITTEN (2026-12-15): reading redraws the dialog's fields, so a value written
+  // while Apply is still disabled is written into a field that is about to be replaced. Apply turns on when reading ends.
+  await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled({timeout:30000});
   await page.locator('#raster-source-units').fill('people per pixel');
   await page.locator('#raster-dialog #config-apply').click();
   await expect(page.locator('#raster-dialog')).toHaveCount(0,{timeout:30000});
@@ -71,6 +74,12 @@ test('a WorldPop window with no units in its record is known by its file’s nam
   await page.locator('.react-flow__node[data-id="grid"]').click();
   await page.locator('#prepare-raster').click();
   await page.locator('#raster-file').setInputFiles({name:'bwa_pop_2026_CN_100m_R2025A_v1.tif',mimeType:'image/tiff',buffer:grid()});
+  // The name is WorldPop's, so the record fills the fields; the units are cleared only once the reading has ended, or
+  // the clearing lands in the field a redraw is about to replace (under load it removed one character: "eople per
+  // pixel"). The record is written before the FIRST of two redraws, so its value is not the signal that the dialog has
+  // settled -- Apply, which stays disabled while the file is being read, is (PR #60 review, 2026-12-16).
+  await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled({timeout:30000});
+  await expect(page.locator('#raster-source-units')).toHaveValue('people per pixel');
   await page.locator('#raster-source-units').fill('');
   await page.locator('#raster-dialog #config-apply').click();
   await expect(page.locator('#raster-dialog')).toHaveCount(0,{timeout:30000});

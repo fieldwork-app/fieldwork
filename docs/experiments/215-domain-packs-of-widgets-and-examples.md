@@ -1,6 +1,6 @@
 # 215 · Domain packs: widgets with their worked examples
 
-_Created 2026-11-14 · Updated 2026-11-14_
+_Created 2026-11-14 · Updated 2026-12-15_
 
 **Status:** asked — design and admission review, written before the code.
 
@@ -278,6 +278,39 @@ that is **not only people**: bird flyways and avian influenza, livestock trading
 Health concern with its own data and practice. So movement may have layers: daily mobility (streets, transit, taxis,
 commuting), population movement (migration, displacement, seasonal movement), and animal movement beside them. One
 domain or several is the boundary question this section asks; not decided.
+
+## Which steps follow an input, measured 2026-12-15
+
+The practitioner asked which steps are likely after an input, and whether a domain's widgets need load before they
+are used. Measured in [which-steps-follow-an-input.md](../audits/which-steps-follow-an-input.md): across 148 workflows
+in 20 worked examples, the steps that follow four kinds of input are table work (Total within groups, Select rows by
+value, Apply ruleset, Relate a column from another table, Join a table to the study area). The domain-shaped steps
+follow one kind and travel in groups: literature, outbreaks, earth observation. Of the 7.29 MB that loads when
+Fieldwork opens, domain-shaped code is about 9% and data files 30%.
+
+## The first data file loaded on first use, 2026-12-15
+
+The practitioner: *"Proceed with ... lazy loading"*. The audit above named data files, not domain code, as the first
+gain. The largest, the manual's compiled pages (744 KB), now loads when a Manual is first opened; which pages exist is
+known when Fieldwork opens from `widgets/manual-page-keys.json`, written beside the pages by `npm run manual:widgets` and
+checked by `validate:manual`. `tests/data-files-load-on-first-use.test.mjs` follows what opens and failed while the
+pages were in it.
+
+| | Before | After |
+| --- | --- | --- |
+| At startup ([the audit's script](../../scripts/audit-startup-bytes.mjs)) | 7.34 MB | 6.60 MB |
+| Script a blank start reads | 5.35 MB in 245 files | 4.60 MB in 245 files |
+| Ready, median of 7 cold starts | 473 ms (463 to 549) | 458 ms (455 to 472) |
+| Heap once open | 57 MB | 57 MB |
+| First Manual opened, then the next | — | 189 ms, then 130 ms (median of 5) |
+
+Measured in Chromium on this Mac, served locally: no network delay, and bytes before compression. On a slow connection
+the 744 KB counts for more and the first Manual waits longer; neither was measured. The pages are still in the offline
+manifest, so a Manual opens without a connection once the application has been cached.
+
+**Not moved, and why:** the world's outlines (161 KB and 183 KB) and Snow's street network (225 KB) are read at once
+by functions that return what they drew, or by the built-in examples, so moving them changes those functions to wait.
+That is a change of its own, with its own before and after.
 
 ## Admission review
 

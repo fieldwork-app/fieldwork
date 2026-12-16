@@ -95,9 +95,10 @@ test('STUDY AREA STAYS OUT OF THE PALETTE’S SHARING GROUP',()=>{
   assert.ok(!SHAREABLE_INPUT_TYPES.includes('study_area'));
   // THE WHOLE LIST IS PINNED, as a tripwire rather than as a fact worth asserting twice: adding
   // a type here changes what the palette offers and what a project stores, and that should cost
-  // somebody a deliberate line. `polygon_input` joined 2026-10-31 and cost exactly that.
+  // somebody a deliberate line. `polygon_input` joined 2026-10-31 and cost exactly that;
+  // `sequence_input` and `tree_input` joined 2026-12-15 (experiment 259, both writing `dataRef`).
   assert.deepEqual([...SHAREABLE_INPUT_TYPES],
-    ['point_input','table_input','network_input','polygon_input']);
+    ['point_input','table_input','network_input','polygon_input','sequence_input','tree_input']);
 });
 
 test('A SHARED TYPE MUST BE ABLE TO CARRY A DIGEST, or sharing it stores it twice',()=>{
@@ -107,6 +108,6 @@ test('A SHARED TYPE MUST BE ABLE TO CARRY A DIGEST, or sharing it stores it twic
   // forever -- which is true of point_input and table_input today and is recorded as a defect
   // in those widgets rather than a reason to remove them from this list.
   for(const type of SHAREABLE_INPUT_TYPES)
-    assert.ok(['point_input','table_input','network_input','polygon_input'].includes(type),
+    assert.ok(['point_input','table_input','network_input','polygon_input','sequence_input','tree_input'].includes(type),
       `${type} is shareable and this test does not know whether it can carry a payload`);
 });

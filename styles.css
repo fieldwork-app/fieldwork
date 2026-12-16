@@ -995,7 +995,13 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 .notes-part h3 .button{margin-left:auto}
 .notes-empty{border:1px dashed var(--rule,#2a3a36);border-radius:.4rem;padding:.8rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
 .notes-empty p{flex:1 1 16rem;margin:0}
-.notes-drop{display:grid;gap:.6rem;min-height:1rem;border-radius:.4rem}
+/* A GRID'S AUTOMATIC COLUMN IS AS WIDE AS ITS WIDEST ITEM, and one item is a figure holding a table whose cells do
+   not wrap: at Hagelloch, 16 columns made the Results column 2,985 px inside a pane of 832, and every note's prose was
+   laid out at that width and clipped (the practitioner, 2026-12-16: "the right side of the middle pane - content is
+   cut off"). minmax(0,1fr) holds the column to the pane; a wide table then scrolls inside its own figure, which is
+   what .notes-figure's overflow-x was always for. */
+.notes-drop{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;min-height:1rem;border-radius:.4rem}
+.notes-note{min-width:0}
 .notes-drop.over{outline:2px dashed var(--accent,#5aa88f);outline-offset:4px}
 .notes-note{border-left:3px solid var(--kind,#3a4a46);cursor:grab}
 .notes-note.dragging{opacity:.4}
@@ -1763,6 +1769,10 @@ th .meaning{font-weight:400;white-space:normal}
 .audit-dialog{max-width:760px;width:calc(100% - 32px);font-size:15px}
 .audit-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .audit-tabs [aria-selected="true"]{outline:2px solid var(--accent,#176b59);outline-offset:1px}
+/* NOTES IN TABS (experiment 258): the tabs sit under the top bar, the one shown marked by more than colour. */
+.notes-tablist{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;border-bottom:1px solid var(--line,#d5ddd2);padding-bottom:8px}
+.notes-tablist [role="tab"]{font-size:15px}
+.notes-tablist [aria-selected="true"]{outline:2px solid var(--accent,#176b59);outline-offset:1px;font-weight:700}
 .audit-summary{font-size:16px;margin:6px 0 4px}
 .audit-bar{height:14px;border:1px solid #1f2a24;border-radius:3px;background:#ffffff;max-width:420px}
 .audit-bar span{display:block;height:100%;background:#176b59}
@@ -1772,7 +1782,7 @@ th .meaning{font-weight:400;white-space:normal}
 .audit-slot.is-empty .audit-mark{color:#9a3412}
 .audit-slot.is-planned .audit-mark{color:#8a5a00}
 .audit-slot.is-filled .audit-mark{color:#176b59}
-.audit-fit.is-short,.audit-fit.is-long{color:#9a3412;font-weight:600}
+.audit-fit.is-short,.audit-fit.is-long,.outline-fit.is-short,.outline-fit.is-long{color:#9a3412;font-weight:600}
 .notes-audit h4{margin:12px 0 4px;font-size:15px}
 .notes-audit ul{padding-left:20px;margin:0}
 .targets-field{border:0;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:4px}
@@ -2173,3 +2183,105 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 .step-walkthrough-steps li{margin:.35em 0}
 /* Where an input comes from, to get it yourself: set apart from the steps to do. */
 .manual-source{border-left:3px solid var(--accent-muted-1);padding-left:10px}
+
+/* OPENING DIALOG (v0.1, 2026-12-15): quiet shaded valley, village roads, and Health Post banner behind Fieldwork's mark. */
+#opening-dialog{
+  --od-sky-top:#e7f0e9;--od-sky-bot:#f8faf4;
+  --od-hill-1a:#d8e5db;--od-hill-1b:#c7d9cd;
+  --od-hill-2a:#c3d9cb;--od-hill-2b:#aecbb9;
+  --od-hill-3a:#accab7;--od-hill-3b:#93b9a3;
+  --od-hill-4a:#95baa4;--od-hill-4b:#7aa68d;
+  --od-ridge-stroke:rgba(23,107,89,.28);
+  --od-tree-mid:rgba(34,76,58,.58);--od-tree-near:rgba(26,62,47,.82);
+  --od-road:#f4efe2;--od-road-mid:#ece6d7;--od-road-edge:rgba(94,86,68,.42);--od-road-center:rgba(120,110,88,.34);
+  --od-house-wall:#fcfbf7;--od-house-shade:#e7e5dc;
+  --od-roof-far:#5c7c6a;--od-roof-mid:#3e6450;--od-roof-near:#2b4c3d;--od-roof-warm:#8e5e46;
+  --od-window:#6a8d96;--od-clinic-roof:#176b59;--od-clinic-cross:#b42318;--od-clinic-badge:#ffffff;
+  --od-person:#243933;--od-person-accent:#176b59;--od-halo:rgba(255,255,255,.84);
+  padding:0;width:min(520px,94vw);max-width:520px;max-height:92vh;overflow:auto;
+  border-radius:16px;background:var(--surface-raised);color:var(--ink);border:1px solid var(--line);
+  animation:od-dialog-in .36s cubic-bezier(.22,1,.36,1) both;
+}
+:root[data-theme="dark"] #opening-dialog{
+  --od-sky-top:#101b18;--od-sky-bot:#1a2a25;
+  --od-hill-1a:#1a2d27;--od-hill-1b:#162621;
+  --od-hill-2a:#203830;--od-hill-2b:#1a2e27;
+  --od-hill-3a:#26443a;--od-hill-3b:#1d362e;
+  --od-hill-4a:#2d5144;--od-hill-4b:#213d33;
+  --od-ridge-stroke:rgba(95,191,163,.28);
+  --od-tree-mid:rgba(120,186,160,.46);--od-tree-near:rgba(143,210,189,.68);
+  --od-road:#384942;--od-road-mid:#2e3e38;--od-road-edge:rgba(143,210,189,.30);--od-road-center:rgba(143,210,189,.22);
+  --od-house-wall:#2b3a34;--od-house-shade:#202c28;
+  --od-roof-far:#3c5c50;--od-roof-mid:#4e7867;--od-roof-near:#629480;--od-roof-warm:#8a6450;
+  --od-window:#f0c97a;--od-clinic-roof:#5fbfa3;--od-clinic-cross:#f08b7f;--od-clinic-badge:#19211e;
+  --od-person:#d9e6e0;--od-person-accent:#5fbfa3;--od-halo:rgba(20,29,25,.80);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]) #opening-dialog{
+    --od-sky-top:#101b18;--od-sky-bot:#1a2a25;
+    --od-hill-1a:#1a2d27;--od-hill-1b:#162621;
+    --od-hill-2a:#203830;--od-hill-2b:#1a2e27;
+    --od-hill-3a:#26443a;--od-hill-3b:#1d362e;
+    --od-hill-4a:#2d5144;--od-hill-4b:#213d33;
+    --od-ridge-stroke:rgba(95,191,163,.28);
+    --od-tree-mid:rgba(120,186,160,.46);--od-tree-near:rgba(143,210,189,.68);
+    --od-road:#384942;--od-road-mid:#2e3e38;--od-road-edge:rgba(143,210,189,.30);--od-road-center:rgba(143,210,189,.22);
+    --od-house-wall:#2b3a34;--od-house-shade:#202c28;
+    --od-roof-far:#3c5c50;--od-roof-mid:#4e7867;--od-roof-near:#629480;--od-roof-warm:#8a6450;
+    --od-window:#f0c97a;--od-clinic-roof:#5fbfa3;--od-clinic-cross:#f08b7f;--od-clinic-badge:#19211e;
+    --od-person:#d9e6e0;--od-person-accent:#5fbfa3;--od-halo:rgba(20,29,25,.80);
+  }
+}
+:root[data-theme="contrast"] #opening-dialog{
+  --od-sky-top:#ffffff;--od-sky-bot:#f4f7f5;
+  --od-hill-1a:#e8efeb;--od-hill-1b:#dae5df;
+  --od-hill-2a:#d2e0d8;--od-hill-2b:#bfd3c8;
+  --od-hill-3a:#b8cec2;--od-hill-3b:#a3c0b1;
+  --od-hill-4a:#9ebba9;--od-hill-4b:#89ac98;
+  --od-ridge-stroke:rgba(0,0,0,.6);
+  --od-tree-mid:rgba(0,0,0,.70);--od-tree-near:rgba(0,0,0,.92);
+  --od-road:#ffffff;--od-road-mid:#f2f5f3;--od-road-edge:#000000;--od-road-center:rgba(0,0,0,.45);
+  --od-house-wall:#ffffff;--od-house-shade:#e2e6e4;
+  --od-roof-far:#333333;--od-roof-mid:#1a1a1a;--od-roof-near:#000000;--od-roof-warm:#5c3317;
+  --od-window:#0b4f41;--od-clinic-roof:#0b4f41;--od-clinic-cross:#a52b23;--od-clinic-badge:#ffffff;
+  --od-person:#000000;--od-person-accent:#0b4f41;--od-halo:rgba(255,255,255,.94);
+  border-width:2px;
+}
+.od-banner{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:var(--od-sky-top)}
+.od-banner-svg{display:block;width:100%;height:176px}
+.od-close{position:absolute;top:10px;right:10px;background:var(--od-halo);border-color:var(--line);color:var(--ink)}
+.od-body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:14px}
+.od-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.od-eyebrow{font-size:14px;font-weight:650;letter-spacing:.7px;text-transform:uppercase;color:var(--accent)}
+.od-pill{font-size:14px;padding:2px 10px;border-radius:999px;background:var(--surface-tint);color:var(--muted)}
+.od-pill-accent{background:var(--surface-tint-18);color:var(--accent);font-weight:600}
+.od-title{font-size:22px;font-weight:650;letter-spacing:-.4px;margin:6px 0 4px;color:var(--ink)}
+.od-lead{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.od-rule{height:1px;background:var(--line);transform-origin:left center;animation:od-rule .55s cubic-bezier(.22,1,.36,1) .58s both}
+.od-pillars,.od-updates{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.od-pillar{display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border-radius:9px;background:var(--surface-tint);border:1px solid var(--line)}
+.od-pillar-num{flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--surface-tint-18);color:var(--accent);margin-top:2px}
+.od-pillar strong,.od-update-item strong{display:block;font-size:14px;font-weight:650;line-height:1.4;color:var(--ink)}
+.od-pillar p,.od-update-item p{margin:3px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.od-update-item{padding:10px 12px;border-radius:9px;background:var(--surface-tint);border:1px solid var(--line)}
+.od-fallback{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
+.od-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px}
+.od-actions-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.od-once-note{font-size:14px;color:var(--muted)}
+.od-hill{animation:od-hill-rise .72s cubic-bezier(.22,1,.36,1) var(--d,0s) both}
+.od-draw{stroke-dasharray:var(--len,420);animation:od-draw .95s cubic-bezier(.25,.1,.25,1) var(--d,.2s) both}
+.od-fade{animation:od-fade .55s ease-out var(--d,.35s) both}
+.od-settle{animation:od-settle .45s cubic-bezier(.22,1,.36,1) var(--d,.5s) both}
+.od-mark-path{stroke-dasharray:90;animation:od-mark-draw .68s cubic-bezier(.35,0,.2,1) .42s both}
+.od-mark-dot{transform-box:fill-box;transform-origin:center;animation:od-dot .34s cubic-bezier(.22,1,.36,1) var(--d,.9s) both}
+@keyframes od-dialog-in{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes od-hill-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes od-draw{from{stroke-dashoffset:var(--len,420);opacity:.25}to{stroke-dashoffset:0;opacity:1}}
+@keyframes od-fade{from{opacity:0}to{opacity:1}}
+@keyframes od-settle{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes od-mark-draw{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+@keyframes od-dot{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:scale(1)}}
+@keyframes od-rule{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  #opening-dialog,#opening-dialog *{animation:none!important;transition:none!important}
+}

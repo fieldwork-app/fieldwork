@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures.mjs';
+import {test,expect,freshContext} from './fixtures.mjs';
 import {downloadNetwork} from './network-config.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -50,7 +50,7 @@ test('an encrypted project carrying a downloaded network opens on a clean device
   assert.ok(zip.length>0,'the package has bytes');
 
   // A clean slate: a browser that has never seen this project, holding only the worked examples.
-  const fresh=await browser.newContext({viewport:{width:1280,height:900},baseURL});
+  const fresh=await freshContext(browser,{viewport:{width:1280,height:900},baseURL});
   const target=await fresh.newPage();
   try{
     await target.goto('/?example=blank');

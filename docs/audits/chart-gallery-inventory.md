@@ -1,6 +1,6 @@
 # Chart against the Vega-Lite example gallery
 
-_Created 2026-12-06 · Updated 2026-12-09_
+_Created 2026-12-06 · Updated 2026-12-15_
 
 The practitioner, 2026-12-04: *"a worked example just for visualizations, e.g., vega-lite examples ... This will also
 help improve and expand the repertoire of our chart widget."* [Vega-Lite's example gallery](https://vega.github.io/vega-lite/examples/)
@@ -78,7 +78,7 @@ None of the gallery's own data is needed for these. Penguins (CC0), Seattle weat
 
 Bars (drawn as bars, dots or a line; horizontal or upright; up to six category colours) · Epidemic curve · Stacked
 epidemic curve · Series together · Transmission tree · Population pyramid · Every value through time · Range of each ·
-Heat map · Two numbers against each other · An estimate with its interval (forest or lag-response).
+Heat map · Two numbers against each other · Middle line and its range (since 0.34.0) · An estimate with its interval (forest or lag-response).
 
 ## Bar charts
 
@@ -235,7 +235,7 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | --- | --- | --- |
 | Error bars, confidence interval (`layer_point_errorbar_ci`) | Draws | An estimate with its interval |
 | Error bars, standard deviation (`layer_point_errorbar_stdev`) | Gap | an interval is drawn with its level, as lower and upper n%; a standard deviation has none |
-| Line with a confidence band (`layer_line_errorband_ci`) | Draws | An estimate with its interval, lag-response |
+| Line with a confidence band (`layer_line_errorband_ci`) | Draws | An estimate with its interval, lag-response; Middle line and its range, a line and band for each colour (since 0.34.0) |
 | Mean and standard deviation over a scatter (`layer_scatter_errorband_1D_stdev_global_mean`) | Gap | |
 | Box Plot, min and max (`boxplot_minmax_2D_vertical`) | Gap | |
 | Tukey Box Plot (`boxplot_2D_vertical`) | Gap | |
@@ -302,9 +302,11 @@ Heat map · Two numbers against each other · An estimate with its interval (for
 | Earthquakes (`interactive_geo_earthquakes`) | Elsewhere | |
 | Species habitat, faceted (`interactive_geo_facet_species`) | Elsewhere | |
 
-Six of these are in the charts example as figures 33 to 38 (2026-12-07), each a worked example's own map drawn by Map:
-`geo_choropleth`, `geo_circle`, `geo_layer`, `geo_rule`, `geo_repeat` and `geo_line`. They stay marked Elsewhere,
-since Map, not Chart, draws them.
+Six of these are in the charts example as figures 39 to 44 (numbered 33 to 38 on 2026-12-07; corrected 2026-12-15),
+each a worked example's own map drawn by Map: `geo_choropleth`, `geo_circle`, `geo_layer`, `geo_rule`, `geo_repeat` and
+`geo_line`. They stay marked Elsewhere, since Map, not Chart, draws them. Two maps of Fieldwork's own follow as 45 and 46
+(2026-12-15): Nigeria's coverage at seven classes, and its change diverging at 0. The sea level's contours in Blues is
+not there yet: its rasters are kept in the browser, which the example's build, run in Node, does not have.
 
 ## Interactive
 
@@ -342,13 +344,14 @@ much of the Vega-lite gallery and if we can use our worked example data well and
 [example-charts](https://github.com/digital-twin-ph/example-charts) has one workflow for each gallery example, named after
 it, built from a worked example's own steps. Five rows marked After a step were found to need a step Fieldwork does not
 have, and were marked Gap; Total within groups 0.11.0 and Select rows 0.8.0 closed them on 2026-12-09, and they are
-reproduced as numbers 33 to 37. Of the 39 that Chart draws, or draws after a step, **37 are reproduced** (counts
-corrected 2026-12-07, when Chart 0.29.0 closed five gaps, and 2026-12-09). Two are not,
-for want of data, not of Chart:
+reproduced as numbers 34 to 38. Of the 39 that Chart draws, or draws after a step, **38 are reproduced** (counts
+corrected 2026-12-07, when Chart 0.29.0 closed five gaps, 2026-12-09, and 2026-12-15, when the sea-level example's
+eighth workflow gave the band, number 33). One is not, for want of data, not of Chart. **Found 2026-12-15:** the
+example's numbers were one less than the Notes tab's from 1 to 46, because the census pyramids were built first; they
+are now built last, as the README numbers them.
 
 | Example | Why not yet |
 | --- | --- |
-| Line with a confidence band (`layer_line_errorband_ci`) | the one worked example that draws it, the dengue lag-response, needs satellite steps that do not run in the charts example's build |
 | Null values in grey (`point_invalid_color`) | no worked example's table has two columns of numbers and a third with empty cells to shade by |
 
 ## Evidence for the Vega-Lite-only examples, 2026-12-07

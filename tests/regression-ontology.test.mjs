@@ -20,6 +20,7 @@ test('what each declared design licenses from a regression, as the practitioner 
     'cross-sectional':['prevalence odds ratio','stops'],
     'ecological':['odds ratio','rate ratio'],
     'case-series':['stops: A case series has no comparison group, so there is no ratio to estimate.','stops'],
+    'diagnostic-accuracy':['stops: A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.','stops'],
   });
   assert.match(outcome('case-control','poisson'),/Choose logistic regression/);
   // No design, or a stopped one, keeps the neutral name.

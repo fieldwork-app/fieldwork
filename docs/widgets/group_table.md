@@ -128,6 +128,11 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-15 · A count beside each row named for what a row is (0.13.1)
+
+**Fixed:** a count beside each row is named for what one row is, **visits within ward**, and the steps after it are
+offered the count by that name before any run. One row counted reads *1 visit counted*.
+
 ### 2026-12-15 · The count's name kept and carried (0.13.0)
 
 **Fixed:** a count of rows never takes the name of a column grouped by. When what a row is is said or changed, the steps

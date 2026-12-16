@@ -315,6 +315,15 @@ export function hagellochPeopleExample():Workflow{
       chartTitle:'Measles cases by week of prodrome and school class, Hagelloch, 1861',yAxisTitle:'Cases',
       // The codes as the file holds them, their meaning as its provenance records it.
       subtitle:'School class as the file codes it: 0 pre-school, 1 first class, 2 second class.'}},
+    // WHO FELL ILL, DESCRIBED (TODO 0.232; the practitioner: "beginning with built ins"): age and complications, by
+    // gender and by school class. Gender is blank for 11 children, their own group; complications is "yes" for every
+    // child, as the source holds it, so it shows as one category.
+    {id:'describe-gender',type:'descriptive_statistics',x:400,y:850,params:{label:'Age and complications, by gender',
+      columns:['age','complications'],by:'gender'}},
+    {id:'describe-gender-table',type:'table_output',x:780,y:850,params:{label:'Age and complications, by gender'}},
+    {id:'describe-class',type:'descriptive_statistics',x:400,y:1050,params:{label:'Age and complications, by school class',
+      columns:['age','complications'],by:'class'}},
+    {id:'describe-class-table',type:'table_output',x:780,y:1050,params:{label:'Age and complications, by school class'}},
   ];
   const edges=[
     {id:'cases-age',from:'cases',to:'by-age-gender',port:'records'},
@@ -324,6 +333,10 @@ export function hagellochPeopleExample():Workflow{
     {id:'class-table-in',from:'by-class',to:'class-table',port:'table'},
     {id:'cases-class-curve',from:'cases',to:'class-curve',port:'points'},
     {id:'class-curve-out',from:'class-curve',to:'class-curve-chart',port:'records'},
+    {id:'cases-describe-gender',from:'cases',to:'describe-gender',port:'records'},
+    {id:'describe-gender-out',from:'describe-gender',to:'describe-gender-table',port:'table'},
+    {id:'cases-describe-class',from:'cases',to:'describe-class',port:'records'},
+    {id:'describe-class-out',from:'describe-class',to:'describe-class-table',port:'table'},
   ];
   return {schema:'fieldwork/workflow/1',name:'Who fell ill? Hagelloch, 1861',
     exampleId:'hagelloch-people',nodes,edges} as unknown as Workflow;

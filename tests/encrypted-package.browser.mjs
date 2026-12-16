@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures.mjs';
+import {test,expect,freshContext} from './fixtures.mjs';
 import {downloadText} from './read-download.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -16,7 +16,7 @@ test('encrypted ZIP transfers binary PDFs offline, retries wrong passwords and k
   await source(page);await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');await page.context().setOffline(true);
   const zip=await exportZip(page);assert.ok(!zip.includes(Buffer.from('census-private.pdf')));
   assert.ok(!(await page.evaluate(()=>JSON.stringify({...localStorage}))).includes(password));
-  const fresh=await browser.newContext({viewport:{width:1280,height:900},baseURL}),target=await fresh.newPage();
+  const fresh=await freshContext(browser,{viewport:{width:1280,height:900},baseURL}),target=await fresh.newPage();
   try{await target.goto('/?example=blank');await expect(target.locator('#offline-status')).toHaveAttribute('data-state','ready');await fresh.setOffline(true);const before=await saved(target);
     await importZip(target,zip);await target.locator('#package-password').fill('wrong password');await target.locator('#package-submit').click();await expect(target.locator('#package-error')).toContainText('Check the passphrase');assert.equal(await saved(target),before);
     await target.locator('#package-password').fill(password);await target.locator('#package-submit').click();await expect(target.locator('#package-dialog')).toHaveCount(0);await expect(target.locator('#project-title')).toHaveText('Encrypted project trial');

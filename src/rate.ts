@@ -3,6 +3,7 @@ import {wideRecords,type DataTable} from './data-table.js';
 import type {ChartSummary,Receipt} from './results.js';
 import {sameYear,yearGap} from './reference-period.js';
 import {kernel} from './kernel.js';
+import {normalQuantile} from './sample-size.js';
 
 /** Rates with a declared denominator: the person axis.
  *
@@ -39,13 +40,43 @@ export interface RateRow {
   rate:number|null; reason?:string;
   /** The interval's limits on the rate's own scale (per its multiplier), where one was asked and can be computed. */
   lower?:number; upper?:number; intervalMethod?:string;
+  /** Wilson's interval at the exact quantile, beside the kernel's at z = 1.96, on the rate's own scale. */
+  exactQuantile?:ExactQuantileInterval;
   /** Why a reported rate has no interval. */
   intervalReason?:string;
 }
 /** THE KERNEL'S INTERVAL FOR A FREQUENCY, at 95%: exact (Clopper-Pearson) for a denominator below 300 and the Wilson score
  *  from 300, the rule of the program its tables are checked against. Reused rather than written again for Rate. */
 export const RATE_INTERVAL_LEVEL=95,RATE_EXACT_BELOW=300;
-const intervalMethodFor=(denominator:number)=>denominator<RATE_EXACT_BELOW?'exact (Clopper-Pearson)':'Wilson score';
+/** WHICH RULE THE INTERVAL FOLLOWED. Below 300 observations it is exact (Clopper-Pearson); from 300 it is Wilson's
+ *  score -- except where the category holds every observation, where the kernel keeps the reference program's
+ *  convention and reports 100% to 100%. Wilson's own lower bound at 300 of 300 is 0.987357, so calling that interval
+ *  "Wilson score" put two rules under one name and made a 1.26-point difference read as rounding (PR #60 review,
+ *  2026-12-16). The numerator is given so the convention can be named where it was used. */
+export const proportionIntervalMethod=(denominator:number,numerator?:number)=>
+  denominator<RATE_EXACT_BELOW?'exact (Clopper-Pearson)'
+  :numerator!==undefined&&numerator===denominator?'all observations (100% by convention)':'Wilson score';
+const intervalMethodFor=proportionIntervalMethod;
+/** WILSON'S SCORE AT TWO QUANTILES (the practitioner, 2026-12-15: "For interval can't both be shown with provenance?").
+ *  The kernel computes Wilson's interval at z = 1.96; the exact quantile, qnorm(0.975), is 1.959963984540054. Both are
+ *  shown, each named: the kernel's is the interval, and the other says what the exact quantile gives. The bounds differ
+ *  by under 1e-6 (lab check 70). */
+export const KERNEL_WILSON_Z=1.96,EXACT_WILSON_Z=normalQuantile(0.975);
+export interface ExactQuantileInterval {z:number; lower:number; upper:number}
+export function wilsonInterval(k:number,n:number,z:number):{lower:number;upper:number}{
+  const p=k/n,z2=z*z,denominator=1+z2/n,centre=(p+z2/(2*n))/denominator;
+  const half=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/denominator;
+  return {lower:Math.max(0,centre-half),upper:Math.min(1,centre+half)};
+}
+/** Where the kernel's interval is Wilson's, the same at the exact quantile, on a scale; else undefined. */
+export function exactQuantileOf(k:number,n:number,scale=1):ExactQuantileInterval|undefined{
+  if(n<RATE_EXACT_BELOW)return undefined;
+  const {lower,upper}=wilsonInterval(k,n,EXACT_WILSON_Z);
+  return {z:EXACT_WILSON_Z,lower:lower*scale,upper:upper*scale};
+}
+/** The two quantiles in words, for a method cell or a sentence. */
+export const exactQuantileWords=(e:ExactQuantileInterval,shown:(v:number)=>string):string=>
+  `z = ${KERNEL_WILSON_Z}; at the exact quantile, z = ${e.z.toFixed(6)}: ${shown(e.lower)} to ${shown(e.upper)}`;
 export interface RateResult {
   kind:'rate'; rows:RateRow[]; options:RateOptions; totalNumerator:number; totalDenominator:number;
   overall:number|null; suppressed:number; vintagesAgree:boolean;
@@ -127,7 +158,8 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
       const lower=kernel.frequency_ci_lower(numerator,denominator),upper=kernel.frequency_ci_upper(numerator,denominator);
       if(!Number.isFinite(lower)||!Number.isFinite(upper))return {...row,
         intervalReason:'No interval: it counts whole events among whole units, and these counts are not whole numbers.'};
-      return {...row,lower:lower*multiplier,upper:upper*multiplier,intervalMethod:intervalMethodFor(denominator)};
+      const exact=exactQuantileOf(numerator,denominator,multiplier);
+      return {...row,lower:lower*multiplier,upper:upper*multiplier,intervalMethod:intervalMethodFor(denominator,numerator),...(exact?{exactQuantile:exact}:{})};
     });
   const totalNumerator=rows.reduce((sum,row)=>sum+row.numerator,0);
   const totalDenominator=rows.reduce((sum,row)=>sum+row.denominator,0);
@@ -299,7 +331,9 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
       +`fw:denominatorCount "${row.denominator}"^^xsd:decimal`
       +(row.rate===null?'':`; fw:rateValue "${row.rate}"^^xsd:decimal`)
       +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${row.lower}"^^xsd:decimal; fw:intervalUpper "${row.upper}"^^xsd:decimal; `
-        +`fw:intervalLevel "${RATE_INTERVAL_LEVEL}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`)+'.\n';
+        +`fw:intervalLevel "${RATE_INTERVAL_LEVEL}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`
+        +(row.exactQuantile?`; fw:intervalZ "${KERNEL_WILSON_Z}"^^xsd:decimal; fw:exactQuantileZ "${row.exactQuantile.z}"^^xsd:decimal; `
+          +`fw:exactQuantileLower "${row.exactQuantile.lower}"^^xsd:decimal; fw:exactQuantileUpper "${row.exactQuantile.upper}"^^xsd:decimal`:''))+'.\n';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`${o.rateKind==='proportion'?'Proportion':'Ratio'} of ${o.numeratorField} to ${o.denominatorField}, ${perUnit(o.multiplier,o.denominatorUnit)}. Numerator covers ${o.numeratorPeriod}; denominator vintage ${o.denominatorVintage}. Groups with a denominator below ${o.minimumDenominator} report no rate.`
       +(o.interval?` Each proportion has a ${RATE_INTERVAL_LEVEL}% interval: exact (Clopper-Pearson) where its denominator is below ${RATE_EXACT_BELOW}, the Wilson score from ${RATE_EXACT_BELOW}.`:'')};

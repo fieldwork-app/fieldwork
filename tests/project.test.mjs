@@ -246,7 +246,8 @@ test('A PROJECT KEEPS WHAT IS WRITTEN BY ROLE, THE FORMAT AND ITS FIGURES\' PLAC
 
 test('Hagelloch carries its author\'s notes on the 1861 response, each read as any project\'s notes are', ()=>{
   const p=projectById('hagelloch-1861');
-  assert.equal(p.notes.length,7);
+  // 8 since 2026-12-15: the Methods note saying the infector column is a putative source.
+  assert.equal(p.notes.length,8);
   assert.deepEqual(p.authors.map(a=>a.login),['hermantolentino']);
   for(const n of p.notes){
     assert.equal(n.kind,'authored');assert.equal(n.author,'hermantolentino');

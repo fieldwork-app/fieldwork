@@ -1,6 +1,6 @@
 # Hagelloch watched measles spread and closed nothing
 
-_Created 2026-11-18 · Updated 2026-11-18_
+_Created 2026-11-18 · Updated 2026-12-15_
 
 Asked by the practitioner on 2026-11-18, for experiment [220](../experiments/220-a-disease-model-configured-from-its-evidence.md)'s
 7-1-7 spike: *"What would be the response in the era?"* Written by a research pass of three parts and a report writer,
@@ -189,7 +189,7 @@ anything about the school or reported the outbreak, and on what day.
 | --- | --- | --- |
 | Aaby, Thoma and Dietz (2022), *J Infect* 84:668–674 | closed | Detection "at the hospital in Tübingen in November", no day; three siblings kept isolated escaped; the school "the initial centre for measles transmission"; no closure mentioned |
 | Aaby, Oesterle, Dietz and Becker (1992), *Lancet* 340:1172 | closed | Pfeilsticker visited "for the final three weeks of the seven-week outbreak"; the village about 5 km from Tübingen; no closure mentioned; dates Oesterle's thesis 1990, where Aaby 2022 says 1992 |
-| Groendyke, Welch and Hunter (2012), *Biometrics* 68:755–765 | closed | **The 27% closure has no source.** Their school closure is a simulation, the classroom effects set to zero for the whole outbreak; it barely changed the outbreak's size and slowed it |
+| Groendyke, Welch and Hunter (2012), *Biometrics* 68:755–765 | open as the authors' manuscript on [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC4553425/) (corrected 2026-12-03; was "closed") | **The 27% closure has no source.** Their school closure is a simulation, the classroom effects set to zero for the whole outbreak; it barely changed the outbreak's size and slowed it |
 | Barro and others (2026), *Discover Public Health* 23:1568 | open, CC BY-NC-ND 4.0 | R₀ for Hagelloch by five methods, 2.2 to 11.3, and Groendyke's estimates quoted: 6.2–9.8 mixing at random, 11.9–18.9 with households and classes |
 
 ### Corrections to the report above
@@ -199,3 +199,52 @@ anything about the school or reported the outbreak, and on what day.
 - **The detection pathway is cited:** families seeking care at the Tübingen hospital (Pfeilsticker, printed page 7, checked
   against the page image), not a teacher or an official.
 - **The "closed at 27%" claim** traced to no source at all; see Groendyke above.
+
+### Groendyke, Welch and Hunter (2012) read in full, 2026-12-03
+
+Asked by the practitioner on 2026-12-03: what the paper says, and what it means for the Hagelloch worked example. Read
+from the authors' manuscript on PMC; its supplementary figures were not read.
+
+**What it does.** Contacts between the children are treated as an unknown network. Each pair's chance of contact
+depends on what they share: house, class, sex, age, distance between houses. A measles model (exposed, infectious,
+removed) runs on that network, and many possible networks and possible trees of who infected whom are sampled, keeping
+those that fit the onset dates. Each child is taken to be infectious from 1 day before the prodrome to 3 days after the
+rash. One late case is dropped, so 187 children are analysed, not 188.
+
+| Finding | Result |
+| --- | --- |
+| What drives contact | Household and class; class 1 (the younger) more than class 2 |
+| Same house | 0.93 chance of contact; 1.00 if also in class 1 together |
+| Distance between houses | Adds little once the household is known |
+| Age difference | Weak evidence |
+| Same sex | Matters |
+| Infection to infectious | 9 to 12 days |
+| Infectious | 7.5 to 8.5 days |
+| R, 95% interval | 11.9 to 18.9 with households and classes; 6.2 to 9.8 mixing at random |
+| School closed all outbreak, simulated | Almost all 187 still infected, later |
+| Fit to the recorded curve | Better than random mixing; the peak about 3 days early and lower than recorded |
+
+The authors warn that one sampled tree must not be over-read. The tree in the record, Oesterle's (1992), is itself a
+reconstruction: one child it names as nobody's infector has 4 to 34 secondary cases in their model.
+
+**What it means for the worked example:**
+
+- **The school closure already agrees.** Experiment 220's *school closed from day 0* reproduces it. The caveat that
+  contacts outside school rise after a closure comes from this paper, and 220 records it as not modelled.
+- **The household, class and village structure is supported**, and leaving out distance between houses is too. A
+  probability for each class was tried on 2026-11-21 and fitted no better (TODO item 4). **Same-sex mixing is not in
+  any of our structures.**
+- **The `infector` column is a reconstruction.** The data dictionary says "putative source"; the chart's sentence says
+  "joined to the case named in `infector`", and case 45's 30 secondary cases (experiment 200) read as observed.
+- **The periods read from the record depend on it.** `measles-hagelloch-from-the-record`, `-fitted` and
+  `-fitted-split` derive the latent period, 6 to 11 days, from prodrome dates *and* `infector`, and mark it
+  `directness: direct`. The paper's 9 to 12 days is an estimate that does not use Oesterle's tree.
+- **The record's mean of 0.98 secondary cases carries no information about spread.** With every case that has an
+  infector counted once, it is 184/188 by arithmetic. Experiment 200 already says it is not R. The paper's 11.9 to 18.9
+  is the comparison, and it halves under random mixing, so it depends on the model as much as on the data.
+- **A network model with households and classes also misses the peak.** Their peak is early and low. Ours was low
+  until 2026-11-22, and what brought the record inside its band then was the time to the rash held nearly fixed, not
+  a change to the contact structure (TODO item 4).
+
+**Not established:** whether same-sex mixing changes our fit; how far our latent period moves if the tree is not
+trusted; any comparison of their fit with ours on one measure.

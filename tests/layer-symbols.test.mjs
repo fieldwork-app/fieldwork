@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MAX_POINT_LAYERS as MAX_LAYERS} from '../build/point-layers.js';
-import {resolveLayerSymbol,layerSymbol,LAYER_SHAPES,MARK_VOCABULARY,orderedSteps,ORDERED_PALETTE,FIGURE_PALETTE} from '../build/presentation.js';
+import {resolveLayerSymbol,layerSymbol,LAYER_SHAPES,MARK_VOCABULARY,orderedSteps,ORDERED_PALETTE,FIGURE_PALETTE,classMethodWords} from '../build/presentation.js';
 
 // "They are both rendered same color when inside the polygon and there is no layer to check or
 // uncheck to assess which points come from which source." Hue had been spent on the spatial
@@ -47,13 +47,30 @@ test('a chosen symbol wins, and says that it was chosen',()=>{
 test('an ordered quantity gets an ordered ramp, spread across the scheme',()=>{
   assert.deepEqual(orderedSteps(0),[]);
   assert.deepEqual(orderedSteps(1),[ORDERED_PALETTE[4]],'one band takes the darkest, not the palest');
-  const three=orderedSteps(3);
-  assert.deepEqual(three,[ORDERED_PALETTE[0],ORDERED_PALETTE[2],ORDERED_PALETTE[4]],
-    'three bands use light, middle and dark rather than three pale neighbours');
-  assert.equal(orderedSteps(5).length,5);
-  const many=orderedSteps(8);
-  assert.equal(many.length,8);
-  assert.equal(many[7],ORDERED_PALETTE[4],'past the scheme the tail shares the darkest class');
+  assert.deepEqual(orderedSteps(2),[ORDERED_PALETTE[0],ORDERED_PALETTE[4]],'two bands, light and dark');
+  assert.deepEqual(orderedSteps(5),[...ORDERED_PALETTE],'five, the default, as before');
+});
+
+// BREWER'S OWN COLOURS AT EACH NUMBER OF CLASSES (2026-12-15; the practitioner, "Yes to all", of taking them at three to
+// nine): ColorBrewer chose each scheme's colours for its count, so three classes are Brewer's three, not three of five,
+// and eight are eight distinct steps, not five with the darkest shared. Past the most the file has, the tail shares.
+test('three to nine classes take ColorBrewer\'s colours for that many, and only past those the darkest is shared',async()=>{
+  const {COLORBREWER}=await import('../build/presentation.js');
+  assert.deepEqual(orderedSteps(3),['#edf8b1','#7fcdbb','#2c7fb8'],'YlGnBu at three, as Brewer gives it');
+  assert.deepEqual(orderedSteps(7,'Blues'),[...COLORBREWER.Blues[7]]);
+  const eight=orderedSteps(8);
+  assert.equal(new Set(eight).size,8,'eight classes, eight colours');
+  assert.deepEqual(orderedSteps(9),[...COLORBREWER.YlGnBu[9]]);
+  // YlOrRd is in the file at three to eight only, so its ninth class shares its eighth's colour.
+  const nine=orderedSteps(9,'YlOrRd');
+  assert.deepEqual(nine.slice(0,8),[...COLORBREWER.YlOrRd[8]]);
+  assert.equal(nine[8],nine[7]);
+  const twelve=orderedSteps(12);
+  assert.equal(twelve[11],COLORBREWER.YlGnBu[9][8],'past nine the tail shares the darkest class');
+  // Five is each scheme's five exactly, so a map nobody configured is drawn as it was.
+  for(const ramp of ['YlGnBu','YlOrRd','Blues'])assert.deepEqual(orderedSteps(5,ramp),[...COLORBREWER[ramp][5]]);
+  // viridis is matplotlib's, not Brewer's: unchanged.
+  assert.deepEqual(orderedSteps(3,'viridis'),['#440154','#21918c','#fde725']);
 });
 
 test('the ordered palette is not the categorical one',()=>{
@@ -92,4 +109,18 @@ test('a coloured layer draws every mark one size, in its class colour, the highe
   assert.ok(svg.indexOf('data-place="h5"')>svg.indexOf('data-place="h0"'),'the highest value drawn last');
   assert.match(svg,/data-place="none"[^]*?fill="#a89b87"/,'no value is drawn neutral');
   assert.match(svg,new RegExp(`data-place="h5"[^]*?fill="${ramp.colours.at(-1)}"`));
+});
+
+/** PAST THE MOST A SCHEME HAS, THE DARKEST CLASS IS SHARED, AND THE KEY SAYS SO. The manual and the code's own note
+ *  have said this since 0.65.0; nothing said it on the map (PR #60 review, 2026-12-16). A reader seeing ten classes
+ *  shaded in nine colours cannot rank the last two, and must be told they are one shade, not two. */
+test('the key says when the darkest class is shared, and does not when it is not', () => {
+  const ten=orderedSteps(10,'YlGnBu');
+  assert.equal(ten[8],ten[9],'YlGnBu has nine, so the tenth repeats the ninth');
+  const classed=n=>({method:'quantile',classes:n,breaks:Array.from({length:n},(_,i)=>i+1),
+    counts:Array.from({length:n},()=>1),colours:orderedSteps(n,'YlGnBu')});
+  assert.match(classMethodWords(classed(10)),/darkest class is shared/);
+  assert.match(classMethodWords(classed(10),true),/darkest class is shared/);
+  assert.doesNotMatch(classMethodWords(classed(9)),/shared/);
+  assert.doesNotMatch(classMethodWords(classed(5)),/shared/);
 });

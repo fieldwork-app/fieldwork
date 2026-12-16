@@ -17,6 +17,7 @@
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -26,7 +27,7 @@ import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
 import {computeMeanCenter} from '../build/mean-center.js';
 import {snapToNetwork} from '../build/network-snap.js';
 import {reachableNodes} from '../build/reachable-nodes.js';
-import {johnSnowExample,snowCurveExample} from '../build/john-snow.js';
+import {johnSnowExample,snowCurveExample,snowDeathsExample} from '../build/john-snow.js';
 import {convexHull} from '../build/convex-hull.js';
 import {fillInteriorGaps} from '../build/fill-interior-gaps.js';
 import {combinedArea} from '../build/combined-area.js';
@@ -47,7 +48,10 @@ import {computeRateTwoByTwo} from '../build/two-by-two-rates.js';
 import {tablePoints} from '../build/table-points.js';
 import {groupTable as totalWithin} from '../build/group-table.js';
 import {rateTwoByTwoSentence,computeTwoByTwo} from '../build/two-by-two.js';
+import {DESIGN_LICENCES,includedMeasures,boxedMeasures,readUnderDesign} from '../build/study-design.js';
+import {surveySampleSize,twoGroupSampleSize} from '../build/sample-size.js';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
+import {hagellochPeopleExample} from '../build/hagelloch-example.js';
 import {inspectRaster,readRasterWindow,rasterWindow} from '../build/raster.js';
 import {sampleRaster} from '../build/sample-raster.js';
 import {nearestPlaces,distancesAsTable,pointsAsTable} from '../build/core.js';
@@ -1880,6 +1884,145 @@ const builders={
         estimates:r.estimates.map(({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable})=>
           ({name,value,lower,upper,level,method,conventionalLabel,conventionalLabelSource,unavailable}))}
     },files:{}};
+  },
+  'diagnostic-accuracy-001'(){
+    // A TEST AGAINST ITS REFERENCE (Study design 0.9.0, Two-by-two 0.10.0; 2026-12-15). Tables chosen for their edges:
+    // a denominator either side of 300, where the interval changes method; a zero cell each way; everyone with the
+    // condition. Each read under a declared diagnostic accuracy design, enrolled as they came,
+    // as the step reads it.
+    const table=(a,b,c,d)=>({kind:'data-table',keys:['test','truth'],valueField:'n',rowCount:4,missingValueCount:0,
+      rows:[['positive','present',a],['positive','absent',b],['negative','present',c],['negative','absent',d]].map(([test,truth,value])=>({key:{test,truth},value}))});
+    const request={exposureColumn:'test',exposed:'positive',unexposed:'negative',outcomeColumn:'truth',caseValue:'present',nonCaseValue:'absent',level:95};
+    const params={design:'diagnostic-accuracy',answers:{DA1:{option:'DA1.1'}}};
+    const included=includedMeasures(params),licence=DESIGN_LICENCES['diagnostic-accuracy'];
+    const declared={kind:'study-design',design:'diagnostic-accuracy',period:'',unitOfAnalysis:'person',licence,sentence:'',included,
+      withheld:boxedMeasures('diagnostic-accuracy',params.answers).filter(n=>!included.includes(n)),answers:params.answers};
+    const cases=[['moderate',90,30,10,870],['small',8,2,1,9],['denominators at 299 and 300',250,30,49,270],
+      ['a zero false negative',40,5,0,55],['a zero false positive',40,0,5,55],['everyone has the condition',30,0,10,0],
+      ['large',4500,300,500,94700],
+      // EVERY OBSERVATION IN THE NUMERATOR, AT 300 (PR #60 review, 2026-12-16): all four measures are 300/300, where the
+      // kernel keeps the reference program's convention of 100% to 100% rather than Wilson's 0.987357 to 1. Below 300 the
+      // exact interval does the same, so the convention only shows at or above it.
+      ['a perfect test at 300 each way',300,0,0,300]];
+    // NOBODY TESTING NEGATIVE IS NOT A CASE HERE: the two-by-two refuses a table with an empty group, as for every design.
+    const tables=cases.map(([name,a,b,c,d])=>{const r=readUnderDesign(computeTwoByTwo(table(a,b,c,d),request),declared);
+      return {name,cells:r.cells,estimates:r.estimates.map(({name,value,lower,upper,method,level,unavailable})=>({name,value,lower,upper,method,level,unavailable}))};});
+    return {fixture:{
+      ...base('diagnostic-accuracy-001','two_by_two','Two-by-two table: a test against its reference standard','src/diagnostic-accuracy.ts#diagnosticEstimates; src/study-design.ts#readUnderDesign'),
+      declaredParameters:{semantics:'Rows the test, positive then negative; columns the reference standard, present then absent. Sensitivity a/(a+c), specificity d/(b+d), positive predictive value a/(a+b), negative predictive value d/(c+d). Each 95% interval exact (Clopper-Pearson) below a denominator of 300, the Wilson score from 300 - except where the measure\'s numerator is its whole denominator, which from 300 is reported as 100% to 100% by the reference program\'s convention and named as that, not as Wilson\'s. A denominator of 0 gives no value.',
+        level:95,exactBelow:300},
+      source:'Tables written here, chosen for their edges.',
+      input:{tables:cases.map(([name,a,b,c,d])=>({name,a,b,c,d}))},
+      output:{tables}},files:{}};
+  },
+  async 'descriptive-hagelloch-001'(){
+    // WHO FELL ILL, DESCRIBED (Descriptive statistics 0.2.0 in Hagelloch's "Who fell ill?", 2026-12-16): age, a column of
+    // numbers, and complications, of categories, by gender (11 children blank) and by school class, as the workflow's two
+    // steps compute them over the 188 children.
+    const workflow=hagellochPeopleExample();
+    const run=await executeWorkflow(validateWorkflow(structuredClone(workflow)),async()=>[]);
+    const cases=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8'));
+    const steps=['describe-gender','describe-class'].map(id=>{const node=workflow.nodes.find(n=>n.id===id);
+      const table=run.outputs.find(o=>o.nodeId===`${id}-table`);
+      return {id,settings:{columns:node.params.columns,by:node.params.by},
+        table:{keys:table.keys,rows:table.rows.map(r=>({key:r.key,value:r.value}))}};});
+    return {fixture:{
+      ...base('descriptive-hagelloch-001','descriptive_statistics','Descriptive statistics: who fell ill, Hagelloch 1861','src/descriptive-statistics.ts#describeTable'),
+      declaredParameters:{semantics:'For a column of numbers, in each group and in All: n, not recorded, mean, the sample standard deviation (n - 1), median, mode, values tied as mode, lower and upper quartiles by Hyndman and Fan type 7 (R quantile type 7, numpy linear), minimum and maximum. The mode is the SMALLEST of the values that occur most often, and "values tied as mode" is how many values occur that often, 1 where the mode is unique; where no value occurs more than once, or there is no value at all, neither has a value. For a column of categories: n and percent of the group for each value. A blank by value is its own group, not recorded; All is every record.'},
+      source:'examples/hagelloch-1861/cases.json, outbreaks 1.9.0 measles_hagelloch_1861, as Fieldwork bundles it.',
+      input:{records:cases.features.map(f=>({age:f.properties.age,gender:f.properties.gender,class:f.properties.class,complications:f.properties.complications})),
+        steps:steps.map(s=>({id:s.id,settings:s.settings}))},
+      output:{steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
+  },
+  async 'descriptive-snow-001'(){
+    // DEATHS AT EACH ADDRESS, OVERALL AND BY THE NEAREST PUMP ON FOOT (Descriptive statistics 0.2.0 and Measure distance
+    // along the streets, in Snow's "Where were the deaths?", 2026-12-16). The addresses, the pumps and the street network
+    // as the workflow reads them; each address's nearest pump and its three legs; the two tables the steps make.
+    const workflow=snowDeathsExample();
+    const ready=async()=>[{subject:'urn:fieldwork:area:study',predicate:'urn:fieldwork:readyForSpatialAnalysis',object:'true'}];
+    const run=await executeWorkflow(validateWorkflow(structuredClone(workflow)),ready);
+    const node=id=>workflow.nodes.find(n=>n.id===id);
+    const nearest=run.tables['nearest-on-foot'];
+    const steps=['describe-deaths','describe-by-pump'].map(id=>{const table=run.outputs.find(o=>o.nodeId===`${id}-table`);
+      return {id,settings:{columns:node(id).params.columns,by:node(id).params.by??null},
+        table:{keys:table.keys,rows:table.rows.map(r=>({key:r.key,value:r.value}))}};});
+    const network=node('network').params.data;
+    return {fixture:{
+      ...base('descriptive-snow-001','descriptive_statistics','Descriptive statistics: deaths at each address, by the nearest pump on foot, Soho 1854','src/descriptive-statistics.ts#describeTable; src/street-routes.ts'),
+      declaredParameters:{semantics:'Nearest pump on foot: D1 the WGS84 geodesic from an address to its nearest junction, D3 from a pump\'s nearest junction to the pump, D2 the least total of the streets\' stated lengths between the two junctions (Dijkstra, each street followed in the direction the network lists it); the nearest pump the one whose D1 + D2 + D3 is least. Distances in metres. Then, as descriptive-hagelloch-001: for a column of numbers, in each group and in All, n, not recorded, mean, the sample standard deviation (n - 1), median, the mode and the values tied as mode, quartiles by Hyndman and Fan type 7, minimum and maximum. The mode is the smallest of the values that occur most often, and "values tied as mode" is how many occur that often; where no value occurs more than once neither has a value. Overall has no by column: All only.'},
+      source:'examples/john-snow/points.json (Snow 1855, digitised by Robin Wilson) and examples/john-snow/network.json (OpenStreetMap contributors, ODbL; a present-day graph), as Fieldwork bundles them.',
+      input:{addresses:node('locations').params.data.features.map(f=>({name:f.properties.name,DEATHS:f.properties.DEATHS,coordinates:f.geometry.coordinates})),
+        pumps:node('pumps').params.data.features.map(f=>({name:f.properties.name,coordinates:f.geometry.coordinates})),
+        network:{nodes:network.nodes,edges:network.edges.map(e=>({from:e.from,to:e.to,lengthM:e.lengthM}))},
+        steps:steps.map(s=>({id:s.id,settings:s.settings}))},
+      output:{nearest:nearest.rows.map(r=>({name:r.key.point_name,pump:r.key.nearest_name,d1:Number(r.key.d1),d2:Number(r.key.d2),d3:Number(r.key.d3),distance:r.value})),
+        steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
+  },
+  async 'web-mercator-001'(){
+    // RASTER INPUT READS WEB MERCATOR (0.20.0, 2026-12-16). Mercator grids whose cells each say where they are, row * 1000
+    // + column, over Manila, Oslo, Cape Town, across the equator, at CHMv2's own cell of 1.19 m, and two tiles meeting on a
+    // lattice centre; each read whole.
+    const {writeArrayBuffer}=await import('geotiff');
+    const R=6378137,xOf=lon=>lon*Math.PI/180*R,yOf=lat=>R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
+    // TWO TILES MEETING ON A LATTICE CENTRE (PR #60 review, 2026-12-16): the seam is put exactly on the centre of a lattice
+    // row near 14.6° N, so the tile above it ends there and the tile below it starts there. The row belongs to the tile
+    // below, whose first row it is; the tile above has no row under that centre at all. Read the two and the rows must be
+    // the whole file's, each once.
+    const cellDegrees=30/R*180/Math.PI,seamRow=Math.round(14.6/cellDegrees-0.5),ySeam=yOf((seamRow+0.5)*cellDegrees);
+    const cases=[['manila',120.98,14.62,30,40,60],['oslo',10.7,59.95,30,40,60],['cape-town',18.42,-33.9,30,40,60],
+      ['across-the-equator',36.8,0.004,30,30,30],['chmv2-cell',120.98,14.62,1.194328566955879,50,80],
+      ['a tile above a seam',120.98,0,30,4,20,ySeam+20*30],['a tile below a seam',120.98,0,30,4,20,ySeam]];
+    const input=[],output=[];
+    for(const [name,lon,lat,cell,width,height,y] of cases){
+      const origin=[xOf(lon),y??yOf(lat)],cells=new Float32Array(width*height);
+      for(let r=0;r<height;r++)for(let c=0;c<width;c++)cells[r*width+c]=r*1000+c;
+      const blob=new Blob([writeArrayBuffer(cells,{width,height,BitsPerSample:[32],SampleFormat:[3],SamplesPerPixel:[1],PhotometricInterpretation:1,
+        ModelPixelScale:[cell,cell,0],ModelTiepoint:[0,0,0,origin[0],origin[1],0],GTModelTypeGeoKey:1,ProjectedCSTypeGeoKey:3857,GTRasterTypeGeoKey:1})]);
+      const metadata=await inspectRaster(blob),{values}=await readRasterWindow(blob,metadata,[0,0,metadata.width,metadata.height]);
+      input.push({name,origin,resolution:[cell,-cell],width,height});
+      output.push({name,grid:{origin:metadata.origin,resolution:metadata.resolution,width:metadata.width,height:metadata.height},values:[...values]});
+    }
+    return {fixture:{
+      ...base('web-mercator-001','raster_input','Raster input: a Web Mercator GeoTIFF read onto latitude and longitude','src/web-mercator.ts#mercatorGrid; src/web-mercator.ts#readMercatorWindow'),
+      declaredParameters:{semantics:'A GeoTIFF in Web Mercator (EPSG:3857, sphere of radius 6,378,137 m) is read onto a grid of latitude and longitude (EPSG:4326): cells square in degrees, as wide in longitude as the file\'s columns, the first column starting where the file does; rows counted from the equator, and those kept whose centres lie in the file\'s span of latitude, (south, north]: a centre landing exactly on a file\'s edge belongs to the file BELOW it, where it is the first row, so two tiles meeting on a lattice centre keep every row once between them. Each cell takes the value of the file\'s cell under its centre (nearest neighbour). Cell values here are row * 1000 + column of the file.'},
+      source:'Synthetic: each cell\'s value is its own row and column in the Mercator file.',
+      input:{cases:input},output:{cases:output}},files:{}};
+  },
+  'sample-size-001'(){
+    // HOW MANY TO STUDY (Study design 0.9.0; 2026-12-15). The worked cases of the program the formulas were taken from,
+    // and cases at the edges: unequal groups, a protective effect, high power, a small population, many clusters.
+    // A TOTAL BEYOND THE POPULATION (the last case; PR #60 review, 2026-12-16): the finite correction holds n under N, but a
+    // design effect and rounding each cluster up can still ask for more people than there are, and the result says so.
+    const surveys=[[999999,50,5,1,1,95],[999999,50,5,1,1,99.99],[10000,50,5,2,10,95],[500,20,3,1,1,95],[50000,5,1,1.5,30,90],[200,90,10,1,1,80],
+      [50,50,5,2,10,95]]
+      .map(([population,expectedPercent,marginPercent,designEffect,clusters,confidencePercent])=>{const inputs={population,expectedPercent,marginPercent,designEffect,clusters,confidencePercent};
+        return {inputs,result:surveySampleSize(inputs)};});
+    const two=(kind,confidencePercent,powerPercent,ratio,baselinePercent,effectKind,value)=>{
+      const inputs={confidencePercent,powerPercent,ratio,baselinePercent,effect:{kind:effectKind,value}};
+      return {kind,inputs,result:twoGroupSampleSize(kind,inputs)};};
+    const groups=[two('two-groups',95,80,1,5,'odds ratio',24),two('two-groups',95,80,2,10,'odds ratio',2),
+      two('two-groups',95,90,1,20,'risk ratio',0.5),two('two-groups',99,95,3,2,'risk ratio',3),two('two-groups',90,80,0.5,30,'percent',45),
+      two('case-control',95,80,1,40,'odds ratio',10),two('case-control',95,80,2,20,'odds ratio',3),
+      two('case-control',95,80,4,10,'odds ratio',0.4),two('case-control',90,85,1,60,'odds ratio',1.5)];
+    // ASKS THAT HAVE NO ANSWER (PR #60 review, 2026-12-16). Each was computed before and gave a number: a power at or below
+    // half the alpha made za + zb zero or negative, so Kelsey asked for no one at all; a case-control study was told it
+    // could detect a risk ratio, which its own design cannot estimate; and a risk ratio over a baseline above 1/RR gives a
+    // second proportion past 100%. Each is refused by name, with the message it gives.
+    const refusedAsks=[['a power at half the alpha','two-groups',{confidencePercent:80,powerPercent:10,ratio:1,baselinePercent:20,effect:{kind:'odds ratio',value:2}}],
+      ['a power below half the alpha','two-groups',{confidencePercent:90,powerPercent:4,ratio:1,baselinePercent:20,effect:{kind:'odds ratio',value:2}}],
+      ['a case-control study asked for a risk ratio','case-control',{confidencePercent:95,powerPercent:80,ratio:1,baselinePercent:40,effect:{kind:'risk ratio',value:2}}],
+      ['a risk ratio past 100%','two-groups',{confidencePercent:95,powerPercent:80,ratio:1,baselinePercent:40,effect:{kind:'risk ratio',value:3}}]]
+      .map(([name,kind,inputs])=>{let refusal=null;
+        try{twoGroupSampleSize(kind,inputs);}catch(error){refusal=error.message;}
+        return {name,kind,inputs,refusal};});
+    return {fixture:{
+      ...base('sample-size-001','study_design','Study design: how many to study','src/sample-size.ts#surveySampleSize, twoGroupSampleSize'),
+      declaredParameters:{semantics:'Survey: n0 = z^2 p(100-p)/e^2 with p and e in percent and z = qnorm(1-(1-c)/2); n = n0/(1+n0/N); per cluster ceil(deff n / clusters), rounded up once, at the end; total per cluster times clusters. Two groups: p1 from the effect (odds ratio: p0 OR/(1+p0(OR-1)); risk ratio: p0 RR; percent: as typed), r of the second group for each of the first, pbar = (p1 + r p0)/(1+r); Kelsey n1 = (za+zb)^2 pbar qbar (r+1)/(r d^2); Fleiss n1 = [za sqrt((r+1) pbar qbar) + zb sqrt(r p1 q1 + p0 q0)]^2/(r d^2); with continuity correction n1/4 (1+sqrt(1+2(r+1)/(n1 r |d|)))^2; za two-sided, zb = qnorm(power); first group ceil(n1), second ceil(r n1). A survey whose total exceeds the population is reported with beyondPopulation true: the finite correction holds n under N, but a design effect and rounding each cluster up can ask for more people than there are. Three asks are refused rather than answered: a power at or below (100 - c)/2, where za + zb is not positive; a case-control study asked for a risk ratio, which its design cannot estimate; and a risk ratio whose p1 = p0 RR is not a proportion.'},
+      source:'Cases written here; the first of each kind is the worked case of the program the formulas were taken from.',
+      input:{surveys:surveys.map(s=>s.inputs),groups:groups.map(g=>({kind:g.kind,inputs:g.inputs})),
+        refusedAsks:refusedAsks.map(({name,kind,inputs})=>({name,kind,inputs}))},
+      output:{surveys:surveys.map(s=>s.result),groups:groups.map(g=>g.result),
+        refusedAsks:refusedAsks.map(({name,refusal})=>({name,refusal}))}},files:{}};
   },
   async 'two-by-two-tests-001'(){
     // TWO-BY-TWO'S TESTS AND ITS CONDITIONAL MLE (experiment 237, step 1; 2026-12-01). Snow's people as the South London

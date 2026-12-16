@@ -50,6 +50,7 @@ import {unitSaid} from './rate.js';
 import type {RateTwoByTwoResult} from './two-by-two-rates.js';
 import type {TwoByTwoResult} from './two-by-two.js';
 import type {EpiEstimate} from './epi-estimate.js';
+import {DIAGNOSTIC_FORMULA,type DiagnosticMeasure} from './diagnostic-accuracy.js';
 
 /** A METHOD, AND THE WORK IT COMES FROM WHERE ONE HAS BEEN READ.
  *
@@ -76,6 +77,16 @@ export interface MethodReference {
 }
 
 export const METHOD_REFERENCES:Record<string,MethodReference>={
+  // A PROPORTION'S INTERVAL (2026-12-15, diagnostic accuracy's four measures; Rate's too): verified against Crossref's
+  // records. Clopper and Pearson, Biometrika 26(4):404-413, 1934; Wilson, JASA 22(158):209-212, 1927.
+  'exact (Clopper-Pearson)':{published:'1934',citation:{type:'article',
+    authors:[{family:'Clopper',given:'C J'},{family:'Pearson',given:'E S'}],
+    title:'The use of confidence or fiducial limits illustrated in the case of the binomial',
+    container:'Biometrika',volume:'26',issue:'4',pages:'404-413',doi:'10.1093/biomet/26.4.404'}},
+  'Wilson score':{published:'1927',citation:{type:'article',authors:[{family:'Wilson',given:'Edwin B'}],
+    title:'Probable inference, the law of succession, and statistical inference',
+    container:'Journal of the American Statistical Association',volume:'22',issue:'158',pages:'209-212',
+    doi:'10.1080/01621459.1927.10502953'}},
   // Verified 2026-10-30 against the bibliographic record: Biometrics 34(3):469-474, 1978,
   // doi 10.2307/2530610. This is the interval `two-by-two.ts` computes for the risk ratio, and
   // the standard error it uses -- sqrt(1/a - 1/(a+b) + 1/c - 1/(c+d)) -- is Katz's.
@@ -506,6 +517,17 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
               :`$$`+(estimate.lower!==null?` Lower bound ${round(estimate.lower,2)} (${estimate.level}%).`:'')
                 +(estimate.upper!==null?` Upper bound ${round(estimate.upper,2)} (${estimate.level}%).`:'')
                 +` ${estimate.intervalUnavailable??`Its ${estimate.level}% interval was not computed.`}`));
+    else if(estimate.name in DIAGNOSTIC_FORMULA){
+      // A TEST AGAINST ITS REFERENCE (2026-12-15): a proportion of one column or one row, and its interval.
+      const f=DIAGNOSTIC_FORMULA[estimate.name as DiagnosticMeasure];
+      const k=f.of==='a'?A:D,n=figure(f.over==='a+c'?a+c:f.over==='b+d'?b+d:f.over==='a+b'?a+b:c+d);
+      text+=`\n\n**${estimate.name}**, ${estimate.method} interval:`
+        +`\n\n$$\\mathrm{${f.symbol}} = \\frac{${f.of}}{${f.over}} = \\frac{${k}}{${n}}`
+        +(estimate.value===null?`$$\n\nNot computed: ${estimate.unavailable??''}`
+          :estimate.lower!==null&&estimate.upper!==null
+            ?` = ${round(estimate.value,4)}, \\quad ${round(estimate.lower,4)} \\text{ to } ${round(estimate.upper,4)} \\quad (${estimate.level}\\%)$$`
+            :` = ${round(estimate.value,4)}$$ ${estimate.intervalUnavailable??'Its interval was not computed.'}`);
+    }
     else if(estimate.name==='odds ratio, conditional MLE')
       // AN EXACT ESTIMATE HAS NO CLOSED FORM: what it solves is written, and its value and bounds stated. psi is the
       // ratio sought, the expected a taken under the noncentral hypergeometric distribution with these margins.

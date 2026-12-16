@@ -30,9 +30,13 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   await page.locator('input[name="project-target-edit"][value="sitrep-who"]').check();
   await page.locator('#project-apply').click();
   await page.locator('[data-view="notes"]').click();
-  const outline=page.locator('.notes-outline');
+  // EACH TARGET'S OUTLINE IN ITS OWN TAB (experiment 258, 2026-12-15).
+  await page.locator('#notes-tab-sitrep-who').click();
+  await expect(page.locator('#notes-panel-sitrep-who .notes-outline')).toContainText(/Situation report, WHO style: \d+ of 13 filled/);
+  await page.locator('#notes-tab-publication').click();
+  const outline=page.locator('#notes-panel-publication .notes-outline');
   await expect(outline).toContainText(/Publication: \d+ of 15 filled/);
-  await expect(outline).toContainText(/Situation report, WHO style: \d+ of 13 filled/);
+  await expect(outline).not.toContainText('Situation report');
   // Snow's quotations fill the background; nothing yet states a principal finding.
   await expect(outline.locator('[data-outline-role="background"]')).toContainText(/\d+ notes?/);
   const principal=outline.locator('[data-outline-role="principalFinding"]');
@@ -46,9 +50,9 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   expect(role).toBe('Discussion|finding');
   // Not yet written, it fills nothing.
   await page.locator('#note-close').click();
-  await expect(page.locator('.notes-outline [data-outline-role="principalFinding"]')).toContainText('empty');
+  await expect(page.locator('#notes-panel-publication .notes-outline [data-outline-role="principalFinding"]')).toContainText('empty');
   // An objectives note: its dialog says where it goes in each target, and holds its objectives as items.
-  const objectives=page.locator('.notes-outline [data-outline-role="objectives"]');
+  const objectives=page.locator('#notes-panel-publication .notes-outline [data-outline-role="objectives"]');
   await objectives.locator('[data-add-note]').click();
   const dialog=page.locator('#note-dialog');
   await expect(dialog.locator('#note-targets')).toContainText('Publication: Introduction: objectives, 2 to 4 objectives');
@@ -58,7 +62,7 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   await dialog.locator('#note-item-add').click();
   await dialog.locator('#note-item-1').fill('recompute it per person');
   await dialog.locator('#note-save').click();
-  await expect(page.locator('.notes-outline [data-outline-role="objectives"]')).toContainText('2 objectives');
+  await expect(page.locator('#notes-panel-publication .notes-outline [data-outline-role="objectives"]')).toContainText('2 objectives');
   await expect(page.locator('#notes-view .note-items li')).toHaveCount(2);
   // STAGE B: this workflow answers objective 1, said on the Project tab, kept on the objective.
   await page.locator('[data-view="project"]').click();
@@ -70,7 +74,7 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   const pending=page.locator('[data-run-pending]');
   if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:300000});}
   await page.locator('[data-view="notes"]').click();
-  const rows=page.locator('.notes-outline .outline-objectives li');
+  const rows=page.locator('#notes-panel-publication .notes-outline .outline-objectives li');
   await expect(rows.nth(0)).toContainText(/no answer yet, \d+ tables?, charts? or maps?, answered by /);
   await expect(rows.nth(1)).toContainText('no workflow yet');
   // Objective 2's answer, written from its row, shown with a table, chart or map of the project's.
@@ -80,9 +84,9 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   const component=dialog.locator('[data-component]').first();
   await component.check();
   await dialog.locator('#note-save').click();
-  await expect(page.locator('.notes-outline .outline-objectives li').nth(1)).toContainText(/answered, 1 table, chart or map/);
+  await expect(page.locator('#notes-panel-publication .notes-outline .outline-objectives li').nth(1)).toContainText(/answered, 1 table, chart or map/);
   await expect(page.locator('#notes-view .notes-answers')).toContainText('answers objective 2');
-  await page.locator('.notes-outline [data-outline-role="objectives"]').screenshot({path:'test-results/outline-objectives.png'});
+  await page.locator('#notes-panel-publication .notes-outline [data-outline-role="objectives"]').screenshot({path:'test-results/outline-objectives.png'});
   // The draft: Results by objective, the answer under objective 2, its component after it.
   await page.locator('#notes-view [data-publication]').first().click();
   const paper=page.locator('#publication-view .publication-page');
@@ -93,12 +97,12 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   await page.screenshot({path:'test-results/outline.png'});
   // A TITLE WRITTEN IN THE DRAFT IS COUNTED ON THE WAY BACK (the practitioner, 2026-11-16: the outline still said
   // "empty" after the title was written, until Notes was redrawn some other way).
-  await expect(page.locator('.notes-outline [data-outline-role="title"]')).toHaveClass(/is-empty/);
+  await expect(page.locator('#notes-panel-publication .notes-outline [data-outline-role="title"]')).toHaveClass(/is-empty/);
   await page.locator('#publication-view [data-pub-write$="title"]').first().click();
   await page.locator('#pub-text').fill('Deaths by water company, south London, 1854');
   await page.locator('#publication-view [data-pub-save]').click();
   await page.locator('[data-publication-back]').click();
-  await expect(page.locator('.notes-outline [data-outline-role="title"]')).toHaveClass(/is-filled/);
+  await expect(page.locator('#notes-panel-publication .notes-outline [data-outline-role="title"]')).toHaveClass(/is-filled/);
   expect(errors).toEqual([]);
 });
 
@@ -126,13 +130,14 @@ test('a fresh project writes its objectives before any workflow answers them',as
   await page.locator('input[name="project-target-new"][value="publication"]').check();
   await page.locator('#project-create').click();
   await page.locator('[data-view="notes"]').click();
-  await page.locator('.notes-outline [data-outline-role="objectives"] [data-add-note]').click();
+  await page.locator('#notes-tab-publication').click();
+  await page.locator('#notes-panel-publication .notes-outline [data-outline-role="objectives"] [data-add-note]').click();
   const dialog=page.locator('#note-dialog');
   await dialog.locator('#note-text').fill('Our objectives were to:');
   await dialog.locator('#note-item-add').click();
   await dialog.locator('#note-item-0').fill('describe the outbreak by place');
   await dialog.locator('#note-save').click();
-  await expect(page.locator('.notes-outline .outline-objectives li')).toContainText('describe the outbreak by place: no answer yet, 0 tables, charts or maps, no workflow yet');
+  await expect(page.locator('#notes-panel-publication .notes-outline .outline-objectives li')).toContainText('describe the outbreak by place: no answer yet, 0 tables, charts or maps, no workflow yet');
   await page.locator('[data-view="project"]').click();
   await expect(page.locator('#workflow-objective-field')).toBeVisible();
 });

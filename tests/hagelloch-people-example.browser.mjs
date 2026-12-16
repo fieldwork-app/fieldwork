@@ -13,7 +13,7 @@ test('Hagelloch: who fell ill opens, runs, and counts the children by age, gende
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90_000});
   await page.locator('[data-view="results"]').click();
-  await expect(page.locator('#result-tabs [data-output]')).toHaveCount(4);
+  await expect(page.locator('#result-tabs [data-output]')).toHaveCount(6);
   await page.getByRole('tab',{name:'Cases by school class'}).click();
   const main=page.locator('main').first();
   for(const [code,count] of [['0','90'],['1','30'],['2','68']])
@@ -32,6 +32,13 @@ test('Hagelloch: who fell ill opens, runs, and counts the children by age, gende
   await expect(page.locator('#vega-chart g.mark-rect.role-mark path')).toHaveCount(39);
   await page.locator('#vega-chart').scrollIntoViewIfNeeded();
   await page.screenshot({path:'test-results/hagelloch-class-curve.png'});
+  // WHO FELL ILL, DESCRIBED (2026-12-15): age and complications by gender, the 11 with gender blank a group of their
+  // own, and by school class. The numbers themselves are checked in tests/hagelloch-described.test.mjs.
+  await page.getByRole('tab',{name:'Age and complications, by gender'}).click();
+  await expect(main.locator('table:visible').first()).toContainText('not recorded');
+  await expect(main.locator('table:visible').first()).toContainText('standard deviation');
+  await page.getByRole('tab',{name:'Age and complications, by school class'}).click();
+  await expect(main.locator('table:visible').first()).toContainText('lower quartile');
   await page.screenshot({path:'test-results/hagelloch-people-example.png',fullPage:true});
   expect(errors).toEqual([]);
 });

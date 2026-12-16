@@ -31,30 +31,39 @@ const projectWith=async(page,targets)=>{
   await page.locator('[data-view="notes"]').click();
 };
 
-test('with Gallery its one target, Notes shows the gallery, and the notes are one switch away',async({page})=>{
+/** THE GALLERY IS A TAB (experiment 258's tabs, and the PR #60 review of 2026-12-16). It used to be drawn above the
+ *  notes with a switcher of its own, Gallery or Notes. Under Notes in tabs that left two switchers on the page, the
+ *  gallery stuck above the Plan and Gallery tabs, and an empty Notes tab. There is one switcher now: the tabs. */
+test('with Gallery its one target, the gallery is its tab and the notes are theirs',async({page})=>{
   test.setTimeout(120000);
   const errors=collectPageErrors(page);
   await projectWith(page,['gallery']);
-  const gallery=page.locator('#notes-view .notes-gallery');
+  // One switcher: the tabs. Notes, Plan, and a tab for the one target.
+  await expect(page.locator('#notes-view [data-notes-show]')).toHaveCount(0);
+  await expect(page.locator('#notes-view [data-notes-tab]')).toHaveText(['Notes','Plan','Gallery']);
+  // The notes are on the Notes tab, which opens first and is not hidden by anything.
+  await expect(page.locator('#notes-view .notes-part').first()).toBeVisible();
+  const gallery=page.locator('#notes-view [data-notes-panel="gallery"] .notes-gallery');
+  await expect(gallery).toBeHidden();
+  await page.locator('#notes-view [data-notes-tab="gallery"]').click();
+  await expect(gallery).toBeVisible();
   await expect(gallery.locator('.pub-kicker')).toHaveText('Gallery');
   await expect(gallery.locator('.pub-gallery > .pub-figure')).toHaveCount(1);
   await expect(gallery.locator('.pub-caption')).toContainText('Figure 1.');
   await expect(gallery.locator('[data-pub-layout]'),'set in Draft, not here').toHaveCount(0);
-  await expect(page.locator('#notes-view .notes-part').first()).toBeHidden();
-  await page.locator('#notes-view [data-notes-show="notes"]').click();
-  await expect(page.locator('#notes-view .notes-part').first()).toBeVisible();
-  await expect(gallery).toBeHidden();
-  await page.locator('#notes-view [data-notes-show="gallery"]').click();
-  await expect(gallery).toBeVisible();
-  await expect(page.locator('#notes-view [data-notes-show="gallery"]')).toHaveAttribute('aria-pressed','true');
+  // A gallery tab shows the figures rather than saying it has no parts to write.
+  await expect(page.locator('#notes-view [data-notes-panel="gallery"]')).not.toContainText('no parts to write');
   expect(errors).toEqual([]);
 });
 
-test('with a publication as well, Notes is the write-up, as before',async({page})=>{
+test('with a publication as well, each target has its own tab and the notes are the write-up',async({page})=>{
   test.setTimeout(120000);
   const errors=collectPageErrors(page);
   await projectWith(page,['publication','gallery']);
-  await expect(page.locator('#notes-view .notes-gallery')).toHaveCount(0);
+  await expect(page.locator('#notes-view [data-notes-show]')).toHaveCount(0);
+  await expect(page.locator('#notes-view [data-notes-tab]')).toHaveText(['Notes','Plan','Publication','Gallery']);
   await expect(page.locator('#notes-view .notes-part').first()).toBeVisible();
+  await page.locator('#notes-view [data-notes-tab="gallery"]').click();
+  await expect(page.locator('#notes-view [data-notes-panel="gallery"] .notes-gallery')).toBeVisible();
   expect(errors).toEqual([]);
 });

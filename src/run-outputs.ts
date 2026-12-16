@@ -15,7 +15,7 @@ import {mapOutput} from './map-output.js';
 import {decisionPresentation} from './output-contract.js';
 import {isPolygonPort} from './polygon-layers.js';
 import {hillshadeOf,reliefWords} from './relief.js';
-import {drawnDensity,isRasterPort,MAX_DRAWN_SIDE,type PanelScale,pooledBreaks,RAMPS,rasterMeasure,singleRasterScale,thinnedOutline} from './raster-panels.js';
+import {drawnDensity,isRasterPort,MAX_DRAWN_SIDE,type PanelScale,pooledBreaks,RAMPS,rasterMeasure,singleRasterScale,thinnedOutline,rasterClassesSaid} from './raster-panels.js';
 import {rasterUnitsOf} from './raster-units.js';
 import type {RasterGrid} from './raster.js';
 import type {AreaValue,ChartSummary,DisplayValue} from './results.js';
@@ -376,7 +376,7 @@ async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
       value={...shown.value,rasterPanels:panels,densityBreaks:breaks,panelScales:scales,...(rasterPoints.length?{rasterPoints}:{}),
         ...(areaBoundary?{rasterArea:thinnedOutline(areaBoundary)}:{})} as unknown as DisplayValue;
       const used=rasterFed.slice(1).map(e=>`<urn:fieldwork:run:${runId}:map:${node.id}> prov:used <urn:fieldwork:run:${runId}:output:${e.from}>.\n`).join('');
-      const said=scales.map(x=>`${x.layers.join(', ')}: ${x.mode==='density'?`${x.label} of each cell's area on the sphere`:`${x.label}, the mean of the cells under each drawn cell`}, in ${x.breaks.length+1} ${x.classes==='equal'?'equal steps':'quantile classes'}`).join('; ');
+      const said=scales.map(x=>`${x.layers.join(', ')}: ${x.mode==='density'?`${x.label} of each cell's area on the sphere`:`${x.label}, the mean of the cells under each drawn cell`}, in ${rasterClassesSaid(x.breaks.length+1,x.classes)}`).join('; ');
       shown.receipt.facts+=used+`<urn:fieldwork:run:${runId}:map:${node.id}> fw:drawnAs ${JSON.stringify(`${said}; at most ${MAX_DRAWN_SIDE} drawn cells a side`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`;
       shown.receipt.input=shown.receipt.facts;receipts.push(shown.receipt);return value;
     }
@@ -411,7 +411,7 @@ async function drawMap(ctx:StepContext<'map_output'>):Promise<unknown>{
     const shown=decisionPresentation(node,{kind:'raster-map',raster:inputs.raster,boundary:inputs.raster.boundary,rows:[],centers:[]},source,runId);
     value={...shown.value,rasterScale,...(rasterRelief?{rasterRelief}:{})} as unknown as DisplayValue;
     // HILLSHADE ALONE draws no colours, so no classes are said (PR #42 review).
-    shown.receipt.facts+=reliefFact(`<urn:fieldwork:run:${runId}:map:${node.id}>`)+(reliefChosen==='hillshade'?'':`<urn:fieldwork:run:${runId}:map:${node.id}> fw:drawnAs ${JSON.stringify(`${rasterScale.mode==='density'?`${rasterScale.label} of each cell's area on the sphere`:`${rasterScale.label}, as each cell holds it`}, in ${rasterScale.breaks.length+1} ${rasterScale.classes==='equal'?'equal steps':'quantile classes'}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`);
+    shown.receipt.facts+=reliefFact(`<urn:fieldwork:run:${runId}:map:${node.id}>`)+(reliefChosen==='hillshade'?'':`<urn:fieldwork:run:${runId}:map:${node.id}> fw:drawnAs ${JSON.stringify(`${rasterScale.mode==='density'?`${rasterScale.label} of each cell's area on the sphere`:`${rasterScale.label}, as each cell holds it`}, in ${rasterClassesSaid(rasterScale.breaks.length+1,rasterScale.classes)}`)}^^<http://www.w3.org/2001/XMLSchema#string>.\n`);
     shown.receipt.input=shown.receipt.facts;receipts.push(shown.receipt);return value;}// A MAP OF POINTS NEEDS SOMETHING TO PUT THEM ON. The relation every row carries -- inside,
     // on the boundary, outside -- is a relation TO the study area, so without one there is no
     // map to draw and `mapOutput` read `boundary` off nothing: "Cannot read properties of

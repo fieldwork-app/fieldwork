@@ -67,6 +67,11 @@ years: the weeks read, what the method expects and its upper limit.
 
 ## History
 
+### 2026-12-15 · Several series, said as they are handed on (0.5.1)
+
+**Fixed:** with several series, the preview says each period is handed on with the columns shown. It said *five
+measures*.
+
 ### 2026-12-15 · Saved charts after Select rows (0.5.0)
 
 **Fixed:** a saved workflow's old measure names are renamed past Select rows and the other steps that pass rows on, so a

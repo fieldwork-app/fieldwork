@@ -6,11 +6,11 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-14",
+ "measuredAt": "2026-12-15",
  "counts": {
-  "widgets": 61,
-  "covered": 39,
-  "awaiting": 9,
+  "widgets": 65,
+  "covered": 41,
+  "awaiting": 11,
   "none": 12,
   "blocked": 1
  },
@@ -48,6 +48,13 @@
    "nodeType": "buffer_point",
    "expectation": "parity",
    "check": "17-buffer-point"
+  },
+  {
+   "nodeType": "call_mutations",
+   "expectation": "parity",
+   "computes": "Pairwise semi-global alignment against a declared reference sequence (9-mer seed index + banded Gotoh affine-gap DP in Rust/WASM, reverse-complement detection) and amino-acid mutation calling with strict-phased or permissive IUPAC codon translation.",
+   "reason": "Worth recomputing independently because alignment gap placement, reverse-complement handling, and Sanger mixed-base codon phasing directly affect drug-resistance surveillance counts. Validation Lab Check 75 (against Biopython / WHO CPR rules on real HIV-1 pol isolates) is drafted on branch checks-75-77-genomic-epi and awaits merge into parity.json.",
+   "awaiting": true
   },
   {
    "nodeType": "case_series",
@@ -95,8 +102,8 @@
    "nodeType": "descriptive_statistics",
    "expectation": "parity",
    "computes": "Each column's n, values not recorded, mean, standard deviation (n − 1), median and quartiles (R's type 7) and range; each category's n and percent, of a group or of a value across groups; within by and within columns.",
-   "reason": "Worth recomputing because a description is what a reader trusts first: the quartile definition differs between implementations, and the percent's denominator and the handling of values not recorded are where a description goes wrong. R's summary, sd, quantile and table at the same settings would recompute it.",
-   "awaiting": true
+   "reason": "Worth recomputing because a description is what a reader trusts first: the quartile definition differs between implementations, and the percent's denominator and the handling of values not recorded are where a description goes wrong. R's summary, sd, quantile and table at the same settings would recompute it. Checked against numpy and R: Hagelloch by gender and class (72), and Snow's deaths at each address by the nearest pump on foot (73).",
+   "check": "72-descriptive-hagelloch"
   },
   {
    "nodeType": "detect_unusual_counts",
@@ -131,6 +138,13 @@
    "nodeType": "find_satellite_products",
    "expectation": "none",
    "reason": "A curated choice: nothing is computed. What its cards say was read by hand in experiment 179 and is a record, not a calculation; a lab check would have nothing to recompute."
+  },
+  {
+   "nodeType": "genetic_distance",
+   "expectation": "parity",
+   "computes": "Pairwise TN93 (Tamura-Nei 1993), SNP count, and p-distance over aligned nucleotide sequences in Rust/WASM with resolve/average/skip IUPAC handling, minimum comparable overlap filtering, and optional WHO 2009 HXB2 SDRM convergent-site masking.",
+   "reason": "Worth recomputing independently because TN93 transition/transversion substitution models, IUPAC ambiguity modes, and site masks define molecular transmission cluster thresholds. Validation Lab Check 76 (against R ape::dist.dna model=TN93 and hivtrace/tn93) is drafted on branch checks-75-77-genomic-epi and awaits merge into parity.json.",
+   "awaiting": true
   },
   {
    "nodeType": "group_table",
@@ -241,7 +255,7 @@
    "nodeType": "raster_input",
    "expectation": "parity",
    "check": "68-raster-tiles",
-   "computes": "Lays several files' cells side by side into one window over the study area (0.19.0); one file's window is retained as given."
+   "computes": "Lays several files' cells side by side into one window over the study area (0.19.0); one file's window is retained as given. Reads a Web Mercator file onto square cells of latitude and longitude, each cell the file's cell under its centre (0.20.0)."
   },
   {
    "nodeType": "rate",
@@ -284,6 +298,11 @@
    "check": "32-select-range"
   },
   {
+   "nodeType": "sequence_input",
+   "expectation": "none",
+   "reason": "Source step that parses and validates supplied FASTA text (unique IDs, IUPAC alphabet, declared alignment length check) without transforming biological values. Hard stops and QC counts are asserted directly by unit tests."
+  },
+  {
    "nodeType": "shape_table_as_network",
    "expectation": "parity",
    "computes": "The links a table makes (pairs from shared groups, counted fully or fractionally, or named pairs with weights added), and each node’s degree, strength and connected group.",
@@ -302,6 +321,12 @@
    "check": "46-space-time-scan"
   },
   {
+   "nodeType": "spatial_autocorrelation",
+   "expectation": "parity",
+   "check": "63-spatial-autocorrelation",
+   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer with its z and p by formula under randomization, and Anselin's local Moran for each area, with rows standardised; a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
+  },
+  {
    "nodeType": "study_area",
    "expectation": "parity",
    "check": "41-boundary-repair",
@@ -310,8 +335,10 @@
   },
   {
    "nodeType": "study_design",
-   "expectation": "none",
-   "reason": "Declares a study design and its period and computes nothing, so there is no value an independent implementation could recompute. What it owes is not a parity check but a FIELD question -- whether a practitioner knows which design they have, recorded in docs/field-questions.md and in experiment 147 -- and no laboratory notebook can answer that."
+   "expectation": "parity",
+   "reason": "The design declaration itself computes nothing, and what it owes there is a FIELD question -- whether a practitioner knows which design they have, recorded in docs/field-questions.md and in experiment 147 -- which no laboratory notebook can answer. Its sample sizes do compute, and they are checked (71).",
+   "check": "71-sample-size",
+   "computes": "How many to study: a survey's sample size from the population, the expected percent, the margin, the design effect and the clusters; and two groups from the exposed share, the effect, power and the ratio of their sizes (0.9.0)."
   },
   {
    "nodeType": "summarize_combined_area",
@@ -352,6 +379,13 @@
    "reason": "THIS IS THE STANDARD OPERATION OF AN ESTABLISHED LITERATURE, so an outside reading exists and should be taken. skimage.graph.MCP_Geometric, GRASS r.cost, or the Malaria Atlas Project's own published accessibility method each recompute a least-cost accumulation over the same grid, and a parity entry is what would show whether this one agrees with them -- above all at the diagonals and at the edge of no-data, which is where implementations usually differ. What a check could NOT establish is that the minutes resemble a real walk: that depends on the surface being right about the ground, and no recomputation can tell."
   },
   {
+   "nodeType": "tree_input",
+   "expectation": "parity",
+   "computes": "Newick and Nextstrain Auspice v2 phylogenetic tree parsing, rootedness detection, and root-to-tip path length accumulation emitted as a tip table.",
+   "reason": "Worth recomputing independently because root-to-tip distances feed molecular-clock regressions and incorrect branch accumulation or multifurcation handling would bias substitution-rate estimates. Validation Lab Check 77 (against R ape::read.tree and node.depth.edgelength) is drafted on branch checks-75-77-genomic-epi and awaits merge into parity.json.",
+   "awaiting": true
+  },
+  {
    "nodeType": "two_by_two",
    "expectation": "parity",
    "check": "30-two-by-two"
@@ -360,12 +394,6 @@
    "nodeType": "voronoi",
    "expectation": "parity",
    "check": "15-voronoi"
-  },
-  {
-   "nodeType": "spatial_autocorrelation",
-   "expectation": "parity",
-   "check": "63-spatial-autocorrelation",
-   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer with its z and p by formula under randomization, and Anselin's local Moran for each area, with rows standardised; a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
   }
  ]
 }

@@ -3,7 +3,92 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.231.0 — In development
+## 0.232.0 — In development
+
+- **Fieldwork says what it is, and what changed.** A first visit opens with what Fieldwork does and where to start;
+  after an update, the release's own notes, once. Either is reopened from **Show welcome banner** in Help, and a
+  recovery or a playback link never shows it.
+- **Raster input reads Web Mercator.** A GeoTIFF in EPSG:3857, such as Meta's canopy heights (CHMv2), is read onto
+  square cells of latitude and longitude instead of being refused; each cell takes the file's cell under its centre.
+  The dialog says so, with the file's own size (Raster input 0.20.0).
+- **A ruleset counts words and adds up points.** Apply ruleset 0.26.0 reads whole items from a column —
+  `containsToken` and `countTokens`, splitting between commas, semicolons, slashes, ampersands and spaces — and a rule
+  can add to a running score with `addPoints` rather than writing one value over another. Each is shown **As SQL**.
+- **Four genomic epidemiology steps, as a spike.** Sequence data, Call mutations, Genetic distance and
+  Phylogenetic tree are on the canvas, with the gallery harvesting a phylogram as it does charts and maps. They are
+  first versions for a paper's worked examples: their receipts and lab checks are not finished.
+- **Descriptive statistics gives the mode.** A column of numbers is described by its mode as well as its mean and
+  median, with **values tied as mode** beside it: the mode is the smallest of the values that occur most often, and
+  the count says how many did, so a column with two modes does not read as a column with one. Where no value repeats,
+  there is no mode and both cells are empty.
+- **A note's words are as wide as the pane.** On the Notes tab, a section holding a wide figure stretched every
+  note in it: the prose ran under the Inspector and lines were cut (the practitioner, 2026-12-16: *"the right side of
+  the middle pane - content is cut off"*). A wide table now scrolls inside its own figure, as it was meant to.
+- **Hagelloch's chains are said to be a reconstruction.** The worked example gains a Methods note: the `infector`
+  column is each child's putative source from Oesterle's 1992 reanalysis, not an observed transmission, so every chain
+  drawn from it and every count of secondary cases is that reconstruction. The three parameter sets that read the
+  latent period from it now set Groendyke, Welch and Hunter's independent 9 to 12 days beside their 6 to 11.
+- **A Wilson interval names its quantile.** Wilson score intervals are computed at z = 1.96. The method now says so and
+  gives the interval at the exact quantile, z = 1.959964, beside it; the receipt records both. The interval shown is
+  unchanged (Rate 0.9.0, 2×2 table 0.10.0, Cases by period 0.14.0).
+- **Snow's deaths at each address, overall and by the nearest pump on foot.** *Where were the deaths?* describes the
+  deaths at each of the 250 addresses, and, with the Soho street network, the deaths and the walk by each address's
+  nearest pump along the streets: Broadwick Street 175 addresses and 370 deaths. Every address has at least one death,
+  so these describe stricken houses, not each house's risk.
+- **The charts example's gallery gains three.** A middle line and its range, the sea-level projections every decade
+  to 2150; Nigeria's coverage at seven classes in ColorBrewer's colours; its change diverging at 0. Its numbers now
+  match the Notes tab's.
+- **Fieldwork opens with 0.74 MB less.** The manual's pages load when a Manual is first opened: 6.60 MB at startup, not
+  7.34. A first Manual takes about 60 ms longer to open, once.
+- **A workflow's name is kept whole.** The name field and the heading's rename cut a name at 80 characters without
+  saying so. A longer name is now kept, and shown to 80 characters with "…" in the workflow list, the title and the template picker, the whole of
+  it on hover.
+- **A count over a context layer is still a count.** A count map drawn with a second polygon layer that only outlines
+  areas keeps its name, its colours and its note that a count is shaded on areas (Map 0.64.1).
+- **A count beside each row is named for what a row is.** *visits within ward*, not *rows within ward*, and the steps
+  after it are offered it by that name before any run (Group table 0.13.1).
+- **Said as many as there are.** *1 visit counted*, *1 quantile class*; a wide table's records in what one record is,
+  *3 districts* (Group table 0.13.1, Map 0.64.1, Tabular data 0.31.1). Placeholders and a preview note say what the
+  step does now (Chart 0.33.1, Map 0.64.1, Detect unusual counts 0.5.1).
+- **ColorBrewer's colours for the number of classes.** A map shaded in three to nine classes takes Brewer's colours
+  for that many; five, the default, is unchanged (Map 0.65.0).
+- **Notes in tabs.** **Notes**, **Plan**, then a tab for each target the project writes towards, holding that target's
+  outline and its notes audit. Each written part's length against what is asked is on its outline row, so the audit
+  below no longer repeats the parts. Notes opens on the notes; the drafts open from any tab.
+- **How to make a story map.** A page of steps, from the parts to sharing, opened from the **Story map** tab in Notes.
+- **A middle line and its range.** Chart draws a column of three values, such as a projection's 17th, 50th and 83rd
+  percentiles, as a line through the middle shaded from the low to the high, one for each scenario (Chart 0.34.0).
+- **A 3-day epidemic curve.** Cases by period counts in periods of several days, how many you choose, the first
+  beginning on the earliest date (Cases by period 0.14.0).
+- **A test against its reference standard.** Study design's sixth design, diagnostic accuracy, has the two-by-two
+  report sensitivity, specificity and, where people were enrolled as they came, the positive and negative predictive
+  values (Study design 0.9.0, Two-by-two 0.10.0).
+- **How many to study.** Study design works out a sample size, for a survey's proportion, two groups or cases and
+  controls, from what you type; the sentence in Methods says every input (Study design 0.9.0).
+- **How the sample was drawn.** Study design names simple random, systematic, stratified, cluster, multistage and
+  convenience samples, asks whenever the data came from a survey, and sets a survey's design effect and clusters in
+  How many to study from the answer (Study design 0.9.0).
+- **Sea level's story has its own title and a photo of a tide gauge**, both drafts for review, in the worked example.
+- **Hagelloch's children, described.** *Who fell ill?* describes age and complications by gender and by school
+  class with Descriptive statistics, the 11 children with no gender recorded a group of their own.
+- **Sea level's rise every decade to 2150.** An eighth workflow in the worked example draws Manila's projected rise
+  under each of AR6's five scenarios as Chart's middle line and its range, from the lab's extract by decade.
+  Its chart is the story map's sixth chapter, *How the rise grows to 2150*, and the story's introduction and its first
+  Explore note count eight questions.
+- **A test's own device is seeded as the fixture's is.** The opening dialog shows on a first visit, and the six
+  browser tests that make a context of their own with `browser.newContext` never ran the fixture's init script, so the
+  dialog intercepted the clean-device, fresh-browser and offline runs. They now make it with `freshContext`, which
+  seeds the seen version; the opening dialog's own tests still make theirs directly. Four failing tests pass again.
+- **A raster's units are written after its file is read.** Reading a chosen file redraws the dialog's fields, so a
+  value written before Apply turns on could land in a field about to be replaced — under the gate's load, clearing
+  WorldPop's prefilled units removed one character instead of all of them, and the window was read as holding
+  "eople per pixel". Six passages in five suites now wait for Apply before writing a source field.
+- **The check that verifies notebook links is named for what it checks.** `validate:dive-deeper` is now
+  `validate:lab-notebooks`: most of it confirms that the lab notebook each parity entry names exists at the pinned
+  commit, which is live work, and only a small part keeps the two deferred Dive Deeper lessons from rotting. Its
+  output now says which of the two it is reporting.
+
+## 0.231.0
 
 - **Classes on a map's polygons.** Quantiles, equal steps, at values you give, such as WHO's 10% line, or diverging at a
   value in blue and red, chosen in Configure… and said on the figure, its key and the interactive map (Map 0.64.0).

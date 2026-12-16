@@ -17,7 +17,9 @@ const words={
   contains:'contains any of: the text holds one of these words, separated by commas, ignoring capitals; a word in double quotes keeps its spaces',
   notContains:'contains none of: the text holds none of these words',
   startsWith:'has an item starting with any of: some item of the text, between semicolons, slashes, ampersands or spaces, begins with one of these words, as a code in a list of diagnoses; ignoring capitals',
-  notStartsWith:'has no item starting with any of: no item of the text begins with one of these words'};
+  notStartsWith:'has no item starting with any of: no item of the text begins with one of these words',
+  containsToken:'has an item matching any of: some whole item of the text, between commas, semicolons, slashes, ampersands or spaces, equals one of these tokens, ignoring capitals',
+  notContainsToken:'has no item matching any of: no whole item of the text equals any of these tokens'};
 const schema={
   $schema:'https://json-schema.org/draft/2020-12/schema',$id:RULESET_SCHEMA_URL,
   title:'A Fieldwork ruleset, as Apply ruleset stores it',
@@ -53,6 +55,10 @@ const schema={
       datetime:{type:'object',description:'A date, or a date and time, written from columns.'},
       datePart:{type:'object',required:['date','part'],description:'A part of a date column or of a date a rule writes: its epi week or epi year (MMWR), its month or weekday, as a number or a name.',
         properties:{date:{type:'string'},part:{enum:[...DATE_PARTS]}}},
+      countTokens:{type:'object',required:['field','tokens'],description:'Count how many distinct whole tokens from `tokens` appear in a delimited text column.',
+        properties:{field:name,tokens:{type:'array',minItems:1,items:{type:'string',minLength:1}}}},
+      addPoints:{description:'Additive points summed across every matching rule that targets this score column (a number or {"setting": "name"}). Cannot be mixed with fixed conclusions on the same column.',
+        anyOf:[{type:'number'},{type:'object',required:['setting'],properties:{setting:{type:'string',minLength:1}}}]},
       column:{type:'string'},meaning:{type:'string'},unit:{type:'string'}}},
     rule:{type:'object',required:['any','then'],properties:{
       any:{type:'array',minItems:1,description:'Alternatives: the rule holds when any one group holds.',

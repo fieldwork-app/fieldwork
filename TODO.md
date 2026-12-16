@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-15_
+_Created 2026-10-10 · Updated 2026-12-16_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -210,6 +210,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      scratch profiled, 9.6 of the gate's 70.4 test-minutes in one test (gate of 2026-12-03, 4 workers, 18.7 minutes of
      browser tests); (3) 5 and 6 workers tried, which the audit left open after 8 proved too many. The baseline is the
      0.213 gate, the first with nothing run on opening.
+     **The pushpin suites are the gate's canary, and nobody knows why** (seen 2026-12-16, for the next efficiency and
+     effectiveness pass; the practitioner: *"just add that to TODO for when we do an efficiency audit again"*). Two
+     gates in a row went red on one pushpin test each -- `pushpin-field.browser.mjs:63` and then
+     `pushpin-save.browser.mjs:51` -- both timing out after 15 s on `#configure-step` in their `open` helper, with the
+     locator never resolving at all, so no node had been selected. Neither reproduces: 30 of 30 passed on re-run for the
+     first, and 76 of 76 at `--repeat-each=4 --workers=6` for both. Neither batch touched pushpin code. These two are
+     the only suites whose setup waits on a React Flow selection landing inside a 15 s budget, which is the likeliest
+     reason the family breaks first under a loaded gate, but that is a guess and not a measurement. **To measure:** how
+     long the selection takes at 6 workers against 4 and against an idle machine, and whether the helper's three clicks
+     can be one wait on a state the app reports. A fix needs a failure that can be shown first.
      **Experiment 240's step 4, moved here from 0.216** (the practitioner, 2026-12-03: *"Annotation means reading the full
      text from within FW and being to annotate the text for capture in Notes?"*, then *"Move it"*): the passages kept
      and the notes written from them in Appraise works reach the Notes board, and the write-up's References cite the work
@@ -619,7 +629,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      binomial-normal model checked against metafor); the table widgets audit validated, table-1 to table-13, and its fixes
      made; London ozone done as a worked example (Regression's per, date spline, groups of equal size, 64 columns);
      the Brazil dengue example's seventh workflow replays, after two defects it found were fixed. **Open, waiting on the
-     practitioner:** Snow's deaths per house by distance and the trend and sample size steps have no design yet;
+     practitioner:** the trend step has no design yet (Snow's deaths per house: done 2026-12-15, overall and by the nearest
+     pump on foot, lab check 73; sample size: done in 0.232);
      epi-kernel-1 deferred (it removes no wrong result and risks parity with R); 236's record format and mockup to review;
      238 asks to download Kraemer's Dryad files (CC0, 7.0 MB) and what to build.
   10. **0.223, proposed 2026-12-08, not yet ordered by the practitioner: a genomic epidemiology worked example with
@@ -1290,9 +1301,114 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         **Descriptive statistics** (*"Let's include the descriptive statistics in 0.231"*): each column by its kind, by
         and within other columns. Still open: the tests between groups, each with its kernel function and a lab check;
         the lab check of the descriptions against R; the name review.
-  - **0.232, agreed 2026-12-14:**
-    1. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
+  - **0.232, agreed 2026-12-14, opened 2026-12-15** after PR #59 merged (the practitioner: *"Yes open 0.232"*), the
+    carry-forwards from 0.231 first, then CHMv2:
+    1. **Done 2026-12-15: AGENTS.md's verify paragraph** (the practitioner: *"Fix AGENTS.md in next batch"*): it said
+       CI's verify ran Chromium and WebKit on every push; it runs WebKit only, nightly and when dispatched.
+    2. **Done 2026-12-15 (Map 0.64.1): a count over a context layer** (Gemini's non-blocking note on PR #59, the
+       practitioner: *"We can address that in the next batch"*): a polygon layer carrying no value dropped the count's
+       flag, the shade's name and its colours. Decided now from the shaded layers only.
+    3. **Done 2026-12-15: PR #59's smaller notes** (Group table 0.13.1, Map 0.64.1, Chart 0.33.1, Detect unusual counts
+       0.5.1, Tabular data 0.31.1): *1 visits counted*; a count beside each row named *rows*; the canvas offering a
+       count as *rows* where the run names it *visits*; a wide table's records; *1 quantile classes*; two stale
+       placeholders; *five measures*; empty classes refused with a TypeError. Checked and not changed: the story inset
+       made with no size (already redrawn when it gets one, a test kept), its lines (Leaflet clips its container) and
+       `place()`'s offset (the inset's host is the map's own container). Classes at five or more
+       values give six or more classes: **answered 2026-12-15** (the practitioner, "Yes to all", of ColorBrewer's
+       colours at three to nine classes): three to nine classes now take Brewer's colours for that many (Map 0.65.0);
+       only past nine, or YlOrRd's eight, does a key show two classes in one colour.
+    5. **Sea level, asked 2026-12-15:** the story map's second stop, the heights diagram (done, example 3599fd65, not
+       pushed); Chart's middle line and its range (done, Chart 0.34.0), and the Kopp-style projections figure (done
+       2026-12-15, example 4d4f1ce9: an eighth workflow, after lab PR #6 merged; not yet a story chapter); the SSP and
+       RCP explanation, drafted for review (pushed, example 17aeacc).
+    6. **Asked 2026-12-15, after the colours and the Chart form:**
+       - **Done 2026-12-15 (example-charts c8dba775): the charts example's gallery, with the new maps and charts** (the
+         practitioner: "We should update the gallery with new maps and charts"): 33, the middle line and its range from
+         the sea-level projections; 45, Nigeria's coverage at seven classes; 46, its change diverging at 0. **Not yet:**
+         the sea level's contours in Blues, whose rasters the example's build, run in Node, cannot read. **Found:** the
+         README's numbers were one less than the Notes tab's from 1 to 46; the census pyramids are now built last.
+       - **Descriptive statistics in the worked examples, built-ins first** (the practitioner: "beginning with built
+         ins"): Hagelloch's line list (ages and days ill, by gender and by class), then Snow's.
+       - **A tide gauge photograph** for the sea-level story: no open photo of Manila's gauge found; Commons and US
+         public-domain candidates listed for the practitioner to choose. Ask before downloading.
+       - **Data quality reaching an output** (the practitioner: "Should we make Charts output data quality metrics as
+         well?"): open; see the reply of 2026-12-15.
+       - **Gosling.js and similar tools: moved out of 0.232, 2026-12-15** (the practitioner: *"Forget about Gosling, we
+         will include that in genomic epi example"*): it goes with the genomic epidemiology examples' Phase B.
+       - **Experiment 215, which steps follow an input**, and loading a domain's code only when it is used: measure
+         from the worked examples' workflows first. **Done 2026-12-15:** the manual's pages (744 KB) load on first use; 7.34
+         to 6.60 MB at startup (215, the gains audit). The outlines and Snow's network are next, each a change of its own.
+       - **Notes in tabs** (experiment 258; the practitioner: "Agree with Notes suggestions"): Notes, Plan, a tab per
+         target with its outline and audit. Done. **Finding:** the sea-level story map's own Title is empty, so the
+         story falls back to the project's name.
+       - **A step-by-step manual for making a story map**: done, docs/surfaces/story-map.md, the general order. A worked
+         example teaches its own (the practitioner: "worked examples have to teach users how a particular example's
+         story map workflow [was] assembled"): the sea-level manual now says which chapter each marked step is, and its
+         README tables what is marked where. **Finding:** chapters 2 and 5 sat on Table steps still named *Point
+         table*, the default; named for what they show 2026-12-15 (example 2081164a), as examples teach widget features.
+    7. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
        accuracy in the tropics, observation dates), then a worked use.
+    8. **Asked 2026-12-15, in this batch** (the practitioner: *"Do everything we planned for 0.232 plus those few above in
+       this batch"*), as proposed the same day:
+       - **A 3-day epidemic curve:** Cases by period gains *Several days*, how many days a number (3 to begin), the
+         first period starting on the earliest dated record.
+       - **Sensitivity, specificity, PPV and NPV in the two-by-two:** Study design gains a sixth design, *diagnostic
+         accuracy* (a test read against a reference standard), with how people were enrolled: consecutively, so the
+         table's prevalence stands and PPV and NPV are reported; or chosen by disease status, so only sensitivity and
+         specificity are. Each with an interval; checked against R in the lab, through a PR.
+       - **A sample-size calculator in Study design:** a survey's proportion (design effect, clusters), cohort or
+         cross-sectional and unmatched case-control (Kelsey; Fleiss, with and without continuity correction), the one
+         offered following the design declared; every assumption carried into the receipt and the write-up. Checked
+         against R in the lab, through a PR, before anything is said to agree.
+  - **0.233, opened 2026-12-15** while 0.232 waits on lab PR #9.
+    0b. **The seven Dependabot pull requests, reviewed and landed as one batch** (the practitioner, 2026-12-16: *"For the
+       next batch please review the dependabots PRs."*). All seven were opened on 2026-12-14 against
+       `fieldwork-app/fieldwork`; none is in the lab. One branch taking all seven, one gate, one merge, as every other
+       batch (`batch-changes-per-gate`), because seven gates for seven bumps is most of a day.
+       | PR | Bump | What it touches, and what has to be run |
+       | --- | --- | --- |
+       | [#57](https://github.com/fieldwork-app/fieldwork/pull/57) | `@xyflow/react` 12.12.0 → **13.1.0** | A MAJOR bump of the canvas the whole workflow view rests on. Read its breaking changes before anything else; the full browser gate, and the pushpin suites especially, whose setup already waits on a React Flow selection (the gate canary above). Land it alone if it moves anything. |
+       | [#56](https://github.com/fieldwork-app/fieldwork/pull/56) | `proj4` 2.19.10 → 2.23.0 | Projection arithmetic. Lab checks 01, 06, 19 and 24 compare it with pyproj: re-run them, because a changed datum or grid moves the numbers without any code of ours changing. |
+       | [#58](https://github.com/fieldwork-app/fieldwork/pull/58) | `@turf/area` 7.3.5 → 7.5.1 | Area. Lab check 05 already reports a spherical-model gap against pyproj; re-run it and see whether the gap moved. |
+       | [#54](https://github.com/fieldwork-app/fieldwork/pull/54) | the vega group, `vega` 6.4.0 → 6.4.2 and `vega-embed` | Charts. 6.4.1 shipped without its `build/` folder and 6.4.2 fixes that, so read what 6.4.1 actually changed. The charts example is the exercise. |
+       | [#55](https://github.com/fieldwork-app/fieldwork/pull/55) | `hyparquet-compressors` 1.1.2 → 1.1.5 | Reading Parquet. Check the census and boundary files still open. |
+       | [#53](https://github.com/fieldwork-app/fieldwork/pull/53) | `actions/checkout` 6 → **7** | Every workflow. A major, so verify and deploy both need a run, not just a green PR. |
+       | [#52](https://github.com/fieldwork-app/fieldwork/pull/52) | `actions/upload-pages-artifact` 4 → **5** | Deploy only, and deploy is the one that publishes. |
+       **Not a rubber stamp.** Three are majors and three touch the arithmetic the lab checks, so the question for each
+       is what it would change in a result, not whether the suite is green. Any parity entry whose computing files move
+       gets its lab check re-run, as 70 to 74 just did.
+    0a. **`widgets/parity.json` is pinned behind lab PR #10** (opened 2026-12-16,
+       <https://github.com/fieldwork-app/validation-lab/pull/10>). The review's repairs changed the computing files of
+       five checks, and `validate:parity` names all five: 70-diagnostic-accuracy, 71-sample-size,
+       72-descriptive-hagelloch, 73-descriptive-snow, 74-web-mercator. That PR re-exports their fixtures and re-reads
+       each rule; all five agree there. Once it merges, advance `lab.commit` to the merge and refresh those five
+       entries' versions and computation digests, then build. A sixth entry, 69-road-times-osmnx, is flagged for
+       `src/street-routes.ts` and `src/street-engine.ts`, which this batch did not touch: its recorded digest predates
+       main, so it wants its own re-run and is not part of PR #10.
+    0. **The genomic fixture exporter is not in the gate** (PR #60 review, 2026-12-16): `scripts/export-genomic-lab-fixtures.mjs`
+       now finds the lab and the sequences by environment variable, digests by `computationOf` as the parity validator
+       reads them, and names the release and the application version as the registry has them. What is left is wiring
+       it into `scripts/export-validation-fixture.mjs`'s builders, so `--dry-run` builds and seals it in the gate like
+       every other fixture. Phase B is Gemini's: theirs to wire, or mine once Phase B lands.
+    1. **Raster input picks its scale from the extent it is asked for** (the practitioner, 2026-12-15: *"We should be
+       able to adjust the CHMv2 scale according to boundary level"*). Measured the same day: CHMv2 over Upper Uele and
+       Ituri at its own 1.19 m cell is 223 billion cells and about 15 GB, 1,343 times the 166.4 million a window keeps,
+       so an ADM1 area cannot be read at full resolution at all. A file's own overviews answer it: the raster engine's
+       `readBand(band, window, overview)` already reads a window at an overview level, and `readResampled` reads a
+       chosen area at a chosen size, so both provinces at the level near 76 m come to 54 million cells. **To build:**
+       the level chosen from the window's cells against what a tab holds, the level and its cell size stated in the
+       dialog and kept in the step and the receipt, and a lab check that the cells are the overview's and not a
+       resampling of our own. Not a cap: it reads what the area asks for, at the coarsest level that still covers it.
+    2. **The Ebola example's two provinces** (the practitioner, 2026-12-15: *"Let's use ADM1 boundaries where the mine
+       is and where there are bat sightings"*): Upper Uele holds the Kibali mine and the most bat records in DR Congo
+       (236 of 1,787, 70 species), Ituri is fourth (140, 49) and is where the 2018-2020 outbreak was. **Settled** by
+       the practitioner on 2026-12-15: *"Yes to Upper Uele and Ituri"* — the example's study area is those two ADM1
+       units, from geoBoundaries, and the example holds the two outlines itself rather than reaching for them. Its
+       canopy height waits on item 1 above: at CHMv2's own cell the pair cannot be read at all, so the clip is cut
+       once the level is chosen from the extent. The database's licence is CC BY 4.0, read from the record on
+       2026-11-23 and written down in [docs/research/bats.md](docs/research/bats.md). The 73 records falling outside
+       every DR Congo province, 44 of them within 5 km of an outline and the rest errors (one latitude sign flipped,
+       five placed two degrees north of Aba), are the example's data-quality lesson.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
@@ -1360,6 +1476,26 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
 4. **Compared 2026-11-21:** the agent-based model beside Hagelloch's recorded curve (experiment 199, option 4): size and the bulk's timing agree; the recorded peak is twice as sharp (68 rashes on 5 to 7 December 1861). **Periods read from the record 2026-11-21** (`measles-hagelloch-from-the-record`: latent 6 to 11 days, prodrome 2 to 6): the timing agrees, half by day 30 against 29, the record inside the band on 72 of 83 days; the peak is still half the record's (13 against 26). **Fitted 2026-11-21** (`measles-hagelloch-fitted`, `scripts/abm-hagelloch-fit.mjs`): deviance 203 to 154, the record inside the band on 76 of 83 days, the peak 17 against 26; no setting of the three makes it, with these periods or narrower. The peak is class 1's burst (25 of 30 in four days). **A probability for each class tried 2026-11-21** (`measles-prodrome-rash-household-classes-village`, `--by-class`): no better (deviance 152, peak 16), and even class 1 at 0.6 a day leaves the peak at 14 to 17. **Infectiousness across the illness tried 2026-11-21** (kernel weights per state; `measles-hagelloch-fitted-split`): the best fit yet (deviance 143), the early prodrome 0.15 of its last days and the rash 0, as Pfeilsticker says the prodrome transmits; the peak still 16. **The record's dates checked 2026-11-21:** no weekday heaping, but the rashes are far more bunched than independent prodrome lengths allow (68 in three days; never above 58 in 10,000 shuffles): later prodromes are shorter. Either the dates were made so, or the rule of 1863 (infection to rash a constant 14 days) holds. **Both tried 2026-11-21:** the time to the rash fixed (12 to 13 days) makes the sharpest peak yet (three days' 95th 58 against 68) but fits worse (157); one gathering explains nothing (152). **The two joined 2026-11-22** (`measles-hagelloch-fitted-rash-fixed-split`, `--join`): deviance 126, the best yet; the peak day 23 (17 to 30) against 26 and the busiest three days' 95th 77 against 68, the record inside both for the first time. **Left:** the tail (the runs end by day 42, the record on 82); which reading of the dates holds ([item 29](#29-an-agent-based-model-in-the-browser-checked-against-starsim)).
 7. Census tables, experiment 224: 8 of 15 countries in by 0.155.0 (Brazil, Botswana, DR Congo, Kenya, Malawi, Nigeria, Rwanda, Sierra Leone). **Left:** the USA (an API key, or a file from www2.census.gov, the practitioner's decision); Zambia, Tanzania, Ghana; then the Philippines, Korea, Uganda; the five new countries paired with geoBoundaries' names; the licences of Brazil (none found), Malawi and Kenya (HDX's label against the office's "All Rights Reserved") ([224](docs/experiments/224-census-counts-as-a-table-source.md)).
 8. **Done in 0.155.0:** DHIS2 as a fifth tab of Tabular data, a token from Credentials, tried against the Docker server (DHIS2 2.41.11, Sierra Leone's demonstration database). **Left:** synthetic vaccine-preventable-disease data on the test server ([DHIS2 as a table source](#dhis2-as-a-table-source-with-a-test-server-in-docker-asked-2026-11-19-widened-2026-11-20)).
+
+### Threads from 2026-12-03
+
+From reading Groendyke, Welch and Hunter (2012) in full; findings in
+[the 1861 research note](docs/research/measles-response-wurttemberg-1861-2026-11-18.md#groendyke-welch-and-hunter-2012-read-in-full-2026-12-03).
+
+- **Done 2026-12-15: Hagelloch's infector is said to be a reconstruction.** The practitioner chose the example's notes
+  over the chart's sentence (*"Putative source"*, and *"You can draft prose based on the paper"*): a Methods note,
+  *The infector column is a putative source*, says the column is Oesterle's 1992 reanalysis and not an observation,
+  that every chain drawn and every count of secondary cases taken from it is that reconstruction, and that the paper
+  credits one child the record names as nobody's infector with 4 to 34 secondary cases. **Left:** the general form, a
+  tree chart's sentence carrying the parent column's own description wherever the data dictionary gives one, which
+  needs the dictionary reaching `chartSentence`.
+- **Done 2026-12-15: the paper's estimate sits beside the record's latent period.** `measles-hagelloch-from-the-record`,
+  `-fitted` and `-fitted-split` already said the infector column is a putative source; each now adds that Groendyke,
+  Welch and Hunter estimate 9 to 12 days from the onset dates and a sampled contact network, without Oesterle's tree,
+  and that their range overlaps the top of the 6 to 11 read here. `directness: direct` is kept: it grades the value
+  against the model's setting, Hagelloch 1861, which is where it comes from.
+- **Same-sex mixing**, which the paper finds matters, is in none of the Hagelloch structures. Try it against the
+  2026-11-22 fit (deviance 126) before adding it to a structure.
 
 ### Threads from 2026-11-25 and 2026-11-26
 
@@ -3241,6 +3377,30 @@ with TODO we will put it in 0.232"*).
   for EGM2008; the tile layout and the size of a clip for one study area; accuracy in tropical forest and on the
   Philippine coast, as the paper reports by biome; what the observation-date GeoJSON says for each place. Ask before
   downloading any file.
+- **Checked 2026-12-15** (the practitioner: *"Proceed with CHMv2 download"*):
+  - **A browser cannot read the bucket.** A range read answers 206 Partial Content, but no `Access-Control-Allow-Origin`
+    comes back and a CORS preflight is refused 403. CHMv2 reaches Fieldwork only as a file someone downloads.
+  - **The tiles:** zoom-10 quadkey tiles of about 39 km, each a Cloud-Optimized GeoTIFF of 32,768 × 32,768 cells at
+    1.19 m in **Web Mercator (EPSG:3857)**, one byte of whole metres, a mask for no value, overviews to 512. 94 to 138 MB
+    a tile for Manila, Surigao and Bunia. A window is cut from the bucket by GDAL reading only its blocks: coastal
+    Manila (the sea-level example's box, 120.93–121.05° E, 14.52–14.68° N) spans four tiles and is 11,186 × 15,411
+    cells, 23 MB, in 39 s. Heights 0 to 34 m, mean 1.2 m; 81.5% of cells are 0 m; 99.9% have a value.
+  - **Raster input refuses it as published:** *"This raster needs reprojection: the prototype requires explicit WGS84
+    / EPSG:4326."* A copy reprojected to EPSG:4326 by GDAL (nearest neighbour, 1.07 × 10⁻⁵°, a resampling) reads in
+    1 s and applies in 2 s: a map copy of 1,870 × 2,493 cells, Sample a raster reading the full cells at each run.
+    **Decided** (the practitioner, 2026-12-15: *"Raster reprojects"*), and **done in Raster input 0.20.0**: a Web
+    Mercator file is read onto square cells of latitude and longitude, its rows counted from the equator, each cell the
+    file's cell under its centre (tests/raster-web-mercator.test.mjs and .browser.mjs; lab check 74, against rasterio,
+    10,320 cells, none differing). The Manila clip through the dialog, Chromium: read in 2.0 s, 11,186 × 14,913 on
+    latitude and longitude from 11,186 × 15,411 in the file (498 rows, 3.2%, between centres); a window of 5,593 ×
+    9,321 cells kept in 3.9 s, 208 MB as 4-byte cells from a file of one byte a cell.
+  - **The dialog opens on WorldPop's population settings** for a step labelled *Tree canopy height*: a placement
+    finding (UI friction), not yet acted on.
+  - **Observation dates:** every part of the Manila box is dated 2019 in the tiles' metadata files (18.9–23.6 MB each).
+    The paper: about 80% of the imagery from 2018 to 2020, not one 2016 mosaic as this item said.
+  - **Accuracy:** the open copy reports MAE 3.0 m and R² 0.86 on its own lidar test set, 3.1 m against GEDI; **no
+    figures by biome**, none for mangroves, cities, Southeast Asia or the Philippines. Heights are whole metres.
+  - The clip and the four metadata files are kept outside any repository, for a worked use still to choose.
 
 ## Deferred — decided to do later, which is not a decision to do it
 

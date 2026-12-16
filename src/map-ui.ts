@@ -131,7 +131,7 @@ function mapTextControls(n:WorkflowNode<'map_output'>){
     ${wordsHint(esc)}
     <label><input id="map-legend-toggle" type="checkbox" ${p.showLegend!==false?'checked':''}> Show map key</label>
     <label><input id="map-halo-toggle" type="checkbox" ${p.markHalo!==false?'checked':''}> Dark outline on point symbols</label>
-    <label class="field-label" for="map-source-note">Source / method note</label><textarea spellcheck="true" id="map-source-note" maxlength="500" rows="3" placeholder="Default: connected source labels and method">${esc(p.mapSourceNote||'')}</textarea>
+    <label class="field-label" for="map-source-note">Source / method note</label><textarea spellcheck="true" id="map-source-note" maxlength="500" rows="3" placeholder="Default: No source · CRS84, and the method">${esc(p.mapSourceNote||'')}</textarea>
     ${partLabelControl(n)}
     ${frameCaptionControl(n)}
     `;

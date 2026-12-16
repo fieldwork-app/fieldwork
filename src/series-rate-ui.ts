@@ -5,8 +5,8 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
-import {computeRate,fromTable,fromWideTable} from './rate.js';
-import {PERIOD_WORDS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries} from './case-series.js';
+import {computeRate,fromTable,fromWideTable,exactQuantileWords} from './rate.js';
+import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries} from './case-series.js';
 
 export interface SeriesRateKit extends StepKit {
   /** The columns of the records arriving, by their attribute names. */
@@ -37,10 +37,10 @@ export function rateSentence(p:import('./types.js').ParamsByType['rate'],wideFil
 export function seriesSentence(p:import('./types.js').ParamsByType['case_series']):string{
   if(!p.dateField)return 'Name the column holding each case\u2019s date in Configure\u2026';
   // A SPAN (2026-12-08): each record in every period from its date to its end, said as such.
-  if(p.source==='table'&&p.rowAsCase&&p.endField)return `Counts each record in every ${PERIOD_WORDS[p.period]} from ${p.dateField} to ${p.endField}`
+  if(p.source==='table'&&p.rowAsCase&&p.endField)return `Counts each record in every ${periodWord(p)} from ${p.dateField} to ${p.endField}`
     +(p.openUntil?`, a blank ${p.endField} running to ${p.openUntil}`:`; a blank ${p.endField} needs the date it runs to`)
     +(p.caseId?`, each ${p.caseId} once.`:'.');
-  return `Counts cases by ${PERIOD_WORDS[p.period]} of ${p.dateField}, a date of ${p.dateKind}`
+  return `Counts cases by ${periodWord(p)} of ${p.dateField}, a date of ${p.dateKind}`
     +(p.splitBy?`, for each value of ${p.splitBy}`:'')
     +(p.source==='table'?(p.rowAsCase?(p.caseId?`, each ${p.caseId} once.`:', one case per row.'):', each row as many cases as its value.'):p.weightField?`, each record as many cases as its ${p.weightField}.`:', one case per record.');
 }
@@ -75,9 +75,9 @@ function seriesCurve(series:CaseSeries,esc:(v:string)=>string):string{
   const ticks=[0,max/2,max].map(v=>`<text x="${L-6}" y="${(y(v)+5).toFixed(1)}" text-anchor="end" class="detect-axis">${num(v)}</text>`).join('');
   const labels=[0,Math.floor((N-1)/2),N-1].filter((v,i,a)=>a.indexOf(v)===i)
     .map(i=>`<text x="${(i===0?L:i===N-1?W-8:x(i)).toFixed(1)}" y="${H-8}" text-anchor="${i===0?'start':i===N-1?'end':'middle'}" class="detect-axis">${esc(bins[i]!.label)}</text>`).join('');
-  return `<figure class="detect-chart series-curve"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${series.unit??'Cases'} by ${PERIOD_WORDS[series.period]}`)}">`
+  return `<figure class="detect-chart series-curve"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${series.unit??'Cases'} by ${periodWord(series)}`)}">`
     +`<line x1="${L}" y1="${H-B}" x2="${W-8}" y2="${H-B}" class="detect-axis-line"/>${ticks}${labels}${bars}</svg>`
-    +`<figcaption><ul class="walk-key"><li>${esc(`Bars: the ${series.unit??'cases'} in each ${PERIOD_WORDS[series.period]}`
+    +`<figcaption><ul class="walk-key"><li>${esc(`Bars: the ${series.unit??'cases'} in each ${periodWord(series)}`
       +(series.splitBy?`, every value of ${series.splitBy} together`:''))}.</li></ul></figcaption></figure>`;
 }
 function seriesPreview(kit:SeriesRateKit,nodeId:string,d:import('./types.js').ParamsByType['case_series'],
@@ -89,16 +89,16 @@ function seriesPreview(kit:SeriesRateKit,nodeId:string,d:import('./types.js').Pa
   let series:CaseSeries;
   try{
     series=table
-      ?caseSeriesFromTable(table,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,
+      ?caseSeriesFromTable(table,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,days:d.days,
         splitBy:d.splitBy??null,rowAsCase:!!d.rowAsCase,caseId:d.caseId??null,endField:d.rowAsCase?d.endField??null:null,openUntil:d.openUntil??null})
-      :caseSeries(points!,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,
+      :caseSeries(points!,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,days:d.days,
         weightField:d.weightField,splitBy:d.splitBy});
   }catch(error){
     return `<p class="muted">This cannot be counted yet: ${esc(error instanceof Error?error.message:String(error))}</p>`;
   }
   const periods=new Set(series.bins.map(b=>b.key)).size;
   const peak=series.bins.reduce<typeof series.bins[number]|null>((best,b)=>!best||b.count>best.count?b:best,null);
-  const word=PERIOD_WORDS[series.period];
+  const word=periodWord(series);
   const n=(v:number)=>v.toLocaleString('en-US');
   return seriesCurve(series,esc)+`<p class="standard-result"><strong>${n(series.total)}</strong> `
     +`${esc(series.endField?`records, each counted in every ${word} from ${series.dateField} to ${series.endField},`:series.unit??'cases')} in <strong>${n(periods)}</strong> ${esc(word)}${periods===1?'':'s'}`
@@ -144,8 +144,13 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
         +`<div class="field"><label class="field-label" for="series-kind">Which date is it?</label><select id="series-kind" data-series="dateKind">`
         +DATE_KINDS.map(k=>`<option value="${k}" ${d.dateKind===k?'selected':''}>${k}</option>`).join('')+'</select></div>'
         +`<div class="field"><label class="field-label" for="series-period">Period</label><select id="series-period" data-series="period">`
-        +([['hour','hour, for dates and times'],['day','day'],['week','week, starting Monday (ISO 8601)'],['week-sunday','week, starting Sunday (epidemiological week)'],['month','month'],['weekday','day of the week'],['month-of-year','month of the year']] as const)
+        +([['hour','hour, for dates and times'],['day','day'],['days','several days'],['week','week, starting Monday (ISO 8601)'],['week-sunday','week, starting Sunday (epidemiological week)'],['month','month'],['weekday','day of the week'],['month-of-year','month of the year']] as const)
           .map(([v,t])=>`<option value="${v}" ${d.period===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
+        // SEVERAL DAYS (the practitioner, 2026-12-15: "can we add a 3-day Epi curve?"): how many, the first period beginning
+        // on the earliest dated record.
+        +(d.period==='days'?`<div class="field"><label class="field-label" for="series-days">Days in each period</label>`
+          +`<input id="series-days" type="number" min="1" step="1" inputmode="numeric" data-series-days value="${esc(String(d.days??SEVERAL_DAYS))}">`
+          +`<p class="muted">The first period begins on the earliest date.</p></div>`:'')
         +(d.source==='table'?'':pick('series-weight','Cases per record (optional)','weightField','',true))
         // SPLIT BY A COLUMN (experiment 210): each period counted for each of its values, for a curve stacked by them.
         // A CASE IN SEVERAL ROWS, one per recorded source, counted once (MERS, 2026-11-15).
@@ -166,7 +171,11 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
         const key=el.dataset.series as 'dateField'|'weightField'|'dateKind'|'period'|'splitBy'|'caseId'|'endField'|'openUntil',value=el.value.trim();
         if(key==='weightField'||key==='splitBy'||key==='caseId'||key==='endField'||key==='openUntil'){if(value)d[key]=value;else delete d[key];
           if(key==='endField'&&!value)delete d.openUntil;}
-        else (d as unknown as Record<string,string>)[key]=value;redraw();}));
+        else (d as unknown as Record<string,string>)[key]=value;
+        if(key==='period'){if(value==='days')d.days??=SEVERAL_DAYS;else delete d.days;}
+        redraw();}));
+      root.querySelector<HTMLInputElement>('[data-series-days]')?.addEventListener('change',e=>{
+        const v=(e.target as HTMLInputElement).value.trim();d.days=v===''?SEVERAL_DAYS:Number(v);redraw();});
     },
     apply:d=>{kit.change(w=>{const target=w.nodes.find(x=>x.id===nodeId);if(target?.type!=='case_series')return;const was=target.params.source;target.params=d;
       if((was||'points')!==(d.source||'points'))w.edges=w.edges.filter(e=>e.to!==nodeId);});},
@@ -240,6 +249,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
             +`<td${r.rate===null?' class="profile-flag"':''}>${r.rate===null?esc(r.reason??'no rate'):r.rate.toLocaleString(undefined,{maximumFractionDigits:2})}</td>`
             +(draft.interval?`<td>${r.lower!==undefined&&r.upper!==undefined
               ?`${r.lower.toLocaleString(undefined,{maximumFractionDigits:2})} to ${r.upper.toLocaleString(undefined,{maximumFractionDigits:2})}, ${esc(r.intervalMethod??'')}`
+                +(r.exactQuantile?` <span class="tbt-quantile" data-exact-quantile>(${esc(exactQuantileWords(r.exactQuantile,(v:number)=>v.toLocaleString(undefined,{maximumFractionDigits:2})))})</span>`:'')
               :esc(r.intervalReason??'')}</td>`:'')+'</tr>').join('')
           +'</tbody></table>';
         return {settings,preview};

@@ -55,7 +55,7 @@ import type {DataTable,WideRecord} from './data-table.js';
 import {wideRecords,unitNumber} from './data-table.js';
 import type {Workflow} from './types.js';
 import {lowest,highest} from './extremes.js';
-import {clearOf} from './downstream-names.js';
+import {clearOf,besideName} from './downstream-names.js';
 
 /** THE AGGREGATES THIS STEP CAN POLICE, and no others.
  *
@@ -115,9 +115,8 @@ export interface GroupRequest {
    *  of the row's group, read as a number in the table's unit. Not with shares, which are already one per group. */
   beside?:boolean;
 }
-/** The column that holds a group's value beside each row: "mean of cases within region", "rows within region". */
-export const besideName=(aggregate:Aggregate,value:string,by:readonly string[])=>
-  `${aggregate==='count'?'rows':`${aggregate} of ${value}`} ${by.length?`within ${by.join(' and ')}`:'over all rows'}`;
+/** The column that holds a group's value beside each row, in downstream-names.ts with the other names a count is given. */
+export {besideName} from './downstream-names.js';
 /** THE KEY THAT TELLS A COUNT FROM ITS SHARE, in a table that carries both (experiment 191). */
 export const SHARE_MEASURE='statistic';
 /** The share's name in that key, which says what it is a share of. */
@@ -241,7 +240,7 @@ function besideRows(table:DataTable,request:GroupRequest):GroupResult{
   const made=table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
   const join=made&&grouped.table.keys.includes(made)&&!by.includes(made)?[...by,made]:by.length?by:[ALL];
   const valueOf=new Map(grouped.table.rows.map(r=>[join.map(k=>r.key[k]??'').join('\u0000'),r.value]));
-  const aggregate=request.aggregate??'sum',name=besideName(aggregate,request.total||table.valueField||'value',by);
+  const aggregate=request.aggregate??'sum',name=besideName(aggregate,request.total||table.valueField||'value',by,table.record?.many);
   // A WIDE FILE GAINS COLUMNS, NOT KEYS (the review of PR #39). Its records are its subject keys; a key added to every
   // melted row, with each of a record's columns given a different group value, split each record in as many as it has
   // columns. Each column totalled gets its group's value as a new column of the record, "mean of cases within region".

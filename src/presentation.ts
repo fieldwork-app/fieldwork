@@ -76,8 +76,9 @@ export const FIGURE_PALETTE=[
  *  References: Brewer C A, Harrower M and The Pennsylvania State University, ColorBrewer 2.0,
  *  https://colorbrewer2.org/ -- scheme YlGnBu, 5-class sequential. */
 export const ORDERED_PALETTE=['#ffffcc','#a1dab4','#41b6c4','#2c7fb8','#253494'] as const;
-/** `n` steps of the ordered palette, darkest last. Beyond its length the tail repeats the darkest
- *  class, which the legend states: a sequence a reader cannot rank is worse than a shared step. */
+/** `n` steps of the ordered palette, darkest last. A ColorBrewer scheme at three to nine takes Brewer's own colours
+ *  for that count (src/colorbrewer.ts); one and two are spread across its five. Beyond the most there are, the tail
+ *  repeats the darkest class, which the legend states: a sequence a reader cannot rank is worse than a shared step. */
 /** THE COLOURS A VALUE MAY BE SHADED IN (2026-12-09), chosen on the Map: the practitioner, on the Brazil example, *"does
  *  not offer options for color hue for example YlOrRd for ground temperature"*. Five classes each, lowest first.
  *  YlGnBu and YlOrRd are ColorBrewer's 5-class sequential schemes; viridis is matplotlib's at five even steps, from
@@ -113,10 +114,20 @@ export function withMapShading<P extends {ramp?:SequentialRamp;classing?:Polygon
 /** HOW A LAYER ASKS TO BE SHADED: the Map's ramp for a value, how its values are classed, and the colours a step states
  *  for its classes. */
 export interface ShadingStyle {ramp?:SequentialRamp; classing?:PolygonClassing; categoryColours?:Readonly<Record<string,string>>}
+import {COLORBREWER} from './colorbrewer.js';
+export {COLORBREWER};
 export const isSequentialRamp=(v:unknown):v is SequentialRamp=>typeof v==='string'&&Object.hasOwn(SEQUENTIAL_RAMPS,v);
 export function orderedSteps(n:number,ramp:SequentialRamp='YlGnBu'):string[]{
   const ORDERED_PALETTE=SEQUENTIAL_RAMPS[ramp];
   if(n<=0)return [];
+  // BREWER'S OWN AT THREE TO NINE (2026-12-15; the practitioner, "Yes to all", of taking ColorBrewer's colours at each
+  // number of classes): Brewer chose a scheme's colours for its count, so a map classed in three or eight takes those.
+  // Five stays the default classing, for the reason above; this only draws a map classed otherwise in Brewer's colours,
+  // and its five are the five here. Past the most the file has, the tail shares that scheme's darkest, as before.
+  const brewer=(COLORBREWER as Record<string,Record<number,readonly string[]>>)[ramp];
+  if(brewer){const most=Math.max(...Object.keys(brewer).map(Number));
+    if(brewer[n])return [...brewer[n]!];
+    if(n>most)return Array.from({length:n},(_,i)=>brewer[most]![Math.min(i,most-1)]!);}
   if(n<=ORDERED_PALETTE.length){
     // Spread across the scheme rather than taking the first n, so three bands use light, middle
     // and dark rather than three pale neighbours.
@@ -629,14 +640,25 @@ export function polygonShading(features:readonly {id?:string;value?:number|null;
 /** WHAT THE CLASSES ARE AND WHAT THEIR SHADE SHOWS, in the words the figure's key line and the interactive map's
  *  legend both use, so the two cannot say different things. */
 export function classMethodWords(classed:ValueClasses,short=false):string{
+  return `${classMethod(classed,short)}${sharedDarkest(classed)?' · the darkest class is shared':''}`;
+}
+/** WHETHER THE TOP CLASSES ARE ONE SHADE. Past the most colours a scheme has, `orderedSteps` repeats its darkest, so a
+ *  map classed in ten where the scheme has nine draws two classes the same. The key has to say so -- a reader cannot
+ *  rank what is drawn alike (the manual has said this since 0.65.0; nothing said it on the map until the PR #60
+ *  review, 2026-12-16). Read from the colours themselves, so it holds for any scheme. */
+const sharedDarkest=(classed:ValueClasses):boolean=>{const c=classed.colours;
+  return c.length>1&&c[c.length-1]===c[c.length-2];};
+function classMethod(classed:ValueClasses,short:boolean):string{
   const n=classed.classes,say=(v:number)=>v.toLocaleString('en',{maximumFractionDigits:6});
+  // ONE CLASS SAID AS ONE (Gemini on PR #59, carried to 0.232): "1 quantile classes", where every value is the same.
+  const es=n===1?'':'es';
   switch(classed.method){
-    case 'quantile':return short?`${n} quantile classes · the shade shows rank`
-      :`${n} quantile classes, ${classed.merged?'tied values kept in one class':'about equal counts'}, so the shade shows rank`;
-    case 'equal-interval':return short?`${n} equal-interval classes · the shade shows magnitude`
-      :`${n} equal-interval classes, equal value spans, so the shade shows magnitude`;
-    case 'at':return short?`${n} classes at ${classed.at!.map(say).join(', ')}`
-      :`${n} classes at ${classed.at!.map(say).join(', ')}, as given, a value at one in the class above`;
+    case 'quantile':return short?`${n} quantile class${es} · the shade shows rank`
+      :`${n} quantile class${es}, ${classed.merged?'tied values kept in one class':'about equal counts'}, so the shade shows rank`;
+    case 'equal-interval':return short?`${n} equal-interval class${es} · the shade shows magnitude`
+      :`${n} equal-interval class${es}, equal value spans, so the shade shows magnitude`;
+    case 'at':return short?`${n} class${es} at ${classed.at!.map(say).join(', ')}`
+      :`${n} class${es} at ${classed.at!.map(say).join(', ')}, as given, a value at one in the class above`;
     case 'diverging':return short?`${n} class${n===1?'':'es'} diverging at ${say(classed.centre!)}`
       :`${n} class${n===1?'':'es'} diverging at ${say(classed.centre!)}, equal steps either side, so the shade shows distance from it`;
   }

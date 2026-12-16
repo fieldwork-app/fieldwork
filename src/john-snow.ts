@@ -47,16 +47,7 @@ export function johnSnowExample(kind:'snow-voronoi'|'snow-isochrone'):Workflow{
   ];
   // ONE QUESTION EACH (experiment 210, the practitioner, 2026-11-12): the epidemic curve, the pump coordinates and Snow's
   // own map of the deaths moved to workflows of their own, `snow-curve` and `snow-deaths`.
-  if(iso)nodes.push({id:'network',type:'network_input',x:20,y:415,params:{label:'Soho OSM network snapshot',
-      // THE OBLIGATION TRAVELS WITH THE DATA, from 2026-10-27. `data.source` has said
-      // "OpenStreetMap contributors" in prose since this example was written, and a figure used
-      // to decide whether to credit them by testing its own method description for the word
-      // "Dijkstra". The licence is declared here instead, so the credit follows the data rather
-      // than a sentence somebody might reword.
-      provenance:{licence:'ODbL-1.0',source:'OpenStreetMap contributors',
-        what:'Soho street graph, GraphML snapshot from the PHI case study',
-        licenceSource:'https://www.openstreetmap.org/copyright',
-        note:'Date of OSM extraction unknown; this is a present-day graph and not an 1854 street reconstruction.'},inputMethod:'file',marginM:iso?750:250,data:structuredClone(graph)},references:[reference('network-source','Soho saved GraphML',isoSource+'outputs/soho.graphml','data','OpenStreetMap contributors, ODbL. Extraction date unknown. 738 nodes / 1619 directed edges; not a reconstructed 1854 network.')]});
+  if(iso)nodes.push(sohoNetwork(20,415,750));
   if(iso){
     const study=nodes.find(n=>n.id==='study')!;if(study.type==='study_area')study.params={source:'drawn',label:'Soho isochrone reporting extent (illustrative)',selectionMode:'bbox',geometry:{type:'Polygon',coordinates:[[[-.155,51.502],[-.119,51.502],[-.119,51.525],[-.155,51.525],[-.155,51.502]]]}};
     nodes.push({id:'context-pumps',type:'point_input',x:910,y:450,params:{label:'All eight pumps (map context)',data:{type:'FeatureCollection',features:pumps},
@@ -129,6 +120,17 @@ const DATES_TABLE=()=>({id:'dates',type:'table_input' as const,x:20,y:20,params:
 /** WHERE WERE THE DEATHS? (experiment 210, 2026-11-12): Snow's own map, the deaths where they fell and the pumps among
  *  them, with nothing inferred; and where the pumps were measured, in the UTM frame every catchment of this project is
  *  computed in. Both were parts of the Voronoi workflow until it was split, one question per workflow. */
+/** THE SOHO STREET NETWORK, as the walking-distance workflows read it: one step, the same file and its licence. */
+const sohoNetwork=(x:number,y:number,marginM:number):WorkflowNode=>({id:'network',type:'network_input',x,y,params:{label:'Soho OSM network snapshot',
+      // THE OBLIGATION TRAVELS WITH THE DATA, from 2026-10-27. `data.source` has said
+      // "OpenStreetMap contributors" in prose since this example was written, and a figure used
+      // to decide whether to credit them by testing its own method description for the word
+      // "Dijkstra". The licence is declared here instead, so the credit follows the data rather
+      // than a sentence somebody might reword.
+      provenance:{licence:'ODbL-1.0',source:'OpenStreetMap contributors',
+        what:'Soho street graph, GraphML snapshot from the PHI case study',
+        licenceSource:'https://www.openstreetmap.org/copyright',
+        note:'Date of OSM extraction unknown; this is a present-day graph and not an 1854 street reconstruction.'},inputMethod:'file',marginM,data:structuredClone(graph)},references:[reference('network-source','Soho saved GraphML',isoSource+'outputs/soho.graphml','data','OpenStreetMap contributors, ODbL. Extraction date unknown. 738 nodes / 1619 directed edges; not a reconstructed 1854 network.')]});
 export function snowDeathsExample():Workflow{
   const pumps=structuredClone(data.pumps) as PointFeature[],deaths=structuredClone(data.deaths) as PointFeature[];
   const nodes:WorkflowNode[]=[
@@ -154,12 +156,30 @@ export function snowDeathsExample():Workflow{
     // WHERE THE PUMPS WERE MEASURED: the frame, EPSG:32630, in which every catchment, area and distance of this project
     // is computed, shown as the coordinates themselves (kept here at the practitioner's choice, 2026-11-12).
     {id:'projected-table',type:'table_output',x:400,y:400,params:{label:'Pump coordinates in metres',inputMode:'spatial',coordinates:{zone:30,hemisphere:'north'}}},
+    // DEATHS AT EACH ADDRESS, OVERALL AND BY THE NEAREST PUMP ON FOOT (the practitioner, 2026-12-15: "can be both?", then
+    // "Nearest pump by walking distance"). Every address in the file has at least one death: these describe stricken
+    // houses, not each house's risk, and a nearest pump is not the pump anyone drank from.
+    {id:'describe-deaths',type:'descriptive_statistics',x:400,y:620,params:{label:'Deaths at each address',columns:['DEATHS']}},
+    {id:'describe-deaths-table',type:'table_output',x:780,y:620,params:{label:'Deaths at each address'}},
+    sohoNetwork(20,640,250),
+    {id:'nearest-on-foot',type:'measure_distance',x:400,y:840,params:{label:'Each address’s nearest pump on foot',unit:'metres'}},
+    {id:'describe-by-pump',type:'descriptive_statistics',x:780,y:840,params:{label:'Deaths at each address and the walk, by nearest pump',
+      columns:['point_DEATHS','distance'],by:'nearest_name'}},
+    {id:'describe-by-pump-table',type:'table_output',x:1160,y:840,params:{label:'Deaths at each address and the walk, by nearest pump'}},
   ];
   return {schema:'fieldwork/workflow/1',exampleId:'snow-deaths',name:'Where were the deaths? Soho, London, 1854',nodes,edges:[
     {id:'spot-area',from:'study',to:'spot-map',port:'area'},
     {id:'spot-points',from:'locations',to:'spot-map',port:'points'},
     {id:'spot-pumps',from:'pumps',to:'spot-map',port:'points_2'},
     {id:'pumps-projected-table',from:'pumps',to:'projected-table',port:'points'},
+    {id:'locations-describe',from:'locations',to:'describe-deaths',port:'records'},
+    {id:'describe-deaths-out',from:'describe-deaths',to:'describe-deaths-table',port:'table'},
+    {id:'area-network',from:'study',to:'network',port:'area'},
+    {id:'locations-nearest',from:'locations',to:'nearest-on-foot',port:'points'},
+    {id:'pumps-nearest',from:'pumps',to:'nearest-on-foot',port:'candidates'},
+    {id:'network-nearest',from:'network',to:'nearest-on-foot',port:'network'},
+    {id:'nearest-describe',from:'nearest-on-foot',to:'describe-by-pump',port:'records'},
+    {id:'describe-by-pump-out',from:'describe-by-pump',to:'describe-by-pump-table',port:'table'},
   ]};
 }
 

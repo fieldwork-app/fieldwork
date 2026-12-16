@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Store,Parser} from 'n3';
 import {computeRate,rateTable,rateChart,rateReceipt} from '../build/rate.js';
+import {proportionIntervalMethod} from '../build/diagnostic-accuracy.js';
 import {validateGraph} from '../scripts/validate-ontology.mjs';
 
 const record=(id,properties)=>({id,properties});
@@ -146,4 +147,15 @@ test('a group with cases and no population withholds the overall, and the note s
     denominatorField:'people',groupBy:'group',denominatorUnit:'people',rateKind:'proportion',multiplier:100,minimumDenominator:0,
     numeratorPeriod:'2024',denominatorVintage:'2024'});
   assert.equal(quiet.overall,80);
+});
+
+/** EVERY OBSERVATION IN ONE CATEGORY IS NOT WILSON'S INTERVAL (PR #60 review, 2026-12-16). From 300 the kernel's
+ *  interval is Wilson's, except where the category holds every observation: there it keeps the reference program's
+ *  convention and reports 100% to 100%, while Wilson's own lower bound at 300 of 300 is 0.987357. Shown as "Wilson
+ *  score · z = 1.96" beside "at the exact quantile: 0.99 to 1.00", the two read as a rounding difference rather than
+ *  as two different rules. The number stays, because the lab checked it; the method says which rule it followed. */
+test('the method names the convention where a category holds every observation',()=>{
+  assert.equal(proportionIntervalMethod(300,300),'all observations (100% by convention)');
+  assert.equal(proportionIntervalMethod(300,299),'Wilson score');
+  assert.equal(proportionIntervalMethod(100,100),'exact (Clopper-Pearson)');
 });

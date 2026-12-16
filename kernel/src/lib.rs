@@ -88,6 +88,10 @@ pub mod donut;
 /// (gis-kernel-7, 2026-12-11).
 pub mod nearest;
 
+/// Banded Gotoh semi-global pairwise nucleotide aligner and Tamura-Nei 1993 / SNP / p-distance kernel (Experiment 259).
+pub mod sequence_align;
+pub mod genetic_distance;
+
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
         numerator / denominator

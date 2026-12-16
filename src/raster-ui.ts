@@ -8,6 +8,7 @@ import {geometryBounds} from './study-area.js';
 import {levelColumnFor,levelColumnsOf} from './contour-levels.js';
 import type {RasterAsset,RasterGrid,RasterMetadata} from './raster.js';
 import {rasterImage,rasterImageFactor,scaleKeySvg,scaleWords} from './raster-image.js';
+import {rasterClassesSaid} from './raster-panels.js';
 import {reliefWords} from './relief.js';
 export {rasterImage} from './raster-image.js';
 import {inspectRaster,rasterWindow,readRasterWindow,encodeRaster,savedWindowCells,rasterOverhang,overhangSentence,rasterFileByteLimit,MAX_RASTER_CELLS,overWindowLimit,reductionFactor,reduceWindow} from './raster.js';
@@ -158,7 +159,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           `<div class="field"><label for="raster-file" class="field-label">GeoTIFF or NetCDF file</label>`
           +`<input id="raster-file" type="file" multiple accept=".tif,.tiff,image/tiff,.nc,.nc4">`
           +`<small>${chosenName?`Chosen: ${esc(chosenName)}. `:existing&&!tiles?`Kept: ${esc(existing.source.filename)}. `:''}`
-          +`One band, north-up WGS 84 (EPSG:4326), or one grid of a NetCDF-4 file. Not resampled or reprojected. Choose several GeoTIFF files to read them as tiles.</small></div>`
+          +`One band, north-up, in WGS 84 (EPSG:4326) or Web Mercator (EPSG:3857), or one grid of a NetCDF-4 file. Web Mercator is read onto latitude and longitude; nothing else is resampled or reprojected. Choose several GeoTIFF files to read them as tiles.</small></div>`
           +`<div class="field"><label for="raster-folder" class="field-label">Or a folder of GeoTIFF tiles</label>`
           +`<input id="raster-folder" type="file" webkitdirectory multiple>`
           +`<small>Each file is placed by its header; the files reaching the study area are chosen, and their cells over it laid side by side.</small></div>`
@@ -183,7 +184,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
               +`<textarea id="raster-source-${key}" data-source-field="${key}" rows="${long?3:1}" maxlength="${long?4000:2000}">${esc(d.provenance[key as keyof RasterProvenance]||'')}</textarea></div>`;}).join('')
           +`</fieldset>`);
       const said=reading||(plan?`Window over the study area: ${plan.metadata.width.toLocaleString('en')} × ${plan.metadata.height.toLocaleString('en')} cells, from ${plan.parts.length} file${plan.parts.length===1?'':'s'}.`
-        :tiles?'No window: no file chosen reaches the study area.':metadata&&window?`Source: ${metadata.width} × ${metadata.height}${metadata.sourceRegistration?', values at grid nodes, read as the cells around them':''}.${overWindowLimit(metadata,window)?` Window ${(window[2]-window[0]).toLocaleString('en')} × ${(window[3]-window[1]).toLocaleString('en')} cells, kept in blocks of ${reductionFactor(window[2]-window[0],window[3]-window[1])} by ${reductionFactor(window[2]-window[0],window[3]-window[1])}.`:` Retain ${window[2]-window[0]} × ${window[3]-window[1]} cells.`}`
+        :tiles?'No window: no file chosen reaches the study area.':metadata&&window?`Source: ${metadata.width} × ${metadata.height}${metadata.sourceRegistration?', values at grid nodes, read as the cells around them':''}${metadata.sourceProjection?`, read from Web Mercator (${metadata.sourceProjection.width} × ${metadata.sourceProjection.height} in the file) onto latitude and longitude, each cell the file\u2019s cell under its centre`:''}.${overWindowLimit(metadata,window)?` Window ${(window[2]-window[0]).toLocaleString('en')} × ${(window[3]-window[1]).toLocaleString('en')} cells, kept in blocks of ${reductionFactor(window[2]-window[0],window[3]-window[1])} by ${reductionFactor(window[2]-window[0],window[3]-window[1])}.`:` Retain ${window[2]-window[0]} × ${window[3]-window[1]} cells.`}`
         :existing?`Kept: ${existing.metadata.width} × ${existing.metadata.height} cells from ${existing.source.filename}.`:'No file chosen.');
       const shown=metadata&&window?{...(file?{sourceFile:file.name,sourceBytes:file.size}:{sourceURL:url,sourceBytes:urlBytes??null}),source:metadata,retainedWindow:window,retainedCells:(window[2]-window[0])*(window[3]-window[1]),extraPixels:d.padding}
         :existing?existing:undefined;
@@ -422,7 +423,7 @@ function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<nu
     // ON TOP, WITH A WHITE EDGE, so a name reads over any shade; the click passes through it to the file's box.
     +shown.map(({i},j)=>labels[j]?`<text data-raster-tile-label="${i}" x="${(boxes[j]!.x+boxes[j]!.w/2).toFixed(1)}" y="${(boxes[j]!.y+boxes[j]!.h/2+5).toFixed(1)}" `
       +`text-anchor="middle" font-size="14" font-weight="600" fill="#1a1a1a" stroke="#ffffff" stroke-width="4" paint-order="stroke" pointer-events="none">${esc(labels[j])}</text>`:'').join('')
-    +(keyed?scaleKeySvg(scale!,top,{shade:`Cell shade: ${scale!.label}`,classes:`${scale!.breaks.length+1} quantile classes of the drawn cells; clear: no value`},esc):'')
+    +(keyed?scaleKeySvg(scale!,top,{shade:`Cell shade: ${scale!.label}`,classes:`${rasterClassesSaid(scale!.breaks.length+1)} of the drawn cells; clear: no value`},esc):'')
     +notes.map((note,k)=>`<text x="20" y="${noteTop+22*k}" font-size="14">${esc(note)}</text>`).join('')
     +'</svg>';
 }

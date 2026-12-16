@@ -15,6 +15,7 @@
 import {notesOfPart,noteKey,objectivesOf,UNWRITTEN,type Note,type WriteUpPart} from './notes.js';
 import {toHTML} from './prose.js';
 import {namedLicence} from './map-image.js';
+import {phyloTreeSvg,type PhyloTree} from './phylo-tree.js';
 import {workKey,type ReferenceEntry} from './references.js';
 import type {Escape} from './types.js';
 
@@ -106,6 +107,39 @@ export function mapImageVisual(node:{id:string;params:{label:string;data?:string
   return {id:`input:${workflowKey}/${node.id}`,workflow,...p.image?.sha256?{digest:p.image.sha256}:{},
     caption:`<strong>${esc(p.label.replace(/\.$/,''))}.</strong> ${said}${size.charAt(0).toUpperCase()}${size.slice(1)}${size?how:how.charAt(0).toUpperCase()+how.slice(1)}.`,
     figure:`<figure class="notes-figure" data-figure="image"><img src="${esc(p.data)}" alt="${esc(p.label)}"></figure>`};
+}
+/** A PHYLOGENETIC TREE AS THE GALLERY SHOWS IT (experiment 259, Phase B): the scale-barred Experiment-256 SVG
+ *  phylogram from a Phylogenetic tree step, captioned with its tip count, format, rooting, and branch-length unit. */
+export function phyloTreeVisual(node:{id:string;params:{label:string;data?:PhyloTree;dataRef?:string;colorBy?:string}},
+  workflowKey:string,workflow:string,esc:Escape,renderedSvg?:string):VisualInput|undefined{
+  const tree=node.params.data;
+  if(!renderedSvg&&tree?.kind!=='phylo-tree')return undefined;
+  const label=(node.params.label||'Phylogenetic tree').replace(/\.$/,'');
+  let svg=renderedSvg;
+  if(!svg&&tree){
+    const tipGroups:Record<string,string>={};
+    const colorBy=node.params.colorBy?.trim();
+    if(colorBy){
+      for(const nd of tree.nodes){
+        if(nd.isTip&&nd.attrs[colorBy]!==undefined)tipGroups[nd.name]=String(nd.attrs[colorBy]);
+      }
+    }
+    svg=phyloTreeSvg(tree,{title:label,...(colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:colorBy}:{})});
+  }
+  if(!svg)return undefined;
+  const s=tree?.summary;
+  const fmt=tree?.format==='auspice-v2'?'Nextstrain Auspice v2 JSON':'Newick';
+  const unit=tree&&tree.branchUnit!=='unknown'?tree.branchUnit:'undeclared branch-length unit';
+  const detail=s
+    ?`${s.tipCount.toLocaleString('en-US')} tips (${fmt}; ${s.rooted?'rooted':'unrooted'}; ${unit})${node.params.colorBy?`, colored by ${node.params.colorBy}`:''}. Branch lengths reflect sequence divergence, not direct transmission.`
+    :'Phylogenetic tree. Branch lengths reflect sequence divergence, not direct transmission.';
+  return {
+    id:`input:${workflowKey}/${node.id}`,
+    workflow,
+    ...(node.params.dataRef?{digest:node.params.dataRef}:{}),
+    caption:`<strong>${esc(label)}.</strong> ${esc(detail)}`,
+    figure:`<figure class="notes-figure" data-figure="tree">${svg}</figure>`,
+  };
 }
 export interface AttachableTable {rows:number; source?:boolean; csv:()=>string; fetchedFrom?:string}
 /** A TABLE TOO LONG TO PRINT WHOLE is attached instead: the rows a figure draws, as `write-up-figures.ts` caps them. */

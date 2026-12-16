@@ -6,11 +6,22 @@
  *  for each widget carries `fw:userManual` pointing at the same page: "where is the documentation
  *  for this?" is a question the graph answers rather than a convention a reader has to know. */
 import {escapeHtml} from './html-escape.js';
-import pages from '../widgets/manual-pages.json';
+import pageKeys from '../widgets/manual-page-keys.json';
 import {repositoryFile} from './site.js';
 
-export const MANUAL_PAGES=pages as Record<string,string>;
-export const hasManual=(nodeType:string):boolean=>Object.hasOwn(MANUAL_PAGES,nodeType);
+// THE PAGES LOAD WHEN A MANUAL IS FIRST OPENED (experiment 215; the practitioner, 2026-12-15: "Proceed with ... lazy
+// loading"): 744 KB that every start read and few starts use. Which pages exist is known at once, from their names.
+const PAGE_KEYS=new Set(pageKeys as string[]);
+let loaded:Record<string,string>|undefined;
+/** The read in flight, so that two asks while the pages are loading are one read and one answer (PR #60 review,
+ *  2026-12-16). A failed read is not kept: the next ask tries again rather than refusing for the rest of the session. */
+let reading:Promise<Record<string,string>>|undefined;
+/** The compiled pages, read once, on first use. */
+export const manualPages=():Promise<Record<string,string>>=>loaded?Promise.resolve(loaded)
+  :(reading??=import('../widgets/manual-pages.json')
+    .then(m=>loaded=m.default as Record<string,string>)
+    .catch(error=>{reading=undefined;throw error;}));
+export const hasManual=(nodeType:string):boolean=>PAGE_KEYS.has(nodeType);
 /** A page for one of the application's own surfaces rather than a widget, keyed `surface:<name>`. */
 const surfaceOf=(key:string):string|undefined=>key.startsWith('surface:')?key.slice('surface:'.length):undefined;
 const sourcePath=(key:string):string=>surfaceOf(key)?`docs/surfaces/${surfaceOf(key)}.md`:`docs/widgets/${key}.md`;
@@ -19,7 +30,12 @@ export const manualSource=(nodeType:string):string=>
 
 
 export function openManual(nodeType:string,title:string,esc:(v:string)=>string):void{
-  const page=MANUAL_PAGES[nodeType];
+  if(!hasManual(nodeType))return;
+  // ONE MANUAL AT A TIME: two clicks while the pages load queued two openings, and both appended a dialog with this
+  // same id (PR #60 review, 2026-12-16). The one already open is the answer to the second ask.
+  if(document.getElementById('manual-dialog'))return;
+  if(!loaded){void manualPages().then(()=>openManual(nodeType,title,esc)).catch(()=>{});return;}
+  const page=loaded[nodeType];
   if(!page)return;
   const dialog=document.createElement('dialog');
   dialog.id='manual-dialog';
@@ -97,7 +113,9 @@ export function placeManual(left:number,top:number):void{
   keepPage({...now,left:Math.round(l),top:Math.round(t)});
 }
 export function renderManualPage(scroll=0):void{
-  const state=heldPage(),page=state?MANUAL_PAGES[state.nodeType]:undefined;
+  const state=heldPage();
+  if(state&&!loaded&&hasManual(state.nodeType)){void manualPages().then(()=>renderManualPage(scroll));return;}
+  const page=state?loaded?.[state.nodeType]:undefined;
   let panel=document.getElementById('widget-manual-float');
   if(!state||!page){panel?.remove();return;}
   if(!panel){panel=document.createElement('aside');panel.id='widget-manual-float';panel.className='manual-float widget-manual-float';

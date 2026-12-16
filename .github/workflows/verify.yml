@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
       # The widget manual and the Dive Deeper panel link one notebook per widget, and
-      # validate-dive-deeper confirms each link reaches a section that exists by reading this
+      # validate-lab-notebooks confirms each link reaches a notebook that exists by reading this
       # sibling. Checked out so the links are verified on every deploy rather than only where
       # someone happens to have the repository beside this one -- a notebook renamed there breaks
       # the links in a practitioner's browser and nowhere else.
@@ -114,7 +114,7 @@ jobs:
           # A commit reachable from any branch, which a shallow default-branch clone would miss.
           fetch-depth: 0
           path: validation-lab-checkout
-      # AND THE LESSONS, for the same reason and found the hard way. `validate:dive-deeper` reads
+      # AND THE LESSONS, for the same reason and found the hard way. `validate:lab-notebooks` reads
       # ../dive-deeper/content and refuses when it is absent, so every push to main since
       # 2026-10-20 has deployed with a red verify: "2 referenced, NONE verified -- dive-deeper is
       # not checked out beside this repository." The gate passed on the machine it was developed

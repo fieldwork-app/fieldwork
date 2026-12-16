@@ -332,7 +332,8 @@ test('where were the deaths, and when: the spot map and the pumps as measured; t
   const {snowDeathsExample,snowCurveExample}=await import('../build/john-snow.js');
   const deaths=snowDeathsExample();syncProjectManifest(deaths);
   const where=await executeWorkflow(validateWorkflow(JSON.parse(JSON.stringify(deaths))),ready);
-  assert.deepEqual(where.outputs.map(o=>o.nodeId).sort(),['projected-table','spot-map']);
+  // TWO TABLES SINCE 2026-12-15: deaths at each address, overall and by the nearest pump on foot (tests/snow-deaths-described).
+  assert.deepEqual(where.outputs.map(o=>o.nodeId).sort(),['describe-by-pump-table','describe-deaths-table','projected-table','spot-map']);
   const curve=snowCurveExample();syncProjectManifest(curve);
   const when=await executeWorkflow(validateWorkflow(JSON.parse(JSON.stringify(curve))),ready);
   assert.equal(when.outputs.find(o=>o.nodeId==='epidemic').chart.bins.length,43);

@@ -51,7 +51,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;studies:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;studies:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign;sequences?:import('./sequence-set.js').SequenceSet;calls?:import('./data-table.js').DataTable&{projectedSequences?:import('./sequence-set.js').SequenceSet;projectionWindow?:{start1:number;end1:number;referenceAccession?:string}}}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -161,6 +161,19 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   pool_estimates:{title:'Pool estimates across studies',group:'Epidemiology',icon:'◆',color:'teal',
     description:'Pool each study\u2019s proportion into one estimate, weighting studies by their precision and by how much they differ',
     inputs:[['studies','table']],output:'table'},
+  // GENOMIC EPIDEMIOLOGY (experiment 259, Phase B): consensus sequences, mutation calling, genetic distance, phylogenetic trees.
+  sequence_input:{title:'Sequence data',group:'Sources',icon:'🧬',color:'blue',
+    description:'Read consensus DNA, RNA or protein sequences from a FASTA file with strict quality checks and declared alignment status',
+    inputs:[],output:'sequences'},
+  call_mutations:{title:'Call mutations',group:'Epidemiology',icon:'⌬',color:'teal',
+    description:'Align consensus sequences to a declared reference panel and call amino-acid substitutions, mixtures, deletions, insertions and frameshifts',
+    inputs:[['sequences','sequences']],output:'table'},
+  genetic_distance:{title:'Genetic distance',group:'Epidemiology',icon:'≈',color:'teal',
+    description:'Compute pairwise TN93, SNP or p-distance links from aligned sequences or reference-projected mutation calls, with optional site masking',
+    inputs:[['sequences','sequences'],['calls','table']],output:'table'},
+  tree_input:{title:'Phylogenetic tree',group:'Sources',icon:'⑂',color:'blue',
+    description:'Read a Newick or Nextstrain Auspice v2 phylogenetic tree into a tip table for analysis and a scale-barred SVG phylogram',
+    inputs:[],output:'table'},
   // DESCRIPTIVE STATISTICS (experiment 257): each column's statistics, by its kind, in groups and strata.
   descriptive_statistics:{title:'Descriptive statistics',group:'Summaries',icon:'σ',color:'teal',
     description:'Describe each column: numbers by their mean, spread and quartiles, categories by each value\u2019s count and percent, by and within the groups of other columns',
@@ -556,6 +569,9 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   // POINTS, LINES OR POLYGONS: the step buffers whichever is connected, so none is required on its own and the run
   // says so when nothing is. The same shape as the sampler above.
   if(node.type==='buffer_point')return [];
+  // ALIGNED SEQUENCES OR REFERENCE-PROJECTED MUTATION CALLS (experiment 259): neither is required alone; the run says
+  // which is missing when neither is connected, and PORT_GROUPS publishes them as `requiredAnyOf`.
+  if(node.type==='genetic_distance')return [];
   // A DESIGN IS DECLARED OR IT IS ABSENT, and absent must keep working. Requiring it would make
   // every existing workflow with a two-by-two refuse to run until somebody answered a question
   // they may not be able to answer -- and would drop the widget's own contract into one that
@@ -1265,7 +1281,8 @@ export function validateWorkflow(raw:unknown):Workflow {
     if(n.type==='map_output'&&n.params.linesInputCount!==undefined&&!(Number.isInteger(n.params.linesInputCount)&&n.params.linesInputCount>=1))
       throw new Error('A map takes 1 or more line layers.');
     if(n.type==='map_output'&&n.params.polygonClasses!==undefined&&!(isPolygonClassing(n.params.polygonClasses)
-      ||(n.params.polygonClasses as {by?:unknown;at?:unknown}).by==='at'&&Array.isArray((n.params.polygonClasses as {at?:unknown}).at)&&!((n.params.polygonClasses as {at:unknown[]}).at.length)))
+      // NULL IS NOT A CLASSING (Gemini on PR #59, carried to 0.232): read past, it threw a TypeError for the sentence below.
+      ||(n.params.polygonClasses as {by?:unknown;at?:unknown}|null)?.by==='at'&&Array.isArray((n.params.polygonClasses as {at?:unknown}).at)&&!((n.params.polygonClasses as {at:unknown[]}).at.length)))
       throw new Error('A map\u2019s polygon classes are quantiles, equal steps, at values given as numbers, or diverging at a number.');
     if(n.type==='map_output'&&n.params.rasterShading!==undefined&&!validRasterShading(n.params.rasterShading))
       throw new Error('A map\u2019s raster panels show a count per km² or the cell value, in YlOrRd or viridis, in quantile classes or equal steps.');
@@ -1967,7 +1984,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // to the write-up. A step that machined no Methods note of its own gets one, from that sentence, as written. Outputs
   // are left out, as they write Results; sources too, as they write a source note from what they declare.
   const RESULT_STEPS=new Set(['table_output','chart_output','network_output','map_output','comparison_map']);
-  const SOURCE_STEPS=new Set(['table_input','point_input','polygon_input','raster_input','study_area','network_input','map_image_input']);
+  const SOURCE_STEPS=new Set(['table_input','point_input','polygon_input','raster_input','study_area','network_input','map_image_input','sequence_input','tree_input']);
   for(const node of workflow.nodes){
     if(RESULT_STEPS.has(node.type)||SOURCE_STEPS.has(node.type))continue;
     if((machined[node.id]??[]).some(note=>note.section==='Methods'))continue;
@@ -1994,6 +2011,22 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         builtNetworks[n.id]=values.get(n.id) as import('./catchments.js').Network;
       return Object.keys(builtNetworks).length?{builtNetworks}:{};})(),
     ...(Object.keys(contourRasters).length?{contourRasters}:{}),
+    ...(()=>{const phyloSvgs:Record<string,string>={};
+      for(const n of workflow.nodes){
+        if(n.type==='tree_input'&&values.has(n.id)){
+          const svg=(values.get(n.id) as {treeSvg?:string}|undefined)?.treeSvg;
+          if(typeof svg==='string'&&svg)phyloSvgs[n.id]=svg;
+        }
+      }
+      return Object.keys(phyloSvgs).length?{phyloSvgs}:{};})(),
+    ...(()=>{const sequenceSummaries:Record<string,DataTable>={};
+      for(const n of workflow.nodes){
+        if(n.type==='sequence_input'&&values.has(n.id)){
+          const summary=(values.get(n.id) as {summaryTable?:DataTable}|undefined)?.summaryTable;
+          if(summary?.kind==='data-table')sequenceSummaries[n.id]=summary;
+        }
+      }
+      return Object.keys(sequenceSummaries).length?{sequenceSummaries}:{};})(),
     ...(unfinished.length?{unfinished}:{}),
     ...(Object.keys(linkages).length?{linkages}:{}),
     ...(Object.keys(relations).length?{relations}:{}),
@@ -2188,7 +2221,7 @@ export async function streamedAtPoints(points:PointInput|import("./types.js").Po
   const wanted=new Set<number>();
   for(const f of features){const c=f.geometry?.coordinates as [number,number]|undefined;if(!c)continue;
     const cell=cellAt(metadata,c);if(cell)wanted.add(cell[1]*width+cell[0]);}
-  const cells=new Map<number,number>(),reader=await openStripReader(await streamedSource(asset));
+  const cells=new Map<number,number>(),reader=await openStripReader(await streamedSource(asset),undefined,asset.source.metadata);
   try{for(const at of wanted){const col=at%width,row=Math.floor(at/width);
     const raw=await reader.read([x0+col,y0+row,x0+col+1,y0+row+1]);cells.set(at,rasterValues(raw,m)[0]!);}}
   finally{reader.free();}

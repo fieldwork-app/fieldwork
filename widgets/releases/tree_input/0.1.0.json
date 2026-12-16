@@ -1,0 +1,66 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:tree_input",
+ "version": "0.1.0",
+ "nodeType": "tree_input",
+ "title": "Phylogenetic tree",
+ "released": "2026-12-15",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['tree_input']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "Reads a Newick or Nextstrain Auspice v2 JSON phylogenetic tree with declared branch-length unit, optional rootedness requirement for root-to-tip distances, optional tip color trait, and content-addressed payload-store reference (dataRef)."
+ },
+ "ports": {
+  "inputs": [],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "No inputs; emits a tip-level DataTable (tip_id, depth, parent_support, with root_to_tip as its value, plus Auspice tip traits) for Relate, Regression, Chart, and Table, while rendering a scale-barred Experiment-256 SVG phylogram in the Inspector."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt states tree format, branch-length unit, rooting status, tip count, internal branch count, phylogram vs cladogram status, and the limitation that branch lengths reflect sequence divergence rather than direct transmission.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/genomic-ui.ts",
+   "src/phylo-tree.ts",
+   "src/port-symbols.ts",
+   "src/project.ts",
+   "src/results.ts",
+   "src/run-genomics.ts",
+   "src/step-runners.ts",
+   "src/types.ts",
+   "tests/spike-phylo-tree.test.mjs",
+   "tests/genomic-workflow.test.mjs"
+  ],
+  "definition": "src/phylo-tree.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 259, Phase B). Reads Newick and Nextstrain Auspice v2 JSON trees with hard stops for malformed syntax, missing semicolons, duplicate tip names, unnamed tips, and negative branch lengths; distinguishes rooted vs unrooted trees and phylograms vs cladograms; emits a tip DataTable for downstream molecular-clock regression and trait joins; renders an accessible Experiment-256 SVG phylogram with scale bar and SVG export."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Verified in tests/spike-phylo-tree.test.mjs and tests/genomic-workflow.test.mjs against synthetic Newick and Auspice v2 trees (including 1,610-tip scale tests, cladogram and unrooted guards, and downstream Regression molecular-clock slope checks). NOT established: independent validation-lab parity check against R ape::read.tree / node.depth.edgelength (Check 77 drafted in validation-lab branch checks-75-77-genomic-epi, not yet merged into parity.json)."
+ }
+}

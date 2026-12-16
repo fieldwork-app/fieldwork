@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures.mjs';
+import {test,expect,freshContext} from './fixtures.mjs';
 import {downloadText} from './read-download.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -59,7 +59,7 @@ test('input PDFs and processing URLs appear in run snapshots and parse as proven
 test('workflow bundles transfer PDF bytes to a fresh browser and retrieve them offline',async({page,browser,baseURL})=>{
   await addPDF(page);await page.locator('#evidence-close').click();const bytes=await download(page,'#export-button'),bundle=JSON.parse(bytes);
   assert.equal(bundle.schema,'fieldwork/bundle/1');assert.equal(bundle.attachments.length,1);
-  const fresh=await browser.newContext({baseURL});
+  const fresh=await freshContext(browser,{baseURL});
   try{const other=await fresh.newPage();await other.goto('/?example=blank');await expect(other.locator('#offline-status')).toHaveAttribute('data-state','ready');await upload(other,bytes);await expect(other.locator('.react-flow__node[data-id="observations"]')).toBeVisible();
     // Import must fit the newly measured graph before its nodes are selected.
     await expect.poll(()=>other.evaluate(()=>{const c=document.querySelector('#canvas').getBoundingClientRect();return [...document.querySelectorAll('.react-flow__node')].every(n=>{const b=n.getBoundingClientRect();return b.left>=c.left&&b.right<=c.right&&b.top>=c.top&&b.bottom<=c.bottom;});})).toBe(true);
@@ -94,5 +94,5 @@ test('invalid uploads, unsafe URLs and persistence failure leave an obvious reco
 test('tampered bundles and incomplete reference-only imports preserve the current workflow',async({page,browser,baseURL})=>{
   await addPDF(page);await page.locator('#evidence-close').click();const bundle=JSON.parse(await download(page,'#export-button')),before=await saved(page);
   const changed=Buffer.from(bundle.attachments[0].dataBase64,'base64');changed[15]^=1;bundle.attachments[0].dataBase64=changed.toString('base64');await upload(page,Buffer.from(JSON.stringify(bundle)));await expect(page.locator('#toast')).toContainText('checksum');assert.deepEqual(await saved(page),before);
-  const fresh=await browser.newContext({baseURL});try{const other=await fresh.newPage();await other.goto('/?example=blank');const original=await persisted(other);await upload(other,Buffer.from(JSON.stringify(bundle.workflow)));await expect(other.locator('#toast')).toContainText('PDF unavailable');assert.deepEqual(await saved(other),original);}finally{await fresh.close();}
+  const fresh=await freshContext(browser,{baseURL});try{const other=await fresh.newPage();await other.goto('/?example=blank');const original=await persisted(other);await upload(other,Buffer.from(JSON.stringify(bundle.workflow)));await expect(other.locator('#toast')).toContainText('PDF unavailable');assert.deepEqual(await saved(other),original);}finally{await fresh.close();}
 });

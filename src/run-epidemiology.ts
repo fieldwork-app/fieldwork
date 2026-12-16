@@ -12,7 +12,7 @@ import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
 import {investigatorAllocated,refinementSentences} from './study-design-questions.js';
-import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence} from './study-design.js';
+import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence,plannedSample} from './study-design.js';
 import {computeRateTwoByTwo,readRatesUndeclared,readRatesUnderDesign} from './two-by-two-rates.js';
 import {computeTwoByTwo,rateTwoByTwoReceipt,rateTwoByTwoSentence,twoByTwoReceipt,type TwoByTwoResult,twoByTwoSentence} from './two-by-two.js';
 import type {WorkflowNode} from './types.js';
@@ -74,10 +74,13 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
       ||DESIGN_LICENCES[node.params.design].unitOfAnalysis,
     licence:DESIGN_LICENCES[node.params.design],sentence,
     included:includedMeasures(node.params),
-    withheld:boxedMeasures(node.params.design)
-      .filter(name=>!includedMeasures(node.params).includes(name))} as unknown as DisplayValue;
+    withheld:boxedMeasures(node.params.design,node.params.answers)
+      .filter(name=>!includedMeasures(node.params).includes(name)),
+    ...(node.params.answers?{answers:node.params.answers}:{})} as unknown as DisplayValue;
   // STAGE 2 WRITES ITSELF INTO METHODS, one sentence per answer. No answers, no note.
-  const refined=refinementSentences(node.params);
+  // HOW MANY TO STUDY (2026-12-15): its sentence, every input beside the answer, after the answers'.
+  const planned=investigatorAllocated(node.params)?null:plannedSample(node.params)?.sentence;
+  const refined=[...refinementSentences(node.params),...(planned?[planned]:[])];
   if(refined.length){
     machined[node.id]=[{kind:'machined',id:`${node.id}:design`,section:'Methods',fn:'method',
       nodeId:node.id,text:[sentence,...refined].join(' ')}];
@@ -253,7 +256,7 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
 export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;
-  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,weightField:node.params.weightField,splitBy:node.params.splitBy});
+  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,weightField:node.params.weightField,splitBy:node.params.splitBy});
   // A RECORD COUNTED ONCE IS COUNTED AS WHAT IT IS (0.231 item 7), where the records are said; a weighted count is in its unit.
   const record=node.params.source==='table'?(node.params.rowAsCase?(inputs.cases as {record?:{one:string;many:string}}|undefined)?.record:undefined)
     :series.weightField?undefined:(inputs.points as {record?:{one:string;many:string}}|undefined)?.record;

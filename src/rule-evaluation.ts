@@ -15,7 +15,7 @@
  *  it none, and the conflict is reported, never settled by whichever rule came first.
  */
 import {dayNumber,minuteNumber,assembleDateTime,knownPredicate,readValue,termFor,type FieldBinding,type SubjectRecord} from './authored-application.js';
-import {isComputed,isWrittenDateTime,isDatePart,isWordComparator,isSettingReference,settingNamed,readsPrevious,readsPreviousRows,columnReads,otherwiseProblems,containedWords,textItems,
+import {isComputed,isWrittenDateTime,isDatePart,isCountTokens,isAddPoints,isWordComparator,isSettingReference,settingNamed,readsPrevious,readsPreviousRows,columnReads,otherwiseProblems,containedWords,textItems,tokenItems,
   type AuthoredRule,type ComputeOperator,type Operand,type AuthoredOrder,type AuthoredOtherwise} from './authored-rules.js';
 import {orderOf} from './select-rows.js';
 import {datePartOf,isNamePart,DATE_PART_UNITS} from './date-parts.js';
@@ -177,6 +177,12 @@ function holds(condition:AuthoredRule['any'][number]['all'][number],facts:Map<st
     const items=textItems(fact.raw??fact.text),found=containedWords(condition.value).some(w=>items.some(item=>item.startsWith(w)));
     return condition.comparator==='startsWith'?found:!found;
   }
+  // WHOLE-TOKEN MEMBERSHIP (Spike 3): exact match on a delimited token so M41L never matches M141L.
+  if(condition.comparator==='containsToken'||condition.comparator==='notContainsToken'){
+    const items=new Set(tokenItems(fact.raw??fact.text));
+    const found=containedWords(condition.value).some(w=>items.has(w));
+    return condition.comparator==='containsToken'?found:!found;
+  }
   if(condition.comparator==='equals')return fact.text===against.text;
   // IS NOT (experiment 192): a recorded value that differs. A value not recorded has no fact here, and returned above.
   if(condition.comparator==='notEquals')return fact.text!==against.text;
@@ -227,8 +233,19 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
   const finalFacts:(Map<string,Fact>|undefined)[]=[];
   const labelOf=(predicate:string)=>{const b=bindings.find(x=>x.predicate===predicate);return b?.attribute??localName(predicate);};
   const matchedByRule=rules.map(()=>0);
+  // ADDITIVE SCORE COLUMNS (Spike 3): a column whose rules use `addPoints` sums every firing rule (0 when none fire)
+  // rather than conflicting; mixing `addPoints` with non-additive conclusions on the same column is refused.
+  const scorePredicates=new Set<string>();
+  const nonScorePredicates=new Set<string>(otherwise.map(o=>o.predicate));
+  for(const rule of rules)for(const t of rule.then)(isAddPoints(t)?scorePredicates:nonScorePredicates).add(t.predicate);
+  for(const p of scorePredicates)if(nonScorePredicates.has(p))
+    throw new Error(`${columnOf(p)} mixes additive points with fixed or computed conclusions. Keep additive score columns separate.`);
+  const scoreList=[...scorePredicates];
+  const scoreWaitsFor=new Map(scoreList.map(p=>{const seen=new Set<string>(),stack=[...(reads.get(p)??[])];
+    while(stack.length){const c=stack.pop()!;if(seen.has(c))continue;seen.add(c);stack.push(...(reads.get(c)??[]));}
+    return [p,[...seen].filter(c=>scorePredicates.has(c))];}));
   // A PART OF A DATE that is a number (its epi week, its month) is a computed column too, declared numeric with its unit.
-  const computedColumns=[...new Set(rules.flatMap(r=>r.then.filter(c=>isComputed(c)||(isDatePart(c)&&!isNamePart(c.datePart.part)))
+  const computedColumns=[...new Set(rules.flatMap(r=>r.then.filter(c=>isComputed(c)||isCountTokens(c)||isAddPoints(c)||(isDatePart(c)&&!isNamePart(c.datePart.part)))
     .map(c=>c.column?.trim()||localName(c.predicate))))];
   // DATES AND TIMES WRITTEN by a rule: text, ISO 8601, not numbers (2026-11-15).
   const writtenColumns=[...new Set(rules.flatMap(r=>r.then.filter(isWrittenDateTime).map(c=>c.column?.trim()||localName(c.predicate))))];
@@ -250,7 +267,9 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
     // A rule whose computed operand another rule concludes waits for it. When a pass changes nothing and a rule is still
     // waiting, one last pass runs it, so an operand that never came (a division by zero upstream) is named, not lost.
     const applied=new Set<string>();
-    for(let stage=0;stage<=otherwise.length;stage++){
+    const finalizedScores=new Set<string>();
+    const scoreTotals=new Map<string,{sum:number; rules:number[]}>();
+    for(let stage=0;stage<=otherwise.length+scoreList.length;stage++){
     let last=false;
     for(let pass=0;pass<=rules.length+1;pass++){
       let changed=false,waiting=false;
@@ -262,13 +281,32 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
           .some(o=>typeof o==='object'&&!isSettingReference(o)&&!readsPrevious(o)&&rules.some(r=>r.then.some(t=>t.predicate===o.field))
             &&!facts.has(o.field)))
           // A PART OF A DATE A LATER RULE WRITES waits for it too (audit ruleset-8).
-          ||rule.then.filter(isDatePart).some(c=>rules.some(r=>r.then.some(t=>t.predicate===c.datePart.date))&&!facts.has(c.datePart.date));
+          ||rule.then.filter(isDatePart).some(c=>rules.some(r=>r.then.some(t=>t.predicate===c.datePart.date))&&!facts.has(c.datePart.date))
+          ||rule.then.filter(isCountTokens).some(c=>rules.some(r=>r.then.some(t=>t.predicate===c.countTokens.field))&&!facts.has(c.countTokens.field));
         if(pending&&!last){waiting=true;return;}
         fired.add(index);changed=true;
         for(const conclusion of rule.then){
           const column=conclusion.column?.trim()||localName(conclusion.predicate);
           let value:string|number|null;
-          if(isWrittenDateTime(conclusion)){
+          if(isAddPoints(conclusion)){
+            const pts=isSettingReference(conclusion.addPoints)?settings[conclusion.addPoints.setting]:conclusion.addPoints;
+            if(pts===undefined||!Number.isFinite(pts)){
+              outcome.missing.push({column,operands:[isSettingReference(conclusion.addPoints)?conclusion.addPoints.setting:'points']});
+              continue;
+            }
+            const cur=scoreTotals.get(conclusion.predicate)??{sum:0,rules:[]};
+            cur.sum=Math.round((cur.sum+pts)*1e9)/1e9;
+            cur.rules.push(index+1);
+            scoreTotals.set(conclusion.predicate,cur);
+            continue;
+          }else if(isCountTokens(conclusion)){
+            const fact=facts.get(conclusion.countTokens.field);
+            if(!fact){outcome.missing.push({column,operands:[labelOf(conclusion.countTokens.field)]});continue;}
+            const present=new Set(tokenItems(fact.raw??fact.text));
+            const targets=[...new Set(containedWords(conclusion.countTokens.tokens))];
+            value=targets.filter(t=>present.has(t)).length;
+            facts.set(conclusion.predicate,{text:String(value),number:value});
+          }else if(isWrittenDateTime(conclusion)){
             // A DATE AND TIME FROM ITS PARTS, each in its declared form; what does not fit is said, never guessed.
             const d=conclusion.datetime,attr=(p:string)=>bindings.find(b=>b.predicate===p)?.attribute??localName(p);
             const year=d.year===undefined?undefined:isSettingReference(d.year)?settings[d.year.setting]:d.year;
@@ -317,6 +355,19 @@ export function evaluateAuthored(records:SubjectRecord[],bindings:FieldBinding[]
         }
       });
       if(!changed){if(waiting&&!last){last=true;continue;}break;}
+    }
+    // FINALIZE ADDITIVE SCORE COLUMNS whose upstream score dependencies have settled (sum of fired points, 0 if none).
+    const readyScores=scoreList.filter(p=>!finalizedScores.has(p)&&(scoreWaitsFor.get(p)??[]).every(d=>finalizedScores.has(d)));
+    if(readyScores.length){
+      for(const p of readyScores){
+        finalizedScores.add(p);
+        const column=columnOf(p);
+        const total=scoreTotals.get(p)?.sum??0;
+        const fromRules=scoreTotals.get(p)?.rules??[0];
+        facts.set(p,{text:String(total),number:total});
+        given.set(column,[{value:total,rule:fromRules[0]??0}]);
+      }
+      continue;
     }
     // OTHERWISE, once the rules have run: each column no rule gave a value, whose waited-for columns are settled.
     const settled=(p:string)=>applied.has(p)||given.has(columnOf(p));

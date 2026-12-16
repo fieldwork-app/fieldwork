@@ -22,6 +22,16 @@
    "note": "Renamed from `hex_aggregate` on 2026-10-19, as the sibling of the above: same operation, different areal unit, and it had the verb after its object with the unit unstated. The unit is the ontology's own term (`fw:HexCell`, \"H3 cell\") rather than \"hexbin\", because a plotting library's hexbin is a lattice fitted to its data and these cells come from a fixed global index at a stated resolution. Hexbin is what practitioners say, so it is a glossary pointer to H3 cell and sits in the widget's description, which is what the palette search matches."
   },
   {
+   "nodeType": "append_rows",
+   "title": "Append rows",
+   "group": "Summaries",
+   "fingerprint": "805a37206cc5",
+   "verdict": "accepted",
+   "reviewed": "2026-11-03",
+   "reviewedBy": "the practitioner and Claude, in the exchange that asked for it",
+   "note": "A transform verb and what it acts on, beside select_rows. The practitioner framed it by pandas: \"think about how pandas merges dataframes - relate or append\". Append is what a practitioner says for stacking rows; concat is the pandas word and is named in the manual, where the comparison helps. In Summaries beside Select rows and Relate, because it reshapes a table and computes nothing. Experiment 166."
+  },
+  {
    "nodeType": "apply_ruleset",
    "title": "Apply ruleset",
    "group": "Semantic reasoning",
@@ -29,6 +39,26 @@
    "verdict": "pending",
    "reviewed": null,
    "reviewedBy": null
+  },
+  {
+   "nodeType": "appraise_works",
+   "title": "Appraise works",
+   "group": "Semantic reasoning",
+   "fingerprint": "e6870b488f82",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Named by the practitioner, 2026-11-29 (experiment 232: \"The name is Appraise works\"). The verb a reviewer uses for reading a work and judging it; \"works\" as Find literature names them. Awaiting the practitioner’s review."
+  },
+  {
+   "nodeType": "appraised_works_table",
+   "title": "Appraisal summaries",
+   "group": "Semantic reasoning",
+   "fingerprint": "3b05421c0bdb",
+   "verdict": "accepted",
+   "reviewed": "2026-12-02",
+   "reviewedBy": "the practitioner",
+   "note": "Named by the practitioner, 2026-12-02: \"Table of appraised works\", proposed on 2026-11-30, hid that the step makes one of four tables; asked for a name, \"Appraisal summaries\". No verb, as Two-by-two table and Rate have none; the canvas shows which summary a step makes."
   },
   {
    "nodeType": "buffer_point",
@@ -39,6 +69,16 @@
    "reviewed": "2026-11-23",
    "reviewedBy": "practitioner",
    "note": "Renamed from \"Area around a point\" on 2026-11-23, when the step grew lines and polygon layers and the old name stopped describing what it does. \"Buffer\" is the glossary’s own word: Compute reads \"Derive geometry for each feature — buffer, clip, catchment, reproject, sample a raster onto points.\""
+  },
+  {
+   "nodeType": "call_mutations",
+   "title": "Call mutations",
+   "group": "Epidemiology",
+   "fingerprint": "8b2cfb737c72",
+   "verdict": "accepted",
+   "reviewed": "2026-12-15",
+   "reviewedBy": "practitioner",
+   "note": "Approved in Experiment 259 Stage 1 review (2026-12-15) as \"Call mutations\" under Epidemiology."
   },
   {
    "nodeType": "case_series",
@@ -120,6 +160,16 @@
    "note": "Proposed 2026-12-14 in experiment 257’s admission review, from the practitioner’s words (“a widget for basic descriptive statistics”), the name every course uses. Awaiting the practitioner’s review."
   },
   {
+   "nodeType": "detect_unusual_counts",
+   "title": "Detect unusual counts",
+   "group": "Epidemiology",
+   "fingerprint": "58d0de0a307c",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-11-21 for CUSUM, EWMA and the EARS methods, which the practitioner asked for by name. Aberration detection is the field's term; the name says what the step does in a practitioner's words. Awaiting the practitioner's review."
+  },
+  {
    "nodeType": "donut_geomask",
    "title": "Move points in a donut",
    "group": "Spatial operations",
@@ -145,6 +195,36 @@
    "verdict": "pending",
    "reviewed": null,
    "reviewedBy": null
+  },
+  {
+   "nodeType": "find_literature_for_terms",
+   "title": "Find literature for each term",
+   "group": "Semantic reasoning",
+   "fingerprint": "83189cd10a08",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-11-27 in experiment 232 with its sibling map_terms_to_vocabulary, and the name the practitioner settled that day. \"Literature\" and \"find\" are the words a practitioner already uses for a literature search; the verb acts on literature, and the terms follow a preposition. Awaiting the practitioner's review."
+  },
+  {
+   "nodeType": "find_satellite_products",
+   "title": "Find satellite products",
+   "group": "Sources",
+   "fingerprint": "ca6d2fe70a99",
+   "verdict": "accepted",
+   "reviewed": "2026-11-05",
+   "reviewedBy": "the practitioner, choosing among three pairs offered",
+   "note": "The practitioner chose \"Find products / Search catalog\" over \"EO products / STAC search\" (the protocol, not the operation) and \"Satellite guide / catalog\" (category nouns). What they had called it: \"EO identifies the satellite groups for those variables\". Under Sources because it chooses where data will come from and takes none."
+  },
+  {
+   "nodeType": "genetic_distance",
+   "title": "Genetic distance",
+   "group": "Epidemiology",
+   "fingerprint": "375422b36647",
+   "verdict": "accepted",
+   "reviewed": "2026-12-15",
+   "reviewedBy": "practitioner",
+   "note": "Approved in Experiment 259 Stage 1 review (2026-12-15) as \"Genetic distance\" under Epidemiology."
   },
   {
    "nodeType": "group_table",
@@ -176,6 +256,16 @@
    "note": "Pending because the practitioner named the tension while the widget was being designed, 2026-10-25: \"We are not strictly joining table to polygon here. What we are joining are a table and another table with geometry.\" The title says \"to the study area\", which is the object a practitioner points at, and the identifier says `area`, which is the port. Neither says that the area carries a table of named parts and that the join is table-to-table on those names. Whether that matters to a reader is the question a review has to answer; it is not settled by the author who chose the name."
   },
   {
+   "nodeType": "line_input",
+   "title": "Line layer",
+   "group": "Sources",
+   "fingerprint": "c7f950d8fd81",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-11-22 beside Polygon layer, whose name it follows: routes, tracks and borders are lines, and a layer is what Map draws. Awaiting the practitioner's review."
+  },
+  {
    "nodeType": "map_image_input",
    "title": "Georeferenced map image",
    "group": "Sources",
@@ -192,6 +282,16 @@
    "verdict": "pending",
    "reviewed": null,
    "reviewedBy": null
+  },
+  {
+   "nodeType": "map_terms_to_vocabulary",
+   "title": "Map a column’s terms to a vocabulary",
+   "group": "Semantic reasoning",
+   "fingerprint": "6aa77a1ec061",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-11-24, renamed from link_terms_to_wikidata before anything was published, so no release ever shipped under the narrower name and no migration is owed. \"Map\" is the verb health informatics already uses for taking local terms to a published code system, which the writing rules prefer to anything invented here; \"vocabulary\" covers Wikidata, GeoNames and a clinical code system without naming one. The convention holds: the verb acts on terms, the operand follows a preposition. Awaiting the practitioner’s review."
   },
   {
    "nodeType": "mean_center",
@@ -230,6 +330,26 @@
    "reviewedBy": null
   },
   {
+   "nodeType": "network_output",
+   "title": "Network",
+   "group": "Outputs",
+   "fingerprint": "ff54a7095947",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-12-04 in experiment 241’s admission review: a presentation named for what it draws, as Map, Chart and Table are. Street network sits under Sources, so the two are not side by side. Awaiting the practitioner’s review."
+  },
+  {
+   "nodeType": "one_row_per_value",
+   "title": "One row per value",
+   "group": "Summaries",
+   "fingerprint": "cc2ff5dd3b24",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-12-08 in experiment 246’s admission review, from the practitioner’s words (“the one row person split of a multi-person cell”). It says what comes out: a row for each value. Awaiting the practitioner’s review."
+  },
+  {
    "nodeType": "point_grid",
    "title": "Point grid",
    "group": "Spatial operations",
@@ -255,6 +375,16 @@
    "verdict": "pending",
    "reviewed": null,
    "reviewedBy": null
+  },
+  {
+   "nodeType": "pool_estimates",
+   "title": "Pool estimates across studies",
+   "group": "Epidemiology",
+   "fingerprint": "94eb42d7d793",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-12-08 in experiment 245’s admission review. It says what is done and to what: estimates, one per study, pooled into one. Awaiting the practitioner’s review."
   },
   {
    "nodeType": "query_tables",
@@ -295,6 +425,16 @@
    "reviewedBy": null
   },
   {
+   "nodeType": "regression",
+   "title": "Regression",
+   "group": "Epidemiology",
+   "fingerprint": "d682e4bbecb9",
+   "verdict": "accepted",
+   "reviewed": "2026-11-04",
+   "reviewedBy": "the practitioner and Claude, in the exchange that asked for it",
+   "note": "The practitioner's own word: \"So do we need a regression widget?\" (2026-11-03) and \"Why don't we develop the regression widget\" (2026-11-04). One widget for logistic and Poisson regression, because the choice between them is the model, not the operation; the Inspector names each by what it reports. In Epidemiology beside the two-by-two, whose crude measures it adjusts."
+  },
+  {
    "nodeType": "relate_table",
    "title": "Relate a column from another table",
    "group": "Summaries",
@@ -315,6 +455,16 @@
    "note": "\"Sample a raster at points or over areas\". The practitioner, 2026-11-11: \"sample satellite files does not explicitly say it takes rasters that might be a problem.\" The node type sample_raster is kept; sample_satellite_files_at_points is retired into it."
   },
   {
+   "nodeType": "search_satellite_catalog",
+   "title": "Search a satellite catalog",
+   "group": "Sources",
+   "fingerprint": "80125bd3d2d8",
+   "verdict": "accepted",
+   "reviewed": "2026-11-05",
+   "reviewedBy": "the practitioner, choosing among three pairs offered",
+   "note": "The practitioner chose \"Find products / Search catalog\". What they had called it: \"STAC zeroes in on the source URLs\". STAC is the method, named in the description and the receipt, as the convention asks. Under Sources because it acquires, with the study area as its scope."
+  },
+  {
    "nodeType": "select_rows",
    "title": "Select rows by value",
    "group": "Summaries",
@@ -325,6 +475,26 @@
    "note": "Renamed from `keep_rows` on 2026-10-26 at the practitioner's verdict -- \"keep_rows is not intuitive\". SELECT is the command epidemiologists already know for choosing a subset before analysis, so the name needs no translation; `keep_rows` named the mechanics, and `rows` is the kind of category noun this ledger's rule rejects. Renamed before release, so no saved workflow carried the old identifier."
   },
   {
+   "nodeType": "sequence_input",
+   "title": "Sequence data",
+   "group": "Sources",
+   "fingerprint": "74ab1e52eca9",
+   "verdict": "accepted",
+   "reviewed": "2026-12-15",
+   "reviewedBy": "practitioner",
+   "note": "Approved in Experiment 259 Stage 1 review (2026-12-15) as \"Sequence data\" under Sources."
+  },
+  {
+   "nodeType": "shape_table_as_network",
+   "title": "Shape as a network",
+   "group": "Summaries",
+   "fingerprint": "bacb25e740f1",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-12-04 in experiment 241’s admission review, in the practitioner’s own words (2026-12-02: \"shape data as networks\"). The verb says what is done to the table; \"a network\" what it becomes. Awaiting the practitioner’s review."
+  },
+  {
    "nodeType": "snap_to_network",
    "title": "Snap to street network",
    "group": "Spatial operations",
@@ -332,6 +502,26 @@
    "verdict": "pending",
    "reviewed": null,
    "reviewedBy": null
+  },
+  {
+   "nodeType": "space_time_scan",
+   "title": "Space-time scan",
+   "group": "Epidemiology",
+   "fingerprint": "b4e27d407437",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "SaTScan calls the method a scan; \"space-time\" says what is scanned. For review: whether a practitioner would look under \"cluster\", \"scan\" or \"SaTScan\". Moved from \"Detect\" to Epidemiology on 2026-11-11 by the practitioner: \"No 717 categories here.\""
+  },
+  {
+   "nodeType": "spatial_autocorrelation",
+   "title": "Spatial autocorrelation",
+   "group": "Epidemiology",
+   "fingerprint": "d3e86999ff5f",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-12-08 in experiment 247's admission review: the practitioner's own term (2026-12-01, \"can spatial autocorrelation be applied to these types of data?\"), standing for Moran's I and local Moran over areas. Awaiting the practitioner's review."
   },
   {
    "nodeType": "study_area",
@@ -398,6 +588,36 @@
    "reviewedBy": null
   },
   {
+   "nodeType": "transmission_chains",
+   "title": "Transmission chains",
+   "group": "Summaries",
+   "fingerprint": "9d89bc900478",
+   "verdict": "accepted",
+   "reviewed": "2026-11-14",
+   "reviewedBy": "the practitioner, choosing between two designs offered",
+   "note": "The practitioner chose \"New step: Transmission chains\" over a link-following rule in Apply ruleset (experiment 216). The name says what is handed on; the columns are chain, generation, offspring and chain_size."
+  },
+  {
+   "nodeType": "travel_over_ground",
+   "title": "Travel time over ground",
+   "group": "Spatial operations",
+   "fingerprint": "5609fcabeb94",
+   "verdict": "pending",
+   "reviewed": null,
+   "reviewedBy": null,
+   "note": "Proposed 2026-11-24. \"Travel time\" is the field's term for what a friction surface answers, and \"over ground\" is what distinguishes it from Reachable junctions, which travels over a street network. The convention's object slot holds what the verb acts on, and here the operation is named for the quantity rather than a verb, as isochrone and voronoi are. Awaiting the practitioner's review."
+  },
+  {
+   "nodeType": "tree_input",
+   "title": "Phylogenetic tree",
+   "group": "Sources",
+   "fingerprint": "831a855e3660",
+   "verdict": "accepted",
+   "reviewed": "2026-12-15",
+   "reviewedBy": "practitioner",
+   "note": "Approved in Experiment 259 Stage 1 review (2026-12-15) as \"Phylogenetic tree\" under Sources."
+  },
+  {
    "nodeType": "two_by_two",
    "title": "Two-by-two table",
    "group": "Epidemiology",
@@ -415,186 +635,6 @@
    "verdict": "pending",
    "reviewed": null,
    "reviewedBy": null
-  },
-  {
-   "nodeType": "append_rows",
-   "title": "Append rows",
-   "group": "Summaries",
-   "fingerprint": "805a37206cc5",
-   "verdict": "accepted",
-   "reviewed": "2026-11-03",
-   "reviewedBy": "the practitioner and Claude, in the exchange that asked for it",
-   "note": "A transform verb and what it acts on, beside select_rows. The practitioner framed it by pandas: \"think about how pandas merges dataframes - relate or append\". Append is what a practitioner says for stacking rows; concat is the pandas word and is named in the manual, where the comparison helps. In Summaries beside Select rows and Relate, because it reshapes a table and computes nothing. Experiment 166."
-  },
-  {
-   "nodeType": "regression",
-   "title": "Regression",
-   "group": "Epidemiology",
-   "fingerprint": "d682e4bbecb9",
-   "verdict": "accepted",
-   "reviewed": "2026-11-04",
-   "reviewedBy": "the practitioner and Claude, in the exchange that asked for it",
-   "note": "The practitioner's own word: \"So do we need a regression widget?\" (2026-11-03) and \"Why don't we develop the regression widget\" (2026-11-04). One widget for logistic and Poisson regression, because the choice between them is the model, not the operation; the Inspector names each by what it reports. In Epidemiology beside the two-by-two, whose crude measures it adjusts."
-  },
-  {
-   "nodeType": "find_satellite_products",
-   "title": "Find satellite products",
-   "group": "Sources",
-   "fingerprint": "ca6d2fe70a99",
-   "verdict": "accepted",
-   "reviewed": "2026-11-05",
-   "reviewedBy": "the practitioner, choosing among three pairs offered",
-   "note": "The practitioner chose \"Find products / Search catalog\" over \"EO products / STAC search\" (the protocol, not the operation) and \"Satellite guide / catalog\" (category nouns). What they had called it: \"EO identifies the satellite groups for those variables\". Under Sources because it chooses where data will come from and takes none."
-  },
-  {
-   "nodeType": "search_satellite_catalog",
-   "title": "Search a satellite catalog",
-   "group": "Sources",
-   "fingerprint": "80125bd3d2d8",
-   "verdict": "accepted",
-   "reviewed": "2026-11-05",
-   "reviewedBy": "the practitioner, choosing among three pairs offered",
-   "note": "The practitioner chose \"Find products / Search catalog\". What they had called it: \"STAC zeroes in on the source URLs\". STAC is the method, named in the description and the receipt, as the convention asks. Under Sources because it acquires, with the study area as its scope."
-  },
-  {
-   "nodeType": "space_time_scan",
-   "title": "Space-time scan",
-   "group": "Epidemiology",
-   "fingerprint": "b4e27d407437",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "SaTScan calls the method a scan; \"space-time\" says what is scanned. For review: whether a practitioner would look under \"cluster\", \"scan\" or \"SaTScan\". Moved from \"Detect\" to Epidemiology on 2026-11-11 by the practitioner: \"No 717 categories here.\""
-  },
-  {
-   "nodeType": "transmission_chains",
-   "title": "Transmission chains",
-   "group": "Summaries",
-   "fingerprint": "9d89bc900478",
-   "verdict": "accepted",
-   "reviewed": "2026-11-14",
-   "reviewedBy": "the practitioner, choosing between two designs offered",
-   "note": "The practitioner chose \"New step: Transmission chains\" over a link-following rule in Apply ruleset (experiment 216). The name says what is handed on; the columns are chain, generation, offspring and chain_size."
-  },
-  {
-   "nodeType": "detect_unusual_counts",
-   "title": "Detect unusual counts",
-   "group": "Epidemiology",
-   "fingerprint": "58d0de0a307c",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-11-21 for CUSUM, EWMA and the EARS methods, which the practitioner asked for by name. Aberration detection is the field's term; the name says what the step does in a practitioner's words. Awaiting the practitioner's review."
-  },
-  {
-   "nodeType": "line_input",
-   "title": "Line layer",
-   "group": "Sources",
-   "fingerprint": "c7f950d8fd81",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-11-22 beside Polygon layer, whose name it follows: routes, tracks and borders are lines, and a layer is what Map draws. Awaiting the practitioner's review."
-  },
-  {
-   "nodeType": "travel_over_ground",
-   "title": "Travel time over ground",
-   "group": "Spatial operations",
-   "fingerprint": "5609fcabeb94",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-11-24. \"Travel time\" is the field's term for what a friction surface answers, and \"over ground\" is what distinguishes it from Reachable junctions, which travels over a street network. The convention's object slot holds what the verb acts on, and here the operation is named for the quantity rather than a verb, as isochrone and voronoi are. Awaiting the practitioner's review."
-  },
-  {
-   "nodeType": "map_terms_to_vocabulary",
-   "title": "Map a column’s terms to a vocabulary",
-   "group": "Semantic reasoning",
-   "fingerprint": "6aa77a1ec061",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-11-24, renamed from link_terms_to_wikidata before anything was published, so no release ever shipped under the narrower name and no migration is owed. \"Map\" is the verb health informatics already uses for taking local terms to a published code system, which the writing rules prefer to anything invented here; \"vocabulary\" covers Wikidata, GeoNames and a clinical code system without naming one. The convention holds: the verb acts on terms, the operand follows a preposition. Awaiting the practitioner’s review."
-  },
-  {
-   "nodeType": "find_literature_for_terms",
-   "title": "Find literature for each term",
-   "group": "Semantic reasoning",
-   "fingerprint": "83189cd10a08",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-11-27 in experiment 232 with its sibling map_terms_to_vocabulary, and the name the practitioner settled that day. \"Literature\" and \"find\" are the words a practitioner already uses for a literature search; the verb acts on literature, and the terms follow a preposition. Awaiting the practitioner's review."
-  },
-  {
-   "nodeType": "appraise_works",
-   "title": "Appraise works",
-   "group": "Semantic reasoning",
-   "fingerprint": "e6870b488f82",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Named by the practitioner, 2026-11-29 (experiment 232: \"The name is Appraise works\"). The verb a reviewer uses for reading a work and judging it; \"works\" as Find literature names them. Awaiting the practitioner’s review."
-  },
-  {
-   "nodeType": "appraised_works_table",
-   "title": "Appraisal summaries",
-   "group": "Semantic reasoning",
-   "fingerprint": "3b05421c0bdb",
-   "verdict": "accepted",
-   "reviewed": "2026-12-02",
-   "reviewedBy": "the practitioner",
-   "note": "Named by the practitioner, 2026-12-02: \"Table of appraised works\", proposed on 2026-11-30, hid that the step makes one of four tables; asked for a name, \"Appraisal summaries\". No verb, as Two-by-two table and Rate have none; the canvas shows which summary a step makes."
-  },
-  {
-   "nodeType": "shape_table_as_network",
-   "title": "Shape as a network",
-   "group": "Summaries",
-   "fingerprint": "bacb25e740f1",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-12-04 in experiment 241’s admission review, in the practitioner’s own words (2026-12-02: \"shape data as networks\"). The verb says what is done to the table; \"a network\" what it becomes. Awaiting the practitioner’s review."
-  },
-  {
-   "nodeType": "network_output",
-   "title": "Network",
-   "group": "Outputs",
-   "fingerprint": "ff54a7095947",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-12-04 in experiment 241’s admission review: a presentation named for what it draws, as Map, Chart and Table are. Street network sits under Sources, so the two are not side by side. Awaiting the practitioner’s review."
-  },
-  {
-   "nodeType": "one_row_per_value",
-   "title": "One row per value",
-   "group": "Summaries",
-   "fingerprint": "cc2ff5dd3b24",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-12-08 in experiment 246’s admission review, from the practitioner’s words (“the one row person split of a multi-person cell”). It says what comes out: a row for each value. Awaiting the practitioner’s review."
-  },
-  {
-   "nodeType": "pool_estimates",
-   "title": "Pool estimates across studies",
-   "group": "Epidemiology",
-   "fingerprint": "94eb42d7d793",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-12-08 in experiment 245’s admission review. It says what is done and to what: estimates, one per study, pooled into one. Awaiting the practitioner’s review."
-  },
-  {
-   "nodeType": "spatial_autocorrelation",
-   "title": "Spatial autocorrelation",
-   "group": "Epidemiology",
-   "fingerprint": "d3e86999ff5f",
-   "verdict": "pending",
-   "reviewed": null,
-   "reviewedBy": null,
-   "note": "Proposed 2026-12-08 in experiment 247's admission review: the practitioner's own term (2026-12-01, \"can spatial autocorrelation be applied to these types of data?\"), standing for Moran's I and local Moran over areas. Awaiting the practitioner's review."
   }
  ],
  "rule": "After a transform verb the slot names what the verb acts ON. A second operand is stated with a preposition -- summarize_points_to_polygon, aggregate_points_to_h3_cell, snap_to_network -- never left to the reader and never put in the object slot. A method name stands in for the operation only where the method name IS the practitioner's term, which is the existing exemption that keeps `voronoi`, `isochrone` and `summarize_hull`. Recorded 2026-10-19 with the first two reviews; see docs/audits/ontology-audit.md for the convention it corrects.",
