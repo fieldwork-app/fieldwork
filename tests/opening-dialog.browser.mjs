@@ -12,6 +12,7 @@ test('launches Welcome on first visit, persists dismissal, and opens What change
   const dialog = page.locator('#opening-dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute('data-opening-mode', 'first');
+  await expect(dialog.locator('.od-eyebrow')).toContainText('PROTOTYPE');
   await expect(dialog.locator('#opening-dialog-title')).toHaveText('Welcome to Fieldwork');
   await expect(dialog.locator('.od-lead')).toHaveText('Your practice and learning laboratory for your field workflows.');
   await expect(dialog.locator('.od-pillar')).toHaveCount(3);
@@ -38,6 +39,7 @@ test('launches Welcome on first visit, persists dismissal, and opens What change
   await expect(dialog).toHaveAttribute('data-opening-mode', 'update');
   await expect(dialog.locator('#opening-dialog-title')).toHaveText('What changed in Fieldwork');
   await expect(dialog.locator('.od-pill-accent')).toContainText('v0.230.0 →');
+  await expect(dialog.locator('.od-pill-accent')).toContainText('PROTOTYPE');
   await expect(dialog.locator('.od-update-item').first()).toBeVisible();
 
   // Full release notes hands off cleanly to #changelog-dialog

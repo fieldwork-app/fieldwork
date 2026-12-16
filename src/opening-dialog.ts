@@ -366,7 +366,7 @@ export async function openOpeningDialog(opts:OpeningDialogOptions):Promise<void>
   const bodyHtml=mode==='first'
     ?`<div class="od-body">`
       +`<div class="od-settle" style="--d:.48s">`
-        +`<div class="od-meta-row"><span class="od-eyebrow">Semantic GIS Studio · v${esc(version)}</span><span class="od-pill">First visit</span></div>`
+        +`<div class="od-meta-row"><span class="od-eyebrow">Semantic GIS Studio · v${esc(version)} PROTOTYPE</span><span class="od-pill">First visit</span></div>`
         +`<h2 id="opening-dialog-title" class="od-title" tabindex="-1">Welcome to Fieldwork</h2>`
         +`<p class="od-lead">Your practice and learning laboratory for your field workflows.</p>`
       +`</div>`
@@ -389,7 +389,7 @@ export async function openOpeningDialog(opts:OpeningDialogOptions):Promise<void>
     :`<div class="od-body">`
       +`<div class="od-settle" style="--d:.48s">`
         +`<div class="od-meta-row"><span class="od-eyebrow">New version loaded</span>`
-          +`<span class="od-pill od-pill-accent">${previousVersion?`v${esc(previousVersion)} → `:''}v${esc(version)}</span></div>`
+          +`<span class="od-pill od-pill-accent">${previousVersion?`v${esc(previousVersion)} → `:''}v${esc(version)} PROTOTYPE</span></div>`
         +`<h2 id="opening-dialog-title" class="od-title" tabindex="-1">What changed in Fieldwork</h2>`
         +`<p class="od-lead">Your local projects and saved workflows are untouched.${highlights.length?' Highlights in this release:':''}</p>`
       +`</div>`
