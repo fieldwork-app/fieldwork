@@ -1,7 +1,7 @@
 import type {Node,NodeProps,Edge,Connection} from '@xyflow/react';
 import type {Workflow,WorkflowNode,NodeDefinition,NodeType} from './types.js';
 import {PORT_ROLES,portBase,portRows,MORE_HANDLE} from './port-names.js';
-import {readyToFit} from './canvas-fit.js';
+import {readyToFit,FIT_PADDING} from './canvas-fit.js';
 import {symbolOf,symbolShapes,sourceSymbol,SYMBOL_WORDS,type PortSymbol} from './port-symbols.js';
 export interface NodeDescription extends Record<string,unknown> {definition:NodeDefinition;
   /** The node found something at the run. Separate from `alert`, which is the text on the badge:
@@ -149,7 +149,10 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
         // interrupted one never resolves.
         const settle=()=>{if(fitsSettled.current>=asked)return;fitsSettled.current=asked;
           const id=revealAfterFit.current;if(id&&fitsSettled.current>=fitsAsked.current){revealAfterFit.current=null;api.reveal(id);}};
-        void flow.fitView({padding:.16,duration:220}).then(settle);setTimeout(settle,300);
+        // PADDING IS A PERCENTAGE SINCE REACT FLOW 13 (2026-12-16). A bare number is now pixels, so the 0.16 that framed
+        // the canvas with a sixth of itself in air became a sixth of ONE PIXEL: every widget flush against the edge.
+        // The library's own table converts a legacy padding p to p/(2+2p) of the viewport, and 0.16 is 6.9%.
+        void flow.fitView({padding:FIT_PADDING,duration:220}).then(settle);setTimeout(settle,300);
       });
       return ()=>cancelAnimationFrame(frame);
     },[fitRequest,initialized,nodes,flow]);
@@ -223,7 +226,11 @@ export function mountCanvas(container:HTMLElement,callbacks:CanvasCallbacks):Can
       onNodesDelete={ns=>callbacks.remove(ns.map(n=>n.id))} onEdgesDelete={es=>callbacks.removeEdges(es.map(e=>e.id))}
       onEdgeClick={(_,e)=>callbacks.selectEdge(e.id)} onMove={(_,v)=>callbacks.zoom(v.zoom)}
       proOptions={{hideAttribution:true}} nodesDraggable={!busy} nodesConnectable={!busy} deleteKeyCode={busy?null:['Backspace','Delete']} minZoom={.3} maxZoom={1.8}
-      connectionLineStyle={{stroke:'#176b59',strokeWidth:2}} fitViewOptions={{padding:.16}}>
+      connectionLineStyle={{stroke:'#176b59',strokeWidth:2}} fitViewOptions={{padding:FIT_PADDING}}
+      // THE CANVAS KEEPS ITS OWN COLOURS. React Flow 13 follows the system colour mode unless told not to, so a
+      // practitioner whose machine is in dark mode would get a dark canvas under Fieldwork's own theme, which the
+      // application never asked for and the Theme control does not know about. Opted out until the two are one choice.
+      forceColorMode="light">
       <Background color="#c8d3c1" gap={18} size={1}/>
     </ReactFlow>;
   }

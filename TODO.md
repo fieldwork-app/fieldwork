@@ -217,9 +217,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      locator never resolving at all, so no node had been selected. Neither reproduces: 30 of 30 passed on re-run for the
      first, and 76 of 76 at `--repeat-each=4 --workers=6` for both. Neither batch touched pushpin code. These two are
      the only suites whose setup waits on a React Flow selection landing inside a 15 s budget, which is the likeliest
-     reason the family breaks first under a loaded gate, but that is a guess and not a measurement. **To measure:** how
-     long the selection takes at 6 workers against 4 and against an idle machine, and whether the helper's three clicks
-     can be one wait on a state the app reports. A fix needs a failure that can be shown first.
+     reason the family breaks first under a loaded gate, but that is a guess and not a measurement. **Measured**
+     (2026-12-16, on `@xyflow/react` 13, Chromium, the helper's own click on `.react-flow__node[data-id="observations"]`
+     through to `#configure-step` answering, six selections in a row, the canary run beside six ordinary browser suites):
+     an idle machine 437 ms cold then 70 to 72 ms; four workers 331 ms cold then 87 to 91 ms; six workers 336 ms cold
+     then 94 to 142 ms. So the selection costs about 71 ms alone, 89 ms at four and 123 ms at six -- it slows under load,
+     by well under a factor of two, and at six workers it is still a hundred and twenty times inside the 15 s budget it
+     timed out against. Load on the selection does not explain the two red gates, and the guess above is now a measured
+     wrong one. **Still to measure:** what the suite is doing in the seconds before the helper runs, since the budget is
+     spent before a node is ever selected; and whether the helper's three clicks can be one wait on a state the app
+     reports. A fix needs a failure that can be shown first.
      **Experiment 240's step 4, moved here from 0.216** (the practitioner, 2026-12-03: *"Annotation means reading the full
      text from within FW and being to annotate the text for capture in Notes?"*, then *"Move it"*): the passages kept
      and the notes written from them in Appraise works reach the Notes board, and the write-up's References cite the work
