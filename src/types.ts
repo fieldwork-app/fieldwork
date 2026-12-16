@@ -787,6 +787,47 @@ export interface ParamsByType {
     /** ONLY THE CELLS BELOW A LEVEL (2026-12-10), as well as inside the boundary: the level typed, or read from a column of
      *  the table on `levels`, chosen or found as Contour lines finds its own. A cell at the level is not below it. */
     below?:{level?:number;levelColumn?:string}};
+  /** SEQUENCE DATA (experiment 259, Phase B): consensus nucleotide or protein sequences from a FASTA file. */
+  sequence_input:{label:string;
+    data?:import('./sequence-set.js').SequenceSet;
+    dataRef?:string;
+    sourceFasta?:string;
+    alphabet?:import('./sequence-set.js').SequenceAlphabet;
+    declaredAligned?:boolean;
+    reference?:import('./sequence-set.js').SequenceReference;
+    sourceInfo?:SourceInfo;
+    provenance?:import('./input-provenance.js').InputProvenance};
+  /** CALL MUTATIONS (experiment 259, Phase B): align consensus sequences to a declared reference and call AA mutations. */
+  call_mutations:{label:string;
+    referenceId?:'hxb2-pol'|'custom';
+    customReferenceName?:string;
+    customReferenceFasta?:string;
+    genes?:import('./pairwise-align-and-call.js').GeneRegion[];
+    ambiguousCodonPolicy?:import('./pairwise-align-and-call.js').AmbiguousCodonPolicy;
+    band?:number;
+    /** 1-based inclusive reference window projected for downstream genetic distance (default HXB2 pol 2253..3554). */
+    projectionStart1?:number;
+    projectionEnd1?:number};
+  /** GENETIC DISTANCE (experiment 259, Phase B): pairwise TN93, SNP, or p-distance links with optional site masking. */
+  genetic_distance:{label:string;
+    metric?:import('./genetic-distance.js').DistanceMetric;
+    ambiguityMode?:import('./genetic-distance.js').AmbiguityMode;
+    maxDistance?:number;
+    minOverlap?:number;
+    maskPreset?:'none'|'hxb2-who-sdrm-2009';
+    windowStart1?:number;
+    windowEnd1?:number};
+  /** PHYLOGENETIC TREE (experiment 259, Phase B): read a Newick or Auspice v2 tree into a tip table and SVG phylogram. */
+  tree_input:{label:string;
+    data?:import('./phylo-tree.js').PhyloTree;
+    dataRef?:string;
+    sourceText?:string;
+    format?:import('./phylo-tree.js').TreeFormat;
+    branchUnit?:import('./phylo-tree.js').BranchUnit;
+    requireRooted?:boolean;
+    colorBy?:string;
+    sourceInfo?:SourceInfo;
+    provenance?:import('./input-provenance.js').InputProvenance};
   places:PointParams; centers:PointParams; point_input:ObservationParams; study_area:AreaParams;
   alert:{active:boolean|null; date:string};
   // The unit is a knob because baking one in is how three widgets came to implement one
@@ -1038,7 +1079,7 @@ export interface LineLayer {kind:'lines';features:LineFeature[];source:string;
   /** CONTOUR LINES (experiment 250): each feature's `height` and `major` say its level; a Map draws them thin, the
    *  major lines thicker, and labels the major lines with their height. `interval` is null where levels were typed. */
   contours?:{interval:number|null;base:number;unit:string;majorEvery:number;levels:number}}
-export type PortType = 'lines'|'points'|'table'|'alert'|'distances'|'decisions'|'area'|'facilities'|'gradedFacilities'|'access'|'coverage-check'|'raster'|'ground'|'polygons'|'network'|'mean-center'|'point-comparison'|'design'|'satellite-product'|'satellite-files';
+export type PortType = 'lines'|'points'|'table'|'alert'|'distances'|'decisions'|'area'|'facilities'|'gradedFacilities'|'access'|'coverage-check'|'raster'|'ground'|'polygons'|'network'|'mean-center'|'point-comparison'|'design'|'satellite-product'|'satellite-files'|'sequences';
 export interface NodeDefinition {title:string; group:string; icon:string; color:string; description:string; inputs:[string,PortType][]; output:PortType|null}
 export type Escape = (value:unknown)=>string;
 export type SpatialRelation = 'Inside'|'Boundary'|'Outside'|'MissingLocation';

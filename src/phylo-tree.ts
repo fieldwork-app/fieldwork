@@ -12,6 +12,7 @@
  *     guard for large trees like 1,610 Ebola genomes).
  */
 import type {DataTable} from './data-table.js';
+import {escapeHtml as esc} from './html-escape.js';
 
 export type TreeFormat='newick'|'auspice-v2';
 export type BranchUnit='substitutions/site'|'mutations'|'years'|'unknown';
@@ -104,7 +105,7 @@ export function parseNewick(rawText:string,opts:ParseTreeOptions={}):PhyloTree{
 
   const body=text.slice(0,-1).trim();
   if(body.length===0)
-    throw new PhyloParseError('empty-input','Newick tree has no nodes before ";".');
+    throw new PhyloParseError('empty-input','Newick tree has no tips or branches before ";".');
 
   const nodes:PhyloNode[]=[];
   const makeNode=(parent:number|null):PhyloNode=>{
@@ -238,7 +239,7 @@ export function parseAuspiceJson(input:string|Record<string,unknown>,opts:ParseT
     }else if(divVal!==null&&parentDiv!==null){
       branchLength=divVal-parentDiv;
       if(branchLength<-1e-12&&!opts.allowNegativeBranches)
-        throw new PhyloParseError('negative-branch-length',`Node "${raw.name??''}" has negative Auspice divergence step (${branchLength}).`);
+        throw new PhyloParseError('negative-branch-length',`Branch "${raw.name??''}" has negative Auspice divergence step (${branchLength}).`);
       if(branchLength<0)branchLength=0;
     }
     const node:PhyloNode={
@@ -273,7 +274,7 @@ function finalizeTree(nodes:PhyloNode[],rootIndex:number,format:TreeFormat,branc
     if(n.isTip){
       tipCount++;
       if(n.name===''){
-        throw new PhyloParseError('empty-tip-name',`Tip node #${n.index} has no name; every tip must be named to link metadata.`);
+        throw new PhyloParseError('empty-tip-name',`Tip #${n.index} has no name; every tip must be named to link metadata.`);
       }
       if(seenTips.has(n.name))duplicates.push(n.name);
       else seenTips.add(n.name);
@@ -373,8 +374,6 @@ export function phyloTipTable(tree:PhyloTree,opts:{requireRooted?:boolean}={}){
 /** Okabe-Ito Color Universal Design palette (same family Fieldwork Chart/Map uses) + quiet grey for unrecorded. */
 const OKABE_ITO=['#0072B2','#D55E00','#009E73','#CC79A7','#E69F00','#56B4E9'];
 const UNRECORDED_COLOR='#8a9290';
-
-const esc=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 export interface PhyloSvgOptions {
   width?:number;

@@ -65,6 +65,22 @@
     "urn:fieldwork:widget:apply_ruleset"
    ]
   },
+  "append_rows": {
+   "version": "0.9.0",
+   "released": "2026-12-10",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its inputs: UNION ALL, each table's columns lined up as the step lines them up, empty where a table has not got one, with the source column and the new key."
+    },
+    {
+     "kind": "fixed",
+     "description": "As SQL no longer keeps a column under its own name as well as the name it is stacked under, where another table has a column of its old name (PR #42 review)."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
   "apply_ruleset": {
    "version": "0.25.0",
    "released": "2026-12-14",
@@ -101,6 +117,38 @@
     }
    ]
   },
+  "appraise_works": {
+   "version": "0.7.0",
+   "released": "2026-12-10",
+   "changes": [
+    {
+     "kind": "changed",
+     "description": "The dialog shows the flow so far in PRISMA 2020's words: each stage and what left it, with reports sought and not retrieved, which the one sentence before left out."
+    },
+    {
+     "kind": "fixed",
+     "description": "The decisions travel with any table of works, not only one from Find literature, so Appraisal summaries' flow counts them; and it counts every work appraised, not only those Give the included works only passes on."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "appraised_works_table": {
+   "version": "0.4.0",
+   "released": "2026-12-10",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "The PRISMA 2020 flow: one row per box of the flow diagram, from the records each source sent to the reports included, with works added by hand counted under other methods. It counts every work appraised, even where Appraise works gives the included only."
+    },
+    {
+     "kind": "fixed",
+     "description": "The PRISMA 2020 flow counts the works Appraise works appraised: from any table of works, and after Select rows, not the whole search."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
   "buffer_area": {
    "version": "1.1.0",
    "released": "2026-11-20",
@@ -124,6 +172,18 @@
     {
      "kind": "fixed",
      "description": "a line or an area more than 100 km from its middle is widened in pieces of 200 km, each about its own centre. A 50 km buffer of a line from Cape Town to Cairo was 47.4 km wide in places; it is now 50 km all along, within 0.01%. Lisbon to Moscow was 1.8% narrow. Nothing smaller changes."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "call_mutations": {
+   "version": "0.1.0",
+   "released": "2026-12-15",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 259, Phase B). Aligns raw unaligned or aligned nucleotide sequences against a declared reference (bundled HIV-1 HXB2 K03455.1 or custom FASTA) using a Rust/WASM 9-mer seed index and banded Gotoh affine-gap semi-global aligner, detects reverse-complement orientation, calls amino-acid substitutions, IUPAC mixtures, insertions, deletions, frameshifts, and premature stop codons under strict-phased (WHO CPR) or permissive codon policy, and projects alignments to reference coordinates for downstream Genetic distance."
     }
    ],
    "breaking": false,
@@ -257,6 +317,38 @@
    "breaking": false,
    "migrationFrom": []
   },
+  "contour_lines": {
+   "version": "0.5.0",
+   "released": "2026-12-14",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
+    },
+    {
+     "kind": "fixed",
+     "description": "the preview draws the area below in bands where a band step is set, as the run makes them; the band step changed nothing drawn."
+    },
+    {
+     "kind": "fixed",
+     "description": "the preview draws the raster the last run traced only while a raster is still connected; disconnected, it asks for a run."
+    },
+    {
+     "kind": "changed",
+     "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
+    },
+    {
+     "kind": "fixed",
+     "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
+    },
+    {
+     "kind": "changed",
+     "description": "where tracing would take more than three seconds, Configure… says how many more levels over how many cells and about how long, timed on the first level traced on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
   "coverage_check": {
    "version": "0.2.0",
    "released": "2026-10-21",
@@ -299,6 +391,54 @@
    "replacementCandidate": [
     "urn:fieldwork:widget:apply_ruleset"
    ]
+  },
+  "descriptive_statistics": {
+   "version": "0.1.0",
+   "released": "2026-12-14",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
+    },
+    {
+     "kind": "fixed",
+     "description": "The number column is named number, kept clear of the key columns: it was named value beside a key column value, and a table described again had each category written over by its number."
+    },
+    {
+     "kind": "fixed",
+     "description": "A group whose value is All or not recorded keeps its records: the step’s own All, for every record, and its not recorded, for blank cells, take a number after them where the file has the name, and the sentence says so."
+    },
+    {
+     "kind": "fixed",
+     "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
+    },
+    {
+     "kind": "fixed",
+     "description": "Every number the step’s sentence states is in its receipt: the quartile type, the columns of numbers and of categories, and the records with no by or within value."
+    },
+    {
+     "kind": "fixed",
+     "description": "The preview’s Next rows and Previous rows turn its pages."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "detect_unusual_counts": {
+   "version": "0.5.0",
+   "released": "2026-12-14",
+   "changes": [
+    {
+     "kind": "changed",
+     "description": "Its table reads one row per period (and series), each measure a column named for what it holds: observed, expected, threshold, the method's statistic and limit by name (CUSUM statistic, C2 limit), and signals (1 where the period signals). The columns statistic, limit and signal are gone. A chart or a Select rows saved reading the old names reads the new ones on open; the syndromic surveillance and charts examples are re-pinned."
+    },
+    {
+     "kind": "fixed",
+     "description": "A saved workflow’s measures are renamed past Select rows and the other steps that pass rows on, so a chart after them still draws its signals; Select rows’ values are renamed only where it selects on the measure column."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   },
   "donut_geomask": {
    "version": "0.6.1",
@@ -385,13 +525,37 @@
     }
    ]
   },
-  "space_time_scan": {
-   "version": "0.8.1",
+  "find_literature_for_terms": {
+   "version": "0.8.0",
+   "released": "2026-12-10",
+   "changes": [
+    {
+     "kind": "changed",
+     "description": "Its table carries what PRISMA 2020's first boxes count: what each source sent, the works left once duplicates by DOI were counted once, and the works added by hand, so Appraisal summaries can draw the flow from the search."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "find_satellite_products": {
+   "version": "0.5.1",
    "released": "2026-12-04",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The replay deals its days out to several workers. When one failed, the run said so and the others went on scanning until they finished, seven of them in the test. They are now stopped with it."
+     "description": "A step that takes no input shows no Inputs heading."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "genetic_distance": {
+   "version": "0.1.0",
+   "released": "2026-12-15",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 259, Phase B). Computes pairwise TN93 (Tamura-Nei 1993), SNP count, and p-distance in the Rust/WASM kernel with exact rational IUPAC handling (resolve, average, skip), minimum overlap filtering, and optional WHO 2009 HXB2 SDRM convergent-site masking (43 PR/RT codons, 129 nt). Outputs a genetic-links table directly compatible with Shape as a network."
     }
    ],
    "breaking": false,
@@ -444,6 +608,18 @@
     {
      "kind": "changed",
      "description": "A count joined to the areas is marked a count on the polygons, so a Map shading it says so."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "line_input": {
+   "version": "0.5.1",
+   "released": "2026-12-12",
+   "changes": [
+    {
+     "kind": "changed",
+     "description": "one layer drawn by hand holds up to 10,000 lines. It held 200. Measured, the drawing map opens 10,000 lines in 2.6 s and slows past that."
     }
    ],
    "breaking": false,
@@ -514,6 +690,18 @@
      "implementation": "src/output-contract.ts#migrateOutputNodes"
     }
    ]
+  },
+  "map_terms_to_vocabulary": {
+   "version": "0.2.0",
+   "released": "2026-12-08",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Also add the MeSH heading: each chosen entity's MeSH descriptor, from Wikidata's P486, named as NLM's record names it, read in Configure… when the entity is chosen and never by a run; an empty heading is said to mean Wikidata records none."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   },
   "mean_center": {
    "version": "0.6.0",
@@ -611,6 +799,30 @@
     {
      "kind": "fixed",
      "description": "Where junctions within 5 m of each other are merged, a segment's metres at a posted speed are rescaled with its length."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "network_output": {
+   "version": "0.2.2",
+   "released": "2026-12-12",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label (*Network* in Results). Each of its marks had been an image without a name, which a screen reader announced one by one."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "one_row_per_value": {
+   "version": "0.1.1",
+   "released": "2026-12-11",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "The note on what each copy of a row carries is now evidence a reasoner can read. It was appended to evidence with no facts of its own, and began with the word undefined."
     }
    ],
    "breaking": false,
@@ -714,6 +926,34 @@
    "breaking": false,
    "migrationFrom": []
   },
+  "pool_estimates": {
+   "version": "0.2.1",
+   "released": "2026-12-14",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "The receipt states how many studies had 0.5 added to events and non-events (fw:continuityCorrectedStudyCount), as the method sentence says it."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "query_tables": {
+   "version": "0.1.0",
+   "released": "2026-12-10",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types. A form in Configure… writes the query clause by clause (from, join, keep rows, group, columns, keep groups, order), closing SQLite's silent pitfalls; a query changed by hand is kept until the form's is asked for."
+    },
+    {
+     "kind": "fixed",
+     "description": "A query that writes is refused even when it touches no row: the database is read-only once the tables are in, where a WITH … DELETE that matched nothing ran and gave a table of no columns. A table of keys, with no column of numbers, is read with its own columns only, where a column named \"\" was added. The tables are copied in one transaction. In the form, Order by names a joined column's table, where SQLite refused the bare name as ambiguous, and puts an empty text cell last as it says; Keep groups where stays shown while it holds a condition that blocks Apply; a divisor set back to none is forgotten; a column of text chosen as it is is not kept for a sum; Replace the query with the form's says why when the form cannot write one; and a ninth table or more is named, not \"undefined\" (PR #42 review)."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
   "raster_input": {
    "version": "0.19.0",
    "released": "2026-12-12",
@@ -778,6 +1018,22 @@
    "breaking": false,
    "migrationFrom": []
   },
+  "regression": {
+   "version": "0.11.3",
+   "released": "2026-12-14",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "a term in the table, and on its chart, names a level as its column and its value, *age_group7: 10-14* and *sex: Male*, not R's *age_group710-14* and *sexMale*. The estimate in the receipt keeps R's name."
+    },
+    {
+     "kind": "fixed",
+     "description": "the sentence above the table names a level as the table does, *for ate: Y*, not *for ateY*."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
   "relate_table": {
    "version": "0.20.2",
    "released": "2026-12-14",
@@ -819,17 +1075,37 @@
    "breaking": false,
    "migrationFrom": []
   },
-  "append_rows": {
-   "version": "0.9.0",
-   "released": "2026-12-10",
+  "sample_satellite_files_at_points": {
+   "version": "1.0.0",
+   "released": "2026-11-11",
+   "changes": [
+    {
+     "kind": "major",
+     "description": "Retired into Sample a raster at points or over areas, whose other source is satellite files (experiment 205). The practitioner, 2026-11-11: \"sample satellite files does not explicitly say it takes rasters that might be a problem\"; then the name, \"Sample a raster at points or over areas\", and the design, the output follows the input. Retired outright, with no deprecation period, because nobody outside this project uses it (AGENTS.md). A workflow saved with one is migrated on opening to a Sample a raster step reading satellite files, its settings kept, stamped as migrated. Brazil dengue and New York ozone use it this way.",
+     "breaking": true
+    }
+   ],
+   "breaking": true,
+   "migrationFrom": [],
+   "replacementCandidate": [
+    "urn:fieldwork:widget:sample_raster"
+   ]
+  },
+  "search_satellite_catalog": {
+   "version": "0.7.0",
+   "released": "2026-12-01",
    "changes": [
     {
      "kind": "added",
-     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its inputs: UNION ALL, each table's columns lined up as the step lines them up, empty where a table has not got one, with the source column and the new key."
+     "description": "Satellites: where a search finds more than one platform, as MODIS's Terra and Aqua, a box for each keeps or drops all its files at once, saying how many of each are kept (the practitioner, 2026-12-01: \"This workflow is still slow\"). The sixteen-year Rio workflow read 2,891 files and kept Terra's rows only; it now reads Terra's 1,448."
     },
     {
      "kind": "fixed",
-     "description": "As SQL no longer keeps a column under its own name as well as the name it is stacked under, where another table has a column of its old name (PR #42 review)."
+     "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
+    },
+    {
+     "kind": "fixed",
+     "description": "Copilot's second review of PR #16: a box pressed by keyboard keeps the focus through the redraw, a satellite's or a file's."
     }
    ],
    "breaking": false,
@@ -842,6 +1118,30 @@
     {
      "kind": "added",
      "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its input: values kept or left out, a range, and the first rows by a number. A cell listing several values is said to have no plain SQL."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "sequence_input": {
+   "version": "0.1.0",
+   "released": "2026-12-15",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 259, Phase B). Reads consensus DNA, RNA, or protein sequences from FASTA files with hard stops for FASTQ reads, missing headers, duplicate identifiers, empty sequences, illegal characters, mixed DNA/RNA symbols, and unequal lengths when alignment is declared. Stores heavy payloads in the payload store via dataRef and emits a validated SequenceSet."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "shape_table_as_network": {
+   "version": "0.1.1",
+   "released": "2026-12-05",
+   "changes": [
+    {
+     "kind": "fix",
+     "description": "The step's facts hold the number of groups its sentence says, for a membership network. The literature example's network said \"18,222 groups\" and held that count nowhere."
     }
    ],
    "breaking": false,
@@ -901,6 +1201,38 @@
    "breaking": false,
    "migrationFrom": []
   },
+  "space_time_scan": {
+   "version": "0.8.1",
+   "released": "2026-12-04",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "The replay deals its days out to several workers. When one failed, the run said so and the others went on scanning until they finished, seven of them in the test. They are now stopped with it."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "spatial_autocorrelation": {
+   "version": "0.4.1",
+   "released": "2026-12-11",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "A variance under randomization that is zero in exact arithmetic is held to be zero, so z and p by formula are not computed from a rounding residual: on a 2 by 2 grid of values 1 to 4 they had been stated, with p = 1.000."
+    },
+    {
+     "kind": "fixed",
+     "description": "Where z by formula is not computed over four areas or more, the reason given is a variance of zero, not \"it needs four areas or more\"."
+    },
+    {
+     "kind": "fixed",
+     "description": "A two-sided p by formula is never above one: at z = 0 it was 1.00000003."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
   "stack_polygons": {
    "version": "1.0.0",
    "released": "2026-11-13",
@@ -932,6 +1264,18 @@
     {
      "kind": "fixed",
      "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "study_design": {
+   "version": "0.8.2",
+   "released": "2026-12-07",
+   "changes": [
+    {
+     "kind": "fixed",
+     "description": "On the standard Inspector, as 186 had recorded since 0.165.0 while the code did not: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
     }
    ],
    "breaking": false,
@@ -1011,6 +1355,30 @@
     }
    ]
   },
+  "transmission_chains": {
+   "version": "0.1.3",
+   "released": "2026-12-04",
+   "changes": [
+    {
+     "kind": "changed",
+     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
+  "travel_over_ground": {
+   "version": "0.2.0",
+   "released": "2026-12-02",
+   "changes": [
+    {
+     "kind": "minor",
+     "description": "Computed by the Rust kernel (kernel/src/travel_time.rs), which held a second copy of the walk that nothing called (docs/audits/kernel-coverage-audit.md, gis-kernel-1). Each row as wide as the cosine of its latitude, as before; a diagonal step now the mean width of its two rows, so a walk costs the same either way: minutes move by up to 0.09% on a surface spanning 20 degrees of latitude. Held to an independent 64-bit search in tests/friction-travel.test.mjs. Twice as fast (0.17 µs a cell against 0.36, Node 22); 20 bytes a cell held by the kernel, 320 MB at the 16 million cell limit, kept until the tab is closed."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
+  },
   "travel_time": {
    "version": "1.0.0",
    "released": "2026-11-11",
@@ -1039,13 +1407,13 @@
    "breaking": false,
    "migrationFrom": []
   },
-  "study_design": {
-   "version": "0.8.2",
-   "released": "2026-12-07",
+  "tree_input": {
+   "version": "0.1.0",
+   "released": "2026-12-15",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "On the standard Inspector, as 186 had recorded since 0.165.0 while the code did not: the panel opens with its Label section, no description line or learning links above it, and ends with Learn and record (Manual, Evidence, Version) in place of the older evidence and version blocks."
+     "kind": "added",
+     "description": "Added (experiment 259, Phase B). Reads Newick and Nextstrain Auspice v2 JSON trees with hard stops for malformed syntax, missing semicolons, duplicate tip names, unnamed tips, and negative branch lengths; distinguishes rooted vs unrooted trees and phylograms vs cladograms; emits a tip DataTable for downstream molecular-clock regression and trait joins; renders an accessible Experiment-256 SVG phylogram with scale bar and SVG export."
     }
    ],
    "breaking": false,
@@ -1087,326 +1455,6 @@
    "breaking": false,
    "migrationFrom": [],
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
-  },
-  "regression": {
-   "version": "0.11.3",
-   "released": "2026-12-14",
-   "changes": [
-    {
-     "kind": "fixed",
-     "description": "a term in the table, and on its chart, names a level as its column and its value, *age_group7: 10-14* and *sex: Male*, not R's *age_group710-14* and *sexMale*. The estimate in the receipt keeps R's name."
-    },
-    {
-     "kind": "fixed",
-     "description": "the sentence above the table names a level as the table does, *for ate: Y*, not *for ateY*."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "find_satellite_products": {
-   "version": "0.5.1",
-   "released": "2026-12-04",
-   "changes": [
-    {
-     "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "search_satellite_catalog": {
-   "version": "0.7.0",
-   "released": "2026-12-01",
-   "changes": [
-    {
-     "kind": "added",
-     "description": "Satellites: where a search finds more than one platform, as MODIS's Terra and Aqua, a box for each keeps or drops all its files at once, saying how many of each are kept (the practitioner, 2026-12-01: \"This workflow is still slow\"). The sixteen-year Rio workflow read 2,891 files and kept Terra's rows only; it now reads Terra's 1,448."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's second review of PR #16: a box pressed by keyboard keeps the focus through the redraw, a satellite's or a file's."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "sample_satellite_files_at_points": {
-   "version": "1.0.0",
-   "released": "2026-11-11",
-   "changes": [
-    {
-     "kind": "major",
-     "description": "Retired into Sample a raster at points or over areas, whose other source is satellite files (experiment 205). The practitioner, 2026-11-11: \"sample satellite files does not explicitly say it takes rasters that might be a problem\"; then the name, \"Sample a raster at points or over areas\", and the design, the output follows the input. Retired outright, with no deprecation period, because nobody outside this project uses it (AGENTS.md). A workflow saved with one is migrated on opening to a Sample a raster step reading satellite files, its settings kept, stamped as migrated. Brazil dengue and New York ozone use it this way.",
-     "breaking": true
-    }
-   ],
-   "breaking": true,
-   "migrationFrom": [],
-   "replacementCandidate": [
-    "urn:fieldwork:widget:sample_raster"
-   ]
-  },
-  "transmission_chains": {
-   "version": "0.1.3",
-   "released": "2026-12-04",
-   "changes": [
-    {
-     "kind": "changed",
-     "description": "Run and view this table is the first thing under Result, the same place on every step that makes a table."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "detect_unusual_counts": {
-   "version": "0.5.0",
-   "released": "2026-12-14",
-   "changes": [
-    {
-     "kind": "changed",
-     "description": "Its table reads one row per period (and series), each measure a column named for what it holds: observed, expected, threshold, the method's statistic and limit by name (CUSUM statistic, C2 limit), and signals (1 where the period signals). The columns statistic, limit and signal are gone. A chart or a Select rows saved reading the old names reads the new ones on open; the syndromic surveillance and charts examples are re-pinned."
-    },
-    {
-     "kind": "fixed",
-     "description": "A saved workflow’s measures are renamed past Select rows and the other steps that pass rows on, so a chart after them still draws its signals; Select rows’ values are renamed only where it selects on the measure column."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "line_input": {
-   "version": "0.5.1",
-   "released": "2026-12-12",
-   "changes": [
-    {
-     "kind": "changed",
-     "description": "one layer drawn by hand holds up to 10,000 lines. It held 200. Measured, the drawing map opens 10,000 lines in 2.6 s and slows past that."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "travel_over_ground": {
-   "version": "0.2.0",
-   "released": "2026-12-02",
-   "changes": [
-    {
-     "kind": "minor",
-     "description": "Computed by the Rust kernel (kernel/src/travel_time.rs), which held a second copy of the walk that nothing called (docs/audits/kernel-coverage-audit.md, gis-kernel-1). Each row as wide as the cosine of its latitude, as before; a diagonal step now the mean width of its two rows, so a walk costs the same either way: minutes move by up to 0.09% on a surface spanning 20 degrees of latitude. Held to an independent 64-bit search in tests/friction-travel.test.mjs. Twice as fast (0.17 µs a cell against 0.36, Node 22); 20 bytes a cell held by the kernel, 320 MB at the 16 million cell limit, kept until the tab is closed."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "find_literature_for_terms": {
-   "version": "0.8.0",
-   "released": "2026-12-10",
-   "changes": [
-    {
-     "kind": "changed",
-     "description": "Its table carries what PRISMA 2020's first boxes count: what each source sent, the works left once duplicates by DOI were counted once, and the works added by hand, so Appraisal summaries can draw the flow from the search."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "map_terms_to_vocabulary": {
-   "version": "0.2.0",
-   "released": "2026-12-08",
-   "changes": [
-    {
-     "kind": "added",
-     "description": "Also add the MeSH heading: each chosen entity's MeSH descriptor, from Wikidata's P486, named as NLM's record names it, read in Configure… when the entity is chosen and never by a run; an empty heading is said to mean Wikidata records none."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "appraise_works": {
-   "version": "0.7.0",
-   "released": "2026-12-10",
-   "changes": [
-    {
-     "kind": "changed",
-     "description": "The dialog shows the flow so far in PRISMA 2020's words: each stage and what left it, with reports sought and not retrieved, which the one sentence before left out."
-    },
-    {
-     "kind": "fixed",
-     "description": "The decisions travel with any table of works, not only one from Find literature, so Appraisal summaries' flow counts them; and it counts every work appraised, not only those Give the included works only passes on."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "appraised_works_table": {
-   "version": "0.4.0",
-   "released": "2026-12-10",
-   "changes": [
-    {
-     "kind": "added",
-     "description": "The PRISMA 2020 flow: one row per box of the flow diagram, from the records each source sent to the reports included, with works added by hand counted under other methods. It counts every work appraised, even where Appraise works gives the included only."
-    },
-    {
-     "kind": "fixed",
-     "description": "The PRISMA 2020 flow counts the works Appraise works appraised: from any table of works, and after Select rows, not the whole search."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "shape_table_as_network": {
-   "version": "0.1.1",
-   "released": "2026-12-05",
-   "changes": [
-    {
-     "kind": "fix",
-     "description": "The step's facts hold the number of groups its sentence says, for a membership network. The literature example's network said \"18,222 groups\" and held that count nowhere."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "network_output": {
-   "version": "0.2.2",
-   "released": "2026-12-12",
-   "changes": [
-    {
-     "kind": "fixed",
-     "description": "the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label (*Network* in Results). Each of its marks had been an image without a name, which a screen reader announced one by one."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "one_row_per_value": {
-   "version": "0.1.1",
-   "released": "2026-12-11",
-   "changes": [
-    {
-     "kind": "fixed",
-     "description": "The note on what each copy of a row carries is now evidence a reasoner can read. It was appended to evidence with no facts of its own, and began with the word undefined."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "pool_estimates": {
-   "version": "0.2.1",
-   "released": "2026-12-14",
-   "changes": [
-    {
-     "kind": "fixed",
-     "description": "The receipt states how many studies had 0.5 added to events and non-events (fw:continuityCorrectedStudyCount), as the method sentence says it."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "spatial_autocorrelation": {
-   "version": "0.4.1",
-   "released": "2026-12-11",
-   "changes": [
-    {
-     "kind": "fixed",
-     "description": "A variance under randomization that is zero in exact arithmetic is held to be zero, so z and p by formula are not computed from a rounding residual: on a 2 by 2 grid of values 1 to 4 they had been stated, with p = 1.000."
-    },
-    {
-     "kind": "fixed",
-     "description": "Where z by formula is not computed over four areas or more, the reason given is a variance of zero, not \"it needs four areas or more\"."
-    },
-    {
-     "kind": "fixed",
-     "description": "A two-sided p by formula is never above one: at z = 0 it was 1.00000003."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "contour_lines": {
-   "version": "0.5.0",
-   "released": "2026-12-14",
-   "changes": [
-    {
-     "kind": "added",
-     "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
-    },
-    {
-     "kind": "fixed",
-     "description": "the preview draws the area below in bands where a band step is set, as the run makes them; the band step changed nothing drawn."
-    },
-    {
-     "kind": "fixed",
-     "description": "the preview draws the raster the last run traced only while a raster is still connected; disconnected, it asks for a run."
-    },
-    {
-     "kind": "changed",
-     "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
-    },
-    {
-     "kind": "fixed",
-     "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
-    },
-    {
-     "kind": "changed",
-     "description": "where tracing would take more than three seconds, Configure… says how many more levels over how many cells and about how long, timed on the first level traced on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "query_tables": {
-   "version": "0.1.0",
-   "released": "2026-12-10",
-   "changes": [
-    {
-     "kind": "added",
-     "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types. A form in Configure… writes the query clause by clause (from, join, keep rows, group, columns, keep groups, order), closing SQLite's silent pitfalls; a query changed by hand is kept until the form's is asked for."
-    },
-    {
-     "kind": "fixed",
-     "description": "A query that writes is refused even when it touches no row: the database is read-only once the tables are in, where a WITH … DELETE that matched nothing ran and gave a table of no columns. A table of keys, with no column of numbers, is read with its own columns only, where a column named \"\" was added. The tables are copied in one transaction. In the form, Order by names a joined column's table, where SQLite refused the bare name as ambiguous, and puts an empty text cell last as it says; Keep groups where stays shown while it holds a condition that blocks Apply; a divisor set back to none is forgotten; a column of text chosen as it is is not kept for a sum; Replace the query with the form's says why when the form cannot write one; and a ninth table or more is named, not \"undefined\" (PR #42 review)."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
-  },
-  "descriptive_statistics": {
-   "version": "0.1.0",
-   "released": "2026-12-14",
-   "changes": [
-    {
-     "kind": "added",
-     "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
-    },
-    {
-     "kind": "fixed",
-     "description": "The number column is named number, kept clear of the key columns: it was named value beside a key column value, and a table described again had each category written over by its number."
-    },
-    {
-     "kind": "fixed",
-     "description": "A group whose value is All or not recorded keeps its records: the step’s own All, for every record, and its not recorded, for blank cells, take a number after them where the file has the name, and the sentence says so."
-    },
-    {
-     "kind": "fixed",
-     "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
-    },
-    {
-     "kind": "fixed",
-     "description": "Every number the step’s sentence states is in its receipt: the quartile type, the columns of numbers and of categories, and the records with no by or within value."
-    },
-    {
-     "kind": "fixed",
-     "description": "The preview’s Next rows and Previous rows turn its pages."
-    }
-   ],
-   "breaking": false,
-   "migrationFrom": []
   }
  }
 }

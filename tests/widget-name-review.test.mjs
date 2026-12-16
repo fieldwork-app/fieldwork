@@ -163,7 +163,8 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // 60 on 2026-12-11: reachable_corridor and travel_time_band retired into Network isochrone
   // (docs/audits/reachable-corridor-retired.md).
   // 61 on 2026-12-14: descriptive_statistics, each column described by its kind (experiment 257); name pending review.
-  assert.equal(review.reviews.length,61);
+  // 65 on 2026-12-15: sequence_input, call_mutations, genetic_distance, tree_input (experiment 259, Phase B); names accepted by practitioner.
+  assert.equal(review.reviews.length,65);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

@@ -6,12 +6,12 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-14",
+ "measuredAt": "2026-12-15",
  "counts": {
-  "widgets": 61,
+  "widgets": 65,
   "covered": 39,
-  "awaiting": 9,
-  "none": 12,
+  "awaiting": 12,
+  "none": 13,
   "blocked": 1
  },
  "widgets": [
@@ -48,6 +48,13 @@
    "nodeType": "buffer_point",
    "expectation": "parity",
    "check": "17-buffer-point"
+  },
+  {
+   "nodeType": "call_mutations",
+   "expectation": "parity",
+   "computes": "Pairwise semi-global alignment against a declared reference sequence (9-mer seed index + banded Gotoh affine-gap DP in Rust/WASM, reverse-complement detection) and amino-acid mutation calling with strict-phased or permissive IUPAC codon translation.",
+   "reason": "Worth recomputing independently because alignment gap placement, reverse-complement handling, and Sanger mixed-base codon phasing directly affect drug-resistance surveillance counts. Validation Lab Check 73 (against Biopython / WHO CPR rules on real HIV-1 pol isolates) is drafted on branch checks-73-75-genomic-epi and awaits merge into parity.json.",
+   "awaiting": true
   },
   {
    "nodeType": "case_series",
@@ -131,6 +138,13 @@
    "nodeType": "find_satellite_products",
    "expectation": "none",
    "reason": "A curated choice: nothing is computed. What its cards say was read by hand in experiment 179 and is a record, not a calculation; a lab check would have nothing to recompute."
+  },
+  {
+   "nodeType": "genetic_distance",
+   "expectation": "parity",
+   "computes": "Pairwise TN93 (Tamura-Nei 1993), SNP count, and p-distance over aligned nucleotide sequences in Rust/WASM with resolve/average/skip IUPAC handling, minimum comparable overlap filtering, and optional WHO 2009 HXB2 SDRM convergent-site masking.",
+   "reason": "Worth recomputing independently because TN93 transition/transversion substitution models, IUPAC ambiguity modes, and site masks define molecular transmission cluster thresholds. Validation Lab Check 74 (against R ape::dist.dna model=TN93 and hivtrace/tn93) is drafted on branch checks-73-75-genomic-epi and awaits merge into parity.json.",
+   "awaiting": true
   },
   {
    "nodeType": "group_table",
@@ -284,6 +298,11 @@
    "check": "32-select-range"
   },
   {
+   "nodeType": "sequence_input",
+   "expectation": "none",
+   "reason": "Source step that parses and validates supplied FASTA text (unique IDs, IUPAC alphabet, declared alignment length check) without transforming biological values. Hard stops and QC counts are asserted directly by unit tests."
+  },
+  {
    "nodeType": "shape_table_as_network",
    "expectation": "parity",
    "computes": "The links a table makes (pairs from shared groups, counted fully or fractionally, or named pairs with weights added), and each node’s degree, strength and connected group.",
@@ -300,6 +319,12 @@
    "computes": "Every circle over places and run over time, its observed and expected cases and likelihood ratio, the clusters reported without sharing a place, and Monte Carlo p-values from shuffled dates.",
    "reason": "A scan derives which places and days are unusual, and a wrong one would send an investigation to the wrong houses or tell it nothing was there. An independent implementation can recompute every window's score exactly and the p-values within Monte Carlo error.",
    "check": "46-space-time-scan"
+  },
+  {
+   "nodeType": "spatial_autocorrelation",
+   "expectation": "parity",
+   "check": "63-spatial-autocorrelation",
+   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer with its z and p by formula under randomization, and Anselin's local Moran for each area, with rows standardised; a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
   },
   {
    "nodeType": "study_area",
@@ -352,6 +377,13 @@
    "reason": "THIS IS THE STANDARD OPERATION OF AN ESTABLISHED LITERATURE, so an outside reading exists and should be taken. skimage.graph.MCP_Geometric, GRASS r.cost, or the Malaria Atlas Project's own published accessibility method each recompute a least-cost accumulation over the same grid, and a parity entry is what would show whether this one agrees with them -- above all at the diagonals and at the edge of no-data, which is where implementations usually differ. What a check could NOT establish is that the minutes resemble a real walk: that depends on the surface being right about the ground, and no recomputation can tell."
   },
   {
+   "nodeType": "tree_input",
+   "expectation": "parity",
+   "computes": "Newick and Nextstrain Auspice v2 phylogenetic tree parsing, rootedness detection, and root-to-tip path length accumulation emitted as a tip table.",
+   "reason": "Worth recomputing independently because root-to-tip distances feed molecular-clock regressions and incorrect branch accumulation or multifurcation handling would bias substitution-rate estimates. Validation Lab Check 75 (against R ape::read.tree and node.depth.edgelength) is drafted on branch checks-73-75-genomic-epi and awaits merge into parity.json.",
+   "awaiting": true
+  },
+  {
    "nodeType": "two_by_two",
    "expectation": "parity",
    "check": "30-two-by-two"
@@ -360,12 +392,6 @@
    "nodeType": "voronoi",
    "expectation": "parity",
    "check": "15-voronoi"
-  },
-  {
-   "nodeType": "spatial_autocorrelation",
-   "expectation": "parity",
-   "check": "63-spatial-autocorrelation",
-   "computes": "Finds each area's neighbours by queen contiguity, an island given its nearest; Moran's I over the layer with its z and p by formula under randomization, and Anselin's local Moran for each area, with rows standardised; a rate standardised by Assunção and Reis first, p-values from shuffles. libpysal's Queen and attach_islands and esda's Moran, Moran_Local and Moran_Rate recompute all of it; a lab check is to compare them."
   }
  ]
 }
