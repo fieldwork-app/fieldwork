@@ -1833,6 +1833,40 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     (`examples-keep-their-boundaries`). Pinned as the 21st example, 19 files, `validate:examples` verifying 234 digests.
     **Not done:** no from-scratch rebuild test, which it now joins seven other examples in lacking -- the Ebola and
     HIV-DR genomic examples among them -- recorded in R5 of the worked-example audit.
+  - **The from-scratch gaps are named, and the first of them closed** (the practitioner, 2026-12-16: *"So let's make
+    sure we address the from scratch build gaps"*). R5 of the worked-example audit named eight pinned examples with no
+    from-scratch rebuild. Looking at each, the eight are not one gap but three, and the audit now says which from each
+    example's own manual rather than leaving it to prose:
+    - **Three have a manual that names no setting.** `example-2014-west-africa-ebola-genomics` (109 steps),
+      `example-2025-africa-hiv-drug-resistance` (138) and `example-2018-western-cape-dr-tb` (139) are `add`, `as`,
+      `connect`, `note`, `run` and `see` only -- not one `dialog`, `label`, `value`, `choose`, `fill`, `click` or
+      `tick` among the 386 steps, where Sierra Leone's manual carries 269 `label` steps for 28 adds. A rebuild test
+      written against the Ebola one stopped at step 6, its first connection: three steps are added and joined with
+      nothing configured, so a `table_input` holding no table is not offered on `#connect-records`. That is not a
+      missing test. It is a published manual a reader cannot follow, and it misleads at the first connection they
+      reach. **Not done, and a decision:** writing the settings into three manuals of this size is a piece of work on
+      three example repositories Gemini wrote (`genomic-phase-b-is-geminis`).
+    - **Two cannot be rebuilt deterministically.** `example-2026-drc-ebola` and
+      `example-2026-open-access-epi-journals` hold a `find_literature_for_terms` whose settings include a stored live
+      search of OpenAlex, Europe PMC and PMC, and an `appraise_works` carrying a reviewer's decision on every work with
+      its timestamp. A manual cannot reproduce either. Both are also marked in preparation.
+    - **Two are large but writable.** `example-2026-drc-street-networks` (9 workflows, 94 nodes, 373 settings) and
+      `example-charts` (51 workflows, 253 nodes, 1,259 settings) need a manual written; charts also reuses other
+      examples' workflows (`charts-example-counts-as-use`).
+    - **Done: `example-1976-los-angeles-endometrial` is rebuilt** (`1df60403`), the smallest of the eight at one
+      workflow and four steps. Its manual is written and pushed (`70dcc1b`), the catalogue re-pinned to it, and
+      `tests/endometrial-from-scratch.browser.mjs` performs it in **6.2 s** -- against 6 to 8 minutes for the gate's
+      existing rebuilds, because this example fetches nothing. The test is the first to compare the rebuild with what
+      the example pins: every setting of all four nodes, field for field, excluding only what the file read leaves
+      behind (the rows, the digests they are stored under, the dictionary's proposed descriptions). Seen to fail first
+      by moving the interval level to 90%. Two findings from writing it: with 13 columns the key and value lists each
+      move into a dialog of their own (`columnTools`, `MANY_COLUMNS`), so a manual must take the
+      `#table-keys-choose` route and not the inline ticks; and the value columns must be chosen after the keys,
+      because `syncValueBoxes` re-derives every value tick from the keys.
+    - **A defect this exposed in the audit itself:** R5 counted a `*-from-scratch.browser.mjs` file, so a rebuild test
+      that exists and fails counted as a rebuild. The three genomic tests written here were removed rather than left
+      red, and R5 fell back from 17 of 21 to the true 14.
+
   - **Dependencies, one group a batch** (the practitioner, 2026-12-16: *"Lets partition the dependency updates across
     batches. So after React we can do the next in the next batch 0.234"*). The seven Dependabot pull requests were taken
     as one batch and have all landed (item 0b, `fb4d9983` and `1289a07c`), but nineteen packages are still behind, and
