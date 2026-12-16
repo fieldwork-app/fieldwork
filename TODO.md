@@ -1673,8 +1673,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        README's table, and a note on the workflow saying a count of SDRMs is a count against a list somebody chose --
        prose, so drafted and the practitioner's to reword (`humans-write-the-notes`). **Care:** an author manuscript is
        free to read and not necessarily licensed for redistribution, so link it, never copy its text or mutation table
-       into the repository, and ask before downloading the PDF. **Asked and not yet answered:** workflow 6, where SDRMs
-       are called, or workflow 2, where mutation profiles are first counted.
+       into the repository, and ask before downloading the PDF. **Settled 2026-12-16** (the practitioner: *"Paper with
+       workflow 2"*): the note sits with workflow 2, where the mutation profiles are first counted -- a reader meets
+       what the list is before meeting a count made against it, rather than after. Workflow 6, which calls the SDRMs,
+       cites the paper without repeating the note.
     23. **A pooled table's `weight (%)` still prints every digit** (found 2026-12-16 while answering item 11, in the
        practitioner's photograph of the Oswego-style pooled panel: `34.51910697856`). `poolTable` declares its interval
        as proportion, lower and upper (`src/pool-estimates.ts`:146), so those three now read to four significant
