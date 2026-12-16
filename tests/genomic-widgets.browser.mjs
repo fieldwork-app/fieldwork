@@ -123,3 +123,43 @@ test('Phylogenetic tree Configure… previews SVG phylogram and Inspector render
   await expect(page.locator('.phylo-inspector-figure svg')).toHaveCount(1);
   await expect(page.locator('#download-phylo-svg')).toBeVisible();
 });
+
+test('Gallery harvests Phylogenetic tree SVG phylogram when project writes towards Gallery',async({page})=>{
+  await page.setViewportSize({width:1400,height:900});
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await page.locator('[data-view="workflow"]').click();
+  await page.evaluate(({nodes,edges,nwk})=>{
+    const key='phylo-gallery-demo/w1';
+    const w=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'));
+    w.nodes=nodes;w.edges=edges;w.projectId='phylo-gallery-demo';w.workflowKey=key;delete w.exampleId;delete w.manifest;
+    w.nodes[0].params.sourceText=nwk;
+    w.nodes[0].params.branchUnit='substitutions/site';
+    const proj={schema:'fieldwork/project/2',id:'phylo-gallery-demo',name:'Phylogeny gallery demo',subject:'Tree gallery check',
+      targets:['gallery'],workflows:[key],createdAt:'2026-12-15T00:00:00.000Z',changedAt:'2026-12-15T00:00:00.000Z'};
+    localStorage.setItem('fieldwork-projects-v1',JSON.stringify([proj]));
+    localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(w));
+    const all=JSON.parse(localStorage.getItem('fieldwork-examples-v1')||'{}');all[key]=w;
+    localStorage.setItem('fieldwork-examples-v1',JSON.stringify(all));
+  },{
+    nodes:[
+      node('tree','tree_input',0,{label:'Outbreak tree'}),
+      node('out','table_output',280,{label:'Tip table'}),
+    ],
+    edges:[edge('tree','out','table')],
+    nwk:NEWICK,
+  });
+  await page.goto('/');
+  await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
+
+  // Inspector Gallery section confirms the tree is harvested
+  await page.locator('.react-flow__node[data-id="tree"]').click();
+  await expect(page.locator('[data-gallery-mark="tree"]')).toContainText('The gallery takes its phylogenetic tree.');
+
+  // Notes tab opens in Gallery view and renders the SVG phylogram figure
+  await page.locator('[data-view="notes"]').click();
+  await expect(page.locator('figure[data-figure="tree"] svg')).toHaveCount(1,{timeout:15000});
+});
