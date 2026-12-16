@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "eefeafba5d2a9a34d5fa81609b5cb7101f2033a6",
+  "commit": "8a99d5e8b637fd3b8ee65f61880a6a36e279b229",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1481,7 +1481,7 @@
    "coversRelease": "0.1.0",
    "check": "75-call-mutations",
    "result": "content/results/check-75-call-mutations.json",
-   "sha256": "0eaa234affd76eb1b1aa9aec69a75fea4ca1adba80dd0a4c3b92dbd07c587878",
+   "sha256": "297f6411cd3dab221142831a19ef75e05501aa0051085343f448ec7db531638f",
    "computation": {
     "files": [
      "kernel/src/sequence_align.rs",
@@ -1511,7 +1511,7 @@
    "coversRelease": "0.1.0",
    "check": "76-genetic-distance",
    "result": "content/results/check-76-genetic-distance.json",
-   "sha256": "ddbbdc7feb36db68eecbb24d1aaea133923f26ae71d20e97f68ae5689ebfe47b",
+   "sha256": "5f700e595c468fc5dba23bfbde520eeb1b842856e40cbe10f10f1dd6a1f02149",
    "computation": {
     "files": [
      "kernel/src/genetic_distance.rs",
@@ -1540,7 +1540,7 @@
    "coversRelease": "0.1.0",
    "check": "77-phylo-tree",
    "result": "content/results/check-77-phylo-tree.json",
-   "sha256": "7956fc707f1172d8519fde80c883d86077cfb2a28dd789d03a7ba95d193cedbc",
+   "sha256": "f2f878da9abc18ae195df6fdfc86216e9a087900ccb2684ff8de91ee157e8ae6",
    "computation": {
     "files": [
      "src/phylo-tree.ts"

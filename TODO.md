@@ -1414,10 +1414,33 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     Ebola example on Upper Uele and Ituri, now unblocked by item 1; item 3, descriptive epidemiology in the outbreak
     examples, Oswego and MERS first, with item 0d before it; and item 4, laboratory timeliness in the Sierra Leone
     measles example.
-    **The question, open** (asked 2026-12-16, not yet answered): whether each genomic example is re-pinned from the
-    manual's own rebuild, so the pin and the manual agree by construction, or the rebuild test compares a declared
-    subset of settings and the audit says which. It decides whether about two thousand manual steps can be checked the
-    way the endometrial example's are, so it is worth answering before any of them are written.
+    **The question, answered 2026-12-16** (the practitioner: *"And let's make sure the workflows can be built by
+    hand."*): each example is re-pinned from a build the interface itself produces, so the pin and the manual agree by
+    construction. The subset comparison is declined. What this settles is bigger than the manuals: a workflow a person
+    cannot build by hand is not a worked example, whatever its bundle holds, so where `build-project.mjs` wrote params
+    no dialog writes, **the build script is the defect and the bundle is wrong** -- not the manual that cannot reproduce
+    it. Each of the three examples is rebuilt until a from-scratch test can compare it with its pin setting-for-setting,
+    as the endometrial example's does.
+    **The mechanism is now a house rule**, written into `AGENTS.md` the same day (`9c987a84`, from the Experiment 261
+    thread): every worked example's workflows are built by driving the live browser interface through code -- clicking
+    the palette, opening `Configure…`, loading inputs, wiring ports, running, exporting `fieldwork-project.json.gz` --
+    rather than by assembling workflow JSON. That is the same conclusion reached from the other side: a bundle that is
+    the output of a UI-driven build is reachable by hand by construction, and the manual's steps then describe a route
+    that is known to work rather than one asserted to.
+    **What that costs, beyond writing the steps.** Every param in the list below has to be either produced by driving
+    the interface or dropped from the bundle, and dropping one changes what the example shows: `fields` and
+    `attributeRules` on Western Cape's clinic layer are absent where the dialog always writes them, and `mapTitle`,
+    `sourceNote`, `answers`, `inputMode`, `numericKeys`, `periods`, `rowAsCase`, `interval`, `outlineStyle`,
+    `lineArrows` and `linesInputCount` are present where no manual has ever written them. Each is a question of its
+    own: can the interface set it at all? If it cannot, that is a widget gap the example found, and it belongs in the
+    widget's manual page History rather than in a build script that writes around it.
+    **"Can be built by hand" has to be a check, not a promise** (`a-repair-needs-a-failing-test`). A from-scratch test
+    per example proves it for that example; what catches the next build script writing around a dialog is a validator
+    over all 21 pins, comparing each node's param keys against the keys the interface is known to write. The lower
+    bound for that set can be read off the examples a from-scratch test already rebuilds, which is how the eleven
+    params above were found -- `scripts/` has no such check today, and the audit counts rebuild tests without asking
+    whether the thing rebuilt could have been built at all. It fails today on at least the three genomic examples,
+    which is the failing test the repair needs.
     **Why it cannot be done inside another batch, measured 2026-12-16.** The three examples hold 179 nodes across 16
     workflows. Rate appears 14 times at about 14 steps each, and five rulesets are authored in-workflow. **Ten widget
     types have never been configured by any manual anywhere** -- `sequence_input`, `call_mutations`, `genetic_distance`,
