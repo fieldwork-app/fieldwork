@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.232.0 — In development
 
+- **Hagelloch's chains are said to be a reconstruction.** The worked example gains a Methods note: the `infector`
+  column is each child's putative source from Oesterle's 1992 reanalysis, not an observed transmission, so every chain
+  drawn from it and every count of secondary cases is that reconstruction. The three parameter sets that read the
+  latent period from it now set Groendyke, Welch and Hunter's independent 9 to 12 days beside their 6 to 11.
 - **The check that verifies notebook links is named for what it checks.** `validate:dive-deeper` is now
   `validate:lab-notebooks`: most of it confirms that the lab notebook each parity entry names exists at the pinned
   commit, which is live work, and only a small part keeps the two deferred Dive Deeper lessons from rotting. Its

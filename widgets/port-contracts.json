@@ -411,6 +411,61 @@
         }
       ]
     },
+    "sequence_input": {
+      "output": "sequences",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [],
+          "optional": []
+        }
+      ]
+    },
+    "call_mutations": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "sequences",
+              "sequences"
+            ]
+          ],
+          "optional": []
+        }
+      ]
+    },
+    "genetic_distance": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [],
+          "requiredAnyOf": [
+            [
+              "sequences",
+              "sequences"
+            ],
+            [
+              "calls",
+              "table"
+            ]
+          ],
+          "optional": []
+        }
+      ]
+    },
+    "tree_input": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [],
+          "optional": []
+        }
+      ]
+    },
     "descriptive_statistics": {
       "output": "table",
       "contracts": [

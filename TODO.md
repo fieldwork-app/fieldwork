@@ -1437,6 +1437,26 @@ Recorded as said, not yet ordered among themselves; each to be written as an exp
 7. Census tables, experiment 224: 8 of 15 countries in by 0.155.0 (Brazil, Botswana, DR Congo, Kenya, Malawi, Nigeria, Rwanda, Sierra Leone). **Left:** the USA (an API key, or a file from www2.census.gov, the practitioner's decision); Zambia, Tanzania, Ghana; then the Philippines, Korea, Uganda; the five new countries paired with geoBoundaries' names; the licences of Brazil (none found), Malawi and Kenya (HDX's label against the office's "All Rights Reserved") ([224](docs/experiments/224-census-counts-as-a-table-source.md)).
 8. **Done in 0.155.0:** DHIS2 as a fifth tab of Tabular data, a token from Credentials, tried against the Docker server (DHIS2 2.41.11, Sierra Leone's demonstration database). **Left:** synthetic vaccine-preventable-disease data on the test server ([DHIS2 as a table source](#dhis2-as-a-table-source-with-a-test-server-in-docker-asked-2026-11-19-widened-2026-11-20)).
 
+### Threads from 2026-12-03
+
+From reading Groendyke, Welch and Hunter (2012) in full; findings in
+[the 1861 research note](docs/research/measles-response-wurttemberg-1861-2026-11-18.md#groendyke-welch-and-hunter-2012-read-in-full-2026-12-03).
+
+- **Done 2026-12-15: Hagelloch's infector is said to be a reconstruction.** The practitioner chose the example's notes
+  over the chart's sentence (*"Putative source"*, and *"You can draft prose based on the paper"*): a Methods note,
+  *The infector column is a putative source*, says the column is Oesterle's 1992 reanalysis and not an observation,
+  that every chain drawn and every count of secondary cases taken from it is that reconstruction, and that the paper
+  credits one child the record names as nobody's infector with 4 to 34 secondary cases. **Left:** the general form, a
+  tree chart's sentence carrying the parent column's own description wherever the data dictionary gives one, which
+  needs the dictionary reaching `chartSentence`.
+- **Done 2026-12-15: the paper's estimate sits beside the record's latent period.** `measles-hagelloch-from-the-record`,
+  `-fitted` and `-fitted-split` already said the infector column is a putative source; each now adds that Groendyke,
+  Welch and Hunter estimate 9 to 12 days from the onset dates and a sampled contact network, without Oesterle's tree,
+  and that their range overlaps the top of the 6 to 11 read here. `directness: direct` is kept: it grades the value
+  against the model's setting, Hagelloch 1861, which is where it comes from.
+- **Same-sex mixing**, which the paper finds matters, is in none of the Hagelloch structures. Try it against the
+  2026-11-22 fit (deviance 126) before adding it to a structure.
+
 ### Threads from 2026-11-25 and 2026-11-26
 
 - **Worked examples as teaching material** ([audit](docs/audits/worked-example-standards-audit.md); the practitioner,
