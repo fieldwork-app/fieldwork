@@ -1361,6 +1361,36 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          offered following the design declared; every assumption carried into the receipt and the write-up. Checked
          against R in the lab, through a PR, before anything is said to agree.
   - **0.233, opened 2026-12-15** while 0.232 waits on lab PR #9.
+    **The sequence, settled with the practitioner 2026-12-16** (*"Let's plan the sequence for 0.233"*, then *"Dependencies
+    first"*). Dependencies before the capability the Ebola example waits on, because widget work done before a major
+    canvas bump is re-tested after it anyway, and because `@xyflow/react` is the code the gate's pushpin canary depends
+    on.
+    1. **Close 0.232's books.** Lab PR #10 merges; then item 0a, the pin advanced and the five entries' digests
+       refreshed, then build. Before anything that moves parity again, or the next change starts from a baseline that
+       was already wrong.
+    2. **The six dependency bumps that are not the canvas** (item 0b: #52, #53, #54, #55, #56, #58), one branch, one
+       gate.
+    3. **`@xyflow/react` 13 alone, on its own gate** (#57). The canary's measurement is taken here, while the work is
+       already in that code: how long a React Flow selection takes at 6 workers against 4 and against an idle machine
+       (the item under "A faster gate").
+    4. **One lab pull request for the re-runs the arithmetic bumps need**: checks 01, 06, 19 and 24 for proj4, 05 for
+       turf, and 69, which is flagged already and is cheapest to do while the lab is open.
+    5. **Item 1, the raster scale from the extent**, experiment record first.
+    6. **Item 2, the Ebola example** on Upper Uele and Ituri, which cannot be cut until item 1 lands.
+    Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B.
+    **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
+    item 0c; and a TODO sweep, the last one on 2026-12-11.
+    0c. **A dependency bump moves a result and no digest moves with it** (found while planning this batch, 2026-12-16;
+       the practitioner: *"Record it, re-run by hand"*). `computingFiles` in `scripts/computation-digest.mjs` keeps only
+       paths matching `^(src|kernel)/`, so a parity entry's computation digest covers this repository's own files and
+       nothing else. `proj4` 2.19.10 to 2.23.0 and `@turf/area` 7.3.5 to 7.5.1 can therefore change what checks 01, 05,
+       06, 19 and 24 compare against while every digest in `widgets/parity.json` stays as it was, and
+       `validate:parity` reports nothing. The script's own note already says the named files are not established to be
+       the whole computation; it does not mention dependencies, and should. **This batch:** the five re-runs are asked
+       for by hand, in the lab pull request at step 4, and this gap is written into the parity record. **Not yet
+       mechanised:** digesting the resolved versions an implementation depends on would flag every entry on every
+       lockfile change, which is a worse signal than none, so nothing is built until the gap has cost something a
+       second time.
     0b. **The seven Dependabot pull requests, reviewed and landed as one batch** (the practitioner, 2026-12-16: *"For the
        next batch please review the dependabots PRs."*). All seven were opened on 2026-12-14 against
        `fieldwork-app/fieldwork`; none is in the lab. One branch taking all seven, one gate, one merge, as every other
