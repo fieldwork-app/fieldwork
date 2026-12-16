@@ -1361,6 +1361,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          offered following the design declared; every assumption carried into the receipt and the write-up. Checked
          against R in the lab, through a PR, before anything is said to agree.
   - **0.233, opened 2026-12-15** while 0.232 waits on lab PR #9.
+    0b. **The seven Dependabot pull requests, reviewed and landed as one batch** (the practitioner, 2026-12-16: *"For the
+       next batch please review the dependabots PRs."*). All seven were opened on 2026-12-14 against
+       `fieldwork-app/fieldwork`; none is in the lab. One branch taking all seven, one gate, one merge, as every other
+       batch (`batch-changes-per-gate`), because seven gates for seven bumps is most of a day.
+       | PR | Bump | What it touches, and what has to be run |
+       | --- | --- | --- |
+       | [#57](https://github.com/fieldwork-app/fieldwork/pull/57) | `@xyflow/react` 12.12.0 → **13.1.0** | A MAJOR bump of the canvas the whole workflow view rests on. Read its breaking changes before anything else; the full browser gate, and the pushpin suites especially, whose setup already waits on a React Flow selection (the gate canary above). Land it alone if it moves anything. |
+       | [#56](https://github.com/fieldwork-app/fieldwork/pull/56) | `proj4` 2.19.10 → 2.23.0 | Projection arithmetic. Lab checks 01, 06, 19 and 24 compare it with pyproj: re-run them, because a changed datum or grid moves the numbers without any code of ours changing. |
+       | [#58](https://github.com/fieldwork-app/fieldwork/pull/58) | `@turf/area` 7.3.5 → 7.5.1 | Area. Lab check 05 already reports a spherical-model gap against pyproj; re-run it and see whether the gap moved. |
+       | [#54](https://github.com/fieldwork-app/fieldwork/pull/54) | the vega group, `vega` 6.4.0 → 6.4.2 and `vega-embed` | Charts. 6.4.1 shipped without its `build/` folder and 6.4.2 fixes that, so read what 6.4.1 actually changed. The charts example is the exercise. |
+       | [#55](https://github.com/fieldwork-app/fieldwork/pull/55) | `hyparquet-compressors` 1.1.2 → 1.1.5 | Reading Parquet. Check the census and boundary files still open. |
+       | [#53](https://github.com/fieldwork-app/fieldwork/pull/53) | `actions/checkout` 6 → **7** | Every workflow. A major, so verify and deploy both need a run, not just a green PR. |
+       | [#52](https://github.com/fieldwork-app/fieldwork/pull/52) | `actions/upload-pages-artifact` 4 → **5** | Deploy only, and deploy is the one that publishes. |
+       **Not a rubber stamp.** Three are majors and three touch the arithmetic the lab checks, so the question for each
+       is what it would change in a result, not whether the suite is green. Any parity entry whose computing files move
+       gets its lab check re-run, as 70 to 74 just did.
     0a. **`widgets/parity.json` is pinned behind lab PR #10** (opened 2026-12-16,
        <https://github.com/fieldwork-app/validation-lab/pull/10>). The review's repairs changed the computing files of
        five checks, and `validate:parity` names all five: 70-diagnostic-accuracy, 71-sample-size,
