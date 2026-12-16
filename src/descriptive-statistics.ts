@@ -36,7 +36,9 @@ export interface DescribeResult {
 
 export const ALL='All';
 export const NOT_RECORDED='not recorded';
-export const NUMBER_STATISTICS=['n',NOT_RECORDED,'mean','standard deviation','median','lower quartile','upper quartile','minimum','maximum'] as const;
+export const TIED_AS_MODE='values tied as mode';
+export const NUMBER_STATISTICS=['n',NOT_RECORDED,'mean','standard deviation','median','mode',TIED_AS_MODE,
+  'lower quartile','upper quartile','minimum','maximum'] as const;
 export const CATEGORY_STATISTICS=['n','percent'] as const;
 
 const absent=(v:unknown)=>v===undefined||v===null||(typeof v==='string'&&!v.trim());
@@ -50,6 +52,20 @@ const asNumber=(v:unknown):number|undefined=>{
 export function quantile7(sorted:readonly number[],p:number):number{
   const h=(sorted.length-1)*p,lo=Math.floor(h),hi=Math.ceil(h);
   return sorted[lo]!+(h-lo)*(sorted[hi]!-sorted[lo]!);
+}
+/** THE MODE OF A COLUMN OF NUMBERS (the practitioner, 2026-12-16: "descriptive stats has no mode"), and how many values
+ *  tied for it. A wide row holds one cell for each statistic, so a tie cannot be a list: the mode is the SMALLEST of the
+ *  values that occur most often, settled with the practitioner the same day, and the tie count says how many did, so a
+ *  column with two modes never reads as a column with one. Where no value repeats there is no mode, and both are empty:
+ *  five ages recorded once each have no most frequent value, and reporting the smallest of them would invent one. */
+export function modeOf(sorted:readonly number[]):{mode:number|null;tied:number|null}{
+  if(!sorted.length)return {mode:null,tied:null};
+  const count=new Map<number,number>();
+  for(const v of sorted)count.set(v,(count.get(v)??0)+1);
+  const most=Math.max(...count.values());
+  if(most===1)return {mode:null,tied:null};
+  const tiedValues=[...count.entries()].filter(([,n])=>n===most).map(([v])=>v);
+  return {mode:Math.min(...tiedValues),tied:tiedValues.length};
 }
 /** Mean and the sample standard deviation (n − 1), by Welford's update, so a large column keeps its precision. */
 function meanAndSd(values:readonly number[]):{mean:number;sd:number|null}{
@@ -152,8 +168,10 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
           const numbers=present.map(r=>asNumber(r[d.column])).filter((n):n is number=>n!==undefined).sort((a,b)=>a-b);
           const unread=present.length-numbers.length,n=numbers.length;
           const {mean,sd}=n?meanAndSd(numbers):{mean:null,sd:null};
+          const {mode,tied}=modeOf(numbers);
           const stat:Record<string,number|null>={n,[NOT_RECORDED]:held.length-present.length+unread,mean,'standard deviation':sd,
-            median:n?quantile7(numbers,0.5):null,'lower quartile':n?quantile7(numbers,0.25):null,'upper quartile':n?quantile7(numbers,0.75):null,
+            median:n?quantile7(numbers,0.5):null,mode,[TIED_AS_MODE]:tied,
+            'lower quartile':n?quantile7(numbers,0.25):null,'upper quartile':n?quantile7(numbers,0.75):null,
             minimum:n?numbers[0]!:null,maximum:n?numbers[n-1]!:null};
           for(const s of NUMBER_STATISTICS)push(d,'',stratum,group,s,stat[s]!);
         }else{
@@ -184,7 +202,9 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
     +(by?`, by ${by}`:'')+(within?`, within ${within}`:'')+'. '
     +(fromValues.length?`${list(fromValues)} ${fromValues.length===1?'has':'have'} no declared scale and ${fromValues.length===1?'was':'were'} read from ${fromValues.length===1?'its':'their'} values: say the scale in Describe columns… to be sure. `:'')
     +(categories.length?`A percent is of the recorded values ${percentOf==='value'?'of each value across the groups':'in each group'}. `:'')
-    +(numbers.length?'Quartiles are R’s type 7; the standard deviation divides by n − 1. ':'')
+    +(numbers.length?'Quartiles are R’s type 7; the standard deviation divides by n − 1. '
+      +'The mode is the smallest of the values that occur most often, and “values tied as mode” says how many did; '
+      +'where no value repeats there is no mode. ':'')
     +(noBy?`${plural(noBy,'record')} with no ${by} ${noBy===1?'is':'are'} a group of ${noBy===1?'its':'their'} own, ${groupsBy.none}. `:'')
     +(noWithin?`${plural(noWithin,'record')} with no ${within} ${noWithin===1?'is':'are'} a stratum of ${noWithin===1?'its':'their'} own, ${strataOf.none}. `:'')
     +(unnamed.length?`${unnamed.map(u=>u[0]!.toUpperCase()+u.slice(1)).join('. ')}. `:'')

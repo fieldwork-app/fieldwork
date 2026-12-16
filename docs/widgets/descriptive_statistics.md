@@ -8,7 +8,7 @@ It describes each column of a table by what the column holds:
 
 | A column of | Is described by |
 | --- | --- |
-| Numbers, such as age | n, not recorded, mean, standard deviation, median, lower and upper quartiles, minimum, maximum |
+| Numbers, such as age | n, not recorded, mean, standard deviation, median, mode, values tied as mode, lower and upper quartiles, minimum, maximum |
 | Categories, such as sex or outcome | each value's n and percent, and how many are not recorded |
 
 A percent is of the recorded values: a value not recorded is in no n, mean or percent, and is counted on its own.
@@ -48,6 +48,9 @@ by how many. Every value is listed in every group, with n 0 where a group has no
 
 - The standard deviation divides by n − 1.
 - The quartiles and the median are R's `quantile` with its default, type 7.
+- The mode is the smallest of the values that occur most often, and **values tied as mode** says how many did, so a
+  column with two modes does not read as a column with one. Where no value repeats, there is no mode and both cells
+  are empty.
 - A record with nothing in the by or within column is not dropped: it forms a group of its own, **not recorded**.
 
 ## What it will not do
@@ -59,6 +62,13 @@ by how many. Every value is listed in every group, with n 0 where a group has no
 - It does not weight records, as a survey's design would.
 
 ## History
+
+### 2026-12-16 · The mode, and the tie behind it (0.2.0)
+
+**Added:** the mode of a column of numbers, and **values tied as mode** beside it (the practitioner, 2026-12-16:
+*"descriptive stats has no mode"*). A wide row holds one cell for each statistic, so a tie cannot be a list: the mode
+is the smallest of the values that occur most often, and the count says how many did. Where no value repeats there is
+no mode, and both cells are empty rather than naming the smallest value of a column that has no most frequent one.
 
 ### 2026-12-15 · Three repairs from the review (0.1.0)
 

@@ -5,25 +5,29 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.232.0 — In development
 
-- **A test's own device is seeded as the fixture's is.** The opening dialog shows on a first visit, and the six
-  browser tests that make a context of their own with `browser.newContext` never ran the fixture's init script, so the
-  dialog intercepted the clean-device, fresh-browser and offline runs. They now make it with `freshContext`, which
-  seeds the seen version; the opening dialog's own tests still make theirs directly. Four failing tests pass again.
-- **A raster's units are written after its file is read.** Reading a chosen file redraws the dialog's fields, so a
-  value written before Apply turns on could land in a field about to be replaced — under the gate's load, clearing
-  WorldPop's prefilled units removed one character instead of all of them, and the window was read as holding
-  "eople per pixel". Six passages in five suites now wait for Apply before writing a source field.
+- **Fieldwork says what it is, and what changed.** A first visit opens with what Fieldwork does and where to start;
+  after an update, the release's own notes, once. Either is reopened from **Show welcome banner** in Help, and a
+  recovery or a playback link never shows it.
+- **Raster input reads Web Mercator.** A GeoTIFF in EPSG:3857, such as Meta's canopy heights (CHMv2), is read onto
+  square cells of latitude and longitude instead of being refused; each cell takes the file's cell under its centre.
+  The dialog says so, with the file's own size (Raster input 0.20.0).
+- **A ruleset counts words and adds up points.** Apply ruleset 0.26.0 reads whole items from a column —
+  `containsToken` and `countTokens`, splitting between commas, semicolons, slashes, ampersands and spaces — and a rule
+  can add to a running score with `addPoints` rather than writing one value over another. Each is shown **As SQL**.
+- **Four genomic epidemiology steps, as a spike.** Sequence data, Call mutations, Genetic distance and
+  Phylogenetic tree are on the canvas, with the gallery harvesting a phylogram as it does charts and maps. They are
+  first versions for a paper's worked examples: their receipts and lab checks are not finished.
+- **Descriptive statistics gives the mode.** A column of numbers is described by its mode as well as its mean and
+  median, with **values tied as mode** beside it: the mode is the smallest of the values that occur most often, and
+  the count says how many did, so a column with two modes does not read as a column with one. Where no value repeats,
+  there is no mode and both cells are empty.
+- **A note's words are as wide as the pane.** On the Notes tab, a section holding a wide figure stretched every
+  note in it: the prose ran under the Inspector and lines were cut (the practitioner, 2026-12-16: *"the right side of
+  the middle pane - content is cut off"*). A wide table now scrolls inside its own figure, as it was meant to.
 - **Hagelloch's chains are said to be a reconstruction.** The worked example gains a Methods note: the `infector`
   column is each child's putative source from Oesterle's 1992 reanalysis, not an observed transmission, so every chain
   drawn from it and every count of secondary cases is that reconstruction. The three parameter sets that read the
   latent period from it now set Groendyke, Welch and Hunter's independent 9 to 12 days beside their 6 to 11.
-- **The check that verifies notebook links is named for what it checks.** `validate:dive-deeper` is now
-  `validate:lab-notebooks`: most of it confirms that the lab notebook each parity entry names exists at the pinned
-  commit, which is live work, and only a small part keeps the two deferred Dive Deeper lessons from rotting. Its
-  output now says which of the two it is reporting.
-- **Raster input reads Web Mercator.** A GeoTIFF in EPSG:3857, such as Meta's canopy heights (CHMv2), is read onto
-  square cells of latitude and longitude instead of being refused; each cell takes the file's cell under its centre.
-  The dialog says so, with the file's own size (Raster input 0.20.0).
 - **A Wilson interval names its quantile.** Wilson score intervals are computed at z = 1.96. The method now says so and
   gives the interval at the exact quantile, z = 1.959964, beside it; the receipt records both. The interval shown is
   unchanged (Rate 0.9.0, 2×2 table 0.10.0, Cases by period 0.14.0).
@@ -71,6 +75,18 @@ shown in a local build is not a claim that it has been published.
   under each of AR6's five scenarios as Chart's middle line and its range, from the lab's extract by decade.
   Its chart is the story map's sixth chapter, *How the rise grows to 2150*, and the story's introduction and its first
   Explore note count eight questions.
+- **A test's own device is seeded as the fixture's is.** The opening dialog shows on a first visit, and the six
+  browser tests that make a context of their own with `browser.newContext` never ran the fixture's init script, so the
+  dialog intercepted the clean-device, fresh-browser and offline runs. They now make it with `freshContext`, which
+  seeds the seen version; the opening dialog's own tests still make theirs directly. Four failing tests pass again.
+- **A raster's units are written after its file is read.** Reading a chosen file redraws the dialog's fields, so a
+  value written before Apply turns on could land in a field about to be replaced — under the gate's load, clearing
+  WorldPop's prefilled units removed one character instead of all of them, and the window was read as holding
+  "eople per pixel". Six passages in five suites now wait for Apply before writing a source field.
+- **The check that verifies notebook links is named for what it checks.** `validate:dive-deeper` is now
+  `validate:lab-notebooks`: most of it confirms that the lab notebook each parity entry names exists at the pinned
+  commit, which is live work, and only a small part keeps the two deferred Dive Deeper lessons from rotting. Its
+  output now says which of the two it is reporting.
 
 ## 0.231.0
 

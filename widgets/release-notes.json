@@ -385,9 +385,13 @@
    ]
   },
   "descriptive_statistics": {
-   "version": "0.1.0",
-   "released": "2026-12-14",
+   "version": "0.2.0",
+   "released": "2026-12-16",
    "changes": [
+    {
+     "kind": "added",
+     "description": "The mode of a column of numbers, and how many values tied for it (the practitioner, 2026-12-16: \"descriptive stats has no mode\"). A wide row holds one cell for each statistic, so a tie cannot be a list: the mode is the smallest of the values that occur most often, and \"values tied as mode\" says how many did, so a column with two modes never reads as a column with one. Where no value repeats there is no mode, and both cells are empty rather than naming the smallest value of a column that has no most frequent one."
+    },
     {
      "kind": "added",
      "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."

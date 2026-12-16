@@ -995,7 +995,13 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 .notes-part h3 .button{margin-left:auto}
 .notes-empty{border:1px dashed var(--rule,#2a3a36);border-radius:.4rem;padding:.8rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
 .notes-empty p{flex:1 1 16rem;margin:0}
-.notes-drop{display:grid;gap:.6rem;min-height:1rem;border-radius:.4rem}
+/* A GRID'S AUTOMATIC COLUMN IS AS WIDE AS ITS WIDEST ITEM, and one item is a figure holding a table whose cells do
+   not wrap: at Hagelloch, 16 columns made the Results column 2,985 px inside a pane of 832, and every note's prose was
+   laid out at that width and clipped (the practitioner, 2026-12-16: "the right side of the middle pane - content is
+   cut off"). minmax(0,1fr) holds the column to the pane; a wide table then scrolls inside its own figure, which is
+   what .notes-figure's overflow-x was always for. */
+.notes-drop{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;min-height:1rem;border-radius:.4rem}
+.notes-note{min-width:0}
 .notes-drop.over{outline:2px dashed var(--accent,#5aa88f);outline-offset:4px}
 .notes-note{border-left:3px solid var(--kind,#3a4a46);cursor:grab}
 .notes-note.dragging{opacity:.4}

@@ -1,6 +1,6 @@
 # Hagelloch watched measles spread and closed nothing
 
-_Created 2026-11-18 · Updated 2026-11-18_
+_Created 2026-11-18 · Updated 2026-12-15_
 
 Asked by the practitioner on 2026-11-18, for experiment [220](../experiments/220-a-disease-model-configured-from-its-evidence.md)'s
 7-1-7 spike: *"What would be the response in the era?"* Written by a research pass of three parts and a report writer,

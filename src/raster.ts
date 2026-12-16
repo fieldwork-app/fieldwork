@@ -98,9 +98,11 @@ export async function inspectRaster(blob:RasterSource):Promise<RasterMetadata>{
   const mercator=keys.GTModelTypeGeoKey===1&&keys.ProjectedCSTypeGeoKey===3857;
   check(mercator||keys.GeographicTypeGeoKey===4326&&keys.GTModelTypeGeoKey===2,
     'Raster input reads a GeoTIFF in WGS84 (EPSG:4326) or Web Mercator (EPSG:3857). This one is in another coordinate system: reproject it to EPSG:4326 first.');
-  check(!mercator||keys.GTRasterTypeGeoKey===1,'This Web Mercator GeoTIFF places its values at grid nodes, which Raster input does not read in Web Mercator.');
   check(keys.GTRasterTypeGeoKey===1||keys.GTRasterTypeGeoKey===2,
     'This GeoTIFF does not say whether its tie point is a cell centre or a cell corner, so its cells cannot be placed on the ground.');
+  // WHAT THE FILE DOES NOT SAY IS SAID FIRST (PR #60 review, 2026-12-16): a Mercator GeoTIFF with no
+  // GTRasterTypeGeoKey was told it places its values at grid nodes, which it never said.
+  check(!mercator||keys.GTRasterTypeGeoKey===1,'This Web Mercator GeoTIFF places its values at grid nodes, which Raster input does not read in Web Mercator.');
   /** A COVERAGE PLACED BY A MATRIX IS STILL NORTH-UP, where the matrix only scales and shifts (2026-11-24).
    *
    *  A GeoTIFF states where its cells sit either as a pixel scale with a tie point, or as one 4×4

@@ -78,3 +78,13 @@ test('two Mercator tiles one above the other lie side by side, and read as the o
 test('another projected coordinate system is still refused, and the message names the two it reads',async()=>{
   await assert.rejects(inspectRaster(mercator({keys:{ProjectedCSTypeGeoKey:32651}})),/WGS84 \(EPSG:4326\) or Web Mercator \(EPSG:3857\)/);
 });
+
+/** A FILE THAT DOES NOT SAY HOW ITS TIE POINT IS REGISTERED SAYS SO (PR #60 review, 2026-12-16). The refusal for a
+ *  Mercator file at grid nodes ran before the one for a file that states no registration at all, so a GeoTIFF missing
+ *  GTRasterTypeGeoKey was told it places its values at grid nodes -- which it never said. */
+test('a Web Mercator GeoTIFF with no raster type is refused for what it does not say',async()=>{
+  await assert.rejects(()=>inspectRaster(mercator({keys:{GTRasterTypeGeoKey:undefined}})),
+    /does not say whether its tie point is a cell centre or a cell corner/);
+  // The file that does say, and says grid nodes, is still refused for that.
+  await assert.rejects(()=>inspectRaster(mercator({keys:{GTRasterTypeGeoKey:2}})),/places its values at grid nodes/);
+});

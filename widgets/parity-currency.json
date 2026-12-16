@@ -73,8 +73,8 @@
   "urn:fieldwork:widget:measure_distance 69-road-times-osmnx": "computation-changed",
   "urn:fieldwork:widget:two_by_two 70-diagnostic-accuracy": "current",
   "urn:fieldwork:widget:study_design 71-sample-size": "current",
-  "urn:fieldwork:widget:descriptive_statistics 72-descriptive-hagelloch": "current",
-  "urn:fieldwork:widget:descriptive_statistics 73-descriptive-snow": "current",
+  "urn:fieldwork:widget:descriptive_statistics 72-descriptive-hagelloch": "computation-changed",
+  "urn:fieldwork:widget:descriptive_statistics 73-descriptive-snow": "computation-changed",
   "urn:fieldwork:widget:raster_input 74-web-mercator": "current"
  }
 }
