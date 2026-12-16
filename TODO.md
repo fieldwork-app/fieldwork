@@ -1543,10 +1543,150 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        accepts, so a period added to the run was simply not offered; the dialog now reads `PERIOD_CHOICES` and a check
        holds the two in the same order. The example's GP82 series, chart title and README now say quarterly, pinned at
        `cd51626`.
+    13. **A project of more than 50 workflows is written, then silently refused on every read** (the practitioner,
+       2026-12-16, opening the charts example from the catalogue: *"after loading it does not load as a project so when
+       I click on notes there is no link to see the draft gallery. This is a regression."*). `MAX_WORKFLOWS` is 50 in
+       `src/project.ts`:276 and the charts example has **51**. The import is faultless: it mints the project, writes 51
+       workflow keys, records 51 origins, stores every workflow. Then `validateProject` refuses it on the length test at
+       :304 and `readProjects` drops anything that throws, without a word. Reproduced from a clean store on 4198 and
+       measured in the page: 51 workflows REFUSED, the same project sliced to 50 read.
+       **Four consequences, each its own fault.** (i) The cap is a chosen number, 50 since `ca3e4b73`, never measured
+       (`limits-are-discovered`). (ii) The failure is silent; the import even reports success. (iii) It cannot be
+       deleted -- Delete project is drawn only for projects `readProjects` returns -- so it sits on the device for good.
+       (iv) It can be erased by accident: every writer does `stored=readProjects()` and writes `stored` back
+       (`src/app.ts`:643, :5541, :6726), so creating or renaming any project silently drops the record while its 51
+       workflows survive as unfiled, which is also why the Simple Bar Chart opened at all.
+       **To do:** the cap out, the cost of a large project measured and recorded; a project that cannot be read says so
+       instead of vanishing, and no write erases a record it could not read; a browser test that imports the charts
+       example and asserts it opens in its project with its Gallery tab -- the gap that let 51 past every gate, since
+       `tests/charts-example-opens-as-a-gallery.test.mjs` checks the bundle's targets and never opens it; and a pass for
+       the record already on a practitioner's device.
+    14. **Out of memory running a project's workflows from Notes** (the practitioner, 2026-12-16, on the deployed site,
+       South London: a browser "Out of Memory" page; then *"the second time the Notes workflow run finished"*). Not
+       reproduced after a reload, so it is a cliff reached by accumulation rather than a fixed cost. **Two behaviours,
+       read not measured.** `runsByWorkflow` (`src/app.ts`:765) holds a full `WorkflowRun` for every workflow of the
+       project, by design, because the write-up redraws figures from runs; the pruning at :795 only drops workflows the
+       project no longer lists, and the one measured release is narrow (a raster-bearing run of the open workflow, from
+       Nigeria at 100 m, 2026-11-17). And `notesChartSvg`, `notesNetworkSvg`, `notesMapSvg` (:724-728) hold rendered SVG
+       keyed by `runId:nodeId:width` with **no eviction anywhere in the file** -- a new run means a new runId, so "Run
+       them again" grows them by a full set of figures per press for the life of the page.
+       **To do, in this order:** sample the heap across presses with the three maps' sizes printed, because the repair
+       differs -- eviction keyed to the live runs if it is the caches, a decided limit on what the write-up holds
+       resident if it is the runs. **Claim nothing until that is measured.**
+    15. **A shaded catchment loses its own layer, and the shade hides what is under it** (the practitioner, 2026-12-16,
+       on the built-in Snow *who lived within a walk* workflow: *"all the isochrones are in one layer -- this does not
+       enable individual viewing of each layer against deaths"*, and *"the shades are not translucent so underlying
+       isochrone boundary lines could not be seen"*). `src/catchment-map.ts`:432 runs `if(classed)themed.addLayer(layer)`
+       first and unconditionally, so every shaded part lands under the one entry at :472 -- while the branch two below
+       states the opposite rule in its own comment and carves out `f.minutes!==undefined||f.siteId` precisely so a
+       catchment or a time band keeps its entry. The one-layer rule was written 2026-10-26 for South London's 33
+       sub-districts shaded by a rate; eight pump catchments are the case it was not meant to catch. And the opacity at
+       :399 is `shaded?(at===null?.18:.78):hue?.55:band?BAND_OPACITY:.2` with `BAND_OPACITY=0.3`, so a classed fill is
+       the most opaque thing the map draws -- catchments nest, and nested shapes have to be seen through. The
+       interactive re-style at :928 repeats the pair.
+       **To do:** the classed branch takes the same carve-out, with `place`'s group holding them so one entry still
+       switches the set; an opacity chosen against overlapping parts rather than one number for every choropleth; a
+       browser test on this workflow failing first -- one checkbox per catchment, a boundary visible beneath a shade.
+    16. **Point marks are opaque and borderless, so before and after cannot be told apart** (the practitioner,
+       2026-12-16, on the same example's geoprivacy workflow: *"before and after dots don't have translucent shades and
+       borders. This decreases perception of the differences"*). `src/catchment-map.ts`:683 sets
+       `fillOpacity:largest>0?0.55:1` and `stroke:ramp?'#1d2f3a':ink` -- so translucency is reserved for proportional
+       symbols, and without a value ramp the stroke is painted the fill's own colour, which makes the renderer's 1.5 px
+       stroke (`src/gl-marks.ts`:88) invisible. A displaced point therefore erases the one beneath it, which is the
+       whole content of a geomask comparison. The application already has the better treatment on another path:
+       observations at :596 draw `color:'#222', weight:1, fillOpacity:.85`.
+       **To do:** a contrasting outline and a fill below 1 for every point mark, the graduated 0.55 becoming one case of
+       the rule rather than its exception. **For the practitioner to decide:** the number, since translucency darkens a
+       dense cluster into apparent weight -- drawn side by side on this workflow before choosing.
+    17. **A line layer cannot be asked for a colour or a width** (the practitioner, 2026-12-16, correcting item 10: *"I
+       did not mean to use country outlines. Just thick border lines."*). I built the Ebola borders as the study area's
+       `countryOutline` with `outlineStyle`, which rides on the area, cannot be switched as its own layer, and needed a
+       Natural Earth file and a NOTICE section. What they asked for is a line layer, and Fieldwork already has the right
+       source for it: Line layer's **"The border of two study areas"** (`inputMethod:'border'`, `src/line-input-ui.ts`:225)
+       emits the stretches two areas share, named and switchable. What is missing is exactly the ask: colour comes from
+       `LINE_COLOURS[i%4]` by layer order (`src/catchment-map.ts`:532, `src/map-lines.ts`:26), the weight is fixed, and
+       `line_input`'s params (`src/types.ts`:405) carry neither.
+       **To do:** a colour and a width per line layer, honoured by Map; then the Ebola borders drawn as border line
+       layers and the `countryOutline`, the `outlineStyle` on all three maps and the ADM0 file taken out. **Note:** the
+       border source needs each country as a study area, and geoBoundaries has no Guinea ADM0 outside its share-alike
+       set, so the Natural Earth geometry probably stays -- as three study areas, not as one outline. **Asked and not
+       yet answered:** colour and width both, or width alone with the palette keeping the colours apart.
+    18. **A matrix of worked examples against widgets, under the widget catalogue** (the practitioner, 2026-12-16:
+       *"Can we add a heat map at the bottom? Worked example (shorten name) vs widget?"*). Presentation only: the
+       dialog already holds `EXAMPLES` (22, each with its title and `uses`) and `active` (the 65 unretired widgets with
+       their group) at `src/catalog-ui.ts`:104, so no new data and no new pin. **It cannot honestly be a heat map:**
+       `uses` is a de-duplicated set, so a cell can only say used or not used; what carries real intensity is the
+       margins -- how many of the 22 exercise a widget, how many of the 65 an example exercises. **Layout:** widgets as
+       rows, 22 examples as columns, since 65 columns cannot carry a label at 14 px (`practitioner-low-vision`), keeping
+       the palette grouping the table above uses. **Asked and not yet answered:** short names derived by rule (the
+       phrase before the first comma, full title on hover) or declared as a `shortTitle` in each of the 22 pins.
+    19. **More charts for Oswego** (the practitioner, 2026-12-16: *"we can probably include a few more charts"*).
+       **Doable now, nothing new needed:** the interval per case as a horizontal bar -- workflow 4's ruleset already
+       computes `onset_at`, `meal_at` and `incubation_hours`, and horizontal is the default orientation
+       (`src/chart-output.ts`:321). Of the 46 ill, **only 22 record both times**; the other 24 are a finding the figure
+       states rather than drops. **Doable with one step in between:** a dot matrix of cases against foods, since Chart
+       has `heatmap` and `strip` (`src/chart-points.ts`:26) but they read long and a line list is wide
+       (`wide-is-how-a-line-list-reads`) -- a `query_tables` SQL unpivot, a widget this example does not use yet.
+       **Not possible:** a geographic dot map of cases. The repository's only geometry is `lycoming-church.geojson`; the
+       line list has no addresses and no coordinates, and positions are not to be invented.
+       **Suggested, in the order they earn their place:** attack rate among those who ate and those who did not, per
+       food, as paired bars -- the Oswego table itself, which exists today only as numbers inside two-by-twos for one
+       food; the risk ratio per food with its 95% interval as a forest plot, free once a table declares its interval;
+       and the 22 bars ordered by length with the median workflow 4 computes drawn across them. **To check first:** that
+       the heat map shades a 1/0 column as expected, and how 75 case labels read at 14 px.
+    20. **OpenHistoricalMap as a basemap for the historical examples, to explore** (the practitioner, 2026-12-16; then,
+       settling it: *"It will not replace the georeferenced images."*). OHM publishes **no raster tiles by design** --
+       prerendering a world for every date is not feasible -- so it is a vector style, which `src/basemaps.ts`:15-18
+       already rules out of a static figure: a figure carries no renderer. It would join `VECTOR_BASEMAP_CHOICES`:
+       interactive map only, with the plates keeping the printed figures. `maplibre-gl` and `@maplibre/maplibre-gl-leaflet`
+       are already dependencies and the licence is public domain. Date filtering is client-side on `start_decdate` /
+       `end_decdate` -- `@openhistoricalmap/maplibre-gl-dates` does it, though a style filter on two numeric properties
+       needs no new dependency -- and **no basemap in Fieldwork takes a date**, so a map would have to say which year its
+       ground is drawn for. **First step, before any building:** coverage at each example's extent and date. London 1861
+       is mapped; Hagelloch in 1861 is a village in Wuerttemberg and probably is not, and a blank ground for the example
+       that most needs period ground is worse than none.
+    21. **N3 drawn as a semantic graph, tested 2026-12-16 and doable** (the practitioner: *"can we explore the rendering
+       of N3 as a semantic graph? Can you test whether this is doable?"*). Tested end to end on a real receipt --
+       `seriesReceipt` of an actual `caseSeries`, parsed with the `n3` package already in the dependencies, triples
+       turned into nodes and links, drawn by the application's **own** Network figure, no new renderer:
+       | points | N3 | triples | nodes | links | parse | figure |
+       | --- | --- | --- | --- | --- | --- | --- |
+       | 40 | 9.3 KB | 175 | 137 | 175 | 2 ms | 8 ms |
+       | 400 | 88 KB | 1,615 | 1,217 | 1,615 | 5 ms | 1 ms |
+       | 2,000 | 438 KB | 8,015 | 6,017 | 8,015 | 9 ms | 4 ms |
+       Nothing undrawn at any size. `arc` and `matrix` work because they place no node and need only an id; `node-link`
+       would want x and y. **Two gaps the test exposed:** the links table carries source, target and a weight but **no
+       label**, so predicates are lost -- a graph without `fw:seriesBin` on the edge is a shape, not a reading -- and the
+       figure reports `directed:false` while triples are directed, because direction is declared on the link table.
+       Both are in the Network widget, not a new one. **And one case series over 2,000 days already reaches 6,000
+       nodes**, so a whole project's receipts need a filter by predicate or a per-step view, never one graph of
+       everything.
+    22. **Shafer, Rhee and Bennett 2008 in the HIV DR example** (the practitioner, 2026-12-16: *"We should include this
+       paper in the HIV DR story map workflows"*). *Consensus drug resistance mutations for epidemiological surveillance:
+       basic principles and potential controversies*, Antiviral Therapy 13 Suppl 2:59-68. The list it explains is already
+       in Fieldwork -- `WHO_2009_SDRM_TOKENS`, `src/genomic-references.ts`:188, cited to Bennett et al. PLoS ONE 2009 --
+       and workflow 6 calls SDRMs with it, while nothing says where the list came from or why those mutations: 80 at 39
+       positions in RT and protease, chosen for surveillance, deliberately parsimonious, contested at the edges on
+       sensitivity against specificity and validity across subtypes. **Open copies exist** (`open-evidence-only`):
+       PMC4388302 as an author manuscript, and a PDF at hivdb.stanford.edu; the Antiviral Therapy supplement itself is
+       not open. **To do:** cite it in `provenance.json` beside the two PMC sources with their licences, add it to the
+       README's table, and a note on the workflow saying a count of SDRMs is a count against a list somebody chose --
+       prose, so drafted and the practitioner's to reword (`humans-write-the-notes`). **Care:** an author manuscript is
+       free to read and not necessarily licensed for redistribution, so link it, never copy its text or mutation table
+       into the repository, and ask before downloading the PDF. **Asked and not yet answered:** workflow 6, where SDRMs
+       are called, or workflow 2, where mutation profiles are first counted.
+    23. **A pooled table's `weight (%)` still prints every digit** (found 2026-12-16 while answering item 11, in the
+       practitioner's photograph of the Oswego-style pooled panel: `34.51910697856`). `poolTable` declares its interval
+       as proportion, lower and upper (`src/pool-estimates.ts`:146), so those three now read to four significant
+       figures, and the weight is named by nothing and keeps the default precision rule. **To do:** decide what a weight
+       is -- a statistic to be written like the rest, or a number whose precision carries meaning -- and declare it if
+       it is the first. Small, and queued behind the dependencies at the practitioner's instruction.
     9. **Gemini's genomic epidemiology Phase C spikes, to be checked and pinned into this batch** (the
        practitioner, 2026-12-16: *"let's also include the genomic epi Phase C spikes by Gemini in this batch"*).
-       **Where they are:** not on GitHub at all -- no branch and no pull request in `fieldwork-app` or
-       `digital-twin-ph` -- but in a local worktree, `../fieldwork-spike-genomic-c2`, on `spike/genomic-epi-c2-worker`.
+       **Where they are: TWO worktrees, neither pushed** (corrected 2026-12-16 after Gemini named the second and I
+       verified both on disk; the entry below first recorded only the Fieldwork one). Nothing is on GitHub -- no branch
+       and no pull request in `fieldwork-app` or `digital-twin-ph`.
+       **(a) Fieldwork**, `../fieldwork-spike-genomic-c2`, on `spike/genomic-epi-c2-worker`.
        Five commits, 5,434 insertions across 19 files, each spike with its own tests, based on `5aeececc` (in main)
        and 15 commits behind main:
        | Commit | Date | What it spikes |
@@ -1564,6 +1704,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        (`genomic-phase-b-is-geminis`): mine to check and pin. **To do:** rebase onto this batch, run the five spikes'
        tests, gate on its own because of its size, and take item 0's exporter wiring with it if C5 has not already
        done it.
+       **(b) Validation Lab**, `../validation-lab-genomic-epi`, on `checks-75-78-genomic-epi` at `a847136`: one commit,
+       17 files, 10,913 insertions -- checks 75 (call mutations, against Python and Steegen), 76 (genetic distance,
+       against Python/networkx and ape), 77 (phylo tree, against networkx and scipy) and 78 (genomic surveillance,
+       against scipy and networkx), each with its fixture, its result and its notebook, and an R script for 76. Its base
+       `bd6d662` was the merge of lab PR #9; lab main is now `1c0cf82` (PR #10, checks 70-74 after review), so it is
+       **three commits behind** and rebases too. The lab takes pull requests only (`lab-changes-through-prs`), so this
+       lands as its own PR with Gemini reviewing, never as a push. All four results say `agrees: true`, which is a match
+       between two implementations and nothing more (`agrees-is-not-correct`): the review asks what each does not
+       establish and probes the edges. Three are against release 0.1.0 and 78 against 0.26.0, to be held against what
+       those widgets were at that point. **Two reviews and two gates, not one.**
     0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
        cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
        adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`
