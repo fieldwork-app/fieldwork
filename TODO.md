@@ -1376,10 +1376,51 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     4. **One lab pull request for the re-runs the arithmetic bumps need**: checks 01, 06, 19 and 24 for proj4, 05 for
        turf, and 69, which is flagged already and is cheapest to do while the lab is open.
     5. **Item 1, the raster scale from the extent**, experiment record first.
-    6. **Item 2, the Ebola example** on Upper Uele and Ituri, which cannot be cut until item 1 lands.
+    6. **Item 2, the Ebola example** on Upper Uele and Ituri, which cannot be cut until item 1 lands, with item 3's
+       descriptive epidemiology in it from the start rather than added afterwards.
+    7. **Item 3, descriptive epidemiology in the outbreak examples**: Oswego and MERS this batch, the rest after. Item
+       0d first, since the coverage report cannot currently say which examples use the widget.
     Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B.
     **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
-    item 0c; and a TODO sweep, the last one on 2026-12-11.
+    item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
+    2026-12-11.
+    3. **Descriptive epidemiology in the other examples, outbreak examples first** (the practitioner, 2026-12-16: *"We
+       also need to add descriptive epidemiology to other built in and worked examples, outbreak examples first."*).
+       Descriptive statistics 0.2.0 is instantiated by two built-in workflows only -- Hagelloch's *Who fell ill?* and
+       Snow's *Where were the deaths?*, the two the lab checks 72 and 73 read -- and by no worked example at all.
+       **What the gap looks like, read 2026-12-16.** Every outbreak example already asks the person question and
+       answers it with counts alone:
+       | Example | Its person workflow | What it uses today |
+       | --- | --- | --- |
+       | Oswego 1940 | *Who fell ill?* | `group_table` twice |
+       | MERS Korea 2015 | *Who were the 185 cases KDCA confirmed?*, *How deadly was it, and for whom?* | `group_table` three times, then two-by-twos |
+       | Salmonella Germany 2021 | *Who were the cases?* | `select_rows`, then `group_table` twice |
+       So each gives a category's n and percent and nothing of a distribution: no mean, no median, no quartiles, no
+       spread, for age or for any interval. That is the widget's own reason for existing, and the examples that teach
+       descriptive epidemiology do not show it.
+       **To build, in this order.** The step is added beside the counts, not in place of them: a category's n is
+       `group_table`'s answer and a distribution is this one's. Each step named for the question it answers and its
+       description written (`examples-teach-widget-features`), and nothing in the widget configured for any example
+       (`widgets-not-configured-for-examples`).
+       1. **Oswego 1940**, the canonical teaching case and the smallest: age and the hours from the meal to illness,
+          by whether they fell ill and by sex.
+       2. **MERS Korea 2015**, the richest in intervals: days to detection, onset to death, and age, by outcome.
+       3. **Salmonella Germany 2021**: age by case status.
+       4. **Sierra Leone measles**, then the two genomic examples, whose sequenced cases are described by person
+          nowhere.
+       5. **DR Congo Ebola** (item 2) gets it as it is built, not retrofitted.
+       Then the examples that are not outbreaks: Brazil dengue, syndromic surveillance, New York asthma, London ozone,
+       Nigeria immunization. **Proposed for 0.233:** Oswego and MERS, with the rest to follow, so the pattern is settled
+       on two before it is repeated across twelve.
+    0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
+       cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
+       adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`
+       and `snowDeathsExample()` are never loaded, and `descriptive_statistics` is reported under "never instantiated
+       by any example (29)" while two built-in workflows instantiate it. The list is the evidence D10 rests on, so at
+       least one of its 29 entries is false and the others are unverified. Four more sources fail to load at all
+       (`raster-example.js`, `old-naledi.js`, `heat (demo 01)`, `spatial coverage`), which the report says itself,
+       making every count a floor. **To do:** the built-ins enumerated rather than listed by hand, the four broken
+       sources fixed or struck with a reason, and the 29 re-read afterwards.
     0c. **A dependency bump moves a result and no digest moves with it** (found while planning this batch, 2026-12-16;
        the practitioner: *"Record it, re-run by hand"*). `computingFiles` in `scripts/computation-digest.mjs` keeps only
        paths matching `^(src|kernel)/`, so a parity entry's computation digest covers this repository's own files and
