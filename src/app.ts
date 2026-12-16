@@ -5828,8 +5828,6 @@ const keptHere=(project:Project|undefined):string|null=>{
 /** The open project's plan as stored now, and writing it back: kept with the project, as its notes are. */
 /** The audit the Notes board last drew, so a draft can open it for its own kind. */
 let lastAudit:{targets:{id:string;label:string}[];of:(target:string)=>import('./notes-audit.js').Audit}|null=null;
-/** Which the Notes tab shows of a project writing towards a gallery, by project, for as long as the page is open. */
-const notesShowing=new Map<string,'gallery'|'notes'>();
 function planOfProject():Plan|undefined{const project=projectNow();
   return project?(readProjects().find(p=>p.id===project.id)?.plan??project.plan):undefined;}
 function writePlan(plan:Plan):boolean{
@@ -6221,6 +6219,10 @@ function renderNotesView(){
          const none=outline||audit?'':`<p class="muted">${t==='gallery'
            ?'A gallery has no parts to write: it shows the project’s charts and maps, each captioned by its note.'
            :'This target has no parts to write.'}</p>`;
+         // THE GALLERY IS DRAWN IN ITS OWN TAB (PR #60 review, 2026-12-16). It used to be drawn above the tabs by a
+         // switcher of its own, which under Notes in tabs left two switchers on the page, the gallery stuck above
+         // Plan and Gallery, and the Notes tab empty. Read-only here: a figure's width and whether it is included are
+         // set in Draft, which lays it out to print.
          return {id:t,label:label(t),html:own+outline+audit+none};})];
      drawNotesTabs(panels,project?.id);
      for(const b of document.querySelectorAll<HTMLButtonElement>('#notes-view [data-plan-role]'))b.onclick=()=>{
@@ -6345,18 +6347,14 @@ function renderNotesView(){
   // project writing towards a gallery should show it: "Notes tab"). With Gallery the project's one target, its charts and
   // maps are shown two to a row in place of the write-up's sections, which are one switch away. Read-only: a figure's
   // width and whether it is included are set in Draft, which lays it out to print.
-  {const targets=(project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[];
-   if(targets.length===1&&targets[0]===GALLERY){
-     const showing=notesShowing.get(project!.id)??'gallery';
-     const head=document.querySelector<HTMLElement>('#notes-view .notes-head');
-     const choose=(which:'gallery'|'notes',label:string)=>
-       `<button type="button" class="button small" data-notes-show="${which}" aria-pressed="${showing===which}">${label}</button>`;
-     head?.insertAdjacentHTML('afterend',`<div class="notes-show" role="group" aria-label="Show">${choose('gallery','Gallery')}${choose('notes','Notes')}</div>`
-       // BUILT ONLY WHILE IT SHOWS (review of PR #24): a switch draws Notes again.
-       +(showing==='gallery'?`<section class="notes-gallery">${withObjectUrls(publicationParts({...draftInput(GALLERY),writable:false},esc).html,'notes')}</section>`:''));
-     for(const part of document.querySelectorAll<HTMLElement>('#notes-view .notes-part'))part.hidden=showing==='gallery';
-     for(const b of document.querySelectorAll<HTMLButtonElement>('#notes-view [data-notes-show]'))
-       b.onclick=()=>{notesShowing.set(project!.id,b.dataset.notesShow as 'gallery'|'notes');renderNotesView();};}}
+  // THE GALLERY IS DRAWN IN ITS OWN TAB (PR #60 review, 2026-12-16). It used to be drawn above the tabs by a switcher
+  // of its own, which under Notes in tabs left two switchers on the page, the gallery stuck above Plan and Gallery,
+  // and the Notes tab empty. Read-only: a figure's width and whether it is included are set in Draft, which lays it
+  // out to print.
+  {const panel=document.querySelector<HTMLElement>('#notes-view [data-notes-panel="gallery"]');
+   if(panel){panel.querySelector('.muted')?.remove();
+     panel.insertAdjacentHTML('beforeend',
+       `<section class="notes-gallery">${withObjectUrls(publicationParts({...draftInput(GALLERY),writable:false},esc).html,'notes')}</section>`);}}
   // WHAT NOTES NO LONGER SHOWS IS LET GO, a picture the draft still shows kept for it.
   releaseObjectUrls('notes',objectUrlsIn($('#notes-view').innerHTML));
   // THE FORMULAE, ONCE THE PANEL IS IN THE DOCUMENT. `notesPanel` returns the LaTeX on the
