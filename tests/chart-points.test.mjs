@@ -214,3 +214,22 @@ test('band: drawn as a shaded area from low to high under a line through the mid
   // Ticked at the years in the file, not between them.
   assert.match(spec,/"values":\[2050,2100\]/);
 });
+
+/** A YEAR NOBODY WROTE IS NOT THE YEAR 0 (PR #60 review, 2026-12-16). `Number('')` is 0, so a row whose column along the
+ *  bottom is blank was drawn at x = 0 and took a projection's axis from 2020-2150 down to 0-2150. A row with no place
+ *  along the bottom is not drawn, and is counted with the rest that could not be. */
+test('band: a row with nothing along the bottom is counted, not drawn at zero',()=>{
+  const t={...proj,rows:proj.rows.map(r=>r.key.year==='2050'&&r.key.scenario==='SSP1-2.6'
+    ?{...r,key:{...r.key,year:''}}:r)};
+  const c=pointChart(t,'band',{along:'year',bandBy:'quantile',bandLow:'0.17',bandMid:'0.5',bandHigh:'0.83',colourBy:'scenario'});
+  assert.equal(c.points.rows.some(r=>r.x===0),false,'no row is drawn at the year 0');
+  assert.equal(c.points.rows.length,3);
+  assert.equal(c.points.absent,1);
+});
+
+/** THE COLUMN THAT HOLDS THE LOW, MIDDLE AND HIGH CANNOT ALSO BE THE COLOUR (PR #60 review, 2026-12-16): the three rows
+ *  of one point hold three different values of it, so every point would take whichever was seen first as its colour. */
+test('band: colouring by the column of the low, middle and high is refused',()=>{
+  assert.throws(()=>pointChart(proj,'band',{along:'year',bandBy:'quantile',bandLow:'0.17',bandMid:'0.5',bandHigh:'0.83',
+    colourBy:'quantile'}),/cannot be both/);
+});

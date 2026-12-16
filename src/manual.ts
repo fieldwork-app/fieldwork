@@ -13,9 +13,14 @@ import {repositoryFile} from './site.js';
 // loading"): 744 KB that every start read and few starts use. Which pages exist is known at once, from their names.
 const PAGE_KEYS=new Set(pageKeys as string[]);
 let loaded:Record<string,string>|undefined;
+/** The read in flight, so that two asks while the pages are loading are one read and one answer (PR #60 review,
+ *  2026-12-16). A failed read is not kept: the next ask tries again rather than refusing for the rest of the session. */
+let reading:Promise<Record<string,string>>|undefined;
 /** The compiled pages, read once, on first use. */
 export const manualPages=():Promise<Record<string,string>>=>loaded?Promise.resolve(loaded)
-  :import('../widgets/manual-pages.json').then(m=>loaded=m.default as Record<string,string>);
+  :(reading??=import('../widgets/manual-pages.json')
+    .then(m=>loaded=m.default as Record<string,string>)
+    .catch(error=>{reading=undefined;throw error;}));
 export const hasManual=(nodeType:string):boolean=>PAGE_KEYS.has(nodeType);
 /** A page for one of the application's own surfaces rather than a widget, keyed `surface:<name>`. */
 const surfaceOf=(key:string):string|undefined=>key.startsWith('surface:')?key.slice('surface:'.length):undefined;
@@ -26,7 +31,10 @@ export const manualSource=(nodeType:string):string=>
 
 export function openManual(nodeType:string,title:string,esc:(v:string)=>string):void{
   if(!hasManual(nodeType))return;
-  if(!loaded){void manualPages().then(()=>openManual(nodeType,title,esc));return;}
+  // ONE MANUAL AT A TIME: two clicks while the pages load queued two openings, and both appended a dialog with this
+  // same id (PR #60 review, 2026-12-16). The one already open is the answer to the second ask.
+  if(document.getElementById('manual-dialog'))return;
+  if(!loaded){void manualPages().then(()=>openManual(nodeType,title,esc)).catch(()=>{});return;}
   const page=loaded[nodeType];
   if(!page)return;
   const dialog=document.createElement('dialog');

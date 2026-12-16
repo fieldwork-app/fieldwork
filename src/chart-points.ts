@@ -209,6 +209,9 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
     const along=need(table,s.along,'along the bottom');
     const by=need(table,s.bandBy,'whose values are the low, the middle and the high');
     if(by===along)throw new Error(`${by} cannot be both along the bottom and the column of the low, middle and high.`);
+    // NOR THE COLOUR (PR #60 review, 2026-12-16): one point is three rows holding three different values of this
+    // column, so every line would take whichever of them was seen first as its colour.
+    if(by===s.colourBy)throw new Error(`${by} cannot be both the colour and the column of the low, middle and high.`);
     const [low,mid,high]=[s.bandLow,s.bandMid,s.bandHigh];
     if(!low||!mid||!high||new Set([low,mid,high]).size<3)throw new Error(`Choose three different values of ${by}: the low, the middle and the high.`);
     const dated=isDate(table,along);
@@ -229,9 +232,14 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
       series.set(k,row);}
     if(apart.size)throw new Error(`More than one ${s.colourBy?`line for each ${s.colourBy}`:'line'} at each ${along}: the rows differ in ${[...apart].join(', ')}. `
       +`Select rows to keep one, or colour by ${[...apart][0]}.`);
+    // A PLACE ALONG THE BOTTOM, OR NOT DRAWN (PR #60 review, 2026-12-16): Number('') is 0, so a row whose year was
+    // blank was drawn at the year 0 and took the whole axis with it. The cell is read as it is written, before it is
+    // turned into a number, because by then a blank has already become a place.
+    const placed=(row:DataTable['rows'][number])=>{const written=String(row.key[along]??'').trim();
+      return written!==''&&(dated||Number.isFinite(Number(written)));};
     const rows:PointRow[]=[...groups.values()].map(({row,held})=>({x:dated?row.key[along]??'':Number(row.key[along]),y:held.y??null,lo:held.lo??null,hi:held.hi??null,
-      ...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...pick(row)}));
-    const kept=rows.filter(r=>r.y!==null&&r.lo!==null&&r.hi!==null&&r.lo!==undefined&&r.hi!==undefined);
+      ...(s.colourBy?{g:row.key[s.colourBy]??''}:{}),...pick(row),...(placed(row)?{}:{unplaced:true})}));
+    const kept=rows.filter(r=>!('unplaced' in r)&&r.y!==null&&r.lo!==null&&r.hi!==null&&r.lo!==undefined&&r.hi!==undefined);
     kept.sort((a,b)=>dated?String(a.x).localeCompare(String(b.x)):(a.x as number)-(b.x as number));
     points={form,rows:kept,xTitle:along,yTitle,...(unit?{unit}:{}),temporal:dated,...(colours?{colours,colourTitle:s.colourBy}:{}),
       band:{by,low,mid,high},absent:rows.length-kept.length};
