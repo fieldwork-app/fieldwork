@@ -1380,6 +1380,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        descriptive epidemiology in it from the start rather than added afterwards.
     7. **Item 3, descriptive epidemiology in the outbreak examples**: Oswego and MERS this batch, the rest after. Item
        0d first, since the coverage report cannot currently say which examples use the widget.
+    8. **Item 4, laboratory timeliness in the Sierra Leone measles example**, which is item 3's step 4 on the same
+       example and is done with it, not separately.
     Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B.
     **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
     item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
@@ -1412,6 +1414,39 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Then the examples that are not outbreaks: Brazil dengue, syndromic surveillance, New York asthma, London ozone,
        Nigeria immunization. **Proposed for 0.233:** Oswego and MERS, with the rest to follow, so the pattern is settled
        on two before it is repeated across twelve.
+    4. **Laboratory timeliness in the Sierra Leone measles example** (the practitioner, 2026-12-16: *"Do we have any
+       worker example where we measure timeliness of lab results?"*, then *"Yes add lab timeliness to Sierra Leone
+       measles"*). No worked example measures it. MERS Korea measures detection and reporting timeliness -- onset to
+       detection to report, and the response's 7-1-7 -- by `apply_ruleset` deriving each interval and a table
+       summarising it, which is the pattern to follow. This closes part of **item 10's laboratory turnaround theme**
+       ([200](docs/experiments/200-operational-epidemiology.md): *"Delays in specimen collection, transport, turnaround
+       and reporting, measured -- between which dates did the time go?"*), whose blocker was open data, and the example
+       has been carrying it all along.
+       **The data, measured 2026-12-16** in `data/measles-sierra-leone-semisynthetic.csv`, 2,606 records. Its five
+       workflows read `LRS Specimen test 01 - result` as a key and **no workflow reads either lab date**:
+       | Column | Filled |
+       | --- | --- |
+       | `Onset/Start date` | 2,217 |
+       | `Date seen at Health Facility/Community` | 2,605 |
+       | `LRQ Specimen 1 collected (date/time)` | 753 |
+       | `LRS Specimen test 01 - result released date` | 559 |
+       514 records hold both lab dates, 19.7% of the file, and that incompleteness is itself item 10's reporting
+       completeness theme. Specimen to result: median 7 days, quartiles 7 and 14, commonest 7 (263 records), then 14
+       (85) and 0 (66).
+       **Every interval is a multiple of seven days, and the example must say so.** `scripts/make_semisynthetic.py`
+       keeps each date's distance from the visit and then coarsens every date to the Monday that starts its week, so a
+       turnaround is measurable but quantised to whole weeks: "a median of 7 days" is really "a median of one week",
+       and a workflow that reports days without saying this teaches a precision the file does not have.
+       **Sixteen intervals are impossible or implausible** and are the data-quality lesson, as the Ebola example's 73
+       out-of-province records are its: two results released before the specimen was collected (-371 and -273 days),
+       one turnaround of 4,032 days, and thirteen between 63 and 119 days. One specimen was collected 4,018 days before
+       its onset date. The synthesis preserves each date's distance from the visit, so these came from the source and
+       are not artefacts of de-identification. Diagnosed and flagged, never refused (`diagnose-never-refuse-data`).
+       **To build:** one workflow, *How long from specimen to result?*, on the pattern MERS uses -- a ruleset deriving
+       the interval in whole weeks and classing the impossible ones, then **Descriptive statistics 0.2.0** for the
+       distribution by district and by year, which is item 3's step 4 on this same example, so the two are one piece of
+       work. Each step named for its question and its description written. The example's README and manual gain the
+       quantisation and the sixteen intervals; the example lands on a green gate.
     0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
        cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
        adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`
