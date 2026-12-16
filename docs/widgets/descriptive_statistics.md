@@ -65,10 +65,10 @@ by how many. Every value is listed in every group, with n 0 where a group has no
 
 ### 2026-12-16 · The mode, and the tie behind it (0.2.0)
 
-**Added:** the mode of a column of numbers, and **values tied as mode** beside it (the practitioner, 2026-12-16:
-*"descriptive stats has no mode"*). A wide row holds one cell for each statistic, so a tie cannot be a list: the mode
-is the smallest of the values that occur most often, and the count says how many did. Where no value repeats there is
-no mode, and both cells are empty rather than naming the smallest value of a column that has no most frequent one.
+**Added:** the mode of a column of numbers, and **values tied as mode** beside it. A row holds one cell for each
+statistic, so a tie cannot be a list: the mode is the smallest of the values that occur most often, and the count says
+how many did. Where no value repeats there is no mode, and both cells are empty rather than naming the smallest value
+of a column that has no most frequent one.
 
 ### 2026-12-15 · Three repairs from the review (0.1.0)
 
