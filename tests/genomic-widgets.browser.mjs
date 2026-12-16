@@ -163,3 +163,35 @@ test('Gallery harvests Phylogenetic tree SVG phylogram when project writes towar
   await page.locator('[data-view="notes"]').click();
   await expect(page.locator('figure[data-figure="tree"] svg')).toHaveCount(1,{timeout:15000});
 });
+
+/** WHAT THE CANVAS OFFERS BEFORE THE FIRST RUN IS WHAT THE TREE GIVES (PR #60 review, 2026-12-16). A Chart wired to a
+ *  Phylogenetic tree is configured before anything has run, from the columns the step says it will have. They were
+ *  `tip`, `branch_length`, `depth` and `support`, and the table has `tip_id`, `depth` and `parent_support`: every
+ *  binding made before the run named a column that never arrived. */
+test('a Chart wired to a tree is offered the columns the tip table really has',async({page})=>{
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');
+  await page.locator('[data-view="workflow"]').click();
+  await page.evaluate(({nodes,edges})=>{
+    const w=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'));w.nodes=nodes;w.edges=edges;delete w.manifest;
+    localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(w));
+    const all=JSON.parse(localStorage.getItem('fieldwork-examples-v1')||'{}');all.blank=w;
+    localStorage.setItem('fieldwork-examples-v1',JSON.stringify(all));
+  },{
+    nodes:[node('tree','tree_input',0,{label:'Outbreak tree'}),node('chart','chart_output',280,{label:'Tips',figure:'bars'})],
+    edges:[edge('tree','chart','records')],
+  });
+  await page.goto('/?example=blank');
+  await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
+  await page.locator('[data-view="workflow"]').click();
+  const chart=page.locator('.react-flow__node[data-id="chart"]');
+  await expect(async()=>{await chart.click();await expect(page.locator('#configure-step')).toBeVisible({timeout:3000});})
+    .toPass({timeout:30000});
+  await page.locator('#configure-step').click();
+  await expect(page.locator('#chart-key-column')).toBeVisible({timeout:15000});
+  const offered=await page.locator('#chart-key-column option').allInnerTexts();
+  const joined=offered.join(' ');
+  expect(joined).toContain('tip_id');
+  expect(joined).toContain('parent_support');
+  expect(joined).not.toContain('branch_length');
+});

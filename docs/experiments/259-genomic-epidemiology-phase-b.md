@@ -2,7 +2,7 @@
 
 _Created 2026-12-15 · Updated 2026-12-15_
 
-**Status:** tried — Stage 1 practitioner decisions confirmed (2026-12-15), core `Apply ruleset` promotion prepared on `feat/apply-ruleset-tokens-and-scoring`, and Spikes 1–5 + Rust/WASM epi kernels + Validation Lab Checks 73–75 verified locally. Follows [Experiment 215](215-domain-packs-of-widgets-and-examples.md) (domain packs), [Experiment 249](249-hiv-and-tb-drug-resistance-by-place.md) (HIV and TB drug resistance by place), [Experiment 256](256-science-and-art-both-done-well.md) (science and art in figures), and [the genomic epidemiology research note](../research/genomic_epidemiology_worked_example.md).
+**Status:** tried — Stage 1 practitioner decisions confirmed (2026-12-15), core `Apply ruleset` promotion prepared on `feat/apply-ruleset-tokens-and-scoring`, and Spikes 1–5 + Rust/WASM epi kernels + Validation Lab Checks 75–77 verified locally. Follows [Experiment 215](215-domain-packs-of-widgets-and-examples.md) (domain packs), [Experiment 249](249-hiv-and-tb-drug-resistance-by-place.md) (HIV and TB drug resistance by place), [Experiment 256](256-science-and-art-both-done-well.md) (science and art in figures), and [the genomic epidemiology research note](../research/genomic_epidemiology_worked_example.md).
 
 ## The question
 
@@ -105,4 +105,4 @@ Paired `validation-lab` checks (**Checks 73, 74, 75**) verify `call_mutations`, 
 
 ## What would close this
 
-Merging `Apply ruleset 0.26.0` (Stage 1), wiring the four **Genomic epidemiology** pack widgets with their Rust/WASM kernels and manuals (Stage 2), passing Validation Lab Checks 73–75 with R `ape::dist.dna` second-opinion coverage on Check 74 (Stage 3), and upgrading the HIV drug resistance and West Africa Ebola worked examples to run end-to-end from FASTA and tree inputs (Stage 4).
+Merging `Apply ruleset 0.26.0` (Stage 1), wiring the four **Genomic epidemiology** pack widgets with their Rust/WASM kernels and manuals (Stage 2), passing Validation Lab Checks 75–77 with R `ape::dist.dna` second-opinion coverage on Check 76 (Stage 3), and upgrading the HIV drug resistance and West Africa Ebola worked examples to run end-to-end from FASTA and tree inputs (Stage 4).

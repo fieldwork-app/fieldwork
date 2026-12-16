@@ -8,7 +8,7 @@ It reads an externally inferred phylogenetic tree in **Newick** or **Nextstrain 
 
 - Validates syntax, terminating semicolons, unique tip names, and non-negative branch lengths.
 - Distinguishes **rooted** from **unrooted** trees (trifurcations at the root) and **phylograms** (with branch lengths) from **cladograms** (topology only).
-- Emits a tip table carrying `tip`, `root_distance`, `branch_length`, `depth`, `support`, and any tip attributes carried by an Auspice v2 JSON file (such as `num_date`, `country`, or `clade_membership`).
+- Emits a tip table carrying `tip_id`, `depth` and `parent_support`, with `root_to_tip` as its value, and any tip attributes carried by an Auspice v2 JSON file (such as `num_date`, `country`, or `clade_membership`). These are the columns a step downstream is offered before the first run, so a binding made then is a binding that arrives.
 - Draws an accessible vector SVG phylogram with an explicit scale bar and declared branch-length unit, color-blind-safe Okabe-Ito tip coloring when a trait is chosen, and automatic label-density guards for large trees.
 
 It is a source step that **takes no inputs** and **gives a table** (`table`). It sits under **Sources**.

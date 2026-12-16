@@ -67,6 +67,6 @@
   ],
   "evidence": {
     "status": "not-individually-certified",
-    "note": "Verified in tests/spike-pairwise-mutation-caller.test.mjs, tests/spike-rust-kernel-parity.test.mjs, and tests/genomic-workflow.test.mjs: 277/277 bit-for-bit Rust/WASM vs TypeScript parity and 277/277 WHO 2009 SDRM concordance on real GenBank HIV-1 pol isolates (Steegen et al. 2016) plus 10 Ebola 18,959 bp genomes (Dudas et al. 2017). NOT established: independent validation-lab parity check against Stanford HIVdb / Nextclade / Biopython (Check 73 drafted in validation-lab branch checks-73-75-genomic-epi, not yet merged into parity.json)."
+    "note": "Verified in tests/spike-pairwise-mutation-caller.test.mjs, tests/spike-rust-kernel-parity.test.mjs, and tests/genomic-workflow.test.mjs: 277/277 bit-for-bit Rust/WASM vs TypeScript parity and 277/277 WHO 2009 SDRM concordance on real GenBank HIV-1 pol isolates (Steegen et al. 2016) plus 10 Ebola 18,959 bp genomes (Dudas et al. 2017). NOT established: independent validation-lab parity check against Stanford HIVdb / Nextclade / Biopython (Check 75 drafted in validation-lab branch checks-75-77-genomic-epi, not yet merged into parity.json)."
   }
 }

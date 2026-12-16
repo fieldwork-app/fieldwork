@@ -131,6 +131,20 @@ test('End-to-end HIV-1 pol workflow: Sequence data -> Call mutations -> Apply ru
   // 5. Shape as a network receives links table cleanly
   const netTable=run.tables?.net;
   assert.ok(netTable.rowCount>=2,'network nodes table contains clustered isolates');
+
+  // 6. EVERY RECEIPT IS A RECEIPT (PR #60 review, 2026-12-16). N3 & evidence renders a declaration or a computation
+  //    by printing its `input`, so a receipt that carries none printed the word "undefined" under the heading and
+  //    passed it to the parser. The same shape every other receipt has, empty fields included.
+  for(const id of ['seq','calls','dist','tree']){
+    const r=run.receipts.find(x=>x.nodeId===id);
+    if(!r)continue;
+    assert.equal(typeof r.input,'string',`${id}: input is the N3 that N3 & evidence prints`);
+    assert.ok(r.input.trim().length>0,`${id}: input is not empty`);
+    assert.ok(!/\bundefined\b/.test(r.input),`${id}: no undefined in the facts`);
+    assert.equal(typeof r.facts,'string',`${id}: facts`);
+    assert.equal(typeof r.rules,'string',`${id}: rules`);
+    assert.deepEqual(r.conclusions,[],`${id}: a declaration or computation infers nothing, said with an empty list`);
+  }
 });
 
 test('Phylogenetic tree (Auspice v2 JSON) -> Regression molecular clock + SVG phylogram',async()=>{

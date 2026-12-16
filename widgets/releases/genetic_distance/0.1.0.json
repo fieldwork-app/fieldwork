@@ -73,6 +73,6 @@
   ],
   "evidence": {
     "status": "not-individually-certified",
-    "note": "Verified in tests/spike-genetic-distance.test.mjs, tests/spike-rust-kernel-parity.test.mjs, and tests/genomic-workflow.test.mjs: exact analytic TN93 formula, Rust/WASM vs TypeScript parity across 38,226 pairs of real Steegen HIV-1 pol sequences and 499,500 synthetic pairs, and SDRM mask verification. NOT established: independent validation-lab parity check against R ape::dist.dna(model='TN93') and hivtrace/tn93 (Check 74 drafted in validation-lab branch checks-73-75-genomic-epi, not yet merged into parity.json)."
+    "note": "Verified in tests/spike-genetic-distance.test.mjs, tests/spike-rust-kernel-parity.test.mjs, and tests/genomic-workflow.test.mjs: exact analytic TN93 formula, Rust/WASM vs TypeScript parity across 38,226 pairs of real Steegen HIV-1 pol sequences and 499,500 synthetic pairs, and SDRM mask verification. NOT established: independent validation-lab parity check against R ape::dist.dna(model='TN93') and hivtrace/tn93 (Check 76 drafted in validation-lab branch checks-75-77-genomic-epi, not yet merged into parity.json)."
   }
 }

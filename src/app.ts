@@ -6,6 +6,7 @@ import './kernel.js';
 import {metresEast} from './earth.js';
 import {rulesAddColumns,candidateColumns,columnUnits} from './rule-columns.js';
 import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort,rulesetTakesRecords,followConnectedRecords} from './core.js';
+import {TIP_TABLE_KEYS} from './phylo-tree.js';
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
@@ -1089,7 +1090,7 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
     // GENOMIC STEPS (experiment 259, Phase B): mutation calls, genetic links, and phylogenetic tip tables.
     case 'call_mutations':return result?.tables?.[node.id]?.keys??['sequence_id','strand','ref_start','ref_end','frameshift_count','stop_codon_count','pr_coverage_aa','pr_mutations','rt_coverage_aa','rt_mutations','in_coverage_aa','in_mutations'];
     case 'genetic_distance':return ['sequence_a','sequence_b','overlap_bp','differences'];
-    case 'tree_input':return result?.tables?.[node.id]?.keys??['tip','branch_length','depth','support'];
+    case 'tree_input':return result?.tables?.[node.id]?.keys??TIP_TABLE_KEYS;
     // APPENDING KEEPS EVERY COLUMN EITHER TABLE HAS, and the source column if one is named.
     case 'append_rows':{
       const of=(port:string)=>{const up=workflow.edges.find(e=>e.to===node.id&&e.port===port);

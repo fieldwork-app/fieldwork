@@ -578,7 +578,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/call_mutations/0.1.0.json",
-     "sha256": "527a9c410482d5ffa31f0f38fcd3f4c67c5d79f3822bb88199bbba30de1fd0a4"
+     "sha256": "4b767b8b098fe6f5b72e874b748dbac5924f0faa29f51d21fc43f9042e10f97e"
     }
    ]
   },
@@ -1685,7 +1685,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/genetic_distance/0.1.0.json",
-     "sha256": "149df1612040b84ad1ab00bd1e5a93b55070ef02619f77e64def7c37a653611b"
+     "sha256": "a194ec38896176d546d600ff6765d99cfc6114bdc088874d49bf42154dcc6eb5"
     }
    ]
   },
@@ -5300,7 +5300,7 @@
     {
      "version": "0.1.0",
      "path": "widgets/releases/tree_input/0.1.0.json",
-     "sha256": "9f6cd386b3eb896ca83bd8ead19384ca9a386c10b888b7b20005543d50aba84d"
+     "sha256": "f9cd3be72b553448d1d29d1e8ceeabb985a35e1964500de5a3b5c5c5766844a2"
     }
    ]
   },

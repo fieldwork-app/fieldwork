@@ -6,6 +6,8 @@ import {
   parseNewick,
   parseAuspiceJson,
   phyloTipTable,
+  TIP_TABLE_KEYS,
+  TIP_TABLE_VALUE,
   phyloTreeSvg,
   PhyloParseError,
 } from '../build/phylo-tree.js';
@@ -158,4 +160,14 @@ test('scale benchmark: 1,610-tip Ebola Makona-scale tree parse + tipTable + publ
     `tipTable=${tableMs.toFixed(1)} ms | ` +
     `SVG=${svgMs.toFixed(1)} ms (${(svg.length / 1e3).toFixed(1)} KB, minFont=${Math.min(...sizes)} px)`,
   );
+});
+
+/** WHAT THE CANVAS OFFERS IS WHAT THE TABLE HAS (PR #60 review, 2026-12-16). A step downstream is configured before
+ *  the first run, from the columns this step says it will give. They were `tip`, `branch_length`, `depth` and
+ *  `support`; the table has `tip_id`, `depth` and `parent_support`, with `root_to_tip` as its value. */
+test('the tip table has exactly the columns the canvas offers before a run', () => {
+  const tree = parseNewick('((A:0.1,B:0.2)0.9:0.3,C:0.4);', {branchUnit: 'substitutions/site'});
+  const tips = phyloTipTable(tree, {requireRooted: false});
+  assert.deepEqual(tips.keys.slice(0, TIP_TABLE_KEYS.length), [...TIP_TABLE_KEYS]);
+  assert.equal(tips.valueField, TIP_TABLE_VALUE);
 });

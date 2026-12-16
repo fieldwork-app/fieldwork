@@ -332,6 +332,12 @@ function finalizeTree(nodes:PhyloNode[],rootIndex:number,format:TreeFormat,branc
 
 /** Emit a tip-level Fieldwork DataTable (1 row per tip) carrying root-to-tip distance and Auspice attributes.
  *  Plugs directly into `Relate a column` (to join collection dates/districts) and `Regression` (molecular clock). */
+/** THE COLUMNS EVERY TIP TABLE HAS, AND THE VALUE BESIDE THEM. Named here because a step downstream is configured
+ *  before the first run, from what this step says it will give: the canvas offered `tip`, `branch_length`, `depth`
+ *  and `support`, none of which this table has, so a Relate, a Chart or a Regression bound columns that never
+ *  arrived (PR #60 review, 2026-12-16). A tree with attributes adds its own columns after these. */
+export const TIP_TABLE_KEYS=['tip_id','depth','parent_support'] as const;
+export const TIP_TABLE_VALUE='root_to_tip';
 export function phyloTipTable(tree:PhyloTree,opts:{requireRooted?:boolean}={}){
   if(!tree.summary.hasBranchLengths)
     throw new PhyloParseError('no-branch-lengths','This tree is a cladogram without branch lengths, so root-to-tip distances cannot be computed.');
@@ -339,7 +345,7 @@ export function phyloTipTable(tree:PhyloTree,opts:{requireRooted?:boolean}={}){
     throw new PhyloParseError('unrooted-tree','This tree has a multifurcating root (unrooted); root it before computing root-to-tip regression.');
 
   const extraKeys=tree.summary.attrKeys.filter(k=>k!=='div'&&k!=='confidence');
-  const keys=['tip_id','depth','parent_support',...extraKeys];
+  const keys=[...TIP_TABLE_KEYS,...extraKeys];
   const numericKeys:Record<string,string>={depth:'steps',parent_support:'support'};
   for(const k of extraKeys){
     if(tree.nodes.some(n=>n.isTip&&typeof n.attrs[k]==='number'))numericKeys[k]=k==='num_date'?'year':'value';
