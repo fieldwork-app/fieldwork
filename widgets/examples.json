@@ -1830,6 +1830,144 @@
         }
       ],
       "workflowCount": 6
+    },
+    {
+      "id": "urn:fieldwork:example:western-cape-dr-tb-2018",
+      "title": "Western Cape drug-resistant tuberculosis, 2008\u20132013 and Cape Town genomes",
+      "repository": "https://github.com/digital-twin-ph/example-2018-western-cape-dr-tb",
+      "commit": "8a58980200f868f2607e33e956a43ee78171c2dd",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2018-western-cape-dr-tb",
+      "licence": {
+        "data": "CC0 1.0 for the Western Cape laboratory surveillance tables (McIntosh et al., PLoS Medicine 2018, Dryad doi:10.5061/dryad.34hp52d); CC BY 4.0 for the CRyPTIC Site 20 genotype and phenotype data (PLoS Biology 2022, doi:10.1371/journal.pbio.3001721), the narrative and the diagrams; public domain (NCBI RefSeq) for the H37Rv reference NC_000962.3; CC BY 3.0 IGO for the South Africa ADM3 local municipality boundaries from geoBoundaries gbOpen; Apache-2.0 for scripts.",
+        "source": "Dryad doi:10.5061/dryad.34hp52d (McIntosh et al. 2018, doi:10.1371/journal.pmed.1002638); CRyPTIC reuse table of 2024-09-17 and its genomes from EMBL-EBI; geoBoundaries gbOpen snapshot 1c423398 (OCHA ROSEA and the South African Municipal Demarcation Board); NCBI RefSeq H37Rv NC_000962.3.",
+        "note": "No patient-identifying record is carried: the McIntosh rows are aggregated without loss and the CRyPTIC isolates are keyed only by their public ENA accessions. No non-commercial or share-alike file is redistributed. Full digests in provenance.json and NOTICE.txt."
+      },
+      "description": "Five workflows and a ten-chapter Story Map over 222,748 confirmed tuberculosis laboratory records from 397 clinics across the 25 local municipalities of the Western Cape, 2008 to 2013, and 448 whole-genome-sequenced Mycobacterium tuberculosis isolates from Cape Town: resistant rates by municipality with exact and Wilson intervals and queen-contiguity Moran\u2019s I, the 4,069 isoniazid-monoresistant records a rifampicin-only screen does not see, a denominator falling fourfold beside an apparently rising percentage, resistance unrecorded in the records with the highest resistance of all, WHO catalogue mutations across four loci read against microdilution testing as a diagnostic-accuracy study, and resistance-masked core-SNP distances giving 17 links among 20 clustered isolates at the five-SNP threshold.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": true
+      },
+      "notYet": "The genomic half reads called mutations and computes distances from an alignment the example carries; no tree is inferred here and no phylogeography, which belong to a later genomic epidemiology pack (experiment 215). Workflow 5\u2019s SNP distances are over the 64 drug-resistant isolates only.",
+      "uses": [
+        "apply_ruleset",
+        "chart_output",
+        "descriptive_statistics",
+        "genetic_distance",
+        "group_table",
+        "join_table_to_area",
+        "map_output",
+        "network_output",
+        "point_input",
+        "rate",
+        "select_rows",
+        "sequence_input",
+        "shape_table_as_network",
+        "spatial_autocorrelation",
+        "study_area",
+        "study_design",
+        "table_input",
+        "table_output",
+        "two_by_two"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "a8191dc69eb23dcbb4e4f19dbf2fdf8e934927a8a2d4aef72e3eea5b7e93f864",
+          "bytes": 783699
+        },
+        {
+          "path": "manual.json",
+          "sha256": "c8b0db1ad559b005b5312b60889da57e8956b875a6dab1f7b1798e4453b79c05",
+          "bytes": 16899
+        },
+        {
+          "path": "README.md",
+          "sha256": "04cb86af875c4c70a231ff2e43f3cdb1e93888ec333e8990d986360d1e9b9448",
+          "bytes": 5363
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "b45b082ee94b3713b493d137dc9f6cbc1bdcf9f2bbd3f42b96e2b9c5db450f0f",
+          "bytes": 2801
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "81d5329fbcdb8e517152f30d1f110dd2669a03a14492a261838e89900092474b",
+          "bytes": 18548
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "05556942132356024709a5f5c0aa8b05c36eba9d2280a492f0363ac898b443e5",
+          "bytes": 6497
+        },
+        {
+          "path": "data/western-cape-subdistricts.csv",
+          "sha256": "d619f93d3bd3ee6d4f563f4aed58cd1b9317f47ab2d25af9fa07fc79ba89fdec",
+          "bytes": 1450
+        },
+        {
+          "path": "data/western-cape-clinics.csv",
+          "sha256": "d2afbfb482293507f86484ee9b7b433e7e19bb1fe6e12bcfc3bd3bd6bd83d5a0",
+          "bytes": 36142
+        },
+        {
+          "path": "data/western-cape-clinic-years.csv",
+          "sha256": "bbd6fc26f3e59b09b1d3f4e5c98066a93902c2a95b30341c8f9122e57aaf64b8",
+          "bytes": 202262
+        },
+        {
+          "path": "data/western-cape-annual-totals.csv",
+          "sha256": "ce6532b16d3b8c748e290952421fb20627ba11be895dfe9deb9e3ab2d022b0bf",
+          "bytes": 356
+        },
+        {
+          "path": "data/western-cape-annual-phenotypes.csv",
+          "sha256": "2140cf4256eabc5e05ceae29be9f2562f35db512e690fffbecc9f7c9a08b64de",
+          "bytes": 1223
+        },
+        {
+          "path": "data/western-cape-demographics.csv",
+          "sha256": "013ea385821d24fff44a1d4305ccbee284d7cce021de21e6b9b7f3387e936c23",
+          "bytes": 1024
+        },
+        {
+          "path": "data/cryptic-cape-town-448-isolates.csv",
+          "sha256": "373c39edb1b36ea3c96a0f7b5cb795e612798dcf9fd1235ea7d87684294a5224",
+          "bytes": 47217
+        },
+        {
+          "path": "data/cryptic-cape-town-64-dr-core-snps.fasta",
+          "sha256": "cb89b7e02cd7456af1b87a950972a3a53c600bcca10d2dfc404ad64db4af1f2c",
+          "bytes": 328448
+        },
+        {
+          "path": "data/mtb-h37rv-4loci-reference.fasta",
+          "sha256": "9401b7ac0cc958235dcdd15649a4aaa84982b89575734be4086a58166942d80f",
+          "bytes": 625
+        },
+        {
+          "path": "geo/western-cape-25-subdistricts.geojson",
+          "sha256": "de7fe4b5ac0cb15f23557eafd7a957b198436975df79c7a2b51586ae9725f92e",
+          "bytes": 146240
+        },
+        {
+          "path": "geo/boundary-name-map.csv",
+          "sha256": "697b66fe2d53d7bbeaa847c286e05169240bc08bf2e8bbc6b27d4aa26bcdc9b8",
+          "bytes": 2490
+        },
+        {
+          "path": "notes/01-dr-tb-surveillance-to-genomics.png",
+          "sha256": "27586a0b7001fd5395c97ab11381c3cbe095677605e5fb2cc246729d5a641557",
+          "bytes": 340412
+        },
+        {
+          "path": "notes/02-four-dr-tb-guardrails.png",
+          "sha256": "e0e0714b2c2bf0079a28d0dc3e7afc92934349a9d917f1b17234fe8bb88fed03",
+          "bytes": 326855
+        }
+      ],
+      "workflowCount": 5
     }
   ]
 }

@@ -1823,6 +1823,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        2026-11-23 and written down in [docs/research/bats.md](docs/research/bats.md). The 73 records falling outside
        every DR Congo province, 44 of them within 5 km of an outline and the rest errors (one latitude sign flipped,
        five placed two degrees north of Aba), are the example's data-quality lesson.
+  - **The Western Cape drug-resistant TB example is pinned** (the practitioner, 2026-12-16: *"There's also a TB worked
+    example for genomic epi by Gemini. It has a local repo on this machine."*). `example-2018-western-cape-dr-tb`, built
+    by Gemini and pushed to its remote at `8a58980`, was not in the catalogue, so Fieldwork did not offer it. Checked
+    before pinning (`genomic-phase-b-is-geminis`: theirs to write, mine to check and pin): all 19 of its node types are
+    in the registry and none is retired; it rebuilds against this tree with 5 of 5 workflows executing cleanly, a
+    verified round trip, and a bundle identical to the committed one but for its `exportedAt` stamp; its Stage 2 figures
+    reproduce (17 links at 5 SNPs, 39 at 12, 20 clustered isolates); and it holds its own ZAF ADM3 units
+    (`examples-keep-their-boundaries`). Pinned as the 21st example, 19 files, `validate:examples` verifying 234 digests.
+    **Not done:** no from-scratch rebuild test, which it now joins seven other examples in lacking -- the Ebola and
+    HIV-DR genomic examples among them -- recorded in R5 of the worked-example audit.
   - **Dependencies, one group a batch** (the practitioner, 2026-12-16: *"Lets partition the dependency updates across
     batches. So after React we can do the next in the next batch 0.234"*). The seven Dependabot pull requests were taken
     as one batch and have all landed (item 0b, `fb4d9983` and `1289a07c`), but nineteen packages are still behind, and

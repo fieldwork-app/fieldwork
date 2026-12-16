@@ -14,7 +14,7 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-65 live widgets across 11 shipped examples and 20 pinned in its own repository.
+65 live widgets across 11 shipped examples and 21 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
@@ -291,6 +291,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:charts-from-the-worked-examples` declares 33 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:west-africa-ebola-genomics-2014` declares 17 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:africa-hiv-drug-resistance-2025` declares 20 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:western-cape-dr-tb-2018` declares 19 node types. Its inputs are files in its own repository.
 
 ## 3 · Recommendations
 
@@ -306,7 +307,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 3 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
 
-**R5. Extend the from-scratch rebuilds to every example.** 13 tests rebuild a worked example from an empty canvas and its published files, 13 of the 20 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals`, `example-2026-drc-ebola`, `example-1976-los-angeles-endometrial`, `example-2026-drc-street-networks`, `example-charts`, `example-2014-west-africa-ebola-genomics`, `example-2025-africa-hiv-drug-resistance`. None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows.
+**R5. Extend the from-scratch rebuilds to every example.** 13 tests rebuild a worked example from an empty canvas and its published files, 13 of the 21 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals`, `example-2026-drc-ebola`, `example-1976-los-angeles-endometrial`, `example-2026-drc-street-networks`, `example-charts`, `example-2014-west-africa-ebola-genomics`, `example-2025-africa-hiv-drug-resistance`, `example-2018-western-cape-dr-tb`. None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows.
 
 **R6. Check that a declared source resolves, not only that it exists.** This audit reads whether `sourceInfo` or `provenance` is present. `validate:examples` verifies the pinned bundle's per-file digests; nothing verifies a shipped example's declared source, so a dead URL or a moved file reads as declared.
 
