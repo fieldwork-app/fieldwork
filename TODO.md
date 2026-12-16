@@ -1382,6 +1382,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        0d first, since the coverage report cannot currently say which examples use the widget.
     8. **Item 4, laboratory timeliness in the Sierra Leone measles example**, which is item 3's step 4 on the same
        example and is done with it, not separately.
+    9. **Item 5, the zoom and layout control that scrolls out of sight.** Small and independent of everything above, so
+       it can go in whichever gate is next rather than waiting its turn.
     Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B.
     **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
     item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
@@ -1447,6 +1449,28 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        distribution by district and by year, which is item 3's step 4 on this same example, so the two are one piece of
        work. Each step named for its question and its description written. The example's README and manual gain the
        quantisation and the sixteen intervals; the example lands on a green gate.
+    5. **The canvas's zoom and layout control floats, so it does not scroll out of sight** (the practitioner,
+       2026-12-16, with a photograph of it at the foot of the canvas: *"Also minor UI update for 0.233 keep that zoom
+       and layout control floating so it does not disappear."*). `.canvas-footer` is `position:absolute; bottom:12px`
+       inside `.canvas-view`, which sits in `.studio{min-height:720px;height:calc(100vh - 229px)}`. The minimum wins
+       on any ordinary laptop, so the studio is 720 px tall whatever the window is, the page scrolls, and the control
+       is **always 973 px down the page**.
+       | Viewport | Control's bottom | In view |
+       | --- | --- | --- |
+       | 1440 x 900 | 973 | no, 119 px of page below the fold |
+       | 1440 x 800 | 973 | no, 219 px below |
+       | 1280 x 720 | 973 | no, 299 px below |
+       | 1512 x 982 | 973 | yes |
+       Measured 2026-12-16 in Chromium. So it needs a viewport 973 px tall to be reachable without scrolling, which no
+       common laptop has, and browser zoom makes it worse -- and the practitioner reads at a larger zoom
+       (`practitioner-low-vision`). The zoom control is the one thing a person reaches for when the canvas is too small
+       to read, so it is exactly the wrong control to put out of reach.
+       **To build:** the control stays in view while any of the canvas is. A failing browser test first, at 1440 x 900:
+       the control's box inside the viewport without scrolling. `position:sticky` will not do it on its own --
+       `.canvas-view` has `overflow:hidden`, which makes it a scroll container and breaks sticky -- so the choice is
+       between pinning the control to the canvas's visible part in script, and letting the studio fit the window by
+       dropping the 720 px minimum, which moves every panel and wants its own look. Decide when it is built; the test
+       is the same either way.
     0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
        cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
        adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`
