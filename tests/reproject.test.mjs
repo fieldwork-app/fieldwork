@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {reprojectToCRS84,projectedGeoJSONPoints,utmDefinition,ROUND_TRIP_TOLERANCE_M} from '../build/reproject.js';
 import {metric} from '../build/catchments.js';
 import {MAX_POINT_RECORDS} from '../build/point-layers.js';
+import {PROJ4_VERSION} from '../build/reproject.js';
+import installed from '../package.json' with {type:'json'};
+import proj4Package from 'proj4/package.json' with {type:'json'};
 
 const collection=(coordinates)=>({type:'FeatureCollection',features:coordinates.map((c,i)=>({type:'Feature',id:`r${i+1}`,properties:{name:`Record ${i+1}`},geometry:c?{type:'Point',coordinates:c}:null}))});
 
@@ -88,4 +91,17 @@ test('projected GeoJSON import keeps identifiers and refuses non-point geometry'
   assert.equal(parsed.features[1].geometry,null);
   assert.throws(()=>projectedGeoJSONPoints({type:'FeatureCollection',features:[{geometry:{type:'LineString',coordinates:[[1,2],[3,4]]}}]}),/not a Point/);
   assert.throws(()=>projectedGeoJSONPoints({type:'Feature'}),/FeatureCollection/);
+});
+
+test('the version a receipt names is the version that did the projecting', () => {
+  // A receipt says "proj4 2.19.10" from a constant kept by hand, so a dependency bump left the
+  // receipt naming a library that no longer ran. Found when proj4 went from 2.19.10 to 2.23.0 in
+  // 0.233: every number the suite checks stayed put and nothing noticed the receipt had gone stale.
+  // 2.23.0 is not a cosmetic bump -- it picks datum transforms from PROJ's EPSG database and
+  // shifts geographic CRSs that declare no towgs84 -- so a receipt that misnames it misstates how
+  // its coordinates were made.
+  assert.equal(PROJ4_VERSION,installed.dependencies.proj4,
+    'src/reproject.ts names a proj4 version package.json does not install');
+  assert.equal(PROJ4_VERSION,proj4Package.version,
+    'src/reproject.ts names a proj4 version node_modules does not hold');
 });

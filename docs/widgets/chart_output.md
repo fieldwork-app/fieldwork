@@ -339,6 +339,15 @@ it.
 
 ## History
 
+### 2026-12-16 · Drawn by Vega 6.4.2 (0.35.0)
+
+**Changed:** Vega 6.4.2 and vega-embed 7.5.0 draw every chart, from 6.4.0 and 7.4.0, as Dependabot reported them
+(its pull request 54); Vega-Lite stays at 6.5.0. The new Vega carries the security fixes in vega-functions 6.2.1 and
+6.2.2 into the bundle, sets `vertical-align: bottom` on the canvas and SVG roots, which shortens a chart's laid-out
+height by about six pixels, makes an ordinal scale honour a colour scheme's count, puts an unplaced label at its
+mark's centre and hides overlapping labels inside a mark, draws a zero-radius arc as a line, and tightens the bounds a
+stroke claims. Every chart the unit tests, the gate and the charts example draw is drawn by the new versions.
+
 ### 2026-12-15 · A middle line and its range (0.34.0)
 
 **Added:** **Middle line and its range**, a fifth form under Every row a mark. It draws a column of three values, such as

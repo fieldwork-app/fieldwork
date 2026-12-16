@@ -219,12 +219,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.34.0",
-   "released": "2026-12-15",
+   "version": "0.35.0",
+   "released": "2026-12-16",
    "changes": [
     {
-     "kind": "added",
-     "description": "Middle line and its range, a fifth form under Every row a mark: a column of three values, such as a projection's 17th, 50th and 83rd percentiles, drawn as a line through the middle and shaded from the low to the high, a line and shade for each value of Colour by, as Kopp et al. 2014 drew each tide gauge's projected sea level. Choosing the column fills the three in order. A point missing one of its three is counted and not drawn; two lines at one place along the bottom are refused, naming the column they differ in. A few years along the bottom are ticked where they are."
+     "kind": "changed",
+     "description": "Drawn by Vega 6.4.2 and vega-embed 7.5.0, from 6.4.0 and 7.4.0, as Dependabot reported them (its pull request 54); Vega-Lite stays at 6.5.0. Vega 6.4.2 carries the security fixes in vega-functions 6.2.1 and 6.2.2 into the bundle, sets vertical-align: bottom on the canvas and SVG roots, which shortens a chart's laid-out height by about six pixels, makes an ordinal scale honour a colour scheme's count, puts an unplaced label at its mark's centre and hides overlapping labels inside a mark, draws a zero-radius arc as a line, and tightens the bounds a stroke claims. Every chart the unit tests, the gate and the charts example draw is drawn by the new versions."
     }
    ],
    "breaking": false,
