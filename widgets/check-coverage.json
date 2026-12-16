@@ -53,7 +53,7 @@
    "nodeType": "call_mutations",
    "expectation": "parity",
    "computes": "Pairwise semi-global alignment against a declared reference sequence (9-mer seed index + banded Gotoh affine-gap DP in Rust/WASM, reverse-complement detection) and amino-acid mutation calling with strict-phased or permissive IUPAC codon translation.",
-   "reason": "Worth recomputing independently because alignment gap placement, reverse-complement handling, and Sanger mixed-base codon phasing directly affect drug-resistance surveillance counts. Validation Lab Check 75 (against Biopython / WHO CPR rules on real HIV-1 pol isolates) is drafted on branch checks-75-77-genomic-epi and awaits merge into parity.json.",
+   "reason": "Worth recomputing independently because alignment gap placement, reverse-complement handling, and Sanger mixed-base codon phasing directly affect drug-resistance surveillance counts. Validation Lab Check 75 recomputes the codon translation and the phasing policies in numpy, written in the lab rather than taken from a package by other authors, and compares the calls on five real isolates with the mutations Steegen et al. 2016 published for them. Biopython is not installed there and not in its requirements, so no third-party aligner has answered yet. Pull request 11 awaits merge into parity.json.",
    "awaiting": true
   },
   {
@@ -143,7 +143,7 @@
    "nodeType": "genetic_distance",
    "expectation": "parity",
    "computes": "Pairwise TN93 (Tamura-Nei 1993), SNP count, and p-distance over aligned nucleotide sequences in Rust/WASM with resolve/average/skip IUPAC handling, minimum comparable overlap filtering, and optional WHO 2009 HXB2 SDRM convergent-site masking.",
-   "reason": "Worth recomputing independently because TN93 transition/transversion substitution models, IUPAC ambiguity modes, and site masks define molecular transmission cluster thresholds. Validation Lab Check 76 (against R ape::dist.dna model=TN93 and hivtrace/tn93) is drafted on branch checks-75-77-genomic-epi and awaits merge into parity.json.",
+   "reason": "Worth recomputing independently because TN93 transition/transversion substitution models, IUPAC ambiguity modes, and site masks define molecular transmission cluster thresholds. Validation Lab Check 76 recomputes the distances and asks R's ape::dist.dna for a second opinion on the canonical ACGT pairs where R and ape are installed; on the runner that produced the recorded result ape was absent, so that comparison is recorded as not available rather than as agreeing. Pull request 11 awaits merge into parity.json.",
    "awaiting": true
   },
   {
@@ -382,7 +382,7 @@
    "nodeType": "tree_input",
    "expectation": "parity",
    "computes": "Newick and Nextstrain Auspice v2 phylogenetic tree parsing, rootedness detection, and root-to-tip path length accumulation emitted as a tip table.",
-   "reason": "Worth recomputing independently because root-to-tip distances feed molecular-clock regressions and incorrect branch accumulation or multifurcation handling would bias substitution-rate estimates. Validation Lab Check 77 (against R ape::read.tree and node.depth.edgelength) is drafted on branch checks-75-77-genomic-epi and awaits merge into parity.json.",
+   "reason": "Worth recomputing independently because root-to-tip distances feed molecular-clock regressions and incorrect branch accumulation or multifurcation handling would bias substitution-rate estimates. Validation Lab Check 77 recomputes the parsing and the root-to-tip accumulation with networkx and scipy; R's ape::read.tree was absent on the runner that produced the recorded result. Pull request 11 awaits merge into parity.json.",
    "awaiting": true
   },
   {

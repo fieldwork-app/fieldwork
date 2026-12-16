@@ -1792,9 +1792,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        widget computes and `check-coverage.json` declares -- the case Phase C's C5 added is now in the builder;
        (3) the two builders that need the HIV-1 pol sequences say so by name when they are absent, rather than matching
        the "not checked out beside this repository" message, which would have skipped every builder after them.
-       **Not done, and the rest of what Phase B owes:** the lab's checks 75 to 77 are still unmerged, so `parity.json`
-       stops at 74 and the three widgets are shipped and deployed with `awaiting: true` and no independent check
-       recorded. That is the lab pull request below.
+       **The lab pull request is open:** [validation-lab #11](https://github.com/fieldwork-app/validation-lab/pull/11),
+       `checks-75-77-genomic-epi`, the three checks and their notebooks with fixtures re-exported from main. All three
+       agree. Check 78, genomic surveillance, is not in it: it recomputes Phase C code that is not on main, so it goes
+       with Phase C. **Once it merges:** advance `lab.commit`, add entries 75 to 77 to `parity.json`, and take
+       `awaiting` off `call_mutations`, `genetic_distance` and `tree_input` in `widgets/check-coverage.json`.
+       **A finding worth its own line, from running them** (`agrees-is-not-correct`): all three agree, but not against
+       what the coverage file claimed. Check 75's second implementation is numpy written in the lab, not Biopython,
+       which is neither installed there nor in its requirements; checks 76 and 77 look for R's `ape` and did not find
+       it on the runner, so `ape::dist.dna` and `ape::read.tree` are recorded as not available. The three `reason`
+       entries now say what ran. **Open:** whether to install Biopython and R's `ape` so the comparisons are against
+       other authors' code, which is the lab's own standard for independence, or to leave the three as a lab
+       reimplementation and say so. Asked 2026-12-16.
     1. **Raster input picks its scale from the extent it is asked for** (the practitioner, 2026-12-15: *"We should be
        able to adjust the CHMv2 scale according to boundary level"*). Measured the same day: CHMv2 over Upper Uele and
        Ituri at its own 1.19 m cell is 223 billion cells and about 15 GB, 1,343 times the 166.4 million a window keeps,
