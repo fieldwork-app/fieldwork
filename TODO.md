@@ -1407,6 +1407,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     75 to 77. **Steps 6, 7 and 8 did not land and move to the worked-examples batch below**, with the three genomic
     manuals, since all four are revisions to worked examples and one of them cannot start until the rebuild question is
     answered. Step 4's lab re-runs and the remaining dependency groups stay where the partition put them, in 0.234.
+    **Review of PR #61, 2026-12-16.** Gemini found that a window read at a file's own overview level could not be read
+    again at all — refused when saved over part of a level, refused as "kept whole" when read back, and with no window
+    recorded to read at — and that the evidence ledger's prose for checks 75 to 77 still said the lab had no Biopython,
+    R or ape. Fixed in `1a16f8d0`, each defect with a test that fails while it is there, and recorded in
+    [experiment 260](docs/experiments/260-a-raster-reads-at-the-scale-its-extent-asks-for.md), which also now says the
+    round trip is argued and not measured: no test fixture carries overviews. **The version is still the open question**
+    — `package.json` says `0.232.0` and the changelog's in-development section carries both batches' work, so what
+    0.233 ships as is the practitioner's to say.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
