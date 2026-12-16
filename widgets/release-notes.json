@@ -66,20 +66,16 @@
    ]
   },
   "apply_ruleset": {
-   "version": "0.25.0",
-   "released": "2026-12-14",
+   "version": "0.26.0",
+   "released": "2026-12-15",
    "changes": [
     {
      "kind": "added",
-     "description": "As SQL shows the query where a rule reads or computes from what another rule concludes, such as the sea-level example's 2100 level at the gauge, computed from the baseline and the rise, each computed by a rule before it. Each such column is computed in a query around the one that gives what it reads. Rules that conclude from each other in a circle, and a rule asking whether another rule's conclusion is recorded, are still said as not shown."
+     "description": "Whole-token text comparators containsToken (has an item matching any of) and notContainsToken (has no item matching any of), matching complete delimited items (separated by commas, semicolons, slashes, ampersands or spaces, ignoring capitals) so short codes or mutations such as M41L do not collide with M141L. Evaluated directly and shown in As SQL."
     },
     {
-     "kind": "fixed",
-     "description": "A step's new columns come in the order its rules are written, whichever row first has a value, and the column the table measures stays last. Before, the first row decided: at Surigao, whose first gauge has no sea surface, the 2100 level at the gauge named the rise in metres before the sea above the geoid, and Manila's the other way round, from the same rules. As SQL now selects its columns in that order too."
-    },
-    {
-     "kind": "fixed",
-     "description": "As SQL is not shown for a rule computing a new column from itself, and says why: the step leaves the column unknown, and a query added 1 to the column’s name."
+     "kind": "added",
+     "description": "Distinct token counting (countTokens) to count how many listed tokens appear in a delimited text column, and additive point scoring (addPoints) to sum points across every matching rule targeting a dedicated score column (supporting literal or setting-bound weights and combination interactions, while refusing any column that mixes addPoints with fixed conclusions). Both evaluate directly and compile to exact SQLite queries in As SQL."
     }
    ],
    "breaking": false,

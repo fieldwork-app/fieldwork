@@ -177,9 +177,11 @@
             "contains",
             "notContains",
             "startsWith",
-            "notStartsWith"
+            "notStartsWith",
+            "containsToken",
+            "notContainsToken"
           ],
-          "description": "equals: is: the value is this one; notEquals: is not: a recorded value other than this one; greaterThan: is more than; notGreaterThan: is at most; lessThan: is less than; notLessThan: is at least; contains: contains any of: the text holds one of these words, separated by commas, ignoring capitals; a word in double quotes keeps its spaces; notContains: contains none of: the text holds none of these words; startsWith: has an item starting with any of: some item of the text, between semicolons, slashes, ampersands or spaces, begins with one of these words, as a code in a list of diagnoses; ignoring capitals; notStartsWith: has no item starting with any of: no item of the text begins with one of these words"
+          "description": "equals: is: the value is this one; notEquals: is not: a recorded value other than this one; greaterThan: is more than; notGreaterThan: is at most; lessThan: is less than; notLessThan: is at least; contains: contains any of: the text holds one of these words, separated by commas, ignoring capitals; a word in double quotes keeps its spaces; notContains: contains none of: the text holds none of these words; startsWith: has an item starting with any of: some item of the text, between semicolons, slashes, ampersands or spaces, begins with one of these words, as a code in a list of diagnoses; ignoring capitals; notStartsWith: has no item starting with any of: no item of the text begins with one of these words; containsToken: has an item matching any of: some whole item of the text, between commas, semicolons, slashes, ampersands or spaces, equals one of these tokens, ignoring capitals; notContainsToken: has no item matching any of: no whole item of the text equals any of these tokens"
         },
         "value": {
           "description": "A value, a number, true or false, or {\"setting\": \"name\"} for one of the settings.",
@@ -253,6 +255,49 @@
               ]
             }
           }
+        },
+        "countTokens": {
+          "type": "object",
+          "required": [
+            "field",
+            "tokens"
+          ],
+          "description": "Count how many distinct whole tokens from `tokens` appear in a delimited text column.",
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*:[a-zA-Z][a-zA-Z0-9_]*$",
+              "description": "A name such as fwa:chief_complaint: a prefix, a colon, then letters, digits and underscores."
+            },
+            "tokens": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "addPoints": {
+          "description": "Additive points summed across every matching rule that targets this score column (a number or {\"setting\": \"name\"}). Cannot be mixed with fixed conclusions on the same column.",
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "object",
+              "required": [
+                "setting"
+              ],
+              "properties": {
+                "setting": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
         },
         "column": {
           "type": "string"
