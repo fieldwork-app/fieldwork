@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MAX_POINT_LAYERS as MAX_LAYERS} from '../build/point-layers.js';
-import {resolveLayerSymbol,layerSymbol,LAYER_SHAPES,MARK_VOCABULARY,orderedSteps,ORDERED_PALETTE,FIGURE_PALETTE} from '../build/presentation.js';
+import {resolveLayerSymbol,layerSymbol,LAYER_SHAPES,MARK_VOCABULARY,orderedSteps,ORDERED_PALETTE,FIGURE_PALETTE,classMethodWords} from '../build/presentation.js';
 
 // "They are both rendered same color when inside the polygon and there is no layer to check or
 // uncheck to assess which points come from which source." Hue had been spent on the spatial
@@ -109,4 +109,18 @@ test('a coloured layer draws every mark one size, in its class colour, the highe
   assert.ok(svg.indexOf('data-place="h5"')>svg.indexOf('data-place="h0"'),'the highest value drawn last');
   assert.match(svg,/data-place="none"[^]*?fill="#a89b87"/,'no value is drawn neutral');
   assert.match(svg,new RegExp(`data-place="h5"[^]*?fill="${ramp.colours.at(-1)}"`));
+});
+
+/** PAST THE MOST A SCHEME HAS, THE DARKEST CLASS IS SHARED, AND THE KEY SAYS SO. The manual and the code's own note
+ *  have said this since 0.65.0; nothing said it on the map (PR #60 review, 2026-12-16). A reader seeing ten classes
+ *  shaded in nine colours cannot rank the last two, and must be told they are one shade, not two. */
+test('the key says when the darkest class is shared, and does not when it is not', () => {
+  const ten=orderedSteps(10,'YlGnBu');
+  assert.equal(ten[8],ten[9],'YlGnBu has nine, so the tenth repeats the ninth');
+  const classed=n=>({method:'quantile',classes:n,breaks:Array.from({length:n},(_,i)=>i+1),
+    counts:Array.from({length:n},()=>1),colours:orderedSteps(n,'YlGnBu')});
+  assert.match(classMethodWords(classed(10)),/darkest class is shared/);
+  assert.match(classMethodWords(classed(10),true),/darkest class is shared/);
+  assert.doesNotMatch(classMethodWords(classed(9)),/shared/);
+  assert.doesNotMatch(classMethodWords(classed(5)),/shared/);
 });

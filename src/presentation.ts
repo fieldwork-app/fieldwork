@@ -640,6 +640,15 @@ export function polygonShading(features:readonly {id?:string;value?:number|null;
 /** WHAT THE CLASSES ARE AND WHAT THEIR SHADE SHOWS, in the words the figure's key line and the interactive map's
  *  legend both use, so the two cannot say different things. */
 export function classMethodWords(classed:ValueClasses,short=false):string{
+  return `${classMethod(classed,short)}${sharedDarkest(classed)?' · the darkest class is shared':''}`;
+}
+/** WHETHER THE TOP CLASSES ARE ONE SHADE. Past the most colours a scheme has, `orderedSteps` repeats its darkest, so a
+ *  map classed in ten where the scheme has nine draws two classes the same. The key has to say so -- a reader cannot
+ *  rank what is drawn alike (the manual has said this since 0.65.0; nothing said it on the map until the PR #60
+ *  review, 2026-12-16). Read from the colours themselves, so it holds for any scheme. */
+const sharedDarkest=(classed:ValueClasses):boolean=>{const c=classed.colours;
+  return c.length>1&&c[c.length-1]===c[c.length-2];};
+function classMethod(classed:ValueClasses,short:boolean):string{
   const n=classed.classes,say=(v:number)=>v.toLocaleString('en',{maximumFractionDigits:6});
   // ONE CLASS SAID AS ONE (Gemini on PR #59, carried to 0.232): "1 quantile classes", where every value is the same.
   const es=n===1?'':'es';

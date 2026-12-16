@@ -70,7 +70,9 @@ export interface TwoGroupInputs {confidencePercent:number; powerPercent:number;
   /** The effect to detect, as the practitioner states it. */ effect:{kind:'odds ratio'|'risk ratio'|'percent';value:number}}
 export type SampleSizeParams={kind:'survey';inputs:SurveyInputs}|{kind:'two-groups'|'case-control';inputs:TwoGroupInputs};
 
-export interface SurveyResult {kind:'survey'; perCluster:number; total:number; uncorrected:number; z:number}
+export interface SurveyResult {kind:'survey'; perCluster:number; total:number; uncorrected:number; z:number;
+  /** The design effect asked for more people than the population holds. */
+  beyondPopulation?:true}
 export interface MethodRow {method:'Kelsey'|'Fleiss'|'Fleiss with continuity correction'; first:number; second:number; total:number}
 export interface TwoGroupResult {kind:'two-groups'|'case-control'; p1:number; p0:number; oddsRatio:number; riskRatio:number; methods:MethodRow[]}
 export type SampleSizeResult=SurveyResult|TwoGroupResult;
@@ -91,7 +93,11 @@ export function surveySampleSize(i:SurveyInputs):SurveyResult{
   // ROUNDED UP ONCE, AT THE END: rounding the corrected size to the nearest first, as the program these formulas came
   // from does, can give one fewer than the margin needs (164.21 at 80% became 164).
   const perCluster=Math.ceil(i.designEffect*corrected/i.clusters);
-  return {kind:'survey',perCluster,total:perCluster*i.clusters,uncorrected,z};
+  const total=perCluster*i.clusters;
+  // MORE THAN THE POPULATION HOLDS IS A FINDING, NOT A SAMPLE (PR #60 review, 2026-12-16): the finite population
+  // correction is applied before the design effect multiplies, so 300 people can be asked for 337. Said, not capped:
+  // what to do about it -- a census, fewer clusters, a wider margin -- is the practitioner's to decide.
+  return {kind:'survey',perCluster,total,uncorrected,z,...(total>i.population?{beyondPopulation:true as const}:{})};
 }
 
 /** Two proportions, compared, by the three methods. */
@@ -100,7 +106,18 @@ export function twoGroupSampleSize(kind:'two-groups'|'case-control',i:TwoGroupIn
   if(!within(i.powerPercent,0,100))throw new Error('State the power as a percentage above 0 and below 100.');
   if(!(Number.isFinite(i.ratio)&&i.ratio>0))throw new Error(kind==='case-control'?'State how many controls for each case, a number above 0.':'State how many unexposed for each exposed, a number above 0.');
   if(!within(i.baselinePercent,0,100))throw new Error(kind==='case-control'?'State the exposure among controls as a percentage above 0 and below 100.':'State the outcome among the unexposed as a percentage above 0 and below 100.');
+  // A POWER THAT DETECTS NOTHING IS NOT A SMALLER STUDY (PR #60 review, 2026-12-16). z(alpha/2) + z(power) is 0 when
+  // the power equals half the alpha -- confidence 80 with power 10 -- and Kelsey then asked for 0 subjects; below it
+  // the sum is negative and (za + zb)² squares it back, so a weaker study read as a smaller one.
+  const least=(100-i.confidencePercent)/2;
+  if(i.powerPercent<=least)throw new Error(`A power of ${i.powerPercent}% at ${i.confidencePercent}% confidence `
+    +`detects nothing a coin would not: state a power above ${least}%.`);
   const p0=i.baselinePercent/100,{kind:effect,value}=i.effect;
+  // A CASE-CONTROL STUDY MEASURES EXPOSURE, NOT RISK: the ratio asked for here is between the exposed share of cases
+  // and of controls, which is an odds ratio. Calling it a risk ratio wrote "To detect a risk ratio of 2 against 40% of
+  // controls exposed" into Methods for a design that cannot estimate one (PR #60 review, 2026-12-16).
+  if(kind==='case-control'&&effect==='risk ratio')
+    throw new Error('A case-control study cannot detect a risk ratio: state an odds ratio, or the percentage of cases exposed.');
   if(!(Number.isFinite(value)&&value>0))throw new Error(`State the ${effect==='percent'?'percentage':effect} to detect, above 0.`);
   const p1=effect==='odds ratio'?p0*value/(1+p0*(value-1)):effect==='risk ratio'?p0*value:value/100;
   if(!within(p1,0,1))throw new Error(effect==='risk ratio'?`A risk ratio of ${value} over ${i.baselinePercent}% gives ${(p1*100).toFixed(1)}%, which is not a proportion.`

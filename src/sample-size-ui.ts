@@ -58,6 +58,11 @@ export function sampleSizeResultMarkup(params:SampleSizeParams,esc:Escape):strin
     const table=result.kind==='survey'
       ?`<p class="standard-result"><strong>${result.total.toLocaleString('en-US')}</strong> in all`
         +(params.kind==='survey'&&params.inputs.clusters>1?`, ${result.perCluster.toLocaleString('en-US')} in each cluster`:'')+'</p>'
+        // MORE THAN THE POPULATION HOLDS, SAID WHERE THE NUMBER IS (PR #60 review, 2026-12-16): the design effect
+        // multiplies after the finite population correction, so a population of 300 can be asked for 337.
+        +(result.beyondPopulation&&params.kind==='survey'
+          ?`<p class="notice" data-sample-beyond-population>That is more than the ${params.inputs.population.toLocaleString('en-US')} `
+            +`this population holds: ask everyone, use fewer clusters, or accept a wider margin.</p>`:'')
       :`<table class="design-sample-table"><thead><tr><th scope="col">Method</th><th scope="col">${params.kind==='case-control'?'Cases':'Exposed'}</th>`
         +`<th scope="col">${params.kind==='case-control'?'Controls':'Unexposed'}</th><th scope="col">Total</th></tr></thead><tbody>`
         +result.methods.map(m=>`<tr><th scope="row">${esc(m.method)}</th><td>${m.first.toLocaleString('en-US')}</td>`
@@ -81,7 +86,10 @@ export function sampleSizeMarkup(params:DesignParams,esc:Escape):string{
         +(held.kind==='survey'?'':(()=>{const e=(held.inputs as TwoGroupInputs).effect;
           return `<div class="field"><label class="field-label" for="sample-effect-kind">The effect to detect, as</label>`
             +`<select id="sample-effect-kind" data-sample-effect-kind>`
-            +(['risk ratio','odds ratio','percent'] as const).map(k=>`<option value="${k}" ${e.kind===k?'selected':''}>`
+            // A CASE-CONTROL STUDY IS NOT OFFERED A RISK RATIO (PR #60 review, 2026-12-16): it measures exposure
+            // among cases against controls, which is an odds ratio.
+            +(held.kind==='case-control'?['odds ratio','percent'] as const:['risk ratio','odds ratio','percent'] as const)
+              .map(k=>`<option value="${k}" ${e.kind===k?'selected':''}>`
               +`${k==='percent'?(held.kind==='case-control'?'% of cases exposed':'% among the exposed'):k}</option>`).join('')+'</select></div>'
             +`<div class="field"><label class="field-label" for="sample-effect">Its value</label>`
             +`<input id="sample-effect" type="number" step="any" inputmode="decimal" data-sample-effect value="${esc(shown(e.value))}"></div>`;})())

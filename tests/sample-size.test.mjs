@@ -67,3 +67,28 @@ test('the sentence carries every assumption beside the number', () => {
     assert.ok(s.includes(said),`${said} in: ${s}`);
   assert.deepEqual(SAMPLE_SIZES_FOR['cross-sectional'],['survey','two-groups']);
 });
+
+/** THREE BOUNDARIES AND ONE DESIGN THAT ARE NOT ANSWERS (PR #60 review, 2026-12-16). */
+test('a power at or under half the alpha is refused, not answered with nobody',()=>{
+  // za + zb is 0 at confidence 80, power 10, so Kelsey divided by nothing and gave 0 subjects.
+  assert.throws(()=>twoGroupSampleSize('two-groups',{confidencePercent:80,powerPercent:10,ratio:1,
+    baselinePercent:40,effect:{kind:'risk ratio',value:2}}),/power/i);
+  // Below it, (za + zb)² squares a negative and the sizes come out inverted.
+  assert.throws(()=>twoGroupSampleSize('two-groups',{confidencePercent:95,powerPercent:1,ratio:1,
+    baselinePercent:40,effect:{kind:'risk ratio',value:2}}),/power/i);
+});
+
+test('a case-control study is not asked for a risk ratio',()=>{
+  assert.throws(()=>twoGroupSampleSize('case-control',{confidencePercent:95,powerPercent:80,ratio:1,
+    baselinePercent:40,effect:{kind:'risk ratio',value:2}}),/case-control|odds ratio/i);
+  // The odds ratio it is asked for instead still works.
+  const r=twoGroupSampleSize('case-control',{confidencePercent:95,powerPercent:80,ratio:1,
+    baselinePercent:40,effect:{kind:'odds ratio',value:2}});
+  assert.ok(r.methods.every(x=>x.total>0));
+});
+
+test('a survey asking for more than its population says so',()=>{
+  const r=surveySampleSize({population:300,expectedPercent:50,marginPercent:5,designEffect:2,clusters:1,confidencePercent:95});
+  assert.ok(r.total>300,'the design effect asks for more than the population holds');
+  assert.equal(r.beyondPopulation,true,'and the result says so rather than reading as a sample of 337 from 300');
+});
