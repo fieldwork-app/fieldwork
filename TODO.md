@@ -1362,13 +1362,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        resampling of our own. Not a cap: it reads what the area asks for, at the coarsest level that still covers it.
     2. **The Ebola example's two provinces** (the practitioner, 2026-12-15: *"Let's use ADM1 boundaries where the mine
        is and where there are bat sightings"*): Upper Uele holds the Kibali mine and the most bat records in DR Congo
-       (236 of 1,787, 70 species), Ituri is fourth (140, 49) and is where the 2018-2020 outbreak was. Waiting on the
-       practitioner's word that the pair is right. The 73 records falling outside every DR Congo province, 44 of them
-       within 5 km of an outline and the rest errors (one latitude sign flipped, five placed two degrees north of Aba),
-       are the example's data-quality lesson.
-    3. **The bat database's licence**, unconfirmed: the figshare API returns none for record 26363308, and both
-       figshare's page and Nature's refuse automated reads. The example's README says CC BY 4.0 as stated on the
-       record. To be read in a browser before the example ships.
+       (236 of 1,787, 70 species), Ituri is fourth (140, 49) and is where the 2018-2020 outbreak was. **Settled** by
+       the practitioner on 2026-12-15: *"Yes to Upper Uele and Ituri"* — the example's study area is those two ADM1
+       units, from geoBoundaries, and the example holds the two outlines itself rather than reaching for them. Its
+       canopy height waits on item 1 above: at CHMv2's own cell the pair cannot be read at all, so the clip is cut
+       once the level is chosen from the extent. The database's licence is CC BY 4.0, read from the record on
+       2026-11-23 and written down in [docs/research/bats.md](docs/research/bats.md). The 73 records falling outside
+       every DR Congo province, 44 of them within 5 km of an outline and the rest errors (one latitude sign flipped,
+       five placed two degrees north of Aba), are the example's data-quality lesson.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
