@@ -1351,6 +1351,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          offered following the design declared; every assumption carried into the receipt and the write-up. Checked
          against R in the lab, through a PR, before anything is said to agree.
   - **0.233, opened 2026-12-15** while 0.232 waits on lab PR #9.
+    0. **The genomic fixture exporter is not in the gate** (PR #60 review, 2026-12-16): `scripts/export-genomic-lab-fixtures.mjs`
+       now finds the lab and the sequences by environment variable, digests by `computationOf` as the parity validator
+       reads them, and names the release and the application version as the registry has them. What is left is wiring
+       it into `scripts/export-validation-fixture.mjs`'s builders, so `--dry-run` builds and seals it in the gate like
+       every other fixture. Phase B is Gemini's: theirs to wire, or mine once Phase B lands.
     1. **Raster input picks its scale from the extent it is asked for** (the practitioner, 2026-12-15: *"We should be
        able to adjust the CHMv2 scale according to boundary level"*). Measured the same day: CHMv2 over Upper Uele and
        Ituri at its own 1.19 m cell is 223 billion cells and about 15 GB, 1,343 times the 166.4 million a window keeps,

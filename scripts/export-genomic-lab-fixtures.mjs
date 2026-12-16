@@ -18,16 +18,29 @@ import {
   computeGeneticDistances,
 } from '../build/genetic-distance.js';
 import {parseNewick, parseAuspiceJson, phyloTipTable} from '../build/phylo-tree.js';
+import {computationOf} from './computation-digest.mjs';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
-const LAB_FIXTURES = '/Users/hermantolentino/workspace/digitaltwin-ph/validation-lab-genomic-epi/content/fixtures';
-const HXB2_PATH = '/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta/hxb2-K03455.1.fasta';
-const STEEGEN_FASTA = '/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta/steegen-2016-277-pol.fasta';
+const APP_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+// WHERE THE LAB AND THE SEQUENCES ARE, ON THIS MACHINE OR ANY OTHER (PR #60 review, 2026-12-16): one person's home
+// directory was written into the script, so it ran nowhere else. Each is an environment variable with a default
+// beside this repository, as the other exporters find their examples.
+const beside = (...parts) => path.resolve(ROOT, '..', ...parts);
+const LAB_FIXTURES = process.env.FIELDWORK_LAB_FIXTURES ?? beside('validation-lab', 'content', 'fixtures');
+const SEQUENCES = process.env.FIELDWORK_HIV_POL_FASTA ?? beside('data-downloads', 'steegen-2016-hiv-pol-fasta');
+const HXB2_PATH = path.join(SEQUENCES, 'hxb2-K03455.1.fasta');
+const STEEGEN_FASTA = path.join(SEQUENCES, 'steegen-2016-277-pol.fasta');
+for (const [what, where] of [['The lab', LAB_FIXTURES], ['The sequences', SEQUENCES]])
+  if (!fs.existsSync(where)) throw new Error(`${what} is not checked out beside this repository: ${where}. `
+    + 'Set FIELDWORK_LAB_FIXTURES or FIELDWORK_HIV_POL_FASTA to say where it is.');
 
-const shaFiles = files => {
-  const h = crypto.createHash('sha256');
-  for (const f of files) h.update(fs.readFileSync(path.join(ROOT, f)));
-  return h.digest('hex');
+// THE DIGEST THE PARITY VALIDATOR READS (PR #60 review, 2026-12-16): it was the files' bytes concatenated, and the
+// validator takes each path, a NUL, its bytes and a NUL, so every check reported computation-changed from the day it
+// was written. One function, computationOf, gives both the file list and the digest.
+const computationFor = implementation => {
+  const computed = computationOf(implementation);
+  if (!computed || computed.sha256 === null) throw new Error(`No computing files found for ${implementation}`);
+  return computed;
 };
 const canonicalJson = v => {
   if (Array.isArray(v)) return '[' + v.map(canonicalJson).join(',') + ']';
@@ -81,16 +94,13 @@ const callFixture = {
   schema: 'fieldwork/validation-fixture/1',
   fixtureId: 'call-mutations-001',
   exportedAt: nowIso,
-  application: {name: 'Fieldwork', version: '0.232.0-spike'},
+  application: {name: 'Fieldwork', version: APP_VERSION},
   operation: {
     widget: 'urn:fieldwork:widget:call_mutations',
-    release: '0.1.0-spike',
+    release: '0.1.0',
     label: 'Call mutations: pairwise reference aligner and IUPAC codon translation',
-    implementation: 'src/pairwise-align-and-call.ts#alignQueryToReference, callMutationsFromAlignment',
-    computation: {
-      files: ['src/sequence-set.ts', 'src/pairwise-align-and-call.ts'],
-      sha256: shaFiles(['src/sequence-set.ts', 'src/pairwise-align-and-call.ts']),
-    },
+    implementation: 'src/sequence-set.ts; src/pairwise-align-and-call.ts#alignQueryToReference, callMutationsFromAlignment; kernel/src/lib.rs',
+    computation: computationFor('src/sequence-set.ts; src/pairwise-align-and-call.ts#alignQueryToReference, callMutationsFromAlignment; kernel/src/lib.rs'),
   },
   declaredParameters: {
     referenceAccession: 'K03455.1',
@@ -212,16 +222,13 @@ const distFixture = {
   schema: 'fieldwork/validation-fixture/1',
   fixtureId: 'genetic-distance-001',
   exportedAt: nowIso,
-  application: {name: 'Fieldwork', version: '0.232.0-spike'},
+  application: {name: 'Fieldwork', version: APP_VERSION},
   operation: {
     widget: 'urn:fieldwork:widget:genetic_distance',
-    release: '0.1.0-spike',
+    release: '0.1.0',
     label: 'Genetic distance: Tamura-Nei 93, SNP, and WHO SDRM site masking',
-    implementation: 'src/genetic-distance.ts#computeGeneticDistances, buildHxb2SdrmMask',
-    computation: {
-      files: ['src/sequence-set.ts', 'src/genetic-distance.ts'],
-      sha256: shaFiles(['src/sequence-set.ts', 'src/genetic-distance.ts']),
-    },
+    implementation: 'src/sequence-set.ts; src/genetic-distance.ts#computeGeneticDistances, buildHxb2SdrmMask; kernel/src/lib.rs',
+    computation: computationFor('src/sequence-set.ts; src/genetic-distance.ts#computeGeneticDistances, buildHxb2SdrmMask; kernel/src/lib.rs'),
   },
   declaredParameters: {
     sdrmMaskWindow1Based: [2253, 3554],
@@ -302,16 +309,13 @@ const treeFixture = {
   schema: 'fieldwork/validation-fixture/1',
   fixtureId: 'phylo-tree-001',
   exportedAt: nowIso,
-  application: {name: 'Fieldwork', version: '0.232.0-spike'},
+  application: {name: 'Fieldwork', version: APP_VERSION},
   operation: {
     widget: 'urn:fieldwork:widget:tree_input',
-    release: '0.1.0-spike',
+    release: '0.1.0',
     label: 'Phylogenetic tree: Newick and Auspice v2 JSON parsing and root-to-tip distances',
     implementation: 'src/phylo-tree.ts#parseNewick, parseAuspiceJson, phyloTipTable',
-    computation: {
-      files: ['src/phylo-tree.ts'],
-      sha256: shaFiles(['src/phylo-tree.ts']),
-    },
+    computation: computationFor('src/phylo-tree.ts#parseNewick, parseAuspiceJson, phyloTipTable'),
   },
   declaredParameters: {
     semantics: 'Root-to-tip distance equals the sum of branch lengths along the unique path from the root to each tip; trifurcating Newick roots are flagged unrooted; cladograms without branch lengths report hasBranchLengths=false.',
