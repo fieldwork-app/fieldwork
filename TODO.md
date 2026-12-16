@@ -1400,6 +1400,59 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
     item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
     2026-12-11.
+    **Closed 2026-12-16** (the practitioner: *"Let's close 0.233 now and make the worked examples revisions their own
+    batch."*). What landed: the dependency work of steps 2 and 3, item 1's raster scale from the extent, the matched
+    case-control example rebuilt from an empty canvas and the three from-scratch gaps named, the twenty-one pins'
+    evidence recorded, the three genomic widgets' parity carried from the lab, and the lab's second opinions for checks
+    75 to 77. **Steps 6, 7 and 8 did not land and move to the worked-examples batch below**, with the three genomic
+    manuals, since all four are revisions to worked examples and one of them cannot start until the rebuild question is
+    answered. Step 4's lab re-runs and the remaining dependency groups stay where the partition put them, in 0.234.
+  - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
+    the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
+    question that has to be answered before the largest of them can start.
+    **What it holds:** the three genomic examples' manuals (Ebola, HIV drug resistance, Western Cape TB); item 2, the
+    Ebola example on Upper Uele and Ituri, now unblocked by item 1; item 3, descriptive epidemiology in the outbreak
+    examples, Oswego and MERS first, with item 0d before it; and item 4, laboratory timeliness in the Sierra Leone
+    measles example.
+    **The question, open** (asked 2026-12-16, not yet answered): whether each genomic example is re-pinned from the
+    manual's own rebuild, so the pin and the manual agree by construction, or the rebuild test compares a declared
+    subset of settings and the audit says which. It decides whether about two thousand manual steps can be checked the
+    way the endometrial example's are, so it is worth answering before any of them are written.
+    **Why it cannot be done inside another batch, measured 2026-12-16.** The three examples hold 179 nodes across 16
+    workflows. Rate appears 14 times at about 14 steps each, and five rulesets are authored in-workflow. **Ten widget
+    types have never been configured by any manual anywhere** -- `sequence_input`, `call_mutations`, `genetic_distance`,
+    `tree_input`, `shape_table_as_network`, `network_output`, `pool_estimates`, `line_input`,
+    `descriptive_statistics`, `append_rows` -- so every setting of theirs is first-time work read out of the source.
+    Sierra Leone's comparable manual is 269 label steps for 28 adds; these three come to roughly two thousand.
+    **Why the rebuild question exists.** These bundles were written by each example's `build-project.mjs` setting node
+    params directly, never by driving the interface, and some nodes are in shapes the interface does not produce. The
+    clearest: Western Cape's clinic layer carries `label` and `sourceInfo` alone, while `src/input-data-ui.ts`:69 writes
+    `fields` and `attributeRules` as soon as the Configure… draft is touched, so anything rebuilt through Import CSV
+    carries params the pin lacks. Eleven more params sit in these pins that no manual has ever written: `interval` on
+    Rate, `mapTitle`, `sourceNote`, `outlineStyle`, `lineArrows` and `linesInputCount` on Map, `answers` on Study
+    design, `inputMode` on Table output, `numericKeys` on Tabular data, `periods` on Chart, `rowAsCase` on Cases by
+    period. A rebuild compared with the pin setting-for-setting would therefore fail on the pin's doing, not the
+    manual's -- and that comparison is what caught a wrong confidence level in the endometrial example.
+    **Two findings while measuring.** Two of the three manuals omit an entire workflow: Ebola's tree workflow and HIV's
+    sequence workflow, which are the genomic widgets whose parity was pinned the same day. And the rule editor's step
+    vocabulary does exist, in the sea-level manual (`#rule-editor-add-every`, `[data-rule][data-then][data-part]`), so
+    the five authored rulesets are writable without inventing anything.
+    **Cleanup items for this batch** (`cleanup-items-every-batch`): item 0d, carried; a TODO sweep, the last one on
+    2026-12-11; and the lab's publishing gate, which runs only `on: push: branches: [main]`, so a lab pull request gets
+    no checks at all and the only pre-merge evidence is a local run -- a process question for `docs/audits/`, not a
+    change to make quietly.
+    **`validate:parity` reads a working copy, not the pin** (found 2026-12-16, closing 0.233). The gate went red on
+    `validate:parity:quiet` with the three genomic digests mismatched, from a Fieldwork tree whose gate had been green
+    hours before: the lab checkout beside it was on the pull request's branch, so the validator digested the results
+    that branch holds rather than the ones the pinned commit holds. Putting the lab back on `main` made it clean again.
+    The check prints the path it read, which is how it was diagnosed, but a gate whose verdict depends on which branch a
+    sibling directory happens to be on can go green as wrongly as it went red. It should read the pin itself --
+    `git -C <lab> show <pin>:<path>` -- and only fall back to the working copy when the pin is not fetched, saying so.
+    **The lab pin follows here, not in 0.233.** Lab PR #12, the second opinions for checks 75 to 77, was open when
+    0.233 closed. Closing without it leaves nothing inconsistent: `widgets/parity.json` stays pinned at `eefeafba`,
+    where the three digests it records are the ones the lab holds. Once #12 merges the pin advances and the three
+    entries take the digests the fix produced -- `297f6411…` for 75, `5f700e59…` for 76 and `f2f878da…` for 77, the
+    last of these changed by Gemini's note that `ape::is.rooted` was recorded and never asserted.
     3. **Descriptive epidemiology in the other examples, outbreak examples first** (the practitioner, 2026-12-16: *"We
        also need to add descriptive epidemiology to other built in and worked examples, outbreak examples first."*).
        Descriptive statistics 0.2.0 is instantiated by two built-in workflows only -- Hagelloch's *Who fell ill?* and
