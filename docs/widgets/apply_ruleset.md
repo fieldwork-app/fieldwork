@@ -162,6 +162,8 @@ matched. The first 50 records are drawn; the counts are of all of them.
 | **contains none of** | the text holds none of the words | *chief_complaint* contains none of *pregnan* | every complaint not naming pregnancy |
 | **has an item starting with any of** | some code or word in the text, between `;`, `/`, `&` or spaces, begins with one of the words | *discharge_diagnosis* has an item starting with any of *J10, J11* | "R50.9;J10.1"; not "XJ10" |
 | **has no item starting with any of** | no code or word in the text begins with one of the words | *discharge_diagnosis* has no item starting with any of *J10, J11* | "A08.1"; not "A08.1;J11.1" |
+| **has an item matching any of** | some whole item in the text, between `,`, `;`, `/`, `&` or spaces, equals one of the tokens, ignoring capitals | *rt_mutations* has an item matching any of *M41L, K103N* | "M41L M184V"; not "M141L" |
+| **has no item matching any of** | no whole item in the text equals any of the tokens | *rt_mutations* has no item matching any of *K103N, Y181C* | "M184V"; not "K103N M184V" |
 | **is recorded** | the column has a readable value | *dt_diag* is recorded | records with a diagnosis date |
 | **is not recorded** | the column is blank or unreadable | *dt_diag* is not recorded | records with no diagnosis date |
 
@@ -245,6 +247,8 @@ Visits whose complaint holds *vomit*, *diarrh* or *n/v* are gastrointestinal; ev
 | `notContains` | holds none of the words | text |
 | `startsWith` | has an item starting with any of the words: each part of the text between `;`, `/`, `&` or spaces is an item, such as each code in a list of diagnoses | text |
 | `notStartsWith` | has no item starting with any of the words | text |
+| `containsToken` | has an item matching any of the whole tokens, separated by commas, ignoring capitals (items split at `,`, `;`, `/`, `&` or spaces) | text |
+| `notContainsToken` | has no item matching any of the whole tokens | text |
 
 A word in double quotes keeps its spaces. `" flu "` finds *stomach flu today* and not *influenza*, which holds *flu* with no
 space either side. The start and end of the text are not spaces: `" flu "` does not find *stomach flu* alone. A starting word
@@ -423,6 +427,15 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-15 · Whole-token matching, distinct token counts, and additive point scoring (0.26.0)
+
+**Added:** **has an item matching any of** (`containsToken`) and **has no item matching any of** (`notContainsToken`)
+match whole delimited tokens (preventing substring collisions such as `M41L` matching `M141L` or `RR22` matching
+`RR220`). **Added:** `countTokens` counts how many distinct listed tokens appear in a delimited text column, and
+`addPoints` sums points across every matching rule targeting a dedicated score column (supporting clinical and
+drug-resistance point scores alongside combination rules; mixing `addPoints` with a fixed conclusion on the same column
+is refused). All three evaluate directly and compile to exact SQLite queries in **As SQL**.
 
 ### 2026-12-15 · A column computed from itself (0.25.0)
 
