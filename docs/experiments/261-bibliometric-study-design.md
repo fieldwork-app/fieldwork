@@ -8,7 +8,7 @@ _Created 2026-12-16 · Updated 2026-12-16_
 
 Searched `docs/` (`docs/experiments/`, `docs/audits/`, `docs/research/`) for `bibliometr`, `co-authorship`, `fractional count`, `BIBLIO`, `PRISMA-ScR`, and `scoping review`, and audited `src/literature-search.ts`, `src/literature-sources.ts`, `src/appraise-marts.ts`, `src/network-shape.ts`, `src/study-design.ts`, and `widgets/report-formats.json`. Found:
 
-- [Experiment 232](232-terms-looked-up-and-appraised.md) already implements multi-source search (`OpenAlex`, `Europe PMC`, `PubMed Central`, `PubMed`, plus `Semantic Scholar` in recorded schemas) typed in DCMI Terms / BIBO (`dcterms:BibliographicResource`, `bibo:doi`), frozen retrieval payloads, `appraise_works`, and six `appraised_works_table` marts (`authors`, `countries`, `journal-year`, `decisions`, `classes`, `flow`).
+- [Experiment 232](232-terms-looked-up-and-appraised.md) already implements multi-source search (`OpenAlex`, `Europe PMC`, `PubMed Central`, `PubMed`, plus `Semantic Scholar` in recorded schemas) typed in DCMI Terms / BIBO (`dcterms:BibliographicResource`, `bibo:doi`), frozen retrieval payloads, `appraise_works`, and six `appraised_works_table` marts (`authors`, `countries`, `journal-year`, `decisions`, `classes`, `flow`). On 2026-11-29 the practitioner framed this direction as *literature as data*: reading published works as a line list with epi tools (time, place, person, networks) to expose open-science inequalities and help publish openly where gaps exist, while stating that the indexes themselves are unequal so absence is a finding about indexes too.
 - [Experiment 241](241-shaping-data-as-networks.md) already implements `shape_table_as_network` with Newman (2001) fractional link weighting (`1/(n-1)`) and three-tier identifier fallback (`orcid` → `openalex_author` → `name` / `leave-out`), tested on 25,634 epidemiology works (191,818 authorships), and flags R's `bibliometrix` as the owed Validation Lab second implementation.
 - [Experiment 154](154-a-workflow-declares-how-as-well-as-where.md) and `src/study-design.ts` hold `STUDY_DESIGNS` to six clinical/epidemiological designs (`cohort`, `case-control`, `cross-sectional`, `ecological`, `case-series`, `diagnostic-accuracy`) under the rule that *a design is added only when it licenses or gates real computation in existing widgets*.
 - [Experiment 202](202-one-record-several-products.md) and `widgets/report-formats.json` define five outbreak/surveillance formats (`sitrep-who`, `sitrep-ocha`, `surveillance-ecdc`, `surveillance-mmwr`, `mmwr-report`) alongside `publication`, `gallery`, and `story-map`, with no bibliometric or scoping-review target format.
@@ -81,13 +81,21 @@ Auditing Fieldwork's live literature modules against 2024–2026 bibliometric ev
    - Adding `bibliometric` creates a real risk that users treat Fieldwork as a researcher-ranking or journal-ranking calculator (raw h-index, JIF rankings) or confuse a bibliometric map of papers with a clinical systematic review.
    - **Implication:** Fieldwork should explicitly **decline** to ship Journal Impact Factor or individual-researcher h-index scorecards (citing DORA / Leiden Manifesto / CoARA), always pair publication growth with corpus/index context and citation skewness/age caveats, and keep `bibliometric` distinct from a future `systematic-review` design (which licenses `pool_estimates` on extracted clinical outcomes).
 
-## 1. Methods (process, design gates, and receipts)
+## 1. Methods (process, distinctions, and receipts)
 
-### 1a. Refusing epidemiological misuse (hard design gates)
+### 1a. Distinctions and how each is enforced
 
-- **Default `unitOfAnalysis: 'work'`** (or `'authorship'`, `'citation'`, `'term-pair'`), never `'person'`.
-- **`two_by_two` (`DESIGN_LICENCES['bibliometric']`), `regression` (`REGRESSION_LICENCES['bibliometric']`), and `RATE_RATIO_LICENCES['bibliometric']`:** refuse clinical/etiological ratios (`risk ratio`, `odds ratio`, `rate ratio`, `sensitivity`, `specificity`, `PPV`, `NPV`) with a plain-language reason: *a bibliometric study counts published works and citations, not people at risk; publication share is not disease burden or clinical risk.*
-- **No researcher-evaluation metrics:** `bibliometric` licenses corpus-level descriptive, temporal, geographic, and relational mapping — never individual researcher scoring (DORA / Leiden Manifesto Principle 1 & 7).
+Following `AGENTS.md`, each distinction carried by `bibliometric` is stated as a non-identity and classified strictly under one of the five enforcement categories (**hard stop**, **validation rule**, **run-time check**, **limitation**, or **out-of-scope decision**):
+
+| Non-identity distinction | Category | Mechanism in Fieldwork |
+| --- | --- | --- |
+| *A published work is not a person at risk; publication share is not disease burden.* | **Hard stop** | `study_design` defaults `unitOfAnalysis` to `'work'`; `DESIGN_LICENCES['bibliometric']`, `REGRESSION_LICENCES['bibliometric']`, and `RATE_RATIO_LICENCES['bibliometric']` stop `two_by_two` and `regression` from emitting risk/odds/rate ratios or diagnostic accuracy metrics. |
+| *A citation count from OpenAlex is not on the same scale as one from Europe PMC.* | **Run-time check** | `Work` records `citedBySource`; under `bibliometric`, citation summaries alert or filter to one declared citation authority rather than silently mixing counts across sources (`B3`). |
+| *A country-row count under full counting is not a count of works.* | **Run-time check** | `appraise-marts.ts` (`authors`, `countries`) carries fractional `1/k` work shares alongside full counts; `B2` checks consistency with `shape_table_as_network` (`counting: 'full'` vs. `'fractional'`). |
+| *A retracted work with an active DOI is not valid peer-reviewed evidence.* | **Run-time check** | `Work.isRetracted` is recorded from OpenAlex/Europe PMC where stated; search receipts report the retracted count and `B6` records whether retracted works were excluded or flagged. |
+| *Author affiliation is not study setting.* | **Validation rule** | `B5` requires declaring whether mapped geography represents author affiliation, study setting, or both kept distinct; `countries` mart labels its column as institution country and never equates it with disease location. |
+| *Absence from an index is not absence of research; recent publication years are right-censored.* | **Limitation** | Auto-machined into Limitations from `B1`, `B3`, and upstream metadata counts (`worksWithoutAuthorsCount`, `worksWithoutCountryCount`, `withoutIssnCount`, `byName` fallback share). |
+| *A journal metric (JIF) or raw h-index is not a measure of an individual researcher's quality.* | **Out-of-scope decision** | Fieldwork declines to compute Journal Impact Factor or individual-researcher h-index scorecards (DORA; Leiden Manifesto Principles 1 and 7). |
 
 ### 1b. Bibliometric design questions (`B1–B6`, parallel to `DA1` and `S1–S11`)
 
@@ -135,8 +143,25 @@ A `bibliometric` study design reuses Fieldwork's existing output widgets while t
 
 ## Architectural fit & trade-offs
 
-- **Widget budget:** **Zero new widgets** in v1 — `bibliometric` adds one study-design option (`STUDY_DESIGNS`), six design questions (`B1–B6`), small metadata enrichments on `Work` (`isRetracted`, `citedBySource`, optional fractional share in `authors`/`countries` marts), and one JSON format entry (`bibliometric-review`) in `widgets/report-formats.json`.
+- **Extending existing widgets before adding new ones:** v1 adds no new palette widget — `bibliometric` extends `STUDY_DESIGNS` (`src/study-design.ts`), adds six design questions (`B1–B6`, `src/study-design-questions.ts`), enriches `Work` (`isRetracted`, `citedBySource`) and `appraise-marts.ts` (`1/k` fractional share in `authors`/`countries`), and adds one role-mapped format (`bibliometric-review`) in `widgets/report-formats.json`.
+- **Notes authorship boundary:** Machine receipts emit exact search provenance, counts, and caveats (`Methods`, `Limitations`); interpretive notes and product text may be drafted by an agent for **human review** before publication, never published unreviewed as final findings.
 - **Clean separation from `systematic-review`:** A bibliometric review maps *what has been published, by whom, where, and on what themes* (unit = `work`); a quantitative systematic review extracts and pools *clinical/epidemiological estimates* across studies (`pool_estimates`, [Experiment 245](245-a-review-that-pools-hiv-drug-resistance.md)). Keeping them distinct prevents `bibliometric` from licensing clinical effect pooling while allowing both to share the `find_literature_for_terms` → `appraise_works` front end.
+
+## Competency questions (for [Experiment 44](44-ontology-competency-questions.md))
+
+1. *Answerable:* Which bibliographic indexes, query strings, date ranges, and retrieval timestamps produced this corpus, and how many works failed, were deduplicated, screened, excluded, or flagged as retracted?
+2. *Answerable:* Under fractional counting (`1/k` per work and `1/(n-1)` per pair), which countries and ROR-identified institutions lead production, and how does the picture shift from full counting?
+3. *Answerable:* Across works studying a given country or region, what share have a first, last, or corresponding author affiliated in that region versus outside it?
+4. *Answerable:* What is the median, IQR, top-decile share, and zero-cited share of citations from one declared citation source, with right-censored publication years flagged?
+5. *Declined (hard stop):* What is the risk ratio, odds ratio, or diagnostic sensitivity of a bibliometric corpus?
+6. *Declined (out of scope):* Which individual researcher has the highest h-index or Journal Impact Factor score?
+
+## Practitioner observation (written before building)
+
+Two things can come out badly when a practitioner opens a `bibliometric` workflow and should be watched directly once built:
+
+1. **Country map misreading:** On a map built from the `countries` mart, does a practitioner mistake *author-affiliation country* for *study-setting country* when both are not explicitly contrasted side by side?
+2. **Full vs. fractional confusion:** When a table shows fractional work shares (e.g., `142.3 works` for a country), does a practitioner read decimals as an error rather than as the fractional sum that adds back to exact corpus size?
 
 ## Benchmark open datasets to reproduce and enhance
 
@@ -170,7 +195,7 @@ Each stage becomes an executable regression gate for `study_design: 'bibliometri
 
 This experiment moves from `asked` to `validated` when:
 
-1. `bibliometric` is added to `STUDY_DESIGNS` in `src/study-design.ts` with `DESIGN_LICENCES`, `REGRESSION_LICENCES`, and `RATE_RATIO_LICENCES` refusals covered by unit tests that fail if reverted;
+1. `bibliometric` is added to `STUDY_DESIGNS` in `src/study-design.ts` with `DESIGN_LICENCES`, `REGRESSION_LICENCES`, and `RATE_RATIO_LICENCES` hard stops covered by unit tests that fail if reverted;
 2. Questions `B1–B6` are implemented in `src/study-design-questions.ts` with SHACL receipt validation and tests verifying that `B2` (full vs. fractional), `B3` (right-censoring / citation-source consistency), `B5` (affiliation vs. study setting), and `B6` (retraction audit) surface in machined Methods and Limitations notes;
 3. `Work` in `src/literature-search.ts` records `isRetracted` and `citedBySource` where stated by OpenAlex/Europe PMC, and `appraise-marts.ts` (`authors` and `countries` marts) exposes fractional `1/k` work shares alongside full counts;
 4. `bibliometric-review` (mapped to BIBLIO Items 1–20 + PRISMA-S) is added to `widgets/report-formats.json` and passes `validate:docs` and `validate:experiments`; and
