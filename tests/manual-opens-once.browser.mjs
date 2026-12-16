@@ -10,8 +10,11 @@ test('clicking Manual twice while its pages load opens one manual, not two',asyn
   await page.goto('/?example=blank');
   await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
   await page.locator('#credentials-button').click();
-  // Both clicks land before the pages can have arrived: no await between them.
-  await Promise.all([page.locator('#credential-manual').click(),page.locator('#credential-manual').click()]);
+  // BOTH CLICKS IN ONE TASK. Two Playwright clicks, even awaited together, are two actionability checks and run one
+  // after the other: on a loaded machine the first dialog is open before the second is tried, which then cannot land
+  // because the modal covers the button, and the test fails on its own setup rather than on the manual (seen in the
+  // gate, 2026-12-16). Dispatched in the page they are genuinely simultaneous, which is the case being tested.
+  await page.evaluate(()=>{const button=document.getElementById('credential-manual');button.click();button.click();});
   await expect(page.locator('#manual-dialog')).toHaveCount(1,{timeout:15000});
   await page.locator('#manual-dialog #manual-close').click();
   await expect(page.locator('#manual-dialog')).toHaveCount(0);
