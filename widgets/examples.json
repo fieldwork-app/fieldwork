@@ -1357,7 +1357,7 @@
       "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
       "title": "Endometrial cancer, Los Angeles: one case, one control",
       "repository": "https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial",
-      "commit": "209a55c834363bbc9a54af6841c3c4a703106f12",
+      "commit": "70dcc1b552c97e8574cef83907c7eb9cf8de678b",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1976-los-angeles-endometrial",
       "licence": {
         "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository\u2019s own files are CC0-1.0.",
@@ -1384,6 +1384,11 @@
           "bytes": 2579
         },
         {
+          "path": "manual.json",
+          "sha256": "f6261b0875883183898d829d257a0f15bcb7c91495550bf271656ef274e93a5a",
+          "bytes": 6357
+        },
+        {
           "path": "data/bdendo11.csv",
           "sha256": "ea93f34a9a095a884c400d4da8b461ecbb52b73bc34a7b76be27f472cdb067e7",
           "bytes": 7664
@@ -1405,8 +1410,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "33923fa112d2dbbde511766ec25be2b6bfed7b4d7b08a481c6993fa60fadd174",
-          "bytes": 3018
+          "sha256": "90dfdd2cc1d19715c8710a94692c06c24f9d14e3c8ed316c9dff45cce2a5e7c0",
+          "bytes": 3122
         },
         {
           "path": "NOTICE.txt",

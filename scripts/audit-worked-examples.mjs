@@ -16,7 +16,7 @@
  *
  *  Usage: node scripts/audit-worked-examples.mjs [--write]
  */
-import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {WORKED_EXAMPLE_KEYS,EXAMPLE_TEMPLATES} from '../build/example-templates.js';
 
 const root=new URL('..',import.meta.url).pathname.replace(/\/$/,'');
@@ -36,6 +36,19 @@ const rebuilds=readdirSync(`${root}/tests`).filter(f=>f.endsWith('-from-scratch.
   return {file,repos:pinned.map(e=>e.repository.split('/').pop()).filter(r=>text.includes(r))};});
 const rebuiltRepos=new Set(rebuilds.flatMap(r=>r.repos));
 const notRebuilt=pinned.map(e=>e.repository.split('/').pop()).filter(r=>!rebuiltRepos.has(r));
+/** WHY AN EXAMPLE IS NOT REBUILT, read from its own manual beside this repository rather than left to prose. A rebuild
+ *  performs the manual, so an example with no manual has nothing to perform; and a manual of adds and connects alone
+ *  names no setting, so performing it stops at the first step that needs one -- which is worse than none, because a
+ *  reader who downloads the repository and follows it gets stuck there too (2026-12-16). */
+const SETTING_STEPS=['dialog','fill','choose','click','tick','pick','keyRole','file'];
+const manualSays=repo=>{
+  let manual;try{manual=JSON.parse(readFileSync(`${root}/../${repo}/manual.json`,'utf8'));}
+  catch{return existsSync(`${root}/../${repo}`)?'no manual.json':'not checked out beside this repository';}
+  const steps=(manual.workflows??[]).flatMap(w=>w.steps??[]);
+  const settings=steps.filter(s=>SETTING_STEPS.some(k=>k in s)).length;
+  return settings?`${steps.length} steps, ${settings} of them a setting`
+    :`${steps.length} steps and not one of them a setting: adds and connects only`;
+};
 
 /** A widget attached by NAME to one example is the admission failure D2 and the standardization
  *  ledger both watch for. Read from the ledger rather than guessed from a title. */
@@ -316,9 +329,11 @@ const recommendations=[
   [`Extend the from-scratch rebuilds to every example`,
    `${rebuilds.length} tests rebuild a worked example from an empty canvas and its published files, `
    +`${rebuiltRepos.size} of the ${pinned.length} pinned examples among them. Not rebuilt: `
-   +`${notRebuilt.length?notRebuilt.map(r=>`\`${r}\``).join(', '):'none'}. None of the ${shipped.length} built-in `
+   +`${notRebuilt.length?notRebuilt.map(r=>`\`${r}\` (${manualSays(r)})`).join(', '):'none'}. None of the ${shipped.length} built-in `
    +`workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `
-   +`\`tests/recreate-from-scratch.browser.mjs\` rebuilds one of South London's workflows.`],
+   +`\`tests/recreate-from-scratch.browser.mjs\` rebuilds one of South London's workflows. A manual that names no `
+   +`setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, `
+   +`because a step with nothing in it is not offered as a source.`],
   [`Check that a declared source resolves, not only that it exists`,
    `This audit reads whether \`sourceInfo\` or \`provenance\` is present. \`validate:examples\` `
    +`verifies the pinned bundle's per-file digests; nothing verifies a shipped example's declared `
