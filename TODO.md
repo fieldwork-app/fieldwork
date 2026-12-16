@@ -210,6 +210,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      scratch profiled, 9.6 of the gate's 70.4 test-minutes in one test (gate of 2026-12-03, 4 workers, 18.7 minutes of
      browser tests); (3) 5 and 6 workers tried, which the audit left open after 8 proved too many. The baseline is the
      0.213 gate, the first with nothing run on opening.
+     **The pushpin suites are the gate's canary, and nobody knows why** (seen 2026-12-16, for the next efficiency and
+     effectiveness pass; the practitioner: *"just add that to TODO for when we do an efficiency audit again"*). Two
+     gates in a row went red on one pushpin test each -- `pushpin-field.browser.mjs:63` and then
+     `pushpin-save.browser.mjs:51` -- both timing out after 15 s on `#configure-step` in their `open` helper, with the
+     locator never resolving at all, so no node had been selected. Neither reproduces: 30 of 30 passed on re-run for the
+     first, and 76 of 76 at `--repeat-each=4 --workers=6` for both. Neither batch touched pushpin code. These two are
+     the only suites whose setup waits on a React Flow selection landing inside a 15 s budget, which is the likeliest
+     reason the family breaks first under a loaded gate, but that is a guess and not a measurement. **To measure:** how
+     long the selection takes at 6 workers against 4 and against an idle machine, and whether the helper's three clicks
+     can be one wait on a state the app reports. A fix needs a failure that can be shown first.
      **Experiment 240's step 4, moved here from 0.216** (the practitioner, 2026-12-03: *"Annotation means reading the full
      text from within FW and being to annotate the text for capture in Notes?"*, then *"Move it"*): the passages kept
      and the notes written from them in Appraise works reach the Notes board, and the write-up's References cite the work
