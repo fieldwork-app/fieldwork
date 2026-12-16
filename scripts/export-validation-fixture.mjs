@@ -17,7 +17,7 @@
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
-//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -1953,6 +1953,29 @@ const builders={
         steps:steps.map(s=>({id:s.id,settings:s.settings}))},
       output:{nearest:nearest.rows.map(r=>({name:r.key.point_name,pump:r.key.nearest_name,d1:Number(r.key.d1),d2:Number(r.key.d2),d3:Number(r.key.d3),distance:r.value})),
         steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
+  },
+  async 'web-mercator-001'(){
+    // RASTER INPUT READS WEB MERCATOR (0.20.0, 2026-12-15). Mercator grids whose cells each say where they are, row * 1000
+    // + column, over Manila, Oslo, Cape Town, across the equator, and at CHMv2's own cell of 1.19 m; each read whole.
+    const {writeArrayBuffer}=await import('geotiff');
+    const R=6378137,xOf=lon=>lon*Math.PI/180*R,yOf=lat=>R*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
+    const cases=[['manila',120.98,14.62,30,40,60],['oslo',10.7,59.95,30,40,60],['cape-town',18.42,-33.9,30,40,60],
+      ['across-the-equator',36.8,0.004,30,30,30],['chmv2-cell',120.98,14.62,1.194328566955879,50,80]];
+    const input=[],output=[];
+    for(const [name,lon,lat,cell,width,height] of cases){
+      const origin=[xOf(lon),yOf(lat)],cells=new Float32Array(width*height);
+      for(let r=0;r<height;r++)for(let c=0;c<width;c++)cells[r*width+c]=r*1000+c;
+      const blob=new Blob([writeArrayBuffer(cells,{width,height,BitsPerSample:[32],SampleFormat:[3],SamplesPerPixel:[1],PhotometricInterpretation:1,
+        ModelPixelScale:[cell,cell,0],ModelTiepoint:[0,0,0,origin[0],origin[1],0],GTModelTypeGeoKey:1,ProjectedCSTypeGeoKey:3857,GTRasterTypeGeoKey:1})]);
+      const metadata=await inspectRaster(blob),{values}=await readRasterWindow(blob,metadata,[0,0,metadata.width,metadata.height]);
+      input.push({name,origin,resolution:[cell,-cell],width,height});
+      output.push({name,grid:{origin:metadata.origin,resolution:metadata.resolution,width:metadata.width,height:metadata.height},values:[...values]});
+    }
+    return {fixture:{
+      ...base('web-mercator-001','raster_input','Raster input: a Web Mercator GeoTIFF read onto latitude and longitude','src/web-mercator.ts#mercatorGrid; src/web-mercator.ts#readMercatorWindow'),
+      declaredParameters:{semantics:'A GeoTIFF in Web Mercator (EPSG:3857, sphere of radius 6,378,137 m) is read onto a grid of latitude and longitude (EPSG:4326): cells square in degrees, as wide in longitude as the file\'s columns, the first column starting where the file does; rows counted from the equator, and those kept whose centres lie in the file\'s span of latitude, [south, north). Each cell takes the value of the file\'s cell under its centre (nearest neighbour). Cell values here are row * 1000 + column of the file.'},
+      source:'Synthetic: each cell\'s value is its own row and column in the Mercator file.',
+      input:{cases:input},output:{cases:output}},files:{}};
   },
   'sample-size-001'(){
     // HOW MANY TO STUDY (Study design 0.9.0; 2026-12-15). The worked cases of the program the formulas were taken from,

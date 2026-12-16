@@ -5,6 +5,9 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.232.0 — In development
 
+- **Raster input reads Web Mercator.** A GeoTIFF in EPSG:3857, such as Meta's canopy heights (CHMv2), is read onto
+  square cells of latitude and longitude instead of being refused; each cell takes the file's cell under its centre.
+  The dialog says so, with the file's own size (Raster input 0.20.0).
 - **A Wilson interval names its quantile.** Wilson score intervals are computed at z = 1.96. The method now says so and
   gives the interval at the exact quantile, z = 1.959964, beside it; the receipt records both. The interval shown is
   unchanged (Rate 0.9.0, 2×2 table 0.10.0, Cases by period 0.14.0).

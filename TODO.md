@@ -3309,8 +3309,12 @@ with TODO we will put it in 0.232"*).
   - **Raster input refuses it as published:** *"This raster needs reprojection: the prototype requires explicit WGS84
     / EPSG:4326."* A copy reprojected to EPSG:4326 by GDAL (nearest neighbour, 1.07 × 10⁻⁵°, a resampling) reads in
     1 s and applies in 2 s: a map copy of 1,870 × 2,493 cells, Sample a raster reading the full cells at each run.
-    **Open, for the practitioner:** whether Raster input reads Web Mercator itself, which resamples in the browser,
-    or the file is prepared outside.
+    **Decided** (the practitioner, 2026-12-15: *"Raster reprojects"*), and **done in Raster input 0.20.0**: a Web
+    Mercator file is read onto square cells of latitude and longitude, its rows counted from the equator, each cell the
+    file's cell under its centre (tests/raster-web-mercator.test.mjs and .browser.mjs; lab check 74, against rasterio,
+    10,320 cells, none differing). The Manila clip through the dialog, Chromium: read in 2.0 s, 11,186 × 14,913 on
+    latitude and longitude from 11,186 × 15,411 in the file (498 rows, 3.2%, between centres); a window of 5,593 ×
+    9,321 cells kept in 3.9 s, 208 MB as 4-byte cells from a file of one byte a cell.
   - **The dialog opens on WorldPop's population settings** for a step labelled *Tree canopy height*: a placement
     finding (UI friction), not yet acted on.
   - **Observation dates:** every part of the Manila box is dated 2019 in the tiles' metadata files (18.9–23.6 MB each).

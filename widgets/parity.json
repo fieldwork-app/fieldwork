@@ -1327,6 +1327,147 @@
       ],
       "note": "Writing the check found two defects, repaired in 0.229 with failing tests first: no traffic signal delayed anybody (the engine's second pass dropped node tags), and a signal's 2 s were scaled as a length. The fixture's figures are Fieldwork's own buildWith, networkFromBuffers and nearestAlongStreets in Node (scripts/export-validation-fixture.mjs, road-times-001). CPython only: OSMnx is not in the browser kernel.",
       "notebook": "69-road-times-vs-osmnx.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:two_by_two",
+      "coversRelease": "0.10.0",
+      "check": "70-diagnostic-accuracy",
+      "result": "content/results/check-70-diagnostic-accuracy.json",
+      "sha256": "5f063a991c4c62684654c01a54cbb297f04183b9e2367469347d39e5c5de9812",
+      "computation": {
+        "files": [
+          "src/diagnostic-accuracy.ts",
+          "src/study-design.ts"
+        ],
+        "sha256": "c48c62ce2233f49348d7dd37b72de46fa5e554205cfa764093da2764cb94ea59"
+      },
+      "external": [
+        "scipy (beta distribution)",
+        "statsmodels proportion_confint",
+        "epiR 2.0.91 epi.tests, where R is installed"
+      ],
+      "criterion": "each value within 1e-12 of its formula; each interval the method the rule names for its denominator (exact below 300, Wilson from 300); each exact bound within 1e-9 relative of scipy and statsmodels and 1e-6 relative of epiR; each Wilson bound within 1e-9 relative of the formula at z = 1.96, and its difference from statsmodels at the exact quantile recorded",
+      "outcome": "agrees",
+      "measured": "every value, method and bound agrees in each case; the Wilson bounds differ from statsmodels at z = 1.959964 in the seventh decimal, as recorded, and Fieldwork now states both",
+      "ranAt": "2026-12-16T00:59:09+00:00",
+      "notEstablished": [
+        "That the rows and columns were named the right way round: the practitioner's declaration.",
+        "Whether the predictive values should be reported: it follows how people were enrolled, the practitioner's answer.",
+        "A table with an empty group, which the two-by-two refuses before any measure is computed."
+      ],
+      "notebook": "content/70-diagnostic-accuracy-vs-scipy-statsmodels-and-epir.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:study_design",
+      "coversRelease": "0.9.0",
+      "check": "71-sample-size",
+      "result": "content/results/check-71-sample-size.json",
+      "sha256": "87ee9677604dda6bdde1954a1f4b1052dfab8a6cdd6872b4986ace0abeb7b030",
+      "computation": {
+        "files": [
+          "src/sample-size.ts"
+        ],
+        "sha256": "6ecec1c1c6f5500a5d896dab2d6860a69e77bde6f0a12a8cc911aa7d5742cc75"
+      },
+      "external": [
+        "numpy and scipy (normal quantile)",
+        "epiR 2.0.91 epi.sssimpleestb and epi.sscompb, where R is installed"
+      ],
+      "criterion": "each survey and two-group size the same whole number as the formulas give here, rounded up; the unrounded sizes within 0.01 of epiR where R answers",
+      "outcome": "agrees",
+      "measured": "every survey and two-group case agrees, including the edges: unequal groups, a protective effect, high power, a small population, many clusters; the unrounded gap to epiR at most 0.0015",
+      "ranAt": "2026-12-16T00:59:28+00:00",
+      "notEstablished": [
+        "That the inputs are right for the study: they are the practitioner's assumptions, each carried into the receipt.",
+        "A matched design, a cluster-randomised one, or a test's sensitivity: none is offered."
+      ],
+      "notebook": "content/71-sample-size-vs-scipy-statsmodels-and-epir.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:descriptive_statistics",
+      "coversRelease": "0.1.0",
+      "check": "72-descriptive-hagelloch",
+      "result": "content/results/check-72-descriptive-hagelloch.json",
+      "sha256": "75a207eb395af5e05ec51e83e4ef25316092b4e06050ba8688b4fcf2a9279f2d",
+      "computation": {
+        "files": [
+          "src/descriptive-statistics.ts"
+        ],
+        "sha256": "af67a2a82dbbec8330ff94ca72244d08c8ddf0f0ad728ff8fb4a5997977bcec1"
+      },
+      "external": [
+        "numpy",
+        "R 4.4 (quantile type 7, sd)"
+      ],
+      "criterion": "every row of each table, n, not recorded, mean, sample standard deviation, median, quartiles by Hyndman and Fan type 7, minimum and maximum, in each group and All, within 1e-9 of numpy and of R; no row missing or extra",
+      "outcome": "agrees",
+      "measured": "two tables of 44 rows each, by gender and by class: every row agrees with numpy and with R",
+      "ranAt": "2026-12-16T00:59:29+00:00",
+      "notEstablished": [
+        "That age is the column to describe, or gender and class the groups: the workflow's choices.",
+        "Any quartile type but 7, which Fieldwork does not offer.",
+        "A column with values not recorded: Hagelloch's age and complications have none."
+      ],
+      "notebook": "content/72-descriptive-statistics-vs-numpy-and-r.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:descriptive_statistics",
+      "coversRelease": "0.1.0",
+      "check": "73-descriptive-snow",
+      "result": "content/results/check-73-descriptive-snow.json",
+      "sha256": "f27c6b017949366cc84c8c0582b81b394969f0cc97e5eb5090be0bdf238c8582",
+      "computation": {
+        "files": [
+          "src/descriptive-statistics.ts",
+          "src/street-routes.ts"
+        ],
+        "sha256": "9398264cb37ea9a1a450523caf72beee316fa2ef3864f4be95ba33c6abfe7047"
+      },
+      "external": [
+        "networkx (Dijkstra)",
+        "pyproj (WGS84 geodesic)",
+        "numpy",
+        "R 4.4"
+      ],
+      "criterion": "each address the same nearest pump on foot and each leg within 1e-6 m of D1 + D2 + D3 rebuilt here; then each table as check 72, on records made from the assignment found here",
+      "outcome": "agrees",
+      "measured": "all 250 addresses take the same pump, every leg within 2.1e-9 m, the 6 close calls the same pump; the overall table of 9 rows and the by-pump table of 90 agree with numpy and with R",
+      "ranAt": "2026-12-16T00:59:30+00:00",
+      "notEstablished": [
+        "That the streets are Soho's in 1854: the network is a present-day OpenStreetMap graph.",
+        "That an address's nearest pump is the one anyone there drank from.",
+        "A house's risk: every address in the file has at least one death.",
+        "Fieldwork's sinusoidal junction search on a network larger than Soho's."
+      ],
+      "notebook": "content/73-snow-deaths-by-pump-on-foot-vs-networkx-and-r.ipynb"
+    },
+    {
+      "widget": "urn:fieldwork:widget:raster_input",
+      "coversRelease": "0.20.0",
+      "check": "74-web-mercator",
+      "result": "content/results/check-74-web-mercator.json",
+      "sha256": "257ab40805fd0ae289dd9d9c01b30ce430c1020845319279ee6f769eed86143e",
+      "computation": {
+        "files": [
+          "src/web-mercator.ts"
+        ],
+        "sha256": "df44e7d73e554ec4ad8f17dd9bdfa9f4b676a50a4cc586ce6ee7a9f701fb8a8d"
+      },
+      "external": [
+        "rasterio 1.5.2 (GDAL reproject, nearest, tolerance 0; GDAL transform)",
+        "numpy"
+      ],
+      "criterion": "for each Mercator grid: the grid Fieldwork reads it onto the same width and height, and its corner and cell size within 1e-9 degrees, as the rule rebuilt here with GDAL's transform; every cell the same value as rasterio's exact nearest-neighbour reprojection onto that grid",
+      "outcome": "agrees",
+      "measured": "five synthetic grids whose cells say their own row and column (Manila, Oslo, Cape Town, across the equator, CHMv2's 1.19 m cell): 10,320 cells, none differing; corners within 3e-11 degrees; file rows not read 2 of 60 at Manila, 30 of 60 at Oslo. A cell from the next row, rows shifted by one, or a row dropped each give agrees False",
+      "ranAt": "2026-12-16T01:12:56+00:00",
+      "notEstablished": [
+        "That CHMv2's heights are right: the cells are synthetic.",
+        "Any resampling but nearest.",
+        "Files in other projections, which Raster input refuses.",
+        "The dialog's pictures drawn from a file's overview."
+      ],
+      "notebook": "content/74-web-mercator-vs-rasterio.ipynb"
     }
   ],
   "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-dive-deeper.mjs refuses a heading the notebook does not actually carry."

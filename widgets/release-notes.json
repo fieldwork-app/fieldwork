@@ -675,12 +675,12 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.19.0",
-   "released": "2026-12-12",
+   "version": "0.20.0",
+   "released": "2026-12-15",
    "changes": [
     {
      "kind": "added",
-     "description": "several GeoTIFF files, or a folder of them, read as tiles. Each file is placed by its header; those reaching the study area are chosen; the files around them are drawn on a map from the small copy each file holds, in one colour scale, each labelled with its name, in a dialog that takes the whole window; and the chosen files' cells over the area are laid side by side into one window, at their own cells. The step keeps each file's name, size and digest, and the run's record names each one. For a terrain model published as many files, such as DeltaDTM's 2,594 for Asia; Manila's study area crosses two of them."
+     "description": "a GeoTIFF in Web Mercator (EPSG:3857), such as Meta's canopy height map CHMv2, is read onto square cells of latitude and longitude, as wide as its columns, its rows counted from the equator, instead of being refused. Each cell takes the value of the file's cell under its centre (nearest neighbour), so values are copied and never averaged; some of the file's rows fall between cell centres and are not read, about 3 in 100 near Manila and half at 60° north. Tiles of one Mercator tiling still lie side by side. The dialog states the file's own size beside the grid it is read onto. Any other coordinate system is still refused, and the message now names the two that are read."
     }
    ],
    "breaking": false,
