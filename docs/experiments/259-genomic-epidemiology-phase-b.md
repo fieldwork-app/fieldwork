@@ -2,7 +2,7 @@
 
 _Created 2026-12-15 · Updated 2026-12-15_
 
-**Status:** asked — design, measured spike evidence (Spikes 1–5 on `spike/genomic-epi-b1-sequence-set`), and D1–D11 admission review written before admitting any genomic widget to Fieldwork. Follows [Experiment 215](215-domain-packs-of-widgets-and-examples.md) (domain packs), [Experiment 249](249-hiv-and-tb-drug-resistance-by-place.md) (HIV and TB drug resistance by place), [Experiment 256](256-science-and-art-both-done-well.md) (science and art in figures), and [the genomic epidemiology research note](../research/genomic_epidemiology_worked_example.md).
+**Status:** tried — Stage 1 practitioner decisions confirmed (2026-12-15), core `Apply ruleset` promotion prepared on `feat/apply-ruleset-tokens-and-scoring`, and Spikes 1–5 + Rust/WASM epi kernels + Validation Lab Checks 73–75 verified locally. Follows [Experiment 215](215-domain-packs-of-widgets-and-examples.md) (domain packs), [Experiment 249](249-hiv-and-tb-drug-resistance-by-place.md) (HIV and TB drug resistance by place), [Experiment 256](256-science-and-art-both-done-well.md) (science and art in figures), and [the genomic epidemiology research note](../research/genomic_epidemiology_worked_example.md).
 
 ## The question
 
@@ -96,9 +96,13 @@ Paired `validation-lab` checks (**Checks 73, 74, 75**) verify `call_mutations`, 
 - **Full Stanford HIVdb ASI XML import:** Spike 3 verified the additive scoring engine on illustrative EFV and TDF rules; importing and version-pinning the full curated Stanford HIVdb / WHO TB mutation catalogue as a bundled ruleset pack is a separate data-curation step.
 - **Practitioner usability:** None of the four new widgets' Configure… dialogs or the native SVG phylogram has been observed with a practitioner yet.
 
-## For the practitioner to review
+## Stage 1 decisions (confirmed 2026-12-15)
 
-1. **Promotion order:** Admit the general-purpose `Apply ruleset` extensions (`containsToken`, `countTokens`, `addPoints`) into core first, then admit the four genomic steps under the **Genomic epidemiology** domain pack ([Experiment 215](215-domain-packs-of-widgets-and-examples.md)).
-2. **Default Sanger phasing policy:** Confirm `'strict-phased'` as the default `ambiguousCodonPolicy` in `call_mutations` (preventing unphased chimeric calls like `RTR → V75M` while recording them in `ambiguousCodons`).
-3. **Widget names:** Review **Sequence data**, **Call mutations**, **Genetic distance**, and **Phylogenetic tree** through the widget name review.
-4. **Gosling.js decision:** Confirm rejecting Gosling.js in favor of native Experiment-256-compliant SVG + existing `Chart`/`Network`/`Map`.
+1. **Promotion order:** Promote the general-purpose `Apply ruleset` extensions (`containsToken`, `notContainsToken`, `countTokens`, `addPoints`) into core first (`Apply ruleset 0.26.0`), then admit the four genomic steps under the **Genomic epidemiology** domain pack ([Experiment 215](215-domain-packs-of-widgets-and-examples.md)).
+2. **Default Sanger phasing policy:** Confirmed `'strict-phased'` as the default `ambiguousCodonPolicy` in `call_mutations` (WHO CPR mode: flags unphased multi-base codons like `RTR` and `YAK` in `ambiguousCodons` rather than calling chimeric mutations, with `'permissive'` opt-in recorded in the receipt).
+3. **Widget names:** Approved all four domain-pack names — **Sequence data**, **Call mutations**, **Genetic distance**, and **Phylogenetic tree**.
+4. **Gosling.js decision:** Confirmed rejecting Gosling.js in favor of the native Experiment-256 SVG phylogram plus Fieldwork's existing `Chart`, `Network`, and `Map`.
+
+## What would close this
+
+Merging `Apply ruleset 0.26.0` (Stage 1), wiring the four **Genomic epidemiology** pack widgets with their Rust/WASM kernels and manuals (Stage 2), passing Validation Lab Checks 73–75 with R `ape::dist.dna` second-opinion coverage on Check 74 (Stage 3), and upgrading the HIV drug resistance and West Africa Ebola worked examples to run end-to-end from FASTA and tree inputs (Stage 4).
