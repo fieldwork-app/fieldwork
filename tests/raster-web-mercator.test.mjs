@@ -88,3 +88,33 @@ test('a Web Mercator GeoTIFF with no raster type is refused for what it does not
   // The file that does say, and says grid nodes, is still refused for that.
   await assert.rejects(()=>inspectRaster(mercator({keys:{GTRasterTypeGeoKey:2}})),/places its values at grid nodes/);
 });
+
+/** A SEAM BETWEEN TWO TILES READS AS THE WHOLE FILE DOES (PR #60 review, 2026-12-16).
+ *
+ *  A row of the grid is kept by the file whose rows its centre falls in. Where a seam between two Mercator tiles lands
+ *  exactly on a lattice centre, that centre sits on the northern tile's south edge: it was kept by the northern tile,
+ *  whose own read then has nowhere to take it from and clamps it back to its last row, while the unsplit file takes it
+ *  from the first row below the seam. Every cell of that row differed between a tiled read and an untiled one. */
+test('a lattice centre on the seam of two tiles is read from the same file row as it is unsplit',async()=>{
+  const cellM=30,cell=cellM/R*180/Math.PI;
+  // A lattice centre near 14.6° N, and the Mercator y where it sits; the seam is put exactly there.
+  const j=Math.round(14.6/cell-0.5),lat=(j+0.5)*cell,ySeam=yOf(lat);
+  const above=20,below=20;
+  const y0=ySeam+above*cellM;
+  const whole=mercator({y0,cell:cellM,width:4,height:above+below});
+  const north=mercator({y0,cell:cellM,width:4,height:above});
+  const south=mercator({y0,cell:cellM,width:4,height:below,firstRow:above});// the builder puts the tie point at the seam
+
+  const read=async blob=>{const m=await inspectRaster(blob);
+    const g=await readRasterWindow(blob,m,[0,0,m.width,m.height]);
+    return Array.from({length:m.height},(_,r)=>[Math.round((m.origin[1]-(r+0.5)*cell)/cell*1e6)/1e6,g.values[r*m.width]]);};
+
+  const one=new Map((await read(whole)).map(([k,v])=>[k,v]));
+  const tiled=[...await read(north),...await read(south)];
+  for(const [latitude,value] of tiled){
+    assert.ok(one.has(latitude),`the tiles keep a row at ${latitude} that the whole file does not`);
+    assert.equal(value,one.get(latitude),`the row at ${latitude} came from a different row of the file`);
+  }
+  // And no row is kept twice or lost: the tiles together hold exactly the whole file's rows.
+  assert.equal(tiled.length,one.size);
+});

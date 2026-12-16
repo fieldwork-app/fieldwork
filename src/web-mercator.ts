@@ -29,8 +29,11 @@ export function mercatorGrid(origin:readonly [number,number],resolution:readonly
   :{origin:[number,number];resolution:[number,number];width:number;height:number;source:MercatorSource}{
   const [x0,y0]=origin,[dx,dy]=resolution,cell=dx/MERCATOR_RADIUS*DEGREES;
   const north=mercatorLatitude(y0),south=mercatorLatitude(y0+height*dy);
-  // The lattice rows whose centres, (j + 0.5) cells from the equator, lie in [south, north): each row is in one file only.
-  const top=Math.ceil(north/cell-0.5-DRIFT)-1,bottom=Math.ceil(south/cell-0.5-DRIFT);
+  // The lattice rows whose centres, (j + 0.5) cells from the equator, lie in (south, north]: each row is in one file
+  // only, and a centre that lands exactly on a file's edge belongs to the file BELOW it, where it is the first row.
+  // The other way round (PR #60 review, 2026-12-16) it belonged to the file above, whose last row is the nearest it
+  // has: a seam between two tiles landing on a lattice centre read that whole row from the wrong row of the file.
+  const top=Math.floor(north/cell-0.5+DRIFT),bottom=Math.floor(south/cell-0.5+DRIFT)+1;
   const rows=top-bottom+1;
   if(!(dx>0&&dy<0&&rows>0))throw new Error('This Web Mercator GeoTIFF has no row of cells to read.');
   return {origin:[mercatorLongitude(x0),(top+1)*cell],resolution:[cell,-cell],width,height:rows,
