@@ -1471,6 +1471,56 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        between pinning the control to the canvas's visible part in script, and letting the studio fit the window by
        dropping the 720 px minimum, which moves every panel and wants its own look. Decide when it is built; the test
        is the same either way.
+    6. **Done 2026-12-16: a story map's introduction is shown over its chapters' ground** (the practitioner,
+       2026-12-16, with two photographs of the West Africa Ebola story map: *"It zooms too deep that there is no
+       context about where the study area is. I included a photo of how far the zoom should be for that first
+       chapter."*). The introduction fitted the map to one point per chapter -- a chapter keeping a view with Use this
+       view stood in for itself by that view's centre -- and this story's three map chapters keep views within 0.3
+       degrees of each other while each draws Guinea, Liberia and Sierra Leone. The fit was a box 0.05 degrees wide,
+       which is the 3 km view over one district of Kailahun in the photograph. A kept view says where a chapter looks
+       from, never how much it holds. `groundAcross` in `src/story-map.ts` now takes each chapter's ground and falls
+       back to its view's centre only where a chapter draws none; the test in `tests/story-map.test.mjs` fails on the
+       old rule with "the introduction spans 0.05 degrees of longitude". The chapters themselves were never wrong:
+       Part 1a opens at zoom 6, the regional view the second photograph shows. StoryMapJS was never wrong either --
+       its intro slide already opens at the first chapter's kept view.
+    7. **Done 2026-12-16: each country's national surge shaded behind the Ebola example's weekly charts** (the
+       practitioner, 2026-12-16: *"National surge date should be marked on the charts if the timeframe data is
+       available"*, and, asked how, *shade each surge window*). It is available:
+       `data/who-weekly-cases.csv` in `example-2014-west-africa-ebola-genomics` holds 99 weeks for all 63 districts.
+       `scripts/build-project.mjs` now sums each country's districts by week and shades the first to the last week at
+       or above half its busiest week -- Liberia 11 Aug to 6 Oct 2014 (peak 15 Sep, 530 cases), Sierra Leone 15 Sep to
+       29 Dec (peak 24 Nov, 669), Guinea 22 Sep to 22 Dec (peak 15 Dec, 222) -- behind both the weekly genomes and the
+       weekly WHO cases, with the rule stated in each chart's subtitle and in the README so a reader can recompute it.
+       The three windows overlap, and the shade compounds where they do: about 32% grey where all three cover a week
+       against 12% where one does. **For the practitioner to judge:** whether that reads as "more countries surging"
+       or as noise, and whether the windows should instead be scoped one to a panel, which Chart cannot do yet -- a
+       period or a marked date is drawn behind or across every panel.
+    8. **Done 2026-12-16: Chart 0.36.0, period labels that would meet behind panels.** Found by item 7: the three
+       surges begin within five weeks of each other, about seven pixels apart on a 99-week axis, and the panels' path
+       drew every label in one layer at one height, so "Sierra Leone surge" and "Guinea surge" printed over each
+       other. The bars' path has set colliding labels a row lower since 0.219; the panels' path never did and had no
+       test. It does now, and the three sit at dy 2, 18 and 34.
+    9. **Gemini's genomic epidemiology Phase C spikes, to be checked and pinned into this batch** (the
+       practitioner, 2026-12-16: *"let's also include the genomic epi Phase C spikes by Gemini in this batch"*).
+       **Where they are:** not on GitHub at all -- no branch and no pull request in `fieldwork-app` or
+       `digital-twin-ph` -- but in a local worktree, `../fieldwork-spike-genomic-c2`, on `spike/genomic-epi-c2-worker`.
+       Five commits, 5,434 insertions across 19 files, each spike with its own tests, based on `5aeececc` (in main)
+       and 15 commits behind main:
+       | Commit | Date | What it spikes |
+       | --- | --- | --- |
+       | `6301bc25` | 2026-12-15 | C2: genomic WASM alignment and TN93 distances offloaded to Web Workers |
+       | `c66d5ec0` | 2026-12-16 | C1: Stanford HIVdb ASI XML and WHO TB ruleset compiler; promoter and minus-strand mutation calling |
+       | `1180130c` | 2026-12-16 | C3: annotated SVG phylogram strips, themes, linked genomic views |
+       | `79c046a3` | 2026-12-16 | C4: lineage share over time, upstream-inferred phylogeographic transitions |
+       | `e31436b5` | 2026-12-16 | C5: lab checks 75-78 exporter, M. tuberculosis stress test, experiment 215 domain pack |
+       New files: `src/genomic-surveillance.ts` (1,120 lines), `src/resistance-ruleset-compiler.ts` (657),
+       `src/genomics-executor.ts` (413), `src/genomic-linked-views.ts` (319), `src/genomics-worker.ts` (164),
+       `src/genomic-domain-pack.ts` (151), and six test files. `src/phylo-tree.ts`, `src/genetic-distance.ts`,
+       `src/pairwise-align-and-call.ts`, `src/run-genomics.ts` and `scripts/export-genomic-lab-fixtures.mjs` are
+       changed, and `docs/experiments/259-genomic-epidemiology-phase-b.md` is extended. Phase C is Gemini's to write
+       (`genomic-phase-b-is-geminis`): mine to check and pin. **To do:** rebase onto this batch, run the five spikes'
+       tests, gate on its own because of its size, and take item 0's exporter wiring with it if C5 has not already
+       done it.
     0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
        cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
        adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`

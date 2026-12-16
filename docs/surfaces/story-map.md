@@ -59,7 +59,8 @@ and so on. Press it, write, and save. Once written, the button reads **Edit**.
 
 - **Move up** and **Move down** change a chapter's place. New chapters come in the order the steps were built.
 - **Use this view**: move and zoom the map to what the reader should see, then press it. Without it, the map fits
-  the chapter's layers.
+  the chapter's layers. A kept view holds for that chapter alone: the introduction and the conclusion are shown over
+  every chapter's layers together, so the reader sees the whole area before the first chapter takes them into it.
 
 ### 6. Add notes to Explore
 

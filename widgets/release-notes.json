@@ -219,12 +219,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.35.0",
+   "version": "0.36.0",
    "released": "2026-12-16",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Drawn by Vega 6.4.2 and vega-embed 7.5.0, from 6.4.0 and 7.4.0, as Dependabot reported them (its pull request 54); Vega-Lite stays at 6.5.0. Vega 6.4.2 carries the security fixes in vega-functions 6.2.1 and 6.2.2 into the bundle, sets vertical-align: bottom on the canvas and SVG roots, which shortens a chart's laid-out height by about six pixels, makes an ordinal scale honour a colour scheme's count, puts an unplaced label at its mark's centre and hides overlapping labels inside a mark, draws a zero-radius arc as a line, and tightens the bounds a stroke claims. Every chart the unit tests, the gate and the charts example draw is drawn by the new versions."
+     "kind": "fixed",
+     "description": "Labels of periods close together behind panels are each set a row lower, as they have been behind bars since 0.219. Three shaded windows beginning within five weeks of each other, each country's national surge in the West Africa Ebola story map, printed their names over each other at the top of the first panel: on a 99-week axis the last two begin about seven pixels apart, and every label was drawn in one layer at one height."
     }
    ],
    "breaking": false,

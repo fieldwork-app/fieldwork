@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readStory,insertInBuildOrder,moveMark,legsInOrder,lineColumns,columnValues,pointAlong,iconForWord,iconSvg,storyDateSaid,STORY_ICONS}
-  from '../build/story-map.js';
+import {readStory,insertInBuildOrder,moveMark,legsInOrder,lineColumns,columnValues,pointAlong,iconForWord,iconSvg,storyDateSaid,STORY_ICONS,
+  groundAcross,placeOf} from '../build/story-map.js';
 
 /** A STORY MAP'S ARITHMETIC (experiment 251): what a project keeps of it, the order its legs are played in, and where
  *  an icon is part of the way along a leg. */
@@ -110,4 +110,27 @@ test('an imported project’s Explore keeps its notes and their views', async ()
   assert.deepEqual(storyUnder(document,['q/1','q/2']),{marks:[{id:'a',workflow:'q/1',node:'map'}],explore:{notes:['e1','e2'],views:{e2:view}}});
   const onlyExplore={project:{story:{marks:[],explore:{notes:['e1']}}},workflows:[{key:'p/w1'}]};
   assert.deepEqual(storyUnder(onlyExplore,['q/1']),{marks:[],explore:{notes:['e1']}});
+});
+
+test('the introduction is shown over the ground its chapters draw, not over the points their views are centred on', () => {
+  // THE WEST AFRICA EBOLA STORY MAP (the practitioner, 2026-12-16, with a photograph): its introduction opened
+  // 3 km above one district of Sierra Leone, with no sight of the three countries the story is about. Its three
+  // map chapters each keep a view, centred within 0.3 degrees of each other, and the introduction was fitted to
+  // those three centres alone -- a box narrower than a single district -- while each chapter's own ground spans
+  // Guinea, Liberia and Sierra Leone. A kept view says where a chapter looks from, never how much it holds.
+  const guinea=[[-15,7.2],[-7.6,12.7]],liberia=[[-11.5,4.3],[-7.4,8.6]],sierraLeone=[[-13.3,6.9],[-10.3,10]];
+  const sections=[
+    {view:{lat:8.5,lng:-10.6,zoom:6},focus:[...guinea,...sierraLeone]},
+    {view:{lat:8.5,lng:-10.6,zoom:6},focus:[...liberia,...sierraLeone]},
+    {view:{lat:8.35,lng:-10.65,zoom:7},focus:[...guinea,...liberia]},
+    {focus:[]},
+  ];
+  const ground=groundAcross(sections),place=placeOf(ground);
+  const west=Math.min(...ground.map(p=>p[0])),east=Math.max(...ground.map(p=>p[0]));
+  const south=Math.min(...ground.map(p=>p[1])),north=Math.max(...ground.map(p=>p[1]));
+  assert.ok(east-west>7,`the introduction spans ${(east-west).toFixed(2)}° of longitude, too little for three countries`);
+  assert.ok(north-south>7,`the introduction spans ${(north-south).toFixed(2)}° of latitude, too little for three countries`);
+  assert.ok(place.zoom<=6,`the introduction opens at zoom ${place.zoom}, deeper than the chapters' own zoom 6`);
+  // A CHAPTER WITH NO GROUND still places the story by the view it keeps, which is all it has to say.
+  assert.deepEqual(groundAcross([{view:{lat:8.5,lng:-10.6,zoom:6},focus:[]}]),[[-10.6,8.5]]);
 });

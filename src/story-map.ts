@@ -207,6 +207,17 @@ export function storyDateSaid(date?:string,dateEnd?:string):string{
   const first=a.getUTCFullYear()===b.getUTCFullYear()?fmt(a,{day:'numeric',month:'long'}):fmt(a,{day:'numeric',month:'long',year:'numeric'});
   return `${first} – ${fmt(b,{day:'numeric',month:'long',year:'numeric'})}`;
 }
+/** THE GROUND THE INTRODUCTION AND THE CONCLUSION ARE SHOWN OVER: every chapter's, together. A chapter that keeps a
+ *  chapter's ground is what it draws, whether or not it keeps a view with Use this view: a kept view says where that
+ *  chapter looks from and nothing about how much it holds, so standing a chapter in by its view's centre shrank the
+ *  introduction to the distance between those centres. The West Africa Ebola story map (the practitioner, 2026-12-16)
+ *  opened 3 km above one district: its three map chapters keep views within 0.3 degrees of each other while each draws
+ *  Guinea, Liberia and Sierra Leone. A chapter that draws no ground is still placed by the view it keeps. */
+export function groundAcross(sections:readonly {view?:{lat:number;lng:number};focus:readonly (readonly [number,number])[]}[])
+  :[number,number][]{
+  return sections.flatMap(s=>s.focus.length?s.focus.map(p=>[p[0],p[1]] as [number,number])
+    :s.view?[[s.view.lng,s.view.lat] as [number,number]]:[]);
+}
 /** THE MIDDLE OF A CHAPTER'S GROUND, and the zoom that holds it on a map about 800 px wide. Folded, not spread: a
  *  chapter drawing a province's boundary or a long road holds more points than `Math.max(...)` takes as arguments
  *  (PR #42's review, 2026-12-11). */

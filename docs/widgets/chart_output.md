@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-15_
+_Created 2026-10-28 · Updated 2026-12-16_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -338,6 +338,13 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-16 · Period labels that would meet, behind panels (0.36.0)
+
+**Fixed:** labels of periods close together behind panels are each set a row lower, as they have been behind bars
+since 0.219. Three shaded windows beginning within five weeks of each other — each country's national surge in the
+West Africa Ebola story map — printed their names over each other at the top of the first panel: on a 99-week axis
+the last two begin about seven pixels apart, and every label was drawn in one layer at one height.
 
 ### 2026-12-16 · Drawn by Vega 6.4.2 (0.35.0)
 
