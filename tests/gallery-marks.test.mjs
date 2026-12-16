@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {figureFor,figureKindFor} from '../build/write-up-figures.js';
-import {galleryTakes} from '../build/publication.js';
+import {galleryTakes,phyloTreeVisual} from '../build/publication.js';
+import {parseNewick} from '../build/phylo-tree.js';
 import {readGalleryMarks} from '../build/project.js';
 import {TARGETS} from '../build/outline.js';
 import {computeTwoByTwo} from '../build/two-by-two.js';
@@ -40,14 +41,23 @@ for(const [name,{drawn,...run}] of Object.entries(RUNS)){
   });
 }
 
-test('the gallery takes charts, maps and networks only',()=>{
-  assert.deepEqual(['chart','map','network','table','two-by-two',null,undefined].map(galleryTakes),[true,true,true,false,false,false,false]);
+test('the gallery takes charts, maps, networks and phylogenetic trees',()=>{
+  assert.deepEqual(['chart','map','network','tree','table','two-by-two',null,undefined].map(galleryTakes),[true,true,true,true,false,false,false,false]);
+});
+
+test('phyloTreeVisual renders a gallery SVG figure for Phylogenetic tree steps',()=>{
+  const tree=parseNewick('((TipA:0.002,TipB:0.004):0.001,TipC:0.005);',{branchUnit:'substitutions/site'});
+  const vis=phyloTreeVisual({id:'t1',params:{label:'Outbreak tree',data:tree}},'w1','Does the phylogeny tick?',esc);
+  assert.ok(vis);
+  assert.match(vis.figure,/data-figure="tree"/);
+  assert.match(vis.figure,/<svg/);
+  assert.match(vis.caption,/3 tips/);
 });
 
 test('a project keeps the marks of the workflows it lists, and drops what cannot be read',()=>{
-  const raw={'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'b',figure:'table'},{node:'',figure:'map'},{node:'c',figure:'image'},{node:'d',figure:'network'}],
+  const raw={'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'b',figure:'table'},{node:'',figure:'map'},{node:'c',figure:'image'},{node:'d',figure:'network'},{node:'e',figure:'tree'}],
     'p/gone':[{node:'x',figure:'map'}],'p/w2':'not a list'};
-  assert.deepEqual(readGalleryMarks(raw,['p/w1','p/w2']),{'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'c',figure:'image'},{node:'d',figure:'network'}]});
+  assert.deepEqual(readGalleryMarks(raw,['p/w1','p/w2']),{'p/w1':[{node:'a',figure:'chart',label:'Deaths'},{node:'c',figure:'image'},{node:'d',figure:'network'},{node:'e',figure:'tree'}]});
   assert.deepEqual(readGalleryMarks(null,['p/w1']),{});
 });
 

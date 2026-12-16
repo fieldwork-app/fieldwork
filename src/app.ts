@@ -124,7 +124,7 @@ import {chartFormName} from './chart-proposals.js';
 import {networkFormName} from './network-forms.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog} from './notes-audit.js';
-import {publicationParts,citedList,GALLERY,mapImageVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
+import {publicationParts,citedList,GALLERY,mapImageVisual,phyloTreeVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxMeets,composeInset,insetWidth,focusDiameter,insetBoxOf,focusBox,drawnBounds} from './map-inset.js';
 import {notesPanel,openNoteDialog,noteKey} from './notes-ui.js';
@@ -823,6 +823,9 @@ function galleryMarksFor(key:string,ran:Workflow,run:WorkflowRun,entry:WriteUpEn
     const label=typeof node.params.label==='string'&&node.params.label.trim()?{label:node.params.label.trim()}:{};
     if(node.type==='map_image_input'){
       if(mapImageVisual(node as WorkflowNode<'map_image_input'>,key,ran.name||key,esc))marks.push({node:node.id,figure:'image',...label});
+      continue;}
+    if(node.type==='tree_input'){
+      if(phyloTreeVisual(node as WorkflowNode<'tree_input'>,key,ran.name||key,esc,run.phyloSvgs?.[node.id]))marks.push({node:node.id,figure:'tree',...label});
       continue;}
     if(!noted.has(node.id))continue;
     const kind=figureKindFor(node.id,run,esc,id=>chartDrawable(held,id));
@@ -1958,7 +1961,7 @@ function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefi
 }
 function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=every;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
-const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture'};
+const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture',tree:'phylogenetic tree'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
  *  and in the Inspector, never while the gallery is not chosen. */
 const writingTowardsGallery=()=>!!projectNow()?.targets?.includes('gallery');
@@ -1974,7 +1977,7 @@ function galleryInspectorLine(n:WorkflowNode):string{
   if(!galleryMarksOf(storageKey(workflow)))return '<p class="standard-result">Run the workflow to see whether the gallery takes this step.</p>';
   if(n.type!=='map_image_input'&&!inWriteUp(n.params as {section?:string}))
     return '<p class="standard-result">Left out of the write-up, so the gallery does not take it.</p>';
-  return `<p class="standard-result">The gallery does not take it: ${n.type==='map_image_input'?'no picture is placed':'its figure is not a chart or a map'}.</p>`;
+  return `<p class="standard-result">The gallery does not take it: ${n.type==='map_image_input'?'no picture is placed':n.type==='tree_input'?'no phylogenetic tree is loaded':'its figure is not a chart or a map'}.</p>`;
 }
 /** THE STORY MAP (experiment 251; the practitioner, 2026-12-10): the steps marked In the story map, while the project
  *  writes towards one. Kept with the project, as its notes are; a shipped example's comes with it and is shown only. */
@@ -5932,10 +5935,14 @@ function renderNotesView(){
     return entry?sourceOfNote(entry,storageKey(workflow)):undefined;
   };
   const workflowOf=(note:Note)=>of.get(noteKey(note))?.workflowName;
-  // THE PICTURES THE PROJECT'S INPUTS BRING IN, for a gallery (experiment 244): each placed map image, as its workflow holds it.
-  const visualInputs=()=>entries.flatMap(e=>(heldFor(e.workflowKey)?.workflow.nodes??[]).flatMap(n=>{
-    const v=n.type==='map_image_input'?mapImageVisual(n as WorkflowNode<'map_image_input'>,e.workflowKey,e.workflowName,esc):undefined;
-    return v?[v]:[];}));
+  // THE PICTURES THE PROJECT'S INPUTS BRING IN, for a gallery (experiment 244 & 259): each placed map image and phylogenetic tree.
+  const visualInputs=()=>entries.flatMap(e=>{
+    const held=heldFor(e.workflowKey);
+    return (held?.workflow.nodes??[]).flatMap(n=>{
+      const v=n.type==='map_image_input'?mapImageVisual(n as WorkflowNode<'map_image_input'>,e.workflowKey,e.workflowName,esc)
+        :n.type==='tree_input'?phyloTreeVisual(n as WorkflowNode<'tree_input'>,e.workflowKey,e.workflowName,esc,held?.run.phyloSvgs?.[n.id])
+        :undefined;
+      return v?[v]:[];});});
   // WHICH WORKFLOWS CANNOT BE DRAWN, by name. Asked of MEMORY rather than of the store, which is
   // the correction of 2026-10-30: the words are kept and the figures are not, so a write-up
   // reopened tomorrow has every note, no figure, and -- under the old question -- nothing
