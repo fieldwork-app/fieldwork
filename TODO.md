@@ -1379,7 +1379,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        gate.
     3. **`@xyflow/react` 13 alone, on its own gate** (#57). The canary's measurement is taken here, while the work is
        already in that code: how long a React Flow selection takes at 6 workers against 4 and against an idle machine
-       (the item under "A faster gate").
+       (the item under "A faster gate"). **Done** 2026-12-16, `1289a07c` and `b0c99ca8`; the measurement is recorded
+       there and the guess it was testing came out wrong. **This is the batch's last dependency work** (the practitioner,
+       2026-12-16: *"Lets partition the dependency updates across batches. So after React we can do the next in the next
+       batch 0.234"*), so step 4's lab re-runs move to 0.234 with the group they belong to -- see "Dependencies, one
+       group a batch" below.
     4. **One lab pull request for the re-runs the arithmetic bumps need**: checks 01, 06, 19 and 24 for proj4, 05 for
        turf, and 69, which is flagged already and is cheapest to do while the lab is open.
     5. **Item 1, the raster scale from the extent**, experiment record first.
@@ -1391,7 +1395,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        example and is done with it, not separately.
     9. **Item 5, the zoom and layout control that scrolls out of sight.** Small and independent of everything above, so
        it can go in whichever gate is next rather than waiting its turn.
-    Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B.
+    Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B. Carried to 0.234 by
+    the partition: step 4, the lab re-runs the arithmetic bumps need.
     **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
     item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
     2026-12-11.
@@ -1616,8 +1621,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        **To do:** a colour and a width per line layer, honoured by Map; then the Ebola borders drawn as border line
        layers and the `countryOutline`, the `outlineStyle` on all three maps and the ADM0 file taken out. **Note:** the
        border source needs each country as a study area, and geoBoundaries has no Guinea ADM0 outside its share-alike
-       set, so the Natural Earth geometry probably stays -- as three study areas, not as one outline. **Asked and not
-       yet answered:** colour and width both, or width alone with the palette keeping the colours apart.
+       set, so the Natural Earth geometry probably stays -- as three study areas, not as one outline. **Settled** (the
+       practitioner, 2026-12-16: *"Line layer - color and width"*): both, each asked for per layer. `LINE_COLOURS` stays
+       as what a layer is given when it is not asked for anything.
     18. **A matrix of worked examples against widgets, under the widget catalogue** (the practitioner, 2026-12-16:
        *"Can we add a heat map at the bottom? Worked example (shorten name) vs widget?"*). Presentation only: the
        dialog already holds `EXAMPLES` (22, each with its title and `uses`) and `active` (the 65 unretired widgets with
@@ -1625,8 +1631,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        `uses` is a de-duplicated set, so a cell can only say used or not used; what carries real intensity is the
        margins -- how many of the 22 exercise a widget, how many of the 65 an example exercises. **Layout:** widgets as
        rows, 22 examples as columns, since 65 columns cannot carry a label at 14 px (`practitioner-low-vision`), keeping
-       the palette grouping the table above uses. **Asked and not yet answered:** short names derived by rule (the
-       phrase before the first comma, full title on hover) or declared as a `shortTitle` in each of the 22 pins.
+       the palette grouping the table above uses. **Settled** (the practitioner, 2026-12-16: *"catalog matrix - declared
+       as short title"*): a `shortTitle` declared in each of the 22 pins in `widgets/examples.json`, not derived by rule
+       from the title; the full title stays as the column's hover text. A pin without one is a gap the example audit
+       should name rather than something the code guesses at.
     19. **More charts for Oswego** (the practitioner, 2026-12-16: *"we can probably include a few more charts"*).
        **Doable now, nothing new needed:** the interval per case as a horizontal bar -- workflow 4's ruleset already
        computes `onset_at`, `meal_at` and `incubation_hours`, and horizontal is the default orientation
@@ -1711,8 +1719,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        `src/pairwise-align-and-call.ts`, `src/run-genomics.ts` and `scripts/export-genomic-lab-fixtures.mjs` are
        changed, and `docs/experiments/259-genomic-epidemiology-phase-b.md` is extended. Phase C is Gemini's to write
        (`genomic-phase-b-is-geminis`): mine to check and pin. **To do:** rebase onto this batch, run the five spikes'
-       tests, gate on its own because of its size, and take item 0's exporter wiring with it if C5 has not already
-       done it.
+       tests, and gate on its own because of its size. Item 0's exporter wiring is no longer part of it: Phase B's three
+       fixtures are builders in `export-validation-fixture.mjs` as of this batch, and C5's fourth,
+       `genomic-surveillance-001` for check 78, wants a builder of the same kind when Phase C lands -- not a script of
+       its own. **Note, found while wiring item 0:** C5's exporter and the lab's fixtures name
+       `kernel/src/sequence_align.rs` and `kernel/src/genetic_distance.rs`, which is right; the copy that merged with
+       Phase B named `kernel/src/lib.rs`, so the digest would not have moved when the aligner did.
        **(b) Validation Lab**, `../validation-lab-genomic-epi`, on `checks-75-78-genomic-epi` at `a847136`: one commit,
        17 files, 10,913 insertions -- checks 75 (call mutations, against Python and Steegen), 76 (genetic distance,
        against Python/networkx and ape), 77 (phylo tree, against networkx and scipy) and 78 (genomic surveillance,
@@ -1767,11 +1779,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        entries' versions and computation digests, then build. A sixth entry, 69-road-times-osmnx, is flagged for
        `src/street-routes.ts` and `src/street-engine.ts`, which this batch did not touch: its recorded digest predates
        main, so it wants its own re-run and is not part of PR #10.
-    0. **The genomic fixture exporter is not in the gate** (PR #60 review, 2026-12-16): `scripts/export-genomic-lab-fixtures.mjs`
-       now finds the lab and the sequences by environment variable, digests by `computationOf` as the parity validator
-       reads them, and names the release and the application version as the registry has them. What is left is wiring
-       it into `scripts/export-validation-fixture.mjs`'s builders, so `--dry-run` builds and seals it in the gate like
-       every other fixture. Phase B is Gemini's: theirs to wire, or mine once Phase B lands.
+    0. **The genomic fixture exporter is not in the gate** -- **done 2026-12-16**, Phase B having merged (PR #60 review,
+       2026-12-16; the practitioner: *"Let's wrap up Phase B items as well in this batch"*). `scripts/export-genomic-lab-fixtures.mjs`
+       was a script nothing called, so a change to the aligner could not be caught by `validate:fixtures`, which is a dry
+       run over `export-validation-fixture.mjs`'s builders alone. Its three fixtures are now builders there --
+       `call-mutations-001`, `genetic-distance-001` and `phylo-tree-001`, 67 of 70 building where the data is here -- and
+       the script is removed. Each reproduces the lab's `input` and `output` exactly; what moves is the computation
+       digest, because the lab's copies were exported from the Phase C spike. Three things the wiring found:
+       (1) the implementation named `kernel/src/lib.rs` where the alignment and the distances live in
+       `kernel/src/sequence_align.rs` and `kernel/src/genetic_distance.rs`, so the digest covered a file that does not
+       change when they do; (2) the `genetic_distance` fixture exercised TN93 and SNP but not p-distance, which the
+       widget computes and `check-coverage.json` declares -- the case Phase C's C5 added is now in the builder;
+       (3) the two builders that need the HIV-1 pol sequences say so by name when they are absent, rather than matching
+       the "not checked out beside this repository" message, which would have skipped every builder after them.
+       **Not done, and the rest of what Phase B owes:** the lab's checks 75 to 77 are still unmerged, so `parity.json`
+       stops at 74 and the three widgets are shipped and deployed with `awaiting: true` and no independent check
+       recorded. That is the lab pull request below.
     1. **Raster input picks its scale from the extent it is asked for** (the practitioner, 2026-12-15: *"We should be
        able to adjust the CHMv2 scale according to boundary level"*). Measured the same day: CHMv2 over Upper Uele and
        Ituri at its own 1.19 m cell is 223 billion cells and about 15 GB, 1,343 times the 166.4 million a window keeps,
@@ -1791,6 +1814,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        2026-11-23 and written down in [docs/research/bats.md](docs/research/bats.md). The 73 records falling outside
        every DR Congo province, 44 of them within 5 km of an outline and the rest errors (one latitude sign flipped,
        five placed two degrees north of Aba), are the example's data-quality lesson.
+  - **Dependencies, one group a batch** (the practitioner, 2026-12-16: *"Lets partition the dependency updates across
+    batches. So after React we can do the next in the next batch 0.234"*). The seven Dependabot pull requests were taken
+    as one batch and have all landed (item 0b, `fb4d9983` and `1289a07c`), but nineteen packages are still behind, and
+    several of them are not small: `maplibre-gl` eight minors, `terrio-js` 0.11.0 to 0.14.2, `sql.js` 1.14.1 to 1.17.0,
+    `rdf-validate-shacl` 0.6.5 to 0.7.0. Taking them together would mean one gate whose red could be any of nineteen
+    things, so from here each batch takes **one group that shares an exercise**, with the lab re-runs that group needs in
+    the same batch rather than a batch later. The grouping below is mine and the practitioner's to change; the order puts
+    the arithmetic and the drawing first, because those are what a wrong result hides in.
+    | Batch | Group | The exercise, and the re-runs |
+    | --- | --- | --- |
+    | 0.233 | `@xyflow/react` 13, and the six that landed with it | Done. |
+    | **0.234** | `maplibre-gl` 6.14.0 → 6.22.0, `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1 | Every map the examples draw, the full browser gate. The two `@turf` packages are one monorepo and are now on different versions, 7.5.1 and 7.3.5, because only `@turf/area` was bumped; they should not drift. Lab checks that use point-in-polygon re-run, and 69, carried from 0.233 with checks 01, 06, 19, 24 for proj4 and 05 for turf. |
+    | 0.235 | the file readers: `hyparquet` 1.31.3 → 1.35.1, `sql.js`, `h5wasm` 0.10.3 → 0.11.1, `@zip.js/zip.js` 2.23.0 → 2.27.0, `terrio-js` 0.11.0 → 0.14.2 | The census tables, the boundary files, the raster examples. `terrio-js` reads the rasters item 1 is about, so it goes after item 1 lands, not before. |
+    | 0.236 | the semantic and drawing group: `n3`, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape`, `temml`, `vega` 6.4.3 | Evidence, the receipts, the ontology validators, the charts example. `rdf-validate-shacl` is a minor on a 0.x, so breaking by convention. |
+    | 0.237 | the tooling and the types: `@playwright/test` 1.64.0 → 1.66.0, `@axe-core/playwright`, `@types/*`, `fflate` | The gate itself is the exercise. Lowest risk, so it waits rather than crowding a batch that has results to check. |
+    **Each group is still not a rubber stamp** (item 0b): the question for each is what it would change in a result.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

@@ -18,6 +18,7 @@
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
+//                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -35,6 +36,10 @@ import {voronoi,clipPolygons,summarizePolygons,isochrone} from '../build/catchme
 import {collectPolygonLayers} from '../build/polygon-layers.js';
 import {bufferPoint,BUFFER_POINT_STEPS} from '../build/buffer-point.js';
 import {aggregateHex} from '../build/geoprivacy.js';
+import {parseFasta} from '../build/sequence-set.js';
+import {HXB2_POL_GENES,buildReferenceIndex,alignQueryToReference,callMutationsFromAlignment,reverseComplement} from '../build/pairwise-align-and-call.js';
+import {buildHxb2SdrmMask,projectAlignmentsToWindow,computeGeneticDistances} from '../build/genetic-distance.js';
+import {parseNewick,parseAuspiceJson,phyloTipTable} from '../build/phylo-tree.js';
 import {caseSeriesFromTable} from '../build/case-series.js';
 import {relateTable,relateShape,gapSignature} from '../build/relate-table.js';
 import {groupTable} from '../build/group-table.js';
@@ -264,6 +269,28 @@ const southLondonBoundaryTable=()=>{
 globalThis.FileReader??=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(result=>{this.result=result;this.onload({target:this});},error=>{this.error=error;this.onerror(error);});}};
 const numberOr=v=>v===undefined||v===null||v===''?null:Number(v);
 const encodeGrid=grid=>Buffer.from(encodeRaster(grid));
+/** THE HIV-1 POL SEQUENCES TWO GENOMIC FIXTURES ALIGN AGAINST, read once. GenBank's records are public domain and
+ *  Steegen et al. 2016 is CC BY 4.0, but 433 kB of sequence is not something this repository carries, so the two
+ *  builders that need them say so by name and the rest of the dry run goes on without them. Phylogenetic tree's
+ *  fixture needs nothing from here and builds everywhere. */
+const HIV_POL_FASTA=(process.env.FIELDWORK_HIV_POL_FASTA
+  ??new URL('../../data-downloads/steegen-2016-hiv-pol-fasta',import.meta.url).pathname).replace(/\/$/,'');
+let hivPolRead=null;
+const hivPol=async()=>{
+  if(hivPolRead)return hivPolRead;
+  let hxb2Text,polText;
+  try{
+    hxb2Text=await readFile(`${HIV_POL_FASTA}/hxb2-K03455.1.fasta`,'utf8');
+    polText=await readFile(`${HIV_POL_FASTA}/steegen-2016-277-pol.fasta`,'utf8');
+  }catch{
+    throw new Error(`The HIV-1 pol sequences are not on this machine at ${HIV_POL_FASTA}. `
+      +'Set FIELDWORK_HIV_POL_FASTA to a local copy of hxb2-K03455.1.fasta and steegen-2016-277-pol.fasta.');
+  }
+  const hxb2Full=parseFasta(hxb2Text).sequences[0].sequence;
+  hivPolRead={hxb2Full,index:buildReferenceIndex(hxb2Full),
+    byId:new Map(parseFasta(polText).sequences.map(sequence=>[sequence.id,sequence]))};
+  return hivPolRead;
+};
 const builders={
   'hex-soho-001'(){
     // The 250 death locations grouped into H3 cells, which is what the geoprivacy example does.
@@ -2982,6 +3009,156 @@ const builders={
       output:cases,
       note:'Rebuild the clip from the GeoTIFF, the cutline and each case’s options. Row strings are one character per cell, 1 included and 0 excluded, within that case’s cropped window.'
     },files:{'clip-all-touched-001.tif':tif}};
+  },
+  /** CALL MUTATIONS against HXB2 K03455.1: the synthetic pol edge cases the aligner is meant to get right -- a mixed
+   *  base, a reverse-complemented query, a three-base deletion, a three-base insertion, a wholly ambiguous codon, and
+   *  the same ambiguous codon under both phasing policies -- and five real isolates whose published surveillance
+   *  mutations the lab compares the calls against. Check 75. */
+  async 'call-mutations-001'(){
+    const {hxb2Full,index,byId}=await hivPol();
+    const wildPol=hxb2Full.slice(2252,3299); // PR 1..99 + RT 1..250, 1,047 nt
+    const rtOff=2549-2252; // 297
+    const spliceCodon=(seq,rtCodon1,replacement)=>{
+      const pos=rtOff+(rtCodon1-1)*3;
+      return seq.slice(0,pos)+replacement+seq.slice(pos+3);
+    };
+    const syntheticCases=[
+      {name:'hxb2-wild-type',sequence:wildPol,policy:'strict-phased'},
+      {name:'rt-k103n-mixture-aaw',sequence:spliceCodon(wildPol,103,'AAW'),policy:'strict-phased'},
+      {name:'rt-k103n-reverse-complement',sequence:reverseComplement(spliceCodon(wildPol,103,'AAC')),policy:'strict-phased'},
+      {name:'rt-v75-rtr-strict-phased',sequence:spliceCodon(wildPol,75,'RTR'),policy:'strict-phased'},
+      {name:'rt-v75-rtr-permissive',sequence:spliceCodon(wildPol,75,'RTR'),policy:'permissive'},
+      {name:'rt-d67-3bp-deletion',sequence:spliceCodon(wildPol,67,''),policy:'strict-phased'},
+      {name:'rt-t69-3bp-insertion',sequence:wildPol.slice(0,rtOff+69*3)+'AGC'+wildPol.slice(rtOff+69*3),policy:'strict-phased'},
+      {name:'rt-k103-nnn-ambiguous',sequence:spliceCodon(wildPol,103,'NNN'),policy:'strict-phased'}
+    ];
+    // Five public-domain GenBank isolates, with the mutations Steegen et al. 2016 published for them in Table 2.
+    const realIds=[
+      {id:'KT893006.1',publishedSdrm:{PI:[],NRTI:[],NNRTI:['L100I']}},
+      {id:'KT893009.1',publishedSdrm:{PI:[],NRTI:['D67N','K65R'],NNRTI:['K103N','V106M','Y181C']}},
+      {id:'KT893038.1',publishedSdrm:{PI:[],NRTI:['M184V'],NNRTI:['G190S']}},
+      {id:'KT893090.1',publishedSdrm:{PI:['V32I'],NRTI:[],NNRTI:[]}},
+      {id:'KT893126.1',publishedSdrm:{PI:[],NRTI:['K65R','M184V'],NNRTI:['K101E','Y181C','G190A']}}
+    ];
+    const call=(name,sequence,policy)=>callMutationsFromAlignment(hxb2Full,HXB2_POL_GENES.slice(0,2),
+      alignQueryToReference(index,name,sequence),'',policy);
+    return {fixture:{
+      ...base('call-mutations-001','call_mutations','Call mutations: pairwise reference aligner and IUPAC codon translation',
+        'src/sequence-set.ts; src/pairwise-align-and-call.ts#alignQueryToReference, callMutationsFromAlignment; kernel/src/sequence_align.rs'),
+      declaredParameters:{
+        referenceAccession:'K03455.1',referenceWindow1Based:[2253,4229],
+        genes:[{name:'PR',start1:2253,end1:2549},{name:'RT',start1:2550,end1:4229}],
+        semantics:'Semi-global banded Gotoh alignment against HXB2 K03455.1; strict-phased rejects codons with >= 2 ambiguous IUPAC bases yielding > 1 distinct AA; insertions use <ref><pos>ins and deletions <ref><pos>del.'
+      },
+      source:'Synthetic HXB2 pol edge cases plus five public-domain GenBank HIV-1 pol sequences from Steegen et al. 2016 (PLoS ONE, CC BY 4.0; INSDC KT893006.1, KT893009.1, KT893038.1, KT893090.1, KT893126.1).',
+      input:{
+        referencePol2253to4229:hxb2Full.slice(2252,4229),
+        syntheticCases,
+        realIsolates:realIds.map(r=>({accession:r.id,sequence:byId.get(r.id).sequence,publishedTable2Sdrm:r.publishedSdrm}))
+      },
+      output:{
+        syntheticCases:syntheticCases.map(c=>{
+          const result=call(c.name,c.sequence,c.policy);
+          return {name:c.name,policy:c.policy,strand:result.strand,refStart1:result.refStart1,refEnd1:result.refEnd1,
+            PR:result.genes.PR,RT:result.genes.RT};
+        }),
+        realIsolates:realIds.map(r=>{
+          const result=call(r.id,byId.get(r.id).sequence,'strict-phased');
+          return {accession:r.id,strand:result.strand,refStart1:result.refStart1,refEnd1:result.refEnd1,
+            identityPercent:result.identityPercent,PR:result.genes.PR,RT:result.genes.RT};
+        })
+      }
+    },files:{}};
+  },
+  /** GENETIC DISTANCE: Tamura-Nei 93 and a SNP count over synthetic pairs, each ambiguity mode on the same pair so the
+   *  three answers can be compared, the WHO 2009 SDRM mask on and off over a pair differing at K103N and M184V alone --
+   *  masked, that pair is identical -- and the six real isolates that form the three pairs within 1.5%. Check 76. */
+  async 'genetic-distance-001'(){
+    const {hxb2Full,index,byId}=await hivPol();
+    const base200='AAAGGGCCCTTTAAAGGGCC'.repeat(10);
+    const mutateAt=(seq,edits)=>{const a=seq.split('');for(const [i,ch] of edits)a[i]=ch;return a.join('');};
+    const pairMut=mutateAt(base200,[[0,'G'],[20,'G'],[40,'G'],[60,'G'],[6,'T'],[26,'T'],[46,'T'],[1,'C'],[21,'C']]);
+    const pairAmb=mutateAt(base200,[[0,'R'],[6,'Y'],[1,'M']]);
+    const hxb2Win=hxb2Full.slice(2252,3554); // 1,302 nt
+    const k103Off=(2550-2253)+(103-1)*3,m184Off=(2550-2253)+(184-1)*3;
+    const hxb2DrmMut=mutateAt(hxb2Win,[[k103Off+2,'C'],[m184Off,'G']]);
+    const sdrmMask=buildHxb2SdrmMask(2253,3554);
+    const clusterAccs=['KT892997.1','KT893005.1','KT893046.1','KT893047.1','KT893088.1','KT893155.1'];
+    const clusterMsa=projectAlignmentsToWindow(
+      clusterAccs.map(id=>alignQueryToReference(index,id,byId.get(id).sequence)),2253,3554,'HIV-1 HXB2');
+    const pair=(name,sequences,metric,ambiguityMode,minOverlap,masked,rest={})=>
+      ({name,sequences,metric,ambiguityMode,minOverlap,masked,...rest});
+    const synthetic=[{id:'s1',sequence:base200},{id:'s2',sequence:pairMut}];
+    const ambiguous=[{id:'s1',sequence:base200},{id:'s2',sequence:pairAmb}];
+    const drm=[{id:'wild',sequence:hxb2Win},{id:'drm',sequence:hxb2DrmMut}];
+    const cases=[
+      pair('unequal-base-acgt',synthetic,'tn93','skip',50,false),
+      pair('unequal-base-p-distance',synthetic,'p-distance','skip',50,false),
+      pair('unequal-base-snp',synthetic,'snp','skip',50,false),
+      pair('ambiguity-resolve',ambiguous,'tn93','resolve',50,false),
+      pair('ambiguity-average',ambiguous,'tn93','average',50,false),
+      pair('ambiguity-skip',ambiguous,'tn93','skip',50,false),
+      pair('drm-unmasked-k103n-m184v',drm,'snp','resolve',500,false),
+      pair('drm-masked-k103n-m184v',drm,'snp','resolve',500,true),
+      pair('steegen-6-cluster-isolates-masked-tn93',
+        clusterMsa.sequences.map(s=>({id:s.id,sequence:s.sequence})),'tn93','resolve',500,true,{maxDistance:0.015})
+    ];
+    return {fixture:{
+      ...base('genetic-distance-001','genetic_distance','Genetic distance: Tamura-Nei 93, SNP, p-distance, and WHO SDRM site masking',
+        'src/sequence-set.ts; src/genetic-distance.ts#computeGeneticDistances, buildHxb2SdrmMask; kernel/src/genetic_distance.rs'),
+      declaredParameters:{
+        sdrmMaskWindow1Based:[2253,3554],sdrmMaskedCodons:43,sdrmMaskedNucleotides:129,
+        semantics:'Tamura & Nei (1993) pairwise nucleotide distance with pairwise base frequencies; resolve (overlapping IUPAC = 0 diff), average (Cartesian mean), skip (ACGT only); WHO 2009 SDRM 43-codon mask over HXB2 PR+RT.'
+      },
+      source:'Synthetic nucleotide pairs plus 6 projected public-domain Steegen et al. 2016 HIV-1 pol sequences forming the 3 <= 1.5% TN93 pairs.',
+      input:{cases,sdrmMaskIndices0Based:[...sdrmMask].map((v,i)=>v?i:-1).filter(i=>i>=0)},
+      output:{cases:cases.map(c=>{
+        const set=parseFasta(c.sequences.map(s=>`>${s.id}\n${s.sequence}`).join('\n')+'\n',{declaredAligned:true});
+        const result=computeGeneticDistances(set,{metric:c.metric,ambiguityMode:c.ambiguityMode,minOverlap:c.minOverlap,
+          ...(c.maxDistance!==undefined?{maxDistance:c.maxDistance}:{}),...(c.masked?{siteMask:sdrmMask}:{})});
+        return {name:c.name,maskedSites:result.maskedSites,totalPairs:result.totalPairs,
+          comparablePairs:result.comparablePairs,links:result.links};
+      })}
+    },files:{}};
+  },
+  /** PHYLOGENETIC TREE: a dated Newick with quoted labels, comments and support values, an Auspice v2 tree, a
+   *  cladogram with no branch lengths, and a trifurcating root that is not rooted. Every case is written here, so this
+   *  one builds wherever the gate runs. Check 77. */
+  'phylo-tree-001'(){
+    const newickDated="((('EBOV 01'[&country=\"Guinea\"]:0.0012,EBOV_02:0.0018)92:0.0009,"
+      +"(EBOV_03:0.0021,EBOV_04:0.0025)88:0.0011)97:0.0015,"
+      +"((EBOV_05:0.0030,EBOV_06:0.0034)84:0.0014,"
+      +"(EBOV_07:0.0040,EBOV_08:0.0045)95:0.0016)99:0.0012);";
+    const auspiceJson={meta:{title:'HIV-1 pol South Africa subset'},tree:{
+      name:'NODE_0',node_attrs:{div:0,num_date:{value:2010.0}},children:[
+        {name:'NODE_1',node_attrs:{div:0.008,num_date:{value:2012.0}},children:[
+          {name:'KT892997.1',node_attrs:{div:0.013,num_date:{value:2013.37},province:{value:'Free State'}}},
+          {name:'KT893005.1',node_attrs:{div:0.017,num_date:{value:2013.37},province:{value:'Free State'}}}]},
+        {name:'NODE_2',node_attrs:{div:0.010,num_date:{value:2012.5}},children:[
+          {name:'KT893046.1',node_attrs:{div:0.015,num_date:{value:2013.75},province:{value:'KwaZulu-Natal'}}},
+          {name:'KT893155.1',node_attrs:{div:0.022,num_date:{value:2014.37},province:{value:'KwaZulu-Natal'}}}]}]}};
+    const cladogramNewick='((A,B),(C,D));',unrootedNewick='(A:0.1,B:0.2,C:0.3);';
+    const dated=parseNewick(newickDated,{branchUnit:'substitutions/site',title:'Dated EBOV subset'});
+    const auspice=parseAuspiceJson(auspiceJson);
+    const tips=(tree,extra)=>phyloTipTable(tree,{requireRooted:true}).rows.map(r=>({
+      tip_id:r.key.tip_id,depth:Number(r.key.depth),...extra(r),root_to_tip:r.value}));
+    return {fixture:{
+      ...base('phylo-tree-001','tree_input','Phylogenetic tree: Newick and Auspice v2 JSON parsing and root-to-tip distances',
+        'src/phylo-tree.ts#parseNewick, parseAuspiceJson, phyloTipTable'),
+      declaredParameters:{
+        semantics:'Root-to-tip distance equals the sum of branch lengths along the unique path from the root to each tip; trifurcating Newick roots are flagged unrooted; cladograms without branch lengths report hasBranchLengths=false.'
+      },
+      source:'Synthetic Newick, Auspice v2 JSON, cladogram, and unrooted tree test cases.',
+      input:{newickDated,auspiceJson,cladogramNewick,unrootedNewick},
+      output:{
+        newickDated:{summary:dated.summary,
+          tips:tips(dated,r=>({parent_support:r.key.parent_support===''?null:Number(r.key.parent_support)}))},
+        auspiceJson:{summary:auspice.summary,
+          tips:tips(auspice,r=>({province:r.key.province,num_date:Number(r.key.num_date)}))},
+        cladogram:{summary:parseNewick(cladogramNewick).summary},
+        unrooted:{summary:parseNewick(unrootedNewick).summary}
+      }
+    },files:{}};
   }
 };
 
@@ -3036,7 +3213,7 @@ if(process.argv.includes('--dry-run')){
   const missing=/is not checked out beside this repository/;
   // DATA NOBODY MAY REDISTRIBUTE: a builder that needs a local copy of a package whose terms keep it out of every
   // repository (NYC's counts) cannot build where that copy is absent. Named, per builder, rather than counted broken.
-  const external=/Set NYC_PKG to a local copy/;
+  const external=/Set NYC_PKG to a local copy|Set FIELDWORK_HIV_POL_FASTA to a local copy/;
   // AN EXAMPLE THIS MACHINE DOES NOT HOLD: CI checks out some examples and not others. Named, and the rest still built.
   const elsewhere=/is not on this machine beside this repository/;
   const broken=[],notHere=[];
