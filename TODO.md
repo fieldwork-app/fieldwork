@@ -1351,6 +1351,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          offered following the design declared; every assumption carried into the receipt and the write-up. Checked
          against R in the lab, through a PR, before anything is said to agree.
   - **0.233, opened 2026-12-15** while 0.232 waits on lab PR #9.
+    0a. **`widgets/parity.json` is pinned behind lab PR #10** (opened 2026-12-16,
+       <https://github.com/fieldwork-app/validation-lab/pull/10>). The review's repairs changed the computing files of
+       five checks, and `validate:parity` names all five: 70-diagnostic-accuracy, 71-sample-size,
+       72-descriptive-hagelloch, 73-descriptive-snow, 74-web-mercator. That PR re-exports their fixtures and re-reads
+       each rule; all five agree there. Once it merges, advance `lab.commit` to the merge and refresh those five
+       entries' versions and computation digests, then build. A sixth entry, 69-road-times-osmnx, is flagged for
+       `src/street-routes.ts` and `src/street-engine.ts`, which this batch did not touch: its recorded digest predates
+       main, so it wants its own re-run and is not part of PR #10.
     0. **The genomic fixture exporter is not in the gate** (PR #60 review, 2026-12-16): `scripts/export-genomic-lab-fixtures.mjs`
        now finds the lab and the sequences by environment variable, digests by `computationOf` as the parity validator
        reads them, and names the release and the application version as the registry has them. What is left is wiring
