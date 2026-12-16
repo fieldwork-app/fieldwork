@@ -86,8 +86,8 @@ jobs:
       group: verify-webkit-${{ matrix.shard }}
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
       # The widget manual and the Dive Deeper panel link one notebook per widget, and
       # validate-lab-notebooks confirms each link reaches a notebook that exists by reading this
       # sibling. Checked out so the links are verified on every deploy rather than only where
@@ -107,7 +107,7 @@ jobs:
       # the version this project requires.
       - id: lab
         run: echo "commit=$(jq -r .lab.commit widgets/parity.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: fieldwork-app/validation-lab
           ref: ${{ steps.lab.outputs.commit }}
@@ -127,7 +127,7 @@ jobs:
       # against the lesson the ledger claims.
       - id: deeper
         run: echo "commit=$(jq -r .repository.commit widgets/dive-deeper.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           repository: digital-twin-ph/dive-deeper
           ref: ${{ steps.deeper.outputs.commit }}
