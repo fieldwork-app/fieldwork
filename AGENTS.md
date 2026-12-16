@@ -1,6 +1,6 @@
 # Fieldwork semantic development checkpoints
 
-_Created 2026-10-07 · Updated 2026-12-15_
+_Created 2026-10-07 · Updated 2026-12-16_
 
 ## Developmental evaluation
 
@@ -295,7 +295,9 @@ for the browsers it ran on still decides what may be reported.
 somebody reading rather than with waiting. This is scheduling, not rigour, and it is where
 most of the waste was.
 
-### A worked example lands on a green gate
+### A worked example is built through the UI and lands on a green gate
+
+Build every worked example's workflows by driving the live Fieldwork browser interface through code (Playwright clicking the palette, opening `Configure…`, loading inputs, wiring ports, running, and exporting `fieldwork-project.json.gz`), rather than assembling workflow JSON directly. Building through the interface exercises the same surfaces a practitioner uses and catches UI, dialog, and port-wiring defects that direct JSON assembly bypasses.
 
 A pull request that adds or changes a worked example ends with `scripts/gate.sh` green on its last commit, and quotes
 the gate's exit line in the pull request. One command, not a list of checks: a list is what gets chosen from. Two
@@ -340,6 +342,7 @@ These hold for any agent working in this repository and its sibling repositories
 - **Branch and pull request.** Nothing goes to `main` directly. The Validation Lab's `main` requires a pull request.
 - **No AI co-author.** Commits and pull requests carry no AI co-author trailer and no "generated with" line.
 - **Ask before downloading a file.** A dataset, a paper or an archive is fetched only after the practitioner agrees.
+- **Agent drafts notes, humans review.** Machine receipts carry exact counts, provenance, and caveats; an agent may draft interpretive notes and product text for human review, never publish unreviewed generated prose as final findings.
 - **A repair has a failing test.** A defect is not fixed until a test fails while it is there and passes once it is
   gone.
 
