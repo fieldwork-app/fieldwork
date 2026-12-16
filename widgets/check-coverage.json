@@ -54,7 +54,7 @@
    "expectation": "parity",
    "check": "75-call-mutations",
    "computes": "Pairwise semi-global alignment against a declared reference sequence (9-mer seed index + banded Gotoh affine-gap DP in Rust/WASM, reverse-complement detection) and amino-acid mutation calling with strict-phased or permissive IUPAC codon translation.",
-   "reason": "Worth recomputing independently because alignment gap placement, reverse-complement handling, and Sanger mixed-base codon phasing directly affect drug-resistance surveillance counts. Validation Lab Check 75 recomputes the codon translation and the phasing policies in numpy, written in the lab rather than taken from a package by other authors, and compares the calls on five real isolates with the mutations Steegen et al. 2016 published for them. Biopython is not installed there and not in its requirements, so no third-party aligner has answered yet; the published Stanford CPR v6.0 calls are the outside opinion."
+   "reason": "Worth recomputing independently because alignment gap placement, reverse-complement handling, and Sanger mixed-base codon phasing directly affect drug-resistance surveillance counts. Validation Lab Check 75 recomputes the codon translation and the phasing policies in numpy, written in the lab, and re-aligns every one of the thirteen sequences with Bio.Align.PairwiseAligner, which is another author's: set to the scoring Fieldwork declares and deciding strand by score rather than by seed hits, it landed on the same alignment in all thirteen cases. The calls on five real isolates are compared with the mutations Steegen et al. 2016 published for them, which is the outside opinion on the calls themselves; the codon translator reading all three alignments is still the lab's own."
   },
   {
    "nodeType": "case_series",
@@ -144,7 +144,7 @@
    "expectation": "parity",
    "check": "76-genetic-distance",
    "computes": "Pairwise TN93 (Tamura-Nei 1993), SNP count, and p-distance over aligned nucleotide sequences in Rust/WASM with resolve/average/skip IUPAC handling, minimum comparable overlap filtering, and optional WHO 2009 HXB2 SDRM convergent-site masking.",
-   "reason": "Worth recomputing independently because TN93 transition/transversion substitution models, IUPAC ambiguity modes, and site masks define molecular transmission cluster thresholds. Validation Lab Check 76 recomputes the distances, derives the 43 WHO 2009 SDRM codons from Bennett et al. 2009 in the lab and compares the 129 masked positions one for one, and asks R ape::dist.dna for a second opinion on the canonical ACGT pairs where R and ape are installed; on the runner that produced the recorded result ape was absent, so that comparison is recorded as not available rather than as agreeing."
+   "reason": "Worth recomputing independently because TN93 transition/transversion substitution models, IUPAC ambiguity modes, and site masks define molecular transmission cluster thresholds. Validation Lab Check 76 recomputes the distances, derives the 43 WHO 2009 SDRM codons from Bennett et al. 2009 in the lab and compares the 129 masked positions one for one, and asks R ape::dist.dna for a second opinion. ape 5.8.1 answered five of the nine cases, the largest difference 2.2e-09: it is asked wherever it is being asked the same question, the cases whose sequences are canonical ACGT, with any masked column deleted before it sees them, so that asking 1,302 sites unmasked and 1,173 masked tells the mask's 129 positions from the other side. The three ambiguity modes and the gapped cluster are not put to ape, whose ambiguity convention is its own."
   },
   {
    "nodeType": "group_table",
@@ -383,7 +383,7 @@
    "expectation": "parity",
    "check": "77-phylo-tree",
    "computes": "Newick and Nextstrain Auspice v2 phylogenetic tree parsing, rootedness detection, and root-to-tip path length accumulation emitted as a tip table.",
-   "reason": "Worth recomputing independently because root-to-tip distances feed molecular-clock regressions and incorrect branch accumulation or multifurcation handling would bias substitution-rate estimates. Validation Lab Check 77 recomputes the parsing and the root-to-tip accumulation with networkx and scipy, and reads the cladogram and the unrooted tree from their own Newick rather than from the summary the widget wrote; R ape::read.tree was absent on the runner that produced the recorded result."
+   "reason": "Worth recomputing independently because root-to-tip distances feed molecular-clock regressions and incorrect branch accumulation or multifurcation handling would bias substitution-rate estimates. Validation Lab Check 77 recomputes the parsing and the root-to-tip accumulation with networkx and scipy, and reads the cladogram and the unrooted tree from their own Newick rather than from the summary the widget wrote. Bio.Phylo 1.89 and R ape::read.tree 5.8.1 then read all three Newick trees and agree on tip counts, node totals, branch lengths, every root-to-tip distance and the farthest tip, with ape::is.rooted the verdict compared on rootedness rather than the root's degree restated. The Auspice v2 JSON is not Newick and neither reads it."
   },
   {
    "nodeType": "two_by_two",

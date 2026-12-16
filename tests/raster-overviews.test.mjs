@@ -159,7 +159,8 @@ const levelAsset=()=>{
   const at=levelMetadata(CHM_META,CHM_LEVELS[0],levelFactor(CHM,CHM_LEVELS[0]));
   return {sha256:'a'.repeat(64),bytes:4096,mediaType:'image/tiff',filename:'raster-window.tif',
     metadata:{...at,bands:1},
-    level:{index:0,of:6,cells:[at.width,at.height],cellDegrees:[at.resolution[0],Math.abs(at.resolution[1])]},
+    level:{index:0,of:6,cells:[at.width,at.height],window:[0,0,at.width,at.height],
+      cellDegrees:[at.resolution[0],Math.abs(at.resolution[1])]},
     source:{filename:'chmv2.tif',bytes:23368088,lastModified:0,metadata:CHM_META},
     window:[0,0,CHM_META.width,CHM_META.height]};
 };
@@ -171,8 +172,14 @@ test('a window read at the file’s own level is a consistent asset',async()=>{
 
 test('a level that does not describe the grid that was kept is refused',async()=>{
   const {validateRasterAsset}=await import('../build/raster-workflow.js');
-  const wrong=levelAsset();wrong.level={...wrong.level,cells:[wrong.level.cells[0]+1,wrong.level.cells[1]]};
+  // A LEVEL WHOSE CELLS ARE NOT THE KEPT GRID'S. `cells` is the level's own size, which is larger than the copy kept
+  // whenever the window is part of the level, so what ties the two together is the cell size: a level standing at
+  // twice the cell size of the grid kept is not the level that grid was read at.
+  const wrong=levelAsset();wrong.level={...wrong.level,cellDegrees:[wrong.level.cellDegrees[0]*2,wrong.level.cellDegrees[1]]};
   assert.throws(()=>validateRasterAsset(wrong),/level this window was read at does not describe/);
+  // The window the level names is the copy kept, cell for cell (PR #61 review).
+  const short=levelAsset();short.level={...short.level,window:[0,0,short.level.window[2]-1,short.level.window[3]]};
+  assert.throws(()=>validateRasterAsset(short),/level this window was read at does not describe/);
   const impossible=levelAsset();impossible.level={...impossible.level,index:6,of:6};
   assert.throws(()=>validateRasterAsset(impossible),/level this window was read at does not describe/);
 });

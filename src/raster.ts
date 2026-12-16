@@ -59,10 +59,15 @@ export interface RasterAsset {
    *  (a count) or averaged (a value); `window` is still the full window in the source, which Sample raster reads in strips. */
   streamed?:{factor:number;how:'sum'|'mean'};
   /** A WINDOW READ AT ONE OF THE FILE'S OWN LEVELS (Raster input 0.21.0, experiment 260): `index` is the level terrio
-   *  read, counted from 0 and said as `index + 1` of `of`, and `cells` and `cellDegrees` are the grid it was read onto.
+   *  read, counted from 0 and said as `index + 1` of `of`, and `cells` and `cellDegrees` are THAT LEVEL'S OWN grid as
+   *  the file holds it -- not the cells kept, which are the extent of `window` below.
    *  Present instead of `streamed` -- a level is read whole into the window, not reduced by Fieldwork, and Sample a
-   *  raster reads the source's full cells in strips either way. */
-  level?:{index:number;of:number;cells:[number,number];cellDegrees:[number,number]};
+   *  raster reads the source's full cells in strips either way.
+   *
+   *  `window` is the window read, in that level's own cells. It is kept because it cannot be derived afterwards: a
+   *  level's window is computed from the boundary at the level (`chooseLevelForBoundary`), and carrying the
+   *  full-resolution window across instead lands a cell away, which reads different ground and so a different digest. */
+  level?:{index:number;of:number;cells:[number,number];window:[number,number,number,number];cellDegrees:[number,number]};
   sha256:string;bytes:number;mediaType:'image/tiff';filename:string;provenance?:import('./raster-provenance.js').RasterProvenance;metadata:RasterMetadata;source:{filename:string;bytes:number;lastModified:number;metadata:RasterMetadata;
   /** Where it was read from, when it was read at a URL rather than chosen from this device. */
   url?:string;
@@ -298,6 +303,11 @@ function cellsOf(dataset:TerrioDataset,metadata:Pick<RasterMetadata,'sourceProje
   return source?readMercatorWindow(source,window,w=>readCells(dataset,w,1,level)):readCells(dataset,window,1,level);
 }
 const RETRIES=4,RETRY_MS=1500,bandsRead=new Map<string,{values:RasterValues;bands:number}>();
+/** THE BANDS ALREADY READ OF ONE REMOTE WINDOW, held so a dropped connection carries on where it stopped. The LEVEL is
+ *  part of the key (PR #61 review): the same window read at two levels is two different reads, of different cells over
+ *  different ground, and one key for both would serve the first read's bands as the second's. */
+export const bandKey=(url:string,window:readonly number[],level:OverviewLevel):string=>
+  `${url}|${window.join(',')}|${level===OVERVIEW_NONE?'full':level}`;
 /** `level` reads one of the file's own stored levels; `metadata` is then that level's grid, from `levelMetadata`, and
  *  `window` is in it. The caller chooses the level: `chooseLevelForBoundary`. */
 export async function readRasterWindow(blob:RasterSource,metadata:RasterMetadata,window:[number,number,number,number],
@@ -308,7 +318,7 @@ export async function readRasterWindow(blob:RasterSource,metadata:RasterMetadata
     if(!onProgress)values=rasterValues(await cellsOf(dataset,metadata,window,level),metadata);
     else{
       const tile=Math.max(1,metadata.blockHeight||1),band=Math.max(tile,Math.ceil(height/20/tile)*tile);
-      const remote=typeof blob==='string',key=remote?`${blob}|${window.join(',')}`:'';
+      const remote=typeof blob==='string',key=remote?bandKey(blob,window,level):'';
       // ONE ARRAY, FILLED A BAND AT A TIME (2026-11-17): the bands, their join and the converted copy were three windows'
       // worth at once, about 1.5 GB for WorldPop over Botswana, before anything was saved.
       const held=remote?bandsRead.get(key):undefined,state=held??{values:into&&into.length===width*height&&into.constructor===emptyValues(0,metadata).constructor?into:emptyValues(width*height,metadata),bands:0};

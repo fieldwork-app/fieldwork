@@ -351,7 +351,11 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           const retained=await inspectRaster(bytes.buffer);
           const asset:RasterAsset={provenance,filename:'raster-window.tif',mediaType:'image/tiff',bytes:bytes.length,
             sha256:await contentHash(bytes),metadata:retained,
-            level:{index,of:ownLevels.length,cells:[at.width,at.height],cellDegrees:[Math.abs(at.resolution[0]),Math.abs(at.resolution[1])]},
+            // THE WINDOW IS KEPT AS WELL AS THE LEVEL (PR #61 review): a level's window is computed from the boundary at
+            // that level, not by dividing the full-resolution window, so reading it again derives nothing — it reads the
+            // window recorded here, at the level recorded here.
+            level:{index,of:ownLevels.length,cells:[at.width,at.height],window:[...atLevel.window],
+              cellDegrees:[Math.abs(at.resolution[0]),Math.abs(at.resolution[1])]},
             source:file?{filename:file.name,bytes:file.size,lastModified:file.lastModified,metadata,...(sourceDigest?{sha256:sourceDigest}:{})}
               :{filename:nameOf(url!),bytes:urlBytes??0,lastModified:0,metadata,url:url!},window:full};
           await storePDFs(new Map([[asset.sha256,bytes]]),new Map([[asset.sha256,{...asset,asset}]]));

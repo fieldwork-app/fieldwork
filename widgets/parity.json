@@ -1492,15 +1492,17 @@
    },
    "external": [
     "Steegen and others 2016, Table 2: Stanford CPR v6.0 calls of the WHO 2009 surveillance drug resistance mutations",
+    "biopython 1.89, Bio.Align.PairwiseAligner",
     "numpy 2.5.3"
    ],
    "criterion": "every synthetic case matching an independent Python banded Gotoh aligner and IUPAC codon translator on strand, mutations, deletions, insertions and ambiguous codons; and every GenBank isolate matching Steegen Table 2 exactly across PI, NRTI and NNRTI",
    "outcome": "agrees",
    "measured": "eight synthetic cases and five GenBank HIV-1 pol isolates, none differing. The reverse-complemented sequence is read as the minus strand and called as its forward twin; RTR stays ambiguous under strict-phased and is called V75I and V75M under permissive; D67del and T69ins are reported as a deletion and an insertion rather than as substitutions. KT893006.1, KT893009.1, KT893038.1, KT893090.1 and KT893126.1 agree with the published calls",
-   "ranAt": "2026-12-16T18:35:17+00:00",
-   "note": "The aligner compared against is written in the lab in numpy with the same scoring as Fieldwork (+2 match, +1 ambiguous match, -2 mismatch, -6 gap open, -1 gap extend) and the same 1.2x strand ratio, so it is a second implementation of one published algorithm rather than a third party. Steegen Table 2, called by Stanford CPR v6.0, is the outside opinion here.",
+   "ranAt": "2026-12-16T21:38:01+00:00",
+   "note": "Each sequence is aligned three times: by Fieldwork, by the banded Gotoh aligner written in the lab in numpy with the same declared scoring, and by Bio.Align.PairwiseAligner, which is another author’s and decides strand by score rather than by seed hits. Biopython landed on the same alignment in all thirteen cases, gap for gap, including the three-base deletion at D67 and the insertion at T69. Steegen Table 2, called by Stanford CPR v6.0, is the outside opinion on the calls themselves.",
    "notEstablished": [
-    "That the aligner is a third party's. The banded Gotoh aligner and IUPAC codon translator compared against here are written in this repository in numpy, with the same scoring Fieldwork uses (+2 match, +1 ambiguous match, -2 mismatch, -6 gap open, -1 gap extend) and the same 1.2x strand ratio. Two implementations of one published algorithm agreeing says the algorithm was implemented twice the same way; the five Steegen isolates, called by Stanford CPR v6.0, are the outside opinion.",
+    "That the codon translator is a third party’s. All three alignments are read into amino-acid changes by the lab’s own translate_gene, whoever aligned them; the outside opinion on the calls is the five Steegen isolates.",
+    "A third aligner where Biopython is not installed on the runner: the result’s environment says whether it answered.",
     "Live Stanford Sierra API agreement on non-WHO-SDRM polymorphisms.",
     "Clinical treatment recommendations."
    ],
@@ -1522,15 +1524,16 @@
    },
    "external": [
     "networkx 3.6",
-    "R ape::dist.dna, where R and ape are installed"
+    "R ape 5.8.1, dist.dna"
    ],
    "criterion": "every distance within 1e-7 of an independent Python implementation of TN93, p-distance and SNP counting; the WHO 2009 SDRM mask equal, position for position, to the 43 codons of Bennett and others 2009 projected onto HXB2 coordinates in the lab; and the clusters equal to NetworkX connected components over the links",
    "outcome": "agrees",
    "measured": "nine cases, the largest difference 4.81e-9. The mask is the published one: all 129 nucleotide positions derived from the 43 WHO 2009 codons over HXB2 2253..3554 are the positions the fixture carries, and the pair differing only at K103N and M184V is 2 SNPs apart over 1,302 bases unmasked and 0 apart over the 1,173 left. The six Steegen isolates cluster into three components of two, as NetworkX finds them",
-   "ranAt": "2026-12-16T18:35:19+00:00",
-   "note": "R and ape were not installed on the machine this was recorded on, so the helper exited with status 3 and said so rather than being skipped: the TN93 figures rest on the independent Python implementation. The mask is derived from the publication in the lab rather than read from the fixture, so a codon moved inside the window would be reported rather than passing on a count of 129.",
+   "ranAt": "2026-12-16T21:38:03+00:00",
+   "note": "R’s ape::dist.dna answered five of the nine cases, the largest difference 2.2e-09. It is asked wherever it is being asked the same question: the five whose sequences are canonical ACGT, with any masked column deleted before it sees them. Asking 1,302 sites for the unmasked drug-resistance pair and 1,173 for the masked one tells the WHO mask’s 129 positions a second way, from the other side. The mask is derived from the publication in the lab rather than read from the fixture, so a codon moved inside the window would be reported rather than passing on a count of 129.",
    "notEstablished": [
-    "Live parity against R ape::dist.dna where the R ape package is not installed on the runner.",
+    "A second opinion on the three ambiguity modes and on the gapped six-isolate cluster: ape is asked only about the five canonical-ACGT cases, so a disagreement would be about the distance and not about whose ambiguity convention is whose.",
+    "Anything from ape where R or the ape package is not installed on the runner: the per-case ape block says which it was.",
     "That genetic closeness proves direct transmission or direction of spread."
    ],
    "notebook": "76-genetic-distance-vs-python-networkx-and-ape.ipynb"
@@ -1549,15 +1552,18 @@
    },
    "external": [
     "networkx 3.6",
-    "scipy 1.18.1"
+    "scipy 1.18.1",
+    "biopython 1.89, Bio.Phylo",
+    "R ape 5.8.1, read.tree and is.rooted"
    ],
    "criterion": "every tip root-to-tip distance within 1e-7 of NetworkX weighted shortest path and every depth equal to the unweighted one, in Newick and in Auspice v2 JSON; a positive molecular-clock slope from SciPy linregress; and the cladogram and the unrooted tree read from their own Newick with the lab parser rather than from the summary",
    "outcome": "agrees",
    "measured": "four trees, none differing. The dated Newick tree agrees on all 8 tips to 8.67e-19; the Auspice tree on all 4 exactly, with a clock of 0.00686 per year and an R-squared of 0.7029; the cladogram reads as 4 tips, 7 nodes, no branch lengths and 6 branches missing one; the unrooted tree has 3 children at its root and a greatest root-to-tip distance of 0.3",
-   "ranAt": "2026-12-16T18:35:22+00:00",
-   "note": "The clock slope is a property of four synthetic sampling dates, not a published substitution rate; the criterion is only that it is positive. Reading the cladogram and the unrooted tree with the lab parser was added after review, because checking the widget own hasBranchLengths and rooted flags would pass whatever it wrote.",
+   "ranAt": "2026-12-16T22:09:22+00:00",
+   "note": "Bio.Phylo and ape::read.tree read all three Newick trees and agree on tip counts, node totals, branch lengths, every root-to-tip distance and the farthest tip. Rootedness is each reader’s own verdict where it has one, so ape::is.rooted is what is compared rather than the root’s degree restated. One difference is recorded as itself under labelConvention: Newick has an unquoted underscore stand for a blank, so Fieldwork reports EBOV_02 as EBOV 02 while both readers keep the underscore; tips are matched on the converted label. The clock slope is a property of four synthetic sampling dates, not a published substitution rate; the criterion is only that it is positive.",
    "notEstablished": [
-    "Live parity against R ape::read.tree or Bio.Phylo where those packages are not installed.",
+    "A second reading of the Auspice v2 JSON. Bio.Phylo and ape read Newick; the Auspice tree is checked against NetworkX and SciPy only.",
+    "Anything about the two readers where they are not installed: the result’s environment names the ones that answered.",
     "Phylogenetic tree inference (out of scope for Fieldwork)."
    ],
    "notebook": "77-phylo-tree-vs-networkx-and-scipy.ipynb"

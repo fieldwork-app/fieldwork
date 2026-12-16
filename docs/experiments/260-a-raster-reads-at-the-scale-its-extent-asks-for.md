@@ -2,7 +2,7 @@
 
 _Created 2026-12-16 · Updated 2026-12-16_
 
-**Status:** tried — measured and designed on 2026-12-16, not yet built. Follows [Experiment 221](221-large-rasters-with-terrio.md) (terrio, Fieldwork's raster engine) and [Experiment 198](198-a-published-grid-read-at-points.md) (where a file's cells lie). Answers the practitioner's ask of 2026-12-15: *"We should be able to adjust the CHMv2 scale according to boundary level"*.
+**Status:** tried — measured and designed on 2026-12-16, built the same day in Raster input 0.21.0, and three defects found in review of it (below). Follows [Experiment 221](221-large-rasters-with-terrio.md) (terrio, Fieldwork's raster engine) and [Experiment 198](198-a-published-grid-read-at-points.md) (where a file's cells lie). Answers the practitioner's ask of 2026-12-15: *"We should be able to adjust the CHMv2 scale according to boundary level"*.
 
 ## The question
 
@@ -73,6 +73,26 @@ At level 5 it would be one 4,096th. **A count raster must not take the producer'
 3. **The level and its cell size are stated** in the dialog before Apply, kept in the step, and written into the receipt beside the window — a reader who sees 76 m cells should be able to see that the file's own level 5 is where they came from, and not Fieldwork's arithmetic.
 4. **Not a cap.** This reads what the area asks for at the coarsest level that still covers it. No number is being chosen (`limits-are-discovered`, `no-limits-without-decision`); `MAX_RASTER_CELLS` is the measurement already made, and this is how a file answers it.
 
+### What was kept could not be read again, found in review 2026-12-16
+
+A kept window travels as its source, its window and its digest, and is read again on another device or after a
+reload. The level read broke all three ways of doing that, and no test covered the re-read at all. Found by Gemini's
+review of pull request #61, confirmed by a test that fails while each defect is there.
+
+| What it did | Why |
+| --- | --- |
+| A window over **part of a level** was refused the moment it was saved | The asset's check read `level.cells` as the cells kept. The dialog writes the level's own grid there, so the two agreed only when the window was the whole level — which a study area inside a tile never is. A sub-window asset therefore could not be saved at all. |
+| Read again, a level window was refused as **"kept whole, more than a tab reads back"** | The guard asked `!asset.streamed`, and a level asset has no `streamed`. It asks `keptIsReduced` now, which is the question: whether the kept copy is the source's full cells. |
+| The window to read again **could not be derived** | Only the full-resolution window was kept. A level's window is computed from the boundary *at that level*, not by dividing the full-resolution window, so re-deriving it lands a cell away — real numbers about the wrong ground, which the digest check then reports as "the source has changed". The level's own window is recorded on the asset now and read back, so nothing is derived. |
+
+A fourth, in the same code: bands held for a dropped remote connection were keyed by url and window alone, so the
+same window at two levels shared one key and the first read's bands were served as the second's. The key carries the
+level.
+
+What this says about the design is that the level is a second grid the asset lives in, and every place that reads an
+asset's window had been written for one. Three of the four defects are the same mistake: a question asked about
+`streamed` where it is really about *the kept copy being coarser than the source*.
+
 ## What this does not establish
 
 - Nothing here was measured over Upper Uele and Ituri. The 223-billion-cell figure is the practitioner's of 2026-12-15, and the 54 million at 1/64 follows from it arithmetically, not from a read.
@@ -80,6 +100,10 @@ At level 5 it would be one 4,096th. **A count raster must not take the producer'
 - Whether the factor-squared recovery of a count holds at a file's edge or around no-data, which is exactly where it would not.
 - Whether any producer ships overviews built with nearest rather than averaging, which would make a value's level wrong in a way this design would not notice. Both files measured here average; the Manila tile's `sourceProjection.resampling` records `nearest`, but that is Fieldwork's own reading of the Mercator rows, not the file's overview rule.
 - Anything about NetCDF, which is not streamed and is refused as before.
+- That a level window read again gives back the bytes that were kept. The tests above hold the grid, the window and the
+  level the re-read asks for, and `writeGeoTiff` writes no overviews, so nothing in the suite reads a level from a file
+  twice and compares. Until a file with levels is read, kept and read again — by hand or by a browser test over a fixture
+  that carries them — the round trip is argued and not measured.
 
 ## What to build
 

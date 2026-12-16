@@ -3,7 +3,7 @@ import {validateRasterProvenance,rasterProvenanceN3} from './raster-provenance.j
 import type {WorkflowNode} from './types.js';
 import type {AreaValue,Receipt} from './results.js';
 import type {RasterAsset,RasterGrid} from './raster.js';
-import {inspectRaster,readRasterWindow,rasterWindow,clipRaster,rasterOverhang,overhangSentence,cellSaid} from './raster.js';
+import {inspectRaster,readRasterWindow,rasterWindow,clipRaster,rasterOverhang,overhangSentence,cellSaid,levelMetadata,levelFactor} from './raster.js';
 import {SAVED_WINDOW_CELLS,SAVED_WINDOW_BYTES} from './raster-limits.js';
 import {verifiedProjectFile} from './evidence-storage.js';
 import {geometryWKT,CRS84,geometryByReference} from './study-area.js';
@@ -28,14 +28,33 @@ const keptGridFollows=(asset:RasterAsset,m:RasterAsset['metadata']):boolean=>{
  *  copy is coarser than the source either way, and everything downstream treats the two the same, because both read
  *  from `source.metadata` and `window` and neither uses the reduction's factor. */
 export const keptIsReduced=(asset?:RasterAsset):boolean=>!!(asset?.streamed||asset?.level);
+/** THE GRID AND WINDOW A LEVEL WAS READ AT, to read it again by the same code as the first read.
+ *
+ *  Nothing here is derived from the full-resolution window: the window is the one recorded when the level was read,
+ *  because a level's window is computed from the boundary at that level and carrying the full-resolution window across
+ *  instead lands a cell away. The grid comes from the SOURCE METADATA READ NOW, so a Web Mercator file's rows of
+ *  latitude are placed by `levelMetadata`, the same call the first read went through. */
+export function levelReadAt(level:NonNullable<RasterAsset['level']>,source:RasterAsset['metadata']):
+    {metadata:RasterAsset['metadata'];window:[number,number,number,number];index:number}{
+  const fileSize:[number,number]=source.sourceProjection
+    ?[source.sourceProjection.width,source.sourceProjection.height]:[source.width,source.height];
+  return {metadata:levelMetadata(source,level.cells,levelFactor(fileSize,level.cells)),
+    window:[...level.window] as [number,number,number,number],index:level.index};
+}
 export function validateRasterAsset(asset:RasterAsset):void{
   validateRasterProvenance(asset?.provenance);const m=asset?.metadata;
   if(!asset||asset.mediaType!=='image/tiff'||!/^[a-f0-9]{64}$/.test(asset.sha256)||!Number.isSafeInteger(asset.bytes)||asset.bytes<8||asset.bytes>SAVED_WINDOW_BYTES||typeof asset.filename!=='string'||asset.filename.length>200||!m||!Number.isSafeInteger(m.width)||!Number.isSafeInteger(m.height)||m.width<1||m.height<1||m.width*m.height>SAVED_WINDOW_CELLS||m.crs!=='EPSG:4326'||m.rasterType!=='PixelIsArea'||!Array.isArray(m.origin)||m.origin.length!==2||!m.origin.every(Number.isFinite)||!Array.isArray(m.resolution)||m.resolution.length!==2||!(m.resolution[0]>0&&m.resolution[1]<0)||!Array.isArray(m.bounds)||m.bounds.length!==4||!m.bounds.every(Number.isFinite)||!asset.source||typeof asset.source.filename!=='string'||!Number.isSafeInteger(asset.source.bytes)||!Array.isArray(asset.window)||asset.window.length!==4||!asset.window.every(Number.isSafeInteger)||JSON.stringify(asset).length>200000)throw new Error('Invalid retained raster asset or metadata.');
   const derived=[m.origin[0],m.origin[1]+m.height*m.resolution[1],m.origin[0]+m.width*m.resolution[0],m.origin[1]];
   if(!m.resolution.every(Number.isFinite)||m.bands!==1||m.bounds.some((v,i)=>Math.abs(v-derived[i])>1e-9)||![m.blockWidth,m.blockHeight,m.bytesPerPixel].every(v=>Number.isSafeInteger(v)&&v>0)||(asset.source.url?asset.source.bytes<0||!/^https?:\/\/\S{1,2000}$/.test(asset.source.url):asset.source.bytes<8)||asset.source.filename.length>255||(asset.source.sha256!==undefined&&!/^[a-f0-9]{64}$/.test(asset.source.sha256))||!Number.isFinite(asset.source.lastModified)||!asset.source.metadata||asset.window[0]<0||asset.window[1]<0||!keptGridFollows(asset,m)||(asset.streamed!==undefined&&(!Number.isSafeInteger(asset.streamed.factor)||asset.streamed.factor<2||!['sum','mean'].includes(asset.streamed.how))))throw new Error('Raster bounds, dimensions or source window are inconsistent.');
   const level=asset.level;
+  // THE LEVEL'S OWN GRID, AND THE WINDOW READ IN IT. `cells` is the level as the file holds it, which is larger than
+  // what was kept whenever the ground asked for is part of the tile -- the ordinary case. What the kept grid is held to
+  // is `window`, exactly: the window read is the copy kept, so a mismatch means the two no longer describe one read.
   if(level!==undefined&&(!Number.isSafeInteger(level.index)||level.index<0||!Number.isSafeInteger(level.of)||level.index>=level.of
-    ||!Array.isArray(level.cells)||level.cells.length!==2||level.cells[0]!==m.width||level.cells[1]!==m.height
+    ||!Array.isArray(level.cells)||level.cells.length!==2||!level.cells.every(v=>Number.isSafeInteger(v)&&v>0)
+    ||!Array.isArray(level.window)||level.window.length!==4||!level.window.every(Number.isSafeInteger)
+    ||level.window[0]<0||level.window[1]<0||level.window[2]>level.cells[0]||level.window[3]>level.cells[1]
+    ||(level.window[2]-level.window[0])!==m.width||(level.window[3]-level.window[1])!==m.height
     ||!Array.isArray(level.cellDegrees)||level.cellDegrees.length!==2||!level.cellDegrees.every(v=>Number.isFinite(v)&&v>0)
     ||Math.abs(level.cellDegrees[0]!-m.resolution[0])>1e-12||Math.abs(level.cellDegrees[1]!-Math.abs(m.resolution[1]))>1e-12))
     throw new Error('The raster level this window was read at does not describe the grid that was kept.');
@@ -126,7 +145,9 @@ export const rereadable=(asset:RasterAsset):boolean=>!!asset.source.url||/^[a-f0
 export async function rereadWindow(asset:RasterAsset,file?:File,say?:(text:string)=>void):Promise<Uint8Array<ArrayBuffer>>{
   // A WINDOW KEPT WHOLE PAST TODAY'S LIMITS IS NOT READ WHOLE AGAIN (2026-11-20): DR Congo's 2.1 GB could not be read back.
   const {overWindowLimit}=await import('./raster.js');
-  if(!asset.streamed&&overWindowLimit(asset.source.metadata,asset.window))
+  // A LEVEL IS NOT READ WHOLE EITHER (PR #61 review): it is read at the level, which is why it was kept at one, so the
+  // question is whether the KEPT COPY is the source's full cells -- `keptIsReduced` -- and not whether blocks were used.
+  if(!keptIsReduced(asset)&&overWindowLimit(asset.source.metadata,asset.window))
     throw new Error(`This window was kept whole, ${(asset.bytes/1e9).toFixed(1)} GB, more than a tab reads back. Choose ${asset.source.filename} `
       +'above and Apply: a window this size is now streamed, a reduced copy kept and the full cells read at each run.');
   const {inspectRaster,readRasterWindow,encodeRaster}=await import('./raster.js');
@@ -140,10 +161,17 @@ export async function rereadWindow(asset:RasterAsset,file?:File,say?:(text:strin
     from=file;
   }else if(asset.source.url)from=asset.source.url;
   else throw new Error(`Choose ${asset.source.filename} on this device to read the window again.`);
-  // A STREAMED RASTER'S KEPT COPY is made again the way it was made: reduced in blocks from the full window.
+  // A STREAMED RASTER'S KEPT COPY is made again the way it was made: reduced in blocks from the full window. A LEVEL'S
+  // IS READ AT THAT LEVEL AGAIN, in the level's own cells and at the level's own grid: the window recorded when it was
+  // read, not the full-resolution window, which at a level reads real numbers about the wrong ground.
   const {reduceWindow}=await import('./raster.js');
-  const metadata=await inspectRaster(from),bytes=encodeRaster(asset.streamed
+  const metadata=await inspectRaster(from);
+  const level=asset.level?levelReadAt(asset.level,metadata):undefined;
+  const bytes=encodeRaster(asset.streamed
     ?await reduceWindow(from,metadata,asset.window,asset.streamed.factor,asset.streamed.how,(rows,of)=>say?.(`Reading the window again: ${Math.round(100*rows/of)}%…`))
+    :level
+    ?await readRasterWindow(from,level.metadata,level.window,(rows,of)=>say?.(`Reading level ${level.index+1} again: ${Math.round(100*rows/of)}%…`),
+      undefined,undefined,level.index)
     :await readRasterWindow(from,metadata,asset.window));
   // WHICH CASE IT IS (2026-11-23): a file chosen here that gives a different window is a different file, not a changed
   // source. Said apart, because a practitioner holding several epochs of one grid meets the first and not the second.
@@ -152,7 +180,7 @@ export async function rereadWindow(asset:RasterAsset,file?:File,say?:(text:strin
       ?`${file.name} gives a different window from the one that was kept, so it is not the file this window was read from. Nothing was kept.`
       :'The window read again is not the window that was kept: the source has changed since. Nothing was kept.');
   // HELD ONLY ONCE IT HAS PASSED THAT CHECK: a file giving a different window was held for the session's runs before it.
-  if(file&&asset.streamed)sessionFiles.set(sourceKey(asset),file);
+  if(file&&keptIsReduced(asset))sessionFiles.set(sourceKey(asset),file);
   return bytes;
 }
 export async function loadRaster(asset:RasterAsset,area:AreaValue):Promise<RasterGrid>{
