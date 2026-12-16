@@ -12,6 +12,11 @@ shown in a local build is not a claim that it has been published.
   deaths at each of the 250 addresses, and, with the Soho street network, the deaths and the walk by each address's
   nearest pump along the streets: Broadwick Street 175 addresses and 370 deaths. Every address has at least one death,
   so these describe stricken houses, not each house's risk.
+- **The charts example's gallery gains three.** A middle line and its range, the sea-level projections every decade
+  to 2150; Nigeria's coverage at seven classes in ColorBrewer's colours; its change diverging at 0. Its numbers now
+  match the Notes tab's.
+- **Fieldwork opens with 0.74 MB less.** The manual's pages load when a Manual is first opened: 6.60 MB at startup, not
+  7.34. A first Manual takes about 60 ms longer to open, once.
 - **A workflow's name is kept whole.** The name field and the heading's rename cut a name at 80 characters without
   saying so. A longer name is now kept, and shown to 80 characters with "…" in the workflow list, the title and the template picker, the whole of
   it on hover.

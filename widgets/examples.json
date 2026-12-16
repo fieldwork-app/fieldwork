@@ -1493,7 +1493,7 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "d295c29133d7f070fbdfab973a6e3b9985b07d6d",
+      "commit": "c8dba775db80be529453709acc80915fc1de05cc",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
@@ -1540,13 +1540,13 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "efb6dce498b51e6c12c8370d1f29bf5468dc437e94428172f9f0121d7da6d702",
-          "bytes": 16507171
+          "sha256": "6ee3684810dca1db91e39800c8a79717172e9dbcb74e13a9f318a3254f593e1f",
+          "bytes": 16688238
         },
         {
           "path": "sources.json",
-          "sha256": "1f613f022a2e63f27123a9f4e2552dc286fa2deb0215cd3af531cbd25a2738f0",
-          "bytes": 26602
+          "sha256": "bcdf0812b3cef12020732f3907f2d7d5848ab72549eb58d1fe3969b69ff2cd71",
+          "bytes": 28106
         },
         {
           "path": "provenance.json",
@@ -1559,7 +1559,7 @@
           "bytes": 4835
         }
       ],
-      "workflowCount": 46
+      "workflowCount": 49
     },
     {
       "id": "urn:fieldwork:example:west-africa-ebola-genomics-2014",

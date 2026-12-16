@@ -316,7 +316,7 @@ hand is pointless because the next run overwrites it.
 | Generated | Written by | Checked by |
 | --- | --- | --- |
 | `widgets/port-contracts.json` | `npm run contracts:ports` | `validate:port-contracts` |
-| `widgets/manual-pages.json`, `ontology/widgets.ttl` | `npm run manual:widgets` | `validate:manual` |
+| `widgets/manual-pages.json`, `widgets/manual-page-keys.json`, `ontology/widgets.ttl` | `npm run manual:widgets` | `validate:manual` |
 | `widgets/release-notes.json` | `npm run notes:releases` | `validate:release-notes` |
 | `docs/widget-names.md` | `npm run names:widgets` | `validate:names` |
 | the date stamp in every `docs/**.md` | `npm run stamp:docs` | `validate:docs` |

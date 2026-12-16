@@ -55,12 +55,19 @@ export function turtle(){
   return lines.join('\n')+'\n';
 }
 
+/** The names of the compiled pages, sorted: what widgets/manual-page-keys.json holds. */
+export const pageKeys=pages=>Object.keys(pages).sort();
+
 if(import.meta.url===`file://${process.argv[1]}`){
   const {live,documented,missing,orphaned}=coverage();
   if(process.argv.includes('--write')){
     writeFileSync(join(root,'ontology/widgets.ttl'),turtle());
-    writeFileSync(join(root,'widgets/manual-pages.json'),JSON.stringify(compiledPages(),null,2)+'\n');
-    console.log('Wrote ontology/widgets.ttl and widgets/manual-pages.json');
+    const pages=compiledPages();
+    writeFileSync(join(root,'widgets/manual-pages.json'),JSON.stringify(pages,null,2)+'\n');
+    // WHICH PAGES EXIST, without the pages (experiment 215, 2026-12-15): the application knows a Manual button has a page
+    // from this list when it opens, and reads the pages only when one is opened.
+    writeFileSync(join(root,'widgets/manual-page-keys.json'),JSON.stringify(pageKeys(pages))+'\n');
+    console.log('Wrote ontology/widgets.ttl, widgets/manual-pages.json and widgets/manual-page-keys.json');
   }
   console.log(`Widget manual: ${documented.length} of ${live.length} widgets have a page, ${missing.length} do not.`);
   if(orphaned.length)console.error(`  pages for widgets that are not registered: ${orphaned.join(', ')}`);

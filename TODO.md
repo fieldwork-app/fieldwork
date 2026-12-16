@@ -1312,19 +1312,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        2026-12-15, example 4d4f1ce9: an eighth workflow, after lab PR #6 merged; not yet a story chapter); the SSP and
        RCP explanation, drafted for review (pushed, example 17aeacc).
     6. **Asked 2026-12-15, after the colours and the Chart form:**
-       - **The charts example's gallery, with the new maps and charts** (the practitioner: "We should update the
-         gallery with new maps and charts"): the middle line and its range from the sea-level projections, a map in
-         ColorBrewer's classes other than five, the diverging map at a centre, the sea level's contours and the area
-         below it in Blues.
+       - **Done 2026-12-15 (example-charts c8dba775): the charts example's gallery, with the new maps and charts** (the
+         practitioner: "We should update the gallery with new maps and charts"): 33, the middle line and its range from
+         the sea-level projections; 45, Nigeria's coverage at seven classes; 46, its change diverging at 0. **Not yet:**
+         the sea level's contours in Blues, whose rasters the example's build, run in Node, cannot read. **Found:** the
+         README's numbers were one less than the Notes tab's from 1 to 46; the census pyramids are now built last.
        - **Descriptive statistics in the worked examples, built-ins first** (the practitioner: "beginning with built
          ins"): Hagelloch's line list (ages and days ill, by gender and by class), then Snow's.
        - **A tide gauge photograph** for the sea-level story: no open photo of Manila's gauge found; Commons and US
          public-domain candidates listed for the practitioner to choose. Ask before downloading.
        - **Data quality reaching an output** (the practitioner: "Should we make Charts output data quality metrics as
          well?"): open; see the reply of 2026-12-15.
-       - **Gosling.js and similar tools** for the genomic epidemiology examples' Phase B visualisation: study first.
+       - **Gosling.js and similar tools: moved out of 0.232, 2026-12-15** (the practitioner: *"Forget about Gosling, we
+         will include that in genomic epi example"*): it goes with the genomic epidemiology examples' Phase B.
        - **Experiment 215, which steps follow an input**, and loading a domain's code only when it is used: measure
-         from the worked examples' workflows first.
+         from the worked examples' workflows first. **Done 2026-12-15:** the manual's pages (744 KB) load on first use; 7.34
+         to 6.60 MB at startup (215, the gains audit). The outlines and Snow's network are next, each a change of its own.
        - **Notes in tabs** (experiment 258; the practitioner: "Agree with Notes suggestions"): Notes, Plan, a tab per
          target with its outline and audit. Done. **Finding:** the sea-level story map's own Title is empty, so the
          story falls back to the project's name.
@@ -3295,6 +3298,26 @@ with TODO we will put it in 0.232"*).
   for EGM2008; the tile layout and the size of a clip for one study area; accuracy in tropical forest and on the
   Philippine coast, as the paper reports by biome; what the observation-date GeoJSON says for each place. Ask before
   downloading any file.
+- **Checked 2026-12-15** (the practitioner: *"Proceed with CHMv2 download"*):
+  - **A browser cannot read the bucket.** A range read answers 206 Partial Content, but no `Access-Control-Allow-Origin`
+    comes back and a CORS preflight is refused 403. CHMv2 reaches Fieldwork only as a file someone downloads.
+  - **The tiles:** zoom-10 quadkey tiles of about 39 km, each a Cloud-Optimized GeoTIFF of 32,768 × 32,768 cells at
+    1.19 m in **Web Mercator (EPSG:3857)**, one byte of whole metres, a mask for no value, overviews to 512. 94 to 138 MB
+    a tile for Manila, Surigao and Bunia. A window is cut from the bucket by GDAL reading only its blocks: coastal
+    Manila (the sea-level example's box, 120.93–121.05° E, 14.52–14.68° N) spans four tiles and is 11,186 × 15,411
+    cells, 23 MB, in 39 s. Heights 0 to 34 m, mean 1.2 m; 81.5% of cells are 0 m; 99.9% have a value.
+  - **Raster input refuses it as published:** *"This raster needs reprojection: the prototype requires explicit WGS84
+    / EPSG:4326."* A copy reprojected to EPSG:4326 by GDAL (nearest neighbour, 1.07 × 10⁻⁵°, a resampling) reads in
+    1 s and applies in 2 s: a map copy of 1,870 × 2,493 cells, Sample a raster reading the full cells at each run.
+    **Open, for the practitioner:** whether Raster input reads Web Mercator itself, which resamples in the browser,
+    or the file is prepared outside.
+  - **The dialog opens on WorldPop's population settings** for a step labelled *Tree canopy height*: a placement
+    finding (UI friction), not yet acted on.
+  - **Observation dates:** every part of the Manila box is dated 2019 in the tiles' metadata files (18.9–23.6 MB each).
+    The paper: about 80% of the imagery from 2018 to 2020, not one 2016 mosaic as this item said.
+  - **Accuracy:** the open copy reports MAE 3.0 m and R² 0.86 on its own lidar test set, 3.1 m against GEDI; **no
+    figures by biome**, none for mangroves, cities, Southeast Asia or the Philippines. Heights are whole metres.
+  - The clip and the four metadata files are kept outside any repository, for a worked use still to choose.
 
 ## Deferred — decided to do later, which is not a decision to do it
 
