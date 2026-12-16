@@ -289,7 +289,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:drc-street-networks` declares 10 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:charts-from-the-worked-examples` declares 33 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:west-africa-ebola-genomics-2014` declares 16 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:west-africa-ebola-genomics-2014` declares 17 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:africa-hiv-drug-resistance-2025` declares 20 node types. Its inputs are files in its own repository.
 
 ## 3 · Recommendations

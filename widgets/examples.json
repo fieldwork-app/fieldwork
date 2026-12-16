@@ -1,7 +1,7 @@
 {
   "schema": "fieldwork/example-catalog/1",
   "catalogVersion": "0.1.0",
-  "updated": "2026-12-13",
+  "updated": "2026-12-16",
   "description": "Curated worked-example repositories. This file is the trust root, on the same terms as widgets/packs.json: an example is admitted only at a full commit SHA, only from a curated owner, and every file it may fetch is pinned by digest here. A branch is never fetched, because a digest pinned against a moving ref verifies nothing.\n\nAn example is a RESOURCE -- a workflow document, data and a provenance record -- and declares no node type, so runtimeFetching: \"none\" in widgets/packs.json does not reach it. That rule governs widget definitions. See docs/experiments/127-examples-as-repositories.md.",
   "governance": {
     "curatedOwners": [
@@ -1570,11 +1570,11 @@
       "id": "urn:fieldwork:example:west-africa-ebola-genomics-2014",
       "title": "West Africa Ebola genomic epidemiology, 2014–2015",
       "repository": "https://github.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
-      "commit": "0e5af00158a862173235e56531505f56119daa8d",
+      "commit": "03bd1af2a567d10f317b8edb3aa666efec58b276",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
       "licence": {
-        "data": "CC BY-SA 4.0 for data derived from ebov/space-time (Dudas et al., Nature 2017) and diagrams; CC BY 3.0 IGO for administrative boundaries from geoBoundaries gbOpen (GIN/ADM2, LBR/ADM1, SLE/ADM2); Apache-2.0 for scripts.",
-        "source": "ebov/space-time pinned at commit 9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4 (Dudas et al., Nature 2017, doi:10.1038/nature22040; underlying sequences in INSDC/GenBank); geoBoundaries gbOpen snapshot 1c423398 (WFP, UNMIL, Government of Sierra Leone, OCHA ROWCA).",
+        "data": "CC BY-SA 4.0 for data derived from ebov/space-time (Dudas et al., Nature 2017) and diagrams; CC BY 3.0 IGO for administrative boundaries from geoBoundaries gbOpen (GIN/ADM2, LBR/ADM1, SLE/ADM2); public domain (Natural Earth 1:50m) for the three country outlines drawn as context; Apache-2.0 for scripts.",
+        "source": "ebov/space-time pinned at commit 9db59a4cee2c9bbe039fee10776e7a3e6f94d3f4 (Dudas et al., Nature 2017, doi:10.1038/nature22040; underlying sequences in INSDC/GenBank); geoBoundaries gbOpen snapshot 1c423398 (WFP, UNMIL, Government of Sierra Leone, OCHA ROWCA); Natural Earth 5.1.2 Admin 0 countries at 1:50m for the Guinea, Sierra Leone and Liberia outlines.",
         "note": "Honours ebov/space-time LICENSE file (CC BY-SA 4.0). Upstream Data/location_data_v3.geojson carries GADM v2 IDs and is excluded; all 63 administrative units come from geoBoundaries under CC BY 3.0 IGO. Full digests in provenance.json and NOTICE.txt."
       },
       "description": "Five workflows and an interactive Story Map examining 1,610 Ebola virus (Makona) genomes beside 21,803 cumulative WHO cases across 63 administrative units of Guinea (34 prefectures), Liberia (15 counties), and Sierra Leone (14 districts): district sequencing coverage and 10 zero-genome blind spots (Moran’s I = −0.067), weekly sequencing curves across harmonised platforms (Illumina, Ion Torrent, portable MinION), the GP82 (A82V) sweep across three countries (99.6% in Sierra Leone & Liberia vs. 67.7% in Guinea, ratio 1.47), Poisson and linear regression of sequencing effort and viral introductions, and random-effects pooling across 18 contributing studies.",
@@ -1590,6 +1590,7 @@
         "chart_output",
         "group_table",
         "join_table_to_area",
+        "line_input",
         "map_output",
         "pool_estimates",
         "rate",
@@ -1605,8 +1606,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "03813ab2a9a844ac2347b844f398f929325f17d9dc93871f3db2c975190216ab",
-          "bytes": 1744198
+          "sha256": "ed2c2fc10e95d265518789351163539f4f993c263cad36b15fc26c82c237c5c1",
+          "bytes": 1778334
         },
         {
           "path": "manual.json",
@@ -1615,13 +1616,13 @@
         },
         {
           "path": "README.md",
-          "sha256": "253f700b665b793940cd6f8f9f4c02f048c7d683268009734fb2c4d827252368",
-          "bytes": 8172
+          "sha256": "88377716e87c36fbd02267ca1b7391676b4ca1ce9337bd483a5b155c3f0afb36",
+          "bytes": 8954
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "dfba87b003f82e4920946df149bedc677ce882dae0216cc6447a266e6da87e39",
-          "bytes": 3266
+          "sha256": "875c89a226edd8c2c34205e93e0781ef5b5761bd6c58e0c6c1c997da2ee2467a",
+          "bytes": 4047
         },
         {
           "path": "LICENSE",
@@ -1662,6 +1663,11 @@
           "path": "geo/district-name-map.csv",
           "sha256": "a82bf4f76c9b61d6b195e40b9a0fb38565b80f2639dec34f03581fb3ac2d1f2c",
           "bytes": 4341
+        },
+        {
+          "path": "geo/west-africa-3-countries-adm0.geojson",
+          "sha256": "4916b10d3da35efc0fd0d2a07407d938edcc434225950a6c8e593d3887f5eb2d",
+          "bytes": 15377
         },
         {
           "path": "notes/01-mental-model-five-questions.png",

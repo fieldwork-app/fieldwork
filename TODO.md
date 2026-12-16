@@ -1500,6 +1500,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        drew every label in one layer at one height, so "Sierra Leone surge" and "Guinea surge" printed over each
        other. The bars' path has set colliding labels a row lower since 0.219; the panels' path never did and had no
        test. It does now, and the three sit at dy 2, 18 and 34.
+    10. **Done 2026-12-16: the Ebola story map's GP82 chapter says what it shows** (the practitioner, 2026-12-16,
+       with a photograph of chapter 5): four things, all in `example-2014-west-africa-ebola-genomics` at `03bd1af`
+       and pinned here. A new Explore stop says what GP82-A and GP82-V are, before a reader meets them on the map.
+       The crossing from Gueckedou into Kailahun and Kenema is a line layer between the districts' own
+       area-weighted centres, each line arrowed, so the map shows what the note describes. The ten outbreak
+       districts with no genomes are their own switchable layer, outlined and named with their case counts, because
+       the shading can only leave them blank and blank is not zero. The three countries are told apart by their
+       outlines, solid, thick and red, on all three maps of them.
+       **Nothing in Fieldwork had to change for any of it:** `countryOutline` on a study area and `outlineStyle` on
+       a Map have carried an area across a border since 0.216, and a Map draws as many line layers as
+       `linesInputCount` declares, each named and switched on its own. The outlines are Natural Earth 1:50m, public
+       domain, for all three countries rather than geoBoundaries: one source draws the borders they share, so they
+       meet, and geoBoundaries has no Guinea ADM0 outside its share-alike set.
+       **Two limits a reader should know, neither raised yet as work:** a line layer's colour comes from a
+       four-colour palette by layer order and its width is fixed, so only the study area's outline can be asked for
+       a colour; and a line is named on hover and in the layer list, never printed along the line, which only
+       contours do.
     9. **Gemini's genomic epidemiology Phase C spikes, to be checked and pinned into this batch** (the
        practitioner, 2026-12-16: *"let's also include the genomic epi Phase C spikes by Gemini in this batch"*).
        **Where they are:** not on GitHub at all -- no branch and no pull request in `fieldwork-app` or
