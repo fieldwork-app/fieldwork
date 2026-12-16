@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "1c0cf82f8094f42bfc48de43dc497d1240b45505",
+  "commit": "eefeafba5d2a9a34d5fa81609b5cb7101f2033a6",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1475,6 +1475,92 @@
     "That GDAL agrees on a row whose centre lands on the file's own edge: its warper writes nodata there, so no second implementation answers."
    ],
    "notebook": "74-web-mercator-vs-rasterio.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:call_mutations",
+   "coversRelease": "0.1.0",
+   "check": "75-call-mutations",
+   "result": "content/results/check-75-call-mutations.json",
+   "sha256": "0eaa234affd76eb1b1aa9aec69a75fea4ca1adba80dd0a4c3b92dbd07c587878",
+   "computation": {
+    "files": [
+     "kernel/src/sequence_align.rs",
+     "src/pairwise-align-and-call.ts",
+     "src/sequence-set.ts"
+    ],
+    "sha256": "20f5786a522eec721920197797fef1a59b7f73557661bd7a3cf0bd4dfcf8ba68"
+   },
+   "external": [
+    "Steegen and others 2016, Table 2: Stanford CPR v6.0 calls of the WHO 2009 surveillance drug resistance mutations",
+    "numpy 2.5.3"
+   ],
+   "criterion": "every synthetic case matching an independent Python banded Gotoh aligner and IUPAC codon translator on strand, mutations, deletions, insertions and ambiguous codons; and every GenBank isolate matching Steegen Table 2 exactly across PI, NRTI and NNRTI",
+   "outcome": "agrees",
+   "measured": "eight synthetic cases and five GenBank HIV-1 pol isolates, none differing. The reverse-complemented sequence is read as the minus strand and called as its forward twin; RTR stays ambiguous under strict-phased and is called V75I and V75M under permissive; D67del and T69ins are reported as a deletion and an insertion rather than as substitutions. KT893006.1, KT893009.1, KT893038.1, KT893090.1 and KT893126.1 agree with the published calls",
+   "ranAt": "2026-12-16T18:35:17+00:00",
+   "note": "The aligner compared against is written in the lab in numpy with the same scoring as Fieldwork (+2 match, +1 ambiguous match, -2 mismatch, -6 gap open, -1 gap extend) and the same 1.2x strand ratio, so it is a second implementation of one published algorithm rather than a third party. Steegen Table 2, called by Stanford CPR v6.0, is the outside opinion here.",
+   "notEstablished": [
+    "That the aligner is a third party's. The banded Gotoh aligner and IUPAC codon translator compared against here are written in this repository in numpy, with the same scoring Fieldwork uses (+2 match, +1 ambiguous match, -2 mismatch, -6 gap open, -1 gap extend) and the same 1.2x strand ratio. Two implementations of one published algorithm agreeing says the algorithm was implemented twice the same way; the five Steegen isolates, called by Stanford CPR v6.0, are the outside opinion.",
+    "Live Stanford Sierra API agreement on non-WHO-SDRM polymorphisms.",
+    "Clinical treatment recommendations."
+   ],
+   "notebook": "75-call-mutations-vs-python-and-steegen.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:genetic_distance",
+   "coversRelease": "0.1.0",
+   "check": "76-genetic-distance",
+   "result": "content/results/check-76-genetic-distance.json",
+   "sha256": "ddbbdc7feb36db68eecbb24d1aaea133923f26ae71d20e97f68ae5689ebfe47b",
+   "computation": {
+    "files": [
+     "kernel/src/genetic_distance.rs",
+     "src/genetic-distance.ts",
+     "src/sequence-set.ts"
+    ],
+    "sha256": "7db0169957b96afa2a9d03b2a82384d2e8af900d2ce495d456e9f6c1a787e145"
+   },
+   "external": [
+    "networkx 3.6",
+    "R ape::dist.dna, where R and ape are installed"
+   ],
+   "criterion": "every distance within 1e-7 of an independent Python implementation of TN93, p-distance and SNP counting; the WHO 2009 SDRM mask equal, position for position, to the 43 codons of Bennett and others 2009 projected onto HXB2 coordinates in the lab; and the clusters equal to NetworkX connected components over the links",
+   "outcome": "agrees",
+   "measured": "nine cases, the largest difference 4.81e-9. The mask is the published one: all 129 nucleotide positions derived from the 43 WHO 2009 codons over HXB2 2253..3554 are the positions the fixture carries, and the pair differing only at K103N and M184V is 2 SNPs apart over 1,302 bases unmasked and 0 apart over the 1,173 left. The six Steegen isolates cluster into three components of two, as NetworkX finds them",
+   "ranAt": "2026-12-16T18:35:19+00:00",
+   "note": "R and ape were not installed on the machine this was recorded on, so the helper exited with status 3 and said so rather than being skipped: the TN93 figures rest on the independent Python implementation. The mask is derived from the publication in the lab rather than read from the fixture, so a codon moved inside the window would be reported rather than passing on a count of 129.",
+   "notEstablished": [
+    "Live parity against R ape::dist.dna where the R ape package is not installed on the runner.",
+    "That genetic closeness proves direct transmission or direction of spread."
+   ],
+   "notebook": "76-genetic-distance-vs-python-networkx-and-ape.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:tree_input",
+   "coversRelease": "0.1.0",
+   "check": "77-phylo-tree",
+   "result": "content/results/check-77-phylo-tree.json",
+   "sha256": "7956fc707f1172d8519fde80c883d86077cfb2a28dd789d03a7ba95d193cedbc",
+   "computation": {
+    "files": [
+     "src/phylo-tree.ts"
+    ],
+    "sha256": "675f156934d222cd7503cb721110cf8c3f56b4cf334656c9bc6f556dd13f121c"
+   },
+   "external": [
+    "networkx 3.6",
+    "scipy 1.18.1"
+   ],
+   "criterion": "every tip root-to-tip distance within 1e-7 of NetworkX weighted shortest path and every depth equal to the unweighted one, in Newick and in Auspice v2 JSON; a positive molecular-clock slope from SciPy linregress; and the cladogram and the unrooted tree read from their own Newick with the lab parser rather than from the summary",
+   "outcome": "agrees",
+   "measured": "four trees, none differing. The dated Newick tree agrees on all 8 tips to 8.67e-19; the Auspice tree on all 4 exactly, with a clock of 0.00686 per year and an R-squared of 0.7029; the cladogram reads as 4 tips, 7 nodes, no branch lengths and 6 branches missing one; the unrooted tree has 3 children at its root and a greatest root-to-tip distance of 0.3",
+   "ranAt": "2026-12-16T18:35:22+00:00",
+   "note": "The clock slope is a property of four synthetic sampling dates, not a published substitution rate; the criterion is only that it is positive. Reading the cladogram and the unrooted tree with the lab parser was added after review, because checking the widget own hasBranchLengths and rooted flags would pass whatever it wrote.",
+   "notEstablished": [
+    "Live parity against R ape::read.tree or Bio.Phylo where those packages are not installed.",
+    "Phylogenetic tree inference (out of scope for Fieldwork)."
+   ],
+   "notebook": "77-phylo-tree-vs-networkx-and-scipy.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

@@ -75,6 +75,9 @@
   "urn:fieldwork:widget:study_design 71-sample-size": "current",
   "urn:fieldwork:widget:descriptive_statistics 72-descriptive-hagelloch": "current",
   "urn:fieldwork:widget:descriptive_statistics 73-descriptive-snow": "current",
-  "urn:fieldwork:widget:raster_input 74-web-mercator": "current"
+  "urn:fieldwork:widget:raster_input 74-web-mercator": "current",
+  "urn:fieldwork:widget:call_mutations 75-call-mutations": "current",
+  "urn:fieldwork:widget:genetic_distance 76-genetic-distance": "current",
+  "urn:fieldwork:widget:tree_input 77-phylo-tree": "current"
  }
 }

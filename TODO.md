@@ -1792,11 +1792,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        widget computes and `check-coverage.json` declares -- the case Phase C's C5 added is now in the builder;
        (3) the two builders that need the HIV-1 pol sequences say so by name when they are absent, rather than matching
        the "not checked out beside this repository" message, which would have skipped every builder after them.
-       **The lab pull request is open:** [validation-lab #11](https://github.com/fieldwork-app/validation-lab/pull/11),
+       **The lab pull request is merged** (2026-12-16): [validation-lab #11](https://github.com/fieldwork-app/validation-lab/pull/11),
        `checks-75-77-genomic-epi`, the three checks and their notebooks with fixtures re-exported from main. All three
        agree. Check 78, genomic surveillance, is not in it: it recomputes Phase C code that is not on main, so it goes
-       with Phase C. **Once it merges:** advance `lab.commit`, add entries 75 to 77 to `parity.json`, and take
-       `awaiting` off `call_mutations`, `genetic_distance` and `tree_input` in `widgets/check-coverage.json`.
+       with Phase C. Gemini reviewed it and found one blocking defect and four smaller ones, all fixed in `e9019ee`
+       before the merge: notebooks 75 to 77 had no `pyodide_js.loadPackage` cell and no `sys.path`, so the browser
+       kernel would have raised `ModuleNotFoundError` for numpy, networkx and scipy and failed
+       `check:notebooks-browser`, which blocks publishing -- the three were then run in that kernel to see them pass
+       (11.6 s, 9.2 s, 12.2 s). Two checks took the fixture's word where they could work the answer out, and now do:
+       check 76 derives the 43 WHO 2009 SDRM codons from Bennett et al. 2009 in the lab and compares all 129 masked
+       positions one for one, where it had only counted them (moving `L23I` to `L22I` reports the three positions each
+       side); check 77 parses `cladogramNewick` and `unrootedNewick` with its own parser -- 4 tips, 7 nodes, 6 branches
+       with no length, and 3 children at the root -- where it had read `hasBranchLengths` and `rooted` off the summary
+       the widget wrote. **Pinned here:** `lab.commit` advanced to `eefeafba5d2a`, entries 75 to 77 added to
+       `parity.json` (77 entries verified, parity for 53 of 91 widgets), and `awaiting` taken off `call_mutations`,
+       `genetic_distance` and `tree_input`, which now record their checks: 44 of 52 computing widgets checked, 8
+       awaiting. The three computation digests were recomputed against this tree before pinning and all three match
+       what the fixtures recorded, so the entries cover every later release until those files change.
        **A finding worth its own line, from running them** (`agrees-is-not-correct`): all three agree, but not against
        what the coverage file claimed. Check 75's second implementation is numpy written in the lab, not Biopython,
        which is neither installed there nor in its requirements; checks 76 and 77 look for R's `ape` and did not find
