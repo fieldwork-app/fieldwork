@@ -9,6 +9,7 @@ import {MAX_GROUND_LAYERS,groundPort,isGroundPort,linesPort,rulesetTakesRecords,
 import {escapeHtml as esc} from './html-escape.js';
 import {noteImageDigest,noteImageFigure,noteImageKey,readNoteImagePayload,type NoteImage} from './note-image.js';
 import {openChangelog} from './changelog-ui.js';
+import {maybeOpenOpeningDialog,openOpeningDialog} from './opening-dialog.js';
 import {ghsRecordFor} from './ghs-pop.js';
 import {grid3RecordFor} from './grid3-catalogue.js';
 import {countriesOfArea} from './area-countries.js';
@@ -9161,6 +9162,12 @@ document.addEventListener('drop',event=>{
   if(writeNotes(next))renderNotesView();
 });
 $('#help-button').onclick=()=>$('#help-dialog').showModal();$('#close-help').onclick=()=>$('#help-dialog').close();
+$('#replay-opening')?.addEventListener('click',()=>{$('#help-dialog').close();void openOpeningDialog({
+  version:appPackage.version,mode:'first',esc,
+  onOpenExamples:()=>{switchView('project');showProjectTab('examples');},
+  onNewProject:openProjectDialog,
+  onOpenChangelog:()=>void openChangelog(appPackage.version,esc),
+});});
 /** LAB EVALUATION (experiment 184): the screen being evaluated is the open tab, and the selected step's widget where
  *  the Workflow tab is open, at the version this build carries. */
 setupLabEvaluation(()=>{
@@ -9292,3 +9299,9 @@ if(($('#workflow-file') as HTMLInputElement).files?.length)$('#workflow-file').d
 // A card fitted before the canvas's font arrived is fitted again in it (card-text.ts).
 refitWhenFontsLoad(render);
 document.documentElement.dataset.ready='true';
+void maybeOpenOpeningDialog({
+  version:appPackage.version,esc,
+  onOpenExamples:()=>{switchView('project');showProjectTab('examples');},
+  onNewProject:openProjectDialog,
+  onOpenChangelog:()=>void openChangelog(appPackage.version,esc),
+});
