@@ -1,0 +1,168 @@
+# 261 · Bibliometric studies as a declared study design
+
+_Created 2026-12-16 · Updated 2026-12-16_
+
+**Status:** asked — evidence review, codebase audit, standards mapping, and design proposal written 2026-12-16; nothing built yet. Follows [Experiment 154](154-a-workflow-declares-how-as-well-as-where.md) (`study_design` and the closed-set licence rule), [Experiment 202](202-one-record-several-products.md) (role-mapped target report formats), [Experiment 232](232-terms-looked-up-and-appraised.md) (`find_literature_for_terms`, `appraise_works`, and `appraised_works_table`), [Experiment 241](241-shaping-data-as-networks.md) (`shape_table_as_network` and fractional co-authorship), and [Experiment 245](245-a-review-that-pools-hiv-drug-resistance.md) (pooled review evidence).
+
+## Prior search
+
+Searched `docs/` (`docs/experiments/`, `docs/audits/`, `docs/research/`) for `bibliometr`, `co-authorship`, `fractional count`, `BIBLIO`, `PRISMA-ScR`, and `scoping review`, and audited `src/literature-search.ts`, `src/literature-sources.ts`, `src/appraise-marts.ts`, `src/network-shape.ts`, `src/study-design.ts`, and `widgets/report-formats.json`. Found:
+
+- [Experiment 232](232-terms-looked-up-and-appraised.md) already implements multi-source search (`OpenAlex`, `Europe PMC`, `PubMed Central`, `PubMed`, plus `Semantic Scholar` in recorded schemas) typed in DCMI Terms / BIBO (`dcterms:BibliographicResource`, `bibo:doi`), frozen retrieval payloads, `appraise_works`, and six `appraised_works_table` marts (`authors`, `countries`, `journal-year`, `decisions`, `classes`, `flow`).
+- [Experiment 241](241-shaping-data-as-networks.md) already implements `shape_table_as_network` with Newman (2001) fractional link weighting (`1/(n-1)`) and three-tier identifier fallback (`orcid` → `openalex_author` → `name` / `leave-out`), tested on 25,634 epidemiology works (191,818 authorships), and flags R's `bibliometrix` as the owed Validation Lab second implementation.
+- [Experiment 154](154-a-workflow-declares-how-as-well-as-where.md) and `src/study-design.ts` hold `STUDY_DESIGNS` to six clinical/epidemiological designs (`cohort`, `case-control`, `cross-sectional`, `ecological`, `case-series`, `diagnostic-accuracy`) under the rule that *a design is added only when it licenses or gates real computation in existing widgets*.
+- [Experiment 202](202-one-record-several-products.md) and `widgets/report-formats.json` define five outbreak/surveillance formats (`sitrep-who`, `sitrep-ocha`, `surveillance-ecdc`, `surveillance-mmwr`, `mmwr-report`) alongside `publication`, `gallery`, and `story-map`, with no bibliometric or scoping-review target format.
+
+Nothing prior wires the bibliometric widgets from 232 and 241 into `study_design`, reconciles them against current bibliometric reporting and responsible-metrics standards, or adds a bibliometric target render.
+
+## The question
+
+The practitioner, 2026-12-16: *"The study design widget features several types of studies. If we include bibliometric studies what would that contribute from a methods (process), output and target render perspectives?"* — followed by *"Let's fully research the implications of adding bibliometric studies to Fieldwork and enhance 261 with current evidence, including what study standards to use."*
+
+What standards should govern a `bibliometric` study design in Fieldwork, what concrete gaps in our existing literature/network widgets does current evidence (2023–2026) expose, and what would `bibliometric` contribute across **methods (process)**, **outputs**, and **target renders**?
+
+## Study standards stack
+
+No single guideline covers every dimension of a public-health bibliometric study. Current evidence points to a layered six-standard stack, where each standard governs a distinct layer of Fieldwork's architecture:
+
+| Layer | Standard & citation | Scope & role in Fieldwork |
+| --- | --- | --- |
+| **1. Primary reporting guideline** | **BIBLIO** — Montazeri et al., *Preliminary guideline for reporting bibliometric reviews of the biomedical literature*, *Systematic Reviews* 2023;12:239 (`doi:10.1186/s13643-023-02410-2`) | **20-item minimum reporting checklist** (Title 1–2, Abstract 3, Introduction 4–5, Methods 6–12, Results 13–16, Discussion/Conclusions 17–20). Directly defines the slots of a `bibliometric-review` target format in `widgets/report-formats.json`. |
+| **2. Search reproducibility** | **PRISMA-S** — Rethlefsen et al., *PRISMA-S: an extension to the PRISMA Statement for Reporting Literature Searches*, *Systematic Reviews* 2021 (`doi:10.1186/s13643-020-01542-z`) | **16-item search transparency standard** (sources, exact query strings, limits, date of search, deduplication, records per source). Mostly auto-satisfied by `SourceSearch` in `src/literature-search.ts` once surfaced into Methods prose. |
+| **3. Screening & scoping overlap** | **PRISMA-ScR** — Tricco et al., *Ann Intern Med* 2018 (`doi:10.7326/M18-0850`) + **PRISMA 2020 flow** (already in `src/prisma-flow.ts`) | Governs corpus selection ledgers and evidence-gap synthesis when a bibliometric study maps a research landscape or pairs with scoping appraisal (`appraise_works`). |
+| **4. Conduct & network counting** | **Donthu et al.**, *J Bus Res* 2021 (`doi:10.1016/j.jbusres.2021.04.070`); **Perianes-Rodriguez, Waltman & van Eck**, *J Informetrics* 2016;10(4):1178–1195; **Newman** (2001) | Governs performance analysis vs. science mapping, full vs. fractional counting (`1/n` work shares vs. `1/(n-1)` collaboration edge weights), and preventing hyper-authored consortium distortion. |
+| **5. Responsible metrics & open metadata** | **Leiden Manifesto** — Hicks et al., *Nature* 2015 (`doi:10.1038/520429a`); **DORA** (2013); **CoARA** (2022); **Barcelona Declaration on Open Research Information** (2024, `doi:10.5281/zenodo.10958522`) | Governs **what Fieldwork must refuse** (using Journal Impact Factor or raw h-index to rank individual researchers; un-normalized cross-era citation means; closed proprietary metadata dependencies) and commits Fieldwork to open CC0/open-licence metadata (OpenAlex, PubMed, Europe PMC, Crossref/Retraction Watch, ORCID, ROR). |
+| **6. Global public-health authorship equity** | **Equitable Authorship Consensus Statement** — Morton et al., *Anaesthesia* 2022 (`doi:10.1111/anae.15597`, adopted across *BMJ Global Health* / *PLOS Global Public Health*); **CRediT** (ANSI/NISO Z39.104-2022) | Governs **study-setting vs. author-affiliation separation** and first/last/corresponding authorship equity audits (flagging "parachute/helicopter research" in LMIC-focused public-health corpora). |
+
+### BIBLIO 20-item mapping onto Fieldwork
+
+| BIBLIO items | Section | Fieldwork source today / with Experiment 261 |
+| --- | --- | --- |
+| **1–2** | Title (identify as bibliometric review; topics + period) | `project.publication` `title` + `period` |
+| **3** | Abstract (structured summary) | `abstractParts` (background, methods, results, conclusions) |
+| **4–5** | Introduction (rationale/epi context; objectives) | Notes (`Introduction` / `rationale`, `objective`) |
+| **6–8** | Methods: search engines, search strategy, timeframe | Auto-machined from `SourceSearch` (`src/literature-search.ts`) + `study_design` **B1** |
+| **9–11** | Methods: eligibility, data refinement/deduplication, optional appraisal | Auto-machined from `appraise_works` criteria + `flow` mart + `study_design` **B4** |
+| **12** | Methods: data synthesis & mapping tools | Auto-machined from `study_design` **B2, B3, B5, B6** + `network-shape.ts` receipts |
+| **13** | Results: descriptive findings (yields, years, document types, countries, impact) | `journal-year`, `countries`, `descriptive_statistics` (median/IQR), `rate` |
+| **14** | Results: schematic maps and trends (citations, journals, author/keyword networks) | `chart_output`, `network_output`, `map_output` |
+| **15** | Results: structured tabulation (sub-topics, designs, historical origin) | `classes` mart, `table_output` |
+| **16** | Results: synthesis, gaps, frameworks | Authored Results/Discussion notes + gap callouts |
+| **17–20** | Discussion: summary of evidence, interpretation, strengths & limitations, conclusions | `interpretation`, `limitations` (auto-populated from **B1–B6** + coverage/retraction audits), `gaps`, `recommendations` |
+
+## Current evidence & Fieldwork codebase audit (implications)
+
+Auditing Fieldwork's live literature modules against 2024–2026 bibliometric evidence exposes **six concrete implications** — three where Fieldwork is already ahead of standard tools, and six gaps that adding `bibliometric` makes visible and solvable:
+
+### What Fieldwork already gets right
+
+1. **Frozen, PRISMA-S-grade retrieval provenance (`src/literature-search.ts`):** Every search is stored by digest with `startedAt`, `endedAt`, `by`, per-source `request`, `outcome` (`answered`/`refused`/`failed`), `reported`, `received`, and `pages`. Runs never silently re-query live APIs — directly matching Barcelona Declaration reproducibility goals.
+2. **Authorship-equity columns already exist (`src/appraise-marts.ts`):** The `authors` mart already emits `author_position`, `role` (`first` / `middle` / `last`), `corresponding`, `orcid`, `openalex_author`, `ror`, `openalex_institutions`, and `countries`, while `countries` already tracks `worksWithoutCountryCount` and explicitly warns that a row is an *author's institution country*, not a work count.
+3. **Fractional co-authorship & 3-tier disambiguation already exist (`src/network-shape.ts`):** `shape_table_as_network` already implements Newman (2001) `1/(n-1)` fractional link weighting alongside `orcid` → `openalex_author` → `name` / `leave-out` fallback with explicit audit counts (`byIdentifier`, `bySecond`, `byName`, `leftOut`).
+
+### Six empirical gaps and design risks uncovered
+
+1. **OpenAlex 2024–2026 coverage & metadata volatility (implies mandatory metadata-completeness reporting):**
+   - Large-scale 2024–2026 audits show OpenAlex indexes roughly double the combined volume of Scopus and Web of Science, captures 95–98% of PubMed plus diamond open-access and non-Anglophone journals, and is viable for citation evaluation — *but* exhibits documented metadata gaps: lower institutional/ROR disambiguation accuracy for Global South repositories, transient affiliation coverage dips across infrastructure updates (e.g., the late-2025 Walden release affecting specific publisher feeds), and incomplete abstracts/reference lists for older or non-traditional records.
+   - **Implication for Fieldwork:** `bibliometric` must automatically surface `worksWithoutAuthorsCount`, `worksWithoutCountryCount`, `withoutIssnCount`, `untypedWorkCount` (already emitted as RDF facts in `src/appraise-marts.ts`!), and `byName / totalNodes` disambiguation share directly into the machined Limitations note rather than burying them in individual receipts.
+2. **Retracted works and "zombie citations" (`is_retracted` is missing from `Work`):**
+   - Following Crossref's late-2023 acquisition of the Retraction Watch database (~50,000+ records) and OpenAlex's `is_retracted` pipeline, 2024–2025 audits show >75% of retracted papers continue receiving post-retraction citations while keeping active DOIs.
+   - Today `Work` (`src/literature-search.ts`) does **not** store `isRetracted`. Under a `bibliometric` design, `find_literature_for_terms` should record `isRetracted` from OpenAlex/Europe PMC where stated (never inferred), expose a count of retracted works in the search receipt, and let `appraise_works` filter or audit them explicitly so zombie citations do not distort impact summaries.
+3. **Mixed-source citation counts break comparability (`src/literature-search.ts` L648):**
+   - Currently `cited_by` stores *"Citations counted by the first source that found it, on the day of the search."* Because OpenAlex and Europe PMC index different citing corpora, a single column silently mixes two incompatible citation scales whenever a multi-source search merges works.
+   - **Implication:** Under `bibliometric`, `Work` should record `citedBySource` (or prefer a single declared citation authority such as OpenAlex for citation metrics, leaving works absent from that authority missing rather than substituting another index's count) — required by Leiden Manifesto Principles 5–6.
+4. **Two distinct fractional-counting formulas (`1/n` entity counts vs. `1/(n-1)` pair links):**
+   - Perianes-Rodriguez, Waltman & van Eck (2016) distinguish **entity-level fractional counting** (each author/country on a $k$-entity paper gets $1/k$ of a work, so summed shares equal exact corpus size $N$) from **pair-level collaboration weighting** ($1/(n-1)$ per pair in `src/network-shape.ts`, so each author's incident link weights sum to $1$ per paper, or $2/(n(n-1))$ so each paper's total link weight sums to $1$).
+   - Today `appraise-marts.ts` `authors` and `countries` marts emit `value: null` (supporting full counts only, which already caused the *"29,444 works counted of ~18,000"* trap noted at `src/appraise-marts.ts` L53). Adding an explicit `fractional_share` (`1/k`) column or mart option — governed by design question **B2** — prevents double-counting across countries, institutions, and authors without adding a new widget.
+5. **Missing subject/keyword/topic mart for BIBLIO Item 14 thematic mapping:**
+   - `appraised_works_table` currently offers `authors`, `countries`, `journal-year`, `decisions`, `classes`, and `flow`, but has no `topics` / `keywords` / `mesh` mart (and `Work` does not yet store OpenAlex `topics`/`keywords` or PubMed `MeSH` headings per work, nor `referencedWorks` for bibliographic coupling).
+   - **Implication:** Co-authorship and country networks work today, but **thematic keyword/MeSH co-occurrence maps** (BIBLIO Item 14) require either carrying per-work `mesh` / `topics` from OpenAlex/PubMed into a `topics` mart or relying on practitioner-coded `classes` from `appraise_works`. Documenting this boundary keeps v1 honest.
+6. **Responsible-metrics guardrails (Leiden Manifesto, DORA, CoARA) & boundary with `systematic-review`:**
+   - Adding `bibliometric` creates a real risk that users treat Fieldwork as a researcher-ranking or journal-ranking calculator (raw h-index, JIF rankings) or confuse a bibliometric map of papers with a clinical systematic review.
+   - **Implication:** Fieldwork should explicitly **decline** to ship Journal Impact Factor or individual-researcher h-index scorecards (citing DORA / Leiden Manifesto / CoARA), always pair publication growth with corpus/index context and citation skewness/age caveats, and keep `bibliometric` distinct from a future `systematic-review` design (which licenses `pool_estimates` on extracted clinical outcomes).
+
+## 1. Methods (process, design gates, and receipts)
+
+### 1a. Refusing epidemiological misuse (hard design gates)
+
+- **Default `unitOfAnalysis: 'work'`** (or `'authorship'`, `'citation'`, `'term-pair'`), never `'person'`.
+- **`two_by_two` (`DESIGN_LICENCES['bibliometric']`), `regression` (`REGRESSION_LICENCES['bibliometric']`), and `RATE_RATIO_LICENCES['bibliometric']`:** refuse clinical/etiological ratios (`risk ratio`, `odds ratio`, `rate ratio`, `sensitivity`, `specificity`, `PPV`, `NPV`) with a plain-language reason: *a bibliometric study counts published works and citations, not people at risk; publication share is not disease burden or clinical risk.*
+- **No researcher-evaluation metrics:** `bibliometric` licenses corpus-level descriptive, temporal, geographic, and relational mapping — never individual researcher scoring (DORA / Leiden Manifesto Principle 1 & 7).
+
+### 1b. Bibliometric design questions (`B1–B6`, parallel to `DA1` and `S1–S11`)
+
+Six structured questions in `src/study-design-questions.ts`, each emitting a machined Methods sentence (and an automatic Limitations entry when `"Not sure / not stated"` or a biased option is chosen):
+
+| ID | Standard | Question & downstream effect |
+| --- | --- | --- |
+| **B1** | BIBLIO 6–8, PRISMA-S, Barcelona Decl. | **Index coverage & retrieval freeze** — Which open/indexed databases were searched, with frozen date and language/document-type limits? Emits coverage-bias caveat (*non-indexed regional/non-English journals and grey literature are excluded*) and surfaces OpenAlex/PubMed metadata-completeness counts from upstream marts. |
+| **B2** | Perianes-Rodriguez 2016, Newman 2001 | **Counting rule (`full` vs. `fractional`)** — Governs entity totals (`1` vs. `1/k` work share) and audits `shape_table_as_network` (`counting: 'full'` vs. `'fractional'`). Warns under full counting that entity sums exceed total works and hyper-authored consortia dominate network hubs. |
+| **B3** | Leiden Manifesto 4 & 6, BIBLIO 13 | **Citation window & comparability** — `Publication counts only` vs. `Fixed citation window / age-normalized (same citation source)` vs. `Cumulative raw citations` (emits mandatory right-censoring caveat for recent publication years, blocks un-normalized cross-era mean comparisons, and alerts if `cited_by` mixes multiple sources). |
+| **B4** | PRISMA-S, BIBLIO 10 | **Deduplication & entity disambiguation** — `Persistent IDs (DOI + ORCID + ROR)` vs. `DOI deduplication + OpenAlex IDs` vs. `Raw names only / not stated`. Audits `shape_table_as_network`'s `byIdentifier` / `bySecond` / `byName` counts. |
+| **B5** | Morton et al. 2022, BIBLIO 13–14 | **Meaning of geography & authorship equity** — `Author affiliation (institution country)` vs. `Study setting / population` vs. `Both kept distinct (enabling partnership-equity / first-and-last-author audit)`. Prevents conflating where researchers sit with where disease burden sits. |
+| **B6** | Crossref / Retraction Watch, BIBLIO 10 | **Retraction & preprint handling** — `Retracted works audited and excluded from impact totals; preprints separated from peer-reviewed articles` vs. `Kept and flagged` vs. `Not checked` (emits zombie-citation / unrefereed-preprint caveat). |
+
+### 1c. Auto-machined BIBLIO + PRISMA-S Methods & Limitations receipt
+
+When `study_design` is `bibliometric`, the run compiles a single reproducible Methods & Limitations block from upstream provenance (`map_terms_to_vocabulary`, `find_literature_for_terms`, `deduplicate_records`, `appraise_works`, `appraised_works_table`, `shape_table_as_network`):
+
+1. **PRISMA-S search record:** every source queried, query string/MeSH blocks, dates, reported vs. received counts, refusals/failures;
+2. **PRISMA 2020 / BIBLIO selection flow:** identified → deduplicated → screened → included + exclusion reasons + retracted/preprint counts;
+3. **Methodology declarations (`B1–B6`):** counting rule, citation-source & truncation policy, disambiguation coverage (`%` resolved by ORCID/ROR/OpenAlex ID vs. name), and geographic semantics;
+4. **Auto-populated metadata audit:** exact counts of works missing authors, countries, ISSN, or work type.
+
+## 2. Outputs (computations, tables, and figures)
+
+A `bibliometric` study design reuses Fieldwork's existing output widgets while tightening what they compute and display:
+
+1. **Corpus flow & eligibility ledger (`flow` mart → `table_output`):** BIBLIO Items 10 & 13 / PRISMA-ScR funnel linked to the frozen retrieval digest.
+2. **Annual production & denominator-checked growth (`journal-year` mart → `case_series` / `rate` → `chart_output`):** Yearly publication volume and CAGR, paired where available with baseline index growth to avoid mistaking OpenAlex/PubMed database expansion for genuine field growth.
+3. **Skewness-honest citation & venue summaries (`descriptive_statistics` → `table_output` / `chart_output`):** Reports **median, IQR, p90/top-decile share, and zero-cited share** rather than mean ± SD alone, carrying the `B3` right-censoring and single-citation-source caveats on the output receipt.
+4. **Collaboration & thematic networks (`authors` / `countries` / `classes` [and future `topics`] marts → `shape_table_as_network` → `network_output`):** Co-authorship, institutional (ROR), country, and thematic co-occurrence networks with `B2` fractional weighting (`1/(n-1)`) and `B4` disambiguation coverage declared.
+5. **Geographic & authorship-equity maps (`countries` + `authors` marts → `join_table_to_area` → `map_output`):**
+   - Choropleths explicitly labeled by `B5` (*author affiliation* vs. *study setting*);
+   - Authorship-equity breakdown using `authors` mart's existing `role` (`first`, `last`) and `corresponding` columns (operationalizing Morton et al. 2022 without new widgets).
+6. **Deferred to v2 (only if a worked example requires them + Lab parity against R `bibliometrix`):** Bradford core-journal zones, Lotka productivity fits, Gini/HHI concentration indices, per-work `topics`/`mesh` mart, and `referencedWorks` bibliographic coupling / co-citation.
+
+## 3. Target renders (publication and reporting formats)
+
+1. **New role-mapped format in `widgets/report-formats.json`: `bibliometric-review` (BIBLIO 20-item + PRISMA-S + PRISMA-ScR):**
+   - Slots map directly onto BIBLIO Items 1–20 (`title`/`period`/`dataAsOf` → `abstractParts` → `background`/`objectives` → auto-machined `methods` [`B1–B6` + PRISMA-S + PRISMA flow] → `situation` [descriptive trends, skewed citations, networks, `B5`-labeled maps] → `interpretation` → auto-populated `limitations` [coverage, disambiguation, right-censoring, retractions] → `gaps`/`recommendations` → audited `references`).
+2. **Research Landscape / Evidence-Gap Story Map (existing `story-map` target):**
+   - Structured narrative walking funders or health ministries through *growth vs. index denominator* → *affiliation vs. disease-burden geography* → *collaboration hubs and equity* → *thematic clusters and neglected research gaps*.
+3. **Research-Agenda / Funder Evidence Brief (compact executive option):**
+   - Reuses `mmwr-report`'s three-question role keys (`alreadyKnown` / `addedHere` / `practiceImplications`) reframed for science policy (*What is well-studied? Where are the geographic/equity/thematic blind spots? What should future research prioritize?*), preserving format-switching without rewriting prose ([Experiment 202](202-one-record-several-products.md)).
+
+## Architectural fit & trade-offs
+
+- **Widget budget:** **Zero new widgets** in v1 — `bibliometric` adds one study-design option (`STUDY_DESIGNS`), six design questions (`B1–B6`), small metadata enrichments on `Work` (`isRetracted`, `citedBySource`, optional fractional share in `authors`/`countries` marts), and one JSON format entry (`bibliometric-review`) in `widgets/report-formats.json`.
+- **Clean separation from `systematic-review`:** A bibliometric review maps *what has been published, by whom, where, and on what themes* (unit = `work`); a quantitative systematic review extracts and pools *clinical/epidemiological estimates* across studies (`pool_estimates`, [Experiment 245](245-a-review-that-pools-hiv-drug-resistance.md)). Keeping them distinct prevents `bibliometric` from licensing clinical effect pooling while allowing both to share the `find_literature_for_terms` → `appraise_works` front end.
+
+## What this does not establish
+
+- That every indicator in R's `bibliometrix` or VOSviewer (Bradford/Lotka models, thematic evolution Sankey diagrams, co-citation clustering, field-weighted citation impact) belongs inside Fieldwork; v1 deliberately stops at operations backed by existing widgets and responsible-metrics standards.
+- Live Validation Lab parity against R's `bibliometrix` for fractional co-authorship, country collaboration, and fractional entity counts (still owed from [Experiment 241](241-shaping-data-as-networks.md)).
+- Whether `find_literature_for_terms` should store OpenAlex `topics`/`keywords`/`referenced_works` (which affects saved payload size under `project.ts`'s payload-ref store) — that trade-off requires a measurement on a real 10,000-work search before adding a `topics` or `references` mart.
+
+## What would close this
+
+This experiment moves from `asked` to `validated` when:
+
+1. `bibliometric` is added to `STUDY_DESIGNS` in `src/study-design.ts` with `DESIGN_LICENCES`, `REGRESSION_LICENCES`, and `RATE_RATIO_LICENCES` refusals covered by unit tests that fail if reverted;
+2. Questions `B1–B6` are implemented in `src/study-design-questions.ts` with SHACL receipt validation and tests verifying that `B2` (full vs. fractional), `B3` (right-censoring / citation-source consistency), `B5` (affiliation vs. study setting), and `B6` (retraction audit) surface in machined Methods and Limitations notes;
+3. `Work` in `src/literature-search.ts` records `isRetracted` and `citedBySource` where stated by OpenAlex/Europe PMC, and `appraise-marts.ts` (`authors` and `countries` marts) exposes fractional `1/k` work shares alongside full counts;
+4. `bibliometric-review` (mapped to BIBLIO Items 1–20 + PRISMA-S) is added to `widgets/report-formats.json` and passes `validate:docs` and `validate:experiments`; and
+5. One real open-corpus worked example runs headlessly end-to-end under `bibliometric`, with fractional entity counts (`1/k`) and fractional network weights (`1/(n-1)`) checked in the Validation Lab against R's `bibliometrix` and NetworkX.
+
+It moves to `retired` if we decide instead to model bibliometric studies strictly as a domain pack ([Experiment 215](215-domain-packs-of-widgets-and-examples.md)) without adding `bibliometric` to `STUDY_DESIGNS`.
+
+## References
+
+- Montazeri A, Mohammadi S, Hesari PM, Ghaemi M, Riazi H, Sheikhi-Mobarakeh Z. *Preliminary guideline for reporting bibliometric reviews of the biomedical literature (BIBLIO): a minimum requirements.* **Systematic Reviews** 2023;12:239. doi:10.1186/s13643-023-02410-2
+- Rethlefsen ML, Kirtley S, Waffenschmidt S, et al. *PRISMA-S: an extension to the PRISMA Statement for Reporting Literature Searches in Systematic Reviews.* **Systematic Reviews** 2021;10:39. doi:10.1186/s13643-020-01542-z
+- Tricco AC, Lillie E, Zarin W, et al. *PRISMA Extension for Scoping Reviews (PRISMA-ScR): Checklist and Explanation.* **Annals of Internal Medicine** 2018;169(7):467–473. doi:10.7326/M18-0850
+- Perianes-Rodriguez A, Waltman L, van Eck NJ. *Constructing bibliometric networks: A comparison between full and fractional counting.* **Journal of Informetrics** 2016;10(4):1178–1195. doi:10.1016/j.joi.2016.10.006
+- Donthu N, Kumar S, Mukherjee D, Pandey N, Lim WM. *How to conduct a bibliometric analysis: An overview and guidelines.* **Journal of Business Research** 2021;133:285–296. doi:10.1016/j.jbusres.2021.04.070
+- Hicks D, Wouters P, Waltman L, de Rijcke S, Rafols I. *Bibliometrics: The Leiden Manifesto for research metrics.* **Nature** 2015;520:429–431. doi:10.1038/520429a
+- Barcelona Declaration on Open Research Information (2024). doi:10.5281/zenodo.10958522
+- Morton B, Vercueil A, Masekela R, et al. *Consensus statement on measures to promote equitable authorship in the publication of research from international partnerships.* **Anaesthesia** 2022;77(3):264–276. doi:10.1111/anae.15597
