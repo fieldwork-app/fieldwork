@@ -1,4 +1,4 @@
-import {test,expect} from './fixtures.mjs';
+import {test,expect,freshContext} from './fixtures.mjs';
 
 // A custom property reads back as its declared text, which for an alias is "var(--surface-1)".
 // Asserting the rendered colour tests what a reader actually sees.
@@ -10,7 +10,7 @@ const resolved=page=>page.evaluate(()=>({
 
 test('a first visit follows the device, in both directions',async({browser})=>{
   for(const [scheme,expected] of [['dark',DARK_SURFACE],['light',LIGHT_SURFACE]]){
-    const context=await browser.newContext({colorScheme:scheme});
+    const context=await freshContext(browser,{colorScheme:scheme});
     const page=await context.newPage();
     await page.goto('/?example=blank');
     await expect(page.locator('#theme-select')).toHaveValue('device');
@@ -22,7 +22,7 @@ test('a first visit follows the device, in both directions',async({browser})=>{
 });
 
 test('an explicit choice wins over the device, persists, and survives an offline reload',async({browser})=>{
-  const context=await browser.newContext({colorScheme:'dark'});
+  const context=await freshContext(browser,{colorScheme:'dark'});
   const page=await context.newPage();
   await page.goto('/?example=blank');
   expect((await resolved(page)).surface).toBe(DARK_SURFACE);
@@ -45,7 +45,7 @@ test('an explicit choice wins over the device, persists, and survives an offline
 });
 
 test('node colours stay distinguishable in dark, and are not the light values',async({browser})=>{
-  const context=await browser.newContext({colorScheme:'light'});
+  const context=await freshContext(browser,{colorScheme:'light'});
   const page=await context.newPage();
   await page.goto('/?example=blank');
   const tones=async()=>page.evaluate(()=>['blue','teal','purple','amber','green'].map(name=>{
@@ -63,7 +63,7 @@ test('node colours stay distinguishable in dark, and are not the light values',a
 });
 
 test('a storage failure still applies the theme for this session',async({browser})=>{
-  const context=await browser.newContext({colorScheme:'light'});
+  const context=await freshContext(browser,{colorScheme:'light'});
   const page=await context.newPage();
   await page.addInitScript(()=>{const set=Storage.prototype.setItem;
     Storage.prototype.setItem=function(k,v){if(k==='fieldwork.theme.v1')throw new Error('Storage unavailable');return set.call(this,k,v);};});
@@ -79,7 +79,7 @@ test('a storage failure still applies the theme for this session',async({browser
  *  device asking for more contrast, and a dark device asking for more keeps Dark. */
 test('high contrast is black on white, kept, and taken by Match device on a light device asking for more contrast',async({browser})=>{
   const WHITE='rgb(255, 255, 255)',BLACK='rgb(0, 0, 0)';
-  const context=await browser.newContext({colorScheme:'dark'});
+  const context=await freshContext(browser,{colorScheme:'dark'});
   const page=await context.newPage();
   await page.goto('/?example=blank');
   await expect(page.locator('#theme-select option[value="contrast"]')).toHaveText('High contrast');
@@ -90,7 +90,7 @@ test('high contrast is black on white, kept, and taken by Match device on a ligh
   expect((await resolved(page)).surface,'a dark device does not take over an explicit choice').toBe(WHITE);
   await context.close();
   for(const [scheme,expected] of [['light',WHITE],['dark',DARK_SURFACE]]){
-    const asks=await browser.newContext({colorScheme:scheme,contrast:'more'});
+    const asks=await freshContext(browser,{colorScheme:scheme,contrast:'more'});
     const p=await asks.newPage();
     await p.goto('/?example=blank');
     await expect(p.locator('#theme-select')).toHaveValue('device');

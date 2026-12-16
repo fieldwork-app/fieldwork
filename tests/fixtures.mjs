@@ -12,6 +12,17 @@ const APP_VERSION=JSON.parse(readFileSync(new URL('../package.json',import.meta.
  *  Outside services with a recorded copy are answered from it the same way (recorded-copies.mjs). */
 const BLANK=Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a4944415478'  +'9c6360000002000154a24f7e0000000049454e44ae426082','hex');
 const TILES=/^https:\/\/([abc]\.)?tile\.(openstreetmap|opentopomap)\.org\//;
+/** A SECOND DEVICE IS STILL NOT A FIRST VISIT (2026-12-15). A test that makes its own context with browser.newContext
+ *  does not get the page fixture below, so nothing seeded the seen version there and the opening dialog intercepted the
+ *  clean-device and offline runs. Every test that needs a context of its own makes it here instead, and gets the same
+ *  seeding; a test about the opening dialog itself uses browser.newContext directly. */
+export async function freshContext(browser,options={}){
+  const context=await browser.newContext(options);
+  await context.addInitScript(version=>{
+    try{if(!localStorage.getItem('fieldwork-seen-version-v1'))localStorage.setItem('fieldwork-seen-version-v1',version);}catch{/* unavailable */}
+  },APP_VERSION);
+  return context;
+}
 export const test=base.extend({
   /** Set `test.use({openingDialog:true})` in tests that verify the first-visit / version-update opening dialog.
    *  All other browser tests pre-seed the seen version so the opening modal does not intercept unrelated workflows. */

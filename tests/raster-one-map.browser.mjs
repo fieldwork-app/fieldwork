@@ -31,8 +31,9 @@ test('two count rasters on one map, the overlap said; the preview draws them; pa
   const prepare=async(id,west,values)=>{
     await page.locator(`.react-flow__node[data-id="${id}"]`).click();await page.locator('#prepare-raster').click();
     await page.locator('#raster-file').setInputFiles({name:`${id}.tif`,mimeType:'image/tiff',buffer:raster(west,values)});
+    await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled({timeout:30000});
     await page.locator('#raster-source-units').fill('people per pixel');
-    await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled();await page.locator('#raster-dialog #config-apply').click();
+    await page.locator('#raster-dialog #config-apply').click();
     await expect(page.locator('#raster-dialog')).toHaveCount(0);
   };
   await prepare('west',25.88,Array.from({length:3600},(_,i)=>1+i%5));

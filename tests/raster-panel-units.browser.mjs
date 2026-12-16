@@ -23,8 +23,9 @@ test('a count per pixel and an NDVI raster: two scales, each in its own colours 
   const prepare=async(id,name,values,units)=>{
     await page.locator(`.react-flow__node[data-id="${id}"]`).click();await page.locator('#prepare-raster').click();
     await page.locator('#raster-file').setInputFiles({name,mimeType:'image/tiff',buffer:Buffer.from(encodeRaster({metadata,values}))});
+    await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled({timeout:30000});
     await page.locator('#raster-source-units').fill(units);
-    await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled();await page.locator('#raster-dialog #config-apply').click();
+    await page.locator('#raster-dialog #config-apply').click();
     await expect(page.locator('#raster-dialog')).toHaveCount(0);
   };
   await prepare('people','people.tif',Array.from({length:3600},(_,i)=>i%7),'people per pixel');
@@ -71,8 +72,9 @@ test('one NDVI raster on a map: viridis, keyed in its unit, below zero included'
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="ndvi"]').click();await page.locator('#prepare-raster').click();
   await page.locator('#raster-file').setInputFiles({name:'ndvi.tif',mimeType:'image/tiff',buffer:Buffer.from(encodeRaster({metadata,values:Array.from({length:3600},(_,i)=>-0.2+(i%50)/50)}))});
+  await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled({timeout:30000});
   await page.locator('#raster-source-units').fill('NDVI');
-  await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled();await page.locator('#raster-dialog #config-apply').click();
+  await page.locator('#raster-dialog #config-apply').click();
   await expect(page.locator('#raster-dialog')).toHaveCount(0);
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});

@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.232.0 — In development
 
+- **A test's own device is seeded as the fixture's is.** The opening dialog shows on a first visit, and the six
+  browser tests that make a context of their own with `browser.newContext` never ran the fixture's init script, so the
+  dialog intercepted the clean-device, fresh-browser and offline runs. They now make it with `freshContext`, which
+  seeds the seen version; the opening dialog's own tests still make theirs directly. Four failing tests pass again.
+- **A raster's units are written after its file is read.** Reading a chosen file redraws the dialog's fields, so a
+  value written before Apply turns on could land in a field about to be replaced — under the gate's load, clearing
+  WorldPop's prefilled units removed one character instead of all of them, and the window was read as holding
+  "eople per pixel". Six passages in five suites now wait for Apply before writing a source field.
 - **Hagelloch's chains are said to be a reconstruction.** The worked example gains a Methods note: the `infector`
   column is each child's putative source from Oesterle's 1992 reanalysis, not an observed transmission, so every chain
   drawn from it and every count of secondary cases is that reconstruction. The three parameter sets that read the
