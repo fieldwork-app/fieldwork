@@ -16,7 +16,7 @@ test('a canvas with no input offers the input stage, and everything after one is
   await page.goto('/?example=blank');
 
   const entries=page.locator('#node-library [data-add]');
-  await expect(entries).toHaveCount(9);
+  await expect(entries).toHaveCount(11);
   // The input stage is nine by contract; `places` and `centers` are retired from the palette,
   // and `alert` joined them on 2026-10-25 -- a declaration wearing a node type, whose condition
   // is now stated on the node that applies the ruleset asking for it. Six are offered.
@@ -44,8 +44,11 @@ test('a canvas with no input offers the input stage, and everything after one is
   // and an area, and is placed after them. Experiment 179.
   // NINE FROM 2026-11-22, with `line_input`, raised in the same commit: routes, tracks and borders need nothing, or two
   // study areas only once it is set to take a border. Experiment 229.
+  // ELEVEN FROM 2026-12-15, with `sequence_input` (Sequence data) and `tree_input` (Phylogenetic tree): both are source
+  // steps requiring no inputs that open a genomic epidemiology workflow (Experiment 259, Phase B).
   for(const name of ['Study area','Point data','Tabular data','Street network',
-    'Georeferenced map image','Polygon layer','Line layer','Study design','Find satellite products'])
+    'Georeferenced map image','Polygon layer','Line layer','Study design','Find satellite products',
+    'Sequence data','Phylogenetic tree'])
     // By the title, not the tile's whole text: from 2026-11-28 each tile also holds its description for hover, and
     // four descriptions mention a study area.
     await expect(page.locator('#node-library [data-add]').filter({has:page.locator('strong').getByText(name,{exact:true})})).toHaveCount(1);

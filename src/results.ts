@@ -274,7 +274,11 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
   /** Each Street network built from a line layer in this run, by node: not saved on the step, so read from here. */
   builtNetworks?:Record<string,import('./catchments.js').Network>;
   /** The rasters each Contour lines step traced, by node, for its Configure… to trace again as the settings change. */
-  contourRasters?:Record<string,ContourRaster>}
+  contourRasters?:Record<string,ContourRaster>;
+  /** The SVG phylogram each Phylogenetic tree step rendered in this run, by node (experiment 259). */
+  phyloSvgs?:Record<string,string>;
+  /** Each Sequence data step's loaded SequenceSet summary for Inspector preview (experiment 259). */
+  sequenceSummaries?:Record<string,import('./data-table.js').DataTable>}
 
 /** THE RASTER A CONTOUR LINES STEP TRACED, held for its Configure… preview until the next run: the first raster
  *  connected, and the range of all of them, which sets the levels. Never kept on the device (src/kept-runs.ts). */

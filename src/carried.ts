@@ -22,6 +22,12 @@ function features(list_:readonly {geometry?:{type?:string}|null}[]):string{
 export function carried(value:unknown):string|undefined{
   if(!value||typeof value!=='object')return undefined;
   const v=value as Record<string,unknown>;
+  if(v.kind==='sequence-set'&&v.summary&&typeof v.summary==='object'){
+    const s=v.summary as {sequenceCount?:number;lengthMin?:number;lengthMax?:number};
+    const count=s.sequenceCount??0;
+    const span=s.lengthMin&&s.lengthMax?(s.lengthMin===s.lengthMax?`${n(s.lengthMin)} bp`:`${n(s.lengthMin)}–${n(s.lengthMax)} bp`):'';
+    return span?`${counted(count,'sequence')} (${span})`:counted(count,'sequence');
+  }
   if(v.kind==='data-table'){const rows=typeof v.rowCount==='number'?v.rowCount:Array.isArray(v.rows)?v.rows.length:0;
     const keys=Array.isArray(v.keys)?v.keys as string[]:[],value=typeof v.valueField==='string'?v.valueField:'';
     const columns=keys.length+(value&&!keys.includes(value)?1:0);return `${counted(rows,'row')} in ${counted(columns,'column')}`;}

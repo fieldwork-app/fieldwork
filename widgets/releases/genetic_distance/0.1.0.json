@@ -1,0 +1,78 @@
+{
+  "schema": "fieldwork/widget-release/1",
+  "id": "urn:fieldwork:widget:genetic_distance",
+  "version": "0.1.0",
+  "nodeType": "genetic_distance",
+  "title": "Genetic distance",
+  "released": "2026-12-15",
+  "implementationStatus": "implemented",
+  "standardization": "shared",
+  "configuration": {
+    "typescriptFile": "src/types.ts",
+    "typescriptType": "ParamsByType['genetic_distance']",
+    "planClass": "http://www.w3.org/ns/prov#Plan",
+    "validationStatus": "application-only",
+    "shaclShapes": [],
+    "note": "Pairwise distance metric (TN93, SNP count, or p-distance), IUPAC ambiguity handling (resolve, average, or skip), maximum link distance threshold, minimum comparable overlap in bp, and optional convergent-site mask (none or WHO 2009 HXB2 SDRM codons)."
+  },
+  "ports": {
+    "inputs": [
+      {
+        "name": "sequences",
+        "type": "sequences"
+      },
+      {
+        "name": "calls",
+        "type": "table"
+      }
+    ],
+    "output": "table",
+    "optionalInputs": [
+      "sequences",
+      "calls"
+    ],
+    "note": "Takes either an aligned SequenceSet (sequences) or a Call mutations table carrying reference-projected alignments (calls); emits a thresholded genetic-links DataTable feeding Shape as a network."
+  },
+  "ontology": {
+    "status": "gap",
+    "mappings": [],
+    "note": "No ontology mapping yet. The receipt states metric, IUPAC ambiguity mode, mask preset, sequence count, alignment length, masked sites, comparable/total/skipped/saturated pair counts, minimum overlap, threshold, link count, and the limitation that genetic closeness is not proven transmission.",
+    "emits": {
+      "classes": [],
+      "properties": []
+    }
+  },
+  "compatibility": {
+    "workflowSchema": "fieldwork/workflow/1",
+    "versionPersistence": "not-yet-persisted",
+    "migrationFrom": [],
+    "replacementCandidate": null
+  },
+  "implementation": {
+    "files": [
+      "kernel/src/genetic_distance.rs",
+      "src/app.ts",
+      "src/core.ts",
+      "src/genetic-distance.ts",
+      "src/genomic-ui.ts",
+      "src/port-names.ts",
+      "src/run-genomics.ts",
+      "src/step-runners.ts",
+      "src/types.ts",
+      "tests/spike-genetic-distance.test.mjs",
+      "tests/spike-rust-kernel-parity.test.mjs",
+      "tests/genomic-workflow.test.mjs"
+    ],
+    "definition": "src/genetic-distance.ts"
+  },
+  "changes": [
+    {
+      "kind": "added",
+      "description": "Added (experiment 259, Phase B). Computes pairwise TN93 (Tamura-Nei 1993), SNP count, and p-distance in the Rust/WASM kernel with exact rational IUPAC handling (resolve, average, skip), minimum overlap filtering, and optional WHO 2009 HXB2 SDRM convergent-site masking (43 PR/RT codons, 129 nt). Outputs a genetic-links table directly compatible with Shape as a network."
+    }
+  ],
+  "evidence": {
+    "status": "not-individually-certified",
+    "note": "Verified in tests/spike-genetic-distance.test.mjs, tests/spike-rust-kernel-parity.test.mjs, and tests/genomic-workflow.test.mjs: exact analytic TN93 formula, Rust/WASM vs TypeScript parity across 38,226 pairs of real Steegen HIV-1 pol sequences and 499,500 synthetic pairs, and SDRM mask verification. NOT established: independent validation-lab parity check against R ape::dist.dna(model='TN93') and hivtrace/tn93 (Check 74 drafted in validation-lab branch checks-73-75-genomic-epi, not yet merged into parity.json)."
+  }
+}

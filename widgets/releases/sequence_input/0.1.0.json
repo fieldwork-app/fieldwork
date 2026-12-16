@@ -1,0 +1,66 @@
+{
+  "schema": "fieldwork/widget-release/1",
+  "id": "urn:fieldwork:widget:sequence_input",
+  "version": "0.1.0",
+  "nodeType": "sequence_input",
+  "title": "Sequence data",
+  "released": "2026-12-15",
+  "implementationStatus": "implemented",
+  "standardization": "shared",
+  "configuration": {
+    "typescriptFile": "src/types.ts",
+    "typescriptType": "ParamsByType['sequence_input']",
+    "planClass": "http://www.w3.org/ns/prov#Plan",
+    "validationStatus": "application-only",
+    "shaclShapes": [],
+    "note": "Holds consensus DNA, RNA, or protein sequences parsed strictly from FASTA, with optional declared alphabet, declared alignment status, reference frame, and content-addressed payload-store reference (dataRef)."
+  },
+  "ports": {
+    "inputs": [],
+    "output": "sequences",
+    "optionalInputs": [],
+    "note": "No inputs; emits a validated SequenceSet on the sequences port for Call mutations or Genetic distance."
+  },
+  "ontology": {
+    "status": "gap",
+    "mappings": [],
+    "note": "No ontology mapping yet. The receipt states the alphabet, alignment status, sequence count, length range, ambiguity count, and gap count.",
+    "emits": {
+      "classes": [],
+      "properties": []
+    }
+  },
+  "compatibility": {
+    "workflowSchema": "fieldwork/workflow/1",
+    "versionPersistence": "not-yet-persisted",
+    "migrationFrom": [],
+    "replacementCandidate": null
+  },
+  "implementation": {
+    "files": [
+      "src/app.ts",
+      "src/carried.ts",
+      "src/core.ts",
+      "src/genomic-ui.ts",
+      "src/port-symbols.ts",
+      "src/project.ts",
+      "src/run-genomics.ts",
+      "src/sequence-set.ts",
+      "src/step-runners.ts",
+      "src/types.ts",
+      "tests/spike-sequence-set.test.mjs",
+      "tests/genomic-workflow.test.mjs"
+    ],
+    "definition": "src/sequence-set.ts"
+  },
+  "changes": [
+    {
+      "kind": "added",
+      "description": "Added (experiment 259, Phase B). Reads consensus DNA, RNA, or protein sequences from FASTA files with hard stops for FASTQ reads, missing headers, duplicate identifiers, empty sequences, illegal characters, mixed DNA/RNA symbols, and unequal lengths when alignment is declared. Stores heavy payloads in the payload store via dataRef and emits a validated SequenceSet."
+    }
+  ],
+  "evidence": {
+    "status": "not-individually-certified",
+    "note": "Verified in tests/spike-sequence-set.test.mjs and tests/genomic-workflow.test.mjs against synthetic edge cases (FASTQ refusal, duplicate IDs, mixed T/U, declared alignment length check) and 277 real GenBank HIV-1 pol sequences (Steegen et al. 2016) plus 1,610 Ebola genomes (Dudas et al. 2017). NOT established: independent lab check (none owed; this step parses and validates supplied FASTA without transforming biological values)."
+  }
+}

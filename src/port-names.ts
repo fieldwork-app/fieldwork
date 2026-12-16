@@ -12,6 +12,9 @@ export const PORT_NAMES:Partial<Record<NodeType,Record<string,string>>>={
   buffer_point:{around:'Points, lines or polygons',points:'Points',lines:'Lines',polygons:'Polygon layer'},
   // 2026-11-24: two of its three ports take points, so each says which end of the walk it is (experiment 231).
   travel_over_ground:{friction:'Friction surface',origins:'Start from',places:'Places'},
+  // Experiment 259 (Genomic Epidemiology Phase B): sequences or reference-projected mutation calls.
+  call_mutations:{sequences:'Sequences'},
+  genetic_distance:{from:'Sequences or mutation calls',sequences:'Aligned sequences',calls:'Mutation calls'},
 };
 /** PORTS SHOWN AS ONE (2026-11-13, the practitioner: "Raster still shows multiple input ports"). Sample a raster reads one
  *  raster or set of satellite files at one kind of place, so the canvas and the Inspector show two: what it reads, and
@@ -23,6 +26,7 @@ export const PORT_GROUPS:Partial<Record<NodeType,Record<string,readonly string[]
   // output port connecting to it." Its three dots took one kind each, unnamed; a drop on the wrong one was refused.
   join_table_to_area:{records:['records'],parts:['area','polygons']},
   buffer_point:{around:['points','lines','polygons']},
+  genetic_distance:{from:['sequences','calls']},
 };
 /** A DROP ON THE WRONG ONE OF A NODE'S GROUPS is bound to the group that takes it, where exactly one does: a table dropped
  *  on Join's "Study area or polygon layer" goes to its Table. */
