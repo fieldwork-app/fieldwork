@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-15_
+_Created 2026-11-07 · Updated 2026-12-16_
 
 **An epidemic curve's counts.** Cases per day, week, month or quarter, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.

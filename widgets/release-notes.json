@@ -907,12 +907,12 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.20.0",
-   "released": "2026-12-15",
+   "version": "0.21.0",
+   "released": "2026-12-16",
    "changes": [
     {
      "kind": "added",
-     "description": "a GeoTIFF in Web Mercator (EPSG:3857), such as Meta's canopy height map CHMv2, is read onto square cells of latitude and longitude, as wide as its columns, its rows counted from the equator, instead of being refused. Each cell takes the value of the file's cell under its centre (nearest neighbour), so values are copied and never averaged; some of the file's rows fall between cell centres and are not read, about 3 in 100 near Manila and half at 60° north. Tiles of one Mercator tiling still lie side by side. The dialog states the file's own size beside the grid it is read onto. Any other coordinate system is still refused, and the message now names the two that are read."
+     "description": "a window past what a tab holds is read at one of the file's own stored levels, where the file carries them and its measure allows one, instead of being reduced in blocks by Fieldwork. A CHMv2 tile carries six levels, 1/2 down to 1/64; the finest level whose window a tab can hold is read, as the file holds it, and the dialog says which level it is, how many the file carries, and what its cells measure on the ground before Apply. The step and the receipt say the same. A count keeps the blocks, each summed: a file's level is its producer's average of the cells under it, and read as counts an averaged level loses all but one part in the factor squared — 2,969,623 people in a patch of Manila became 742,406 off GHS-POP's first level. A file with no levels keeps the blocks whatever its measure. The level is chosen in the file's own grid, which for a GeoTIFF in Web Mercator is not Fieldwork's: a tile 15,411 rows deep in the file is read onto 14,913 rows of latitude, and its levels halve the file's rows."
     }
    ],
    "breaking": false,

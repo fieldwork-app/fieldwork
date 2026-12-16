@@ -5074,7 +5074,7 @@ function prepareRasterStep(n:WorkflowNode<'raster_input'>){
       open({onDevice,rereadable:rereadable(keptAsset),
         reread:async(file,say)=>{
           // A STREAMED RASTER'S COPY ON THIS DEVICE: only its source file is wanted, checked and held for this session.
-          if(keptAsset.streamed&&onDevice&&file){await chooseStreamedFile(keptAsset,file,say);renderInspector();return;}
+          if((keptAsset.streamed||keptAsset.level)&&onDevice&&file){await chooseStreamedFile(keptAsset,file,say);renderInspector();return;}
           const bytes=await rereadWindow(keptAsset,file,say);
           await storePDFs(new Map([[keptAsset.sha256,bytes]]),new Map([[keptAsset.sha256,{...keptAsset,asset:keptAsset}]]));renderInspector();},
         download:async()=>{downloadRaster(await rasterOfNode(workflow,n.id));}});

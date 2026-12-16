@@ -11,6 +11,7 @@ import {productFacts,productFor,productSentence,type SatelliteProduct} from './s
 import type {PointInput} from './types.js';
 import type {StepContext} from './core.js';
 import {rereadOnce,streamedAtPoints,studyUnitAreas} from './core.js';
+import {keptIsReduced} from './raster-workflow.js';
 
 export async function runSampleRaster(ctx:StepContext<'sample_raster'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
@@ -111,7 +112,7 @@ export async function runSampleRaster(ctx:StepContext<'sample_raster'>):Promise<
     // A STREAMED RASTER (2026-11-19) is read from its source in strips, its kept copy being reduced.
     let totals;
     const raster=grids[0]!;
-    if(raster.asset?.streamed){
+    if(keptIsReduced(raster.asset)){
       const {runDetail}=await import('./run-progress.js');
       try{totals=await streamedAreaTotals(features,raster,node.params,(pass,rows,of)=>runDetail({nodeId:node.id,
         label:node.params.label||'Sample a raster',done:rows,of,what:pass===1?'rows read':`rows read again (pass ${pass}, for the median)`}));}
@@ -122,7 +123,7 @@ export async function runSampleRaster(ctx:StepContext<'sample_raster'>):Promise<
     return value;
   }
   if(!inputs.points)throw new Error('Connect points or areas to Sample a raster: the raster is read at the points or totalled over the areas.');
-  const read=await Promise.all(grids.map(grid=>grid.asset?.streamed?streamedAtPoints(inputs.points,grid):grid));
+  const read=await Promise.all(grids.map(grid=>keptIsReduced(grid.asset)?streamedAtPoints(inputs.points,grid):grid));
   const sampled=sampleRasters(inputs.points,read,node.params);value=sampled.value;
   receipts.push(sampleReceipt(node,grids,sampled.counts,runId,{
     points:workflow.edges.find(e=>e.to===node.id&&e.port==='points')!.from,
@@ -163,7 +164,7 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
   const wired=rasterPortsOf(node.params).filter(port=>all[port]);
   const grids=wired.map(port=>all[port] as RasterGrid);
   if(!grids.length||grids.some(grid=>!grid?.values))throw new Error('Connect a raster to Contour lines: Raster input, or Clip raster.');
-  if(grids.some(grid=>grid.asset?.streamed))throw new Error('This raster is too large to keep whole, so it is streamed, and its kept copy is reduced. '
+  if(grids.some(grid=>keptIsReduced(grid.asset)))throw new Error('This raster is too large to keep whole, so its kept copy is coarser than the source. '
     +'Contours traced on it would be coarser than the raster. Choose a smaller study area.');
   const {contourLines,valueRange}=await import('./contour-lines.js');
   const {contourReceipt}=await import('./contour-receipt.js');
@@ -252,7 +253,7 @@ export async function runContourLines(ctx:StepContext<'contour_lines'>):Promise<
 export async function runClipRaster(ctx:StepContext<'clip_raster'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;
-  if(inputs.raster?.asset?.streamed)throw new Error('This raster is too large to keep whole, so it is streamed, and a clip of it '
+  if(keptIsReduced(inputs.raster?.asset))throw new Error('This raster is too large to keep whole, so a clip of it '
     +'would be as large. Connect it to Sample a raster instead, which reads it over areas or at points.');
   const below=node.params.below;
   // THE LEVEL, FIRST (2026-12-10): read before any cell is touched, so a table that gives none stops the step at once.

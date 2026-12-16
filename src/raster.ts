@@ -44,6 +44,8 @@ export {validateClipOptions};
  *  packaged, clipped and drawn whole. Two obstacles fell on the way, the GeoTIFF library's 32-second writer and IndexedDB's
  *  133 MB value, and the cap became the country. See src/raster-limits.ts and widgets/caps.json. */
 export {MAX_RASTER_CELLS,MAX_DECODE_BYTES,rasterFileByteLimit} from './raster-limits.js';
+export {chooseOverview,overviewSuitsMeasure,overviewCellSize,levelMetadata,levelFactor,cellSaid,OVERVIEW_NONE,type OverviewChoice,type OverviewLevel} from './raster-overviews.js';
+import {levelMetadata,levelFactor,OVERVIEW_NONE,type OverviewLevel} from './raster-overviews.js';
 import {MAX_RASTER_CELLS,MAX_DECODE_BYTES} from './raster-limits.js';
 export interface RasterMetadata {width:number;height:number;bands:number;bounds:Bounds;origin:[number,number];resolution:[number,number];crs:'EPSG:4326';rasterType:'PixelIsArea';
   /** The source's registration where its values sit at grid nodes, as a geoid grid's do. `origin` and `bounds` are
@@ -56,6 +58,11 @@ export interface RasterAsset {
   /** A WINDOW PAST WHAT A TAB HOLDS (2026-11-19): what is kept is a copy reduced by `factor` in each direction, summed
    *  (a count) or averaged (a value); `window` is still the full window in the source, which Sample raster reads in strips. */
   streamed?:{factor:number;how:'sum'|'mean'};
+  /** A WINDOW READ AT ONE OF THE FILE'S OWN LEVELS (Raster input 0.21.0, experiment 260): `index` is the level terrio
+   *  read, counted from 0 and said as `index + 1` of `of`, and `cells` and `cellDegrees` are the grid it was read onto.
+   *  Present instead of `streamed` -- a level is read whole into the window, not reduced by Fieldwork, and Sample a
+   *  raster reads the source's full cells in strips either way. */
+  level?:{index:number;of:number;cells:[number,number];cellDegrees:[number,number]};
   sha256:string;bytes:number;mediaType:'image/tiff';filename:string;provenance?:import('./raster-provenance.js').RasterProvenance;metadata:RasterMetadata;source:{filename:string;bytes:number;lastModified:number;metadata:RasterMetadata;
   /** Where it was read from, when it was read at a URL rather than chosen from this device. */
   url?:string;
@@ -175,6 +182,40 @@ export function overWindowLimit(metadata:RasterMetadata,window:readonly [number,
   const blocksX=Math.floor((window[2]-1)/metadata.blockWidth)-Math.floor(window[0]/metadata.blockWidth)+1,blocksY=Math.floor((window[3]-1)/metadata.blockHeight)-Math.floor(window[1]/metadata.blockHeight)+1;
   return width*height>MAX_RASTER_CELLS||blocksX*blocksY*metadata.blockWidth*metadata.blockHeight*metadata.bytesPerPixel>MAX_DECODE_BYTES;
 }
+/** THE LEVELS A FILE CARRIES, in its own grid, finest first, as terrio reports them; empty when it carries none. */
+export async function rasterOverviews(blob:RasterSource):Promise<[number,number][]>{
+  const dataset=await openRaster(blob);
+  try{return (dataset as unknown as {overviews?:[number,number][]}).overviews??[];}
+  finally{try{dataset.free();}catch{/* already gone */}}
+}
+/** THE LEVEL A STUDY AREA IS READ AT, chosen from the window the boundary asks for AT EACH LEVEL rather than from a
+ *  window carried across grids (experiment 260). The finest level whose window a tab can hold wins; the file's own
+ *  cells when they already fit; and when even the coarsest level is past the limit, the coarsest with `stillOver` set,
+ *  because that is all the file carries and a caller has to say so rather than pretend.
+ *
+ *  `overviews` are the file's levels as terrio reports them, in the file's own grid, finest first. */
+export function chooseLevelForBoundary(metadata:RasterMetadata,overviews:readonly (readonly [number,number])[],
+    boundary:Boundary,padding:number,maxCells=MAX_RASTER_CELLS):
+    {level:OverviewLevel;metadata:RasterMetadata;window:[number,number,number,number];cells:number;stillOver:boolean}{
+  const fileSize:[number,number]=metadata.sourceProjection
+    ?[metadata.sourceProjection.width,metadata.sourceProjection.height]:[metadata.width,metadata.height];
+  const at=(level:OverviewLevel,grid:RasterMetadata)=>{
+    const window=rasterWindow(grid,boundary,padding,false);
+    return {level,metadata:grid,window,cells:(window[2]-window[0])*(window[3]-window[1]),stillOver:false};
+  };
+  const full=at(OVERVIEW_NONE,metadata);
+  if(full.cells<=maxCells||!overviews.length)return {...full,stillOver:full.cells>maxCells};
+  const finestFirst=overviews.map((size,level)=>({size,level}))
+    .sort((a,b)=>b.size[0]*b.size[1]-a.size[0]*a.size[1]);
+  let coarsest=full;
+  for(const {size,level} of finestFirst){
+    // A LEVEL THAT DOES NOT INTERSECT is not a level to read: rasterWindow throws there, and the next is tried.
+    let tried;try{tried=at(level,levelMetadata(metadata,size,levelFactor(fileSize,size)));}catch{continue;}
+    if(tried.cells<=maxCells)return tried;
+    coarsest=tried;
+  }
+  return {...coarsest,stillOver:true};
+}
 /** A STREAMED RASTER'S KEPT COPY, about this many cells: DR Congo's 519 million at 100 m, in blocks of 10 by 10. */
 export const REDUCED_CELLS=5_300_000;
 export const reductionFactor=(width:number,height:number)=>Math.max(2,Math.ceil(Math.sqrt(width*height/REDUCED_CELLS)));
@@ -251,16 +292,20 @@ export const overhangSentence=(o:ReturnType<typeof rasterOverhang>):string=>!o.l
  *  and the bands already read stay in this page, so Apply again carries on from there. A file on this device is not
  *  retried: a read that failed there would fail the same way again. */
 /** A window's cells as the file holds them, its rows taken from the file's own where the file is in Web Mercator. */
-function cellsOf(dataset:TerrioDataset,metadata:Pick<RasterMetadata,'sourceProjection'>|undefined,window:[number,number,number,number]):Promise<ArrayLike<number>>{
+function cellsOf(dataset:TerrioDataset,metadata:Pick<RasterMetadata,'sourceProjection'>|undefined,window:[number,number,number,number],
+    level:OverviewLevel=OVERVIEW_NONE):Promise<ArrayLike<number>>{
   const source=metadata?.sourceProjection;
-  return source?readMercatorWindow(source,window,w=>readCells(dataset,w)):readCells(dataset,window);
+  return source?readMercatorWindow(source,window,w=>readCells(dataset,w,1,level)):readCells(dataset,window,1,level);
 }
 const RETRIES=4,RETRY_MS=1500,bandsRead=new Map<string,{values:RasterValues;bands:number}>();
+/** `level` reads one of the file's own stored levels; `metadata` is then that level's grid, from `levelMetadata`, and
+ *  `window` is in it. The caller chooses the level: `chooseLevelForBoundary`. */
 export async function readRasterWindow(blob:RasterSource,metadata:RasterMetadata,window:[number,number,number,number],
-  onProgress?:(rows:number,of:number,note?:string)=>void,retryMs=RETRY_MS,into?:RasterValues):Promise<{metadata:RasterMetadata;values:RasterValues}>{
+  onProgress?:(rows:number,of:number,note?:string)=>void,retryMs=RETRY_MS,into?:RasterValues,
+  level:OverviewLevel=OVERVIEW_NONE):Promise<{metadata:RasterMetadata;values:RasterValues}>{
   let dataset:TerrioDataset=await openRaster(blob);try{const width=window[2]-window[0],height=window[3]-window[1],origin:[number,number]=[metadata.origin[0]+window[0]*metadata.resolution[0],metadata.origin[1]+window[1]*metadata.resolution[1]];
     let values:RasterValues;
-    if(!onProgress)values=rasterValues(await cellsOf(dataset,metadata,window),metadata);
+    if(!onProgress)values=rasterValues(await cellsOf(dataset,metadata,window,level),metadata);
     else{
       const tile=Math.max(1,metadata.blockHeight||1),band=Math.max(tile,Math.ceil(height/20/tile)*tile);
       const remote=typeof blob==='string',key=remote?`${blob}|${window.join(',')}`:'';
@@ -276,7 +321,7 @@ export async function readRasterWindow(blob:RasterSource,metadata:RasterMetadata
           try{
             // A FRESH CONNECTION after a failure, so nothing half-received is reused; opening it can fail too, and is retried.
             if(stale){try{dataset.free();}catch{/* already gone */}dataset=await openRaster(blob);stale=false;}
-            fillValues(state.values,await cellsOf(dataset,metadata,[window[0],top,window[2],bottom]),done*width,metadata);
+            fillValues(state.values,await cellsOf(dataset,metadata,[window[0],top,window[2],bottom],level),done*width,metadata);
             state.bands++;break;}
           catch(error){
             if(!remote)throw error;

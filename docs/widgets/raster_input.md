@@ -128,6 +128,19 @@ where it stopped; what was read is kept while the page is open, and **Apply** ag
 and the run records it as a data issue, *Area beyond the raster*. Only an area that
 does not overlap the raster at all is refused.
 
+**A window past what a tab holds is read at the file's own level**, where the file carries levels and the raster is a
+value. Most published GeoTIFFs carry reduced copies of themselves, made by whoever published the file: a CHMv2 tile
+carries six, from half its cell size down to a sixty-fourth, about 76 m. Fieldwork reads the finest of them whose window
+a tab can hold, exactly as the file holds it. Before **Apply**, the dialog says which level it will read, how many the
+file carries, and what that level's cells measure on the ground; the step and the receipt say the same afterwards, so a
+reader who sees 76 m cells can tell they are the file's own and not Fieldwork's arithmetic.
+
+**A count keeps the blocks instead.** A file's level is its publisher's *average* of the cells under it, and an average
+is not a count: read GHS-POP's first level as though its cells were counts and a patch of Manila holding 2,969,623
+people comes to 742,406, a quarter of them; at its fifth level, one part in 4,096. So a raster whose unit is a count of
+people is reduced in blocks, each summed, which reads the real cells. A file carrying no levels is reduced in blocks
+whatever its unit.
+
 **A file in Web Mercator**, such as Meta's canopy heights (CHMv2), is read onto square cells of latitude and
 longitude, as wide as the file's columns. Each cell takes the value of the file's cell under its centre, so values are
 copied, never averaged. Some of the file's rows fall between cell centres and are not read: about 3 in 100 near Manila,
@@ -143,9 +156,11 @@ half at 60° north. The dialog says the file's own size beside the grid it is re
   this device.
 - **It will not read classic NetCDF-3**, a satellite swath, or a grid on another projection. A NetCDF-3 file can be
   converted with `nccopy -k nc4`. **A NetCDF file at a URL** is not read yet: keep it on this laptop and choose it.
-- **It will not keep more than 166.4 million cells**, nor a window of more than 1.1 GB. Past either, the raster is
-  **streamed**: what is kept, and drawn on a map, is a copy in blocks (10 by 10 cells for a country at 100 m), each block
-  summed for a count such as people and averaged for a value such as elevation. Sample a raster reads the full cells
+- **It will not keep more than 166.4 million cells**, nor a window of more than 1.1 GB. Past either, what is kept, and
+  drawn on a map, is coarser than the source, in one of two ways. Where the file carries **levels of its own** and the
+  raster is a value such as elevation or canopy height, the window is read at one of those levels, as the file holds it
+  (see *How to use it*). Otherwise the raster is **streamed**: the copy is in blocks (10 by 10 cells for a country at
+  100 m), each block summed for a count such as people and averaged for a value such as elevation. Sample a raster reads the full cells
   from the source at each run, a strip at a time. Read from an address, that works on any device; read from a file on
   this computer, the file is chosen again in each new session, from the run's stop message or here, and checked against
   the file first chosen; Chrome and Edge remember it, and ask only to allow reading it again. A NetCDF file is not
@@ -167,6 +182,15 @@ half at 60° north. The dialog says the file's own size beside the grid it is re
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-16 · A window too large to keep is read at the file's own level (0.21.0)
+
+**Added:** where a window is past what a tab holds and the file carries levels of its own, the finest level whose window
+fits is read as the file holds it, instead of a copy reduced in blocks. The dialog says which level, how many the file
+carries, and what its cells measure on the ground, before Apply; the step and the receipt say the same. A count keeps
+the blocks, each summed, because a level is an average and an average is not a count. The level is chosen in the file's
+own grid, which for a Web Mercator file is not the grid of latitude and longitude it is read onto. Measured first:
+[experiment 260](../experiments/260-a-raster-reads-at-the-scale-its-extent-asks-for.md).
 
 ### 2026-12-15 · Web Mercator files read
 

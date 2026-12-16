@@ -11,7 +11,7 @@ import {rasterImage,rasterImageFactor,scaleKeySvg,scaleWords} from './raster-ima
 import {rasterClassesSaid} from './raster-panels.js';
 import {reliefWords} from './relief.js';
 export {rasterImage} from './raster-image.js';
-import {inspectRaster,rasterWindow,readRasterWindow,encodeRaster,savedWindowCells,rasterOverhang,overhangSentence,rasterFileByteLimit,MAX_RASTER_CELLS,overWindowLimit,reductionFactor,reduceWindow} from './raster.js';
+import {inspectRaster,rasterWindow,readRasterWindow,encodeRaster,savedWindowCells,rasterOverhang,overhangSentence,rasterFileByteLimit,MAX_RASTER_CELLS,overWindowLimit,reductionFactor,reduceWindow,rasterOverviews,chooseLevelForBoundary,overviewSuitsMeasure,cellSaid} from './raster.js';
 import {sessionFiles,belowLevelOf} from './raster-workflow.js';
 import {rasterUnitsOf} from './raster-units.js';
 import {rasterMeasure} from './raster-panels.js';
@@ -41,6 +41,9 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
    *  are on this device, reading them again from the same source when they are not, and downloading them when they are. */
   kept?:{onDevice:boolean;rereadable:boolean;reread:(file:File|undefined,say:(text:string)=>void)=>Promise<void>;download:()=>Promise<void>}):void{
   let netcdf:NetcdfGrid|undefined,file:File|undefined,url:string|undefined,urlBytes:number|undefined,metadata:RasterMetadata|undefined;
+  // THE FILE'S OWN LEVELS (experiment 260), read only when the window is past what a tab holds, because reading them
+  // loads the raster engine and a window that fits never needs one.
+  let levels:[number,number][]|undefined;
   let reading='',failure='',urlField='',urlOpen=false,serial=0,redrawNow:()=>void=()=>{},rereadSaid='',rereadDone=false;
   // SEVERAL FILES, OR A FOLDER, AS TILES (0.19.0, 2026-12-12): each file's place from its header, those reaching the study
   // area chosen, the files around it drawn from their smallest overview, one colour scale for all.
@@ -93,6 +96,18 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
   };
   const windowOf=(d:RasterDraft)=>metadata?rasterWindow(metadata,boundary,Number(d.padding),false):undefined;
   const fail=(e:unknown)=>{failure=e instanceof Error?e.message:String(e);reading='';};
+  /** THE FILE'S OWN LEVELS, WHERE THE WINDOW NEEDS THEM (experiment 260). A window a tab can hold is read at full
+   *  resolution whatever the file carries, so nothing is read here for it; past that, the levels decide what Apply
+   *  reads and the dialog says which, so they are worth the engine. */
+  const levelsIfOver=async(found:RasterMetadata,source:File|string,request:number,padding:number):Promise<[number,number][]|undefined>=>{
+    let window;try{window=rasterWindow(found,boundary,padding,false);}catch{return undefined;}
+    if(!overWindowLimit(found,window))return undefined;
+    const {terrio,terrioLoaded}=await import('./terrio.js');
+    if(!terrioLoaded()){reading='Fetching Fieldwork\u2019s raster engine, about 6 MB, once for this device\u2026';redrawNow();await terrio();}
+    if(request!==serial)return undefined;
+    reading='Reading the levels this file carries\u2026';redrawNow();
+    try{return await rasterOverviews(source);}catch{return undefined;}finally{reading='';}
+  };
   const card=(title:string,body:string)=>`<section class="config-group"><h3 class="config-group-title">${title}</h3>${body}</section>`;
 
   const readNetcdf=async(chosen:File,request:number,d:RasterDraft,variable?:string)=>{
@@ -127,17 +142,28 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
       if(window&&metadata&&overWindowLimit(metadata,window)){
         if(file&&netcdf){try{rasterWindow(metadata,boundary,Number(d.padding));}catch(e){windowFailure=e instanceof Error?e.message:String(e);}}
         else{const width=window[2]-window[0],height=window[3]-window[1],factor=reductionFactor(width,height);
-          streamedNote=`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. Apply keeps a copy `
-            +`in blocks of ${factor} by ${factor} cells for the map, and Sample a raster reads the full cells from `
-            +`${file?'this file':'its address'} in strips at each run.`;}
+          const where=file?'this file':'its address';
+          // THE LEVEL, STATED BEFORE APPLY (experiment 260): a file carrying its own levels is read at one of them where
+          // its measure allows, and which level and what its cells measure on the ground is what a reader needs to see.
+          const kind=rasterMeasure(rasterUnitsOf({provenance:d.provenance,source:{filename:file?file.name:url?nameOf(url):'',bytes:0,lastModified:0,metadata}} as unknown as RasterAsset)?.units).kind;
+          const atLevel=levels?.length&&overviewSuitsMeasure(kind)?chooseLevelForBoundary(metadata,levels,boundary,Number(d.padding)):undefined;
+          streamedNote=atLevel&&atLevel.level!==null&&!atLevel.stillOver
+            ?`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. This file carries `
+              +`${levels!.length} level${levels!.length===1?'':'s'} of its own, and Apply reads level ${atLevel.level+1}: `
+              +`${atLevel.metadata.width.toLocaleString('en')} \u00d7 ${atLevel.metadata.height.toLocaleString('en')} cells of about `
+              +`${cellSaid(atLevel.metadata.resolution[1],(atLevel.metadata.bounds[1]+atLevel.metadata.bounds[3])/2)}, as the file holds them. `
+              +`Sample a raster reads the full cells from ${where} in strips at each run.`
+            :`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. Apply keeps a copy `
+              +`in blocks of ${factor} by ${factor} cells for the map${kind==='count'?', each block summed because this is a count and a file\u2019s own level is an average':''}, and Sample a raster reads the full cells from `
+              +`${where} in strips at each run.`;}
       }
       const chosenName=file?file.name:url?nameOf(url):'';
       const presetShown=(file?file.name:existing&&!url?existing.source.filename:'')===WORLDPOP_BOTSWANA_FILENAME;
       const away=existing&&kept&&!kept.onDevice&&!picked();
       // A STREAMED RASTER READ FROM A FILE: its copy is here, but each run reads the file, which a browser keeps only per session.
-      const needsFile=!!(existing?.streamed&&kept?.onDevice&&!existing.source.url&&existing.source.sha256&&!sessionFiles.has(existing.source.sha256)&&!picked());
+      const needsFile=!!((existing?.streamed||existing?.level)&&kept?.onDevice&&!existing.source.url&&existing.source.sha256&&!sessionFiles.has(existing.source.sha256)&&!picked());
       const where=existing?(existing.source.url?new URL(existing.source.url).hostname:existing.source.filename):'';
-      const keptCard=rereadDone&&!picked()?card(existing?.streamed?'The source file':'The kept window',existing?.streamed&&kept?.onDevice?'<p class="notice" data-raster-reread-done>Checked: it is the file first chosen. Each run this session reads it.</p>':'<p class="notice" data-raster-reread-done>Read again and checked: it is the window that was kept.</p>')
+      const keptCard=rereadDone&&!picked()?card(existing?.streamed||existing?.level?'The source file':'The kept window',(existing?.streamed||existing?.level)&&kept?.onDevice?'<p class="notice" data-raster-reread-done>Checked: it is the file first chosen. Each run this session reads it.</p>':'<p class="notice" data-raster-reread-done>Read again and checked: it is the window that was kept.</p>')
         :!away&&!needsFile?'':card(needsFile?'The source file':'The kept window',kept!.rereadable
         ?(needsFile?`<p class="notice" data-raster-streamed-file>This raster is too large to keep on the device, so each run reads it from ${esc(where)}. `
             +'A browser keeps no file between sessions: choose it again for this session. It is checked against the file first chosen.</p>'
@@ -246,13 +272,14 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
         try{
           if(isNetcdf(chosen))await readNetcdf(chosen,request,d);
           else{reading='Reading GeoTIFF metadata…';redraw();const found=await inspectRaster(chosen);if(request!==serial)return;metadata=found;reading='';
+            levels=await levelsIfOver(found,chosen,request,Number(d.padding));if(request!==serial)return;
             const drawing:Tile={file:chosen,metadata:found,reaches:true},scale=await drawPictures([drawing],request);
             if(request!==serial)return;drawnFile={file:chosen,...(drawing.picture?{picture:drawing.picture}:{}),...(scale?{scale}:{})};}
         }catch(error){if(request===serial)fail(error);}
         if(request===serial)redraw();});
       root.querySelector<HTMLButtonElement>('#raster-url-read')!.addEventListener('click',async()=>{
         const request=++serial,href=urlInput.value.trim();urlField=href;urlOpen=true;
-        file=undefined;netcdf=undefined;metadata=undefined;url=undefined;urlBytes=undefined;failure='';tiles=undefined;chosenTiles=new Set();
+        file=undefined;netcdf=undefined;metadata=undefined;levels=undefined;url=undefined;urlBytes=undefined;failure='';tiles=undefined;chosenTiles=new Set();
         try{const parsed=new URL(href);if(!/^https?:$/.test(parsed.protocol))throw new Error('Give an http or https address.');}
         catch(error){fail(error instanceof Error&&error.message.startsWith('Give')?error:new Error('That is not a web address.'));redraw();return;}
         reading='Reading the GeoTIFF header…';redraw();
@@ -262,6 +289,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           try{const head=await fetch(href,{method:'HEAD'});const n=Number(head.headers.get('content-length'));if(head.ok&&Number.isFinite(n)&&n>0)urlBytes=n;}catch{/* unstated */}
           if(request!==serial)return;
           url=href;metadata=found;reading='';d.picked=href;if(existing)d.provenance={};
+          levels=await levelsIfOver(found,href,request,Number(d.padding));if(request!==serial)return;
           // A FILE READ BY ITS ADDRESS IS RECOGNISED BY ITS NAME TOO (2026-11-17): GHS-POP is read this way, and its unit is stated.
           const known=recognise?.(nameOf(href));if(known&&!Object.values(d.provenance??{}).some(v=>String(v??'').trim()))d.provenance={...known};
         }catch(error){if(request===serial)fail(error);}
@@ -302,7 +330,34 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
         if(!terrioLoaded()){say('Fetching Fieldwork\u2019s raster engine, about 6 MB, once for this device…');await terrio();}
         const width=full[2]-full[0],height=full[3]-full[1],factor=reductionFactor(width,height);
         const probe={provenance,source:{filename:file?file.name:nameOf(url!),bytes:0,lastModified:0,metadata}} as unknown as RasterAsset;
-        const how=rasterMeasure(rasterUnitsOf(probe)?.units).kind==='count'?'sum' as const:'mean' as const;
+        const kind=rasterMeasure(rasterUnitsOf(probe)?.units).kind;
+        const how=kind==='count'?'sum' as const:'mean' as const;
+        // THE FILE'S OWN LEVEL, WHERE ITS MEASURE ALLOWS ONE (experiment 260): a level is the producer's average of the
+        // cells under it, so a value takes it -- CHMv2's levels are averaged, which is what the block reduction computes
+        // anyway, 68 to over 870 times more slowly -- and a count keeps the sum, because an average is not a count.
+        const ownLevels=levels??await rasterOverviews(from);
+        const atLevel=overviewSuitsMeasure(kind)&&ownLevels.length
+          ?chooseLevelForBoundary(metadata,ownLevels,boundary,Number(d.padding)):undefined;
+        if(atLevel&&atLevel.level!==null&&!atLevel.stillOver){
+          const at=atLevel.metadata,index=atLevel.level,middle=(at.bounds[1]+at.bounds[3])/2;
+          say(`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. Reading level `
+            +`${index+1} of the ${ownLevels.length} this file carries, ${at.width.toLocaleString('en')} \u00d7 `
+            +`${at.height.toLocaleString('en')} cells of about ${cellSaid(at.resolution[1],middle)}\u2026`);
+          const read=await readRasterWindow(from,at,atLevel.window,(rows,of)=>say(`Reading level ${index+1}: `
+            +`${Math.round(100*rows/of)}% of ${of.toLocaleString('en')} rows\u2026`,rows/of),undefined,undefined,index);
+          const bytes=encodeRaster(read);
+          const chosenFile=file,sourceDigest=chosenFile?await fileDigest(chosenFile,(r,of)=>say(`Checking ${chosenFile.name}: ${Math.round(100*r/of)}% of ${(of/1e9).toFixed(1)} GB read\u2026`,r/of)):undefined;
+          if(chosenFile&&sourceDigest)sessionFiles.set(sourceDigest,chosenFile);
+          const retained=await inspectRaster(bytes.buffer);
+          const asset:RasterAsset={provenance,filename:'raster-window.tif',mediaType:'image/tiff',bytes:bytes.length,
+            sha256:await contentHash(bytes),metadata:retained,
+            level:{index,of:ownLevels.length,cells:[at.width,at.height],cellDegrees:[Math.abs(at.resolution[0]),Math.abs(at.resolution[1])]},
+            source:file?{filename:file.name,bytes:file.size,lastModified:file.lastModified,metadata,...(sourceDigest?{sha256:sourceDigest}:{})}
+              :{filename:nameOf(url!),bytes:urlBytes??0,lastModified:0,metadata,url:url!},window:full};
+          await storePDFs(new Map([[asset.sha256,bytes]]),new Map([[asset.sha256,{...asset,asset}]]));
+          if(!onSave(asset))throw new Error('Raster metadata could not be saved. Your previous project is unchanged; retry Apply.');
+          return true;
+        }
         const reduced=await reduceWindow(from,metadata,full,factor,how,(rows,of)=>say(`This window is ${(width*height).toLocaleString('en')} cells, `
           +`more than a tab holds at once. Keeping a copy in blocks of ${factor} by ${factor} (${how==='sum'?'each block summed':'each block averaged'}): `
           +`${Math.round(100*rows/of)}% of ${of.toLocaleString('en')} rows read…`,rows/of));

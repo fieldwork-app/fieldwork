@@ -3,18 +3,42 @@ import {validateRasterProvenance,rasterProvenanceN3} from './raster-provenance.j
 import type {WorkflowNode} from './types.js';
 import type {AreaValue,Receipt} from './results.js';
 import type {RasterAsset,RasterGrid} from './raster.js';
-import {inspectRaster,readRasterWindow,rasterWindow,clipRaster,rasterOverhang,overhangSentence} from './raster.js';
+import {inspectRaster,readRasterWindow,rasterWindow,clipRaster,rasterOverhang,overhangSentence,cellSaid} from './raster.js';
 import {SAVED_WINDOW_CELLS,SAVED_WINDOW_BYTES} from './raster-limits.js';
 import {verifiedProjectFile} from './evidence-storage.js';
 import {geometryWKT,CRS84,geometryByReference} from './study-area.js';
 /** THE LEVEL CLIP RASTER KEPT THE CELLS BELOW, read back from its facts as the number written there, without the full
  *  stop that ends the sentence (PR #42 review: the Inspector said "6 cells below 15. kept"). */
 export const belowLevelOf=(facts:string):string|undefined=>/fw:belowLevel (-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/i.exec(facts)?.[1];
+/** WHETHER THE KEPT GRID FOLLOWS FROM THE SOURCE WINDOW. A window reduced in blocks keeps the window divided by its
+ *  factor. A window read at one of the file's own levels keeps THAT LEVEL'S grid, which does not follow from dividing
+ *  the window: a level is the file's own, its factors are not exactly powers of two, and for a Web Mercator file the
+ *  rows of latitude it reads onto are the lattice's (experiment 260). There the level's recorded cells are the claim,
+ *  and the check below holds them to the metadata rather than to arithmetic over the window. */
+const keptGridFollows=(asset:RasterAsset,m:RasterAsset['metadata']):boolean=>{
+  // A LEVEL'S GRID IS NEVER LARGER THAN THE WINDOW it was asked for; whether it is the level the asset claims is the
+  // next check's question, which says so in words a reader can act on rather than as a general inconsistency.
+  if(asset.level)return m.width<=asset.window[2]-asset.window[0]&&m.height<=asset.window[3]-asset.window[1];
+  const factor=asset.streamed?.factor??1;
+  return Math.ceil((asset.window[2]-asset.window[0])/factor)===m.width
+    &&Math.ceil((asset.window[3]-asset.window[1])/factor)===m.height;
+};
+/** WHETHER THE KEPT COPY IS NOT THE SOURCE'S FULL CELLS, so a run that needs exact numbers reads the source again in
+ *  strips. True both for a window reduced in blocks by Fieldwork and for one read at the file's own level: the kept
+ *  copy is coarser than the source either way, and everything downstream treats the two the same, because both read
+ *  from `source.metadata` and `window` and neither uses the reduction's factor. */
+export const keptIsReduced=(asset?:RasterAsset):boolean=>!!(asset?.streamed||asset?.level);
 export function validateRasterAsset(asset:RasterAsset):void{
   validateRasterProvenance(asset?.provenance);const m=asset?.metadata;
   if(!asset||asset.mediaType!=='image/tiff'||!/^[a-f0-9]{64}$/.test(asset.sha256)||!Number.isSafeInteger(asset.bytes)||asset.bytes<8||asset.bytes>SAVED_WINDOW_BYTES||typeof asset.filename!=='string'||asset.filename.length>200||!m||!Number.isSafeInteger(m.width)||!Number.isSafeInteger(m.height)||m.width<1||m.height<1||m.width*m.height>SAVED_WINDOW_CELLS||m.crs!=='EPSG:4326'||m.rasterType!=='PixelIsArea'||!Array.isArray(m.origin)||m.origin.length!==2||!m.origin.every(Number.isFinite)||!Array.isArray(m.resolution)||m.resolution.length!==2||!(m.resolution[0]>0&&m.resolution[1]<0)||!Array.isArray(m.bounds)||m.bounds.length!==4||!m.bounds.every(Number.isFinite)||!asset.source||typeof asset.source.filename!=='string'||!Number.isSafeInteger(asset.source.bytes)||!Array.isArray(asset.window)||asset.window.length!==4||!asset.window.every(Number.isSafeInteger)||JSON.stringify(asset).length>200000)throw new Error('Invalid retained raster asset or metadata.');
   const derived=[m.origin[0],m.origin[1]+m.height*m.resolution[1],m.origin[0]+m.width*m.resolution[0],m.origin[1]];
-  if(!m.resolution.every(Number.isFinite)||m.bands!==1||m.bounds.some((v,i)=>Math.abs(v-derived[i])>1e-9)||![m.blockWidth,m.blockHeight,m.bytesPerPixel].every(v=>Number.isSafeInteger(v)&&v>0)||(asset.source.url?asset.source.bytes<0||!/^https?:\/\/\S{1,2000}$/.test(asset.source.url):asset.source.bytes<8)||asset.source.filename.length>255||(asset.source.sha256!==undefined&&!/^[a-f0-9]{64}$/.test(asset.source.sha256))||!Number.isFinite(asset.source.lastModified)||!asset.source.metadata||asset.window[0]<0||asset.window[1]<0||Math.ceil((asset.window[2]-asset.window[0])/(asset.streamed?.factor??1))!==m.width||Math.ceil((asset.window[3]-asset.window[1])/(asset.streamed?.factor??1))!==m.height||(asset.streamed!==undefined&&(!Number.isSafeInteger(asset.streamed.factor)||asset.streamed.factor<2||!['sum','mean'].includes(asset.streamed.how))))throw new Error('Raster bounds, dimensions or source window are inconsistent.');
+  if(!m.resolution.every(Number.isFinite)||m.bands!==1||m.bounds.some((v,i)=>Math.abs(v-derived[i])>1e-9)||![m.blockWidth,m.blockHeight,m.bytesPerPixel].every(v=>Number.isSafeInteger(v)&&v>0)||(asset.source.url?asset.source.bytes<0||!/^https?:\/\/\S{1,2000}$/.test(asset.source.url):asset.source.bytes<8)||asset.source.filename.length>255||(asset.source.sha256!==undefined&&!/^[a-f0-9]{64}$/.test(asset.source.sha256))||!Number.isFinite(asset.source.lastModified)||!asset.source.metadata||asset.window[0]<0||asset.window[1]<0||!keptGridFollows(asset,m)||(asset.streamed!==undefined&&(!Number.isSafeInteger(asset.streamed.factor)||asset.streamed.factor<2||!['sum','mean'].includes(asset.streamed.how))))throw new Error('Raster bounds, dimensions or source window are inconsistent.');
+  const level=asset.level;
+  if(level!==undefined&&(!Number.isSafeInteger(level.index)||level.index<0||!Number.isSafeInteger(level.of)||level.index>=level.of
+    ||!Array.isArray(level.cells)||level.cells.length!==2||level.cells[0]!==m.width||level.cells[1]!==m.height
+    ||!Array.isArray(level.cellDegrees)||level.cellDegrees.length!==2||!level.cellDegrees.every(v=>Number.isFinite(v)&&v>0)
+    ||Math.abs(level.cellDegrees[0]!-m.resolution[0])>1e-12||Math.abs(level.cellDegrees[1]!-Math.abs(m.resolution[1]))>1e-12))
+    throw new Error('The raster level this window was read at does not describe the grid that was kept.');
   const files=asset.source.files;
   if(files!==undefined&&(!Array.isArray(files)||!files.length||files.some(f=>typeof f?.filename!=='string'||f.filename.length>255||!Number.isSafeInteger(f.bytes)||f.bytes<8
     ||!Number.isFinite(f.lastModified)||!/^[a-f0-9]{64}$/.test(f.sha256))||(asset.source.differingCells!==undefined&&!(Number.isSafeInteger(asset.source.differingCells)&&asset.source.differingCells>0))))
@@ -182,10 +206,17 @@ export function rasterReceipt(node:WorkflowNode<'raster_input'|'clip_raster'>,gr
   // A STREAMED RASTER, SAID (2026-11-19): what is kept and drawn is reduced; Sample raster reads the full cells.
   const streamed=grid.asset.streamed&&!sourceId?`${activity} fw:keptReduction "blocks of ${grid.asset.streamed.factor} by ${grid.asset.streamed.factor} cells, `
     +`${grid.asset.streamed.how==='sum'?'each summed':'each averaged'}; the full window too large to keep, read from its source in strips by Sample a raster".\n`:'';
+  // READ AT THE FILE'S OWN LEVEL (0.21.0, experiment 260): which level, how many it had, and what its cells measure, so
+  // a reader who sees coarse cells can tell they are the file's and not arithmetic of Fieldwork's. The same predicate as
+  // a block reduction, because the question it answers is the same: how the kept copy differs from the source.
+  const ownLevel=grid.asset.level&&!sourceId?`${activity} fw:keptReduction "the file\u2019s own level ${grid.asset.level.index+1} of `
+    +`${grid.asset.level.of}, ${grid.asset.level.cells[0]} by ${grid.asset.level.cells[1]} cells of about `
+    +`${cellSaid(grid.asset.level.cellDegrees[1],(grid.metadata.bounds[1]+grid.metadata.bounds[3])/2)}, as the file holds them; the full window too large `
+    +`to keep, read from its source in strips by Sample a raster".\n`:'';
   // THE CELLS BELOW A LEVEL (2026-12-10): the level and where it came from, and how many cells it kept.
   const b=grid.below;
   const belowFacts=b?`${activity} fw:belowLevel ${b.level}${level?.column?`; fw:belowLevelColumn ${JSON.stringify(level.column)}`:''}. ${result} fw:belowLevelCellCount ${b.kept}.\n`:'';
-  const all=facts+beyond+streamed+belowFacts;
-  return {nodeId:node.id,kind:'computation',facts:all,input:all,rules:'',conclusions:[],method:(b?`Keep only the cells below ${b.level}${level?.column?` (from “${level.column}”${level.table?` of ${level.table}`:''})`:''}: ${b.kept} of ${b.valid} cells with a value inside the boundary; the others carry no value. `:'')+(grid.mask?`Mask native cells using ${grid.mask.method} inclusion and an outer margin of ${grid.mask.marginPixels||0} native pixels. Map hides pixel portions outside this footprint; ${b?'other':'stored'} values are unchanged. No resampling, population total or fractional-cell weighting.`:'Use a locally retained native-resolution GeoTIFF window. Original file descriptors and extracted source metadata accompany the raster asset.')};
+  const all=facts+beyond+streamed+ownLevel+belowFacts;
+  return {nodeId:node.id,kind:'computation',facts:all,input:all,rules:'',conclusions:[],method:(b?`Keep only the cells below ${b.level}${level?.column?` (from “${level.column}”${level.table?` of ${level.table}`:''})`:''}: ${b.kept} of ${b.valid} cells with a value inside the boundary; the others carry no value. `:'')+(grid.mask?`Mask native cells using ${grid.mask.method} inclusion and an outer margin of ${grid.mask.marginPixels||0} native pixels. Map hides pixel portions outside this footprint; ${b?'other':'stored'} values are unchanged. No resampling, population total or fractional-cell weighting.`:(grid.asset.level?`Use a window of the file\u2019s own level ${grid.asset.level.index+1} of ${grid.asset.level.of}, as the file holds it: no resampling of Fieldwork\u2019s own. Original file descriptors and extracted source metadata accompany the raster asset.`:'Use a locally retained native-resolution GeoTIFF window. Original file descriptors and extracted source metadata accompany the raster asset.'))};
 }
 export {clipRaster};
