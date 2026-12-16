@@ -1,4 +1,10 @@
-// Every Dive Deeper link a widget offers has to reach a section that exists.
+// EVERY NOTEBOOK LINK REACHES A NOTEBOOK THAT EXISTS: the lab notebook each parity entry names, at
+// the commit the pin names, and the lesson each dive-deeper entry names.
+//
+// Named validate:lab-notebooks since 2026-12-15, having been validate:dive-deeper. Most of what it
+// does is the parity links, which are live work; the lessons in dive-deeper are deferred and this
+// only keeps the two that exist from rotting. The old name said otherwise, and the practitioner
+// read a failing parity link as Dive Deeper work being done against their deferral.
 //
 // The practitioner asked on 2026-10-14 how to see the Deeper Dive notebooks from each widget.
 // The answer was that fourteen of the fifteen were reachable from nothing. Links were added; this
@@ -27,7 +33,7 @@ for(const entry of parity.entries){
 
 if(!existsSync(lab)){
   // Not a pass. The links are unverified and the output says so by name.
-  console.log(`Dive Deeper: ${entries.length} notebooks referenced, NONE verified -- validation-lab is not checked out beside this repository.`);
+  console.log(`Lab notebooks: ${entries.length} referenced, NONE verified -- validation-lab is not checked out beside this repository.`);
   if(problems.length){for(const p of problems)console.error('  • '+p);process.exit(1);}
   process.exit(process.env.FIELDWORK_LAB_OPTIONAL==='1'?0:1);
 }
@@ -105,7 +111,7 @@ for(const notebook of [...present].sort()){
 // notebook has to be reachable from a widget.
 let lessons=0;
 if(!existsSync(deeper)){
-  console.log(`Dive Deeper lessons: ${ledger.entries.length} referenced, NONE verified -- dive-deeper is not checked out beside this repository.`);
+  console.log(`Dive Deeper lessons (deferred): ${ledger.entries.length} referenced, NONE verified -- dive-deeper is not checked out beside this repository.`);
   if(process.env.FIELDWORK_LAB_OPTIONAL!=='1')problems.push('dive-deeper is not checked out, so no lesson link is verified.');
 }else{
   const lessonFiles=new Set(readdirSync(deeper).filter(f=>f.endsWith('.ipynb')));
@@ -124,5 +130,5 @@ if(!existsSync(deeper)){
       problems.push(`${notebook} is in dive-deeper and no widget links it. Record it in widgets/dive-deeper.json, or the lesson is written and unreachable.`);
 }
 
-console.log(`Dive Deeper: ${lessons} lesson(s) verified in dive-deeper; ${verified} parity entries' notebooks found in the lab, none teaching.`);
+console.log(`Lab notebooks: ${verified} parity entries' notebooks found in the lab at the pin, none teaching; ${lessons} deferred lesson(s) still reachable in dive-deeper.`);
 if(problems.length){console.error('');for(const p of problems)console.error('  • '+p);process.exit(1);}

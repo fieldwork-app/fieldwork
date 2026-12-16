@@ -5,6 +5,10 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.232.0 — In development
 
+- **The check that verifies notebook links is named for what it checks.** `validate:dive-deeper` is now
+  `validate:lab-notebooks`: most of it confirms that the lab notebook each parity entry names exists at the pinned
+  commit, which is live work, and only a small part keeps the two deferred Dive Deeper lessons from rotting. Its
+  output now says which of the two it is reporting.
 - **Raster input reads Web Mercator.** A GeoTIFF in EPSG:3857, such as Meta's canopy heights (CHMv2), is read onto
   square cells of latitude and longitude instead of being refused; each cell takes the file's cell under its centre.
   The dialog says so, with the file's own size (Raster input 0.20.0).

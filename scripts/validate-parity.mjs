@@ -6,8 +6,8 @@
 //
 // IN THE GATE FROM 2026-11-26 (the lab audit, docs/audits/validation-lab-audit.md). It needs a Validation Lab
 // checkout, which is why it was left out, and in that time nothing ran it. verify.yml checks the lab out at the
-// commit this file pins, as validate:dive-deeper needs, so CI verifies the evidence the ledger claims. With no checkout
-// it fails, as validate:dive-deeper does, unless FIELDWORK_LAB_OPTIONAL=1.
+// commit this file pins, as validate:lab-notebooks needs, so CI verifies the evidence the ledger claims. With no checkout
+// it fails, as validate:lab-notebooks does, unless FIELDWORK_LAB_OPTIONAL=1.
 //
 // IT ALSO SAYS HOW OLD EACH CHECK IS: an entry whose release is behind the widget's current one is listed, by how
 // many releases. Reported, never failed: a release that changed nothing a check exercises leaves the check as true as

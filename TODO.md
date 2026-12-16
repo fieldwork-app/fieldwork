@@ -1350,6 +1350,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          cross-sectional and unmatched case-control (Kelsey; Fleiss, with and without continuity correction), the one
          offered following the design declared; every assumption carried into the receipt and the write-up. Checked
          against R in the lab, through a PR, before anything is said to agree.
+  - **0.233, opened 2026-12-15** while 0.232 waits on lab PR #9.
+    1. **Raster input picks its scale from the extent it is asked for** (the practitioner, 2026-12-15: *"We should be
+       able to adjust the CHMv2 scale according to boundary level"*). Measured the same day: CHMv2 over Upper Uele and
+       Ituri at its own 1.19 m cell is 223 billion cells and about 15 GB, 1,343 times the 166.4 million a window keeps,
+       so an ADM1 area cannot be read at full resolution at all. A file's own overviews answer it: the raster engine's
+       `readBand(band, window, overview)` already reads a window at an overview level, and `readResampled` reads a
+       chosen area at a chosen size, so both provinces at the level near 76 m come to 54 million cells. **To build:**
+       the level chosen from the window's cells against what a tab holds, the level and its cell size stated in the
+       dialog and kept in the step and the receipt, and a lab check that the cells are the overview's and not a
+       resampling of our own. Not a cap: it reads what the area asks for, at the coarsest level that still covers it.
+    2. **The Ebola example's two provinces** (the practitioner, 2026-12-15: *"Let's use ADM1 boundaries where the mine
+       is and where there are bat sightings"*): Upper Uele holds the Kibali mine and the most bat records in DR Congo
+       (236 of 1,787, 70 species), Ituri is fourth (140, 49) and is where the 2018-2020 outbreak was. Waiting on the
+       practitioner's word that the pair is right. The 73 records falling outside every DR Congo province, 44 of them
+       within 5 km of an outline and the rest errors (one latitude sign flipped, five placed two degrees north of Aba),
+       are the example's data-quality lesson.
+    3. **The bat database's licence**, unconfirmed: the figshare API returns none for record 26363308, and both
+       figshare's page and Nature's refuse automated reads. The example's README says CC BY 4.0 as stated on the
+       record. To be read in a browser before the example ships.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 
