@@ -1,6 +1,6 @@
 # Audit — the Validation Lab
 
-_Created 2026-11-26 · Updated 2026-11-26_
+_Created 2026-11-26 · Updated 2026-12-15_
 
 Asked by the practitioner on 2026-11-26, in two questions:
 

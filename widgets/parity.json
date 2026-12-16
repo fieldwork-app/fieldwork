@@ -3,7 +3,7 @@
   "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
   "lab": {
     "repository": "https://github.com/fieldwork-app/validation-lab",
-    "commit": "736e90da580d7fe7c4025783e0370918a3961f2b",
+    "commit": "bd6d662c998b46e59aa4fc5c6ad8fd1aea5b3c80",
     "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
   },
   "outcomes": {
@@ -1446,7 +1446,7 @@
       "coversRelease": "0.20.0",
       "check": "74-web-mercator",
       "result": "content/results/check-74-web-mercator.json",
-      "sha256": "257ab40805fd0ae289dd9d9c01b30ce430c1020845319279ee6f769eed86143e",
+      "sha256": "6831a7bee31e11ef03a13c8e54ffddf9ae0fcb019569634092769d457a3f0da7",
       "computation": {
         "files": [
           "src/web-mercator.ts"
@@ -1457,15 +1457,16 @@
         "rasterio 1.5.2 (GDAL reproject, nearest, tolerance 0; GDAL transform)",
         "numpy"
       ],
-      "criterion": "for each Mercator grid: the grid Fieldwork reads it onto the same width and height, and its corner and cell size within 1e-9 degrees, as the rule rebuilt here with GDAL's transform; every cell the same value as rasterio's exact nearest-neighbour reprojection onto that grid",
+      "criterion": "for each Mercator grid: the grid Fieldwork reads it onto the same width and height, and its corner and cell size within 1e-9 degrees, as the rule rebuilt here with GDAL's transform; every cell the same value as rasterio's exact nearest-neighbour reprojection onto that grid; the reprojection is onto the grid derived here, not onto Fieldwork's, so a wrong grid cannot pass",
       "outcome": "agrees",
       "measured": "five synthetic grids whose cells say their own row and column (Manila, Oslo, Cape Town, across the equator, CHMv2's 1.19 m cell): 10,320 cells, none differing; corners within 3e-11 degrees; file rows not read 2 of 60 at Manila, 30 of 60 at Oslo. A cell from the next row, rows shifted by one, or a row dropped each give agrees False",
-      "ranAt": "2026-12-16T01:12:56+00:00",
+      "ranAt": "2026-12-16T02:15:35+00:00",
       "notEstablished": [
         "That CHMv2's heights are right: the cells are synthetic.",
         "Any resampling but nearest.",
         "Files in other projections, which Raster input refuses.",
-        "The dialog's pictures drawn from a file's overview."
+        "The dialog's pictures drawn from a file's overview.",
+        "Sub-window reads: each case in the fixture reads the whole grid."
       ],
       "notebook": "74-web-mercator-vs-rasterio.ipynb"
     }

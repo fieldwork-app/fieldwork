@@ -1493,7 +1493,7 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite’s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "c8dba775db80be529453709acc80915fc1de05cc",
+      "commit": "82ed8e0c71bd7a07156b9125927d9616f6ca078d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
@@ -1512,11 +1512,13 @@
         "apply_ruleset",
         "appraise_works",
         "appraised_works_table",
+        "call_mutations",
         "case_series",
         "chart_output",
         "deduplicate_records",
         "detect_unusual_counts",
         "find_literature_for_terms",
+        "genetic_distance",
         "group_table",
         "isochrone",
         "join_table_to_area",
@@ -1531,22 +1533,25 @@
         "regression",
         "relate_table",
         "select_rows",
+        "sequence_input",
         "shape_table_as_network",
         "study_area",
         "study_design",
         "table_input",
-        "transmission_chains"
+        "table_output",
+        "transmission_chains",
+        "tree_input"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "6ee3684810dca1db91e39800c8a79717172e9dbcb74e13a9f318a3254f593e1f",
-          "bytes": 16688238
+          "sha256": "c7b0b7820fd84099bd960366ce096e95c731ab5d49810106e5a1f7d828049b75",
+          "bytes": 16850978
         },
         {
           "path": "sources.json",
-          "sha256": "bcdf0812b3cef12020732f3907f2d7d5848ab72549eb58d1fe3969b69ff2cd71",
-          "bytes": 28106
+          "sha256": "4fe71009f8e872c6813d091f97c8ddb687ddaa1c2023da53c09cff60cff74195",
+          "bytes": 29540
         },
         {
           "path": "provenance.json",
@@ -1559,13 +1564,13 @@
           "bytes": 4835
         }
       ],
-      "workflowCount": 49
+      "workflowCount": 51
     },
     {
       "id": "urn:fieldwork:example:west-africa-ebola-genomics-2014",
       "title": "West Africa Ebola genomic epidemiology, 2014–2015",
       "repository": "https://github.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
-      "commit": "0ad2a5f6e3049f2fabf58f863264a3a5abbd6a0e",
+      "commit": "0e5af00158a862173235e56531505f56119daa8d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
       "licence": {
         "data": "CC BY-SA 4.0 for data derived from ebov/space-time (Dudas et al., Nature 2017) and diagrams; CC BY 3.0 IGO for administrative boundaries from geoBoundaries gbOpen (GIN/ADM2, LBR/ADM1, SLE/ADM2); Apache-2.0 for scripts.",
@@ -1594,13 +1599,14 @@
         "study_area",
         "table_input",
         "table_output",
+        "tree_input",
         "two_by_two"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "4da7061b2004388a51826323aa04243a3dfb3aea86901950c49e4c407d2a479b",
-          "bytes": 1637089
+          "sha256": "03813ab2a9a844ac2347b844f398f929325f17d9dc93871f3db2c975190216ab",
+          "bytes": 1744198
         },
         {
           "path": "manual.json",
@@ -1683,13 +1689,13 @@
           "bytes": 281529
         }
       ],
-      "workflowCount": 5
+      "workflowCount": 6
     },
     {
       "id": "urn:fieldwork:example:africa-hiv-drug-resistance-2025",
       "title": "Africa HIV drug resistance genomic epidemiology, 2013–2025",
       "repository": "https://github.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
-      "commit": "313b2e77f9fc8c378be2eeb768be0c263fcae16b",
+      "commit": "f7650f707bc52cba249978f8ca12a3fc6f819a23",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-africa-hiv-drug-resistance",
       "licence": {
         "data": "CC BY 4.0 for data derived from Steegen et al. (PLOS ONE 2016, PMC5132262), Henerico et al. (Viruses 2025, PMC12390731), Tanzania ADM1 boundaries (Tanzania NBS via geoBoundaries), and conceptual diagrams; INSDC public archive for NCBI GenBank isolate metadata (KT892975–KT893251); CC BY 3.0 IGO for South Africa ADM1 boundaries (OCHA ROSEA / Municipal Demarcation Board via geoBoundaries); Apache-2.0 for scripts.",
@@ -1706,14 +1712,19 @@
       "uses": [
         "append_rows",
         "apply_ruleset",
+        "call_mutations",
         "case_series",
         "chart_output",
+        "genetic_distance",
         "group_table",
         "join_table_to_area",
         "map_output",
+        "network_output",
         "pool_estimates",
         "rate",
         "select_rows",
+        "sequence_input",
+        "shape_table_as_network",
         "spatial_autocorrelation",
         "study_area",
         "table_input",
@@ -1723,8 +1734,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "981c75694de4efc21768b35af0c4352d99d917aecc5341e285eaaad1b3527b58",
-          "bytes": 1401146
+          "sha256": "3c4630616304c1e193e8804008f63286f4debe9d8b30ad65a23650842456b7e4",
+          "bytes": 1452421
         },
         {
           "path": "manual.json",
@@ -1812,7 +1823,7 @@
           "bytes": 299027
         }
       ],
-      "workflowCount": 5
+      "workflowCount": 6
     }
   ]
 }
