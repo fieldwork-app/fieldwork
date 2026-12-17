@@ -43,6 +43,8 @@
    ],
    "properties": [
     "addedWorkCount",
+    "citationIndexCount",
+    "citedWorkCount",
     "foundInSeveralSourcesCount",
     "foundWorkCount",
     "pagesRead",
@@ -50,6 +52,8 @@
     "receivedWorkCount",
     "recordCount",
     "reportedWorkCount",
+    "retractedWorkCount",
+    "retractionUncheckedCount",
     "searchStrategy",
     "searchedBy",
     "searchedSource",

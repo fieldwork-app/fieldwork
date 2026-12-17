@@ -689,6 +689,12 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     +`fw:searchStrategy ${lit(JSON.stringify(search.query))}; `
     +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${Number(received)}; `
     +`fw:foundInSeveralSourcesCount ${inSeveral}; fw:withoutDoiCount ${unmatched}`
+    // WHAT THE CITATION AND RETRACTION SENTENCES SAY, AS FACTS. A receipt asserts what its sentence claims, which is
+    // what `validate:sentence-numbers` holds it to -- it caught exactly these counts stated and unasserted.
+    +`; fw:citedWorkCount ${search.works.filter(w=>w.citedBy!==undefined).length}`
+    +`; fw:citationIndexCount ${new Set(search.works.filter(w=>w.citedBy!==undefined).map(w=>w.citedBySource)).size}`
+    +`; fw:retractedWorkCount ${search.works.filter(w=>w.isRetracted===true).length}`
+    +`; fw:retractionUncheckedCount ${search.works.filter(w=>w.isRetracted===undefined).length}`
     +(added.length?`; fw:addedWorkCount ${added.length}`:'')
     +(searchedHere?`; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>`:'')+'.\n'
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `
@@ -704,7 +710,10 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
       afterDuplicates:search.works.length,added:added.map(a=>({work:a.work.key,via:a.via}))}},
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},
     columns:{work:{label:'Work',origin:'practitioner',confirmed:false,description:'Its DOI, or a source’s own identifier where it has none.'},
-      cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the first source that found it, on the day of the search.'},
+      cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the index named in cited by source, on the day of the search. An index counts only the citing works it holds, so two indexes’ counts in one column may not be added. Empty is no count, not a count of zero.'},
+      cited_by_source:{label:'Cited by source',origin:'practitioner',confirmed:false,description:'The index whose citation count this row holds.'},
+      retracted:{label:'Retracted',origin:'practitioner',confirmed:false,description:'Whether a source here marked the work retracted. Empty means no source here checked, which is not the same as not retracted.'},
+      retraction_checked_by:{label:'Retraction checked by',origin:'practitioner',confirmed:false,description:'The source that stated whether the work is retracted.'},
       found_in:{label:'Found in',origin:'practitioner',confirmed:false,description:'Every source that returned it.'},
       venue_type:{label:'Venue type',origin:'practitioner',confirmed:false,description:'The type of its venue as the source in typed by stated it: journal, repository, ebook platform…. Empty where it stated none.'},
       work_type:{label:'Work type',origin:'practitioner',confirmed:false,description:'The type of the work as the source in typed by stated it: article, preprint, dataset…. Empty where it stated none.'},
