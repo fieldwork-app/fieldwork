@@ -1573,6 +1573,40 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     and pinned rather than taken. The finding names will want converting to the house form (`sql-1`, not `SQL-01`,
     per `readable-finding-names`), and whether an audit of execution shape belongs in `docs/audits/` is settled -- it
     does (`process-reviews-are-audits`).
+  - **0.234, planned 2026-12-17** (the practitioner: *"Then we need to think about what goes in the next batch based on
+    TODO"*, then two decisions on what it holds). **Foundations first, and the bibliometric worked examples are
+    paused** -- the practitioner chose that over finishing stage 1, which honours
+    `efficiency-and-effectiveness-first` literally. The standing *"bibliometric study worked examples 1-3, one by one"*
+    is **not withdrawn**; it waits, and the 1c gathering block stays its first step whenever it resumes.
+    In order:
+    1. **`sqlRowsOf` carries `numericKeys`, and the five `As SQL` generators are brought into line.** The practitioner
+       chose the wider scope over the loader alone. **The loader is the one that changes a number in a run**, not just
+       a sentence in a panel: `runQueryTables` loads every input through `sqlRowsOf` (`src/run-tables.ts:85`), so a
+       **Query tables with SQL** step over a table with numeric key columns -- from Relate a column, Total within
+       groups' `beside`, One row per value, or a unit-confirmed Tabular data -- compares them lexicographically and
+       reads a blank as zero in `AVG`. **Measure first** whether any worked example already wires such a table into
+       `query_tables`; if one does, that is the failing test, and if none does, the test is written from the shapes the
+       validation used. Then `sql-4` (a melted wide table appended to a long one losing every value), `sql-6` (a
+       whitespace-only cell the widget skips and the query keeps), `sql-9` (`ORDER BY CAST(... AS REAL)` with no
+       `MIN(rowid)` tie-breaker) and `sql-11`'s refusal-parity limb, each reproduced in
+       [the SQL audit's validation](docs/audits/widget_sql.md#7-validation-of-this-audit-2026-12-17).
+    2. **The dependency group the partition names for 0.234**: `maplibre-gl` 6.14.0 → 6.22.0 and
+       `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1, with the lab re-runs that group needs in the same batch. Settled
+       2026-12-16, not re-decided here.
+    3. **Study design, item 12: a port or a property of the workflow.** A declaration reaches a step only through a
+       `design` port walked upstream, which is why the counting check needed a port added before it could fire. Settling
+       this decides what each of the other eleven opportunities costs, so it comes before any of them
+       ([the audit](docs/audits/study-design-reach-2026-12-17.md)).
+    4. **`S4`, whether the latest period is complete.** The sharpest single opportunity in that audit: an incomplete
+       last bar reads as a decline, the question is asked and answered, and `case_series` does not know it exists.
+    5. **`inspector-13`**, configuration items and data viewers on the Inspector panel rather than in `Configure…`,
+       which is the drift the practitioner saw and the reason the re-audit was commissioned.
+    6. **Cleanup** (`cleanup-items-every-batch`): `validate:parity` reading a working copy rather than the pin; the
+       lab's publishing gate running only `on: push: branches: [main]`, so a lab pull request gets no checks; a TODO
+       sweep, the last one 2026-12-11; and renaming `SQL-01`…`SQL-19` to the house form.
+    **Left out, and why:** `inspector-1`'s three widgets outside `STANDARD_INSPECTOR` -- `fill_interior_gaps`,
+    `point_grid`, `summarize_combined_area` -- have been outside it through two audits without obstructing anybody, so
+    they are a finding and not yet work.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
