@@ -1685,7 +1685,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     **Tier 1, the foundations: a wrong number, or a check that cannot be trusted to find one.**
     - **Item 1** (`sqlRowsOf` carries `numericKeys`). The only item that changes a number IN A RUN rather than in a
       panel. First, and nothing moves ahead of it.
-    - **Item 6's parity limb** (`validate:parity` reads a working copy, not the pin). A check that can report an
+    - **DONE 2026-12-17. Item 6's parity limb** (`validate:parity` read a working copy, not the pin). The digest
+      check meant content was safe; what it could not catch was a result file present in the clone and ABSENT FROM
+      THE PIN -- a lab check written but unpushed, or pushed but unpinned -- where the digest matches, the check
+      passes, and the ledger records parity against a commit that does not hold the evidence. Now read with
+      `git show <pin>:<path>` (`scripts/lab-source.mjs`), so a local pass and a CI pass mean the same thing;
+      `--working-copy` still reads the clone and says so in every line that names the lab. 78 entries verified
+      against the pin. A check that can report an
       agreement it did not verify makes every parity claim unfalsifiable, including the ones already made. Promoted out
       of Cleanup, where it was filed as housekeeping and is not.
     - **Item 6's lab-gate limb** (the publishing gate runs only `on: push: branches: [main]`, so a lab pull request
