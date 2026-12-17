@@ -31,6 +31,18 @@ export interface OpeningDialogOptions {
   onOpenExamples:()=>void;
   onNewProject:()=>void;
   onOpenChangelog:()=>void;
+  /** WHETHER THE FIRST-VISIT DIALOG OFFERS A WAY IN -- a worked example, a new project -- or only says what Fieldwork
+   *  is and closes. **False unless the dialog opened by itself**, which is the whole of the rule.
+   *
+   *  The practitioner, 2026-12-17: *"Maybe the friendly dialog should not have those buttons in the first place."*
+   *  They are the right on-ramp for somebody who has never been here and has nothing to lose. They are the wrong thing
+   *  in a dialog a person summoned from the mark or from Help, over a canvas they are working on: an informational
+   *  dialog with two state-changing actions in it. Neither action loses work today -- `openWorkflow` saves first and
+   *  the project dialog asks -- so this is the shape of it and not a measured defect, which is why it is said here.
+   *
+   *  Only `maybeOpenOpeningDialog` passes it, so a caller that has not thought about it gets the quiet dialog. The
+   *  update mode has never offered a way in and is untouched. */
+  offerAWayIn?:boolean;
   storage?:Pick<Storage,'getItem'|'setItem'>|null;
 }
 
@@ -714,6 +726,7 @@ export async function openOpeningDialog(opts:OpeningDialogOptions):Promise<void>
   document.getElementById('opening-dialog')?.remove();
   const storage=opts.storage===undefined?(typeof localStorage!=='undefined'?localStorage:null):opts.storage;
   const {version,mode,previousVersion,esc}=opts;
+  const wayIn=mode==='first'&&opts.offerAWayIn===true;
   const highlights=mode==='update'?await loadUpdateHighlights(version):[];
   const uid=`od${++uidCounter}`;
   const initialTheme=detectBannerTheme();
@@ -740,11 +753,17 @@ export async function openOpeningDialog(opts:OpeningDialogOptions):Promise<void>
           +`</li>`).join('')
       +`</ol>`
       +`<div class="od-actions od-settle" style="--d:1.02s">`
-        +`<div class="od-actions-main">`
-          +`<button type="button" id="od-continue" class="button">Continue to studio</button>`
-          +`<button type="button" id="od-examples" class="button">Open worked example</button>`
-        +`</div>`
-        +`<button type="button" id="od-new-project" class="text-button">New project →</button>`
+        +(wayIn
+          ?`<div class="od-actions-main">`
+            +`<button type="button" id="od-continue" class="button">Continue to studio</button>`
+            +`<button type="button" id="od-examples" class="button">Open worked example</button>`
+          +`</div>`
+          +`<button type="button" id="od-new-project" class="text-button">New project →</button>`
+          // SUMMONED: one button, and it says what it does. "Continue to studio" is wrong words for somebody
+          // already standing in the studio, who opened this to read it.
+          :`<div class="od-actions-main">`
+            +`<button type="button" id="od-continue" class="button">Close</button>`
+          +`</div>`)
       +`</div>`
     +`</div>`
     :`<div class="od-body">`
@@ -809,6 +828,7 @@ export function maybeOpenOpeningDialog(
   const search=opts.search??(typeof location!=='undefined'?location.search:'');
   const decision=decideOpeningMode(opts.version,seen,search);
   if(!decision.mode)return Promise.resolve(null);
-  return openOpeningDialog({...opts,mode:decision.mode,previousVersion:decision.previousVersion,storage})
+  // IT OPENED BY ITSELF, so this is the one occasion that offers a way in.
+  return openOpeningDialog({...opts,mode:decision.mode,previousVersion:decision.previousVersion,storage,offerAWayIn:true})
     .then(()=>decision.mode);
 }

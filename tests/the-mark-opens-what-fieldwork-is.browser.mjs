@@ -40,6 +40,14 @@ test('clicking the mark opens the animated opening dialog, and does not reload t
   await expect(dialog.locator('.od-banner-svg')).toBeVisible();
   await expect(dialog.locator('.od-mark-dot')).toHaveCount(5);
 
+  // SUMMONED, SO IT OFFERS NO WAY IN (the practitioner, 2026-12-17: "Maybe the friendly dialog should not have those
+  // buttons in the first place"). Open a worked example and New project are the first-visit on-ramp, right for someone
+  // with nothing to lose and wrong in a dialog a person opened over the canvas they are working on. Summoned, the
+  // dialog says what Fieldwork is and closes.
+  await expect(dialog.locator('#od-examples')).toHaveCount(0);
+  await expect(dialog.locator('#od-new-project')).toHaveCount(0);
+  await expect(dialog.locator('#od-continue')).toHaveText('Close');
+
   // The page is the one we started on: nothing reloaded.
   await expect(page.locator('html')).toHaveAttribute('data-not-reloaded', 'yes');
   expect(new URL(page.url()).searchParams.get('example')).toBe('blank');
@@ -47,5 +55,20 @@ test('clicking the mark opens the animated opening dialog, and does not reload t
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-not-reloaded', 'yes');
+  expect(errors).toEqual([]);
+});
+
+/** AND THE ON-RAMP SURVIVES WHERE IT BELONGS: a dialog that opens by itself, for somebody who has never been here,
+ *  still offers a worked example and a new project. That is the half of the first-visit dialog worth keeping. */
+test('a first visit that opens by itself still offers a way in', async ({page}) => {
+  const errors = collectPageErrors(page);
+  await page.goto('/');
+  await page.waitForSelector('html[data-ready="true"]');
+  const dialog = page.locator('#opening-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('data-opening-mode', 'first');
+  await expect(dialog.locator('#od-examples')).toHaveCount(1);
+  await expect(dialog.locator('#od-new-project')).toHaveCount(1);
+  await expect(dialog.locator('#od-continue')).toHaveText('Continue to studio');
   expect(errors).toEqual([]);
 });
