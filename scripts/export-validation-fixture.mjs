@@ -19,6 +19,7 @@
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
+//                   | appraised-works-shares-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -2279,6 +2280,71 @@ const builders={
       declaredParameters:{semantics:'MEMBERSHIP: two members are linked when they share a group; full counting adds 1 a shared group, fractional 1/(n-1) for a group of n. A member is compared by its identifier, else by the second identifier where one is declared, else by its name (or left out, as declared). A digest is the SHA-256 of the lines sorted as text and joined by newlines: a node line is id, groups, degree, strength to nine decimals, component size; a link line is its two ends in text order, its weight to nine decimals, its number of shared groups; separated by tabs.'},
       input:{coauthors:{columns:['work','orcid','author'],strings,rows:compact.map(r=>r.join(' ')).join('\n')},literature:small,collision:collisionRows},
       output:{large:largeCases,small:smallCases,collision}},files:{}};
+  },
+  async 'appraised-works-shares-001'(){
+    // A WORK COUNTED WHOLE OR SHARED OUT (experiment 261, lab check 78): the `authors` and `countries` marts of
+    // Appraised works table carry each work shared equally among the authors, and among the countries, it names --
+    // a work with four authors gives each 0.25 -- so counting the rows gives the full count and adding the shares
+    // adds back to the works. The lab recomputes both from the authorships alone. Perianes-Rodriguez 2016 calls the
+    // country form the straight fractional count of the work: a work naming three countries gives each a third,
+    // however many of its authors are in each.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:open-access-epi-journals-2026');
+    const repo=new URL('../../example-2026-open-access-epi-journals/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2026-open-access-epi-journals is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const search=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:data/search.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV}))).search;
+    const {martTable}=await import('../build/appraise-marts.js');
+    const sha=text=>createHash('sha256').update(text).digest('hex');
+    const digest=lines=>({lines:lines.length,sha256:sha(lines.sort().join('\n'))});
+    // THE APPRAISAL'S OWN TABLE, as the mart receives it: one row a work, every work included, and the works carried
+    // beside it. The appraisal's decisions are check 63's subject and are not re-made here.
+    const works=search.works;
+    const appraised={kind:'data-table',keys:['work','standing'],valueField:'n',
+      rows:works.map(w=>({key:{work:w.key,standing:'included'},value:null})),
+      rowCount:works.length,missingValueCount:works.length,literature:{works}};
+    const made=mart=>martTable({id:'mart',type:'appraised_works_table',params:{mart}},appraised,'run','src');
+    const authors=made('authors'),countries=made('countries');
+    // THE INPUT THE LAB RECOMPUTES FROM: one row an authorship, its work, its author as named, and the countries its
+    // institutions are in, as the source stated them. Compact, as check 61's is: each text once, three indices a row.
+    const strings=[],index=new Map(),at=v=>{if(!index.has(v)){index.set(v,strings.length);strings.push(v);}return index.get(v);};
+    const compact=[];
+    for(const w of works)for(const a of w.authorships??[])
+      compact.push([at(w.key),at(a.name??''),at((a.countries??[]).join(';'))].join(' '));
+    // Works naming no author at all are in no row above, and the marts count them: the lab needs them to add the
+    // shares back to the right number of works.
+    const withoutAuthorships=works.filter(w=>!(w.authorships??[]).length).map(w=>w.key);
+    const shareLine=(row,keys)=>[...keys.map(k=>String(row.key[k]??'')),Number(row.value).toFixed(9)].join('\t');
+    // EVERY COUNTRY IN FULL, both ways: the fractional total is what a published study reports as a country's output,
+    // and the full total is the same works counted whole. 'Which countries lead production' is answered by comparing
+    // them, so neither is digested away.
+    const byCountry=new Map();
+    for(const row of countries.value.rows){
+      const held=byCountry.get(row.key.country)??{full:0,fractional:0};
+      held.full+=1;held.fractional+=row.value;byCountry.set(row.key.country,held);}
+    return {fixture:{
+      ...base('appraised-works-shares-001','appraised_works_table','Appraised works table: a work counted whole or shared out, by author and by country','src/appraise-marts.ts#martTable'),
+      source:`The open-access epidemiology journals example (${pin.repository}, commit ${pin.commit}, data/search.json.gz: OpenAlex, Crossref and Europe PMC, recorded 2026-11-30)`,
+      declaredParameters:{semantics:'FRACTIONAL SHARES. The authors mart has one row an authorship, in the order its source lists them, each carrying 1/k where k is the number of authorships the work lists; a work listing no author has no row. The countries mart has one row a work and a distinct country of an author’s institution, each carrying 1/c where c is the number of distinct countries the work names; a work naming none has no row. Counting rows is the full count; adding shares is the fractional count, and adds back to the number of works that name at least one. A digest is the SHA-256 of the lines sorted as text and joined by newlines; a line is the row’s keys and its share to nine decimals, separated by tabs.'},
+      input:{authorships:{columns:['work','author','countries'],strings,rows:compact.join('\n')},
+        worksWithoutAuthorships:withoutAuthorships,workCount:works.length},
+      output:{
+        authors:{rowCount:authors.value.rowCount,sentence:authors.receipt.sentence,
+          rows:digest(authors.value.rows.map(r=>shareLine(r,['work','author_position','author']))),
+          // EACH AUTHOR'S OUTPUT, BOTH WAYS, so a second implementation compares with the table itself and not with
+          // another recomputation of it: a digest over every author, and the twenty-five largest fractional totals in
+          // full, which is the figure a published study reports. An author listed twice in one work is counted twice
+          // in both, as the rows are.
+          byAuthor:(()=>{const by=new Map();
+            for(const row of authors.value.rows){const held=by.get(row.key.author)??{full:0,fractional:0};
+              held.full+=1;held.fractional+=row.value;by.set(row.key.author,held);}
+            const all=[...by].map(([author,{full,fractional}])=>({author,works_full:full,works_fractional:Number(fractional.toFixed(9))}));
+            return {authors:all.length,
+              lines:digest(all.map(a=>[a.author,a.works_full,a.works_fractional.toFixed(9)].join('\t'))),
+              top:all.sort((a,b)=>b.works_fractional-a.works_fractional||(a.author<b.author?-1:a.author>b.author?1:0)).slice(0,25)};})()},
+        countries:{rowCount:countries.value.rowCount,sentence:countries.receipt.sentence,
+          rows:digest(countries.value.rows.map(r=>shareLine(r,['work','country']))),
+          byCountry:[...byCountry].sort(([a],[b])=>a<b?-1:a>b?1:0)
+            .map(([country,{full,fractional}])=>({country,works_full:full,works_fractional:Number(fractional.toFixed(9))}))}}},files:{}};
   },
   async 'pool-estimates-001'(){
     // POOL ESTIMATES ACROSS STUDIES (2026-12-08, lab check 62, experiment 245): made-up studies, written here, through
