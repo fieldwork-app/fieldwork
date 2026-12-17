@@ -1,6 +1,6 @@
 # Fieldwork's glossary of terms
 
-_Created 2026-10-10 · Updated 2026-12-11_
+_Created 2026-10-10 · Updated 2026-12-17_
 
 ## Start here
 
@@ -500,6 +500,16 @@ _For sharing work between projects, or reviewing something shared with you._
 | **Pack catalog** | `widgets/packs.json`, the trust root. Digest pinning is only as strong as review of the file holding the digests |
 | **Admission** | Whether a pack version is accepted into the catalog, at a full commit SHA, from a curated owner, with a complete review record. Recorded in the host, never in the pack |
 | **Specification** | What a pack that cannot ship code actually is. Specifications are implemented by the thing that can execute them ([59](experiments/59-pattern-for-engineered-knowledge.md)) |
+
+## Place names in text
+
+_Added 2026-12-17 at the practitioner's instruction, for reading a place out of writing rather than off a map. The measurement in [261](experiments/261-bibliometric-study-design.md) had been using these words in prose without defining them, which is the thing this glossary exists to stop. **Gazetteer**, **toponym** and **demonym** are the vocabulary of the published geoparsing work and not coinages of ours; **setting** is ours, defined here because 261 relies on it._
+| Term | Meaning |
+| --- | --- |
+| **Gazetteer** | A table of place names with the places they stand for. Ours holds country names, demonyms and populated places, each with an ISO 3166-1 alpha-2 code; it is **our own, general-purpose and benchmarked every six months**, not built per corpus. A gazetteer is not a boundary set: it gives a name an identity, not a geometry ([262](experiments/262-reading-abstracts-in-slices.md)) |
+| **Toponym** | A place name as it appears in text — *Kampala*, *South Sudan*. What a gazetteer is looked up by |
+| **Demonym** | A word for people or things of a place — *Ugandan*, *Nigerian*. **Not a toponym**, and the distinction is load-bearing: the published geoparsing work records demonyms as a main source of error, because a gazetteer searched for *African* returns *African Banks* and *African Lake* and not *Africa*. In our own corpus 54 hand-typed demonyms reached 677 works that no country name reached |
+| **Setting** | The place a study is *about*. **Not the affiliation**, which is where its authors work; the two differ in 453 of 8,410 titles that name a country, and 2,658 more name a country with no author affiliation country stated at all ([261](experiments/261-bibliometric-study-design.md)) |
 
 ## Method
 

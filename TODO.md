@@ -1491,9 +1491,60 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     gathers 1c's four parts into one block under a bibliometric design. The six questions write their sentences, but nothing downstream reads their answers yet, so
     counting, citation window and matching cannot audit anything. Then the Mbaye example itself, built by driving the
     interface, as the house rule now requires of every worked example.
-    **The lab parity for stage 1** (`bibliometrix` and NetworkX, for full against fractional co-authorship) is a lab
-    pull request and runs on its own clock. Open it early so its review overlaps the rest rather than ending the
-    stage.
+    **The `bibliometric-review` format landed 2026-12-17**, the first half of "next" above. Eleven sections, following
+    BIBLIO, PRISMA-S and PRISMA-ScR, with a masthead period that is the corpus and its search date rather than a
+    surveillance window, and a seventeen-slot outline. **Finding:** a format render resolves only the six
+    record-backed roles, so 1c's finer parts -- data sources, how it was done, the data checks, the objectives -- are
+    read by the **outline** and not by the format. Gathering them into one block is still owed, and it is the second
+    half of "next".
+    **The lab parity for stage 1 is pinned, 2026-12-17.** Lab check 78 recomputes both marts' `1/k` shares in pandas
+    from the authorships alone and again in R `bibliometrix` 5.2.1, each compared to Fieldwork directly rather than to
+    each other: 192,210 author rows and 29,549 country rows by digest, 130,010 authors agreeing both ways, shares
+    summing to the work counts. **Two pull requests, not one** -- PR #13 merged at its first commit and left the
+    `bibliometrix` arm on the branch, so PR #14 carried it (the practitioner: *"Next time, let me know if the PR is
+    complete or not."*). `appraised_works_table` moves from "nothing to recompute" to checked; the old reason is kept
+    beside the new one, because it was true when written.
+    **Whether a setting can be read at all, measured 2026-12-17** (the practitioner: *"Can you review the titles and
+    abstracts as a draft so we can tell apart the geography problem?"*, then *"261"*). The corpus has **no abstracts**
+    -- all 25,749 works carry a title, none an abstract, and provenance records 21,255 removed -- so titles were all
+    there was to measure. 8,410 titles (32.7%) name a country; of those, 453 name one no author is affiliated with and
+    2,658 state no affiliation country at all, which is the measured case for a setting that is not an affiliation.
+    Nigeria, Ethiopia and Ghana are studied more than they author; China, India and South Africa the reverse.
+    **And the gazetteer's own errors are counted rather than waved at:** 104 titles match an inner country name only
+    because a longer one is present, and the floor is about 115 titles, 1.4%. The **longest-name-first rule** the
+    practitioner asked for (*"We may need a fuzzy match to longest name rule"*) removes the 104 and is still owed --
+    it needs a failing test first.
+    **A place-name table of our own** (the practitioner, 2026-12-17: *"We have to build our own for general use and
+    benchmarked every so often (6 months)"*, and on where it lives: *"GitHub for now, Zenodo deposit at the six-month
+    benchmark"*). A sibling repository with `provenance.json` and `REVIEWS.md`, reviewed **and benchmarked** every six
+    months against a hand-read reference of 100 titles, GeoNames attribution carried. Not built. The hand-read
+    reference is the standard any method is scored against and does not exist yet.
+    **Asked whether a small model would help** (the practitioner: *"Will a small model help?"*, *"finding countries in
+    text is just tedious repetitive job, prone to error"*, *"For model let's research."*). Researched; nothing
+    adopted. Mordecai3 (MIT) reports 94.2% country-level accuracy but wants spaCy, GeoNames in Elasticsearch and a
+    neural ranker. The published geoparsing work's own failure mode is the one our measurement found independently:
+    demonyms, which a gazetteer search answers with *African Banks* rather than *Africa*. Any adoption answers
+    [AI builds expertise](AGENTS.md) first.
+    **Batching, designed and then measured away, 2026-12-17** ([262](docs/experiments/262-reading-abstracts-in-slices.md);
+    the practitioner: *"Let's design an abstract processing batching process that does not overwhelm a browser tab or
+    web worker. Perhaps Rust?"*, then *"Lets benchmark Rust vs JS"*). Both matchers were built and shown to agree
+    exactly -- same matches, same checksum, same automaton -- before any time was read. **Exact matching of the whole
+    corpus takes 44 ms in plain JavaScript**; Rust/wasm is 1.4-1.5x on the scan and *slower* on the build, saving
+    about 15 ms over the corpus against bytes added to every download. There is nothing here to batch and no case for
+    the kernel. What the measurement moved the question to is the **fuzzy** pass, which is three orders of magnitude
+    off and is what nearly hung a tab during this work -- it starved a gate into a false failure. Unmeasured.
+    **Glossary: place names in text, 2026-12-17** (the practitioner: *"Yes to glossary"*). Gazetteer, toponym,
+    demonym and setting, which 261 had been using in prose undefined.
+    **At the end of this batch: review and validate Gemini's SQL audit** (the practitioner, 2026-12-17: *"Gemini
+    conducted an audit of SQL enabled widgets. The report is in docs/audit. We can review and validate towards the end
+    of this batch."*). `docs/audits/widget_sql.md`, 340 lines, untracked as of that date -- one SQL executor against
+    five post-hoc renderers, a coverage matrix over 24 widgets, and findings `SQL-01` to at least `SQL-05` on
+    `sqlRowsOf` ignoring `numericKeys`, `As SQL` not being pipeline-substitutable, duplicate step labels producing
+    self-querying SQL, and data loss appending a melted wide table to a long one. **Nothing is accepted on the report's
+    say-so**: each finding is reproduced against the code before it is recorded, as Gemini's genomic work was checked
+    and pinned rather than taken. The finding names will want converting to the house form (`sql-1`, not `SQL-01`,
+    per `readable-finding-names`), and whether an audit of execution shape belongs in `docs/audits/` is settled -- it
+    does (`process-reviews-are-audits`).
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
