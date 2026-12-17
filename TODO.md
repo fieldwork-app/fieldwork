@@ -1677,6 +1677,41 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Surfaces this touches, per `widget-gaps-are-not-experiments` and `ui-friction-placement-and-semantics`: the
        Project view only -- this is not a widget, so no Inspector, manual page or walkthrough is owed, but the
        checkbox and its label must meet >=14 px and WCAG AA (`practitioner-low-vision`).
+    **FOUNDATIONS FIRST, ordered 2026-12-17** (the practitioner: *"Let's prioritize foundational issues."*). The ten
+    items above keep their numbers, because commits and PR #63's review reply name them; this is the order they are
+    worked in. Sorted against `efficiency-and-effectiveness-first` -- speed, fewer calls, less memory, right results,
+    measured before and after -- with a row added to
+    [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md) for each.
+    **Tier 1, the foundations: a wrong number, or a check that cannot be trusted to find one.**
+    - **Item 1** (`sqlRowsOf` carries `numericKeys`). The only item that changes a number IN A RUN rather than in a
+      panel. First, and nothing moves ahead of it.
+    - **Item 6's parity limb** (`validate:parity` reads a working copy, not the pin). A check that can report an
+      agreement it did not verify makes every parity claim unfalsifiable, including the ones already made. Promoted out
+      of Cleanup, where it was filed as housekeeping and is not.
+    - **Item 6's lab-gate limb** (the publishing gate runs only `on: push: branches: [main]`, so a lab pull request
+      gets no checks). Same class: the lab is where "agrees" is established, and its own PRs are unchecked.
+    - **Item 7** (`DesignOption.caveat` reaching Discussion). Wrong content in a report a practitioner publishes, which
+      is "right results" for the write-up.
+    - **Item 8** (check `70-diagnostic-accuracy` back to `current`). Ledger currency; cheap, and it is evidence.
+    - **NEW, item 11: the gate's own cost and flake rate, measured.** Not previously an item; raised here because it
+      meets the practitioner's own test. Two gates went red in one session from parallel load, each on a different test
+      (`a-reload-shows-the-last-run`, then `geotiff-sheet`), each passing clean on re-run; `geotiff-sheet` took 12.3 s
+      under load against **2.2 s alone, 5.6x**. Each gate is ~16.5 min and a red one costs another. **Measure before
+      proposing anything**: per-file durations, what the parallelism actually buys, and the flake rate across this
+      session's runs -- `a11y-scan` at 8.7 min, `brazil-dengue-from-scratch` at 8.0 min and `sea-level-from-scratch`
+      at 6.1 min are where the time is, and Playwright itself prints the advice. No cap, timeout or shard count is
+      chosen without the practitioner (`no-limits-without-decision`), and a measured ceiling is a finding, not a
+      number to pick (`limits-are-discovered`).
+    **Tier 2, the decision that sets other items' cost.**
+    - **Item 3** (a declaration reaches a step by port, or as a property of the workflow). Settling it decides what
+      item 4 and the other eleven study-design opportunities cost, so it comes before any of them -- but after Tier 1,
+      because it changes no number that is wrong today.
+    **Tier 3, feature and surface work, in this order:** item 4 (`S4`), item 2 (the dependency group, with its lab
+    re-runs), item 9 (the unfiled list's bytes and batch delete), item 5 (`inspector-13`), item 10 (the three widgets'
+    revisit), and item 6's remaining cleanup (the TODO sweep, the `SQL-01` -> `sql-1` rename).
+    **Owed before any of it, and tiny:** 0.233.0 is published and its CHANGELOG heading still reads
+    *"0.233.0 -- In development"*, so the live application tells a practitioner this version is unreleased. Set the
+    date on the 0.234 branch's first commit. Found 2026-12-17 when verifying the live assets after the merge.
     10. **The three widgets outside `STANDARD_INSPECTOR` get a deeper look, and the question is wider than the
        Inspector.** The practitioner, 2026-12-17: *"Those three widgets need a deeper dive look and revisit."* This
        **reverses what this entry said hours earlier** -- that `fill_interior_gaps`, `point_grid` and

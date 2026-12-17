@@ -3,7 +3,7 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.233.0 — In development
+## 0.233.0 — 2026-12-17
 
 - **A citation count saved before its index was recorded no longer says whose it is.** A count and the index that
   gave it travel as a pair from this release on, but a search you kept before it has the count and not the index, and
