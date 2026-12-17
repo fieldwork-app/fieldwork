@@ -45,7 +45,7 @@ test('the models come out as one long table: exposure, shift in days, role, term
   const table=regressionsTable(models);
   assert.deepEqual(table.keys,['exposure','shift_days','role','term','statistic']);
   assert.deepEqual(table.numericKeys,{shift_days:'days'});
-  assert.deepEqual(table.interval,{column:'statistic',estimate:'rate ratio',lower:'lower 95%',upper:'upper 95%',level:95,ratio:true});
+  assert.deepEqual(table.interval,{column:'statistic',estimate:'rate ratio',lower:'lower 95%',upper:'upper 95%',level:95,ratio:true,p:'p'});
   const exposureRows=table.rows.filter(r=>r.key.role==='exposure'&&r.key.statistic==='rate ratio');
   assert.deepEqual(exposureRows.map(r=>[r.key.exposure,r.key.shift_days,r.key.term]),
     columns.map((c,i)=>[c,String(shifts[i]),c]));

@@ -585,7 +585,7 @@
   {
    "id": "urn:fieldwork:widget:case_series",
    "nodeType": "case_series",
-   "currentVersion": "0.14.0",
+   "currentVersion": "0.15.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -671,6 +671,11 @@
      "version": "0.14.0",
      "path": "widgets/releases/case_series/0.14.0.json",
      "sha256": "30a76f53f683b8f972e266853be2e18acb7165de45aa940ee27e76e24a28b2e9"
+    },
+    {
+     "version": "0.15.0",
+     "path": "widgets/releases/case_series/0.15.0.json",
+     "sha256": "ab0da90d0fd34c7e7f5e8975a9038b9f9f5251f9a4bedcbe4a31f62b310b3e21"
     }
    ]
   },
@@ -699,7 +704,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.34.0",
+   "currentVersion": "0.37.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -990,6 +995,21 @@
      "version": "0.34.0",
      "path": "widgets/releases/chart_output/0.34.0.json",
      "sha256": "95b779953b9e632bb200a80474189055e359f5fec5d6ae4e89b29f9a3cf12bda"
+    },
+    {
+     "version": "0.35.0",
+     "path": "widgets/releases/chart_output/0.35.0.json",
+     "sha256": "2cd33ea222da82dbe13b25fe40b52a9c4a379fbac2daedb05631d5f9e010bc25"
+    },
+    {
+     "version": "0.36.0",
+     "path": "widgets/releases/chart_output/0.36.0.json",
+     "sha256": "38c12dc4b58e4a6fbfcac8ae645c69c932c24fc1ea8ff6b27fbeeecf67e56680"
+    },
+    {
+     "version": "0.37.0",
+     "path": "widgets/releases/chart_output/0.37.0.json",
+     "sha256": "f26f0bdab25fa377fdb9765806251a50b7e5b900f93d7fa57b4d6076ec3e9c7d"
     }
    ]
   },
@@ -3330,7 +3350,7 @@
   {
    "id": "urn:fieldwork:widget:raster_input",
    "nodeType": "raster_input",
-   "currentVersion": "0.20.0",
+   "currentVersion": "0.21.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3481,6 +3501,11 @@
      "version": "0.20.0",
      "path": "widgets/releases/raster_input/0.20.0.json",
      "sha256": "bd0c5b38f38e0bb40250ed4720f7cf7920b25d310db6c21bac15be19a09fe38d"
+    },
+    {
+     "version": "0.21.0",
+     "path": "widgets/releases/raster_input/0.21.0.json",
+     "sha256": "77316f2db5d437309edff59e0261efb3c2fead37a59a1ea741a0ada28e7d1f38"
     }
    ]
   },

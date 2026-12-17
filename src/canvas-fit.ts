@@ -1,4 +1,18 @@
 /** WHEN THE CANVAS MAY BE FITTED (2026-12-08). Separate from canvas.tsx so it can be tested without React. */
+
+/** HOW MUCH AIR THE FIT LEAVES ROUND THE WIDGETS, as a share of the viewport.
+ *
+ *  React Flow 13 reads a bare number as PIXELS; until 12 it was a legacy unit, a share of the drawn bounds. The canvas
+ *  asked for 0.16 and got 0.16 of a pixel, which frames every widget hard against the edge. The library's conversion
+ *  from a legacy padding p is p/(2 + 2p) of the viewport, so the 0.16 this canvas has always used is 6.9%.
+ *
+ *  Here rather than in canvas.tsx because canvas.tsx needs React to import and so cannot be tested; this number
+ *  governs what the practitioner sees every time a workflow opens, and a number nothing can check is how the unit
+ *  change got through in the first place. */
+export const FIT_PADDING='6.9%';
+/** The legacy padding this replaces, and the library's conversion, so the two can be checked against each other. */
+export const LEGACY_FIT_PADDING=0.16;
+export const legacyPaddingAsShare=(p:number):number=>p/(2+2*p);
 export interface DrawnNode {id:string; measured?:{width?:number; height?:number}}
 
 /** Whether the nodes React Flow holds are the workflow's nodes, by id, each measured at the size it is drawn.

@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-15_
+_Created 2026-10-28 · Updated 2026-12-16_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -108,7 +108,7 @@ The tree draws the reconstruction of who infected whom that the table holds; it 
 Where the chart's axis is dates, as an epidemic curve's is, **Configure…** has **Marked dates**: a day and a label in
 your own words, such as *Pump handle removed*, and **+ Add a date** for more. Each is drawn as a dashed line at the day,
 in the bar that holds it for a weekly or monthly curve, with its label beside it, by the enhanced renderer; the classic
-bars do not draw them. A day of the week or a month of the year is a cycle, not a date, and is not offered. The run's
+bars do not draw them. A day of the week or a month of the year is a cycle, not a date, and is not offered; neither is a quarter, whose *2014-Q1* is a period and not a day. The run's
 receipt records each date and its label. John Snow's *When did people die?* marks 8 September 1854.
 
 ### A line across the chart: a threshold, the mean or the median
@@ -338,6 +338,28 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-16 · No marked date on a quarterly curve (0.37.0)
+
+**Fixed:** a marked date is no longer offered on a curve counted by quarter. A quarter's key is *2014-Q1*, a period and
+not a day, so no line could be placed on it; a day of the week and a month of the year were already left out for the
+same reason.
+
+### 2026-12-16 · Period labels that would meet, behind panels (0.36.0)
+
+**Fixed:** labels of periods close together behind panels are each set a row lower, as they have been behind bars
+since 0.219. Three shaded windows beginning within five weeks of each other — each country's national surge in the
+West Africa Ebola story map — printed their names over each other at the top of the first panel: on a 99-week axis
+the last two begin about seven pixels apart, and every label was drawn in one layer at one height.
+
+### 2026-12-16 · Drawn by Vega 6.4.2 (0.35.0)
+
+**Changed:** Vega 6.4.2 and vega-embed 7.5.0 draw every chart, from 6.4.0 and 7.4.0, as Dependabot reported them
+(its pull request 54); Vega-Lite stays at 6.5.0. The new Vega carries the security fixes in vega-functions 6.2.1 and
+6.2.2 into the bundle, sets `vertical-align: bottom` on the canvas and SVG roots, which shortens a chart's laid-out
+height by about six pixels, makes an ordinal scale honour a colour scheme's count, puts an unplaced label at its
+mark's centre and hides overlapping labels inside a mark, draws a zero-radius arc as a line, and tightens the bounds a
+stroke claims. Every chart the unit tests, the gate and the charts example draw is drawn by the new versions.
 
 ### 2026-12-15 · A middle line and its range (0.34.0)
 

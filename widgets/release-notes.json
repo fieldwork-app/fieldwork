@@ -186,20 +186,16 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.14.0",
-   "released": "2026-12-15",
+   "version": "0.15.0",
+   "released": "2026-12-16",
    "changes": [
     {
      "kind": "added",
-     "description": "Several days: a period of a stated number of days, 3 unless another is chosen, the first beginning on the earliest dated record, for a 3-day epidemic curve (the practitioner, 2026-12-15: \"For Epi curve widget can we add a 3-day Epi curve?\"). Its dialog asks how many days. The axis, caption, method and receipt name it as \"3-day period\"; each bar reads \"3 days beginning 2026-03-04\"; empty periods are kept, as for every period."
+     "description": "Quarter: cases counted by quarter of the year, keyed and labelled as a narrative writes them -- 2014-Q1 for January to March (the practitioner, 2026-12-16: \"the narrative here mentions quarters but quarter labels do not show up with dates\"). A time axis like month, not a cycle, so 2014-Q4 and 2015-Q4 are separate periods and an empty quarter between two dated ones is kept. A quarter's key is not a date, so a marked date cannot be placed on a quarterly chart, and the Chart step does not offer one."
     },
     {
      "kind": "fixed",
-     "description": "A receipt by the hour, by day of the week or by month of the year did not conform to its shape: the shape listed day, week, week starting Sunday and month only, and asked a period's key to be four characters long, which Monday's \"1\" is not."
-    },
-    {
-     "kind": "added",
-     "description": "Where the preview shows a rate on the Wilson score interval, it says z = 1.96 and gives the interval at the exact quantile, z = 1.959964, beside it."
+     "description": "The dialog's list of periods was written by hand beside the list the run accepts, so a period added to the run was not offered to the practitioner. The dialog now reads the one list, and a check holds the two in the same order."
     }
    ],
    "breaking": false,
@@ -219,12 +215,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.34.0",
-   "released": "2026-12-15",
+   "version": "0.37.0",
+   "released": "2026-12-16",
    "changes": [
     {
-     "kind": "added",
-     "description": "Middle line and its range, a fifth form under Every row a mark: a column of three values, such as a projection's 17th, 50th and 83rd percentiles, drawn as a line through the middle and shaded from the low to the high, a line and shade for each value of Colour by, as Kopp et al. 2014 drew each tide gauge's projected sea level. Choosing the column fills the three in order. A point missing one of its three is counted and not drawn; two lines at one place along the bottom are refused, naming the column they differ in. A few years along the bottom are ticked where they are."
+     "kind": "fixed",
+     "description": "A marked date is no longer offered on a curve counted by quarter: a quarter's key is 2014-Q1, a period and not a day, so no line could be placed on it. A day of the week and a month of the year were already left out for the same reason."
     }
    ],
    "breaking": false,
@@ -911,12 +907,12 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.20.0",
-   "released": "2026-12-15",
+   "version": "0.21.0",
+   "released": "2026-12-16",
    "changes": [
     {
      "kind": "added",
-     "description": "a GeoTIFF in Web Mercator (EPSG:3857), such as Meta's canopy height map CHMv2, is read onto square cells of latitude and longitude, as wide as its columns, its rows counted from the equator, instead of being refused. Each cell takes the value of the file's cell under its centre (nearest neighbour), so values are copied and never averaged; some of the file's rows fall between cell centres and are not read, about 3 in 100 near Manila and half at 60° north. Tiles of one Mercator tiling still lie side by side. The dialog states the file's own size beside the grid it is read onto. Any other coordinate system is still refused, and the message now names the two that are read."
+     "description": "a window past what a tab holds is read at one of the file's own stored levels, where the file carries them and its measure allows one, instead of being reduced in blocks by Fieldwork. A CHMv2 tile carries six levels, 1/2 down to 1/64; the finest level whose window a tab can hold is read, as the file holds it, and the dialog says which level it is, how many the file carries, and what its cells measure on the ground before Apply. The step and the receipt say the same. A count keeps the blocks, each summed: a file's level is its producer's average of the cells under it, and read as counts an averaged level loses all but one part in the factor squared — 2,969,623 people in a patch of Manila became 742,406 off GHS-POP's first level. A file with no levels keeps the blocks whatever its measure. The level is chosen in the file's own grid, which for a GeoTIFF in Web Mercator is not Fieldwork's: a tile 15,411 rows deep in the file is read onto 14,913 rows of latitude, and its levels halve the file's rows."
     }
    ],
    "breaking": false,

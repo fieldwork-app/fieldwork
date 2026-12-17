@@ -3,7 +3,7 @@ import {mountCatchmentMap,type MapLayers} from './catchment-map.js';
 import {mountStoryInset,type StoryInset} from './story-inset.js';
 import type {BasemapChoice} from './basemaps.js';
 import type {Escape,PointCollection} from './types.js';
-import {iconForWord,iconSvg,legsInOrder,placeOf,playMilliseconds,pointAlong,
+import {groundAcross,iconForWord,iconSvg,legsInOrder,placeOf,playMilliseconds,pointAlong,
   storyDateSaid,type StoryIcon,type StoryJourney,type StoryLeg,type StoryMark} from './story-map.js';
 import {toStoryMapJS,toTimelineJS,type StoryDoc} from './story-interchange.js';
 import type {TileExtractSpec} from './tile-extract.js';
@@ -316,7 +316,7 @@ export function mountStoryMap(host:HTMLElement,input:StoryInput):()=>void{
     requestAnimationFrame(frame);
   });
   const legsOf=(s:StorySection)=>input.journey?legsInOrder(s.lines,input.journey,s.mark.legs):[];
-  const everywhere=sections.flatMap(s=>s.mark.view?[[s.mark.view.lng,s.mark.view.lat] as [number,number]]:s.focus);
+  const everywhere=groundAcross(sections.map(s=>({...(s.mark.view?{view:s.mark.view}:{}),focus:s.focus})));
   const firstMap=sections.find(s=>s.map)?.map,lastMap=[...sections].reverse().find(s=>s.map)?.map;
   const mark=(id:string)=>{
     active=id;

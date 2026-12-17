@@ -85,7 +85,10 @@ export interface DataTable {
    *  regression's ratio and its limits are three rows told apart by `column`. Declared by the step that made them,
    *  so a chart reads the interval from the declaration and never from the names. `ratio` says the estimate is a
    *  ratio, whose no-difference value is 1. */
-  interval?:{column:string; estimate:string; lower:string; upper:string; level:number; ratio:boolean};
+  interval?:{column:string; estimate:string; lower:string; upper:string; level:number; ratio:boolean;
+    /** THE P VALUE AMONG THESE STATISTICS, where the step reports one (2026-12-16): named here so a table writes
+     *  it as a p value is written and never has to guess from a column called "p". */
+    p?:string};
   /** KEY COLUMNS DECLARED TO HOLD NUMBERS, with each one's unit (experiment 181). A key column is text unless a
    *  person said otherwise; this is where they said it. */
   numericKeys?:Record<string,string>;

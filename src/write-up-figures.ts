@@ -152,8 +152,17 @@ export function tableFigure(table:DataTable|undefined,label:string|undefined,
   const declared=(name:string)=>view.headings?.[name]?undefined:table.columns?.[name]?.confirmed?table.columns[name]!.unit:undefined;
   const isNumber=(name:string)=>drawn.length>0&&drawn.every(row=>typeof row[name]==='number'||row[name]===null||row[name]===undefined)
     &&drawn.some(row=>typeof row[name]==='number');
+  // A STATISTIC WRITTEN AS THAT STATISTIC IS WRITTEN (2026-12-16), as Results writes it: the step declares which
+  // column is the estimate, which are its limits and which is the p value. A figure in the write-up and the table in
+  // Results are the same numbers, so they are written the same way.
+  const statisticOf=(name:string):'p'|'estimate'|undefined=>{
+    const declaredInterval=table.interval;
+    if(!declaredInterval)return undefined;
+    if(declaredInterval.p&&name===declaredInterval.p)return 'p';
+    return name===declaredInterval.estimate||name===declaredInterval.lower||name===declaredInterval.upper?'estimate':undefined;};
   const valueOf=(row:Record<string,unknown>,name:string)=>{const pc=percentOf.get(name);
-    return pc?pairedValue(row[name],row[pc],name,pc,present,esc):presentValue(row[name],name,present,esc);};
+    return pc?pairedValue(row[name],row[pc],name,pc,present,esc)
+      :presentValue(row[name],name,present,esc,{statistic:statisticOf(name)});};
   return `<figure class="notes-figure" data-figure="table">`
     +(present?.caption?`<p class="table-caption">${esc(present.caption)}</p>`:'')
     +`<table><thead><tr>`

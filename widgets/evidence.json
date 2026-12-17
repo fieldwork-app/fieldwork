@@ -34,6 +34,7 @@
   "south-london-1854",
   "syndromic-surveillance-2026",
   "west-africa-ebola-genomics-2014",
+  "western-cape-dr-tb-2018",
   "workflows-rulesets"
  ],
  "ladder": [
@@ -48,10 +49,10 @@
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
   "declared only": 3,
-  "example only": 9,
+  "example only": 6,
   "parity only": 6,
   "example, lab not applicable": 10,
-  "example+parity": 35,
+  "example+parity": 38,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -100,9 +101,10 @@
     "south-london-1854",
     "syndromic-surveillance-2026",
     "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 13,
+   "exampleUseCount": 14,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -150,10 +152,10 @@
     "charts-from-the-worked-examples"
    ],
    "exampleUseCount": 2,
-   "lab": "awaiting",
-   "labOwed": true,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "example only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "case_series",
@@ -199,9 +201,10 @@
     "snow-voronoi",
     "south-london-1854",
     "syndromic-surveillance-2026",
-    "west-africa-ebola-genomics-2014"
+    "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 21,
+   "exampleUseCount": 22,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -268,9 +271,10 @@
    "nodeType": "descriptive_statistics",
    "exampleUses": [
     "hagelloch-people",
-    "snow-deaths"
+    "snow-deaths",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -348,13 +352,14 @@
    "nodeType": "genetic_distance",
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
-    "charts-from-the-worked-examples"
+    "charts-from-the-worked-examples",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 2,
-   "lab": "awaiting",
-   "labOwed": true,
+   "exampleUseCount": 3,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "example only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "group_table",
@@ -376,9 +381,10 @@
     "sierra-leone-measles",
     "south-london-1854",
     "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 18,
+   "exampleUseCount": 19,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -409,9 +415,10 @@
     "salmonella-germany-2021",
     "sierra-leone-measles",
     "south-london-1854",
-    "west-africa-ebola-genomics-2014"
+    "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 10,
+   "exampleUseCount": 11,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -421,9 +428,10 @@
    "nodeType": "line_input",
    "exampleUses": [
     "charts-from-the-worked-examples",
-    "drc-street-networks"
+    "drc-street-networks",
+    "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -469,9 +477,10 @@
     "snow-voronoi",
     "south-london-1854",
     "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 25,
+   "exampleUseCount": 26,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -541,9 +550,10 @@
     "africa-hiv-drug-resistance-2025",
     "charts-from-the-worked-examples",
     "hagelloch-chains",
-    "open-access-epi-journals-2026"
+    "open-access-epi-journals-2026",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -587,9 +597,10 @@
     "snow-isochrone",
     "snow-voronoi",
     "south-london-1854",
+    "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 18,
+   "exampleUseCount": 19,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -653,9 +664,10 @@
     "charts-from-the-worked-examples",
     "sierra-leone-measles",
     "south-london-1854",
-    "west-africa-ebola-genomics-2014"
+    "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 6,
+   "exampleUseCount": 7,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -749,9 +761,10 @@
     "sierra-leone-measles",
     "south-london-1854",
     "syndromic-surveillance-2026",
-    "west-africa-ebola-genomics-2014"
+    "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 14,
+   "exampleUseCount": 15,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -761,9 +774,10 @@
    "nodeType": "sequence_input",
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
-    "charts-from-the-worked-examples"
+    "charts-from-the-worked-examples",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -775,9 +789,10 @@
     "africa-hiv-drug-resistance-2025",
     "charts-from-the-worked-examples",
     "hagelloch-chains",
-    "open-access-epi-journals-2026"
+    "open-access-epi-journals-2026",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -808,9 +823,10 @@
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
-    "west-africa-ebola-genomics-2014"
+    "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -840,9 +856,10 @@
     "snow-voronoi",
     "south-london-1854",
     "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 22,
+   "exampleUseCount": 23,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -854,9 +871,10 @@
     "charts-from-the-worked-examples",
     "los-angeles-endometrial-1976",
     "salmonella-germany-2021",
-    "south-london-1854"
+    "south-london-1854",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -916,9 +934,10 @@
     "south-london-1854",
     "syndromic-surveillance-2026",
     "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 20,
+   "exampleUseCount": 21,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -953,9 +972,10 @@
     "south-london-1854",
     "syndromic-surveillance-2026",
     "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 27,
+   "exampleUseCount": 28,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -990,10 +1010,10 @@
     "west-africa-ebola-genomics-2014"
    ],
    "exampleUseCount": 2,
-   "lab": "awaiting",
-   "labOwed": true,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "example only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "two_by_two",
@@ -1004,9 +1024,10 @@
     "oswego-1940",
     "salmonella-germany-2021",
     "south-london-1854",
-    "west-africa-ebola-genomics-2014"
+    "west-africa-ebola-genomics-2014",
+    "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 7,
+   "exampleUseCount": 8,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

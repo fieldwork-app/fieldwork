@@ -4,7 +4,9 @@ import {nearbyMetres} from './earth.js';
 import type {PointCollection,PointFeature,Position} from './types.js';
 import {metric} from './catchments.js';
 import {MAX_POINT_RECORDS as REPROJECT_MAX_RECORDS} from './point-layers.js';
-export const PROJ4_VERSION='2.19.10';
+/** The library that projects, named in every receipt. A test holds it to what package.json installs:
+ *  kept by hand, it once named 2.19.10 while 2.23.0 did the projecting. */
+export const PROJ4_VERSION='2.23.0';
 export const ROUND_TRIP_TOLERANCE_M=0.01;
 const EASTING=[100_000,900_000] as const,NORTHING=[0,10_000_000] as const;
 type AxisOrder='easting-northing'|'longitude-latitude';

@@ -731,8 +731,25 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
   })():[];
   const shade=shaded.length?{data:{values:shaded},mark:{type:'rect' as const,color:FIGURE_ROLE.quietInk,opacity:.12},
     encoding:{x:{field:'from',type:'temporal' as const},x2:{field:'to'},tooltip:[{field:'text',type:'nominal' as const,title:'Period'}]}}:null;
-  const shadeLabels=shaded.some(s=>s.text)?{data:{values:shaded.filter(s=>s.text)},mark:{type:'text' as const,align:'left' as const,baseline:'top' as const,dx:3,dy:2,y:0,
-    fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.quietInk},encoding:{x:{field:'from',type:'temporal' as const},text:{field:'text',type:'nominal' as const}}}:null;
+  // LABELS THAT WOULD MEET SET A ROW LOWER, as periodLayers has set them behind bars since 0.219 (the West Africa
+  // Ebola story map, 2026-12-16: three national surges beginning 11 August, 15 September and 22 September 2014 printed
+  // "Sierra Leone" and "Guinea" over each other, seven pixels apart on a 99-week axis). Placed by the approximate width
+  // of the text along a plot `width` pixels long, as there too.
+  const shadeLabels=(()=>{
+    const labelled=[...shaded.filter(s=>s.text)].sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0);
+    if(!labelled.length)return [];
+    const days=chart.bins.map(b=>b.label).sort();
+    const first=Date.parse(`${days[0]!}T00:00:00Z`),span=Math.max(1,Date.parse(`${days.at(-1)!}T00:00:00Z`)-first);
+    const rowEnds:number[]=[],rows=new Map<number,typeof labelled>();
+    for(const s of labelled){
+      const start=(Date.parse(`${s.from}T00:00:00Z`)-first)/span*width,end=start+s.text.length*6.6+8;
+      let row=rowEnds.findIndex(e=>e<=start);if(row<0){row=rowEnds.length;rowEnds.push(0);}
+      rowEnds[row]=end;rows.set(row,[...(rows.get(row)??[]),s]);
+    }
+    return [...rows].map(([row,items])=>({data:{values:items},mark:{type:'text' as const,align:'left' as const,
+      baseline:'top' as const,dx:3,dy:2+row*(FIGURE_TYPE.tick+2),y:0,fontSize:FIGURE_TYPE.tick,color:FIGURE_ROLE.quietInk},
+      encoding:{x:{field:'from',type:'temporal' as const},text:{field:'text',type:'nominal' as const}}}));
+  })();
   const sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   return {
     $schema:'https://vega.github.io/schema/vega-lite/v6.json',
@@ -774,7 +791,7 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
         {data:{values:[{y:at.value,text:at.label.trim()||String(at.value)}]},
           mark:{type:'text' as const,align:'right' as const,baseline:'bottom' as const,dy:-3,x:'width' as const,fontSize:FIGURE_TYPE.tick,color:'#c0392b'},
           encoding:{y:{field:'y',type:'quantitative' as const},text:{field:'text',type:'nominal' as const}}}]:[];
-      return {width,height,layer:[...(shade?[shade]:[]),drawn,...rules,...level,...(index===0&&shadeLabels?[shadeLabels]:[])]};
+      return {width,height,layer:[...(shade?[shade]:[]),drawn,...rules,...level,...(index===0?shadeLabels:[])]};
     }),
     resolve:{scale:{x:'shared' as const,y:'independent' as const}},
     spacing:6,

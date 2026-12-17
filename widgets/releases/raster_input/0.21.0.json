@@ -1,0 +1,101 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:raster_input",
+ "version": "0.21.0",
+ "nodeType": "raster_input",
+ "title": "Raster input",
+ "released": "2026-12-16",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['raster_input']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "files",
+    "type": "satellite-files"
+   }
+  ],
+  "output": "raster",
+  "optionalInputs": [
+   "files"
+  ],
+  "note": "A study area, and either a GeoTIFF chosen in Configure\u2026 or the satellite files a catalog search found, connected to files. With files connected, both ports are required."
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "entity",
+    "iri": "urn:fieldwork:RasterDataset",
+    "file": "ontology/fieldwork.ttl"
+   },
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:RasterInputReading",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Existing ontology alignment; full configuration and port shape contracts remain to be defined. Emits is empty because the terms this widget's provenance asserts are written by src/raster-provenance.ts, while implementation.definition names src/core.ts#TYPES; the release declares what the defining module asserts, which is nothing of its own.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/config-dialog.ts",
+   "src/evidence-storage.ts",
+   "src/file-handles.ts",
+   "src/ghs-pop.ts",
+   "src/grid3-catalogue.ts",
+   "src/inspector-kit.ts",
+   "src/netcdf-raster.ts",
+   "src/netcdf-worker.ts",
+   "src/population-picker.ts",
+   "src/project-files.ts",
+   "src/raster-limits.ts",
+   "src/raster-provenance.ts",
+   "src/raster-tiles.ts",
+   "src/raster-ui.ts",
+   "src/raster-workflow.ts",
+   "src/raster.ts",
+   "src/run-raster.ts",
+   "src/satellite-grid-sample.ts",
+   "src/satellite-raster-grid.ts",
+   "src/satellite-raster.ts",
+   "src/sha256-stream.ts",
+   "src/sha256-worker.ts",
+   "src/terrio.ts",
+   "src/web-mercator.ts",
+   "src/worldpop-catalogue.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "a window past what a tab holds is read at one of the file's own stored levels, where the file carries them and its measure allows one, instead of being reduced in blocks by Fieldwork. A CHMv2 tile carries six levels, 1/2 down to 1/64; the finest level whose window a tab can hold is read, as the file holds it, and the dialog says which level it is, how many the file carries, and what its cells measure on the ground before Apply. The step and the receipt say the same. A count keeps the blocks, each summed: a file's level is its producer's average of the cells under it, and read as counts an averaged level loses all but one part in the factor squared \u2014 2,969,623 people in a patch of Manila became 742,406 off GHS-POP's first level. A file with no levels keeps the blocks whatever its measure. The level is chosen in the file's own grid, which for a GeoTIFF in Web Mercator is not Fieldwork's: a tile 15,411 rows deep in the file is read onto 14,913 rows of latitude, and its levels halve the file's rows."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "tests/raster-overviews.test.mjs (14 tests: the level chosen from the window a boundary asks for at each level, the finest that fits, a smaller ceiling reaching a coarser level, a ground a tab can hold read at full resolution, the coarsest level reported as still over, a Mercator level built as a Mercator grid of its own rather than Fieldwork's grid halved, a plain file's level multiplying its cell size, an averaged level allowed for a value and refused for a count, and a level window never empty). Measured for experiment 260 on one CHMv2 tile and on GHS-POP 2020 at 3 arc-seconds, with GDAL 3.12.2 through rasterio as the second reader; a Validation Lab check that the cells kept are the file's level and not a resampling of Fieldwork's own is named in that experiment and not yet written. 0.20.0: tests/contour-lines.test.mjs: two files laid side by side into one window, the window's origin and cells; files of different cell sizes refused; a projected product refused; a part of the area no file reaches counted as no value. Measured in Node, not yet in a browser: Copernicus DEM over five Brazilian states (experiment 250) and NASADEM over Rio de Janeiro, read by range with the anonymous token. 0.19.0: tests/raster-tiles.test.mjs (four tests: two tiles cell for cell, padding, two files differing, resampling refused) and tests/raster-tiles.browser.mjs (seven files, the map, Apply, the run record, an axe scan of the dialog). Chromium. 0.20.0: tests/raster-web-mercator.test.mjs (five tests: the grid, each cell the file's cell under its centre, a window and a strip read as the whole read, two Mercator tiles as the file they were cut from, another projection refused). Lab check 74 against rasterio's exact nearest-neighbour reprojection: five grids, 10,320 cells, none differing. Node."
+ }
+}

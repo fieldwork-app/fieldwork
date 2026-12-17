@@ -77,9 +77,14 @@ export async function openRaster(source:ByteSource):Promise<TerrioDataset>{
   if(typeof source==='string')return t.openUrl(source,{format:'GTiff'});
   return t.openUrl('http://local/raster.tif',{fetch:localFetch(source),format:'GTiff'});
 }
-/** Band `band` (from 1) of a window [x0, y0, x1, y1] of cells, as the file holds them: no data is not converted. */
-export async function readCells(dataset:TerrioDataset,window:readonly [number,number,number,number],band=1):Promise<ArrayLike<number>>{
-  return dataset.readBand(band,new Uint32Array([window[0],window[1],window[2]-window[0],window[3]-window[1]]));
+/** Band `band` (from 1) of a window [x0, y0, x1, y1] of cells, as the file holds them: no data is not converted.
+ *
+ *  `overview` reads one of the file's own stored levels instead of its full cells. THE WINDOW IS THEN IN THAT LEVEL'S
+ *  OWN CELLS: measured 2026-12-16 (experiment 260), a window given in full-resolution cells at a level is answered with
+ *  real numbers about the wrong ground and nothing refuses it. `levelMetadata` builds the grid to compute it in. */
+export async function readCells(dataset:TerrioDataset,window:readonly [number,number,number,number],band=1,
+    overview:number|null=null):Promise<ArrayLike<number>>{
+  return dataset.readBand(band,new Uint32Array([window[0],window[1],window[2]-window[0],window[3]-window[1]]),overview);
 }
 
 /** A remote GeoTIFF in the shape the satellite grid reader takes (src/satellite-grid-sample.ts): placed and described by

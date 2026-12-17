@@ -67,6 +67,34 @@ test('labels of periods close together are set on separate rows, not over each o
   assert.notEqual(rowOf('A long label for a short period'),rowOf('Another long label'));
 });
 
+test('on panels too, labels of periods close together are set on separate rows',()=>{
+  // THE WEST AFRICA EBOLA STORY MAP (the practitioner, 2026-12-16): each country's national surge shaded behind the
+  // weekly genomes, the three windows starting 11 August, 15 September and 22 September 2014. On a 99-week axis the
+  // last two begin about seven pixels apart, and the panels drew every label in one layer at the top of the first
+  // panel, so "Sierra Leone" and "Guinea" were printed over each other. The bars' own path has set colliding labels a
+  // row lower since 0.219; the panels' path never did.
+  const weeks=Array.from({length:99},(_,i)=>new Date(Date.UTC(2013,11,30)+i*7*86_400_000).toISOString().slice(0,10));
+  const rows=weeks.flatMap((d,i)=>['Guinea','Liberia','Sierra Leone'].map(c=>({panel:c,label:d,count:i%7})));
+  const chart={caption:'Genomes by week',field:'count',temporal:true,panels:['Guinea','Liberia','Sierra Leone'],
+    bins:rows.map((r,i)=>({key:String(i),...r}))};
+  const spec=chartVegaSpec(chart,{panelsBy:'country',periods:[
+    {from:'2014-08-11',to:'2014-10-06',label:'Liberia'},
+    {from:'2014-09-15',to:'2014-12-29',label:'Sierra Leone'},
+    {from:'2014-09-22',to:'2014-12-22',label:'Guinea'},
+    {from:'2015-06-01',to:'2015-06-29',label:'A late window with room of its own'}]});
+  const texts=spec.vconcat[0].layer.filter(l=>l.mark?.type==='text'&&l.data?.values?.length);
+  const rowOf=t=>texts.find(l=>l.data.values.some(v=>v.text===t))?.mark.dy;
+  assert.ok(texts.length,'the periods are labelled on the first panel');
+  // The three surges begin within five weeks of each other, and each label is wider than the gap before the next.
+  assert.equal(new Set(['Liberia','Sierra Leone','Guinea'].map(rowOf)).size,3,
+    'labels that would be printed over each other are each a row lower');
+  assert.equal(rowOf('A late window with room of its own'),rowOf('Liberia'),
+    'a label with room before it keeps the top row');
+  for(const panel of spec.vconcat.slice(1))
+    assert.ok(!panel.layer.some(l=>l.mark?.type==='text'&&l.data?.values?.some(v=>v.text==='Guinea')),
+      'each label is named once, on the first panel');
+});
+
 test('a series legend names each series in full',()=>{
   const bins=KEYS.flatMap((k,i)=>['gastrointestinal','rash'].map(s=>({key:k,label:k,panel:s,count:i})));
   const chart={caption:'Visits by day',field:'count',categoryTitle:'Day',panels:['gastrointestinal','rash'],groupedBy:'syndrome',bins};

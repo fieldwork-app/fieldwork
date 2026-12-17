@@ -217,9 +217,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      locator never resolving at all, so no node had been selected. Neither reproduces: 30 of 30 passed on re-run for the
      first, and 76 of 76 at `--repeat-each=4 --workers=6` for both. Neither batch touched pushpin code. These two are
      the only suites whose setup waits on a React Flow selection landing inside a 15 s budget, which is the likeliest
-     reason the family breaks first under a loaded gate, but that is a guess and not a measurement. **To measure:** how
-     long the selection takes at 6 workers against 4 and against an idle machine, and whether the helper's three clicks
-     can be one wait on a state the app reports. A fix needs a failure that can be shown first.
+     reason the family breaks first under a loaded gate, but that is a guess and not a measurement. **Measured**
+     (2026-12-16, on `@xyflow/react` 13, Chromium, the helper's own click on `.react-flow__node[data-id="observations"]`
+     through to `#configure-step` answering, six selections in a row, the canary run beside six ordinary browser suites):
+     an idle machine 437 ms cold then 70 to 72 ms; four workers 331 ms cold then 87 to 91 ms; six workers 336 ms cold
+     then 94 to 142 ms. So the selection costs about 71 ms alone, 89 ms at four and 123 ms at six -- it slows under load,
+     by well under a factor of two, and at six workers it is still a hundred and twenty times inside the 15 s budget it
+     timed out against. Load on the selection does not explain the two red gates, and the guess above is now a measured
+     wrong one. **Still to measure:** what the suite is doing in the seconds before the helper runs, since the budget is
+     spent before a node is ever selected; and whether the helper's three clicks can be one wait on a state the app
+     reports. A fix needs a failure that can be shown first.
      **Experiment 240's step 4, moved here from 0.216** (the practitioner, 2026-12-03: *"Annotation means reading the full
      text from within FW and being to annotate the text for capture in Notes?"*, then *"Move it"*): the passages kept
      and the notes written from them in Appraise works reach the Notes board, and the write-up's References cite the work
@@ -1361,6 +1368,477 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          offered following the design declared; every assumption carried into the receipt and the write-up. Checked
          against R in the lab, through a PR, before anything is said to agree.
   - **0.233, opened 2026-12-15** while 0.232 waits on lab PR #9.
+    **The sequence, settled with the practitioner 2026-12-16** (*"Let's plan the sequence for 0.233"*, then *"Dependencies
+    first"*). Dependencies before the capability the Ebola example waits on, because widget work done before a major
+    canvas bump is re-tested after it anyway, and because `@xyflow/react` is the code the gate's pushpin canary depends
+    on.
+    1. **Close 0.232's books.** Lab PR #10 merges; then item 0a, the pin advanced and the five entries' digests
+       refreshed, then build. Before anything that moves parity again, or the next change starts from a baseline that
+       was already wrong.
+    2. **The six dependency bumps that are not the canvas** (item 0b: #52, #53, #54, #55, #56, #58), one branch, one
+       gate.
+    3. **`@xyflow/react` 13 alone, on its own gate** (#57). The canary's measurement is taken here, while the work is
+       already in that code: how long a React Flow selection takes at 6 workers against 4 and against an idle machine
+       (the item under "A faster gate"). **Done** 2026-12-16, `1289a07c` and `b0c99ca8`; the measurement is recorded
+       there and the guess it was testing came out wrong. **This is the batch's last dependency work** (the practitioner,
+       2026-12-16: *"Lets partition the dependency updates across batches. So after React we can do the next in the next
+       batch 0.234"*), so step 4's lab re-runs move to 0.234 with the group they belong to -- see "Dependencies, one
+       group a batch" below.
+    4. **One lab pull request for the re-runs the arithmetic bumps need**: checks 01, 06, 19 and 24 for proj4, 05 for
+       turf, and 69, which is flagged already and is cheapest to do while the lab is open.
+    5. **Item 1, the raster scale from the extent**, experiment record first.
+    6. **Item 2, the Ebola example** on Upper Uele and Ituri, which cannot be cut until item 1 lands, with item 3's
+       descriptive epidemiology in it from the start rather than added afterwards.
+    7. **Item 3, descriptive epidemiology in the outbreak examples**: Oswego and MERS this batch, the rest after. Item
+       0d first, since the coverage report cannot currently say which examples use the widget.
+    8. **Item 4, laboratory timeliness in the Sierra Leone measles example**, which is item 3's step 4 on the same
+       example and is done with it, not separately.
+    9. **Item 5, the zoom and layout control that scrolls out of sight.** Small and independent of everything above, so
+       it can go in whichever gate is next rather than waiting its turn.
+    Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B. Carried to 0.234 by
+    the partition: step 4, the lab re-runs the arithmetic bumps need.
+    **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
+    item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
+    2026-12-11.
+    **Closed 2026-12-16** (the practitioner: *"Let's close 0.233 now and make the worked examples revisions their own
+    batch."*). What landed: the dependency work of steps 2 and 3, item 1's raster scale from the extent, the matched
+    case-control example rebuilt from an empty canvas and the three from-scratch gaps named, the twenty-one pins'
+    evidence recorded, the three genomic widgets' parity carried from the lab, and the lab's second opinions for checks
+    75 to 77. **Steps 6, 7 and 8 did not land and move to the worked-examples batch below**, with the three genomic
+    manuals, since all four are revisions to worked examples and one of them cannot start until the rebuild question is
+    answered. Step 4's lab re-runs and the remaining dependency groups stay where the partition put them, in 0.234.
+    **Review of PR #61, 2026-12-16.** Gemini found that a window read at a file's own overview level could not be read
+    again at all — refused when saved over part of a level, refused as "kept whole" when read back, and with no window
+    recorded to read at — and that the evidence ledger's prose for checks 75 to 77 still said the lab had no Biopython,
+    R or ape. Fixed in `1a16f8d0`, each defect with a test that fails while it is there, and recorded in
+    [experiment 260](docs/experiments/260-a-raster-reads-at-the-scale-its-extent-asks-for.md), which also now says the
+    round trip is argued and not measured: no test fixture carries overviews. **The version is still the open question**
+    — `package.json` says `0.232.0` and the changelog's in-development section carries both batches' work, so what
+    0.233 ships as is the practitioner's to say.
+  - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
+    the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
+    question that has to be answered before the largest of them can start.
+    **What it holds:** the three genomic examples' manuals (Ebola, HIV drug resistance, Western Cape TB); item 2, the
+    Ebola example on Upper Uele and Ituri, now unblocked by item 1; item 3, descriptive epidemiology in the outbreak
+    examples, Oswego and MERS first, with item 0d before it; and item 4, laboratory timeliness in the Sierra Leone
+    measles example.
+    **The question, answered 2026-12-16** (the practitioner: *"And let's make sure the workflows can be built by
+    hand."*): each example is re-pinned from a build the interface itself produces, so the pin and the manual agree by
+    construction. The subset comparison is declined. What this settles is bigger than the manuals: a workflow a person
+    cannot build by hand is not a worked example, whatever its bundle holds, so where `build-project.mjs` wrote params
+    no dialog writes, **the build script is the defect and the bundle is wrong** -- not the manual that cannot reproduce
+    it. Each of the three examples is rebuilt until a from-scratch test can compare it with its pin setting-for-setting,
+    as the endometrial example's does.
+    **The mechanism is now a house rule**, written into `AGENTS.md` the same day (`9c987a84`, from the Experiment 261
+    thread): every worked example's workflows are built by driving the live browser interface through code -- clicking
+    the palette, opening `Configure…`, loading inputs, wiring ports, running, exporting `fieldwork-project.json.gz` --
+    rather than by assembling workflow JSON. That is the same conclusion reached from the other side: a bundle that is
+    the output of a UI-driven build is reachable by hand by construction, and the manual's steps then describe a route
+    that is known to work rather than one asserted to.
+    **What that costs, beyond writing the steps.** Every param in the list below has to be either produced by driving
+    the interface or dropped from the bundle, and dropping one changes what the example shows: `fields` and
+    `attributeRules` on Western Cape's clinic layer are absent where the dialog always writes them, and `mapTitle`,
+    `sourceNote`, `answers`, `inputMode`, `numericKeys`, `periods`, `rowAsCase`, `interval`, `outlineStyle`,
+    `lineArrows` and `linesInputCount` are present where no manual has ever written them. Each is a question of its
+    own: can the interface set it at all? If it cannot, that is a widget gap the example found, and it belongs in the
+    widget's manual page History rather than in a build script that writes around it.
+    **"Can be built by hand" has to be a check, not a promise** (`a-repair-needs-a-failing-test`). A from-scratch test
+    per example proves it for that example; what catches the next build script writing around a dialog is a validator
+    over all 21 pins, comparing each node's param keys against the keys the interface is known to write. The lower
+    bound for that set can be read off the examples a from-scratch test already rebuilds, which is how the eleven
+    params above were found -- `scripts/` has no such check today, and the audit counts rebuild tests without asking
+    whether the thing rebuilt could have been built at all. It fails today on at least the three genomic examples,
+    which is the failing test the repair needs.
+    **Why it cannot be done inside another batch, measured 2026-12-16.** The three examples hold 179 nodes across 16
+    workflows. Rate appears 14 times at about 14 steps each, and five rulesets are authored in-workflow. **Ten widget
+    types have never been configured by any manual anywhere** -- `sequence_input`, `call_mutations`, `genetic_distance`,
+    `tree_input`, `shape_table_as_network`, `network_output`, `pool_estimates`, `line_input`,
+    `descriptive_statistics`, `append_rows` -- so every setting of theirs is first-time work read out of the source.
+    Sierra Leone's comparable manual is 269 label steps for 28 adds; these three come to roughly two thousand.
+    **Why the rebuild question exists.** These bundles were written by each example's `build-project.mjs` setting node
+    params directly, never by driving the interface, and some nodes are in shapes the interface does not produce. The
+    clearest: Western Cape's clinic layer carries `label` and `sourceInfo` alone, while `src/input-data-ui.ts`:69 writes
+    `fields` and `attributeRules` as soon as the Configure… draft is touched, so anything rebuilt through Import CSV
+    carries params the pin lacks. Eleven more params sit in these pins that no manual has ever written: `interval` on
+    Rate, `mapTitle`, `sourceNote`, `outlineStyle`, `lineArrows` and `linesInputCount` on Map, `answers` on Study
+    design, `inputMode` on Table output, `numericKeys` on Tabular data, `periods` on Chart, `rowAsCase` on Cases by
+    period. A rebuild compared with the pin setting-for-setting would therefore fail on the pin's doing, not the
+    manual's -- and that comparison is what caught a wrong confidence level in the endometrial example.
+    **Two findings while measuring.** Two of the three manuals omit an entire workflow: Ebola's tree workflow and HIV's
+    sequence workflow, which are the genomic widgets whose parity was pinned the same day. And the rule editor's step
+    vocabulary does exist, in the sea-level manual (`#rule-editor-add-every`, `[data-rule][data-then][data-part]`), so
+    the five authored rulesets are writable without inventing anything.
+    **Cleanup items for this batch** (`cleanup-items-every-batch`): item 0d, carried; a TODO sweep, the last one on
+    2026-12-11; and the lab's publishing gate, which runs only `on: push: branches: [main]`, so a lab pull request gets
+    no checks at all and the only pre-merge evidence is a local run -- a process question for `docs/audits/`, not a
+    change to make quietly.
+    **`validate:parity` reads a working copy, not the pin** (found 2026-12-16, closing 0.233). The gate went red on
+    `validate:parity:quiet` with the three genomic digests mismatched, from a Fieldwork tree whose gate had been green
+    hours before: the lab checkout beside it was on the pull request's branch, so the validator digested the results
+    that branch holds rather than the ones the pinned commit holds. Putting the lab back on `main` made it clean again.
+    The check prints the path it read, which is how it was diagnosed, but a gate whose verdict depends on which branch a
+    sibling directory happens to be on can go green as wrongly as it went red. It should read the pin itself --
+    `git -C <lab> show <pin>:<path>` -- and only fall back to the working copy when the pin is not fetched, saying so.
+    **The lab pin follows here, not in 0.233.** Lab PR #12, the second opinions for checks 75 to 77, was open when
+    0.233 closed. Closing without it leaves nothing inconsistent: `widgets/parity.json` stays pinned at `eefeafba`,
+    where the three digests it records are the ones the lab holds. Once #12 merges the pin advances and the three
+    entries take the digests the fix produced -- `297f6411…` for 75, `5f700e59…` for 76 and `f2f878da…` for 77, the
+    last of these changed by Gemini's note that `ape::is.rooted` was recorded and never asserted.
+    3. **Descriptive epidemiology in the other examples, outbreak examples first** (the practitioner, 2026-12-16: *"We
+       also need to add descriptive epidemiology to other built in and worked examples, outbreak examples first."*).
+       Descriptive statistics 0.2.0 is instantiated by two built-in workflows only -- Hagelloch's *Who fell ill?* and
+       Snow's *Where were the deaths?*, the two the lab checks 72 and 73 read -- and by no worked example at all.
+       **What the gap looks like, read 2026-12-16.** Every outbreak example already asks the person question and
+       answers it with counts alone:
+       | Example | Its person workflow | What it uses today |
+       | --- | --- | --- |
+       | Oswego 1940 | *Who fell ill?* | `group_table` twice |
+       | MERS Korea 2015 | *Who were the 185 cases KDCA confirmed?*, *How deadly was it, and for whom?* | `group_table` three times, then two-by-twos |
+       | Salmonella Germany 2021 | *Who were the cases?* | `select_rows`, then `group_table` twice |
+       So each gives a category's n and percent and nothing of a distribution: no mean, no median, no quartiles, no
+       spread, for age or for any interval. That is the widget's own reason for existing, and the examples that teach
+       descriptive epidemiology do not show it.
+       **To build, in this order.** The step is added beside the counts, not in place of them: a category's n is
+       `group_table`'s answer and a distribution is this one's. Each step named for the question it answers and its
+       description written (`examples-teach-widget-features`), and nothing in the widget configured for any example
+       (`widgets-not-configured-for-examples`).
+       1. **Oswego 1940**, the canonical teaching case and the smallest: age and the hours from the meal to illness,
+          by whether they fell ill and by sex.
+       2. **MERS Korea 2015**, the richest in intervals: days to detection, onset to death, and age, by outcome.
+       3. **Salmonella Germany 2021**: age by case status.
+       4. **Sierra Leone measles**, then the two genomic examples, whose sequenced cases are described by person
+          nowhere.
+       5. **DR Congo Ebola** (item 2) gets it as it is built, not retrofitted.
+       Then the examples that are not outbreaks: Brazil dengue, syndromic surveillance, New York asthma, London ozone,
+       Nigeria immunization. **Proposed for 0.233:** Oswego and MERS, with the rest to follow, so the pattern is settled
+       on two before it is repeated across twelve.
+    4. **Laboratory timeliness in the Sierra Leone measles example** (the practitioner, 2026-12-16: *"Do we have any
+       worker example where we measure timeliness of lab results?"*, then *"Yes add lab timeliness to Sierra Leone
+       measles"*). No worked example measures it. MERS Korea measures detection and reporting timeliness -- onset to
+       detection to report, and the response's 7-1-7 -- by `apply_ruleset` deriving each interval and a table
+       summarising it, which is the pattern to follow. This closes part of **item 10's laboratory turnaround theme**
+       ([200](docs/experiments/200-operational-epidemiology.md): *"Delays in specimen collection, transport, turnaround
+       and reporting, measured -- between which dates did the time go?"*), whose blocker was open data, and the example
+       has been carrying it all along.
+       **The data, measured 2026-12-16** in `data/measles-sierra-leone-semisynthetic.csv`, 2,606 records. Its five
+       workflows read `LRS Specimen test 01 - result` as a key and **no workflow reads either lab date**:
+       | Column | Filled |
+       | --- | --- |
+       | `Onset/Start date` | 2,217 |
+       | `Date seen at Health Facility/Community` | 2,605 |
+       | `LRQ Specimen 1 collected (date/time)` | 753 |
+       | `LRS Specimen test 01 - result released date` | 559 |
+       514 records hold both lab dates, 19.7% of the file, and that incompleteness is itself item 10's reporting
+       completeness theme. Specimen to result: median 7 days, quartiles 7 and 14, commonest 7 (263 records), then 14
+       (85) and 0 (66).
+       **Every interval is a multiple of seven days, and the example must say so.** `scripts/make_semisynthetic.py`
+       keeps each date's distance from the visit and then coarsens every date to the Monday that starts its week, so a
+       turnaround is measurable but quantised to whole weeks: "a median of 7 days" is really "a median of one week",
+       and a workflow that reports days without saying this teaches a precision the file does not have.
+       **Sixteen intervals are impossible or implausible** and are the data-quality lesson, as the Ebola example's 73
+       out-of-province records are its: two results released before the specimen was collected (-371 and -273 days),
+       one turnaround of 4,032 days, and thirteen between 63 and 119 days. One specimen was collected 4,018 days before
+       its onset date. The synthesis preserves each date's distance from the visit, so these came from the source and
+       are not artefacts of de-identification. Diagnosed and flagged, never refused (`diagnose-never-refuse-data`).
+       **To build:** one workflow, *How long from specimen to result?*, on the pattern MERS uses -- a ruleset deriving
+       the interval in whole weeks and classing the impossible ones, then **Descriptive statistics 0.2.0** for the
+       distribution by district and by year, which is item 3's step 4 on this same example, so the two are one piece of
+       work. Each step named for its question and its description written. The example's README and manual gain the
+       quantisation and the sixteen intervals; the example lands on a green gate.
+    5. **The canvas's zoom and layout control floats, so it does not scroll out of sight** (the practitioner,
+       2026-12-16, with a photograph of it at the foot of the canvas: *"Also minor UI update for 0.233 keep that zoom
+       and layout control floating so it does not disappear."*). `.canvas-footer` is `position:absolute; bottom:12px`
+       inside `.canvas-view`, which sits in `.studio{min-height:720px;height:calc(100vh - 229px)}`. The minimum wins
+       on any ordinary laptop, so the studio is 720 px tall whatever the window is, the page scrolls, and the control
+       is **always 973 px down the page**.
+       | Viewport | Control's bottom | In view |
+       | --- | --- | --- |
+       | 1440 x 900 | 973 | no, 119 px of page below the fold |
+       | 1440 x 800 | 973 | no, 219 px below |
+       | 1280 x 720 | 973 | no, 299 px below |
+       | 1512 x 982 | 973 | yes |
+       Measured 2026-12-16 in Chromium. So it needs a viewport 973 px tall to be reachable without scrolling, which no
+       common laptop has, and browser zoom makes it worse -- and the practitioner reads at a larger zoom
+       (`practitioner-low-vision`). The zoom control is the one thing a person reaches for when the canvas is too small
+       to read, so it is exactly the wrong control to put out of reach.
+       **To build:** the control stays in view while any of the canvas is. A failing browser test first, at 1440 x 900:
+       the control's box inside the viewport without scrolling. `position:sticky` will not do it on its own --
+       `.canvas-view` has `overflow:hidden`, which makes it a scroll container and breaks sticky -- so the choice is
+       between pinning the control to the canvas's visible part in script, and letting the studio fit the window by
+       dropping the 720 px minimum, which moves every panel and wants its own look. Decide when it is built; the test
+       is the same either way.
+    6. **Done 2026-12-16: a story map's introduction is shown over its chapters' ground** (the practitioner,
+       2026-12-16, with two photographs of the West Africa Ebola story map: *"It zooms too deep that there is no
+       context about where the study area is. I included a photo of how far the zoom should be for that first
+       chapter."*). The introduction fitted the map to one point per chapter -- a chapter keeping a view with Use this
+       view stood in for itself by that view's centre -- and this story's three map chapters keep views within 0.3
+       degrees of each other while each draws Guinea, Liberia and Sierra Leone. The fit was a box 0.05 degrees wide,
+       which is the 3 km view over one district of Kailahun in the photograph. A kept view says where a chapter looks
+       from, never how much it holds. `groundAcross` in `src/story-map.ts` now takes each chapter's ground and falls
+       back to its view's centre only where a chapter draws none; the test in `tests/story-map.test.mjs` fails on the
+       old rule with "the introduction spans 0.05 degrees of longitude". The chapters themselves were never wrong:
+       Part 1a opens at zoom 6, the regional view the second photograph shows. StoryMapJS was never wrong either --
+       its intro slide already opens at the first chapter's kept view.
+    7. **Done 2026-12-16: each country's national surge shaded behind the Ebola example's weekly charts** (the
+       practitioner, 2026-12-16: *"National surge date should be marked on the charts if the timeframe data is
+       available"*, and, asked how, *shade each surge window*). It is available:
+       `data/who-weekly-cases.csv` in `example-2014-west-africa-ebola-genomics` holds 99 weeks for all 63 districts.
+       `scripts/build-project.mjs` now sums each country's districts by week and shades the first to the last week at
+       or above half its busiest week -- Liberia 11 Aug to 6 Oct 2014 (peak 15 Sep, 530 cases), Sierra Leone 15 Sep to
+       29 Dec (peak 24 Nov, 669), Guinea 22 Sep to 22 Dec (peak 15 Dec, 222) -- behind both the weekly genomes and the
+       weekly WHO cases, with the rule stated in each chart's subtitle and in the README so a reader can recompute it.
+       The three windows overlap, and the shade compounds where they do: about 32% grey where all three cover a week
+       against 12% where one does. **For the practitioner to judge:** whether that reads as "more countries surging"
+       or as noise, and whether the windows should instead be scoped one to a panel, which Chart cannot do yet -- a
+       period or a marked date is drawn behind or across every panel.
+    8. **Done 2026-12-16: Chart 0.36.0, period labels that would meet behind panels.** Found by item 7: the three
+       surges begin within five weeks of each other, about seven pixels apart on a 99-week axis, and the panels' path
+       drew every label in one layer at one height, so "Sierra Leone surge" and "Guinea surge" printed over each
+       other. The bars' path has set colliding labels a row lower since 0.219; the panels' path never did and had no
+       test. It does now, and the three sit at dy 2, 18 and 34.
+    10. **Done 2026-12-16: the Ebola story map's GP82 chapter says what it shows** (the practitioner, 2026-12-16,
+       with a photograph of chapter 5): four things, all in `example-2014-west-africa-ebola-genomics` at `03bd1af`
+       and pinned here. A new Explore stop says what GP82-A and GP82-V are, before a reader meets them on the map.
+       The crossing from Gueckedou into Kailahun and Kenema is a line layer between the districts' own
+       area-weighted centres, each line arrowed, so the map shows what the note describes. The ten outbreak
+       districts with no genomes are their own switchable layer, outlined and named with their case counts, because
+       the shading can only leave them blank and blank is not zero. The three countries are told apart by their
+       outlines, solid, thick and red, on all three maps of them.
+       **Nothing in Fieldwork had to change for any of it:** `countryOutline` on a study area and `outlineStyle` on
+       a Map have carried an area across a border since 0.216, and a Map draws as many line layers as
+       `linesInputCount` declares, each named and switched on its own. The outlines are Natural Earth 1:50m, public
+       domain, for all three countries rather than geoBoundaries: one source draws the borders they share, so they
+       meet, and geoBoundaries has no Guinea ADM0 outside its share-alike set.
+       **Two limits a reader should know, neither raised yet as work:** a line layer's colour comes from a
+       four-colour palette by layer order and its width is fixed, so only the study area's outline can be asked for
+       a colour; and a line is named on hover and in the layer list, never printed along the line, which only
+       contours do.
+    11. **Done 2026-12-16: p values and estimates written the same way wherever a table prints them** (the
+       practitioner, 2026-12-16, with a photograph of the regression panel: *"Note p value here is not uniformly
+       presented. One is exponential the other decimal"*, and, asked which forms: *three figures, small ones in powers
+       of ten*, and *yes, four significant figures* for the estimates). A table's default rule keeps whatever
+       precision a number arrives with, so `3.0e-10` printed as `0.0000000003` beside `0.6495`, and an estimate of
+       `1.0738124` beside `1.47`. `DataTable.interval` now also names which column holds the p value, and
+       `presentValue` writes a named statistic in its own form: a p value to three significant figures, below 0.001 as
+       a mantissa and a power of ten with superscript digits (`7.99 x 10^-11`); an estimate, lower and upper limit to
+       four significant figures, with the table's own thousands rule at or above 1,000. Where the practitioner has
+       chosen decimal places, their choice still wins. `tests/regression.test.mjs` fails on the old code with "the step
+       says which statistic is the p value".
+       **One deviation from the option as it was shown:** the preview wrote `8.0 x 10^-11`, two figures, and the
+       answer said three, so three it is -- `7.99 x 10^-11`. One line in `pValueSaid` if two is wanted.
+    12. **Done 2026-12-16: Cases by period counts by quarter** (the practitioner, 2026-12-16, with a photograph of the
+       Ebola story map's GP82 chapter: *"The narrative here mentions quarters but quarter labels do not show up with
+       dates. We already have that feature to characterize dates by week, month, quarter."*). The feature was not
+       there: `PERIODS` held hour, day, several days, week, week starting Sunday, month, day of the week and month of
+       the year, and the narrative's 2014-Q1, 2014-Q3 and 2015-Q2 had no bars to point at -- the chart beneath the text
+       was counted by month, so a reader had to add three bars in their head to find any figure quoted. Cases by period
+       0.15.0 counts by quarter, keyed and labelled as the narrative writes it, a time axis like month and not a cycle,
+       so 2014-Q4 and 2015-Q4 are separate and an empty quarter between two dated ones is kept. A quarter's key is not
+       a date, so Chart 0.37.0 does not offer a marked date on a quarterly curve, as it already withheld one from a day
+       of the week. **Found on the way:** the dialog's list of periods was written by hand beside the list the run
+       accepts, so a period added to the run was simply not offered; the dialog now reads `PERIOD_CHOICES` and a check
+       holds the two in the same order. The example's GP82 series, chart title and README now say quarterly, pinned at
+       `cd51626`.
+    13. **A project of more than 50 workflows is written, then silently refused on every read** (the practitioner,
+       2026-12-16, opening the charts example from the catalogue: *"after loading it does not load as a project so when
+       I click on notes there is no link to see the draft gallery. This is a regression."*). `MAX_WORKFLOWS` is 50 in
+       `src/project.ts`:276 and the charts example has **51**. The import is faultless: it mints the project, writes 51
+       workflow keys, records 51 origins, stores every workflow. Then `validateProject` refuses it on the length test at
+       :304 and `readProjects` drops anything that throws, without a word. Reproduced from a clean store on 4198 and
+       measured in the page: 51 workflows REFUSED, the same project sliced to 50 read.
+       **Four consequences, each its own fault.** (i) The cap is a chosen number, 50 since `ca3e4b73`, never measured
+       (`limits-are-discovered`). (ii) The failure is silent; the import even reports success. (iii) It cannot be
+       deleted -- Delete project is drawn only for projects `readProjects` returns -- so it sits on the device for good.
+       (iv) It can be erased by accident: every writer does `stored=readProjects()` and writes `stored` back
+       (`src/app.ts`:643, :5541, :6726), so creating or renaming any project silently drops the record while its 51
+       workflows survive as unfiled, which is also why the Simple Bar Chart opened at all.
+       **To do:** the cap out, the cost of a large project measured and recorded; a project that cannot be read says so
+       instead of vanishing, and no write erases a record it could not read; a browser test that imports the charts
+       example and asserts it opens in its project with its Gallery tab -- the gap that let 51 past every gate, since
+       `tests/charts-example-opens-as-a-gallery.test.mjs` checks the bundle's targets and never opens it; and a pass for
+       the record already on a practitioner's device.
+    14. **Out of memory running a project's workflows from Notes** (the practitioner, 2026-12-16, on the deployed site,
+       South London: a browser "Out of Memory" page; then *"the second time the Notes workflow run finished"*). Not
+       reproduced after a reload, so it is a cliff reached by accumulation rather than a fixed cost. **Two behaviours,
+       read not measured.** `runsByWorkflow` (`src/app.ts`:765) holds a full `WorkflowRun` for every workflow of the
+       project, by design, because the write-up redraws figures from runs; the pruning at :795 only drops workflows the
+       project no longer lists, and the one measured release is narrow (a raster-bearing run of the open workflow, from
+       Nigeria at 100 m, 2026-11-17). And `notesChartSvg`, `notesNetworkSvg`, `notesMapSvg` (:724-728) hold rendered SVG
+       keyed by `runId:nodeId:width` with **no eviction anywhere in the file** -- a new run means a new runId, so "Run
+       them again" grows them by a full set of figures per press for the life of the page.
+       **To do, in this order:** sample the heap across presses with the three maps' sizes printed, because the repair
+       differs -- eviction keyed to the live runs if it is the caches, a decided limit on what the write-up holds
+       resident if it is the runs. **Claim nothing until that is measured.**
+    15. **A shaded catchment loses its own layer, and the shade hides what is under it** (the practitioner, 2026-12-16,
+       on the built-in Snow *who lived within a walk* workflow: *"all the isochrones are in one layer -- this does not
+       enable individual viewing of each layer against deaths"*, and *"the shades are not translucent so underlying
+       isochrone boundary lines could not be seen"*). `src/catchment-map.ts`:432 runs `if(classed)themed.addLayer(layer)`
+       first and unconditionally, so every shaded part lands under the one entry at :472 -- while the branch two below
+       states the opposite rule in its own comment and carves out `f.minutes!==undefined||f.siteId` precisely so a
+       catchment or a time band keeps its entry. The one-layer rule was written 2026-10-26 for South London's 33
+       sub-districts shaded by a rate; eight pump catchments are the case it was not meant to catch. And the opacity at
+       :399 is `shaded?(at===null?.18:.78):hue?.55:band?BAND_OPACITY:.2` with `BAND_OPACITY=0.3`, so a classed fill is
+       the most opaque thing the map draws -- catchments nest, and nested shapes have to be seen through. The
+       interactive re-style at :928 repeats the pair.
+       **To do:** the classed branch takes the same carve-out, with `place`'s group holding them so one entry still
+       switches the set; an opacity chosen against overlapping parts rather than one number for every choropleth; a
+       browser test on this workflow failing first -- one checkbox per catchment, a boundary visible beneath a shade.
+    16. **Point marks are opaque and borderless, so before and after cannot be told apart** (the practitioner,
+       2026-12-16, on the same example's geoprivacy workflow: *"before and after dots don't have translucent shades and
+       borders. This decreases perception of the differences"*). `src/catchment-map.ts`:683 sets
+       `fillOpacity:largest>0?0.55:1` and `stroke:ramp?'#1d2f3a':ink` -- so translucency is reserved for proportional
+       symbols, and without a value ramp the stroke is painted the fill's own colour, which makes the renderer's 1.5 px
+       stroke (`src/gl-marks.ts`:88) invisible. A displaced point therefore erases the one beneath it, which is the
+       whole content of a geomask comparison. The application already has the better treatment on another path:
+       observations at :596 draw `color:'#222', weight:1, fillOpacity:.85`.
+       **To do:** a contrasting outline and a fill below 1 for every point mark, the graduated 0.55 becoming one case of
+       the rule rather than its exception. **For the practitioner to decide:** the number, since translucency darkens a
+       dense cluster into apparent weight -- drawn side by side on this workflow before choosing.
+    17. **A line layer cannot be asked for a colour or a width** (the practitioner, 2026-12-16, correcting item 10: *"I
+       did not mean to use country outlines. Just thick border lines."*). I built the Ebola borders as the study area's
+       `countryOutline` with `outlineStyle`, which rides on the area, cannot be switched as its own layer, and needed a
+       Natural Earth file and a NOTICE section. What they asked for is a line layer, and Fieldwork already has the right
+       source for it: Line layer's **"The border of two study areas"** (`inputMethod:'border'`, `src/line-input-ui.ts`:225)
+       emits the stretches two areas share, named and switchable. What is missing is exactly the ask: colour comes from
+       `LINE_COLOURS[i%4]` by layer order (`src/catchment-map.ts`:532, `src/map-lines.ts`:26), the weight is fixed, and
+       `line_input`'s params (`src/types.ts`:405) carry neither.
+       **To do:** a colour and a width per line layer, honoured by Map; then the Ebola borders drawn as border line
+       layers and the `countryOutline`, the `outlineStyle` on all three maps and the ADM0 file taken out. **Note:** the
+       border source needs each country as a study area, and geoBoundaries has no Guinea ADM0 outside its share-alike
+       set, so the Natural Earth geometry probably stays -- as three study areas, not as one outline. **Settled** (the
+       practitioner, 2026-12-16: *"Line layer - color and width"*): both, each asked for per layer. `LINE_COLOURS` stays
+       as what a layer is given when it is not asked for anything.
+    18. **A matrix of worked examples against widgets, under the widget catalogue** (the practitioner, 2026-12-16:
+       *"Can we add a heat map at the bottom? Worked example (shorten name) vs widget?"*). Presentation only: the
+       dialog already holds `EXAMPLES` (22, each with its title and `uses`) and `active` (the 65 unretired widgets with
+       their group) at `src/catalog-ui.ts`:104, so no new data and no new pin. **It cannot honestly be a heat map:**
+       `uses` is a de-duplicated set, so a cell can only say used or not used; what carries real intensity is the
+       margins -- how many of the 22 exercise a widget, how many of the 65 an example exercises. **Layout:** widgets as
+       rows, 22 examples as columns, since 65 columns cannot carry a label at 14 px (`practitioner-low-vision`), keeping
+       the palette grouping the table above uses. **Settled** (the practitioner, 2026-12-16: *"catalog matrix - declared
+       as short title"*): a `shortTitle` declared in each of the 22 pins in `widgets/examples.json`, not derived by rule
+       from the title; the full title stays as the column's hover text. A pin without one is a gap the example audit
+       should name rather than something the code guesses at.
+    19. **More charts for Oswego** (the practitioner, 2026-12-16: *"we can probably include a few more charts"*).
+       **Doable now, nothing new needed:** the interval per case as a horizontal bar -- workflow 4's ruleset already
+       computes `onset_at`, `meal_at` and `incubation_hours`, and horizontal is the default orientation
+       (`src/chart-output.ts`:321). Of the 46 ill, **only 22 record both times**; the other 24 are a finding the figure
+       states rather than drops. **Doable with one step in between:** a dot matrix of cases against foods, since Chart
+       has `heatmap` and `strip` (`src/chart-points.ts`:26) but they read long and a line list is wide
+       (`wide-is-how-a-line-list-reads`) -- a `query_tables` SQL unpivot, a widget this example does not use yet.
+       **Not possible:** a geographic dot map of cases. The repository's only geometry is `lycoming-church.geojson`; the
+       line list has no addresses and no coordinates, and positions are not to be invented.
+       **Suggested, in the order they earn their place:** attack rate among those who ate and those who did not, per
+       food, as paired bars -- the Oswego table itself, which exists today only as numbers inside two-by-twos for one
+       food; the risk ratio per food with its 95% interval as a forest plot, free once a table declares its interval;
+       and the 22 bars ordered by length with the median workflow 4 computes drawn across them. **To check first:** that
+       the heat map shades a 1/0 column as expected, and how 75 case labels read at 14 px.
+    20. **OpenHistoricalMap as a basemap for the historical examples, to explore** (the practitioner, 2026-12-16; then,
+       settling it: *"It will not replace the georeferenced images."*). OHM publishes **no raster tiles by design** --
+       prerendering a world for every date is not feasible -- so it is a vector style, which `src/basemaps.ts`:15-18
+       already rules out of a static figure: a figure carries no renderer. It would join `VECTOR_BASEMAP_CHOICES`:
+       interactive map only, with the plates keeping the printed figures. `maplibre-gl` and `@maplibre/maplibre-gl-leaflet`
+       are already dependencies and the licence is public domain. Date filtering is client-side on `start_decdate` /
+       `end_decdate` -- `@openhistoricalmap/maplibre-gl-dates` does it, though a style filter on two numeric properties
+       needs no new dependency -- and **no basemap in Fieldwork takes a date**, so a map would have to say which year its
+       ground is drawn for. **First step, before any building:** coverage at each example's extent and date. London 1861
+       is mapped; Hagelloch in 1861 is a village in Wuerttemberg and probably is not, and a blank ground for the example
+       that most needs period ground is worse than none.
+    21. **N3 drawn as a semantic graph, tested 2026-12-16 and doable** (the practitioner: *"can we explore the rendering
+       of N3 as a semantic graph? Can you test whether this is doable?"*). Tested end to end on a real receipt --
+       `seriesReceipt` of an actual `caseSeries`, parsed with the `n3` package already in the dependencies, triples
+       turned into nodes and links, drawn by the application's **own** Network figure, no new renderer:
+       | points | N3 | triples | nodes | links | parse | figure |
+       | --- | --- | --- | --- | --- | --- | --- |
+       | 40 | 9.3 KB | 175 | 137 | 175 | 2 ms | 8 ms |
+       | 400 | 88 KB | 1,615 | 1,217 | 1,615 | 5 ms | 1 ms |
+       | 2,000 | 438 KB | 8,015 | 6,017 | 8,015 | 9 ms | 4 ms |
+       Nothing undrawn at any size. `arc` and `matrix` work because they place no node and need only an id; `node-link`
+       would want x and y. **Two gaps the test exposed:** the links table carries source, target and a weight but **no
+       label**, so predicates are lost -- a graph without `fw:seriesBin` on the edge is a shape, not a reading -- and the
+       figure reports `directed:false` while triples are directed, because direction is declared on the link table.
+       Both are in the Network widget, not a new one. **And one case series over 2,000 days already reaches 6,000
+       nodes**, so a whole project's receipts need a filter by predicate or a per-step view, never one graph of
+       everything.
+    22. **Shafer, Rhee and Bennett 2008 in the HIV DR example** (the practitioner, 2026-12-16: *"We should include this
+       paper in the HIV DR story map workflows"*). *Consensus drug resistance mutations for epidemiological surveillance:
+       basic principles and potential controversies*, Antiviral Therapy 13 Suppl 2:59-68. The list it explains is already
+       in Fieldwork -- `WHO_2009_SDRM_TOKENS`, `src/genomic-references.ts`:188, cited to Bennett et al. PLoS ONE 2009 --
+       and workflow 6 calls SDRMs with it, while nothing says where the list came from or why those mutations: 80 at 39
+       positions in RT and protease, chosen for surveillance, deliberately parsimonious, contested at the edges on
+       sensitivity against specificity and validity across subtypes. **Open copies exist** (`open-evidence-only`):
+       PMC4388302 as an author manuscript, and a PDF at hivdb.stanford.edu; the Antiviral Therapy supplement itself is
+       not open. **To do:** cite it in `provenance.json` beside the two PMC sources with their licences, add it to the
+       README's table, and a note on the workflow saying a count of SDRMs is a count against a list somebody chose --
+       prose, so drafted and the practitioner's to reword (`humans-write-the-notes`). **Care:** an author manuscript is
+       free to read and not necessarily licensed for redistribution, so link it, never copy its text or mutation table
+       into the repository, and ask before downloading the PDF. **Settled 2026-12-16** (the practitioner: *"Paper with
+       workflow 2"*): the note sits with workflow 2, where the mutation profiles are first counted -- a reader meets
+       what the list is before meeting a count made against it, rather than after. Workflow 6, which calls the SDRMs,
+       cites the paper without repeating the note.
+    23. **A pooled table's `weight (%)` still prints every digit** (found 2026-12-16 while answering item 11, in the
+       practitioner's photograph of the Oswego-style pooled panel: `34.51910697856`). `poolTable` declares its interval
+       as proportion, lower and upper (`src/pool-estimates.ts`:146), so those three now read to four significant
+       figures, and the weight is named by nothing and keeps the default precision rule. **To do:** decide what a weight
+       is -- a statistic to be written like the rest, or a number whose precision carries meaning -- and declare it if
+       it is the first. Small, and queued behind the dependencies at the practitioner's instruction.
+    9. **Gemini's genomic epidemiology Phase C spikes, to be checked and pinned into this batch** (the
+       practitioner, 2026-12-16: *"let's also include the genomic epi Phase C spikes by Gemini in this batch"*).
+       **Where they are: TWO worktrees, neither pushed** (corrected 2026-12-16 after Gemini named the second and I
+       verified both on disk; the entry below first recorded only the Fieldwork one). Nothing is on GitHub -- no branch
+       and no pull request in `fieldwork-app` or `digital-twin-ph`.
+       **(a) Fieldwork**, `../fieldwork-spike-genomic-c2`, on `spike/genomic-epi-c2-worker`.
+       Five commits, 5,434 insertions across 19 files, each spike with its own tests, based on `5aeececc` (in main)
+       and 15 commits behind main:
+       | Commit | Date | What it spikes |
+       | --- | --- | --- |
+       | `6301bc25` | 2026-12-15 | C2: genomic WASM alignment and TN93 distances offloaded to Web Workers |
+       | `c66d5ec0` | 2026-12-16 | C1: Stanford HIVdb ASI XML and WHO TB ruleset compiler; promoter and minus-strand mutation calling |
+       | `1180130c` | 2026-12-16 | C3: annotated SVG phylogram strips, themes, linked genomic views |
+       | `79c046a3` | 2026-12-16 | C4: lineage share over time, upstream-inferred phylogeographic transitions |
+       | `e31436b5` | 2026-12-16 | C5: lab checks 75-78 exporter, M. tuberculosis stress test, experiment 215 domain pack |
+       New files: `src/genomic-surveillance.ts` (1,120 lines), `src/resistance-ruleset-compiler.ts` (657),
+       `src/genomics-executor.ts` (413), `src/genomic-linked-views.ts` (319), `src/genomics-worker.ts` (164),
+       `src/genomic-domain-pack.ts` (151), and six test files. `src/phylo-tree.ts`, `src/genetic-distance.ts`,
+       `src/pairwise-align-and-call.ts`, `src/run-genomics.ts` and `scripts/export-genomic-lab-fixtures.mjs` are
+       changed, and `docs/experiments/259-genomic-epidemiology-phase-b.md` is extended. Phase C is Gemini's to write
+       (`genomic-phase-b-is-geminis`): mine to check and pin. **To do:** rebase onto this batch, run the five spikes'
+       tests, and gate on its own because of its size. Item 0's exporter wiring is no longer part of it: Phase B's three
+       fixtures are builders in `export-validation-fixture.mjs` as of this batch, and C5's fourth,
+       `genomic-surveillance-001` for check 78, wants a builder of the same kind when Phase C lands -- not a script of
+       its own. **Note, found while wiring item 0:** C5's exporter and the lab's fixtures name
+       `kernel/src/sequence_align.rs` and `kernel/src/genetic_distance.rs`, which is right; the copy that merged with
+       Phase B named `kernel/src/lib.rs`, so the digest would not have moved when the aligner did.
+       **(b) Validation Lab**, `../validation-lab-genomic-epi`, on `checks-75-78-genomic-epi` at `a847136`: one commit,
+       17 files, 10,913 insertions -- checks 75 (call mutations, against Python and Steegen), 76 (genetic distance,
+       against Python/networkx and ape), 77 (phylo tree, against networkx and scipy) and 78 (genomic surveillance,
+       against scipy and networkx), each with its fixture, its result and its notebook, and an R script for 76. Its base
+       `bd6d662` was the merge of lab PR #9; lab main is now `1c0cf82` (PR #10, checks 70-74 after review), so it is
+       **three commits behind** and rebases too. The lab takes pull requests only (`lab-changes-through-prs`), so this
+       lands as its own PR with Gemini reviewing, never as a push. All four results say `agrees: true`, which is a match
+       between two implementations and nothing more (`agrees-is-not-correct`): the review asks what each does not
+       establish and probes the edges. Three are against release 0.1.0 and 78 against 0.26.0, to be held against what
+       those widgets were at that point. **Two reviews and two gates, not one.**
+    0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
+       cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
+       adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`
+       and `snowDeathsExample()` are never loaded, and `descriptive_statistics` is reported under "never instantiated
+       by any example (29)" while two built-in workflows instantiate it. The list is the evidence D10 rests on, so at
+       least one of its 29 entries is false and the others are unverified. Four more sources fail to load at all
+       (`raster-example.js`, `old-naledi.js`, `heat (demo 01)`, `spatial coverage`), which the report says itself,
+       making every count a floor. **To do:** the built-ins enumerated rather than listed by hand, the four broken
+       sources fixed or struck with a reason, and the 29 re-read afterwards.
+    0c. **A dependency bump moves a result and no digest moves with it** (found while planning this batch, 2026-12-16;
+       the practitioner: *"Record it, re-run by hand"*). `computingFiles` in `scripts/computation-digest.mjs` keeps only
+       paths matching `^(src|kernel)/`, so a parity entry's computation digest covers this repository's own files and
+       nothing else. `proj4` 2.19.10 to 2.23.0 and `@turf/area` 7.3.5 to 7.5.1 can therefore change what checks 01, 05,
+       06, 19 and 24 compare against while every digest in `widgets/parity.json` stays as it was, and
+       `validate:parity` reports nothing. The script's own note already says the named files are not established to be
+       the whole computation; it does not mention dependencies, and should. **This batch:** the five re-runs are asked
+       for by hand, in the lab pull request at step 4, and this gap is written into the parity record. **Not yet
+       mechanised:** digesting the resolved versions an implementation depends on would flag every entry on every
+       lockfile change, which is a worse signal than none, so nothing is built until the gap has cost something a
+       second time.
     0b. **The seven Dependabot pull requests, reviewed and landed as one batch** (the practitioner, 2026-12-16: *"For the
        next batch please review the dependabots PRs."*). All seven were opened on 2026-12-14 against
        `fieldwork-app/fieldwork`; none is in the lab. One branch taking all seven, one gate, one merge, as every other
@@ -1385,11 +1863,43 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        entries' versions and computation digests, then build. A sixth entry, 69-road-times-osmnx, is flagged for
        `src/street-routes.ts` and `src/street-engine.ts`, which this batch did not touch: its recorded digest predates
        main, so it wants its own re-run and is not part of PR #10.
-    0. **The genomic fixture exporter is not in the gate** (PR #60 review, 2026-12-16): `scripts/export-genomic-lab-fixtures.mjs`
-       now finds the lab and the sequences by environment variable, digests by `computationOf` as the parity validator
-       reads them, and names the release and the application version as the registry has them. What is left is wiring
-       it into `scripts/export-validation-fixture.mjs`'s builders, so `--dry-run` builds and seals it in the gate like
-       every other fixture. Phase B is Gemini's: theirs to wire, or mine once Phase B lands.
+    0. **The genomic fixture exporter is not in the gate** -- **done 2026-12-16**, Phase B having merged (PR #60 review,
+       2026-12-16; the practitioner: *"Let's wrap up Phase B items as well in this batch"*). `scripts/export-genomic-lab-fixtures.mjs`
+       was a script nothing called, so a change to the aligner could not be caught by `validate:fixtures`, which is a dry
+       run over `export-validation-fixture.mjs`'s builders alone. Its three fixtures are now builders there --
+       `call-mutations-001`, `genetic-distance-001` and `phylo-tree-001`, 67 of 70 building where the data is here -- and
+       the script is removed. Each reproduces the lab's `input` and `output` exactly; what moves is the computation
+       digest, because the lab's copies were exported from the Phase C spike. Three things the wiring found:
+       (1) the implementation named `kernel/src/lib.rs` where the alignment and the distances live in
+       `kernel/src/sequence_align.rs` and `kernel/src/genetic_distance.rs`, so the digest covered a file that does not
+       change when they do; (2) the `genetic_distance` fixture exercised TN93 and SNP but not p-distance, which the
+       widget computes and `check-coverage.json` declares -- the case Phase C's C5 added is now in the builder;
+       (3) the two builders that need the HIV-1 pol sequences say so by name when they are absent, rather than matching
+       the "not checked out beside this repository" message, which would have skipped every builder after them.
+       **The lab pull request is merged** (2026-12-16): [validation-lab #11](https://github.com/fieldwork-app/validation-lab/pull/11),
+       `checks-75-77-genomic-epi`, the three checks and their notebooks with fixtures re-exported from main. All three
+       agree. Check 78, genomic surveillance, is not in it: it recomputes Phase C code that is not on main, so it goes
+       with Phase C. Gemini reviewed it and found one blocking defect and four smaller ones, all fixed in `e9019ee`
+       before the merge: notebooks 75 to 77 had no `pyodide_js.loadPackage` cell and no `sys.path`, so the browser
+       kernel would have raised `ModuleNotFoundError` for numpy, networkx and scipy and failed
+       `check:notebooks-browser`, which blocks publishing -- the three were then run in that kernel to see them pass
+       (11.6 s, 9.2 s, 12.2 s). Two checks took the fixture's word where they could work the answer out, and now do:
+       check 76 derives the 43 WHO 2009 SDRM codons from Bennett et al. 2009 in the lab and compares all 129 masked
+       positions one for one, where it had only counted them (moving `L23I` to `L22I` reports the three positions each
+       side); check 77 parses `cladogramNewick` and `unrootedNewick` with its own parser -- 4 tips, 7 nodes, 6 branches
+       with no length, and 3 children at the root -- where it had read `hasBranchLengths` and `rooted` off the summary
+       the widget wrote. **Pinned here:** `lab.commit` advanced to `eefeafba5d2a`, entries 75 to 77 added to
+       `parity.json` (77 entries verified, parity for 53 of 91 widgets), and `awaiting` taken off `call_mutations`,
+       `genetic_distance` and `tree_input`, which now record their checks: 44 of 52 computing widgets checked, 8
+       awaiting. The three computation digests were recomputed against this tree before pinning and all three match
+       what the fixtures recorded, so the entries cover every later release until those files change.
+       **A finding worth its own line, from running them** (`agrees-is-not-correct`): all three agree, but not against
+       what the coverage file claimed. Check 75's second implementation is numpy written in the lab, not Biopython,
+       which is neither installed there nor in its requirements; checks 76 and 77 look for R's `ape` and did not find
+       it on the runner, so `ape::dist.dna` and `ape::read.tree` are recorded as not available. The three `reason`
+       entries now say what ran. **Open:** whether to install Biopython and R's `ape` so the comparisons are against
+       other authors' code, which is the lab's own standard for independence, or to leave the three as a lab
+       reimplementation and say so. Asked 2026-12-16.
     1. **Raster input picks its scale from the extent it is asked for** (the practitioner, 2026-12-15: *"We should be
        able to adjust the CHMv2 scale according to boundary level"*). Measured the same day: CHMv2 over Upper Uele and
        Ituri at its own 1.19 m cell is 223 billion cells and about 15 GB, 1,343 times the 166.4 million a window keeps,
@@ -1409,6 +1919,66 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        2026-11-23 and written down in [docs/research/bats.md](docs/research/bats.md). The 73 records falling outside
        every DR Congo province, 44 of them within 5 km of an outline and the rest errors (one latitude sign flipped,
        five placed two degrees north of Aba), are the example's data-quality lesson.
+  - **The Western Cape drug-resistant TB example is pinned** (the practitioner, 2026-12-16: *"There's also a TB worked
+    example for genomic epi by Gemini. It has a local repo on this machine."*). `example-2018-western-cape-dr-tb`, built
+    by Gemini and pushed to its remote at `8a58980`, was not in the catalogue, so Fieldwork did not offer it. Checked
+    before pinning (`genomic-phase-b-is-geminis`: theirs to write, mine to check and pin): all 19 of its node types are
+    in the registry and none is retired; it rebuilds against this tree with 5 of 5 workflows executing cleanly, a
+    verified round trip, and a bundle identical to the committed one but for its `exportedAt` stamp; its Stage 2 figures
+    reproduce (17 links at 5 SNPs, 39 at 12, 20 clustered isolates); and it holds its own ZAF ADM3 units
+    (`examples-keep-their-boundaries`). Pinned as the 21st example, 19 files, `validate:examples` verifying 234 digests.
+    **Not done:** no from-scratch rebuild test, which it now joins seven other examples in lacking -- the Ebola and
+    HIV-DR genomic examples among them -- recorded in R5 of the worked-example audit.
+  - **The from-scratch gaps are named, and the first of them closed** (the practitioner, 2026-12-16: *"So let's make
+    sure we address the from scratch build gaps"*). R5 of the worked-example audit named eight pinned examples with no
+    from-scratch rebuild. Looking at each, the eight are not one gap but three, and the audit now says which from each
+    example's own manual rather than leaving it to prose:
+    - **Three have a manual that names no setting.** `example-2014-west-africa-ebola-genomics` (109 steps),
+      `example-2025-africa-hiv-drug-resistance` (138) and `example-2018-western-cape-dr-tb` (139) are `add`, `as`,
+      `connect`, `note`, `run` and `see` only -- not one `dialog`, `label`, `value`, `choose`, `fill`, `click` or
+      `tick` among the 386 steps, where Sierra Leone's manual carries 269 `label` steps for 28 adds. A rebuild test
+      written against the Ebola one stopped at step 6, its first connection: three steps are added and joined with
+      nothing configured, so a `table_input` holding no table is not offered on `#connect-records`. That is not a
+      missing test. It is a published manual a reader cannot follow, and it misleads at the first connection they
+      reach. **Not done, and a decision:** writing the settings into three manuals of this size is a piece of work on
+      three example repositories Gemini wrote (`genomic-phase-b-is-geminis`).
+    - **Two cannot be rebuilt deterministically.** `example-2026-drc-ebola` and
+      `example-2026-open-access-epi-journals` hold a `find_literature_for_terms` whose settings include a stored live
+      search of OpenAlex, Europe PMC and PMC, and an `appraise_works` carrying a reviewer's decision on every work with
+      its timestamp. A manual cannot reproduce either. Both are also marked in preparation.
+    - **Two are large but writable.** `example-2026-drc-street-networks` (9 workflows, 94 nodes, 373 settings) and
+      `example-charts` (51 workflows, 253 nodes, 1,259 settings) need a manual written; charts also reuses other
+      examples' workflows (`charts-example-counts-as-use`).
+    - **Done: `example-1976-los-angeles-endometrial` is rebuilt** (`1df60403`), the smallest of the eight at one
+      workflow and four steps. Its manual is written and pushed (`70dcc1b`), the catalogue re-pinned to it, and
+      `tests/endometrial-from-scratch.browser.mjs` performs it in **6.2 s** -- against 6 to 8 minutes for the gate's
+      existing rebuilds, because this example fetches nothing. The test is the first to compare the rebuild with what
+      the example pins: every setting of all four nodes, field for field, excluding only what the file read leaves
+      behind (the rows, the digests they are stored under, the dictionary's proposed descriptions). Seen to fail first
+      by moving the interval level to 90%. Two findings from writing it: with 13 columns the key and value lists each
+      move into a dialog of their own (`columnTools`, `MANY_COLUMNS`), so a manual must take the
+      `#table-keys-choose` route and not the inline ticks; and the value columns must be chosen after the keys,
+      because `syncValueBoxes` re-derives every value tick from the keys.
+    - **A defect this exposed in the audit itself:** R5 counted a `*-from-scratch.browser.mjs` file, so a rebuild test
+      that exists and fails counted as a rebuild. The three genomic tests written here were removed rather than left
+      red, and R5 fell back from 17 of 21 to the true 14.
+
+  - **Dependencies, one group a batch** (the practitioner, 2026-12-16: *"Lets partition the dependency updates across
+    batches. So after React we can do the next in the next batch 0.234"*). The seven Dependabot pull requests were taken
+    as one batch and have all landed (item 0b, `fb4d9983` and `1289a07c`), but nineteen packages are still behind, and
+    several of them are not small: `maplibre-gl` eight minors, `terrio-js` 0.11.0 to 0.14.2, `sql.js` 1.14.1 to 1.17.0,
+    `rdf-validate-shacl` 0.6.5 to 0.7.0. Taking them together would mean one gate whose red could be any of nineteen
+    things, so from here each batch takes **one group that shares an exercise**, with the lab re-runs that group needs in
+    the same batch rather than a batch later. The grouping below is mine and the practitioner's to change; the order puts
+    the arithmetic and the drawing first, because those are what a wrong result hides in.
+    | Batch | Group | The exercise, and the re-runs |
+    | --- | --- | --- |
+    | 0.233 | `@xyflow/react` 13, and the six that landed with it | Done. |
+    | **0.234** | `maplibre-gl` 6.14.0 → 6.22.0, `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1 | Every map the examples draw, the full browser gate. The two `@turf` packages are one monorepo and are now on different versions, 7.5.1 and 7.3.5, because only `@turf/area` was bumped; they should not drift. Lab checks that use point-in-polygon re-run, and 69, carried from 0.233 with checks 01, 06, 19, 24 for proj4 and 05 for turf. |
+    | 0.235 | the file readers: `hyparquet` 1.31.3 → 1.35.1, `sql.js`, `h5wasm` 0.10.3 → 0.11.1, `@zip.js/zip.js` 2.23.0 → 2.27.0, `terrio-js` 0.11.0 → 0.14.2 | The census tables, the boundary files, the raster examples. `terrio-js` reads the rasters item 1 is about, so it goes after item 1 lands, not before. |
+    | 0.236 | the semantic and drawing group: `n3`, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape`, `temml`, `vega` 6.4.3 | Evidence, the receipts, the ontology validators, the charts example. `rdf-validate-shacl` is a minor on a 0.x, so breaking by convention. |
+    | 0.237 | the tooling and the types: `@playwright/test` 1.64.0 → 1.66.0, `@axe-core/playwright`, `@types/*`, `fflate` | The gate itself is the exercise. Lowest risk, so it waits rather than crowding a batch that has results to check. |
+    **Each group is still not a rubber stamp** (item 0b): the question for each is what it would change in a result.
 
 ## Queued for the batch after 0.210 (the practitioner, 2026-12-01)
 

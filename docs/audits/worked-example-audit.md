@@ -14,7 +14,7 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-65 live widgets across 11 shipped examples and 20 pinned in its own repository.
+65 live widgets across 11 shipped examples and 21 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
@@ -65,49 +65,49 @@ evidence about that example.
 
 | Widget | Examples | Which |
 | --- | ---: | --- |
-| `table_output` | 27 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, london-ozone-2002-2006, los-angeles-endometrial-1976, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, workflows-rulesets |
-| `map_output` | 25 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, workflows-rulesets |
-| `study_area` | 22 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, workflows-rulesets |
-| `chart_output` | 21 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-curve, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014 |
-| `table_input` | 20 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, london-ozone-2002-2006, los-angeles-endometrial-1976, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-curve, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, workflows-rulesets |
-| `group_table` | 18 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch-chains, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014, workflows-rulesets |
-| `point_input` | 18 | charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, oswego-1940, sea-level-rise-philippines, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, workflows-rulesets |
-| `select_rows` | 14 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014 |
-| `apply_ruleset` | 13 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, mers-korea-2015, nigeria-immunization-2024, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, workflows-rulesets |
+| `table_output` | 28 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, london-ozone-2002-2006, los-angeles-endometrial-1976, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
+| `map_output` | 26 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
+| `study_area` | 23 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
+| `chart_output` | 22 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-curve, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
+| `table_input` | 21 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, london-ozone-2002-2006, los-angeles-endometrial-1976, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-curve, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
+| `group_table` | 19 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch-chains, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
+| `point_input` | 19 | charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, oswego-1940, sea-level-rise-philippines, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, western-cape-dr-tb-2018, workflows-rulesets |
+| `select_rows` | 15 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
+| `apply_ruleset` | 14 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, mers-korea-2015, nigeria-immunization-2024, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
 | `case_series` | 11 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, hagelloch, hagelloch-people, mers-korea-2015, oswego-1940, sierra-leone-measles, snow-curve, syndromic-surveillance-2026, west-africa-ebola-genomics-2014 |
+| `join_table_to_area` | 11 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, nigeria-immunization-2024, open-access-epi-journals-2026, population-models-census, salmonella-germany-2021, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
 | `relate_table` | 11 | brazil-dengue-rj-2024, charts-from-the-worked-examples, hagelloch-chains, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854 |
-| `join_table_to_area` | 10 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, nigeria-immunization-2024, open-access-epi-journals-2026, population-models-census, salmonella-germany-2021, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014 |
-| `two_by_two` | 7 | africa-hiv-drug-resistance-2025, los-angeles-endometrial-1976, mers-korea-2015, oswego-1940, salmonella-germany-2021, south-london-1854, west-africa-ebola-genomics-2014 |
+| `two_by_two` | 8 | africa-hiv-drug-resistance-2025, los-angeles-endometrial-1976, mers-korea-2015, oswego-1940, salmonella-germany-2021, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
+| `rate` | 7 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
 | `append_rows` | 6 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, drc-street-networks, population-models-census, salmonella-germany-2021, snow-geoprivacy |
-| `rate` | 6 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014 |
 | `regression` | 6 | brazil-dengue-rj-2024, charts-from-the-worked-examples, london-ozone-2002-2006, nyc-asthma-ozone-2016-2025, salmonella-germany-2021, west-africa-ebola-genomics-2014 |
 | `measure_distance` | 5 | charts-from-the-worked-examples, drc-street-networks, sea-level-rise-philippines, snow-deaths, snow-geoprivacy |
+| `network_output` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
+| `shape_table_as_network` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
+| `study_design` | 5 | charts-from-the-worked-examples, los-angeles-endometrial-1976, salmonella-germany-2021, south-london-1854, western-cape-dr-tb-2018 |
 | `network_input` | 4 | charts-from-the-worked-examples, drc-street-networks, snow-deaths, snow-isochrone |
-| `network_output` | 4 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026 |
 | `polygon_input` | 4 | charts-from-the-worked-examples, nigeria-immunization-2024, salmonella-germany-2021, south-london-1854 |
 | `sample_raster` | 4 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, population-models-census, sea-level-rise-philippines |
-| `shape_table_as_network` | 4 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026 |
-| `study_design` | 4 | charts-from-the-worked-examples, los-angeles-endometrial-1976, salmonella-germany-2021, south-london-1854 |
+| `spatial_autocorrelation` | 4 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
 | `appraise_works` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
 | `appraised_works_table` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
 | `deduplicate_records` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
+| `descriptive_statistics` | 3 | hagelloch-people, snow-deaths, western-cape-dr-tb-2018 |
 | `find_literature_for_terms` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
+| `genetic_distance` | 3 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, western-cape-dr-tb-2018 |
 | `isochrone` | 3 | charts-from-the-worked-examples, drc-street-networks, snow-isochrone |
+| `line_input` | 3 | charts-from-the-worked-examples, drc-street-networks, west-africa-ebola-genomics-2014 |
 | `map_image_input` | 3 | hagelloch-cluster, hagelloch-sheet, south-london-1854 |
 | `raster_input` | 3 | brazil-dengue-rj-2024, population-models-census, sea-level-rise-philippines |
-| `spatial_autocorrelation` | 3 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, west-africa-ebola-genomics-2014 |
+| `sequence_input` | 3 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, western-cape-dr-tb-2018 |
 | `transmission_chains` | 3 | charts-from-the-worked-examples, hagelloch-chains, mers-korea-2015 |
 | `call_mutations` | 2 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples |
 | `clip_polygons` | 2 | snow-isochrone, snow-voronoi |
 | `contour_lines` | 2 | brazil-dengue-rj-2024, sea-level-rise-philippines |
-| `descriptive_statistics` | 2 | hagelloch-people, snow-deaths |
 | `detect_unusual_counts` | 2 | charts-from-the-worked-examples, syndromic-surveillance-2026 |
 | `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
-| `genetic_distance` | 2 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples |
-| `line_input` | 2 | charts-from-the-worked-examples, drc-street-networks |
 | `pool_estimates` | 2 | africa-hiv-drug-resistance-2025, west-africa-ebola-genomics-2014 |
 | `search_satellite_catalog` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
-| `sequence_input` | 2 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples |
 | `summarize_points_to_polygon` | 2 | snow-isochrone, snow-voronoi |
 | `tree_input` | 2 | charts-from-the-worked-examples, west-africa-ebola-genomics-2014 |
 
@@ -289,8 +289,9 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:drc-street-networks` declares 10 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:charts-from-the-worked-examples` declares 33 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:west-africa-ebola-genomics-2014` declares 16 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:west-africa-ebola-genomics-2014` declares 17 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:africa-hiv-drug-resistance-2025` declares 20 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:western-cape-dr-tb-2018` declares 19 node types. Its inputs are files in its own repository.
 
 ## 3 · Recommendations
 
@@ -306,7 +307,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 3 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
 
-**R5. Extend the from-scratch rebuilds to every example.** 13 tests rebuild a worked example from an empty canvas and its published files, 13 of the 20 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals`, `example-2026-drc-ebola`, `example-1976-los-angeles-endometrial`, `example-2026-drc-street-networks`, `example-charts`, `example-2014-west-africa-ebola-genomics`, `example-2025-africa-hiv-drug-resistance`. None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows.
+**R5. Extend the from-scratch rebuilds to every example.** 14 tests rebuild a worked example from an empty canvas and its published files, 14 of the 21 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-ebola` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
 
 **R6. Check that a declared source resolves, not only that it exists.** This audit reads whether `sourceInfo` or `provenance` is present. `validate:examples` verifies the pinned bundle's per-file digests; nothing verifies a shipped example's declared source, so a dead URL or a moved file reads as declared.
 

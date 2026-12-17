@@ -17,13 +17,15 @@ export type DateKind=typeof DATE_KINDS[number];
  *  whether Hagelloch's onsets fall on some days more than others): a cycle, not a time axis, so all seven are kept. */
 /** `month-of-year` likewise: January to December, all twelve kept, for a season across years of data (the practitioner,
  *  2026-11-12: "Maybe we should also add month of the year"). */
+/** `quarter`: three months, named by the year's quarter (the practitioner, 2026-12-16, reading a narrative that spoke
+ *  of quarters against an axis that showed none). A time axis like `month`, not a cycle: 2014-Q4 and 2015-Q4 are apart. */
 /** `days`: periods of several days, how many stated (the practitioner, 2026-12-15: "can we add a 3-day Epi curve?"), the
  *  first beginning on the earliest dated record, so no period is cut short at the start of the outbreak. */
-export const PERIODS=['hour','day','days','week','week-sunday','month','weekday','month-of-year'] as const;
+export const PERIODS=['hour','day','days','week','week-sunday','month','quarter','weekday','month-of-year'] as const;
 export type Period=typeof PERIODS[number];
 /** Each period in words, for the axis, the caption and the method. */
-const SPAN_PLURAL:Partial<Record<Period,string>>={hour:'hours',day:'days',days:'periods of several days',week:'weeks','week-sunday':'weeks starting Sunday',month:'months'};
-export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',days:'period of several days',week:'week','week-sunday':'week starting Sunday',month:'month',weekday:'day of the week','month-of-year':'month of the year'};
+const SPAN_PLURAL:Partial<Record<Period,string>>={hour:'hours',day:'days',days:'periods of several days',week:'weeks','week-sunday':'weeks starting Sunday',month:'months',quarter:'quarters'};
+export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',days:'period of several days',week:'week','week-sunday':'week starting Sunday',month:'month',quarter:'quarter',weekday:'day of the week','month-of-year':'month of the year'};
 export const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'] as const;
 /** The cycles: a period that repeats, counted by its place in the cycle and not along time. */
@@ -86,6 +88,9 @@ function periodKey(parts:{year:number;month:number;day:number;hour?:number},peri
     return new Date(from+Math.floor((utc(parts)-from)/step)*step).toISOString().slice(0,10);}
   if(period==='hour')return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour!)}`;
   if(period==='month')return `${parts.year}-${pad(parts.month)}`;
+  // A QUARTER keyed as the narrative writes it: 2014-Q1 for January to March. One character per field, so the key's
+  // order is time's order.
+  if(period==='quarter')return `${parts.year}-Q${Math.floor((parts.month-1)/3)+1}`;
   if(period==='day')return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}`;
   // 1 for Monday to 7 for Sunday, so the key's order is the week's.
   if(period==='weekday')return String((new Date(utc(parts)).getUTCDay()+6)%7+1);
@@ -98,6 +103,7 @@ function periodKey(parts:{year:number;month:number;day:number;hour?:number},peri
 const nextKey=(key:string,period:Period,days=1):string=>{
   if(period==='hour'){const date=new Date(key+':00:00Z');date.setUTCHours(date.getUTCHours()+1);return date.toISOString().slice(0,13);}
   if(period==='month'){const [y,m]=key.split('-').map(Number);return m===12?`${y+1}-01`:`${y}-${pad(m+1)}`;}
+  if(period==='quarter'){const y=Number(key.slice(0,4)),q=Number(key.slice(6));return q===4?`${y+1}-Q1`:`${y}-Q${q+1}`;}
   const date=new Date(key+'T00:00:00Z');
   date.setUTCDate(date.getUTCDate()+(period==='day'?1:period==='days'?days:7));
   return date.toISOString().slice(0,10);
@@ -334,6 +340,6 @@ export function validateCaseSeriesNode(node:WorkflowNode):void{
   // An empty date field is not refused on save: a node added from the library starts empty, and refusing it meant
   // Cases by period could not be added (2026-11-06). The run refuses it.
   if(!DATE_KINDS.includes(p.dateKind))throw new Error('State which kind of date Cases by period uses.');
-  if(!PERIODS.includes(p.period))throw new Error('Choose hour, day, several days, week, week starting Sunday, month, day of the week or month of the year for Cases by period.');
+  if(!PERIODS.includes(p.period))throw new Error('Choose hour, day, several days, week, week starting Sunday, month, quarter, day of the week or month of the year for Cases by period.');
   if(p.period==='days')daysOf(p.days);
 }

@@ -73,9 +73,10 @@ export async function areaTotals(features:readonly AreaFeature[],grid:RasterGrid
 export async function streamedAreaTotals(features:readonly AreaFeature[],grid:RasterGrid,params:WorkflowNode<'sample_raster'>['params'],
     progress?:(pass:number,rows:number,of:number)=>void){
   const asset=grid.asset;
-  if(!asset?.streamed)throw new Error('This raster is not streamed.');
+  const {streamedSource,keptIsReduced}=await import('./raster-workflow.js');
+  if(!keptIsReduced(asset))throw new Error('This raster is not streamed.');
   if(asset.source.metadata.crs!=='EPSG:4326')throw new Error('Sample a raster needs an EPSG:4326 raster; this prototype implements no datum shift.');
-  const {streamedSource}=await import('./raster-workflow.js'),{openStripReader}=await import('./raster.js'),{streamedTotals}=await import('./raster-stream.js');
+  const {openStripReader}=await import('./raster.js'),{streamedTotals}=await import('./raster-stream.js');
   const placed=features.filter(f=>f.geometry);
   const reader=await openStripReader(await streamedSource(asset),undefined,asset.source.metadata);
   try{

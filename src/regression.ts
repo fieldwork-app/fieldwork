@@ -352,7 +352,7 @@ export function regressionTable(result:RegressionResult,columns?:Record<string,{
   return {kind:'data-table' as const,keys:['term','statistic'],valueField:'value',rows,rowCount:rows.length,
     missingValueCount:rows.filter(r=>r.value===null).length,
     // THE INTERVAL, DECLARED: which statistic is the estimate and which are its limits (experiment 181).
-    interval:{column:'statistic',estimate:name,lower:`lower ${result.level}%`,upper:`upper ${result.level}%`,
+    interval:{column:'statistic',estimate:name,lower:`lower ${result.level}%`,upper:`upper ${result.level}%`,p:'p',
       level:result.level,ratio:result.family!=='linear'},
     ...(Object.keys(meanings).length?{meanings}:{})};
 }
