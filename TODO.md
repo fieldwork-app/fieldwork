@@ -1730,7 +1730,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       being checked by printing it on real data. So the defect is unevenness, not incapacity. **Next pass, not yet
       done:** print every Methods note from the worked examples rather than reading the source, judge each of the 52
       against the four questions, and confirm the `*SettingsSentence` family reaches only the Inspector. Sized after
-      that, not before.
+      that, not before. **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
+      a second axis: both corpora are already SHORT -- a median of 6 to 7 words a sentence, 2 sentences of 338 over
+      25 words -- so shortness is the defect and not the remedy, and writing these for a reader makes them longer.
+      A fifth of all words run to three or more syllables in both. Of the specialist terms, most are standard
+      (`Dijkstra`, `Voronoi`, `WGS84`, `Moran`, `H3`) and are right for a peer reading Methods and wrong for a
+      trainee reading the Inspector, which argues for the same one-string-per-audience split rather than a
+      vocabulary rule; what fails on both surfaces is house shorthand that exists nowhere else -- `D1+D2+D3
+      buffered`, `partial edges`, `finite reporting envelope`, `minimum occupancy`, `blocking columns`. **Open:**
+      whether a published plain-language standard applies and to which surface; "plain and short" is the rule until
+      the practitioner settles it.
     - **NEW, item 11: the gate's own cost and flake rate, measured.** Not previously an item; raised here because it
       meets the practitioner's own test. Two gates went red in one session from parallel load, each on a different test
       (`a-reload-shows-the-last-run`, then `geotiff-sheet`), each passing clean on re-run; `geotiff-sheet` took 12.3 s

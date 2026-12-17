@@ -112,6 +112,59 @@ machine's wording is where a practitioner's own note starts, and a parameter rec
 This is the one place the authored notes come into scope: Fieldwork still never writes a practitioner's notes, and
 this audit does not read their prose. It reads what Fieldwork hands them.
 
+## notes-5 — Plain language: the notes are short, and shortness is not what makes them readable
+
+Added to the scope by the practitioner on 2026-12-17: *"Also plain language."* Audience and plain language are two
+axes, not one — a string can name its subject correctly and still be unreadable — so they were measured separately.
+Measured over both corpora, with template holes counted as one word each:
+
+| | receipt `method` strings | study-design caveats |
+| --- | --- | --- |
+| Sentences | 84 | 254 |
+| Words | 744 | 1,878 |
+| Words per sentence, mean | 8.9 | 7.4 |
+| Words per sentence, median | 7 | 6 |
+| Longest sentence | 29 words | 24 words |
+| Sentences over 25 words | 2 (2%) | 0 |
+| Words of three or more syllables | 20% | 20% |
+| SMOG grade, approximate | 10.8 | 10.0 |
+
+**The result inverts the usual advice, and that is the finding.** Plain-language guidance mostly asks for shorter
+sentences. These are already short — a median of six or seven words, and almost nothing long enough to be flagged
+by any readability rule. The shortness is the defect, not the remedy: a six-word fragment is unreadable here
+because it leaves out the subject, not because it is too long. **Writing these for a reader will make them longer,
+and that is the right direction.** A rule that rewarded brevity would have scored the caveats as excellent prose.
+
+The SMOG figures are given as approximate on purpose: the index assumes running prose and these are fragments, so
+the grade is a comparison between the two corpora rather than a claim about either. What it does say is that the
+difficulty sits in the vocabulary, where a fifth of all words run to three syllables or more, and not in the
+sentence length.
+
+**Specialist vocabulary, counted with word boundaries.** The receipt strings use **34 specialist terms, 21
+distinct**; the caveats **42 uses, 22 distinct**. (An earlier count said `ROR (3)` in the receipt strings. That was
+a false positive: "ERROR" contains "ROR". The figures here are from matching on word boundaries, and the term list
+is deliberately conservative — ambiguous words such as "sensitivity", "stratified" and "intersection" were left out
+rather than counted in their technical sense.)
+
+Most of what it finds is **standard**: `Dijkstra`, `Voronoi`, `WGS84`, `CRS84`, `UTM`, `geodesic`, `ellipsoid`,
+`Karney` and `GeographicLib`, `Moran` and `Anselin`, `empirical Bayes`, `H3`, `OSMnx`. In a publication's Methods
+section, read by a peer, those are the right words and defining them would be condescending. In the Inspector, read
+by a trainee, several are not. **So plain language cuts differently per surface, and a single standard across both
+would be wrong in one of them.** That is an argument for the same split notes-1 and item 7 already need — one
+string per audience — rather than for a vocabulary rule.
+
+What is **not** standard anywhere is the house shorthand, and that fails on both surfaces at once:
+
+| Shorthand | Where |
+| --- | --- |
+| `D1+D2+D3 buffered`, `partial edges` | `src/catchments.ts:781` |
+| `finite reporting envelope` | `src/catchments.ts:544` |
+| `minimum occupancy` | `src/geoprivacy.ts:37` |
+| `blocking columns` | `src/deduplicate-points.ts:303` |
+
+These are the plain-language defects proper: not jargon a reader could look up, but terms that exist only in this
+codebase and cannot be looked up at all.
+
 ## Hit rate, and what it says about sizing the rest
 
 Of the 52 note-bearing method strings, **18 open with no finite verb and 17 carry a settings-recap semicolon**
@@ -129,6 +182,12 @@ universal.
   was not checked.
 - **Nothing about the products overall.** `docs/audits/target-outputs-audit.md` owns that, and findings here feed it
   rather than duplicate it.
+- **Nothing about who the Inspector's reader is.** Plain language was judged against two assumed audiences — a peer
+  for a product's Methods, a trainee for the Inspector. Those are assumptions from where each surface is used, not
+  anything the practitioner has settled, and the vocabulary finding in notes-5 turns on them.
+- **No external standard was applied.** The plain-language measures above are stated rules, not a named standard.
+  Whether Fieldwork should be held to a published one, and which, is open; the practitioner's own "plain and short"
+  is what was used.
 - **Nothing about the Inspector surfaces.** The `*SettingsSentence` family in `*-ui.ts` appears to serve one audience
   only. That was assumed from where it is called, not confirmed, and confirming it is part of the next pass.
 
@@ -138,3 +197,6 @@ universal.
    actually meets rather than what the source suggests.
 2. Judge each of the 52 against the four questions, per string, and mark it as the caveats were marked.
 3. Confirm that the `*SettingsSentence` family reaches only the Inspector.
+4. Decide whether a published plain-language standard applies, and to which surface. Until then "plain and short"
+   is the rule, with notes-5's warning attached: short is already satisfied, and chasing it further makes these
+   worse.
