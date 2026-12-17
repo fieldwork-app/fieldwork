@@ -270,11 +270,15 @@ globalThis.FileReader??=class {readAsArrayBuffer(blob){blob.arrayBuffer().then(r
 const numberOr=v=>v===undefined||v===null||v===''?null:Number(v);
 const encodeGrid=grid=>Buffer.from(encodeRaster(grid));
 /** THE HIV-1 POL SEQUENCES TWO GENOMIC FIXTURES ALIGN AGAINST, read once. GenBank's records are public domain and
- *  Steegen et al. 2016 is CC BY 4.0, but 433 kB of sequence is not something this repository carries, so the two
- *  builders that need them say so by name and the rest of the dry run goes on without them. Phylogenetic tree's
- *  fixture needs nothing from here and builds everywhere. */
+ *  Steegen et al. 2016 is CC BY 4.0. This said 433 kB of sequence was not something this repository carries, and
+ *  looked outside it; **that changed on 2026-12-16**, because four spike test suites read the same sequences by
+ *  absolute path on one author's machine and so failed with ENOENT in CI every night. The 464 kB is committed under
+ *  `tests/fixtures/steegen-2016-hiv-pol`, with its accessions and digests, and is read from there — one copy, which
+ *  is the point of moving it in rather than two paths that can disagree. `FIELDWORK_HIV_POL_FASTA` still overrides
+ *  it, and a missing copy still names the two builders that need it while the rest of the dry run goes on.
+ *  Phylogenetic tree's fixture needs nothing from here and builds everywhere. */
 const HIV_POL_FASTA=(process.env.FIELDWORK_HIV_POL_FASTA
-  ??new URL('../../data-downloads/steegen-2016-hiv-pol-fasta',import.meta.url).pathname).replace(/\/$/,'');
+  ??new URL('../tests/fixtures/steegen-2016-hiv-pol',import.meta.url).pathname).replace(/\/$/,'');
 let hivPolRead=null;
 const hivPol=async()=>{
   if(hivPolRead)return hivPolRead;

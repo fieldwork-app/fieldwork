@@ -19,9 +19,13 @@ import {
   reverseComplement,
 } from '../build/pairwise-align-and-call.js';
 
-const HXB2_PATH = '/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta/hxb2-K03455.1.fasta';
-const STEEGEN_FASTA = '/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta/steegen-2016-277-pol.fasta';
-const STEEGEN_CSV = '/Users/hermantolentino/workspace/digitaltwin-ph/example-2025-africa-hiv-drug-resistance/data/south-africa-277-isolates.csv';
+// THE SEQUENCES THESE TESTS READ are committed fixtures, with their accessions, licences and digests in
+// tests/fixtures/steegen-2016-hiv-pol/provenance.json. They were read by absolute path from one author's own
+// machine until 2026-12-16, which passed there and failed with ENOENT on every other machine, CI's nightly
+// verify included; a test reads what the repository carries.
+const HXB2_PATH = new URL('./fixtures/steegen-2016-hiv-pol/hxb2-K03455.1.fasta', import.meta.url);
+const STEEGEN_FASTA = new URL('./fixtures/steegen-2016-hiv-pol/steegen-2016-277-pol.fasta', import.meta.url);
+const STEEGEN_CSV = new URL('./fixtures/steegen-2016-hiv-pol/steegen-2016-277-isolates.csv', import.meta.url);
 
 /** Complete WHO 2009 Surveillance Drug Resistance Mutation (SDRM) list (Bennett et al., PLoS ONE 2009, Table 1). */
 const WHO_2009_SDRM = {

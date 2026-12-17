@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
 import {test} from 'node:test';
 
@@ -21,10 +21,12 @@ import {
 } from '../build/pairwise-align-and-call.js';
 import {parseFasta} from '../build/sequence-set.js';
 
-const DATA_DIR = '/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta';
-const HAS_STEEGEN =
-  existsSync(`${DATA_DIR}/hxb2-K03455.1.fasta`) &&
-  existsSync(`${DATA_DIR}/steegen-2016-277-pol.fasta`);
+// THE SEQUENCES THIS TEST READS are committed fixtures, with their accessions, licences and digests in
+// tests/fixtures/steegen-2016-hiv-pol/provenance.json. They were read by absolute path from one author's own machine
+// until 2026-12-16, so this test skipped silently on every other machine -- the parity it exists to show went
+// unchecked in CI rather than failing there, which is the worse of the two.
+const HXB2_PATH = new URL('./fixtures/steegen-2016-hiv-pol/hxb2-K03455.1.fasta', import.meta.url);
+const STEEGEN_FASTA = new URL('./fixtures/steegen-2016-hiv-pol/steegen-2016-277-pol.fasta', import.meta.url);
 
 function assertAlignmentsEqual(a, b, label) {
   assert.equal(b.queryId, a.queryId, `${label}: queryId`);
@@ -70,9 +72,9 @@ function mulberry32(seed) {
   };
 }
 
-test('Rust/WASM vs TS parity & speed on 277 real Steegen GenBank HIV-1 pol sequences', {skip: !HAS_STEEGEN}, () => {
-  const hxb2 = parseFasta(readFileSync(`${DATA_DIR}/hxb2-K03455.1.fasta`, 'utf8'), {alphabet: 'dna'}).sequences[0].sequence;
-  const steegen = parseFasta(readFileSync(`${DATA_DIR}/steegen-2016-277-pol.fasta`, 'utf8'), {alphabet: 'dna'});
+test('Rust/WASM vs TS parity & speed on 277 real Steegen GenBank HIV-1 pol sequences', () => {
+  const hxb2 = parseFasta(readFileSync(HXB2_PATH, 'utf8'), {alphabet: 'dna'}).sequences[0].sequence;
+  const steegen = parseFasta(readFileSync(STEEGEN_FASTA, 'utf8'), {alphabet: 'dna'});
   const panel = {accession: 'K03455.1', name: 'HIV-1 HXB2', sequence: hxb2, genes: HXB2_POL_GENES};
 
   // Warmup WASM instantiation once before timing

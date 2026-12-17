@@ -1,6 +1,6 @@
 # Audit — verification on CI
 
-_Created 2026-11-24 · Updated 2026-12-07_
+_Created 2026-11-24 · Updated 2026-12-16_
 
 Written after four releases went out in one afternoon and the run for each was reported to the practitioner. The
 third report noted that `verify` had been cancelled rather than failed, which prompted counting how often it reaches
@@ -207,3 +207,36 @@ names its renderer against today's `package.json`. Release files are never edite
 all 42 of them: no renderer could ever have been updated. The rule now holds the current release to the versions drawing
 now, and each earlier release keeps the versions it was drawn with, as the ontology rule beside it already did. Security alerts are a separate repository
 setting, not part of this file. The spike under `docs/spikes/` has its own `Cargo.toml` and is not watched.
+
+## Five nights red, for files that exist on one machine (2026-12-16)
+
+`Verify on WebKit` failed every night from 2026-12-12 to 2026-12-16 — the last green was `9e24432f` — and the local
+gate and the pre-push check said green throughout. Found while reading main's runs after pull request #61 merged.
+
+Four spike test suites from [experiment 259](../experiments/259-genomic-epidemiology-phase-b.md)'s Phase B read the
+HIV-1 pol sequences they align against by absolute path:
+`/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta/…`, and one of them the
+worked example's isolate table from a sibling repository. Three failed with `ENOENT` on the runner, six tests in all;
+the fourth, `spike-rust-kernel-parity`, guarded with `existsSync` and **skipped silently**, so the parity it exists
+to show was never checked away from that machine.
+
+What this says about the arrangement, and it is not about WebKit:
+
+- **A gate cannot see this class of defect.** Every check runs on the machine that holds the files, so the local gate
+  and the pre-push check were right about the machine they ran on and wrong about the code. CI is the only reader
+  that does not have the author's home directory, which is most of what makes a nightly run worth having.
+- **A silent skip is worse than a failure.** The failing three were fixed within a day of being read. The skipping one
+  had been reporting success by not running, and nothing would have surfaced it.
+- **The nightly's verdict was not being read.** Five consecutive failures accumulated while two batches merged. The
+  standing instruction is to report every failed run on main; what failed here was the reading, not the reporting.
+
+Fixed the same day: the sequences, 464 kB with their accessions, licences and digests, are committed under
+`tests/fixtures/steegen-2016-hiv-pol`, and all four suites and `scripts/export-validation-fixture.mjs` read them from
+there. This reverses a decision stated in that script — that 433 kB of sequence was not something the repository
+carries — and the trade is named there: `tests/fixtures` already holds 6.6 MB, one file of it 5.3 MB, and the
+alternative is four suites that pass by not running. Proved by running the four with the author's copy renamed away:
+12 tests, 12 passed, none skipped.
+
+What this does not establish: whether other tests read paths that exist only here. Four were found by the failure;
+nothing searches for the rest, though `grep -rn /Users/ tests/ src/ scripts/` now finds only
+`scripts/probes/h5wasm-range-probe.mjs`, which points at a checkout that no longer exists.

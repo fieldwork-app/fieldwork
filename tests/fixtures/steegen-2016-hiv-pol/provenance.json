@@ -1,0 +1,32 @@
+{
+  "what": "The sequences the genomic spike tests are checked against: HXB2, the 277 HIV-1 pol sequences of Steegen et al. 2016, and the isolate table the worked example derives from them.",
+  "whyHere": "These files were read from one author's own machine by absolute path until 2026-12-16, so the tests passed there and failed with ENOENT everywhere else, including CI's nightly verify. They are committed here instead, at the digests the download recorded.",
+  "addedAt": "2026-12-16",
+  "files": {
+    "hxb2-K03455.1.fasta": {
+      "accessions": ["K03455.1"],
+      "fetchedAt": "2026-12-15T22:09:13.519609+00:00",
+      "source": "NCBI Entrez E-utilities (efetch db=nuccore rettype=fasta)",
+      "licence": "INSDC / GenBank public sequence records",
+      "bytes": 9964,
+      "sha256": "47158f89c4c96bbe6690d1b5808b18cbd5768156042c07487c5d8c07ac3d554d"
+    },
+    "steegen-2016-277-pol.fasta": {
+      "accessionCount": 277,
+      "firstAccession": "KT892975.1",
+      "lastAccession": "KT893251.1",
+      "fetchedAt": "2026-12-15T22:09:13.519609+00:00",
+      "source": "NCBI Entrez E-utilities (efetch db=nuccore rettype=fasta)",
+      "licence": "INSDC / GenBank public sequence records; Steegen et al. 2016 PLoS ONE (CC BY 4.0)",
+      "bytes": 432984,
+      "sha256": "f11ce27bac375add822269a73d9cdfe28f323bc4ae503532075d9ce8b3c9e2b9"
+    },
+    "steegen-2016-277-isolates.csv": {
+      "source": "example-2025-africa-hiv-drug-resistance/data/south-africa-277-isolates.csv, the worked example's own derived table: one row per accession with province, collection date, subtype and the WHO 2009 SDRMs called per drug class.",
+      "licence": "Derived from the records above; Steegen et al. 2016 PLoS ONE (CC BY 4.0)",
+      "bytes": 28643,
+      "sha256": "28a4d4ae86857a1e93a2351e2dd5c32a957413359322461cd2a64b3d5841c61a",
+      "note": "A copy, not a link: a test must not read across repositories either. If the example's table changes, this copy and these digests change with it."
+    }
+  }
+}
