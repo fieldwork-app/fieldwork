@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **The Fieldwork mark opens what Fieldwork is.** Clicking the mark in the top left used to restart the application.
+  Your canvas came back, because it is kept in this browser, but the undo history and the run you were looking at did
+  not. It now opens the welcome dialog, with its animated header, and from there you can open a worked example, start
+  a new project or read what changed in this version. The mark is a button rather than a link, so a keyboard and a
+  screen reader are told what it does.
 - **The canvas's zoom and layout control stays in view.** On a canvas taller than the window it used to scroll out of
   sight, so zooming out to see the whole workflow meant first scrolling down to find the control. It now sits a margin
   above whichever edge comes first, at every window size.

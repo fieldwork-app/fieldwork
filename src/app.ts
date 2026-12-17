@@ -9197,12 +9197,26 @@ document.addEventListener('drop',event=>{
   if(writeNotes(next))renderNotesView();
 });
 $('#help-button').onclick=()=>$('#help-dialog').showModal();$('#close-help').onclick=()=>$('#help-dialog').close();
-$('#replay-opening')?.addEventListener('click',()=>{$('#help-dialog').close();void openOpeningDialog({
+/** WHAT FIELDWORK IS, from the mark or from Help. The practitioner, 2026-12-17: *"when we click it launches the launch
+ *  dialog with animated header"*. The mark used to be `<a href="./">`, so a click restarted the application; it is a
+ *  button now, because a link that does not navigate lies to a keyboard and a screen reader.
+ *
+ *  WHAT A RELOAD COST, measured 2026-12-17 rather than asserted -- the first version of this comment said it "took an
+ *  unsaved canvas with it", and that is not true. The canvas is restored from `KEY` on load, and a node added to a
+ *  blank canvas is still there after a reload. What a reload does lose is `history`, `future` and `result` (line 415),
+ *  which are module state initialised empty on every load: the undo stack and the run being looked at.
+ *
+ *  What this gives up is the way home by clicking the mark, and this dialog's own Open examples and New project are
+ *  what replace it. Neither of those loses work either: `openWorkflow` calls `save()` before it switches, and
+ *  `openProjectDialog` says what will happen to the open canvas and offers to adopt it (2026-10-19). */
+const openWhatFieldworkIs=()=>void openOpeningDialog({
   version:appPackage.version,mode:'first',esc,
   onOpenExamples:()=>{switchView('project');showProjectTab('examples');},
   onNewProject:openProjectDialog,
   onOpenChangelog:()=>void openChangelog(appPackage.version,esc),
-});});
+});
+$('#replay-opening')?.addEventListener('click',()=>{$('#help-dialog').close();openWhatFieldworkIs();});
+$('#brand-mark')?.addEventListener('click',openWhatFieldworkIs);
 /** LAB EVALUATION (experiment 184): the screen being evaluated is the open tab, and the selected step's widget where
  *  the Workflow tab is open, at the version this build carries. */
 setupLabEvaluation(()=>{

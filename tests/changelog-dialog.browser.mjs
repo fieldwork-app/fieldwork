@@ -4,7 +4,7 @@ import {collectPageErrors} from './page-errors.mjs';
 
 // THE VERSION BUTTON OPENS WHAT CHANGED (the practitioner, 2026-11-10: "When I click on the FW version button, can we
 // show a modal dialog that describes the changelog for the version?").
-test('the version opens its release notes, steps to the one before and back, and the home link still goes home',async({page})=>{
+test('the version opens its release notes, steps to the one before and back, and the mark is a button',async({page})=>{
   const errors=collectPageErrors(page);
   const pkg=JSON.parse(await readFile('package.json','utf8'));
   const log=await readFile('CHANGELOG.md','utf8');
@@ -35,8 +35,10 @@ test('the version opens its release notes, steps to the one before and back, and
   await expect(dialog.locator('#changelog-title')).toHaveText(`What changed in v${mine}`);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  // The mark is still the way home, and the version is no longer inside it.
+  // The version is no longer inside the mark. "The mark is still the way home" was asserted here until 2026-12-17,
+  // when the practitioner asked the mark to open the opening dialog instead of reloading the page; it is a button now,
+  // and the-mark-opens-what-fieldwork-is.browser.mjs holds it to that.
   await expect(page.locator('.brand #app-version')).toHaveCount(0);
-  await expect(page.locator('a.brand')).toHaveAttribute('href','./');
+  await expect(page.locator('button.brand')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
