@@ -6,12 +6,12 @@
   "none": "Nothing to recompute: an input, a presentation, or a rule node whose conclusions are the reasoner's. `reason` says which.",
   "blocked": "Would owe a check, and cannot have a meaningful one yet. `reason` names the obstacle."
  },
- "measuredAt": "2026-12-15",
+ "measuredAt": "2026-12-17",
  "counts": {
   "widgets": 65,
-  "covered": 44,
+  "covered": 45,
   "awaiting": 8,
-  "none": 12,
+  "none": 11,
   "blocked": 1
  },
  "widgets": [
@@ -40,9 +40,10 @@
   },
   {
    "nodeType": "appraised_works_table",
-   "expectation": "none",
-   "computes": "Rows reshaped from the works a search kept, and counts of works by journal and year.",
-   "reason": "NOTHING TO RECOMPUTE beyond counting. Each table re-lays what the sources said of each work; the unit tests state every row of a worked set by hand."
+   "expectation": "parity",
+   "computes": "Rows reshaped from the works a search kept, counts of works by journal and year, and each work shared out among the authors and the countries it names: 1/k a row, so counting the rows is the full count and adding the shares is the fractional count.",
+   "check": "78-fractional-shares",
+   "note": "Until 2026-12-17 this read “nothing to recompute beyond counting”, which the 1/k shares made untrue: a fractional count is arithmetic, and it is what a published bibliometric study reports."
   },
   {
    "nodeType": "buffer_point",

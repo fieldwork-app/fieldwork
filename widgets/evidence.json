@@ -51,8 +51,8 @@
   "declared only": 3,
   "example only": 6,
   "parity only": 6,
-  "example, lab not applicable": 10,
-  "example+parity": 38,
+  "example, lab not applicable": 9,
+  "example+parity": 39,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -131,10 +131,10 @@
     "open-access-epi-journals-2026"
    ],
    "exampleUseCount": 3,
-   "lab": "none",
+   "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "example, lab not applicable"
+   "rung": "example+parity"
   },
   {
    "nodeType": "buffer_point",

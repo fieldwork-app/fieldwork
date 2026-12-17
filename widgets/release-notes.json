@@ -4,7 +4,6 @@
  "kindVocabulary": [
   "added",
   "changed",
-  "fix",
   "fixed",
   "initial",
   "major",
@@ -130,16 +129,12 @@
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.4.0",
-   "released": "2026-12-10",
+   "version": "0.5.0",
+   "released": "2026-12-17",
    "changes": [
     {
      "kind": "added",
-     "description": "The PRISMA 2020 flow: one row per box of the flow diagram, from the records each source sent to the reports included, with works added by hand counted under other methods. It counts every work appraised, even where Appraise works gives the included only."
-    },
-    {
-     "kind": "fixed",
-     "description": "The PRISMA 2020 flow counts the works Appraise works appraised: from any table of works, and after Select rows, not the whole search."
+     "description": "The authors and countries marts carry the work's fractional share, so one table gives both counts: count the rows for the full count, where every author and every country is credited with a whole work, and add the Share of the work column for the fractional count, which adds back to the number of works. A country's share is of the WORK and not of the authors in it -- a work naming three countries gives each a third however many of its authors are in each (Perianes-Rodriguez 2016's straight fractional count). Experiment 261's counting question, which full counting is the usual way of getting wrong: an entity total that exceeds the number of works, with large consortia dominating."
     }
    ],
    "breaking": false,
@@ -514,12 +509,12 @@
    ]
   },
   "find_literature_for_terms": {
-   "version": "0.8.0",
-   "released": "2026-12-10",
+   "version": "0.9.1",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its table carries what PRISMA 2020's first boxes count: what each source sent, the works left once duplicates by DOI were counted once, and the works added by hand, so Appraisal summaries can draw the flow from the search."
+     "kind": "fixed",
+     "description": "A citation count saved before its index was recorded is no longer attributed to an index. Searches kept before 0.9.0 have a count on a work and nothing saying whose count it is, and nothing recovers it afterwards. The receipt's sentence read \"Citation counts are undefined's\" for such a search, and where only some counts named an index it credited that index with all of them; fw:citationIndexCount asserted one index for a corpus with none. Those counts are now reported as what they are -- saved before each count's index was recorded, so whose each one is was not kept, and a search that read more than one index may have mixed them -- counted by their own fw:citationIndexUnrecordedCount, and left out of fw:citationIndexCount. Measured on the pinned catalogue: example-2026-open-access-epi-journals has 23,139 counted of 25,749 works and none attributed, example-2026-drc-ebola 1,122 of 1,283. Found by a second reader on PR #63. Also: one work with no count now reads as \"1 work has no count\" rather than \"1 works have no count\"."
     }
    ],
    "breaking": false,
@@ -1088,12 +1083,12 @@
    "migrationFrom": []
   },
   "shape_table_as_network": {
-   "version": "0.1.1",
-   "released": "2026-12-05",
+   "version": "0.2.0",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "fix",
-     "description": "The step's facts hold the number of groups its sentence says, for a membership network. The literature example's network said \"18,222 groups\" and held that count nowhere."
+     "kind": "added",
+     "description": "An optional design port. A bibliometric study design answers how a work is credited to an author or a country -- whole, or shared among them -- and this step has the same setting. Connected, the two must agree: a network counted fully under a design that declares fractional counting stops the run and names both ways out, the setting or the answer. Absent, nothing changes. Experiment 261's counting question, which this is what turns from a limitation into a run-time check."
     }
    ],
    "breaking": false,
@@ -1222,16 +1217,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.9.0",
-   "released": "2026-12-15",
+   "version": "0.11.0",
+   "released": "2026-12-17",
    "changes": [
     {
      "kind": "added",
-     "description": "A sixth design, diagnostic accuracy: a test read against a reference standard, the test's result in the rows and the reference's in the columns. It licenses sensitivity, specificity and the positive and negative predictive values (the practitioner, 2026-12-15: \"when appropriate can we add sensitivity and specificity, PPV to 2x2 computation?\"; \"Agree with study design based approach\"). A question, How did people come into the study?, decides the predictive values: reported where people were enrolled as they came, not estimable where they were chosen by their reference result, not reported where it is not stated."
-    },
-    {
-     "kind": "added",
-     "description": "How many to study, on the dialog's first page, the calculation following the design: a survey's proportion (cross-sectional), two groups compared (cohort, cross-sectional) and cases and controls (case-control), by Kelsey, Fleiss, and Fleiss with continuity correction for two groups (the practitioner, 2026-12-15: \"Can we also add a sample size calculator perhaps in study design widget?\"). Every input is carried into the receipt and the Methods sentence beside the answer. Ecological, case-series and diagnostic accuracy designs say why none is offered."
+     "description": "What an answer carries is written into the write-up, as a limitation. Each question's options have named what choosing them costs since 0.6.0 -- \"Name why trends would have run parallel\", \"Measured variables only\", \"Coverage is uneven by language, discipline and region\" -- and that text went no further than the dialog. The run now writes a second machined note from the same declaration, holding the caveat of every chosen answer, as section Discussion and function limitation (Limitations is a function here, not a section: a note filed under a section of that name is dropped). Methods still says what was done. An unanswered question carries nothing, because an open question is not a caveat, and an answer to a question the design does not ask carries nothing either. Experiment 261's section 1b asked this of the bibliometric questions; it holds for all seven designs, since every design's questions carry caveats."
     }
    ],
    "breaking": false,

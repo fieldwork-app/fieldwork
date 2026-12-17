@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "8a99d5e8b637fd3b8ee65f61880a6a36e279b229",
+  "commit": "c3c0684691f7a93fbba6062265cf30c996b2e283",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1567,6 +1567,38 @@
     "Phylogenetic tree inference (out of scope for Fieldwork)."
    ],
    "notebook": "77-phylo-tree-vs-networkx-and-scipy.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:appraised_works_table",
+   "coversRelease": "0.5.0",
+   "check": "78-fractional-shares",
+   "result": "content/results/check-78-fractional-shares.json",
+   "sha256": "cad0eb5035b92b18d0b09631fea4747ea254e8221da50b88a319ceffd2199476",
+   "computation": {
+    "files": [
+     "src/appraise-marts.ts"
+    ],
+    "sha256": "35f295c958be02d15575d4312dba1e2d11cd1eec9f44f6aed0cd9f3bdd2337b4"
+   },
+   "external": [
+    "pandas 2.3.3",
+    "R bibliometrix 5.2.1, biblioAnalysis Authors and AuthorsFrac"
+   ],
+   "criterion": "each mart's number of rows equal and the digest of its share lines equal, a share to nine decimals; every country's and every author's full count exactly and fractional total to 1e-9; and the shares adding back to the number of works naming at least one author, and at least one country",
+   "outcome": "agrees",
+   "measured": "192,210 author rows and 29,549 country rows by digest; all 195 countries and all 130,010 authors counted whole and shared out; the author shares adding to 25,293.000000000 against the 25,293 works naming an author, and the country shares to 18,326.000000000 against the 18,326 naming a country. bibliometrix gives the same digest over every author, duplicate authorships included",
+   "ranAt": "2026-12-17T10:13:59.187921+00:00",
+   "note": "Fieldwork's own table is what both implementations are compared with, so neither rests on the other. bibliometrix is deliberately not asked about the countries: its country tally counts the corresponding author's country, a different quantity from the straight fractional count of the work (Perianes-Rodriguez 2016), so comparing them would report a difference of definition as a disagreement. That the comparison is live was checked before the result was recorded: full counting in place of 1/k fails both the digest and the invariant, one country's share moved by 1e-6 fails that country's total alone, and dropping one work from what bibliometrix is given makes its digest differ. The R arm is CPython only, as the browser kernel has no R, and records “not available” there.",
+   "notEstablished": [
+    "That the source named the authors or the countries correctly: the source's question, not the arithmetic's.",
+    "Which line differs, where a digest does not match: a digest says whether all agree.",
+    "That 1/k is the right way to share a work out: the design declares that, and this check only holds it to it.",
+    "That VOSviewer would compute the same: it is not run here. bibliometrix is, where R and the package are installed, and the result's environment says which answered.",
+    "Who is who. Two authors sharing a name are one key in all three tallies, and an organisation named as an author is a key like any other.",
+    "The institutions, which have no mart of their own yet.",
+    "That an authorship's position is Fieldwork's: it is the row's place in the source's own order, which both sides read from the same list. A reordering of the source would move both the same way."
+   ],
+   "notebook": "78-fractional-shares-vs-pandas-and-bibliometrix.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

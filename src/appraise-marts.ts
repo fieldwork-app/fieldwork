@@ -9,6 +9,20 @@ import {flowTable} from './prisma-flow.js';
 
 const n=(x:number)=>x.toLocaleString('en');
 
+/** THE FRACTIONAL SHARE A ROW CARRIES, on the marts whose rows are entities of a work (experiment 261's counting
+ *  question). Both counts come from one table: count the rows for the FULL count, where every author and every
+ *  country is credited with a whole work, and add the shares for the FRACTIONAL one, which adds back to the works.
+ *
+ *  The column says which it is, because the number on its own reads as an error: 261 asked, before this existed,
+ *  whether a country shown with `142.3 works` would be read as a share at all. */
+/** `origin` is one of dictionary, file or practitioner, and this column is none of the three: the step computes it.
+ *  Declared as the sibling `country` column in the same table already is, rather than widening the origin union here,
+ *  which would reach the Inspector and the metadata model. Recorded as a finding in experiment 261 instead. */
+const SHARE_COLUMN=(among:'authors'|'countries')=>({label:'Share of the work',origin:'practitioner' as const,confirmed:false,
+  description:`The work shared equally among the ${among} it names: a work with four ${among} gives each 0.25. Adding `
+    +`this column adds back to the number of works (fractional counting); counting the rows instead credits each of `
+    +`them with a whole work (full counting).`});
+
 /** THE MARTS: one fixed shape each, read by the table steps that exist (experiment 232, 2026-11-30). */
 export type Mart='authors'|'countries'|'journal-year'|'decisions'|'classes'|'flow';
 export const MART_NAMES:Record<Mart,string>={authors:'One row per author of a work',countries:'One row per country of a work',
@@ -29,32 +43,41 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
   let table:DataTable;
   if(mart==='authors'){
     const rows=order.flatMap(k=>{const w=works.get(k);if(!w)return [];
-      return (w.authorships??[]).map((a,i)=>({key:{work:k,doi:doiOf(w),author_position:String(i+1),author:a.name,orcid:a.orcid??'',openalex_author:a.openalex??'',
+      const authorships=w.authorships??[];
+      return authorships.map((a,i)=>({key:{work:k,doi:doiOf(w),author_position:String(i+1),author:a.name,orcid:a.orcid??'',openalex_author:a.openalex??'',
         role:a.position??'',corresponding:a.corresponding?'yes':'',institutions:(a.institutions??[]).map(x=>x.name).join('; '),
         ror:(a.institutions??[]).map(x=>x.ror??'').filter(Boolean).join('; '),
         openalex_institutions:(a.institutions??[]).map(x=>x.openalex??'').filter(Boolean).join('; '),countries:(a.countries??[]).join('; '),
-        affiliations:(a.affiliations??[]).join('; ')},value:null}));});
+        affiliations:(a.affiliations??[]).join('; ')},value:1/authorships.length}));});
     const none=order.filter(k=>works.has(k)&&!works.get(k)!.authorships?.length).length;
     counted.push(['fw:worksWithoutAuthorsCount',none],['fw:workCount',order.length-none-missing]);
     lines.push(`${n(rows.length)} authors of ${n(order.length-none-missing)} works, as their source described them.`
-      +(none?` ${n(none)} works came with no authors listed.`:''));
+      +(none?` ${n(none)} works came with no authors listed.`:'')
+      +` Each row carries the work shared equally among its authors, so counting the rows gives the full count and `
+      +`adding the shares adds back to the ${n(order.length-none-missing)} works.`);
     table={kind:'data-table',keys:['work','doi','author_position','author','orcid','openalex_author','role','corresponding','institutions','ror','openalex_institutions',
       'countries','affiliations'],
-      valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,record:{one:'author of a work',many:'authors of works'}};
+      valueField:'share',rows,rowCount:rows.length,missingValueCount:0,record:{one:'author of a work',many:'authors of works'},
+      columns:{share:SHARE_COLUMN('authors')}};
   }else if(mart==='countries'){
     const rows=order.flatMap(k=>{const w=works.get(k);if(!w)return [];
       const countries=[...new Set((w.authorships??[]).flatMap(a=>a.countries??[]))];
-      return countries.map(c=>({key:{work:k,doi:doiOf(w),country:c},value:null}));});
+      // THE SHARE IS OF THE WORK, NOT OF ITS AUTHORS: a work naming three countries gives each a third, however many
+      // of its authors are in each. Perianes-Rodriguez 2016 calls this the straight fractional count of the work.
+      return countries.map(c=>({key:{work:k,doi:doiOf(w),country:c},value:1/countries.length}));});
     const none=order.filter(k=>works.has(k)&&!(works.get(k)!.authorships??[]).some(a=>a.countries?.length)).length;
     counted.push(['fw:worksWithoutCountryCount',none]);
     lines.push(`${n(rows.length)} rows, one per country of a work: a country is the country of an author's institution, as the source stated it `
-      +`(ISO 3166-1 alpha-2). A work with authors in three countries is in three rows. ${n(none)} works state no country and are in none.`);
-    table={kind:'data-table',keys:['work','doi','country'],valueField:'n',rows,rowCount:rows.length,missingValueCount:rows.length,
+      +`(ISO 3166-1 alpha-2). A work with authors in three countries is in three rows, each carrying a third of it, so `
+      +`counting the rows gives the full count and adding the shares adds back to the works. ${n(none)} works state no `
+      +`country and are in none.`);
+    table={kind:'data-table',keys:['work','doi','country'],valueField:'share',rows,rowCount:rows.length,missingValueCount:0,
       // A ROW IS A WORK IN A COUNTRY, not a work (2026-12-01): a work with authors in three countries is three rows, so a
       // total over the table is not a count of works ("29444 works counted" of about 18,000). Counted by country, each
       // country's count is its works.
       record:{one:'work in a country',many:'works in a country'},columns:{country:{label:'Country',origin:'practitioner',confirmed:false,
-        description:'ISO 3166-1 alpha-2 code of the country of an author’s institution, as the source stated it.'}}};
+        description:'ISO 3166-1 alpha-2 code of the country of an author’s institution, as the source stated it.'},
+        share:SHARE_COLUMN('countries')}};
   }else if(mart==='journal-year'){
     // ONE TABLE, THE TYPES ITS FIRST KEYS (0.217; the practitioner, 2026-12-01: "One table"): journals and the rest,
     // preprint servers, repositories and works naming no venue, add up to the works.

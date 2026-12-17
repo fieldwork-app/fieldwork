@@ -353,11 +353,19 @@ export async function runDeduplicatePoints(ctx:StepContext<'deduplicate_records'
 /** SHAPE AS A NETWORK (experiment 241): the nodes or the links, every count in the sentence, and a note on what a link
  *  from a shared group is and is not. */
 export async function runShapeTableAsNetwork(ctx:StepContext<'shape_table_as_network'>):Promise<unknown>{
-  const {inputs,machined,node,receipts,runId,withNote}=ctx;
+  const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
   const table=inputs.records as unknown as import('./data-table.js').DataTable;
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step makes a network from its rows.');
-  const {shapeAsNetwork,networkFacts}=await import('./network-shape.js');
+  const {shapeAsNetwork,networkFacts,NETWORK_DEFAULTS}=await import('./network-shape.js');
   const {label:_label,...settings}=node.params;
+  // COUNTED THE WAY THE DESIGN DECLARES, or stopped (experiment 261). Read from the declaration the two-by-two reads,
+  // by the same walk upstream, and only for a shape that counts shared groups.
+  if(settings.shape==='membership'){
+    const {countingDeclaredFor,countingDisagrees}=await import('./study-design.js');
+    const asked=countingDeclaredFor(workflow,node.id);
+    const counted=settings.counting??NETWORK_DEFAULTS.counting;
+    if(asked&&asked.counting!==counted)throw new Error(countingDisagrees(asked.counting,counted));
+  }
   const made=shapeAsNetwork(table,settings);
   const facts=networkFacts(`<urn:fieldwork:run:${runId}:step:${node.id}>`,settings,made.counts);
   receipts.push({nodeId:node.id,kind:'computation',method:made.sentence,facts,rules:'',input:facts,conclusions:[]});

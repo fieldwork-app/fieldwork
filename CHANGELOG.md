@@ -3,8 +3,68 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.232.0 — In development
+## 0.233.0 — In development
 
+- **A citation count saved before its index was recorded no longer says whose it is.** A count and the index that
+  gave it travel as a pair from this release on, but a search you kept before it has the count and not the index, and
+  nothing can recover whose it was. The note under such a search read *"Citation counts are undefined's"*, and where
+  only some counts named an index it credited that index with all of them. It now says the counts were saved before
+  each count's index was recorded, that a search reading more than one index may have mixed them, and that mixed
+  counts may not be added or compared. Re-run the search if you want the indexes recorded.
+- **The Fieldwork mark opens what Fieldwork is.** Clicking the mark in the top left used to restart the application.
+  Your canvas came back, because it is kept in this browser, but the undo history and the run you were looking at did
+  not. It now opens the welcome dialog, with its animated header, which says what Fieldwork is and closes again. The
+  mark is a button rather than a link, so a keyboard and a screen reader are told what it does.
+- **The welcome dialog offers a way in only on a first visit.** **Open worked example** and **New project** belong to
+  the dialog that opens by itself the first time you arrive, when there is nothing of yours to come back to. When you
+  open the dialog yourself — from the mark, or from Help's **Replay the opening** — it tells you what Fieldwork is and
+  closes, and its one button says **Close**, because you are already in the studio.
+- **The canvas's zoom and layout control stays in view.** On a canvas taller than the window it used to scroll out of
+  sight, so zooming out to see the whole workflow meant first scrolling down to find the control. It now sits a margin
+  above whichever edge comes first, at every window size.
+- **A bibliometric review has a report format of its own.** The draft can be laid out as a bibliometric review: the
+  corpus and the date each index was searched, then an abstract, key messages, an introduction, methods, the literature
+  mapped, a discussion, where the gaps are, what should be studied next, a conclusion, and what data and code are
+  available. It is filled from the same notes as every other format, so the search, the selection flow, the answers to
+  the design's questions and the metadata audit all print under Methods, and what you write in one format follows you
+  to the others.
+
+- **A citation count says whose count it is.** OpenAlex and Europe PMC each count only the citing works their own
+  index holds, so their numbers are different quantities. The works table now carries **cited_by_source**, and the
+  count travels with its index when records from several sources are merged, so a number can never appear under the
+  wrong index's name; where a search mixes indexes, the run says the counts may not be added (Find literature for each
+  term 0.9.0). A work with no count is not a work cited zero times.
+- **Retraction has three answers.** **retracted**, **retraction_checked_by**, and a blank meaning *nobody here
+  checked* — which is not the same as not retracted. The run says how many works nobody checked, and that a retracted
+  work keeps its DOI and keeps being cited.
+- **What an answer costs is written down where it is read.** Each study design question has always shown what
+  choosing an answer costs — *"Any concurrent change is confounded with the exposure change"*, *"Measured variables
+  only"* — while you chose it, and then nowhere else. The run now writes those into the write-up as a limitation,
+  beside the Methods sentence saying what was done (Study design 0.11.0). An unanswered question adds nothing: an open
+  question is not a caveat.
+- **A network counted the way the study design says.** Shape as a network 0.2.0 takes an optional **study design**.
+  A bibliometric design says whether a work is credited to each author whole or shared among them, and this step has
+  the same choice; connected, the two must agree or the run stops, naming both ways out — the setting here, or the
+  answer there. Full and fractional counting give different networks from the same works, so the two disagreeing is a
+  real difference and not a wording. With no design connected nothing changes.
+- **A work counted whole, or shared out.** The author and country tables from Appraise works carry **the share of
+  the work** (Table of appraised works 0.5.0), so one table gives both counts: count the rows and every author and
+  country is credited with a whole work, or add the share column and the totals add back to the number of works. A
+  country shown with `142.3` works is a share, not an error, and the table says so. A country's share is of the work
+  and not of its authors: a work naming three countries gives each a third even where two of its three authors are in
+  one of them.
+- **A study of published works is a study design.** Study design 0.10.0 declares a seventh design, **bibliometric**,
+  and it is the first that licenses no comparison measure at all. A published work is not a person at risk and a
+  publication share is not a disease burden, so a risk, odds or rate ratio under it is refused by name instead of
+  being computed and labelled wrongly — both regressions and the two-by-two's rate layout stop, and say what to count
+  instead. Six questions come with it: which indexes were searched and when, whether a work is credited whole or
+  shared among its authors, what counts as impact, how records were matched, whether a country means an affiliation
+  or the place the research was about, and whether retractions were checked.
+- **A design is asked only what it can answer.** A question that used to be put to every design now says what it
+  needs of the design it is asked under — an exposure compared, a measure reported, or subjects drawn from a
+  population (the practitioner, 2026-12-16: *"Each type of study should probably get their own set of questions. I am
+  not sure if in bibliometric studies sampling is a thing."*). It is not: a corpus retrieved by a query has no
+  sampling frame. The six designs that were there before are asked exactly what they were asked before.
 - **Fieldwork says what it is, and what changed.** A first visit opens with what Fieldwork does and where to start;
   after an update, the release's own notes, once. Either is reopened from **Show welcome banner** in Help, and a
   recovery or a playback link never shows it.

@@ -1,12 +1,21 @@
 # Find literature for each term
 
-_Created 2026-11-29 · Updated 2026-12-10_
+_Created 2026-11-29 · Updated 2026-12-17_
 
 ## What it does
 
 Searches published research for a table of search terms and keeps what came back, with who searched and when, as a
 table of works: one row each, with its title, authors, year, journal, DOI, open-access status and which sources found
 it. Its citation count is the table's number.
+
+**A citation count belongs to an index, not to the work.** OpenAlex and Europe PMC each count only the citing works
+their own index holds, so their numbers are different quantities. **cited_by_source** names which index counted this
+row, and where the table mixes two the run says so and says the counts may not be added. A work with no count is not
+a work cited zero times.
+
+**Retraction has three answers, not two.** **retracted** says yes or no, **retraction_checked_by** says who says so,
+and a blank means **nobody here checked** — which is not the same as not retracted. OpenAlex states it; Europe PMC's
+record does not, so a work found only there is blank. A retracted work keeps its DOI and keeps being cited.
 
 Each work's journal is given three ways: **venue**, as the source spelled it; **issn**, the journal's linking ISSN; and
 **journal**, OpenAlex's name for that ISSN. Count by **issn** or **journal**: by **venue**, one journal spelled two ways
@@ -100,6 +109,15 @@ OpenAlex gives 10,000 works without a key, and PubMed and PubMed Central each li
 by two sources are kept twice, since nothing else reliably says they are the same.
 
 ## History
+
+### 2026-12-17 · Whose count it is, and whether anyone checked (0.9.0)
+
+**Added:** **cited_by_source**, the index whose citation count this row holds, carried with the count itself so a
+number can never appear under the wrong index's name. Where a search mixes indexes the run says the counts may not
+be added.
+
+**Added:** **retracted** and **retraction_checked_by**, with a blank meaning nobody checked rather than not
+retracted. The run says how many works nobody checked.
 
 ### 2026-12-10 · What the flow's first boxes count (0.8.0)
 

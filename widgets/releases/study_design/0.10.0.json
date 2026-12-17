@@ -1,0 +1,95 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "released": "2026-12-16",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "typescriptType": "ParamsByType['study_design']"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "id": "urn:fieldwork:widget:study_design",
+ "nodeType": "study_design",
+ "version": "0.10.0",
+ "title": "Study design",
+ "ports": {
+  "inputs": [],
+  "output": "design",
+  "optionalInputs": [],
+  "note": "Takes nothing and emits a declaration. It consumes no input on purpose: a design is something a practitioner knows about their study rather than something derivable from data, and giving this an input port would invite exactly the inference it exists to refuse. The `design` port is its own type so that connecting a table where a design belongs is refused by the port union rather than by a message -- which is what licenses adding to a closed, compiled-in union. A consumer wired by an edge reads the design from its inputs; a consumer with no such port finds it by walking upstream, and refuses when two different designs are found rather than choosing one."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no alignment to an external epidemiological vocabulary -- not meaning the terms are undeclared. fw:StudyDesign and its properties are declared in ontology/runtime.ttl, so every term the receipt asserts is declared and the coupling gate passes. No alignment is claimed to OBI, SIO or the EPI ontologies: their study-design classes carry commitments about sampling and temporality that have not been read here, and asserting an equivalence nobody has checked is the professional-looking-and-wrong failure this project names. The vocabulary is seven designs, closed: the five the 2026-10-28 audit found reachable with the widgets that exist; diagnostic accuracy, added 2026-12-15, which licenses a test's measures from a two-by-two; and bibliometric, added 2026-12-16, which licenses none of them and exists to refuse them.",
+  "emits": {
+   "classes": [
+    "StudyDesign"
+   ],
+   "properties": [
+    "designStopped",
+    "firstGroupSize",
+    "inputName",
+    "inputValue",
+    "licensedEstimate",
+    "perClusterSize",
+    "refinementAnswer",
+    "sampleSizeCalculation",
+    "sampleSizeInput",
+    "sampleSizeMethod",
+    "sampleSizeResult",
+    "sampleSizeSampling",
+    "sampleSizeTotal",
+    "sampleSizeUnfinished",
+    "secondGroupSize",
+    "studyDesignKind",
+    "studyPeriod",
+    "unitOfAnalysis",
+    "withheldEstimate"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/config-dialog.ts",
+   "src/core.ts",
+   "src/diagnostic-accuracy.ts",
+   "src/outbreak-steps-ui.ts",
+   "src/sample-size-ui.ts",
+   "src/sample-size.ts",
+   "src/study-design-checklist.ts",
+   "src/study-design-dialog.ts",
+   "src/study-design-questions.ts",
+   "src/study-design.ts",
+   "src/types.ts"
+  ],
+  "definition": "src/study-design.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "A seventh design, bibliometric: a study of published works (experiment 261). It is the first design that licenses no comparison measure at all, and that is what it is for -- a published work is not a person at risk and a publication share is not a disease burden, so the risk, odds and rate ratios and the diagnostic measures are refused by name under it. Both regression families and the two-by-two's rate layout stop, saying what to count instead: works, authors, countries and citations, and a growth curve over publication years."
+  },
+  {
+   "kind": "added",
+   "description": "Six questions a bibliometric workflow is asked: which indexes were searched and when; whether a work is credited whole or shared 1/k; what is counted as impact; how records and entities were resolved; what a country means, affiliation or setting; and whether retractions and preprints were checked. Each writes a Methods sentence, and a caveat where the answer is not stated."
+  },
+  {
+   "kind": "changed",
+   "description": "A question asked of every design now states what it needs of the design it is asked under: an exposure compared (who allocated it, how time is structured, how the exposures were chosen), a measure reported (whether the outcome can spread), subjects drawn from a population (how the sample was drawn), or the shared source question. The practitioner, 2026-12-16: \"Each type of study should probably get their own set of questions. I am not sure if in bibliometric studies sampling is a thing.\" The six designs that were there before have all four, so their question lists are unchanged, and a test pins each of the six exactly. A bibliometric study has none of the four: it is asked its own six and nothing else, and a stale answer kept from a change of design cannot reopen them."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "There is no arithmetic to certify. The tests are about the distinction rather than a computation: that a design is never inferred from data, that two different designs upstream of one computation are refused rather than resolved, that two nodes agreeing on one design is not an ambiguity, that an undeclared design is reported as absent rather than defaulted to cohort, and that the vocabulary admits only the six designs the audit found this application serves. What is NOT established is that a practitioner will declare one, or will know which design they have -- experiment 147 records the same doubt, and it is a field question rather than one a test can answer. This widget lowers no effort on its own and will be worth retiring if steps 3 and 4 of the sequence do not follow it. 0.8.0: tests/study-design-dialog.browser.mjs (a design changed and cancelled, asked about, the step unchanged; Escape asking, text kept and applied; paging with the checklist from the draft) and tests/salmonella-from-scratch.browser.mjs; Chromium and WebKit, 2026-11-22. 0.8.1: tests/no-empty-inputs.browser.mjs failed before the change (inspector-8); Chromium, 2026-12-04.\n\nSTANDARD INSPECTOR (0.8.2, 2026-12-07). tests/no-empty-inputs.browser.mjs and tests/standard-inspector-study-design-polygon.browser.mjs, Chromium: the sections in 186's order and no description line above them. tests/diagnostic-accuracy.test.mjs, tests/sample-size.test.mjs and tests/diagnostic-accuracy-and-sample-size.browser.mjs (Chromium), 2026-12-15; the sample sizes are not yet checked against R in the lab.\n\nA SEVENTH DESIGN (0.10.0, 2026-12-16). tests/a-study-design-is-a-checklist.test.mjs, tests/a-workflow-declares-its-study-design.test.mjs and tests/regression-ontology.test.mjs, 63 tests on Node: the seventh design licenses no clinical ratio and names every computed measure as not estimable; both regression families and the rate layout stop under it; it is asked its own six questions and never about exposure, time or spread, including when a stale survey or surveillance answer is held over from another design; and the other six designs' question lists are written out and unchanged. What is NOT established: nothing has been run against a real corpus, no worked example declares this design yet, and the six questions' wording is constructed and untested, as it is for every question here. Experiment 261's stage 1 is what would test it."
+ }
+}

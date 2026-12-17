@@ -1,6 +1,6 @@
 # Study design
 
-_Created 2026-10-31 · Updated 2026-12-15_
+_Created 2026-10-31 · Updated 2026-12-17_
 
 **A workflow declares HOW as well as WHERE.** `study_area` says where a study is; nothing said what
 kind of study it is. This declares the design and the study period, and states which measures that
@@ -8,7 +8,7 @@ design can actually support.
 
 ## What it does
 
-It declares one of six designs and the period the study covers, and the
+It declares one of seven designs and the period the study covers, and the
 computations downstream find it by walking upstream from themselves.
 
 | Design | What one row counts | What a two-by-two may estimate under it |
@@ -19,6 +19,7 @@ computations downstream find it by walking upstream from themselves.
 | **ecological** | **a group** | the same measures, as group-level quantities |
 | **case-series** | a person | counts and intervals — no comparison group, so no ratio |
 | **diagnostic-accuracy** | a person | sensitivity, specificity, and the positive and negative predictive values |
+| **bibliometric** | **a published work** | nothing — a work is not a person at risk, so there is no ratio to form |
 
 It also works out **how many to study**, from what you type, when the design has a calculation.
 
@@ -197,6 +198,11 @@ were compared, and does not compare each with the declared groups.
 - **It will not choose between two declarations.** A computation has one design port, and it
   takes one connection. Connect each design to its own computation: a workflow may hold two, on
   separate branches.
+- **A bibliometric study is asked about its corpus, and nothing else.** Its six questions ask which
+  indexes were searched and when, whether a work is credited whole or shared among its authors,
+  what counts as impact, how records were matched, whether a country means an affiliation or the
+  place the research was about, and whether retractions were checked. It is not asked who allocated
+  exposure or whether the outcome can spread, because a published work has neither.
 - **It will not declare a study whose investigators allocated exposure.** The five designs are
   observational, so answering that investigators allocated exposure stops the declaration, and
   computations run under neutral names.
@@ -215,6 +221,31 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-17 · What an answer costs, written into the write-up (0.11.0)
+
+**Added:** every answer that names what it costs now says so in the write-up. Choosing *before and after, no
+comparison group* has always shown "Any concurrent change is confounded with the exposure change" while you chose it;
+that sentence went no further. The run now writes it into **Discussion**, as a limitation, beside the Methods
+sentence that says what was done. An unanswered question adds nothing: an open question is not a caveat.
+
+### 2026-12-16 · A design that licenses nothing, and questions that say what they need (0.10.0)
+
+**Added:** a seventh design, **bibliometric**, a study of published works. It is the first design here that licenses
+no comparison measure at all, and that is the point of declaring it: a published work is not a person at risk and a
+publication share is not a disease burden, so a risk, odds or rate ratio under it is refused by name rather than
+computed and mislabelled. Both regression families and the rate layout stop, saying what to count instead — works,
+authors, countries and citations, and a growth curve over publication years.
+
+**Added:** its six questions — which indexes were searched and when, whether a work is credited whole or shared
+among its authors, what counts as impact, how records and entities were matched, whether a country means an
+affiliation or the place the research was about, and whether retractions and preprints were checked.
+
+**Changed:** a question that used to be asked of every design is now asked only where the design can answer it. A
+bibliometric study is not asked who allocated exposure, how time is structured, how the exposures were chosen,
+whether the outcome can spread, or how the sample was drawn: a published work has no exposure and no risk window,
+and a corpus retrieved by a query has no sampling frame. The six designs that were here before are asked exactly
+what they were asked before.
 
 ### 2026-12-15 · A test against its reference, and how many to study (0.9.0)
 

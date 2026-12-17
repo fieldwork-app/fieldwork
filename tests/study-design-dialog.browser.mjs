@@ -35,9 +35,12 @@ const estimates=page=>page.locator('.two-by-two-estimates tbody th');
 test('every design shows what it licenses before it is chosen',async({page})=>{
   await open(page);
   const dialog=page.locator('#study-design-dialog');
-  await expect(dialog.locator('[name="design-kind"]')).toHaveCount(6);
+  await expect(dialog.locator('[name="design-kind"]')).toHaveCount(7);
   await expect(dialog.locator('.design-choice').filter({hasText:'case-control'})).toContainText('odds ratio');
   await expect(dialog.locator('[data-design-measure]')).toHaveCount(3);
+  // THE SEVENTH SAYS SO IN THE LIST, 2026-12-16: a design that licenses nothing has to read as a choice with a
+  // consequence, not as a blank beside six that name measures.
+  await expect(dialog.locator('.design-choice').filter({hasText:'bibliometric'})).toContainText('no comparison measure');
 });
 
 test('a design with fewer measures offers fewer boxes, and says what it cannot estimate',async({page})=>{

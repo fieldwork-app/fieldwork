@@ -67,7 +67,18 @@ export interface Work {
   workType?:string;
   typedBy?:RecordedSource;
   journal?:string;
+  /** A CITATION COUNT IS NOT A PROPERTY OF A WORK: each index counts the citing works it holds, so OpenAlex's number
+   *  and Europe PMC's are different quantities. `citedBySource` names whose this one is, and the two travel as a PAIR
+   *  through `mergeWorks` -- copied together or not at all -- because a count filled from one source under another
+   *  source's name is the failure that looks like ordinary arithmetic. Experiment 261's citation window question. */
   citedBy?:number;
+  citedBySource?:RecordedSource;
+  /** RETRACTION IS THREE-VALUED. True and false are both statements by a source, named in `retractedBy`; UNDEFINED is
+   *  NOT CHECKED, which is a different fact from not retracted and must never be read as false. OpenAlex states it
+   *  (`is_retracted`); Europe PMC's record as read here does not, so a work found only there is unchecked. A retracted
+   *  work keeps its DOI and keeps being cited, which is why this is carried at all. */
+  isRetracted?:boolean;
+  retractedBy?:RecordedSource;
   openAccess?:boolean;
   /** Each source's own words for it: OpenAlex's status (gold, green...), Europe PMC's licence, Semantic Scholar's PDF. */
   openAccessDetail?:string;
@@ -209,7 +220,8 @@ export function readOpenAlex(body:unknown):{reported?:number;works:Work[]}{
       ...(venue?{venue}:{}),...(issns.length?{issn:linking??issns[0],issns}:{}),...(linking&&venue?{journal:venue}:{}),
       ...(elsewhere&&linking?{issnBy:'location' as const}:{}),
       ...(venueType?{venueType}:{}),...(workType?{workType}:{}),...(venueType||workType?{typedBy:'openalex' as const}:{}),
-      ...(num(r.cited_by_count)!==undefined?{citedBy:num(r.cited_by_count)}:{}),
+      ...(num(r.cited_by_count)!==undefined?{citedBy:num(r.cited_by_count),citedBySource:'openalex' as const}:{}),
+      ...(typeof r.is_retracted==='boolean'?{isRetracted:r.is_retracted,retractedBy:'openalex' as const}:{}),
       ...(typeof oa.is_oa==='boolean'?{openAccess:oa.is_oa}:{}),...(oa.oa_status?{openAccessDetail:`OpenAlex: ${oa.oa_status}`}:{}),
       ...(invertedAbstract(r.abstract_inverted_index)?{abstract:invertedAbstract(r.abstract_inverted_index)}:{}),
       ids:{openalex:id},foundIn:['openalex' as const]} satisfies Work;
@@ -234,7 +246,7 @@ export function readEuropePmc(body:unknown):{reported?:number;works:Work[]}{
     return {key:doi??`europe-pmc:${source}:${id}`,...(doi?{doi}:{}),title:text(r.title).replace(/\.$/,''),
       ...(num(r.pubYear)!==undefined?{year:num(r.pubYear)}:{}),
       authors:authors.length?authorLine(authors):text(r.authorString).replace(/\.$/,''),...(authorships.length?{authorships}:{}),
-      ...(journal?{venue:journal}:{}),...(issns.length?{issn:issns[0],issns}:{}),...(workType?{workType,typedBy:'europe-pmc' as const}:{}),...(num(r.citedByCount)!==undefined?{citedBy:num(r.citedByCount)}:{}),
+      ...(journal?{venue:journal}:{}),...(issns.length?{issn:issns[0],issns}:{}),...(workType?{workType,typedBy:'europe-pmc' as const}:{}),...(num(r.citedByCount)!==undefined?{citedBy:num(r.citedByCount),citedBySource:'europe-pmc' as const}:{}),
       ...(oa?{openAccess:oa==='Y'}:{}),...(text(r.license)?{openAccessDetail:`Europe PMC: ${text(r.license)}`}:{}),
       ...(text(r.abstractText)?{abstract:text(r.abstractText).replace(/<[^>]+>/g,'')}:{}),
       ids:{...(text(r.pmid)?{pmid:text(r.pmid)}:{}),...(text(r.pmcid)?{pmcid:text(r.pmcid)}:{})},foundIn:['europe-pmc' as const]} satisfies Work;
@@ -356,8 +368,15 @@ export function mergeWorks(lists:Work[][]):Work[]{
     const held=byKey.get(w.key);
     if(!held){byKey.set(w.key,structuredClone(w));continue;}
     const hadIssn=held.issn!==undefined;
-    for(const field of ['year','venue','issn','journal','citedBy','openAccess','abstract'] as const)
+    for(const field of ['year','venue','issn','journal','openAccess','abstract'] as const)
       if(held[field]===undefined&&w[field]!==undefined)(held as unknown as Record<string,unknown>)[field]=w[field];
+    // TWO PAIRS, EACH COPIED WHOLE OR NOT AT ALL. A citation count under the wrong index's name, or under none, is
+    // worse than an absent one: it is a number somebody will add up. Same for a retraction: `false` from nowhere would
+    // read as "checked and clean". So neither half is filled without the other.
+    if(held.citedBy===undefined&&w.citedBy!==undefined&&w.citedBySource!==undefined){
+      held.citedBy=w.citedBy;held.citedBySource=w.citedBySource;}
+    if(held.isRetracted===undefined&&w.isRetracted!==undefined&&w.retractedBy!==undefined){
+      held.isRetracted=w.isRetracted;held.retractedBy=w.retractedBy;}
     // THE TYPES FROM ONE SOURCE, the first that states any: OpenAlex's words and Europe PMC's are not one vocabulary.
     if(!held.typedBy&&w.typedBy){held.venueType=w.venueType;held.workType=w.workType;held.typedBy=w.typedBy;}
     if(!hadIssn&&w.issnBy!==undefined&&held.issn===w.issn)held.issnBy=w.issnBy;
@@ -559,7 +578,58 @@ export async function searchLiterature(opts:SearchOptions):Promise<LiteratureSea
 /** THE COLUMNS OF THE TABLE A RUN MAKES, one row per work. The citation count is the value, since a table holds one
  *  number per row; everything else is a column of text. */
 export const WORK_COLUMNS=['work','title','authors','year','venue','venue_type','work_type','typed_by','issn','issn_from','journal','doi','open_access','open_access_detail','found_in',
-  'openalex','pmid','pmcid'] as const;
+  'cited_by_source','retracted','retraction_checked_by','openalex','pmid','pmcid'] as const;
+
+/** WHAT THE CITATION COLUMN HOLDS, said in the receipt because the column cannot say it row by row.
+ *
+ *  Two indexes' counts in one column are not a quantity: each counts the citing works its own index holds. Where the
+ *  corpus mixes them the sentence says so and says they may not be added. Where every count came from one index it
+ *  names it, because "cited 41 times" is incomplete without "by OpenAlex's count".
+ *
+ *  Retraction is reported the same way, and the figure that matters is how many works NOBODY checked -- which is not
+ *  the same as how many are not retracted. Experiment 261's citation window and retraction questions. */
+export function citationNote(works:Work[]):string[]{
+  const counted=works.filter(w=>w.citedBy!==undefined);
+  // A COUNT WHOSE INDEX WAS NEVER RECORDED IS NOT ONE OF THE INDEXES' (PR #63 review, 2026-12-17). `citedBySource`
+  // arrived in 0.9.0, so every search kept before it has `citedBy` on a work and nothing saying whose count it is --
+  // 23,139 of 25,749 works in `example-2026-open-access-epi-journals`, none attributed. Attributing those to an index
+  // is the fault this partition prevents: the old code read `SOURCE_NAMES[undefined]` and printed "are undefined's",
+  // and where SOME counts named an index it credited that index with ALL of them.
+  const attributed=counted.filter(w=>w.citedBySource!==undefined);
+  const indexes=[...new Set(attributed.map(w=>w.citedBySource!))];
+  const unrecorded=counted.length-attributed.length;
+  const said:string[]=[];
+  if(counted.length){
+    const n=(v:number)=>v.toLocaleString('en');
+    const missing=works.length-counted.length;
+    // WHICH IS NOT A COUNT OF ZERO: an absent count and a count of nought are different facts, and the sentence has
+    // to keep them apart whatever else it says.
+    const none=missing?` ${n(missing)} work${missing===1?' has':'s have'} no count, which is not a count of zero.`:'';
+    // THE COUNTS NOBODY'S INDEX IS KNOWN FOR, said beside whatever the attributed ones say rather than folded in.
+    const old=unrecorded&&indexes.length
+      ?` ${n(unrecorded)} further count${unrecorded===1?' was':'s were'} saved before their index was recorded, `
+        +`so whose they are is not known and they may not be added to the counts above.`
+      :'';
+    said.push(indexes.length>1
+      ?`THE CITATION COUNTS COME FROM ${indexes.length} INDEXES and may not be added or compared: `
+        +`${indexes.map(i=>`${SOURCE_NAMES[i]} counted ${n(attributed.filter(w=>w.citedBySource===i).length)}`).join(', ')}. `
+        +`Each index counts only the citing works it holds.${old}${none}`
+      :indexes.length===1
+        ?`Citation counts are ${SOURCE_NAMES[indexes[0]!]}'s, for ${n(attributed.length)} of ${n(works.length)} works. `
+          +`An index counts only the citing works it holds.${old}${none}`
+        // NOTHING RECOVERS WHOSE THESE ARE. The search that kept them did not record it, and a search that read more
+        // than one index may have mixed them, so the column is not a quantity that can be added or compared.
+        : `Citation counts were saved before each count's index was recorded, for ${n(counted.length)} of `
+          +`${n(works.length)} works, so whose each count is was not kept. A search that read more than one index may `
+          +`have mixed them, and mixed counts may not be added or compared.${none}`);
+  }
+  const unchecked=works.filter(w=>w.isRetracted===undefined).length;
+  const retracted=works.filter(w=>w.isRetracted===true).length;
+  if(unchecked<works.length)said.push(`Retraction: ${retracted.toLocaleString('en')} marked retracted, `
+    +`${unchecked.toLocaleString('en')} of ${works.length.toLocaleString('en')} not checked by any source here. `
+    +`Not checked is not the same as not retracted, and a retracted work keeps its DOI and keeps being cited.`);
+  return said;
+}
 
 /** THE STEP ITSELF, and it touches no network: the last saved search, as a table, with its receipt. */
 /** A WORK'S TITLE AS ITS SOURCE GAVE IT (0.216): empty where it gave none. Until then Fieldwork wrote "(no title)" there,
@@ -587,11 +657,19 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     work:w.key,title:w.title,authors:w.authors,year:w.year===undefined?'':String(w.year),venue:w.venue??'',...typesOf(w),
     issn:issnOf(w),issn_from:issnFrom(w),journal:journalNameOf(w),doi:w.doi??'',
     open_access:w.openAccess===undefined?'':w.openAccess?'yes':'no',open_access_detail:w.openAccessDetail??'',
-    found_in:w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '),openalex:w.ids.openalex??'',pmid:w.ids.pmid??'',
+    found_in:w.foundIn.map(s=>SOURCE_NAMES[s]).join(', '),
+    // THE COUNT'S OWN INDEX, beside it: the value column holds a number whose meaning depends on which index counted,
+    // and two indexes' counts in one column are not addable (experiment 261).
+    cited_by_source:w.citedBySource?SOURCE_NAMES[w.citedBySource]:'',
+    // NOT CHECKED IS NOT NOT RETRACTED, so an unchecked work is blank here rather than "no".
+    retracted:w.isRetracted===undefined?'':w.isRetracted?'yes':'no',
+    retraction_checked_by:w.retractedBy?SOURCE_NAMES[w.retractedBy]:'',
+    openalex:w.ids.openalex??'',pmid:w.ids.pmid??'',
     pmcid:w.ids.pmcid??''},value:w.citedBy??null}));
   // WORKS ADDED BY HAND, after the searched ones; a DOI the search already found is not listed twice.
   rows.push(...added.map(a=>({key:{work:a.work.key,title:a.work.title,authors:a.work.authors,year:a.work.year===undefined?'':String(a.work.year),
     venue:a.work.venue??'',...typesOf(a.work),issn:issnOf(a.work),issn_from:issnFrom(a.work),journal:journalNameOf(a.work),doi:a.work.doi??'',open_access:'',open_access_detail:'',found_in:`by hand in ${a.via}, added by ${a.by.name}`,
+    cited_by_source:'',retracted:'',retraction_checked_by:'',
     openalex:'',pmid:'',pmcid:''},value:null})));
   const unmatched=search.works.filter(w=>!w.doi).length;
   const inSeveral=search.works.filter(w=>w.foundIn.length>1).length;
@@ -606,6 +684,7 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     'A WORK FOUND MATCHED THE WORDS; IT IS NOT EVIDENCE FOR THE QUESTION until a person has judged it. Each source sent its '
       +'answer page by page until it had sent all it holds or a limit stopped it: what it reported holding is beside what it sent.',
     'A run reads this saved search and never searches again, so it shows what the sources held on that day.',
+    ...citationNote(search.works),
     ...(added.length?[`${added.length} work${added.length===1?'':'s'} added by DOI, found by hand: `
       +added.map(a=>`${a.work.doi} (${a.via}, by ${a.by.name}, ${a.at})`).join('; ')+'.']:[]),
     ...(searchedHere?[]:['The table of terms connected now is not the terms that were searched, so it is not cited as the search\'s input. '
@@ -630,6 +709,16 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     +`fw:searchStrategy ${lit(JSON.stringify(search.query))}; `
     +`fw:foundWorkCount ${search.works.length}; fw:receivedWorkCount ${Number(received)}; `
     +`fw:foundInSeveralSourcesCount ${inSeveral}; fw:withoutDoiCount ${unmatched}`
+    // WHAT THE CITATION AND RETRACTION SENTENCES SAY, AS FACTS. A receipt asserts what its sentence claims, which is
+    // what `validate:sentence-numbers` holds it to -- it caught exactly these counts stated and unasserted.
+    +`; fw:citedWorkCount ${search.works.filter(w=>w.citedBy!==undefined).length}`
+    // HOW MANY INDEXES THE COUNTS ARE KNOWN TO COME FROM, which is not how many sources were read. A search kept
+    // before 0.9.0 recorded no index for any count, and the Set used to hold `undefined` and assert ONE index for a
+    // corpus with none (PR #63 review, 2026-12-17). Those counts are reported by their own fact instead.
+    +`; fw:citationIndexCount ${new Set(search.works.filter(w=>w.citedBySource!==undefined).map(w=>w.citedBySource)).size}`
+    +`; fw:citationIndexUnrecordedCount ${search.works.filter(w=>w.citedBy!==undefined&&w.citedBySource===undefined).length}`
+    +`; fw:retractedWorkCount ${search.works.filter(w=>w.isRetracted===true).length}`
+    +`; fw:retractionUncheckedCount ${search.works.filter(w=>w.isRetracted===undefined).length}`
     +(added.length?`; fw:addedWorkCount ${added.length}`:'')
     +(searchedHere?`; prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>`:'')+'.\n'
     +search.sources.map(s=>`<${activity}> fw:searchedSource [ a fw:SourceSearch; fw:sourceName ${lit(SOURCE_NAMES[s.source])}; fw:sourceRequest ${lit(s.request)}; `
@@ -645,7 +734,10 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
       afterDuplicates:search.works.length,added:added.map(a=>({work:a.work.key,via:a.via}))}},
     rows,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,primaryKey:['work'],numericKeys:{year:'year'},
     columns:{work:{label:'Work',origin:'practitioner',confirmed:false,description:'Its DOI, or a source’s own identifier where it has none.'},
-      cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the first source that found it, on the day of the search.'},
+      cited_by:{label:'Cited by',origin:'practitioner',confirmed:false,description:'Citations counted by the index named in cited by source, on the day of the search. An index counts only the citing works it holds, so two indexes’ counts in one column may not be added. Empty is no count, not a count of zero.'},
+      cited_by_source:{label:'Cited by source',origin:'practitioner',confirmed:false,description:'The index whose citation count this row holds.'},
+      retracted:{label:'Retracted',origin:'practitioner',confirmed:false,description:'Whether a source here marked the work retracted. Empty means no source here checked, which is not the same as not retracted.'},
+      retraction_checked_by:{label:'Retraction checked by',origin:'practitioner',confirmed:false,description:'The source that stated whether the work is retracted.'},
       found_in:{label:'Found in',origin:'practitioner',confirmed:false,description:'Every source that returned it.'},
       venue_type:{label:'Venue type',origin:'practitioner',confirmed:false,description:'The type of its venue as the source in typed by stated it: journal, repository, ebook platform…. Empty where it stated none.'},
       work_type:{label:'Work type',origin:'practitioner',confirmed:false,description:'The type of the work as the source in typed by stated it: article, preprint, dataset…. Empty where it stated none.'},

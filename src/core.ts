@@ -303,7 +303,10 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     inputs:[['works','table']],output:'table'},
   shape_table_as_network:{title:'Shape as a network',group:'Summaries',icon:'\u2b21',color:'teal',
     description:'Make a network from a table: links named in two columns, or members linked by the groups they share; gives its nodes, with their degree and connected group, or its links',
-    inputs:[['records','table']],output:'table'},
+    // THE DESIGN IS OPTIONAL HERE TOO, and for one reason: full and fractional counting give different networks from
+    // the same works, and a bibliometric design declares which the study uses. Connected, the two must agree or the
+    // step stops (experiment 261). Absent, the network counts however it was configured, as it always has.
+    inputs:[['records','table'],['design','design']],output:'table'},
   map_terms_to_vocabulary:{title:'Map a column\u2019s terms to a vocabulary',group:'Semantic reasoning',icon:'\u2387',color:'purple',
     description:'Give each term in a column the entity a person judged it to name in a published vocabulary, so the rows carry an identifier that means something outside this workflow',
     inputs:[['records','table']],output:'table'},
@@ -576,7 +579,7 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   // every existing workflow with a two-by-two refuse to run until somebody answered a question
   // they may not be able to answer -- and would drop the widget's own contract into one that
   // cannot be satisfied from a blank canvas. Experiment 154.
-  if(node.type==='two_by_two'||node.type==='regression')
+  if(node.type==='two_by_two'||node.type==='regression'||node.type==='shape_table_as_network')
     return all.filter(([port])=>port!=='design');
   // THE PARTS MAY BE A STUDY AREA OR A POLYGON LAYER, so neither is required of itself and the run
   // says so if both are missing. Nigeria's 774 LGAs are 218,000 vertices, which a study area, one

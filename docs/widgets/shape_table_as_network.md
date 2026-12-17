@@ -1,6 +1,6 @@
 # Shape as a network
 
-_Created 2026-12-04 · Updated 2026-12-05_
+_Created 2026-12-04 · Updated 2026-12-17_
 
 ## What it does
 
@@ -27,7 +27,14 @@ differently, and the step says which it used.
 | `component` (its connected group) and `component_size` | |
 | `x` and `y`, its position for **Network**, unless **Positions** is set to none | |
 
-It is a step that **takes a table** (`records`) and **gives a table**. It sits under **Summaries**.
+It is a step that **takes a table** (`records`) and **gives a table**. It sits under **Summaries**. It also takes a
+**study design**, which is optional and changes nothing on its own.
+
+**If a bibliometric study design is connected, the two must agree about counting.** That design asks how a work is
+credited to an author or a country — whole, or shared among them — and this step has the same choice. If the answer
+says shares and the step counts fully, the run stops and says so, naming both ways out: change the setting here, or
+change the answer there. With no design connected, or with an answer of *both* or *not sure*, the network counts
+however it was configured.
 
 ## How to use it
 
@@ -57,6 +64,12 @@ it, for example `Ann (author)`, so one `id` is one node.
   positions, but where a node sits, and how far apart two sit, mean nothing a reader can measure.
 
 ## History
+
+### 2026-12-17 · Counted the way the study design declares (0.2.0)
+
+**Added:** an optional **study design** port. A bibliometric design says whether a work is credited to each author
+whole or shared among them, and this step has the same setting; connected, the two must agree or the run stops,
+naming the setting and the answer. With no design connected nothing changes.
 
 ### 2026-12-05 · The groups counted in the facts (0.1.1)
 

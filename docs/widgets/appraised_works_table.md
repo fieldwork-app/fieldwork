@@ -1,6 +1,6 @@
 # Appraisal summaries
 
-_Created 2026-11-30 · Updated 2026-12-11_
+_Created 2026-11-30 · Updated 2026-12-17_
 
 ## What it does
 
@@ -9,8 +9,8 @@ canvas shows which it makes, so several side by side read apart:
 
 | Table | One row for each | Columns |
 | --- | --- | --- |
-| One row per author of a work | author of each work | work, doi, author_position, author, orcid, openalex_author, role, corresponding, institutions, ror, openalex_institutions, countries, affiliations |
-| One row per country of a work | country of an author's institution, once per work | work, doi, country |
+| One row per author of a work | author of each work | work, doi, author_position, author, orcid, openalex_author, role, corresponding, institutions, ror, openalex_institutions, countries, affiliations; the share of the work |
+| One row per country of a work | country of an author's institution, once per work | work, doi, country; the share of the work |
 | Works by venue and year | venue type, work type, venue and year | venue_type, work_type, issn, journal, year; the number of works |
 | Every decision, with who and when | decision, a changed one included | work, stage, decision, criteria, words, by, by_id, at, in_force |
 | One row per class of a work | class each work was given in Appraise works | work, doi, class_id, class_name |
@@ -27,7 +27,19 @@ by their DOI are counted under **Other methods**. To see it as a diagram, connec
 
 Authors and countries are as the search's source described them. A country is an author's institution's country, as
 its two-letter ISO code (KE for Kenya). A work with authors in three countries is in three rows of the country table,
-so counting that table by country with **Total within groups** counts works in each country. Joined to **The world's
+so counting that table by country with **Total within groups** counts works in each country.
+
+**Two ways to count, from one table.** Both the author and the country tables carry **the share of the work**: a work
+with four authors gives each author a quarter, and a work naming three countries gives each country a third. So you
+can count either way, and say which you did.
+
+- **Count the rows** — every author and every country gets credit for a whole work. The totals then add up to more
+  than the number of works, and a paper with two hundred authors counts two hundred times.
+- **Add the share of the work** — the totals add back to the number of works. A country's total can read `142.3`,
+  which is not an error: it is that country's share of the works, and the shares of all countries add to the works.
+
+A country's share is of the work, not of its authors: a work naming three countries gives each a third even where
+two of its three authors are in one of them. Joined to **The world's
 countries** in a study area, it maps them.
 
 ## How to use it
@@ -45,6 +57,12 @@ countries** in a study area, it maps them.
   row of the author or country tables.
 
 ## History
+
+### 2026-12-17 · Counting a work whole, or sharing it out (0.5.0)
+
+**Added:** the author and country tables carry **the share of the work**, so one table gives both counts — count the
+rows to credit every author and country with a whole work, or add the share column for totals that add back to the
+number of works. A country's share is of the work and not of the authors in it.
 
 ### 2026-12-10 · The PRISMA 2020 flow (0.4.0)
 

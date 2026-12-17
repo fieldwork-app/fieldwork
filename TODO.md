@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-16_
+_Created 2026-10-10 · Updated 2026-12-17_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -1354,9 +1354,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          README tables what is marked where. **Finding:** chapters 2 and 5 sat on Table steps still named *Point
          table*, the default; named for what they show 2026-12-15 (example 2081164a), as examples teach widget features.
     7. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
-       accuracy in the tropics, observation dates), then a worked use.
-    8. **Asked 2026-12-15, in this batch** (the practitioner: *"Do everything we planned for 0.232 plus those few above in
-       this batch"*), as proposed the same day:
+       accuracy in the tropics, observation dates), then a worked use. **The checks are done, the worked use is not**
+       (the TODO sweep of 2026-12-16): experiment 260 measured the tile and built reading at the file's own overview
+       levels, in 0.233. No worked example reads CHMv2.
+    8. **Done, all three, found still reading as "asked" by the TODO sweep of 2026-12-16**
+       ([the sweep](docs/audits/todo-sweep-2026-12-16.md)). Asked 2026-12-15 (the practitioner: *"Do everything we
+       planned for 0.232 plus those few above in this batch"*), as proposed the same day. The evidence: `PERIODS` in
+       `src/case-series.ts` carries `days`; `diagnostic-accuracy` is one of the six in `STUDY_DESIGNS`;
+       `src/sample-size.ts` implements Kelsey, and Fleiss with and without the continuity correction; and the lab has
+       checked the last two — `widgets/parity.json` pins check 70 `diagnostic-accuracy` and check 71 `sample-size`.
+       What was asked for:
        - **A 3-day epidemic curve:** Cases by period gains *Several days*, how many days a number (3 to begin), the
          first period starting on the earliest dated record.
        - **Sensitivity, specificity, PPV and NPV in the two-by-two:** Study design gains a sixth design, *diagnostic
@@ -1393,13 +1400,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        0d first, since the coverage report cannot currently say which examples use the widget.
     8. **Item 4, laboratory timeliness in the Sierra Leone measles example**, which is item 3's step 4 on the same
        example and is done with it, not separately.
-    9. **Item 5, the zoom and layout control that scrolls out of sight.** Small and independent of everything above, so
-       it can go in whichever gate is next rather than waiting its turn.
+    9. **Item 5, the zoom and layout control that scrolls out of sight. Done 2026-12-16.** Small and independent of
+       everything above, so it went in this batch's last gate rather than waiting its turn. The control is placed by
+       `src/canvas-footer-pin.ts` rather than by the stylesheet, because `.canvas-view` sets `overflow:hidden` and so is
+       its own scrollport: `position:sticky` sticks to the box the control is already pinned in, and `position:fixed`
+       would stop it belonging to the canvas. `tests/the-zoom-control-stays-in-view.browser.mjs` failed at all three
+       window sizes before the fix and passes after, and `tests/canvas-footer-pin.test.mjs` covers the arithmetic,
+       including the case my own first expectation got wrong: a canvas scrolled off the top keeps the stylesheet
+       position.
     Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B. Carried to 0.234 by
     the partition: step 4, the lab re-runs the arithmetic bumps need.
     **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
     item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
-    2026-12-11.
+    2026-12-11. **The sweep is done, 2026-12-16** —
+    [docs/audits/todo-sweep-2026-12-16.md](docs/audits/todo-sweep-2026-12-16.md), scoped to the ranges written since
+    the last one. One item in eight was stale: 0.232's item 8, three pieces of capability with two lab checks pinned
+    against them, still reading as "asked".
     **Closed 2026-12-16** (the practitioner: *"Let's close 0.233 now and make the worked examples revisions their own
     batch."*). What landed: the dependency work of steps 2 and 3, item 1's raster scale from the extent, the matched
     case-control example rebuilt from an empty canvas and the three from-scratch gaps named, the twenty-one pins'
@@ -1412,9 +1428,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     recorded to read at — and that the evidence ledger's prose for checks 75 to 77 still said the lab had no Biopython,
     R or ape. Fixed in `1a16f8d0`, each defect with a test that fails while it is there, and recorded in
     [experiment 260](docs/experiments/260-a-raster-reads-at-the-scale-its-extent-asks-for.md), which also now says the
-    round trip is argued and not measured: no test fixture carries overviews. **The version is still the open question**
-    — `package.json` says `0.232.0` and the changelog's in-development section carries both batches' work, so what
-    0.233 ships as is the practitioner's to say.
+    round trip is argued and not measured: no test fixture carries overviews. **The version: `0.233.0`, 2026-12-16.**
+    `package.json` and `package-lock.json` are at 0.233.0 and the changelog's in-development section is renamed, since
+    0.232 never shipped and that section carries both batches' work.
   - **0.233 merged as `98fee571`, PR #61, 2026-12-16.** The deploy is green and 4199 serves the merge. Reading main's
     runs afterwards found **`Verify on WebKit` red every night since 2026-12-12**, and not for anything in this batch:
     four of Phase B's spike suites read the HIV-1 pol sequences by absolute path on one machine, so three failed with
@@ -1423,6 +1439,266 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     [the CI verification audit](docs/audits/ci-verification-audit.md), including what it says about a gate that cannot
     see this class of defect. **It reverses a stated decision** — that the repository does not carry 433 kB of
     sequence — and says so where that decision was written.
+  - **The bibliometric worked examples, opened 2026-12-16** (the practitioner, after 0.233's list was done: *"Then
+    bibliometric study worked examples 1-3, one by one."*). [Experiment 261](docs/experiments/261-bibliometric-study-design.md)
+    stages them: Mbaye 1980-2025, then Fraser 2020-2026, then Berrang-Ford, each exercising a different slice so every
+    caveat is tested on real data before the next begins.
+    **Step 1 landed 2026-12-16, the design and its refusals** (`study_design` 0.10.0). A seventh design,
+    `bibliometric`, licenses no comparison measure: the risk, odds and rate ratios and the diagnostic measures are
+    refused by name in the three licence tables the other six are gated by, and both regression families and the rate
+    layout stop. Its six questions are asked. 63 tests, four of them written first and failing while the design did
+    not exist.
+    **And the shared questions were scoped** (the practitioner: *"Each type of study should probably get their own set
+    of questions. I am not sure if in bibliometric studies sampling is a thing."*). Sampling is not: a corpus
+    retrieved by a query has no sampling frame, and corpus construction is already the coverage question. The shared
+    questions were a decision -- the decision tree keeps the design, the allocation and the time structure as three
+    separate records -- but `section:'any'` was wider than the tree's own words, which scope `A1` to designs that
+    compare an exposure and `G1` to designs that report a measure. A shared question now says what it needs and a
+    design says what it has; the six designs that were there before are asked exactly what they were asked before, and
+    a test writes out each of the six lists rather than computing them. Not made per-design: that would copy `SRC`,
+    `A1` and `T1` seven times, and `A1`'s caveats cite Craig, Dunning and DiNardo.
+    **The 1/k shares landed 2026-12-17** (`appraised_works_table` 0.5.0): the authors and countries marts carry the
+    work's share, so one table gives the full count (count the rows) and the fractional one (add the shares). A
+    country's share is of the work, not of its authors. **Finding:** a column's `origin` is dictionary, file or
+    practitioner, and a column this step computes is none of them -- it is declared as the sibling `country` column
+    already is, and the gap is recorded in 261 rather than fixed by widening the union into the Inspector.
+    **Counting became a run-time check, 2026-12-17** (`shape_table_as_network` 0.2.0): an optional design port, as the
+    two-by-two and the regression have, and a bibliometric design's counting answer must agree with the step's counting
+    setting or the run stops, naming both ways out. **Not what 261 planned:** it said the check was between the mart's
+    counting and the network's, and the mart has no counting setting -- it carries both counts, so nothing on that side
+    can contradict. The declaration is what can, which is where every other licence is checked. The port had to be
+    added because a declaration is found by walking upstream and a `study_design` node's only output is a `design`
+    port, so without one the check could never fire; the first version of the test proved it by passing while
+    asserting the counting was unreadable.
+    **The answers' caveats reach the write-up, 2026-12-17** (`study_design` 0.11.0), which was the fourth part of
+    261's section 1c and the only one not already written by the step that knows it. Not bibliometric-only: every
+    design's options name what choosing them costs, and that text went no further than the dialog. **It goes in
+    Discussion**, because Limitations is a function here and not a section -- `notes.ts` records that a note filed
+    under a section of that name is dropped rather than coerced, and the typechecker refused the first version.
+    **Finding:** the caveats are not all sentences (`CC1.3` is "13 of 150 unclear in Knol"), so the test holds them
+    only to the rule that matters, that none ends in a full stop; rewriting forty to suit a test would be the test
+    deciding experiment 159's wording.
+    **`citedBySource` and `isRetracted` landed 2026-12-17** (`find_literature_for_terms` 0.9.0). The citation defect
+    was in `mergeWorks`: it filled an absent count from whichever source had one, so a corpus searched in two indexes
+    carried counts from both with nothing saying which -- a column that adds up to a number that is a total of
+    nothing. The count and its index now travel as a pair, copied together or not at all. Retraction is three-valued:
+    not checked is blank, never "no". **Still a limitation, not a check:** the receipt says a mixed column may not be
+    added and nothing refuses to add it, because there is no citation summary step to refuse in and putting that
+    refusal in a general Total step would configure a widget for one domain. What would close it is a citation summary
+    of its own. **And "not retracted" means only that OpenAlex did not mark it** -- Crossref and Retraction Watch are
+    not queried, so 1b's "checked, and retracted works excluded" rests on the person's own check.
+    **Next, before stage 1's example can be built:** the `bibliometric-review` report format, and something that
+    gathers 1c's four parts into one block under a bibliometric design. The six questions write their sentences, but nothing downstream reads their answers yet, so
+    counting, citation window and matching cannot audit anything. Then the Mbaye example itself, built by driving the
+    interface, as the house rule now requires of every worked example.
+    **The `bibliometric-review` format landed 2026-12-17**, the first half of "next" above. Eleven sections, following
+    BIBLIO, PRISMA-S and PRISMA-ScR, with a masthead period that is the corpus and its search date rather than a
+    surveillance window, and a seventeen-slot outline. **Finding:** a format render resolves only the six
+    record-backed roles, so 1c's finer parts -- data sources, how it was done, the data checks, the objectives -- are
+    read by the **outline** and not by the format. Gathering them into one block is still owed, and it is the second
+    half of "next".
+    **The lab parity for stage 1 is pinned, 2026-12-17.** Lab check 78 recomputes both marts' `1/k` shares in pandas
+    from the authorships alone and again in R `bibliometrix` 5.2.1, each compared to Fieldwork directly rather than to
+    each other: 192,210 author rows and 29,549 country rows by digest, 130,010 authors agreeing both ways, shares
+    summing to the work counts. **Two pull requests, not one** -- PR #13 merged at its first commit and left the
+    `bibliometrix` arm on the branch, so PR #14 carried it (the practitioner: *"Next time, let me know if the PR is
+    complete or not."*). `appraised_works_table` moves from "nothing to recompute" to checked; the old reason is kept
+    beside the new one, because it was true when written.
+    **Whether a setting can be read at all, measured 2026-12-17** (the practitioner: *"Can you review the titles and
+    abstracts as a draft so we can tell apart the geography problem?"*, then *"261"*). The corpus has **no abstracts**
+    -- all 25,749 works carry a title, none an abstract, and provenance records 21,255 removed -- so titles were all
+    there was to measure. 8,410 titles (32.7%) name a country; of those, 453 name one no author is affiliated with and
+    2,658 state no affiliation country at all, which is the measured case for a setting that is not an affiliation.
+    Nigeria, Ethiopia and Ghana are studied more than they author; China, India and South Africa the reverse.
+    **And the gazetteer's own errors are counted rather than waved at:** 104 titles match an inner country name only
+    because a longer one is present, and the floor is about 115 titles, 1.4%. The **longest-name-first rule** the
+    practitioner asked for (*"We may need a fuzzy match to longest name rule"*) removes the 104 and is still owed --
+    it needs a failing test first.
+    **A place-name table of our own** (the practitioner, 2026-12-17: *"We have to build our own for general use and
+    benchmarked every so often (6 months)"*, and on where it lives: *"GitHub for now, Zenodo deposit at the six-month
+    benchmark"*). A sibling repository with `provenance.json` and `REVIEWS.md`, reviewed **and benchmarked** every six
+    months against a hand-read reference of 100 titles, GeoNames attribution carried. Not built. The hand-read
+    reference is the standard any method is scored against and does not exist yet.
+    **Asked whether a small model would help** (the practitioner: *"Will a small model help?"*, *"finding countries in
+    text is just tedious repetitive job, prone to error"*, *"For model let's research."*). Researched; nothing
+    adopted. Mordecai3 (MIT) reports 94.2% country-level accuracy but wants spaCy, GeoNames in Elasticsearch and a
+    neural ranker. The published geoparsing work's own failure mode is the one our measurement found independently:
+    demonyms, which a gazetteer search answers with *African Banks* rather than *Africa*. Any adoption answers
+    [AI builds expertise](AGENTS.md) first.
+    **Batching, designed and then measured away, 2026-12-17** ([262](docs/experiments/262-reading-abstracts-in-slices.md);
+    the practitioner: *"Let's design an abstract processing batching process that does not overwhelm a browser tab or
+    web worker. Perhaps Rust?"*, then *"Lets benchmark Rust vs JS"*). Both matchers were built and shown to agree
+    exactly -- same matches, same checksum, same automaton -- before any time was read. **Exact matching of the whole
+    corpus takes 44 ms in plain JavaScript**; Rust/wasm is 1.4-1.5x on the scan and *slower* on the build, saving
+    about 15 ms over the corpus against bytes added to every download. There is nothing here to batch and no case for
+    the kernel. What the measurement moved the question to is the **fuzzy** pass, which is three orders of magnitude
+    off and is what nearly hung a tab during this work -- it starved a gate into a false failure. Unmeasured.
+    **Glossary: place names in text, 2026-12-17** (the practitioner: *"Yes to glossary"*). Gazetteer, toponym,
+    demonym and setting, which 261 had been using in prose undefined.
+    **A receipt gets a graph view beside its N3** (the practitioner, 2026-12-17: *"A graph and N3 are two different
+    views of the same thing each with a purpose. The graph view is to help user understand the shape of the graph that
+    represents the receipt."*). Recorded as a direction, `two-views-of-a-receipt-each-with-a-purpose`, and in
+    [108](docs/experiments/108-reactodia-and-the-receipt.md). The N3 is the receipt; the graph view answers what shape
+    it has -- how many activities, how deep the chain, where it fans out, what stands alone. **Not a contest**, which
+    withdraws 108's own doubt and the test built on it. What it needs: a parse of the receipt N3 into nodes and links
+    (`n3` is a devDependency only, so nothing shipped reads Turtle) and a drawing, for which **the engine is already
+    here** -- Cytoscape.js 3.35.0 under MIT since 241. Not built, and not dated.
+    **A study design audit, 2026-12-17** (the practitioner: *"what opportunities exist for study design widget
+    configuration to shape downstream process and outputs? ... And what study design classes are within the purview of
+    fieldwork that can be potentially added?"*).
+    [docs/audits/study-design-reach-2026-12-17.md](docs/audits/study-design-reach-2026-12-17.md), the second pass over
+    the subject; the first is the 2026-10-28 one, whose five numbered items are checked off in it and are
+    substantially discharged. **The finding: the application knows 53 things about a study and acts on 3.** Three of 65
+    computing widgets consult a design -- `two_by_two`, `regression` and `shape_table_as_network`, the retired
+    `rate_ratio` keeping its port only to refuse a saved workflow by name -- and three of 53 answers change a
+    computation: `DA1` withholding the predictive values, `X4` shaping the sample-size offer, `BIB2` the counting
+    check. The other 50 reach a Methods sentence and a `fw:refinementAnswer` in the receipt, nothing more.
+    **Twelve opportunities, ordered by what a wrong answer costs** -- the sharpest being `S4`, whether the latest
+    period is complete, because an incomplete last bar reads as a decline and `case_series` does not know the question
+    was asked. **The structural one is item 12**: a declaration reaches a step only through a `design` port walked
+    upstream, which is why the counting check needed a port added before it could fire at all; whether a declaration
+    should instead be a property of the workflow decides what every other item costs, so it is worth settling first.
+    **On designs that could be added: meta-analysis is the strongest candidate**, because `pool_estimates` already
+    computes pooled effects with a choice of estimator, fixed or random model and Hartung-Knapp, and no design
+    licenses it -- the inverse of the usual gap. Trials stay refused on purpose (`investigatorAllocated` writes
+    `fw:designStopped`), and compartmental models belong to 220's vocabulary, not to a study design. **Nothing is
+    scheduled by the audit**, and 5 of 21 worked examples declare a design at all.
+    **At the end of this batch: review and validate Gemini's SQL audit** (the practitioner, 2026-12-17: *"Gemini
+    conducted an audit of SQL enabled widgets. The report is in docs/audit. We can review and validate towards the end
+    of this batch."*). `docs/audits/widget_sql.md`, 340 lines, untracked as of that date -- one SQL executor against
+    five post-hoc renderers, a coverage matrix over 24 widgets, and findings `SQL-01` to at least `SQL-05` on
+    `sqlRowsOf` ignoring `numericKeys`, `As SQL` not being pipeline-substitutable, duplicate step labels producing
+    self-querying SQL, and data loss appending a melted wide table to a long one. **Nothing is accepted on the report's
+    say-so**: each finding is reproduced against the code before it is recorded, as Gemini's genomic work was checked
+    and pinned rather than taken. The finding names will want converting to the house form (`sql-1`, not `SQL-01`,
+    per `readable-finding-names`), and whether an audit of execution shape belongs in `docs/audits/` is settled -- it
+    does (`process-reviews-are-audits`).
+  - **0.234, planned 2026-12-17** (the practitioner: *"Then we need to think about what goes in the next batch based on
+    TODO"*, then two decisions on what it holds). **Foundations first, and the bibliometric worked examples are
+    paused** -- the practitioner chose that over finishing stage 1, which honours
+    `efficiency-and-effectiveness-first` literally. The standing *"bibliometric study worked examples 1-3, one by one"*
+    is **not withdrawn**; it waits, and the 1c gathering block stays its first step whenever it resumes.
+    In order:
+    1. **`sqlRowsOf` carries `numericKeys`, and the five `As SQL` generators are brought into line.** The practitioner
+       chose the wider scope over the loader alone. **The loader is the one that changes a number in a run**, not just
+       a sentence in a panel: `runQueryTables` loads every input through `sqlRowsOf` (`src/run-tables.ts:85`), so a
+       **Query tables with SQL** step over a table with numeric key columns -- from Relate a column, Total within
+       groups' `beside`, One row per value, or a unit-confirmed Tabular data -- compares them lexicographically and
+       reads a blank as zero in `AVG`. **Measure first** whether any worked example already wires such a table into
+       `query_tables`; if one does, that is the failing test, and if none does, the test is written from the shapes the
+       validation used. Then `sql-4` (a melted wide table appended to a long one losing every value), `sql-6` (a
+       whitespace-only cell the widget skips and the query keeps), `sql-9` (`ORDER BY CAST(... AS REAL)` with no
+       `MIN(rowid)` tie-breaker) and `sql-11`'s refusal-parity limb, each reproduced in
+       [the SQL audit's validation](docs/audits/widget_sql.md#7-validation-of-this-audit-2026-12-17).
+    2. **The dependency group the partition names for 0.234**: `maplibre-gl` 6.14.0 → 6.22.0 and
+       `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1, with the lab re-runs that group needs in the same batch. Settled
+       2026-12-16, not re-decided here.
+    3. **Study design, item 12: a port or a property of the workflow.** A declaration reaches a step only through a
+       `design` port walked upstream, which is why the counting check needed a port added before it could fire. Settling
+       this decides what each of the other eleven opportunities costs, so it comes before any of them
+       ([the audit](docs/audits/study-design-reach-2026-12-17.md)).
+    4. **`S4`, whether the latest period is complete.** The sharpest single opportunity in that audit: an incomplete
+       last bar reads as a decline, the question is asked and answered, and `case_series` does not know it exists.
+    5. **`inspector-13`**, configuration items and data viewers on the Inspector panel rather than in `Configure…`,
+       which is the drift the practitioner saw and the reason the re-audit was commissioned.
+    6. **Cleanup** (`cleanup-items-every-batch`): `validate:parity` reading a working copy rather than the pin; the
+       lab's publishing gate running only `on: push: branches: [main]`, so a lab pull request gets no checks; a TODO
+       sweep, the last one 2026-12-11; and renaming `SQL-01`…`SQL-19` to the house form.
+    **Added 2026-12-17 from the PR #63 review**, which found four things and had three confirmed against the code and
+    one fixed in the batch itself:
+    7. **`DesignOption.caveat` is doing two jobs, and the write-up gets the wrong one.** `refinementLimitations`
+       (`src/study-design-questions.ts`) copies every chosen option's `caveat` into the report's Discussion as
+       `fn: 'limitation'` (`src/run-epidemiology.ts:94`), but 159 authored `caveat` as the helper text beside a radio
+       button. So an ordinary selection puts dialog navigation (`SRC.1` -> *"Brings the surveillance questions
+       below"*), back-references to radio siblings the reader cannot see (`X5.2`, `E2.4`, `CS4.2` -> *"As above"*,
+       *"None beyond CS2"*), positive clearances that are the absence of a limitation (`C1.1` -> *"No alignment
+       caveat"*, `X1.1` -> *"Time order secure"*) and imperative prompts to the author (`S10.1` -> *"State it"*,
+       `BIB2.3` -> *"Say which one each figure uses"*) into prose a reader meets as the study's limitations. Confirmed
+       by reading every quoted caveat in the source. The fix is a `limitation?: string` beside `sentence?:`, so that
+       what a radio button says and what the Discussion says stop being the same string. **I draft all ~50 limitation
+       sentences and the practitioner reviews them** -- decided 2026-12-17, when the practitioner replaced
+       *"humans write the notes"* with *"agents draft notes, humans review"* (*"We will modify the humans writes notes
+       to agents draft notes humans review rule since I have been asking you to draft notes"*), which is the wording
+       `AGENTS.md` already carried. The earlier plan here -- ship the separation with only the already-serviceable
+       caveats carrying a limitation, and leave the rest for the practitioner to write -- was made under the old rule
+       and is withdrawn. **Draft every one and send them for review in a batch**, rather than shipping a report that
+       silently omits a limitation where the old prose at least put something. The three kinds that must not survive
+       as limitations: dialog navigation, back-references to options the reader cannot see, and imperative prompts to
+       the author; a positive clearance (`C1.1`, *"No alignment caveat"*) emits nothing at all, which is the honest
+       reading of an absent limitation. **Each string is drafted for whoever meets it where it renders** -- the
+       practitioner, 2026-12-17: *"And agents tailor what they draft to the audience of the render targets."* A
+       `caveat` is read by a practitioner looking at a radio button, mid-decision, with the other options in view; a
+       limitation is read by somebody reading the study's Discussion, who cannot see the dialog and never will. That
+       difference is the whole defect, and it is why one string cannot do both jobs however it is worded.
+    8. **Lab check `70-diagnostic-accuracy` is `computation-changed`** in `widgets/parity-currency.json`: check 70's
+       digest covers `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. Re-run
+       it in the lab with item 2's re-runs so the digest returns to `current`.
+    **Added 2026-12-17, from the practitioner at the interface rather than from the review:**
+    9. **The unfiled workflow list has no way to delete more than one at a time.** The practitioner, 2026-12-17, on a
+       screenshot of **Project -> In no project** running to a screenful of chart-example workflows (*"Scatterplot: Did
+       DTP1 coverage rise..."*, *"Strip Plot: How spread out were each facility's daily visits?"*, and more below the
+       fold): *"This is a long list of space occupying workflows that could be deleted. I wish there was a select all
+       option or check boxes to batch delete. We can tackle this in 0.234."* Today `renderUnfiledList`
+       (`src/app.ts:7082`) draws one row per workflow with a single `Delete` button each (`:7102`), so clearing a
+       screenful is a screenful of clicks. **Measure first**: how many unfiled workflows a practitioner actually
+       accumulates, and how much device storage they hold -- the complaint names space, and whether that is the real
+       cost or the clicking is, is a question the list can answer about itself ([[limits-are-discovered]] in spirit:
+       report the figure, do not guess at a threshold).
+       **What needs the practitioner before it is built**, because deleting is not undoable and the list already draws
+       a careful distinction -- *"Deleting a project leaves its workflows here rather than destroying them"*:
+       whether a batch delete confirms once with a count and the names, what **Select all** means when the list is
+       longer than the window, and whether anything short of destruction (an archive, a hide) is wanted instead. Asked
+       nothing yet; raised here so the decision is made before the interface is.
+       **Decided 2026-12-17: each row shows the bytes it occupies** -- the practitioner: *"We can add bytes occupied
+       to each row."* So the measurement is not a one-off before building; it is the feature. **What the number must
+       mean has to be settled first, because a workflow does not own most of its bytes.** `save()`
+       (`src/app.ts:663`) stores a DEHYDRATED workflow in `localStorage` under `workspaces[storageKey(workflow)]` and
+       keeps the heavy parts -- rasters, street networks, large searches -- in the payload store by content digest
+       (`src/payload-store.ts`, which already counts them: `heldPayloadBytes`, `notePayloadBytes`). A digest is shared
+       by every workflow that references it, so three numbers are all defensible and only one answers the question the
+       practitioner asked: the row's own `localStorage` entry (small, and misleadingly so); that plus every payload it
+       references (double-counts across rows, and the column will not sum to what the device holds); or **what
+       deleting this row would actually free** -- its own entry plus only those payloads no other workflow references.
+       **Settled 2026-12-17: the row reads the total the workflow occupies** -- the practitioner: *"The bytes reading
+       then should be total storage?"* -- which is the second reading, and it follows a principle this application
+       settled on 2026-10-21 rather than a fresh preference. The storage indicator faced the same split when the
+       practitioner asked *"That's for local storage, what about IndexedDB?"*, and the answer recorded at
+       `src/app.ts:6938` is **two different quantities, reported as two**, never merged into one figure:
+       `storageUsedBytes()` for the workspace store and `payloadStoreBytes()` for the payloads. So the row states what
+       the workflow occupies -- its `localStorage` entry plus the payloads it references -- and that figure is stable,
+       meaning it does not change when an unrelated workflow is deleted.
+       **What deleting frees belongs at the delete, not in the list.** A shared digest means a row holding a 200 MB
+       raster can free nothing, and that is worth saying once, at the confirmation, where it is actionable -- not as a
+       0 in a column headed with the bytes occupied, where it would read as a defect.
+       **The trap to avoid when the list totals itself:** summing the rows double-counts every shared payload, so a
+       total over the list is computed across DISTINCT digests or it will exceed what the device holds. State units as
+       the file sizes are stated elsewhere, and no commentary in the UI beyond the figures
+       (`no-commentary-in-the-ui`).
+       Surfaces this touches, per `widget-gaps-are-not-experiments` and `ui-friction-placement-and-semantics`: the
+       Project view only -- this is not a widget, so no Inspector, manual page or walkthrough is owed, but the
+       checkbox and its label must meet >=14 px and WCAG AA (`practitioner-low-vision`).
+    10. **The three widgets outside `STANDARD_INSPECTOR` get a deeper look, and the question is wider than the
+       Inspector.** The practitioner, 2026-12-17: *"Those three widgets need a deeper dive look and revisit."* This
+       **reverses what this entry said hours earlier** -- that `fill_interior_gaps`, `point_grid` and
+       `summarize_combined_area` had been outside the standard through two audits without obstructing anybody, so they
+       were a finding and not yet work. Withdrawn; the practitioner asked for the revisit.
+       **What a first look already found**, before any dive, and it is not mainly about the Inspector:
+       - All three are **classified `standard`** in `widgets/classification.json`, so none is retired and
+         `no-standardizing-retired-widgets` does not exclude them.
+       - All three are in `npm run usage:widgets`'s **"never instantiated by any example (28)"**, so **D10 is unmet**
+         for each -- the audit procedure's requirement that some example instantiate the widget.
+       - None of the three has a manual page in `docs/widgets/`.
+       - `point_grid` has **no `label` param at all** (`{type:'point_grid',params:{spacingM:250}}`, `src/app.ts:2522`),
+         where every standardised widget carries one. The standard Inspector opens with Name, and this widget has no
+         name to show -- which is a plausible reason it was never moved, and is a code fact rather than an oversight.
+         `describe()` (`src/app.ts:1824`) subtitles it *"Demonstration points"*.
+       So the revisit asks whether each **earns** standardisation or whether the honest finding is that an unexercised,
+       undocumented widget should be reconsidered entirely. Both endings are open and neither is assumed:
+       `retirement-is-an-audit-result` puts a retirement in `docs/audits/`, never in an experiment, and
+       `remove-now-notice-later` governs the regime. Where the answer is keep, `standardize-widgets-when-touched`
+       carries its Inspector, dialog, manual page and the code out of `app.ts` in the same pass, and
+       `examine-widgets-before-proposing` applies to any replacement. Note *deeper dive* here is the practitioner's
+       plain words and **not** the Dive Deeper notebooks, which are separate and deferred.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
@@ -1487,11 +1763,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     The check prints the path it read, which is how it was diagnosed, but a gate whose verdict depends on which branch a
     sibling directory happens to be on can go green as wrongly as it went red. It should read the pin itself --
     `git -C <lab> show <pin>:<path>` -- and only fall back to the working copy when the pin is not fetched, saying so.
-    **The lab pin follows here, not in 0.233.** Lab PR #12, the second opinions for checks 75 to 77, was open when
-    0.233 closed. Closing without it leaves nothing inconsistent: `widgets/parity.json` stays pinned at `eefeafba`,
-    where the three digests it records are the ones the lab holds. Once #12 merges the pin advances and the three
-    entries take the digests the fix produced -- `297f6411…` for 75, `5f700e59…` for 76 and `f2f878da…` for 77, the
-    last of these changed by Gemini's note that `ape::is.rooted` was recorded and never asserted.
+    **The lab pin followed the same day. Done 2026-12-16.** Lab PR #12, the second opinions for checks 75 to 77, was
+    open when 0.233 closed, and `widgets/parity.json` stayed pinned at `eefeafba` until it merged. It merged as
+    `8a99d5e8`, the pin advanced there, and the three entries now carry the digests the fix produced -- `297f6411…` for
+    75, `5f700e59…` for 76 and `f2f878da…` for 77, the last of these changed by Gemini's note that `ape::is.rooted` was
+    recorded and never asserted.
     3. **Descriptive epidemiology in the other examples, outbreak examples first** (the practitioner, 2026-12-16: *"We
        also need to add descriptive epidemiology to other built in and worked examples, outbreak examples first."*).
        Descriptive statistics 0.2.0 is instantiated by two built-in workflows only -- Hagelloch's *Who fell ill?* and

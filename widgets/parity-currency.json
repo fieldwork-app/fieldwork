@@ -71,13 +71,14 @@
   "urn:fieldwork:widget:query_tables 67-query-tables-duckdb": "not-recorded",
   "urn:fieldwork:widget:raster_input 68-raster-tiles": "current",
   "urn:fieldwork:widget:measure_distance 69-road-times-osmnx": "computation-changed",
-  "urn:fieldwork:widget:two_by_two 70-diagnostic-accuracy": "current",
+  "urn:fieldwork:widget:two_by_two 70-diagnostic-accuracy": "computation-changed",
   "urn:fieldwork:widget:study_design 71-sample-size": "current",
   "urn:fieldwork:widget:descriptive_statistics 72-descriptive-hagelloch": "current",
   "urn:fieldwork:widget:descriptive_statistics 73-descriptive-snow": "current",
   "urn:fieldwork:widget:raster_input 74-web-mercator": "current",
   "urn:fieldwork:widget:call_mutations 75-call-mutations": "current",
   "urn:fieldwork:widget:genetic_distance 76-genetic-distance": "current",
-  "urn:fieldwork:widget:tree_input 77-phylo-tree": "current"
+  "urn:fieldwork:widget:tree_input 77-phylo-tree": "current",
+  "urn:fieldwork:widget:appraised_works_table 78-fractional-shares": "current"
  }
 }
