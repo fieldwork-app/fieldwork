@@ -1543,6 +1543,26 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     withdraws 108's own doubt and the test built on it. What it needs: a parse of the receipt N3 into nodes and links
     (`n3` is a devDependency only, so nothing shipped reads Turtle) and a drawing, for which **the engine is already
     here** -- Cytoscape.js 3.35.0 under MIT since 241. Not built, and not dated.
+    **A study design audit, 2026-12-17** (the practitioner: *"what opportunities exist for study design widget
+    configuration to shape downstream process and outputs? ... And what study design classes are within the purview of
+    fieldwork that can be potentially added?"*).
+    [docs/audits/study-design-reach-2026-12-17.md](docs/audits/study-design-reach-2026-12-17.md), the second pass over
+    the subject; the first is the 2026-10-28 one, whose five numbered items are checked off in it and are
+    substantially discharged. **The finding: the application knows 51 things about a study and acts on 3.** Three of 65
+    computing widgets consult a design -- `two_by_two`, `regression` and `shape_table_as_network`, the retired
+    `rate_ratio` keeping its port only to refuse a saved workflow by name -- and three of 51 answers change a
+    computation: `DA1` withholding the predictive values, `X4` shaping the sample-size offer, `BIB2` the counting
+    check. The other 48 reach a Methods sentence and a `fw:refinementAnswer` in the receipt, nothing more.
+    **Twelve opportunities, ordered by what a wrong answer costs** -- the sharpest being `S4`, whether the latest
+    period is complete, because an incomplete last bar reads as a decline and `case_series` does not know the question
+    was asked. **The structural one is item 12**: a declaration reaches a step only through a `design` port walked
+    upstream, which is why the counting check needed a port added before it could fire at all; whether a declaration
+    should instead be a property of the workflow decides what every other item costs, so it is worth settling first.
+    **On designs that could be added: meta-analysis is the strongest candidate**, because `pool_estimates` already
+    computes pooled effects with a choice of estimator, fixed or random model and Hartung-Knapp, and no design
+    licenses it -- the inverse of the usual gap. Trials stay refused on purpose (`investigatorAllocated` writes
+    `fw:designStopped`), and compartmental models belong to 220's vocabulary, not to a study design. **Nothing is
+    scheduled by the audit**, and 5 of 21 worked examples declare a design at all.
     **At the end of this batch: review and validate Gemini's SQL audit** (the practitioner, 2026-12-17: *"Gemini
     conducted an audit of SQL enabled widgets. The report is in docs/audit. We can review and validate towards the end
     of this batch."*). `docs/audits/widget_sql.md`, 340 lines, untracked as of that date -- one SQL executor against
