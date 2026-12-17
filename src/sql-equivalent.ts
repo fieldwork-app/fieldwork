@@ -38,19 +38,46 @@ const isNumberLabel=(label:string)=>/^-?\d+(\.\d+)?$/.test(label.trim());
 
 /** THE TABLE THE QUERY READS: its columns, which hold numbers, and its rows, as the file has them. */
 export interface SqlTable {columns:string[]; numbers:string[]; rows:Record<string,string|number|null>[]}
+/** A PLAIN NUMBER, written as a number and nothing else: not "12 kg", not "unknown". One definition, used both
+ *  when deciding whether a declared numeric key really holds numbers and when Apply ruleset names a cell that does
+ *  not, so the two can never disagree about what a number is. */
+const plainNumber=(v:string):boolean=>/^\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/.test(v);
 export function sqlRowsOf(table:DataTable):SqlTable{
+  // A KEY COLUMN DECLARED TO HOLD NUMBERS IS LOADED AS ONE (`sql-1`, PR #63's SQL audit, fixed 2026-12-17).
+  // `numericKeys` is where a person said so, with the unit (experiment 181), and this function used to ignore it:
+  // every key went through `String(...)` and `numbers` held the value column alone. That is not confined to a panel
+  // -- `queryTables` types each column from `numbers` (src/query-tables.ts:88), so the column was created TEXT, where
+  // SQLite compares '1000' below '9' and an empty cell arrives as '' instead of NULL and is counted by AVG. The
+  // measured case: AVG over 1000, 9 and an empty cell gave 336.33 instead of 504.5.
+  // DECLARED IS NOT THE SAME AS HOLDS. A key column counts as numeric here only where every cell that has anything in
+  // it is a plain number: a column with "12 kg" or "unknown" in it does not hold numbers, whatever was declared, and
+  // saying it does would be the same kind of wrong this fix is for. It also keeps Apply ruleset's refusal reachable --
+  // `applyRulesetSql` returns early for a column in `numbers` (below), and the branch after it is what names the odd
+  // value to the practitioner (Gemini's review of PR #45, finding 8). Nothing is coerced and nothing is dropped: an
+  // untidy column is loaded as text, exactly as it was before this change.
+  const numericKey=(k:string):boolean=>Object.hasOwn(table.numericKeys??{},k)
+    &&table.rows.every(r=>{const v=r.key[k];return v===null||v===undefined||String(v).trim()===''||plainNumber(String(v));});
+  const cell=(numeric:boolean,v:unknown):string|number|null=>{
+    if(!numeric)return String(v??'');
+    if(v===null||v===undefined||String(v).trim()==='')return null;
+    return Number(v);
+  };
   const wide=wideRecords(table);
   if(wide){
-    const rows=wide.records.map(r=>({...Object.fromEntries(wide.subject.map(k=>[k,String(r.key[k]??'')])),
+    const numericSubject=new Set(wide.subject.filter(numericKey));
+    const rows=wide.records.map(r=>({...Object.fromEntries(wide.subject.map(k=>[k,cell(numericSubject.has(k),r.key[k])])),
       ...Object.fromEntries(wide.columns.map(c=>[c,r.values[c]??null]))}));
-    return {columns:[...wide.subject,...wide.columns],numbers:wide.columns,rows};
+    return {columns:[...wide.subject,...wide.columns],
+      numbers:[...wide.subject.filter(k=>numericSubject.has(k)),...wide.columns],rows};
   }
   const value=table.valueField;
-  const keysOf=(r:DataTable['rows'][number])=>Object.fromEntries(table.keys.map(k=>[k,String(r.key[k]??'')]));
+  const numericKeyColumns=table.keys.filter(numericKey);
+  const numeric=new Set(numericKeyColumns);
+  const keysOf=(r:DataTable['rows'][number])=>Object.fromEntries(table.keys.map(k=>[k,cell(numeric.has(k),r.key[k])]));
   // A TABLE OF KEYS has no value column, and is read with its own columns only (PR #42 review).
-  if(!value)return {columns:[...table.keys],numbers:[],rows:table.rows.map(keysOf)};
+  if(!value)return {columns:[...table.keys],numbers:numericKeyColumns,rows:table.rows.map(keysOf)};
   const rows=table.rows.map(r=>({...keysOf(r),[value]:r.value??null}));
-  return {columns:[...table.keys,value],numbers:[value],rows};
+  return {columns:[...table.keys,value],numbers:[...numericKeyColumns,value],rows};
 }
 const measureOf=(table:DataTable)=>table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
 
@@ -73,7 +100,10 @@ export function selectRowsSql(p:ParamsByType['select_rows'],table:DataTable,inpu
       `SELECT ${file.columns.map(ident).join(', ')} FROM (`,
       `  SELECT *, RANK() OVER (${within.length?`PARTITION BY ${within.map(ident).join(', ')} `:''}ORDER BY ${v} ${order==='largest'?'DESC':'ASC'}) AS ${ident(rank)}`,
       `  FROM ${from}`,
-      `  WHERE ${ident(by)} IS NOT NULL AND ${ident(by)} <> ''`,
+      // `sql-6` (PR #63's SQL audit, 2026-12-17): a cell of only spaces is not a value. `<> ''` let "   " through,
+      // and CAST('   ' AS REAL) is 0, so it ranked ahead of every real number when the smallest were asked for,
+      // where `selectFirst` skips it. A number column cannot hold spaces, so it needs the NULL test alone.
+      `  WHERE ${file.numbers.includes(by)?`${ident(by)} IS NOT NULL`:`${ident(by)} IS NOT NULL AND TRIM(${ident(by)}) <> ''`}`,
       `)`,
       `WHERE ${ident(rank)} <= ${n};`].join('\n')};
   }
@@ -118,6 +148,14 @@ export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,inpu
   const by=p.by.map(b=>b.trim()).filter(Boolean);
   if(!by.length)return {notShown:'Not set up yet: choose the columns to total within in Configure\u2026'};
   if(made&&by.includes(made))return {notShown:'Totals by a wide file\'s columns are not shown as SQL yet.'};
+  // `sql-11` (PR #63's SQL audit, 2026-12-17): the step refuses to total by every key column -- every row is already
+  // its own group -- and this returned a runnable query, so the Inspector offered SQL for a step that would not run.
+  // The two now refuse together, in the step's own words.
+  // Only where every row really is its own group: a table with repeated keys still totals, and the step allows it.
+  if(!made&&table.keys.length&&table.keys.every(k=>by.includes(k))
+    &&new Set(table.rows.map(r=>table.keys.map(k=>String(r.key[k]??'')).join('\u0000'))).size===table.rows.length)
+    return {notShown:'Those are all of this table\'s key columns, so every row is already its own group and totalling '
+      +'would change nothing. Leave out the column whose rows should be added up.'};
   if(made&&p.total&&!file.columns.includes(p.total))return {notShown:`This table has no "${p.total}" column.`};
   if(p.total&&table.numericKeys?.[p.total])return {notShown:`"${p.total}" is read in its unit, such as "4 hours"; that reading is not shown as SQL yet.`};
   // WHAT IS TOTALLED: the value column, the column chosen, or, on a wide file, each of its columns.
@@ -140,8 +178,11 @@ export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,inpu
   // THE INNER TABLE'S NAME IS NOT THE INPUT'S: a step before named "first" compared each row with itself (PR #40's review),
   // and "First" too, since SQLite matches names whatever their case (the final review).
   let alias='first';for(let k=2;alias===input.toLowerCase();k++)alias=`first_${k}`;
+  // `sql-9` (PR #63's SQL audit, 2026-12-17): groups that tie on the number kept whatever order SQLite chose, which
+  // it does not promise. The step sorts with a stable sort, so tied groups stay in the order they first came; the
+  // trailing MIN(rowid) says that in SQL rather than leaving it to the engine.
   const order=numbered.length
-    ?by.map(b=>numbered.includes(b)?`CAST(${ident(b)} AS REAL)`:`(SELECT MIN(rowid) FROM ${from} AS ${ident(alias)} WHERE ${ident(alias)}.${ident(b)} = ${from}.${ident(b)})`)
+    ?[...by.map(b=>numbered.includes(b)?`CAST(${ident(b)} AS REAL)`:`(SELECT MIN(rowid) FROM ${from} AS ${ident(alias)} WHERE ${ident(alias)}.${ident(b)} = ${from}.${ident(b)})`),'MIN(rowid)']
     :['MIN(rowid)'];
   return {sql:[
     ...(p.excludeMissing?[`-- Empty cells excluded: each group totals what was recorded.`]
@@ -167,7 +208,36 @@ export function appendRowsSql(p:ParamsByType['append_rows'],tables:DataTable[],n
   const source=p.nameSource?p.sourceColumn?.trim():undefined,newKey=p.newKey?.trim();
   const under=lineUp(tables,p);
   const part=freeName('part',out.columns),at=freeName('row_at',out.columns);
-  const selects=tables.map((table,i)=>{const own=sqlRowsOf(table);
+  // `sql-4` (PR #63's SQL audit, 2026-12-17). A WIDE FILE IS MELTED BEFORE IT IS STACKED: the step makes one row per
+  // record per column, and this generator selected the wide table's OWN columns, found neither the measure nor the
+  // value among them, and filled both with blanks -- 2 rows where the step made 4, every value gone. A melt is one
+  // SELECT per column, UNION ALL'd, so the parts below are per table AND per column, with `col_at` keeping the
+  // step's order (record first, then column) where two parts share a rowid.
+  // ONLY WHERE THE STACKED TABLE IS LONG. Wide stacked on wide stays wide -- the step keeps the columns and leaves a
+  // column the other has not got NULL -- so there is nothing to melt and the per-column select below is right.
+  const melting=!result.table.wide;
+  const meltOf=(table:DataTable):string[]|undefined=>{
+    if(!table.wide||!melting)return undefined;
+    const file=sqlRowsOf(table);
+    return file.columns.filter(c=>file.numbers.includes(c));
+  };
+  const measureAs=result.table.wide?.measureKey??tables.find(x=>x.wide)?.wide?.measureKey;
+  const valueAsName=result.table.valueField;
+  // Where the melted shape does not line up with the stacked table's columns, say so rather than emit a query that
+  // quietly drops the values -- which is the defect this replaces.
+  if(melting&&tables.some(x=>x.wide)&&!(measureAs&&out.columns.includes(measureAs)&&valueAsName&&out.columns.includes(valueAsName)))
+    return {notShown:'A wide file stacked under columns renamed here is not shown as SQL yet.'};
+  const at2=freeName('col_at',[...out.columns,part,at]);
+  const selects=tables.flatMap((table,i)=>{const own=sqlRowsOf(table);
+    const melt=meltOf(table);
+    if(melt)return melt.map((m,j)=>{
+      const columns=out.columns.filter(c=>c!==newKey).map(c=>{
+        if(c===source)return `${literal(label(p,i))} AS ${ident(c)}`;
+        if(c===measureAs)return `${literal(m)} AS ${ident(c)}`;
+        if(c===valueAsName)return `${ident(m)} AS ${ident(c)}`;
+        return own.columns.includes(c)?ident(c):`${out.numbers.includes(c)?'NULL':"''"} AS ${ident(c)}`;});
+      return `  SELECT ${i+1} AS ${ident(part)}, rowid AS ${ident(at)}, ${j+1} AS ${ident(at2)}, ${columns.join(', ')}\n  FROM ${ident(names[i]||`table ${i+1}`)}`;});
+    return [((table:DataTable)=>{
     // A WIDE FILE'S VALUE IS NOT ONE OF ITS COLUMNS: only a table read long has a value column to stack under another name.
     const valueAs=!table.wide&&p.valuesAs?.trim()&&table.valueField!==p.valuesAs.trim()?{[p.valuesAs.trim()]:table.valueField}:{};
     const columns=out.columns.filter(c=>c!==newKey).map(c=>{
@@ -177,14 +247,14 @@ export function appendRowsSql(p:ParamsByType['append_rows'],tables:DataTable[],n
       const from=under.find(m=>m.table===i&&m.as===c)?.column??(valueAs as Record<string,string>)[c]??(own.columns.includes(c)&&!moved?c:undefined);
       if(from===undefined)return `${out.numbers.includes(c)?'NULL':"''"} AS ${ident(c)}`;
       return from===c?ident(c):`${ident(from)} AS ${ident(c)}`;});
-    return `  SELECT ${i+1} AS ${ident(part)}, rowid AS ${ident(at)}, ${columns.join(', ')}\n  FROM ${ident(names[i]||`table ${i+1}`)}`;});
+    return `  SELECT ${i+1} AS ${ident(part)}, rowid AS ${ident(at)}, 1 AS ${ident(at2)}, ${columns.join(', ')}\n  FROM ${ident(names[i]||`table ${i+1}`)}`;})(table)];});
   const lacking=result.missing.length?[`-- A column a table has not got is empty on its rows: '' for a key, NULL for a number.`]:[];
   return {sql:[
     ...lacking,
     ...(newKey?[`-- "${newKey}" numbers the rows 1 to ${out.rows.length}, in the order they are stacked.`]:[]),
-    `SELECT ${[...(newKey?[`ROW_NUMBER() OVER (ORDER BY ${ident(part)}, ${ident(at)}) AS ${ident(newKey)}`]:[]),...out.columns.filter(c=>c!==newKey).map(ident)].join(', ')}`,
+    `SELECT ${[...(newKey?[`ROW_NUMBER() OVER (ORDER BY ${ident(part)}, ${ident(at)}, ${ident(at2)}) AS ${ident(newKey)}`]:[]),...out.columns.filter(c=>c!==newKey).map(ident)].join(', ')}`,
     `FROM (`,selects.join('\n  UNION ALL\n'),`)`,
-    `ORDER BY ${ident(part)}, ${ident(at)};`].join('\n')};
+    `ORDER BY ${ident(part)}, ${ident(at)}, ${ident(at2)};`].join('\n')};
 }
 
 /** HOW SQLITE WOULD FOLD A KEY, by the query this writes, mirrored here to check it against the step's own folding on
@@ -226,12 +296,21 @@ export function relateTableSql(p:ParamsByType['relate_table'],left:DataTable,rig
   const a=freeName('first',[...held,leftName,rightName]),b=freeName('second',[...held,leftName,rightName,a]);
   const at=freeName('row_at',held),seen=freeName('seen',held),k=keys.map((_,i)=>freeName(`key_${i+1}`,held));
   const declared=result.declared?.decision,label=declared==='keep'?result.declared!.label??'':declared==='empty'?'':undefined;
-  const brought=ident(p.bring.trim()),broughtSql=bringsNumber?`COALESCE(${brought}, '')`:brought;
+  // AN ABSENT NUMBER STAYS NULL (`sql-1`, 2026-12-17). This used to be `COALESCE(x, '')` for a brought number, which
+  // matched the step while the step itself wrote '' into a numeric key column. Now that `sqlRowsOf` reads
+  // `numericKeys`, the step's own cell is NULL, and '' in a REAL column is neither the same value nor the same type.
+  // SQLite groups NULLs together, so the GROUP BY below is unaffected.
+  const brought=ident(p.bring.trim()),broughtSql=brought;
   const pick=(c:string)=>{
     // A KEPT CATEGORY IS WRITTEN AS A NUMBER only where the step makes it one: a number brought, and a label written as a
     // number (PR #42 review: '007' on a column of text was written 007, and SQLite gave 7).
-    if(c===as)return label===undefined?`${b}.${ident(as)}`:`COALESCE(${b}.${ident(as)}, ${bringsNumber&&isNumberLabel(label)?label.trim():literal(label)}) AS ${ident(as)}`;
-    if(also.includes(c))return label===undefined?`${b}.${ident(c)}`:`COALESCE(${b}.${ident(c)}, '') AS ${ident(c)}`;
+    // A number with no match is left NULL rather than coalesced to '': "kept empty" on a numeric column means no
+    // number, which is what the step now records.
+    if(c===as)return label===undefined||(label===''&&bringsNumber)?`${b}.${ident(as)}${label===''&&bringsNumber?` AS ${ident(as)}`:''}`
+      :`COALESCE(${b}.${ident(as)}, ${bringsNumber&&isNumberLabel(label)?label.trim():literal(label)}) AS ${ident(as)}`;
+    // The same for a column brought beside it: a numeric one with no match is NULL, not ''.
+    if(also.includes(c))return label===undefined||second.numbers.includes(c)?`${b}.${ident(c)}`
+      :`COALESCE(${b}.${ident(c)}, '') AS ${ident(c)}`;
     return `${a}.${ident(c)}`;};
   return {sql:[
     ...(fuzzy?[`-- Keys compared as this step compares them: in lower case, ${chars.length?`each of ${chars.map(c=>JSON.stringify(c)).join(' ')} read as a space, a run of spaces as one, `:''}spaces at either end removed.`]
@@ -317,7 +396,7 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     concludedColumn.set(t.predicate,{column:columnOfThen(t),computed:!!(t.compute||t.countTokens||t.addPoints!==undefined)});
   for(const o of r.otherwise??[])if(!concludedColumn.has(o.predicate))concludedColumn.set(o.predicate,{column:columnOfThen(o),computed:false});
   const numericKeys=table.numericKeys??{};
-  const plain=(v:string)=>/^\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/.test(v);
+  const plain=plainNumber;
   const comments:string[]=[];
   // A FIELD AS THE RULES READ IT: whether it is recorded, and its value, both never NULL in a condition.
   const read=(predicate:string):{known:string;value:string;kind:string}=>{

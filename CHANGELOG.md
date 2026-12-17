@@ -3,6 +3,18 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.234.0 — In development
+
+- **A number in a key column is read as a number, in a run and not only in a panel.** When you tell Fieldwork that a
+  key column holds numbers, **Query tables with SQL** now loads it as one. Before, it arrived as text: 1000 sorted
+  below 9, and an empty cell counted in an average instead of being left out — an average of 1000, 9 and one empty
+  cell gave 336.33 where the answer is 504.5. A column still loads as text if any of its cells is not a plain number,
+  so nothing you wrote is changed into something else.
+- **Four steps' **As SQL** now does what the step does.** The first or last rows no longer rank a cell holding only
+  spaces. Groups that tie keep the order they first came in. A total by every key column is refused in the panel, as
+  it is on a run. A wide file stacked under a long one keeps its values, where the query used to leave them blank.
+- **A number brought by Relate with no match is left empty** rather than written as an empty piece of text.
+
 ## 0.233.0 — 2026-12-17
 
 - **A citation count saved before its index was recorded no longer says whose it is.** A count and the index that

@@ -65,16 +65,12 @@
    ]
   },
   "append_rows": {
-   "version": "0.9.0",
-   "released": "2026-12-10",
+   "version": "0.9.1",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "added",
-     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its inputs: UNION ALL, each table's columns lined up as the step lines them up, empty where a table has not got one, with the source column and the new key."
-    },
-    {
      "kind": "fixed",
-     "description": "As SQL no longer keeps a column under its own name as well as the name it is stacked under, where another table has a column of its old name (PR #42 review)."
+     "description": "A wide file stacked under a long one keeps its values in As SQL. The step melts the wide table, one row per record per column, and the query selected the wide table's own columns, found neither the measure nor the value among them, and filled both with blanks: two rows where the step made four, every value gone. The query now melts as the step does, one SELECT per column, in the step's order. Wide stacked on wide stays wide and is unchanged. Found by a second reader on PR #63 (`sql-4`)."
     }
    ],
    "breaking": false,
@@ -545,20 +541,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.13.1",
-   "released": "2026-12-15",
+   "version": "0.13.2",
+   "released": "2026-12-17",
    "changes": [
     {
      "kind": "fixed",
-     "description": "One row counted is said as one: \"1 visit counted\", \"1 row counted\"."
-    },
-    {
-     "kind": "fixed",
-     "description": "A count beside each row is named for what a row is, \"visits within ward\", as a count of each group is; it said \"rows\"."
-    },
-    {
-     "kind": "fixed",
-     "description": "The steps after a count are offered it by the name the run gives it, before any run: a Rate after a count of visits was offered \"rows\"."
+     "description": "Two corrections to As SQL. Groups that tie on the number they are ordered by now keep the order they first came in, as the step's stable sort gives them, instead of whatever order SQLite happened to choose. And a total by every key column is now refused in the panel as the step refuses it on a run, in the step's own words, instead of offering a query for something that would not run. Found by a second reader on PR #63 (`sql-9`, `sql-11`)."
     }
    ],
    "breaking": false,
@@ -886,16 +874,12 @@
    "migrationFrom": []
   },
   "query_tables": {
-   "version": "0.1.0",
-   "released": "2026-12-10",
+   "version": "0.1.1",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added (experiment 248). Runs one SQL query over the tables connected to it, in the SQLite the app already ships, and gives the result as a table. Each table is loaded as a file view, one row per record with the file's columns. A query that would change anything is refused before it runs. The result's number columns keep the units the inputs agree on, or take one the practitioner types. A form in Configure… writes the query clause by clause (from, join, keep rows, group, columns, keep groups, order), closing SQLite's silent pitfalls; a query changed by hand is kept until the form's is asked for."
-    },
-    {
      "kind": "fixed",
-     "description": "A query that writes is refused even when it touches no row: the database is read-only once the tables are in, where a WITH … DELETE that matched nothing ran and gave a table of no columns. A table of keys, with no column of numbers, is read with its own columns only, where a column named \"\" was added. The tables are copied in one transaction. In the form, Order by names a joined column's table, where SQLite refused the bare name as ambiguous, and puts an empty text cell last as it says; Keep groups where stays shown while it holds a condition that blocks Apply; a divisor set back to none is forgotten; a column of text chosen as it is is not kept for a sum; Replace the query with the form's says why when the form cannot write one; and a ninth table or more is named, not \"undefined\" (PR #42 review)."
+     "description": "A key column declared to hold numbers is now loaded as a number, not as text. `numericKeys` is where a person said a key column holds numbers, with its unit, and the loader every input passes through ignored it: the column was created TEXT, so SQLite compared \"1000\" below \"9\" and an empty cell arrived as \"\" rather than NULL. Measured: AVG over 1000, 9 and an empty cell gave 336.33 where the answer is 504.5. A column counts as numeric only where every cell that has anything in it is a plain number, so a column holding \"12 kg\" or \"unknown\" still loads as text and nothing is coerced. Found by a second reader on PR #63 (`sql-1`)."
     }
    ],
    "breaking": false,
@@ -982,16 +966,12 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.20.2",
-   "released": "2026-12-14",
+   "version": "0.20.3",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A count brought from the second table stays a count, so a Map shading it on areas says so (Salmonella's cases by Land)."
-    },
-    {
      "kind": "fixed",
-     "description": "The preview's count of the table the next step reads is its records: a table read wide, held melted, said 6 rows for two counties with three columns each, and now says 2 records (the table widgets audit, table-5)."
+     "description": "A number brought from the second table with no match is left empty rather than written as \"\". Relate brings a numeric column across as a key column declared numeric, and its As SQL coerced an absent number to the empty string to match what the step used to record. Now that a declared numeric key is read as a number, the step records no number there, and \"\" in a numeric column is neither that value nor that type. Found by a second reader on PR #63."
     }
    ],
    "breaking": false,
@@ -1059,12 +1039,12 @@
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.9.0",
-   "released": "2026-12-09",
+   "version": "0.9.1",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "added",
-     "description": "The Inspector shows, read only, the SQL query that makes the step's table in SQLite from its input: values kept or left out, a range, and the first rows by a number. A cell listing several values is said to have no plain SQL."
+     "kind": "fixed",
+     "description": "The As SQL for the first or last rows no longer ranks a cell of only spaces. The filter tested for exactly empty, so \"   \" passed it, and CAST(\"   \" AS REAL) is 0, which ranked it ahead of every real number when the smallest were asked for; the step itself skips such a cell. Found by a second reader on PR #63 (`sql-6`)."
     }
    ],
    "breaking": false,
