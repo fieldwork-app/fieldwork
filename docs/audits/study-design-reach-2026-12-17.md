@@ -5,6 +5,13 @@ _Created 2026-12-17 · Updated 2026-12-17_
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed or scheduled
 by this document. Every count in it was read from the code on 2026-12-17.
 
+**Corrected 2026-12-17**, by a second reader on PR #63: the question count read 51 and
+is 53. Two were missed — `A2`, *"What supports the allocation claim?"*, and `BIB1`,
+*"Which indexes were searched, and when?"* — both of which carry `multi: true` between
+`section` and `text`, which is what the reading that produced the table skipped over. So
+the reach is three of 53 rather than three of 51; the finding is unchanged and the
+denominator is two larger.
+
 The practitioner, 2026-12-17: *"Perhaps we need a study design audit — what
 opportunities exist for study design widget configuration to shape downstream process
 and outputs? This goes for all designs including bibliometric studies. And what study
@@ -37,11 +44,11 @@ not whether a design can be declared, but what declaring one *does*.
 **Seven designs**, a closed set in `src/study-design.ts:49`: cohort, case-control,
 cross-sectional, ecological, case-series, diagnostic-accuracy, bibliometric.
 
-**Fifty-one questions** in `src/study-design-questions.ts`, by section:
+**Fifty-three questions** in `src/study-design-questions.ts`, by section:
 
 | Section | Questions | Ids |
 | --- | --- | --- |
-| any (shared) | 6 | SRC, A1, A3, T1, EX1, G1 |
+| any (shared) | 7 | SRC, A1, A2, A3, T1, EX1, G1 |
 | cohort | 4 | C1–C4 |
 | case-control | 6 | CC1–CC6 |
 | cross-sectional | 4 | X1, X2, X3, X5 |
@@ -51,7 +58,7 @@ cross-sectional, ecological, case-series, diagnostic-accuracy, bibliometric.
 | case-series | 4 | CS1–CS4 |
 | surveillance | 11 | S1–S11 |
 | diagnostic-accuracy | 1 | DA1 |
-| bibliometric | 5 | BIB2–BIB6 |
+| bibliometric | 6 | BIB1–BIB6 |
 
 **What a declaration emits.** `studyDesignReceipt` writes `fw:studyDesignKind`,
 `fw:studyPeriod`, `fw:unitOfAnalysis`, one `fw:licensedEstimate` per licensed measure,
@@ -71,7 +78,7 @@ investigator allocated the exposure.
 | `shape_table_as_network` | Whether the step's counting setting is allowed to disagree with the design's counting answer; the run stops if it does (2026-12-17) |
 | ~~`rate_ratio`~~ | **Retired 2026-11-05** into the two-by-two's rate layout. Its design port survives in `core.ts` only so a saved workflow holding one is refused by name |
 
-**Three of 51 answers change a computation.** The rest are recorded and written into
+**Three of 53 answers change a computation.** The rest are recorded and written into
 prose, and nothing reads them:
 
 | Answer | What it decides | Where |
@@ -88,7 +95,7 @@ That is the shape of the opportunity, and it is why the next section is long.
 **Not a complaint about the sentences.** A declaration that only states something is
 doing real work, and in the bibliometric case the refusal *is* the work: a published
 work is not a person at risk, so the risk, odds and rate ratios are not quantities that
-design has. The point is narrower — **the application knows 51 things about a study and
+design has. The point is narrower — **the application knows 53 things about a study and
 acts on 3.**
 
 ## 4. The opportunities, ordered by what they prevent
@@ -209,7 +216,7 @@ which lists 22 designs and is a reading list whose citations were never checked.
 - **That any of section 4 should be built.** It is an inventory of where a recorded
   answer could act and does not. Which of the twelve are worth the ports they imply is
   the practitioner's call, and item 12 may change the cost of all of them.
-- **That a practitioner would answer 51 questions.** The same doubt experiment 147 and
+- **That a practitioner would answer 53 questions.** The same doubt experiment 147 and
   the October audit both recorded is untouched: nothing here observes a practitioner
   using the dialog, and a declaration nobody completes licenses nothing. The one
   measurement this audit does carry is that **5 of 21 worked examples declare a design

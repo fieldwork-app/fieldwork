@@ -1548,9 +1548,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     fieldwork that can be potentially added?"*).
     [docs/audits/study-design-reach-2026-12-17.md](docs/audits/study-design-reach-2026-12-17.md), the second pass over
     the subject; the first is the 2026-10-28 one, whose five numbered items are checked off in it and are
-    substantially discharged. **The finding: the application knows 51 things about a study and acts on 3.** Three of 65
+    substantially discharged. **The finding: the application knows 53 things about a study and acts on 3.** Three of 65
     computing widgets consult a design -- `two_by_two`, `regression` and `shape_table_as_network`, the retired
-    `rate_ratio` keeping its port only to refuse a saved workflow by name -- and three of 51 answers change a
+    `rate_ratio` keeping its port only to refuse a saved workflow by name -- and three of 53 answers change a
     computation: `DA1` withholding the predictive values, `X4` shaping the sample-size offer, `BIB2` the counting
     check. The other 48 reach a Methods sentence and a `fw:refinementAnswer` in the receipt, nothing more.
     **Twelve opportunities, ordered by what a wrong answer costs** -- the sharpest being `S4`, whether the latest
@@ -1604,6 +1604,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     6. **Cleanup** (`cleanup-items-every-batch`): `validate:parity` reading a working copy rather than the pin; the
        lab's publishing gate running only `on: push: branches: [main]`, so a lab pull request gets no checks; a TODO
        sweep, the last one 2026-12-11; and renaming `SQL-01`…`SQL-19` to the house form.
+    **Added 2026-12-17 from the PR #63 review**, which found four things and had three confirmed against the code and
+    one fixed in the batch itself:
+    7. **`DesignOption.caveat` is doing two jobs, and the write-up gets the wrong one.** `refinementLimitations`
+       (`src/study-design-questions.ts`) copies every chosen option's `caveat` into the report's Discussion as
+       `fn: 'limitation'` (`src/run-epidemiology.ts:94`), but 159 authored `caveat` as the helper text beside a radio
+       button. So an ordinary selection puts dialog navigation (`SRC.1` -> *"Brings the surveillance questions
+       below"*), back-references to radio siblings the reader cannot see (`X5.2`, `E2.4`, `CS4.2` -> *"As above"*,
+       *"None beyond CS2"*), positive clearances that are the absence of a limitation (`C1.1` -> *"No alignment
+       caveat"*, `X1.1` -> *"Time order secure"*) and imperative prompts to the author (`S10.1` -> *"State it"*,
+       `BIB2.3` -> *"Say which one each figure uses"*) into prose a reader meets as the study's limitations. Confirmed
+       by reading every quoted caveat in the source. **The separation is mechanical and the replacement prose is not**:
+       ~50 limitation sentences across 53 questions is product text, which `humans-write-the-notes` puts with the
+       practitioner, so what ships first is the separation (a `limitation?: string` beside `sentence?:`) with only the
+       options whose caveat already reads as a limitation carrying one. Raised with the practitioner on 2026-12-17.
+    8. **Lab check `70-diagnostic-accuracy` is `computation-changed`** in `widgets/parity-currency.json`: check 70's
+       digest covers `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. Re-run
+       it in the lab with item 2's re-runs so the digest returns to `current`.
     **Left out, and why:** `inspector-1`'s three widgets outside `STANDARD_INSPECTOR` -- `fill_interior_gaps`,
     `point_grid`, `summarize_combined_area` -- have been outside it through two audits without obstructing anybody, so
     they are a finding and not yet work.

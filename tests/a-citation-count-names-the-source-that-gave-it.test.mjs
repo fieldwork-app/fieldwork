@@ -69,7 +69,9 @@ test('not retracted and not checked are two different facts',()=>{
 test('the receipt says whose counts these are, and refuses to call two indexes a total',()=>{
   const one=citationNote([work({citedBy:41,citedBySource:'openalex'}),work({key:'b',doi:'b'})]);
   assert.match(one[0],/Citation counts are OpenAlex's, for 1 of 2 works/);
-  assert.match(one[0],/1 works have no count, which is not a count of zero/);
+  // SUPERSEDED 2026-12-17 (PR #63 review): the sentence said "1 works have no count". One work has a count or has
+  // none; the plural was a defect in the prose, not a fact this test was holding.
+  assert.match(one[0],/1 work has no count, which is not a count of zero/);
   const two=citationNote([work({citedBy:41,citedBySource:'openalex'}),
     work({key:'b',doi:'b',citedBy:12,citedBySource:'europe-pmc',foundIn:['europe-pmc']})]);
   assert.match(two[0],/COME FROM 2 INDEXES and may not be added or compared/);

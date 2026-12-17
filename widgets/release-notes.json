@@ -509,16 +509,12 @@
    ]
   },
   "find_literature_for_terms": {
-   "version": "0.9.0",
+   "version": "0.9.1",
    "released": "2026-12-17",
    "changes": [
     {
-     "kind": "added",
-     "description": "A citation count now names the index that gave it (cited_by_source), and the count and its index travel as a pair when records from several sources are merged -- copied together or not at all. OpenAlex and Europe PMC each count only the citing works their own index holds, so the two numbers are different quantities; before this, an absent count was filled from whichever source had one and nothing recorded which, leaving a column that could be added up to a figure that is not a total of anything. Where a corpus mixes indexes the receipt says so and says the counts may not be added; where they all came from one it names it. Experiment 261's citation window question."
-    },
-    {
-     "kind": "added",
-     "description": "Retraction as three values, not two: retracted, not retracted, or NOT CHECKED, with the source that said so (retracted, retraction_checked_by). OpenAlex states it; Europe PMC's record as read here does not, so a work found only there is unchecked -- which is a different fact from not retracted and is left blank rather than written as no. The receipt counts how many works nobody checked, and says that a retracted work keeps its DOI and keeps being cited. Experiment 261's retraction question."
+     "kind": "fixed",
+     "description": "A citation count saved before its index was recorded is no longer attributed to an index. Searches kept before 0.9.0 have a count on a work and nothing saying whose count it is, and nothing recovers it afterwards. The receipt's sentence read \"Citation counts are undefined's\" for such a search, and where only some counts named an index it credited that index with all of them; fw:citationIndexCount asserted one index for a corpus with none. Those counts are now reported as what they are -- saved before each count's index was recorded, so whose each one is was not kept, and a search that read more than one index may have mixed them -- counted by their own fw:citationIndexUnrecordedCount, and left out of fw:citationIndexCount. Measured on the pinned catalogue: example-2026-open-access-epi-journals has 23,139 counted of 25,749 works and none attributed, example-2026-drc-ebola 1,122 of 1,283. Found by a second reader on PR #63. Also: one work with no count now reads as \"1 work has no count\" rather than \"1 works have no count\"."
     }
    ],
    "breaking": false,

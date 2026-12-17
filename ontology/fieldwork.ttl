@@ -295,6 +295,9 @@ fw:worksWithoutCountryCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeIn
 # holds, so a corpus whose counts come from two indexes holds two quantities in one column and they may not be added.
 fw:citedWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works an index gave a citation count for; the rest have no count, which is not a count of zero".
 fw:citationIndexCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Indexes the citation counts come from; more than one means the counts may not be added or compared".
+# A COUNT WHOSE INDEX WAS NEVER RECORDED is not one of the indexes above. `citedBySource` arrived in 0.9.0, so a
+# search kept before it holds counts and nothing saying whose they are, and nothing recovers it afterwards.
+fw:citationIndexUnrecordedCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Citation counts saved before their index was recorded, so whose they are is not known".
 # RETRACTION IS THREE-VALUED: marked retracted, marked not retracted, or not checked by any source consulted. The
 # third is not the second, and a retracted work keeps its DOI and keeps being cited.
 fw:retractedWorkCount a owl:DatatypeProperty; rdfs:domain fw:LiteratureSearch; rdfs:range xsd:nonNegativeInteger; rdfs:label "Works a source here marked retracted".

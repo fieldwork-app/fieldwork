@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **A citation count saved before its index was recorded no longer says whose it is.** A count and the index that
+  gave it travel as a pair from this release on, but a search you kept before it has the count and not the index, and
+  nothing can recover whose it was. The note under such a search read *"Citation counts are undefined's"*, and where
+  only some counts named an index it credited that index with all of them. It now says the counts were saved before
+  each count's index was recorded, that a search reading more than one index may have mixed them, and that mixed
+  counts may not be added or compared. Re-run the search if you want the indexes recorded.
 - **The Fieldwork mark opens what Fieldwork is.** Clicking the mark in the top left used to restart the application.
   Your canvas came back, because it is kept in this browser, but the undo history and the run you were looking at did
   not. It now opens the welcome dialog, with its animated header, which says what Fieldwork is and closes again. The

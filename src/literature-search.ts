@@ -590,18 +590,38 @@ export const WORK_COLUMNS=['work','title','authors','year','venue','venue_type',
  *  the same as how many are not retracted. Experiment 261's citation window and retraction questions. */
 export function citationNote(works:Work[]):string[]{
   const counted=works.filter(w=>w.citedBy!==undefined);
-  const indexes=[...new Set(counted.map(w=>w.citedBySource!).filter(Boolean))];
+  // A COUNT WHOSE INDEX WAS NEVER RECORDED IS NOT ONE OF THE INDEXES' (PR #63 review, 2026-12-17). `citedBySource`
+  // arrived in 0.9.0, so every search kept before it has `citedBy` on a work and nothing saying whose count it is --
+  // 23,139 of 25,749 works in `example-2026-open-access-epi-journals`, none attributed. Attributing those to an index
+  // is the fault this partition prevents: the old code read `SOURCE_NAMES[undefined]` and printed "are undefined's",
+  // and where SOME counts named an index it credited that index with ALL of them.
+  const attributed=counted.filter(w=>w.citedBySource!==undefined);
+  const indexes=[...new Set(attributed.map(w=>w.citedBySource!))];
+  const unrecorded=counted.length-attributed.length;
   const said:string[]=[];
   if(counted.length){
     const n=(v:number)=>v.toLocaleString('en');
+    const missing=works.length-counted.length;
+    // WHICH IS NOT A COUNT OF ZERO: an absent count and a count of nought are different facts, and the sentence has
+    // to keep them apart whatever else it says.
+    const none=missing?` ${n(missing)} work${missing===1?' has':'s have'} no count, which is not a count of zero.`:'';
+    // THE COUNTS NOBODY'S INDEX IS KNOWN FOR, said beside whatever the attributed ones say rather than folded in.
+    const old=unrecorded&&indexes.length
+      ?` ${n(unrecorded)} further count${unrecorded===1?' was':'s were'} saved before their index was recorded, `
+        +`so whose they are is not known and they may not be added to the counts above.`
+      :'';
     said.push(indexes.length>1
       ?`THE CITATION COUNTS COME FROM ${indexes.length} INDEXES and may not be added or compared: `
-        +`${indexes.map(i=>`${SOURCE_NAMES[i]} counted ${n(counted.filter(w=>w.citedBySource===i).length)}`).join(', ')}. `
-        +`Each index counts only the citing works it holds. ${n(works.length-counted.length)} works have no count, `
-        +`which is not a count of zero.`
-      :`Citation counts are ${SOURCE_NAMES[indexes[0]!]}'s, for ${n(counted.length)} of ${n(works.length)} works. `
-        +`An index counts only the citing works it holds, and ${n(works.length-counted.length)} works have no count, `
-        +`which is not a count of zero.`);
+        +`${indexes.map(i=>`${SOURCE_NAMES[i]} counted ${n(attributed.filter(w=>w.citedBySource===i).length)}`).join(', ')}. `
+        +`Each index counts only the citing works it holds.${old}${none}`
+      :indexes.length===1
+        ?`Citation counts are ${SOURCE_NAMES[indexes[0]!]}'s, for ${n(attributed.length)} of ${n(works.length)} works. `
+          +`An index counts only the citing works it holds.${old}${none}`
+        // NOTHING RECOVERS WHOSE THESE ARE. The search that kept them did not record it, and a search that read more
+        // than one index may have mixed them, so the column is not a quantity that can be added or compared.
+        : `Citation counts were saved before each count's index was recorded, for ${n(counted.length)} of `
+          +`${n(works.length)} works, so whose each count is was not kept. A search that read more than one index may `
+          +`have mixed them, and mixed counts may not be added or compared.${none}`);
   }
   const unchecked=works.filter(w=>w.isRetracted===undefined).length;
   const retracted=works.filter(w=>w.isRetracted===true).length;
@@ -692,7 +712,11 @@ export function literatureTable(node:WorkflowNode<'find_literature_for_terms'>,r
     // WHAT THE CITATION AND RETRACTION SENTENCES SAY, AS FACTS. A receipt asserts what its sentence claims, which is
     // what `validate:sentence-numbers` holds it to -- it caught exactly these counts stated and unasserted.
     +`; fw:citedWorkCount ${search.works.filter(w=>w.citedBy!==undefined).length}`
-    +`; fw:citationIndexCount ${new Set(search.works.filter(w=>w.citedBy!==undefined).map(w=>w.citedBySource)).size}`
+    // HOW MANY INDEXES THE COUNTS ARE KNOWN TO COME FROM, which is not how many sources were read. A search kept
+    // before 0.9.0 recorded no index for any count, and the Set used to hold `undefined` and assert ONE index for a
+    // corpus with none (PR #63 review, 2026-12-17). Those counts are reported by their own fact instead.
+    +`; fw:citationIndexCount ${new Set(search.works.filter(w=>w.citedBySource!==undefined).map(w=>w.citedBySource)).size}`
+    +`; fw:citationIndexUnrecordedCount ${search.works.filter(w=>w.citedBy!==undefined&&w.citedBySource===undefined).length}`
     +`; fw:retractedWorkCount ${search.works.filter(w=>w.isRetracted===true).length}`
     +`; fw:retractionUncheckedCount ${search.works.filter(w=>w.isRetracted===undefined).length}`
     +(added.length?`; fw:addedWorkCount ${added.length}`:'')
