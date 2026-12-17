@@ -126,7 +126,7 @@ AGENTS.md asks each distinction to be stated as a non-identity, and placed in ex
 | A citation count from OpenAlex is not on the same scale as one from Europe PMC. | **Limitation today; a run-time check only if it refuses** | Recording `citedBySource` and warning on a receipt is a limitation. It becomes a check when a citation summary refuses to total two sources, which is what **citation window** should require. |
 | A country row under full counting is not a count of works. | **Run-time check since 2026-12-17**, and a limitation before it | The marts carry both counts and say in words what adding the column means. The check is between the DECLARED answer and the network's setting, not between two marts: a contradiction stops the run (**counting**). See the record below for why the plan's version of this check could not be the one built. |
 | A retracted work with a live DOI is not current evidence. | **Limitation, unless excluded by default** | Recording `isRetracted` and counting it is a limitation. Only excluding retracted works from impact totals unless the practitioner opts in makes it stronger (**retractions**). |
-| An author's affiliation is not the study's setting. | **Limitation, not a validation rule** | **geography** asks which the geography means, and allows "not sure / not stated", which only adds a caveat. It would be a validation rule if an unanswered **geography** stopped a country map from being drawn. The first draft of this document called it a validation rule; the mechanism beside it did not support that. |
+| An author's affiliation is not the study's setting. **Measured 2026-12-17: on 8,410 titles naming a country, 5.4% name one no author is in and 31.6% of them state no affiliation country at all.** | **Limitation, not a validation rule** | **geography** asks which the geography means, and allows "not sure / not stated", which only adds a caveat. It would be a validation rule if an unanswered **geography** stopped a country map from being drawn. The first draft of this document called it a validation rule; the mechanism beside it did not support that. |
 | Absence from an index is not absence of research, and recent years are right-censored. | **Limitation** | Machined into Limitations from **coverage**, **citation window** and the completeness counts. Nothing can enforce it. |
 | A journal's impact factor, or a researcher's h-index, is not a measure of their quality. | **Out-of-scope decision** | Fieldwork does not compute either. DORA; Leiden Manifesto principles 1 and 7. |
 
@@ -192,7 +192,7 @@ A `bibliometric` design adds no output widget. It tightens what the existing one
 
 Two things that can go wrong, to watch when it exists:
 
-1. **The map.** On a choropleth from the `countries` mart, is an author's institution country read as the country the research was about, when the two are not shown side by side?
+1. **The map.** On a choropleth from the `countries` mart, is an author's institution country read as the country the research was about, when the two are not shown side by side? **How far apart the two are was measured on 2026-12-17** (below): on the open-access corpus the title names a country no author is in on 5.4% of the titles that name one, and a third of those works state no affiliation country at all.
 2. **The decimals.** When a table shows a country with `142.3 works`, is that read as an error rather than as a fractional share that adds back to the exact corpus size?
 
 ## Benchmarks to reproduce
@@ -417,6 +417,65 @@ largest fractional totals in full, and each implementation is held to Fieldwork 
 **corresponding author's** country; the countries mart counts the straight fractional count of the work. Comparing
 them would report a difference of definition as a disagreement -- and keeping those two apart is exactly what the
 **geography** question exists for.
+
+### Whether a setting can be read at all, 2026-12-17
+
+The practitioner, on the two geographies: *"Can you review the titles and abstracts as a draft so we can tell apart
+the geography problem?"* Measured on the frozen search of `example-2026-open-access-epi-journals` (25,749 works,
+recorded 2026-11-30), against Fieldwork's own country table of 284 countries. A title names a country when the
+country's name is in it as a whole word; nothing here is read by a model.
+
+**There are no abstracts.** All 25,749 works carry a title and none carries an abstract: the search's provenance
+records `abstractsRemoved: 21255`. So on this corpus the question can be asked of titles only, and reading abstracts
+would mean running the search again and keeping them. That is a decision about the frozen file's size, not a thing
+to assume.
+
+**Two thirds of titles name no country.** 8,410 of 25,696 titled works (32.7%) name at least one, 342 name more than
+one. The rest say the setting another way or not at all: *"the Eastern Mediterranean Region"*, *"three west African
+countries"*, *"A Reference Guide for Field Epidemiologists"*.
+
+**Of the titles that do name a country:**
+
+| | Works | Share |
+| --- | ---: | ---: |
+| The named country is among the authors' affiliation countries | 5,299 | 63.0% |
+| It is **not** among them | 453 | 5.4% |
+| The work states no affiliation country at all | 2,658 | 31.6% |
+
+The 453 are what the map gets wrong, and they read as section 1b's row predicted: a training-programme evaluation in
+Guinea authored from the United States and Uganda, African swine fever in Mongolia from Italy and Germany, a dengue
+outbreak in Taiz Governorate, Yemen, from the United States. The 31.6% is the larger obstacle: a third of the works
+that say where they are about say nothing about where they are from.
+
+**The two counts side by side are the finding worth having.** Counting each country by the titles that name it and by
+the works it has an author on separates being studied from doing the studying: Nigeria 782 against 701, Ethiopia 519
+against 509, Ghana 233 against 211 — studied more than they author; China 667 against 1,528, India 408 against 1,019,
+South Africa 188 against 522 — authoring more than they are studied. This is the comparison Mbaye and Morton are
+about, and it is answerable from what the corpus already holds. It is not a measure of who led a work: that is the
+`authors` mart's `role` and `corresponding`.
+
+**What the gazetteer gets wrong, counted rather than waved at.** 104 titles match an inner country name only because
+a longer one is present — "Guinea" inside "Papua New Guinea", "Congo" inside "Democratic Republic of the Congo",
+"Sudan" inside "South Sudan"; nineteen such pairs exist in the table. Those are *wrong* countries, so worse than
+misses, and matching the longest name first removes them, which is a rule and not a judgement. Past that: all four
+"Jersey" titles are New Jersey, several of the 21 "Georgia" titles are the US state in CDC-style headings (a crude
+test reads 6; the four read by hand are all the state, so the test is a floor and not an estimate), and 7 of 43
+"Turkey" titles are the bird. The floor on error is about 115 titles, 1.4% of the hits, and it falls on Papua New
+Guinea, the DRC, South Sudan and United States works naming a state that is also a country. One title is about no
+real place: *"an unknown gastrointestinal illness in District Victoria, Country Mala, 2016"*, a teaching exercise
+inside a corpus of published works.
+
+**What this does not establish.** That a title's country is the study's setting — a title may name a country as a
+comparison, a funder, or a programme's host, and only reading the work settles it. Anything about the 67.3% of
+titles naming no country, which is most of the corpus. That abstracts would do better: they are longer and name more
+places, which cuts both ways, and they are not here to test. Who led the work. And that the 453 are errors in the
+data: they are works whose setting and whose authors' institutions are in different countries, which is true of them
+and is the thing worth reporting.
+
+**What follows.** Match the longest country name first. Keep the two columns side by side and never one alone — this
+example's choropleth is already labelled "by the countries of their authors' institutions", and a setting column
+would need the same discipline, which is what **geography** asks the practitioner to state. Decide about abstracts
+before re-running any search. And leave an ambiguous title to a person: Georgia and Turkey are not a parsing problem.
 
 ### Still unbuilt from section 1
 
