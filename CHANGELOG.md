@@ -5,6 +5,18 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **A study of published works is a study design.** Study design 0.10.0 declares a seventh design, **bibliometric**,
+  and it is the first that licenses no comparison measure at all. A published work is not a person at risk and a
+  publication share is not a disease burden, so a risk, odds or rate ratio under it is refused by name instead of
+  being computed and labelled wrongly — both regressions and the two-by-two's rate layout stop, and say what to count
+  instead. Six questions come with it: which indexes were searched and when, whether a work is credited whole or
+  shared among its authors, what counts as impact, how records were matched, whether a country means an affiliation
+  or the place the research was about, and whether retractions were checked.
+- **A design is asked only what it can answer.** A question that used to be put to every design now says what it
+  needs of the design it is asked under — an exposure compared, a measure reported, or subjects drawn from a
+  population (the practitioner, 2026-12-16: *"Each type of study should probably get their own set of questions. I am
+  not sure if in bibliometric studies sampling is a thing."*). It is not: a corpus retrieved by a query has no
+  sampling frame. The six designs that were there before are asked exactly what they were asked before.
 - **Fieldwork says what it is, and what changed.** A first visit opens with what Fieldwork does and where to start;
   after an update, the release's own notes, once. Either is reopened from **Show welcome banner** in Help, and a
   recovery or a playback link never shows it.

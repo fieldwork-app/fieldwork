@@ -41,7 +41,12 @@ import {DIAGNOSTIC_MEASURES,PREDICTIVE_VALUES,diagnosticEstimates,predictiveValu
 /** A SIXTH, 2026-12-15: diagnostic accuracy, a test read against a reference standard (the practitioner: "when
  *  appropriate can we add sensitivity and specificity, PPV to 2x2 computation?"; "Agree with study design based
  *  approach"). It licenses the measures a two-by-two of a test gives, which none of the five does. */
-export const STUDY_DESIGNS=['cohort','case-control','cross-sectional','ecological','case-series','diagnostic-accuracy'] as const;
+/** A SEVENTH, 2026-12-16: bibliometric, a study of published works (experiment 261). The odd one out, and
+ *  deliberately so -- the other six license a measure, and this one licenses none. What it does is REFUSE: a published
+ *  work is not a person at risk, so the risk, odds and rate ratios, and the diagnostic measures, are not quantities
+ *  this design has. A declaration whose whole effect is a refusal still does work, because the refusal is what a
+ *  bibliometric map most often gets wrong. */
+export const STUDY_DESIGNS=['cohort','case-control','cross-sectional','ecological','case-series','diagnostic-accuracy','bibliometric'] as const;
 export type StudyDesign=typeof STUDY_DESIGNS[number];
 
 /** What a design licenses, in the letters `two_by_two` is written in.
@@ -106,6 +111,13 @@ export const DESIGN_LICENCES:Record<StudyDesign,DesignLicence>={
       +'positive then negative, and the columns the reference standard\'s, the condition present then absent. '
       +'Sensitivity and specificity are proportions within each column; the predictive values, within each row, '
       +'stand only where the table\'s prevalence is the population\'s.'},
+  // NOTHING IS LICENSED, AND THAT IS THE DECLARATION. The unit is a published work, so there is no person at risk for
+  // a denominator and no outcome for a numerator. `estimates` is empty, so `notEstimable` names every computed measure
+  // and the Inspector says why rather than showing an empty box.
+  'bibliometric':{rowProportion:null,estimates:[],unitOfAnalysis:'work',
+    because:'A bibliometric study counts published works, not people. A published work is not a person at risk and a '
+      +'publication share is not a disease burden, so there is no risk, odds or rate here to form a ratio of. What it '
+      +'counts is works, authors, countries and citations.'},
 };
 
 /** THE ARITHMETIC BEHIND A LICENSED NAME. A prevalence ratio is computed exactly as a risk ratio
@@ -173,6 +185,10 @@ export const REGRESSION_LICENCES:Record<StudyDesign,{logistic:RegressionLicence;
   'case-series':{logistic:{stops:'A case series has no comparison group, so there is no ratio to estimate.'},
     poisson:{stops:'A case series has no comparison group, so there is no ratio to estimate.'}},
   'diagnostic-accuracy':{logistic:{stops:'A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.'},poisson:{stops:'A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.'}},
+  // BOTH FAMILIES STOP. A count of works per year is a real thing to model, and a rate ratio of it is not: the
+  // denominator would be the index's own growth, which is not a population and is itself the thing in question.
+  'bibliometric':{logistic:{stops:'A bibliometric study counts published works, not people, so there is no risk, odds or rate to model. Count works, authors, countries and citations, and read a growth curve over publication years.'},
+    poisson:{stops:'A bibliometric study counts published works, not people, so there is no risk, odds or rate to model. Count works, authors, countries and citations, and read a growth curve over publication years.'}},
 };
 
 /** WHAT A DECLARED DESIGN LICENSES FROM THE TWO-BY-TWO'S RATE LAYOUT: the rate ratio under the designs that license
@@ -190,6 +206,9 @@ export const RATE_RATIO_LICENCES:Record<StudyDesign,{name:string;because:string}
     +'quantity. A relation between group-level measures need not hold between individuals.'},
   'case-series':{stops:'A case series has no comparison group, so there is no ratio to estimate.'},
   'diagnostic-accuracy':{stops:'A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.'},
+  // The two-by-two's own remedy, not the regression's: there is no table of exposed and unexposed to read at all.
+  'bibliometric':{stops:'A bibliometric study counts published works, not people, so there are no units at risk for a '
+    +'rate to be of. Count the works themselves, by year, author, country or journal.'},
 };
 
 /** The declaration's sentence for the rate layout: the design, period and unit as declared, and the rate-ratio

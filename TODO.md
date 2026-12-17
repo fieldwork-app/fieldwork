@@ -1439,6 +1439,32 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     [the CI verification audit](docs/audits/ci-verification-audit.md), including what it says about a gate that cannot
     see this class of defect. **It reverses a stated decision** — that the repository does not carry 433 kB of
     sequence — and says so where that decision was written.
+  - **The bibliometric worked examples, opened 2026-12-16** (the practitioner, after 0.233's list was done: *"Then
+    bibliometric study worked examples 1-3, one by one."*). [Experiment 261](docs/experiments/261-bibliometric-study-design.md)
+    stages them: Mbaye 1980-2025, then Fraser 2020-2026, then Berrang-Ford, each exercising a different slice so every
+    caveat is tested on real data before the next begins.
+    **Step 1 landed 2026-12-16, the design and its refusals** (`study_design` 0.10.0). A seventh design,
+    `bibliometric`, licenses no comparison measure: the risk, odds and rate ratios and the diagnostic measures are
+    refused by name in the three licence tables the other six are gated by, and both regression families and the rate
+    layout stop. Its six questions are asked. 63 tests, four of them written first and failing while the design did
+    not exist.
+    **And the shared questions were scoped** (the practitioner: *"Each type of study should probably get their own set
+    of questions. I am not sure if in bibliometric studies sampling is a thing."*). Sampling is not: a corpus
+    retrieved by a query has no sampling frame, and corpus construction is already the coverage question. The shared
+    questions were a decision -- the decision tree keeps the design, the allocation and the time structure as three
+    separate records -- but `section:'any'` was wider than the tree's own words, which scope `A1` to designs that
+    compare an exposure and `G1` to designs that report a measure. A shared question now says what it needs and a
+    design says what it has; the six designs that were there before are asked exactly what they were asked before, and
+    a test writes out each of the six lists rather than computing them. Not made per-design: that would copy `SRC`,
+    `A1` and `T1` seven times, and `A1`'s caveats cite Craig, Dunning and DiNardo.
+    **Next, before stage 1's example can be built:** `Work.isRetracted` and `citedBySource`; the `1/k` shares in the
+    `authors` and `countries` marts; the `bibliometric-review` report format; and the Methods and Limitations block of
+    261's section 1c. The six questions write their sentences, but nothing downstream reads their answers yet, so
+    counting, citation window and matching cannot audit anything. Then the Mbaye example itself, built by driving the
+    interface, as the house rule now requires of every worked example.
+    **The lab parity for stage 1** (`bibliometrix` and NetworkX, for full against fractional co-authorship) is a lab
+    pull request and runs on its own clock. Open it early so its review overlaps the rest rather than ending the
+    stage.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

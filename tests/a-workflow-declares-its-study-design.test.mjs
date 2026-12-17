@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {designFor,upstreamNodeIds,DESIGN_LICENCES,isStudyDesign,studyDesignSentence,
   studyDesignReceipt} from '../build/study-design.js';
-import {STUDY_DESIGNS} from '../build/study-design.js';
+import {STUDY_DESIGNS,notEstimable,boxedMeasures} from '../build/study-design.js';
 
 /** A WORKFLOW DECLARES HOW AS WELL AS WHERE.
  *
@@ -105,7 +105,7 @@ test('an ecological design counts GROUPS, which is the inference it is read past
 
 test('THE VOCABULARY IS CLOSED, and every member licenses something or says why not',()=>{
   assert.deepEqual([...STUDY_DESIGNS],
-    ['cohort','case-control','cross-sectional','ecological','case-series','diagnostic-accuracy']);
+    ['cohort','case-control','cross-sectional','ecological','case-series','diagnostic-accuracy','bibliometric']);
   for(const kind of STUDY_DESIGNS){
     const licence=DESIGN_LICENCES[kind];
     assert.ok(licence,`${kind} has no licence`);
@@ -142,4 +142,20 @@ test('one declaration is not worded two ways',()=>{
 test('the walk is cycle-safe, because a canvas is a graph somebody drew',()=>{
   const flow=w([node('a','relate_table'),node('b','relate_table')],[['a','b'],['b','a']]);
   assert.deepEqual([...upstreamNodeIds(flow,'a')].sort(),['a','b']);
+});
+
+/** THE SEVENTH DESIGN REFUSES WHAT THE OTHER SIX ARE FOR, 2026-12-16. Experiment 261: the hard stop it claims is
+ *  that a published work is not a person at risk and a publication share is not a disease burden. A declaration that
+ *  licensed the same measures as a cohort would be a label, so this checks the refusal rather than the label. */
+test('a bibliometric study licenses no clinical ratio, and says what it counts instead',()=>{
+  const licence=DESIGN_LICENCES['bibliometric'];
+  assert.equal(licence.rowProportion,null);
+  assert.deepEqual([...licence.estimates],[]);
+  assert.equal(licence.unitOfAnalysis,'work');
+  assert.match(licence.because,/published work/);
+  // Every measure the two-by-two can compute is named as not estimable, so the Inspector says so rather than
+  // showing an empty box.
+  assert.deepEqual(notEstimable('bibliometric'),
+    ['risk ratio','odds ratio','risk difference']);
+  assert.deepEqual(boxedMeasures('bibliometric'),[]);
 });

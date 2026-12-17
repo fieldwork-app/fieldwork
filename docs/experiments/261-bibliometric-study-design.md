@@ -2,7 +2,7 @@
 
 _Created 2026-12-16 · Updated 2026-12-16_
 
-**Status:** asked — the standards, the gaps and the design are written; nothing is built. Revised later the same day after review, which corrected a rule misattributed to [Experiment 154](154-a-workflow-declares-how-as-well-as-where.md), reclassified how each distinction would be enforced, and marked which figures here have no source recorded.
+**Status:** tried — the design is declared and its refusals are built and tested; no corpus has been run through it. The standards, the gaps and the design were written first, and revised later the same day after review, which corrected a rule misattributed to [Experiment 154](154-a-workflow-declares-how-as-well-as-where.md), reclassified how each distinction would be enforced, and marked which figures here have no source recorded. Section 1 landed on 2026-12-16; see the record below.
 
 Follows [154](154-a-workflow-declares-how-as-well-as-where.md) (`study_design` and its licences), [202](202-one-record-several-products.md) (one record, several report formats), [232](232-terms-looked-up-and-appraised.md) (`find_literature_for_terms`, `appraise_works`, `appraised_works_table`), [241](241-shaping-data-as-networks.md) (`shape_table_as_network` and fractional co-authorship), and [245](245-a-review-that-pools-hiv-drug-resistance.md) (pooled review evidence).
 
@@ -206,6 +206,62 @@ Most published bibliometric studies export from Scopus or Web of Science, whose 
 | **Mbaye et al. (2019)**, infectious disease authorship in Africa, 1980–2016 | `doi:10.1136/bmjgh-2019-001855`, CC BY 4.0, with supplementary tables and a reproducible PubMed query over 1,182 articles | African co-authorship on 93.2% of articles, but a first author on 49.8% and a last author on 41.3%, from the `authors` mart's `role`, `corresponding`, `countries`, `ror` and `orcid` | Extends to 2025 from a frozen OpenAlex and PubMed search (**coverage**), contrasts full with fractional country shares (**counting**), separates setting from leadership (**geography**), and asks whether the shares moved after 2022 | coverage, counting, matching, geography |
 | **Fraser et al. (2021)**, preprints in COVID-19 research | Zenodo `doi:10.5281/zenodo.4587214`, with scripts on GitHub | The 2020 preprint surge, the share that reached peer review, and a heavy-tailed citation distribution | Re-links the frozen 2020 records five years on to audit conversion, preprint against article, right-censoring (**citation window**) and post-retraction citation (**retractions**) | coverage, citation window, retractions |
 | **Berrang-Ford et al. (2021)**, global climate and health map | Zenodo `doi:10.5281/zenodo.4972514` | Annual growth, hazard against outcome, and a Global North and South split | All six questions at a scale over 10,000 works, with topic growth measured against the index's own growth | all six |
+
+## What was built, 2026-12-16
+
+Section 1's first part: the design itself, and its refusals. `study_design` 0.10.0.
+
+| What the design claims | What now holds it |
+| --- | --- |
+| A published work is not a person at risk | `DESIGN_LICENCES['bibliometric']` licenses no estimate, so `notEstimable` names the risk ratio, odds ratio and risk difference as not estimable and the Inspector says why rather than showing an empty box |
+| A publication share is not a disease burden | `REGRESSION_LICENCES` stops both logistic and Poisson, and `RATE_RATIO_LICENCES` stops the two-by-two's rate layout, each naming what to count instead. `regressionMeasure` and `rateRatioMeasure` throw a licence's `stops`, so the refusal runs through code that was already there |
+| The unit is a work | `unitOfAnalysis` is `work` |
+
+**The hard stop is a hard stop.** The table in section 1a said what it would take, and this is it: the refusals are
+in the licence tables the other six designs are gated by, not beside them. 63 tests across
+`a-study-design-is-a-checklist`, `a-workflow-declares-its-study-design` and `regression-ontology` pass, and the four
+that were written first failed while the design did not exist.
+
+### The shared questions were wider than their evidence
+
+The practitioner, reading the plan: *"Each type of study should probably get their own set of questions. I am not
+sure if in bibliometric studies sampling is a thing."*
+
+**Sampling is not a thing here, and the answer is more specific than that.** A bibliometric study draws no sample
+from a population — it retrieves a corpus with a query, which has no sampling frame and no design effect. What it
+does have is corpus construction, which is the most consequential choice in the design and is already the
+**coverage** question. So the survey sampling question is out and nothing is lost.
+
+**The shared questions turned out to be a decision whose scope the code had widened.** They were deliberate: the
+decision tree is built on three separate records — the design, who allocated exposure, and how time is structured —
+which is why those are not per design. But the tree's own words are "asked of every design **that compares an
+exposure**" and, of the person-to-person question, "every design **that reports a measure**". The code said
+`section:'any'`. A bibliometric study does neither, so six of the shared questions fell outside the evidence that
+put them there, and `A1`'s only available answer would have been *No exposure compared*, every time.
+
+So a shared question now states what it needs of the design it is asked under — an exposure compared, a measure
+reported, subjects drawn from a population, or the shared source question — and a design states which of the four it
+has. The six designs that were already here have all four, so **their question lists are unchanged**, and a test
+writes out each of the six exactly rather than computing them, so a later change to the scoping has to come through
+it.
+
+Two things this had to get right beyond the happy path, both tested: answers survive a change of design on purpose,
+so a stale *a survey* or *a surveillance system* answer must not reopen the sampling or surveillance questions under
+a design that samples nothing; and decision 3's stop, which fires when investigators allocated exposure, is itself
+about an allocated exposure and so cannot be reached by a design that compares none.
+
+**What was NOT made per-design, and why.** Giving each design its own full set would copy `SRC`, `A1` and `T1` seven
+times. `A1`'s caveats cite Craig, Dunning and DiNardo; the next correction to them would have to be made in seven
+places or silently drift in six. The cost of the shared section was that it over-asked a design comparing no
+exposure. The cost of copying would be the same question answered differently depending on which design was
+declared. Scoping pays the first cost off without buying the second.
+
+### Still unbuilt from section 1
+
+`Work.isRetracted` and `citedBySource`, the `1/k` shares in the `authors` and `countries` marts, the
+`bibliometric-review` report format, and the Methods and Limitations block of 1c. The six questions exist and write
+their sentences; nothing downstream reads their answers yet, so **counting**, **citation window** and **matching**
+cannot yet audit what 1b says they will.
 
 ## Stage by stage, not all at once
 

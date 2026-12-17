@@ -21,7 +21,11 @@ test('what each declared design licenses from a regression, as the practitioner 
     'ecological':['odds ratio','rate ratio'],
     'case-series':['stops: A case series has no comparison group, so there is no ratio to estimate.','stops'],
     'diagnostic-accuracy':['stops: A diagnostic accuracy study estimates sensitivity and specificity, and the predictive values, from a two-by-two of the test against its reference standard.','stops'],
+    // THE SEVENTH, 2026-12-16 (experiment 261): a published work is not a person at risk, so neither family reports a
+    // ratio of anything. Stated as a hard stop, and this is the mechanism that makes it one.
+    'bibliometric':['stops: A bibliometric study counts published works, not people, so there is no risk, odds or rate to model. Count works, authors, countries and citations, and read a growth curve over publication years.','stops'],
   });
+  assert.match(outcome('bibliometric','poisson'),/counts published works, not people/);
   assert.match(outcome('case-control','poisson'),/Choose logistic regression/);
   // No design, or a stopped one, keeps the neutral name.
   assert.equal(regressionMeasure(undefined,'poisson'),null);

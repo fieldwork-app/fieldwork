@@ -23,7 +23,10 @@ const status=(items,id)=>items.find(i=>i.id===id)?.status;
 
 test('surveillance is not a study design',()=>{
   // A SIXTH SINCE 2026-12-15, diagnostic accuracy: a design that licenses measures, not a source of data.
-  assert.deepEqual([...STUDY_DESIGNS],['cohort','case-control','cross-sectional','ecological','case-series','diagnostic-accuracy']);
+  // A SEVENTH SINCE 2026-12-16, bibliometric: experiment 261. It licenses nothing the other six license, which is the
+  // point of declaring it -- a published work is not a person at risk.
+  assert.deepEqual([...STUDY_DESIGNS],['cohort','case-control','cross-sectional','ecological','case-series',
+    'diagnostic-accuracy','bibliometric']);
 });
 
 test('a saved surveillance declaration is removed with its edges',()=>{
@@ -42,17 +45,55 @@ test('each design asks its own questions, and every question can be answered not
     DESIGN_QUESTIONS.reduce((n,q)=>n+q.options.length,0));
 });
 
+/** SCOPING THE SHARED QUESTIONS, 2026-12-16. The practitioner: *"Each type of study should probably get their own set
+ *  of questions. I am not sure if in bibliometric studies sampling is a thing."*
+ *
+ *  The shared questions were deliberate -- the decision tree is built on three separate records, the design, who
+ *  allocated exposure and how time is structured -- but `section:'any'` was wider than the evidence that put them
+ *  there. The tree says A1 is "asked of every design THAT COMPARES AN EXPOSURE" (line 46) and that G1 applies to
+ *  "every design THAT REPORTS A MEASURE" (line 432). A bibliometric study does neither.
+ *
+ *  This pins the scoping in both directions, which is the whole of its value: the seventh design is asked none of
+ *  them, and the six that were there before are asked exactly what they were asked before. */
+test('a shared question is asked where what it needs is there, and the six keep their questions',()=>{
+  // UNCHANGED, ALL SIX. Written out rather than computed, so that a change to the scoping has to come through here.
+  assert.deepEqual(ids(params('cross-sectional')),['SRC','A1','T1','EX1','X1','X2','X3','X4','X5','G1']);
+  assert.deepEqual(ids(params('ecological')),['SRC','A1','T1','EX1','E1','E2','E3','E4','E5','E6','E7','E8','G1']);
+  assert.deepEqual(ids(params('case-series')),['SRC','A1','T1','EX1','CS1','CS2','CS3','CS4','G1']);
+  assert.deepEqual(ids(params('diagnostic-accuracy')),['SRC','A1','T1','EX1','DA1','G1']);
+});
+
+test('a bibliometric study is asked about its corpus, and never about exposure, time or spread',()=>{
+  // ITS OWN SIX AND NOTHING ELSE. A published work has no exposure to allocate and no risk window, so A1's only
+  // answer would be "no exposure compared" every time: a question with one possible answer teaches nothing.
+  assert.deepEqual(ids(params('bibliometric')),['BIB1','BIB2','BIB3','BIB4','BIB5','BIB6']);
+  // AND NOT THE SOURCE QUESTION EITHER, because BIB1 asks where the records came from in the words an index uses --
+  // which indexes, searched when, with what limits. Asking both repeats the page, the fault experiment 159 found and
+  // fixed for the table page.
+  assert.equal(ids(params('bibliometric')).includes('SRC'),false);
+  // A STALE ANSWER CANNOT REOPEN THEM. Answers survive a change of design on purpose, so an old survey answer to SRC
+  // must not bring the sampling questions back under a design that samples nothing.
+  assert.deepEqual(ids(params('bibliometric',{answers:{SRC:{option:'SRC.2'},A1:{option:'A1.3'}}})),
+    ['BIB1','BIB2','BIB3','BIB4','BIB5','BIB6']);
+  // Nor can a surveillance source: an index is not a surveillance system.
+  assert.deepEqual(ids(params('bibliometric',{answers:{SRC:{option:'SRC.1'}}})),
+    ['BIB1','BIB2','BIB3','BIB4','BIB5','BIB6']);
+});
+
 test('no source note, link or evidence tag leaks into a question',()=>{
   const text=JSON.stringify(DESIGN_QUESTIONS);
   assert.doesNotMatch(text,/https?:|\[Full|\[Direct|\[Tool|\*\*|`/);
 });
 
-test('a surveillance source brings the surveillance questions, under any design',()=>{
-  for(const design of STUDY_DESIGNS){
+test('a surveillance source brings the surveillance questions, under any design that is asked about its source',()=>{
+  // NARROWED 2026-12-16, from "under any design". A bibliometric study is not asked the shared source question at all
+  // -- BIB1 asks where the records came from -- so it cannot answer "a surveillance system", and an index is not one.
+  for(const design of STUDY_DESIGNS.filter(d=>d!=='bibliometric')){
     const p=withAnswer(params(design),'SRC','SRC.1');
     assert.ok(ids(p).includes('S1'),design);
     assert.ok(!ids(params(design)).includes('S1'),design);
   }
+  assert.equal(ids(withAnswer(params('bibliometric'),'SRC','SRC.1')).includes('S1'),false);
 });
 
 test('a case-control source speaks of cases, and CC3 keeps its reading',()=>{
