@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-16_
+_Created 2026-10-10 · Updated 2026-12-17_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -1457,9 +1457,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     design says what it has; the six designs that were there before are asked exactly what they were asked before, and
     a test writes out each of the six lists rather than computing them. Not made per-design: that would copy `SRC`,
     `A1` and `T1` seven times, and `A1`'s caveats cite Craig, Dunning and DiNardo.
-    **Next, before stage 1's example can be built:** `Work.isRetracted` and `citedBySource`; the `1/k` shares in the
-    `authors` and `countries` marts; the `bibliometric-review` report format; and the Methods and Limitations block of
-    261's section 1c. The six questions write their sentences, but nothing downstream reads their answers yet, so
+    **The 1/k shares landed 2026-12-17** (`appraised_works_table` 0.5.0): the authors and countries marts carry the
+    work's share, so one table gives the full count (count the rows) and the fractional one (add the shares). A
+    country's share is of the work, not of its authors. **Finding:** a column's `origin` is dictionary, file or
+    practitioner, and a column this step computes is none of them -- it is declared as the sibling `country` column
+    already is, and the gap is recorded in 261 rather than fixed by widening the union into the Inspector.
+    **Next, before stage 1's example can be built:** `Work.isRetracted` and `citedBySource`; the `bibliometric-review`
+    report format; and the Methods and Limitations block of 261's section 1c. The six questions write their sentences, but nothing downstream reads their answers yet, so
     counting, citation window and matching cannot audit anything. Then the Mbaye example itself, built by driving the
     interface, as the house rule now requires of every worked example.
     **The lab parity for stage 1** (`bibliometrix` and NetworkX, for full against fractional co-authorship) is a lab

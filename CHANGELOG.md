@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **A work counted whole, or shared out.** The author and country tables from Appraise works carry **the share of
+  the work** (Table of appraised works 0.5.0), so one table gives both counts: count the rows and every author and
+  country is credited with a whole work, or add the share column and the totals add back to the number of works. A
+  country shown with `142.3` works is a share, not an error, and the table says so. A country's share is of the work
+  and not of its authors: a work naming three countries gives each a third even where two of its three authors are in
+  one of them.
 - **A study of published works is a study design.** Study design 0.10.0 declares a seventh design, **bibliometric**,
   and it is the first that licenses no comparison measure at all. A published work is not a person at risk and a
   publication share is not a disease burden, so a risk, odds or rate ratio under it is refused by name instead of

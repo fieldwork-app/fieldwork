@@ -111,6 +111,34 @@ test('the countries mart: one row per country of a work; counted, it joins to th
   assert.deepEqual(j.parts.map(p=>p.value),[1,1,1,1,1,null]);
 });
 
+/** FRACTIONAL COUNTING, 2026-12-17. Experiment 261's counting question: under FULL counting each author and each
+ *  country is credited with a whole work, so an entity total exceeds the number of works and large consortia dominate
+ *  -- the figure a bibliometric map most often gets read wrongly. Both counts are now available from one table: count
+ *  the rows for the full count, add the shares for the fractional one.
+ *
+ *  The practitioner's observation, written in 261 before this existed: does a country shown with `142.3 works` read as
+ *  an error rather than as a share? So the sentence has to say what a total of the column means. */
+test('a work is shared equally among its authors and its countries, and the shares add back to the works',async()=>{
+  const r=await run(appraised(),[mart('authors','authors'),mart('countries','countries')]);
+  const authors=r.tables.authors.rows,countries=r.tables.countries.rows;
+  const near=(a,b,why)=>assert.ok(Math.abs(a-b)<1e-12,`${why}: ${a} is not ${b}`);
+  // Work a has three authors, so each carries a third of it; the three one-author works carry a whole one each.
+  assert.deepEqual(authors.map(x=>x.key.work),['10.1/a','10.1/a','10.1/a','10.1/b','10.1/c','10.1/d']);
+  for(const [i,share] of [1/3,1/3,1/3,1,1,1].entries())near(authors[i].value,share,`author row ${i}`);
+  // SIX ROWS, FOUR WORKS. The full count is the row count and the fractional one adds back to the works themselves.
+  assert.equal(authors.length,6);
+  near(authors.reduce((t,x)=>t+x.value,0),4,'the author shares');
+  assert.equal(r.tables.authors.valueField,'share');
+  assert.equal(r.tables.authors.missingValueCount,0);
+  // A country's share is of the work, not of the authors in it: work a names three countries, so each is a third,
+  // although two of its three authors are in KE. The work stating no country is in no row and in no share.
+  for(const [i,share] of [1/3,1/3,1/3,1,1].entries())near(countries[i].value,share,`country row ${i}`);
+  near(countries.reduce((t,x)=>t+x.value,0),3,'the country shares');
+  // The sentence says what adding the column gives, and the column says what one number is.
+  assert.match(r.receipts.find(x=>x.nodeId==='countries').method,/add(s|ed)? back to/);
+  assert.match(r.tables.countries.columns.share.description,/shared equally/);
+});
+
 test('the authors mart keeps every author as the source described them; journal by year counts works by ISSN',async()=>{
   const r=await run(appraised(),[mart('authors','authors'),mart('journals','journal-year')]);
   const authors=r.tables.authors.rows;

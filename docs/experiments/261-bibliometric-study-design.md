@@ -1,6 +1,6 @@
 # 261 · Bibliometric studies as a declared study design
 
-_Created 2026-12-16 · Updated 2026-12-16_
+_Created 2026-12-16 · Updated 2026-12-17_
 
 **Status:** tried — the design is declared and its refusals are built and tested; no corpus has been run through it. The standards, the gaps and the design were written first, and revised later the same day after review, which corrected a rule misattributed to [Experiment 154](154-a-workflow-declares-how-as-well-as-where.md), reclassified how each distinction would be enforced, and marked which figures here have no source recorded. Section 1 landed on 2026-12-16; see the record below.
 
@@ -256,10 +256,36 @@ places or silently drift in six. The cost of the shared section was that it over
 exposure. The cost of copying would be the same question answered differently depending on which design was
 declared. Scoping pays the first cost off without buying the second.
 
+### The 1/k shares, 2026-12-17
+
+Both marts whose rows are entities of a work now carry the work's fractional share, so **one table gives both
+counts**: count the rows for the full count, add the share column for the fractional one. `appraised_works_table`
+0.5.0.
+
+A country's share is **of the work, not of its authors**. A work naming three countries gives each a third even where
+two of its three authors are in one of them — Perianes-Rodriguez 2016's straight fractional count of the work. The
+alternative, weighting a country by how many of the work's authors are in it, is a different quantity and is not what
+the counting question offers.
+
+Tested on the fixture: a work with three authors gives each a third, the author shares add back to the four works
+that listed an author, the country shares add back to the three works that stated a country, and the work stating
+none is in no row and no share. The test was written first and failed.
+
+**What this does not yet do.** Nothing checks the mart's counting against the network's `full` or `fractional`
+setting. Section 1a is explicit that **counting** is a limitation until a mismatch *stops the run* rather than
+annotating it, and that is not built, so the category stands at limitation.
+
+**A finding about column metadata, not about counting.** A column's `origin` is one of `dictionary`, `file` or
+`practitioner`, and the share is none of the three: this step computes it. It is declared as `practitioner` and
+unconfirmed, which is what the sibling `country` column in the same table already does — also computed. So the
+metadata model has no way to say *this application worked this column out*, and two columns now say something false
+about where they came from rather than nothing. Widening the union would reach the Inspector and the metadata model,
+which is more than this change should carry; it is recorded here rather than done quietly.
+
 ### Still unbuilt from section 1
 
-`Work.isRetracted` and `citedBySource`, the `1/k` shares in the `authors` and `countries` marts, the
-`bibliometric-review` report format, and the Methods and Limitations block of 1c. The six questions exist and write
+`Work.isRetracted` and `citedBySource`, the `bibliometric-review` report format, and the Methods and Limitations
+block of 1c. The six questions exist and write
 their sentences; nothing downstream reads their answers yet, so **counting**, **citation window** and **matching**
 cannot yet audit what 1b says they will.
 

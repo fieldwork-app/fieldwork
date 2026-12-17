@@ -130,16 +130,12 @@
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.4.0",
-   "released": "2026-12-10",
+   "version": "0.5.0",
+   "released": "2026-12-17",
    "changes": [
     {
      "kind": "added",
-     "description": "The PRISMA 2020 flow: one row per box of the flow diagram, from the records each source sent to the reports included, with works added by hand counted under other methods. It counts every work appraised, even where Appraise works gives the included only."
-    },
-    {
-     "kind": "fixed",
-     "description": "The PRISMA 2020 flow counts the works Appraise works appraised: from any table of works, and after Select rows, not the whole search."
+     "description": "The authors and countries marts carry the work's fractional share, so one table gives both counts: count the rows for the full count, where every author and every country is credited with a whole work, and add the Share of the work column for the fractional count, which adds back to the number of works. A country's share is of the WORK and not of the authors in it -- a work naming three countries gives each a third however many of its authors are in each (Perianes-Rodriguez 2016's straight fractional count). Experiment 261's counting question, which full counting is the usual way of getting wrong: an entity total that exceeds the number of works, with large consortia dominating."
     }
    ],
    "breaking": false,
