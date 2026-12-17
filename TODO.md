@@ -1552,7 +1552,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     computing widgets consult a design -- `two_by_two`, `regression` and `shape_table_as_network`, the retired
     `rate_ratio` keeping its port only to refuse a saved workflow by name -- and three of 53 answers change a
     computation: `DA1` withholding the predictive values, `X4` shaping the sample-size offer, `BIB2` the counting
-    check. The other 48 reach a Methods sentence and a `fw:refinementAnswer` in the receipt, nothing more.
+    check. The other 50 reach a Methods sentence and a `fw:refinementAnswer` in the receipt, nothing more.
     **Twelve opportunities, ordered by what a wrong answer costs** -- the sharpest being `S4`, whether the latest
     period is complete, because an incomplete last bar reads as a decline and `case_series` does not know the question
     was asked. **The structural one is item 12**: a declaration reaches a step only through a `design` port walked

@@ -87,8 +87,8 @@ prose, and nothing reads them:
 | **X4** — how the sample was drawn | Which sample-size calculations are offered, and how a calculated size is read | `samplingOf`, `underSampling`, `sample-size-ui.ts` |
 | **BIB2** — how a work is credited | The counting check above | `COUNTING_ANSWERS`, `study-design.ts:365` |
 
-Everything else — all 48 remaining answers, including the eleven surveillance
-questions and four of the five bibliometric ones — reaches exactly two places: a
+Everything else — all 50 remaining answers, including the eleven surveillance
+questions and five of the six bibliometric ones — reaches exactly two places: a
 sentence in the machined Methods note, and a `fw:refinementAnswer` id in the receipt.
 That is the shape of the opportunity, and it is why the next section is long.
 
