@@ -1677,9 +1677,28 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Surfaces this touches, per `widget-gaps-are-not-experiments` and `ui-friction-placement-and-semantics`: the
        Project view only -- this is not a widget, so no Inspector, manual page or walkthrough is owed, but the
        checkbox and its label must meet >=14 px and WCAG AA (`practitioner-low-vision`).
-    **Left out, and why:** `inspector-1`'s three widgets outside `STANDARD_INSPECTOR` -- `fill_interior_gaps`,
-    `point_grid`, `summarize_combined_area` -- have been outside it through two audits without obstructing anybody, so
-    they are a finding and not yet work.
+    10. **The three widgets outside `STANDARD_INSPECTOR` get a deeper look, and the question is wider than the
+       Inspector.** The practitioner, 2026-12-17: *"Those three widgets need a deeper dive look and revisit."* This
+       **reverses what this entry said hours earlier** -- that `fill_interior_gaps`, `point_grid` and
+       `summarize_combined_area` had been outside the standard through two audits without obstructing anybody, so they
+       were a finding and not yet work. Withdrawn; the practitioner asked for the revisit.
+       **What a first look already found**, before any dive, and it is not mainly about the Inspector:
+       - All three are **classified `standard`** in `widgets/classification.json`, so none is retired and
+         `no-standardizing-retired-widgets` does not exclude them.
+       - All three are in `npm run usage:widgets`'s **"never instantiated by any example (28)"**, so **D10 is unmet**
+         for each -- the audit procedure's requirement that some example instantiate the widget.
+       - None of the three has a manual page in `docs/widgets/`.
+       - `point_grid` has **no `label` param at all** (`{type:'point_grid',params:{spacingM:250}}`, `src/app.ts:2522`),
+         where every standardised widget carries one. The standard Inspector opens with Name, and this widget has no
+         name to show -- which is a plausible reason it was never moved, and is a code fact rather than an oversight.
+         `describe()` (`src/app.ts:1824`) subtitles it *"Demonstration points"*.
+       So the revisit asks whether each **earns** standardisation or whether the honest finding is that an unexercised,
+       undocumented widget should be reconsidered entirely. Both endings are open and neither is assumed:
+       `retirement-is-an-audit-result` puts a retirement in `docs/audits/`, never in an experiment, and
+       `remove-now-notice-later` governs the regime. Where the answer is keep, `standardize-widgets-when-touched`
+       carries its Inspector, dialog, manual page and the code out of `app.ts` in the same pass, and
+       `examine-widgets-before-proposing` applies to any replacement. Note *deeper dive* here is the practitioner's
+       plain words and **not** the Dive Deeper notebooks, which are separate and deferred.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
