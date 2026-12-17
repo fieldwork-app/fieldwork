@@ -395,6 +395,29 @@ heading and they silently printed nothing.
 **It prints no References heading when the sources are in Methods.** Experiment 202 built that rule, and this format
 prints its data notes, so a corpus with no cited works beyond its own sources ends at data availability. Tested.
 
+### The shares checked by two other implementations, 2026-12-17
+
+Lab check 78 recomputes both marts' `1/k` shares from the authorships alone, in pandas, and tallies every author's
+output again in R with `bibliometrix::biblioAnalysis`. All three agree: 192,210 author rows and 29,549 country rows
+by digest, all 195 countries and all 130,010 authors counted whole and shared out, and the shares adding back to the
+25,293 works naming an author and the 18,326 naming a country. Duplicate authorships are counted twice by all three.
+Pinned in `widgets/parity.json` at lab `c3c0684`.
+
+**Check 61 had already paid half the debt.** Experiment 241 owed a second implementation of fractional
+co-authorship, and reading check 61 showed its fractional link weights -- Newman's `1/(n-1)` -- were already compared
+with networkx's `collaboration_weighted_projected_graph`, to 1e-9, since 5 December. What was owed was the entity
+shares, which go into a table rather than a network. Stage 1's row in the table above asked for both.
+
+**Both references are compared with Fieldwork's table, not with each other.** The first version of the check would
+have had bibliometrix agree with the pandas recomputation, which the digest then compared with Fieldwork. That is
+transitive and weaker than it reads, so the fixture now carries a digest over every author and the twenty-five
+largest fractional totals in full, and each implementation is held to Fieldwork directly.
+
+**bibliometrix is not asked about the countries, and that is a finding.** Its country tally counts the
+**corresponding author's** country; the countries mart counts the straight fractional count of the work. Comparing
+them would report a difference of definition as a disagreement -- and keeping those two apart is exactly what the
+**geography** question exists for.
+
 ### Still unbuilt from section 1
 
 Nothing of section 1. `isRetracted` and `citedBySource` landed on 2026-12-17, the answers' caveats the same day, and
@@ -430,7 +453,7 @@ This moves from `asked` to `validated` when:
 2. **coverage** to **retractions** are in `src/study-design-questions.ts`, with tests showing that each one reaches the machined Methods and Limitations notes;
 3. a `Work` records `isRetracted` and `citedBySource` where a source states them, and the `authors` and `countries` marts carry a `1/k` share beside the full count;
 4. `bibliometric-review` is in `widgets/report-formats.json` and the gate passes; and
-5. Stage 1 is built end to end through the live interface by code, with the `1/k` entity shares and `1/(n-1)` link weights checked in the Validation Lab against R's `bibliometrix` and NetworkX, followed by stages 2 and 3.
+5. Stage 1 is built end to end through the live interface by code, followed by stages 2 and 3. The lab half of this is **done, 2026-12-17**: the `1/(n-1)` link weights by check 61 against NetworkX, the `1/k` entity shares by check 78 against pandas and R's `bibliometrix`.
 
 It moves to `retired` if bibliometric work is modelled as a domain pack instead, and `bibliometric` never joins `STUDY_DESIGNS`.
 
