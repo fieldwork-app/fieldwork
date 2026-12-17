@@ -1535,6 +1535,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     off and is what nearly hung a tab during this work -- it starved a gate into a false failure. Unmeasured.
     **Glossary: place names in text, 2026-12-17** (the practitioner: *"Yes to glossary"*). Gazetteer, toponym,
     demonym and setting, which 261 had been using in prose undefined.
+    **A receipt gets a graph view beside its N3** (the practitioner, 2026-12-17: *"A graph and N3 are two different
+    views of the same thing each with a purpose. The graph view is to help user understand the shape of the graph that
+    represents the receipt."*). Recorded as a direction, `two-views-of-a-receipt-each-with-a-purpose`, and in
+    [108](docs/experiments/108-reactodia-and-the-receipt.md). The N3 is the receipt; the graph view answers what shape
+    it has -- how many activities, how deep the chain, where it fans out, what stands alone. **Not a contest**, which
+    withdraws 108's own doubt and the test built on it. What it needs: a parse of the receipt N3 into nodes and links
+    (`n3` is a devDependency only, so nothing shipped reads Turtle) and a drawing, for which **the engine is already
+    here** -- Cytoscape.js 3.35.0 under MIT since 241. Not built, and not dated.
     **At the end of this batch: review and validate Gemini's SQL audit** (the practitioner, 2026-12-17: *"Gemini
     conducted an audit of SQL enabled widgets. The report is in docs/audit. We can review and validate towards the end
     of this batch."*). `docs/audits/widget_sql.md`, 340 lines, untracked as of that date -- one SQL executor against

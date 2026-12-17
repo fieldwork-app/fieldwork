@@ -63,6 +63,10 @@ That is the gap, and it is the one place the fit is good:
 
 ## What this does not establish
 
+_Two of these were overtaken on 2026-12-17, in the sections at the end: the first
+paragraph's framing of graph against text is withdrawn by the practitioner, and
+the licence question no longer needs answering. Both are kept as written._
+
 That a graph is the right view of a receipt. A receipt is read to answer "what
 produced this number and under which rule", which is a path question, and a
 force-directed diagram is not obviously better than text at answering it — our
@@ -141,7 +145,8 @@ question:
   untouched: a receipt is read to answer *what produced this number and under
   which rule*, which is a path question, and the `<pre>` is at least searchable
   and copyable. Nothing since 2026-10-13 has shown a practitioner asking to see a
-  receipt drawn.
+  receipt drawn. **Withdrawn the same day — see below. The doubt was built on a
+  contest that the practitioner says is not there.**
 
 **The closing condition is narrowed, not met.** Draw one run's receipt with the
 Cytoscape already in the dependency tree, behind a flag, and put it beside the
@@ -153,6 +158,46 @@ is out of the condition. The status stays **asked** because neither has been
 done, and no date is put on it — *"emergence is the object of study here"*
 ([AGENTS.md](../../AGENTS.md)).
 
+## Two views, each with a purpose, 2026-12-17
+
+The practitioner, on reading the narrowing above: *"A graph and N3 are two
+different views of the same thing each with a purpose. The graph view is to help
+user understand the shape of the graph that represents the receipt."*
+
+That corrects the framing of this whole document, and the correction is worth
+more than the Cytoscape finding above it. **Both views stay, and neither is on
+trial.** The N3 is the receipt itself — exact, searchable, copyable, the thing a
+reader cites and a reviewer recomputes from. The graph view is not a faster route
+to the same answer; it answers a different question, which is **what shape this
+receipt has**: how many activities, how deep the chain, where it fans out, what
+is attached to what, whether anything is unexpectedly isolated.
+
+So the doubt recorded above is withdrawn. It read "a receipt is read to answer
+*what produced this number and under which rule*, which is a path question" — and
+then treated that as the whole of what a receipt is read for, which is what made
+the graph look like a worse text. Shape is not a path question, and the `<pre>`
+is bad at it: a wall of Turtle shows nothing about depth, breadth or isolation
+until a person holds the whole of it in their head, which is precisely the labour
+a drawing removes.
+
+**The contest is off, and so is the test built on it.** "Close `retired` if the
+text wins" was the wrong test, because the text cannot win a comparison it is not
+in. Nothing here says the text view needs folding, filtering or search either;
+that was proposed as the consolation prize for a loss that cannot happen. If it
+is wanted, it is wanted on its own merits.
+
+### What would close it, restated
+
+Draw one run's receipt as a graph with the Cytoscape already in the dependency
+tree, beside the N3 rather than instead of it, and put it in front of the
+practitioner. Close `validated` if the drawing lets a person see the receipt's
+shape — its activities, its depth, where it branches, what stands alone — that
+they could not see in the text. Close `retired` only if the drawing turns out not
+to show shape either; the text's qualities are not evidence against it.
+
+Still `asked`: nothing is drawn yet. What changed today is the test, not the
+state.
+
 ## Updates
 
 _Appended, never rewritten. Rows before this table existed are seeded from the commits that
@@ -162,3 +207,4 @@ changed this file; a date stamp sweep is not an update._
 | --- | --- |
 | 2026-10-13 | Record experiment 108: Reactodia, and the thing we have never drawn |
 | 2026-12-17 | The drawing engine arrived by another road: Cytoscape.js is a direct dependency since 241, so the closing condition drops Reactodia and its licence question, and narrows to drawing one receipt behind a flag. Still asked |
+| 2026-12-17 | The practitioner withdraws the contest between the two views: the N3 is the receipt, the graph view is for seeing its **shape**, and each has its own purpose. The test changes with it — close `validated` if the drawing shows shape the text cannot, not if it answers a question faster. Still asked |

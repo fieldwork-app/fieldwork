@@ -1137,6 +1137,23 @@
      "found": "0.209.0: every view of a Tabular data step shows a wide file wide (Data quality, Quick look, Results' search, the import's status, the canvas node, the Before panes), and the column pickers of fifteen steps offer the file's own columns, each step reading them as the file had them (docs/audits/melted-counts-audit.md, \"The pickers, done\"). Not yet checked against the direction's other surfaces: the write-up's tables and prose, fw:artifactRowCount, and the Show me how walkthroughs."
     }
    ]
+  },
+  {
+   "id": "two-views-of-a-receipt-each-with-a-purpose",
+   "stated": "2026-12-17",
+   "statedBy": "the practitioner",
+   "inTheirWords": "A graph and N3 are two different views of the same thing each with a purpose. The graph view is to help user understand the shape of the graph that represents the receipt.",
+   "requiresInCode": "A RECEIPT GETS A GRAPH VIEW BESIDE ITS N3, NOT INSTEAD OF IT. Today `#n3-preview` is the only view a run receipt has: `src/app.ts` sets it by `textContent` in four places and nothing draws it. The decision is that the two views are not rivals to be judged against each other. The N3 IS the receipt -- exact, searchable, copyable, the thing a reader cites and a reviewer recomputes from. The graph view answers a different question, WHAT SHAPE THIS RECEIPT HAS: how many activities, how deep the chain, where it fans out, what is attached to what, whether anything stands unexpectedly alone. A wall of Turtle shows none of that until a person holds the whole of it in their head.\n\nWHAT THIS WITHDRAWS: experiment 108's own doubt, which read a receipt as answering only 'what produced this number and under which rule' -- a path question -- and so judged the graph as a worse text. Shape is not a path question. The test that followed from it ('close retired if the text wins') is withdrawn with it: the text cannot win a comparison it is not in. Nothing here asks for folding, filtering or search in the text view either; that was the consolation prize for a loss that cannot happen, and if it is wanted it is wanted on its own merits.\n\nWHAT IT NEEDS, none of it built: a parse of the receipt N3 into nodes and links, which is real work because `n3` is a devDependency only (2.13.8) and nothing in the shipped bundle reads Turtle; and a drawing, for which the engine is already here -- Cytoscape.js 3.35.0 under MIT, a direct dependency since experiment 241 on 2026-12-04, drawn by `src/network-figure.ts`. That arrival is what makes this cheap: 108's whole Reactodia case, with its LGPL-2.1 decision against an Apache-2.0 project, was the price of acquiring a drawing engine we have since acquired for another reason.",
+   "recordedIn": "docs/experiments/108-reactodia-and-the-receipt.md",
+   "workItem": "TODO.md",
+   "status": "open",
+   "lastChecked": "2026-12-17",
+   "checks": [
+    {
+     "date": "2026-12-17",
+     "found": "Stated on reading 108's narrowed closing condition, which had set the two views against each other. Nothing built: the receipt is still a <pre>, `n3` still does not ship, and no practitioner has yet seen a receipt drawn. The engine, however, is now in the dependency tree, so what remains is the parse and the view."
+    }
+   ]
   }
  ]
 }
