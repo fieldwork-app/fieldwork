@@ -44,13 +44,29 @@ test('extractUpdateHighlights parses bold release bullets cleanly and respects l
   assert.deepEqual(extractUpdateHighlights(''), []);
 });
 
-test('fieldBannerSvg renders shaded valley, stick trees, village roads, Health Post, and emblem', () => {
-  const svg = fieldBannerSvg('test');
-  assert.match(svg, /^<svg class="od-banner-svg" viewBox="0 0 500 168"/);
-  assert.match(svg, /aria-hidden="true"/);
-  assert.match(svg, /class="od-mark-path"/);
-  assert.match(svg, /var\(--od-clinic-cross\)/);
-  assert.match(svg, /var\(--od-road\)/);
-  assert.match(svg, /var\(--od-tree-mid\)/);
-  assert.match(svg, /var\(--od-person\)/);
+test('fieldBannerSvg renders 5-node F emblem, daytime sun/satellites/vehicles/walkers, and night yellow moon + light-outlined satellites', () => {
+  const daySvg = fieldBannerSvg('test', {t: 1.5, cycleTime: 0.30, theme: 'light'});
+  assert.match(daySvg, /^<svg class="od-banner-svg" viewBox="0 0 500 168"/);
+  assert.match(daySvg, /aria-hidden="true"/);
+  // 5-node Graph F emblem (Logo A): 3 hollow spine rings + 2 filled output nodes, no bottom-right drop leg
+  assert.match(daySvg, /class="od-mark-path" d="M11\.8 29\.2 V10\.8 H29\.2 M11\.8 20 H23\.6"/);
+  assert.equal((daySvg.match(/class="od-mark-dot"/g) || []).length, 5);
+  assert.match(daySvg, /var\(--od-clinic-cross\)/);
+  assert.match(daySvg, /var\(--od-road\)/);
+  assert.match(daySvg, /var\(--od-tree-mid\)/);
+  assert.match(daySvg, /var\(--od-person\)/);
+  assert.match(daySvg, /class="od-sun"/);
+  assert.match(daySvg, /class="od-satellite"/);
+  assert.doesNotMatch(daySvg, /od-satellite-night/);
+  assert.match(daySvg, /class="od-car"/);
+  assert.match(daySvg, /class="od-walker"/);
+
+  // Night phase in 24-hour cycle: yellow moon, light-outlined satellites, lit windows, and car headlights
+  const nightSvg = fieldBannerSvg('night', {t: 6.0, cycleTime: 0.72, theme: 'light'});
+  assert.match(nightSvg, /class="od-moon"/);
+  assert.match(nightSvg, /var\(--od-moon\)/);
+  assert.match(nightSvg, /class="od-satellite od-satellite-night"/);
+  assert.match(nightSvg, /stroke="#eefcf6"/);
+  assert.match(nightSvg, /var\(--od-window-lit\)/);
+  assert.match(nightSvg, /class="od-headlight"/);
 });

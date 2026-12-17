@@ -20,6 +20,10 @@ test('launches Welcome on first visit, persists dismissal, and opens What change
   await expect(dialog.locator('.od-pillar').nth(1)).toContainText('Compose your problem-solving steps on the canvas');
   await expect(dialog.locator('.od-pillar').nth(2)).toContainText('Share learning with your co-workers');
   await expect(dialog.locator('.od-banner-svg')).toBeVisible();
+  await expect(dialog.locator('.od-mark-dot')).toHaveCount(5);
+  await expect(dialog.locator('.od-satellite')).toHaveCount(2);
+  await expect(dialog.locator('.od-car').first()).toBeAttached();
+  await expect(dialog.locator('.od-walker')).toHaveCount(4);
 
   // Dismissing records the current version so a reload stays clear
   await dialog.locator('#od-continue').click();
@@ -71,6 +75,8 @@ test('supports Open worked example, ?welcome=1 replay, Help replay, dark theme, 
   await expect(page.locator('#help-dialog')).toBeVisible();
   await page.locator('#replay-opening').click();
   await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.od-moon')).toHaveCount(1);
+  await expect(dialog.locator('.od-satellite-night')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 
