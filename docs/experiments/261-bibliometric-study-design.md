@@ -343,9 +343,38 @@ statement for a write-up. The first version of the test asserted every caveat be
 would have meant rewriting forty of them to suit a test — the test deciding the wording. The rule kept is the one that
 matters, and the wording is left as experiment 159 wrote it.
 
+### A count that names its index, and retraction as three values, 2026-12-17
+
+`find_literature_for_terms` 0.9.0. Gap 3 of this document said one citation column held two citation scales; gap 2
+said a retracted paper keeps its DOI and keeps being cited. Both were read from the code and neither was recorded
+anywhere a reader of a result would meet it.
+
+**The citation defect was in the merge, which is worse than it sounds.** `mergeWorks` fills an absent field from
+whichever source has one. A corpus searched in OpenAlex and Europe PMC therefore carried some counts from each, with
+nothing saying which — and a column like that can be added up. The sum is a number, it is not wrong in any way a
+reader can see, and it is a total of nothing. The count and its index now travel as a **pair**: copied together or not
+at all, so a number can never sit under the wrong index's name, and a count whose index is unknown is not carried
+forward at all.
+
+**Retraction is three-valued.** True and false are both statements by a source; undefined is **not checked**, which is
+a different fact from not retracted. OpenAlex states `is_retracted`; Europe PMC's record as read here does not, so a
+work found only there is unchecked and the column is blank rather than "no". The receipt counts how many works nobody
+checked, which is the figure that matters and is not the number that are clean.
+
+**Still a limitation, not a check, and 1a's table is unchanged for it.** The receipt says a mixed column may not be
+added; nothing refuses to add it. 1a says this becomes a check "when a citation summary refuses to total two
+sources", and there is no citation summary step to refuse in — the counts are a table's value column, which any Total
+step will sum. Writing that refusal into a general-purpose Total step would put bibliometric knowledge in a widget
+that has nothing to do with literature, which the widget rules forbid. So this stays recorded and stated, and what
+would close it is a citation summary of its own.
+
+**What "not retracted" means here, exactly.** That OpenAlex did not mark it. Crossref and Retraction Watch are not
+queried, and 1b's **retractions** answer of "checked, and retracted works excluded" therefore cannot be supported by
+anything this application does on its own: a person answering it is reporting their own check, not this one.
+
 ### Still unbuilt from section 1
 
-`Work.isRetracted` and `citedBySource`, and the `bibliometric-review` report format. Of 1c's four parts, the fourth
+The `bibliometric-review` report format. `isRetracted` and `citedBySource` landed on 2026-12-17. Of 1c's four parts, the fourth
 -- the answers, with their caveats -- landed on 2026-12-17; the other three are written by the steps that know them,
 and nothing yet gathers the four into one block under a `bibliometric` design. The six questions exist and write
 their sentences; nothing downstream reads their answers yet, so **counting**, **citation window** and **matching**

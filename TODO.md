@@ -1478,8 +1478,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     **Finding:** the caveats are not all sentences (`CC1.3` is "13 of 150 unclear in Knol"), so the test holds them
     only to the rule that matters, that none ends in a full stop; rewriting forty to suit a test would be the test
     deciding experiment 159's wording.
-    **Next, before stage 1's example can be built:** `Work.isRetracted` and `citedBySource`; the `bibliometric-review`
-    report format; and something that gathers 1c's four parts into one block under a bibliometric design. The six questions write their sentences, but nothing downstream reads their answers yet, so
+    **`citedBySource` and `isRetracted` landed 2026-12-17** (`find_literature_for_terms` 0.9.0). The citation defect
+    was in `mergeWorks`: it filled an absent count from whichever source had one, so a corpus searched in two indexes
+    carried counts from both with nothing saying which -- a column that adds up to a number that is a total of
+    nothing. The count and its index now travel as a pair, copied together or not at all. Retraction is three-valued:
+    not checked is blank, never "no". **Still a limitation, not a check:** the receipt says a mixed column may not be
+    added and nothing refuses to add it, because there is no citation summary step to refuse in and putting that
+    refusal in a general Total step would configure a widget for one domain. What would close it is a citation summary
+    of its own. **And "not retracted" means only that OpenAlex did not mark it** -- Crossref and Retraction Watch are
+    not queried, so 1b's "checked, and retracted works excluded" rests on the person's own check.
+    **Next, before stage 1's example can be built:** the `bibliometric-review` report format, and something that
+    gathers 1c's four parts into one block under a bibliometric design. The six questions write their sentences, but nothing downstream reads their answers yet, so
     counting, citation window and matching cannot audit anything. Then the Mbaye example itself, built by driving the
     interface, as the house rule now requires of every worked example.
     **The lab parity for stage 1** (`bibliometrix` and NetworkX, for full against fractional co-authorship) is a lab

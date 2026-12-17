@@ -509,12 +509,16 @@
    ]
   },
   "find_literature_for_terms": {
-   "version": "0.8.0",
-   "released": "2026-12-10",
+   "version": "0.9.0",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its table carries what PRISMA 2020's first boxes count: what each source sent, the works left once duplicates by DOI were counted once, and the works added by hand, so Appraisal summaries can draw the flow from the search."
+     "kind": "added",
+     "description": "A citation count now names the index that gave it (cited_by_source), and the count and its index travel as a pair when records from several sources are merged -- copied together or not at all. OpenAlex and Europe PMC each count only the citing works their own index holds, so the two numbers are different quantities; before this, an absent count was filled from whichever source had one and nothing recorded which, leaving a column that could be added up to a figure that is not a total of anything. Where a corpus mixes indexes the receipt says so and says the counts may not be added; where they all came from one it names it. Experiment 261's citation window question."
+    },
+    {
+     "kind": "added",
+     "description": "Retraction as three values, not two: retracted, not retracted, or NOT CHECKED, with the source that said so (retracted, retraction_checked_by). OpenAlex states it; Europe PMC's record as read here does not, so a work found only there is unchecked -- which is a different fact from not retracted and is left blank rather than written as no. The receipt counts how many works nobody checked, and says that a retracted work keeps its DOI and keeps being cited. Experiment 261's retraction question."
     }
    ],
    "breaking": false,

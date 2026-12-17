@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **A citation count says whose count it is.** OpenAlex and Europe PMC each count only the citing works their own
+  index holds, so their numbers are different quantities. The works table now carries **cited_by_source**, and the
+  count travels with its index when records from several sources are merged, so a number can never appear under the
+  wrong index's name; where a search mixes indexes, the run says the counts may not be added (Find literature for each
+  term 0.9.0). A work with no count is not a work cited zero times.
+- **Retraction has three answers.** **retracted**, **retraction_checked_by**, and a blank meaning *nobody here
+  checked* — which is not the same as not retracted. The run says how many works nobody checked, and that a retracted
+  work keeps its DOI and keeps being cited.
 - **What an answer costs is written down where it is read.** Each study design question has always shown what
   choosing an answer costs — *"Any concurrent change is confounded with the exposure change"*, *"Measured variables
   only"* — while you chose it, and then nowhere else. The run now writes those into the write-up as a limitation,
