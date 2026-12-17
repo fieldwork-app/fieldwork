@@ -1716,6 +1716,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Item 7** (`DesignOption.caveat` reaching Discussion). Wrong content in a report a practitioner publishes, which
       is "right results" for the write-up.
     - **Item 8** (check `70-diagnostic-accuracy` back to `current`). Ledger currency; cheap, and it is evidence.
+    - **NEW, item 12: do the notes Fieldwork writes read to the audience they are printed for?** Raised by the
+      practitioner on 2026-12-17 off the back of item 7 (*"So do we need an audit of the notes both machines and
+      authored? Because I suspect that the notes are also unreadable by target audience"*), scope agreed the same
+      day. First pass done and in [the audit](docs/audits/notes-audience-2026-12-17.md). What it found: item 7's
+      defect is not local to the study-design caveats. `src/core.ts:1996` republishes a step's receipt `method`
+      string verbatim as a Methods note in a product, and **67 of 80 step types** can reach it -- one string
+      serving the run record and a publication's Methods section, which is the same two-audience shape as the
+      caveat serving the dialog and the Discussion. Of the **52 note-bearing `method:` strings** in `src/`, 18 open
+      with no finite verb and 17 carry a settings-recap semicolon against 13 written as complete sentences, so
+      roughly half are in the receipt's register. It also found the counter-evidence: `src/convex-hull.ts:80-85`
+      and `machinedNotes` (`src/relate-table.ts:861`) are good Methods prose, and the latter's comments record
+      being checked by printing it on real data. So the defect is unevenness, not incapacity. **Next pass, not yet
+      done:** print every Methods note from the worked examples rather than reading the source, judge each of the 52
+      against the four questions, and confirm the `*SettingsSentence` family reaches only the Inspector. Sized after
+      that, not before.
     - **NEW, item 11: the gate's own cost and flake rate, measured.** Not previously an item; raised here because it
       meets the practitioner's own test. Two gates went red in one session from parallel load, each on a different test
       (`a-reload-shows-the-last-run`, then `geotiff-sheet`), each passing clean on re-run; `geotiff-sheet` took 12.3 s
