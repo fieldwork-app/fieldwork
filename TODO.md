@@ -1614,10 +1614,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        *"None beyond CS2"*), positive clearances that are the absence of a limitation (`C1.1` -> *"No alignment
        caveat"*, `X1.1` -> *"Time order secure"*) and imperative prompts to the author (`S10.1` -> *"State it"*,
        `BIB2.3` -> *"Say which one each figure uses"*) into prose a reader meets as the study's limitations. Confirmed
-       by reading every quoted caveat in the source. **The separation is mechanical and the replacement prose is not**:
-       ~50 limitation sentences across 53 questions is product text, which `humans-write-the-notes` puts with the
-       practitioner, so what ships first is the separation (a `limitation?: string` beside `sentence?:`) with only the
-       options whose caveat already reads as a limitation carrying one. Raised with the practitioner on 2026-12-17.
+       by reading every quoted caveat in the source. The fix is a `limitation?: string` beside `sentence?:`, so that
+       what a radio button says and what the Discussion says stop being the same string. **I draft all ~50 limitation
+       sentences and the practitioner reviews them** -- decided 2026-12-17, when the practitioner replaced
+       *"humans write the notes"* with *"agents draft notes, humans review"* (*"We will modify the humans writes notes
+       to agents draft notes humans review rule since I have been asking you to draft notes"*), which is the wording
+       `AGENTS.md` already carried. The earlier plan here -- ship the separation with only the already-serviceable
+       caveats carrying a limitation, and leave the rest for the practitioner to write -- was made under the old rule
+       and is withdrawn. **Draft every one and send them for review in a batch**, rather than shipping a report that
+       silently omits a limitation where the old prose at least put something. The three kinds that must not survive
+       as limitations: dialog navigation, back-references to options the reader cannot see, and imperative prompts to
+       the author; a positive clearance (`C1.1`, *"No alignment caveat"*) emits nothing at all, which is the honest
+       reading of an absent limitation. **Each string is drafted for whoever meets it where it renders** -- the
+       practitioner, 2026-12-17: *"And agents tailor what they draft to the audience of the render targets."* A
+       `caveat` is read by a practitioner looking at a radio button, mid-decision, with the other options in view; a
+       limitation is read by somebody reading the study's Discussion, who cannot see the dialog and never will. That
+       difference is the whole defect, and it is why one string cannot do both jobs however it is worded.
     8. **Lab check `70-diagnostic-accuracy` is `computation-changed`** in `widgets/parity-currency.json`: check 70's
        digest covers `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. Re-run
        it in the lab with item 2's re-runs so the digest returns to `current`.
