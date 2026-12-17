@@ -1633,6 +1633,50 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     8. **Lab check `70-diagnostic-accuracy` is `computation-changed`** in `widgets/parity-currency.json`: check 70's
        digest covers `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. Re-run
        it in the lab with item 2's re-runs so the digest returns to `current`.
+    **Added 2026-12-17, from the practitioner at the interface rather than from the review:**
+    9. **The unfiled workflow list has no way to delete more than one at a time.** The practitioner, 2026-12-17, on a
+       screenshot of **Project -> In no project** running to a screenful of chart-example workflows (*"Scatterplot: Did
+       DTP1 coverage rise..."*, *"Strip Plot: How spread out were each facility's daily visits?"*, and more below the
+       fold): *"This is a long list of space occupying workflows that could be deleted. I wish there was a select all
+       option or check boxes to batch delete. We can tackle this in 0.234."* Today `renderUnfiledList`
+       (`src/app.ts:7082`) draws one row per workflow with a single `Delete` button each (`:7102`), so clearing a
+       screenful is a screenful of clicks. **Measure first**: how many unfiled workflows a practitioner actually
+       accumulates, and how much device storage they hold -- the complaint names space, and whether that is the real
+       cost or the clicking is, is a question the list can answer about itself ([[limits-are-discovered]] in spirit:
+       report the figure, do not guess at a threshold).
+       **What needs the practitioner before it is built**, because deleting is not undoable and the list already draws
+       a careful distinction -- *"Deleting a project leaves its workflows here rather than destroying them"*:
+       whether a batch delete confirms once with a count and the names, what **Select all** means when the list is
+       longer than the window, and whether anything short of destruction (an archive, a hide) is wanted instead. Asked
+       nothing yet; raised here so the decision is made before the interface is.
+       **Decided 2026-12-17: each row shows the bytes it occupies** -- the practitioner: *"We can add bytes occupied
+       to each row."* So the measurement is not a one-off before building; it is the feature. **What the number must
+       mean has to be settled first, because a workflow does not own most of its bytes.** `save()`
+       (`src/app.ts:663`) stores a DEHYDRATED workflow in `localStorage` under `workspaces[storageKey(workflow)]` and
+       keeps the heavy parts -- rasters, street networks, large searches -- in the payload store by content digest
+       (`src/payload-store.ts`, which already counts them: `heldPayloadBytes`, `notePayloadBytes`). A digest is shared
+       by every workflow that references it, so three numbers are all defensible and only one answers the question the
+       practitioner asked: the row's own `localStorage` entry (small, and misleadingly so); that plus every payload it
+       references (double-counts across rows, and the column will not sum to what the device holds); or **what
+       deleting this row would actually free** -- its own entry plus only those payloads no other workflow references.
+       **Settled 2026-12-17: the row reads the total the workflow occupies** -- the practitioner: *"The bytes reading
+       then should be total storage?"* -- which is the second reading, and it follows a principle this application
+       settled on 2026-10-21 rather than a fresh preference. The storage indicator faced the same split when the
+       practitioner asked *"That's for local storage, what about IndexedDB?"*, and the answer recorded at
+       `src/app.ts:6938` is **two different quantities, reported as two**, never merged into one figure:
+       `storageUsedBytes()` for the workspace store and `payloadStoreBytes()` for the payloads. So the row states what
+       the workflow occupies -- its `localStorage` entry plus the payloads it references -- and that figure is stable,
+       meaning it does not change when an unrelated workflow is deleted.
+       **What deleting frees belongs at the delete, not in the list.** A shared digest means a row holding a 200 MB
+       raster can free nothing, and that is worth saying once, at the confirmation, where it is actionable -- not as a
+       0 in a column headed with the bytes occupied, where it would read as a defect.
+       **The trap to avoid when the list totals itself:** summing the rows double-counts every shared payload, so a
+       total over the list is computed across DISTINCT digests or it will exceed what the device holds. State units as
+       the file sizes are stated elsewhere, and no commentary in the UI beyond the figures
+       (`no-commentary-in-the-ui`).
+       Surfaces this touches, per `widget-gaps-are-not-experiments` and `ui-friction-placement-and-semantics`: the
+       Project view only -- this is not a widget, so no Inspector, manual page or walkthrough is owed, but the
+       checkbox and its label must meet >=14 px and WCAG AA (`practitioner-low-vision`).
     **Left out, and why:** `inspector-1`'s three widgets outside `STANDARD_INSPECTOR` -- `fill_interior_gaps`,
     `point_grid`, `summarize_combined_area` -- have been outside it through two audits without obstructing anybody, so
     they are a finding and not yet work.
