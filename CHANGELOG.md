@@ -5,6 +5,9 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **The canvas's zoom and layout control stays in view.** On a canvas taller than the window it used to scroll out of
+  sight, so zooming out to see the whole workflow meant first scrolling down to find the control. It now sits a margin
+  above whichever edge comes first, at every window size.
 - **A bibliometric review has a report format of its own.** The draft can be laid out as a bibliometric review: the
   corpus and the date each index was searched, then an abstract, key messages, an introduction, methods, the literature
   mapped, a discussion, where the gaps are, what should be studied next, a conclusion, and what data and code are
