@@ -1615,8 +1615,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        caveat"*, `X1.1` -> *"Time order secure"*) and imperative prompts to the author (`S10.1` -> *"State it"*,
        `BIB2.3` -> *"Say which one each figure uses"*) into prose a reader meets as the study's limitations. Confirmed
        by reading every quoted caveat in the source. The fix is a `limitation?: string` beside `sentence?:`, so that
-       what a radio button says and what the Discussion says stop being the same string. **I draft all ~50 limitation
-       sentences and the practitioner reviews them** -- decided 2026-12-17, when the practitioner replaced
+       what a radio button says and what the Discussion says stop being the same string. **MEASURED 2026-12-17, and
+       the figure quoted before this was wrong**: the 53 questions hold **235 options, of which 221 carry a caveat**
+       (52 of those on a "not sure" option), not the "~50" said earlier here, in the 2026-12-17 commits or in PR #63's
+       review reply. Every one of the 235 was then read, 2026-12-17, and the second wrong guess here was that most
+       caveats would survive the move unchanged: **none do**. A caveat is written to someone who has just read the
+       question and clicked the option, so it omits its subject -- *"Recall bias"*, *"Left truncation"*, *"As above"*,
+       *"State it"* -- and a report's reader has neither the question nor the option in front of them. The read gives
+       **37 of 235 that should print nothing** (23 of them carrying a caveat today: 18 clearances, 2 dialog
+       navigation, 1 statement about the report's own wording, 2 justifications for a choice; the other 14 already
+       carry none), **7 that mix a clearance with a limitation and must be split** (`C1.4`, `X6.1`, `E1.2`, `S3.1`,
+       `S11.1`, `BIB3.1`, `BIB4.1`), and **191 that need a written sentence**. Four further findings came out of the
+       read and need a decision before the code changes: `A1.1`, `A1.2` and `CS3.1` tell the answerer to go back and
+       change the declaration, so a report from those answers describes a design its own answers contradict;
+       `S9.2` and `S10.2` cite *"same source"* and the citation has to be resolved before either can be printed;
+       `DA1.3` carries no caveat where the other 52 "not sure" options do, which reads as an omission; and `CC1.3`,
+       `CC2.3` and `CC3.5` print how often *other* studies leave the question unclear, which suits the answerer and
+       sits oddly in a report about this study. A practitioner answering one cohort study meets about 9 of the 221,
+       which is how many reach any single report. **I draft the limitation text and the practitioner reviews it** --
+       decided 2026-12-17, when the practitioner replaced
        *"humans write the notes"* with *"agents draft notes, humans review"* (*"We will modify the humans writes notes
        to agents draft notes humans review rule since I have been asking you to draft notes"*), which is the wording
        `AGENTS.md` already carried. The earlier plan here -- ship the separation with only the already-serviceable
