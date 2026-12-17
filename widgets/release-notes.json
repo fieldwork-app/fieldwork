@@ -1217,20 +1217,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.10.0",
-   "released": "2026-12-16",
+   "version": "0.11.0",
+   "released": "2026-12-17",
    "changes": [
     {
      "kind": "added",
-     "description": "A seventh design, bibliometric: a study of published works (experiment 261). It is the first design that licenses no comparison measure at all, and that is what it is for -- a published work is not a person at risk and a publication share is not a disease burden, so the risk, odds and rate ratios and the diagnostic measures are refused by name under it. Both regression families and the two-by-two's rate layout stop, saying what to count instead: works, authors, countries and citations, and a growth curve over publication years."
-    },
-    {
-     "kind": "added",
-     "description": "Six questions a bibliometric workflow is asked: which indexes were searched and when; whether a work is credited whole or shared 1/k; what is counted as impact; how records and entities were resolved; what a country means, affiliation or setting; and whether retractions and preprints were checked. Each writes a Methods sentence, and a caveat where the answer is not stated."
-    },
-    {
-     "kind": "changed",
-     "description": "A question asked of every design now states what it needs of the design it is asked under: an exposure compared (who allocated it, how time is structured, how the exposures were chosen), a measure reported (whether the outcome can spread), subjects drawn from a population (how the sample was drawn), or the shared source question. The practitioner, 2026-12-16: \"Each type of study should probably get their own set of questions. I am not sure if in bibliometric studies sampling is a thing.\" The six designs that were there before have all four, so their question lists are unchanged, and a test pins each of the six exactly. A bibliometric study has none of the four: it is asked its own six and nothing else, and a stale answer kept from a change of design cannot reopen them."
+     "description": "What an answer carries is written into the write-up, as a limitation. Each question's options have named what choosing them costs since 0.6.0 -- \"Name why trends would have run parallel\", \"Measured variables only\", \"Coverage is uneven by language, discipline and region\" -- and that text went no further than the dialog. The run now writes a second machined note from the same declaration, holding the caveat of every chosen answer, as section Discussion and function limitation (Limitations is a function here, not a section: a note filed under a section of that name is dropped). Methods still says what was done. An unanswered question carries nothing, because an open question is not a caveat, and an answer to a question the design does not ask carries nothing either. Experiment 261's section 1b asked this of the bibliometric questions; it holds for all seven designs, since every design's questions carry caveats."
     }
    ],
    "breaking": false,

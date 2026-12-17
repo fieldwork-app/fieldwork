@@ -313,10 +313,41 @@ setting, and another design's answers are not read as one; a contradiction stops
 runs through, and full and fractional give different node strengths on the same table — which is the only reason the
 check is worth having.
 
+### The Methods and Limitations block, 2026-12-17
+
+Section 1c asks a bibliometric run to assemble one block: the search, the selection flow, the answers to all six
+questions, and the metadata audit. Three of those four were already written by the steps that know them — the search
+and the selection flow by `find_literature_for_terms` and `appraise_works`, the metadata audit by the marts. The
+answers were half-written: their Methods sentences have gone into the write-up since experiment 159, and **their
+caveats went nowhere but the dialog**.
+
+That was the gap, and it was not a bibliometric one. Every design's options name what choosing them costs — "Name why
+trends would have run parallel", "Measured variables only", "Coverage is uneven by language, discipline and region" —
+and a person read that while choosing and then nothing carried it forward. An answer that narrows what a result means
+narrowed it only on the screen where it was given. `study_design` 0.11.0 writes a second note from the same
+declaration holding the caveat of every chosen answer.
+
+**It goes in Discussion, not in a section called Limitations.** `notes.ts` records why, and it is not a detail: in
+IMRAD, Limitations is a subsection of Discussion, so a note filed under a section of that name is **dropped** by
+`readNotes` rather than coerced. 1b's phrase "a Limitations entry" is the function, and the function is
+`fn:'limitation'`. The first version of this change took the phrase as a section name, and the typechecker refused it.
+
+**Only the caveat, not the reading beside it.** An unknown answer carries both, and Methods already says what a
+not-stated answer withholds — *"was answered not sure or not stated, so causal wording is not given"*. The first
+version wrote the reading in both places.
+
+**A finding about the caveats themselves.** They are written to sit beside a radio button, so none ends in a full
+stop and this adds one; a test holds every option to that, since a caveat ending in one would read with two. But they
+are **not all sentences**: `CC1.3` is "13 of 150 unclear in Knol", a note to the person choosing rather than a
+statement for a write-up. The first version of the test asserted every caveat began with a capital letter, which
+would have meant rewriting forty of them to suit a test — the test deciding the wording. The rule kept is the one that
+matters, and the wording is left as experiment 159 wrote it.
+
 ### Still unbuilt from section 1
 
-`Work.isRetracted` and `citedBySource`, the `bibliometric-review` report format, and the Methods and Limitations
-block of 1c. The six questions exist and write
+`Work.isRetracted` and `citedBySource`, and the `bibliometric-review` report format. Of 1c's four parts, the fourth
+-- the answers, with their caveats -- landed on 2026-12-17; the other three are written by the steps that know them,
+and nothing yet gathers the four into one block under a `bibliometric` design. The six questions exist and write
 their sentences; nothing downstream reads their answers yet, so **counting**, **citation window** and **matching**
 cannot yet audit what 1b says they will.
 

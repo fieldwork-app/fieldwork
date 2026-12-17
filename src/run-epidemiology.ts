@@ -11,7 +11,7 @@ import {exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResidual
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
-import {investigatorAllocated,refinementSentences} from './study-design-questions.js';
+import {investigatorAllocated,refinementLimitations,refinementSentences} from './study-design-questions.js';
 import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence,plannedSample} from './study-design.js';
 import {computeRateTwoByTwo,readRatesUndeclared,readRatesUnderDesign} from './two-by-two-rates.js';
 import {computeTwoByTwo,rateTwoByTwoReceipt,rateTwoByTwoSentence,twoByTwoReceipt,type TwoByTwoResult,twoByTwoSentence} from './two-by-two.js';
@@ -84,6 +84,17 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
   if(refined.length){
     machined[node.id]=[{kind:'machined',id:`${node.id}:design`,section:'Methods',fn:'method',
       nodeId:node.id,text:[sentence,...refined].join(' ')}];
+  }
+  // AND WHAT THE ANSWERS CARRY, as a limitation (experiment 261's 1b). A second note, not a longer first one: Methods
+  // says what was done, and this says what it does not support, and a write-up puts them in different places.
+  //
+  // IN DISCUSSION, because Limitations is a FUNCTION here and not a section -- `notes.ts` records that in IMRAD it is
+  // a subsection of Discussion, and that a note filed under a section named `Limitations` is DROPPED by `readNotes`
+  // rather than coerced. 261's section 1b calls it "a Limitations entry", which is the function.
+  const limits=investigatorAllocated(node.params)?[]:refinementLimitations(node.params);
+  if(limits.length){
+    (machined[node.id]??=[]).push({kind:'machined',id:`${node.id}:design-limits`,section:'Discussion',
+      fn:'limitation',nodeId:node.id,text:limits.join(' ')});
   }
   const declared=studyDesignReceipt(node as WorkflowNode<'study_design'>,runId);
   receipts.push(declared as unknown as Receipt);

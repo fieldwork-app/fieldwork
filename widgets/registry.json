@@ -4707,7 +4707,7 @@
   {
    "id": "urn:fieldwork:widget:study_design",
    "nodeType": "study_design",
-   "currentVersion": "0.10.0",
+   "currentVersion": "0.11.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4768,6 +4768,11 @@
      "version": "0.10.0",
      "path": "widgets/releases/study_design/0.10.0.json",
      "sha256": "9399cb0b6f406cb86baffd971144b05591f5d74530699099e03b92f0b4612407"
+    },
+    {
+     "version": "0.11.0",
+     "path": "widgets/releases/study_design/0.11.0.json",
+     "sha256": "6a1478874b80bd658d1f5eaa559dd49a4327e9fe6a372f5ed3d38f07cf137855"
     }
    ]
   },

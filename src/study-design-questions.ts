@@ -308,6 +308,27 @@ export function openSlots(q:DesignQuestion,answer?:DesignAnswer,table?:DeclaredT
 }
 
 /** Every sentence this declaration's answers make, in the order the questions are asked. */
+/** WHAT THE ANSWERS CARRY, as Limitations. Experiment 261's section 1b asks each question for "a Methods sentence,
+ *  and a Limitations entry when the answer is 'not sure / not stated' or names a known bias", and the caveats have
+ *  been on the options since 159 -- shown while choosing, and then nowhere. An answer that narrows what a result means
+ *  narrowed it only on the screen where it was given.
+ *
+ *  ONLY THE CAVEAT, and not the `reading` beside it. An `unknown` option carries both, and `answerSentence` already
+ *  writes the reading into Methods -- "was answered not sure or not stated, so causal wording is not given". Writing
+ *  it again here would say the same thing twice in two places, which the first version of this did.
+ *
+ *  An UNANSWERED question carries nothing: it is open, which the checklist reports, and an open question is not a
+ *  caveat. An answer to a question the design does not ask carries nothing either, because `designQuestions` decides
+ *  which are asked and this reads only those.
+ *
+ *  The caveats are written without a full stop, as options shown beside a radio button; the full stop is added here,
+ *  and a test holds every option to that so a limitation reads as a sentence. */
+export const refinementLimitations=(params:Params):string[]=>{
+  const said=designQuestions(params).flatMap(q=>chosenOptions(q,params.answers?.[q.id])
+    .map(o=>o.caveat?.trim()).filter(Boolean).map(caveat=>`${caveat}.`));
+  return [...new Set(said)] as string[];
+};
+
 export const refinementSentences=(params:Params):string[]=>
   [...tableSentences(params.table),
     ...designQuestions(params).flatMap(q=>answerSentence(q,params.answers?.[q.id],params.table)??[])];

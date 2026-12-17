@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **What an answer costs is written down where it is read.** Each study design question has always shown what
+  choosing an answer costs — *"Any concurrent change is confounded with the exposure change"*, *"Measured variables
+  only"* — while you chose it, and then nowhere else. The run now writes those into the write-up as a limitation,
+  beside the Methods sentence saying what was done (Study design 0.11.0). An unanswered question adds nothing: an open
+  question is not a caveat.
 - **A network counted the way the study design says.** Shape as a network 0.2.0 takes an optional **study design**.
   A bibliometric design says whether a work is credited to each author whole or shared among them, and this step has
   the same choice; connected, the two must agree or the run stops, naming both ways out — the setting here, or the

@@ -1,6 +1,6 @@
 # Study design
 
-_Created 2026-10-31 · Updated 2026-12-16_
+_Created 2026-10-31 · Updated 2026-12-17_
 
 **A workflow declares HOW as well as WHERE.** `study_area` says where a study is; nothing said what
 kind of study it is. This declares the design and the study period, and states which measures that
@@ -221,6 +221,13 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-17 · What an answer costs, written into the write-up (0.11.0)
+
+**Added:** every answer that names what it costs now says so in the write-up. Choosing *before and after, no
+comparison group* has always shown "Any concurrent change is confounded with the exposure change" while you chose it;
+that sentence went no further. The run now writes it into **Discussion**, as a limitation, beside the Methods
+sentence that says what was done. An unanswered question adds nothing: an open question is not a caveat.
 
 ### 2026-12-16 · A design that licenses nothing, and questions that say what they need (0.10.0)
 

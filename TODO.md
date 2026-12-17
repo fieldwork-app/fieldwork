@@ -1470,8 +1470,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     added because a declaration is found by walking upstream and a `study_design` node's only output is a `design`
     port, so without one the check could never fire; the first version of the test proved it by passing while
     asserting the counting was unreadable.
+    **The answers' caveats reach the write-up, 2026-12-17** (`study_design` 0.11.0), which was the fourth part of
+    261's section 1c and the only one not already written by the step that knows it. Not bibliometric-only: every
+    design's options name what choosing them costs, and that text went no further than the dialog. **It goes in
+    Discussion**, because Limitations is a function here and not a section -- `notes.ts` records that a note filed
+    under a section of that name is dropped rather than coerced, and the typechecker refused the first version.
+    **Finding:** the caveats are not all sentences (`CC1.3` is "13 of 150 unclear in Knol"), so the test holds them
+    only to the rule that matters, that none ends in a full stop; rewriting forty to suit a test would be the test
+    deciding experiment 159's wording.
     **Next, before stage 1's example can be built:** `Work.isRetracted` and `citedBySource`; the `bibliometric-review`
-    report format; and the Methods and Limitations block of 261's section 1c. The six questions write their sentences, but nothing downstream reads their answers yet, so
+    report format; and something that gathers 1c's four parts into one block under a bibliometric design. The six questions write their sentences, but nothing downstream reads their answers yet, so
     counting, citation window and matching cannot audit anything. Then the Mbaye example itself, built by driving the
     interface, as the house rule now requires of every worked example.
     **The lab parity for stage 1** (`bibliometrix` and NetworkX, for full against fractional co-authorship) is a lab
