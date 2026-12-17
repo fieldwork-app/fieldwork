@@ -4,7 +4,6 @@
  "kindVocabulary": [
   "added",
   "changed",
-  "fix",
   "fixed",
   "initial",
   "major",
@@ -1084,12 +1083,12 @@
    "migrationFrom": []
   },
   "shape_table_as_network": {
-   "version": "0.1.1",
-   "released": "2026-12-05",
+   "version": "0.2.0",
+   "released": "2026-12-17",
    "changes": [
     {
-     "kind": "fix",
-     "description": "The step's facts hold the number of groups its sentence says, for a membership network. The literature example's network said \"18,222 groups\" and held that count nowhere."
+     "kind": "added",
+     "description": "An optional design port. A bibliometric study design answers how a work is credited to an author or a country -- whole, or shared among them -- and this step has the same setting. Connected, the two must agree: a network counted fully under a design that declares fractional counting stops the run and names both ways out, the setting or the answer. Absent, nothing changes. Experiment 261's counting question, which this is what turns from a limitation into a run-time check."
     }
    ],
    "breaking": false,

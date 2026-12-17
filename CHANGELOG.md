@@ -5,6 +5,11 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **A network counted the way the study design says.** Shape as a network 0.2.0 takes an optional **study design**.
+  A bibliometric design says whether a work is credited to each author whole or shared among them, and this step has
+  the same choice; connected, the two must agree or the run stops, naming both ways out — the setting here, or the
+  answer there. Full and fractional counting give different networks from the same works, so the two disagreeing is a
+  real difference and not a wording. With no design connected nothing changes.
 - **A work counted whole, or shared out.** The author and country tables from Appraise works carry **the share of
   the work** (Table of appraised works 0.5.0), so one table gives both counts: count the rows and every author and
   country is credited with a whole work, or add the share column and the totals add back to the number of works. A

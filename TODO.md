@@ -1462,6 +1462,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     country's share is of the work, not of its authors. **Finding:** a column's `origin` is dictionary, file or
     practitioner, and a column this step computes is none of them -- it is declared as the sibling `country` column
     already is, and the gap is recorded in 261 rather than fixed by widening the union into the Inspector.
+    **Counting became a run-time check, 2026-12-17** (`shape_table_as_network` 0.2.0): an optional design port, as the
+    two-by-two and the regression have, and a bibliometric design's counting answer must agree with the step's counting
+    setting or the run stops, naming both ways out. **Not what 261 planned:** it said the check was between the mart's
+    counting and the network's, and the mart has no counting setting -- it carries both counts, so nothing on that side
+    can contradict. The declaration is what can, which is where every other licence is checked. The port had to be
+    added because a declaration is found by walking upstream and a `study_design` node's only output is a `design`
+    port, so without one the check could never fire; the first version of the test proved it by passing while
+    asserting the counting was unreadable.
     **Next, before stage 1's example can be built:** `Work.isRetracted` and `citedBySource`; the `bibliometric-review`
     report format; and the Methods and Limitations block of 261's section 1c. The six questions write their sentences, but nothing downstream reads their answers yet, so
     counting, citation window and matching cannot audit anything. Then the Mbaye example itself, built by driving the

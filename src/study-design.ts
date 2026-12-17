@@ -344,6 +344,37 @@ export function designFor(w:Workflow,nodeId:string):DesignFinding{
   return {found:'one',node,design:node.params.design,licence:DESIGN_LICENCES[node.params.design]};
 }
 
+/** WHAT THE DECLARATION SAYS ABOUT COUNTING, for a step that counts (experiment 261's counting question).
+ *
+ *  Full and fractional counting give different networks from the same works: under full counting every pair in a
+ *  group of n gets a whole link, so a work with two hundred authors contributes 19,900 of them and the hubs are
+ *  consortia. The question asks which the study uses, and the network has the same setting -- so the answer is worth
+ *  more than a sentence only if the two are made to agree.
+ *
+ *  Returns a setting only where the answer IS one. "Both, reported side by side" and "not sure" fit either network, so
+ *  neither is returned: a step is stopped by a contradiction, never by an unanswered question. Undefined where no
+ *  design is declared, where the design is not bibliometric (the question is not asked of it), and where the walk
+ *  upstream finds two different designs -- an ambiguity is refused by `designFor` itself, which is where that belongs.
+ *
+ *  Here rather than in `study-design-questions.ts` because it reads a declaration through `designFor`, and that module
+ *  is the one this one imports. */
+const COUNTING_ANSWERS:Record<string,'full'|'fractional'>={'BIB2.1':'full','BIB2.2':'fractional'};
+export function countingDeclaredFor(w:Workflow,nodeId:string):{counting:'full'|'fractional';nodeId:string}|undefined{
+  const found=designFor(w,nodeId);
+  if(found.found!=='one'||found.design!=='bibliometric')return undefined;
+  const counting=COUNTING_ANSWERS[found.node.params.answers?.['BIB2']?.option??''];
+  return counting?{counting,nodeId:found.node.id}:undefined;
+}
+
+/** The refusal, worded where the licences are, so a surface can explain it rather than only perform it -- and so the
+ *  two ways out are both named. A refusal that names one picks for the practitioner. */
+export const countingDisagrees=(declared:'full'|'fractional',counted:'full'|'fractional'):string=>
+  `The study design declares ${declared==='fractional'?'fractional':'full'} counting, and this network counts `
+  +`${counted==='fractional'?'fractionally':'fully'}. Full and fractional counting give different networks from the `
+  +`same works, so one of the two has to change: set "How shared groups are counted" to `
+  +`"${declared==='fractional'?'Fractionally: a group of n gives each of its pairs 1/(n−1)':'Fully: each shared group adds 1 to the pair'}" `
+  +`in Configure…, or change the answer to "How is a work credited to an author or a country?" in the study design.`;
+
 /** The sentence a receipt and a machined note both use, so one declaration is not worded two
  *  ways -- the rule `twoByTwoSentence` and `rateRatioSentence` already keep. */
 export const studyDesignSentence=(node:WorkflowNode<'study_design'>):string=>{

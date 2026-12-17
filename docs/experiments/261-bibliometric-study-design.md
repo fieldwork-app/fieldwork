@@ -124,7 +124,7 @@ AGENTS.md asks each distinction to be stated as a non-identity, and placed in ex
 | --- | --- | --- |
 | A published work is not a person at risk; a publication share is not a disease burden. | **Hard stop** | `DESIGN_LICENCES`, `REGRESSION_LICENCES` and `RATE_RATIO_LICENCES` refuse risk, odds, rate ratios and diagnostic accuracy under `bibliometric`, as they already refuse by design elsewhere. `unitOfAnalysis` defaults to `work`. |
 | A citation count from OpenAlex is not on the same scale as one from Europe PMC. | **Limitation today; a run-time check only if it refuses** | Recording `citedBySource` and warning on a receipt is a limitation. It becomes a check when a citation summary refuses to total two sources, which is what **citation window** should require. |
-| A country row under full counting is not a count of works. | **Limitation today; a run-time check only if it refuses** | The mart says so in words. It becomes a check when a mismatch between the mart's counting and the network's stops the run rather than annotating it (**counting**). |
+| A country row under full counting is not a count of works. | **Run-time check since 2026-12-17**, and a limitation before it | The marts carry both counts and say in words what adding the column means. The check is between the DECLARED answer and the network's setting, not between two marts: a contradiction stops the run (**counting**). See the record below for why the plan's version of this check could not be the one built. |
 | A retracted work with a live DOI is not current evidence. | **Limitation, unless excluded by default** | Recording `isRetracted` and counting it is a limitation. Only excluding retracted works from impact totals unless the practitioner opts in makes it stronger (**retractions**). |
 | An author's affiliation is not the study's setting. | **Limitation, not a validation rule** | **geography** asks which the geography means, and allows "not sure / not stated", which only adds a caveat. It would be a validation rule if an unanswered **geography** stopped a country map from being drawn. The first draft of this document called it a validation rule; the mechanism beside it did not support that. |
 | Absence from an index is not absence of research, and recent years are right-censored. | **Limitation** | Machined into Limitations from **coverage**, **citation window** and the completeness counts. Nothing can enforce it. |
@@ -281,6 +281,37 @@ unconfirmed, which is what the sibling `country` column in the same table alread
 metadata model has no way to say *this application worked this column out*, and two columns now say something false
 about where they came from rather than nothing. Widening the union would reach the Inspector and the metadata model,
 which is more than this change should carry; it is recorded here rather than done quietly.
+
+### Counting became a run-time check, 2026-12-17
+
+Section 1a put **counting** at "limitation today; a run-time check only if it refuses", and said what would earn the
+stronger category: *a mismatch between the mart's counting and the network's stops the run rather than annotating it*.
+It now does, and the category changes with it.
+
+`shape_table_as_network` 0.2.0 takes an optional **design** port, as the two-by-two and the regression do. With a
+bibliometric design connected, the counting answer and the step's counting setting must agree: a network counted fully
+under a design that declares fractional counting stops the run, and the message names both ways out — the setting or
+the answer — because a refusal that names one picks for the practitioner. Absent, unanswered, or answered *both* or
+*not sure*, nothing changes.
+
+**The mart is not what is checked, and that is a change from the plan.** 1a said the check was between the mart's
+counting and the network's. The mart has no counting setting: it carries both counts at once, so there is nothing on
+that side to contradict. What can contradict the network is the *declared answer*, which is the thing the question
+exists to record. So the check is between the declaration and the step, which is where every other licence in this
+application is checked.
+
+**Why the port had to be added, and what it cost.** `designFor` finds a declaration by walking upstream, deliberately:
+a workflow may hold several designs on different branches, and reaching for a global would be the objection experiment
+154 records against a workflow-level field. But a `study_design` node's only output is a `design` port, so with no such
+port on the network the declaration could never be upstream of it — the check could not fire at all. The first version
+of the test proved that: it passed while asserting the counting was unreadable. The port is optional, and absent keeps
+working, for the reason recorded in `core.ts` for the two-by-two: requiring it would make every existing workflow
+refuse to run until somebody answered a question they may not be able to answer.
+
+Tested: the declaration is read by the walk and is undefined with no edge; *both* and *not sure* are not returned as a
+setting, and another design's answers are not read as one; a contradiction stops the run both ways round; agreement
+runs through, and full and fractional give different node strengths on the same table — which is the only reason the
+check is worth having.
 
 ### Still unbuilt from section 1
 
