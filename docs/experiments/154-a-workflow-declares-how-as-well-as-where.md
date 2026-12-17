@@ -1,9 +1,12 @@
 # 154 · A workflow declares HOW as well as WHERE
 
-_Created 2026-10-31 · Updated 2026-11-01_
+_Created 2026-10-31 · Updated 2026-12-16_
 
-**Status:** asked — the primitive design audit is answered below and the implementation follows it.
-This record exists before the code, which is what the adding-a-widget procedure requires.
+**Status:** validated — the primitive design audit is answered below, the implementation followed it, and on
+2026-12-16 every closing condition was checked against the code and the pinned examples (see the validation record
+at the end). This record was written before the code, which is what the adding-a-widget procedure requires.
+It sat at `asked` for six weeks after the thing it proposed was built, which is the staleness its own validator
+comments describe: a document parked under a word that says it is waiting on work.
 
 ## The task
 
@@ -214,3 +217,28 @@ downstream of one finds it by walking upstream and refuses when it finds two; th
 note states the design and the unit of analysis; and the declaration is reachable from the palette
 with its own release file and ontology terms. Step 3 then has something to gate on, which is the
 test of whether this was worth adding at all.
+
+
+## Validation record, 2026-12-16
+
+Checked by reading the code and the pinned project, six weeks after the work landed. Unit tests on Node 22;
+the palette count is a Chromium browser test, and is reported as a Chromium result.
+
+| Closing condition | Met | Evidence |
+| --- | --- | --- |
+| A design is declared on both South London workflows | yes | `example-1855-cholera-south-london/fieldwork-project.json.gz`: of its nine workflows, `w6` declares `cohort` with the unit `house` and `w7` declares `ecological` with the unit `sub-district` — the retrospective cohort and the ecological study this record predicted |
+| A measure downstream finds it by walking upstream, and refuses when it finds two | yes | `designUpstream` in `src/study-design.ts:274–286` returns `one`, `absent` or `ambiguous`, kept apart so a refusal cannot read as silence. `tests/a-workflow-declares-its-study-design.test.mjs` holds the walk: an edge beats a walk, upstream only, two different designs refused, two agreeing not an ambiguity, undeclared is absent and not a cohort, and the walk is cycle-safe. 40 tests across it and the checklist suite pass |
+| The machined Methods note states the design and the unit of analysis | yes | `unitOfAnalysis` is carried on the node and in `DESIGN_LICENCES`; the test *"the receipt states what was declared and what it licenses, never what was estimated"* holds the wording |
+| Reachable from the palette, with its own release file and ontology terms | yes | In the input stage of the palette, derived from the declared port contracts, and counted by `tests/input-stage-palette.browser.mjs` since 2026-10-31. `widgets/registry.json` carries it at 0.9.0 over nine releases; `ontology/widgets.ttl:144` names the widget and its manual page; `widgets/classification.json` has it `standard`, not retired |
+| Step 3 has something to gate on | yes | The licences are consumed: `src/two-by-two-rates.ts`, `src/run-epidemiology.ts`, `src/study-design-checklist.ts`. The refusals are tested by name — *"case-control licenses the odds ratio and nothing else"*, *"cross-sectional keeps the arithmetic and loses the name risk"*, *"an ecological design counts groups"* |
+
+**Whether it was worth adding, which this record called the real test.** Five of the twenty-one pinned examples
+declare a design (`widgets/examples.json`: South London 1854, Salmonella Germany 2021, Los Angeles endometrial 1976,
+Western Cape DR-TB 2018, and the charts example). That is adoption by this project's own examples, and it is not the
+same thing as adoption by a practitioner, which the first item under *What this does not establish* still owns and
+which `docs/field-questions.md` still carries.
+
+**What closing this does not settle.** Every item under *What this does not establish* stands. The one this record
+flagged about its own shape also stands: `DESIGN_LICENCES` is still a hand-written `Record<StudyDesign,DesignLicence>`
+and nothing in `ontology/` says what a cohort licenses. [Experiment 261](261-bibliometric-study-design.md) proposes a
+seventh row in that record and names the conflict rather than resolving it.

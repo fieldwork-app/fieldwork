@@ -50,9 +50,9 @@ No single guideline covers a public-health bibliometric study. Six do, between t
 | 1–2 | Title: that it is a bibliometric review, its topic and period | `project.publication` `title` and `period` |
 | 3 | Structured abstract | `abstractParts` |
 | 4–5 | Introduction: rationale and objectives | Notes |
-| 6–8 | Methods: engines, strategy, timeframe | The frozen search, plus question **B1** |
-| 9–11 | Methods: eligibility, deduplication, appraisal | `appraise_works` criteria and the `flow` mart, plus **B4** |
-| 12 | Methods: synthesis and mapping | **B2**, **B3**, **B5**, **B6**, and `network-shape.ts` receipts |
+| 6–8 | Methods: engines, strategy, timeframe | The frozen search, plus question **coverage** |
+| 9–11 | Methods: eligibility, deduplication, appraisal | `appraise_works` criteria and the `flow` mart, plus **matching** |
+| 12 | Methods: synthesis and mapping | **counting**, **citation window**, **geography**, **retractions**, and `network-shape.ts` receipts |
 | 13 | Results: yields, years, document types, countries, impact | `journal-year` and `countries` marts, `descriptive_statistics`, `rate` |
 | 14 | Results: maps and trends | `chart_output`, `network_output`, `map_output` |
 | 15 | Results: structured tabulation | `classes` mart, `table_output` |
@@ -79,7 +79,7 @@ Crossref now holds the Retraction Watch database, and OpenAlex carries an `is_re
 
 **Why it matters.** Citation totals and "most cited" tables silently include work the literature has withdrawn.
 
-**What `bibliometric` would do.** Record `isRetracted` on a `Work` where a source states it, never inferred; report how many retracted works a search found; and let `appraise_works` exclude or flag them, with **B6** recording which was done. `Work` holds no such field today.
+**What `bibliometric` would do.** Record `isRetracted` on a `Work` where a source states it, never inferred; report how many retracted works a search found; and let `appraise_works` exclude or flag them, with **retractions** recording which was done. `Work` holds no such field today.
 
 ### 3. One citation column, two citation scales
 
@@ -98,7 +98,7 @@ There are two, and they answer different questions.
 
 **Why it matters.** Today the `authors` and `countries` marts support full counts only, which is what produced the trap recorded at `src/appraise-marts.ts:51` — about 18,000 works totalling "29444 works counted", because a work with authors in three countries is three rows.
 
-**What `bibliometric` would do.** Add a `1/k` share beside the full count in those two marts, under question **B2**, and check it against the network's counting rule. No new widget.
+**What `bibliometric` would do.** Add a `1/k` share beside the full count in those two marts, under question **counting**, and check it against the network's counting rule. No new widget.
 
 ### 5. No topic or keyword mart, so no thematic map
 
@@ -123,25 +123,27 @@ AGENTS.md asks each distinction to be stated as a non-identity, and placed in ex
 | The distinction | Category | What would enforce it |
 | --- | --- | --- |
 | A published work is not a person at risk; a publication share is not a disease burden. | **Hard stop** | `DESIGN_LICENCES`, `REGRESSION_LICENCES` and `RATE_RATIO_LICENCES` refuse risk, odds, rate ratios and diagnostic accuracy under `bibliometric`, as they already refuse by design elsewhere. `unitOfAnalysis` defaults to `work`. |
-| A citation count from OpenAlex is not on the same scale as one from Europe PMC. | **Limitation today; a run-time check only if it refuses** | Recording `citedBySource` and warning on a receipt is a limitation. It becomes a check when a citation summary refuses to total two sources, which is what **B3** should require. |
-| A country row under full counting is not a count of works. | **Limitation today; a run-time check only if it refuses** | The mart says so in words. It becomes a check when a mismatch between the mart's counting and the network's stops the run rather than annotating it (**B2**). |
-| A retracted work with a live DOI is not current evidence. | **Limitation, unless excluded by default** | Recording `isRetracted` and counting it is a limitation. Only excluding retracted works from impact totals unless the practitioner opts in makes it stronger (**B6**). |
-| An author's affiliation is not the study's setting. | **Limitation, not a validation rule** | **B5** asks which the geography means, and allows "not sure / not stated", which only adds a caveat. It would be a validation rule if an unanswered **B5** stopped a country map from being drawn. The first draft of this document called it a validation rule; the mechanism beside it did not support that. |
-| Absence from an index is not absence of research, and recent years are right-censored. | **Limitation** | Machined into Limitations from **B1**, **B3** and the completeness counts. Nothing can enforce it. |
+| A citation count from OpenAlex is not on the same scale as one from Europe PMC. | **Limitation today; a run-time check only if it refuses** | Recording `citedBySource` and warning on a receipt is a limitation. It becomes a check when a citation summary refuses to total two sources, which is what **citation window** should require. |
+| A country row under full counting is not a count of works. | **Limitation today; a run-time check only if it refuses** | The mart says so in words. It becomes a check when a mismatch between the mart's counting and the network's stops the run rather than annotating it (**counting**). |
+| A retracted work with a live DOI is not current evidence. | **Limitation, unless excluded by default** | Recording `isRetracted` and counting it is a limitation. Only excluding retracted works from impact totals unless the practitioner opts in makes it stronger (**retractions**). |
+| An author's affiliation is not the study's setting. | **Limitation, not a validation rule** | **geography** asks which the geography means, and allows "not sure / not stated", which only adds a caveat. It would be a validation rule if an unanswered **geography** stopped a country map from being drawn. The first draft of this document called it a validation rule; the mechanism beside it did not support that. |
+| Absence from an index is not absence of research, and recent years are right-censored. | **Limitation** | Machined into Limitations from **coverage**, **citation window** and the completeness counts. Nothing can enforce it. |
 | A journal's impact factor, or a researcher's h-index, is not a measure of their quality. | **Out-of-scope decision** | Fieldwork does not compute either. DORA; Leiden Manifesto principles 1 and 7. |
 
-### 1b. Six design questions, B1–B6
+### 1b. The six questions a bibliometric workflow is asked
 
-Six questions in `src/study-design-questions.ts`, beside the existing `DA1` and `S1`–`S11`. Each emits a Methods sentence, and a Limitations entry when the answer is "not sure / not stated" or names a known bias.
+Six questions in `src/study-design-questions.ts`, beside the ones the other designs already ask. Each emits a Methods sentence, and a Limitations entry when the answer is "not sure / not stated" or names a known bias.
 
-| ID | Standard | The question, and what it changes downstream |
+Each is called here by what it asks about — **coverage**, **counting**, **citation window**, **matching**, **geography**, **retractions** — because a reader should not have to hold a key in their head to check the document. The existing questions carry codes in the code (`DA1`, `S1` to `S11`, in `src/study-design-questions.ts`), and these would follow that convention there; the codes do not belong in prose.
+
+| The question | Standard | What it asks, and what it changes downstream |
 | --- | --- | --- |
-| **B1** | BIBLIO 6–8, PRISMA-S | Which indexes were searched, on what date, with what language and document-type limits. Adds the coverage caveat and the completeness counts. |
-| **B2** | Perianes-Rodriguez 2016, Newman 2001 | Full or fractional counting. Governs the `1/k` entity share and checks it against the network's `full` or `fractional` setting. Under full counting, warns that entity totals exceed the number of works and that large consortia dominate the hubs. |
-| **B3** | Leiden Manifesto 4 and 6, BIBLIO 13 | Publication counts only, a fixed or age-normalised citation window from one source, or cumulative raw citations. Adds the right-censoring caveat for recent years and refuses to mix citation sources. |
-| **B4** | PRISMA-S, BIBLIO 10 | How records and entities were resolved: persistent identifiers (DOI, ORCID, ROR), DOI plus OpenAlex identifiers, or raw names. Audits the network's `byIdentifier`, `bySecond` and `byName` counts. |
-| **B5** | Morton et al. 2022, BIBLIO 13–14 | What the geography means: author affiliation, study setting, or both kept apart. The third allows the partnership-equity audit. |
-| **B6** | Crossref / Retraction Watch, BIBLIO 10 | Retractions and preprints: audited and excluded, kept and flagged, or not checked. |
+| **coverage** | BIBLIO 6–8, PRISMA-S | Which indexes were searched, on what date, with what language and document-type limits. Adds the coverage caveat and the completeness counts. |
+| **counting** | Perianes-Rodriguez 2016, Newman 2001 | Full or fractional counting. Governs the `1/k` entity share and checks it against the network's `full` or `fractional` setting. Under full counting, warns that entity totals exceed the number of works and that large consortia dominate the hubs. |
+| **citation window** | Leiden Manifesto 4 and 6, BIBLIO 13 | Publication counts only, a fixed or age-normalised citation window from one source, or cumulative raw citations. Adds the right-censoring caveat for recent years and refuses to mix citation sources. |
+| **matching** | PRISMA-S, BIBLIO 10 | How records and entities were resolved: persistent identifiers (DOI, ORCID, ROR), DOI plus OpenAlex identifiers, or raw names. Audits the network's `byIdentifier`, `bySecond` and `byName` counts. |
+| **geography** | Morton et al. 2022, BIBLIO 13–14 | What the geography means: author affiliation, study setting, or both kept apart. The third allows the partnership-equity audit. |
+| **retractions** | Crossref / Retraction Watch, BIBLIO 10 | Retractions and preprints: audited and excluded, kept and flagged, or not checked. |
 
 ### 1c. The Methods and Limitations block the run writes
 
@@ -149,7 +151,7 @@ Under `bibliometric`, a run assembles one block from the steps upstream of it (`
 
 1. the search, as PRISMA-S asks: every source, query, date, and reported against received counts, with refusals and failures;
 2. the selection flow: identified, deduplicated, screened, included, with reasons, and counts of retracted works and preprints;
-3. the answers to **B1**–**B6**;
+3. the answers to all six questions;
 4. the metadata audit: how many works lack authors, countries, an ISSN, or a type.
 
 ## 2 · Outputs
@@ -159,8 +161,8 @@ A `bibliometric` design adds no output widget. It tightens what the existing one
 1. **The corpus ledger** — `flow` mart into `table_output`, tied to the frozen search digest.
 2. **Publications per year, against the index's own growth** — `journal-year` mart into `rate` and `chart_output`, so growth in an index is not read as growth in a field.
 3. **Citation summaries that admit the shape of the distribution** — `descriptive_statistics` into `table_output` or `chart_output`: median, interquartile range, top-decile share and the share with no citations, rather than a mean alone.
-4. **Collaboration and thematic networks** — `authors`, `countries` and `classes` marts into `shape_table_as_network` and `network_output`, with **B2**'s weighting and **B4**'s resolved share declared.
-5. **Maps, labelled by what they mean** — `countries` and `authors` marts into `join_table_to_area` and `map_output`, each choropleth labelled by **B5**, with first, last and corresponding authorship from the columns the `authors` mart already has.
+4. **Collaboration and thematic networks** — `authors`, `countries` and `classes` marts into `shape_table_as_network` and `network_output`, with **counting**'s weighting and **matching**'s resolved share declared.
+5. **Maps, labelled by what they mean** — `countries` and `authors` marts into `join_table_to_area` and `map_output`, each choropleth labelled by **geography**, with first, last and corresponding authorship from the columns the `authors` mart already has.
 6. **Left for later, and only if a worked example needs it, with Lab parity first:** Bradford zones, Lotka fits, concentration indices, a topics or MeSH mart, and coupling or co-citation from referenced works.
 
 ## 3 · Target renders
@@ -195,15 +197,15 @@ Two things that can go wrong, to watch when it exists:
 
 ## Benchmarks to reproduce
 
-Most published bibliometric studies export from Scopus or Web of Science, whose licences forbid redistributing the records. These three are openly archived, and between them they exercise every one of **B1**–**B6**.
+Most published bibliometric studies export from Scopus or Web of Science, whose licences forbid redistributing the records. These three are openly archived, and between them they exercise all six questions.
 
 **The figures in the second column are what each paper reports. Nothing here has checked them; reproducing them is the point of the stage.**
 
 | Study | Open source | What it reports, and what Fieldwork would reproduce | What this would add | Questions exercised |
 | --- | --- | --- | --- | --- |
-| **Mbaye et al. (2019)**, infectious disease authorship in Africa, 1980–2016 | `doi:10.1136/bmjgh-2019-001855`, CC BY 4.0, with supplementary tables and a reproducible PubMed query over 1,182 articles | African co-authorship on 93.2% of articles, but a first author on 49.8% and a last author on 41.3%, from the `authors` mart's `role`, `corresponding`, `countries`, `ror` and `orcid` | Extends to 2025 from a frozen OpenAlex and PubMed search (**B1**), contrasts full with fractional country shares (**B2**), separates setting from leadership (**B5**), and asks whether the shares moved after 2022 | B1, B2, B4, B5 |
-| **Fraser et al. (2021)**, preprints in COVID-19 research | Zenodo `doi:10.5281/zenodo.4587214`, with scripts on GitHub | The 2020 preprint surge, the share that reached peer review, and a heavy-tailed citation distribution | Re-links the frozen 2020 records five years on to audit conversion, preprint against article, right-censoring (**B3**) and post-retraction citation (**B6**) | B1, B3, B6 |
-| **Berrang-Ford et al. (2021)**, global climate and health map | Zenodo `doi:10.5281/zenodo.4972514` | Annual growth, hazard against outcome, and a Global North and South split | All six questions at a scale over 10,000 works, with topic growth measured against the index's own growth | B1–B6 |
+| **Mbaye et al. (2019)**, infectious disease authorship in Africa, 1980–2016 | `doi:10.1136/bmjgh-2019-001855`, CC BY 4.0, with supplementary tables and a reproducible PubMed query over 1,182 articles | African co-authorship on 93.2% of articles, but a first author on 49.8% and a last author on 41.3%, from the `authors` mart's `role`, `corresponding`, `countries`, `ror` and `orcid` | Extends to 2025 from a frozen OpenAlex and PubMed search (**coverage**), contrasts full with fractional country shares (**counting**), separates setting from leadership (**geography**), and asks whether the shares moved after 2022 | coverage, counting, matching, geography |
+| **Fraser et al. (2021)**, preprints in COVID-19 research | Zenodo `doi:10.5281/zenodo.4587214`, with scripts on GitHub | The 2020 preprint surge, the share that reached peer review, and a heavy-tailed citation distribution | Re-links the frozen 2020 records five years on to audit conversion, preprint against article, right-censoring (**citation window**) and post-retraction citation (**retractions**) | coverage, citation window, retractions |
+| **Berrang-Ford et al. (2021)**, global climate and health map | Zenodo `doi:10.5281/zenodo.4972514` | Annual growth, hazard against outcome, and a Global North and South split | All six questions at a scale over 10,000 works, with topic growth measured against the index's own growth | all six |
 
 ## Stage by stage, not all at once
 
@@ -212,7 +214,7 @@ Each benchmark exercises a different slice, so every caveat is tested on real da
 | Stage | Example | What it proves |
 | --- | --- | --- |
 | **1** | Mbaye, 1980–2025 | The clinical-ratio refusal; `1/k` shares beside full counts; full against fractional co-authorship networks, with Lab parity against R's `bibliometrix` and NetworkX; two maps, affiliation and setting, side by side |
-| **2** | Fraser, 2020–2026 | `isRetracted` and `citedBySource` carried through appraisal; confidence intervals on the conversion proportion; median, interquartile range, top decile and zero-cited share carrying the **B3** and **B6** caveats |
+| **2** | Fraser, 2020–2026 | `isRetracted` and `citedBySource` carried through appraisal; confidence intervals on the conversion proportion; median, interquartile range, top decile and zero-cited share carrying the **citation window** and **retractions** caveats |
 | **3** | Berrang-Ford | Over 10,000 works through the payload store and the network shaper; a measured decision on whether a topics mart is worth its bytes; one record rendered to three targets |
 
 Each stage's workflows are built by driving the live interface through code — the palette, the `Configure…` dialogs, the ports, Run and export — rather than assembling workflow JSON, as AGENTS.md now requires of every worked example. Each stage then becomes a regression gate: if a later edit drops `isRetracted`, mixes citation sources, breaks a dialog, or re-enables odds ratios under `bibliometric`, that example's build fails.
@@ -230,7 +232,7 @@ Each stage's workflows are built by driving the live interface through code — 
 This moves from `asked` to `validated` when:
 
 1. `bibliometric` is in `STUDY_DESIGNS`, with its licences refusing clinical ratios under tests that fail if the refusal is removed;
-2. **B1**–**B6** are in `src/study-design-questions.ts`, with tests showing that each one reaches the machined Methods and Limitations notes;
+2. **coverage** to **retractions** are in `src/study-design-questions.ts`, with tests showing that each one reaches the machined Methods and Limitations notes;
 3. a `Work` records `isRetracted` and `citedBySource` where a source states them, and the `authors` and `countries` marts carry a `1/k` share beside the full count;
 4. `bibliometric-review` is in `widgets/report-formats.json` and the gate passes; and
 5. Stage 1 is built end to end through the live interface by code, with the `1/k` entity shares and `1/(n-1)` link weights checked in the Validation Lab against R's `bibliometrix` and NetworkX, followed by stages 2 and 3.
