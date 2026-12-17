@@ -348,3 +348,33 @@ test('the same picture held by two workflows is shown once, naming both',async()
   assert.equal(html.split('data-figure="image"').length-1,1);
   assert.match(html,/<p class="pub-from">Workflows: First\?; Second\.<\/p>/);
 });
+
+// A BIBLIOMETRIC REVIEW'S OWN FORMAT (experiment 261, section 3, 2026-12-17). Its Methods heading is where section 1c's
+// four parts meet: the search, the selection flow, the six answers' Methods sentences, and the metadata audit are each
+// written by the step that knows them, and the `methods` role takes every Methods note there is. The answers' caveats
+// are limitations, so they are gathered under Discussion wherever they sit -- which is why nothing new gathers them.
+test('a bibliometric review lays out the search, the flow, the answers and the audit as one Methods block',()=>{
+  const corpus=[
+    {kind:'derived',id:'s1',section:'Methods',fn:'source',text:'OpenAlex and Europe PMC, searched 2026-12-17.',nodeId:'find'},
+    {kind:'machined',id:'f1',section:'Methods',fn:'method',text:'1 122 records identified, 53 duplicates removed.',nodeId:'appraise'},
+    {kind:'machined',id:'q1',section:'Methods',fn:'method',text:'A bibliometric study of published works.',nodeId:'design'},
+    {kind:'machined',id:'a1',section:'Methods',fn:'method',text:'7 works name no country for any author.',nodeId:'mart'},
+    {kind:'machined',id:'c1',section:'Discussion',fn:'limitation',text:'Coverage is uneven by language, discipline and region.',nodeId:'design'},
+    {kind:'machined',id:'r1',section:'Results',text:'**Works per year.** 46 years.',nodeId:'chart'},
+    {kind:'authored',id:'i1',section:'Introduction',text:'The question has been asked since 1980.'},
+  ];
+  const review=publicationMarkup({title:'Fifty years of a question',authors:[],date:'17 December 2026',notes:corpus,
+    sourceOf:n=>({find:'Search',appraise:'Appraise',design:'Design',mart:'Marts',chart:'Growth'})[n.nodeId],
+    figureOf:()=>undefined,references:[],kind:'bibliometric-review'},esc);
+  assert.deepEqual(h2s(review),['Abstract','Key messages','Introduction','Methods','The literature mapped','Discussion',
+    'What is well studied, and where the gaps are','What should be studied next','Conclusion','Data and code availability'],
+    'no References heading: this format prints its data notes under Methods, so the sources are not named a second time');
+  // The four parts, under one heading, in the order the steps wrote them.
+  const methods=review.slice(review.indexOf('<h2>Methods</h2>'),review.indexOf('>The literature mapped<'));
+  for(const said of ['OpenAlex and Europe PMC','1 122 records identified','A bibliometric study of published works',
+    'name no country'])assert.match(methods,new RegExp(said.replace(/ /g,'\\s')),said);
+  // The caveat of an answer is a limitation, so it is under Discussion and not repeated in Methods.
+  assert.doesNotMatch(methods,/Coverage is uneven/);
+  assert.match(review.slice(review.indexOf('>Discussion<')),/Coverage is uneven by language, discipline and region\./);
+  assert.equal(review.split('Coverage is uneven').length-1,1);
+});

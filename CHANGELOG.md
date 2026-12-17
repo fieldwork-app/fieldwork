@@ -5,6 +5,13 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.233.0 — In development
 
+- **A bibliometric review has a report format of its own.** The draft can be laid out as a bibliometric review: the
+  corpus and the date each index was searched, then an abstract, key messages, an introduction, methods, the literature
+  mapped, a discussion, where the gaps are, what should be studied next, a conclusion, and what data and code are
+  available. It is filled from the same notes as every other format, so the search, the selection flow, the answers to
+  the design's questions and the metadata audit all print under Methods, and what you write in one format follows you
+  to the others.
+
 - **A citation count says whose count it is.** OpenAlex and Europe PMC each count only the citing works their own
   index holds, so their numbers are different quantities. The works table now carries **cited_by_source**, and the
   count travels with its index when records from several sources are merged, so a number can never appear under the

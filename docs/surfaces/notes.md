@@ -1,6 +1,6 @@
 # Notes
 
-_Created 2026-11-07 · Updated 2026-12-15_
+_Created 2026-11-07 · Updated 2026-12-17_
 
 ## What it does
 
@@ -238,6 +238,7 @@ chooses the kind:
 | Surveillance report, ECDC style | ECDC annual epidemiological reports | Reporting period, key facts, introduction, methods, epidemiology, discussion, public health implications, references |
 | Surveillance summary | CDC's surveillance summaries | Period covered, summary, introduction, methods, results, discussion, limitations, public health action, references |
 | Full report, with a three-question summary | CDC's full reports | A summary box of three questions (what is already known, what this adds, implications for practice), abstract, introduction, methods, results, discussion, limitations, public health implications, references |
+| Bibliometric review | reporting guidelines for bibliometric reviews of biomedical literature, and for literature searches and their selection flow | Corpus and search date, abstract, key messages, introduction, methods, the literature mapped, discussion, gaps, what should be studied next, conclusion, data and code availability, references |
 
 Each format is filled from the same notes. The parts you write, such as highlights or recommendations, are written in
 place with **Write**; until then the part shows what it is for and how long it runs, and prints nothing. **What you write

@@ -372,13 +372,35 @@ would close it is a citation summary of its own.
 queried, and 1b's **retractions** answer of "checked, and retracted works excluded" therefore cannot be supported by
 anything this application does on its own: a person answering it is reporting their own check, not this one.
 
+### The format, and what a format can and cannot gather, 2026-12-17
+
+`bibliometric-review` is in `widgets/report-formats.json`: a masthead asking for the corpus and the search date, then
+Abstract, Key messages, Introduction, Methods, The literature mapped, Discussion, the gaps, what should be studied
+next, Conclusion, data and code availability, and references. It maps only roles that already existed, so it adds no
+machinery -- which was not obvious before reading the render.
+
+**Section 1c needs nothing built.** The four parts meet under the Methods heading because the `methods` role takes
+every note filed in Methods, and the search, the selection flow, the six answers' Methods sentences and the marts'
+metadata audit are each already written there by the step that knows them. The answers' caveats are limitations, and
+the `limitations` role gathers a limitation wherever it sits. 1c read as a thing to assemble; it is a thing that
+assembles itself once a format names the two roles.
+
+**A format render resolves six record-backed roles, not ten.** `background`, `situation`, `methods`, `interpretation`,
+`limitations` and `references`. The finer roles -- `dataSources`, `howItWasDone`, `dataChecks`, `objectives` -- are
+read by the **outline**, which is what tells a person what to write and how long, and are not rendered as separate
+headings by a format. So BIBLIO's item-level split lives in this format's outline, where the person meets it while
+writing, and the printed report keeps one Methods block. The first draft of the format tried to give each its own
+heading and they silently printed nothing.
+
+**It prints no References heading when the sources are in Methods.** Experiment 202 built that rule, and this format
+prints its data notes, so a corpus with no cited works beyond its own sources ends at data availability. Tested.
+
 ### Still unbuilt from section 1
 
-The `bibliometric-review` report format. `isRetracted` and `citedBySource` landed on 2026-12-17. Of 1c's four parts, the fourth
--- the answers, with their caveats -- landed on 2026-12-17; the other three are written by the steps that know them,
-and nothing yet gathers the four into one block under a `bibliometric` design. The six questions exist and write
-their sentences; nothing downstream reads their answers yet, so **counting**, **citation window** and **matching**
-cannot yet audit what 1b says they will.
+Nothing of section 1. `isRetracted` and `citedBySource` landed on 2026-12-17, the answers' caveats the same day, and
+`bibliometric-review` gathers all four of 1c's parts. Of the six answers, **counting** is read downstream and stops a
+run that contradicts it; **citation window** and **matching** are still only written, so they cannot yet audit what 1b
+says they will. That is the next thing a worked example will press on.
 
 ## Stage by stage, not all at once
 
