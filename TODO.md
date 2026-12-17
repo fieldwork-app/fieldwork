@@ -1354,9 +1354,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          README tables what is marked where. **Finding:** chapters 2 and 5 sat on Table steps still named *Point
          table*, the default; named for what they show 2026-12-15 (example 2081164a), as examples teach widget features.
     7. **CHMv2 as a raster source**: item 37 below, its checks first (byte-range reads from a browser, clip size,
-       accuracy in the tropics, observation dates), then a worked use.
-    8. **Asked 2026-12-15, in this batch** (the practitioner: *"Do everything we planned for 0.232 plus those few above in
-       this batch"*), as proposed the same day:
+       accuracy in the tropics, observation dates), then a worked use. **The checks are done, the worked use is not**
+       (the TODO sweep of 2026-12-16): experiment 260 measured the tile and built reading at the file's own overview
+       levels, in 0.233. No worked example reads CHMv2.
+    8. **Done, all three, found still reading as "asked" by the TODO sweep of 2026-12-16**
+       ([the sweep](docs/audits/todo-sweep-2026-12-16.md)). Asked 2026-12-15 (the practitioner: *"Do everything we
+       planned for 0.232 plus those few above in this batch"*), as proposed the same day. The evidence: `PERIODS` in
+       `src/case-series.ts` carries `days`; `diagnostic-accuracy` is one of the six in `STUDY_DESIGNS`;
+       `src/sample-size.ts` implements Kelsey, and Fleiss with and without the continuity correction; and the lab has
+       checked the last two — `widgets/parity.json` pins check 70 `diagnostic-accuracy` and check 71 `sample-size`.
+       What was asked for:
        - **A 3-day epidemic curve:** Cases by period gains *Several days*, how many days a number (3 to begin), the
          first period starting on the earliest dated record.
        - **Sensitivity, specificity, PPV and NPV in the two-by-two:** Study design gains a sixth design, *diagnostic
@@ -1393,13 +1400,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        0d first, since the coverage report cannot currently say which examples use the widget.
     8. **Item 4, laboratory timeliness in the Sierra Leone measles example**, which is item 3's step 4 on the same
        example and is done with it, not separately.
-    9. **Item 5, the zoom and layout control that scrolls out of sight.** Small and independent of everything above, so
-       it can go in whichever gate is next rather than waiting its turn.
+    9. **Item 5, the zoom and layout control that scrolls out of sight. Done 2026-12-16.** Small and independent of
+       everything above, so it went in this batch's last gate rather than waiting its turn. The control is placed by
+       `src/canvas-footer-pin.ts` rather than by the stylesheet, because `.canvas-view` sets `overflow:hidden` and so is
+       its own scrollport: `position:sticky` sticks to the box the control is already pinned in, and `position:fixed`
+       would stop it belonging to the canvas. `tests/the-zoom-control-stays-in-view.browser.mjs` failed at all three
+       window sizes before the fix and passes after, and `tests/canvas-footer-pin.test.mjs` covers the arithmetic,
+       including the case my own first expectation got wrong: a canvas scrolled off the top keeps the stylesheet
+       position.
     Carried, not scheduled: item 0, the genomic exporter's wiring, which is Gemini's with Phase B. Carried to 0.234 by
     the partition: step 4, the lab re-runs the arithmetic bumps need.
     **Cleanup items for this batch** (`cleanup-items-every-batch`): the 69 re-run above; the dependency-digest gap in
     item 0c; the coverage report that cannot name a widget's examples, item 0d; and a TODO sweep, the last one on
-    2026-12-11.
+    2026-12-11. **The sweep is done, 2026-12-16** —
+    [docs/audits/todo-sweep-2026-12-16.md](docs/audits/todo-sweep-2026-12-16.md), scoped to the ranges written since
+    the last one. One item in eight was stale: 0.232's item 8, three pieces of capability with two lab checks pinned
+    against them, still reading as "asked".
     **Closed 2026-12-16** (the practitioner: *"Let's close 0.233 now and make the worked examples revisions their own
     batch."*). What landed: the dependency work of steps 2 and 3, item 1's raster scale from the extent, the matched
     case-control example rebuilt from an empty canvas and the three from-scratch gaps named, the twenty-one pins'
@@ -1412,9 +1428,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     recorded to read at — and that the evidence ledger's prose for checks 75 to 77 still said the lab had no Biopython,
     R or ape. Fixed in `1a16f8d0`, each defect with a test that fails while it is there, and recorded in
     [experiment 260](docs/experiments/260-a-raster-reads-at-the-scale-its-extent-asks-for.md), which also now says the
-    round trip is argued and not measured: no test fixture carries overviews. **The version is still the open question**
-    — `package.json` says `0.232.0` and the changelog's in-development section carries both batches' work, so what
-    0.233 ships as is the practitioner's to say.
+    round trip is argued and not measured: no test fixture carries overviews. **The version: `0.233.0`, 2026-12-16.**
+    `package.json` and `package-lock.json` are at 0.233.0 and the changelog's in-development section is renamed, since
+    0.232 never shipped and that section carries both batches' work.
   - **0.233 merged as `98fee571`, PR #61, 2026-12-16.** The deploy is green and 4199 serves the merge. Reading main's
     runs afterwards found **`Verify on WebKit` red every night since 2026-12-12**, and not for anything in this batch:
     four of Phase B's spike suites read the HIV-1 pol sequences by absolute path on one machine, so three failed with
@@ -1487,11 +1503,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     The check prints the path it read, which is how it was diagnosed, but a gate whose verdict depends on which branch a
     sibling directory happens to be on can go green as wrongly as it went red. It should read the pin itself --
     `git -C <lab> show <pin>:<path>` -- and only fall back to the working copy when the pin is not fetched, saying so.
-    **The lab pin follows here, not in 0.233.** Lab PR #12, the second opinions for checks 75 to 77, was open when
-    0.233 closed. Closing without it leaves nothing inconsistent: `widgets/parity.json` stays pinned at `eefeafba`,
-    where the three digests it records are the ones the lab holds. Once #12 merges the pin advances and the three
-    entries take the digests the fix produced -- `297f6411…` for 75, `5f700e59…` for 76 and `f2f878da…` for 77, the
-    last of these changed by Gemini's note that `ape::is.rooted` was recorded and never asserted.
+    **The lab pin followed the same day. Done 2026-12-16.** Lab PR #12, the second opinions for checks 75 to 77, was
+    open when 0.233 closed, and `widgets/parity.json` stayed pinned at `eefeafba` until it merged. It merged as
+    `8a99d5e8`, the pin advanced there, and the three entries now carry the digests the fix produced -- `297f6411…` for
+    75, `5f700e59…` for 76 and `f2f878da…` for 77, the last of these changed by Gemini's note that `ape::is.rooted` was
+    recorded and never asserted.
     3. **Descriptive epidemiology in the other examples, outbreak examples first** (the practitioner, 2026-12-16: *"We
        also need to add descriptive epidemiology to other built in and worked examples, outbreak examples first."*).
        Descriptive statistics 0.2.0 is instantiated by two built-in workflows only -- Hagelloch's *Who fell ill?* and

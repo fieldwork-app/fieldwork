@@ -225,6 +225,7 @@ import {ZipWriter,BlobWriter,TextReader} from '@zip.js/zip.js';
 import {designChecklist} from './study-design-checklist.js';
 import type {TwoByTwoResult} from './two-by-two.js';
 import {shownName} from './workflow-name.js';
+import {pinCanvasFooter} from './canvas-footer-pin.js';
 
 const KEY='fieldwork-workflow-v1';
 $('#app-version').textContent=`v${appPackage.version}`;
@@ -5248,6 +5249,12 @@ document.addEventListener('keydown',e=>{
   const id=selected.slice(5);
   setTimeout(()=>{if(!workflow.edges.some(x=>x.id===id))return;change(w=>{w.edges=w.edges.filter(x=>x.id!==id);});selected=null;render();},0);
 });
+// THE ZOOM AND LAYOUT CONTROL STAYS IN VIEW (the practitioner, 2026-12-16): the studio is taller than an
+// ordinary laptop screen, so the foot of the canvas sits below the fold and the control a person reaches for
+// when the canvas is too small to read was the one they had to scroll to find. See src/canvas-footer-pin.ts
+// for why this is script rather than `position:sticky`.
+{const view=document.querySelector<HTMLElement>('.canvas-view'),foot=document.querySelector<HTMLElement>('.canvas-footer');
+ if(view&&foot)pinCanvasFooter(view,foot);}
 mountCanvas($('#canvas'),{describe:describeNode,ready(api){flow=api;render();setTimeout(()=>flow!.fit(),80);},selectEdge(id){selected=`edge:${id}`;render();},select(id){selected=id;$('#node-search').value='';if(revealResultFor(id))renderResults();markLinkedTabs();render();$('#node-library [aria-current="true"]')?.scrollIntoView({block:'nearest',behavior:'smooth'});},clear(){selected=null;markLinkedTabs();render();},move(id,p){change(w=>Object.assign(required(w.nodes.find(n=>n.id===id)),{x:p.x,y:p.y}),{spatial:false});},connect:connectOnCanvas,valid:validConnection,remove:removeNodes,removeEdges(ids){change(w=>w.edges=w.edges.filter(e=>!ids.includes(e.id)));},zoom(z){$('#zoom-value').textContent=`${Math.round(z*100)}%`;}});
 // Delegated, because the canvas redraws its nodes whenever anything changes and a listener bound
 // to a button would go with them.

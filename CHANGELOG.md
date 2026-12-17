@@ -3,7 +3,7 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.232.0 — In development
+## 0.233.0 — In development
 
 - **Fieldwork says what it is, and what changed.** A first visit opens with what Fieldwork does and where to start;
   after an update, the release's own notes, once. Either is reopened from **Show welcome banner** in Help, and a
