@@ -1415,6 +1415,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     round trip is argued and not measured: no test fixture carries overviews. **The version is still the open question**
     — `package.json` says `0.232.0` and the changelog's in-development section carries both batches' work, so what
     0.233 ships as is the practitioner's to say.
+  - **0.233 merged as `98fee571`, PR #61, 2026-12-16.** The deploy is green and 4199 serves the merge. Reading main's
+    runs afterwards found **`Verify on WebKit` red every night since 2026-12-12**, and not for anything in this batch:
+    four of Phase B's spike suites read the HIV-1 pol sequences by absolute path on one machine, so three failed with
+    `ENOENT` on the runner and the fourth skipped silently. The sequences are committed as fixtures and all four read
+    them from there; the finding is in
+    [the CI verification audit](docs/audits/ci-verification-audit.md), including what it says about a gate that cannot
+    see this class of defect. **It reverses a stated decision** — that the repository does not carry 433 kB of
+    sequence — and says so where that decision was written.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

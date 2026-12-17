@@ -13,8 +13,12 @@ import {
 } from '../build/genetic-distance.js';
 import {shapeAsNetwork} from '../build/network-shape.js';
 
-const HXB2_PATH = '/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta/hxb2-K03455.1.fasta';
-const STEEGEN_FASTA = '/Users/hermantolentino/workspace/digitaltwin-ph/data-downloads/steegen-2016-hiv-pol-fasta/steegen-2016-277-pol.fasta';
+// THE SEQUENCES THESE TESTS READ are committed fixtures, with their accessions, licences and digests in
+// tests/fixtures/steegen-2016-hiv-pol/provenance.json. They were read by absolute path from one author's own
+// machine until 2026-12-16, which passed there and failed with ENOENT on every other machine, CI's nightly
+// verify included; a test reads what the repository carries.
+const HXB2_PATH = new URL('./fixtures/steegen-2016-hiv-pol/hxb2-K03455.1.fasta', import.meta.url);
+const STEEGEN_FASTA = new URL('./fixtures/steegen-2016-hiv-pol/steegen-2016-277-pol.fasta', import.meta.url);
 
 /** Independent textbook Tamura-Nei 1993 reference formula (Mol Biol Evol 10:512-526) on canonical ACGT sites. */
 function referenceTn93(a, b) {
