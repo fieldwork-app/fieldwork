@@ -24,11 +24,16 @@ shown in a local build is not a claim that it has been published.
 - **Every step that shows a query now shows it in Configure, and runs it there.** The practitioner asked for Relate's
   pattern to be followed, so **Select rows by value**, **Total within groups**, **Append rows** and **Apply ruleset**
   have moved their **As SQL** out of the Inspector's narrow rail into an **As SQL** tab of **Configure…**, written from
-  the settings in front of you: tick a column and the `GROUP BY` changes before anything is applied. The first three
-  carry **Run it**, which runs that query here on the step's own tables and says whether it made the same table the
-  step made; and their **Show me how it works** now shows the same query over its made-up example, with the clause
-  doing each step marked. Apply ruleset's query is shown to read: the table its rules make is made by the run, so
-  there is nothing in the dialog to compare it with, and the tab says so.
+  the settings in front of you: tick a column and the `GROUP BY` changes before anything is applied. Each carries
+  **Run it**, which runs that query here on the step's own tables and says whether it made the same table the step
+  made; and the first three's **Show me how it works** now shows the same query over its made-up example, with the clause
+  doing each step marked.
+- **Apply ruleset's query can be run too, and running it found a mistake.** **Run it** runs the query over the table
+  coming into the step and says whether its rows are the table your rules make. Rules the reasoner has to work out
+  cannot be run in a dialog, and the tab says so rather than offering a button. The first comparison it made reported
+  a difference, on rules that had been checked for weeks: a computed column with nothing in it was written as an empty
+  piece of text, where the step leaves it empty. An average or total over that column read the empty cells as zero.
+  That is fixed, and a check now fails if it comes back.
 - **The query is coloured by what each piece is.** Keywords, your own column and table names, the text SQL compares
   against, numbers, and the comment lines the query carries, each in its own ink — and never colour alone: a keyword is
   bold, a name keeps its quotes, a comment is italic. The inks are readable on the light, dark and high-contrast

@@ -545,6 +545,12 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
       }
       if(list.some(x=>x.then.compute)){
         if(list.length>1||otherwiseOf.has(column))throw new Error(`${column} is computed by more than one rule`);
+        // A COMPUTED COLUMN IS A NUMBER, so nothing in it is NULL and not an empty string (found 2026-12-17 by this
+        // step's own Run it, the first time a dialog compared this query with the table the rules make). `evaluatedTable`
+        // declares the column numeric, so the step's empty cell there is NULL; `''` in a column of numbers is read as
+        // zero by a later AVG or SUM over the query's output. The agreement suite could not see it: its comparison maps
+        // null to the empty string, and `sameRows`, which the dialog uses, does not.
+        const nothing=file.columns.includes(column)?ident(column):'NULL';
         const {left,operator,right,per}=list[0]!.then.compute!;
         if(per)throw new Error('a rule takes one date and time from another');
         const side=(o:unknown):{known:string;value:string}=>{
@@ -555,9 +561,9 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
           const f=read(p.field);if(f.kind!=='number')throw new Error('a rule computes from a value that is not a number');
           return f;};
         const a=side(left),b=side(right);
-        const arithmetic=operator==='dividedBy'?`CASE WHEN ${b.value} = 0 THEN '' ELSE ${a.value} * 1.0 / ${b.value} END`
+        const arithmetic=operator==='dividedBy'?`CASE WHEN ${b.value} = 0 THEN ${nothing} ELSE ${a.value} * 1.0 / ${b.value} END`
           :`${a.value} ${{minus:'-',plus:'+',times:'*'}[operator]} ${b.value}`;
-        return `CASE WHEN ${conditions[list[0]!.rule]} THEN CASE WHEN ${a.known} AND ${b.known} THEN ${arithmetic} ELSE ${kept} END ELSE ${kept} END`;
+        return `CASE WHEN ${conditions[list[0]!.rule]} THEN CASE WHEN ${a.known} AND ${b.known} THEN ${arithmetic} ELSE ${nothing} END ELSE ${nothing} END`;
       }
       const values=[...new Set(list.map(x=>shown(x.then.value??'')))];
       const matching=(v:string)=>list.filter(x=>shown(x.then.value??'')===v).map(x=>conditions[x.rule]);

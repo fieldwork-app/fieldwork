@@ -23,10 +23,10 @@ import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProble
   COMPUTE_OPERATORS,readsPrevious,readsPreviousRows,evaluatedDirectly,otherwiseProblems,type Operand,type AuthoredOrder,
   type AuthoredOtherwise,bandRules,targetRules,isWordComparator,isSettingReference} from './authored-rules.js';
 import {checkRulesetJson,rulesetText,autoBracket,highlightJson,rulesetTemplate,RULESET_TEMPLATES,arrivingProblems,parseJson,type JsonProblem,type RulesetFile,type TemplateId,type ArrivingColumns} from './ruleset-json.js';
-import {evaluateAuthored,OPERATOR_WORDS,localName,undescribedSentence,type Evaluation,type NoPrevious} from './rule-evaluation.js';
+import {evaluateAuthored,evaluatedTable,OPERATOR_WORDS,localName,undescribedSentence,type Evaluation,type NoPrevious} from './rule-evaluation.js';
 import {openConfigDialog,type ConfigSections} from './config-dialog.js';
 import {applyRulesetSql} from './sql-equivalent.js';
-import {sqlConfigTab} from './sql-run-tab.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {DATE_FORMS,CLOCKS,type SubjectRecord} from './authored-application.js';
 
 type Authored=NonNullable<ParamsByType['apply_ruleset']['authored']>;
@@ -651,15 +651,32 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
      *
      *  Written from the DRAFT, so a rule changed above changes a WHEN below with nothing applied. Shown only where the
      *  records arrive as a table: there is no query for points or polygons, and saying so is better than a query that
-     *  pretends the geometry away. No Run it, and the tab says why: the table these rules make is made by the run. */
+     *  pretends the geometry away.
+     *
+     *  AND RUN IT RUNS IT, against the table these rules make -- which this dialog does not have to build a second
+     *  way. `evaluation` is already computed, over the whole input table, for the Before and After beside the rules,
+     *  and `evaluatedTable` is the same pure function `runApplyRuleset` calls to turn that evaluation into the step's
+     *  table. So the comparison is the query against the step's own two functions, not against a copy of them.
+     *
+     *  WHERE THE RULES GO TO THE REASONER there is no Run it, and the tab says so. `evaluatedDirectly` is the run's own
+     *  test of which engine applies: rules it answers no for are concluded by an asynchronous reasoner that a dialog
+     *  cannot run, so a table built here would not be the table the run makes, and comparing a query against it would
+     *  be comparing two things neither of which is the step. */
+    let sqlRun:ReturnType<typeof sqlConfigTab>['run'];
     const asSqlTab=():{tabs?:{id:string;label:string;body:string}[]}=>{
+      sqlRun=undefined;
       const table=options?.table;
       if(!table)return {};
-      const {tab}=sqlConfigTab(esc,{ready:true,tables:[{name:options?.tableFrom??'input',table}],
+      const here=evaluatedDirectly({rules:rules as never,otherwise});
+      const made=here&&evaluation?evaluatedTable(table,evaluation):undefined;
+      const {tab,run}=sqlConfigTab(esc,{ready:true,made,tables:[{name:options?.tableFrom??'input',table}],
         make:()=>applyRulesetSql({fields,rules,otherwise,...(order?.by?{order}:{})} as never,
           values as Record<string,number|string|null|undefined>,table,options?.tableFrom??'input',undefined),
-        instead:'This query is shown to read. Running it here would need a table these rules made, and that table is '
-          +'made by the run.'});
+        ...(made?{}:{instead:here
+          ?'Run it appears once these rules can be applied to the records as they stand.'
+          :'These rules are concluded by the reasoner, which a dialog cannot run, so there is no table here to compare '
+            +'the query with. What they conclude is in the Result after a run.'})});
+      sqlRun=run;
       return {tabs:[tab]};
     };
     const sectionsOf=():ConfigSections=>{
@@ -1096,7 +1113,8 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
     openConfigDialog({
       id:'rule-editor',widget:'Apply ruleset',step:options?.step??authored.title,draft:state(),readOnly:!!review,wide:true,
       sections:draft=>{draftRef=draft;return sectionsOf();},
-      wire:(root,draft,redraw)=>{draftRef=draft;redrawFrame=redraw;wire(root);},
+      wire:(root,draft,redraw)=>{draftRef=draft;redrawFrame=redraw;wire(root);
+        if(sqlRun)wireSqlRun(root,{...sqlRun,esc});},
       apply:()=>resolve({rules,...(order?.by?{order}:{}),parameters:settings,values,otherwise,fields,description:description.trim(),
         ...(recordsKind?{recordsKind}:{})}),
       onClose:()=>resolve(undefined),

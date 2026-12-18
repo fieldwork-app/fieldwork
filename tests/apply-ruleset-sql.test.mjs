@@ -239,3 +239,31 @@ test('a rule writing over a column the table has, read by another rule, is the s
   await sameOrSaid([computed('fwa:egm2008M','egm2008_m',{field:'fwa:egm2008M'},'plus',100),
     computed('fwa:e','e',{field:'fwa:egm2008M'},'plus',1)],/writes over|table has/);
 });
+
+/** A COMPUTED COLUMN WITH NOTHING IN IT IS NULL, NOT AN EMPTY STRING (found 2026-12-17 by Apply ruleset's own Run it,
+ *  the first time the dialog compared the query with the table the rules make).
+ *
+ *  `evaluatedTable` declares a computed column numeric, so the step's empty cell there is NULL. The query wrote `''`,
+ *  which SQLite reads as 0 in a later `AVG` or `SUM` over the query's output -- the same class of defect as `sql-4`.
+ *
+ *  `same()` above could not catch it: its `cell()` maps null to the empty string, so the two compare equal. The
+ *  dialog's `sameRows` does not, which is why the surface found it and this suite did not. Asserted here on the raw
+ *  cells the query returns. */
+test('a computed column is NULL where an operand is empty, not an empty string',async()=>{
+  const params={ruleset:written('table'),authored:{title:'Rules',mustNotBeReadAs:'a diagnosis',parameters:[],fields,
+    rules:[rule([{field:'fwa:weightKnown',comparator:'equals',value:true}],
+      [{predicate:'fwa:perKg',compute:{left:{field:'fwa:temp'},operator:'dividedBy',right:{field:'fwa:weight'}},
+        column:'per_kg',meaning:'Temperature per kilogram, which is nonsense and is here to be arithmetic',unit:'1'}])]}};
+  const sql=await same(visits,params);
+  const got=query(visits,'Visits',sql);
+  const by=Object.fromEntries(got.map(r=>[r.visit,r.per_kg]));
+  // v2's weight is empty, so there is nothing to divide by: the step leaves the cell empty and declares the column a
+  // number, which is NULL.
+  assert.equal(by.v2,null,'an empty operand gives NULL');
+  // v3's temperature is empty: same again, through the other operand.
+  assert.equal(by.v3,null,'an empty value gives NULL');
+  // v5's weight is 0: division by zero is not a number either, and the step leaves it empty.
+  assert.equal(by.v5,null,'division by zero gives NULL');
+  // And where both are there, it is the number.
+  assert.equal(Number(by.v1).toFixed(4),(38.6/12).toFixed(4));
+});

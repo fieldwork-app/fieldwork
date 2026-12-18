@@ -6,7 +6,7 @@
  *  ruleset is chosen in a dialog of its own. Nothing here changed in what it does: the text is as it stood in app.ts,
  *  reading the application through the kit. */
 import {applyRulesetSql} from './sql-equivalent.js';
-import {sqlConfigTab} from './sql-run-tab.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {escapeHtml as esc} from './html-escape.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {Workflow,WorkflowNode,NodeType} from './types.js';
@@ -17,7 +17,7 @@ import {settingNamed,isWordComparator} from './authored-rules.js';
 import {orderSentence} from './rule-evaluation.js';
 import {openRuleEditor,beforeAndAfter,computedColumnsOf} from './rule-editor.js';
 import {publishedAsAuthored} from './run-ruleset.js';
-import {evaluateAuthored} from './rule-evaluation.js';
+import {evaluateAuthored,evaluatedTable} from './rule-evaluation.js';
 import {authoredUnitProblems} from './authored-rules.js';
 import {openConfigDialog} from './config-dialog.js';
 import {DATE_PART_WORDS} from './date-parts.js';
@@ -393,6 +393,9 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
   const heldIsCurrent=pinIsCurrent(held);
   // THE CONNECTED RECORDS' COLUMNS, for choosing which holds each of the ruleset's inputs (experiment 200).
   const columns=[...new Set(kit.candidateFields(nodeId).map(f=>(f as {attribute:string}).attribute))];
+  // What As SQL's Run it needs, where the chosen ruleset's rules can be applied here: the query, the step's inputs and
+  // the table these rules make of them.
+  let sqlRun:ReturnType<typeof sqlConfigTab>['run'];
   openConfigDialog<Draft>({
     id:'ruleset-config',widget:'Apply ruleset',step:node.params.label||kit.title('apply_ruleset'),
     draft:{choice:held?`${held.id}@${held.version}`:'',parameters:{...(node.params.parameters as Record<string,number>)},bindings:{...(node.params.bindings??{})}},
@@ -436,11 +439,19 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
       const direct=publishedAsAuthored(chosen,draft.bindings);
       const records=direct?rulePreview(kit,nodeId):undefined;
       let concluded='';
+      // THE EVALUATION IS KEPT, not only drawn: As SQL's Run it compares the shown query with the table these rules
+      // make, and `evaluatedTable` makes that table out of this very evaluation -- the same function the run calls.
+      let evaluation:ReturnType<typeof evaluateAuthored>|undefined;
       if(direct&&records){
         const units=authoredUnitProblems(direct as never);
-        try{concluded=units.length?`<p class="profile-flag">${esc(units[0]!.says)}</p>`
-          :beforeAndAfter(records,evaluateAuthored(records.records,direct.fields as never,direct.rules as never,draft.parameters,undefined,
-            (direct as {otherwise?:never}).otherwise??[]),computedColumnsOf(direct.rules as never).map(c=>c.label),esc);}
+        try{
+          if(units.length)concluded=`<p class="profile-flag">${esc(units[0]!.says)}</p>`;
+          else{
+            evaluation=evaluateAuthored(records.records,direct.fields as never,direct.rules as never,draft.parameters,undefined,
+              (direct as {otherwise?:never}).otherwise??[]);
+            concluded=beforeAndAfter(records,evaluation,computedColumnsOf(direct.rules as never).map(c=>c.label),esc);
+          }
+        }
         catch(error){concluded=`<p class="muted">${esc(`These rules cannot be applied to these records yet: ${error instanceof Error?error.message:String(error)}`)}</p>`;}
       }else if(direct)concluded='<p class="muted">Connect the records, and what these rules conclude over them is shown here.</p>';
       else concluded='<p class="muted">What these rules conclude over the records is in the Result after a run.</p>';
@@ -468,22 +479,32 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
       // still has a query worth reading.
       const asTable=chosen.inputContract.ports.inputs[0]?.[1]==='table';
       const table=asTable?kit.tableOn(nodeId,chosen.inputContract.ports.inputs[0]?.[0]??'subjects'):undefined;
-      const rulesRead=chosen.authored&&chosen.inputContract.fieldFrom?.length
+      // THE RULES THE QUERY IS OF: `direct` where the dialog can also apply them, which carries this draft's bindings
+      // already; otherwise the ruleset's own rules over the bound columns, for a ruleset whose rules the reasoner
+      // concludes or which carries a contract and no evaluable rules. One reading, so the query and the table Run it
+      // compares it with are of the same rules.
+      const rulesRead=direct??(chosen.authored&&chosen.inputContract.fieldFrom?.length
         ?{fields:chosen.inputContract.fieldFrom.map(b=>({...b,attribute:draft.bindings[b.predicate]||b.attribute})),
-          rules:chosen.authored.rules,otherwise:otherwiseOf(chosen)}:undefined;
-      const sqlTabs=rulesRead&&asTable?[sqlConfigTab(esc,{ready:!!table,
+          rules:chosen.authored.rules,otherwise:otherwiseOf(chosen)}:undefined);
+      const made=table&&evaluation?evaluatedTable(table,evaluation):undefined;
+      sqlRun=undefined;
+      const sqlTabs=rulesRead&&asTable?[(()=>{const built=sqlConfigTab(esc,{ready:!!table,made,
         make:()=>applyRulesetSql(rulesRead as never,draft.parameters,table!,
           kit.sourceName(nodeId,chosen.inputContract.ports.inputs[0]?.[0]??'subjects','input'),
           chosen.inputContract.tableContract?{title:chosen.title,table:chosen.inputContract.tableContract}:undefined),
         tables:table?[{name:kit.sourceName(nodeId,chosen.inputContract.ports.inputs[0]?.[0]??'subjects','input'),table}]:[],
-        // NOTHING TO COMPARE IT WITH HERE: what these rules make of the records is a table the RUN makes, not this
-        // dialog, so there is no Run it. The agreement between the two is checked in the project's own checks.
-        instead:'This query is shown to read. Running it here would need a table these rules made, and that table is '
-          +'made by the run.'}).tab]:[];
+        // WHERE THERE IS NO TABLE TO COMPARE IT WITH, the tab says which of the two reasons applies rather than
+        // leaving a reader to look for a button that is not there.
+        ...(made?{}:{instead:direct
+          ?'Run it appears once these rules can be applied to these records.'
+          :'These rules are concluded by the reasoner, which a dialog cannot run, so there is no table here to compare '
+            +'the query with. What they conclude is in the Result after a run.'})});
+        sqlRun=built.run;return built.tab;})()]:[];
       return {settings,preview,...(decisions?{decisions}:{}),...(sqlTabs.length?{tabs:sqlTabs}:{}),
         ...(unset.length?{message:{tone:'refusal' as const,text:`Set ${unset.map(q=>q.name).join(' and ')} to a number.`},blocked:true}:{})};
     },
     wire:(root,draft,redraw)=>{
+      if(sqlRun)wireSqlRun(root,{...sqlRun,esc});
       root.querySelector<HTMLSelectElement>('#ruleset-choice')?.addEventListener('change',e=>{
         draft.choice=(e.target as HTMLSelectElement).value;
         const [id,version]=draft.choice.split('@');

@@ -385,6 +385,34 @@ the audit's own architectural argument is about where SQL execution lives in thi
 The five post-hoc renderers and their call sites were checked one by one and are exactly as section 2.1
 lists them, to within a line.
 
+### Found afterwards, by the step's own `Run it`, 2026-12-17
+
+Not by reading the generator, and not by the agreement suite. When `apply_ruleset` gained a **Run it**
+in its `Configure…` dialog's `As SQL` tab, the first comparison it made between the query and the
+table the rules actually build reported a difference, on a published ruleset the suite had been
+passing for weeks.
+
+**`sql-20`** — *A computed column with nothing in it was written `''`, where the step writes `NULL`.*
+In `applyRulesetSql`'s compute branch, a record failing the rule, or missing an operand, fell to
+`ELSE ''`. `evaluatedTable` declares a computed column numeric (`numericKeys`), so the step's own
+empty cell there is `NULL`. A `''` sitting in a column of numbers is read as **zero** by a later
+`AVG` or `SUM` over the query's output, so the query and the step disagree on every average taken
+over a column with a gap in it. The generator now emits the column itself where it already exists in
+the file, and `NULL` otherwise. Fixed in this batch, with a test that fails while the defect is there
+(`tests/apply-ruleset-sql.test.mjs`, *"a computed column is NULL where an operand is empty, not an
+empty string"*).
+
+**Why the agreement suite could not see it.** `tests/apply-ruleset-sql.test.mjs`'s own `cell()`
+helper maps `null` to the empty string before comparing, so `NULL` and `''` are the same cell to it.
+`sameRows`, which the dialog's **Run it** uses, keeps them apart. That is the more interesting half of
+this finding: **seventeen agreement tests were comparing less than they appeared to**, and the
+looseness was invisible until a second comparator was put beside them. It is the same shape as
+`SQL-01`'s `""`-not-`NULL` limb, reached from the other end.
+
+This does not establish that the rest of the suite is loose in the same way, nor that `sameRows` is
+the right comparator — only that where two comparators disagree about `NULL`, one of them is hiding a
+real divergence.
+
 ### What this validation does not establish
 
 - **That the unreproduced findings are wrong.** Four of the five reproduced were accurate in both
@@ -399,6 +427,7 @@ lists them, to within a line.
 ### Owed
 
 The finding names are `SQL-01` to `SQL-19`. This repository's convention is readable, lower-case
-names — `sql-1`, `sql-6` — as the kernel audit uses `gis-kernel-1`. Renaming nineteen identifiers
+names — `sql-1`, `sql-6` — as the kernel audit uses `gis-kernel-1`, which is why the finding added
+above is `sql-20` and not `SQL-20`; the document now mixes the two. Renaming nineteen identifiers
 across a document written by somebody else is churn with a real chance of error, so it is recorded
 here as owed rather than done quietly in the same pass as the validation.

@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-15_
+_Created 2026-11-08 · Updated 2026-12-17_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -29,9 +29,10 @@ Inspector shows them under the step's sentence, as **What it does.**, and they a
 ruleset shows its own.
 
 **As SQL**, a tab of **Configure…** — the rule editor for rules written here, the ruleset dialog for a published one —
-shows the query that gives the step's table in SQLite, once the table has arrived. There is no **Run it** for these
-rules: the table they make is made by the run, so the dialog has nothing to compare a query against, and the tab says
-so. The query is coloured by what each piece is: the words SQL reserves, your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone. Each
+shows the query that gives the step's table in SQLite, once the table has arrived. **Run it** runs that query over the
+table on the input port and says whether its rows are the table these rules make. It writes nothing to the workflow and
+leaves no step behind. Where the rules are concluded by the reasoner, a dialog cannot run them, so there is no button
+and the tab says which of the two reasons applies. The query is coloured by what each piece is: the words SQL reserves, your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone. Each
 new column is a `CASE`: the value of the rule that matches, the column left as it was where two matching rules
 disagree, and its otherwise where no rule gives one. A rule that reads what another rule concludes, such as a level
 computed from a baseline another rule computes, is computed in a query around the one that gives it. Where SQL cannot
@@ -436,8 +437,10 @@ version is under **Decisions**: the step stays on the version it was built on un
 **Changed:** **As SQL** is a tab of **Configure…** rather than a section of the Inspector, where a query with quoted
 column names wrapped mid-identifier in a rail about 400 wide. It is written from the settings as they stand in the
 dialog, so a change rewrites a clause before anything is applied, and the Inspector points at it.
-There is no **Run it**: the table these rules make is made by the run, so the dialog has nothing to compare a query
-against, and the tab says so.
+**Added:** **Run it** runs the query over the table on the input port and reports whether its rows are the table the
+rules make, in both dialogs; where the reasoner concludes the rules, the tab says so instead. On its first comparison it
+found a computed column with nothing in it written as an empty string where the step writes nothing at all, which a
+later average or total would read as zero; that is fixed.
 **Added:** the query is coloured by what each piece is, with a bold keyword and quoted names so that nothing is told by
 colour alone.
 

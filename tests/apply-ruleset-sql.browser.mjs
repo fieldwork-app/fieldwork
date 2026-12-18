@@ -55,10 +55,19 @@ test('rules written on a step: a description written in the editor is kept and s
   // the person's own column named in quotes.
   await expect(sql.locator('.sql-keyword').first()).toHaveText('SELECT');
   await expect(sql.locator('.sql-string').first()).toBeVisible();
-  // NO RUN IT HERE, and the reason is given rather than the button left to be looked for: the table these rules make
-  // is made by the run, so there is nothing in this dialog to compare a query against.
-  await expect(dialog.locator('#sql-run')).toHaveCount(0);
-  await expect(dialog).toContainText('made by the run');
+  // RUN IT RUNS THE QUERY HERE, against the table these rules make. The practitioner, 2026-12-17: *"How do we address
+  // the no run in apply ruleset?"* -- the dialog already evaluates the rules over the whole input table for the After
+  // beside them, and `evaluatedTable` is the same function the run calls to turn that evaluation into the step's
+  // table, so the comparison is the query against the step's own two functions.
+  await dialog.locator('#sql-run').click();
+  const said=dialog.locator('#sql-run-result');
+  await expect(said).toContainText('The same table',{timeout:60_000});
+  await expect(said).toContainText('3 rows');
+  await expect(said).toContainText('does not establish that either is right');
+  await expect(said).toHaveClass(/is-same/);
+  // NOTHING WAS ADDED TO THE WORKFLOW BY RUNNING IT.
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes
+    .some(n=>n.type==='query_tables'))).toBe(false);
   // A RULE CHANGED ABOVE CHANGES THE QUERY BELOW, with nothing applied.
   await dialog.locator('[data-config-tab="settings"]').click();
   expect(errors).toEqual([]);
@@ -91,5 +100,38 @@ test('the published projection extract shows its contract as a query, and a tabl
   // Its key columns as the step reads them, the table's keys, not its columns in the file (review of PR #50).
   await expect(contract).toContainText(`WHERE k.name NOT IN ('site_id', 'scenario', 'basis', 'family', 'year', 'quantile')`);
   await expect(dialog.locator('pre.sql-equivalent').nth(1)).toContainText(`contract: the query above.`);
+  expect(errors).toEqual([]);
+});
+
+/** A PUBLISHED RULESET THE DIALOG CAN ALSO APPLY: its As SQL tab carries Run it too, for the same reason the rule
+ *  editor's does -- the dialog evaluates the rules over the records for its Before and After, and the step's table is
+ *  `evaluatedTable` of that evaluation. Compare a projected rise with an elevation, which computes a column (so the
+ *  run evaluates it directly rather than through the reasoner) and has a query. 7-1-7 would not do: its rules read
+ *  dates, for which no query is shown yet, so there is nothing to run. */
+test('a published ruleset the dialog can apply runs its query here, and reports the same table',async({page})=>{
+  const errors=collectPageErrors(page);
+  const keys=['site_id','value_mm','elevation_m'];
+  const row=(id,mm,m)=>({key:{site_id:id,value_mm:mm,elevation_m:m},value:1});
+  const t={kind:'data-table',keys,valueField:'n',primaryKey:['site_id'],missingValueCount:0,rowCount:3,
+    numericKeys:{value_mm:'millimetre',elevation_m:'metre'},
+    rows:[row('A','650','0.4'),row('B','590','2.0'),row('C','','1.0')]};
+  const pin={id:'urn:fieldwork:ruleset:compare-level-to-elevation',version:'1.0.0',
+    title:'Compare a projected rise with an elevation',inputs:[['records','table']],output:'table'};
+  const w={schema:'fieldwork/workflow/1',name:'Levels',exampleId:'blank',outputId:'shown',nodes:[
+    {id:'t',type:'table_input',x:40,y:40,params:{label:'Sites',keys,valueField:'n',data:t}},
+    {id:'r',type:'apply_ruleset',x:320,y:40,params:{label:'Above or below',parameters:{},ruleset:pin}},
+    {id:'shown',type:'table_output',x:600,y:40,params:{label:'Shown',inputMode:'table'}}],
+    edges:[{id:'e1',from:'t',to:'r',port:'records'},{id:'e2',from:'r',to:'shown',port:'table'}]};
+  await load(page,w);
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#ruleset-config');
+  await dialog.locator('[data-config-tab="sql"]').click();
+  // Two queries: this ruleset carries a contract, whose checks are a query of their own above the rules'.
+  await expect(dialog.locator('pre.sql-equivalent').last()).toContainText('FROM "Sites"');
+  await dialog.locator('#sql-run').click();
+  const said=dialog.locator('#sql-run-result');
+  await expect(said).toContainText('The same table',{timeout:60_000});
+  await expect(said).toContainText('3 rows');
+  await expect(said).toHaveClass(/is-same/);
   expect(errors).toEqual([]);
 });

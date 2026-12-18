@@ -98,7 +98,7 @@
     },
     {
      "kind": "added",
-     "description": "There is no Run it for these rules, and the tab says why rather than leaving the button to be looked for: the table these rules make is made by the run, so this dialog has nothing to compare a query against. The query and the rules are held to each other in the project's own checks."
+     "description": "Run it runs the shown query, over the table on the input port, and says whether its rows are the table these rules make -- in the rule editor and in the published ruleset's dialog alike. The dialog does not build that table a second way: it already evaluates the rules over the whole input table for the Before and After beside them, and evaluatedTable is the same function a run calls to turn that evaluation into the step's table, so the comparison is the query against the step's own two functions. Where the reasoner concludes the rules, a dialog cannot run them and the tab says so instead of offering a button; where the rules apply to the records as they stand but no table has arrived yet, it says that. On its first comparison it found a real difference: a computed column with nothing in it was written '' where the step writes NULL, which a later AVG or SUM reads as zero. Fixed here, recorded as sql-20 in docs/audits/widget_sql.md."
     },
     {
      "kind": "added",
