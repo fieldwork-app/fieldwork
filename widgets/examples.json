@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila\u2019s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "a84f43fd1928e6ac5059666fb267c71fa0c422ba",
+      "commit": "27ca0ed2e9af8160cfeea590da6367bc4d3a16a3",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -837,8 +837,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "f5322f24ca0d71cb2df480e67353b5caedb81e491bcfb08b26fdb13faabacf65",
-          "bytes": 271747
+          "sha256": "ce35b5f24928cb501f0dd9ff5a8635f1f6df64afbb695da47756d76cfacb44ff",
+          "bytes": 273554
         },
         {
           "path": "README.md",
@@ -917,8 +917,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "6af4b64eaebc3cb4790ec4fce522a2cc349a6768cb5741a79cbe7e232d627a8e",
-          "bytes": 117526
+          "sha256": "08e98ac253356321f17cec6656307d6a2592e32880680577593e86c26f091957",
+          "bytes": 118287
         },
         {
           "path": "scripts/make_grid_subsets.py",

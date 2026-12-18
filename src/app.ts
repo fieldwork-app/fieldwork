@@ -9389,6 +9389,13 @@ export let servingBuild='unknown';
  *  page loaded under a worker that has since been replaced, so it is behind whatever the answer says. */
 let pageBuild:string|undefined;
 let controllerChanged=false;
+/** WHETHER A WORKER WAS ALREADY SERVING THIS PAGE WHEN IT LOADED, read before anything can claim it. A FIRST INSTALL
+ *  claims an uncontrolled page and raises `controllerchange` for it, and that is the application being cached for the
+ *  first time rather than a new build taking over an old one. Counting it as a takeover made a perfectly current page
+ *  say `cached build` and raise "You are looking at an earlier build" -- a false alarm about the practitioner's own
+ *  work, which is worse than saying nothing. Found by the gate of 2026-12-18, in `pushpin-save`; held by
+ *  `tests/a-first-install-is-not-a-cached-build.browser.mjs`. */
+const hadController='serviceWorker' in navigator&&!!navigator.serviceWorker.controller;
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',event=>{
     const data=event.data as {type?:string;build?:string;version?:string}|null;
@@ -9464,7 +9471,7 @@ if('serviceWorker' in navigator){
   // a new one is now serving, so it is behind whatever the next answer says. `updating` means the page asked and is
   // about to reload, where there is nothing to say.
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(!updating)controllerChanged=true;
+    if(!updating&&hadController)controllerChanged=true;
     askBuild();
     if(updating)location.reload();
   });
