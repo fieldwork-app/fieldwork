@@ -2273,6 +2273,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         must all resolve -- a missing one being an error rather than a silent omission -- and that is a change to
         every fixture's contract, not to one filter. The module's own comment already says what it does not
         establish; the defect is that it discards something the author did name.
+        **Second limb, surfaced on lab PR #17 (`2026-12-18`):** `src/mean-center.ts`, `src/reproject.ts`, and
+        `src/network-snap.ts` reach `proj4` through `src/catchments.ts#metric` (`src/catchments.ts:8, 422`), and
+        `src/area-computation.ts` reaches Karney's ellipsoid area through `src/earth.ts` / `kernel/src/earth.rs`
+        (`@turf/area` and `@turf/boolean-point-in-polygon` are `devDependencies` imported only in `tests/`). Naming
+        only the entry file in `implementation` leaves `computation.sha256` unchanged across both helper edits and
+        library version bumps (`proj4` `2.19.10` → `2.23.0`), so settling the fixture contract should decide whether
+        transitive local helpers and computing dependency versions in `package.json` belong in `computation` too.
     **Added 2026-12-18, after the schedule was written: the GIS audit.**
     [`gis_audit.md`](docs/audits/gis_audit.md) was committed the same day (`61f442a0`, on the practitioner's *"One
     more audit from a GIS expert perspective"*) and **admitted to 0.234 after a validation pass**, recorded as the
