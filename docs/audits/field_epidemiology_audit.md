@@ -119,7 +119,7 @@ daily Situation Report (`SitRep`) updates under intermittent connectivity.
        control enrolment is infeasible);
     4. **Cochran–Armitage / Mantel chi-square test for dose-response trend:** `kernel/src/lib.rs:377-455` already compiles
        and unit-tests `trend_set_row`, `trend_chi_square`, `trend_p_value`, and `trend_odds_ratio` (`lines 2351-2387`), yet
-       **zero TypeScript module in `src/` calls them**!
+       **zero TypeScript module in `src/` calls them**! *Sharpened 2026-12-18 (section 5): they are not declared in `src/kernel.ts`'s binding interface either, so wiring them up means adding the declarations too.*
   - Furthermore, `src/two-by-two-ui.ts:41, 116` disables `stratumColumn` whenever `d.exposures.length > 1`, so re-screening
     a banquet menu *stratified by the primary vehicle* (e.g., testing Oswego's remaining 13 foods stratified by vanilla
     ice cream to unmask confounding of chocolate ice cream) must be done one food at a time.
@@ -195,8 +195,12 @@ daily Situation Report (`SitRep`) updates under intermittent connectivity.
     (`excluded['more than one control']++`), and `src/regression.ts` has no conditional logistic regression (`clogit`,
     noted as open since [planned-epidemiology-enhancements-2026-12-01.md](planned-epidemiology-enhancements-2026-12-01.md),
     `line 28`).
-  - `Relate a column` (`src/relate-table.ts`) enforces unique right-hand keys (`1:1` / `N:1`), stopping when a laboratory
-    table holds multiple specimens per patient (`acute IgM`, `convalescent IgM`, `PCR`, `culture`).
+  - ~~`Relate a column` (`src/relate-table.ts`) enforces unique right-hand keys (`1:1` / `N:1`), stopping when a
+    laboratory table holds multiple specimens per patient (`acute IgM`, `convalescent IgM`, `PCR`, `culture`).~~
+    **Corrected 2026-12-18 (section 5): this is wrong.** `several: 'each'` (`src/relate-table.ts:72-76`) keeps one
+    row per match, counted and said, and was added on 2026-11-12 for MERS's cases and their recorded sources. The
+    step stops only when nothing asks for the one-to-many join. What is genuinely absent is the **priority-hierarchy
+    rollup** below.
 - **Field impact:**
   1. In small field outbreaks (`15`–`40` cases), FETP guidelines routinely prescribe **`1:2`, `1:3`, or `1:4` matched
      neighborhood/clinic controls** to achieve statistical power, and field attrition inevitably leaves mixed `1:1`,
@@ -211,7 +215,7 @@ daily Situation Report (`SitRep`) updates under intermittent connectivity.
   priority value per key"** rollup mode to `Total within groups` (or `One row per value`) for collapsing multi-specimen
   lab registers cleanly.
 
-### `fepi-7` — DHIS2 connector reads aggregate `/api/analytics` only — missing DHIS2 Tracker/Event case line lists, org-unit boundary fetch, and Go.Data / SORMAS / ODK / Kobo presets (`src/dhis2-source.ts:54-65`)
+### `fepi-7` — DHIS2 connector reads aggregate counts only (refined 2026-12-18: it also reads four metadata endpoints) — missing DHIS2 Tracker/Event case line lists, org-unit boundary fetch, and Go.Data / SORMAS / ODK / Kobo presets (`src/dhis2-source.ts:54-65`)
 - **Evidence:** `src/dhis2-source.ts:54-65` fetches `/api/analytics` (`dx`, `pe`, `ou`), with no `/api/tracker/events`
   case-based event reader and no `/api/organisationUnits.geojson` boundary fetcher.
 - **Field impact:** Immediate-notifiable outbreak line lists in 70+ LMIC ministries of health live in **DHIS2 Tracker /
@@ -281,3 +285,54 @@ daily Situation Report (`SitRep`) updates under intermittent connectivity.
 | **6 · `fepi-3`** | Severity & Mortality Comparison | Naive mid-outbreak `CFR` ignores unresolved hospitalized cases; no age-standardized `Rate` (`Direct` / `SMR`) | Add resolved-vs-naive `CFR` reporting (with unresolved count) and Direct / Indirect (`SMR`) age standardization in `Rate` | Ghani et al. (2005), WHO World Standard Population, `epiR::epi.directadj` |
 | **7 · `fepi-8` & `fepi-7`** | Daily SitReps & Field Platforms | No day-over-day line-list delta (`+new`, `reclassified`, `dropped`); DHIS2 reads aggregate `/api/analytics` only without org-unit GeoJSON or Tracker events | Add keyed line-list snapshot diff on table reload; add DHIS2 `/api/organisationUnits.geojson` & `/api/tracker/events` readers + ODK/Kobo dictionary preset | WHO EOC SitRep standards, DHIS2 Web API v40+ |
 | **8 · `fepi-10` & `fepi-9`** | SitRep Table 1, Surveys & `7-1-7` | No multi-symptom stratified Outbreak Table 1; no `ICC` / `C × m` cluster-survey sizing; manual `7-1-7` leg delay cascades | Add stratified Outbreak Table 1 to `Descriptive statistics`; add `ICC` (`1 + (m-1)ρ`) + non-response to `Sample size`; add `7-1-7` leg-cascade workflow template | WHO *Vaccination Coverage Cluster Surveys* (`VCQI`), Resolve to Save Lives `7-1-7` |
+
+---
+
+## 5. Validation pass, 2026-12-18
+
+Asked for on the day the audit was committed, as the GIS audit's was. Every claim below was re-read in the source at
+the cited location, in the `batch-0.234` tree. This checks the **evidence**, not the recommendations: nothing in
+section 4 is adopted by it.
+
+**Confirmed, as written:**
+
+| Claim | Checked against | Result |
+| --- | --- | --- |
+| `fepi-1` no Saturday week | `src/case-series.ts:24` | exact: `hour, day, days, week, week-sunday, month, quarter, weekday, month-of-year` |
+| `fepi-1` ISO-only dates | `src/case-series.ts:70-78` | exact, and deliberate: the comment says a widget guessing day-first would be "wrong silently for a third of the year". The audit agrees refusing to guess is right, and asks for a **declared** format instead, which is the same reasoning |
+| `fepi-2` `trend_*` unreached | `kernel/src/lib.rs:371-455` | five exports (`trend_reset`, `trend_set_row`, `trend_chi_square`, `trend_p_value`, `trend_odds_ratio`), two Rust tests at `2351` and `2374`, **zero callers in `src/`, `tests/` or `scripts/`** |
+| `fepi-2` stratum dropped on a list | `src/two-by-two-ui.ts:41` | exact: `!(list&&d.exposures.length>1)` deletes `stratumColumn` |
+| `fepi-3` no standardization | `src/rate.ts` | exact: the string `standardi` does not occur in the module |
+| `fepi-5` chains omit the distributions | `src/transmission-chains.ts` | exact: `chain`, `generation`, `offspring`, `chain_size` and no interval summary |
+| `fepi-6` `1:M` sets excluded | `src/two-by-two-matched.ts:42` | exact: `if(cases===1&&controls>1){excluded['more than one control']++;continue;}` |
+| `fepi-6` no conditional logistic regression | `src/regression.ts` | exact: it exists only as prose, in `src/study-design-questions.ts:158` |
+| `fepi-7` no Tracker, no org-unit boundaries | `src/dhis2-source.ts` | exact: neither `tracker` nor `geojson` occurs in the module |
+| `fepi-9` the ABM reaches no step | `src/kernel.ts:56-60`, `src/core.ts`, `src/palette.ts` | exact: `abm_prepare`/`abm_run`/`abm_ptr` are declared bindings, and no node type names them |
+| `fepi-10` grouping has no priority rollup | `src/group-table.ts:67` | exact: `sum`, `mean`, `median`, `count` only; `one_row_per_value` takes a column and a separator, not a precedence order |
+
+**Corrected — `fepi-6`'s second half.** It says `Relate a column` "enforces unique right-hand keys (`1:1` / `N:1`),
+stopping when a laboratory table holds multiple specimens per patient". It does stop **by default**, and says which
+key it stopped on — but `several: 'each'` (`src/relate-table.ts:72-76`, `src/types.ts:465`) keeps one row per match,
+counted and reported, and its comment records that it was added on 2026-11-12 **for exactly this case**: "the
+practitioner, 2026-11-12, for MERS's cases and their recorded sources". So the one-to-many join exists. What remains
+true, and is the part worth scheduling, is the **priority-hierarchy rollup** — collapsing many specimen rows to one
+patient status by precedence (`PCR+ > IgM+ > Pending > Negative`) — which nothing offers.
+
+**Refined — `fepi-7`'s heading.** "reads aggregate `/api/analytics` only" is true of the data pull and not of the
+module, which also reads `/api/system/info`, `/api/dataElements`, `/api/indicators` and
+`/api/organisationUnitLevels`. The finding is unchanged: there is no case-based event reader and no boundary fetcher.
+
+**Sharpened — `fepi-2`'s fourth point.** The `trend_*` family is not merely uncalled: it is **not declared in
+`src/kernel.ts`'s binding interface at all** (its only `trend` is `trendP`, a Farrington parameter). So it is
+unreachable from TypeScript rather than reachable and unused, and wiring it up means adding the declarations too.
+
+**A pattern across two audits, named here because neither audit names it.** `Study design` prescribes two analyses
+Fieldwork cannot run. `C2.2` tells a practitioner to use "person-time or survival methods", which `data-1` records
+has no estimator; `CC4.2` and `CC4.3` tell them matched data typically need conditional logistic regression, which
+`fepi-6` records has none. In both the declaration is right and the capability is absent, so the surface sends a
+trainee somewhere the application cannot follow. That is one finding about `Study design`, not two about estimators.
+
+**What this pass does not establish.** Nothing was run, and no worked example was re-read. The eight strengths in
+section 2 were not re-verified. Every "missing" finding above is missing *from the modules cited* — a capability
+reachable by some other route would not have been found by this method, which is how the `Relate a column` claim
+went wrong and is the reason it was checked at all.

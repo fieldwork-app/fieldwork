@@ -2287,6 +2287,63 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     export and projective/TPS sheet warping), and within `gis-5` the areal/dasymetric apportionment and KDE. They
     are admitted findings and stay in the audit.
 
+    **Added 2026-12-18: the field epidemiology audit.**
+    [`field_epidemiology_audit.md`](docs/audits/field_epidemiology_audit.md), committed as `962702fb` on the
+    practitioner's *"Pretend you are a field epidemiologist"*, **admitted after a validation pass** recorded as its
+    section 5. Eleven claims re-read at their cited locations and confirmed; **one corrected and two refined** --
+    `Relate a column` does have a one-to-many join (`several: 'each'`, built 2026-11-12 for MERS), the DHIS2 module
+    reads four metadata endpoints besides `/api/analytics`, and the kernel's `trend_*` family is not merely uncalled
+    but undeclared in `src/kernel.ts`.
+    **Tier 1 -- a wrong number, or a check that cannot find one.**
+    25. **`fepi-2`: a dose-response test that compiles, is unit-tested, and cannot be reached.**
+        `kernel/src/lib.rs:371-455` exports `trend_reset`, `trend_set_row`, `trend_chi_square`, `trend_p_value` and
+        `trend_odds_ratio` with two Rust tests behind them, and nothing in `src/` declares or calls any of them.
+        A monotonic gradient over `0, 1, 2, 3+` servings is the classic field argument for causation, and the code
+        for it is already in the binary a practitioner downloads. **Smallest item here with the largest ratio of
+        capability to work**, which is why it goes first: the estimator exists and only the binding and a table mode
+        do not. `examine-widgets-before-proposing` says it extends `Two-by-two table` rather than arriving as a
+        widget.
+    26. **`fepi-3` and `fepi-4`: two ways a surveillance number reads as the opposite of what happened.** A
+        mid-outbreak `CFR` over all notified cases counts the still-hospitalised as survivors, so severity falls as
+        a wave grows (Ghani et al. 2005); and a weekly count that drops because facilities stopped reporting reads
+        as control. Both are `diagnose-never-refuse-data`: report the unresolved count and the completeness
+        alongside the figure, never withhold the figure. Completeness needs an expected-units denominator the
+        DHIS2 tab does not currently carry, so this item starts by establishing where that number comes from.
+    **Tier 2 -- the practitioner's decisions.**
+    27. **`fepi-1`: which epidemiological week, and whether Fieldwork converts a date at all.** Adding
+        `'week-saturday'` is small and uncontroversial. The declared-format date reader is not: `parseDate`'s
+        ISO-only rule is a deliberate refusal to guess (`src/case-series.ts:73`), and a **declared** format is a
+        different thing from a guessed one -- but it is still a decision about where cleaning happens, since today
+        the answer is "in Excel, before Fieldwork". Worth asking before building, because it sets whether `Data
+        quality` becomes a cleaning surface.
+    28. **`Study design` prescribes two analyses Fieldwork cannot run.** `C2.2` names person-time or survival
+        methods (`data-1`); `CC4.2` and `CC4.3` name conditional logistic regression (`fepi-6`). In both the
+        declaration is correct and the estimator is absent, so the surface sends a trainee where the application
+        cannot follow. **One decision, not two:** either the estimators are built, or the options say plainly that
+        the analysis has to happen elsewhere. Neither audit names this as one finding; section 5 does.
+    **Tier 4 -- new capability, each needing a worked example to earn it.**
+    29. **`fepi-6`: `1:M` matched sets, and the specimen rollup.** Mantel-Haenszel `1:M` matched odds ratios need
+        no iterative solver, and FETP practice routinely matches `1:2` to `1:4`, so today the matched path discards
+        most of a small investigation's data. Separately, a **priority-order rollup** (`PCR+ > IgM+ > Pending >
+        Negative`) on `Total within groups` or `One row per value` is the part of `fepi-6` that survived the
+        validation pass -- the join itself already exists.
+    30. **`fepi-5` and `fepi-9`: what the transmission tree already holds.** Serial intervals, negative-interval
+        flags and offspring overdispersion are arithmetic over links `Transmission chains` has computed. The ABM
+        (`kernel/src/abm.rs`) is a separate question and leans to *no*: `dive-deeper-is-separate-and-deferred` and
+        the "what a simulation does not establish" guardrail both apply, and exposing a counterfactual step is a
+        much larger commitment than summarising pairs that exist.
+    **Cleanup, per `cleanup-items-every-batch`.**
+    31. **`validate:fixtures` reaches three outside services at gate time.** Found on 2026-12-18 when the gate on
+        `a9f75467` went red with `contours-001: fetch failed` and passed on a re-run with the endpoint answering 200
+        in under a second. `contours-001` reads Copernicus DEM from Planetary Computer, `population-districts-001`
+        reads GHSL from S3 and `regression-nyc-001` reads Zenodo, each live, inside a gate check. This is `lab-6`'s
+        shape exactly -- a check coupled to somebody else's uptime -- and its real cost is that it **teaches you to
+        re-run a red without reading it**. `live-check-workflow-allowed` already settles where such a check belongs.
+    **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
+    org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
+    stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
+    the contact-monitoring roster. Admitted findings; they stay in the audit.
+
     **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
