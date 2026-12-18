@@ -2295,6 +2295,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     reads four metadata endpoints besides `/api/analytics`, and the kernel's `trend_*` family is not merely uncalled
     but undeclared in `src/kernel.ts`.
     **Tier 1 -- a wrong number, or a check that cannot find one.**
+    **The order of work in this batch changed, 2026-12-18:** *"I would put a lot of emphasis on that audit since one
+    fieldwork audience is field epidemiologists."* Not a new preference -- the audience is twice settled in
+    `docs/directions.json` (`fetp-trainees-bring-line-lists`, `recognisable-not-identical-an-epi-kernel-of-our-own`,
+    both 2026-10-27 and 2026-10-26), and `recognisable-not-identical` says an FETP reader needs to recognise *"which
+    statistics appear, in what order, under what labels, with which warnings"*, which is most of `fepi-2`. **So items
+    25, 26 and 29 go ahead of items 1 to 24 in this batch**, except item 1 (`lab-3`), which stays first because it is
+    the one that makes every other "agrees" claim unfalsifiable. The rest of the 0.235 list keeps its order behind
+    them. Recorded as the audit's section 7, with the thing that emphasis actually changes: **which findings a shipped
+    example can already exercise.** Three can -- the impact measures and the stratified screen on Oswego's 46-case,
+    14-food line list, serial intervals on Hagelloch and MERS -- and that is D10 satisfied on data in the repository.
+    Three cannot: `1:M` matched sets (no example has `1:2`+ sets), `CFR` (no outcome-resolution column) and
+    completeness (no expected reporting units). **And one qualification against my own [have] marking below:** the
+    dose-response test is [have] on the strength of the estimator, but Oswego's exposures are all yes/no, so the
+    servings gradient has no shipped data. An ordinal trend over its `Age` bands would exercise it; the classic dose
+    gradient needs a graded exposure column no example carries. That is the one [have] item whose evidence still has
+    to be found, so **item 25 is not finished when the binding lands.**
     **The cut the practitioner made reading it, 2026-12-18:** *"With the Epi audit, it points us to what we have can
     and can improve versus what we don't and could have."* Written up with its evidence as the audit's section 6 --
     checkable rather than judged, because section 5 had already read every module: roughly half the ten findings are

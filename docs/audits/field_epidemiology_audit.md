@@ -394,3 +394,41 @@ So the cut is useful for **sequencing within a batch** and is not a reason to de
 test applies: name what a delay buys in the same terms as what it costs. On this audit the one item where that test
 plainly fails is `fepi-4` — reporting completeness is in the expensive column, and the thing it prevents is reading a
 reporting collapse as outbreak control, which is the most consequential error on the list.
+
+---
+
+## 7. Why this audit carries weight, and what "emphasis" changes
+
+The practitioner, 2026-12-18: *"I would put a lot of emphasis on that audit since one fieldwork audience is field
+epidemiologists."*
+
+The audience is not new here; it is twice settled in [`docs/directions.json`](../directions.json), and both
+statements land directly on section 3's findings:
+
+- **`fetp-trainees-bring-line-lists`** (2026-10-27): *"FETP trainees deal with linelists, CSVs and Excel
+  documents."* `fepi-1` is that direction meeting an Excel register whose dates are `DD/MM/YYYY`.
+- **`recognisable-not-identical-an-epi-kernel-of-our-own`** (2026-10-26): an FETP-trained reader needs to
+  **recognise** the output — *"which statistics appear, in what order, under what labels, with which warnings"* —
+  and that is presentation, not floating point. `fepi-2` is almost entirely that: `% of cases exposed`, `AF_e`,
+  `PAF` and `VE` are the statistics an FETP reader expects to find on an outbreak table and does not.
+
+So emphasis is not a new preference being added on top of the schedule. It is the consequence of a direction already
+recorded, and the audit's value is that it says concretely where that direction is unmet.
+
+**What it changes in practice: which findings a shipped example can already exercise.** D10 requires an example to
+instantiate a widget, and `the-real-debt-is-unexplored-opportunity` made the same argument for FREQ — that it was
+*"exercisable on data the South London example already ships"*. Checked against the examples:
+
+| Finding | Exercisable on shipped data today? |
+| --- | --- |
+| `fepi-2` `% cases exposed`, `AF_e`, `PAF` | **Yes.** `example-1940-oswego-church-supper` ships a 46-case line list with 14 binary food columns; the multi-exposure screen over them is already the example's workflow |
+| `fepi-2` stratified multi-exposure screen | **Yes**, and it is the audit's own worked case: the remaining 13 foods stratified by vanilla ice cream |
+| `fepi-2` dose-response (`trend_*`) | **Only partly.** Oswego's exposures are all yes/no, so the servings gradient the finding cites has no shipped data. An ordinal trend over Oswego's `Age` bands would exercise the estimator; the classic dose gradient would need a graded exposure column no example carries |
+| `fepi-5` serial intervals | **Yes.** Hagelloch and MERS both ship linked infector/infectee pairs with dates |
+| `fepi-6` `1:M` matched sets | **No.** `example-1976-los-angeles-endometrial` is matched in pairs; no shipped example has `1:2`+ sets |
+| `fepi-3` `CFR`, `fepi-4` completeness | **No.** No shipped line list carries an outcome-resolution column, and none carries expected reporting units |
+
+That table is the honest form of the emphasis: three of the cheapest findings can be built and exercised on data
+already in the repository, and the rest need an example before they can be called done. It also qualifies section 6 —
+`fepi-2`'s dose-response is in the "have it" column on the strength of the estimator, and is the one item there
+whose **evidence** still has to be found.
