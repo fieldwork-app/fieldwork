@@ -418,6 +418,12 @@ the six unread examples may hold shapes none of the 195 shows.
    which reads the family out of the source rather than from behaviour — the defect it guards against is a call added
    in a module not yet written, which nothing a run produces today would show — and which was confirmed to fail while
    a reference stood in `src/run-tables.ts`.
-4. Decide whether a published plain-language standard applies, and to which surface. Until then "plain and short"
-   is the rule, with notes-5's warning attached: short is already satisfied, and chasing it further makes these
-   worse.
+4. ~~Decide whether a published plain-language standard applies, and to which surface.~~ **Started 2026-12-18 with
+   story maps**, on the practitioner's *"For plain language let's start with story maps"*:
+   [`plain-language-story-maps-2026-12-18.md`](plain-language-story-maps-2026-12-18.md). ISO 24495-1 is out as
+   paywalled; the CDC Clear Communication Index is the open candidate, as a reviewer's instrument and not a gate.
+   The measurement there bears on this audit twice: the authored story map text runs to **21.3 words a sentence**
+   against this corpus's 6 to 7, so the two surfaces fail in opposite directions and cannot share a remedy; and the
+   cue built for `notes-6` flags **42 of 593 story map sentences, none of them a defect** — 13 are imperatives,
+   which were a defect here and are correct there. On every other surface "plain and short" is still the rule, with
+   notes-5's warning attached: short is already satisfied, and chasing it further makes these worse.

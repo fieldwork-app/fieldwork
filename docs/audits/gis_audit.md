@@ -203,7 +203,12 @@ Evaluated against desktop GIS suites (QGIS, ArcGIS Pro, GRASS) and web-GIS libra
   2. **Geographic & administrative leakage:** `donut_run` takes no containing polygon, so shoreline or border households
      are routinely displaced into rivers/lakes/oceans or across administrative boundaries (altering district counts if
      re-aggregated, and shrinking the true feasible candidate set for an adversary).
-  3. **Verification gap (`lab-4`):** `donut_geomask` is the only Rust kernel estimator with zero Validation Lab check.
+  3. **Verification gap (`lab-4`):** `donut_geomask` has no Validation Lab check. *Corrected 2026-12-18 in the
+     validation pass below: it is not the only Rust kernel estimator without one.* `npm run validate:check-coverage`
+     reports **45 of 53 computing widgets checked, 8 awaiting** — `clip_points_to_area`, `donut_geomask`,
+     `isochrone`, `line_input`, `point_grid`, `polygon_input`, `table_input`, `travel_over_ground` — of which
+     `isochrone` and `travel_over_ground` also compute in Rust. What is true of `donut_geomask` alone among them is
+     that it is a **geoprivacy** estimator, so an unverified draw is a disclosure risk rather than a wrong number.
 - **Recommendation:** Offer **`Uniform over ring area`** ($r = \sqrt{a^2 + u(b^2 - a^2)}$) alongside `Uniform in distance`,
   accept an optional **containing boundary** (`Study area` or source polygon) via deterministic seeded rejection sampling,
   and add Validation Lab Check 79 verifying annular bounds, areal uniformity ($\chi^2$ / KS test), and geodesic distances.
@@ -223,7 +228,7 @@ Evaluated against desktop GIS suites (QGIS, ArcGIS Pro, GRASS) and web-GIS libra
   into the static and interactive map renderers when `west > east`; and offer an **Equal Earth / Lambert Azimuthal
   Equal-Area** projection option on static thematic maps when a study area spans continental latitudes.
 
-### `gis-9` — Offline city-scale static basemap gap (`tile-extract` capped at zoom `11` and interactive-only) and open cartographic conformance checks (`S2`, `S5b`)
+### `gis-9` — Offline city-scale static basemap gap (`tile-extract` capped at zoom `11` and interactive-only) and open cartographic conformance checks (`S2`, `S5(b)`)
 - **Evidence:**
   1. Fieldwork already integrates Protomaps `PMTiles` (`src/tile-extract.ts:1-18`), **but** `TILE_MAX_ZOOMS` caps imports
      at zoom `8..11` (`~76 m/px`, regional scale rather than `z13..15` street/ward scale), `tile-extract` is classified in
@@ -234,10 +239,10 @@ Evaluated against desktop GIS suites (QGIS, ArcGIS Pro, GRASS) and web-GIS libra
   2. While `0.231` added `equal-interval`, policy `at`, and zero-centred `diverging` polygon classing (`src/presentation.ts:99`),
      two cartographic safeguards from [256-science-and-art-both-done-well.md](../experiments/256-science-and-art-both-done-well.md)
      remain open: **small-denominator / wide-CI uncertainty cues on polygons (`S2`)** and a `src/map-conformance.ts`
-     warning when **raw counts (rather than rates, shares, or densities) are shaded as a polygon choropleth (`S5b`)**.
+     warning when **raw counts (rather than rates, shares, or densities) are shaded as a polygon choropleth (`S5(b)`)**.
 - **Recommendation:** Allow local `.pmtiles` file loading and city-scale zoom extracts (with measured byte disclosure
   before download), render simplified vector `PMTiles` water/land/major-road layers into static SVG figures when offline,
-  and add `RawCountOnChoropleth` (`S5b`) + optional low-denominator polygon hatching (`S2`) to `Map` and
+  and add `RawCountOnChoropleth` (`S5(b)`) + optional low-denominator polygon hatching (`S2`) to `Map` and
   `src/map-conformance.ts`.
 
 ### `gis-10` — Asymmetric OGC spatial export (no `.gpkg` out) and affine-only historical sheet georeferencing (`src/georeference.ts:28`)
@@ -263,5 +268,44 @@ Evaluated against desktop GIS suites (QGIS, ArcGIS Pro, GRASS) and web-GIS libra
 | **3 · `gis-4`** | Raster & Zonal | Centre-only zonal stats drop small wards/buffers on `1`–`10 km` grids; single-band GeoTIFF limit | Add `Area-weighted fractional coverage` (`earth_cell_area`-weighted) to zonal `Sample a raster`; add multi-band selector & two-band normalized-difference/algebra step | `exactextract` (`exactextractr`), `rasterio` |
 | **4 · `gis-7`** | Geoprivacy | Radial-uniform donut (`f ∝ 1/r`, up to `10×` inner concentration), water/border leakage, and no Lab check | Add `Uniform over ring area` ($\sqrt{a^2 + u(b^2 - a^2)}$, Hampton et al. 2010), optional containing-polygon constraint, and Validation Lab Check 79 | Hampton et al. (2010) Eq. 3, `pyproj.Geod`, `scipy.stats.kstest` |
 | **5 · `gis-3` & `gis-8`** | Geodesy & Projections | Planar `CRS84` clipping on long edges; `tile-extract` `drawnBounds` breaks across `±180°`; split `±180°` maps; no equal-area continental static map | Geodesic edge densification before `CRS84` overlay; fix `drawnBounds` with `extentBoxes`; apply `unwrapped` on maps; add Equal Earth / LAEA static projection option | RFC 7946 §3.1.1 & §5.2, Karney (2013), `PROJ` `+proj=eqearth` |
-| **6 · `gis-9`** | Cartography & Offline Ground | No offline static city basemap (`< 50 km`); no raw-count choropleth check (`S5b`) or low-`n` polygon hatching (`S2`) | Support local `.pmtiles` files, city zoom levels, and static SVG rendering of `PMTiles` base layers; add `RawCountOnChoropleth` to `map-conformance.ts` and low-`n` polygon hatching | Protomaps `PMTiles` v4, W3C EARL, Brewer / Monmonier |
+| **6 · `gis-9`** | Cartography & Offline Ground | No offline static city basemap (`< 50 km`); no raw-count choropleth check (`S5(b)`) or low-`n` polygon hatching (`S2`) | Support local `.pmtiles` files, city zoom levels, and static SVG rendering of `PMTiles` base layers; add `RawCountOnChoropleth` to `map-conformance.ts` and low-`n` polygon hatching | Protomaps `PMTiles` v4, W3C EARL, Brewer / Monmonier |
 | **7 · `gis-6` & `gis-10`** | Routing, Export & Georef | Flat dry-weather routing only; no `.gpkg` export; affine-only sheet placement | Add barrier-geometry closures, multi-band isochrones, OSM `surface=*` & DEM Tobler slope speeds; add `.gpkg` export (`sql.js` + WKB) and projective/TPS image warping | Tobler (1993), OSMnx, OGC GeoPackage 1.3, GDAL warp |
+
+---
+
+## 5. Validation pass, 2026-12-18
+
+Asked for by the practitioner on the day the audit was committed: *"You can validate/revise and admit to 0.234 and
+batch in 0.235."* Every claim below was re-read in the source at the cited location, in the `batch-0.234` tree.
+This is a check of the **evidence**, not of the recommendations: nothing in section 4 is adopted by it.
+
+**Confirmed, as written:**
+
+| Claim | Checked against | Result |
+| --- | --- | --- |
+| `65` live widgets | `widgets/classification.json` | 91 entries, **26 retired, 65 live**, all 65 classified `standard` |
+| `gis-1` four input surfaces accept different formats | `src/input-data-ui.ts:144`, `src/polygon-input-ui.ts:189, 210`, `src/line-input-ui.ts:230`, `index.html:85` | exact, including Study area at `.json,.geojson` only; the sole `.shp` string in `src/` is a prose aside in `src/fill-interior-gaps.ts:12`, so there is no reader |
+| `gis-2` raster CRS refusal | `src/raster.ts:110-112` | exact: `EPSG:4326` with `GTModelTypeGeoKey===2`, or `EPSG:3857`; everything else refused with a reproject message |
+| `gis-4` single-band refusal | `src/raster.ts:108` | exact, with the quoted message |
+| `gis-4` centre-of-cell attribution | `kernel/src/zonal.rs:1-15` | exact, and the module says so in its own words: "a cell counts for an area when its centre is inside or on it", held by lab check 02 against `rasterio` |
+| `gis-5` Voronoi extent refusal | `src/catchments.ts:541` | exact: `if(dist(corners[0],corners[2])>50000) throw` |
+| `gis-7` radial-uniform donut | `kernel/src/donut.rs:40-41` | exact: `distance = inner + (outer - inner) * random()`. The `10×` figure follows from `500/50` |
+| `gis-8` `drawnBounds` across `±180°` | `src/tile-extract.ts:49-57` | exact: raw `Math.min`/`Math.max` over longitude, no `extentBoxes` |
+| `gis-8` `unwrapped` is unused | `src/study-area.ts:52` | exact: exported there and named by no other module in `src/`, as [antimeridian-study-areas.md](antimeridian-study-areas.md) already records |
+| `gis-9` zoom cap and static exclusion | `src/tile-extract.ts:16`, `src/basemaps.ts:29, 54-64` | exact: `TILE_MAX_ZOOMS=[8,9,10,11]`, `tile-extract` in `VECTOR_BASEMAP_CHOICES`, `NATURAL_EARTH_MIN_SPAN_KM=50` |
+| `gis-9` `S2` and `S5(b)` still open | [256](../experiments/256-science-and-art-both-done-well.md) `lines 165-166` | exact; no `RawCount` string exists in `src/map-conformance.ts` |
+
+**Corrected:** `gis-7`'s third point said `donut_geomask` is *the only* Rust kernel estimator with no Validation Lab
+check. `npm run validate:check-coverage` reports eight computing widgets awaiting one, two of which also compute in
+Rust. The finding stands; the superlative does not, and the paragraph now says what is true of `donut_geomask`
+alone. Its Check 79 is the same check `lab-4` already asks for in
+[statistical_rigor_audit.md](statistical_rigor_audit.md), not a second one.
+
+**Spelling:** `S5b` is written `S5(b)` in experiment 256, and now reads that way here.
+
+**What this pass does not establish.** Nothing was run. Every confirmation above is that the code says what the
+audit says it says — not that the consequence described follows at run time. In particular the `gis-3` planar-versus-
+geodesic deviation, the `gis-4` dropped-small-polygon case and the `gis-8` `360°` tile sweep are each **unmeasured**:
+they are read from the code, and `a-repair-needs-a-failing-test` means each needs a test that fails before it can be
+called a defect rather than a hazard. The eight strengths in section 2 were not re-verified; only the ten findings
+were.

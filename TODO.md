@@ -2004,16 +2004,29 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       within groups (22) and Rate with a denominator (18) -- and its 28 are one shape that could be rewritten once
       rather than judged 28 times.
       **Task 2 is scheduled, not rushed:** 115 strings need a human read, and by `agents-draft-notes-humans-review`
-      my read is a draft the practitioner reviews, so it does not belong in the last hour of a batch. Task 4 is open. **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
+      my read is a draft the practitioner reviews, so it does not belong in the last hour of a batch.
+      **Task 4 answered for one surface on 2026-12-18**, on the practitioner's *"For plain language let's start with
+      story maps"*: [`plain-language-story-maps-2026-12-18.md`](docs/audits/plain-language-story-maps-2026-12-18.md).
+      ISO 24495-1 is ruled out as paywalled (CHF 135) under `open-evidence-only`; the **CDC Clear Communication
+      Index** -- open, 20 items in four parts, OADC recommending 90 of 100 with two agreeing reviewers -- is the
+      candidate, as a reviewer's instrument and never a gate. Measured all 138 authored strings in the five examples
+      that carry a story map (12,642 words, 593 sentences): **21.3 words a sentence against the machined notes' 6 to
+      7**, so the two surfaces fail in opposite directions; **zero house shorthand**; and the note cue, pointed at a
+      story map unchanged, is **wrong 42 times out of 42** -- 7 chapter titles, 7 references, 11 noun-phrase
+      headings, 3 statistics lines, 1 misread, and 13 imperatives that are correct on a surface whose reader is the
+      person addressed. So the cue is NOT added to the story map's two writing boxes until the reading knows what
+      kind of string it has. **Still open for the practitioner:** whether a sentence length matters to them, and
+      whether a full Index review of one finished story map is worth an afternoon.
+      **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
       a second axis: both corpora are already SHORT -- a median of 6 to 7 words a sentence, 2 sentences of 338 over
       25 words -- so shortness is the defect and not the remedy, and writing these for a reader makes them longer.
       A fifth of all words run to three or more syllables in both. Of the specialist terms, most are standard
       (`Dijkstra`, `Voronoi`, `WGS84`, `Moran`, `H3`) and are right for a peer reading Methods and wrong for a
       trainee reading the Inspector, which argues for the same one-string-per-audience split rather than a
       vocabulary rule; what fails on both surfaces is house shorthand that exists nowhere else -- `D1+D2+D3
-      buffered`, `partial edges`, `finite reporting envelope`, `minimum occupancy`, `blocking columns`. **Open:**
-      whether a published plain-language standard applies and to which surface; "plain and short" is the rule until
-      the practitioner settles it.
+      buffered`, `partial edges`, `finite reporting envelope`, `minimum occupancy`, `blocking columns`. ~~**Open:**
+      whether a published plain-language standard applies and to which surface~~ -- **settled for story maps on
+      2026-12-18** (above); "plain and short" is still the rule on every other surface.
       **Built the same day, on the practitioner's *"Build it (note metrics) as a subtle cue under text field"*:**
       `src/note-plain-language.ts` and a line under the writing box in the note dialog, reporting the two findings
       above and scoring neither -- sentences in which no subject was found, quoted back, and house shorthand matched
