@@ -14,6 +14,11 @@ shown in a local build is not a claim that it has been published.
   spaces. Groups that tie keep the order they first came in. A total by every key column is refused in the panel, as
   it is on a run. A wide file stacked under a long one keeps its values, where the query used to leave them blank.
 - **A number brought by Relate with no match is left empty** rather than written as an empty piece of text.
+- **A note says what it reads like, while you write it.** Under the box you write a note in, a line appears once there
+  is something to report: how many of the note's sentences no subject was found in, each quoted back, and any term
+  used only inside Fieldwork, such as *partial edges* or *minimum occupancy*, which a reader cannot look up anywhere.
+  It measures no length, because a short note is not a clearer one; it says nothing at all when there is nothing to
+  report; and it cannot change a word or stop a note being saved.
 
 ## 0.233.0 — 2026-12-17
 

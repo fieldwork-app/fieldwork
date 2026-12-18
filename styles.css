@@ -1047,6 +1047,11 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 #note-dialog .note-preview{margin-top:.6rem;padding:.6rem .7rem;border:1px dashed var(--line-soft-1);border-radius:.3rem}
 #note-dialog .note-status{font-size:0.875rem;margin:.5rem 0 0}
 #note-dialog .note-status:empty{display:none}
+/* PLAIN LANGUAGE, A SUBTLE CUE UNDER THE TEXT FIELD (the practitioner, 2026-12-17). Muted and 14px,
+   the floor this project writes to, because it is read beside the words and must not compete with
+   them; gone entirely when it has nothing to report, so an unremarkable note draws no mark at all. */
+#note-dialog .note-plain{font-size:0.875rem;line-height:1.5;color:var(--muted);margin:.35rem 0 0}
+#note-dialog .note-plain:empty{display:none}
 #note-dialog .note-status.is-failure{color:var(--danger-3)}
 .notes-note .unwritten{opacity:.6;font-style:italic}
 #note-dialog .panel{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--rule,#2a3a36)}

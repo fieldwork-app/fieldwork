@@ -165,6 +165,35 @@ What is **not** standard anywhere is the house shorthand, and that fails on both
 These are the plain-language defects proper: not jargon a reader could look up, but terms that exist only in this
 codebase and cannot be looked up at all.
 
+## notes-6 — What was built from notes-2 and notes-5, the same day
+
+The practitioner, 2026-12-17: *"Build it (note metrics) as a subtle cue under text field"*. `src/note-plain-language.ts`
+measures a note while it is written, and the cue prints under the writing box in the note dialog. It counts two things,
+both findings above, and scores neither:
+
+- **Sentences in which no subject was found** (notes-2), quoted back as the author wrote them.
+- **House shorthand** (notes-5), matched against the fixed list of six terms this audit named, each carrying the source
+  line that writes it.
+
+**No length is measured, and that is the point of notes-5.** A sentence-length meter would have scored all 221 caveats
+excellent and rewarded the thing that makes them unreadable. Specialist terms are not counted either: that half turns
+on who the Inspector's reader is, which is still open below.
+
+**The detector was checked against this audit's own two corpora.** Over the 221 caveats it reports a subjectless
+sentence in **85**, 87 of 254 sentences; over the 63 extracted method strings, **18**, and house shorthand in **4** —
+the same four source sites notes-5 found. The 18 is the figure to read: the audit's own hand count of strings opening
+with no finite verb was 18 of 52, and the mechanical test lands on the same number from a wider extraction.
+
+**It reports less than this audit's reading did, by design.** Finding a finite verb without a part-of-speech tagger
+needs morphology, and a plural noun in `-s` supplies one that is not there: *"Partial edges."* is a fragment and is
+not reported as one. A bare-stem verb the word list does not hold misses the other way and flags a sentence that is
+sound. Both are stated in the module and tested as known misses, because the cue sits under the words themselves,
+where a wrong flag costs more than a missed one. So 85 of 221 is a floor on the caveats, not a measurement of them;
+the hand read remains the audit's finding.
+
+**What it cannot do:** refuse a save, set a threshold, score a note, or rewrite a word — `tests/a-note-is-measured-while-it-is-written.browser.mjs`
+holds the save open with the cue showing.
+
 ## Hit rate, and what it says about sizing the rest
 
 Of the 52 note-bearing method strings, **18 open with no finite verb and 17 carry a settings-recap semicolon**

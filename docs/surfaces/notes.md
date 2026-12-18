@@ -40,6 +40,12 @@ an exported project carries it. A note whose picture is not on this device says 
 The **Draft** buttons are in the top bar, so a draft opens from any tab. Notes stays on the tab you chose while the
 project is open. Left and right arrow keys move between tabs.
 
+**Under the box you write in**, a line appears once there is something to report about the words: how many of the
+note's sentences no subject was found in, each of those sentences quoted back, and any **house shorthand** -- a term
+such as *partial edges* or *minimum occupancy* that is used only inside Fieldwork and cannot be looked up anywhere.
+The line is counts and your own words, nothing else; it is absent when there is nothing to report, and it never stops
+a note being saved.
+
 A note can be moved to another part by dragging its card. Editing a machined note does not change it: the edit becomes an authored note that keeps the wording it was taken from.
 
 ## The parts of the write-up
@@ -303,5 +309,8 @@ as the study's limitations.
 - It does not check that a note is faithful to the works it cites, or that "my words" are. That is for the author and the reader; it seldom holds the source's text.
 - It does not quote for you. A sentence carried word for word from a source belongs in quotation marks, with its page.
 - The questions do not grade a note. A note that answers all of them can still be wrong.
+- The line under the writing box does not grade a note either, and it measures no length: a short note is not better
+  than a long one here. It also misses sentences -- a fragment whose last word ends in *-s*, such as *Partial edges*,
+  is not reported -- so a silent line is not a statement that the note reads well.
 - It does not check that alt text describes the picture, or that you may publish it. The picture's source and terms
   belong in the note or its citations.

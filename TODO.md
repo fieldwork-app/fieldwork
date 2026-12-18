@@ -1740,6 +1740,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       buffered`, `partial edges`, `finite reporting envelope`, `minimum occupancy`, `blocking columns`. **Open:**
       whether a published plain-language standard applies and to which surface; "plain and short" is the rule until
       the practitioner settles it.
+      **Built the same day, on the practitioner's *"Build it (note metrics) as a subtle cue under text field"*:**
+      `src/note-plain-language.ts` and a line under the writing box in the note dialog, reporting the two findings
+      above and scoring neither -- sentences in which no subject was found, quoted back, and house shorthand matched
+      against the six terms named here. **No length is measured**, because notes-5 found a length meter would have
+      scored all 221 caveats excellent. **Specialist terms are not counted**, because that turns on who the Inspector's
+      reader is, which is open. Checked against this audit's own corpora: a subjectless sentence in 85 of the 221
+      caveats and in 18 of the 63 method strings, house shorthand in 4 -- the same four source sites. It reports less
+      than the hand read did and says so: a plural noun in `-s` supplies a finite verb that is not there, so
+      *"Partial edges."* is missed, and both misses are tested as known. It cannot refuse a save, set a threshold or
+      rewrite a word. Recorded as notes-6 in the audit.
     - **NEW, item 11: the gate's own cost and flake rate, measured.** Not previously an item; raised here because it
       meets the practitioner's own test. Two gates went red in one session from parallel load, each on a different test
       (`a-reload-shows-the-last-run`, then `geotiff-sheet`), each passing clean on re-run; `geotiff-sheet` took 12.3 s
