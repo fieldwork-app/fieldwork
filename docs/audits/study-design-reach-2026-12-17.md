@@ -1,6 +1,6 @@
 # What a declared study design reaches, and which designs could be added
 
-_Created 2026-12-17 · Updated 2026-12-17_
+_Created 2026-12-17 · Updated 2026-12-18_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed or scheduled
 by this document. Every count in it was read from the code on 2026-12-17.
@@ -171,6 +171,49 @@ answers are the newest, so their reach is the thinnest.
     input to a step. That is a design decision, not a defect, and it is the one worth
     settling before items 1 to 11 are costed, because it decides whether each costs a
     port or nothing.
+
+    **Already settled, 2026-10-28 — found 2026-12-18, on the way to asking.** The
+    choice this item raises was made two months ago and is recorded in
+    [docs/directions.json](../directions.json) under
+    `a-study-design-opens-a-workflow-as-a-study-area-does`, which rules out *both* of
+    the shapes 4d names. Its `requiresInCode` reads: *"The declaration reaches a
+    computation through the graph and not as ambient workflow state — D5, each
+    qualifier on the input rather than in each consumer."* A workflow-level property is
+    therefore not open: the direction's own check of that date records that *"the D5
+    objection that sank a workflow-level field was that each consumer reaches for a
+    GLOBAL."*
+
+    And a port on every consumer is not the answer either. The same check settles the
+    mechanism and gives the reason a walk is not a global: *"A declaration made by a
+    NODE and found by walking upstream from the consumer is not a global: it has a node
+    id, a receipt and a place in the graph, and the walk is a real dependency even where
+    it is not an edge."* It names the precedent — `declaredKinds(workflow, nodeId)` and
+    `upstreamKeyValues(n)` already walk upstream for what a ruleset declared about
+    columns — states the trade-off plainly (*"an edge would say which design governs a
+    computation, a walk has to decide"*), and resolves it: **"Walk upstream only, and
+    refuse where two designs are upstream of one computation rather than picking"** —
+    the same shape as `relateTable` refusing an ambiguous key.
+
+    So items 1 to 11 cost neither a port each nor a workflow field. They cost **one
+    upstream walk, written once, with an ambiguity refusal**.
+
+    **What the code does today is the narrow case of that walk, not the walk.** Three
+    widgets declare an optional `design` port — `two_by_two`, `regression` and
+    `shape_table_as_network` (`src/core.ts:582`, which strips `design` from their
+    required ports so an absent declaration keeps working, experiment 154) — and each
+    reads it as a direct edge: `const connected = inputs.design` at
+    `src/run-epidemiology.ts:112`. There is no walk. That is why
+    `shape_table_as_network` had to gain a port before its counting check could fire:
+    not because a port is the mechanism, but because the walk the direction settled was
+    never built, so an edge is the only way a declaration reaches anything. The
+    ambiguity refusal the direction asks for does not exist either, since a single port
+    cannot be ambiguous.
+
+    **This item is closed as a question.** What remains is implementation, and it is one
+    piece of work rather than eleven: a helper that walks a node's ancestors for a
+    declared design, refusing where two are found, with the three existing ports kept as
+    the depth-one case. `src/map-communication.ts:278-285` already holds an ancestor
+    walk to copy the traversal from.
 
 ## 5. Which design classes are within purview
 

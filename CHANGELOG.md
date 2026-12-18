@@ -5,6 +5,13 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.234.0 — In development
 
+- **The map library and the point-in-polygon test are current again.** `maplibre-gl` moves from 6.14.0 to 6.22.0 and
+  `@turf/boolean-point-in-polygon` from 7.3.5 to 7.5.1, which also ends a drift: the two `@turf` packages come from
+  one monorepo and had gone onto different versions because only `@turf/area` was bumped. Bringing them level let
+  `npm` collapse eight copies of `@turf/helpers` in `node_modules` into one. It costs a little on the wire — the
+  precache grows 26 KB (0.10%) and the MapLibre worker 16 KB (3.2%) — so this is currency, not a saving, and it is
+  recorded that way in [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md). Nothing a practitioner
+  does changes.
 - **Run it no longer offers to run a query the step would refuse.** Where **Apply ruleset** cannot apply its rules —
   a column the rules name is not in the table, or a setting has no number — the dialog says so and **Run it** is not
   drawn. It said what was missing and offered the comparison anyway, against a table the step would never make. The

@@ -1590,13 +1590,37 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        whitespace-only cell the widget skips and the query keeps), `sql-9` (`ORDER BY CAST(... AS REAL)` with no
        `MIN(rowid)` tie-breaker) and `sql-11`'s refusal-parity limb, each reproduced in
        [the SQL audit's validation](docs/audits/widget_sql.md#7-validation-of-this-audit-2026-12-17).
-    2. **The dependency group the partition names for 0.234**: `maplibre-gl` 6.14.0 → 6.22.0 and
+    2. **Bumped 2026-12-18.** `maplibre-gl` 6.14.0 → 6.22.0 and `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1, both
+       installed, `tsc --noEmit` clean, built, 3,574 unit tests passing (0 failed, 4 skipped, unchanged), and 14 map
+       browser tests passing on Chromium (`basemap-options`, `basemap-reach`, `area-countries`, `contour-lines`). The
+       `@turf` drift the entry predicted is gone: levelling the two let `npm` collapse eight copies of `@turf/helpers`
+       into one. The cost is measured and recorded as a cost, not a gain — precache +26,122 bytes (+0.10%), the
+       MapLibre worker +16,306 (+3.2%) — in
+       [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md). `maplibre-gl` keeps its caret range, as
+       it had. **Left:** the full browser gate, and the lab re-runs this group needs (item 8, and checks 01, 06, 19,
+       24 for proj4 and 05 for turf, carried from 0.233) — lab changes go by pull request and I do not merge them.
+       ~~**The dependency group the partition names for 0.234**: `maplibre-gl` 6.14.0 → 6.22.0 and
        `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1, with the lab re-runs that group needs in the same batch. Settled
-       2026-12-16, not re-decided here.
-    3. **Study design, item 12: a port or a property of the workflow.** A declaration reaches a step only through a
+       2026-12-16, not re-decided here.~~
+    3. **CLOSED AS A QUESTION 2026-12-18: it was settled on 2026-10-28 and nobody needed to be asked.** Searched the
+       directions register before offering the choice (`check-settled-before-asking`) and found both shapes already
+       ruled out in `a-study-design-opens-a-workflow-as-a-study-area-does`. A workflow property is out — its
+       `requiresInCode` says the declaration reaches a computation *"through the graph and not as ambient workflow
+       state -- D5, each qualifier on the input rather than in each consumer"*, and its check of that date records
+       *"the D5 objection that sank a workflow-level field"*. A port on every consumer is out too: the same check
+       settles the mechanism as **"Walk upstream only, and refuse where two designs are upstream of one computation
+       rather than picking"**, the shape `relateTable` already uses for an ambiguous key, with
+       `declaredKinds(workflow, nodeId)` named as the precedent. So items 1 to 11 cost **one upstream walk written
+       once with an ambiguity refusal**, not eleven ports and not a workflow field. Today's code is the depth-one case
+       of that walk and not the walk: three widgets carry an optional `design` port (`src/core.ts:582`) read as a
+       direct edge (`src/run-epidemiology.ts:112`), there is no traversal, and no ambiguity refusal — which is the
+       real reason the counting check needed a port before it could fire. **Left:** build the walk (there is an
+       ancestor traversal to copy at `src/map-communication.ts:278`), recorded in
+       [the audit's 4d](docs/audits/study-design-reach-2026-12-17.md).
+       ~~**Study design, item 12: a port or a property of the workflow.** A declaration reaches a step only through a
        `design` port walked upstream, which is why the counting check needed a port added before it could fire. Settling
        this decides what each of the other eleven opportunities costs, so it comes before any of them
-       ([the audit](docs/audits/study-design-reach-2026-12-17.md)).
+       ([the audit](docs/audits/study-design-reach-2026-12-17.md)).~~
     4. **`S4`, whether the latest period is complete.** The sharpest single opportunity in that audit: an incomplete
        last bar reads as a decline, the question is asked and answered, and `case_series` does not know it exists.
     5. **`inspector-13`**, configuration items and data viewers on the Inspector panel rather than in `Configure…`,
@@ -1837,12 +1861,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       chosen without the practitioner (`no-limits-without-decision`), and a measured ceiling is a finding, not a
       number to pick (`limits-are-discovered`).
     **Tier 2, the decision that sets other items' cost.**
-    - **Item 3** (a declaration reaches a step by port, or as a property of the workflow). Settling it decides what
+    - **CLOSED 2026-12-18 without costing anything: it was already decided on 2026-10-28.** Item 3 asked whether a
+      declaration reaches a step by port or as a property of the workflow. The directions register answers both halves
+      -- a workflow field was sunk by the D5 objection, and the settled mechanism is *"Walk upstream only, and refuse
+      where two designs are upstream of one computation rather than picking"*. So item 4 and the other eleven
+      opportunities cost one upstream walk written once, not eleven ports. See item 3 above.
+      ~~**Item 3** (a declaration reaches a step by port, or as a property of the workflow). Settling it decides what
       item 4 and the other eleven study-design opportunities cost, so it comes before any of them -- but after Tier 1,
-      because it changes no number that is wrong today.
-    **Tier 3, feature and surface work, in this order:** item 4 (`S4`), item 2 (the dependency group, with its lab
-    re-runs), item 9 (the unfiled list's bytes and batch delete), item 5 (`inspector-13`), item 10 (the three widgets'
-    revisit), and item 6's remaining cleanup (the TODO sweep, the `SQL-01` -> `sql-1` rename).
+      because it changes no number that is wrong today.~~
+    **Tier 3, feature and surface work, in this order:** item 4 (`S4`), ~~item 2 (the dependency group, with its lab
+    re-runs)~~ **done 2026-12-18, lab re-runs outstanding**, item 9 (the unfiled list's bytes and batch delete),
+    item 5 (`inspector-13`), item 10 (the three widgets' revisit), and item 6's remaining cleanup (the TODO sweep, the
+    `SQL-01` -> `sql-1` rename).
     **Owed before any of it, and tiny:** 0.233.0 is published and its CHANGELOG heading still reads
     *"0.233.0 -- In development"*, so the live application tells a practitioner this version is unreleased. Set the
     date on the 0.234 branch's first commit. Found 2026-12-17 when verifying the live assets after the merge.
@@ -1868,6 +1898,111 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        carries its Inspector, dialog, manual page and the code out of `app.ts` in the same pass, and
        `examine-widgets-before-proposing` applies to any replacement. Note *deeper dive* here is the practitioner's
        plain words and **not** the Dive Deeper notebooks, which are separate and deferred.
+  - **0.235, opened 2026-12-18** (the practitioner, on the five documents admitted that day: *"We will schedule the
+    research and audit actions for 0.235"*). **This batch is where the four audits and the FHIR research note become
+    work.** The documents are
+    [data types](docs/audits/data_types_audit.md), [UI/UX and low vision](docs/audits/ui_ux_audit.md),
+    [pedagogy](docs/audits/pedagogy_audit.md), [biostatistics and the lab](docs/audits/statistical_rigor_audit.md) and
+    [FHIR field collection](docs/research/fhir-field-collection-and-resource-optimization-2026-12-17.md). Each was read
+    claim by claim before admission: 198 code citations resolve, and the corrections a second reader made are recorded
+    in the documents themselves and in `ebf6aa75`. **Nothing below is a new finding**; every line points at a finding
+    already written down, so the audits stay the record and this list stays the schedule.
+    Ordered by `efficiency-and-effectiveness-first` -- right results before surfaces, with a measure before and after
+    in [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md) for anything that claims one. A few items
+    are cleanup, per `cleanup-items-every-batch`.
+    **Tier 1 -- a wrong number, or a check that cannot find one.**
+    1. **`lab-3`: the lab's R oracles have never run in CI.** Seven R helpers exist in
+       `../validation-lab/content/checks/` and `pages.yml` installs no R, so checks 58, 70, 71, 72, 76, 77 and 65
+       record `not available` and pass. The lab's own README states the consequence outright. Since `pages.yml` now
+       gates lab pull requests, any regression that breaks agreement with `epiR`, `ape` or base R while agreeing with
+       a Python formula passes unseen. **This is the one that makes other "agrees" claims unfalsifiable**, which is
+       the same class as 0.234 item 6's parity limb, and it goes first for the same reason. By lab PR; I do not merge.
+    2. **`lab-4`: the parity ledger's two drifts, stated as two.** `51` of `78` entries sit behind `currentVersion`
+       and `67` of `78` carry no `computation` digest -- different conditions with different counts, which the first
+       draft of the audit merged. Backfill digests as fixtures are refreshed, and add the lab check `donut_geomask`
+       has never had (`20` of `65` live widgets have no parity entry; most are inputs or outputs, this one is a
+       stochastic geoprivacy transformation).
+    3. **`stat-1`: `designEffect` reaches nothing that estimates.** It lives only in `src/sample-size.ts` and
+       `src/sample-size-ui.ts`; no analysis step applies it, so every interval outside the time-series GLM is an
+       i.i.d. interval. Already half-recorded: 0.234 item 7 cut `X4.4`'s claim that intervals ARE wider for exactly
+       this reason. Decide whether a declared design effect reaches `two_by_two`, `rate` and `regression`, or whether
+       the honest answer is that it does not and the surfaces say so.
+    4. **`stat-9`: islands are wired to their nearest neighbour in silence.** `kernel/src/moran.rs` connects every
+       island to its nearest polygon with `w_ij = 1.0`, which is a modelling choice the result does not state.
+    5. **`stat-3` and `stat-5`: multiplicity and equidispersion.** LISA maps and `fitEachExposure` screening report
+       unadjusted `p`; `Regression`'s Poisson default is `errors: 'model'`. Both are "right results" and both are
+       reported rather than refused (`diagnose-never-refuse-data`).
+    **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
+    6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
+       `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become
+       code before it is discussed, and each wants a measurement on the tier it claims -- Tier A's `100,000 streamed
+       records` was never measured on 4 GB hardware. The note's own figures are verified and reproduce; it is only the
+       caps that are proposals.
+    7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
+       Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
+    8. **`ped-5` and the `dd-*` spike: curriculum metadata and the three-notebook slice.** Admitted as recorded
+       recommendations and **not scheduled as work here**: Dive Deeper is deferred until the widgets are mature enough
+       to teach from (`dive-deeper-is-separate-and-deferred`), and `tier`/`track`/`competencies` on
+       `widgets/examples.json` is a curriculum decision rather than a defect. Listed so the schedule does not read as
+       though the audit asked for nothing.
+    **Tier 3 -- surfaces, with low vision first.**
+    9. **`id-1`: the lock warning is unreachable behind any open dialog.** `#lock-warning` is appended to
+       `document.body` (`src/app.ts:8851`), and a modal `<dialog>` renders in the top layer above it -- so the one
+       minute's notice before credentials lock, and its **Keep them open** button, are invisible and unclickable
+       whenever a dialog is open. The comment at that spot cites WCAG 2.2.1 Timing adjustable, which is the criterion
+       it fails. **First of the surface items**, because it loses a practitioner's unlocked work with no warning they
+       can see.
+    10. **`id-4`: no way to see a passphrase as it is typed.** Eight `type="password"` inputs across Credentials,
+       Identity and the encrypted-package dialog, no reveal toggle on any, and two of them ask for the same long
+       passphrase twice with no recovery if it is mistyped. `practitioner-low-vision` makes this concrete rather than
+       theoretical.
+    11. **`ui-1`, `ui-5`, `ui-6`: contrast, hover-only descriptions, and small targets.** Hardcoded light-mode canvas
+        strokes against WCAG 1.4.11; `.hover-description` and `.node-output-tip` reachable by pointer only;
+        `11x11 px` port handles. All three are Section 508 territory and belong with
+        [the 508 audit](docs/audits/section-508-audit.md), which `conformance-is-an-audit` already governs.
+    12. **`cfg-1`: make `previewBeside` the default where a preview exists.** Five dialogs place the preview beside the
+        settings and the rest put it below the fold beside roughly `500 px` of empty space. `previews-beside-not-below`
+        is already the settled direction, and `.config-beside` already implements the split, so this is applying a
+        decision rather than taking one. **Test the drawn layout, not a class.**
+    13. **`cfg-2`: six bespoke step dialogs join `openConfigDialog`.** `#area-dialog`, `#input-dialog`,
+        `Tabular data`, `#layer-dialog`, `Edit records` and `#evidence-dialog` -- six, not the seven the first draft
+        listed, since `#dedup-review` is a number input and `#data-table-dialog` does not exist. They diverge on close
+        target (`29x29 px` against `.config-close`'s `44x44`), on prose size, on the dirty-close guard and on the
+        run-in-flight queue. `standardize-widgets-when-touched` means each moves when it is touched anyway, so this
+        item is the ones nothing else will touch.
+    14. **`ped-2`: the epidemiological steps have no `Show me how it works`.** Confirmed by count, not estimate: 17
+        walkthrough builders exist and cover 4 table transforms, 12 spatial or raster steps and 1 detector, so
+        **Study design, Two-by-two table, Rate with a denominator, Cases by period, Descriptive statistics,
+        Regression, Pool estimates, Spatial autocorrelation and Space-time scan have none** -- the nine steps where a
+        trainee is most likely to be wrong and least able to tell. Not Dive Deeper: this is the in-app walkthrough
+        that already exists for `Append rows` and `Voronoi`, so the surface, the dialog and the "Made-up example"
+        convention are all built. Start with `Two-by-two table` (how `a, b, c, d` become risk and odds ratios, how
+        stratifying splits one confounded table, why McNemar counts only discordant pairs) and
+        `Rate with a denominator`. `examples-teach-widget-features` and `widget-work-includes-its-surfaces` both apply.
+    **Tier 4 -- new data shapes, each needing a worked example to earn it.**
+    15. **`data-1` to `data-7`, in the audit's own order.** Time-to-event and person-time (`data-1`) is first and is
+        the same gap `stat-7` names from the other side: no censoring, survival or nowcasting estimator exists, and
+        **Study design option `C2.2` already tells a practitioner to use "person-time or survival methods"**, so the
+        declaration prescribes a method no step can run. Each of the seven carries an example, a field question, the
+        widgets it would exercise and a lab oracle in the audit's recommendations table; `examine-widgets-before-proposing`
+        applies before any new widget, and `widgets-not-configured-for-examples` before any example-shaped default.
+    **Cleanup, per `cleanup-items-every-batch`.**
+    16. **`ped-6`'s remaining three debts.** Enable GitHub Pages on `digital-twin-ph/dive-deeper` so the lesson links
+        resolve (its two Pages runs, both 2026-10-20, failed at deploy with *"Ensure GitHub Pages has been enabled"*;
+        the notebooks built, only the deployment failed) -- a repository setting, the practitioner's to make. Fix the
+        markdown serialized without trailing newlines in **both** notebooks (`112` of `112` non-final markdown lines in
+        `mean-center.ipynb`, `12` of `13` in `street-network.ipynb`'s first cell). Verify
+        `widgets/dive-deeper.json`'s pin with `git cat-file` as `parity.json` does -- **reporting the lesson's age, not
+        failing on it** (`emergence-cannot-be-mandated`). **Not** repointing the address: `digital-twin-ph/dive-deeper`
+        is correct and `fieldwork-app/dive-deeper` does not exist.
+    17. **`lab-6`: Check 33 reaches Zenodo over the network at run time**, which skips in Pyodide and couples CI to an
+        outside service's uptime. By lab PR.
+    18. **`ui-9`: about 150 numbered CSS tokens across four stylesheets.** Housekeeping, and the kind that quietly
+        makes every later contrast fix harder to verify.
+    **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
+    `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
+    `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
+    absence here is a judgement about order, not about whether they are real.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

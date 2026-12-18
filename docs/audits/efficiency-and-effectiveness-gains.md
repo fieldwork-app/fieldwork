@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-17_
+_Created 2026-12-03 · Updated 2026-12-18_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -133,6 +133,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-17 | sql-1: a key column declared numeric is loaded as a number by **Query tables with SQL** | effectiveness | AVG over 1000, 9 and an empty cell gave 336.33; '1000' sorted below '9' | 504.5, and ordered by size | the audit's own shapes -- no worked example reaches it (`sea-level-rise-philippines` uses `query_tables` 16 times with no `numericKeys`) | [the SQL audit](widget_sql.md), PR #63 |
 | 2026-12-17 | sql-4, sql-6, sql-9, sql-11: four steps' **As SQL** against the step | effectiveness | a wide file stacked under a long one gave 2 rows of blanks where the step made 4 with values; a cell of only spaces ranked ahead of every number; tied groups left to SQLite; a query offered for a total the step refuses | each agrees with its step, or refuses as the step refuses | the audit's shapes, run through sql.js | [the SQL audit](widget_sql.md), PR #63 |
 | 2026-12-17 | parity evidence read from the pinned lab commit, not the clone | effectiveness | a result file present in the working copy and absent from the pin passed: digest matched, parity recorded against a commit without the evidence | read with `git show <pin>:<path>`, so a local pass and a CI pass mean the same thing | 78 entries, lab pinned at c3c0684691f7 | 0.234 item 6 |
+| 2026-12-18 | `maplibre-gl` 6.14.0 → 6.22.0, `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1 | **cost, not a gain** | precache 26,027,720 bytes; `maplibre-gl-worker.mjs` 508,314 bytes; 8 copies of `@turf/helpers` in `node_modules` | precache 26,053,842 bytes (+26,122, +0.10%); worker 524,620 bytes (+16,306, +3.2%); **1** copy of `@turf/helpers` | this machine, `build/asset-manifest.json` at 0.234.0; 3,574 unit tests and 14 map browser tests on Chromium | 0.234 item 2 |
 
 ## Baselines
 
