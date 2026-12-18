@@ -159,7 +159,7 @@ shown. A date within a period and names allowing for spelling have no query yet.
 
 **Show me how it works** shows the same query over its made-up example, with the clause doing each step marked as the rows move.
 
-The query is coloured by what each piece is: the words SQL reserves, your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone.
+The query is coloured by what each piece is: the words that open a clause — **SELECT**, **FROM**, **WHERE**, **GROUP BY** — in the strongest ink and the heaviest weight, since a query is read by its shape first; the other words SQL reserves in a quieter slate; your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone.
 
 ## A date within a period, and a lag
 
@@ -276,7 +276,7 @@ is brought under a name the second table already has, or kept under a category t
 
 **Changed:** **As SQL** is a tab of **Configure…** rather than a section of the Inspector. **Added:** **Run it**, which
 runs the shown query here on this step's own tables and compares what comes back with the table the step made; the same
-query in **Show me how it works**, with the clause doing each step marked; and colour, by what each piece is.
+query in **Show me how it works**, with the clause doing each step marked; and colour, by what each piece is — the words that open a clause in the strongest ink and the heaviest weight, the other reserved words quieter, and functions in an ink of their own.
 
 ### 2026-12-10 · An empty value is a row; keep unmatched rows with the value left empty (0.19.0)
 

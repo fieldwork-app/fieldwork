@@ -65,9 +65,26 @@ test('Select rows by value: the query is the draft’s, and Run it makes the sam
   await expect(query).toContainText('FROM "Visits in this workflow"');
   await expect(query).toContainText('"region" IN (\'North\')');
   // COLOURED BY WHAT EACH PIECE IS (the practitioner: "Can we colorize the SQL statement?").
-  await expect(query.locator('.sql-keyword').first()).toHaveText('SELECT');
+  // SELECT OPENS A CLAUSE, and since 2026-12-17 those are their own kind, so this also holds that the two are told
+  // apart: the first clause word is SELECT and the first of the quieter reserved words is not.
+  await expect(query.locator('.sql-clause').first()).toHaveText('SELECT');
   await expect(query.locator('.sql-name').first()).toContainText('"');
   await expect(query.locator('.sql-string').first()).toHaveText("'North'");
+  // AND THE TWO ARE DIFFERENT COLOURS ON SCREEN, not just different classes. The practitioner asked for this after
+  // reading the first coloured query: "one color only for SQL key words. What if we colorize SELECT, FROM, WHERE,
+  // GROUP BY, etc. differently?" -- so the check is the painted colour, which a stylesheet typo would fail.
+  const inked=await query.evaluate(pre=>{
+    const of=sel=>{const el=pre.querySelector(sel);return el?getComputedStyle(el).color:null;};
+    const weight=sel=>{const el=pre.querySelector(sel);return el?getComputedStyle(el).fontWeight:null;};
+    return {clause:of('.sql-clause'),keyword:of('.sql-keyword'),name:of('.sql-name'),
+      clauseWeight:weight('.sql-clause'),keywordWeight:weight('.sql-keyword')};
+  });
+  expect(inked.clause).toBeTruthy();
+  expect(inked.keyword).toBeTruthy();
+  expect(inked.clause).not.toBe(inked.keyword);
+  expect(inked.clause).not.toBe(inked.name);
+  // Colour is never the only cue: a clause word is heavier than a word inside one.
+  expect(Number(inked.clauseWeight)).toBeGreaterThan(Number(inked.keywordWeight));
   await dialog.locator('#sql-run').click();
   const said=dialog.locator('#sql-run-result');
   await expect(said).toContainText('The same table',{timeout:60_000});

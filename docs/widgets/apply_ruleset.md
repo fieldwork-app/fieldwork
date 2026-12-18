@@ -32,7 +32,7 @@ ruleset shows its own.
 shows the query that gives the step's table in SQLite, once the table has arrived. **Run it** runs that query over the
 table on the input port and says whether its rows are the table these rules make. It writes nothing to the workflow and
 leaves no step behind. Where the rules are concluded by the reasoner, a dialog cannot run them, so there is no button
-and the tab says which of the two reasons applies. The query is coloured by what each piece is: the words SQL reserves, your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone. Each
+and the tab says which of the two reasons applies. The query is coloured by what each piece is: the words that open a clause — **SELECT**, **FROM**, **WHERE**, **GROUP BY** — in the strongest ink and the heaviest weight, since a query is read by its shape first; the other words SQL reserves in a quieter slate; your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone. Each
 new column is a `CASE`: the value of the rule that matches, the column left as it was where two matching rules
 disagree, and its otherwise where no rule gives one. A rule that reads what another rule concludes, such as a level
 computed from a baseline another rule computes, is computed in a query around the one that gives it. Where SQL cannot
@@ -443,6 +443,8 @@ found a computed column with nothing in it written as an empty string where the 
 later average or total would read as zero; that is fixed.
 **Added:** the query is coloured by what each piece is, with a bold keyword and quoted names so that nothing is told by
 colour alone.
+
+**Changed, the same day:** the words that open a clause are told apart from the other reserved words. A clause word carries the query's shape, so it takes the strongest ink and the heaviest weight, while **AND**, **CASE** and **NULL** sit inside a clause and read quieter, in a slate. Functions have an ink of their own too.
 
 
 ### 2026-12-15 · Whole-token matching, distinct token counts, and additive point scoring (0.26.0)

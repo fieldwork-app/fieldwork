@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import {executeWorkflow} from '../build/core.js';
 import {refinementLimitations,DESIGN_QUESTIONS} from '../build/study-design-questions.js';
 
-/** WHAT AN ANSWER CARRIES, WRITTEN DOWN WHERE IT IS READ. Experiment 261's section 1b, which says each question
+/** WHAT THESE EXPECT CHANGED ON 2026-12-17, and the change is the point: the strings here were the caveats shown
+ *  beside a radio button, printed into a Discussion as they stood. They are now each option's own `limitation`, written
+ *  for somebody reading the report. See tests/a-limitation-is-written-for-the-reports-reader.test.mjs, which holds the
+ *  rule; this file still holds the plumbing -- which answers carry anything at all, in what order, and as how many
+ *  notes.
+ *
+ *  WHAT AN ANSWER CARRIES, WRITTEN DOWN WHERE IT IS READ. Experiment 261's section 1b, which says each question
  *  "emits a Methods sentence, and a Limitations entry when the answer is 'not sure / not stated' or names a known
  *  bias", and experiment 159, which put the caveats on the options in the first place.
  *
@@ -33,11 +39,13 @@ const sections=r=>Object.fromEntries((r.machined.d??[]).map(n=>[n.section,n.text
 test('a caveat on a chosen answer becomes a limitation, and an unknown says what it withholds',()=>{
   // A KNOWN BIAS NAMED BY THE ANSWER: before and after with no comparison group.
   const named=refinementLimitations({design:'cohort',answers:{T1:{option:'T1.2'}}});
-  assert.deepEqual(named,['Any concurrent change is confounded with the exposure change.']);
+  assert.deepEqual(named,['Time is structured as before and after with no comparison group, so anything else that '
+    +'changed at the same time is confounded with the change in exposure.']);
   // A STATED UNKNOWN CARRIES ITS CAVEAT, and only that: Methods already says what a not-stated answer withholds
   // ("so causal wording is not given"), so repeating the reading here would say it twice.
   const unknown=refinementLimitations({design:'cohort',answers:{A1:{option:'A1.9'}}});
-  assert.deepEqual(unknown,['The design stands; causal wording is withheld.']);
+  assert.deepEqual(unknown,['Who decided which units were exposed is not stated, so no causal wording is used '
+    +'anywhere in this report.']);
   // NO ANSWER IS NOT A LIMITATION. An unanswered question is open, which the checklist reports; it is not a caveat.
   assert.deepEqual(refinementLimitations({design:'cohort'}),[]);
   // An answer with nothing to carry adds nothing.
@@ -51,15 +59,15 @@ test('several answers each carry their own, in the order the questions are asked
   const many=refinementLimitations({design:'case-control',
     answers:{SRC:{option:'SRC.5'},A1:{option:'A1.5'},T1:{option:'T1.3'},EX1:{option:'EX1.3'}}});
   assert.equal(many.length,4);
-  assert.match(many[0],/not made for this question/);
-  assert.match(many[1],/Outside control is not as-if random/);
+  assert.match(many[0],/kept for another purpose/);
+  assert.match(many[1],/Outside control is not itself as-if random/);
   assert.match(many[2],/parallel/);
-  assert.match(many[3],/screen/);
+  assert.match(many[3],/such a screen raises a question/);
   assert.equal(new Set(many).size,many.length);
   // A MULTI-ANSWER CARRIES EACH OPTION'S OWN: A2 takes several at once.
   const multi=refinementLimitations({design:'cohort',answers:{A1:{option:'A1.3'},A2:{option:'A2.2 A2.3'}}});
-  assert.ok(multi.some(t=>/Measured variables only/.test(t)),multi.join(' | '));
-  assert.ok(multi.some(t=>/A pass does not prove validity/.test(t)),multi.join(' | '));
+  assert.ok(multi.some(t=>/covers the measured variables only/.test(t)),multi.join(' | '));
+  assert.ok(multi.some(t=>/Passing it does not prove validity/.test(t)),multi.join(' | '));
 });
 
 test('a bibliometric study carries its own, and an unanswered corpus says nothing about coverage',()=>{
@@ -69,10 +77,11 @@ test('a bibliometric study carries its own, and an unanswered corpus says nothin
   assert.ok(stated.some(t=>/language limit is a coverage decision/.test(t)),stated.join(' | '));
   // Full counting's caveat is the one 261 says a bibliometric map most often gets read wrongly.
   assert.ok(stated.some(t=>/add to more than the number of works/.test(t)),stated.join(' | '));
-  assert.ok(stated.some(t=>/counted as current evidence/.test(t)),stated.join(' | '));
+  assert.ok(stated.some(t=>/alongside peer-reviewed evidence/.test(t)),stated.join(' | '));
   // Not sure carries its caveat, which is what is NOT claimed. Methods carries what the unknown withholds.
   const unsure=refinementLimitations({design:'bibliometric',answers:{BIB1:{option:'BIB1.6'}}});
-  assert.deepEqual(unsure,['No claim about what the corpus covers.']);
+  assert.deepEqual(unsure,['Which indexes were searched is not stated, so no claim is made about what this corpus '
+    +'covers.']);
 });
 
 /** The caveats are written to sit beside a radio button, so none ends in a full stop and this function adds one.
@@ -96,8 +105,8 @@ test('the run writes what was done and what it does not support as two notes, fr
   const said=sections(r);
   assert.match(said.Methods,/^Declared as a cohort study/);
   assert.match(said.Methods,/compared before and after/);
-  assert.match(said.Discussion,/confounded with the exposure change/);
-  assert.match(said.Discussion,/The design stands; causal wording is withheld\./);
+  assert.match(said.Discussion,/confounded with the change in exposure/);
+  assert.match(said.Discussion,/no causal wording is used anywhere in this report\./);
   // Methods says what the not-stated answer withholds; the limitation does not say it again.
   assert.match(said.Methods,/so causal wording is not given/);
   // The limitation does not repeat the Methods sentence: two notes, each saying its own thing.

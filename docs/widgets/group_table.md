@@ -46,7 +46,7 @@ SQLite build Fieldwork uses has and SQLite on its own does not.
 
 **Show me how it works** shows the same query over its made-up example, with the clause doing each step marked as the rows move.
 
-The query is coloured by what each piece is: the words SQL reserves, your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone.
+The query is coloured by what each piece is: the words that open a clause — **SELECT**, **FROM**, **WHERE**, **GROUP BY** — in the strongest ink and the heaviest weight, since a query is read by its shape first; the other words SQL reserves in a quieter slate; your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone.
 
 ## Seeing what this step did
 
@@ -145,6 +145,8 @@ table the step made, in the same SQLite build the **Query tables with SQL** step
 how it works**, with the clause doing each step marked.
 **Added:** the query is coloured by what each piece is, with a bold keyword and quoted names so that nothing is told by
 colour alone.
+
+**Changed, the same day:** the words that open a clause are told apart from the other reserved words. A clause word carries the query's shape, so it takes the strongest ink and the heaviest weight, while **AND**, **CASE** and **NULL** sit inside a clause and read quieter, in a slate. Functions have an ink of their own too.
 
 
 ### 2026-12-15 · A count beside each row named for what a row is (0.13.1)

@@ -82,7 +82,7 @@
     },
     {
      "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
     }
    ],
    "breaking": false,
@@ -102,7 +102,7 @@
     },
     {
      "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
     }
    ],
    "breaking": false,
@@ -574,7 +574,7 @@
     },
     {
      "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
     }
    ],
    "breaking": false,
@@ -1008,6 +1008,10 @@
     {
      "kind": "added",
      "description": "Show me how it works now shows the same made-up join as SQL, with the line doing each step marked as the rows animate. The practitioner, 2026-12-17: \"when users see how a table is queried in SQL and how that query actually 'transforms' a table is enlightening.\" The query is generated from the dialog's own settings, so choosing to keep the unmatched rows rewrites it while the walk replays. Where the choices make the step stop there is no query, and the note says so: a query exists only where a table does."
+    },
+    {
+     "kind": "added",
+     "description": "The shown query is coloured by what each piece is, and its shape first: the words that open a clause -- SELECT, FROM, WHERE, GROUP BY, ORDER BY, the JOIN family, ON, UNION ALL -- in the strongest ink and the heaviest weight, since a query is read by its shape before it is read word by word; the other reserved words, such as AND, CASE and NULL, quieter inside the clause they sit in; and functions, the person's own column and table names, the text SQL compares against, numbers and the comments the query carries each in an ink of their own (the practitioner, 2026-12-17: \"Can you colorize the SQL statement?\", then on reading it: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"). Never colour alone: a clause word is heavier than a word inside one, a name keeps its quotes, a comment is italic. Seven inks, each clearing WCAG AA on its theme's code background in light, dark and high contrast."
     }
    ],
    "breaking": false,
@@ -1092,7 +1096,7 @@
     },
     {
      "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
     }
    ],
    "breaking": false,
@@ -1245,12 +1249,16 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.11.0",
+   "version": "0.12.0",
    "released": "2026-12-17",
    "changes": [
     {
      "kind": "added",
      "description": "What an answer carries is written into the write-up, as a limitation. Each question's options have named what choosing them costs since 0.6.0 -- \"Name why trends would have run parallel\", \"Measured variables only\", \"Coverage is uneven by language, discipline and region\" -- and that text went no further than the dialog. The run now writes a second machined note from the same declaration, holding the caveat of every chosen answer, as section Discussion and function limitation (Limitations is a function here, not a section: a note filed under a section of that name is dropped). Methods still says what was done. An unanswered question carries nothing, because an open question is not a caveat, and an answer to a question the design does not ask carries nothing either. Experiment 261's section 1b asked this of the bibliometric questions; it holds for all seven designs, since every design's questions carry caveats."
+    },
+    {
+     "kind": "changed",
+     "description": "What a report's Discussion prints is written for its reader, and is no longer the text shown beside the radio button. 0.11.0 carried each chosen answer's caveat into the write-up; a caveat is written to somebody mid-decision with the question and the other options in front of them, so an ordinary selection put dialog navigation (\"Brings the surveillance questions below\"), back-references to options the reader cannot see (\"As above\", \"None beyond CS2\"), imperative prompts to the author (\"State it\") and positive clearances that are the ABSENCE of a limitation (\"No alignment caveat\") into prose a reader meets as the study's limitations. Every one of the 235 options now carries a limitation of its own, drafted option by option and read by the practitioner before any of it was written (the practitioner, 2026-12-17: \"And agents tailor what they draft to the audience of the render targets.\"): 194 are written as sentences that stand without the question beside them, 41 print nothing because a clearance is not a limitation, and 6 caveats that mixed a clearance with a limitation print the limitation limb only. A second reading the same day, checked claim by claim against the code, moved five more to nothing (each a restatement of what Methods already prints), corrected two sentences that told a reader what the report contains, cut two instructions to the author, cut a note about a paper this project could not read, and cut three figures about how often OTHER studies left the question unclear, which suit the answerer and not a reader of this study. The caveats themselves are untouched, all 221 of them, because the dialog is their correct audience. Two points settled in the same pass: DA1.3 carried no caveat where the other 52 \"not sure / not stated\" options do, and now says what is not stated; and S9.2 and S10.2 cited \"(same source, p. 72)\", which resolves beside the question and nowhere else, so they name Groseclose and Buckeridge 2017."
     }
    ],
    "breaking": false,

@@ -1606,7 +1606,33 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        sweep, the last one 2026-12-11; and renaming `SQL-01`…`SQL-19` to the house form.
     **Added 2026-12-17 from the PR #63 review**, which found four things and had three confirmed against the code and
     one fixed in the batch itself:
-    7. **`DesignOption.caveat` is doing two jobs, and the write-up gets the wrong one.** `refinementLimitations`
+    7. **DONE 2026-12-17. `DesignOption.caveat` was doing two jobs, and the write-up got the wrong one.** Closed with
+       `limitation?:` beside `sentence?:`, 235 strings drafted and read by the practitioner before any code changed
+       (*"The text all look OK to me"*, on
+       [the drafts](docs/drafts/study-design-limitations-2026-12-17.md)): 194 written out, 41 printing nothing, 6
+       limitation limbs split out of a mixed caveat. Study design 0.12.0. Two of the four flagged questions were
+       settled in the same pass -- `DA1.3` now says what is not stated, and `S9.2`/`S10.2` name Groseclose and
+       Buckeridge 2017, resolved against `docs/research/study-design-decision-tree-2026-11-01.md`, which records that
+       S8 to S10 are built from it. **A second reading by Gemini, 2026-12-17**, pasted in by the practitioner, was
+       checked claim by claim against the code, and 20 of its fixes were taken: five more clearances print nothing
+       (`X3.1`, `X6.1`, `S9.1`, `S10.1`, `BIB2.3`, each a restatement of what Methods already prints); `X4.4` no longer
+       says intervals ARE wider, since `designEffect` lives only in `src/sample-size.ts` and no analysis step applies
+       it; `C3.4` no longer claims counts are given above, having no count slot; `BIB1.2` no longer says biomedical
+       coverage misses everything outside it, `BIB1` being `multi: true`; `E7.2` no longer asserts that a regression is
+       reported; the instructions left in `X3.2` and `CC6.2` are gone; `BIB6.3` covers preprints as well as
+       retractions, which is what BIB6 asks; `CC3.1` no longer tells a reader that a paper THIS PROJECT could not read
+       is closed; `CS1.3` and `CS2.3` state the limit rather than restating the answer; and the three Knol prevalence
+       counts in `CC1.3`, `CC2.3` and `CC3.5` are cut -- how often other studies left the question unclear suits the
+       answerer and not a reader of this study -- which reverses part of what was approved and was reported as such.
+       **Not taken, because they change behaviour rather than wording:** dropping `answerSentence`'s "so ‹reading› is
+       not given" from Methods where a limitation now says it (a duplication across the two notes on the 52 "not sure"
+       answers), and treating `CS3.1` as a stop alongside `A1.1`/`A1.2`. **STILL OPEN, and it is a behaviour question rather than a wording one:** `A1.1`, `A1.2`
+       and `CS3.1` are answers that contradict the declared design, and `investigatorAllocated` already suppresses
+       every limitation for the first two, so their drafted sentences are written but unreachable. Whether a report
+       should be refused for those answers, rather than printed with a sentence saying the design does not fit, was
+       asked and is not decided.
+       The original entry, kept because commits and PR #63's reply name its figures:
+       **`DesignOption.caveat` is doing two jobs, and the write-up gets the wrong one.** `refinementLimitations`
        (`src/study-design-questions.ts`) copies every chosen option's `caveat` into the report's Discussion as
        `fn: 'limitation'` (`src/run-epidemiology.ts:94`), but 159 authored `caveat` as the helper text beside a radio
        button. So an ordinary selection puts dialog navigation (`SRC.1` -> *"Brings the surveillance questions

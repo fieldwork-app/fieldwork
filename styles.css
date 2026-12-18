@@ -348,11 +348,14 @@ pre.sql-equivalent{font-size:14px;line-height:1.5;overflow-x:auto;white-space:pr
    italic and starts with --. The light inks are the query's own and not the interface's purple and blue tokens,
    which are 3.75:1 and 3.48:1 on this background -- below AA at 14px, and this reader has low vision. Every value
    here clears 4.5:1 on its theme's code background; tests/the-query-is-coloured.test.mjs pins them. */
-:root,.story-map,.publication-page{--sql-keyword:#5f3d86;--sql-function:#5f3d86;--sql-name:#1f5673;--sql-string:#176b59;--sql-number:#8a4b1f;--sql-comment:#5b6e57}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]){--sql-keyword:#b49ad0;--sql-function:#b49ad0;--sql-name:#8fb8cc;--sql-string:#6fc3ae;--sql-number:#e0a970;--sql-comment:#b4c0b8}}
-:root[data-theme="dark"]{--sql-keyword:#b49ad0;--sql-function:#b49ad0;--sql-name:#8fb8cc;--sql-string:#6fc3ae;--sql-number:#e0a970;--sql-comment:#b4c0b8}
-:root[data-theme="contrast"]{--sql-keyword:#4b2770;--sql-function:#4b2770;--sql-name:#0a3a57;--sql-string:#00473a;--sql-number:#5c3a00;--sql-comment:#1a1a1a}
-.sql-keyword{color:var(--sql-keyword);font-weight:650}
+:root,.story-map,.publication-page{--sql-clause:#5f3d86;--sql-keyword:#3f4a55;--sql-function:#8c3a63;--sql-name:#1f5673;--sql-string:#176b59;--sql-number:#8a4b1f;--sql-comment:#5b6e57}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]){--sql-clause:#b49ad0;--sql-keyword:#9fb0bf;--sql-function:#e8a2c2;--sql-name:#8fb8cc;--sql-string:#6fc3ae;--sql-number:#e0a970;--sql-comment:#b4c0b8}}
+:root[data-theme="dark"]{--sql-clause:#b49ad0;--sql-keyword:#9fb0bf;--sql-function:#e8a2c2;--sql-name:#8fb8cc;--sql-string:#6fc3ae;--sql-number:#e0a970;--sql-comment:#b4c0b8}
+:root[data-theme="contrast"]{--sql-clause:#4b2770;--sql-keyword:#16202b;--sql-function:#6b1f45;--sql-name:#0a3a57;--sql-string:#00473a;--sql-number:#5c3a00;--sql-comment:#1a1a1a}
+/* A CLAUSE WORD CARRIES THE QUERY'S SHAPE, so it is the one a reader finds first: the strongest ink and the heaviest
+   weight. The other reserved words sit inside a clause and are quieter, in a slate that is nobody else's hue here. */
+.sql-clause{color:var(--sql-clause);font-weight:700;letter-spacing:0.01em}
+.sql-keyword{color:var(--sql-keyword);font-weight:600}
 .sql-function{color:var(--sql-function)}
 .sql-name{color:var(--sql-name)}
 .sql-string{color:var(--sql-string)}

@@ -2,7 +2,15 @@
 
 _Created 2026-12-17 · Updated 2026-12-17_
 
-**Drafted 2026-12-17 for review. Nothing here is in the code yet.**
+**Drafted 2026-12-17, read and approved the same day, and in the code since.** Study design 0.12.0.
+
+**Revised 2026-12-17 after a second reading**, which the practitioner passed on and which was checked claim by claim
+against the code before anything was taken. What changed, and why, is noted beside each answer below; the three
+substantive classes were a sentence that told a reader what the report contains when the answer cannot know it
+(`X4.4`, `C3.4`, `E7.2`), an instruction to the author left standing (`X3.2`, `CC6.2`), and five more clearances that
+only restate what Methods has already printed (`X3.1`, `X6.1`, `S9.1`, `S10.1`, `BIB2.3`). Two cuts reverse part of
+what was approved and are flagged as such: the Knol prevalence counts in `CC1.3`, `CC2.3` and `CC3.5`, and the note in
+`CC3.1` that a paper this project could not read is closed.
 
 Written for: the practitioner, reading prose and judging whether each sentence belongs
 in a published report's Discussion.
@@ -25,6 +33,12 @@ The proposal is **not to rewrite the 221 caveats**. The caveat stays exactly as 
 second string, `limitation?: string`, read only by the report. Where an option has none, the
 report falls back to the caveat as today; where it has `limitation: ''`, the report prints
 nothing.
+
+## How to read a line here
+
+Each option is one block: the first line gives its id, its label, and **the caveat exactly as the code holds it**, in
+italics; the line after the arrow is what a report would print. The caveats are quoted and never edited here, including
+their shorthand citations -- a draft that tidied them would be a draft of itself rather than of the code.
 
 ## Marks used below
 
@@ -77,16 +91,16 @@ a known source.
 
 **A1.1** Investigators, by randomisation — *Stop, under decision 3: this is outside the five observational designs, so the design above should not be declared*
 → **rewritten**. Exposure was assigned by the investigators, by randomisation. That is a
-trial, not one of the five observational designs this report describes, and the design named
-above does not fit the study.
+trial, and not a study of the kind this report describes, so the design named above does not fit
+it.
 *(Flag: this and A1.2 are the only caveats that tell the answerer to stop. If a report can be
 produced at all from this answer, the sentence above is what it should carry — but it is worth
 deciding whether the declaration should be refused instead.)*
 
 **A1.2** Investigators, not by randomisation — *Stop, under decision 3. The basis must be named*
 → **rewritten**. Exposure was assigned by the investigators, but not by randomisation. That
-is outside the five observational designs this report describes, and the basis on which it was
-assigned is not named here.
+is not a study of the kind this report describes, and the basis on which exposure was assigned is
+not named here.
 
 **A1.3** Outside the investigators, by a true chance mechanism — *Being selected may affect the outcome by another route (DiNardo)*
 → **rewritten**. Exposure was set outside the investigators by a true chance mechanism. Being
@@ -246,8 +260,9 @@ was missing not at random.
 sensitivity bounds and are not read as point answers.
 
 **C3.4** Not sure / not stated — *Report counts if any; treat as MNAR at planning*
-→ **rewritten**. How many were lost to follow-up, by exposure group, is not stated. Where
-counts exist they are given above; otherwise the loss is treated as missing not at random.
+→ **rewritten**. How many were lost to follow-up, by exposure group, is not stated, so loss
+that fell differently on the exposed and the unexposed cannot be ruled out; it is treated here as
+missing not at random.
 
 ## C4 [cohort] Were subjects already exposed when follow-up began?
 
@@ -281,7 +296,7 @@ ratio only if how long someone stays a case does not depend on exposure.
 
 **CC1.3** Not sure / not stated — *13 of 150 unclear in Knol*
 → **rewritten**. Whether cases were new or existing is not stated, so which odds ratio this is
-cannot be said. Knol and colleagues found the same unclear in 13 of 150 studies.
+cannot be said.
 
 ## CC2 [case-control] Did cases arise from a fixed group or a population with people entering and leaving?
 
@@ -290,21 +305,20 @@ cannot be said. Knol and colleagues found the same unclear in 13 of 150 studies.
 
 **CC2.3** Not sure / not stated — *2 of 102 dynamic studies unclear*
 → **rewritten**. Whether the cases arose from a fixed group or from a population with people
-entering and leaving is not stated. Knol and colleagues found the same unclear in 2 of 102
-dynamic studies.
+entering and leaving is not stated, so whether the target is a risk ratio or a rate ratio cannot
+be said.
 
 ## CC3 [case-control] When were controls sampled?
 
 **CC3.1** Survivors at end of follow-up (fixed) — *Cohort odds ratio; rarity question follows. Censoring must also be unrelated to exposure (Knol 2008, p. 1074). Any further condition in Greenland and Thomas 1982, a closed paper, is a gap*
 → **rewritten**. Controls were the survivors at the end of follow-up in a fixed population, so
 this is a cohort odds ratio and reads as a risk ratio only if the outcome is rare. Censoring
-must also have been unrelated to exposure (Knol 2008, p. 1074). Any further condition set out in
-Greenland and Thomas 1982 could not be checked: that paper is closed.
+must also have been unrelated to exposure (Knol 2008, p. 1074).
 
 **CC3.2** Everyone at baseline, case-cohort (fixed) — *Risk ratio; censoring unrelated to exposure (Knol); overlap needs special formulas (Kerr). Cox-type analysis not covered*
 → **rewritten**. Controls were sampled from everyone at baseline, a case-cohort design, so this
-estimates a risk ratio provided censoring was unrelated to exposure (Knol). Overlap between the
-cases and the subcohort needs the special variance formulas (Kerr), and a Cox-type analysis is
+estimates a risk ratio provided censoring was unrelated to exposure (Knol 2008). Overlap between the
+cases and the subcohort needs the special variance formulas (Kerr 2023), and a Cox-type analysis is
 not covered here.
 
 **CC3.3** From those at risk at each case's time, analysed with time matching — *Rate ratio. Constant hazard ratio per Kerr, none further per Knol*
@@ -319,7 +333,7 @@ it was not, the estimate is biased toward the null.
 
 **CC3.5** Not sure / not stated — *32 of 102 dynamic studies in Knol*
 → **rewritten**. When controls were sampled is not stated, so which ratio this is cannot be
-said. Knol and colleagues found the same unclear in 32 of 102 dynamic studies.
+said.
 
 ## CC4 [case-control] Were controls matched, and on what?
 
@@ -368,7 +382,8 @@ their comparability is unknown.
 **CC6.2** Neighbours, same practice or hospital, or friends — *Common alternatives, which may be less representative (same source). Controls must not have the disease*
 → **rewritten**. Controls were neighbours, patients of the same practice or hospital, or
 friends. These are common alternatives to a random sample and may be less representative of the
-source population (SS1978 L6 §2, Step 8); none of them should have the disease.
+source population (CDC, Principles of Epidemiology in Public Health Practice, Lesson 6). An
+undiagnosed case among the controls biases the odds ratio towards 1.
 
 **CC6.3** Not sure / not stated — *Representativeness unknown*
 → **rewritten**. Where the controls came from is not stated, so how well they represent the
@@ -404,13 +419,11 @@ statement is made here about incidence.
 ## X3 [cross-sectional] Is the outcome common among the unexposed, and which ratio is wanted?
 
 **X3.1** Rare — *Ratios nearly agree; say which*
-→ **rewritten**. The outcome is rare among the unexposed, so the prevalence ratio and the
-prevalence odds ratio nearly agree; which of them is reported is said with the figure.
+→ **nothing**. A clearance: the ratios agree, and Methods already names which is reported.
 
 **X3.2** Common, prevalence ratio chosen — *Check convergence where modelled. Not an incidence measure, and it can cross 1 under differential exit (Thompson)*
-→ **rewritten**. The outcome is common and the prevalence ratio is reported. Where it was
-modelled, convergence should be checked. A prevalence ratio is not an incidence measure, and it
-can cross 1 under differential exit (Thompson).
+→ **rewritten**. The outcome is common and the prevalence ratio is reported. A prevalence ratio is not an incidence measure, and it
+can cross 1 under differential exit (Thompson 1998).
 
 **X3.3** Common, prevalence odds ratio kept — *Do not read as a prevalence ratio or a risk*
 → **rewritten**. The outcome is common and the prevalence odds ratio is kept, so it may not be
@@ -419,7 +432,7 @@ read as a prevalence ratio or as a risk.
 **X3.4** Common, prevalence odds ratio read as an incidence rate ratio — *Needs stationarity and equal disease duration in exposed and unexposed (Strömberg), which Axelson and Thompson doubt. The basis must be named*
 → **rewritten**. The outcome is common and the prevalence odds ratio is read as an incidence
 rate ratio. That reading needs stationarity and equal disease duration in the exposed and the
-unexposed (Strömberg), which Axelson and Thompson doubt; it holds only on the basis named with
+unexposed (Strömberg 1994), which Axelson and Thompson doubt; it holds only on the basis named with
 it above.
 
 **X3.5** Not sure / not stated — *Both shown, neither favoured*
@@ -440,7 +453,8 @@ can be below 1, and weights are needed where strata were sampled at different ra
 
 **X4.4** Cluster — *Groups sampled, then people in them; the design effect is usually above 1*
 → **rewritten**. The sample was a cluster sample: groups were sampled, then people within them.
-The design effect is usually above 1, so intervals are wider than a simple random sample's.
+The design effect is usually above 1, so the true sampling variability is larger than a simple
+random sample's, and an interval computed as though the sample were simple random is too narrow.
 
 **X4.5** Multistage: clusters, then people within them — *Often within strata; the design effect is usually above 1*
 → **rewritten**. The sample was multistage: clusters, then people within them, often within
@@ -457,8 +471,8 @@ population.
 ## X6 [sampling-design] Does the analysis account for the sampling design?
 
 **X6.1** Yes: the weights, strata and clusters are in the data — *Design-based interval and design effect; for associations state whether weighted*
-→ **split**. For any association, whether the estimate is weighted is said with it.
-*(The first limb is a clearance.)*
+→ **nothing**. Both limbs are clearances: the design variables are present, and whether an
+estimate is weighted is said with it rather than being a limit on it.
 
 **X6.2** No: the design variables are absent — *Point prevalence may not represent the population; interval unadjusted*
 → **rewritten**. The design variables are absent from the data, so the point prevalence may not
@@ -472,7 +486,7 @@ interval here is unadjusted for it.
 
 **X5.1** Prevalence ratio — *Modification on one ratio does not imply it on the other (Strömberg 1995; Thompson Tables 4-5)*
 → **rewritten**. Differences between strata are judged on the prevalence ratio. Modification on
-one ratio does not imply modification on the other (Strömberg 1995; Thompson, Tables 4-5).
+one ratio does not imply modification on the other (Strömberg 1995; Thompson 1998, Tables 4-5).
 
 **X5.2** Prevalence odds ratio — *As above*
 → **rewritten**. Differences between strata are judged on the prevalence odds ratio.
@@ -518,7 +532,7 @@ not on these data.
 
 **E1.6** Individual risk, group variable argued as an instrument — *Four conditions (Loney and Nagelkerke). Geographic comparisons are harder to justify*
 → **rewritten**. The group variable is argued as an instrument for individual risk. Four
-conditions must hold for that (Loney and Nagelkerke), and geographic comparisons are harder to
+conditions must hold for that (Loney and Nagelkerke 2014), and geographic comparisons are harder to
 justify than other instruments.
 
 **E1.7** Not sure / not stated — *Treated as individual*
@@ -620,8 +634,8 @@ outcome, though the grouping may still follow an unmeasured risk factor.
 
 **E7.2** By exposure or a correlate of it — *Correlation is inflated; report a regression, not a correlation (Morgenstern 1982, p. 1342)*
 → **rewritten**. The groups were formed by exposure or by a correlate of it, which inflates the
-correlation between group means. A regression is reported here rather than a correlation
-(Morgenstern 1982, p. 1342).
+correlation between group means. A regression slope is less sensitive to that grouping than a
+correlation is (Morgenstern 1982, p. 1342).
 
 **E7.3** By the outcome or a correlate of it — *Group estimates are more biased than individual ones (same source)*
 → **rewritten**. The groups were formed by the outcome or by a correlate of it, which makes the
@@ -671,9 +685,8 @@ for individuals.
 here may reflect how cases were picked rather than the cases themselves.
 
 **CS1.3** Not applicable — *Say why*
-→ **rewritten**. A written case definition is said not to apply to this series.
-*(Flag: "Say why" has nowhere to land in a report. Either the reason belongs in a free-text
-fill, or this option should emit nothing.)*
+→ **rewritten**. No written case definition applied alike to all of these cases, so the
+frequencies across them are not on one footing. Methods carries the reason given.
 
 **CS1.4** Unclear / not sure / not stated — *As No*
 → **rewritten**. Whether a written case definition was applied alike to all is unclear, which is
@@ -691,8 +704,8 @@ apply to that site and that period and not beyond them.
 proportion may be pooled from them.
 
 **CS2.3** Not applicable — *Say why*
-→ **rewritten**. Consecutive and complete ascertainment is said not to apply to this series.
-*(Same flag as CS1.3.)*
+→ **rewritten**. Cases were not ascertained consecutively and completely across dated limits,
+so what is counted here is not every case that arose. Methods carries the reason given.
 
 **CS2.4** Unclear / not sure / not stated — *Treated as selected*
 → **rewritten**. Whether cases were consecutive and complete is unclear, so they are treated as
@@ -723,7 +736,7 @@ terms and no increased risk is claimed.
 **CS4.2** Descriptive — *None beyond CS2* → **nothing**. A back-reference to a clearance.
 
 **CS4.3** An effect — *Requires Murad's causal items; expect very low certainty*
-→ **rewritten**. The claim made is an effect, which requires Murad's causal items; certainty
+→ **rewritten**. The claim made is an effect, which requires the causal items set out in Murad et al. 2018; certainty
 from a case series is expected to be very low.
 
 **CS4.4** Not sure / not stated — *Descriptive assumed*
@@ -754,7 +767,7 @@ ascertained by any source.
 
 **S2.2** Borrowed from another disease or country — *Advised against (Gibbons); illustrative only*
 → **rewritten**. The completeness estimate was borrowed from another disease or country, which
-is advised against (Gibbons), so any adjusted figure here is illustrative only.
+is advised against (Gibbons 2014), so any adjusted figure here is illustrative only.
 
 **S2.3** Blanks only — *Internal measure only*
 → **rewritten**. Completeness rests on blanks in the returns, which measures the system's own
@@ -768,7 +781,7 @@ claimed from them.
 
 **S3.1** Comparable with the counts across strata and period — *Rate. The source may be a separate system (German, D.2.g)*
 → **split**. The denominator may come from a system separate from the one that counted the
-cases (German, D.2.g).
+cases (German et al. 2001).
 
 **S3.2** Comparable only in part, or its source changed in the period — *Approximate; no comparison across the affected strata and no trend across the change*
 → **rewritten**. The denominator is comparable only in part, or its source changed within the
@@ -806,7 +819,7 @@ reporting, duplicates, misdiagnosis, laboratory error, population change or anot
 
 **S5.3** Response begun, checks pending — *Acting as if real is not asserting a real rise (CDC, L5 §5)*
 → **rewritten**. A response has begun while the checks are still pending. Acting as if the rise
-is real is not an assertion that it is (CDC, L5 §5).
+is real is not an assertion that it is (CDC, Principles of Epidemiology in Public Health Practice, Lesson 5).
 
 **S5.4** No cases reported — *Absence is more likely real if testing went on, though how much testing is enough stays open*
 → **rewritten**. No cases were reported. An absence is more likely to be real if testing went on
@@ -824,7 +837,7 @@ no claim is made about one.
 **S6.1** Onset, interval justified — *Shape is suggestive only. For an epidemic curve, half an incubation or latency period or less (Manual ch. 6)*
 → **rewritten**. The curve is ordered by date of onset, with the interval justified. Its shape is
 suggestive only; for an epidemic curve the interval should be half an incubation or latency
-period or less (Manual ch. 6).
+period or less (CDC Field Epidemiology Manual, ch. 6).
 
 **S6.2** Report date — *Shows reporting*
 → **rewritten**. The curve is ordered by report date, so it shows the pattern of reporting and
@@ -881,8 +894,7 @@ claimed.
 ## S9 [surveillance] Does the system represent the population under surveillance?
 
 **S9.1** Known, by place, person and clinical form — *State coverage*
-→ **rewritten**. How well the system represents the population under surveillance is known by
-place, person and clinical form, and the coverage is stated with the figures.
+→ **nothing**. A clearance. Methods already prints `Coverage was ‹coverage›`.
 
 **S9.2** Known gaps — *Groups can be undercounted through misclassification: American Indian race was underreported in linked studies (same source, p. 72)*
 → **rewritten**. There are known gaps in what the system represents. Groups can also be
@@ -899,7 +911,7 @@ so no claim is made about which groups or places are missing.
 ## S10 [surveillance] Are locations accurate enough for this map?
 
 **S10.1** Checked, with error rate — *State it*
-→ **rewritten**. Location accuracy was checked, and the error rate is stated with the map.
+→ **nothing**. A clearance. Methods already prints the error rate.
 
 **S10.2** Not checked — *In Montreal 10% of addresses had errors and 5% were missing, and correction moved cases a median 1.1 km (same source, p. 72)*
 → **rewritten**. Location accuracy was not checked. In Montreal 10% of addresses held errors and
@@ -914,7 +926,7 @@ claimed at fine scale.
 
 **S11.1** Passive: providers report routinely — *Easy, cheap and sustainable, but cases are missed (MOPECE 4, 3rd ed., PDF p. 22)*
 → **split**. Cases reach the system passively, as providers report routinely, so cases are
-missed (MOPECE 4, 3rd ed., PDF p. 22).
+missed (PAHO, MOPECE Module 4, 3rd ed., p. 22).
 
 **S11.2** Active: staff searched the sources — *A fuller count, best where every case matters* → **nothing**. A clearance.
 
@@ -974,8 +986,8 @@ independence is made.
 region, and it changes between snapshots.
 
 **BIB1.2** PubMed or Europe PMC — *Biomedical coverage, so research outside that scope is missing by construction*
-→ **rewritten**. PubMed or Europe PMC was searched, so coverage is biomedical and research
-outside that scope is missing by construction.
+→ **rewritten**. PubMed or Europe PMC was searched. Those indexes are biomedical, so work
+outside that scope is missing unless another index searched here covers it.
 
 **BIB1.3** Crossref — *A registration agency, so what is here is what a member deposited*
 → **rewritten**. Crossref was searched. It is a registration agency, so what is in it is what a
@@ -1004,8 +1016,7 @@ entity totals add to more than the number of works and large consortia dominate 
 add back to the size of the corpus, which reads as an error unless it is said.
 
 **BIB2.3** Both, reported side by side — *Say which one each figure uses*
-→ **rewritten**. Both counting methods are reported side by side, and each figure says which of
-them it uses.
+→ **nothing**. A clearance. Methods already prints both counts side by side.
 
 **BIB2.4** Not sure / not stated — *A total cannot be read as a count of works*
 → **rewritten**. How a work is credited is not stated, so no total here can be read as a count
@@ -1077,8 +1088,8 @@ with the search: a work can be retracted after it.
 DOI and keeps being cited.
 
 **BIB6.3** Not checked — *Retracted work may be counted as current evidence*
-→ **rewritten**. Retractions and preprints were not checked, so retracted work may be counted
-here as current evidence.
+→ **rewritten**. Retractions and preprints were not checked, so retracted work or an
+unrefereed preprint may be counted here alongside peer-reviewed evidence.
 
 **BIB6.4** Not sure / not stated — *No claim that the corpus is current evidence*
 → **rewritten**. Whether retractions and preprints were checked is not stated, so no claim is

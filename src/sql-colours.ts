@@ -2,9 +2,9 @@
  *  statement?"*, of the As SQL tab).
  *
  *  The query moved into Configure to be read and learned from, so the pieces a reader has to tell apart are marked:
- *  the words SQL reserves, the names of this person's own columns and tables, the text SQL is comparing against, and
- *  the comments this application writes to say what a clause is for. Five kinds, not fifteen: a reader learning the
- *  language needs the quoted column told from the keyword, not a palette.
+ *  the words that open a clause, the other words SQL reserves, the names of this person's own columns and tables, the
+ *  text SQL is comparing against, and the comments this application writes to say what a clause is for. Six kinds, not
+ *  fifteen: a reader learning the language needs the quoted column told from the keyword, not a palette.
  *
  *  COLOUR IS NEVER THE ONLY CUE. A keyword is bold as well as coloured; a name keeps its double quotes and a string
  *  its single ones, which is how SQL itself marks them; a comment is italic and begins with `--`. Every ink clears
@@ -16,8 +16,19 @@
  *  up its input would be showing a query the step does not run. */
 import type {Escape} from './types.js';
 
-export type SqlTokenKind='keyword'|'function'|'name'|'string'|'number'|'comment'|'plain';
+export type SqlTokenKind='clause'|'keyword'|'function'|'name'|'string'|'number'|'comment'|'plain';
 export interface SqlToken {kind:SqlTokenKind; text:string}
+
+/** THE WORDS THAT OPEN A CLAUSE, told apart from the rest since 2026-12-17 (the practitioner, on the first coloured
+ *  query: *"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?"*).
+ *
+ *  A clause word is where a reader's eye goes to find the SHAPE of the query -- what is selected, from what, under
+ *  which condition, grouped how -- and a query is read by its shape before it is read word by word. `AND`, `CASE`,
+ *  `NULL` and the rest sit inside a clause and say what it does, so they keep the quieter ink. The two are also told
+ *  apart by weight, because colour is never the only cue here. */
+export const SQL_CLAUSES:ReadonlySet<string>=new Set(['SELECT','FROM','WHERE','GROUP','BY','ORDER','HAVING','LIMIT',
+  'OFFSET','JOIN','LEFT','RIGHT','INNER','OUTER','FULL','CROSS','ON','USING','NATURAL','WITH','RECURSIVE','UNION',
+  'EXCEPT','INTERSECT','OVER','PARTITION','CREATE','TABLE','VIEW','INSERT','INTO','VALUES','UPDATE','SET','DELETE']);
 
 /** THE WORDS SQLITE RESERVES that these queries use, and the few more a reader will meet in one. Held as a set rather
  *  than matched by a pattern so that a column named `order` or `group`, in quotes, is never read as a keyword. */
@@ -77,7 +88,13 @@ export function sqlTokens(sql:string):SqlToken[]{
       const text=word[0],upper=text.toUpperCase();
       // A FUNCTION IS A WORD WITH A `(` AFTER IT, any spaces between allowed.
       const after=sql.slice(word.index+text.length).match(/^\s*\(/);
-      push(SQL_FUNCTIONS.has(upper)&&after?'function':SQL_KEYWORDS.has(upper)?'keyword':'plain',text);
+      // `ALL` BELONGS TO THE CLAUSE IT COMPLETES. `UNION ALL` is one clause in the queries this application writes --
+      // the walkthrough marks that line as the step that stacks the tables -- so colouring `UNION` and leaving `ALL`
+      // behind would split one phrase into two kinds. `ALL` anywhere else keeps the quieter ink.
+      const unionAll=upper==='ALL'&&/\bUNION\s*$/i.test(sql.slice(0,word.index));
+      push(SQL_FUNCTIONS.has(upper)&&after?'function'
+        :SQL_CLAUSES.has(upper)||unionAll?'clause'
+        :SQL_KEYWORDS.has(upper)?'keyword':'plain',text);
       at=word.index+text.length;continue;
     }
     NUMBER.lastIndex=at;

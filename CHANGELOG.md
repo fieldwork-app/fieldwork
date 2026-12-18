@@ -28,16 +28,27 @@ shown in a local build is not a claim that it has been published.
   **Run it**, which runs that query here on the step's own tables and says whether it made the same table the step
   made; and the first three's **Show me how it works** now shows the same query over its made-up example, with the clause
   doing each step marked.
+- **A study's limitations are written for whoever reads the report.** Each answer in **Study design** shows a note
+  beside it while you choose, and since the last release that note was also printed in the write-up's Discussion. The
+  two have different readers: beside the option you can see the question and the other choices, and in a report you
+  cannot. So a report could tell its reader *"Brings the surveillance questions below"*, *"As above"* or *"State it"*,
+  and could list as a limitation an answer that in fact cleared the concern. Every answer now has its own sentence for
+  the report — written out for 194 of them, nothing at all for the 41 that clear a concern — and the notes beside the
+  options are unchanged. Two answers that cited *"the same source"* now name it, and one that said nothing where every
+  other *not sure* answer says something now says what is not stated.
 - **Apply ruleset's query can be run too, and running it found a mistake.** **Run it** runs the query over the table
   coming into the step and says whether its rows are the table your rules make. Rules the reasoner has to work out
   cannot be run in a dialog, and the tab says so rather than offering a button. The first comparison it made reported
   a difference, on rules that had been checked for weeks: a computed column with nothing in it was written as an empty
   piece of text, where the step leaves it empty. An average or total over that column read the empty cells as zero.
   That is fixed, and a check now fails if it comes back.
-- **The query is coloured by what each piece is.** Keywords, your own column and table names, the text SQL compares
-  against, numbers, and the comment lines the query carries, each in its own ink — and never colour alone: a keyword is
-  bold, a name keeps its quotes, a comment is italic. The inks are readable on the light, dark and high-contrast
-  themes alike.
+- **The query is coloured by what each piece is, and its shape is coloured first.** The words that open a clause —
+  **SELECT**, **FROM**, **WHERE**, **GROUP BY**, **UNION ALL** — carry the strongest ink and the heaviest weight,
+  because a query is read by its shape before it is read word by word. The other words SQL reserves, such as **AND**,
+  **CASE** and **NULL**, sit inside a clause and are quieter; functions, your own column and table names, the text SQL
+  compares against, numbers and the comment lines the query carries each have an ink too. Never colour alone: a clause
+  word is heavier than a word inside one, a name keeps its quotes, a comment is italic. Every ink is readable on the
+  light, dark and high-contrast themes alike.
 - **Relate's **Show me how it works** shows the same join as SQL, line by line.** The made-up example already stepped
   through a join five rows at a time; the query that does the same thing now sits under it, and the line doing the step
   on screen is marked as the rows move. The query is written from your own settings, so changing a decision rewrites it

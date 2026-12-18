@@ -220,6 +220,30 @@ universal.
 - **Nothing about the Inspector surfaces.** The `*SettingsSentence` family in `*-ui.ts` appears to serve one audience
   only. That was assumed from where it is called, not confirmed, and confirming it is part of the next pass.
 
+## notes-7 — The caveats were split the same day, and what that cost is worth recording
+
+The defect this audit was commissioned off the back of — one string serving a radio button and a report's
+Discussion — was closed on 2026-12-17 with a second field, `limitation?:`, beside `sentence?:` and `caveat?:`
+(Study design 0.12.0). Two numbers from doing it are evidence for sizing the rest of the pass, where notes-1's
+52 method strings have the same shape:
+
+- **None of the 221 caveats survived the move unchanged.** The first plan was to carry the serviceable ones across
+  and write only the rest; every one of the 235 options was then read, and not one caveat stood as Discussion prose.
+  A caveat omits its subject because the question supplies it. So a mechanical rule for deciding which strings need
+  rewriting would have returned nearly all of them, and the honest estimate for notes-1 is the same: assume each of
+  the 52 needs writing, not triage.
+- **41 of the 235 should print nothing**, and finding them was the part no rule could do. A clearance reads as a
+  limitation only because it is in the limitations list; nothing in the string itself says so. `C1.1`'s *"No
+  alignment caveat"* and `X1.1`'s *"Time order secure"* are the clearest, and 6 more mixed a clearance and a
+  limitation in one string and had to be split by hand. **Five of the 41 were found by a second reader rather than the
+  first**, each a restatement of what Methods already prints (`X3.1`, `X6.1`, `S9.1`, `S10.1`, `BIB2.3`), which is the
+  strongest argument here for reading such a corpus twice: the misses were not carelessness but the same blind spot
+  twice over -- a sentence that says something true about the study still prints nothing when the study's own Methods
+  has just said it.
+
+What it does not establish: that notes-1's strings divide in the same proportions. The caveats are one corpus,
+written by one hand for one surface, and the method strings are 52 strings in 52 files.
+
 ## Next pass
 
 1. Print every Methods note from the worked examples, the way the relate note was checked, and read what a reader

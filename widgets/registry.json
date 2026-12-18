@@ -216,7 +216,7 @@
     {
      "version": "0.10.0",
      "path": "widgets/releases/append_rows/0.10.0.json",
-     "sha256": "8fd07051c14fc70aac481f9a99eee572815150d303ea05eea3a3e5769ed083ff"
+     "sha256": "9d3fc402aca742e93614cc23fdeb29e3f93f682581056ca11f9e5322851df316"
     }
    ]
   },
@@ -403,7 +403,7 @@
     {
      "version": "0.27.0",
      "path": "widgets/releases/apply_ruleset/0.27.0.json",
-     "sha256": "88b7f6894f8f8abc661cfbff145a35a768684f9c0b2b4268d3bf9eda49be05dc"
+     "sha256": "31e4ed409542a47a2818c202cf5df205f99b54b9218381cfe3df82930af543ed"
     }
    ]
   },
@@ -1867,7 +1867,7 @@
     {
      "version": "0.14.0",
      "path": "widgets/releases/group_table/0.14.0.json",
-     "sha256": "a61604b883b4c6a01d102ea86ca41a51c8bb5939492907c46300a8b20b99538a"
+     "sha256": "27017ffc4083d5c277d30cbbde907f536d8c845f4689e9f4ed3774614b73dfad"
     }
    ]
   },
@@ -4032,7 +4032,7 @@
     {
      "version": "0.21.0",
      "path": "widgets/releases/relate_table/0.21.0.json",
-     "sha256": "73c670b2f49f7a157ba9f9e5ffba8ff2abe0a09add8c2f9d9b33f6c265d1b964"
+     "sha256": "596e28ce6069458bfdfcf6a82b94c0c186bc58d6bb0e708a0a55a48746e91178"
     }
    ]
   },
@@ -4352,7 +4352,7 @@
     {
      "version": "0.10.0",
      "path": "widgets/releases/select_rows/0.10.0.json",
-     "sha256": "779a21c971f37e42c822dff2ec03245cf31146d91e4ffb32ab93479d715ffa0e"
+     "sha256": "6833a7ebeb6277bc6a2b1feba506b84f00d506860d5d6d2d64acd7f4d1a91de3"
     }
    ]
   },
@@ -4767,7 +4767,7 @@
   {
    "id": "urn:fieldwork:widget:study_design",
    "nodeType": "study_design",
-   "currentVersion": "0.11.0",
+   "currentVersion": "0.12.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4833,6 +4833,11 @@
      "version": "0.11.0",
      "path": "widgets/releases/study_design/0.11.0.json",
      "sha256": "6a1478874b80bd658d1f5eaa559dd49a4327e9fe6a372f5ed3d38f07cf137855"
+    },
+    {
+     "version": "0.12.0",
+     "path": "widgets/releases/study_design/0.12.0.json",
+     "sha256": "84a05cb6312cd49825555e26d4bbd22e494452f74961f40322aba76514257152"
     }
    ]
   },

@@ -53,7 +53,7 @@ test('rules written on a step: a description written in the editor is kept and s
   await expect(sql).toContainText('FROM "Visits";');
   // COLOURED BY WHAT EACH PIECE IS (the practitioner: "Can we colorize the SQL statement?"), with a bold keyword and
   // the person's own column named in quotes.
-  await expect(sql.locator('.sql-keyword').first()).toHaveText('SELECT');
+  await expect(sql.locator('.sql-clause').first()).toHaveText('SELECT');
   await expect(sql.locator('.sql-string').first()).toBeVisible();
   // RUN IT RUNS THE QUERY HERE, against the table these rules make. The practitioner, 2026-12-17: *"How do we address
   // the no run in apply ruleset?"* -- the dialog already evaluates the rules over the whole input table for the After
