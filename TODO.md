@@ -1770,6 +1770,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        afterwards. **A lab re-run asked for mid-batch is re-opened by any later commit touching the files it
        measures.** So check 70 is re-run once more after 0.234 lands, with item 2's re-runs (01, 06, 19, 24 for proj4,
        05 for turf), and no lab re-run is asked for inside a batch that is still touching those files.
+       **MOVED TO 0.235 on 2026-12-18**, asked as a timing question (*"Is it the right timing for the lab PR?"*) and
+       answered with two reasons, the first of which was not known when this item was written.
+       **One: check 70's second opinion cannot run.** `content/checks/check_70_diagnostic_accuracy.py:95` returns
+       `{"status": "not available", "reason": "the browser kernel has no R"}` whenever R is absent, and `lab-3` records
+       that the lab's `pages.yml` installs no R at all. So a re-run today re-runs a check whose epiR limb is missing
+       and passes for that reason -- a green worth less than it looks. It follows `lab-3` (0.235 item 1), which is
+       already first in that batch for the same class of reason.
+       **Two: the trap is still armed, and wider than when this item was written.** The digest covers
+       `src/study-design.ts`, and 0.235 schedules at least two items that change Study design -- item 7's `A1.1`,
+       `A1.2`, `CS3.1` behaviour decision, and item 28's prescribed-analyses decision. Exporting now re-opens the
+       drift the moment either lands, which is this item's own finding applied to itself.
+       **What is NOT moved:** item 2's five dependency re-runs (01, 06, 19, 24 for proj4, 05 for turf). They carry no
+       `computation` block at all -- they are among the 67 `not-recorded` in `widgets/parity-currency.json` -- so
+       nothing pins them to a file 0.235 will touch, and the bumps they check landed in `c3c28bde`, which is an
+       ancestor of the green gate. Holding them only widens the window in which proj4 and turf moved and nothing
+       independent checked the result. **They go now, as their own pull request, separately from check 70.**
+       **And a caution for reading that pull request:** `validate:parity` will pass either way, because a widget used
+       by an example and checked by no current-digest check reports "example only". The evidence is the lab's own
+       result files and the separations they measure, not the validator.
     **Added 2026-12-18, from Gemini's review of the batch's eighteen commits.** Six findings, each checked against the
     code before anything was taken and each reproduced by a test written to fail first. Five were fixed in the batch
     (`late-pr-comments-fold-forward`); one is a finding rather than a fix:
@@ -2395,6 +2414,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         reads GHSL from S3 and `regression-nyc-001` reads Zenodo, each live, inside a gate check. This is `lab-6`'s
         shape exactly -- a check coupled to somebody else's uptime -- and its real cost is that it **teaches you to
         re-run a red without reading it**. `live-check-workflow-allowed` already settles where such a check belongs.
+    32. **Check 70's re-run, moved here from 0.234 item 8.** Two reasons, both recorded there: its epiR limb returns
+        "not available" with no R installed, so it must follow item 1 (`lab-3`); and its digest covers
+        `src/study-design.ts`, which items 7 and 28 both change, so it must follow those too. **Last of the lab work
+        in this batch, not first** -- the one item here whose correct position is the end.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
