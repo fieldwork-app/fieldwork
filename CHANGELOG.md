@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.234.0 — In development
 
+- **An epidemic curve says when its last bar is a count so far.** A series almost always ends in a period reporting has
+  not caught up with, and that last bar falls whether or not cases did. **Cases by period** now reads the study design
+  upstream of it: where surveillance is the source and *Is the latest period complete, given reporting delay?* is
+  answered **Incomplete**, the last period is drawn fainter and labelled *(so far)*, the figure carries a sentence under
+  its title naming that period, and Methods records that its count is a count so far and not a total, so the fall at
+  the end reads as reporting delay rather than as a fall in cases. **Not sure** withholds any decline claim without
+  marking a bar; **Complete** marks nothing, so a mark always means something. Leave the question unanswered, or the
+  design out, and nothing is marked and nothing is claimed.
 - **The map library and the point-in-polygon test are current again.** `maplibre-gl` moves from 6.14.0 to 6.22.0 and
   `@turf/boolean-point-in-polygon` from 7.3.5 to 7.5.1, which also ends a drift: the two `@turf` packages come from
   one monorepo and had gone onto different versions because only `@turf/area` was bumped. Bringing them level let

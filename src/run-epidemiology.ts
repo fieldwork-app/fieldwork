@@ -3,7 +3,7 @@
  *  given the run's context rather than reaching into the executor. The text of each step is as it stood in the
  *  switch; a step that ended there now returns its value. */
 import {detectSentence,detectTable} from './aberration.js';
-import {caseSeries,caseSeriesFromTable,seriesChart,seriesReceipt,seriesTable} from './case-series.js';
+import {caseSeries,caseSeriesFromTable,periodWord,seriesChart,seriesReceipt,seriesTable} from './case-series.js';
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
 import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable} from './rate.js';
@@ -265,14 +265,37 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
 }
 
 export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unknown>{
-  const {inputs,node,receipts,runId,workflow}=ctx;
+  const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
   let value:unknown;
   const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,weightField:node.params.weightField,splitBy:node.params.splitBy});
   // A RECORD COUNTED ONCE IS COUNTED AS WHAT IT IS (0.231 item 7), where the records are said; a weighted count is in its unit.
   const record=node.params.source==='table'?(node.params.rowAsCase?(inputs.cases as {record?:{one:string;many:string}}|undefined)?.record:undefined)
     :series.weightField?undefined:(inputs.points as {record?:{one:string;many:string}}|undefined)?.record;
   if(record)series.record=record;
-  value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));return value;
+  // WHETHER THE LATEST PERIOD IS COMPLETE, AS THE DESIGN DECLARES IT (S4; 0.234 item 4). An incomplete last bar reads
+  // as a decline, and until this was wired the question was asked, answered, and invisible to the step that draws the
+  // curve. Read by the same walk upstream as the counting question, so one declaration is found one way.
+  const {latestPeriodDeclaredFor}=await import('./study-design.js');
+  const declared=latestPeriodDeclaredFor(workflow,node.id);
+  if(declared)series.latestPeriod=declared.latest;
+  value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));
+  // SAID, NEVER DROPPED. The bar stays and keeps its count: a period that is still filling is a fact about reporting,
+  // not a reason to hide a number (`diagnose-never-refuse-data`). No nowcast is offered, because no method for one has
+  // been decided -- S4.2 names "nowcast with its uncertainty shown or censored out", and choosing between those is the
+  // practitioner's, not this step's.
+  const last=series.bins.at(-1);
+  if(declared&&declared.latest!=='complete'&&last){
+    const label=node.params.label||'Cases by period';
+    const word=periodWord(node.params);
+    machined[node.id]=[{kind:'machined',id:`${node.id}:the-latest-period`,section:'Methods',fn:'limitation',nodeId:node.id,
+      text:declared.latest==='incomplete'
+        ?`In "${label}", the last ${word}, ${last.label}, is still being reported. Its count of ${last.count} is a count `
+          +`so far and not a total, so the fall at the end of this series is reporting delay and not a fall in cases.`
+        :`In "${label}", whether the last ${word}, ${last.label}, is completely reported is not stated, so no decline `
+          +`at the end of this series is claimed from it.`} as never];
+    withNote(receipts,runId,node.id,machined[node.id]!);
+  }
+  return value;
 }
 
 /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): the polygon layer tested in the kernel; the layer handed on with

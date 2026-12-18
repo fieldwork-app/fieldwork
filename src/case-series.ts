@@ -60,6 +60,10 @@ export interface CaseSeries {
   /** A SPAN (2026-12-08): the column each record ends at, so it counts in every period from its date's to its end's,
    *  and the date a blank end runs to. A count of who was in post in a period, never of who began in it. */
   endField?:string; openUntil?:string;
+  /** WHETHER THE LATEST PERIOD IS COMPLETE, as the study design declares it (S4; 0.234 item 4). Set by the run from
+   *  `latestPeriodDeclaredFor`, absent where nothing was declared. Only `'incomplete'` marks a bin: `'complete'` and
+   *  `'not-stated'` are answers about the series, not about any one bar. */
+  latestPeriod?:'complete'|'incomplete'|'not-stated';
 }
 export type SeriesTable=DataTable&{series:CaseSeries};
 
@@ -291,9 +295,14 @@ export function seriesChart(series:CaseSeries):ChartSummary{
   const kinds:Record<DateKind,string>={onset:'date of onset',report:'date of report',death:'date of death',
     'specimen-collection':'date of specimen collection',other:'a date of unstated kind'};
   const records=series.datedRecords+series.undatedRecords;
+  // THE LAST BAR IS MARKED WHERE THE DECLARATION SAYS IT IS NOT FINISHED (S4; 0.234 item 4). Marked by PERIOD and not
+  // by position in the array, so that a split series marks the final period in every panel rather than only the last
+  // panel's -- reporting delay is a property of the date, and it does not pick one group to be late.
+  const latest=series.latestPeriod==='incomplete'?series.bins.at(-1)?.key:undefined;
+  const mark=<T extends {key:string}>(bin:T):T=>latest!==undefined&&bin.key===latest?{...bin,incomplete:true}:bin;
   return {field:'period',total:series.total,
     // A SPLIT SERIES IS PANELS OF ONE CHART, one per value, which Chart draws as panels or, asked, stacked.
-    bins:series.splitBy?series.bins.map(({group,...bin})=>({...bin,panel:group??''})):series.bins,
+    bins:series.splitBy?series.bins.map(({group,...bin})=>mark({...bin,panel:group??''})):series.bins.map(mark),
     ...(series.splitBy?{panels:series.groups??[],temporal:series.period==='day',groupedBy:series.splitBy}:{}),
     ...(series.weightField?{records}:{}),
     ...(series.unit?{unit:series.unit}:{}),

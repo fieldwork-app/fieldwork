@@ -359,8 +359,15 @@ export function chartMarkup(chart:ChartSummary,esc:(text:string)=>string,
   // read it from the same place, so the figure in the write-up and the figure on the screen
   // cannot be sorted differently.
   const bins=orderBins(chart.bins,chart.barOrder);
+  // STILL BEING REPORTED, SAID IN WORDS AND MARKED ON THE BAR (S4; 0.234 item 4). A hatch alone is a difference a
+  // reader has to be told the meaning of, and this reader may not see it at all, so the sentence carries the finding
+  // and the hatch only points at which bar it is about. The reasoning stays in the Methods note the run writes.
+  const stillReported=chart.bins.find(bin=>bin.incomplete);
+  const barClass=(bin:ChartSummary['bins'][number])=>(bin.count<0?'bar-negative':'bar-positive')+(bin.incomplete?' bar-incomplete':'');
   const caption=`<p class="muted">${esc(chart.caption)} · ${chart.records!==undefined?`${chart.total.toLocaleString('en')} cases from ${chart.records.toLocaleString('en')} records`:`${chart.total.toLocaleString('en')} records`}`
-    +`${chart.unit?' · '+esc(chart.unit):''}</p>`;
+    +`${chart.unit?' · '+esc(chart.unit):''}</p>`
+    +(stillReported?`<p class="notice">The last period, ${esc(stillReported.label)}, is still being reported. Its `
+      +`count is a count so far and not a total.</p>`:'');
   if(orientation==='vertical')
     return caption+`<div class="bar-columns" role="img" aria-label="${esc(chart.caption)}">`
       +bins.map(bin=>{
@@ -370,17 +377,17 @@ export function chartMarkup(chart:ChartSummary,esc:(text:string)=>string,
           :`height:${bin.count/maximum*100}%`;
         return `<div class="bar-column"><b>${esc(barNumber(bin.count,chart.measure))}</b>`
           +`<div class="bar-stack${diverging?' diverging':''}" aria-hidden="true">${baseline}`
-          +`<div class="${bin.count<0?'bar-negative':'bar-positive'}" style="${style}"></div></div>`
-          +`<span>${esc(bin.label)}</span></div>`;
+          +`<div class="${barClass(bin)}" style="${style}"></div></div>`
+          +`<span>${esc(bin.label)}${bin.incomplete?' (so far)':''}</span></div>`;
       }).join('')+`</div>`;
   return caption+bins.map(bin=>{
     const g=geometry(bin.count);
     const style=diverging
       ?`left:${g.offset.toFixed(4)}%;width:${g.size.toFixed(4)}%`
       :`width:${bin.count/maximum*100}%`;
-    return `<div class="bar-row${diverging?' diverging':''}"><span>${esc(bin.label)}</span>`
+    return `<div class="bar-row${diverging?' diverging':''}"><span>${esc(bin.label)}${bin.incomplete?' (so far)':''}</span>`
       +`<div class="bar-track" aria-hidden="true">${baseline}`
-      +`<div class="${bin.count<0?'bar-negative':'bar-positive'}" style="${style}"></div></div>`
+      +`<div class="${barClass(bin)}" style="${style}"></div></div>`
       +`<b>${esc(barNumber(bin.count,chart.measure))}</b></div>`;
   }).join('');
 }

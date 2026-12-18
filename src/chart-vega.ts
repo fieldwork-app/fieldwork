@@ -70,6 +70,15 @@ export function chartSourceNote(given:ChartParams,_sourceId?:string,_sourceLabel
   return 'No source.';
 }
 
+/** STILL BEING REPORTED, SAID ON THE FIGURE (S4; 0.234 item 4). Where the study design declares the latest period
+ *  incomplete, `seriesChart` marks that period's bins and this sentence goes under the title, because a figure is
+ *  handed on without the run that made it: a fainter bar nobody was told about is a difference, not a finding. The
+ *  reasoning stays in the Methods note. Undefined where nothing was declared, so a mark always means something. */
+export function stillReportedNote(chart:ChartSummary):string|undefined{
+  const bin=chart.bins.find(b=>b.incomplete);
+  return bin&&`The last period, ${bin.label}, is still being reported: its count is a count so far and not a total.`;
+}
+
 /** A deliberately small, offline Vega-Lite profile over already computed bins.
  *
  *  One exception, added 2026-10-10 as a prototype: `bandMeasure: 'difference'` puts a
@@ -165,7 +174,12 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   const markPast=!!level&&!!params.level?.markPast&&!params.colorByCategory&&mark!=='line';
   const sideOf=(n:number)=>n>level!.value?`Above ${pastName}`:`At or below ${pastName}`;
   const values=source.map((b,i)=>({key:b.key,label:b.label,displayLabel:duplicateLabels?`${b.label} (${b.key})`:b.label,count:b.count,...(b.order===undefined?{}:{order:b.order}),
-    ...(markPast?{past:sideOf(shown[i]!)}:{})}));
+    ...(b.incomplete?{incomplete:true}:{}),...(markPast?{past:sideOf(shown[i]!)}:{})}));
+  // A PERIOD STILL BEING REPORTED IS DRAWN FAINTER (S4; 0.234 item 4), under the sentence `stillReportedNote` puts in
+  // the subtitle. Fill opacity rather than a second hue: the bar is the same quantity, not a different category, and
+  // the colour channel is already spoken for by `markPast` and by colouring each category.
+  const provisional=chart.bins.some(b=>b.incomplete)
+    ?{fillOpacity:{condition:{test:'datum.incomplete',value:.5},value:1}}:{};
   // LABELS THAT FIT. Vega-Lite thins overlapping labels by default on quantitative and temporal
   // axes and NOT on nominal ones, so a date axis modelled as categories -- which an epidemic
   // curve is -- draws every label and they collide. 87 daily bins across the plot width rendered
@@ -218,15 +232,15 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     // removed on 8 Septem". `subtitle` takes an array of lines, so the wrapping is done here, at the
     // width the chart is actually drawn.
     title:{text:params.chartTitle?.trim()||chart.caption,
-      subtitle:[params.subtitle?.trim(),sourceNote].filter((part):part is string=>!!part)
+      subtitle:[params.subtitle?.trim(),stillReportedNote(chart),sourceNote].filter((part):part is string=>!!part)
         .flatMap(part=>wrapToWidth(part,chartWidth)),
       anchor:'start' as const},
     mark:mark==='line'?{type:'line' as const,point:{filled:true,size:50,...(params.colorByCategory?{}:{color:FIGURE_ROLE.primary})},strokeWidth:2,
         ...(params.colorByCategory?{}:{color:FIGURE_ROLE.primary})}
       :{type:mark,filled:true,...(params.colorByCategory?{}:{color:FIGURE_ROLE.primary}),...(mark==='point'?{size:110}:{})},
     encoding:orientation==='horizontal'
-      ?{x:{...quantity,title:params.xAxisTitle?.trim()||quantityTitle},y:{...category,title:params.yAxisTitle?.trim()||categoryName},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]}
-      :{x:{...category,title:params.xAxisTitle?.trim()||categoryName},y:{...quantity,title:params.yAxisTitle?.trim()||quantityTitle},...color,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]},
+      ?{x:{...quantity,title:params.xAxisTitle?.trim()||quantityTitle},y:{...category,title:params.yAxisTitle?.trim()||categoryName},...color,...provisional,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]}
+      :{x:{...category,title:params.xAxisTitle?.trim()||categoryName},y:{...quantity,title:params.yAxisTitle?.trim()||quantityTitle},...color,...provisional,tooltip:[{field:'displayLabel',type:'nominal' as const,title:'Category'},{field:difference?'bandCount':'count',type:'quantitative' as const,title:quantityTitle},...(difference?[{field:'count',type:'quantitative' as const,title:'Cumulative to this band'}]:[]),...pastTooltip]},
     ...(()=>{
       // A MARKED DATE IS A LAYER OVER THE CHART (experiment 210): its rule at the bin it falls in, and its label.
       const along=orientation==='horizontal'?'y':'x',labels=values.map(v=>v.displayLabel);
@@ -546,7 +560,7 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
     description:chart.caption,
     data:{values},
     title:{text:params.chartTitle?.trim()||chart.caption,
-      subtitle:[params.subtitle?.trim(),sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),anchor:'start' as const},
+      subtitle:[params.subtitle?.trim(),stillReportedNote(chart),sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),anchor:'start' as const},
     width,height:280,
     ...(marked.length||behind.length?{layer:[...behind,drawn,...marked]}:drawn),
     config:{view:{stroke:null},font:FIGURE_TYPE.family,
@@ -611,7 +625,7 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
     $schema:'https://vega.github.io/schema/vega-lite/v6.json',background:FIGURE_ROLE.background,description:caption,
     data:{values},
     title:{text:params.chartTitle?.trim()||caption,
-      subtitle:[params.subtitle?.trim(),sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),anchor:'start' as const},
+      subtitle:[params.subtitle?.trim(),stillReportedNote(chart),sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),anchor:'start' as const},
     width,height:280,layer:layer as never[],
     config:{view:{stroke:null},font:FIGURE_TYPE.family,
       axis:{...TUFTE_AXIS,labelFontSize:FIGURE_TYPE.tick,titleFontSize:FIGURE_TYPE.axisTitle,labelColor:FIGURE_ROLE.quietInk,titleColor:FIGURE_ROLE.ink},
@@ -699,7 +713,9 @@ export function pyramidVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
 
 function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:string;runId?:string;sourceLabel?:string}){
   const panels=chart.panels!,temporal=!!chart.temporal;
-  const values=chart.bins.map(b=>({panel:b.panel,label:b.label,count:b.missing?null:b.count}));
+  const values=chart.bins.map(b=>({panel:b.panel,label:b.label,count:b.missing?null:b.count,...(b.incomplete?{incomplete:true}:{})}));
+  const provisional=chart.bins.some(b=>b.incomplete)
+    ?{fillOpacity:{condition:{test:'datum.incomplete',value:.5},value:1}}:{};
   const width=640,height=Math.max(90,Math.min(160,Math.round(420/panels.length)));
   // CATEGORIES IN THEIR OWN ORDER (Hagelloch's ages, 2026-11-12, drew 7, 6, 4, 8 … in the order the rows came): numbers
   // as numbers, so 2 comes before 10; anything else in the order the table holds it, as before.
@@ -757,7 +773,7 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
     description:chart.caption,
     data:{values},
     title:{text:params.chartTitle?.trim()||chart.caption,
-      subtitle:[params.subtitle?.trim(),sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),
+      subtitle:[params.subtitle?.trim(),stillReportedNote(chart),sourceNote].filter((part):part is string=>!!part).flatMap(part=>wrapToWidth(part,width)),
       anchor:'start' as const},
     vconcat:panels.map((panel,index)=>{
       const mark=panelMark(chart,params,panel),last=index===panels.length-1;
@@ -770,7 +786,7 @@ function panelVegaSpec(chart:ChartSummary,params:ChartParams,context:{sourceId?:
         mark:mark==='bar'
           ?{type:'bar' as const,color:FIGURE_ROLE.primary}
           :{type:'line' as const,color:FIGURE_ROLE.primary,strokeWidth:1.4,invalid:'break-paths-show-path-domains' as const},
-        encoding:{x,
+        encoding:{x,...(mark==='bar'?provisional:{}),
           // The name as the file spells it, its meaning beside it, over two lines so a long meaning fits the panel.
           y:{field:'count',type:'quantitative' as const,title:titleOf(panel),
             // TRAILING ZEROS DROPPED: a panel whose values are all 0, as WorldPop's and GRID3's differences from the census

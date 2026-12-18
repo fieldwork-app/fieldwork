@@ -1611,18 +1611,38 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        settles the mechanism as **"Walk upstream only, and refuse where two designs are upstream of one computation
        rather than picking"**, the shape `relateTable` already uses for an ambiguous key, with
        `declaredKinds(workflow, nodeId)` named as the precedent. So items 1 to 11 cost **one upstream walk written
-       once with an ambiguity refusal**, not eleven ports and not a workflow field. Today's code is the depth-one case
-       of that walk and not the walk: three widgets carry an optional `design` port (`src/core.ts:582`) read as a
-       direct edge (`src/run-epidemiology.ts:112`), there is no traversal, and no ambiguity refusal — which is the
-       real reason the counting check needed a port before it could fire. **Left:** build the walk (there is an
-       ancestor traversal to copy at `src/map-communication.ts:278`), recorded in
+       once with an ambiguity refusal**, not eleven ports and not a workflow field. **And that walk is already
+       written**: `designFor` (`src/study-design.ts:331`) does edge-first, falls back to `upstreamNodeIds` (`:314`),
+       and refuses only two *different* answers (*"TWO NODES AGREEING IS NOT AMBIGUITY"*), held by nine assertions in
+       `tests/a-workflow-declares-its-study-design.test.mjs`. One consumer calls it in a run -- `countingDeclaredFor`
+       (`:362`) from `src/run-tables.ts:368`, for `shape_table_as_network`'s counting question. `two_by_two` and
+       `regression` still read the port directly (`src/run-epidemiology.ts:112`) and `case_series` reads nothing, so
+       the gap is per consumer, not a mechanism to build. **Corrected 2026-12-18, hours after this entry was first
+       written:** it said "there is no traversal, and no ambiguity refusal" and pointed at
+       `src/map-communication.ts:278` as something to copy. Wrong on all three counts, found on starting item 4.
+       **Left:** call `designFor` from the consumers that do not. Recorded in
        [the audit's 4d](docs/audits/study-design-reach-2026-12-17.md).
        ~~**Study design, item 12: a port or a property of the workflow.** A declaration reaches a step only through a
        `design` port walked upstream, which is why the counting check needed a port added before it could fire. Settling
        this decides what each of the other eleven opportunities costs, so it comes before any of them
        ([the audit](docs/audits/study-design-reach-2026-12-17.md)).~~
-    4. **`S4`, whether the latest period is complete.** The sharpest single opportunity in that audit: an incomplete
-       last bar reads as a decline, the question is asked and answered, and `case_series` does not know it exists.
+    4. **DONE 2026-12-18. `S4`, whether the latest period is complete.** The sharpest single opportunity in that audit:
+       an incomplete last bar reads as a decline, the question is asked and answered, and `case_series` did not know it
+       existed. **Built on the walk that already existed** (item 3): `latestPeriodDeclaredFor(w, nodeId)`
+       (`src/study-design.ts`) calls `designFor`, then **asks `designQuestions` whether S4 was put at all** rather than
+       re-implementing the gate -- so an answer left behind by a source that is no longer surveillance, or by a design
+       the investigators allocated, reaches nothing. `S4.1` complete, `S4.2` incomplete, `S4.3` not stated; all three
+       return, because *not sure* withholds a decline claim and that is itself an answer. `runCaseSeries` sets
+       `CaseSeries.latestPeriod` and, for `S4.2` and `S4.3`, writes a Methods `limitation`. `seriesChart` marks the
+       latest period **by its key, not by array position**, so a split series marks it in every panel. Both renderers
+       carry it: `chartMarkup` draws `.bar-incomplete` (a hatch), labels the bar *(so far)* and prints a sentence above
+       the figure; `chartVegaSpec` and the three panel specs put `stillReportedNote(chart)` in the subtitle and halve
+       the bar's fill opacity. **The sentence carries the finding and the mark only points at which bar it is about** --
+       a figure is handed on without the run that made it, and this reader may not see a hatch at all. **Test first:**
+       `tests/the-last-period-says-whether-it-is-complete.test.mjs`, written and failing on the missing export before
+       any code, now 10 assertions green; 3,584 unit tests pass, `tsc` clean. Cases by period 0.16.0, Chart 0.38.0,
+       both manual pages and the changelog written. **Left:** nothing for this item; the other ten consumers in the
+       audit stay where item 3 put them.
     5. **`inspector-13`**, configuration items and data viewers on the Inspector panel rather than in `Configure…`,
        which is the drift the practitioner saw and the reason the re-audit was commissioned.
     6. **Cleanup** (`cleanup-items-every-batch`): `validate:parity` reading a working copy rather than the pin; the
@@ -1798,11 +1818,34 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       against the pin. A check that can report an
       agreement it did not verify makes every parity claim unfalsifiable, including the ones already made. Promoted out
       of Cleanup, where it was filed as housekeeping and is not.
-    - **Item 6's lab-gate limb** (the publishing gate runs only `on: push: branches: [main]`, so a lab pull request
-      gets no checks). Same class: the lab is where "agrees" is established, and its own PRs are unchecked.
+    - **DONE, and confirmed working 2026-12-18. Item 6's lab-gate limb.** Fixed in the lab by PR #15, merged
+      2026-12-17 (`69d8a9a`, which carries `0c439a0` *"Publishing is guarded on the ref, and the ontology step stops
+      claiming to check the ontology"*). Found still listed as outstanding here on 2026-12-18 and checked against the
+      lab: the fix is on `main`. **First live evidence the same day:** lab PR #16, opened for the re-runs below,
+      received a `build` check on open -- which under the old `on: push: branches: [main]` trigger it would not have.
+      ~~**Item 6's lab-gate limb** (the publishing gate runs only `on: push: branches: [main]`, so a lab pull request
+      gets no checks). Same class: the lab is where "agrees" is established, and its own PRs are unchecked.~~
     - **Item 7** (`DesignOption.caveat` reaching Discussion). Wrong content in a report a practitioner publishes, which
       is "right results" for the write-up.
-    - **Item 8** (check `70-diagnostic-accuracy` back to `current`). Ledger currency; cheap, and it is evidence.
+    - **RE-RUN 2026-12-18, awaiting the lab PR. Item 8**, and item 2's group turned out to need the same PR.
+      [Lab PR #16](https://github.com/fieldwork-app/validation-lab/pull/16) re-runs **both** entries the currency
+      ledger reports as `computation-changed`: `two_by_two 70-diagnostic-accuracy`, whose digest covers
+      `src/study-design.ts` that item 7 changed, and `measure_distance 69-road-times-osmnx`, whose digest covers
+      `src/street-engine.ts` and `src/street-routes.ts`, last changed on 2026-12-14 after the check ran on 2026-12-13.
+      There was no open lab PR to fold these into, so this one was opened for them.
+      **Both still agree, and nothing moved.** Re-exported both fixtures from 0.234.0 and ran both checks: in each
+      fixture the only fields that changed were the application version, the export timestamp, the integrity hash over
+      those and the computation digest, and in each result the only fields that changed were the fixture's version,
+      the two digests and `ranAt`. **Not one measured figure moved in either check.** So the edits under those digests
+      do not reach anything either check measures -- which is precisely what a digest cannot establish and a re-run
+      can. Check 70: eight tables, 32 figures, with epiR 2.0.91 answering for every exact interval (locally, where R
+      is installed -- in CI it would record `not available` and pass, which is `lab-3`, the first item of 0.235).
+      Check 69: 15 matching probes agree, 76 segments, worst length 2.0e-12 relative, 2 s at the four segments
+      entering a signal and none elsewhere. No notebook, criterion or tolerance changed.
+      **Left, once it merges:** update `widgets/parity.json`'s two entries (`sha256`, `computation.sha256`,
+      `coversRelease`, `ranAt`, `measured`) and move the lab pin from `c3c0684691f7` to the merge commit, then
+      `npm run evidence:widgets` to take both entries back to `current`. I do not merge lab PRs.
+      ~~**Item 8** (check `70-diagnostic-accuracy` back to `current`). Ledger currency; cheap, and it is evidence.~~
     - **NEW, item 12: do the notes Fieldwork writes read to the audience they are printed for?** Raised by the
       practitioner on 2026-12-17 off the back of item 7 (*"So do we need an audit of the notes both machines and
       authored? Because I suspect that the notes are also unreadable by target audience"*), scope agreed the same

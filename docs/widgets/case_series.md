@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-16_
+_Created 2026-11-07 · Updated 2026-12-18_
 
 **An epidemic curve's counts.** Cases per day, week, month or quarter, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -101,6 +101,23 @@ or month-first.
 
 **It will not join places to dates.** Snow's map has places and no dates, and his table has dates and no places.
 
+## Whether the latest period is complete
+
+A series almost always ends in a period reporting has not caught up with, and the last bar falls. Nothing in the dates
+says whether that fall is real.
+
+Connect a **Study design** step upstream, give surveillance as the source, and answer **Is the latest period complete,
+given reporting delay?**:
+
+- **Complete** marks nothing. The series is drawn as it is.
+- **Incomplete, delay known** draws the last period fainter, labels it *(so far)*, puts a sentence under the figure's
+  title naming that period, and records in Methods that its count is a count so far and not a total.
+- **Not sure** withholds any decline claim in Methods and marks no bar, because it is not a statement about one period.
+
+The declaration reaches this step through the workflow: a `design` port wired to it if you draw one, otherwise the
+Study design step upstream of it. Two different designs upstream of one series are refused rather than picked between.
+Leave the question unanswered and nothing is marked and nothing is claimed.
+
 ## By the hour
 
 **Hour** counts dates and times, `1940-04-19T00:30`, by the hour, every hour between the first and the last kept. A
@@ -109,6 +126,14 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-18 · Whether the latest period is complete (0.16.0)
+
+**Added:** the series reads S4 from the study design upstream of it. An incomplete latest period is drawn fainter and
+labelled *(so far)*, the figure says so under its title, and Methods records that the count is a count so far and not a
+total, so the fall at the end reads as reporting delay rather than as a fall in cases. *Not sure* withholds the decline
+claim without marking a bar; *Complete* marks nothing, so a mark always means something. A split series marks the
+latest period in every panel, matched by the period and not by the bar's position.
 
 ### 2026-12-16 · Quarter of the year (0.15.0)
 

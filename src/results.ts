@@ -126,7 +126,10 @@ export interface ChartSummary {field:'status'|'zone'|'tier'|'count'|'total'|'per
   /** EVERY ROW A MARK (experiment 235): dots through time, each subject's range, a heat map, or two numbers against
    *  each other. `bins` is empty where these are drawn. */
   points?:import('./chart-points.js').PointChart&{picks?:string[];pickTitle?:string};
-  bins:{key:string; label:string; count:number; order?:number; panel?:string; facet?:string; missing?:true; lower?:number; upper?:number}[]}
+  /** STILL BEING REPORTED (S4; 0.234 item 4): the latest period, where the study design declares it incomplete. Set by
+   *  `seriesChart` from `CaseSeries.latestPeriod`, so the bar a reader would take for a fall is drawn as a count so
+   *  far. Only `'incomplete'` sets it: a complete or unstated period marks nothing, so a mark always means something. */
+  bins:{key:string; label:string; count:number; order?:number; panel?:string; facet?:string; missing?:true; incomplete?:true; lower?:number; upper?:number}[]}
 export interface DisplayValue {
   /** The country outline the study area carries, for context: drawn under everything, never measured against (2026-11-23). */
   contextOutline?:Boundary;

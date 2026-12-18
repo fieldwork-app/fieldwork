@@ -1207,6 +1207,10 @@ td.map-cell-problem{background:color-mix(in srgb,#b4553a 12%,transparent)}
 i.bar-zero{position:absolute;top:0;bottom:0;width:1px;background:var(--ink,#2b2b2b);opacity:.45}
 .bar-stack.diverging i.bar-zero{left:0;right:0;top:auto;width:auto;height:1px}
 .bar-negative{background:var(--bar-negative,#a8734f)}
+/* STILL BEING REPORTED (S4; 0.234 item 4). The latest period's bar, where the study design declares reporting
+   incomplete: hatched so a reader can see which bar the sentence above the chart is about. The hatch carries no
+   meaning on its own -- the sentence and the label's "(so far)" do that -- because this reader may not see it. */
+.bar-incomplete{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.65) 0 4px,transparent 4px 8px)}
 .exposure-list .check{display:flex;align-items:flex-start;justify-content:flex-start;gap:6px;margin:2px 0;text-align:left}
 .exposure-list .check input{flex:none;width:auto;margin:2px 0 0}
 /* A select's values: left-aligned like the exposure list, and a long list scrolls in its own box

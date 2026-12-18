@@ -112,10 +112,17 @@ none should be built because it appears here.
    stable population (E4) still gets a group-level rate with nothing said. Both answers
    are recorded; neither is read. This is the same class of defect the October pass
    found in `two_by_two`, one widget along.
-2. **An incomplete latest period (S4).** Surveillance's "is the latest period complete,
-   given reporting delay?" is the single most consequential answer in the set: a curve
-   whose last bar is incomplete reads as a decline. `case_series` has no idea the
-   question was asked, and nothing marks the bar.
+2. **An incomplete latest period (S4). CLOSED 2026-12-18 (0.234 item 4).** Surveillance's
+   "is the latest period complete, given reporting delay?" is the single most
+   consequential answer in the set: a curve whose last bar is incomplete reads as a
+   decline. `case_series` had no idea the question was asked, and nothing marked the bar.
+   It now reads it through `latestPeriodDeclaredFor` (`src/study-design.ts`), which calls
+   the walk this audit's 4d records and then asks `designQuestions` whether S4 was put at
+   all, so a stale answer under a changed source reaches nothing. An incomplete latest
+   period is drawn fainter and labelled *(so far)* in both renderers, the figure says so
+   under its title, and Methods records that the count is a count so far. *Not sure*
+   withholds the decline claim and marks nothing. Cases by period 0.16.0, Chart 0.38.0,
+   held by `tests/the-last-period-says-whether-it-is-complete.test.mjs`.
 3. **A changed case definition inside the period (S1).** Answered, and then a trend is
    drawn across the change as though it were one series.
 4. **A sampling design the analysis ignores (X6).** The question asks whether the
@@ -197,23 +204,39 @@ answers are the newest, so their reach is the thinnest.
     So items 1 to 11 cost neither a port each nor a workflow field. They cost **one
     upstream walk, written once, with an ambiguity refusal**.
 
-    **What the code does today is the narrow case of that walk, not the walk.** Three
-    widgets declare an optional `design` port — `two_by_two`, `regression` and
-    `shape_table_as_network` (`src/core.ts:582`, which strips `design` from their
-    required ports so an absent declaration keeps working, experiment 154) — and each
-    reads it as a direct edge: `const connected = inputs.design` at
-    `src/run-epidemiology.ts:112`. There is no walk. That is why
-    `shape_table_as_network` had to gain a port before its counting check could fire:
-    not because a port is the mechanism, but because the walk the direction settled was
-    never built, so an edge is the only way a declaration reaches anything. The
-    ambiguity refusal the direction asks for does not exist either, since a single port
-    cannot be ambiguous.
+    **And the walk is already built.** `designFor(w, nodeId)`
+    (`src/study-design.ts:331`) is the settled mechanism, in full and with its reasons
+    written beside it: a design wired by an edge wins outright *"because an edge is an
+    explicit statement and the walk is an inference"*, and only where there is no edge
+    does it fall back to `upstreamNodeIds` (`:314`), whose own comment records the
+    upstream-only decision and cites `docs/directions.json`. The ambiguity refusal is
+    there too, with the distinction the direction did not make: *"TWO NODES AGREEING IS
+    NOT AMBIGUITY"* — two nodes declaring the same design resolve, and only two different
+    answers return `{found:'ambiguous'}`. Nine assertions hold it in
+    `tests/a-workflow-declares-its-study-design.test.mjs`.
 
-    **This item is closed as a question.** What remains is implementation, and it is one
-    piece of work rather than eleven: a helper that walks a node's ancestors for a
-    declared design, refusing where two are found, with the three existing ports kept as
-    the depth-one case. `src/map-communication.ts:278-285` already holds an ancestor
-    walk to copy the traversal from.
+    **One consumer uses it.** `countingDeclaredFor` (`:362`) reads `designFor` for
+    `shape_table_as_network`'s counting question, and `src/run-tables.ts:368` calls it in
+    a run. So the mechanism is not theoretical: it is in production, for one widget.
+
+    **The other consumers do not.** `two_by_two` and `regression` read the port directly
+    — `const connected = inputs.design` (`src/run-epidemiology.ts:112`) — so a design
+    declared two steps upstream governs a network's counting and does not govern a
+    two-by-two. `case_series` had neither a port nor a call, which is why `S4` reached it
+    not at all; it now calls `designFor` through `latestPeriodDeclaredFor`, with no port
+    added (2026-12-18, opportunity 2), so the walk has a second consumer in production
+    and the first that reaches a widget with no `design` port of its own.
+
+    *Corrected 2026-12-18, hours after the paragraph above was written: this section
+    first said "There is no walk" and that the walk "was never built", and offered
+    `src/map-communication.ts:278` as a traversal to copy. All three were wrong, found on
+    starting the implementation. `shape_table_as_network` did need a port added, but that
+    was for its own `design` input, not because nothing could walk.*
+
+    **This item is closed as a question, and most of the answer is already code.** What
+    remains is calling `designFor` from the consumers that still read the port directly,
+    and from the ones that read nothing — which is a change per consumer, not a mechanism
+    to design.
 
 ## 5. Which design classes are within purview
 

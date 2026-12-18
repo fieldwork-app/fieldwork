@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-16_
+_Created 2026-10-28 · Updated 2026-12-18_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -338,6 +338,13 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-18 · A period still being reported (0.38.0)
+
+**Added:** where the step that made the chart declares a period still being reported -- today **Cases by period**, from
+the study design's S4 -- that bar is drawn fainter and a sentence under the title names the period and says its count
+is a count so far. Both renderers carry it. The mark means nothing on its own: a figure is handed on without the run
+that made it, so the sentence states the finding and the fill opacity only says which bar it is about.
 
 ### 2026-12-16 · No marked date on a quarterly curve (0.37.0)
 
