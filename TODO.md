@@ -4348,6 +4348,30 @@ with TODO we will put it in 0.232"*).
     figures by biome**, none for mangroves, cities, Southeast Asia or the Philippines. Heights are whole metres.
   - The clip and the four metadata files are kept outside any repository, for a worked use still to choose.
 
+### 38. OpenHistoryMap as a basemap (2026-12-17)
+
+The practitioner, 2026-12-17: *"What happened to trying out OpenHistoryMap basemap?"* **Nothing had: the name appears
+nowhere in this repository, in `docs/directions.json`, in `docs/todo-history.md`, in any experiment or audit, or in any
+transcript on this machine. It was raised somewhere that never reached the record, and nothing was tried.** Written down
+here so it cannot be lost again.
+
+- **Why it would matter.** `BASEMAP_CHOICES` (`src/basemaps.ts:20`) offers 14 grounds and every one of them is today's
+  Earth. A historical ground is the thing the 1854 and 1855 cholera examples, item 28 and item 26 all want and none has:
+  Snow's deaths are drawn over modern Soho, and the only historical ground Fieldwork can draw is a scanned plate carried
+  as a map image and placed by hand (143, 201).
+- **The question that decides everything else, before any work:** raster tiles or a vector style only. `src/basemaps.ts:16`
+  records why — a raster basemap is baked into a static figure, so the figure carries its own ground and is
+  reproducible; a vector style is a stylesheet and a static figure carries no renderer. Vector-only would mean the
+  interactive map alone, like the three OpenFreeMap styles, and `VECTOR_BASEMAP_CHOICES` would carry it.
+- **The rest to check, none of it looked up yet, open evidence only and asking before any download:** its tile terms and
+  attribution; whether a ground can be asked for by year, which is what would make it worth more than a scan; what
+  coverage exists for 1854 London and for the other examples' places; whether its tiles answer a browser's requests
+  (CORS), the question CHMv2 failed on in item 37; and who keeps it, since a basemap that disappears takes every figure
+  drawn on it with it.
+- **Against it:** a georeferenced plate of the right year is the honest ground for a historical analysis, and a modern
+  rendering of old geography is a model of the past, not a record of it. Whichever it turns out to be, the basemap must
+  say which — the same rule the rest of this application is built on.
+
 ## Deferred — decided to do later, which is not a decision to do it
 
 _Carried over whole from the root `TODO.md` of 2026-10-10 in the merge above, headings
