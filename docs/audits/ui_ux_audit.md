@@ -29,7 +29,7 @@ compliance together across three pillars:
 
 | UI surface | Primary files inspected | Related prior audits |
 | --- | --- | --- |
-| **Application chrome & workspace shell** | `index.html:14-64`, `styles.css:19,25,30-59`, `study-area.css:47-83`, `src/app.ts:8295-8325`, `src/panel-resize.ts` | [section-508-audit.md](section-508-audit.md) |
+| **Application chrome & workspace shell** | `index.html:14-64`, `styles.css:19,25,30-59`, `study-area.css:47-83`, `src/app.ts:8295-8325`, `src/panel-layout.ts` | [section-508-audit.md](section-508-audit.md) |
 | **Theme & colour token architecture** | `styles.css:1-18, 346-363, 2085-2096, 2240-2355`, `flow.css:1-10` | [46-colour-theme.md](../experiments/46-colour-theme.md), [story-map-wcag-audit.md](story-map-wcag-audit.md) |
 | **Widget library & step discovery** | `index.html:26-32`, `styles.css:19,2119-2123`, `src/app.ts:2443`, `src/catalog-ui.ts` | [which-steps-follow-an-input.md](which-steps-follow-an-input.md) |
 | **Visual canvas, ports & connections** | `src/canvas.tsx:1-249`, `flow.css:1-10`, `src/port-symbols.ts`, `src/port-names.ts`, `src/canvas-fit.ts` | [canvas-hygiene.md](canvas-hygiene.md), [buttons-and-ports-audit.md](buttons-and-ports-audit.md) |
@@ -43,7 +43,7 @@ compliance together across three pillars:
 ## 2. Nine architectural UI, ergonomic, and accessibility strengths
 
 Compared against mainstream visual-workflow, GIS, and biostatistics tools (QGIS, KNIME, Orange, ArcGIS ModelBuilder,
-RStudio, Epi Info), Fieldwork solves several notoriously difficult UI problems unusually well:
+RStudio), Fieldwork solves several notoriously difficult UI problems unusually well:
 
 1. **Enforced `>= 14 px` typographic floor and four-mode theme architecture (`Light`, `Dark`, `High contrast`, `Match device`):**
    Most node-and-wire tools set port labels, badges, and status bars at `10`–`11 px` in low-contrast grey. Fieldwork sets
@@ -207,8 +207,10 @@ RStudio, Epi Info), Fieldwork solves several notoriously difficult UI problems u
 walkthroughs, and `As SQL` tabs set a strong standard. Auditing all `40+` `openConfigDialog` call sites alongside the
 remaining bespoke editors reveals **six structural bottlenecks** keeping `Configure…` from reaching peak effectiveness:
 
-### `cfg-1` — Only 5 of ~45 `Configure…` dialogs place `Preview` beside `Settings`; the other ~40 bury live `Preview` below the fold next to `500 px` of empty space
-- **Evidence:**
+### `cfg-1` — Only 5 `Configure…` dialogs place `Preview` beside `Settings`; the rest bury live `Preview` below the fold next to `500 px` of empty space
+- **Evidence:** (checked 2026-12-18: the five are exact — `previewBeside:true` appears at five call sites across four
+  files and nowhere else. The denominator is an estimate, not a count: `openConfigDialog` is reached through helpers, so
+  `grep` finds six direct call sites, and "~45 dialogs" is a count of widgets that configure, not of call sites.)
   - `styles.css:312` sizes `.config-dialog` to **`width: min(1100px, calc(100vw - 32px))`**, while `styles.css:390-392`
     caps every `<select>`, `<input>`, and `<textarea>` in `.config-body` at **`max-width: 34rem` (`544 px`)** in a single
     left-aligned column — leaving **`~500 px` of unused blank whitespace on the right half** of the `1100 px` dialog!
@@ -226,19 +228,26 @@ remaining bespoke editors reveals **six structural bottlenecks** keeping `Config
   already implements a tested `minmax(320px, 2fr) 3fr` split with independent column scrolling and automatic single-column
   reflow below `900 px`.
 
-### `cfg-2` — Seven major step editors still bypass `openConfigDialog`, fracturing typography, close targets, dirty-draft guards, and `Waiting for the run…` safety
+### `cfg-2` — Major step editors still bypass `openConfigDialog`, fracturing typography, close targets, dirty-draft guards, and `Waiting for the run…` safety
 - **Evidence:** Several heavily used step configuration surfaces still mount bespoke `<dialog>` elements outside
   `openConfigDialog`:
-  1. `Study area` (`#area-dialog`, `index.html:66-95`, `study-area.css:2`);
-  2. `Point data` / `Polygon layer` / `Line layer` editor (`#input-dialog`, `study-area.css:5-23`);
-  3. `Tabular data` (`#data-table-dialog`, `src/data-table-ui.ts:1085` + nested column chooser `:121`);
-  4. `Map` layer manager (`#layer-dialog`, `index.html:99` — mutates live with a `Done` footer rather than `Cancel / Apply`);
-  5. `Deduplicate records` pair review (`#dedup-review`, `src/deduplicate-ui.ts:161`);
-  6. `Edit records` (`src/edit-records-ui.ts:141`);
-  7. `Evidence` references (`#evidence-dialog`, `src/evidence-ui.ts:97`).
+  1. `Study area` (`#area-dialog`, `index.html`, styled in `study-area.css`);
+  2. `Point data` / `Polygon layer` / `Line layer` editor (`#input-dialog`, built in `src/input-data-ui.ts`, styled in
+     `study-area.css`);
+  3. `Tabular data` (`src/data-table-ui.ts`, built with `createElement('dialog')` + nested column chooser in
+     `src/columns-dialog.ts`);
+  4. `Map` layer manager (`#layer-dialog`, `index.html` — mutates live with a `Done` footer rather than `Cancel / Apply`);
+  5. `Edit records` (`src/edit-records-ui.ts:141`);
+  6. `Evidence` references (`#evidence-dialog`, `src/evidence-ui.ts:13`).
+- **Corrected 2026-12-18 by a second reader:** this finding first listed seven and named `#dedup-review` as a
+  `Deduplicate records` pair-review dialog. There is no such dialog: `#dedup-review` is a `<input type="number">` for
+  the `reviewThreshold` parameter (`src/deduplicate-step-ui.ts:86`). `#data-table-dialog` does not exist either; the
+  `Tabular data` dialog is built in script without that id. Six surfaces stand, not seven.
 - **Impact:** Practitioners moving from `Study area` or `Tabular data` into `Relate a column` encounter `14 px` muted grey
-  prose (`styles.css:24`) instead of `15 px` `--ink` (`styles.css:322`), `29×29 px` `.icon-button` `×` targets instead of
-  `44×44 px` `.config-close`, inconsistent `Keep editing / Discard changes` protection on `Escape`, and no unified
+  prose (`.area-draft`, `.evidence-body label`, `.input-inline>label` in `study-area.css`) instead of the `15 px`
+  `--ink` that `.config-dialog p, li, label, td, th` sets (`styles.css:322`), `29×29 px` `.icon-button` `×` targets
+  instead of `.config-close`'s `min-width: 44px; min-height: 44px`, inconsistent `Keep editing / Discard changes`
+  protection on `Escape`, and no unified
   `Waiting for the run…` queue (`setRunInFlight`).
 - **Recommendation:** Migrate the remaining step dialogs onto `openConfigDialog` (using `bodyOnce: true` + `previewBeside: true`
   for interactive Leaflet/pin editors) or share `openConfigDialog`'s header, `15 px` ink stylesheet, dirty-close guard, and

@@ -34,7 +34,7 @@ repositories, teaching and verification are currently distributed across seven d
 
 Evaluated against learning-sciences principles — Cognitive Load Theory (Sweller), Multiple External Representations
 (Ainsworth's *DeFT* framework), Productive Failure (Kapur), and Situated Apprentice Learning — Fieldwork does six things
-far better than RStudio, Stata, SAS, Excel, QGIS, KNIME, or Epi Info:
+far better than RStudio, Stata, SAS, Excel, QGIS, or KNIME:
 
 1. **Deliberate four-way separation of explanation, operation, and verification ([94-where-explanation-belongs.md](../experiments/94-where-explanation-belongs.md), `widgets/dive-deeper.json`):**
    Most educational tools overload the working canvas with tutorial popups, while professional tools give cryptic docstrings.
@@ -92,8 +92,12 @@ far better than RStudio, Stata, SAS, Excel, QGIS, KNIME, or Epi Info:
      revealing how an assumption change shifts a rate or risk ratio.
 
 ### `ped-2` — `Show me how it works` stops at data plumbing and geometry, leaving 9 of 10 epidemiological and statistical steps without walkthroughs
-- **Evidence:** `openWalkthrough` (`src/table-walkthrough.ts:139`) is wired into `18` widgets: `4` table transforms, `13`
-  spatial/metric/raster/geoprivacy steps, and **`1`** surveillance detector (`detect_unusual_counts` in `src/detect-ui.ts:196`).
+- **Evidence:** `openWalkthrough` (`src/table-walkthrough.ts:139`) is wired into `17` widgets: `4` table transforms
+  (`append`, `select`, `group`, `relate`), `12` spatial/metric/raster/geoprivacy steps (`bufferPoint`, `measureArea`,
+  `clipPolygons`, `joinTable`, `sampleRaster`, `clipPoints`, `summarizePoints`, `hull`, `voronoi`, `isochrone`,
+  `meanCenter`, `donut`), and **`1`** surveillance detector (`detect_unusual_counts` in `src/detect-ui.ts:196`).
+  (Counted 2026-12-18 by a second reader: `18` and `13` were one too many each — there are 17 exported `*Walkthrough`
+  builders, 12 of them in `src/spatial-walkthroughs.ts`. The gap the finding names is unaffected.)
   Zero walkthroughs exist for **`Study design`**, **`Two-by-two table`** (crude vs. Mantel–Haenszel strata vs. McNemar
   matched pairs), **`Rate with a denominator`**, **`Cases by period`**, **`Descriptive statistics`**, **`Regression`**
   (IRLS / absorbed strata / HAC), **`Pool estimates`** (random-effects `τ²` / `I²`), **`Spatial autocorrelation`** (Global
@@ -144,14 +148,34 @@ far better than RStudio, Stata, SAS, Excel, QGIS, KNIME, or Epi Info:
   `Evidence synthesis`, `Genomic epidemiology`), **`durationMinutes`**, and **`competencies`** — and allow grouping or
   filtering the Worked Examples tab by learning track.
 
-### `ped-6` — Stalled and drifting *Dive Deeper* layer (`2` of `65` widgets, legacy repository URL, broken Markdown cell, unpinned commit check, no browser-kernel CI)
+### `ped-6` — Four maintenance debts in the deferred *Dive Deeper* layer (Pages never enabled, markdown serialized without newlines, unpinned commit check, no browser-kernel CI)
+- **The two lessons are not a shortfall.** *Dive Deeper* is **deliberately deferred**, not stalled: the practitioner took
+  it out of the lab on 2026-11-26 because *"it is pedagogy, in its own repository, and waits until the widgets are mature
+  enough to teach from"* — stated in `widgets/dive-deeper.json`'s own `legacyNote`, and repeated by
+  `validate-lab-notebooks.mjs`, which prints its count as "deferred lesson(s)". `2` lessons against `65` widgets is the
+  recorded decision, so it is not a finding and nothing here asks for more lessons. *(Reframed 2026-12-18 by a second
+  reader; the first draft read the state without the reason and called the layer "stalled and drifting".)* What follows
+  are four debts that will cost something whenever the layer is picked up, and that can be cleared without authoring a
+  single lesson.
 - **Evidence:**
-  1. `widgets/dive-deeper.json` links only **2** lessons (`mean-center.ipynb` and `street-network.ipynb`, last committed
-     `2026-10-20` at `ea5a5ff`) across `65` active widgets, and still references `https://github.com/digital-twin-ph/dive-deeper`
-     rather than `fieldwork-app`.
-  2. In `../dive-deeper/content/street-network.ipynb` (`cell-01`), every Markdown line was serialized without trailing `\n`
-     characters, collapsing headings and bulleted learning objectives into one unformatted paragraph in JupyterLite; its
-     prose also predates `network_input` `0.16+` chain simplification and carries no widget version stamp.
+  1. **The lesson link is broken — but not because of the organisation.** `widgets/dive-deeper.json`'s
+     `repository.site` (`https://digital-twin-ph.github.io/dive-deeper/lab/index.html?path=`) returns **404**, so a
+     practitioner following a lesson link today reaches nothing. The cause is that **GitHub Pages was never enabled** for
+     the repository: it has no Pages site (`GET repos/digital-twin-ph/dive-deeper/pages` → 404), and the only two Pages
+     workflow runs, both on 2026-10-20, **failed at the deploy step** with *"Ensure GitHub Pages has been enabled"*. The
+     notebooks built and the artifact was produced; only the deployment failed. Enabling Pages in the repository's
+     settings and re-running the workflow is the whole fix, and it is the practitioner's to make, not a code change.
+     - *Corrected 2026-12-18 by a second reader.* The first draft called the address "stale since Fieldwork moved to
+       `fieldwork-app` on 2026-11-27" and asked for both fields to be repointed. **That would have broken a correct
+       link.** `digital-twin-ph/dive-deeper` exists and is **not archived**; `fieldwork-app/dive-deeper` does not exist
+       at all. Only Fieldwork itself and `validation-lab` moved to `fieldwork-app` — `dive-deeper`,
+       `fieldwork-ontology`, `census-tables`, `boundaries` and the `example-*` repositories are siblings and stay where
+       they are. `repository.url` is right as written; do not change it.
+  2. Every Markdown line in **both** notebooks is serialized without a trailing `\n`, collapsing headings and bulleted
+     learning objectives into one unformatted paragraph in JupyterLite: `112` of `112` non-final markdown lines in
+     `mean-center.ipynb`, and `12` of the `13` lines of `street-network.ipynb`'s first cell. *(The first draft named only
+     `street-network.ipynb`; measured across both on 2026-12-18.)* `street-network.ipynb`'s prose also predates
+     `network_input` `0.16+` chain simplification and carries no widget version stamp.
   3. `scripts/validate-lab-notebooks.mjs:113-133` checks `existsSync('../dive-deeper/content/...')` on the local working
      tree rather than verifying `widgets/dive-deeper.json`'s `repository.commit` via `git cat-file` (unlike `parity.json`
      at lines `55-90`), and rejects any `.ipynb` not mapped to a widget (blocking a `00-start-here.ipynb` syllabus index).
@@ -160,7 +184,11 @@ far better than RStudio, Stata, SAS, Excel, QGIS, KNIME, or Epi Info:
      JupyterLite/Pyodide browser bundle (`_output`), despite `run_notebooks.py:16-19` noting that passing CPython is
      *"necessary and not sufficient"*.
 - **Recommendation:** Remediate all four debts in **Step 0 of the first Dive Deeper spike** (detailed in Section 4 below)
-  before authoring new notebooks.
+  before authoring new notebooks. Debt 1 is worth clearing now, independently of the spike, but in the repository's
+  settings rather than in this one: enable Pages for `digital-twin-ph/dive-deeper` and re-run its workflow. Nothing in
+  `widgets/dive-deeper.json` needs editing. On debt 3, verify the pin — read `repository.commit` with `git cat-file` as
+  `parity.json` does — but **report the lesson's age rather than failing on it**: a check that goes red because a notebook
+  has not been touched in *n* days would gate emergence on dates, which this project does not do.
 
 ### `ped-7` — "Silent legal traps" succeed with `✓ Done` without prompting novice reflection
 - **Evidence:** Fieldwork's refusals catch *illegal* operations (duplicate right-hand join keys in `Relate`, missing CRS,
@@ -198,14 +226,18 @@ Every notebook in the Fieldwork ecosystem must answer to exactly one contract:
 | --- | --- | --- | --- |
 | **`fieldwork-app/validation-lab`** | Technical reviewer / CI | *Does widget `X` at version `V` agree with R / SciPy / statsmodels within tolerance `ε`?* | Pedagogical tutorials or unpinned prose that invalidates release digests when edited |
 | **`example-*/notebooks/`** ([Exp 217](../experiments/217-worked-examples-as-python-notebooks.md)) | Case-study learner | *How does one complete outbreak investigation unfold end-to-end in Python, matching the worked example's conclusions?* | Generic cross-example widget documentation |
-| **`fieldwork-app/dive-deeper`** (`widgets/dive-deeper.json`) | Method learner / FETP trainee | *What is this widget's method called in the discipline, how does it work in ~15 lines of Python on real data, and **what does varying its inherited assumption cost as a number**?* | Fieldwork UI button tutorials (that is `Manual`'s job) or claims that Fieldwork itself is verified (that is the Lab's job) |
+| **`digital-twin-ph/dive-deeper`** (`widgets/dive-deeper.json`) | Method learner / FETP trainee | *What is this widget's method called in the discipline, how does it work in ~15 lines of Python on real data, and **what does varying its inherited assumption cost as a number**?* | Fieldwork UI button tutorials (that is `Manual`'s job) or claims that Fieldwork itself is verified (that is the Lab's job) |
 
 ### `dd-2` — Step 0 ("Day 0" hygiene before writing new lessons, 1 small PR per repo)
-1. **Repository & address alignment:** Move or mirror `digital-twin-ph/dive-deeper` to **`fieldwork-app/dive-deeper`**
-   (`https://fieldwork-app.github.io/dive-deeper/lab/index.html?path=`), updating `widgets/dive-deeper.json`.
-2. **Repair the two existing seed notebooks:**
-   - Fix the missing `\n` line breaks in `street-network.ipynb` (`cell-01`) and update its prose to match `network_input`
-     `0.16+` chain collapsing and road-source options.
+1. **Publish the site:** enable GitHub Pages for `digital-twin-ph/dive-deeper` and re-run its `Pages` workflow, so that
+   `widgets/dive-deeper.json`'s `repository.site` resolves instead of returning 404. *(Revised 2026-12-18: this step
+   first read "move or mirror to `fieldwork-app/dive-deeper`, updating `widgets/dive-deeper.json`". Whether to move the
+   repository is a separate question for the practitioner and is not needed to fix the link; the address recorded today
+   is correct, and `fieldwork-app/dive-deeper` does not exist.)*
+2. **Repair both existing seed notebooks:**
+   - Fix the missing `\n` line breaks in **both** `mean-center.ipynb` (`112` of `112` non-final markdown lines) and
+     `street-network.ipynb`, and update the latter's prose to match `network_input` `0.16+` chain collapsing and
+     road-source options.
    - Add a uniform metadata header (`Widget(s)`, `Widget release`, `Dataset & licence`, `FETP competency`, `Estimated time`)
      to both `mean-center.ipynb` and `street-network.ipynb`.
 3. **Harden `validate:lab-notebooks` (`scripts/validate-lab-notebooks.mjs`) and `dive-deeper` CI:**
@@ -278,7 +310,7 @@ before writing lessons 4–12:
 
 | Priority & ID | Layer | Pedagogical gap | Concrete action | Verification / learning check |
 | --- | --- | --- | --- | --- |
-| **1 · `ped-6` & `dd-2`** | `dive-deeper` & Fieldwork gate | `2` stale Oct 2026 notebooks; broken `street-network.ipynb` newlines; legacy org URL; disk-only validator; CPython-only CI | Align `fieldwork-app/dive-deeper`; fix `street-network.ipynb`; add `git cat-file` pin check + multi-widget links to `validate-lab-notebooks.mjs`; add `validate_lessons.py` + Playwright Pyodide CI smoke check | `validate:lab-notebooks` + `dive-deeper` CI green in both CPython & Pyodide |
+| **1 · `ped-6` & `dd-2`** | `dive-deeper` & Fieldwork gate | Pages never enabled, so every lesson link 404s; markdown serialized without newlines in both notebooks; disk-only validator; CPython-only CI | Enable Pages on `digital-twin-ph/dive-deeper`; fix the newlines in both notebooks; add `git cat-file` pin check + multi-widget links to `validate-lab-notebooks.mjs`; add `validate_lessons.py` + Playwright Pyodide CI smoke check | `validate:lab-notebooks` + `dive-deeper` CI green in both CPython & Pyodide |
 | **2 · `dd-3`, `dd-4`, `dd-5`** | `dive-deeper` Spike 1 | Zero FETP epidemiology/table lessons in `Dive Deeper` | Draft prose in Markdown for human review, then ship 3 Spike 1 notebooks (`missing-dates-and-epi-curve`, `joins-and-denominators`, `confounding-and-stratified-2x2`) + offline ZIP artifact | All 8 spine sections verified; `<= 15 min` learner observation pass |
 | **3 · `ped-2`** | Fieldwork `Configure…` | `9` of `10` epi/biostatistics widgets lack `Show me how it works` walkthroughs | Build interactive walkthroughs for `Two-by-two table` (crude, MH strata, McNemar pairs), `Rate`, and `Spatial autocorrelation` / `Space-time scan` | Screen-reader & visual walkthrough browser tests (`>= 14 px`, non-colour cues) |
 | **4 · `ped-1` & `ped-8`** | Fieldwork Challenges | Passive worked-example viewing ceiling; no offline cohort exercise packs | Build Experiment 226 (`example-table-operations` with `Walk me through` vs. `Solve it` & portable `challenge.json` goal checker) + faded completion workflows | Dual CI gate: unfixed workflow meets `0` goals; manual play meets `100%` |

@@ -19,7 +19,9 @@ Measured from `src/types.ts`, `docs/widget-names.md`, `src/study-design.ts`, `sr
 `widgets/examples.json`:
 
 - **65 live widgets** (`13` Sources, `18` Spatial operations, `1` Comparisons and checks, `5` Semantic reasoning,
-  `12` Epidemiology, `12` Summaries, `4` Outputs).
+  `11` Epidemiology, `13` Summaries, `4` Outputs). *(Re-counted from `docs/widget-names.md` on 2026-12-18 by a second
+  reader: the Epidemiology and Summaries figures were first given as `12` and `12`. The total of 65 is unaffected, and
+  agrees with `widgets/classification.json`: 91 widgets, 26 retired.)*
 - **21 port types (`PortType` in `src/types.ts:1083`):** `area`, `polygons`, `points`, `lines`, `raster`, `ground`,
   `network`, `table`, `sequences`, `design`, `satellite-product`, `satellite-files`, `distances`, `mean-center`,
   `point-comparison`, `facilities`, `gradedFacilities`, `access`, `coverage-check`, `decisions`, and `alert`.

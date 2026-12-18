@@ -123,6 +123,21 @@ DataTable + PointCollection + Read-Only Form/Narrative Viewer + PROV-O Receipt
 Combining measurements from Fieldwork `0.233.0` (`build/asset-manifest.json`) and the local HAPI FHIR v9.0.0 benchmark
 (`../fhir-local-servers/README.md`, measured 2026-12-13) establishes concrete baselines:
 
+**Checked by a second reader, 2026-12-18.** Every figure in this section that cites `../fhir-local-servers/README.md`
+reproduces exactly: `98,139` Observations, `151,150,182` bytes across 99 pages in `20.2–21.2 s`, `15.1 MB` per 10,000,
+`6.02–6.20 s` at `_count=20` against `1.84–1.87 s` at `_count=1000`, the `637 MB` image, the `4.457 GB` H2 volume, and
+`1.47 GiB` + `1.0 GiB` of JVM memory. The precache figures reproduce too, once it is known that they count the manifest's
+`assets` list and not its six `online` entries: at `0.233.0`, `735` files and `25,947,081` bytes; at `0.234.0` today,
+`739` files and `26,026,151` bytes, with `.wasm` at `1.74 MB` and the two vendor files at `37.6%`. The `25.95 MB`
+headline is therefore a precache figure, not a download: `vendor/terrio-core-0.11.0.wasm` and the MapLibre chunks are
+fetched online and are **not** in it, which is why the whole built tree measures `45.02 MB`.
+
+**What still needs the practitioner's decision.** Three proposals here are caps, and a cap in Fieldwork is a measured
+finding rather than a chosen number: `_count=500..1000` as a default page size, the per-tier record ceilings in the table
+below (`100,000 streamed records` on Tier A was not measured on 4 GB hardware), and the `25 MB` peak-RAM target in the
+finding above. None may become code before it is discussed and decided, and each wants a measurement on the tier it
+claims.
+
 ### Measured baselines
 - **Fieldwork PWA precache (`build/asset-manifest.json`):** **`735` files totalling `25,947,081` bytes (`25.95 MB`
   uncompressed**, ~6.8 MB compressed over HTTP). Breakdown by type: `.js` `21.22 MB`, `.wasm` `1.66 MB`, `.json`
