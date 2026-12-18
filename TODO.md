@@ -2238,6 +2238,55 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         must all resolve -- a missing one being an error rather than a silent omission -- and that is a change to
         every fixture's contract, not to one filter. The module's own comment already says what it does not
         establish; the defect is that it discards something the author did name.
+    **Added 2026-12-18, after the schedule was written: the GIS audit.**
+    [`gis_audit.md`](docs/audits/gis_audit.md) was committed the same day (`61f442a0`, on the practitioner's *"One
+    more audit from a GIS expert perspective"*) and **admitted to 0.234 after a validation pass**, recorded as the
+    audit's own section 5: every code citation behind `gis-1` to `gis-10` was re-read at the cited location and
+    resolves, the `65` live widgets check out against `widgets/classification.json`, and **one claim was corrected**
+    -- `donut_geomask` is one of eight computing widgets awaiting a lab check, not the only Rust estimator without
+    one. Nothing was run, so `gis-3`, `gis-4` and `gis-8` are hazards read from code until a test fails on them.
+    Its items continue the tiers above.
+    **Tier 1 -- a wrong number, or a check that cannot find one.**
+    20. **`gis-8`: two antimeridian defects, one of them plain.** `drawnBounds` (`src/tile-extract.ts:49-57`) takes
+        `Math.min`/`Math.max` over raw longitudes instead of calling `extentBoxes`, so an offline tile import for a
+        study area crossing `180°` asks for a band around the whole planet -- measurable, and the first of these to
+        get a failing test. Second, `unwrapped` (`src/study-area.ts:52`) is exported and used by no renderer, which
+        [the antimeridian audit](docs/audits/antimeridian-study-areas.md) already records, so Fiji and New Zealand
+        draw at both edges of the world. Both are repairs with a test, not decisions.
+    21. **`gis-7`: the donut draws radius uniformly, so masked points crowd the inner ring.** `kernel/src/donut.rs:41`
+        draws `inner + (outer - inner) * random()`; annular area grows as `2*pi*r*dr`, so areal density goes as
+        `1/r` and a `50`-`500 m` donut is `10x` denser at the inner edge than the outer. Offer
+        `r = sqrt(a^2 + u(b^2 - a^2))` (Hampton et al. 2010) alongside what exists -- **alongside, not instead**:
+        the present draw is what every masked export so far used, and a geoprivacy change that silently alters past
+        behaviour is worse than the bias. Its lab Check 79 is **item 2's check**, not a second one. The containing-
+        boundary constraint (points displaced into water or across a border) is the same item.
+    22. **`gis-4` and `gis-3`: measure the hazard before building the remedy.** Centre-of-cell zonal attribution
+        (`kernel/src/zonal.rs`) drops a ward smaller than a `1`-`10 km` cell, and planar `CRS84` clipping
+        (`src/catchments.ts:547`) disagrees with geodesic area (`src/earth.ts:38`) on long sparsely-digitised edges.
+        Both are arithmetic that can be measured today against `exactextract` and `pyproj.Geod` on a fixture, and
+        `limits-are-discovered` says the densification spacing and the coverage threshold are measurements rather
+        than chosen numbers. **Measure first; the `Area-weighted fractional coverage` option follows the number.**
+    **Tier 4 -- new data shapes, each needing a worked example to earn it.**
+    23. **`gis-2`: `Raster input` refuses the projection Fieldwork's vector steps already speak.** `src/raster.ts:110`
+        accepts `EPSG:4326` and `EPSG:3857` only, while `src/metric-crs.ts` already works in `EPSG:326xx`/`327xx` --
+        the family Sentinel-2 L2A, Landsat Collection 2 and most drone and flood rasters ship in. Projecting the
+        query geometry into the raster's own grid avoids resampling the pixels. Highest-value of the reader gaps,
+        and it needs an example (`widgets-not-configured-for-examples` before any file-shaped default).
+    24. **`gis-1` and `gis-5`: the formats and operations a ministry hands over.** A `.prj`-mandatory zipped
+        Shapefile reader, and the asymmetry between the four vector inputs (`Study area` takes GeoJSON only though
+        `src/geopackage-polygons.ts` exists; `Line layer` takes no `.gpkg`; `Polygon layer` takes no `.kml`) -- the
+        asymmetry half is cleanup-sized and the reader is not. Then the two missing operations that block ordinary
+        analysis: tagging each case point with the polygon it falls in, and dissolving polygons by a column.
+        `examine-widgets-before-proposing` applies to both before any new palette entry, and `Voronoi`'s `50 km`
+        refusal (`src/catchments.ts:541`) is a chosen number that `no-limits-without-decision` says is the
+        practitioner's, not mine, to replace.
+    **What the GIS audit contributes and this batch does not hold:** `gis-6` (road surface, slope, barriers and
+    multi-cutoff bands on `Network isochrone`), `gis-9` (local `.pmtiles`, city-scale zoom, static vector basemaps,
+    and the `S5(b)`/`S2` conformance rules, which belong with
+    [experiment 256](docs/experiments/256-science-and-art-both-done-well.md) rather than here), `gis-10` (`.gpkg`
+    export and projective/TPS sheet warping), and within `gis-5` the areal/dasymetric apportionment and KDE. They
+    are admitted findings and stay in the audit.
+
     **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
