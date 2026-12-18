@@ -49,7 +49,11 @@ const two={schema:'fieldwork/workflow/1',name:'As SQL, two tables',exampleId:'bl
   edges:[{id:'e1',from:'t',to:'r',port:'records'},{id:'e2',from:'z',to:'r',port:'related'},{id:'e3',from:'r',to:'o',port:'table'},
     {id:'e4',from:'t',to:'a',port:'records'},{id:'e5',from:'m',to:'a',port:'records_2'},{id:'e6',from:'a',to:'o2',port:'table'}]};
 
-test('Relate a column and Append rows show the SQL each amounts to, both inputs named by their steps',async({page})=>{
+// RELATE'S QUERY MOVED TO CONFIGURE ON 2026-12-17 (the practitioner: *"I think the AS SQL should be in Configure
+// dialog, as a tab"*), so what its Inspector owes is a pointer and not the query. The query itself, and the self-join
+// it makes, are asserted in `tests/the-shown-query-runs-in-the-dialog.browser.mjs`. Append rows still prints its own
+// here, and does until it moves too.
+test('Relate points at its query and Append rows shows the SQL it amounts to, both inputs named by their steps',async({page})=>{
   const errors=collectPageErrors(page);
   await page.goto('/?example=blank');
   await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
@@ -57,11 +61,13 @@ test('Relate a column and Append rows show the SQL each amounts to, both inputs 
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
-  const sql=page.locator('[data-standard-section="as sql"] pre.sql-equivalent');
+  const section=page.locator('[data-standard-section="as sql"]');
+  const sql=section.locator('pre.sql-equivalent');
   await page.locator('.react-flow__node[data-id="r"]').click();
-  await expect(sql).toContainText('FROM "Line list"');
-  await expect(sql).toContainText('FROM "Zones"');
-  await expect(sql).toContainText('JOIN');
+  await expect(section).toContainText('Configure');
+  await expect(section).toContainText('As SQL');
+  // ONE HOME FOR THE QUERY: a query shown in two places is a query that will differ in one of them.
+  await expect(sql).toHaveCount(0);
   await page.locator('.inspector').screenshot({path:'test-results/inspector-relate-sql.png'});
   await page.locator('.react-flow__node[data-id="a"]').click();
   await expect(sql).toContainText('UNION ALL');

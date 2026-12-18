@@ -966,12 +966,16 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.20.3",
+   "version": "0.21.0",
    "released": "2026-12-17",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A number brought from the second table with no match is left empty rather than written as \"\". Relate brings a numeric column across as a key column declared numeric, and its As SQL coerced an absent number to the empty string to match what the step used to record. Now that a declared numeric key is read as a number, the step records no number there, and \"\" in a numeric column is neither that value nor that type. Found by a second reader on PR #63."
+     "kind": "changed",
+     "description": "The query this step amounts to moved from the Inspector to its own As SQL tab in Configure…, where it can be read at full width. The practitioner, 2026-12-17: \"I think the AS SQL should be in Configure dialog, as a tab.\" It was printed in a rail about 400 wide, where a fourteen-line query with fifteen quoted column names wraps mid-identifier. The Inspector keeps a pointer and no longer prints the query, so there is one home for it."
+    },
+    {
+     "kind": "added",
+     "description": "Run it, in the As SQL tab, runs the shown query here on this step's own tables and says whether it gave the table the step made. It runs through queryTables, the same function and engine the Query tables with SQL step uses, so an agreement between them is between two implementations and not with itself. Nothing is added to the workflow and nothing is changed: the practitioner, 2026-12-17, on the alternative, \"Open in Query Tables in another widget, that might be disruptive.\" What it reports is that two implementations gave the same rows on this data; it does not establish that either is right."
     }
    ],
    "breaking": false,

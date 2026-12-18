@@ -14,6 +14,13 @@ shown in a local build is not a claim that it has been published.
   spaces. Groups that tie keep the order they first came in. A total by every key column is refused in the panel, as
   it is on a run. A wide file stacked under a long one keeps its values, where the query used to leave them blank.
 - **A number brought by Relate with no match is left empty** rather than written as an empty piece of text.
+- **Relate's query is in Configure, in an As SQL tab, and you can run it there.** The query a join amounts to used to
+  print in the Inspector, in a column too narrow to read a line of SQL in. It now has a tab of its own in
+  **Configure…**, at full width, and it is rewritten as you change the settings — choose to keep the unmatched rows and
+  the join becomes a `LEFT JOIN` with a `COALESCE` in front of you. **Run it** runs that query here, on this step's own
+  tables, and says whether it made the same table the step made. Nothing is added to your workflow and nothing is
+  changed by running it. Two implementations agreeing on your data is what it reports; it does not establish that
+  either is right.
 - **A note says what it reads like, while you write it.** Under the box you write a note in, a line appears once there
   is something to report: how many of the note's sentences no subject was found in, each quoted back, and any term
   used only inside Fieldwork, such as *partial edges* or *minimum occupancy*, which a reader cannot look up anywhere.

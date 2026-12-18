@@ -4372,6 +4372,29 @@ here so it cannot be lost again.
   rendering of old geography is a model of the past, not a record of it. Whichever it turns out to be, the basemap must
   say which — the same rule the rest of this application is built on.
 
+### 39. The recursive query, where the step is a chain (2026-12-17)
+
+Came out of moving **As SQL** into Configure. The practitioner, looking at Hagelloch's *Each case's infector*: *"it's
+actually the same table being joined, a recursive join, if I am not mistaken. That is worth teaching and becomes
+valuable if the users / trainees come across a SQL-enabled data source."*
+
+**It is a self-join, and the distinction is the teachable part.** `first` and `second` are both
+`"188 measles cases, one per child"`, matched `first."infector" = second."case_ID"`: one hop, each child and the child
+who infected them. A **recursive** join is `WITH RECURSIVE`, the output fed back in until it stops — child, infector,
+their infector, and on.
+
+**And the same workflow already computes the recursive case, with no As SQL at all.** *Transmission chains*
+(`transmission_chains`) gives each child its chain, generation, offspring and chain size. It lives in
+`src/outbreak-steps-ui.ts`, which never calls `sqlSectionBody`, so the one step whose query would actually teach
+recursion shows none.
+
+**To do:** a `WITH RECURSIVE` As SQL for Transmission chains, in a Configure tab as Relate now has, run there against
+the step's own table. Two reasons, both the practitioner's: a trainee who meets a SQL-enabled data source will meet
+recursive CTEs and nowhere else in Fieldwork shows one; and it gives the lab a second implementation of the chain walk
+to check the step against, which no lab check covers today. **To settle first:** whether a chain of unbounded depth
+can be written as a query this surface can honestly show, and what it says where a chain is cyclic — the step's own
+behaviour there is what the query must match, not the other way round.
+
 ## Deferred — decided to do later, which is not a decision to do it
 
 _Carried over whole from the root `TODO.md` of 2026-10-10 in the merge above, headings

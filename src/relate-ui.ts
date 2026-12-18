@@ -6,6 +6,7 @@ import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {DEFAULT_SPELLING_THRESHOLD,type SpellingSettings} from './spelling-match.js';
 import type {DataTable} from './data-table.js';
 import {relateTableSql,sqlSectionBody} from './sql-equivalent.js';
+import {sqlRunControls,wireSqlRun} from './sql-run-tab.js';
 import {normaliseName} from './deduplicate-points.js';
 import type {ParamsByType} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -240,6 +241,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
   let numerator='',denominator='';
   // The table the preview last drew, so its pages can turn.
   let shown:{table:DataTable;options:{pageSize:number;roles?:ColumnRoles}}|undefined;
+  // WHAT THE AS SQL TAB LAST SHOWED, so Run it can execute exactly the query on screen against the tables it names.
+  let ranOn:{sql:string;made:DataTable}|undefined;
   const select=(id:string,label:string,options:string[],current:string,empty:string,{optional=false}={})=>
     `<div class="field"><label class="field-label" for="${id}">${esc(label)}</label>`
     +`<select id="${id}"${options.length?'':' disabled'}>`
@@ -451,10 +454,33 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
           +`<input id="relate-join-reason" maxlength="200" value="${esc(draft.reason)}"></div>`
         :'<p>Nothing to decide: no row is left out.</p>');
       const blocked=keeping&&!!shape.labelRefusal;
-      return {settings,preview,decisions,...(blocked?{message:{tone:'refusal' as const,text:shape.labelRefusal!},blocked}:{})};
+      // AS SQL, A TAB OF ITS OWN (the practitioner, 2026-12-17: *"I am thinking more in the same configure dialog but a
+      // tab"*). It was an Inspector section, in a 400-wide rail where a fourteen-line query with fifteen quoted column
+      // names wraps mid-identifier. Here it has the width to be read, and a Run it that executes it on this step's own
+      // tables -- the learning and the validation the practitioner asked this surface to carry.
+      ranOn=undefined;
+      const sqlBody=(()=>{
+        const made=shown?.table;
+        // THE PARAMS THE STEP WOULD HOLD IF APPLY WERE PRESSED, so the query shown is the query this join amounts to
+        // as it now stands -- including the decision about unmatched rows, which is what turns JOIN into LEFT JOIN.
+        const asStep={...requestOf(draft,{measureKey:view.measureKey}),label:view.step??'',
+          ...(draft.decision?{unmatched:{decision:draft.decision,...(draft.label?{label:draft.label}:{}),
+            ...(draft.reason?{reason:draft.reason}:{}),signature:shape.signature}}:{})} as ParamsByType['relate_table'];
+        const make=()=>relateTableSql(asStep,view.left!,view.right!,view.leftLabel,view.rightLabel,relateTable,normaliseName);
+        const body=sqlSectionBody(true,make,esc,'the inputs');
+        let query:string|undefined;
+        try{query=make().sql;}catch{query=undefined;}
+        if(query&&made)ranOn={sql:query,made};
+        return body+(query&&made?sqlRunControls(esc,`${view.leftLabel} and ${view.rightLabel}`)
+          :'<p class="muted">Run it appears once there is a query and a table to compare it with.</p>');
+      })();
+      return {settings,preview,decisions,tabs:[{id:'sql',label:'As SQL',body:sqlBody}],
+        ...(blocked?{message:{tone:'refusal' as const,text:shape.labelRefusal!},blocked}:{})};
     },
     wire:(root,draft,redraw)=>{
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.relate-preview'),shown.table,esc,shown.options);
+      if(ranOn)wireSqlRun(root,{sql:ranOn.sql,made:ranOn.made,esc,
+        tables:[{name:view.leftLabel,table:view.left!},...(view.rightLabel===view.leftLabel?[]:[{name:view.rightLabel,table:view.right!}])]});
       const showMe=root.querySelector<HTMLButtonElement>('#relate-show-me');
       if(showMe)showMe.onclick=()=>openWalkthrough(relateWalkthrough({normalisation:draft.normalisation,spelling:draft.spelling,
         several:draft.several,decision:draft.decision,label:draft.label}),esc,showMe);
@@ -586,9 +612,12 @@ export const relateInspector:OwnInspector<'relate_table'>={
         :'Not run yet.';
     return html+kit.section('Result',`<p class="standard-result${relation?.dropped||why?' standard-result-warning':''}">${esc(line)}</p>`
       +'<div data-standard-result></div>')
-      // THE SQL THE STEP AMOUNTS TO, read only (experiment 248): a JOIN, each table named by its step.
-      +kit.section('As SQL',sqlSectionBody(joinLeft?.kind==='data-table'&&joinRight?.kind==='data-table',
-        ()=>relateTableSql(p,joinLeft!,joinRight!,left,right,relateTable,normaliseName),esc,'the inputs'));},
+      // THE SQL THE STEP AMOUNTS TO MOVED TO CONFIGURE (the practitioner, 2026-12-17: *"I think the AS SQL should be in
+      // Configure dialog, as a tab"*). It was printed here, in a rail about 400 wide, where a fourteen-line query with
+      // fifteen quoted column names wraps mid-identifier and cannot be read. One home, and a pointer to it: a query
+      // shown in two places is a query that will differ in one of them.
+      +kit.section('As SQL','<p class="muted">The query this step amounts to is under <strong>Configure…</strong>, '
+        +'in its <strong>As SQL</strong> tab, where it can be read at full width and run on these tables.</p>');},
   wire:(n,kit,root)=>{const k=kit as RelateKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=kit.workflow().nodes.find(x=>x.id===n.id);
