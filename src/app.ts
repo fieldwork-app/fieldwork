@@ -118,6 +118,7 @@ import {lineLayersOf,lineLayersSvg} from './map-lines.js';
 import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT,type MapLayer} from './map-layer-list.js';
 import {applyFeatureEdits,applyTableEdits,editsAt,valueText,type CellEdit,type EditEntry} from './cell-edits.js';
 import {openEditRecords,type RecordsView} from './edit-records-ui.js';
+import {freedByDeleting,occupiedAcross,unreferencedDigests,workflowOccupies} from './workflow-storage.js';
 import {MAX_POLYGON_LAYERS,polygonPort} from './polygon-layers.js';
 import {MAX_RASTER_LAYERS,rasterPort,rasterPortsOf} from './raster-panels.js';
 import {partsTable,partsTableMarkup} from './map-parts-table.js';
@@ -6911,7 +6912,7 @@ function deleteCurrentWorkflow(){deleteWorkflow(storageKey(workflow));}
 /** Deleting takes a KEY, not the open canvas, because the workflow most worth deleting is the one
  *  that will not open: *"The Health Facilities North Kivu · template workflow won't load so can't
  *  be deleted"*, 2026-10-21. A delete that works only on what is loaded cannot reach it. */
-function deleteWorkflow(key:string){
+function deleteWorkflow(key:string,options:{confirmed?:boolean}={}){
   if(busy)return;
   // A SHAPE TEST STANDING IN FOR A MEMBERSHIP TEST, which is the third time this pair of controls
   // has disagreed about what "example" means. `isExampleKey` asks whether a key has no slash --
@@ -6930,7 +6931,10 @@ function deleteWorkflow(key:string){
   }
   const open=key===storageKey(workflow);
   const name=(open?workflow.name:(readSavedWorkflows()[key] as {name?:string}|undefined)?.name)||workflowTitle(key);
-  if(!confirm(`Delete the workflow "${name}"? Its widgets, settings and anything saved with it are removed from this device, and this cannot be undone. Export it first if you want to keep it.`))return;
+  // ASKED ONCE, HERE OR AT THE BATCH: `deleteSelectedWorkflows` confirms for all of them together, naming each and
+  // what the whole deletion frees, so asking again per workflow would be a second question about a settled answer.
+  if(!options.confirmed
+    &&!confirm(`Delete the workflow "${name}"? Its widgets, settings and anything saved with it are removed from this device, and this cannot be undone. Export it first if you want to keep it.`))return;
   const projects=readProjects(),owner=projects.find(p=>p.workflows.includes(key));
   if(owner&&!writeProjects(projects.map(p=>p.id===owner.id?{...p,workflows:p.workflows.filter(k=>k!==key)}:p)))return;
   try{
@@ -7075,11 +7079,16 @@ $('#project-file-new').onclick=()=>{
  *
  *  TWO STORES, TWO LINES. The workspace store is small and fills with workflows; the large store
  *  is where a download's records are kept by digest, and the two are not interchangeable. */
+/** BYTES AS THE REST OF THE APPLICATION STATES THEM: KB below a megabyte, MB above it. One helper, so the storage
+ *  meter and the unfiled list cannot state the same number two ways. */
+const storageSize=(value:number)=>value<1e6
+  ?`${Math.max(1,Math.round(value/1024)).toLocaleString('en')} KB`
+  :`${(value/1e6).toFixed(1)} MB`;
 function renderProjectStorage():void{
   const used=storageUsedBytes(),share=used/STORAGE_QUOTA_BYTES;
   const tone=share>=STORAGE_FULL?'full':share>=STORAGE_TIGHT?'tight':'';
   const mb=(value:number)=>(value/1e6).toFixed(1);
-  const size=(value:number)=>value<1e6?`${Math.max(1,Math.round(value/1024)).toLocaleString('en')} KB`:`${mb(value)} MB`;
+  const size=storageSize;
   const held=payloadStoreBytes(),payloads=payloadCount();
   const large=payloadStoreKind()==='indexeddb';
   $('#storage-meter').innerHTML=
@@ -7123,22 +7132,86 @@ function renderUnfiledList(saved:Record<string,unknown>,current:string):void{
   section.hidden=!unfiled.length;
   if(section.hidden)return;
   const rows=$('#project-unfiled-rows');
-  rows.innerHTML='';
-  for(const key of unfiled){
-    const row=document.createElement('div');row.className='project-view-row';
-    const name=document.createElement('span');
-    name.textContent=((saved[key] as {name?:string})?.name||workflowTitle(key))
-      +(key===current?' \u00b7 open':'');
-    const count=document.createElement('span');count.className='muted';
-    const nodes=((saved[key] as {nodes?:unknown[]})?.nodes??[]).length;
-    count.textContent=nodes===1?'1 widget':`${nodes} widgets`;
-    const open=document.createElement('button');
-    open.className='button small';open.dataset.openWorkflow=key;open.textContent='Open';
-    open.disabled=key===current;
+  // WHAT EACH ROW OCCUPIES, AND A SELECTION TO DELETE AT ONCE (0.234 item 9). The practitioner, 2026-12-17, on a
+  // screenful of unfiled chart-example workflows: *"This is a long list of space occupying workflows that could be
+  // deleted. I wish there was a select all option or check boxes to batch delete"*, and *"We can add bytes occupied to
+  // each row"*. The row reads what the workflow occupies -- its own entry plus the payloads it references -- which is
+  // stable: it does not move when an unrelated workflow is deleted. What DELETING frees is a different number, because
+  // a shared digest frees nothing, and it is said at the confirmation, where it is actionable.
+  const held=cachedPayloads();
+  const bytesOf=(digest:string)=>heldPayloadBytes(digest,held[digest]);
+  const picked=new Set<string>();
+  const draw=()=>{
+    rows.innerHTML='';
+    const controls=document.createElement('div');controls.className='project-view-row unfiled-controls';
+    const all=document.createElement('label');all.className='unfiled-pick';
+    const allBox=document.createElement('input');allBox.type='checkbox';allBox.id='unfiled-select-all';
+    allBox.checked=picked.size===unfiled.length&&unfiled.length>0;
+    allBox.indeterminate=picked.size>0&&picked.size<unfiled.length;
+    allBox.onchange=()=>{if(allBox.checked)for(const key of unfiled)picked.add(key);else picked.clear();draw();};
+    const allText=document.createElement('span');
+    allText.textContent=unfiled.length===1?'Select the one here':`Select all ${unfiled.length}`;
+    all.append(allBox,allText);
     const remove=document.createElement('button');
-    remove.className='button small danger';remove.dataset.deleteWorkflow=key;remove.textContent='Delete';
-    row.append(name,count,open,remove);rows.append(row);
+    remove.className='button small danger';remove.dataset.deleteSelected='unfiled';
+    remove.textContent=picked.size?`Delete ${picked.size} selected`:'Delete selected';
+    remove.disabled=!picked.size;
+    // A TOTAL OVER DISTINCT DIGESTS: adding the rows up would count every shared payload twice and could exceed what
+    // the device holds.
+    const total=document.createElement('span');total.className='muted';
+    total.textContent=`${unfiled.length===1?'1 workflow':`${unfiled.length} workflows`}, `
+      +`${storageSize(occupiedAcross(unfiled.map(key=>saved[key]),bytesOf))} in all`;
+    controls.append(all,remove,total);rows.append(controls);
+    for(const key of unfiled){
+      const row=document.createElement('div');row.className='project-view-row';
+      const pick=document.createElement('label');pick.className='unfiled-pick';
+      const box=document.createElement('input');box.type='checkbox';box.dataset.unfiledPick=key;box.checked=picked.has(key);
+      box.onchange=()=>{if(box.checked)picked.add(key);else picked.delete(key);draw();};
+      const name=document.createElement('span');
+      name.textContent=((saved[key] as {name?:string})?.name||workflowTitle(key))
+        +(key===current?' \u00b7 open':'');
+      pick.append(box,name);
+      const count=document.createElement('span');count.className='muted';
+      const nodes=((saved[key] as {nodes?:unknown[]})?.nodes??[]).length;
+      count.textContent=nodes===1?'1 widget':`${nodes} widgets`;
+      const size=document.createElement('span');size.className='muted';size.dataset.unfiledBytes=key;
+      size.textContent=storageSize(workflowOccupies(saved[key],bytesOf));
+      const open=document.createElement('button');
+      open.className='button small';open.dataset.openWorkflow=key;open.textContent='Open';
+      open.disabled=key===current;
+      const one=document.createElement('button');
+      one.className='button small danger';one.dataset.deleteWorkflow=key;one.textContent='Delete';
+      row.append(pick,count,size,open,one);rows.append(row);
+    }
+  };
+  draw();
+}
+/** DELETING WHAT IS SELECTED: one confirmation, naming how many, which ones, and what it would free -- a figure that is
+ *  not the rows added up, because a payload another workflow still references is freed by neither. Deleting is not
+ *  undoable, and the list already draws the careful distinction that deleting a project leaves its workflows here. */
+function deleteSelectedWorkflows(keys:readonly string[]):void{
+  if(busy||!keys.length)return;
+  const shipped=keys.filter(key=>EXAMPLE_KEYS.includes(key));
+  if(shipped.length){
+    toast('A worked example ships with the application and stays. Use "Reset example" to discard your edits to it.',{tone:'warning'});
+    return;
   }
+  const saved=readSavedWorkflows();
+  const names=keys.map(key=>(saved[key] as {name?:string}|undefined)?.name||workflowTitle(key));
+  const held=cachedPayloads();
+  const freed=freedByDeleting(keys,saved,[workflow],digest=>heldPayloadBytes(digest,held[digest]));
+  // NAMED, NOT COUNTED ALONE: a list of names is what tells somebody they have the right ones selected. Long lists say
+  // how many more rather than running off the dialog.
+  const listed=names.slice(0,12).map(name=>`\u2022 ${name}`).join('\n')
+    +(names.length>12?`\n\u2022 and ${names.length-12} more`:'');
+  if(!confirm(`Delete ${keys.length===1?'this workflow':`these ${keys.length} workflows`}?\n\n${listed}\n\n`
+    +`Their widgets, settings and anything saved with them are removed from this device, and this cannot be undone. `
+    +`Export anything you want to keep first.\n\nThis frees ${storageSize(freed)}`
+    +(freed?'.':', because every payload these reference is also referenced by a workflow that stays.')))return;
+  for(const key of keys)deleteWorkflow(key,{confirmed:true});
+  toast(`${keys.length===1?'1 workflow':`${keys.length} workflows`} deleted.`);
+  renderStorageStatus();
+  if(currentView==='project')renderProjectView();
 }
 
 /** THE CATALOG OF WORKED EXAMPLES, which `widgets/examples.json` has described since 2026-10-23
@@ -7810,17 +7883,13 @@ function renderProjectSafety():void{
  *  back. A reference is a `dataRef` on any node of any saved workflow, plus the open canvas, which
  *  may not be saved yet. */
 function unreferencedPayloads():{digests:string[];bytes:number}{
-  const referenced=new Set<string>();
-  const collect=(w:unknown)=>{
-    for(const node of ((w as {nodes?:unknown[]})?.nodes??[])){
-      const ref=(node as {params?:{dataRef?:unknown}})?.params?.dataRef;
-      if(typeof ref==='string')referenced.add(ref);
-    }
-  };
-  for(const saved of Object.values(readSavedWorkflows()))collect(saved);
-  collect(workflow);
+  // EVERY KIND OF REFERENCE, NOT ONLY `dataRef` (0.234 item 9). This read `params.dataRef` alone, so a payload held
+  // under any other reference -- a table's data dictionary (`dictionaryRef`), a published source table (`sourceRef`),
+  // a study area (`areaRef`), a literature search (`searchRef`), an appraisal (`appraisalRef`) -- was counted as
+  // referred to by no workflow and offered for removal while the workflow holding it still pointed at it.
+  // `payloadRefsOf` reads the `Ref` suffix, which is the one place that list now lives.
   const held=cachedPayloads();
-  const digests=Object.keys(held).filter(digest=>!referenced.has(digest));
+  const digests=unreferencedDigests([...Object.values(readSavedWorkflows()),workflow],Object.keys(held));
   return {digests,bytes:digests.reduce((sum,digest)=>sum+heldPayloadBytes(digest,held[digest]),0)};
 }
 /** BEST-EFFORT STORAGE IS EVICTABLE, AND THIS APPLICATION'S DATA IS NOT CHEAP TO REPLACE.
@@ -8287,6 +8356,10 @@ const projectListAction=async(event:Event)=>{
   if(button.dataset.exportProject){await exportProject(button.dataset.exportProject);return;}
   if(button.dataset.exportRepository){
     await sealRepository(button.dataset.exportRepository);return;}
+  if(button.dataset.deleteSelected){
+    deleteSelectedWorkflows([...document.querySelectorAll<HTMLInputElement>('[data-unfiled-pick]')]
+      .filter(box=>box.checked).map(box=>box.dataset.unfiledPick!));
+    return;}
   if(removeKey){deleteWorkflow(removeKey);renderStorageStatus();
     if(currentView==='project')renderProjectView();return;}
   if(exportWorkflow){

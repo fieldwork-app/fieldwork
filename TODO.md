@@ -1643,8 +1643,33 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        any code, now 10 assertions green; 3,584 unit tests pass, `tsc` clean. Cases by period 0.16.0, Chart 0.38.0,
        both manual pages and the changelog written. **Left:** nothing for this item; the other ten consumers in the
        audit stay where item 3 put them.
-    5. **`inspector-13`**, configuration items and data viewers on the Inspector panel rather than in `Configure…`,
-       which is the drift the practitioner saw and the reason the re-audit was commissioned.
+    5. **PART DONE 2026-12-18. `inspector-13`**, configuration items and data viewers on the Inspector panel rather than
+       in `Configure…`, which is the drift the practitioner saw and the reason the re-audit was commissioned.
+       **Done: the story-map limb, which was the widest** -- it reached EVERY step's Inspector whenever a project wrote
+       towards a story map, and wrote to project storage as each box was left. The panel now carries one sentence
+       (`storyTakenSentence`) and `Story chapters…`; the form is the body of `#story-chapter-dialog`, a standard
+       `openConfigDialog`, so it is drafted and applied. Three browser tests drive the dialog, one asserting the canvas
+       carries no mark while it is open; the WCAG sweep runs axe over panel and dialog. Manual pages for the story map,
+       Notes and Map rewritten.
+       **Not done, and each for a stated reason rather than for want of time:**
+       - **`table_input`, `point_input` and `study_area` fold into bespoke dialogs, not standard ones.** The audit's own
+         recommendation 1 says so: *"Wrap `#table-dialog` in `openConfigDialog`"*. `#table-dialog` (≈1,500 lines, seven
+         source tabs), `#area-dialog` (static in `index.html`) and `point_input`'s mixed
+         `openInputEditor`/`openConfigDialog` are `inspector-17`, which this batch does not hold. `ConfigSections.tabs`
+         -- the mechanism the recommendation names -- exists only inside `openConfigDialog`, so the fold cannot be
+         written before the rewrap. And the five dialogs to fold in (`columns-dialog`, `data-quality-ui`,
+         `edit-records-ui`, `source-dialog`, the dictionary viewer) are launched by the house pattern of **close, then
+         open** (`src/data-quality-ui.ts:293`), never nested, so launching them from inside a configuration dialog
+         would discard its draft. **Schedule with `inspector-17`**, as one piece of work.
+       - **`point_input`'s inline records table is a practitioner's own request, not drift.** It answers 2026-10-15,
+         quoted at the head of `tests/input-records.browser.mjs`: *"I cannot make sense of the green error dialog
+         because I cannot see the columns against which rules are made."* Taking it off the panel reverses that, so it
+         is the practitioner's to decide and not mine; `⤢ Quick look` shows the same rows, which is the alternative to
+         put to them. **Asked, not acted on.**
+       - **Post-run buttons** (`Download SVG`, `Save network file`, `Fetch the registers`) are acts on a result rather
+         than configuration. The audit lists them under `inspector-13` and its recommendations do not ask for their
+         removal; experiment 186's `act` section is where they would go if a dialog took them. **Left as they are,
+         stated.**
     6. **Cleanup** (`cleanup-items-every-batch`): `validate:parity` reading a working copy rather than the pin; the
        lab's publishing gate running only `on: push: branches: [main]`, so a lab pull request gets no checks; a TODO
        sweep, the last one 2026-12-11; and renaming `SQL-01`…`SQL-19` to the house form.
@@ -1758,7 +1783,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         modules have changed should take over without being asked is a decision, not a fix.
 
     **Added 2026-12-17, from the practitioner at the interface rather than from the review:**
-    9. **The unfiled workflow list has no way to delete more than one at a time.** The practitioner, 2026-12-17, on a
+    9. **DONE 2026-12-18.** Each row of **Project → In no project** reads what that workflow occupies -- its
+       `localStorage` entry plus every payload it references, the stable second reading the practitioner settled on --
+       and the list states what it holds in all, computed over DISTINCT digests so it cannot exceed what the device
+       holds. A checkbox per row and **Select all ‹n›** (the list is not paginated, so "all" is every row in it);
+       **Delete ‹n› selected** confirms once, naming how many, up to twelve by name with "and ‹n› more" beyond that,
+       and what the deletion would actually free -- `freedByDeleting`, which counts only payloads no surviving
+       workflow references, and says so in words where that figure is zero. `deleteWorkflow` takes `{confirmed}` so
+       the batch is not asked about twice. The arithmetic is `src/workflow-storage.ts`, pure and tested without a
+       browser (`tests/what-a-workflow-occupies.test.mjs`, 5 tests, written failing first); the list is covered by a
+       browser test in `tests/project-view.browser.mjs`. Checkbox 18 px, label 15 px (`practitioner-low-vision`).
+       **And a defect found in the writing:** `unreferencedPayloads` read `params.dataRef` alone, so a payload held
+       under any other reference -- `dictionaryRef`, `sourceRef`, `areaRef`, `searchRef`, `appraisalRef` -- was counted
+       as referred to by no workflow and offered for removal while the workflow holding it still pointed at it. Both
+       now read `payloadRefsOf`, which goes by the `Ref` suffix, so a seventh kind counts on the day it is written.
+       The original entry:
+       **The unfiled workflow list has no way to delete more than one at a time.** The practitioner, 2026-12-17, on a
        screenshot of **Project -> In no project** running to a screenful of chart-example workflows (*"Scatterplot: Did
        DTP1 coverage rise..."*, *"Strip Plot: How spread out were each facility's daily visits?"*, and more below the
        fold): *"This is a long list of space occupying workflows that could be deleted. I wish there was a select all

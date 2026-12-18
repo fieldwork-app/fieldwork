@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.234.0 — In development
 
+- **Workflows in no project say what they occupy, and can be deleted together.** Each row in **Project → In no project**
+  now reads the space that workflow takes on this device — its own saved entry plus the data it references — and the
+  list says what it holds in all, counted so that data shared by two workflows is counted once. Tick the rows you want
+  gone, or **Select all**, and **Delete selected** asks once: how many, which ones by name, and how much deleting them
+  would actually free, which is less than the rows add up to whenever two of them share the same data.
+- **The data store no longer offers to remove data a workflow is still using.** *"Referred to by no workflow"* counted
+  only one kind of reference, so a table's data dictionary, a published source table, a saved study area, a literature
+  search and an appraisal were all listed as unreferenced while the workflow holding them still pointed at them.
 - **A story map's chapters are written in a dialog, not on every step's panel.** While a project writes towards a story
   map, each step's Inspector carried the whole chapter form — a title, a five-row note box, two date pickers and a
   checkbox for each leg — and each box wrote to the project as you left it, with nothing to cancel. The panel now says

@@ -773,6 +773,13 @@ pre.sql-equivalent{font-size:14px;line-height:1.5;overflow-x:auto;white-space:pr
   padding:6px 0;border-top:1px solid var(--line)}
 @media (max-width:520px){.project-view-row{grid-template-columns:1fr auto}
   .project-view-row .muted{grid-column:1/-1}}
+/* THE UNFILED LIST: a box to pick with, the widgets, what the workflow occupies, then Open and Delete (0.234 item 9).
+   The box is 18 px and its label 15 px, so both are read without leaning in. */
+#project-unfiled-rows .project-view-row{grid-template-columns:1fr auto auto auto auto}
+.unfiled-pick{display:flex;gap:8px;align-items:center;font-size:15px}
+.unfiled-pick input[type=checkbox]{flex:none;width:18px;height:18px;margin:0}
+.unfiled-controls{border-top:0;font-size:15px}
+@media (max-width:520px){#project-unfiled-rows .project-view-row{grid-template-columns:1fr auto}}
 
 /* THE BREADCRUMB. Experiment 131: the shift between the two places a practitioner works, and the
    first thing in the application to say a workflow is inside a project. The project crumb is a

@@ -208,3 +208,71 @@ test('deleting a project deletes the workflows under it',async({page})=>{
   // Gone, not relocated: the workflow is not waiting in "In no project".
   await expect(page.locator('#project-unfiled-rows')).not.toContainText('Raster Project · first question');
 });
+
+// WHAT EACH UNFILED WORKFLOW OCCUPIES, AND DELETING MORE THAN ONE AT A TIME (0.234 item 9). The practitioner,
+// 2026-12-17, on a screenful of unfiled chart-example workflows: "This is a long list of space occupying workflows
+// that could be deleted. I wish there was a select all option or check boxes to batch delete", and "We can add bytes
+// occupied to each row".
+test('the unfiled list says what each workflow occupies, and deletes a selection in one confirmation',async({page})=>{
+  const asked=[];
+  page.on('dialog',d=>{asked.push(d.message());d.accept();});
+  await page.goto('/?example=blank');
+  await page.evaluate(()=>localStorage.clear());
+  // Three workflows filed under nothing, written straight into the workspace store: this is about the list, not about
+  // how they got there.
+  await page.evaluate(()=>{
+    const flow=(name,nodes)=>({name,nodes,edges:[]});
+    localStorage.setItem('fieldwork-workflow-v1',JSON.stringify({nodes:[],edges:[]}));
+    localStorage.setItem('fieldwork-examples-v1',JSON.stringify({
+      'loose-a':flow('Scatterplot: did coverage rise?',[{id:'t',type:'table_output',params:{label:'Point table'}}]),
+      'loose-b':flow('Strip plot: how spread out were visits?',[{id:'t',type:'table_output',params:{label:'Point table'}},
+        {id:'c',type:'chart_output',params:{label:'Chart'}}]),
+      'loose-c':flow('Histogram: ages at onset',[{id:'t',type:'table_output',params:{label:'Point table'}}]),
+    }));
+  });
+  await page.reload();
+  await page.locator('[data-view="project"]').click();
+  await page.locator('#project-tab-this-button').click();
+  const list=page.locator('#project-unfiled-list');
+  await expect(list).toBeVisible();
+
+  // The open canvas is filed under nothing too, so the list holds four: the three written here and it.
+  await expect(page.locator('[data-unfiled-pick]')).toHaveCount(4);
+  // EVERY ROW SAYS WHAT IT OCCUPIES, in the units the storage meter uses.
+  await expect(page.locator('[data-unfiled-bytes]')).toHaveCount(4);
+  for(const key of ['loose-a','loose-b','loose-c'])
+    await expect(page.locator(`[data-unfiled-bytes="${key}"]`)).toHaveText(/^\d[\d,.]* (KB|MB)$/);
+  // AND THE LIST SAYS WHAT IT HOLDS IN ALL, once, not as the rows added up.
+  await expect(list.locator('.unfiled-controls')).toContainText('4 workflows');
+  await expect(list.locator('.unfiled-controls')).toContainText(/(KB|MB) in all/);
+
+  // NOTHING SELECTED, NOTHING TO DELETE.
+  const deleteSelected=page.locator('[data-delete-selected]');
+  await expect(deleteSelected).toBeDisabled();
+
+  // SELECT ALL takes every row in the list, and says how many that is.
+  await page.locator('#unfiled-select-all').check();
+  await expect(page.locator('[data-unfiled-pick]:checked')).toHaveCount(4);
+  await expect(deleteSelected).toHaveText('Delete 4 selected');
+
+  // Two unticked again, so the delete is of a selection and not of the list: the histogram, and the open canvas.
+  await page.locator('[data-unfiled-pick="loose-c"]').uncheck();
+  await page.locator('[data-unfiled-pick]:not([data-unfiled-pick^="loose-"])').uncheck();
+  await expect(deleteSelected).toHaveText('Delete 2 selected');
+  await expect(page.locator('#unfiled-select-all')).not.toBeChecked();
+
+  await deleteSelected.click();
+  // ASKED ONCE, naming how many, which ones, and what it frees.
+  expect(asked).toHaveLength(1);
+  expect(asked[0]).toContain('these 2 workflows');
+  expect(asked[0]).toContain('Scatterplot: did coverage rise?');
+  expect(asked[0]).toContain('Strip plot: how spread out were visits?');
+  expect(asked[0]).not.toContain('Histogram: ages at onset');
+  expect(asked[0]).toContain('cannot be undone');
+  expect(asked[0]).toMatch(/frees \d[\d,.]* (KB|MB)/);
+
+  await expect(page.locator('[data-unfiled-pick]')).toHaveCount(2);
+  await expect(list).toContainText('Histogram: ages at onset');
+  await expect(list).not.toContainText('Scatterplot: did coverage rise?');
+  await expect(list.locator('.unfiled-controls')).toContainText('2 workflows');
+});
