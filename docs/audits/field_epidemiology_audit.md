@@ -1,0 +1,283 @@
+# Field epidemiology audit of Fieldwork: outbreak response, IDSR surveillance, and operational gaps
+
+_Created 2026-12-18 · Updated 2026-12-18_
+
+**Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every line-list
+operation, epidemic-curve rule, denominator check, case-classification ruleset, transmission-chain builder, two-by-two
+screen, surveillance detector, and DHIS2 connector cited below was inspected directly in `src/`, `kernel/src/`, `widgets/`,
+and existing epidemiology audits on 2026-12-18. Any numeric threshold or ceiling mentioned in a recommendation requires a
+practitioner decision and an empirical measurement before adoption.
+
+The practitioner, 2026-12-18: *"Pretend you are a field epidemiologist- can you write up the similar audit for this
+domain? And write it up under docs/audit?"*
+
+---
+
+## 1. Scope: evaluating Fieldwork across the 10-step field investigation and surveillance cycle
+
+Where [statistical_rigor_audit.md](statistical_rigor_audit.md) examined mathematical variance formulas and Validation Lab
+oracles and [gis_audit.md](gis_audit.md) examined geodesy, projections, and spatial topology, a **field epidemiologist**
+(an FETP resident, district surveillance officer, Emergency Operations Centre analyst, or rapid-response team lead) judges
+software against the **operational realities of an active outbreak or routine IDSR surveillance cycle**: messy clinic
+spreadsheets, evolving case definitions, incomplete right-censored epidemic curves, silent non-reporting facilities,
+1-to-many specimen registers, household/ward contact tracing, vehicle hypothesis screening, vaccine effectiveness, and
+daily Situation Report (`SitRep`) updates under intermittent connectivity.
+
+| Field-epidemiology stage | Primary Fieldwork steps & modules inspected | Operational worked-example coverage |
+| --- | --- | --- |
+| **1. Routine surveillance & signal detection** | `Tabular data` DHIS2 tab (`src/dhis2-source.ts`, `src/data-table-ui.ts`), `Detect unusual counts` (`src/aberration.ts`, `src/detect-ui.ts`, `kernel/src/surveillance.rs`) | Syndromic surveillance (NSSP ESSENCE), Brazil dengue, NYC asthma |
+| **2. Line-list intake, cleaning & deduplication** | `Tabular data`, `Data quality` (`src/data-quality-ui.ts`), `Edit records` (`src/edit-records-ui.ts`), `Deduplicate records` (`src/deduplicate-points.ts`) | Sierra Leone 2019 measles, DRC facilities, Oswego 1940 |
+| **3. Case definitions & `7-1-7` timeliness** | `Apply ruleset` (`src/ruleset-ui.ts`, `src/authored-rules.ts`, `src/authored-application.ts`), `Select rows by value` | 2015 Korea MERS (`7-1-7`), NSSP syndromes |
+| **4. Descriptive epi — Time (epidemic curves)** | `Cases by period` (`src/case-series.ts`), `Chart` (`src/chart-output.ts`, `src/chart-ui.ts`) | Soho & South London cholera, Oswego (`hour`), Hagelloch, MERS, Sierra Leone |
+| **5. Descriptive epi — Person & denominators** | `Descriptive statistics` (`src/descriptive-statistics.ts`), `Total within groups` (`src/group-table.ts`), `Rate with a denominator` (`src/rate.ts`) | South London cholera, Nigeria immunization, Kenya/Rwanda census pyramids |
+| **6. Descriptive epi — Place, access & privacy** | `Join a table to the study area`, `Network isochrone`, `Space-time scan` (`src/space-time-scan.ts`), `Spatial autocorrelation`, `Move points in a donut`, `Aggregate points to H3 cells` (`src/geoprivacy.ts`) | Soho cholera, DRC street networks & Ebola, Hagelloch, Rio dengue |
+| **7. Contact tracing, chains & genomic linkage** | `Transmission chains` (`src/transmission-chains.ts`, `src/transmission-tree.ts`), `Shape as a network`, `Sequence data`, `Call mutations`, `Genetic distance`, `Phylogenetic tree` | Hagelloch measles, Korea MERS, West Africa Ebola genomics, Western Cape DR-TB, Africa HIVDR |
+| **8. Analytical epi & vehicle screening** | `Study design` (`src/study-design.ts`, `src/study-design-questions.ts`), `Two-by-two table` (`src/two-by-two.ts`, `src/exposure-table.ts`, `src/two-by-two-strata.ts`, `src/two-by-two-matched.ts`), `Regression` (`src/regression.ts`) | Oswego supper, South London cholera, Salmonella Germany, LA endometrial matched pairs, London/NYC ozone |
+| **9. Synthesis, sample size & transmission sims** | `Pool estimates across studies` (`src/pool-estimates.ts`), `Study design` sample size (`src/sample-size.ts`), kernel SEIR ABM (`kernel/src/abm.rs`) | Africa HIVDR meta-analysis |
+| **10. Actionable communication (`SitRep` / brief)** | `Notes` (`src/notes-ui.ts`, `src/note-plain-language.ts`), `Table` small-count withholding, `Story map`, `Publication` | All `21` worked examples (`widgets/examples.json`) |
+
+---
+
+## 2. Eight operational strengths a field epidemiologist immediately values
+
+1. **True offline execution and local data sovereignty over identifiable line lists (`index.html`, `src/seal-ui.ts`, `src/geoprivacy.ts`):**
+   During an acute outbreak, ministries of health rightly forbid uploading patient line lists (carrying names, household
+   GPS coordinates, clinical outcomes, and lab IDs) to third-party cloud SaaS platforms. Fieldwork runs 100% locally on a
+   field laptop without internet after first load, seals project backups to multi-recipient `.fwid` keys (`src/seal-ui.ts:35-99`),
+   withholds small cell counts in `Table`, and supports spatial disclosure control (`Move points in a donut`, `Aggregate
+   points to H3 cells`).
+2. **Mandatory date-kind semantics, case-row deduplication, and right-censored epidemic-curve honesty (`src/case-series.ts:12-67, 128-130`):**
+   One of the most common SitRep mistakes is plotting notification dates and reading the shape as symptom-onset dynamics.
+   `Cases by period` requires declaring `DATE_KINDS` (`'onset'`, `'report'`, `'death'`, `'specimen-collection'`, `'other'`),
+   supports sub-daily `'hour'` curves (point-source foodborne outbreaks), `N`-day periods (`'days'`), both ISO 8601 Monday
+   weeks (`'week'`) and CDC/PAHO Sunday epidemiological weeks (`'week-sunday'`), `caseId` deduplication when a case spans
+   multiple exposure rows (`src/case-series.ts:50, 130`), active-presence spans (`endField`/`openUntil`), and **`latestPeriod:
+   'incomplete'`** (`src/case-series.ts:63-67`) so an unfinished current week is never misread as a declining outbreak.
+3. **Denominator-unit clarity and census-vintage gap detection (`src/rate.ts:21-90`, `src/two-by-two.ts:8-23`):**
+   Fieldwork explicitly separates `'people'`, `'houses'`, `'households'`, and `'person-time'` (`DENOMINATOR_UNITS`),
+   distinguishes `'proportion'` (bounded at `1`) from `'ratio'`, refuses to compute a misleading overall rate when a
+   group contributes events against a zero denominator (`overallWithheld`, `src/rate.ts:83-86`), and reports `vintageGap`
+   in years when an outbreak numerator (`2026`) is divided by an older census (`2019`).
+4. **Auditable, version-pinned case definitions and `7-1-7` timeliness rules (`src/ruleset-ui.ts`, `src/authored-rules.ts:528`, `src/authored-application.ts:233`):**
+   Instead of fragile spreadsheet `IF()` formulas that silently drift across district copies, tiered case classifications
+   (Suspected / Probable / Confirmed), syndromic definitions (NSSP ESSENCE, Check 54), and `7-1-7` detection-notification-
+   response targets run as explicit, version-pinned rulesets over records, paired with `Data quality` audits and undoable
+   `Edit records` logs.
+5. **Sampling-aware `Study design` guardrails and multi-exposure food/vehicle screening (`src/study-design.ts`, `src/exposure-table.ts:1-89`, `src/two-by-two.ts:104-109`):**
+   Fieldwork prevents reporting a Risk Ratio on a case-control sample or `PPV`/`NPV` on two-gate enrolment, screens an
+   entire banquet menu or risk-factor list in one `Two-by-two table` step (`computeExposures`, keeping unchosen order so
+   trainees read the evidence rather than blindly picking row 1, `src/exposure-table.ts:7-13`), explicitly states the
+   unadjusted comparison count (`"14 exposures compared on one outcome, 14 95% intervals, none adjusted"`,
+   `src/exposure-table.ts:76-77`), and surfaces `strataLeftOut` and `outcomesLeftOut` (`src/two-by-two.ts:104-108`) so
+   `"Unknown"` recall or third exposure categories never vanish silently.
+6. **Time-ordered transmission trees, multi-infector superspreading links, and offline genomic epidemiology (`src/transmission-chains.ts:13-49`, `src/transmission-tree.ts:25-89`):**
+   `Transmission chains` appends `chain`, `generation`, `offspring`, and `chain_size` directly onto the case table while
+   distinguishing `"no infector recorded"`, `"infector not in the table"`, and impossible cycles (`inLoop`), and drawing
+   multiple plausible infectors as dashed `alsoFrom` links (e.g., nosocomial MERS exposures, `src/transmission-tree.ts:31-33`)
+   colour-harmonized with `Map` transmission lines and paired with in-browser FASTA alignment, mutation calling, SNP
+   distances, and phylogenetic trees.
+7. **Emergency-ready aberration detection + native DHIS2 `/api/analytics` intake (`kernel/src/surveillance.rs`, `src/dhis2-source.ts:54-65`):**
+   Supports zero-history emergency baselines (`EARS C1/C2/C3`), `CUSUM`, `EWMA`, `Historical Limits`, and seasonal
+   `Noufaily/Farrington` quasi-Poisson regression alongside token-authenticated DHIS2 aggregate pulls.
+8. **Traceable SitRep and briefing authorship (`src/notes-ui.ts`, `src/note-plain-language.ts`, `src/story-map-view.ts`):**
+   Every rate, ratio, map, and structured limitation flows into human-written, plain-language-checked, cryptographically
+   signable notes ready for `Publication` or `Story map` briefings.
+
+---
+
+## 3. Ten field-epidemiology operational gaps and vulnerabilities (`fepi-1` to `fepi-10`)
+
+### `fepi-1` — Missing Saturday-start WHO/EMRO epidemiological weeks, `YYYY-Www` week numbering, and declared-format date parsing on raw clinic sheets
+- **Evidence:**
+  - `PERIODS` (`src/case-series.ts:24`) offers `'week'` (ISO 8601 Monday–Sunday) and `'week-sunday'` (CDC MMWR / PAHO
+    Sunday–Saturday), omitting **Saturday–Friday epidemiological weeks** used by WHO EMRO ministries of health and several
+    polio/measles surveillance systems, and labels weekly bins `"Week beginning 2024-03-18"` (`src/case-series.ts:117`)
+    rather than standard **`2024-W12` (`Epi Week 12`)** notation (which DHIS2 itself emits in `period_id`,
+    `src/data-table-ui.ts:186`).
+  - `parseDate` (`src/case-series.ts:70-85`) parses **ISO 8601 (`YYYY-MM-DD[ HH:MM]`) only**, classifying every
+    `DD/MM/YYYY`, `18-Mar-2026`, Excel serial day integer, or `2024W12` cell as `undatedRecords`.
+- **Field impact:** Refusing to *guess* between `03/04/2026` (3 April vs. 4 March) is essential (`src/case-series.ts:73-74`),
+  yet field line lists exported from district Excel registers, paper-tally transcriptions, or DHIS2 week codes almost
+  never arrive pre-formatted as `YYYY-MM-DD`. Without an explicit **declared date-format conversion** inside Fieldwork,
+  responders must drop out to Excel or Python before they can plot their first epidemic curve.
+- **Recommendation:**
+  1. Add `'week-saturday'` to `PERIODS` and optionally display standard epidemiological week numbers (`2026-W12`) beside
+     start dates on `Cases by period` and `Chart`.
+  2. Add an explicit, never-guessed **`Declared date format`** reader in `Tabular data` / `Data quality` (`DD/MM/YYYY`,
+     `MM/DD/YYYY`, `DD-MMM-YYYY`, `YYYYWww`, Excel 1900 serial days with the 1900 leap-year bug documented), flagging
+     out-of-range dates (`month > 12`) for `Edit records` rather than silently coercing them.
+
+### `fepi-2` — Missing public-health impact and causal-gradient measures in `Two-by-two table`: `% of cases exposed`, Attributable Fractions (`AF_e`, `PAF`), Vaccine Effectiveness (`VE` & screening method), and already-compiled dose-response trend
+- **Evidence:**
+  - `src/two-by-two.ts:24-29` and `src/exposure-table.ts:57-72` report group risks, `RR`, `OR`, and `RD`, **without**:
+    1. **`% of all cases exposed` ($a / (a + c)$)** on multi-exposure outbreak tables (`src/exposure-table.ts:57-72`);
+    2. **Attributable Fraction among the exposed ($AF_e = (RR - 1)/RR$, or $(OR - 1)/OR$)** and **Population Attributable
+       Fraction ($PAF = \frac{a}{a+c} \cdot AF_e$)** (Miettinen 1974);
+    3. **Vaccine Effectiveness ($VE = 1 - RR$ or $1 - OR$)** and **Farrington's (1993) rapid field VE screening method**
+       ($VE = 1 - \frac{PCV}{1 - PCV} \cdot \frac{1 - PPV}{PPV}$, estimating field `VE` during a measles, cholera, or
+       meningitis outbreak from the proportion of cases vaccinated `PCV` and population vaccine coverage `PPV` when rapid
+       control enrolment is infeasible);
+    4. **Cochran–Armitage / Mantel chi-square test for dose-response trend:** `kernel/src/lib.rs:377-455` already compiles
+       and unit-tests `trend_set_row`, `trend_chi_square`, `trend_p_value`, and `trend_odds_ratio` (`lines 2351-2387`), yet
+       **zero TypeScript module in `src/` calls them**!
+  - Furthermore, `src/two-by-two-ui.ts:41, 116` disables `stratumColumn` whenever `d.exposures.length > 1`, so re-screening
+    a banquet menu *stratified by the primary vehicle* (e.g., testing Oswego's remaining 13 foods stratified by vanilla
+    ice cream to unmask confounding of chocolate ice cream) must be done one food at a time.
+- **Field impact:** In an outbreak briefing, `RR = 4.5` on a garnish eaten by `4` of `46` cases (`8.7%` of cases exposed,
+  $PAF = 6.8\%$) cannot explain the outbreak, whereas `RR = 5.57` on vanilla ice cream eaten by `43` of `46` cases
+  (`93.5%` of cases exposed, $PAF = 76.7\%$) identifies the primary vehicle immediately; and demonstrating a monotonic
+  dose-response gradient (`0`, `1`, `2`, `3+` servings) via `trend_chi_square` is the classic field proof of causation.
+- **Recommendation:** Add `% of cases exposed` and optional `AF_e` / `PAF` / `VE (= 1 - RR/OR)` columns to `Two-by-two
+  table` (gated appropriately by `Study design`), allow `stratumColumn` across multi-exposure line-list screens, wire up
+  the kernel's existing `trend_*` dose-response table mode, and add a `Farrington VE screening` option (or `Study design`
+  template) with exact/Wilson intervals.
+
+### `fepi-3` — Ongoing-outbreak Case Fatality Ratio (`CFR`) censoring bias and missing age/sex standardization (`Direct` & `SMR`) in `Rate with a denominator`
+- **Evidence:** `src/rate.ts:21-37` computes crude group `'proportion'` and `'ratio'` rates with Clopper–Pearson / Wilson
+  intervals, without **outcome-resolution status** (for ongoing-outbreak `CFR`) or **age/sex standardization** (`Direct`
+  standardization against a reference population or `Indirect` Standardized Mortality/Incidence Ratios `SMR` / `SIR`).
+- **Field impact:**
+  1. **Mid-outbreak `CFR` distortion (Ghani et al. 2005):** Dividing cumulative deaths to date by total notified cases
+     during a growing Ebola, cholera, Lassa, or MERS wave treats recently admitted patients whose outcome is still
+     `"Hospitalized / Active"` as survivors — severely underestimating `CFR` during exponential growth, while computing
+     resolved-only `deaths / (deaths + recovered)` alongside naive `deaths / total` bounds the true severity while
+     outcomes are pending.
+  2. **Demographic confounding of district rates:** Comparing crude mortality or hospitalization rates across districts
+     with different age pyramids (e.g., an older rural district vs. a young peri-urban settlement) misdirects resources
+     unless rates are age-standardized against WHO World Standard or national census strata.
+- **Recommendation:** Add an **ongoing-outbreak `CFR` mode** (or guidance + dual naive vs. resolved estimator reporting
+  unresolved count `u`) and add **Direct / Indirect (`SMR`) standardization** to `Rate with a denominator` when a stratum
+  column (`age_group`) and reference population weights are supplied.
+
+### `fepi-4` — Routine IDSR surveillance blind spots: "true zero" vs. "silent non-reporting facility", reporting completeness/timeliness, and multi-week reporting-delay backfill
+- **Evidence:** `src/dhis2-source.ts:54-65` ingests DHIS2 aggregate rows (`data, period, org_unit, value`), `src/case-series.ts:63-67`
+  flags a single `latestPeriod: 'incomplete'` bin, and `kernel/src/surveillance.rs` runs EARS, CUSUM, EWMA, Farrington,
+  and Historical Limits directly on the supplied counts.
+- **Field impact:**
+  1. **Silent facilities masquerading as declining transmission:** In weekly IDSR surveillance, the single most dangerous
+     artifact is reading a drop from `42` cases in `W10` to `18` cases in `W11` as outbreak control when reporting
+     completeness fell from `95%` to `48%` due to telecom outages or strike action — or treating a missing district row
+     as `0` cases when immediate-notifiable IDSR requires explicit **zero-reporting (`0` submitted vs. `NULL` silent)**.
+  2. **Multi-period right-tail truncation (backfill):** Specimen transport and lab confirmation routinely delay the last
+     **2 to 4 periods** of an onset curve, not only the single final bar; running aberration detectors without accounting
+     for reporting completeness or onset-to-report lag misses emerging surges in late-reporting districts.
+- **Recommendation:** Track **reporting completeness (`reporting_units / expected_units`) and timeliness (`on_time /
+  expected`)** alongside weekly counts (warning when completeness drops below WHO IDSR's standard `80%` target, or any
+  target the practitioner sets), distinguish `zero-reported` from `unreported` units on maps and time series, and compute
+  empirical **onset-to-report lag quantiles** (plus optional reporting-delay nowcast bands) when both `onset_date` and
+  `report_date` exist on a line list.
+
+### `fepi-5` — Contact-tracing and transmission-dynamics gaps: no empirical serial-interval / incubation summary, $R_t$ / superspreading $k$, active 21-day contact monitoring status, or ward exposure Gantt chart
+- **Evidence:** `src/transmission-chains.ts:13-48` and `src/transmission-tree.ts:35-42` compute `chain`, `generation`,
+  `offspring`, and `chain_size` and draw the case-to-case tree over time, **without** summarizing the quantitative
+  distributions embedded in those exact links.
+- **Field impact:** During the first week of a person-to-person outbreak (measles, Ebola, mpox, MERS, DR-TB), the field
+  team immediately needs five quantities that `Transmission chains` nearly holds in its hands:
+  1. **Serial-interval distribution** ($t_{\text{infectee}} - t_{\text{infector}}$ across linked pairs: mean, SD, median,
+     IQR, and count of `<= 0`-day intervals that flag co-primary exposure or reversed infector/infectee attribution);
+  2. **Incubation-period summary** from `[exposure_start, exposure_end]` to `onset_date` (median, range, 95th percentile
+     used to set quarantine/follow-up windows);
+  3. **Case / instantaneous reproduction number ($R_t$)** (Wallinga–Teunis over the tree or Cori sliding-window $R_t$) and
+     **offspring overdispersion ($k$)** (quantifying superspreading concentration);
+  4. **Active contact-tracing daily roster** (`last_exposure_date + follow_up_window`, e.g., Day 1..21 monitoring status:
+     *active today*, *missed yesterday*, *developed symptoms*, *completed follow-up*, *lost to follow-up*) and **Secondary
+     Attack Rate (`SAR`)** by household or exposure setting;
+  5. **Hospital ward / household exposure-window Gantt chart** (`admission_date`..`discharge_date` + symptom/isolation
+     markers) to identify unrecorded nosocomial overlap (critical in MERS, Ebola, and C. auris investigations).
+- **Recommendation:** Extend `Transmission chains` (or pair it with a summary mode) to emit a **pair-level serial-interval
+  & offspring summary** (flagging negative serial intervals), add a **Gantt / interval-span mark** to `Chart` (`start_date`
+  to `end_date` per subject with point event overlays), and support an **active contact follow-up status ruleset/template**
+  plus sliding-window $R_t$.
+
+### `fepi-6` — Exclusion of `1:M` variable-ratio matched case-control sets (`src/two-by-two-matched.ts:6-7, 42`) and 1-to-many specimen-to-patient collapse friction
+- **Evidence:**
+  - `matchedPairsOf` (`src/two-by-two-matched.ts:42`) excludes every matched set with more than one control
+    (`excluded['more than one control']++`), and `src/regression.ts` has no conditional logistic regression (`clogit`,
+    noted as open since [planned-epidemiology-enhancements-2026-12-01.md](planned-epidemiology-enhancements-2026-12-01.md),
+    `line 28`).
+  - `Relate a column` (`src/relate-table.ts`) enforces unique right-hand keys (`1:1` / `N:1`), stopping when a laboratory
+    table holds multiple specimens per patient (`acute IgM`, `convalescent IgM`, `PCR`, `culture`).
+- **Field impact:**
+  1. In small field outbreaks (`15`–`40` cases), FETP guidelines routinely prescribe **`1:2`, `1:3`, or `1:4` matched
+     neighborhood/clinic controls** to achieve statistical power, and field attrition inevitably leaves mixed `1:1`,
+     `1:2`, and `1:3` sets. Dropping every `1:2+` set discards most of the investigation's data, while analysing matched
+     sets with unconditional logistic regression biases odds ratios away from the null.
+  2. Collapsing multi-specimen lab registers to one deterministic patient status (*Confirmed PCR+ > Confirmed IgM+ >
+     Pending > Tested Negative*) currently requires multi-step grouping or custom SQL (`Query tables with SQL`) rather
+     than a guided priority-Hierarchy rollup.
+- **Recommendation:** Add **Mantel–Haenszel `1:M` variable-ratio matched odds ratios** to `Two-by-two table` (each matched
+  set $j$ of 1 case + $m_j$ controls treated as an informative stratum, requiring zero iterative solver!) plus exact/Breslow
+  **conditional logistic regression** in `Regression` for multivariable `1:M` adjusted models; and add a **"First / highest-
+  priority value per key"** rollup mode to `Total within groups` (or `One row per value`) for collapsing multi-specimen
+  lab registers cleanly.
+
+### `fepi-7` — DHIS2 connector reads aggregate `/api/analytics` only — missing DHIS2 Tracker/Event case line lists, org-unit boundary fetch, and Go.Data / SORMAS / ODK / Kobo presets (`src/dhis2-source.ts:54-65`)
+- **Evidence:** `src/dhis2-source.ts:54-65` fetches `/api/analytics` (`dx`, `pe`, `ou`), with no `/api/tracker/events`
+  case-based event reader and no `/api/organisationUnits.geojson` boundary fetcher.
+- **Field impact:** Immediate-notifiable outbreak line lists in 70+ LMIC ministries of health live in **DHIS2 Tracker /
+  Event Capture**, **WHO Go.Data**, **SORMAS**, or **ODK / KoboToolbox** (where household surveys export parent-child
+  repeat groups and raw XLSForm option codes alongside human labels). Fetching `org_unit` counts from DHIS2 `/api/analytics`
+  without fetching the matching `org_unit_id` polygons from `/api/organisationUnits.geojson` also forces error-prone
+  district-name spelling joins against external geoBoundaries files.
+- **Recommendation:** Extend the DHIS2 tab with (1) **`/api/organisationUnits.geojson` boundary import** keyed directly on
+  `org_unit_id` (`Polygon layer` / `Study area`) and (2) **DHIS2 Tracker Event line-list import** (`/api/tracker/events`),
+  and document/support ODK/Kobo XLSForm dictionary-mapped CSV/XLSX imports.
+
+### `fepi-8` — No day-over-day line-list snapshot diff ("What changed since yesterday's SitRep?")
+- **Evidence:** Re-importing today's updated CSV/XLSX file into `Tabular data` (`src/data-table-ui.ts`) replaces the stored
+  rows in place with no comparison against the prior snapshot.
+- **Field impact:** In an Emergency Operations Centre producing daily or weekly SitReps, the first operational block of
+  every SitRep is **$\Delta$ since last report**: *how many new cases were added (`+14`), in which newly affected health
+  zones (`+1`), which existing `case_id`s were reclassified (`3 Suspected -> Confirmed`, `2 Discarded as non-cases`) or
+  updated in outcome (`1 Hospitalized -> Died`), and whether any previously reported `case_id` disappeared silently*.
+  Computing that delta by hand across daily spreadsheets is tedious and error-prone.
+- **Recommendation:** When replacing a table in `Tabular data` that declares a primary/case ID column (or via a lightweight
+  **`Compare table snapshots`** check), generate an optional **SitRep Revision Summary** (`added`, `removed`, `reclassified
+  by key columns`) that can be inspected and inserted as a dated methods/findings note.
+
+### `fepi-9` — Unexposed kernel outbreak simulator (`kernel/src/abm.rs`) and milestone-cascade (`7-1-7`) delay tables
+- **Evidence:**
+  - `kernel/src/abm.rs:1-160` (`abm_prepare`, `abm_run`, wired in `src/kernel.ts:56-60`) already implements a seeded
+    household + school-class + village network SEIR agent-based model (built for Hagelloch measles in Experiment 199), yet
+    no live step in `docs/widget-names.md` exposes counterfactual intervention comparison (e.g., *school closure on Day $d$*
+    or *household ring vaccination at coverage $p$*).
+  - While `Apply ruleset` evaluates `7-1-7` pass/fail thresholds (`<= 7d` detection, `<= 1d` notification, `<= 7d`
+    response), computing multi-leg **delay cascades** (`onset -> presentation -> specimen -> lab receipt -> lab result ->
+    isolation`, reporting median/IQR days and % meeting target per leg) requires assembling separate derived columns and
+    group steps by hand.
+- **Recommendation:** Either expose `kernel/src/abm.rs` as an explicit teaching/counterfactual step (with clear `"what a
+  simulation does not establish"` guardrails) or keep it scoped to *Dive Deeper* notebooks; and provide a built-in
+  **Timeliness & `7-1-7` delay-cascade template** that outputs leg-by-leg median/IQR days and bottleneck shares from date
+  columns.
+
+### `fepi-10` — Missing field-standard outbreak Table 1 ("Characteristics of cases", stratified by classification or outcome) and rapid two-stage cluster (`30×7` / WHO EPI) sample-size helper
+- **Evidence:**
+  - `Descriptive statistics` (`src/descriptive-statistics.ts`) summarizes selected columns overall or within one group,
+    whereas every outbreak SitRep and MMWR/Eurosurveillance report requires a **standardized descriptive line-list Table 1**
+    (*Age median [IQR] & age-group breakdown, Sex n (%), Clinical symptoms fever/rash/vomiting/diarrhoea n (%) among non-
+    missing, Vaccination status, Hospitalization & Death n (%), stratified side-by-side by `Confirmed / Probable /
+    Suspected`*).
+  - `src/sample-size.ts` supports single-proportion survey sample size (`designEffect` + finite-population correction) and
+    Kelsey/Fleiss two-group cohort/case-control sample size, without translating `N_effective * DEFF` into **cluster-survey
+    field logistics** (`number of clusters C × respondents per cluster m`, intracluster correlation `ICC` ->
+    $\text{DEFF} = 1 + (m - 1)\rho$, and non-response inflation `1 / (1 - r)`), which field teams need when planning an
+    emergency nutrition, mortality, or vaccination-coverage (`VCQI`) cluster survey.
+- **Recommendation:** Add a multi-symptom / multi-characteristic stratified **Outbreak Table 1** layout to `Descriptive
+  statistics` (handling binary symptom columns with per-item non-missing denominators automatically), and add `ICC`
+  ($\text{DEFF} = 1 + (m - 1)\rho$), cluster count $C \times m$, and non-response adjustment to `Study design`'s sample-size
+  calculator.
+
+---
+
+## 4. Prioritized field-epidemiology roadmap
+
+| Priority & ID | Operational stage | Field gap | Concrete recommendation | Reference guidance / oracle |
+| --- | --- | --- | --- | --- |
+| **1 · `fepi-2`** | Outbreak Vehicle & Vaccine Analysis | No `% of cases exposed`, `AF_e` / `PAF`, `VE` / Farrington VE screening, multi-exposure stratification, or UI access to compiled `trend_*` | Add `% cases exposed`, `AF_e`, `PAF`, `VE = 1 - RR/OR`, & Farrington VE screening to `Two-by-two`; enable `stratumColumn` on multi-exposure screens; wire `kernel/src/lib.rs` `trend_*` | CDC *Field Epidemiology Manual* Ch. 6–8, Farrington (1993), R `epiR::epi.2by2` |
+| **2 · `fepi-1`** | Line-List Intake & Epi Curves | Missing Saturday WHO/EMRO epi weeks, `YYYY-Www` labels, and declared non-ISO date parsing (`DD/MM/YYYY`, `YYYYWww`, Excel serials) | Add `'week-saturday'` & `YYYY-Www` labels to `Cases by period`; add explicit, never-guessed `Declared date format` converter in `Tabular data` / `Data quality` | WHO IDSR 3rd Ed., CDC MMWR week spec, ISO 8601 |
+| **3 · `fepi-4`** | Weekly IDSR Surveillance | Silent non-reporting facilities indistinguishable from zero cases; no reporting completeness `%` or onset-to-report lag backfill summary | Track reporting completeness/timeliness (`reporting / expected`), separate `0` vs. `unreported` on maps/series, and summarize onset-to-report lag quantiles | WHO *IDSR Technical Guidelines* (80% completeness/timeliness), R `EpiNow2` / `scoringutils` |
+| **4 · `fepi-6`** | Matched Case-Control & Lab Linkage | `1:M` (`1:2..1:4`) matched sets excluded in `Two-by-two`; multi-specimen lab registers hard to collapse to patient status | Add Mantel–Haenszel `1:M` matched OR to `Two-by-two` & conditional logistic (`clogit`) to `Regression`; add priority-order rollup to `Total within groups` / `One row per value` | Breslow & Day Vol. 1 Ch. 5, R `survival::clogit` |
+| **5 · `fepi-5`** | Contact Tracing & Transmission | `Transmission chains` omits serial-interval distribution, negative-SI flags, $R_t$ / $k$,ward Gantt timelines, and 21-day contact status | Output empirical serial-interval stats + negative-SI warnings from `Transmission chains`; add Gantt span mark to `Chart`; add Wallinga–Teunis / Cori $R_t$ & 21-day contact template | Cori et al. (2013) `EpiEstim`, Wallinga & Teunis (2004), Lloyd-Smith et al. (2005) |
+| **6 · `fepi-3`** | Severity & Mortality Comparison | Naive mid-outbreak `CFR` ignores unresolved hospitalized cases; no age-standardized `Rate` (`Direct` / `SMR`) | Add resolved-vs-naive `CFR` reporting (with unresolved count) and Direct / Indirect (`SMR`) age standardization in `Rate` | Ghani et al. (2005), WHO World Standard Population, `epiR::epi.directadj` |
+| **7 · `fepi-8` & `fepi-7`** | Daily SitReps & Field Platforms | No day-over-day line-list delta (`+new`, `reclassified`, `dropped`); DHIS2 reads aggregate `/api/analytics` only without org-unit GeoJSON or Tracker events | Add keyed line-list snapshot diff on table reload; add DHIS2 `/api/organisationUnits.geojson` & `/api/tracker/events` readers + ODK/Kobo dictionary preset | WHO EOC SitRep standards, DHIS2 Web API v40+ |
+| **8 · `fepi-10` & `fepi-9`** | SitRep Table 1, Surveys & `7-1-7` | No multi-symptom stratified Outbreak Table 1; no `ICC` / `C × m` cluster-survey sizing; manual `7-1-7` leg delay cascades | Add stratified Outbreak Table 1 to `Descriptive statistics`; add `ICC` (`1 + (m-1)ρ`) + non-response to `Sample size`; add `7-1-7` leg-cascade workflow template | WHO *Vaccination Coverage Cluster Surveys* (`VCQI`), Resolve to Save Lives `7-1-7` |
