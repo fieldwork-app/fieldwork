@@ -1985,8 +1985,26 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       heading and timed out on each. And the sweep's shape is now a measurement rather than a guess -- on MERS's ten
       workflows, 88 distinct notes, **76 in every one** and **82 of 88 in the workflow the example opens on**, because
       the probe presses `[data-run-pending]` and one view assembles most of the write-up. So task 1 runs one workflow
-      an example across all 21, at a tenth of the cost for six notes of 88. Tasks 2 and 4 are still open, and the
-      sizing waits on task 1's output, not on this. **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
+      an example across all 21, at a tenth of the cost for six notes of 88.
+      **Task 1 is done, 2026-12-18, and it sizes task 2** (`notes-11`): 21 examples attempted, **15 read**, 758 notes,
+      of which **236 are `Methods / machined / method` -- 195 distinct texts from 14 examples**, median 44 words.
+      **So the corpus is 195 strings and not 52**, nearly four times the census, which is `notes-8`'s point measured.
+      Six examples were not read and that is a gap in the measurement rather than a result about them: five timed out
+      running at 300 s (four are the raster and long-series examples, whose runs are network-bound) and the charts
+      example did not open, so 195 is a floor and raster sampling is under-represented.
+      **Two findings from the mechanical readings.** No method string instructs the author -- **0 of 195** -- so the
+      question that caught `S10.1` among the caveats finds nothing here, and the two corpora fail differently. And the
+      house shorthand `notes-6`'s cue was built to catch appears in **2 of 195**. Of the rest: 34 open lower case, 58
+      end without a full stop, 50 carry a sentence with no subject found, 24 carry back-reference words, and **80 are
+      clean on all six**.
+      **`kept Y of Ill` is a step type, not a string.** `notes-8` singled it out; the run shows **28 distinct
+      `kept …` / `left out …` strings printed 43 times across 9 of the 14 examples read**, each four to eleven words,
+      lower case, no subject, a raw cell value and a raw column name with neither glossed. **Select rows by value is
+      the largest contributor to the 115** that fail at least one reading, with 33, ahead of Apply ruleset (23), Total
+      within groups (22) and Rate with a denominator (18) -- and its 28 are one shape that could be rewritten once
+      rather than judged 28 times.
+      **Task 2 is scheduled, not rushed:** 115 strings need a human read, and by `agents-draft-notes-humans-review`
+      my read is a draft the practitioner reviews, so it does not belong in the last hour of a batch. Task 4 is open. **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
       a second axis: both corpora are already SHORT -- a median of 6 to 7 words a sentence, 2 sentences of 338 over
       25 words -- so shortness is the defect and not the remedy, and writing these for a reader makes them longer.
       A fifth of all words run to three or more syllables in both. Of the specialist terms, most are standard

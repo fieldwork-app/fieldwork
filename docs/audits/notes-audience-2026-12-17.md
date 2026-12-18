@@ -349,11 +349,69 @@ as much and adds six notes of 88. The sweep for task 1 is therefore one workflow
 What this does not establish: that the six MERS notes the cheap pass misses are unimportant. They were not read; they
 were counted.
 
+## notes-11 — The corpus a run prints, measured: 195 strings, and `kept Y of Ill` is a step type, not a string
+
+Task 1 of the next pass, run 2026-12-18 with `scripts/print-example-notes.mjs` over every example in
+`widgets/examples.json`, one workflow each (see `notes-10` for why one workflow is enough and why the probe had to be
+repaired first).
+
+**What was read.** 21 examples attempted, **15 read**, 20 workflows, **758 notes**. Of those, **236 are
+`Methods / machined / method`** — the string `src/core.ts` republishes — and they are **195 distinct texts from 14
+examples**, median 44 words.
+
+**Six examples were not read, and that is a gap in this measurement, not a result about them.** Five timed out while
+running at 300 s — `nyc-asthma-ozone-2016-2025`, `london-ozone-2002-2006`, `brazil-dengue-rj-2024`,
+`workflows-rulesets`, `sierra-leone-measles` — and `charts-from-the-worked-examples` did not open in that time. Four
+of the five are the raster and long-series examples, whose runs are network-bound. So 195 is a floor, and the step
+types those examples exercise (raster sampling above all) are under-represented below.
+
+**195 against 52.** `notes-2` counted 52 note-bearing `method:` literals in the source and `notes-8` showed that
+census was not the corpus. This is how far apart they are: the run prints **195 distinct Methods method strings from
+14 examples**, nearly four times the census, because 12 sites take `method:` from a ternary and 44 from a variable,
+a field or a sentence builder. Judging "the 52" would have been judging a third of what a reader meets.
+
+**The mechanical half of the four questions**, over the 195 — these are counts, not judgements, and the detector is
+the application's own (`src/note-plain-language.ts`, built for `notes-6`):
+
+| Reading | Of 195 |
+| --- | --- |
+| Opens lower case | 34 |
+| No full stop at the end | 58 |
+| A sentence in which no subject was found | 50 |
+| House shorthand (`notes-6`'s six terms) | 2 |
+| Back-reference words (*as above*, *the same*, *none beyond*) | 24 |
+| Opens with an imperative to the author | **0** |
+| Clean on all six | **80** |
+
+**Two of those are findings in themselves.** No method string instructs the author — the question that caught
+`S10.1` (*"State it"*) and `BIB2.3` among the caveats finds nothing here, because a receipt is written about what
+happened rather than to whoever is answering. So the two corpora fail differently, and a judgement carried over from
+the caveats would have looked for the wrong thing. And the house shorthand the cue was built to catch appears in
+**2 of 195**: `notes-6` found it at four source sites, and what a run prints is almost free of it.
+
+**`kept Y of Ill` is a step type, not a string.** `notes-8` singled it out as the worst string in the corpus, from
+`src/run-tables.ts:318`. The run shows it is systematic: **28 distinct `kept …` / `left out …` strings, printed 43
+times, across 9 of the 14 examples read** — `kept 1 of fall`, `kept Y of Ill`, `kept Eurosurveillance of journal`,
+`kept NNRTI of drug_class`, `kept difference_from_census of statistic`. The longest is 11 words. Every one is four to
+eleven words, lower case, no full stop, no subject, with a raw cell value and a raw column name and no gloss of
+either. **Select rows by value is the single largest contributor to the 115** that fail at least one reading, with
+33, ahead of Apply ruleset (23), Total within groups (22) and Rate with a denominator (18).
+
+**What this does not establish.** Nothing here is the per-string judgement task 2 asks for: whether a given string
+informs the reader it is printed for is a read, and by `agents-draft-notes-humans-review` my read is a draft the
+practitioner reviews. The 80 "clean on all six" are clean of six mechanical readings, which is not the same as being
+good Methods prose — `notes-5` already showed that a length meter would have called all 221 caveats excellent. And
+the six unread examples may hold shapes none of the 195 shows.
+
 ## Next pass
 
 1. Print every Methods note from the worked examples, the way the relate note was checked, and read what a reader
    actually meets rather than what the source suggests.
-2. Judge each of the 52 against the four questions, per string, and mark it as the caveats were marked.
+2. Judge the corpus against the four questions, per string, and mark it as the caveats were marked. **Sized
+   2026-12-18 and not yet done:** it is **195 strings, not 52** (`notes-11`), of which 80 are clean on the six
+   mechanical readings and **115 need a human read**. The imperative question does not apply to this corpus at all,
+   and the largest single piece of work is **Select rows by value**, whose 28 `kept …` strings are one shape repeated
+   across nine examples and could be rewritten once rather than judged 28 times. Scheduled rather than rushed.
 3. ~~Confirm that the `*SettingsSentence` family reaches only the Inspector.~~ **Done 2026-12-18: it does.** Eleven
    members, every one declared in a `*-ui.ts` panel module and named by no other module, so none is on the path
    `src/core.ts` republishes into a product's Methods. Held by `tests/a-settings-sentence-is-for-the-panel.test.mjs`,
