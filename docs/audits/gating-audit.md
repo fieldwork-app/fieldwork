@@ -411,6 +411,25 @@ this window. What is different: the machine now carries the practitioner's own s
 these test runs, where most of the 32 ran with less beside them. The second gate still took 17.0 minutes, inside the
 normal band, so the contention is not extreme, and the suite has grown to 1,009 tests.
 
+**Then a third red, and the cause was the machine, which nobody had looked at.** The gate was re-run on the same
+commit with the practitioner's server and these analyses deliberately stopped, and it failed again -- two more tests,
+`epidemic-curve` and `raster`, both waiting 15 seconds for something to appear. Only then was the machine itself
+measured:
+
+| | |
+| --- | --- |
+| `mediaanalysisd` | **179% of a core** |
+| `spotlightknowledged.updater` | 81% |
+| Load averages, 1 / 5 / 15 min | **6.05 / 14.06 / 17.50**, on 14 cores |
+
+So all three gates ran inside a macOS indexing storm, at a load of 14 to 17 where six workers alone would be about 6.
+"The machine was quiet" was an assumption, stated twice, and it was false both times. **The six failures are one
+finding, not six**: a gate's result depends on work the gate cannot see and nobody was recording.
+
+`scripts/gate.sh` now prints the load averages and the core count at the start of every gate and again at the end, so a
+red gate can be read at all. That is a line in a log, not a threshold: nothing waits for a quiet machine or refuses a
+busy one (`no-limits-without-decision`).
+
 **A timeout and a wrong answer are not the same kind of red**, which is the distinction the eighth failure taught. A
 test that times out on a click and then passes alone was starved of a machine; a test that asserts something false and
 then passes is being asked a question whose answer depends on the conditions, and that is where a defect hides. The
