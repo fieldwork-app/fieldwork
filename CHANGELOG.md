@@ -10,6 +10,12 @@ shown in a local build is not a claim that it has been published.
   old code — most visibly on the SQL clause colours, where the new colours arrived and the old code went on asking for
   the old ones, and the query looked less coloured than before rather than more. The stylesheet now comes from the same
   build as the modules it styles.
+- **A new build takes over as soon as it is installed, instead of waiting to be asked.** Until now a build that had
+  finished downloading sat and waited for **Reload to use it** to be pressed, so a refresh showed the previous one
+  until somebody acted on a prompt. It now takes over at once, which is what a refresh is for. The tab that was
+  already open goes on running the build it loaded, as it always did — it keeps its own files until it is reloaded,
+  rather than losing them underneath itself — and the version in the header says **cached build** while that is true,
+  so the page that is behind is the page that says so.
 - **The header says when an earlier build is being served, not only an earlier version.** It compared version numbers,
   so a newer build of the version you already have said nothing, and the only notice was a message the next message
   could replace. The version in the header now reads *cached build* until you reload, and says what is on disk.

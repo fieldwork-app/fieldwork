@@ -1,6 +1,6 @@
 # Audit — the Validation Lab
 
-_Created 2026-11-26 · Updated 2026-12-15_
+_Created 2026-11-26 · Updated 2026-12-18_
 
 Asked by the practitioner on 2026-11-26, in two questions:
 
@@ -263,8 +263,27 @@ computation. The defect is narrower and worse than that caveat: the author did n
 it. Scheduled as item 19 of 0.235, deliberately after PR #16 merges, because widening the filter flips check 69 to
 `computation-changed` and costs the re-export that PR is closing.
 
+### `order-1`, found 2026-12-18: a lab re-run asked for mid-batch is re-opened by the batch
+
+PR #16 re-ran checks 69 and 70 against 0.234.0 fixtures and merged as `519c0a81`. Check 69 returned to `current`.
+Check 70 did not, and nothing about the re-run was wrong: its digest covers `src/study-design.ts`, the fixture was
+exported at Fieldwork `c3c28bde`, and `cb76f648` — 0.234 item 4, three commits later the same day — changed that file.
+Recomputing the digest at both commits confirms it: `faa01fca8857` at the export, `b6e55dcae106` after. So the re-run
+closed the drift that existed when it started, and the batch re-opened it while it ran.
+
+The lesson is about order rather than about either repository. A check measures named files in the application; a batch
+is a stream of commits to those files. Asking the lab to re-run while the batch is still open spends a run on a state
+that no longer exists by the time it merges. **A lab re-run belongs after the batch lands, not inside it** — unless
+the batch is known to be finished with the files that check measures, which is a judgement the author has to make and
+state.
+
+What this does not establish: that check 70's figures moved. They did not, in the re-run that merged, and the edit
+under the digest was `latestPeriodDeclaredFor`, which a two-by-two does not reach. A digest cannot say that, which is
+the whole reason it asks for a re-run rather than deciding for itself.
+
 ### Still open
 
+- **`order-1`.** Check 70 is re-run once more after 0.234 lands, with the proj4 and turf re-runs 0.233 carried.
 - **`digest-1`.** The implementation field's contract, above.
 - **Item 6.** The notebook prose waits for the practitioner's review.
 - **Item 7.** 12 widgets owe a check, and one is blocked.

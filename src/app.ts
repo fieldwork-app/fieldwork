@@ -9377,11 +9377,24 @@ $('#playback-exit').onclick=()=>setPlayback(null);
 $('#playback-start').onclick=()=>setPlayback(playbackStep===null?0:null);
 if(new URLSearchParams(location.search).get('playback')==='1')setPlayback(0);
 export let servingBuild='unknown';
+/** THE BUILD THIS PAGE'S CODE CAME FROM, which under policy B is no longer the build that is serving (0.234 item 19,
+ *  2026-12-18). A changed build now takes over at once, so by the time the practitioner looks, the serving worker is
+ *  the new one and the page is still running the old code -- and comparing the SERVING build with the build on disk
+ *  would then find them equal and say nothing, exactly when there is something to say.
+ *
+ *  The page cannot read its own build id: `build.mjs` bundles the application before it hashes the output, so the
+ *  hash cannot be injected into the bundle it is taken from. The first answer a worker gives is the closest honest
+ *  proxy -- the page's modules came from whatever was controlling when it loaded -- and it is recorded once.
+ *  `controllerChanged` closes the one ordering the proxy cannot: a takeover before the first answer arrives means the
+ *  page loaded under a worker that has since been replaced, so it is behind whatever the answer says. */
+let pageBuild:string|undefined;
+let controllerChanged=false;
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',event=>{
     const data=event.data as {type?:string;build?:string;version?:string}|null;
     if(data?.type==='fieldwork-build'&&data.build){
       servingBuild=data.build;
+      pageBuild??=data.build;
       // Which VERSION is actually serving this page, in the header, beside the number the page
       // believes it is. The two disagree exactly when a cached build is being served, which is
       // the thing a practitioner cannot otherwise see: reported twice, three days apart, while
@@ -9396,7 +9409,8 @@ if('serviceWorker' in navigator){
       // toast cannot be overwritten.
       void buildKnown.then(()=>{
         const staleVersion=!!serving&&serving!==appPackage.version;
-        const staleBuild=!!runningBuild&&!!data.build&&runningBuild!==data.build;
+        // THE BUILD THE PAGE IS RUNNING against the build on disk, not the build that is serving: see `pageBuild`.
+        const staleBuild=controllerChanged||(!!runningBuild&&!!pageBuild&&runningBuild!==pageBuild);
         if(!staleVersion&&!staleBuild)return;
         $('#app-version').textContent=staleVersion?`v${serving} · cached`:`v${appPackage.version} · cached build`;
         $('#app-version').classList.add('stale');
@@ -9413,7 +9427,9 @@ if('serviceWorker' in navigator){
     }
   });
   const askBuild=()=>navigator.serviceWorker.controller?.postMessage({type:'fieldwork-build'});
-  // A NEW BUILD WAITS UNTIL THE PERSON ASKS FOR IT (sw.ts): asked, it takes over, and the page reloads onto it.
+  // A NEW BUILD TAKES OVER AT ONCE (sw.ts, policy B, 0.234 item 19): usually there is no waiting worker left to ask by
+  // the time a page could ask, and then this reloads onto the build that has already taken over. Asking is kept for
+  // the case where a worker IS waiting -- an install this page did not see through -- so the request still works.
   let updating=false;
   const takeUpdate=(registration?:ServiceWorkerRegistration|null)=>{
     const waiting=registration?.waiting;
@@ -9444,7 +9460,14 @@ if('serviceWorker' in navigator){
     // Not shown (the practitioner, 2026-11-11: the label "Available offline" was misleading); kept as a state the tests wait on.
     $('#offline-status').dataset.state=ok?'ready':'incomplete';
   }).catch(()=>{$('#offline-status').dataset.state='unavailable';});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{askBuild();if(updating)location.reload();});
+  // A TAKEOVER IS ITSELF THE NOTICE UNDER POLICY B (0.234 item 19): the page goes on running the build it loaded, and
+  // a new one is now serving, so it is behind whatever the next answer says. `updating` means the page asked and is
+  // about to reload, where there is nothing to say.
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!updating)controllerChanged=true;
+    askBuild();
+    if(updating)location.reload();
+  });
 }else{$('#offline-status').dataset.state='unsupported';}
 // A row for a workflow that was never saved is cleared on arrival, once, and said out loud.
 {

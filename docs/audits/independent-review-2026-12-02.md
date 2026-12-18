@@ -1,6 +1,6 @@
 # Audit — an independent review of five areas
 
-_Created 2026-12-02 · Updated 2026-12-04_
+_Created 2026-12-02 · Updated 2026-12-18_
 
 An outside review pasted by the practitioner on 2026-12-02 said its earlier findings in five areas were "still live":
 the kernel, the service worker, sealing, the binary parsers and the workers. That earlier list exists nowhere in the
@@ -142,6 +142,18 @@ identity through a reload with the risk written plainly, or stop keeping it.
   page opened while a new worker waits is offered it too. A first install, with no worker to wait for, still activates
   at once. Not changed: once asked, the new worker claims every open tab, so another tab still running the old build
   loses its cache. Test: `an-update-waits-to-be-asked.test.mjs`, against the built `sw.js`.
+
+  **Revised 2026-12-18 (0.234 item 19), by the practitioner's decision, and the "not changed" above is what gave way.**
+  Waiting to be asked costs a click per release cycle, and their own loop refreshes a local server by script after
+  every commit, so a page would have shown the previous build until the prompt was pressed. Asked to choose, they
+  chose B: *"For item 19, B"* — a build whose modules have changed takes over at once. What makes that safe is that
+  the DELETION moved rather than the takeover: earlier builds are swept only while no page is open, and a
+  content-addressed chunk this build's cache lacks is looked for in theirs, so the tab left running the old build
+  keeps its own chunks until it is reloaded. An entry output, whose name is the same in every build, is never answered
+  from another cache — that is the mixing this item began with. Four assertions in
+  `a-worker-serves-its-own-build.test.mjs` hold it; the W1 test is now
+  `an-update-takes-over-at-once.test.mjs`. What this does not establish: a browser left open on the application for
+  weeks, which holds one extra build's files for as long as it stays open.
 
 - **worker-3** (2026-12-02): each file's worker is stopped after `READ_TIMEOUT_MS`, 120 s, about 25 times the mean of
   experiment 182, whose longest file was not recorded; the attempts that follow are as before. Test: in

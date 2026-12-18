@@ -1762,9 +1762,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        `caveat` is read by a practitioner looking at a radio button, mid-decision, with the other options in view; a
        limitation is read by somebody reading the study's Discussion, who cannot see the dialog and never will. That
        difference is the whole defect, and it is why one string cannot do both jobs however it is worded.
-    8. **Lab check `70-diagnostic-accuracy` is `computation-changed`** in `widgets/parity-currency.json`: check 70's
-       digest covers `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. Re-run
-       it in the lab with item 2's re-runs so the digest returns to `current`.
+    8. **STILL OPEN after one re-run, and the reason is an ordering trap worth keeping.** Lab check
+       `70-diagnostic-accuracy` is `computation-changed` in `widgets/parity-currency.json`: its digest covers
+       `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. PR #16 re-ran it and
+       merged on 2026-12-18 (`519c0a81`), the ledger is updated, and check 69 is back to `current` -- but check 70 is
+       not, because the fixture was exported at `c3c28bde` and item 4's `cb76f648` changed `src/study-design.ts`
+       afterwards. **A lab re-run asked for mid-batch is re-opened by any later commit touching the files it
+       measures.** So check 70 is re-run once more after 0.234 lands, with item 2's re-runs (01, 06, 19, 24 for proj4,
+       05 for turf), and no lab re-run is asked for inside a batch that is still touching those files.
     **Added 2026-12-18, from Gemini's review of the batch's eighteen commits.** Six findings, each checked against the
     code before anything was taken and each reproduced by a test written to fail first. Five were fixed in the batch
     (`late-pr-comments-fold-forward`); one is a finding rather than a fix:
@@ -1794,7 +1799,28 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         every Relate step report that its query does not make its table -- true of the order, misleading about the
         values -- which is a change to what a teaching surface says and is the practitioner's to decide. Today's
         behaviour is held by a test so the day it changes is deliberate.
-    19. **PART DONE 2026-12-18, and one question left for the practitioner.** The mixing itself is fixed: `styles.css`
+    19. **DONE 2026-12-18. The practitioner chose B** (*"For item 19, B"*): a build whose modules have changed takes
+        over at once, rather than the controlling worker serving its whole build until the update is accepted. A costs
+        a click per cycle and lands on [[rapid-cycle-on-a-local-server]], which is what decided it.
+        **What makes B safe is that the deletion moved, not the takeover.** `service-worker-4` of the 2026-12-02 review
+        was not about taking over; it was about taking over AND deleting the cache an open page's running code asks
+        for chunks from. So `install` ends in `skipWaiting`, and two things change with it: earlier builds are swept
+        only while no page is open (`clients.matchAll`, `includeUncontrolled`), and a content-addressed chunk this
+        build's cache lacks is looked for in the earlier builds' caches before the network. An **entry output** is
+        never answered from another cache -- `entryNames: '[name]'` means its name is the same in every build, and
+        answering one from elsewhere is the mixing this item began with. Four assertions in
+        `tests/a-worker-serves-its-own-build.test.mjs`, each failing on the old worker; the policy-A test is rewritten
+        and renamed `tests/an-update-takes-over-at-once.test.mjs`, and
+        [the review](docs/audits/independent-review-2026-12-02.md) records the revision against `service-worker-4`.
+        **And B moved what the notice has to compare.** The stale check read the SERVING build against the build on
+        disk; under B the serving worker is the new one within seconds, so those two agree exactly when the page is
+        still running the old code and there is something to say. It now compares the build the PAGE came from --
+        `pageBuild`, the first answer a worker gave, because `build.mjs` bundles the application before it hashes the
+        output and so cannot inject the hash into the bundle it is taken from -- and a takeover with no answer yet is
+        itself the signal (`controllerChanged`).
+        **Not established:** a browser left open on the application for weeks holds one extra build's files for as long
+        as it stays open; the sweep waits for a moment with no page, which every ordinary start reaches.
+        The first half, done earlier the same day: the mixing itself is fixed: `styles.css`
         is no longer in `ALWAYS_FRESH`, so the stylesheet comes from the same build's cache as the modules it styles.
         Nothing in its history asked for it to be fresh -- it is precached with `cache: 'reload'` like every other
         file, so a worker's cache always holds its own build's stylesheet. Held by
@@ -1803,7 +1829,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         check compared VERSION NUMBERS, so a rebuild of the version in hand -- every build during a day's work, and
         exactly the practitioner's case -- said nothing at all. It now compares the serving build id with the build on
         disk, so the header reads `v0.234.0 · cached build` until it is acted on.
-        **STILL THE PRACTITIONER'S DECISION, and not made here: the navigation.** A navigation is answered
+        **The decision as it stood before it was made, kept because the commits name it:** A navigation is answered
         network-first, so a page can be given a newer build's `index.html` over this build's modules. The two coherent
         policies pull opposite ways and each costs something:
         **(A) the controlling worker serves its whole build**, navigation included, and a new build arrives only when
@@ -1923,9 +1949,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       is installed -- in CI it would record `not available` and pass, which is `lab-3`, the first item of 0.235).
       Check 69: 15 matching probes agree, 76 segments, worst length 2.0e-12 relative, 2 s at the four segments
       entering a signal and none elsewhere. No notebook, criterion or tolerance changed.
-      **Left, once it merges:** update `widgets/parity.json`'s two entries (`sha256`, `computation.sha256`,
-      `coversRelease`, `ranAt`, `measured`) and move the lab pin from `c3c0684691f7` to the merge commit, then
-      `npm run evidence:widgets` to take both entries back to `current`. I do not merge lab PRs.
+      **MERGED 2026-12-18 as `519c0a81`, and the ledger is updated.** The pin moved from `c3c0684691f7` to the merge
+      commit and both entries took the new result digests and `ranAt` (`91890828653c` and `37f30d866678`), with
+      `computation.sha256` copied from the merged fixtures (`0a67f16ae5ed`, `faa01fca8857`). `coversRelease` and
+      `measured` were checked and are unchanged: the widgets are still at 0.13.0 and 0.10.0, and the new results carry
+      the same figures -- 15 probes, 8 rule findings, 76 segments, 4 signal segments, 3 journeys; 8 cases, 0
+      divergences, `agreesWithEpiR` true 19 times and false none. `validate:parity` verifies all 78 entries against
+      the pinned commit.
+      **AND CHECK 70 WENT STRAIGHT BACK TO `computation-changed`, by this batch's own hand.** Check 69 is `current`.
+      Check 70's digest covers `src/study-design.ts`, and **item 4 changed that file three commits later**: the lab's
+      fixture was exported at `c3c28bde`, whose digest is the `faa01fca8857` recorded, and `cb76f648` (S4) makes it
+      `b6e55dcae106`. Verified by recomputing at both commits. So the re-run closed the drift that existed when it
+      started and the batch re-opened it while it ran. **The lesson is the ordering, not the digest**: a lab re-run
+      asked for mid-batch is re-opened by any later commit touching the files it measures, so the re-run belongs after
+      the batch lands, not inside it. Item 8 therefore stays open and needs one more re-run of check 70, after 0.234.
       ~~**Item 8** (check `70-diagnostic-accuracy` back to `current`). Ledger currency; cheap, and it is evidence.~~
     - **NEW, item 12: do the notes Fieldwork writes read to the audience they are printed for?** Raised by the
       practitioner on 2026-12-17 off the back of item 7 (*"So do we need an audit of the notes both machines and

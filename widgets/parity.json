@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "c3c0684691f7a93fbba6062265cf30c996b2e283",
+  "commit": "519c0a81b4b5e8fd02d6183f41066d0952848f10",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1301,13 +1301,13 @@
    "coversRelease": "0.13.0",
    "check": "69-road-times-osmnx",
    "result": "content/results/check-69-road-times-osmnx.json",
-   "sha256": "6ee0317107290adec282966c2386c767c59cb630e5593978b4e42126cd52a2c7",
+   "sha256": "91890828653c2a19b4b2c6d486aa0864172921b7cf5a1808e5a68179c544fcfb",
    "computation": {
     "files": [
      "src/street-engine.ts",
      "src/street-routes.ts"
     ],
-    "sha256": "aab5eb0bee15bb034e904dff887875206eb1f175578b25b768f0961687ca9401"
+    "sha256": "0a67f16ae5ed3529d864dfe5055622cf5aa338a1b63c479c4cbaeda076c5bc5d"
    },
    "external": [
     "osmnx 2.2.0",
@@ -1317,7 +1317,7 @@
    "criterion": "for each probe road whose rule is the same on both sides: the same segments in the same directions and each speed within 1e-9 km/h; every segment's length within 1e-9 relative of the WGS84 geodesic and its time within 1e-6 s of its length at OSMnx's speed plus the wait; 2 s within 0.01 s on exactly the segments entering a signal in its direction; each journey the same path, D2 and its minutes within 1e-9 relative of the path's sums. Probes whose rules differ are recorded, not counted",
    "outcome": "agrees",
    "measured": "a made-up town of 25 junctions and 23 probe roads: 15 whose rules are the same agree; 76 segments, the worst length 2.0e-12 relative, the worst time 1.4e-14 s; 2 s at the 4 segments entering a signal and none elsewhere; 3 journeys on the same paths. 8 probes differ as their rules do: maxspeed '50;70' (50 against 45), '60|80' (60 against 70), 'RU:urban' (45 against 60), '40,5' (40 against 40.5), '0' (30 against 0), and access=private, rest_area and services, driven by the engine and left out by OSMnx's drive filter",
-   "ranAt": "2026-12-13T22:22:23.088544+00:00",
+   "ranAt": "2026-12-18T15:28:00.479334+00:00",
    "notEstablished": [
     "That a class speed is right for a road: it is a default, not a measurement.",
     "That a real extract's tags are read as these are: the town is made up.",
@@ -1333,13 +1333,13 @@
    "coversRelease": "0.10.0",
    "check": "70-diagnostic-accuracy",
    "result": "content/results/check-70-diagnostic-accuracy.json",
-   "sha256": "e7734ca67b4abd30bc9f0fcd242a45bd9b9dd505adf358776384942162c01a86",
+   "sha256": "37f30d866678956734d27985244c768eabe87b22e5b6319320925e80c93cd512",
    "computation": {
     "files": [
      "src/diagnostic-accuracy.ts",
      "src/study-design.ts"
     ],
-    "sha256": "d374d2858aef9009a1738be46012c12cd1bcdf8d3cdc3e2a3eddc5da5294fcfe"
+    "sha256": "faa01fca8857b4cabb0dce3d172c08fb1273e02f4fae82e33765ae98734e8436"
    },
    "external": [
     "scipy (beta distribution)",
@@ -1349,7 +1349,7 @@
    "criterion": "each of sensitivity, specificity and the two predictive values within 1e-12 of its formula; each exact bound within 1e-9 relative of scipy's and statsmodels'; each Wilson bound within 1e-9 of the 1927 formula at z = 1.96 and 1e-6 absolute of statsmodels' at the exact quantile; the interval's method the one the denominator's rule names, the 100% convention included; and every exact interval within 1e-6 relative of epiR's",
    "outcome": "agrees",
    "measured": "eight tables, 32 figures: every value, bound and method agrees, and epiR answered for every exact interval. Where a numerator is its whole denominator at 300, four figures take the reference program's 100% convention; what that gives up against Wilson's interval, 0.0126 of the lower bound, is recorded beside each",
-   "ranAt": "2026-12-16T12:09:39+00:00",
+   "ranAt": "2026-12-18T15:27:13+00:00",
    "notEstablished": [
     "That the rows and columns were named the right way round: the practitioner's declaration.",
     "Whether the predictive values should be reported: it follows how people were enrolled, the practitioner's answer.",

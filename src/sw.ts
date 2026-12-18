@@ -6,22 +6,67 @@ declare const __CACHE_VERSION__:string;
 declare const __APP_VERSION__:string;
 const CACHE=__CACHE_VERSION__;
 const ASSETS=__PRECACHE_ASSETS__;
-// A NEW BUILD WAITS TO BE ASKED (the independent review of 2026-12-02, service-worker-4): taking over at once deleted the cache that
-// open pages' running code asks for chunks from, before "Reload to use it" could be pressed. The page asks, with
-// `fieldwork-update`, when the person presses Reload; a first install has no page to wait for and activates at once.
-// PAST THE BROWSER'S HTTP CACHE (service-worker-3): `cache: 'reload'` asks the server for every file, so a new worker
-// cannot store the previous build's index.html or app.js under its own name.
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:'reload'}))))));
+/** A BUILD WHOSE MODULES HAVE CHANGED TAKES OVER AT ONCE — policy B, the practitioner's decision of 2026-12-18 on
+ *  0.234 item 19 ("For item 19, B"), against policy A, where the controlling worker serves its whole build until the
+ *  update is accepted. A costs a click per cycle, and the practitioner's own loop is a script that refreshes
+ *  http://127.0.0.1:4199 after every commit, so A would show them the previous build until a prompt was pressed.
+ *
+ *  THE COST B WAS AVOIDED FOR, AND HOW IT IS PAID INSTEAD. Taking over at once is what the independent review of
+ *  2026-12-02 fixed as service-worker-4: the new worker activated, deleted the earlier build's cache, and an open
+ *  page's running code then asked for a chunk that no longer existed anywhere — the cache had gone and the server
+ *  serves only the new build. B without that deletion is coherent, so two things change together here and neither
+ *  works alone:
+ *    1. install ends in `skipWaiting`, so the next navigation is answered by the new build.
+ *    2. activate sweeps earlier builds ONLY WHILE NO PAGE IS OPEN, and a chunk this build's cache does not hold is
+ *       looked for in the earlier builds' caches before the network (`chunkFromAnyBuild`).
+ *  So an open page keeps its own chunks until it is reloaded, and the caches are swept the next time the application
+ *  is started with nothing already open — which is an ordinary start, not a special case.
+ *
+ *  WHY ONLY A HASHED CHUNK MAY COME FROM ANOTHER BUILD. `build/chunks/` holds content-addressed files and nothing
+ *  else: `[name]-[hash]`, so a given name is one byte sequence in every build that has it, and serving it from an
+ *  earlier cache cannot mix two builds. Entry outputs are NOT hashed (`entryNames: '[name]'`), so `build/app.js` and
+ *  `build/sql-colours.js` keep their names across builds; answering one of those from another cache is exactly the
+ *  mixing defect this item began with, and the fallback must never reach them. Held by
+ *  `tests/a-worker-serves-its-own-build.test.mjs`.
+ *
+ *  PAST THE BROWSER'S HTTP CACHE (service-worker-3): `cache: 'reload'` asks the server for every file, so a new worker
+ *  cannot store the previous build's index.html or app.js under its own name. */
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE)
+  .then(cache=>cache.addAll(ASSETS.map(asset=>new Request(asset,{cache:'reload'}))))
+  .then(()=>self.skipWaiting())));
 // THIS WORKER'S CACHE ONLY (service-worker-7): `caches.match` searches every cache on the origin, a waiting worker's
 // among them, so another build could answer for this one.
 const cached=(request:Request|string,options?:CacheQueryOptions)=>caches.open(CACHE).then(cache=>cache.match(request,options));
-// ONE BUILD A PAGE (service-worker-5): a page whose navigation this cache answered is given this cache's files; a
-// page the network answered waits for the network's, falling back to the cache only when it fails.
-const fromThisCache=new Set<string>();
 // EARLIER BUILDS ONLY, by the prefix build.mjs gives every one: other caches on the origin, such as the street network's
 // downloads (`fieldwork-osm-v1`), are kept across releases (the independent review of 2026-12-02, service-worker-2).
 const BUILDS='fieldwork-ts-';
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(BUILDS)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+/** A content-addressed chunk: the one kind of file an earlier build's cache may answer for, because its name states
+ *  its bytes. Everything else is this build's or the network's. */
+const HASHED_CHUNK=/\/build\/chunks\/[^/]+$/;
+async function chunkFromAnyBuild(request:Request):Promise<Response|undefined>{
+  if(!HASHED_CHUNK.test(new URL(request.url).pathname))return undefined;
+  for(const name of await caches.keys()){
+    if(!name.startsWith(BUILDS)||name===CACHE)continue;
+    const hit=await (await caches.open(name)).match(request);
+    if(hit)return hit;
+  }
+  return undefined;
+}
+// ONE BUILD A PAGE (service-worker-5): a page whose navigation this cache answered is given this cache's files; a
+// page the network answered waits for the network's, falling back to the cache only when it fails.
+const fromThisCache=new Set<string>();
+/** SWEEP EARLIER BUILDS ONLY WHILE NO PAGE IS OPEN. Under policy B this worker activates as soon as it has installed,
+ *  so a page from the previous build can still be on screen, with its own chunks still to ask for; deleting that
+ *  build's cache under it is service-worker-4. A client list that is empty — `includeUncontrolled`, so a page this
+ *  worker has not claimed counts too — means nobody can ask, and the sweep is safe. Every ordinary start of the
+ *  application reaches that state, so the caches do not accumulate; what is NOT established is a browser kept open on
+ *  the application for weeks, which holds one extra build's files for as long as it stays open. */
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  await self.clients.claim();
+  const open=await self.clients.matchAll({includeUncontrolled:true,type:'window'});
+  if(open.length)return;
+  for(const name of await caches.keys())if(name.startsWith(BUILDS)&&name!==CACHE)await caches.delete(name);
+})()));
 // The page asks which build is serving it. Answered by the controlling worker, so the answer is
 // the build actually in use rather than the build the page was compiled from — which is the whole
 // point when a stale cache is the thing under suspicion.
@@ -52,9 +97,12 @@ self.addEventListener('message',event=>{
  *  so the query looked LESS coloured than before rather than more. Nothing in the file's own history asked for it to
  *  be fresh: it is precached with `cache: 'reload'` like every other file, so a worker's cache always holds its own
  *  build's stylesheet, and serving it from there is what makes the page's appearance and the page's behaviour the
- *  same build. What this does NOT settle is the navigation, which is still answered network-first: a page can still
- *  be given a newer build's `index.html` over this build's modules. Whether a build whose modules have changed should
- *  take over without being asked is the practitioner's decision, recorded in TODO item 19, and not made here.
+ *  same build.
+ *
+ *  THE NAVIGATION IS SETTLED TOO, as of 2026-12-18: this paragraph used to end by saying a page could still be given
+ *  a newer build's `index.html` over this build's modules, and that whether a changed build should take over without
+ *  being asked was the practitioner's decision. They decided policy B, and the lifecycle above implements it — the
+ *  new build takes over at once, and the page that is open keeps its own chunks until it is reloaded.
  */
 const ALWAYS_FRESH=/\/(index\.html|sw\.js)$|\/build\/app\.js$|\/$/;
 
@@ -89,7 +137,12 @@ self.addEventListener('fetch',event=>{
     // and 504 says so in the one vocabulary a caller already has to handle. The page's fetch
     // RESOLVES with a response whose `ok` is false, which every caller here already branches on
     // -- `app.ts` reads the manifest as `r=>r.ok?r.json():null` and was always prepared for it.
+    // AN OPEN PAGE'S OWN CHUNKS, after a new build has taken over (policy B, 2026-12-18): this build's cache first,
+    // then the earlier builds' for a content-addressed chunk alone, then the network. Without the middle step the
+    // page that was on screen when the worker activated asks for a chunk the new build does not have and the server
+    // no longer serves, which is service-worker-4 with the deletion moved rather than removed.
     event.respondWith(cached(event.request)
+      .then(hit=>hit??chunkFromAnyBuild(event.request))
       .then(hit=>hit||fetch(event.request))
       .catch(()=>new Response('',{status:504,statusText:'Offline, and not in the cache'})));
     return;
