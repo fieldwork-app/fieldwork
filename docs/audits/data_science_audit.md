@@ -434,3 +434,85 @@ readout, or UI surface over it (`[have]`), versus a capability with no existing 
 10. **Executable Python/R notebook export (`.ipynb` / `.py` / `.R`) and batch schema-drift contracts (`ds-10` `[new]`):**
     Turn every Fieldwork DAG into an exportable, digest-checked script/notebook and surface automated schema/code/unit
     drift reports when upstream batch files refresh.
+
+---
+
+## 6. The validation pass, 2026-12-18
+
+This audit arrived as an untracked file in the working tree and was swept into an unrelated commit by a wholesale
+`git add docs` while `stamp:docs` ran — the second time that mistake was made the same day. **Its first 436 lines are
+therefore committed in `4cfa0e3b` under a commit message about undeclared caps, and they stay there.** Separating them
+was the intention and is no longer available: another session committed `635108b6` on top before the surgery ran, so
+splitting would mean rewriting someone else's commit, which is not mine to do. This paragraph is the record instead.
+Nothing in the audit was altered by the sweep; only its provenance in the history is wrong, and a reader looking for
+where this document entered the repository should look at `4cfa0e3b` and not at the commit that carries this section.
+
+**The cause is worth more than the apology.** `git add docs` after `stamp:docs` stages whatever has appeared under
+`docs/` in the meantime, and on a day when audits arrive from another author that is a sweep waiting to happen. The
+fix is to stage the stamper's work by explicit path, never by directory.
+
+**Six of the ten findings were re-read at their cited locations before admission.** The sample was chosen the way the
+GIS and field epidemiology passes were chosen — claims of *absence* first, because an audit that says a thing is
+missing is the kind that has been wrong before (`gis-7` named the wrong sole unchecked estimator; `fepi-6` missed
+`several: 'each'`). **All six are confirmed.** No finding was withdrawn.
+
+| Finding | Claim re-read | Verdict |
+| --- | --- | --- |
+| `ds-1` | A melted object-per-cell frame | **Confirmed.** `src/data-table.ts:118` is literally `rows:{key:Record<string,string>; value:number\|null}[]`. |
+| `ds-3` | `parseCSV` splits on `,` alone, and the paste path does not | **Confirmed.** `src/input-data.ts:71` hard-codes `if(c===',')endField()`, and `delimiterOf` is reachable only from `src/data-table-ui.ts:883` and `:909`, both the typed/pasted path. A semicolon file therefore lands as one column, silently. |
+| `ds-4` | No `Pivot` / `Unpivot` step | **Confirmed**, and `One row per value` is not a near-miss: it explodes a multi-valued cell into rows (`src/one-row-per-value.ts:1-14`), which is `explode`, not `long → wide`. |
+| `ds-6` | No histogram or boxplot form | **Confirmed.** Neither word appears in `src/chart-points.ts`, `src/chart-output.ts` or `src/chart-vega.ts`. |
+| `ds-7` | No interaction terms | **Confirmed.** `TermKind` is `'numeric'\|'categorical'\|'spline'\|'quantiles'` (`src/regression.ts:19`). |
+| `ds-9` | `graph.rs` measures degree and components only | **Confirmed.** `graph_measure` (`kernel/src/graph.rs:115`) fills a degree array; no betweenness, PageRank or clustering coefficient. |
+
+**One recommendation is stale, and it changes what that limb costs.** `ds-3` recommends to *"evaluate a zero-network
+WASM Parquet reader/writer."* **`hyparquet ^1.31.3` and `hyparquet-compressors ^1.1.5` are already dependencies**, and
+already exercised on Overture Maps data in `src/overture-network.ts` and `src/overture-places.ts`. So the reader ships
+and is in use; the work is wiring it to `Tabular data`, not evaluating and adopting a dependency. The finding stands —
+`.parquet` genuinely cannot be imported as a table — but it is a wiring job, not an adoption, and 0.235 already
+schedules a `hyparquet` bump, so the two should be done together or not near each other at all.
+
+**One recommendation meets a position the code states, and the distinction decides the feature's shape.**
+`src/regression.ts:9` reads: *"WHAT IS NOT DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not
+added, and a model that did not converge reports no estimate."* Read in context that is a statement about
+non-automation — Fieldwork does not select a model on the practitioner's behalf — not a refusal to fit an interaction
+the practitioner declares. `ds-7`'s `A × B` columns are therefore admissible as a **declared term**, and are not
+admissible as a proposal Fieldwork offers, which is also what `ai-builds-expertise` and `statements-are-scaffolding`
+would say. The same paragraph sets the acceptance test: the module builds the design matrix *"the way R's
+model.matrix does for the terms used"*, so an interaction has to reproduce R's `A:B` expansion column for column, and
+that is a Validation Lab check rather than a unit test.
+
+**What this pass did not do.** `ds-2`, `ds-5`, `ds-8` and `ds-10` were not re-read at their locations. They are
+admitted on the strength of the six that were, which is a weaker basis than the GIS and field epidemiology audits
+had, and it is recorded here rather than left to be assumed. `ds-2`'s whole-DAG re-execution claim is the one most
+worth checking before anything is built on it, because `efficiency-and-effectiveness-first` would put it near the
+front of a batch and `gains-audit-is-running` would want a measured before-and-after that this document does not
+carry. **No number in any recommendation is adopted by this pass** — every row ceiling, split fraction and threshold
+in section 5 stays a practitioner decision under `no-limits-without-decision`, as the audit's own status paragraph
+already says.
+
+**`ds-4`'s `numericKeys` evidence splits, and the live half is larger than the audit states.** It cites two steps.
+
+*The `sqlRowsOf` half is already repaired*, one day before this audit was written. `src/sql-equivalent.ts:57-70`
+carries the fix and names the same case: *"A KEY COLUMN DECLARED TO HOLD NUMBERS IS LOADED AS ONE (`sql-1`, PR #63's
+SQL audit, fixed 2026-12-17) … SQLite compares `'1000'` below `'9'` and an empty cell arrives as `''` instead of
+`NULL` and is counted by `AVG`. The measured case: `AVG` over 1000, 9 and an empty cell gave 336.33 instead of
+504.5."* It covers the runtime as well as the panel, which the same comment anticipates — `queryTables` types each
+column from `numbers` (`src/query-tables.ts:88`), and `numbers` is what `sqlRowsOf` now fills. That was 0.234 item 1,
+`1d69db6d`. The audit cites `sql-1` from [widget_sql.md](widget_sql.md), which was accurate when *that* audit was
+written. **Struck from `ds-4`.**
+
+*The `oneRowPerValue` half is live, and the fix above is what makes it matter.* `src/one-row-per-value.ts:46` writes
+`String(1/values.length)` into `key[shareColumn]`, and the output table at `:65` spreads `...rest` — carrying the
+input's `numericKeys` — without ever adding `shareColumn` to it. So a column that holds nothing but numbers travels
+unannotated. **Before 2026-12-17 that cost nothing**, because `numbers` held the value column alone and every key was
+loaded as text regardless. **After it, the annotation is load-bearing**: it is now the thing that decides `REAL` from
+`TEXT`. Fixing `sql-1` therefore converted "`numericKeys` is ignored" into "`numericKeys` is relied upon", and every
+`table → table` step that mints a numeric key column without declaring it became wrong in the same moment. That is
+wider than the one step named, and Gemini's own recommendation 1 says so — *"Preserve and honour `numericKeys` across
+every `table → table` step"* — which this pass confirms is the right scope and not an over-reach.
+
+**It is not a regression, and 0.234 can ship.** The share column was text before the fix and is text after it; the
+fix made nothing worse and left this incomplete. The work is a sweep of every step that adds a key column, with a
+failing test first (`a-repair-needs-a-failing-test`) — a `One row per value` output queried for `share > 0.5`, or
+averaged, which a declared column answers and an undeclared one does not.

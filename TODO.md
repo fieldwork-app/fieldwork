@@ -2474,6 +2474,58 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
     the contact-monitoring roster. Admitted findings; they stay in the audit.
 
+    **Added 2026-12-18: the data science and data engineering audit, the ninth of the day.**
+    [`data_science_audit.md`](docs/audits/data_science_audit.md), on the practitioner's *"Pretend you are a data
+    science expert. Can you do the same audit and write it up under docs/audit?"*, `ds-1` to `ds-10` across a ten-stage
+    lifecycle. **Admitted after a validation pass** recorded as its section 6: six of ten re-read at their cited
+    locations, **all six confirmed**, absence claims first because that is where the GIS and field epidemiology audits
+    each had one wrong. `ds-2`, `ds-5`, `ds-8` and `ds-10` were **not** re-read, which is a thinner basis than the
+    other two audits had and is stated rather than assumed. Two things changed: one recommendation is stale, and one
+    finding splits.
+    35. **`ds-4`, live half: a numeric column that travels undeclared, now that the declaration is load-bearing.**
+        `src/one-row-per-value.ts:46` writes `String(1/values.length)` into the share column and `:65` never adds it to
+        `numericKeys`. **Before 2026-12-17 that cost nothing** -- every key loaded as text regardless -- but 0.234
+        item 1 (`1d69db6d`) made `numericKeys` the thing that decides `REAL` from `TEXT` in both `As SQL` and the
+        runtime (`src/query-tables.ts:88` types from `numbers`, which `sqlRowsOf` now fills). So fixing `sql-1` turned
+        *"`numericKeys` is ignored"* into *"`numericKeys` is relied upon"*, and **every `table -> table` step that mints
+        a numeric key column without declaring it became wrong in the same moment** -- wider than the one step named,
+        and Gemini's own recommendation says so. **Not a regression and no reason to hold 0.234:** the column was text
+        before the fix and is text after it. The work is a sweep of every step that adds a key column, failing test
+        first (`a-repair-needs-a-failing-test`): a `One row per value` output queried for `share > 0.5` or averaged,
+        which a declared column answers and an undeclared one does not. **Tier 1 by `efficiency-and-effectiveness-first`:
+        it is a wrong number, not a missing feature.**
+    36. **`ds-4`, struck half, recorded so it is not re-found.** The audit's second `numericKeys` citation --
+        `sqlRowsOf` loading declared columns as `TEXT`, with *"9" > "50"* filtering and zero-imputed `AVG` -- **was
+        repaired on 2026-12-17**, one day before the audit was written, and `src/sql-equivalent.ts:57-70` carries the
+        fix and the measured case (`AVG` over 1000, 9 and an empty cell gave 336.33 instead of 504.5). The audit cited
+        `sql-1` from the SQL audit, which was accurate when *that* audit was written. No work; the entry exists so the
+        next reader of `ds-4` does not go looking.
+    37. **`ds-3`'s Parquet limb is a wiring job, not an adoption.** The recommendation to *"evaluate a zero-network
+        WASM Parquet reader/writer"* is stale: **`hyparquet` and `hyparquet-compressors` already ship** and are already
+        exercised on Overture Maps data in `src/overture-network.ts` and `src/overture-places.ts`. The finding holds --
+        `.parquet` cannot be imported as a table -- but the cost is wiring the shipped reader to `Tabular data`. 0.235
+        already bumps `hyparquet` 1.31.3 -> 1.35.1 in the dependency table, so **either do the two together or keep
+        them well apart**; a reader newly wired and newly bumped in one gate tells you nothing about which moved.
+        The delimiter half is separate and is confirmed: `src/input-data.ts:71` hard-codes `if(c===',')endField()` and
+        `delimiterOf` is reachable only from the typed/pasted path, so a semicolon file lands as one column, silently.
+    38. **`ds-7`'s interaction terms, admissible only as a declared term.** `src/regression.ts:9` states: *"WHAT IS NOT
+        DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not added."* Read in context that is
+        non-automation, not refusal -- so `A x B` is admissible as a term the practitioner declares and not as
+        something Fieldwork proposes, which is what `ai-builds-expertise` and `statements-are-scaffolding` would also
+        say. The same paragraph sets the acceptance test: the design matrix is built *"the way R's model.matrix does
+        for the terms used"*, so an interaction must reproduce R's `A:B` expansion column for column -- a Validation
+        Lab check, not a unit test.
+    39. **Re-read the four findings this pass did not, before anything is built on them.** `ds-2` first: its whole-DAG
+        re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
+        front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then
+        `ds-5`, `ds-8`, `ds-10`. A claim admitted on another claim's strength is not admitted.
+    **What the data science audit contributes and this batch does not hold:** `ds-1` (the columnar `DataTable` backing
+    store), `ds-6` (histogram, boxplot and a correlation matrix), `ds-8` (`PCA`, clustering, penalized GLM), `ds-9`
+    (graph centrality and forecasting), and `ds-10` (notebook export, which is
+    `dive-deeper-is-separate-and-deferred`). Admitted findings; they stay in the audit. **Note on `ds-6` and `ds-7`:**
+    both overlap the biostatistics audit's `stat-*` findings, and whichever is scheduled first should carry the other's
+    citation rather than build twice.
+
     **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their

@@ -10,7 +10,13 @@ example what would it be that will address some or most of audit concerns? I thi
 
 ## 1. The accounting
 
-Eight audits were created or admitted on 2026-12-18, carrying **96 numbered findings**:
+**Updated the same day: nine audits, 106 findings.** A ninth arrived after this page was first written -- the
+[data science and data engineering audit](data_science_audit.md), `ds-1`...`ds-10`, on the practitioner's
+*"Pretend you are a data science expert."* Its row is in both tables below, and what it does to the
+recommendation is at the end of section 2. Six of its ten findings were re-read at their cited locations before
+admission and all six hold; the counts here therefore rest on a thinner validation than the other eight.
+
+Nine audits were created or admitted on 2026-12-18, carrying **106 numbered findings**:
 
 | Audit | Findings | Ids |
 | --- | ---: | --- |
@@ -22,10 +28,11 @@ Eight audits were created or admitted on 2026-12-18, carrying **96 numbered find
 | [Data types](data_types_audit.md) | 7 | `data-1`…`data-7` |
 | [Three widgets outside the standard](three-widgets-outside-the-standard-2026-12-18.md) | 7 | `keep-1`, `keep-2`, `gap-1`, `gap-2`, `code-1`, `code-2`, `docs-1` |
 | [Plain language in a story map](plain-language-story-maps-2026-12-18.md) | 7 | `standard-1`…`gap-1` |
+| [Data science and data engineering](data_science_audit.md) | 10 | `ds-1`…`ds-10` |
 
 ## 2. What a worked example can reach, and what it cannot
 
-Before any matrix: **a worked example is not a remedy for most of these.** Sorting the 96 by whether an example could
+Before any matrix: **a worked example is not a remedy for most of these.** Sorting the 106 by whether an example could
 exercise the finding at all —
 
 | Class | Count | Can an example reach it? |
@@ -33,12 +40,29 @@ exercise the finding at all —
 | Interface and configuration (`ui-*`, `cfg-*`, `id-*`) | 19 | **No.** Contrast, port-handle size, dialog typography and a lock warning behind a backdrop are conformance findings about surfaces, measured by [the 508 audit](section-508-audit.md) and an axe sweep. No example moves them |
 | Lab and process (`lab-1`…`lab-6`, `ped-5`…`ped-8`, `dd-1`…`dd-5`) | 15 | **No.** R in CI, parity currency, Pages never enabled and workshop packaging are process; `process-reviews-are-audits` governs them |
 | Already answered, needing no example (`keep-1`, `keep-2`, `code-1`, `code-2`, `docs-1`, `standard-1`…`measure-3`) | 11 | **No**, or already done |
-| **Reachable by a worked example** | **51** | the rest: `fepi-1`…`fepi-10`, `gis-1`…`gis-10`, `stat-1`…`stat-10`, `data-1`…`data-7`, `ped-1`…`ped-4`, `gap-1`/`gap-2` (three widgets), `gap-1` (plain language) |
+| Architecture and performance (`ds-1`, `ds-2`), and deferred by decision (`ds-10`) | 3 | **No.** A melted object-per-cell frame and whole-DAG re-execution are measured, not exampled -- `efficiency-and-effectiveness-first` and `gains-audit-is-running` want a before-and-after, which an example does not supply. `ds-10`'s notebook export is `dive-deeper-is-separate-and-deferred` |
+| **Reachable by a worked example** | **58** | the rest: `fepi-1`…`fepi-10`, `gis-1`…`gis-10`, `stat-1`…`stat-10`, `data-1`…`data-7`, `ped-1`…`ped-4`, `gap-1`/`gap-2` (three widgets), `gap-1` (plain language), `ds-3`…`ds-9` |
 
-So the honest ceiling for one example is **51 findings**, and no single example approaches it. The matrix below is
+So the honest ceiling for one example is **58 findings**, and no single example approaches it. The matrix below is
 about which subset of 51 a given example would exercise, with
 [section 8 of the field epidemiology audit](field_epidemiology_audit.md#8-can-a-filled-gap-be-exercised-validly-and-if-not-what-example-is-needed)
 as the method: open the data, and ask whether the result means what its label says.
+
+**What the ninth audit does to the recommendation: it strengthens A, and for a reason worth stating.** The seven
+reachable `ds` findings are *capability* gaps, not data-shape gaps -- an example does not close them, it earns
+them -- so they do not change which findings a built capability would exercise. But three fall out of a
+surveillance cycle without contrivance, which is the `widgets-not-configured-for-examples` test: weekly counts
+spread across columns by district is `long -> wide` (`ds-4`'s `Pivot`), a line list's age and delay distributions
+are histograms and a boxplot (`ds-6`), and a fitted model of reporting delay wants its own diagnostics (`ds-7`,
+which already overlaps `stat-*`). **One of them must not be contrived.** `ds-3`'s semicolon-delimited file is
+realistic for a ministry exporting from a French- or Portuguese-locale Excel, and unrealistic as a choice made to
+exercise a parser; it belongs in the example only if the example's stated provenance is such an export. Shipping
+one to tick `ds-3` is the contrivance the direction forbids.
+
+**And one `ds` finding is a repair this page cannot carry at all.** `ds-4`'s `One row per value` share column is
+a live defect ([section 6 of that audit](data_science_audit.md#6-the-validation-pass-2026-12-18)), needing a
+failing test and no example whatever. It is listed among the 58 only because `ds-4` is one numbered finding;
+counted by work, it is not example work.
 
 ## 3. The matrix
 
