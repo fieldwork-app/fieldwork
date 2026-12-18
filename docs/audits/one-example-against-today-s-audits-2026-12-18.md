@@ -79,6 +79,29 @@ instantiated by none of the 21 examples; that audit's disposition was *keep all 
 unexercised. A district analysis uses all three without contrivance — which is the test `widgets-not-configured-for-examples`
 sets, and it is the reason not to invent an example around them directly.
 
+**A constraint on the grid, found while checking that claim.** `Point grid` refuses outright above **10,000 cells** —
+`src/point-grid.ts:41`, `if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000) throw`, worded to the practitioner as
+*"This study area needs too many grid cells. Reduce its extent or increase sample spacing."* The spacing is converted
+to degrees at the extent's mid-latitude, so the cap binds on extent in metres divided by spacing: at the widget's
+250 m default, 10,000 cells is about **25 km × 25 km**. A district-scale grid therefore fits at the default and a
+province-scale one does not, so "a district grid is `Point grid`" holds for A as scoped, but the example must state
+its extent and spacing together rather than leave the grid step to a default. Three things follow, none of them
+settled by this page:
+
+* The number is **chosen, not measured** — there is no experiment behind 10,000 — which puts it under
+  `no-limits-without-decision` and `limits-are-discovered` alongside `Voronoi catchments`' 50 km
+  (`src/catchments.ts:541`, `if(dist(corners[0],corners[2])>50000) throw`).
+* **Neither cap is declared in `widgets/caps.json`.** Its 41 entries carry no `point_grid` and no Voronoi extent.
+* **The ledger's validator cannot see either.** `scripts/validate-caps.mjs` matches
+  `/^export const ([A-Z][A-Z0-9_]*)\s*=\s*([0-9][0-9_.]*)\s*;/gm` across `watchedFiles`; both caps are bare literals
+  inside a function body, so they escape it by construction — and `src/catchments.ts` **is** a watched file, so being
+  watched is not enough. `src/point-grid.ts` is not watched at all. This is a gap in the mechanism, not two
+  oversights: any cap written at its point of use rather than as an exported constant is invisible to the thing built
+  to enumerate caps, and the ledger's "every magnitude constant in a watched file must be declared" promise is true
+  only of the ones spelled that way.
+
+Scheduled in 0.235; the matrix's claim stands as qualified above.
+
 **What it must carry**, each piece answering a named finding: a facility register with expected reporting units;
 weekly counts with a seeded collapse and a `truth.csv`; a line list keyed by epidemiological week **and** a raw
 register whose dates are `DD/MM/YYYY`; onset, report and outcome dates, with outcomes genuinely unresolved for recent

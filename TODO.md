@@ -1983,7 +1983,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       asked for mid-batch is re-opened by any later commit touching the files it measures, so the re-run belongs after
       the batch lands, not inside it. Item 8 therefore stays open and needs one more re-run of check 70, after 0.234.
       ~~**Item 8** (check `70-diagnostic-accuracy` back to `current`). Ledger currency; cheap, and it is evidence.~~
-    - **NEW, item 12: do the notes Fieldwork writes read to the audience they are printed for?** Raised by the
+    - **DONE as a batch item, item 12: do the notes Fieldwork writes read to the audience they are printed for?**
+      Marked 2026-12-18, when I had listed its audit's next-pass task 2 as an open 0.234 item and the practitioner
+      corrected it: the batch item is the audit question, the audit answers it, and three of the four next-pass tasks
+      were done on top (1, the corpus measured at 195 strings; 3, the settings-sentence family confined to the panel
+      with a test; 4, the plain-language standard, for story maps). **Task 2 is a finding that now belongs to no
+      batch**, which is the shape AGENTS.md names as the failure the directions register exists to catch, so it is
+      scheduled below rather than left in a next-pass list.
+      **How it closed, which is the part worth keeping** (the practitioner, 2026-12-18: *"Isn't item 12 what I
+      reviewed and what Gemini provided feedback on?"* -- it is): the audit was read and its instrument built on the
+      practitioner's own direction (*"Build it (note metrics) as a subtle cue under text field"*), and then **item 14
+      is Gemini's review of that instrument** -- the cue called ordinary epidemiological prose subjectless (*"Mean
+      age was 34 years."*, *"St. Ann had 12 cases."*), which is worse than a miss because it is drawn under the
+      practitioner's own writing box, and it was repaired in the same batch. So item 12 passed two reviews and a
+      repair, which is the whole of what a batch item owes.
+      **And the repair came first, checked rather than assumed:** `44ba649f` (the `ABBREVIATIONS` rejoin and the
+      command-object rule) is an ancestor of `2939ff58` (the 195-string measurement), so the 195 and the 115 were
+      measured with the repaired cue and item 33 below is scheduled against sound figures. Raised by the
       practitioner on 2026-12-17 off the back of item 7 (*"So do we need an audit of the notes both machines and
       authored? Because I suspect that the notes are also unreadable by target audience"*), scope agreed the same
       day. First pass done and in [the audit](docs/audits/notes-audience-2026-12-17.md). What it found: item 7's
@@ -2418,6 +2434,34 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         "not available" with no R installed, so it must follow item 1 (`lab-3`); and its digest covers
         `src/study-design.ts`, which items 7 and 28 both change, so it must follow those too. **Last of the lab work
         in this batch, not first** -- the one item here whose correct position is the end.
+    33. **The notes-audience read, from 0.234 item 12's audit rather than from the batch.** 195 Methods strings, 80
+        clean on the six mechanical readings and **115 needing a human read** against the four questions. Scheduled
+        here because it was finished as an audit and left unscheduled as work, which is the failure AGENTS.md names.
+        `agents-draft-notes-humans-review` sets its shape: my read is a draft the practitioner reviews, so the
+        deliverable is a marked corpus for review and not a verdict. **Select rows by value is a third of it** -- 33
+        of the 115, and its 28 `kept ... ` / `left out ... ` strings are one shape repeated across nine examples, so
+        it is rewritten once rather than judged 28 times. Do that limb first; it may change the count the rest is
+        judged against.
+    34. **Two undeclared caps, and the reason the ledger cannot see them.** Found 2026-12-18 while checking the
+        matrix's claim that *"a district grid is `Point grid`"* (the practitioner, on being told: *"OK"*).
+        `Point grid` refuses above **10,000 cells** (`src/point-grid.ts:41`, `if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000) throw`,
+        *"This study area needs too many grid cells. Reduce its extent or increase sample spacing."*); at the widget's
+        250 m default that is about a **25 km x 25 km** extent, so a district fits and a province does not. `Voronoi
+        catchments` refuses above **50 km** across (`src/catchments.ts:541`). **Neither is in `widgets/caps.json`'s
+        41 entries, and neither is a measured number** -- `no-limits-without-decision` and `limits-are-discovered`
+        both apply, and like `Voronoi`'s refusal in item 24 the replacement value is the practitioner's to set, not
+        mine. **The mechanism is the finding, not the two misses:** `scripts/validate-caps.mjs` matches only
+        `/^export const ([A-Z][A-Z0-9_]*)\s*=\s*([0-9][0-9_.]*)\s*;/gm` across `watchedFiles`, so a cap written as a
+        bare literal at its point of use escapes it by construction -- `src/catchments.ts` **is** a watched file and
+        its 50 km still escaped, and `src/point-grid.ts` is not watched at all. So the ledger's promise that *"every
+        magnitude constant in a watched file must be declared"* holds only for the ones spelled as exported
+        constants. Three limbs: sweep every `src/` and `kernel/src/` file for inline refusing literals and report the
+        count before deciding anything; name the two found so far to the practitioner with what each refuses and what
+        would measure it; and decide whether the validator should read literals too or whether the rule is instead
+        that a refusing number must be an exported constant -- the second is enforceable and the first is a guess at
+        intent, so it is probably the second, but that is a decision and not a repair. A repair needs a failing test
+        (`a-repair-needs-a-failing-test`): the test is the sweep finding a literal the ledger does not hold.
+        Recorded against [the matrix](docs/audits/one-example-against-today-s-audits-2026-12-18.md).
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
