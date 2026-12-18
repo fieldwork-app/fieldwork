@@ -1,6 +1,6 @@
 # Making a story map
 
-_Created 2026-12-15 · Updated 2026-12-16_
+_Created 2026-12-15 · Updated 2026-12-18_
 
 ## What it does
 
@@ -33,13 +33,14 @@ On the **Project** tab, under **Writing towards**, tick **Story map**.
 Each chapter is a step of a workflow, usually a **Map**.
 
 1. Run the workflow, so the map has something to show.
-2. Select the step on the canvas.
-3. In the Inspector, tick **In the story map**. The step is marked **Story** on the canvas.
+2. Select the step on the canvas. The Inspector's **Story map** section says which chapters the story takes from it.
+3. Press **Story chapters…** and tick **In the story map**.
 4. Fill in the chapter:
    - **Title**. Left empty, the step's own name is used.
    - **Story note**: the chapter's text.
    - **Date**, and **To** if it runs over a period. Dates make a strip under the map.
-5. To make a second chapter from the same map, press **Mark again**.
+5. To make a second chapter from the same step, press **Mark again**.
+6. Press **Apply**. The step is marked **Story** on the canvas. **Cancel** leaves the story as it was.
 
 ### 3. Open the story
 
@@ -78,7 +79,7 @@ If a map draws a route, such as a patient's travel, the story can play it leg by
 2. Under **Story map**, choose the column that puts the legs in order, and the column that says how each leg was
    travelled.
 3. Choose an icon for each way of travelling: plane, boat, bus, car, on foot or none.
-4. In a chapter's Inspector, under **In the story map**, tick the legs that chapter plays.
+4. Select the chapter's step, press **Story chapters…**, tick the legs that chapter plays, and press **Apply**.
 
 ### 8. Read it as a reader will
 

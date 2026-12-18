@@ -119,14 +119,20 @@ test('the story map: axe-core finds nothing at WCAG 2.0 and 2.1 A and AA; keyboa
   for(const s of inks)expect.soft(ratio(s.colour,s.bg),`${s.text}, dark theme: AA`).toBeGreaterThanOrEqual(4.5);
   await page.evaluate(()=>document.documentElement.removeAttribute('data-theme'));
 
-  // 8. WHERE A STORY MAP IS SET UP: a chapter's Inspector and the Map's Configure…, by the same automated floor.
+  // 8. WHERE A STORY MAP IS SET UP: the panel's sentence, the chapter dialog and the Map's Configure…, by the same
+  // automated floor (the chapter form moved into Story chapters… with inspector-13, 0.234 item 5).
   await page.setViewportSize({width:1400,height:900});
   await view.locator('[data-publication-back]').click();
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="road1"]').click();
-  await expect(page.locator('#inspector-content [data-story-mark]').first()).toBeVisible();
+  await expect(page.locator('#inspector-content [data-story-taken]')).toBeVisible();
   const inspector=await new AxeBuilder({page}).include('#inspector-content [data-story-inspector]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
   expect(inspector.violations.map(v=>`${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
+  await page.locator('#inspector-content #story-chapters').click();
+  await expect(page.locator('#story-chapter-dialog [data-story-mark]').first()).toBeVisible();
+  const chapters=await new AxeBuilder({page}).include('#story-chapter-dialog').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(chapters.violations.map(v=>`${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
+  await page.locator('#story-chapter-dialog #config-cancel').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   await page.locator('#inspector-content #configure-step').click();
   await expect(page.locator('#map-config [data-story-legs]')).toBeVisible();

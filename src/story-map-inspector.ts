@@ -4,18 +4,22 @@ import type {StoryMark} from './story-map.js';
 /** IN THE STORY MAP, IN A STEP'S INSPECTOR (experiment 251; the practitioner, 2026-12-10: *"We have to be able to mark
  *  workflow assets as story map items. They could be inputs, process or outputs. For process we can author the notes
  *  within the workflow step itself."*). Shown on every step while the project writes towards a story map. Each mark
- *  is one chapter (experiment 253): its title, its story note, its date, and the legs it plays. */
+ *  is one chapter (experiment 253): its title, its story note, its date, and the legs it plays.
+ *
+ *  THE PANEL SAYS WHAT IS TAKEN; THE CHAPTERS ARE WRITTEN IN A DIALOG (`inspector-13`, 0.234 item 5). Until 0.234 this
+ *  form -- a text box, a five-row textarea, two date pickers, a checkbox per leg -- was injected into EVERY step's
+ *  Inspector whenever a project wrote towards a story map, and each control wrote to the project as it was left, with
+ *  no Cancel and no Apply. The inspector surface audit found it the widest departure from experiment 186's standard,
+ *  because it reached every widget at once. The markup here is now the body of `Story chapters…`, a standard
+ *  `openConfigDialog`, so it is drafted and applied; the panel keeps one sentence saying which chapters this step is. */
 export interface StoryInspectorKit {
   esc:Escape;
   /** This step's marks, in the story's order. */
   marks:readonly StoryMark[];
-  /** A mark's place in the whole story, from 1. */
-  placeOf:(id:string)=>number;
-  /** How many chapters the story has. */
-  sections:number;
+  /** What to call one chapter, as its legend: "Chapter 3 of 8" for one the story already holds, and for one added in
+   *  the dialog and not yet applied, what it is instead -- its place is not known until Apply puts it in build order. */
+  chapterName:(id:string)=>string;
   noteText:(id:string|undefined)=>string;
-  /** Null where the project can be written to; otherwise why not. */
-  readOnly:string|null;
   /** The legs this step draws, from its last run: each by its order value and its own name (experiment 253: the
    *  practitioner, *"what is c1, c2, etc?"*). */
   legs:readonly {order:string;name:string}[];
@@ -31,15 +35,20 @@ export interface StoryInspectorActions {
   note(id:string,text:string):void;
 }
 
+/** WHAT THE STORY MAP TAKES FROM THIS STEP, in one sentence, on the Inspector panel. The same sentence whether or not
+ *  the project can be written to, since it says what is, not what can be done. */
+export function storyTakenSentence(marks:readonly StoryMark[],placeOf:(id:string)=>number,sections:number):string{
+  return marks.length
+    ?`The story map takes this step as ${marks.length===1?'one chapter':`${marks.length} chapters`}: `
+      +marks.map(m=>`chapter ${placeOf(m.id)} of ${sections}`).join(', ')+'.'
+    :'The story map does not take this step as a chapter.';
+}
+
 export function storyInspectorMarkup(kit:StoryInspectorKit):string{
   const {esc,marks}=kit;
-  if(kit.readOnly)return marks.length
-    ?`<p class="standard-result" data-story-taken>The story map takes this step as ${marks.length===1?'one chapter':`${marks.length} chapters`}: `
-      +marks.map(m=>`chapter ${kit.placeOf(m.id)} of ${kit.sections}`).join(', ')+`.</p><p class="standard-result">${esc(kit.readOnly)}</p>`
-    :`<p class="standard-result">The story map does not take this step as a chapter.</p>`;
   const one=(m:StoryMark)=>{
     const id=esc(m.id);
-    return `<fieldset class="story-mark" data-story-mark="${id}"><legend>Chapter ${kit.placeOf(m.id)} of ${kit.sections}</legend>`
+    return `<fieldset class="story-mark" data-story-mark="${id}"><legend>${esc(kit.chapterName(m.id))}</legend>`
       +`<label class="story-field">Title <input type="text" data-story-title value="${esc(m.title??'')}" placeholder="${esc(kit.stepName)}"></label>`
       +`<label class="story-field">Story note <textarea data-story-note rows="5" spellcheck="true">${esc(kit.noteText(m.note))}</textarea></label>`
       +`<div class="story-dates"><label class="story-field">Date <input type="date" data-story-date value="${esc(m.date??'')}"></label>`
@@ -56,7 +65,8 @@ export function storyInspectorMarkup(kit:StoryInspectorKit):string{
     +(marks.length?`<button type="button" class="button small" data-story-again>Mark again</button>`:'');
 }
 
-/** What is written is kept when the box is left, as a note is; a date or a leg as soon as it is set. */
+/** What is written goes into the dialog's draft as the box is left, as a note does; a date or a leg as soon as it is
+ *  set. Nothing reaches the project until Apply. */
 export function wireStoryInspector(host:HTMLElement,act:StoryInspectorActions):void{
   host.querySelector<HTMLInputElement>('[data-story-take]')?.addEventListener('change',event=>{
     if((event.target as HTMLInputElement).checked)act.mark();else act.unmark();});

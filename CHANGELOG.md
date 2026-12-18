@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.234.0 — In development
 
+- **A story map's chapters are written in a dialog, not on every step's panel.** While a project writes towards a story
+  map, each step's Inspector carried the whole chapter form — a title, a five-row note box, two date pickers and a
+  checkbox for each leg — and each box wrote to the project as you left it, with nothing to cancel. The panel now says
+  in one sentence which chapters the story takes from this step, and **Story chapters…** opens the form as an ordinary
+  configuration dialog: write the chapter, press **Apply**, or **Cancel** and the story is as it was. A chapter added
+  there says it will be placed in the story's build order when applied, rather than showing a number that would move.
 - **An epidemic curve says when its last bar is a count so far.** A series almost always ends in a period reporting has
   not caught up with, and that last bar falls whether or not cases did. **Cases by period** now reads the study design
   upstream of it: where surveillance is the source and *Is the latest period complete, given reporting delay?* is

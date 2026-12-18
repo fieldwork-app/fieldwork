@@ -1,6 +1,6 @@
 # Notes
 
-_Created 2026-11-07 · Updated 2026-12-17_
+_Created 2026-11-07 · Updated 2026-12-18_
 
 ## What it does
 
@@ -146,8 +146,9 @@ canvas, and its Inspector says what the gallery takes from it: its chart, its ma
 of the write-up is not taken, and the Inspector says so. The marks are worked out each time a workflow runs and kept
 with the project, so they travel in every backup.
 
-**Story map** has no parts to fill either. With it chosen, every step's Inspector has **In the story map**. Tick it and
-the step becomes a section of the story, marked **Story** on the canvas. Each section has:
+**Story map** has no parts to fill either. With it chosen, every step's Inspector says which chapters the story takes
+from it and offers **Story chapters…**. In that dialog, tick **In the story map** and the step becomes a section of the
+story, marked **Story** on the canvas once you press **Apply**. Each section has:
 
 - a **Title**; left empty, the step's own name;
 - a **Story note**, the section's text, kept as a note of the project about that step, so Notes shows it too;
@@ -155,8 +156,8 @@ the step becomes a section of the story, marked **Story** on the canvas. Each se
 - **Legs it plays**, where the step draws a journey's lines: tick the legs this section plays.
 
 **Mark again** makes another section of the same step, with its own title, note and legs: one Map can be one section
-per leg. **Remove this section** takes one away; unticking **In the story map** takes them all. A note written for a
-section stays in Notes.
+per leg. **Remove this chapter** takes one away; unticking **In the story map** takes them all. Nothing is kept until
+**Apply**, and **Cancel** leaves the story as it was. A note written for a section stays in Notes.
 
 Once one is named, each target's tab shows its **outline**: every part that target needs, in reading order. Each part says:
 

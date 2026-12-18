@@ -159,7 +159,7 @@ import {typeset,toHTML} from './prose.js';
 import {moranCurveSvg} from './moran-curve.js';
 import {STORY_MAP,insertInBuildOrder,moveMark,moveId,legsInOrder,groundOf,type Story,type StoryMark} from './story-map.js';
 import {mountStoryMap,storyPlaceOf,STORY_PART_FALLBACKS,type StorySection,type StoryInput,type StoryPlace} from './story-map-view.js';
-import {storyInspectorMarkup,wireStoryInspector} from './story-map-inspector.js';
+import {storyInspectorMarkup,storyTakenSentence,wireStoryInspector} from './story-map-inspector.js';
 import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachinedNote,
   UNWRITTEN,objectivesOf,type MachinedNote,FIGURE_SECTIONS,DEFAULT_FIGURE_SECTIONS,figureSection,LEFT_OUT,inWriteUp} from './notes.js';
 import {readAuthors,currentIdentity,attestIdentity,setCurrentIdentity,authorLabel,DEVICE_REPOSITORY_FIELDS,readRepository} from './identity.js';
@@ -2024,49 +2024,86 @@ function storyLinesIn(run:WorkflowRun|null|undefined,nodeId:string,isMap:boolean
   return (run?.outputs??[]).flatMap(o=>((o as {lines?:(import('./types.js').LineLayer&{sourceNodeId:string})[]}).lines??[])
     .filter(l=>(isMap&&o.nodeId===nodeId)||l.sourceNodeId===nodeId).flatMap(l=>l.features));
 }
+/** WHAT THE STORY MAP TAKES FROM THIS STEP, in one sentence, and the way in to write it (`inspector-13`, 0.234 item 5).
+ *  The chapter form was on this panel, on every step, writing to the project as each box was left; it is now the body
+ *  of `Story chapters\u2026`, a standard dialog with Cancel and Apply. */
 function storyInspectorSection(n:WorkflowNode):string{
   if(!writingTowardsStory())return '';
-  const project=projectNow(),story=storyOfProject(),all=story?.marks??[];
-  const notes=(project&&readProjects().find(p=>p.id===project.id)?.notes)||project?.notes||[];
-  const lines=story?.journey?storyLinesIn(result,n.id,n.type==='map_output'):[];
-  return `<div data-story-inspector>${storyInspectorMarkup({esc,marks:storyMarksOf(n.id),placeOf:id=>all.findIndex(m=>m.id===id)+1,
-    sections:all.length,noteText:id=>{const note=notes.find(x=>x.id===id);return note?.kind==='authored'?note.text:'';},
-    readOnly:keptHere(project),legs:story?.journey?legsInOrder(lines,story.journey).filter((l,i,all)=>all.findIndex(x=>x.order===l.order)===i)
-      .map(l=>({order:l.order,name:l.name})):[],
-    stepName:(n.params as {label?:string}).label||n.type})}</div>`;
+  const project=projectNow(),all=storyOfProject()?.marks??[],marks=storyMarksOf(n.id);
+  const readOnly=keptHere(project);
+  return `<div data-story-inspector><p class="standard-result" data-story-taken>`
+    +`${esc(storyTakenSentence(marks,id=>all.findIndex(m=>m.id===id)+1,all.length))}</p>`
+    +(readOnly?`<p class="standard-state">${esc(readOnly)}</p>`
+      :`<div class="inspector-actions"><button id="story-chapters" class="button">Story chapters\u2026</button></div>`)
+    +`</div>`;
 }
-/** What marking, unmarking and writing in the Inspector do: each kept at once, the canvas mark redrawn with it. */
+/** What marking, unmarking and writing do: to the dialog's draft as they are made, to the project on Apply, with the
+ *  canvas mark redrawn then. */
 function wireStorySection(n:WorkflowNode){
-  const host=optionalElement('[data-story-inspector]');if(!host)return;
+  const open=optionalElement('#story-chapters');if(!(open instanceof HTMLButtonElement))return;
+  open.onclick=()=>openStoryChapterDialog(n);
+}
+interface StoryChapterDraft {marks:StoryMark[]; notes:Record<string,string>}
+function openStoryChapterDialog(n:WorkflowNode){
   const key=storageKey(workflow);
   const story=()=>storyOfProject()??{marks:[]};
-  const kept=(next:Story,notes?:Note[])=>{if(!writeStory(next,notes))toast('That could not be kept on this device.',{tone:'failure'});render();};
+  const project=projectNow();
+  const held=(project&&readProjects().find(p=>p.id===project.id)?.notes)||project?.notes||[];
+  const textOf=(id:string|undefined)=>{const note=held.find(x=>x.id===id);return note?.kind==='authored'?note.text:'';};
+  const mine=storyMarksOf(n.id);
+  const draft:StoryChapterDraft={marks:structuredClone(mine) as StoryMark[],
+    notes:Object.fromEntries(mine.map(m=>[m.id,textOf(m.note)]))};
+  const lines=story().journey?storyLinesIn(result,n.id,n.type==='map_output'):[];
+  const legs=story().journey?legsInOrder(lines,story().journey!).filter((l,i,all)=>all.findIndex(x=>x.order===l.order)===i)
+    .map(l=>({order:l.order,name:l.name})):[];
+  // A CHAPTER'S PLACE IN THE STORY IS KNOWN ONLY FOR ONE THE STORY ALREADY HOLDS. One added here goes into build order
+  // on Apply, so until then it is named as what it is rather than given a number that would move.
+  const chapterName=(id:string)=>{const all=story().marks,at=all.findIndex(m=>m.id===id);
+    return at<0?'A new chapter, placed in build order when this is applied':`Chapter ${at+1} of ${all.length}`;};
   // BUILD ORDER ([202]): the project's workflows in their order, each one's steps in theirs.
   const rank=(m:StoryMark)=>{const keys=projectNow()?.workflows??[key];const w=keys.indexOf(m.workflow);
     const nodes=m.workflow===key?workflow.nodes:((readSavedWorkflows()[m.workflow] as {nodes?:{id:string}[]}|undefined)?.nodes??[]);
     return (w<0?keys.length:w)*100000+Math.max(0,nodes.findIndex(x=>x.id===m.node));};
-  const notesNow=()=>[...((projectNow()&&readProjects().find(p=>p.id===projectNow()!.id)?.notes)||[])] as Note[];
-  wireStoryInspector(host,{
-    mark:()=>{const s=story();kept({...s,marks:insertInBuildOrder(s.marks,{id:crypto.randomUUID(),workflow:key,node:n.id},rank)});},
-    unmark:()=>{const s=story();kept({...s,marks:s.marks.filter(m=>!(m.workflow===key&&m.node===n.id))});},
-    remove:id=>{const s=story();kept({...s,marks:s.marks.filter(m=>m.id!==id)});},
-    set:(id,patch)=>{const s=story();kept({...s,marks:s.marks.map(m=>{if(m.id!==id)return m;
-      const next:StoryMark={...m,...patch};
-      for(const k of ['title','date','dateEnd'] as const)if(!next[k])delete next[k];
-      // ABSENT IS EVERY LEG, EMPTY IS NONE (PR #42's review).
-      if(next.legs===undefined)delete next.legs;
-      if(next.dateEnd&&(!next.date||next.dateEnd<=next.date))delete next.dateEnd;
-      return next;})});},
-    // A STORY NOTE IS AN AUTHORED NOTE ABOUT THE STEP, so it is also in Notes and in every other draft.
-    note:(id,text)=>{const s=story(),m=s.marks.find(x=>x.id===id);if(!m)return;
-      const notes=notesNow(),words=text.trim(),at=notes.findIndex(x=>x.id===m.note);
-      if(at>=0&&notes[at]!.kind==='authored'){
-        if(words)notes[at]={...notes[at]!,text:words} as Note;else notes.splice(at,1);
-        kept(words?s:{...s,marks:s.marks.map(x=>x.id===id?(({note:_,...r})=>r)(x):x)},notes);return;}
-      if(!words)return;
-      const made:Note={kind:'authored',id:crypto.randomUUID(),section:n.type.endsWith('_output')?'Results':'Methods',text:words,about:n.id};
-      kept({...s,marks:s.marks.map(x=>x.id===id?{...x,note:made.id}:x)},[...notes,made]);},
-  });
+  openConfigDialog<StoryChapterDraft>({
+    id:'story-chapter-dialog',widget:'Story map',step:(n.params as {label?:string}).label||n.type,draft,
+    sections:d=>({settings:storyInspectorMarkup({esc,marks:d.marks,chapterName,
+      noteText:id=>d.notes[id??'']??'',legs,stepName:(n.params as {label?:string}).label||n.type})}),
+    wire:(root,d,redraw)=>wireStoryInspector(root,{
+      mark:()=>{const made:StoryMark={id:crypto.randomUUID(),workflow:key,node:n.id};d.marks.push(made);d.notes[made.id]='';redraw();},
+      unmark:()=>{d.marks.splice(0,d.marks.length);redraw();},
+      remove:id=>{d.marks.splice(d.marks.findIndex(m=>m.id===id),1);delete d.notes[id];redraw();},
+      set:(id,patch)=>{const at=d.marks.findIndex(m=>m.id===id);if(at<0)return;
+        const next:StoryMark={...d.marks[at]!,...patch};
+        for(const k of ['title','date','dateEnd'] as const)if(!next[k])delete next[k];
+        // ABSENT IS EVERY LEG, EMPTY IS NONE (PR #42's review).
+        if(next.legs===undefined)delete next.legs;
+        if(next.dateEnd&&(!next.date||next.dateEnd<=next.date))delete next.dateEnd;
+        d.marks[at]=next;redraw();},
+      note:(id,text)=>{d.notes[id]=text;},
+    }),
+    apply:d=>{
+      const s=story();
+      // THIS STEP'S CHAPTERS, AS THE DRAFT LEAVES THEM: the ones it still holds keep their place in the story, and a new
+      // one is put in build order, which is where an unmarked step's chapter went before.
+      const kept=new Set(d.marks.map(m=>m.id));
+      let marks=s.marks.filter(m=>!(m.workflow===key&&m.node===n.id)||kept.has(m.id))
+        .map(m=>d.marks.find(x=>x.id===m.id)??m);
+      for(const made of d.marks)if(!s.marks.some(m=>m.id===made.id))marks=insertInBuildOrder(marks,made,rank);
+      // A STORY NOTE IS AN AUTHORED NOTE ABOUT THE STEP, so it is also in Notes and in every other draft.
+      const notes=[...((projectNow()&&readProjects().find(p=>p.id===projectNow()!.id)?.notes)||[])] as Note[];
+      marks=marks.map(m=>{
+        if(!kept.has(m.id))return m;
+        const words=(d.notes[m.id]??'').trim(),at=notes.findIndex(x=>x.id===m.note);
+        if(at>=0&&notes[at]!.kind==='authored'){
+          if(words){notes[at]={...notes[at]!,text:words} as Note;return m;}
+          notes.splice(at,1);return (({note:_,...rest})=>rest as StoryMark)(m);}
+        if(!words)return m;
+        const made:Note={kind:'authored',id:crypto.randomUUID(),section:n.type.endsWith('_output')?'Results':'Methods',text:words,about:n.id};
+        notes.push(made);return {...m,note:made.id};});
+      if(!writeStory({...s,marks},notes))toast('That could not be kept on this device.',{tone:'failure'});
+      render();
+    },
+  },esc);
 }
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
