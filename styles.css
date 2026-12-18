@@ -323,6 +323,16 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 /* TABS IN THE CONFIGURE DIALOG (the practitioner, 2026-12-17, of As SQL: "I am thinking more in the same configure
    dialog but a tab"): the settings first, then what a widget offers beside them. 15px, above this project's 14px
    floor; the chosen tab is marked by weight and an underline, never by colour alone. */
+/* THE QUERY BESIDE THE WALKTHROUGH, the line doing this step marked (the practitioner, 2026-12-17: "how that query
+   actually 'transforms' a table is enlightening"). Marked by a bar and weight, and named in words to a screen reader,
+   never by colour alone; the whole query stays legible, because a clause reads against the ones it is not. */
+.walk-sql{margin:16px 0 0}
+.walk-sql figcaption{font-size:15px;font-weight:600;margin:0 0 6px}
+.walk-sql pre{font-size:14px;line-height:1.6;margin:0;overflow-x:auto;white-space:pre}
+.walk-sql .walk-sql-line{display:block;border-left:4px solid transparent;padding-left:10px}
+.walk-sql .walk-sql-line.is-now{border-left-color:var(--accent);font-weight:600;background:var(--surface-tint)}
+.walk-still .walk-sql .walk-sql-line{transition:none}
+
 /* RUNNING THE SHOWN QUERY, in the As SQL tab (the practitioner, 2026-12-17). The answer is marked by a word and a
    border, never by colour alone. */
 .sql-run{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}

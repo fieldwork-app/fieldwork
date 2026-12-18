@@ -105,6 +105,10 @@
   {
    "kind": "added",
    "description": "Run it, in the As SQL tab, runs the shown query here on this step's own tables and says whether it gave the table the step made. It runs through queryTables, the same function and engine the Query tables with SQL step uses, so an agreement between them is between two implementations and not with itself. Nothing is added to the workflow and nothing is changed: the practitioner, 2026-12-17, on the alternative, \"Open in Query Tables in another widget, that might be disruptive.\" What it reports is that two implementations gave the same rows on this data; it does not establish that either is right."
+  },
+  {
+   "kind": "added",
+   "description": "Show me how it works now shows the same made-up join as SQL, with the line doing each step marked as the rows animate. The practitioner, 2026-12-17: \"when users see how a table is queried in SQL and how that query actually 'transforms' a table is enlightening.\" The query is generated from the dialog's own settings, so choosing to keep the unmatched rows rewrites it while the walk replays. Where the choices make the step stop there is no query, and the note says so: a query exists only where a table does."
   }
  ],
  "evidence": {

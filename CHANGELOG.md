@@ -21,6 +21,11 @@ shown in a local build is not a claim that it has been published.
   tables, and says whether it made the same table the step made. Nothing is added to your workflow and nothing is
   changed by running it. Two implementations agreeing on your data is what it reports; it does not establish that
   either is right.
+- **Relate's **Show me how it works** shows the same join as SQL, line by line.** The made-up example already stepped
+  through a join five rows at a time; the query that does the same thing now sits under it, and the line doing the step
+  on screen is marked as the rows move. The query is written from your own settings, so changing a decision rewrites it
+  while the walk replays. Where your choices make the step stop, there is no query, and it says so — a query exists only
+  where a table does.
 - **A note says what it reads like, while you write it.** Under the box you write a note in, a line appears once there
   is something to report: how many of the note's sentences no subject was found in, each quoted back, and any term
   used only inside Fieldwork, such as *partial edges* or *minimum occupancy*, which a reader cannot look up anywhere.
