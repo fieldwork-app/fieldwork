@@ -5,12 +5,31 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.234.0 — In development
 
+- **Run it no longer offers to run a query the step would refuse.** Where **Apply ruleset** cannot apply its rules —
+  a column the rules name is not in the table, or a setting has no number — the dialog says so and **Run it** is not
+  drawn. It said what was missing and offered the comparison anyway, against a table the step would never make. The
+  query itself stays: reading it is how you see what the rules would do, and seeing it name a column your table has
+  not got is part of understanding the refusal.
+- **A counted column with nothing in it is empty, not zero.** A rule that counts words wrote an empty piece of text
+  where no rule matched, or where the text it counts is empty. In a column of numbers an average or a total reads
+  that as zero. It is now left empty, as the step itself leaves it — the same fix as the computed columns in this
+  release, in the rule beside them.
+- **Run it does not forgive a space.** It compared cells with the spaces at either end removed, so a query that
+  trimmed text your step kept, or left spaces where the step left a cell empty, was reported as the same table.
+- **The query in Show me how it works can be scrolled by keyboard, and no longer leaves an empty box.** A walk whose
+  step makes no query said why and then drew an empty query box under it.
+- **The note cue no longer calls ordinary sentences subjectless.** *"Mean age was 34 years."*, *"Sample size was
+  240."*, *"Did the case definition change?"* and *"St. Ann had 12 cases."* were all reported as naming no subject.
+  A sentence opening with a word that is also a noun is read as a command only when a command's object follows it; a
+  question names its subject whatever the order of its words; and an abbreviation's full stop no longer ends a
+  sentence.
+
 - **A number in a key column is read as a number, in a run and not only in a panel.** When you tell Fieldwork that a
   key column holds numbers, **Query tables with SQL** now loads it as one. Before, it arrived as text: 1000 sorted
   below 9, and an empty cell counted in an average instead of being left out — an average of 1000, 9 and one empty
   cell gave 336.33 where the answer is 504.5. A column still loads as text if any of its cells is not a plain number,
   so nothing you wrote is changed into something else.
-- **Four steps' **As SQL** now does what the step does.** The first or last rows no longer rank a cell holding only
+- **Four steps' As SQL now does what the step does.** The first or last rows no longer rank a cell holding only
   spaces. Groups that tie keep the order they first came in. A total by every key column is refused in the panel, as
   it is on a run. A wide file stacked under a long one keeps its values, where the query used to leave them blank.
 - **A number brought by Relate with no match is left empty** rather than written as an empty piece of text.
@@ -53,7 +72,7 @@ shown in a local build is not a claim that it has been published.
   compares against, numbers and the comment lines the query carries each have an ink too. Never colour alone: a clause
   word is heavier than a word inside one, a name keeps its quotes, a comment is italic. Every ink is readable on the
   light, dark and high-contrast themes alike.
-- **Relate's **Show me how it works** shows the same join as SQL, line by line.** The made-up example already stepped
+- **Relate's Show me how it works shows the same join as SQL, line by line.** The made-up example already stepped
   through a join five rows at a time; the query that does the same thing now sits under it, and the line doing the step
   on screen is marked as the rows move. The query is written from your own settings, so changing a decision rewrites it
   while the walk replays. Where your choices make the step stop, there is no query, and it says so — a query exists only

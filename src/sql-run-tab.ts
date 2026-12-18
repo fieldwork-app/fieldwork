@@ -37,10 +37,19 @@ export function sameRows(step:DataTable,got:DataTable):{same:true;rows:number;co
     +(missing.length===1?'':'s')+`; it has ${b.columns.map(c=>`"${c}"`).join(', ')}`};
   const extra=b.columns.filter(c=>!a.columns.includes(c));
   if(extra.length)return {same:false,why:`the query's table has ${extra.map(c=>`"${c}"`).join(', ')} that the step's does not`};
+  // THE COLUMNS ARE COMPARED AS A SET, NOT IN THEIR ORDER, AND THAT IS A FINDING RATHER THAN A CHOICE (2026-12-18,
+  // Gemini's review of 0.234, which proposed comparing them positionally). Trying it turned Relate's own comparison
+  // red: on Hagelloch's self-join the step's table has "case_ID" where its query has "gender", so the generator and
+  // the step order their columns differently and the two tables differ in a way a reader can see. Enforcing order
+  // here would report "not the same table" on every Relate step until that is fixed, which is a change to what Run it
+  // says about working examples and is the practitioner's to make. Recorded as `sql-21` in docs/audits/widget_sql.md.
   if(a.rows.length!==b.rows.length)
     return {same:false,why:`the step made ${a.rows.length} rows and the query made ${b.rows.length}`};
+  // A NUMBER AND THE TEXT OF THAT NUMBER ARE ONE CELL; A SPACE IS NOT NOTHING. This used to end in `String(v).trim()`,
+  // which was meant for the number case and quietly forgave whitespace too: a query that trimmed text the step kept,
+  // or left '   ' where the step wrote '', was reported as the same table (2026-12-18).
   const write=(v:unknown):string=>v===null||v===undefined?'∅'
-    :typeof v==='number'?String(Number(v.toPrecision(12))):String(v).trim();
+    :typeof v==='number'?String(Number(v.toPrecision(12))):String(v);
   for(let i=0;i<a.rows.length;i++)for(const column of a.columns){
     const was=write(a.rows[i]![column]),now=write(b.rows[i]![column]);
     if(was!==now)return {same:false,why:`row ${i+1} differs at "${column}": the step has ${was}, the query ${now}`};

@@ -1676,6 +1676,43 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     8. **Lab check `70-diagnostic-accuracy` is `computation-changed`** in `widgets/parity-currency.json`: check 70's
        digest covers `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. Re-run
        it in the lab with item 2's re-runs so the digest returns to `current`.
+    **Added 2026-12-18, from Gemini's review of the batch's eighteen commits.** Six findings, each checked against the
+    code before anything was taken and each reproduced by a test written to fail first. Five were fixed in the batch
+    (`late-pr-comments-fold-forward`); one is a finding rather than a fix:
+    13. **DONE 2026-12-18.** `countTokens` wrote `''` where the step writes nothing. `evaluation.computedColumns`
+        holds counted conclusions as well as computed ones (`src/rule-evaluation.ts:248`), so `evaluatedTable`
+        declares the column numeric and `sqlRowsOf` loads an empty cell as NULL -- the same defect as `sql-20`, eight
+        lines up in the same file, missed by the pass that fixed it. Apply ruleset 0.27.1.
+    14. **DONE 2026-12-18.** The Notes plain-language cue called ordinary epidemiological prose subjectless: *"Mean
+        age was 34 years."*, *"Sample size was 240."*, *"Weight was recorded for every child."*, *"Did the case
+        definition change?"*, *"St. Ann had 12 cases."* and five more. Worse than a miss, because the cue is drawn
+        under the practitioner's own writing box. A leading verb stem is read as a command only where a command's
+        object follows it, a question names its subject whatever its word order, and an abbreviation's full stop no
+        longer ends a sentence.
+    15. **DONE 2026-12-18.** The walkthrough's query box was the third scrollable query and the only one left out of
+        2026-12-17's keyboard fix, and a walk that makes no query drew an empty box under the note saying why.
+        Relate a column 0.21.1, Append rows 0.10.1, Select rows 0.10.1, Total within groups 0.14.1.
+    16. **DONE 2026-12-18.** **Run it** stood beside the step's own refusal. Where a column the rules name is absent,
+        a setting has no number, or the JSON will not parse, Apply is blocked and the As SQL tab went on offering to
+        compare the query with a table the step would never make. Both dialogs now say what to set first; the query
+        stays, because reading it is part of understanding the refusal. Apply ruleset 0.27.1.
+    17. **DONE 2026-12-18.** `sameRows` compared cells after `String(v).trim()`, so a query that trimmed text the step
+        kept, or left `'   '` where the step wrote `''`, was reported as **The same table**.
+    18. **NOT TAKEN, and recorded as `sql-21`** in [the SQL audit](docs/audits/widget_sql.md). The same review proposed
+        comparing the two tables' columns positionally rather than as a set, which is right in principle. Tried, it
+        turned a working example red: on Hagelloch's self-join the step's table has `case_ID` where its own query has
+        `gender`, so Relate's generator and Relate's step order their columns differently. Enforcing it would make
+        every Relate step report that its query does not make its table -- true of the order, misleading about the
+        values -- which is a change to what a teaching surface says and is the practitioner's to decide. Today's
+        behaviour is held by a test so the day it changes is deliberate.
+    19. **Found 2026-12-18, not scheduled: a refresh can serve new CSS over old JavaScript.** `src/sw.ts` serves
+        `index.html`, `sw.js`, `build/app.js` and `styles.css` network-first and every other built file cache-first,
+        so a browser that has the application cached takes a new stylesheet while keeping the old modules. The
+        practitioner met it the same day on the SQL clause colours: the new `--sql-clause` arrived, the old
+        `sql-colours.js` went on emitting `sql-keyword` for `SELECT`, and the query looked less coloured than before
+        rather than more. The update prompt exists (`src/app.ts:9295`) and was not noticed. Whether a build whose
+        modules have changed should take over without being asked is a decision, not a fix.
+
     **Added 2026-12-17, from the practitioner at the interface rather than from the review:**
     9. **The unfiled workflow list has no way to delete more than one at a time.** The practitioner, 2026-12-17, on a
        screenshot of **Project -> In no project** running to a screenful of chart-example workflows (*"Scatterplot: Did

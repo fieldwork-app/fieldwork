@@ -90,11 +90,18 @@ export function walkthroughMarkup(walk:Walkthrough,at:number,esc:Escape):string{
   const sqlHtml=()=>{
     if(!walk.sql)return '';
     const now=new Set(step.sqlLines??[]);
+    // NO QUERY MEANS NO BOX. A step that refuses to make one returns `lines: []` with a note saying why
+    // (`relate-walkthrough.ts:66` and its catch), and the empty `<pre>` under that note read as a query that failed to
+    // load. The note stays; the box goes (2026-12-18).
+    // AND THE BOX SCROLLS, so it is reachable without a mouse: `.walk-sql pre` is `overflow-x:auto` like
+    // `pre.sql-equivalent`, which the gate caught on 2026-12-17 and this one was missed in the same pass.
     return `<figure class="walk-sql"><figcaption>The same step, as SQL</figcaption>`
       +(walk.sql.note?`<p class="muted">${esc(walk.sql.note)}</p>`:'')
-      +`<pre>${walk.sql.lines.map((line,at)=>`<span class="walk-sql-line${now.has(at)?' is-now':''}"`
+      +(walk.sql.lines.length?`<pre tabindex="0" role="region" aria-label="The same step, as SQL">`
+      +`${walk.sql.lines.map((line,at)=>`<span class="walk-sql-line${now.has(at)?' is-now':''}"`
         +`${now.has(at)?' data-walk-sql-now="true"':''}>`
-        +`${now.has(at)?'<span class="visually-hidden">This step: </span>':''}${sqlMarkup(line,esc)||' '}</span>`).join('\n')}</pre></figure>`;
+        +`${now.has(at)?'<span class="visually-hidden">This step: </span>':''}${sqlMarkup(line,esc)||' '}</span>`).join('\n')}</pre>`:'')
+      +`</figure>`;
   };
   // THE RESULT SO FAR: every row the steps up to this one added, the newest marked; the final step replaces them with the step's own table.
   const final=walk.steps.slice(0,at+1).reverse().find(s=>s.final&&s.result);

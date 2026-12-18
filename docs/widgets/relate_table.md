@@ -1,6 +1,6 @@
 # Relate a column from another table
 
-_Created 2026-10-26 · Updated 2026-12-17_
+_Created 2026-10-26 · Updated 2026-12-18_
 
 **A join, narrowly.** It takes two tables that name the same subjects, and brings a *category* from the
 second one onto the rows of the first.
@@ -242,6 +242,13 @@ see the city's NO₂?*, which matches satellite and ground readings on `site` an
 brings the ground reading, the second table's value, across.
 
 ## History
+
+### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.21.1)
+
+**Changed:** the query under **Show me how it works** carries a tab stop, a region role and a label, so it can be
+reached and scrolled without a mouse, as the queries in the panel and in **As SQL** already could.
+
+**Changed:** a step of the walk that makes no query says why and no longer draws an empty query box under the note.
 
 ### 2026-12-15 · The preview counts records (0.20.2)
 

@@ -79,6 +79,19 @@ const NOT_VERBS=new Set(['this','its','his','hers','theirs','ours','yours','as',
 
 const WORD=/[A-Za-z’'-]+/g;
 
+/** WHAT A COMMAND TAKES STRAIGHT AWAY. A command's object follows its verb with nothing between: "Report THE
+ *  denominator", "Split IT by stratum", "Say WHICH source", "Do NOT nowcast". A noun phrase that happens to open with
+ *  the same word runs on into its own finite verb instead -- "Mean age WAS 34 years" -- so what follows the first word
+ *  is what separates the two.
+ *
+ *  Found 2026-12-18, in Gemini's review of batch 0.234: the leading-word test alone read `mean`, `sample`, `cluster`,
+ *  `model`, `weight`, `report` and `spread` as commands wherever they opened a sentence, and each of them opens a noun
+ *  phrase at least as often. The cue is drawn under the person's own writing box, so a sentence it wrongly flags tells
+ *  somebody their correct sentence is wrong -- a worse error than a fragment it misses. */
+const TAKEN_BY_A_COMMAND=new Set(['the','a','an','this','that','these','those','it','its','them','their','his','her',
+  'our','your','my','each','every','all','both','any','some','no','none','which','what','whichever','whatever','not',
+  'them','us','me','him','enough','only','just','first','again','out','up','down','off','over','through','back']);
+
 /** EVERY HOUSE SHORTHAND TERM, with where the application writes it. `docs/audits/notes-audience-2026-12-17.md`,
  *  finding notes-5. The list is matched case-insensitively against the note's words, whole terms only. */
 export const HOUSE_SHORTHAND:readonly {term:string;from:string}[]=[
@@ -99,6 +112,28 @@ export interface PlainLanguageReading{
   shorthand:string[];
 }
 
+/** AN ABBREVIATION'S FULL STOP DOES NOT END A SENTENCE, however the next word is capitalised. The split above looks
+ *  for a full stop, a space and a capital, which is also the shape of "St. Ann" and "Smith et al. (2020)": each was cut
+ *  in two, and the first piece -- "St.", "We followed Smith et al." -- then read as a sentence naming no subject.
+ *
+ *  Found 2026-12-18, in Gemini's review of batch 0.234, on two sentences an epidemiologist writes without thinking.
+ *  The pieces are put back together here rather than the split being made cleverer, because the list of abbreviations
+ *  is the thing that will need adding to and it is easier to read as a list. */
+const ABBREVIATIONS=new Set(['st','dr','mr','mrs','ms','prof','sr','jr','al','eg','ie','cf','vs','fig','figs','no',
+  'nos','ca','approx','dept','univ','co','inc','ltd','etc','vol','ed','eds','pp','ch','rev','est','dept','govt',
+  'jan','feb','mar','apr','jun','jul','aug','sep','sept','oct','nov','dec']);
+function rejoinAbbreviations(pieces:string[]):string[]{
+  const out:string[]=[];
+  for(const piece of pieces){
+    // Whether the piece ALREADY GATHERED ends in an abbreviation: that is the full stop the split read as terminal,
+    // so this piece belongs to it. A single letter is an initial -- "J. Snow" -- and rejoins on the same reasoning.
+    const before=out[out.length-1]?.trim().match(/([A-Za-z]+)\.$/)?.[1]?.toLowerCase();
+    if(before!==undefined&&(ABBREVIATIONS.has(before)||before.length===1))out[out.length-1]=`${out[out.length-1]} ${piece}`;
+    else out.push(piece);
+  }
+  return out;
+}
+
 /** SENTENCES, SPLIT ON TERMINAL PUNCTUATION, with a note's markup and its list lines taken off
  *  first. A bullet or a heading is a sentence of its own whether or not it ends in a full stop,
  *  because that is how it prints, so each line is split before its sentences are. A decimal point
@@ -111,7 +146,8 @@ export function sentencesOf(text:string):string[]{
     .replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')   // a link, keeping what it says
     .replace(/[*_>#]+/g,' ');                 // emphasis, quotation and heading marks
   return plain.split('\n')
-    .flatMap(line=>line.replace(/^\s*(?:[-+•]|\d+\.)\s+/,'').split(/(?<=[.!?])\s+(?=[A-Z0-9“"(])/))
+    .flatMap(line=>rejoinAbbreviations(line.replace(/^\s*(?:[-+•]|\d+\.)\s+/,'')
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9“"(])/)))
     .map(s=>s.trim().replace(/\s+/g,' '))
     .filter(s=>/[A-Za-z]/.test(s));
 }
@@ -123,7 +159,12 @@ export function namesItsSubject(sentence:string):boolean{
   const first=words[0]!;
   // AN IMPERATIVE IS ADDRESSED TO SOMEBODY WHO IS NOT THERE. Its subject is an unstated "you", so
   // the sentence names none. `let` is not treated as one: it opens a first-person proposal.
-  if(FINITE.has(first)||STEMS.has(first))return false;
+  // A QUESTION PUTS ITS VERB FIRST, and that is the grammar of a question rather than a missing subject: "Did the case
+  // definition change?" names the case definition.
+  const asked=/[?]\s*$/.test(sentence);
+  // In an inverted question the auxiliary IS the finite verb, and the subject follows it.
+  if(asked&&FINITE.has(first))return true;
+  if(!asked&&(FINITE.has(first)||STEMS.has(first))&&TAKEN_BY_A_COMMAND.has(words[1]??''))return false;
   return words.some((word,at)=>{
     if(!at)return false;
     if(FINITE.has(word)||STEMS.has(word))return true;

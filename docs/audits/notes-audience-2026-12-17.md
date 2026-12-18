@@ -1,6 +1,6 @@
 # Audit — do the notes Fieldwork writes read to the audience they are printed for?
 
-_Created 2026-12-17 · Updated 2026-12-17_
+_Created 2026-12-17 · Updated 2026-12-18_
 
 Asked by the practitioner on 2026-12-17, after the study-design caveats were read option by option: *"So do we need
 an audit of the notes both machines and authored? Because I suspect that the notes are also unreadable by target
@@ -243,6 +243,83 @@ Discussion — was closed on 2026-12-17 with a second field, `limitation?:`, bes
 
 What it does not establish: that notes-1's strings divide in the same proportions. The caveats are one corpus,
 written by one hand for one surface, and the method strings are 52 strings in 52 files.
+
+## notes-8 — The census of 52 strings is not the corpus, and the string it misses is the worst one
+
+Second pass, 2026-12-18. Before printing anything, the first pass's extraction was repeated independently, with its
+own regular expression, to see whether it had the right corpus. It does not, and the gap matters more than the count.
+
+A second read of `src/*.ts(x)` finds **81 `method:` string-literal sites**, of which **50 are note-bearing** once HTTP
+verbs, enum values, type fields, role labels and empty fixture placeholders are set aside. That is within two of
+notes-2's 52, and the two reads agree on about 49 members — but the agreement is partly coincidence. This read
+wrongly caught `src/equations.ts:261` (a ternary, not a key) and `src/raster-workflow.ts:224` (the N3 predicate
+`fw:rasterMaskMethod`), and it counts `src/catchments.ts:805`, which the first pass placed outside the note. So
+**the count was reproduced and the membership was not**, and a count two passes agree on by different routes is worth
+less than it looks.
+
+**What both reads missed is the finding.** A regular expression anchored on `method:` followed by a quote cannot see a
+string the code reaches any other way, and three routes carry note text past it:
+
+| Route | Sites | What the census sees |
+| --- | --- | --- |
+| `method: '…'` or `` method: `…` `` | 81, of which ~50 note-bearing | all of it |
+| `method:` a ternary whose limbs are strings | 12 | nothing |
+| `method:` a variable, a field or a sentence builder | 44 (7 built by a function, 6 named constants, 31 passed through) | nothing |
+
+The worst string in the whole corpus is in the second row. **`src/run-tables.ts:318`**, Select rows by value:
+
+> `` `kept ${node.params.values.join(', ')} of ${node.params.keyColumn}` ``
+
+printed in the Oswego example, twice in one workflow, as a Methods note reading in full:
+
+> kept Y of Ill
+
+Four words, no subject, no finite verb, a lower-case opening, no full stop, and both of its nouns are raw — `Y` is a
+cell value and `Ill` a column name, neither glossed. A reader of a Methods section meets "kept Y of Ill" and has been
+told nothing. Its two siblings on lines 316 and 317 are the same shape (`left out …`, `kept … both ends included`).
+None of the three is in notes-2's 52, because line 316 opens with `method:range?` and the quote arrives after the
+ternary.
+
+The third row is the structurally interesting one. `method:` is taken from a sentence builder or a passed-through
+value at 44 sites, including `regressionSentence(…)`, `studyDesignSentence(…)`, `appendSentence(…)`,
+`autocorrelationSentence(…)`, `tablePointsSentence(…)` — and, four times in `src/run-ruleset.ts`, from
+**`authored.title`**: a ruleset's title, written to label a rule in a dialog, printed into a product's Methods as the
+account of what was done. `src/run-outputs.ts:87` and `:117` take it from **`chart.caption`**. Each of those is
+notes-1's shape again — one string for two audiences — reached by a route the census was never going to show.
+
+**So the corpus for the rest of this pass is not 52 strings.** It is the literals, plus the ternary limbs, plus
+whatever the sentence builders produce, and the only way to see the third group is to print it from a run. That was
+the next pass's first item on its own merits; it is now the only way to know what the corpus is.
+
+## notes-9 — What the cue was calling a defect, measured against prose a practitioner writes
+
+Second pass, 2026-12-18, from Gemini's review of the batch that built it. `namesItsSubject` read any sentence opening
+with a word in `FINITE` or `STEMS` as an imperative, and `sentencesOf` split after any full stop followed by a space
+and a capital. Ten sentences an epidemiologist writes without thinking were reported as naming no subject:
+
+| Flagged, wrongly | Why |
+| --- | --- |
+| *Mean age was 34 years.* | `mean` is in `STEMS` |
+| *Sample size was 240.* | `sample` is in `STEMS` |
+| *Spread between households was common.* | `spread` is in `FINITE`, as an irregular past |
+| *Report dates lagged onset by four days.* | `report` is in `STEMS` |
+| *Cluster sampling was used for the second round.* | `cluster` |
+| *Model fit was checked against the recorded curve.* | `model` |
+| *Weight was recorded for every child.* | `weight` |
+| *Did the case definition change?* | a question puts its verb first |
+| *St. Ann had 12 cases.* | split after `St.`, leaving `"St."` as a sentence |
+| *We followed Smith et al. (2020) for the threshold.* | split after `al.` |
+
+**This is the error that costs, and notes-6 said so before it happened**: the cue is drawn under the practitioner's
+own writing box, so a sentence it wrongly flags tells somebody their correct sentence is wrong, where a fragment it
+misses costs nothing. The published rule was that the measure "errs towards silence"; on this corpus it did not.
+
+What separates the two readings is what follows the first word. A command takes its object straight away — *Report THE
+denominator*, *Split IT by stratum*, *Say WHICH source*, *Do NOT nowcast* — where a noun phrase runs on into its own
+finite verb: *Mean age WAS 34 years*. The leading word alone cannot tell them apart, and the pass that wrote this
+measure checked it against the two corpora the audit already held, both of which are written in the register being
+tested. **Neither corpus contained a single sentence of the kind that fails here**, which is why the defect survived
+being checked against them: an audit's own corpora are the worst place to look for the cases it does not cover.
 
 ## Next pass
 

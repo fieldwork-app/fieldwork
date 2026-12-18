@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-17_
+_Created 2026-10-26 · Updated 2026-12-18_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -134,6 +134,13 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.14.1)
+
+**Changed:** the query under **Show me how it works** carries a tab stop, a region role and a label, so it can be
+reached and scrolled without a mouse, as the queries in the panel and in **As SQL** already could.
+
+**Changed:** a step of the walk that makes no query says why and no longer draws an empty query box under the note.
 
 ### 2026-12-17 · The query moved into Configure…, as a tab (0.14.0)
 

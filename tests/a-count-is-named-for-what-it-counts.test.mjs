@@ -36,7 +36,9 @@ test('Group table counts visits where the rows are described as visits, and rows
   assert.equal(JSON.stringify(said).includes('"valueField":"visits"'),true,'the count is named visits');
   const unsaid=await run(undefined,grouped);
   assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/^3 rows counted/);
-  assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/What one row of Visits is is not described/);
+  // "stands for", not "is": written as "... is is not described" until 2026-12-18, when the notes audience audit
+  // printed it from the Oswego example (docs/audits/notes-audience-2026-12-17.md, notes-8).
+  assert.match(unsaid.receipts.find(x=>x.nodeId==='g').method,/What one row of Visits stands for is not described/);
 });
 
 test('Cases by period over rows described as visits counts visits, and its chart says Visits, not Recorded count or Cases',async()=>{

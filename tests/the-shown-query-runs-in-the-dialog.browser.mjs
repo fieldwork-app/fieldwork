@@ -93,7 +93,10 @@ test('Show me how it works shows the same step as SQL, and marks the line doing 
   // the dialog's own default -- stop, and say which key -- the step refuses and there is no query to show. The note
   // says that in the step's own words rather than leaving an empty box, which is itself the lesson.
   await expect(walk.locator('.walk-sql .muted')).toContainText('No query');
-  await expect(walk.locator('.walk-sql pre')).toBeEmpty();
+  // AND NO BOX AT ALL (2026-12-18). This asserted an EMPTY `<pre>`, which is the empty box the line above says the
+  // note exists instead of: a black rectangle under the note, reading as a query that failed to load. Gemini's review
+  // of 0.234 named it; the markup now draws the note and nothing else.
+  await expect(walk.locator('.walk-sql pre')).toHaveCount(0);
   await walk.locator('[data-walk-close]').click();
 
   // CHOOSE TO KEEP ONE ROW PER MATCH AND THE STEP MAKES A TABLE, so the query appears -- rewritten from the settings,

@@ -486,7 +486,10 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
       const rulesRead=direct??(chosen.authored&&chosen.inputContract.fieldFrom?.length
         ?{fields:chosen.inputContract.fieldFrom.map(b=>({...b,attribute:draft.bindings[b.predicate]||b.attribute})),
           rules:chosen.authored.rules,otherwise:otherwiseOf(chosen)}:undefined);
-      const made=table&&evaluation?evaluatedTable(table,evaluation):undefined;
+      // NO RUN IT WHERE APPLY IS BLOCKED (2026-12-18, Gemini's review of 0.234, the same finding as the rule editor's):
+      // a parameter with no number refuses the step, and Run it stood beside that refusal offering to compare the
+      // query with a table the step will not make. The query stays; only the comparison goes.
+      const made=!unset.length&&table&&evaluation?evaluatedTable(table,evaluation):undefined;
       sqlRun=undefined;
       const sqlTabs=rulesRead&&asTable?[(()=>{const built=sqlConfigTab(esc,{ready:!!table,made,
         make:()=>applyRulesetSql(rulesRead as never,draft.parameters,table!,
@@ -495,7 +498,9 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
         tables:table?[{name:kit.sourceName(nodeId,chosen.inputContract.ports.inputs[0]?.[0]??'subjects','input'),table}]:[],
         // WHERE THERE IS NO TABLE TO COMPARE IT WITH, the tab says which of the two reasons applies rather than
         // leaving a reader to look for a button that is not there.
-        ...(made?{}:{instead:direct
+        ...(made?{}:{instead:unset.length
+          ?`Run it appears once ${unset.map(q=>q.name).join(' and ')} ${unset.length===1?'is':'are'} set to a number.`
+          :direct
           ?'Run it appears once these rules can be applied to these records.'
           :'These rules are concluded by the reasoner, which a dialog cannot run, so there is no table here to compare '
             +'the query with. What they conclude is in the Result after a run.'})});

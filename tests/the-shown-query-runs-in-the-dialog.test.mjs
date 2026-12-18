@@ -79,3 +79,36 @@ test('a column the query does not produce is reported as a missing column, not a
     rows:[{key:{a:'1',b:'2',c:'3'},value:null}]};
   assert.match(sameRows(step,wide).why,/"c" that the step's does not/);
 });
+
+/** WHAT THE COMPARISON MUST NOT FORGIVE (found 2026-12-18, in Gemini's review of batch 0.234).
+ *
+ *  Run it exists to tell somebody whether the query makes the step's table. Two differences it reported as agreement:
+ *
+ *  SPACES. Each cell was compared after `String(v).trim()`, which was there for the number-and-its-text case above and
+ *  took whitespace with it. So a query that trims text the step kept, or leaves "   " where the step wrote "", was
+ *  reported as "The same table". A number is still not different from the text of that number; a value with a space
+ *  in it is a different value.
+ *
+ *  ORDER. The columns were compared as sets -- none missing, none extra -- so a query returning the right columns in
+ *  the wrong order passed. A table is what a reader sees, and that is the columns in their order. */
+const one=(keys,row)=>({kind:'data-table',keys,valueField:'',rowCount:1,missingValueCount:0,rows:[{key:row,value:null}]});
+
+test('a space is a difference: the comparison does not trim the cells it compares',()=>{
+  assert.equal(sameRows(one(['name'],{name:'Soho '}),one(['name'],{name:'Soho'})).same,false);
+  assert.match(sameRows(one(['name'],{name:'Soho '}),one(['name'],{name:'Soho'})).why,/row 1 differs at "name"/);
+  // An empty cell and a cell holding spaces are not the same cell either.
+  assert.equal(sameRows(one(['name'],{name:''}),one(['name'],{name:'   '})).same,false);
+  // And the number-and-its-text case is untouched.
+  assert.equal(sameRows(one(['n'],{n:'7'}),one(['n'],{n:7})).same,true);
+});
+
+/** AND THE COLUMNS ARE COMPARED AS A SET, which is recorded here rather than fixed. Comparing them positionally was
+ *  tried on 2026-12-18 and turned the self-join test above red: the step's table has "case_ID" where its own query has
+ *  "gender", so Relate's generator and Relate's step order their columns differently. That is a real difference, and
+ *  reporting it would make Run it say "not the same table" on a working example, so it is `sql-21` in the SQL audit
+ *  and the practitioner's to decide. This test holds today's behaviour so that the day it changes is deliberate. */
+test('the columns are compared as a set today, and the order difference is a recorded finding',()=>{
+  const step=one(['a','b'],{a:'1',b:'2'});
+  const swapped=one(['b','a'],{a:'1',b:'2'});
+  assert.equal(sameRows(step,swapped).same,true,'sql-21: order is not compared yet');
+});

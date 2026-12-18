@@ -663,16 +663,23 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
      *  cannot run, so a table built here would not be the table the run makes, and comparing a query against it would
      *  be comparing two things neither of which is the step. */
     let sqlRun:ReturnType<typeof sqlConfigTab>['run'];
-    const asSqlTab=():{tabs?:{id:string;label:string;body:string}[]}=>{
+    // AND NO RUN IT WHERE APPLY IS BLOCKED (2026-12-18, Gemini's review of 0.234). `evaluation` is set whether or not
+    // the step will apply these rules, so Run it stood beside a refusal -- a declared column the table has not got, a
+    // unit that does not line up -- offering to compare the query with a table the step refuses to make. The query
+    // itself stays: reading it is how somebody sees what the rules would do, and seeing that it names a column the
+    // table has not got is part of understanding the refusal.
+    const asSqlTab=(blocked?:string):{tabs?:{id:string;label:string;body:string}[]}=>{
       sqlRun=undefined;
       const table=options?.table;
       if(!table)return {};
       const here=evaluatedDirectly({rules:rules as never,otherwise});
-      const made=here&&evaluation?evaluatedTable(table,evaluation):undefined;
+      const made=!blocked&&here&&evaluation?evaluatedTable(table,evaluation):undefined;
       const {tab,run}=sqlConfigTab(esc,{ready:true,made,tables:[{name:options?.tableFrom??'input',table}],
         make:()=>applyRulesetSql({fields,rules,otherwise,...(order?.by?{order}:{})} as never,
           values as Record<string,number|string|null|undefined>,table,options?.tableFrom??'input',undefined),
-        ...(made?{}:{instead:here
+        ...(made?{}:{instead:blocked
+          ?`Run it appears once the step can apply these rules. ${blocked}`
+          :here
           ?'Run it appears once these rules can be applied to the records as they stand.'
           :'These rules are concluded by the reasoner, which a dialog cannot run, so there is no table here to compare '
             +'the query with. What they conclude is in the Result after a run.'})});
@@ -727,7 +734,9 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
           +(colour?`<div class="json-colour" aria-hidden="true">${highlightJson(text,bad)}</div>`:'')
           +`<textarea id="rule-json" spellcheck="false" autocomplete="off" wrap="off" aria-label="The ruleset as JSON" aria-describedby="rule-json-problems"${review?' readonly data-keep-enabled':''}>${esc(text)}</textarea></div></div>`
           +`<div id="rule-json-problems" aria-live="polite">${said}</div>`+arrivingPanel(),
-          preview:previewMarkup(),...asSqlTab(),...(jsonProblems.length?{message:{tone:'refusal' as const,text:`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`},blocked:true}:{})};
+          preview:previewMarkup(),
+          ...asSqlTab(jsonProblems.length?`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`:undefined),
+          ...(jsonProblems.length?{message:{tone:'refusal' as const,text:`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`},blocked:true}:{})};
       }
       const settingsHtml=`<p class="rule-title"><strong>${esc(authored.title)}</strong></p>`
         +(review?(description?`<p class="rule-description" id="rule-description-text">${esc(description)}</p>`:'')
@@ -756,7 +765,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         ?`<p>${conflicts.length.toLocaleString('en')} record${conflicts.length===1?' has':'s have'} no value where two rules disagree: `
           +conflicts.slice(0,8).map(i=>`<strong>${esc(labelOf(i))}</strong>`).join(', ')+(conflicts.length>8?` and ${conflicts.length-8} more`:'')
           +'. Change a rule so only one matches them.</p>':undefined;
-      return {settings:settingsHtml,preview:previewMarkup(),...(decisions?{decisions}:{}),...asSqlTab(),
+      return {settings:settingsHtml,preview:previewMarkup(),...(decisions?{decisions}:{}),...asSqlTab(problem||undefined),
         ...(problem?{message:{tone:'refusal' as const,text:problem},blocked:true}:{})};
     };
 

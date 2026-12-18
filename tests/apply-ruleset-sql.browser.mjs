@@ -135,3 +135,30 @@ test('a published ruleset the dialog can apply runs its query here, and reports 
   await expect(said).toHaveClass(/is-same/);
   expect(errors).toEqual([]);
 });
+
+/** RUN IT IS NOT OFFERED ON RULES THE STEP REFUSES TO APPLY (found 2026-12-18, in Gemini's review of this batch).
+ *
+ *  `sectionsOf` blocks Apply when a column the rules declare is not in the table that arrives (`arrivingProblems`) or
+ *  a unit does not line up (`authoredUnitProblems`), and the dialog says so in a refusal. The As SQL tab was built
+ *  from `evaluation` alone, which is set either way, so Run it stayed clickable beside that refusal -- offering to
+ *  compare a query against a table the step will not make, which is the one thing Run it must not be.
+ *
+ *  The query itself stays. Reading it is how somebody sees what the rules would do, and seeing that it names a column
+ *  the table has not got is part of understanding the refusal. */
+test('a ruleset the step refuses to apply offers no Run it, and the query stays',async({page})=>{
+  const errors=collectPageErrors(page);
+  // The rules declare "temperature"; the table carries "id" and "note". The step refuses before applying anything.
+  await load(page,workflow({ruleset:{id:'urn:fieldwork:ruleset:written-in-this-workflow',version:'1.0.0',
+    title:'Rules written in this workflow',inputs:[['subjects','table']],output:'table'},
+    authored:{title:'Rules',mustNotBeReadAs:'a diagnosis',parameters:[],
+      fields:[{attribute:'temperature',predicate:'fwa:temperature',kind:'term'}],
+      rules:[{any:[{all:[{field:'fwa:temperature',comparator:'contains',value:'high'}]}],
+        then:[{predicate:'fwa:flag',value:'fwa:High'}]}]}}));
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#rule-editor');
+  await expect(dialog.locator('.config-message')).toContainText('temperature');
+  await dialog.locator('[data-config-tab="sql"]').click();
+  // Running it is not offered.
+  expect(await dialog.locator('#sql-run').count()).toBe(0);
+  expect(errors).toEqual([]);
+});

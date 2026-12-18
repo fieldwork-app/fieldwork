@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-17_
+_Created 2026-11-08 · Updated 2026-12-18_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -431,6 +431,16 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-18 · Run it waits for the step, and a counted column is empty rather than zero (0.27.1)
+
+**Changed:** **Run it** is not drawn while the step refuses to apply the rules. A column the rules name that the
+table has not got, a setting with no number, or JSON the editor cannot read each blocks **Apply**; the **As SQL**
+tab now says what to set before **Run it** appears, rather than offering to compare the query with a table the step
+would never make. The query itself is unchanged and still shown.
+
+**Changed:** a rule that counts words leaves an empty cell where no rule matched, or where the text it counts is
+empty. The query wrote an empty piece of text, which an average or a total over its output reads as zero.
 
 ### 2026-12-17 · The query moved into Configure…, as a tab (0.27.0)
 

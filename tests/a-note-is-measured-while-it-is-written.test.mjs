@@ -90,3 +90,54 @@ test('the subject test errs towards silence, and the misses are these',()=>{
   assert.equal(namesItsSubject('Partial edges.'),true,'a fragment whose last word ends in -s is missed');
   assert.equal(namesItsSubject('Deaths subtend the pump.'),false,'a bare stem the list does not hold is flagged');
 });
+
+/** ORDINARY EPIDEMIOLOGICAL PROSE IS NOT AN IMPERATIVE (found 2026-12-18, in Gemini's review of this batch, and
+ *  reproduced here before anything was changed).
+ *
+ *  The cue sits under the practitioner's own writing box, so a sentence it wrongly calls subjectless is worse than one
+ *  it misses: it tells somebody their correct sentence is wrong. Ten such sentences were found, and they divide in two.
+ *
+ *  A WORD THAT CAN BE A VERB CAN ALSO BE A NOUN. `mean`, `sample`, `cluster`, `model`, `weight`, `report` and `spread`
+ *  all open a noun phrase at least as often as they open a command, and the leading-word test read every one as a
+ *  command. What separates them is what comes next: a command takes its object straight away -- "Report THE
+ *  denominator", "Split IT by stratum" -- where a noun phrase runs on into its own finite verb.
+ *
+ *  AND A QUESTION PUTS ITS VERB FIRST. "Did the case definition change?" names its subject; the inversion is the
+ *  grammar of a question, not a missing subject. */
+test('a sentence opening with a word that is also a noun is not read as a command',()=>{
+  for(const sentence of ['Mean age was 34 years.','Sample size was 240.','Spread between households was common.',
+    'Report dates lagged onset by four days.','Cluster sampling was used for the second round.',
+    'Model fit was checked against the recorded curve.','Weight was recorded for every child.',
+    'Cover of the study area was 92%.']){
+    assert.equal(namesItsSubject(sentence),true,sentence);
+  }
+});
+
+test('a question names its subject, however its verb is ordered',()=>{
+  for(const asked of ['Did the case definition change?','Was the last period complete?',
+    'Are the denominators from the same year?']){
+    assert.equal(namesItsSubject(asked),true,asked);
+  }
+});
+
+test('and a command is still a command, so the fix did not simply stop flagging things',()=>{
+  // The same list as the imperative test above, which must keep failing the subject test, plus the shapes the
+  // distinction turns on: an object pronoun, a determiner, a wh-word and a negation.
+  for(const told of ['Report the denominator.','Split it by stratum.','Say which source.','Do not nowcast.',
+    'State it in the Discussion.','Check the date the register closed.','Sample the raster at each point.',
+    'Model the outbreak before the intervention.','Weight each stratum by its population.']){
+    assert.equal(namesItsSubject(told),false,told);
+  }
+});
+
+test('an abbreviation does not end a sentence, however the next word is capitalised',()=>{
+  // Split after "St." and after "al.", each piece was then read as a sentence of its own and the first of them has no
+  // verb, so a correct sentence was reported as two and one of them flagged.
+  assert.deepEqual(sentencesOf('St. Ann had 12 cases.'),['St. Ann had 12 cases.']);
+  assert.deepEqual(sentencesOf('We followed Smith et al. (2020) for the threshold.'),
+    ['We followed Smith et al. (2020) for the threshold.']);
+  assert.deepEqual(readPlainLanguage('St. Ann had 12 cases.').subjectless,[]);
+  assert.deepEqual(readPlainLanguage('We followed Smith et al. (2020) for the threshold.').subjectless,[]);
+  // Two sentences are still two.
+  assert.deepEqual(sentencesOf('The rate rose. Cases fell.'),['The rate rose.','Cases fell.']);
+});

@@ -39,3 +39,33 @@ test('the query in Query tables’ own panel carries the same attributes',()=>{
   assert.match(line,/role="region"/);
   assert.match(line,/aria-label="[^"]+"/);
 });
+
+/** AND THE WALKTHROUGH'S QUERY IS THE THIRD PLACE ONE SCROLLS (found 2026-12-18, in Gemini's review of this batch).
+ *
+ *  `.walk-sql pre` is `overflow-x:auto; white-space:pre` (styles.css:331), exactly like `pre.sql-equivalent`, and the
+ *  pass that fixed the other two did not reach it: "Show me how it works" shows the same query, line by line, and a
+ *  wide one could not be scrolled without a mouse. The gate's own scan did not catch this one either, because it
+ *  reports a scrollable region only when the query is wide enough to scroll when the scan runs.
+ *
+ *  The second test here is a different defect in the same markup. A walkthrough whose step REFUSES to make a query --
+ *  `relateWalkthrough` returns `lines: []` with a note saying why -- still drew the box, so the note was followed by an
+ *  empty black rectangle that looks like a query that failed to load. */
+import {walkthroughMarkup} from '../build/table-walkthrough.js';
+
+const walk=(sql)=>({title:'A walk',tables:[],resultColumns:[],
+  steps:[{text:'The first step.',sqlLines:[0]}],...(sql?{sql}:{})});
+
+test('the query a walkthrough shows can be scrolled by keyboard too',()=>{
+  const html=walkthroughMarkup(walk({lines:['SELECT "a"','FROM "t"']}),0,s=>s);
+  const pre=html.match(/<pre([^>]*)>/);
+  assert.ok(pre,'the walkthrough still shows its query');
+  assert.match(pre[1],/tabindex="0"/,'a scrollable query must be focusable');
+  assert.match(pre[1],/role="region"/,'and announced as a region');
+  assert.match(pre[1],/aria-label="[^"]+"/,'and say which query it is');
+});
+
+test('a walkthrough that makes no query draws no empty box',()=>{
+  const html=walkthroughMarkup(walk({lines:[],note:'No query: with these choices the step stops and makes no table.'}),0,s=>s);
+  assert.match(html,/No query: with these choices/,'the note saying why is still shown');
+  assert.doesNotMatch(html,/<pre/,'and no empty query box under it');
+});

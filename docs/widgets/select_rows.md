@@ -1,6 +1,6 @@
 # Select rows by value
 
-_Created 2026-10-26 · Updated 2026-12-17_
+_Created 2026-10-26 · Updated 2026-12-18_
 
 **A selection.** It keeps the rows whose chosen column holds one of the values you name, in the
 order you name them, and drops the rest.
@@ -96,6 +96,13 @@ It will not change what the rows mean. The unit, the value field and the key col
 table's, and they come back as they went in.
 
 ## History
+
+### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.10.1)
+
+**Changed:** the query under **Show me how it works** carries a tab stop, a region role and a label, so it can be
+reached and scrolled without a mouse, as the queries in the panel and in **As SQL** already could.
+
+**Changed:** a step of the walk that makes no query says why and no longer draws an empty query box under the note.
 
 ### 2026-12-17 · The query moved into Configure…, as a tab (0.10.0)
 

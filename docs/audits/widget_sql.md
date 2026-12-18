@@ -1,6 +1,6 @@
 # Widget SQL audit: execution, coverage, and shape equivalence
 
-_Created 2026-12-17 · Updated 2026-12-17_
+_Created 2026-12-17 · Updated 2026-12-18_
 
 ## 1. Executive summary
 
@@ -412,6 +412,33 @@ looseness was invisible until a second comparator was put beside them. It is the
 This does not establish that the rest of the suite is loose in the same way, nor that `sameRows` is
 the right comparator — only that where two comparators disagree about `NULL`, one of them is hiding a
 real divergence.
+
+## Found afterwards, by a second reader, 2026-12-18
+
+### `sql-21` — a step and its query order their columns differently, and the comparison does not look
+
+Gemini's review of batch 0.234 proposed that `sameRows` compare the two tables' columns positionally
+rather than as a set: today none missing and none extra is enough, so a query returning the right
+columns in the wrong order is reported as **The same table**. The reasoning is sound — a table is
+what a reader sees, and that is the columns in their order.
+
+**It was tried, and it turned a working example red.** With a positional check in place,
+`tests/the-shown-query-runs-in-the-dialog.test.mjs`'s self-join on the 188 Hagelloch cases reports:
+
+> the columns are in a different order: the step has `"case_ID"` where the query has `"gender"`
+
+So Relate's generator and Relate's own step do not agree on column order, on an example that ships.
+The difference is real and visible; what is not settled is what **Run it** should say about it.
+Enforcing order would make every Relate step report that its query does not make its table, which is
+true as far as the order goes and misleading as far as the values go, and that is a change to what a
+teaching surface tells a practitioner rather than a bug fix. Left as a finding, with today's
+behaviour held by a test so that the day it changes is deliberate.
+
+**Fixed in the same review, so they are not findings here:** `countTokens` wrote `''` where
+`evaluatedTable` declares the column numeric and the step writes `NULL` — the same defect as
+`sql-20`, eight lines up in the same file and missed by the pass that fixed it; and `sameRows`
+compared cells after `String(v).trim()`, so a query that trimmed text the step kept, or left `'   '`
+where the step wrote `''`, was reported as agreement.
 
 ### What this validation does not establish
 

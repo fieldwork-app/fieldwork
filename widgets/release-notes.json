@@ -65,44 +65,32 @@
    ]
   },
   "append_rows": {
-   "version": "0.10.0",
-   "released": "2026-12-17",
+   "version": "0.10.1",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "added",
-     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+     "kind": "fixed",
+     "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
     },
     {
-     "kind": "added",
-     "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
-    },
-    {
-     "kind": "added",
-     "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
-    },
-    {
-     "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
+     "kind": "fixed",
+     "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "apply_ruleset": {
-   "version": "0.27.0",
-   "released": "2026-12-17",
+   "version": "0.27.1",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "added",
-     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a rule changed above rewrites a WHEN below before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+     "kind": "fixed",
+     "description": "Run it is not drawn where the step refuses to apply the rules. A column the rules name that the table has not got, a setting with no number, or JSON the editor cannot read: each blocks Apply and said so, while the As SQL tab went on offering to run the query and compare it with a table the step would never make. The tab now says what has to be set before Run it appears. The query itself is unchanged and still shown, because reading it is how somebody sees what the rules would do, and seeing it name a column the table has not got is part of understanding the refusal."
     },
     {
-     "kind": "added",
-     "description": "Run it runs the shown query, over the table on the input port, and says whether its rows are the table these rules make -- in the rule editor and in the published ruleset's dialog alike. The dialog does not build that table a second way: it already evaluates the rules over the whole input table for the Before and After beside them, and evaluatedTable is the same function a run calls to turn that evaluation into the step's table, so the comparison is the query against the step's own two functions. Where the reasoner concludes the rules, a dialog cannot run them and the tab says so instead of offering a button; where the rules apply to the records as they stand but no table has arrived yet, it says that. On its first comparison it found a real difference: a computed column with nothing in it was written '' where the step writes NULL, which a later AVG or SUM reads as zero. Fixed here, recorded as sql-20 in docs/audits/widget_sql.md."
-    },
-    {
-     "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
+     "kind": "fixed",
+     "description": "A rule that counts words writes an empty cell, not an empty piece of text, where no rule matched or where the text it counts is empty. `evaluatedTable` declares a counted column numeric exactly as it declares a computed one, so the step leaves nothing there; the query wrote '', which a later average or total over the query's output reads as zero. The same defect as 0.27.0's computed columns, in the rule beside them in the same file, and found by a second reader rather than by the agreement suite."
     }
    ],
    "breaking": false,
@@ -557,24 +545,16 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.14.0",
-   "released": "2026-12-17",
+   "version": "0.14.1",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "added",
-     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+     "kind": "fixed",
+     "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
     },
     {
-     "kind": "added",
-     "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
-    },
-    {
-     "kind": "added",
-     "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
-    },
-    {
-     "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
+     "kind": "fixed",
+     "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
     }
    ],
    "breaking": false,
@@ -994,24 +974,16 @@
    "migrationFrom": []
   },
   "relate_table": {
-   "version": "0.21.0",
-   "released": "2026-12-17",
+   "version": "0.21.1",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The query this step amounts to moved from the Inspector to its own As SQL tab in Configure…, where it can be read at full width. The practitioner, 2026-12-17: \"I think the AS SQL should be in Configure dialog, as a tab.\" It was printed in a rail about 400 wide, where a fourteen-line query with fifteen quoted column names wraps mid-identifier. The Inspector keeps a pointer and no longer prints the query, so there is one home for it."
+     "kind": "fixed",
+     "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
     },
     {
-     "kind": "added",
-     "description": "Run it, in the As SQL tab, runs the shown query here on this step's own tables and says whether it gave the table the step made. It runs through queryTables, the same function and engine the Query tables with SQL step uses, so an agreement between them is between two implementations and not with itself. Nothing is added to the workflow and nothing is changed: the practitioner, 2026-12-17, on the alternative, \"Open in Query Tables in another widget, that might be disruptive.\" What it reports is that two implementations gave the same rows on this data; it does not establish that either is right."
-    },
-    {
-     "kind": "added",
-     "description": "Show me how it works now shows the same made-up join as SQL, with the line doing each step marked as the rows animate. The practitioner, 2026-12-17: \"when users see how a table is queried in SQL and how that query actually 'transforms' a table is enlightening.\" The query is generated from the dialog's own settings, so choosing to keep the unmatched rows rewrites it while the walk replays. Where the choices make the step stop there is no query, and the note says so: a query exists only where a table does."
-    },
-    {
-     "kind": "added",
-     "description": "The shown query is coloured by what each piece is, and its shape first: the words that open a clause -- SELECT, FROM, WHERE, GROUP BY, ORDER BY, the JOIN family, ON, UNION ALL -- in the strongest ink and the heaviest weight, since a query is read by its shape before it is read word by word; the other reserved words, such as AND, CASE and NULL, quieter inside the clause they sit in; and functions, the person's own column and table names, the text SQL compares against, numbers and the comments the query carries each in an ink of their own (the practitioner, 2026-12-17: \"Can you colorize the SQL statement?\", then on reading it: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"). Never colour alone: a clause word is heavier than a word inside one, a name keeps its quotes, a comment is italic. Seven inks, each clearing WCAG AA on its theme's code background in light, dark and high contrast."
+     "kind": "fixed",
+     "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
     }
    ],
    "breaking": false,
@@ -1079,24 +1051,16 @@
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.10.0",
-   "released": "2026-12-17",
+   "version": "0.10.1",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "added",
-     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+     "kind": "fixed",
+     "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
     },
     {
-     "kind": "added",
-     "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
-    },
-    {
-     "kind": "added",
-     "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
-    },
-    {
-     "kind": "added",
-     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
+     "kind": "fixed",
+     "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
     }
    ],
    "breaking": false,

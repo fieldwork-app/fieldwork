@@ -521,6 +521,12 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
     const shown=(v:string)=>local(v).replace(/_/g,' ');
     const expression=(column:string)=>{
       const list=byColumn.get(column)!,kept=file.columns.includes(column)?ident(column):"''";
+      // WHAT A COLUMN OF NUMBERS HOLDS WHEN IT HOLDS NOTHING, which is not what a column of words holds. `kept` above
+      // is right for a conclusion written as a word: an existing column keeps its cell, a new one is empty. A column
+      // `evaluatedTable` declares numeric -- every `compute` and every `countTokens` conclusion
+      // (`src/rule-evaluation.ts:248`) -- is loaded by `sqlRowsOf` with NULL where the step's cell is empty, so `''`
+      // here makes the query disagree with the step and is read as zero by a later AVG or SUM over its output.
+      const nothing=file.columns.includes(column)?ident(column):'NULL';
       const fallback=otherwiseOf.has(column)?literal(shown(otherwiseOf.get(column)!.value)):kept;
       if(list.some(x=>x.then.addPoints!==undefined)){
         if(list.some(x=>x.then.addPoints===undefined)||otherwiseOf.has(column))
@@ -544,7 +550,7 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
         const padded=`' ' || replace(replace(replace(replace(replace(replace(replace(lower(${f.value}), ',', ' '), ';', ' '), '/', ' '), '&', ' '), char(9), ' '), char(10), ' '), char(13), ' ') || ' '`;
         const targets=[...new Set(words(ct.tokens))];
         const sum=targets.length?targets.map(w=>`(CASE WHEN instr(${padded}, ${literal(` ${w} `)}) > 0 THEN 1 ELSE 0 END)`).join(' + '):'0';
-        return `CASE WHEN ${conditions[list[0]!.rule]} THEN CASE WHEN ${f.known} THEN (${sum}) ELSE ${kept} END ELSE ${kept} END`;
+        return `CASE WHEN ${conditions[list[0]!.rule]} THEN CASE WHEN ${f.known} THEN (${sum}) ELSE ${nothing} END ELSE ${nothing} END`;
       }
       if(list.some(x=>x.then.compute)){
         if(list.length>1||otherwiseOf.has(column))throw new Error(`${column} is computed by more than one rule`);
@@ -553,7 +559,6 @@ export function applyRulesetSql(r:RulesSql,settings:Record<string,number|string|
         // declares the column numeric, so the step's empty cell there is NULL; `''` in a column of numbers is read as
         // zero by a later AVG or SUM over the query's output. The agreement suite could not see it: its comparison maps
         // null to the empty string, and `sameRows`, which the dialog uses, does not.
-        const nothing=file.columns.includes(column)?ident(column):'NULL';
         const {left,operator,right,per}=list[0]!.then.compute!;
         if(per)throw new Error('a rule takes one date and time from another');
         const side=(o:unknown):{known:string;value:string}=>{
