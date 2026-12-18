@@ -36,9 +36,13 @@ shown in a local build is not a claim that it has been published.
 - **An epidemic curve says when its last bar is a count so far.** A series almost always ends in a period reporting has
   not caught up with, and that last bar falls whether or not cases did. **Cases by period** now reads the study design
   upstream of it: where surveillance is the source and *Is the latest period complete, given reporting delay?* is
-  answered **Incomplete**, the last period is drawn fainter and labelled *(so far)*, the figure carries a sentence under
-  its title naming that period, and Methods records that its count is a count so far and not a total, so the fall at
-  the end reads as reporting delay rather than as a fall in cases. **Not sure** withholds any decline claim without
+  answered **Incomplete**, the last period is drawn fainter — labelled *(so far)* in the HTML figure, dimmed in the
+  Vega-Lite one, including stratified curves drawn as stacked bars or as series — the figure carries a sentence under
+  its title naming that period, and Methods records that its count is a count so far and not a total. Where the series
+  did fall into that period, Methods says the fall reads as reporting delay rather than as a fall in cases; where it
+  rose, it says the count will only rise further, because asserting a fall that the numbers do not show would be its
+  own error. A series folded into a cycle — by weekday, or by month of the year — has no latest period and is left
+  alone. **Not sure** withholds any decline claim without
   marking a bar; **Complete** marks nothing, so a mark always means something. Leave the question unanswered, or the
   design out, and nothing is marked and nothing is claimed.
 - **The last three widgets on the old panel take the standard Inspector, and one of them gains a name.** **Combined

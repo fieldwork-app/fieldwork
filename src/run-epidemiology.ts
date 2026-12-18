@@ -3,7 +3,7 @@
  *  given the run's context rather than reaching into the executor. The text of each step is as it stood in the
  *  switch; a step that ended there now returns its value. */
 import {detectSentence,detectTable} from './aberration.js';
-import {caseSeries,caseSeriesFromTable,periodWord,seriesChart,seriesReceipt,seriesTable} from './case-series.js';
+import {caseSeries,caseSeriesFromTable,isCyclicPeriod,latestPeriodReading,periodWord,seriesChart,seriesReceipt,seriesTable} from './case-series.js';
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
 import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable} from './rate.js';
@@ -277,20 +277,28 @@ export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unkn
   // curve. Read by the same walk upstream as the counting question, so one declaration is found one way.
   const {latestPeriodDeclaredFor}=await import('./study-design.js');
   const declared=latestPeriodDeclaredFor(workflow,node.id);
-  if(declared)series.latestPeriod=declared.latest;
+  // NOT OF A FOLDED CYCLE (Gemini's review of PR #64, 2026-12-18): counted by weekday or by month of the year, the
+  // last bucket is Sunday or December, which every week and every year fall into. Marking it still-being-reported
+  // said the wrong thing about the figure and wrote a limitation about a period that has no end to wait for.
+  const chronological=!isCyclicPeriod(series.period);
+  if(declared&&chronological)series.latestPeriod=declared.latest;
   value={...seriesTable(series),chart:seriesChart(series)} as unknown as DisplayValue;receipts.push(seriesReceipt(node,series,runId,workflow.edges.find(e=>e.to===node.id&&(e.port==='points'||e.port==='cases'))!.from));
   // SAID, NEVER DROPPED. The bar stays and keeps its count: a period that is still filling is a fact about reporting,
   // not a reason to hide a number (`diagnose-never-refuse-data`). No nowcast is offered, because no method for one has
   // been decided -- S4.2 names "nowcast with its uncertainty shown or censored out", and choosing between those is the
   // practitioner's, not this step's.
-  const last=series.bins.at(-1);
-  if(declared&&declared.latest!=='complete'&&last){
+  // ACROSS EVERY GROUP, AND ONLY A FALL IT MEASURED: see `latestPeriodReading` (Gemini's review of PR #64).
+  const last=latestPeriodReading(series);
+  const fell=!!last?.fell;
+  if(declared&&chronological&&declared.latest!=='complete'&&last){
     const label=node.params.label||'Cases by period';
     const word=periodWord(node.params);
     machined[node.id]=[{kind:'machined',id:`${node.id}:the-latest-period`,section:'Methods',fn:'limitation',nodeId:node.id,
       text:declared.latest==='incomplete'
         ?`In "${label}", the last ${word}, ${last.label}, is still being reported. Its count of ${last.count} is a count `
-          +`so far and not a total, so the fall at the end of this series is reporting delay and not a fall in cases.`
+          +`so far and not a total, so `+(fell
+            ?`the fall at the end of this series is reporting delay and not a fall in cases.`
+            :`it will only rise as reports arrive, and the shape at the end of this series is not yet its shape.`)
         :`In "${label}", whether the last ${word}, ${last.label}, is completely reported is not stated, so no decline `
           +`at the end of this series is claimed from it.`} as never];
     withNote(receipts,runId,node.id,machined[node.id]!);

@@ -544,11 +544,18 @@ export function stackedVegaSpec(chart:ChartSummary,given:ChartParams,context:{so
   const name=(g:string)=>g===''?`${by} blank`:g;
   const labels=[...new Set(chart.bins.map(b=>b.label))];
   const periodBins=labels.map(label=>chart.bins.find(b=>b.label===label)!);
-  const values=chart.bins.map(b=>({displayLabel:b.label,group:name(b.panel??''),order:groups.indexOf(b.panel??''),count:b.missing?0:b.count}));
+  // A PERIOD STILL BEING REPORTED IS DRAWN FAINTER HERE TOO (Gemini's review of PR #64, 2026-12-18). Both this spec
+  // and the series spec printed `stillReportedNote` under the title while drawing every bar at full strength, and
+  // `seriesChart` routes a stratified epidemic curve to one of them -- so the sentence said the last period was still
+  // filling and the figure did not show it.
+  const values=chart.bins.map(b=>({displayLabel:b.label,group:name(b.panel??''),order:groups.indexOf(b.panel??''),count:b.missing?0:b.count,
+    ...(b.incomplete?{incomplete:true}:{})}));
+  const provisional=chart.bins.some(b=>b.incomplete)
+    ?{fillOpacity:{condition:{test:'datum.incomplete',value:.5},value:1}}:{};
   const width=Math.min(640,Math.max(300,labels.length*14)),sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const marked=markedLayers(params,labels,periodBins,'x');
   const behind=periodLayers(periodSpans(periodsOf(params),periodBins,labels),labels,'x',width);
-  const drawn={mark:{type:'bar' as const},encoding:{
+  const drawn={mark:{type:'bar' as const},encoding:{...provisional,
     x:{field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:labels},...(({title,labelExpr})=>({title,axis:{labelOverlap:'parity' as const,labelSeparation:2,...(labelExpr?{labelExpr}:{})}}))(weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle))},
     y:{field:'count',type:'quantitative' as const,stack:'zero' as const,title:params.yAxisTitle?.trim()||chart.valueTitle?.trim()||'Cases'},
     color:{field:'group',type:'nominal' as const,scale:{domain:groups.map(name),range:FIGURE_PALETTE.slice(0,groups.length)},legend:{title:by,orient:'top' as const,labelLimit:400}},
@@ -588,7 +595,11 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
   const colour=(g:string)=>FIGURE_PALETTE[shown.indexOf(g)]!;
   // A POINT WITH NO VALUE IS KEPT, with none (the chart gallery audit, 2026-12-06): dropped, a line was joined straight
   // across it while the caption said it was left as a gap. Kept as null, the line breaks there and a bar is not drawn.
-  const values=chart.bins.filter(b=>shown.includes(b.panel??'')).map(b=>({displayLabel:b.label,series:b.panel??'',count:b.missing?null:b.count}));
+  const values=chart.bins.filter(b=>shown.includes(b.panel??'')).map(b=>({displayLabel:b.label,series:b.panel??'',count:b.missing?null:b.count,
+    ...(b.incomplete?{incomplete:true}:{})}));
+  // ON THE BARS ONLY: a line has no fill to dim, and dimming its stroke would read as a second series.
+  const provisional=chart.bins.some(b=>b.incomplete)
+    ?{fillOpacity:{condition:{test:'datum.incomplete',value:.5},value:1}}:{};
   const width=Math.min(640,Math.max(300,labels.length*8)),sourceNote=chartSourceNote(params,context.sourceId,context.sourceLabel);
   const {title:xTitle,labelExpr:xLabels}=weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle);
   const x={field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:labels},title:xTitle,
@@ -605,7 +616,7 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
   const layer:object[]=shown.map(g=>{const kind=marks[g]??'line';
     return {transform:[{filter:{field:'series',equal:g}}],
       mark:kind==='bar'?{type:'bar' as const,opacity:0.85}:{type:'line' as const,strokeWidth:kind==='dashed'?2:2.5,...(kind==='dashed'?{strokeDash:[6,4]}:{}),interpolate:'linear' as const},
-      encoding:{x,y,color,tooltip}};});
+      encoding:{x,y,color,tooltip,...(kind==='bar'?provisional:{})}};});
   // PERIODS BEHIND THE SERIES (experiment 244, 2026-12-07), each bar a period of the axis.
   layer.unshift(...periodLayers(periodSpans(periodsOf(params),labels.map(l=>chart.bins.find(b=>b.label===l)!),labels),labels,'x',width));
   // SIGNALS, as triangles on the series named, at the periods where the signal series is 1.

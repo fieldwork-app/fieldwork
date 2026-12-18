@@ -114,3 +114,73 @@ test('a complete or unstated series says nothing and marks nothing',async()=>{
     assert.doesNotMatch(chartMarkup(chart,t=>t,'horizontal'),/still being reported|bar-incomplete|\(so far\)/);
   }
 });
+
+// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// WHAT GEMINI'S REVIEW OF PR #64 FOUND, 2026-12-18: four ways S4's answer was read wrong off `bins.at(-1)`.
+
+const split=dates=>({type:'FeatureCollection',features:dates.map(([d,ward],i)=>({type:'Feature',id:`r${i+1}`,
+  properties:{name:`Case ${i+1}`,onset:d,ward},geometry:{type:'Point',coordinates:[0,0]}}))});
+const twoWards=()=>caseSeries(split([['2026-01-05','North'],['2026-01-06','North'],['2026-01-12','North'],
+  ['2026-01-13','South'],['2026-01-19','North'],['2026-01-20','North'],['2026-01-21','North']]),
+  {dateField:'onset',dateKind:'onset',period:'week',weightField:null,splitBy:'ward'});
+
+test('a split series reads the latest period across every group, not the last group alone',async()=>{
+  const {latestPeriodReading}=await import('../build/case-series.js');
+  const made=twoWards();
+  // `splitBins` lays the bins out group by group: North's three weeks, then South's three. So `bins.at(-1)` is
+  // SOUTH's count in the last week -- zero here, because South's only case was the week before.
+  assert.equal(made.bins.at(-1).group,'South','the fixture reproduces the layout the bug depended on');
+  assert.equal(made.bins.at(-1).count,0,'and the last bin really is empty');
+  const reading=latestPeriodReading(made);
+  assert.equal(reading.count,3,'three cases in the last week, both wards together');
+  assert.equal(reading.label,'Week beginning 2026-01-19');
+});
+
+test('an unsplit series reads the same way, so the fix did not change the simple case',async()=>{
+  const {latestPeriodReading}=await import('../build/case-series.js');
+  const reading=latestPeriodReading(threeWeeks());
+  assert.equal(reading.count,1);
+  assert.equal(reading.label,'Week beginning 2026-01-19');
+});
+
+test('a rising tail is not called a fall',async()=>{
+  const {latestPeriodReading}=await import('../build/case-series.js');
+  // Two cases in the first week, three in the last: the latest period is the highest the series has reached.
+  const rising=caseSeries(points(['2026-01-05','2026-01-06','2026-01-19','2026-01-20','2026-01-21']),
+    {dateField:'onset',dateKind:'onset',period:'week',weightField:null,splitBy:null});
+  assert.equal(latestPeriodReading(rising).fell,false,'nothing fell, so no fall may be asserted');
+  // And one that does fall still says so.
+  // CONSECUTIVE WEEKS: three then one. An empty week in between would make the last period a RISE from zero, which
+  // is what a first draft of this test got wrong -- and the code was right about it.
+  const falling=caseSeries(points(['2026-01-05','2026-01-06','2026-01-07','2026-01-12']),
+    {dateField:'onset',dateKind:'onset',period:'week',weightField:null,splitBy:null});
+  assert.equal(latestPeriodReading(falling).fell,true);
+});
+
+test('a folded cycle has no latest period, so no bar is marked in one',()=>{
+  // Counted by weekday, the last bucket is Sunday -- a bucket every week falls into, with no end to wait for.
+  const byWeekday=caseSeries(points(['2026-01-05','2026-01-06','2026-01-12','2026-01-13','2026-01-19']),
+    {dateField:'onset',dateKind:'onset',period:'weekday',weightField:null,splitBy:null});
+  const chart=seriesChart({...byWeekday,latestPeriod:'incomplete'});
+  assert.ok(chart.bins.every(b=>!b.incomplete),'no weekday is "still being reported"');
+  const byMonth=caseSeries(points(['2026-01-05','2026-02-06','2026-12-12']),
+    {dateField:'onset',dateKind:'onset',period:'month-of-year',weightField:null,splitBy:null});
+  assert.ok(seriesChart({...byMonth,latestPeriod:'incomplete'}).bins.every(b=>!b.incomplete),'nor is December');
+});
+
+test('the stacked and series figures dim the period they say is still being reported',async()=>{
+  const {stackedVegaSpec,seriesVegaSpec,stillReportedNote}=await import('../build/chart-vega.js');
+  const chart=seriesChart({...twoWards(),latestPeriod:'incomplete'});
+  assert.match(stillReportedNote(chart),/still being reported/,'the sentence is there to be matched');
+  for(const [name,spec] of [['stacked',stackedVegaSpec(chart,{figure:'stacked',panelsBy:'ward'},{})],
+      ['series',seriesVegaSpec(chart,{figure:'series',panelsBy:'ward',seriesMarks:{North:'bar',South:'bar'}},{})]]){
+    const json=JSON.stringify(spec);
+    assert.match(json,/"incomplete":true/,`${name}: the bar it is about carries the flag`);
+    assert.match(json,/"fillOpacity"/,`${name}: and is drawn fainter, as the single-series bars are`);
+  }
+  // A LINE HAS NO FILL TO DIM, and dimming its stroke would read as a second series, so it carries the flag and the
+  // sentence without the fainter mark.
+  const lines=JSON.stringify(seriesVegaSpec(chart,{figure:'series',panelsBy:'ward'},{}));
+  assert.match(lines,/"incomplete":true/);
+  assert.doesNotMatch(lines,/"fillOpacity"/);
+});
