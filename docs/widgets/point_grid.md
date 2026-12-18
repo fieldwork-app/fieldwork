@@ -1,0 +1,53 @@
+# Point grid
+
+_Created 2026-12-18 · Updated 2026-12-18_
+
+Places a point every so many metres inside a study area, in rows and columns. These are places to
+sample or to visit, not records of anything that happened.
+
+## What it does
+
+Given a study area and a spacing, it fills the area with points on a regular grid: one every 150 m
+to 1,000 m, as you choose. Each point carries the note that it came from a regular grid, so nothing
+downstream can mistake it for an observation.
+
+A grid is what you want when the question is *where should we look*, not *what did we find*: points
+to walk to, places to take a reading, a frame to sample from.
+
+## What you connect
+
+| port | what it takes |
+|---|---|
+| `area` | the study area to place points in |
+
+## How to use it
+
+1. Add the widget and connect a study area with a boundary.
+2. Open **Configure…** and set **Metres between points**. The preview draws the points inside the
+   area and says how many there are.
+3. Run the workflow. Give the points to a Map to see them, to a Point table to list them, or to
+   anything else that takes points.
+
+**Closer together is many more points.** Halving the spacing makes about four times as many, so
+check the count in the preview before you run.
+
+## What it assumes
+
+**That a grid is a sampling frame and not data.** Every point is marked as generated. Nothing here
+claims a case, a facility or a reading at that place.
+
+**That the area's boundary decides the extent.** Points fall inside the boundary; the grid is not
+clipped to anything else.
+
+## What it will not do
+
+- It will not sample anything by itself. Give the points to **Sample a raster** to read values at
+  them.
+- It will not space the points along a road or a river: the grid is rows and columns.
+- It will not go closer than 150 m or wider than 1,000 m.
+
+## What the receipt says
+
+`fw:GridSampleGeneration` as the activity, the study area it used, the spacing in metres, and how
+many points were generated — with each point's own coordinates as a feature, so the grid can be
+checked rather than taken on trust.

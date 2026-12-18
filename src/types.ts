@@ -995,7 +995,12 @@ export interface ParamsByType {
      *  mean something in the order they are in. */
     barOrder?:import('./results.js').BarOrder};
   output:{label?:string; view:'map'|'table'|'bars'};
-  facilities:{dataset:string; radiusKm:number; sourceMode?:'connected'}; point_grid:{spacingM:number};
+  facilities:{dataset:string; radiusKm:number; sourceMode?:'connected'};
+  /** A NAME LIKE EVERY OTHER STEP'S (0.234 item 10): this widget had no `label` at all, which is one reason it was
+   *  never moved to the standard Inspector -- the standard opens with Name and there was no name to show. Optional, so
+   *  a workflow saved before today still validates; `validateWorkflow` fills it, and every surface reads `label` or the
+   *  widget's own title. */
+  point_grid:{label?:string; spacingM:number};
   xpert:Record<string,never>; facility_audit:Record<string,never>;
   access:{minimumEvidence:'direct'|'contextual'|'inferential'; service:'onsite'|'anyKnown'; speedMPerMin:number};
   access_policy:{thresholdMin:number};

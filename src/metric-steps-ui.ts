@@ -52,7 +52,7 @@ export function zoneFields(kit:InspectorKit&{zoneAdvice:ZoneAdvice},d:Zoned,pref
       +'</p>':'');
 }
 /** A ZONE THE DATA DISAGREES WITH, said in Settings where it is seen without opening the dialog. */
-function zoneMismatch(kit:InspectorKit,p:{zone:number;hemisphere:Hemisphere}):string{
+export function zoneMismatch(kit:InspectorKit,p:{zone:number;hemisphere:Hemisphere}):string{
   const advice=(kit as AreaStepKit).zoneAdvice(p.zone,p.hemisphere);
   if(!advice||advice.matches)return '';
   return `<p class="notice" data-utm-mismatch>${kit.esc(`This workflow's coordinates are in UTM zone ${zoneName(advice.zone,advice.hemisphere)}, not ${zoneName(p.zone,p.hemisphere)}`

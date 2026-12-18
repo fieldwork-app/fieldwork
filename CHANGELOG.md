@@ -35,6 +35,15 @@ shown in a local build is not a claim that it has been published.
   the end reads as reporting delay rather than as a fall in cases. **Not sure** withholds any decline claim without
   marking a bar; **Complete** marks nothing, so a mark always means something. Leave the question unanswered, or the
   design out, and nothing is marked and nothing is claimed.
+- **The last three widgets on the old panel take the standard Inspector, and one of them gains a name.** **Combined
+  area**, **Fill interior gaps** and **Point grid** were the only live steps still drawing the pre-186 panel. Each now
+  opens with Name, Inputs, Settings, Result and Learn and record, and its settings are changed in a full-window dialog
+  that draws what the step would leave beside them, applied or cancelled as a draft. **Point grid** had no name of its
+  own at all, which is a plain reason it was never moved: it now carries a label like every other step, and a saved
+  workflow without one is filled in on open. Two of the three also had no manual page, and now do. The computations are
+  unchanged; what was examined and why all three were kept is in
+  [the audit](docs/audits/three-widgets-outside-the-standard-2026-12-18.md), which also records that no worked example
+  instantiates any of them — a gap in the teaching material, not in the widgets.
 - **The map library and the point-in-polygon test are current again.** `maplibre-gl` moves from 6.14.0 to 6.22.0 and
   `@turf/boolean-point-in-polygon` from 7.3.5 to 7.5.1, which also ends a drift: the two `@turf` packages come from
   one monorepo and had gone onto different versions because only `@turf/area` was bumped. Bringing them level let

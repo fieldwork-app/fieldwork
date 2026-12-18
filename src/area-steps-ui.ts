@@ -17,7 +17,11 @@ import {bufferPointWalkthrough,measureAreaWalkthrough,clipPolygonsWalkthrough,cl
 import {areaUnitOptions,NOT_MEASURED} from './area-measurement.js';
 import {measurementFault} from './area-overlap.js';
 import {calculateArea,formatArea} from './area-computation.js';
-import {METRIC_STEP_INSPECTORS} from './metric-steps-ui.js';
+import {METRIC_STEP_INSPECTORS,zoneFields,wireZone,zoneMismatch} from './metric-steps-ui.js';
+import {combinedArea,validateCombinedAreaNode} from './combined-area.js';
+import {fillInteriorGaps,validateFillNode} from './fill-interior-gaps.js';
+import {gridPoints} from './point-grid.js';
+import {errorMessage} from './guards.js';
 import {GEOPRIVACY_INSPECTORS} from './geoprivacy-ui.js';
 type Measurement=ReturnType<typeof calculateArea>;
 
@@ -543,7 +547,159 @@ export const summarizePointsInspector:OwnInspector<'summarize_points_to_polygon'
   },
 };
 
+/** THE THREE WIDGETS THE INSPECTOR AUDITS FOUND OUTSIDE THE STANDARD (0.234 item 10; the practitioner, 2026-12-17:
+ *  *"Those three widgets need a deeper dive look and revisit."*). Combined area, Fill interior gaps and Point grid were
+ *  the last three live widgets drawing the old panel, each a real spatial operation with unit tests and no example
+ *  using it. The revisit's answer was KEEP -- the audit is `docs/audits/three-widgets-outside-the-standard-2026-12-18.md`
+ *  -- so by `standardize-widgets-when-touched` each takes the standard Inspector, a dialog through `openConfigDialog`,
+ *  and its code out of `app.ts` in the same pass. Point grid also gains the `label` every other widget has. */
+function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_area'>,params:{zone:number;hemisphere:'north'|'south'}):string{
+  const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='polygons')?.from;
+  if(n.params.yields==='area')
+    return '<p class="muted">Two study areas become one. What they cover together is drawn by the Map, and measured by '
+      +'Calculate area.</p>';
+  if(!from)return '<p class="muted">Connect the polygons, and what combining them would leave is counted here.</p>';
+  const input=kit.current()?kit.output(from) as {features?:{geometry?:Boundary}[]}|undefined:undefined;
+  if(!input?.features?.length)return '<p class="muted">Run the workflow once, and what combining the polygons would leave is counted here.</p>';
+  try{
+    const {value:made}=combinedArea(input as never,{...n,params:{...n.params,...params}},'preview',from);
+    const parts=input.features.filter(f=>f.geometry).length;
+    const rings=(g:Boundary)=>(g.type==='MultiPolygon'?g.coordinates:[g.coordinates]) as import('./types.js').Position[][][];
+    const drawing=previewDrawing(made.features.filter(f=>f.geometry).map(f=>({kind:'result' as const,rings:rings(f.geometry as Boundary)})),
+      'The one shape this step would leave');
+    return drawing+`<p class="standard-result"><strong>${made.features.length.toLocaleString('en')} `
+      +`${made.features.length===1?'polygon':'polygons'}</strong> from ${parts.toLocaleString('en')}: `
+      +`overlapping and touching ones become one.</p>`;
+  }catch(error){return `<p class="notice">${kit.esc(errorMessage(error))}</p>`;}
+}
+export const combinedAreaInspector:OwnInspector<'summarize_combined_area'>={
+  markup:(n,kit)=>{const p=n.params,k=kit as AreaStepKit;
+    const out=k.current()?k.output(n.id) as {features?:unknown[]}|undefined:undefined;
+    return kit.section('Label',kit.name('combined-area-label',p.label||'Combined area'))
+      +kit.section('Inputs',kit.inputs(n,{polygons:'The polygons to combine',area:'A study area to combine, optional',
+        area2:'A second study area, optional'}))
+      +kit.section('Settings',sentence(kit,p.yields==='area'
+        ?`Two study areas become one area covering both, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}.`
+        :`Overlapping and touching polygons become one polygon, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}. `
+          +'What it gives back is what it was given: areas in, one area out; polygons in, polygons out.')
+        +zoneMismatch(kit,p)+configure)
+      +kit.section('Result',out?.features
+        ?`<div class="detail-row"><span>Polygons after combining</span><strong>${out.features.length.toLocaleString('en')}</strong></div>`
+        :'<p class="notice">Not run yet, or changed since the last run.</p>');},
+  wire:(n,kit,root)=>{
+    root.querySelector('#configure-step')?.addEventListener('click',()=>{
+      const node=nodeIn(kit,n);if(!node)return;
+      openConfigDialog<{zone:string;hemisphere:'north'|'south'}>({id:'combined-area-dialog',widget:'Combined area',
+        step:node.params.label||'',draft:{zone:String(node.params.zone),hemisphere:node.params.hemisphere},
+        sections:d=>{
+          const chosen={zone:Number(d.zone),hemisphere:d.hemisphere};
+          let blocked:{blocked?:boolean;message?:{tone:'refusal';text:string}}={};
+          try{validateCombinedAreaNode({...node,params:{...node.params,...chosen}});}
+          catch(error){blocked={blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
+          return {settings:zoneFields(kit as AreaStepKit,d,'combined-area'),
+            preview:combinedAreaPreview(kit as AreaStepKit,node,chosen),...blocked};},
+        wire:(r,d,redraw)=>wireZone(r,d,redraw,'combined-area'),
+        apply:d=>kit.change(w=>{const x=w.nodes.find(y=>y.id===n.id);
+          if(x?.type==='summarize_combined_area')Object.assign(x.params,{zone:Number(d.zone),hemisphere:d.hemisphere});}),
+      },kit.esc);
+    });
+  },
+};
+
+function fillGapsPreview(kit:AreaStepKit,n:WorkflowNode<'fill_interior_gaps'>):string{
+  const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='polygons')?.from;
+  if(!from)return '<p class="muted">Connect the polygons, and the gaps this step would drop are counted here.</p>';
+  const input=kit.current()?kit.output(from) as {features?:{geometry?:Boundary}[]}|undefined:undefined;
+  if(!input?.features?.length)return '<p class="muted">Run the workflow once, and the gaps this step would drop are counted here.</p>';
+  try{
+    const made=fillInteriorGaps(input as never,n,'preview',from);
+    const summary=(made.value as unknown as {summary?:{gapsFilled?:number}}).summary;
+    const rings=(g:Boundary)=>(g.type==='MultiPolygon'?g.coordinates:[g.coordinates]) as import('./types.js').Position[][][];
+    const drawing=previewDrawing(made.value.features.filter(f=>f.geometry).map(f=>({kind:'result' as const,rings:rings(f.geometry as Boundary)})),
+      'The solid shapes this step would leave');
+    // HOW MUCH BIGGER IS THE FINDING: filling a gap enlarges the polygon, and whether that is acceptable is the
+    // judgement this step asks for.
+    return drawing+`<p class="standard-result"><strong>${(summary?.gapsFilled??0).toLocaleString('en')} `
+      +`${(summary?.gapsFilled??0)===1?'gap':'gaps'}</strong> would be dropped from `
+      +`${made.value.features.length.toLocaleString('en')} ${made.value.features.length===1?'polygon':'polygons'}, `
+      +'which makes each one bigger by the area of the gaps inside it.</p>';
+  }catch(error){return `<p class="notice">${kit.esc(errorMessage(error))}</p>`;}
+}
+export const fillGapsInspector:OwnInspector<'fill_interior_gaps'>={
+  markup:(n,kit)=>{const k=kit as AreaStepKit,out=k.current()?k.output(n.id) as {features?:unknown[]}|undefined:undefined;
+    return kit.section('Label',kit.name('fill-gaps-label',n.params.label||'Filled gaps'))
+      +kit.section('Inputs',kit.inputs(n,{polygons:'The polygons to make solid'}))
+      +kit.section('Settings',sentence(kit,'Drops the gaps inside each polygon, so a ring becomes a disc. This ENLARGES '
+        +'each polygon by the area of the gaps it held, which is a change to what the shape claims. Nothing to set.')+configure)
+      +kit.section('Result',out?.features
+        ?`<div class="detail-row"><span>Polygons made solid</span><strong>${out.features.length.toLocaleString('en')}</strong></div>`
+        :'<p class="notice">Not run yet, or changed since the last run.</p>');},
+  wire:(n,kit,root)=>{
+    root.querySelector('#configure-step')?.addEventListener('click',()=>{
+      const node=nodeIn(kit,n);if(!node)return;
+      let blocked:{blocked?:boolean;message?:{tone:'refusal';text:string}}={};
+      try{validateFillNode(node);}catch(error){blocked={blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
+      openConfigDialog({id:'fill-gaps-dialog',widget:'Fill interior gaps',step:node.params.label||'',draft:{},
+        sections:()=>({settings:'<p class="muted">Nothing to set: every gap inside every polygon connected is dropped.</p>',
+          preview:fillGapsPreview(kit as AreaStepKit,node),...blocked}),
+        wire:()=>{},apply:()=>{},
+      },kit.esc);
+    });
+  },
+};
+
+function pointGridPreview(kit:AreaStepKit,n:WorkflowNode<'point_grid'>,spacingM:number):string{
+  const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='area')?.from;
+  if(!from)return '<p class="muted">Connect a study area, and how many points this spacing makes is counted here.</p>';
+  const node=kit.workflow().nodes.find(x=>x.id===from);
+  const boundary=(kit.current()?kit.output(from)?.boundary:undefined)
+    ??(node?.params as {geometry?:Boundary}|undefined)?.geometry;
+  if(!boundary)return '<p class="muted">Draw or choose the study area\u2019s boundary, and how many points this spacing makes is counted here.</p>';
+  try{
+    const points=gridPoints(boundary,spacingM);
+    const rings=(g:Boundary)=>(g.type==='MultiPolygon'?g.coordinates:[g.coordinates]) as import('./types.js').Position[][][];
+    const drawing=previewDrawing([{kind:'area' as const,rings:rings(boundary)},
+      ...points.slice(0,400).map(p=>({kind:'result' as const,point:p.coordinates}))],
+      points.length>400?'The first 400 of the points this spacing would place':'The points this spacing would place');
+    return drawing+`<p class="standard-result"><strong>${points.length.toLocaleString('en')} points</strong> `
+      +`every ${spacingM.toLocaleString('en')} m inside the area.`
+      +(points.length>400?' The drawing shows the first 400.':'')+'</p>';
+  }catch(error){return `<p class="notice">${kit.esc(errorMessage(error))}</p>`;}
+}
+export const pointGridInspector:OwnInspector<'point_grid'>={
+  markup:(n,kit)=>{const k=kit as AreaStepKit,out=k.current()?k.output(n.id) as {features?:unknown[]}|undefined:undefined;
+    return kit.section('Label',kit.name('point-grid-label',n.params.label||'Point grid'))
+      +kit.section('Inputs',kit.inputs(n,{area:'The study area to place points in'}))
+      +kit.section('Settings',sentence(kit,`A point every ${n.params.spacingM.toLocaleString('en')} m inside the study `
+        +'area, in rows and columns. These are places to sample or to visit, not records of anything that happened.')+configure)
+      +kit.section('Result',out?.features
+        ?`<div class="detail-row"><span>Points placed</span><strong>${out.features.length.toLocaleString('en')}</strong></div>`
+        :'<p class="notice">Not run yet, or changed since the last run.</p>');},
+  wire:(n,kit,root)=>{
+    root.querySelector('#configure-step')?.addEventListener('click',()=>{
+      const node=nodeIn(kit,n);if(!node)return;
+      openConfigDialog<{spacingM:string}>({id:'point-grid-dialog',widget:'Point grid',step:node.params.label||'',
+        draft:{spacingM:String(node.params.spacingM)},
+        sections:d=>{
+          const metres=Number(d.spacingM);
+          const ok=Number.isFinite(metres)&&metres>=150&&metres<=1000;
+          return {settings:`<div class="field"><label class="field-label" for="point-grid-spacing">Metres between points</label>`
+            +`<input id="point-grid-spacing" type="number" min="150" max="1000" step="10" value="${kit.esc(d.spacingM)}"></div>`
+            +'<p class="muted">From 150 m to 1,000 m. Closer together is more points: halving the spacing makes about '
+            +'four times as many.</p>',
+            preview:ok?pointGridPreview(kit as AreaStepKit,node,metres):'<p class="muted">Choose a spacing first.</p>',
+            ...(ok?{}:{blocked:true,message:{tone:'refusal' as const,text:'The spacing is from 150 m to 1,000 m.'}})};},
+        wire:(r,d,redraw)=>{r.querySelector<HTMLInputElement>('#point-grid-spacing')?.addEventListener('change',event=>{
+          d.spacingM=(event.target as HTMLInputElement).value;redraw();});},
+        apply:d=>kit.change(w=>{const x=w.nodes.find(y=>y.id===n.id);
+          if(x?.type==='point_grid')x.params.spacingM=Number(d.spacingM);}),
+      },kit.esc);
+    });
+  },
+};
+
 export const AREA_STEP_INSPECTORS={buffer_point:bufferPointInspector,
   measure_area:measureAreaInspector,clip_polygons:clipPolygonsInspector,
   clip_points_to_area:clipPointsInspector,summarize_points_to_polygon:summarizePointsInspector,
+  summarize_combined_area:combinedAreaInspector,fill_interior_gaps:fillGapsInspector,point_grid:pointGridInspector,
   ...METRIC_STEP_INSPECTORS,...GEOPRIVACY_INSPECTORS} as const;

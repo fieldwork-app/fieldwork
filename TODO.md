@@ -1566,11 +1566,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     **At the end of this batch: review and validate Gemini's SQL audit** (the practitioner, 2026-12-17: *"Gemini
     conducted an audit of SQL enabled widgets. The report is in docs/audit. We can review and validate towards the end
     of this batch."*). `docs/audits/widget_sql.md`, 340 lines, untracked as of that date -- one SQL executor against
-    five post-hoc renderers, a coverage matrix over 24 widgets, and findings `SQL-01` to at least `SQL-05` on
+    five post-hoc renderers, a coverage matrix over 24 widgets, and findings `sql-1` to at least `sql-5` on
     `sqlRowsOf` ignoring `numericKeys`, `As SQL` not being pipeline-substitutable, duplicate step labels producing
     self-querying SQL, and data loss appending a melted wide table to a long one. **Nothing is accepted on the report's
     say-so**: each finding is reproduced against the code before it is recorded, as Gemini's genomic work was checked
-    and pinned rather than taken. The finding names will want converting to the house form (`sql-1`, not `SQL-01`,
+    and pinned rather than taken. The finding names will want converting to the house form (`sql-1`, not `sql-1`,
     per `readable-finding-names`), and whether an audit of execution shape belongs in `docs/audits/` is settled -- it
     does (`process-reviews-are-audits`).
   - **0.234, planned 2026-12-17** (the practitioner: *"Then we need to think about what goes in the next batch based on
@@ -1670,9 +1670,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          than configuration. The audit lists them under `inspector-13` and its recommendations do not ask for their
          removal; experiment 186's `act` section is where they would go if a dialog took them. **Left as they are,
          stated.**
-    6. **Cleanup** (`cleanup-items-every-batch`): `validate:parity` reading a working copy rather than the pin; the
-       lab's publishing gate running only `on: push: branches: [main]`, so a lab pull request gets no checks; a TODO
-       sweep, the last one 2026-12-11; and renaming `SQL-01`…`SQL-19` to the house form.
+    6. **Cleanup** (`cleanup-items-every-batch`): all four limbs closed.
+       - **DONE 2026-12-17.** `validate:parity` read a working copy rather than the pin; see Tier 1 below, where it was
+         promoted out of cleanup because a check that can report an agreement it did not verify makes every parity
+         claim unfalsifiable.
+       - **DONE 2026-12-17, and confirmed live 2026-12-18.** The lab's publishing gate ran only on
+         `push: branches: [main]`, so a lab pull request got no checks. Lab PR #16 is the first to carry one: `build`
+         **passed in 28m54s**, `deploy` skipped, which is the intended shape -- a pull request is checked and not
+         published.
+       - **DONE 2026-12-18.** `SQL-01`…`SQL-21` renamed to `sql-1`…`sql-21` ([[readable-finding-names]]), in
+         [the SQL audit](docs/audits/widget_sql.md) and here, 62 references in all. The audit's first line records the
+         rename, because commits and PR replies written before today name the old form.
+       - **DONE 2026-12-18.** The TODO sweep, the previous one 2026-12-11: the 0.234 block read against the code as
+         each item closed, items 2, 3, 4, 5, 6, 9, 13-17 and 19 brought up to date in the same pass, and item 6's own
+         lab-gate limb corrected -- it was listed outstanding here while lab PR #15 had merged it on 2026-12-17.
     **Added 2026-12-17 from the PR #63 review**, which found four things and had three confirmed against the code and
     one fixed in the batch itself:
     7. **DONE 2026-12-17. `DesignOption.caveat` was doing two jobs, and the write-up got the wrong one.** Closed with
@@ -1976,16 +1987,34 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     **Tier 3, feature and surface work, in this order:** item 4 (`S4`), ~~item 2 (the dependency group, with its lab
     re-runs)~~ **done 2026-12-18, lab re-runs outstanding**, item 9 (the unfiled list's bytes and batch delete),
     item 5 (`inspector-13`), item 10 (the three widgets' revisit), and item 6's remaining cleanup (the TODO sweep, the
-    `SQL-01` -> `sql-1` rename).
+    `sql-1` -> `sql-1` rename).
     **Owed before any of it, and tiny:** 0.233.0 is published and its CHANGELOG heading still reads
     *"0.233.0 -- In development"*, so the live application tells a practitioner this version is unreleased. Set the
     date on the 0.234 branch's first commit. Found 2026-12-17 when verifying the live assets after the merge.
-    10. **The three widgets outside `STANDARD_INSPECTOR` get a deeper look, and the question is wider than the
-       Inspector.** The practitioner, 2026-12-17: *"Those three widgets need a deeper dive look and revisit."* This
-       **reverses what this entry said hours earlier** -- that `fill_interior_gaps`, `point_grid` and
-       `summarize_combined_area` had been outside the standard through two audits without obstructing anybody, so they
+    10. **DONE 2026-12-18. The three widgets outside `STANDARD_INSPECTOR` get a deeper look, and the question is wider
+       than the Inspector.** The revisit's answer is **keep all three**, and the standardisation that follows was
+       carried out in the same pass. The audit is
+       [the three widgets outside the standard](docs/audits/three-widgets-outside-the-standard-2026-12-18.md).
+       What was found: each is a distinct spatial operation nothing else performs (`keep-1`), in a small module — 52,
+       92 and 137 lines — with unit tests that pass, 21 of them across Combined area and Fill interior gaps (`keep-2`).
+       So none of the three is a candidate for retirement, and `remove-now-notice-later` was not reached.
+       What was done: all three on the standard Inspector with a preview beside its settings in an `openConfigDialog`
+       dialog, the code in `src/area-steps-ui.ts` rather than `app.ts`; `point_grid` given the `label` it lacked
+       (optional in `src/types.ts`, filled by `validateWorkflow`, default `'Point grid'`); manual pages for
+       `fill_interior_gaps` and `point_grid`; release notes to 0.3.0, 0.2.0 and 0.4.0.
+       **What is still open, and is the substance of the original finding:** `gap-1`, no worked example instantiates
+       any of the three, so **D10 stays unmet** — verified by hand against the four examples `usage:widgets` could not
+       load, none of which names these node types. Standardising them does not close it;
+       `examples-teach-widget-features` does, and `widgets-not-configured-for-examples` says the example changes and
+       the widget does not. Also `gap-2`: `point_grid`'s only evidence is `shared-samples`, which pins the widget to
+       the function rather than testing spacing, containment or a degenerate area. Both carried in
+       [widget features exercised](docs/audits/widget-features-exercised.md).
+       **The record of how this entry got here.** The practitioner, 2026-12-17: *"Those three widgets need a deeper
+       dive look and revisit."* This **reversed what this entry said hours earlier** -- that `fill_interior_gaps`,
+       `point_grid` and `summarize_combined_area` had been outside the standard through two audits without obstructing anybody, so they
        were a finding and not yet work. Withdrawn; the practitioner asked for the revisit.
-       **What a first look already found**, before any dive, and it is not mainly about the Inspector:
+       **What the first look found**, before any dive, and it was not mainly about the Inspector (all of it as it
+       stood on 2026-12-17; the audit records what became of each):
        - All three are **classified `standard`** in `widgets/classification.json`, so none is retired and
          `no-standardizing-retired-widgets` does not exclude them.
        - All three are in `npm run usage:widgets`'s **"never instantiated by any example (28)"**, so **D10 is unmet**
@@ -1995,7 +2024,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          where every standardised widget carries one. The standard Inspector opens with Name, and this widget has no
          name to show -- which is a plausible reason it was never moved, and is a code fact rather than an oversight.
          `describe()` (`src/app.ts:1824`) subtitles it *"Demonstration points"*.
-       So the revisit asks whether each **earns** standardisation or whether the honest finding is that an unexercised,
+       So the revisit asked whether each **earned** standardisation or whether the honest finding is that an unexercised,
        undocumented widget should be reconsidered entirely. Both endings are open and neither is assumed:
        `retirement-is-an-audit-result` puts a retirement in `docs/audits/`, never in an experiment, and
        `remove-now-notice-later` governs the regime. Where the answer is keep, `standardize-widgets-when-touched`

@@ -55,7 +55,8 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/donut_geomask.md>.
 <urn:fieldwork:widget:facilities> a fw:WidgetDefinition; fw:nodeType "facilities"; rdfs:label "Select nearby facilities".
 <urn:fieldwork:widget:facility_audit> a fw:WidgetDefinition; fw:nodeType "facility_audit"; rdfs:label "Evidence register".
-<urn:fieldwork:widget:fill_interior_gaps> a fw:WidgetDefinition; fw:nodeType "fill_interior_gaps"; rdfs:label "Fill interior gaps".
+<urn:fieldwork:widget:fill_interior_gaps> a fw:WidgetDefinition; fw:nodeType "fill_interior_gaps"; rdfs:label "Fill interior gaps";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/fill_interior_gaps.md>.
 <urn:fieldwork:widget:find_health_facilities> a fw:WidgetDefinition; fw:nodeType "find_health_facilities"; rdfs:label "Find health facilities";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/find_health_facilities.md>.
 <urn:fieldwork:widget:find_literature_for_terms> a fw:WidgetDefinition; fw:nodeType "find_literature_for_terms"; rdfs:label "Find literature for each term";
@@ -95,7 +96,8 @@
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/one_row_per_value.md>.
 <urn:fieldwork:widget:output> a fw:WidgetDefinition; fw:nodeType "output"; rdfs:label "Visual output".
 <urn:fieldwork:widget:places> a fw:WidgetDefinition; fw:nodeType "places"; rdfs:label "Neighborhoods".
-<urn:fieldwork:widget:point_grid> a fw:WidgetDefinition; fw:nodeType "point_grid"; rdfs:label "Point grid".
+<urn:fieldwork:widget:point_grid> a fw:WidgetDefinition; fw:nodeType "point_grid"; rdfs:label "Point grid";
+  fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/point_grid.md>.
 <urn:fieldwork:widget:point_input> a fw:WidgetDefinition; fw:nodeType "point_input"; rdfs:label "Point data";
   fw:userManual <https://github.com/fieldwork-app/fieldwork/blob/main/docs/widgets/point_input.md>.
 <urn:fieldwork:widget:policy> a fw:WidgetDefinition; fw:nodeType "policy"; rdfs:label "Outreach criteria".

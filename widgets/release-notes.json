@@ -5,7 +5,6 @@
   "added",
   "changed",
   "fixed",
-  "initial",
   "major",
   "minor",
   "patch",
@@ -181,16 +180,12 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.15.0",
-   "released": "2026-12-16",
+   "version": "0.16.0",
+   "released": "2026-12-18",
    "changes": [
     {
      "kind": "added",
-     "description": "Quarter: cases counted by quarter of the year, keyed and labelled as a narrative writes them -- 2014-Q1 for January to March (the practitioner, 2026-12-16: \"the narrative here mentions quarters but quarter labels do not show up with dates\"). A time axis like month, not a cycle, so 2014-Q4 and 2015-Q4 are separate periods and an empty quarter between two dated ones is kept. A quarter's key is not a date, so a marked date cannot be placed on a quarterly chart, and the Chart step does not offer one."
-    },
-    {
-     "kind": "fixed",
-     "description": "The dialog's list of periods was written by hand beside the list the run accepts, so a period added to the run was not offered to the practitioner. The dialog now reads the one list, and a check holds the two in the same order."
+     "description": "Reads the study design upstream of it and marks a latest period that reporting has not caught up with. Where surveillance is the source and 'Is the latest period complete, given reporting delay?' is answered Incomplete, the final bin is flagged, the figure says which period is still being reported, and Methods records that its count is a count so far rather than a total. Not sure withholds any decline claim without marking a bin; Complete marks nothing, so a mark always means something. With the question unanswered, or no design, nothing is marked."
     }
    ],
    "breaking": false,
@@ -210,12 +205,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.37.0",
-   "released": "2026-12-16",
+   "version": "0.38.0",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A marked date is no longer offered on a curve counted by quarter: a quarter's key is 2014-Q1, a period and not a day, so no line could be placed on it. A day of the week and a month of the year were already left out for the same reason."
+     "kind": "added",
+     "description": "A bin the series says is still being reported is drawn fainter, labelled '(so far)', and named in a sentence under the figure's title, so the fall at the end of an epidemic curve reads as reporting delay rather than as a fall in cases. Both renderers carry it."
     }
    ],
    "breaking": false,
@@ -479,12 +474,12 @@
    ]
   },
   "fill_interior_gaps": {
-   "version": "0.1.0",
-   "released": "2026-10-10",
+   "version": "0.2.0",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "initial",
-     "description": "Each polygon replaced by its outer ring, so enclosed gaps become solid. This is isochrone's fillHoles as a step of its own, and it is what Advanced-1 NB03 does: Polygon(new_iso.exterior) at cell 64, the definition that produced the shapefiles NB04 reads. Cell 94 redefines the function to take a convex hull of multipart results and never calls it, which had earlier been mistaken for the operative infill. Takes no UTM zone, unlike the nine widgets that do: the input states the metric CRS its upstream used and this reads it, because a zone asked for twice can be answered twice. Gaps between separate polygons are untouched -- it fills enclosed space and does not join things up. The dangerous case governs itself through the port type: donut_geomask, where a hole is the privacy mechanism, emits points and cannot reach a polygons input. See docs/experiments/88-filling-interior-gaps.md."
+     "kind": "added",
+     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md. A manual page as well, where there was none."
     }
    ],
    "breaking": false,
@@ -802,12 +797,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "point_grid": {
-   "version": "0.3.1",
-   "released": "2026-11-11",
+   "version": "0.4.0",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "patch",
-     "description": "Runs in the core’s own executor rather than through Old Naledi’s module, which was deleted with the example (2026-11-11). Same points, same evidence."
+     "kind": "added",
+     "description": "A name of its own: the step carries a label, as every other widget does, so the standard Inspector has a name to show and the canvas reads 'Point grid' rather than a bare type. A saved workflow without one is filled in on open, so nothing stored stops validating. Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md. A manual page as well, where there was none."
     }
    ],
    "breaking": false,
@@ -1229,16 +1224,12 @@
    "migrationFrom": []
   },
   "summarize_combined_area": {
-   "version": "0.2.1",
-   "released": "2026-12-11",
+   "version": "0.3.0",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The parts are combined in the kernel, all parts at once (i_overlay 9.3.0), where polyclip-ts joined them two at a time, the union Buffer point uses."
-    },
-    {
-     "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "kind": "added",
+     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md."
     }
    ],
    "breaking": false,
