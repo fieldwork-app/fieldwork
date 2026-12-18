@@ -321,12 +321,45 @@ measure checked it against the two corpora the audit already held, both of which
 tested. **Neither corpus contained a single sentence of the kind that fails here**, which is why the defect survived
 being checked against them: an audit's own corpora are the worst place to look for the cases it does not cover.
 
+## notes-10 — The probe read the wrong example, and a Notes view is mostly the project's
+
+Two findings from writing the next pass's instrument, `scripts/print-example-notes.mjs`, on 2026-12-18. Both are about
+method; neither changes a judgement about a note.
+
+**The probe was reading the wrong example's workflows.** `--all-workflows` took the workspace bar's list as soon as
+`html[data-ready]` was set. That mark is not the example being open: every example in `widgets/examples.json` is a
+repository example, fetched and digest-checked by `openCuratedExample`, which `?example=` starts with
+`setTimeout(…, 0)` and nothing awaits. So at `data-ready` the bar still showed whatever a fresh profile opens on — the
+built-in Hagelloch project — and under MERS's heading the probe listed Hagelloch's five workflows and then timed out
+on each, because the key it asked for had left the select by the time `selectOption` ran. Anything read that way was
+Hagelloch's.
+
+The repair waits for a project to be selected that was **not** in the list at `data-ready`. The first attempt matched
+the catalogue title instead and was also wrong: a project is named by the example repository's own project document,
+so `brazil-dengue-rj-2024`, titled *"Dengue in Rio de Janeiro state, Brazil, 2024"*, opens a project called *"Dengue
+in Rio de Janeiro state, 2024"*. Comparing ids needs neither name.
+
+**A Notes view is largely the project's, not the workflow's, which decides how the sweep is run.** Measured on MERS,
+ten workflows: 88 distinct note texts in all, of which **76 appear in every one of the ten**, and the workflow the
+example opens on carries **82 of the 88**. The probe presses `[data-run-pending]`, which runs the project's other
+workflows, so one workflow's view already assembles most of the write-up. So `--all-workflows` costs roughly ten times
+as much and adds six notes of 88. The sweep for task 1 is therefore one workflow an example across all 21, with
+`--all-workflows` kept for a named example where the tail matters.
+
+What this does not establish: that the six MERS notes the cheap pass misses are unimportant. They were not read; they
+were counted.
+
 ## Next pass
 
 1. Print every Methods note from the worked examples, the way the relate note was checked, and read what a reader
    actually meets rather than what the source suggests.
 2. Judge each of the 52 against the four questions, per string, and mark it as the caveats were marked.
-3. Confirm that the `*SettingsSentence` family reaches only the Inspector.
+3. ~~Confirm that the `*SettingsSentence` family reaches only the Inspector.~~ **Done 2026-12-18: it does.** Eleven
+   members, every one declared in a `*-ui.ts` panel module and named by no other module, so none is on the path
+   `src/core.ts` republishes into a product's Methods. Held by `tests/a-settings-sentence-is-for-the-panel.test.mjs`,
+   which reads the family out of the source rather than from behaviour — the defect it guards against is a call added
+   in a module not yet written, which nothing a run produces today would show — and which was confirmed to fail while
+   a reference stood in `src/run-tables.ts`.
 4. Decide whether a published plain-language standard applies, and to which surface. Until then "plain and short"
    is the rule, with notes-5's warning attached: short is already satisfied, and chasing it further makes these
    worse.

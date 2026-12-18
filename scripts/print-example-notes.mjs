@@ -79,6 +79,33 @@ async function workflowKeys(page){
     .map(o=>({value:o.value,label:o.textContent?.trim()||o.value})).filter(o=>o.value));
 }
 
+/** `html[data-ready]` IS NOT THE EXAMPLE BEING OPEN. Every example in widgets/examples.json is a repository example,
+ *  fetched and checked against its pinned digests by `openCuratedExample`, which `?example=` starts with
+ *  `setTimeout(…,0)` and nothing awaits (src/app.ts). So at `data-ready` the workspace bar still shows whatever was
+ *  open before -- on a fresh profile the built-in Hagelloch project -- and `--all-workflows` read ITS five workflows
+ *  and then timed out on each, because `selectOption` was given a key that had left the select by the time it ran:
+ *  "2 · Hagelloch: who infected whom — not read: page.selectOption: Timeout 60000ms exceeded", four times, under
+ *  MERS's heading, 2026-12-18.
+ *
+ *  The example is open when the workspace bar says so: `openCuratedExample` makes a project for it and selects it. So
+ *  the condition is that a project is selected which was NOT in the list before the example opened -- the ids present
+ *  at `data-ready` are the ones the application ships, and a fresh browser context has no others.
+ *
+ *  NOT BY THE TITLE, which was the first attempt and was wrong. A project is named by the example repository's own
+ *  project document, not by the catalogue entry: `brazil-dengue-rj-2024` is titled "Dengue in Rio de Janeiro state,
+ *  Brazil, 2024" in widgets/examples.json and opens a project called "Dengue in Rio de Janeiro state, 2024". Matching
+ *  the text reported that example as "not opened" after a four-minute wait. Comparing the ids needs neither name. */
+async function projectIds(page){
+  return page.evaluate(()=>[...(document.querySelector('#project-select')?.options??[])].map(o=>o.value));
+}
+async function exampleIsOpen(page,shipped){
+  await page.waitForFunction(before=>{
+    const select=document.querySelector('#project-select');
+    const id=select?.value;
+    return !!id&&!before.includes(id);
+  },shipped,{timeout:TIMEOUT});
+}
+
 /** Open the Notes view, run what has not run, and read. The run is pressed from the canvas, as the Run button is not
  *  in the Notes view; a workflow whose last run is already shown is not run again. */
 async function runAndRead(page){
@@ -134,6 +161,7 @@ for(const example of examples){
   try{
     await page.goto(new URL(`?example=${example.slug}`,base).href,{waitUntil:'commit',timeout:TIMEOUT});
     await page.waitForFunction(()=>document.documentElement.dataset.ready==='true',null,{timeout:TIMEOUT});
+    await exampleIsOpen(page,await projectIds(page));
     // The example opens its own workflow; the select says what else it holds.
     const keys=allWorkflows?await workflowKeys(page):[null];
     for(const key of keys){
@@ -141,6 +169,11 @@ for(const example of examples){
       try{
         if(key){
           await page.locator('[data-view="workflow"]').click({timeout:TIMEOUT}).catch(()=>{});
+          // READ AGAIN RATHER THAN TRUSTED: a key read before the first run is a key the select
+          // held then, and a run that imports or republishes can change the list under it. A key
+          // that has gone is a result, not a two-minute wait for an option that will never appear.
+          const present=(await workflowKeys(page)).some(o=>o.value===key.value);
+          if(!present)throw new Error(`the workspace bar no longer lists ${key.value}`);
           await page.selectOption('#workflow-select',key.value,{timeout:TIMEOUT});
           await page.waitForTimeout(500);
         }

@@ -1975,10 +1975,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       with no finite verb and 17 carry a settings-recap semicolon against 13 written as complete sentences, so
       roughly half are in the receipt's register. It also found the counter-evidence: `src/convex-hull.ts:80-85`
       and `machinedNotes` (`src/relate-table.ts:861`) are good Methods prose, and the latter's comments record
-      being checked by printing it on real data. So the defect is unevenness, not incapacity. **Next pass, not yet
-      done:** print every Methods note from the worked examples rather than reading the source, judge each of the 52
-      against the four questions, and confirm the `*SettingsSentence` family reaches only the Inspector. Sized after
-      that, not before. **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
+      being checked by printing it on real data. So the defect is unevenness, not incapacity.
+      **Next pass, begun 2026-12-18.** Task 3 is **done: the `*SettingsSentence` family reaches only the Inspector** --
+      eleven members, each declared in a `*-ui.ts` panel module and named by no other module, held by
+      `tests/a-settings-sentence-is-for-the-panel.test.mjs`, which reads the family out of the source and was
+      confirmed to fail while a reference stood in `src/run-tables.ts`. Task 1's instrument needed two repairs before
+      it read anything true, both recorded as `notes-10`: `--all-workflows` was taking the workspace bar's list at
+      `html[data-ready]`, which is not the example being open, so it read **Hagelloch's** workflows under MERS's
+      heading and timed out on each. And the sweep's shape is now a measurement rather than a guess -- on MERS's ten
+      workflows, 88 distinct notes, **76 in every one** and **82 of 88 in the workflow the example opens on**, because
+      the probe presses `[data-run-pending]` and one view assembles most of the write-up. So task 1 runs one workflow
+      an example across all 21, at a tenth of the cost for six notes of 88. Tasks 2 and 4 are still open, and the
+      sizing waits on task 1's output, not on this. **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
       a second axis: both corpora are already SHORT -- a median of 6 to 7 words a sentence, 2 sentences of 338 over
       25 words -- so shortness is the defect and not the remedy, and writing these for a reader makes them longer.
       A fifth of all words run to three or more syllables in both. Of the specialist terms, most are standard
