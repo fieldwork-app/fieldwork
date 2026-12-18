@@ -39,7 +39,9 @@ test('Hagelloch’s self-join: the query As SQL shows gives the table the step m
   // A SELF-JOIN, not a recursive one: the same table on both sides of the join, one hop.
   assert.equal(sql.split(ident(NAME)).length-1,2,'the one table is named twice');
   assert.match(sql,/LEFT JOIN/,'the unmatched rows are kept, so the join is outer');
-  assert.match(sql,/COALESCE\(second\."infector_prodrome", 'no infector recorded'\)/);
+  // WHETHER THE ROW MATCHED, not whether the brought cell is empty (Gemini's review of PR #64, 2026-12-18): a child
+  // whose infector IS recorded but has no prodrome date keeps an empty cell, as the step does.
+  assert.match(sql,/CASE WHEN second\."key_1" IS NULL THEN 'no infector recorded' ELSE second\."infector_prodrome" END/);
   const step=relateTable(table,table,params).table;
   const got=run(sql);
   const check=sameRows(step,got);
@@ -50,7 +52,7 @@ test('the decision about unmatched rows is what turns the join from inner to out
   const dropped={...params,unmatched:{decision:'drop',reason:'',signature:params.unmatched.signature}};
   const {sql}=relateTableSql(dropped,table,table,NAME,NAME,relateTable,normaliseName);
   assert.doesNotMatch(sql,/LEFT JOIN/);
-  assert.doesNotMatch(sql,/COALESCE/);
+  assert.doesNotMatch(sql,/IS NULL THEN/);
   const step=relateTable(table,table,dropped).table;
   assert.equal(step.rows.length,184,'the 4 cases naming no infector leave');
   assert.deepEqual(sameRows(step,run(sql)),{same:true,rows:184,columns:15});

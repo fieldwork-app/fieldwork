@@ -329,14 +329,22 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
           +`<button class="button small danger" data-drop-shift="${i}" aria-label="Remove shift ${i+1}">Remove</button></div>`).join('')
         +`<button class="button small" id="relate-shift-add">+ Add a shift</button></div>`;
 
+      // THE AS SQL TAB IS ALWAYS THERE (Gemini's review of PR #64, 2026-12-18). Every early return below omitted
+      // `tabs`, so the tab the Inspector tells the practitioner to open vanished whenever the settings were not yet
+      // complete -- unlike select-ui, group-ui and append-ui, which always build theirs and let `ready` say why it
+      // cannot run yet. Built not-ready here and rebuilt, ready, once there is a join to show.
+      // `make` is never called where `ready` is false, and the tab then explains itself through `sqlSectionBody`.
+      const notReady=()=>{
+        const {tab,run}=sqlConfigTab(esc,{ready:false,inputs:'the inputs',make:()=>({notShown:''}),tables:[]});
+        ranOn=run;return [tab];};
       if(!draft.on||!draft.bring)
-        return {settings,preview:'<p class="muted">Choose what to match on and what to bring across to see the join.</p>'};
-      if(shiftProblem)return {settings,message:{tone:'refusal',text:shiftProblem},blocked:true};
-      if(spellingProblem)return {settings,message:{tone:'refusal',text:spellingProblem},blocked:true};
-      if(!rightOn)return {settings,preview:'<p class="muted">Choose the column of the second table that holds the same names.</p>'};
+        return {settings,preview:'<p class="muted">Choose what to match on and what to bring across to see the join.</p>',tabs:notReady()};
+      if(shiftProblem)return {settings,message:{tone:'refusal',text:shiftProblem},blocked:true,tabs:notReady()};
+      if(spellingProblem)return {settings,message:{tone:'refusal',text:spellingProblem},blocked:true,tabs:notReady()};
+      if(!rightOn)return {settings,preview:'<p class="muted">Choose the column of the second table that holds the same names.</p>',tabs:notReady()};
       if(!view.left||!view.right)
         return {settings,preview:'<p class="muted">Run the workflow once both tables are connected, and the join is shown here before it is applied.</p>',
-          decisions:'<p class="muted">Whether any rows go unmatched is known once both tables are there.</p>'};
+          decisions:'<p class="muted">Whether any rows go unmatched is known once both tables are there.</p>',tabs:notReady()};
 
       const request=requestOf(draft,{measureKey:view.measureKey});
       // SEVERAL SHIFTS: one column each, every row kept, the empties counted per shift. Nothing is dropped, so there
@@ -467,8 +475,12 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
       // the same name twice would be two tables of one name.
       const {tab,run}=sqlConfigTab(esc,{ready:true,made:shown?.table,inputs:'the inputs',
         make:()=>relateTableSql(asStep,view.left!,view.right!,view.leftLabel,view.rightLabel,relateTable,normaliseName),
+        // THE SAME TABLE, NOT THE SAME NAME (Gemini's review of PR #64, 2026-12-18). Two distinct upstream steps that
+        // happen to share a label -- two untitled "Tabular data" nodes -- were folded into one here, which slipped past
+        // sqlConfigTab's duplicate-name guard and ran a self-join on the left table for both sides. Comparing the
+        // tables themselves dedupes a real self-join and leaves two steps as two, where the guard then names the clash.
         tables:[{name:view.leftLabel,table:view.left!},
-          ...(view.rightLabel===view.leftLabel?[]:[{name:view.rightLabel,table:view.right!}])]});
+          ...(view.right===view.left?[]:[{name:view.rightLabel,table:view.right!}])]});
       ranOn=run;
       return {settings,preview,decisions,tabs:[tab],
         ...(blocked?{message:{tone:'refusal' as const,text:shape.labelRefusal!},blocked}:{})};

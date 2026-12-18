@@ -56,9 +56,11 @@ test('the marked lines are the clauses the sentences name',()=>{
   const at=step=>step.sqlLines.map(i=>walk.sql.lines[i]).join('\n');
   // The first step says how the keys are compared; the query folds them.
   assert.match(at(walk.steps[0]),/AS "key_1"/);
-  // Keeping the unmatched rows is a COALESCE and an outer join, and both are marked on that step.
+  // Keeping the unmatched rows is a CASE on whether the row matched, and an outer join; both are marked on that step.
+  // It was a COALESCE until 0.234, which could not tell a row that found nothing from a matched row whose brought
+  // number was empty (Gemini's review of PR #64).
   const kept=walk.steps.find(s=>s.text.includes('keep unmatched rows under a name'));
-  assert.match(at(kept),/COALESCE\(/);
+  assert.match(at(kept),/CASE WHEN .* IS NULL THEN /);
   assert.match(at(kept),/LEFT JOIN/);
   // The last step is the table itself: the projection and the order it comes out in.
   assert.match(at(walk.steps.at(-1)),/SELECT first\./);
@@ -71,5 +73,5 @@ test('dropping the unmatched rows marks an inner join, and nothing about keeping
   const text=dropped.sqlLines.map(i=>walk.sql.lines[i]).join('\n');
   assert.match(text,/JOIN/);
   assert.doesNotMatch(text,/LEFT JOIN/);
-  assert.ok(!walk.sql.lines.some(l=>l.includes('COALESCE(')),'nothing is kept, so nothing is coalesced');
+  assert.ok(!walk.sql.lines.some(l=>l.includes(' IS NULL THEN ')),'nothing is kept, so no row is asked whether it matched');
 });

@@ -107,3 +107,33 @@ test('a comment holding -- inside /* */ does not hide the query',()=>{
   assert.equal(queryRefusal('/* -- a note */\nSELECT 1'),null);
   assert.equal(through([[cases,'Line list']],'/* -- a note */\nSELECT region FROM "Line list"').rowsOut,6);
 });
+
+// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// WHAT FIXING sql-1 BROKE IN Relate, found by Gemini's review of PR #64, 2026-12-18. Empty cells in a declared numeric
+// column now arrive as NULL, and `COALESCE(b."as", <label>)` could not tell a row that found NOTHING from a row that
+// MATCHED and brought an empty number. It wrote the unmatched label over a matched row's empty value; the step keeps
+// it empty. The query is a teaching surface, so a wrong value in it is worse than no query at all.
+
+/** A right table whose brought column is declared numeric, with one matched key holding no number. */
+const beds=long(['region','beds'],'n',[
+  [{region:'north',beds:'40'},0],[{region:'South',beds:''},0],[{region:'East',beds:'12'},0]]);
+beds.numericKeys={beds:'beds'};
+
+test('a matched row that brings an empty number keeps it empty, under a label for the unmatched',()=>{
+  const r0={label:'R',on:'region',bring:'beds'};
+  const r={...r0,unmatched:{decision:'keep',label:'not surveyed',signature:relateShape(cases,beds,r0).signature}};
+  const step=relateTable(cases,beds,r).table;
+  const sql=relateTableSql(r,cases,beds,'Line list','Beds',relateTable,normaliseName).sql;
+  assert.ok(sql,'the step is shown as SQL');
+  // The label belongs only to rows that found nothing. South matched; its bed count is simply absent.
+  assert.doesNotMatch(sql,/COALESCE\("?second"?\."beds"/,'the brought column is no longer coalesced');
+  assert.match(sql,/CASE WHEN .* IS NULL THEN/,'whether the row matched is what decides the label');
+  same(step,through([[cases,'Line list'],[beds,'Beds']],sql).table);
+});
+
+test('and a case with no match at all still takes the label',()=>{
+  const r0={label:'R',on:'region',bring:'zone'};
+  const r={...r0,unmatched:{decision:'keep',label:'no zone',signature:relateShape(cases,zones,r0).signature}};
+  same(relateTable(cases,zones,r).table,
+    through([[cases,'Line list'],[zones,'Zones']],relateTableSql(r,cases,zones,'Line list','Zones',relateTable,normaliseName).sql).table);
+});

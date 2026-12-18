@@ -91,11 +91,17 @@ export function sqlRowsOf(table:DataTable):SqlTable{
   return {columns:[...table.keys,value],numbers:[...numericKeyColumns,value],rows};
 }
 const measureOf=(table:DataTable)=>table.wide&&table.keys.includes(table.wide.measureKey)?table.wide.measureKey:undefined;
+/** A WIDE FILE'S MEASURE COLUMNS, which `file.numbers` stopped being a synonym for on 2026-12-17 (Gemini's review of
+ *  PR #64, 2026-12-18). Since `sqlRowsOf` began loading a key column declared to hold numbers as a number, `numbers`
+ *  holds those subject keys too -- so a wide file keyed by `year` had `year` read as one of the columns it measures.
+ *  `wideRecords` is the authority on the split: everything but the measure key is subject, the rest are columns. */
+const wideColumnsOf=(table:DataTable):string[]=>wideRecords(table)?.columns??[];
+const wideSubjectOf=(table:DataTable):string[]=>wideRecords(table)?.subject??[];
 
 /** SELECT ROWS BY VALUE (0.8.0). */
 export function selectRowsSql(p:ParamsByType['select_rows'],table:DataTable,input:string):SqlShown{
   const from=ident(input),made=measureOf(table),file=sqlRowsOf(table);
-  const subject=made?file.columns.filter(c=>!file.numbers.includes(c)):[];
+  const subject=made?wideSubjectOf(table).filter(c=>file.columns.includes(c)):[];
   if(p.first){
     const {n,by,order}=p.first,within=(p.first.within??[]).filter(Boolean);
     // A key column holds text: ranked as a number, so 9 comes before 10.
@@ -122,7 +128,8 @@ export function selectRowsSql(p:ParamsByType['select_rows'],table:DataTable,inpu
   const column=p.keyColumn;
   // CHOOSING AMONG A WIDE FILE'S COLUMNS chooses columns, not rows.
   if(made&&column===made){
-    const named=p.values.map(v=>v.trim()).filter(Boolean),kept=p.leaveOut?file.numbers.filter(c=>!named.includes(c)):named.filter(c=>file.numbers.includes(c));
+    const columns=wideColumnsOf(table);
+    const named=p.values.map(v=>v.trim()).filter(Boolean),kept=p.leaveOut?columns.filter(c=>!named.includes(c)):named.filter(c=>columns.includes(c));
     return {sql:[`-- Choosing among the file's columns keeps columns, not rows.`,`SELECT ${[...subject,...kept].map(ident).join(', ')}`,`FROM ${from};`].join('\n')};
   }
   if(p.range&&(p.range.from||p.range.to)){
@@ -170,7 +177,7 @@ export function groupTableSql(p:ParamsByType['group_table'],table:DataTable,inpu
   if(made&&p.total&&!file.columns.includes(p.total))return {notShown:`This table has no "${p.total}" column.`};
   if(p.total&&table.numericKeys?.[p.total])return {notShown:`"${p.total}" is read in its unit, such as "4 hours"; that reading is not shown as SQL yet.`};
   // WHAT IS TOTALLED: the value column, the column chosen, or, on a wide file, each of its columns.
-  const measures=aggregate==='count'?[]:p.total?[p.total]:made?file.numbers:[table.valueField];
+  const measures=aggregate==='count'?[]:p.total?[p.total]:made?wideColumnsOf(table):[table.valueField];
   const keyColumn=(m:string)=>!file.numbers.includes(m);
   const read=(m:string)=>keyColumn(m)?`CAST(NULLIF(TRIM(${ident(m)}), '') AS REAL)`:ident(m);
   const sql=(m:string)=>{const v=read(m);
@@ -230,7 +237,7 @@ export function appendRowsSql(p:ParamsByType['append_rows'],tables:DataTable[],n
   const meltOf=(table:DataTable):string[]|undefined=>{
     if(!table.wide||!melting)return undefined;
     const file=sqlRowsOf(table);
-    return file.columns.filter(c=>file.numbers.includes(c));
+    return wideColumnsOf(table).filter(c=>file.columns.includes(c));
   };
   const measureAs=result.table.wide?.measureKey??tables.find(x=>x.wide)?.wide?.measureKey;
   const valueAsName=result.table.valueField;
@@ -312,16 +319,22 @@ export function relateTableSql(p:ParamsByType['relate_table'],left:DataTable,rig
   // `numericKeys`, the step's own cell is NULL, and '' in a REAL column is neither the same value nor the same type.
   // SQLite groups NULLs together, so the GROUP BY below is unaffected.
   const brought=ident(p.bring.trim()),broughtSql=brought;
+  // WHETHER THE ROW MATCHED, not whether the cell it brought is empty (Gemini's review of PR #64, 2026-12-18). The
+  // join is a LEFT JOIN wherever a label is written, so the first key is NULL exactly on the rows that found nothing.
+  // COALESCE could not tell those from a row that DID match and brought an empty numeric cell -- which now arrives as
+  // NULL, since `sqlRowsOf` reads `numericKeys` -- and wrote the unmatched label over a matched row's empty value,
+  // where the step keeps it empty.
+  const unmatched=`${b}.${ident(k[0]!)} IS NULL`;
   const pick=(c:string)=>{
     // A KEPT CATEGORY IS WRITTEN AS A NUMBER only where the step makes it one: a number brought, and a label written as a
     // number (PR #42 review: '007' on a column of text was written 007, and SQLite gave 7).
     // A number with no match is left NULL rather than coalesced to '': "kept empty" on a numeric column means no
     // number, which is what the step now records.
     if(c===as)return label===undefined||(label===''&&bringsNumber)?`${b}.${ident(as)}${label===''&&bringsNumber?` AS ${ident(as)}`:''}`
-      :`COALESCE(${b}.${ident(as)}, ${bringsNumber&&isNumberLabel(label)?label.trim():literal(label)}) AS ${ident(as)}`;
+      :`CASE WHEN ${unmatched} THEN ${bringsNumber&&isNumberLabel(label)?label.trim():literal(label)} ELSE ${b}.${ident(as)} END AS ${ident(as)}`;
     // The same for a column brought beside it: a numeric one with no match is NULL, not ''.
     if(also.includes(c))return label===undefined||second.numbers.includes(c)?`${b}.${ident(c)}`
-      :`COALESCE(${b}.${ident(c)}, '') AS ${ident(c)}`;
+      :`CASE WHEN ${unmatched} THEN '' ELSE ${b}.${ident(c)} END AS ${ident(c)}`;
     return `${a}.${ident(c)}`;};
   return {sql:[
     ...(fuzzy?[`-- Keys compared as this step compares them: in lower case, ${chars.length?`each of ${chars.map(c=>JSON.stringify(c)).join(' ')} read as a space, a run of spaces as one, `:''}spaces at either end removed.`]

@@ -53,7 +53,9 @@ shown in a local build is not a claim that it has been published.
   workflow without one is filled in on open. Two of the three also had no manual page, and now do. The computations are
   unchanged; what was examined and why all three were kept is in
   [the audit](docs/audits/three-widgets-outside-the-standard-2026-12-18.md), which also records that no worked example
-  instantiates any of them — a gap in the teaching material, not in the widgets.
+  instantiates any of them — a gap in the teaching material, not in the widgets. Each of the three Results reads what
+  the run recorded of the step, so none of them says *not run* of a step that ran, and **Fill interior gaps** now
+  reports how many interior gaps it dropped as well as how many polygons it made solid.
 - **The map library and the point-in-polygon test are current again.** `maplibre-gl` moves from 6.14.0 to 6.22.0 and
   `@turf/boolean-point-in-polygon` from 7.3.5 to 7.5.1, which also ends a drift: the two `@turf` packages come from
   one monorepo and had gone onto different versions because only `@turf/area` was bumped. Bringing them level let
@@ -89,10 +91,25 @@ shown in a local build is not a claim that it has been published.
   spaces. Groups that tie keep the order they first came in. A total by every key column is refused in the panel, as
   it is on a run. A wide file stacked under a long one keeps its values, where the query used to leave them blank.
 - **A number brought by Relate with no match is left empty** rather than written as an empty piece of text.
+- **The name you give the unmatched rows is written only on rows that found no match.** The query decided by whether
+  the brought cell was empty, which is not the same question: a row that matched and brought a number nobody had
+  filled in was labelled as unmatched. It now asks whether the row matched at all, so a matched row's empty cell stays
+  empty, as the step leaves it.
+- **A wide table's numeric key column is no longer read as one of its measures in As SQL.** Telling Fieldwork that a
+  key column holds numbers used to make four steps' queries treat it as something to carry across or to total — a
+  year, or an age band written as a number, summed as though it were a count. The queries now read the same split
+  between what identifies a record and what is measured about it that the table itself declares. A column of numbers
+  that comes out empty on every row also stays a column of numbers, instead of turning into text.
+- **Relate's As SQL tab stays while you are still choosing.** The tab the Inspector sends you to disappeared whenever
+  the settings were incomplete — exactly while you were choosing what to bring across. It is now always there, and
+  says it will show the query once the table arrives.
+- **Run it is held back where two steps feeding one step have the same name in different case.** *Cases* and *cases*
+  are one table to the query and were two to the dialog, so the button was offered and the query refused it. The
+  dialog now reads the names as the query does and says which to rename.
 - **Relate's query is in Configure, in an As SQL tab, and you can run it there.** The query a join amounts to used to
   print in the Inspector, in a column too narrow to read a line of SQL in. It now has a tab of its own in
   **Configure…**, at full width, and it is rewritten as you change the settings — choose to keep the unmatched rows and
-  the join becomes a `LEFT JOIN` with a `COALESCE` in front of you. **Run it** runs that query here, on this step's own
+  the join becomes a `LEFT JOIN`, with the name you chose for them written in front of you. **Run it** runs that query here, on this step's own
   tables, and says whether it made the same table the step made. Nothing is added to your workflow and nothing is
   changed by running it. Two implementations agreeing on your data is what it reports; it does not establish that
   either is right.

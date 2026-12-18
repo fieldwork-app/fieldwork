@@ -78,8 +78,10 @@ function walkSql(settings:RelateWalkSettings):{lines:string[];note?:string;
       // The second table reduced to one row per key, which is what "brought once" means.
       dedupe:between(l=>l.includes('second AS ('),l=>l.trim()===')'),
       join:where(l=>/\bJOIN\b/.test(l)),
-      // The unmatched rows kept, under a name or empty.
-      kept:where(l=>l.includes('COALESCE(')),
+      // The unmatched rows kept, under a name or empty. Written `CASE WHEN <key> IS NULL THEN <label> ELSE <brought>`
+      // since 0.234 -- COALESCE could not tell a row that found nothing from a matched row bringing an empty number
+      // (Gemini's review of PR #64, 2026-12-18) -- so this is the clause the walkthrough's sentence names.
+      kept:where(l=>/ IS NULL THEN /.test(l)),
       result:where(l=>l.startsWith('SELECT first.')||l.startsWith('ORDER BY'))};
   }catch(error){
     return {lines:[],fold:[],dedupe:[],join:[],kept:[],result:[],

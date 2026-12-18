@@ -135,7 +135,10 @@ export function sqlConfigTab(esc:Escape,input:SqlTabInput):{tab:{id:string;label
   // from making, would be two tables of one name in SQLite. The query still reads correctly; only Run it is held, and
   // the reason is given rather than the button quietly vanishing.
   const names=input.tables.map(t=>t.name);
-  const named=input.tables.length>0&&names.every(Boolean)&&new Set(names).size===names.length;
+  // CASE AS query-tables READS IT (Gemini's review of PR #64): `sameNames` lowercases before comparing, so "Cases" and
+  // "cases" are one table to the query and were two to this guard -- the button offered, the query refused.
+  const named=input.tables.length>0&&names.every(Boolean)
+    &&new Set(names.map(n=>n.toLowerCase())).size===names.length;
   const can=!!sql&&!!made&&named;
   // NOTHING IS SAID ABOUT RUNNING A QUERY THAT IS NOT THERE: where the step refuses, the body above has already said so
   // in the step's own words, and a line about Run it underneath would answer a question nobody asked.

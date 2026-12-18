@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {selectRowsSql,groupTableSql} from '../build/sql-equivalent.js';
 import {selectFirst} from '../build/select-rows.js';
 import {groupTable} from '../build/group-table.js';
+import {sqlRowsOf} from '../build/sql-equivalent.js';
 
 /** WHERE A STEP AND ITS "AS SQL" PARTED COMPANY (PR #63's SQL audit, findings `sql-6`, `sql-9` and `sql-11`,
  *  reproduced 2026-12-17 and fixed here).
@@ -90,4 +91,53 @@ test('a wide file appended to a long one keeps its values in the query too',asyn
   const asLine=v=>v.map(x=>x===null?'∅':String(x)).join(' | ');
   const stepLines=sqlRowsOf(step).rows.map(r=>asLine(sqlRowsOf(step).columns.map(c=>r[c]??null)));
   assert.deepEqual(got.values.map(asLine),stepLines);
+});
+
+// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// WHAT FIXING sql-1 BROKE, found by Gemini's review of PR #64, 2026-12-18.
+//
+// On 2026-12-17 `sqlRowsOf` began loading a key column declared to hold numbers as a number. `file.numbers` had meant
+// "the wide file's measure columns" to three generators, and it stopped meaning that the moment a numeric SUBJECT key
+// could be in it. A wide file keyed by `year` then had `year` read as one of the columns it measures.
+
+/** A wide file: one measure key naming the columns, a numeric subject key beside a text one. */
+const wide=()=>({kind:'data-table',keys:['district','year','measure'],valueField:'cases',
+  wide:{measureKey:'measure'},numericKeys:{year:'year'},
+  rows:[
+    {key:{district:'North',year:'2025',measure:'confirmed'},value:4},
+    {key:{district:'North',year:'2025',measure:'suspected'},value:9},
+    {key:{district:'South',year:'2026',measure:'confirmed'},value:2},
+    {key:{district:'South',year:'2026',measure:'suspected'},value:7}],
+  rowCount:4,missingValueCount:0});
+
+test('a wide file\'s numeric subject key is not read as one of its measure columns',()=>{
+  const table=wide();
+  // Choosing among the file's columns keeps columns: `year` is not one of them, and must not be offered as one.
+  const chosen=selectRowsSql({label:'S',keyColumn:'measure',values:['confirmed'],mode:'values'},table,'Cases');
+  assert.match(chosen.sql,/SELECT "district", "year", "confirmed"/,
+    'the subject keeps both its columns, and only the chosen measure comes with it');
+  assert.doesNotMatch(chosen.sql,/"suspected"/,'the measure not chosen is dropped');
+});
+
+test('and is not totalled as though it were a measure',()=>{
+  const totals=groupTableSql({label:'T',by:['district'],aggregate:'sum'},wide(),'Cases');
+  assert.doesNotMatch(totals.sql??'',/SUM\("year"\)/,'a year is not a quantity to add up');
+  assert.match(totals.sql??'',/SUM\("confirmed"\)/,'the measure columns are what is totalled');
+});
+
+/** A column that comes out empty on every row is still a column of numbers where an input had it as one: the step's
+ *  own table has NULL there, and a text key would have '', which `Run it` reported as a difference. */
+test('a numeric column that comes out empty on every row stays numeric',async()=>{
+  const {createRequire}=await import('node:module');
+  const {queryTables}=await import('../build/query-tables.js');
+  const SQL=await createRequire(import.meta.url)('sql.js')();
+  // Every row's `pop` is empty, so the query's output column has no number anywhere in it. The step's own table has
+  // NULL there; a text key would have '', and `Run it` reported that as `the step has null, the query ''`.
+  const empty={kind:'data-table',keys:['district','pop'],valueField:'cases',numericKeys:{pop:'people'},
+    rows:[{key:{district:'A',pop:''},value:1},{key:{district:'B',pop:''},value:2}],rowCount:2,missingValueCount:0};
+  const out=queryTables(SQL,[{table:empty,name:'people'}],
+    {label:'Q',query:'SELECT "district", "pop" FROM "people"'});
+  const file=sqlRowsOf(out.table);
+  assert.ok(file.numbers.includes('pop'),'an input loaded it as REAL, so coming out empty does not demote it');
+  assert.equal(file.rows[0].pop,null,'and an empty cell reads as NULL, as the step writes it');
 });

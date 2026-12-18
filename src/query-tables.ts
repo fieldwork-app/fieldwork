@@ -120,9 +120,15 @@ export function queryTables(SQL:SqlJsStatic,inputs:readonly QueryInput[],params:
 
 function resultTable(columns:string[],raw:unknown[][],inputs:readonly QueryInput[],params:QueryParams,rowsIn:number[],inputNumbers:ReadonlySet<string>):QueryResult{
   const at=(c:string)=>columns.indexOf(c);
+  // EVERY VALUE NULL IS STILL A COLUMN OF NUMBERS WHERE AN INPUT HAD IT AS ONE (Gemini's review of PR #64,
+  // 2026-12-18). `any` demanded one non-null number, so a column that came out empty on every row -- Total within
+  // groups over groups that each hold a missing cell, or Select rows keeping the rows whose numeric column is empty --
+  // was demoted to a text key, where an empty cell reads as '' rather than NULL. The step's own table has NULL there,
+  // so `Run it` reported `row 1 differs at "x": the step has null, the query ''` on a query that is in fact the same.
+  // The evidence is the input's: a column the inputs loaded as REAL does not stop being numeric by coming out empty.
   const numbers=columns.filter(c=>{let any=false;
     for(const row of raw){const v=row[at(c)];if(v===null||v===undefined)continue;if(typeof v!=='number'||!Number.isFinite(v))return false;any=true;}
-    return any;});
+    return any||inputNumbers.has(c);});
   const keys=columns.filter(c=>!numbers.includes(c));
   const text=(v:unknown)=>v===null||v===undefined?'':v instanceof Uint8Array?`(${v.length} bytes)`:String(v);
   const keyOf=(row:unknown[])=>Object.fromEntries(keys.map(c=>[c,text(row[at(c)])]));
