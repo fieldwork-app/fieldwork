@@ -242,8 +242,30 @@ widgets through `parity.json`. They were taken out, and their text stays in the 
   rule of 2026-10-13 requires: a reachable explanation of the zone choice. The practitioner chose a manual page for it,
   `docs/surfaces/utm-zone.md`. Each of those widgets' learn blocks now opens it.
 
+### `digest-1`, found 2026-12-18: the computation digest drops part of the declaration it reads
+
+Raised by Gemini's review of lab PR #16 as a non-blocking note, and checked against the code before it was recorded.
+`computingFiles` (`scripts/computation-digest.mjs:20`) keeps only the parts of an `implementation` string that match
+`/^(src|kernel)\//`. `road-times-001.json` names `vendor/street-engine.wasm` first in its implementation and records
+`computation.files` as `src/street-engine.ts` and `src/street-routes.ts` alone. The wasm is tracked in the application's
+repository, so rebuilding it without touching either TypeScript file leaves the digest where it was and check 69 goes on
+reading `current` against code that changed.
+
+The field is prose rather than a path list, which is the wider half of this. Splitting on `[;,]` turns that fixture's
+parenthetical into *"Graphways bf2184f as patched: graph.rs way_speed"*, *"clean_maxspeed and signal_direction"* and
+*"filters.rs way_passes_road_filter)"* — three fragments, none a path, all dropped without a word. Nine other fixtures
+name a non-path part the same way, among them `twoByTwoTests`, `phyloTipTable` and *"example-2015-mers-korea at its
+pinned commit"*. So the repair is not one regex: it asks whether an implementation declares paths that must all
+resolve, a missing one being an error rather than a silent omission, and that changes every fixture's contract.
+
+This module's own comment already says what the digest does not establish — that the named files are the whole
+computation. The defect is narrower and worse than that caveat: the author did name the wasm, and the reader discards
+it. Scheduled as item 19 of 0.235, deliberately after PR #16 merges, because widening the filter flips check 69 to
+`computation-changed` and costs the re-export that PR is closing.
+
 ### Still open
 
+- **`digest-1`.** The implementation field's contract, above.
 - **Item 6.** The notebook prose waits for the practitioner's review.
 - **Item 7.** 12 widgets owe a check, and one is blocked.
 - **Checks that no longer rerun.** 23 and 25 record retired rulesets, and 50 needs its rasters laid out for the

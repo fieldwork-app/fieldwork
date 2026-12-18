@@ -1579,7 +1579,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `efficiency-and-effectiveness-first` literally. The standing *"bibliometric study worked examples 1-3, one by one"*
     is **not withdrawn**; it waits, and the 1c gathering block stays its first step whenever it resumes.
     In order:
-    1. **`sqlRowsOf` carries `numericKeys`, and the five `As SQL` generators are brought into line.** The practitioner
+    1. **DONE 2026-12-17 (`1d69db6d`), and the marker was missing here.** `sqlRowsOf` now reads `numericKeys`, and
+       the figure that made it Tier 1 is measured: `AVG` over 1000, 9 and an empty cell gave 336.33 where the answer
+       is 504.5, because the column was created TEXT. **Declared is not the same as holds** -- a column counts as
+       numeric only where every non-empty cell is a plain number, through one shared `plainNumber`, because the first
+       fix put every declared key into `numbers` and silently disabled Apply ruleset's refusal to read `"unknown"` as
+       a number. No worked example reaches it: `sea-level-rise-philippines` is the only one using `query_tables`, 16
+       occurrences and zero `numericKeys`, so the tests come from the audit's own shapes. `sql-4`, `sql-6`, `sql-9`
+       and `sql-11` went with it, and Relate's generated SQL was corrected where it still coerced a now-NULL cell
+       to `''`. The entry as raised:
+       **`sqlRowsOf` carries `numericKeys`, and the five `As SQL` generators are brought into line.** The practitioner
        chose the wider scope over the loader alone. **The loader is the one that changes a number in a run**, not just
        a sentence in a panel: `runQueryTables` loads every input through `sqlRowsOf` (`src/run-tables.ts:85`), so a
        **Query tables with SQL** step over a table with numeric key columns -- from Relate a column, Total within
@@ -2132,6 +2141,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         outside service's uptime. By lab PR.
     18. **`ui-9`: about 150 numbered CSS tokens across four stylesheets.** Housekeeping, and the kind that quietly
         makes every later contrast fix harder to verify.
+    19. **`digest-1`: the computation digest drops part of the declaration it is reading.** Raised 2026-12-18 by
+        Gemini's review of lab PR #16, as a non-blocking note for a later batch, and checked here before it was
+        scheduled. `computingFiles` (`scripts/computation-digest.mjs:20`) keeps only the parts of an
+        `implementation` string matching `/^(src|kernel)\//`, so `road-times-001.json` -- whose implementation reads
+        *"vendor/street-engine.wasm (Graphways bf2184f as patched: graph.rs way_speed, clean_maxspeed and
+        signal_direction, filters.rs way_passes_road_filter); src/street-engine.ts#networkFromBuffers;
+        src/street-routes.ts#nearestAlongStreets"* -- records `computation.files` as the two `src/` files alone. The
+        wasm is 60 MB of the computation and is tracked in this repository. Rebuild it without touching
+        `src/street-*.ts` and the digest does not move, so check 69 goes on reading `current` against code that
+        changed: a check that cannot be trusted to find a change, which is the Tier 1 shape.
+        **Why it is not in 0.234:** widening the filter changes `road-times-001.json`'s digest, which flips check 69
+        to `computation-changed` and costs another fixture re-export and lab re-run -- the very work PR #16 is
+        closing. Doing it after that merges rather than across it, per `batch-changes-per-gate`.
+        **What the fix has to settle, and it is wider than one regex:** the field is prose, not a path list. Splitting
+        on `[;,]` breaks the parenthetical into *"Graphways bf2184f as patched: graph.rs way_speed"*, *"clean_maxspeed
+        and signal_direction"* and *"filters.rs way_passes_road_filter)"*, none of which is a path and all of which are
+        silently dropped. Nine other fixtures name a non-path part the same way (`twoByTwoTests`, `phyloTipTable`,
+        *"example-2015-mers-korea at its pinned commit"*). So the question is whether a declaration states paths that
+        must all resolve -- a missing one being an error rather than a silent omission -- and that is a change to
+        every fixture's contract, not to one filter. The module's own comment already says what it does not
+        establish; the defect is that it discards something the author did name.
     **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
