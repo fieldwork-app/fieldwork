@@ -398,6 +398,25 @@ is the same effect as `geotiff-sheet`'s 5.6x under load, seen from the inside.
 17 minutes. At one run in four, **the expected cost of flakes is about 4 minutes of every landing**, a quarter of the
 gate again.
 
+### Added 2026-12-18: two red gates in a row, on the same commit
+
+The two gates run after this section was drafted both went red, with **four failures across four different tests** and
+no overlap between the runs: `a11y-scan-recent-widgets` and `pin-map-room`, then `area-measurement` and
+`mers-from-scratch`. The first of those four was the accessibility defect above. The other three were interaction
+timeouts -- a 15-second click, a 10-second poll waiting for an edge to appear on the canvas -- and `area-measurement`
+and `mers-from-scratch` were then run together, alone on the machine, and **both passed in 1.9 minutes**.
+
+**Two reds in two runs is a worse rate than the 7 in 32 above**, and two failures in one run had not happened before in
+this window. What is different: the machine now carries the practitioner's own server on 4199, a browser on it, and
+these test runs, where most of the 32 ran with less beside them. The second gate still took 17.0 minutes, inside the
+normal band, so the contention is not extreme, and the suite has grown to 1,009 tests.
+
+**A timeout and a wrong answer are not the same kind of red**, which is the distinction the eighth failure taught. A
+test that times out on a click and then passes alone was starved of a machine; a test that asserts something false and
+then passes is being asked a question whose answer depends on the conditions, and that is where a defect hides. The
+three timeouts here are the first kind on the evidence available, and that evidence is one clean re-run each, not a
+reproduction of the failure.
+
 ### What follows, and what is not decided
 
 Nothing here chooses a worker count, a retry count, a timeout or a cap: `no-limits-without-decision`. Three things the
