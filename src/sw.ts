@@ -55,17 +55,47 @@ async function chunkFromAnyBuild(request:Request):Promise<Response|undefined>{
 // ONE BUILD A PAGE (service-worker-5): a page whose navigation this cache answered is given this cache's files; a
 // page the network answered waits for the network's, falling back to the cache only when it fails.
 const fromThisCache=new Set<string>();
-/** SWEEP EARLIER BUILDS ONLY WHILE NO PAGE IS OPEN. Under policy B this worker activates as soon as it has installed,
- *  so a page from the previous build can still be on screen, with its own chunks still to ask for; deleting that
- *  build's cache under it is service-worker-4. A client list that is empty — `includeUncontrolled`, so a page this
- *  worker has not claimed counts too — means nobody can ask, and the sweep is safe. Every ordinary start of the
- *  application reaches that state, so the caches do not accumulate; what is NOT established is a browser kept open on
- *  the application for weeks, which holds one extra build's files for as long as it stays open. */
+/** THE OTHER HALF OF THAT RULE, which was stated and not implemented (Gemini's review of PR #64, 2026-12-18). A page
+ *  whose navigation the NETWORK answered was given the build on disk, which is not this worker's build whenever a
+ *  rebuild has happened since this worker installed — the refresh after every commit, on the practitioner's loop. The
+ *  page then took a fresh `index.html` and a fresh `build/app.js`, both in `ALWAYS_FRESH`, over whatever else this
+ *  cache held: the previous build's stylesheet, and the previous build's copy of any of the 17 entry modules `app.js`
+ *  imports by name. That is the mixing 0.234 item 19 set out to end — the practitioner met it as the SQL clause
+ *  colours arriving without the code that asks for them — still present on exactly the one refresh that matters.
+ *
+ *  A page recorded here is served every unhashed file from the network, falling back to this cache when the network
+ *  fails. Offline is untouched: a navigation answered offline comes from the cache, the page is not recorded, and
+ *  every file it asks for is answered cache-first as before. A slow network is untouched for the same reason — the
+ *  navigation falls back to the cache after two seconds and the page goes in `fromThisCache` instead. */
+const fromNetwork=new Set<string>();
+/** NOT CONTENT-ADDRESSED: `entryNames: '[name]'` in build.mjs, so `build/app.js`, `build/case-series.js` and the four
+ *  stylesheets keep their names across builds, and one build's copy can be served to another build's page. Hashed
+ *  chunks cannot be mixed and are not listed; neither are the WASM files, fonts and images, which do not change
+ *  without a new build's cache anyway and are what makes an offline start cheap. */
+const UNHASHED=/\.css$|\/build\/[^/]+\.m?js$/;
+/** SWEEP EARLIER BUILDS, KEEPING THE ONE AN OPEN PAGE COULD STILL BE RUNNING. Under policy B this worker activates as
+ *  soon as it has installed, so a page from the previous build can still be on screen, with its own chunks still to
+ *  ask for; deleting that build's cache under it is service-worker-4.
+ *
+ *  THE "NO PAGE OPEN" GUARD ALONE NEVER FIRED (Gemini's review of PR #64, 2026-12-18). It read `matchAll` with
+ *  `includeUncontrolled` and returned where any window was open, and the comment claimed "every ordinary start of the
+ *  application reaches that state". An ordinary start does not: a worker installs because a page asked for it, so that
+ *  page is open when this handler runs and the sweep returned immediately, every time. Under the practitioner's loop —
+ *  a script that refreshes the application after every commit — that is one more build's whole precache kept per
+ *  commit, forever, which is the opposite of what this handler was written to do.
+ *
+ *  So the sweep runs whatever is open, and what it keeps is bounded by the defect it is guarding:
+ *    - no window open — nobody can ask for anything, so every earlier build goes.
+ *    - a window open — the build it came from is the one it can still want chunks from, so the most recently created
+ *      earlier build is kept and the rest go. `caches.keys()` is in creation order, so that is the last of them.
+ *  NOT ESTABLISHED: a page left open across TWO builds. Its own build is then two back and is swept, and a chunk it
+ *  asks for afterwards reaches the network, which serves the current build only. Reloading such a page fixes it. */
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim();
   const open=await self.clients.matchAll({includeUncontrolled:true,type:'window'});
-  if(open.length)return;
-  for(const name of await caches.keys())if(name.startsWith(BUILDS)&&name!==CACHE)await caches.delete(name);
+  const earlier=(await caches.keys()).filter(name=>name.startsWith(BUILDS)&&name!==CACHE);
+  const keep=open.length?earlier.at(-1):undefined;
+  for(const name of earlier)if(name!==keep)await caches.delete(name);
 })()));
 // The page asks which build is serving it. Answered by the controlling worker, so the answer is
 // the build actually in use rather than the build the page was compiled from — which is the whole
@@ -141,6 +171,17 @@ self.addEventListener('fetch',event=>{
     // then the earlier builds' for a content-addressed chunk alone, then the network. Without the middle step the
     // page that was on screen when the worker activated asks for a chunk the new build does not have and the server
     // no longer serves, which is service-worker-4 with the deletion moved rather than removed.
+    //
+    // AND A PAGE THE NETWORK ANSWERED GETS THE NETWORK'S UNHASHED FILES TOO (`fromNetwork` above): its index.html and
+    // app.js came from the build on disk, so its stylesheet and the entry modules app.js imports must come from there
+    // as well, or the page is two builds at once. This cache answers when the network fails, which is what keeps a
+    // page that went offline mid-session working.
+    if(fromNetwork.has(event.clientId)&&UNHASHED.test(url.pathname)){
+      event.respondWith(fetch(event.request.url,{cache:'no-cache',credentials:'same-origin'})
+        .catch(()=>cached(event.request).then(hit=>hit??Promise.reject(new Error('offline'))))
+        .catch(()=>new Response('',{status:504,statusText:'Offline, and not in the cache'})));
+      return;
+    }
     event.respondWith(cached(event.request)
       .then(hit=>hit??chunkFromAnyBuild(event.request))
       .then(hit=>hit||fetch(event.request))
@@ -175,12 +216,16 @@ self.addEventListener('fetch',event=>{
       if(!navigate)return await network;
       const slow=new Promise<undefined>(resolve=>setTimeout(()=>resolve(undefined),2000));
       const first=await Promise.race([network,slow]);
-      if(first)return first;
+      // THE NETWORK ANSWERED THIS PAGE, so the page is the build on disk and its unhashed files come from there too.
+      if(first){if(event.resultingClientId)fromNetwork.add(event.resultingClientId);return first;}
       // The network is being slow. Serve what is cached if anything is, and let the fetch finish
       // in the background so the next load has it.
       const hit=await fromCache();
       if(hit){if(event.resultingClientId)fromThisCache.add(event.resultingClientId);return hit;}
-      return await network.catch(offline);
+      // Nothing cached and the network slow: it still answers in the end, and the page is still the build on disk.
+      const late=await network.catch(offline);
+      if(late.ok&&event.resultingClientId)fromNetwork.add(event.resultingClientId);
+      return late;
     }catch{
       const hit=await fromCache();
       if(hit&&navigate&&event.resultingClientId)fromThisCache.add(event.resultingClientId);

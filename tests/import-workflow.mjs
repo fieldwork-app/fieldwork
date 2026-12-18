@@ -7,3 +7,11 @@ export async function importWorkflow(page,workflow,name='workflow.json'){
   await page.locator('#workflow-file').setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(typeof workflow==='string'?workflow:JSON.stringify(workflow))});
   await page.waitForFunction(b=>Number(document.documentElement.dataset.imported??0)>b,before,{timeout:60000});
 }
+
+/** THE SAME WAIT, FOR A FILE ALREADY ON DISK — an export this test downloaded, imported back. Given a path, because
+ *  `setInputFiles` takes one and the workflow's bytes are gzipped on disk rather than held as JSON here. */
+export async function importWorkflowFile(page,path){
+  const before=await page.evaluate(()=>Number(document.documentElement.dataset.imported??0));
+  await page.locator('#workflow-file').setInputFiles(path);
+  await page.waitForFunction(b=>Number(document.documentElement.dataset.imported??0)>b,before,{timeout:60000});
+}

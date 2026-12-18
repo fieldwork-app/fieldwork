@@ -107,7 +107,12 @@ import {supersession} from './rulesets.js';
 import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;}
 function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
-function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
+/** HOW MANY TIMES THE OPEN WORKFLOW HAS BEEN REPLACED. `replaceWorkflow` empties one object and refills it, so the
+ *  object itself is never a new object and `w !== workflow` cannot tell a caller that the workflow it was handed has
+ *  since become another one. Anything that awaits and then acts on the open workflow reads this before and after.
+ *  (Gemini's review of PR #64, 2026-12-18.) */
+let workflowGeneration=0;
+function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);workflowGeneration++;}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase,GROUP_HANDLE} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
 import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
@@ -393,9 +398,20 @@ let keptRunAt:string|null=null;
 async function showKeptRun(w:Workflow):Promise<boolean>{
   const key=storageKey(w);
   if(!key)return false;
+  // IS THIS STILL THE WORKFLOW THAT WAS ASKED ABOUT? `w !== workflow` could never say (Gemini's review of PR #64,
+  // 2026-12-18): `replaceWorkflow` empties the one object and refills it, so after an import — or a new canvas, or an
+  // example opened — `w` is the SAME object holding entirely different content, and the guard passed. What it was
+  // written to prevent then happened: this function awaits the build id and a read from IndexedDB, and a workflow
+  // imported while it waited was painted over with the previous one's kept run, `dirty` set false and a result put on
+  // screen where the import had left none. The remote table's **Fetch** button is drawn from "no result yet", so it
+  // was the button that disappeared (`tests/remote-table.browser.mjs`, this morning's gate).
+  // Counted instead: the workflow has been replaced if the count has moved, whatever the new one's key or fingerprint
+  // turns out to be. A fingerprint comparison would not do — an imported file can carry the fingerprint of the run
+  // that is kept and still have none of its data, since the fingerprint is taken with the data by reference.
+  const asked=workflowGeneration;
   await buildKnown;
   const kept=await keptRun(key,w,runningBuild);
-  if(!kept||w!==workflow)return false;
+  if(!kept||workflowGeneration!==asked)return false;
   // Startup and an example's opening can both ask; the second finds the kept run already on screen.
   if(busy||result)return !dirty&&keptRunAt===kept.at;
   result=kept.run;runWorkflow=kept.workflow;dirty=false;lastRunMs=null;keptRunAt=kept.at;
@@ -9023,10 +9039,20 @@ $('#encrypted-export').onclick=()=>{try{if($('#backup-dialog').open)$('#backup-d
  *  come from this one.
  *
  *  Opening a new empty canvas already did this. Importing did not, on either path, so a file and
- *  a catalog fetch both inherited it. Cleared here so both do the same thing. */
+ *  a catalog fetch both inherited it. Cleared here so both do the same thing.
+ *
+ *  THE CANVAS IS REDRAWN TOO, not only the Results panel (Gemini's review of PR #64, 2026-12-18). Every caller runs
+ *  `change` first, which ends in `render()` while the previous run is still held — so the toolbar was written as
+ *  *"Changed · rerun to update"*, from `dirty && result`, and this function then dropped the result and refreshed the
+ *  Results panel alone. Nothing wrote the toolbar again until the next thing the practitioner did, so an imported
+ *  workflow said its settings had changed since a run that no longer existed. It is the second import into one page
+ *  that shows it: the first finds no previous run to report. That is the state
+ *  `tests/polygon-map-inset.browser.mjs` waited sixty seconds for on this morning's gate, having imported twice;
+ *  whatever redrew the canvas in time on the 123 runs that passed, it was not this function. */
 function discardPreviousRun():void{
   result=null;runWorkflow=null;activeOutputId=null;statuses={};
   runFailed=false;runIncomplete=false;dirty=true;
+  render();
   renderResults();
 }
 function applyImportedWorkflow(next:Workflow){const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes[0]?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');discardPreviousRun();renderLibrary();flow?.fit();toast('Workflow imported. Run it to update results.');}

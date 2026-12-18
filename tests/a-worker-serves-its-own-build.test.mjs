@@ -120,3 +120,65 @@ test('item 19 / B: an open page\'s hashed chunk is answered from the build it ca
   assert.notEqual(answer,'the previous build\'s entry','served an entry output from another build: one page, two builds');
   assert.equal(answer,'');
 });
+
+// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// WHAT POLICY B STATED AND DID NOT DO, found by Gemini's review of PR #64, 2026-12-18.
+
+test('the sweep runs with a page open, keeping only the build that page could still be running',async()=>{
+  const own=await ownCache();
+  // Three builds behind this one, and a page on screen. The guard as written returned here and swept nothing, so the
+  // practitioner's loop -- a refresh after every commit -- kept one whole precache per commit.
+  const {seen}=await activate({caches:{'fieldwork-ts-oldest':{},'fieldwork-ts-older':{},'fieldwork-ts-earlier':{},
+    [own]:{},'fieldwork-osm-v1':{}},windows:[{id:'a page still on screen'}]});
+  assert.deepEqual(seen.deleted,['fieldwork-ts-oldest','fieldwork-ts-older'],
+    'kept every earlier build, or swept the one the open page came from');
+});
+
+test('and with nothing open it still sweeps them all, including the most recent',async()=>{
+  const own=await ownCache();
+  const {seen}=await activate({caches:{'fieldwork-ts-older':{},'fieldwork-ts-earlier':{},[own]:{}},windows:[]});
+  assert.deepEqual(seen.deleted,['fieldwork-ts-older','fieldwork-ts-earlier']);
+});
+
+/** A PAGE THE NETWORK ANSWERED IS THE BUILD ON DISK, and its unhashed files must come from there too. `entryNames` is
+ *  `'[name]'`, so `build/case-series.js` and the stylesheets are the same address in every build: this worker's cache
+ *  held the previous build's copies and answered them to a page running the new `app.js`. */
+const mixed={'/':'old page','/styles.css':'old css','/build/case-series.js':'old module',
+  '/build/chunks/chunk-KEPT1234.js':'the chunk, same bytes in both builds'};
+const serving=body=>request=>new Response(new URL(request.url??request).pathname==='/build/chunks/chunk-KEPT1234.js'
+  ?'the network should not have been asked':body);
+
+test('a page the network answered is given the network\'s stylesheet and entry modules, not this cache\'s',async()=>{
+  const own=await ownCache();
+  const {listeners}=await worker({caches:{[own]:mixed},network:serving('new build')});
+  assert.equal(await ask(listeners,{url:'https://fw.test/',mode:'navigate',resultingClientId:'fresh'}),'new build');
+  assert.equal(await ask(listeners,{url:'https://fw.test/styles.css',mode:'no-cors',clientId:'fresh'}),'new build',
+    'the stylesheet came from an earlier build than the page: item 19 again, on the one refresh that matters');
+  assert.equal(await ask(listeners,{url:'https://fw.test/build/case-series.js',mode:'no-cors',clientId:'fresh'}),'new build',
+    'an entry module app.js imports by name came from an earlier build than app.js');
+});
+
+test('its hashed chunks still come from the cache, since the name states the bytes',async()=>{
+  const own=await ownCache();
+  const {listeners}=await worker({caches:{[own]:mixed},network:serving('new build')});
+  await ask(listeners,{url:'https://fw.test/',mode:'navigate',resultingClientId:'fresh'});
+  assert.equal(await ask(listeners,{url:'https://fw.test/build/chunks/chunk-KEPT1234.js',mode:'no-cors',clientId:'fresh'}),
+    'the chunk, same bytes in both builds');
+});
+
+test('a page the cache answered is still given the cache\'s stylesheet: offline is unchanged',async()=>{
+  const own=await ownCache();
+  const {listeners}=await worker({caches:{[own]:mixed},network:()=>Promise.reject(new TypeError('offline'))});
+  assert.equal(await ask(listeners,{url:'https://fw.test/',mode:'navigate',resultingClientId:'offline'}),'old page');
+  assert.equal(await ask(listeners,{url:'https://fw.test/styles.css',mode:'no-cors',clientId:'offline'}),'old css');
+});
+
+test('and a page the network answered falls back to this cache when the network then fails',async()=>{
+  const own=await ownCache();
+  let first=true;
+  const {listeners}=await worker({caches:{[own]:mixed},
+    network:()=>{if(first){first=false;return new Response('new build');}return Promise.reject(new TypeError('gone offline'));}});
+  assert.equal(await ask(listeners,{url:'https://fw.test/',mode:'navigate',resultingClientId:'fresh'}),'new build');
+  assert.equal(await ask(listeners,{url:'https://fw.test/styles.css',mode:'no-cors',clientId:'fresh'}),'old css',
+    'a page that went offline mid-session was left with no stylesheet at all');
+});

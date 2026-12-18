@@ -9,13 +9,20 @@ shown in a local build is not a claim that it has been published.
   application's modules were served from the copy already on the device, so a reload could take a new look and keep the
   old code — most visibly on the SQL clause colours, where the new colours arrived and the old code went on asking for
   the old ones, and the query looked less coloured than before rather than more. The stylesheet now comes from the same
-  build as the modules it styles.
+  build as the modules it styles — on the first refresh after a rebuild as well, which is where it still mixed: the
+  refresh fetched a new page and a new `app.js`, and took the stylesheet, and the modules `app.js` loads by name, from
+  the copy already on the device. A page the network answered now gets those from the network too, falling back to the
+  device's copy if the connection goes. A page answered from the device — offline, or on a slow connection — is
+  unchanged.
 - **A new build takes over as soon as it is installed, instead of waiting to be asked.** Until now a build that had
   finished downloading sat and waited for **Reload to use it** to be pressed, so a refresh showed the previous one
   until somebody acted on a prompt. It now takes over at once, which is what a refresh is for. The tab that was
   already open goes on running the build it loaded, as it always did — it keeps its own files until it is reloaded,
   rather than losing them underneath itself — and the version in the header says **cached build** while that is true,
-  so the page that is behind is the page that says so.
+  so the page that is behind is the page that says so. Earlier builds' files are also cleared out properly now: the
+  sweep first checked that no page was open, which is never true of the start that installs a build, so it never ran
+  and one more build's files were kept on the device for every rebuild. It now clears every earlier build, keeping the
+  one an open page could still be reading from.
 - **The header says when an earlier build is being served, not only an earlier version.** It compared version numbers,
   so a newer build of the version you already have said nothing, and the only notice was a message the next message
   could replace. The version in the header now reads *cached build* until you reload, and says what is on disk.
@@ -63,6 +70,9 @@ shown in a local build is not a claim that it has been published.
   precache grows 26 KB (0.10%) and the MapLibre worker 16 KB (3.2%) — so this is currency, not a saving, and it is
   recorded that way in [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md). Nothing a practitioner
   does changes.
+- **An imported workflow no longer says its settings have changed since a run it does not have.** Importing a file
+  cleared the previous run's results but left the toolbar reading *"Changed · rerun to update"* until the next thing
+  you did, because only the Results panel was redrawn. It now reads *Ready to run*, which is what it is.
 - **Run it no longer offers to run a query the step would refuse.** Where **Apply ruleset** cannot apply its rules —
   a column the rules name is not in the table, or a setting has no number — the dialog says so and **Run it** is not
   drawn. It said what was missing and offered the comparison anyway, against a table the step would never make. The
