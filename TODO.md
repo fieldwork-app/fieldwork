@@ -2306,11 +2306,36 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     example can already exercise.** Three can -- the impact measures and the stratified screen on Oswego's 46-case,
     14-food line list, serial intervals on Hagelloch and MERS -- and that is D10 satisfied on data in the repository.
     Three cannot: `1:M` matched sets (no example has `1:2`+ sets), `CFR` (no outcome-resolution column) and
-    completeness (no expected reporting units). **And one qualification against my own [have] marking below:** the
+    completeness (no expected reporting units). ~~**And one qualification against my own [have] marking below:** the
     dose-response test is [have] on the strength of the estimator, but Oswego's exposures are all yes/no, so the
-    servings gradient has no shipped data. An ordinal trend over its `Age` bands would exercise it; the classic dose
-    gradient needs a graded exposure column no example carries. That is the one [have] item whose evidence still has
-    to be found, so **item 25 is not finished when the binding lands.**
+    servings gradient has no shipped data.~~ **Withdrawn the same day, and the next question is what withdrew it.**
+    **Asked next, 2026-12-18:** *"The unexercised opportunity is can the gaps if filled be exercised validly in our
+    existing worked examples? If not what worked examples do we need and are they implementable?"* Answered for all
+    ten findings as the audit's **section 8**, by opening each example's data files rather than reading its
+    description -- **which overturned four of section 7's answers, every one of them too pessimistic.**
+    **Seven of the ten can be exercised validly on data already here**, and two of those on columns that already
+    hold the answer, which makes them checks rather than demonstrations: `mers-korea-2015` ships `diff_dt_onset` on
+    its contact pairs (the serial interval itself) and the four `7-1-7` milestone dates as columns. The dose-response
+    test does have shipped data, in two examples and in both directions -- `los-angeles-endometrial-1976`'s `dur` and
+    `cest`, which are Breslow and Day's own ordered dose variables, and `sierra-leone-measles`' `MEA Routine measles
+    doses` (0: 589, 1: 244, 2: 98, 3: 33, 4: 39), a protective gradient. And `mers-korea-2015`'s line list is keyed
+    by notification **week number**, which is `fepi-1`'s `YYYY-Www` case sitting in the repository already.
+    **The cheapest worked example on the list is half-written:** `fepi-6`'s `1:M` matched sets need the fuller form
+    of a dataset that example already ships, and its own README states the limit -- *"This is the 1:1 subset of a
+    study that matched four controls to each case"* -- from the same study, publication and R package (`Epi` 2.66) in
+    its `source/`. No acquisition, no licence question.
+    **And the most consequential gap has the most tractable example.** `fepi-4`'s completeness needs an expected-units
+    denominator, and `syndromic-surveillance-2026` is a made-up district that enumerates its facilities and already
+    ships a `truth.csv` for checking a detector against what was planted -- so a reporting collapse can be seeded on
+    purpose. The same example hosts `fepi-8`'s two-snapshot delta.
+    **What genuinely needs new data:** a long lab register for the specimen rollup (every shipped lab file is wide),
+    an outbreak with resolved outcomes for `CFR` (Sierra Leone's 6 deaths show the distinction but cannot carry an
+    estimate), an age-structured reference population for standardisation (`population-models-census` ships
+    `name,population` only; the WHO World Standard Population is open and tiny), and a contact-monitoring roster.
+    `fepi-7`'s readers need a server rather than a dataset, so they can only ever be recorded fixtures.
+    **One open question, and it cuts against building an example at all:** `fepi-1`'s declared date formats cannot be
+    reproduced from the repository, because every shipped CSV was normalised before it was committed. Making a raw
+    district register to exercise it risks `widgets-not-configured-for-examples` -- a file shaped to the feature.
     **The cut the practitioner made reading it, 2026-12-18:** *"With the Epi audit, it points us to what we have can
     and can improve versus what we don't and could have."* Written up with its evidence as the audit's section 6 --
     checkable rather than judged, because section 5 had already read every module: roughly half the ten findings are

@@ -423,12 +423,69 @@ instantiate a widget, and `the-real-debt-is-unexplored-opportunity` made the sam
 | --- | --- |
 | `fepi-2` `% cases exposed`, `AF_e`, `PAF` | **Yes.** `example-1940-oswego-church-supper` ships a 46-case line list with 14 binary food columns; the multi-exposure screen over them is already the example's workflow |
 | `fepi-2` stratified multi-exposure screen | **Yes**, and it is the audit's own worked case: the remaining 13 foods stratified by vanilla ice cream |
-| `fepi-2` dose-response (`trend_*`) | **Only partly.** Oswego's exposures are all yes/no, so the servings gradient the finding cites has no shipped data. An ordinal trend over Oswego's `Age` bands would exercise the estimator; the classic dose gradient would need a graded exposure column no example carries |
+| `fepi-2` dose-response (`trend_*`) | ~~**Only partly** … a graded exposure column no example carries~~ **Wrong, corrected in section 8: yes.** `los-angeles-endometrial-1976` ships `dur` and `cest`, Breslow and Day's own ordered dose variables, and `sierra-leone-measles` ships `MEA Routine measles doses`. Oswego's foods are indeed all binary; the mistake was stopping at Oswego |
 | `fepi-5` serial intervals | **Yes.** Hagelloch and MERS both ship linked infector/infectee pairs with dates |
-| `fepi-6` `1:M` matched sets | **No.** `example-1976-los-angeles-endometrial` is matched in pairs; no shipped example has `1:2`+ sets |
-| `fepi-3` `CFR`, `fepi-4` completeness | **No.** No shipped line list carries an outcome-resolution column, and none carries expected reporting units |
+| `fepi-6` `1:M` matched sets | ~~**No.**~~ **Half-built, corrected in section 8:** that example's own README records it as *"the 1:1 subset of a study that matched four controls to each case"*, and ships the source package the 1:4 form comes from |
+| `fepi-3` `CFR`, `fepi-4` completeness | **Partly wrong, corrected in section 8.** `sierra-leone-measles` does carry `Patient status at time of report`, with 6 deaths — enough to show the censoring distinction, not to estimate from. Completeness still has no expected-units denominator, but `syndromic-surveillance-2026` can be made to supply one |
 
-That table is the honest form of the emphasis: three of the cheapest findings can be built and exercised on data
-already in the repository, and the rest need an example before they can be called done. It also qualifies section 6 —
-`fepi-2`'s dose-response is in the "have it" column on the strength of the estimator, and is the one item there
-whose **evidence** still has to be found.
+That table is the honest form of the emphasis: several of the cheapest findings can be built and exercised on data
+already in the repository, and the rest need an example before they can be called done.
+
+**Superseded 2026-12-18 by section 8**, which asked the same question of all ten findings and opened the data files
+rather than reading the examples' descriptions. Four of the answers above were wrong, each in the same direction —
+too pessimistic — and the corrections are marked in place. The method error is recorded because it is the useful
+part: an example's README and its catalogue entry describe what the example *demonstrates*, not every column its
+data carries.
+
+---
+
+## 8. Can a filled gap be exercised validly, and if not, what example is needed?
+
+The practitioner, 2026-12-18: *"The unexercised opportunity is can the gaps if filled be exercised validly in our
+existing worked examples? If not what worked examples do we need and are they implementable?"*
+
+**Validly** is the word that does the work. A trend test will run over any ordered column, so "exercisable" is cheap;
+what D10 and `recognisable-not-identical` ask is whether the result means what its label says. Each row below was
+checked against the example's shipped data files, not against its description. **Four of section 7's answers were
+wrong, and this question is what found them.**
+
+### Exercisable, validly, on data already in the repository
+
+| Gap | Example and the column that carries it | Why it is valid, not merely runnable |
+| --- | --- | --- |
+| `fepi-2` `% cases exposed`, `AF_e`, `PAF` | `oswego-1940`, 46 cases × 14 binary foods | A cohort of identified attendees, so a population attributable fraction is defined. On a case-control sample it would not be, and `Study design` already refuses that |
+| `fepi-2` stratified multi-exposure screen | `oswego-1940` | The canonical analysis: the other 13 foods stratified by vanilla ice cream |
+| **`fepi-2` dose-response (`trend_*`)** | **`los-angeles-endometrial-1976`: `dur` (0, 1–11, 12–47, 48–95, 96+ months) and `cest` (0, 0.1–0.299, 0.3–0.625, 0.626+ mg/day). Also `sierra-leone-measles`: `MEA Routine measles doses` (0: 589, 1: 244, 2: 98, 3: 33, 4: 39)** | Both are **ordered dose variables from the published study design**, not ordinal columns pressed into service. Breslow and Day's own dose-response analysis is over `dur` and `cest`. Measles doses give a *protective* gradient, which exercises the same test in the direction a vaccination programme cares about |
+| `fepi-5` serial intervals | `mers-korea-2015`: `mers_korea_2015_contacts.csv` carries `from`, `to`, `exposure`, **`diff_dt_onset`** | The interval is in the shipped file. Fieldwork would be computing something the source already states, which is the strongest form of check |
+| `fepi-9` `7-1-7` delay cascade | `mers-korea-2015`: `mers_event_milestones.csv` carries `emergence_date`, `detection_date`, `notification_date`, `early_response_date` | The four legs are columns. Nothing to acquire |
+| `fepi-10` outbreak Table 1 | `sierra-leone-measles`: `Age (years)`, `Sex`, and nine binary symptom columns (Fever, Rash, Cough, Coryza, Koplik Spots, Sore Throat, Runny Nose, Conjunctivitis, Muscles Pain), stratified by `MEA Case meet definition for Measles` | Exactly the shape Table 1 is for, including the per-item non-missing denominators the finding asks for: 1,377 of 2,606 rows are blank on the definition column |
+| **`fepi-1` week-number input** | **`mers-korea-2015`: `kdca_mers_2015_cases.csv` keys cases by `신고 주차` — notification *week number* (23, 24, 25, 26), not a date** | A shipped line list already arrives keyed by epidemiological week rather than by day. This is `fepi-1`'s `YYYY-Www` case, in the repository, today |
+| **`fepi-6` `1:M` matched sets** | **`los-angeles-endometrial-1976`, by using the full form of the dataset it already ships.** Its README states the limit itself: *"This is the 1:1 subset of a study that matched four controls to each case"* | Same study, same publication, same R package (`Epi` 2.66) already in `source/`. No new acquisition, no new licence question. **The cheapest worked example on this list, and it is already half-written** |
+
+### Not exercisable on shipped data — what is needed, and whether it can be built
+
+| Gap | What is missing | Implementable? |
+| --- | --- | --- |
+| `fepi-4` reporting completeness and onset-to-report lag | An expected-units denominator, and a reporting collapse to detect | **Yes, and the host already exists.** `syndromic-surveillance-2026` is a made-up district whose generator ships `visits.csv` (with `facility`, `date`, `diagnosis_received`) and `truth.csv`. Expected units are constructible because the facilities are enumerated, a dropped facility-week can be seeded, and `truth.csv` is the pattern for checking a detector against what was planted. The most consequential gap has the most tractable example |
+| `fepi-8` SitRep day-over-day delta | Two dated snapshots of one line list | **Yes**, in the same synthetic example, by emitting the register on two consecutive days with known additions and reclassifications |
+| `fepi-3` ongoing-outbreak `CFR` | A resolved-outcome column with enough deaths to estimate | **Partly.** `sierra-leone-measles` has `Patient status at time of report` (Alive 2,572, Dead 6, Unknown 5) — which *demonstrates the defect*, since "Alive at time of report" is precisely not "recovered", but 6 deaths will not carry an estimate. A severity example needs an outbreak with resolved outcomes; none of the 21 carries one |
+| `fepi-3` age standardization | An age-structured reference population | **Yes, cheaply.** `population-models-census` ships `name,population` only — no age bands. The WHO World Standard Population is open, tiny, and a published table; adding it is a data step, not a hunt |
+| `fepi-6` specimen rollup | A **long** lab register, several rows per patient | **Needs a new source.** `sierra-leone-measles` is wide (`LRS Specimen test 01 - result`), so the many-rows-per-patient shape the rollup is for does not occur in any shipped file |
+| `fepi-6` conditional logistic regression | Nothing in the data — the `1:M` example above supplies it | Data yes, estimator no. The example is ready before the method is |
+| `fepi-5` $R_t$, contact roster | Rosters need follow-up state no example records; $R_t$ needs only the MERS tree | $R_t$ **yes**, on MERS. A contact-monitoring roster needs a new synthetic register |
+| `fepi-7` DHIS2 Tracker, Go.Data, ODK | A server, not a dataset | **Only as recorded fixtures.** `offline-is-a-planned-flow` and `live-check-workflow-allowed` both bear on it: a worked example must not need a live server |
+| `fepi-10` cluster-survey sizing | Nothing — it is a planning calculation | **Yes**, as a survey plan beside `nigeria-immunization-2024`'s coverage data, with no new data at all |
+| `fepi-1` declared date formats | A raw source whose dates are `DD/MM/YYYY` | **Open question.** Every shipped CSV was normalised before it was committed, so the defect cannot be reproduced from the repository. A fixture of a raw district register would have to be made, and making one risks `widgets-not-configured-for-examples` — a file shaped to the feature |
+
+### What this changes
+
+Seven of the ten findings can be exercised validly on data already here, two of them on columns that **already hold the
+answer** (`diff_dt_onset`, the four `7-1-7` milestone dates), which makes them checks rather than demonstrations. One
+more — the `1:M` matched sets — needs only the fuller form of a dataset whose own README names the limit. And the
+single most consequential gap, reporting completeness, has the most tractable example of all, because the synthetic
+district can be made to fail on purpose and already ships a truth file.
+
+**Corrections to section 7, which this pass overturned:** the dose gradient does have shipped data, in two examples and
+in both directions; a shipped line list does carry an outcome column, though too thin to estimate from; a shipped line
+list does arrive keyed by week number; and the `1:M` example is not missing but half-built. The error in each case was
+reading an example's description rather than opening its data files.
