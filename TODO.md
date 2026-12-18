@@ -1774,7 +1774,28 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         every Relate step report that its query does not make its table -- true of the order, misleading about the
         values -- which is a change to what a teaching surface says and is the practitioner's to decide. Today's
         behaviour is held by a test so the day it changes is deliberate.
-    19. **Found 2026-12-18, not scheduled: a refresh can serve new CSS over old JavaScript.** `src/sw.ts` serves
+    19. **PART DONE 2026-12-18, and one question left for the practitioner.** The mixing itself is fixed: `styles.css`
+        is no longer in `ALWAYS_FRESH`, so the stylesheet comes from the same build's cache as the modules it styles.
+        Nothing in its history asked for it to be fresh -- it is precached with `cache: 'reload'` like every other
+        file, so a worker's cache always holds its own build's stylesheet. Held by
+        `tests/the-stylesheet-goes-with-the-modules.test.mjs`, which reads the policy out of `src/sw.ts` and exercises
+        it, and which fails on the old pattern. **And the notice is now where a toast cannot replace it:** the stale
+        check compared VERSION NUMBERS, so a rebuild of the version in hand -- every build during a day's work, and
+        exactly the practitioner's case -- said nothing at all. It now compares the serving build id with the build on
+        disk, so the header reads `v0.234.0 · cached build` until it is acted on.
+        **STILL THE PRACTITIONER'S DECISION, and not made here: the navigation.** A navigation is answered
+        network-first, so a page can be given a newer build's `index.html` over this build's modules. The two coherent
+        policies pull opposite ways and each costs something:
+        **(A) the controlling worker serves its whole build**, navigation included, and a new build arrives only when
+        the update is accepted -- coherent, but it costs a click per cycle, which lands on
+        [[rapid-cycle-on-a-local-server]]: the practitioner's 4199 is refreshed by script after every commit and would
+        then show the previous build until the prompt is pressed; **(B) a build whose modules have changed takes over
+        at once** -- coherent and no clicks, but it is what `service-worker-4` of the 2026-12-02 review fixed: taking
+        over deletes the cache that open pages ask for chunks from. A third shape, serving every fixed-name module
+        under `build/` network-first, keeps both freshness and coherence and pays a revalidation round trip per module
+        used, which [[offline-is-a-planned-flow]] and a field laptop on a slow link argue against.
+        The original entry:
+        **Found 2026-12-18, not scheduled: a refresh can serve new CSS over old JavaScript.** `src/sw.ts` serves
         `index.html`, `sw.js`, `build/app.js` and `styles.css` network-first and every other built file cache-first,
         so a browser that has the application cached takes a new stylesheet while keeping the old modules. The
         practitioner met it the same day on the SQL clause colours: the new `--sql-clause` arrived, the old

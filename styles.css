@@ -243,6 +243,10 @@ html{scroll-padding-top:var(--project-bar-height,160px)}
   .brand>span:not(.app-version){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand img,.app-version{flex-shrink:0}
+/* AN EARLIER BUILD IS BEING SERVED (0.234 item 19): said in the header, where it stays until it is acted on, because a
+   toast is replaced by the next toast -- which is how this went unnoticed. 14 px on the warning wash, AA. */
+.app-version.stale{background:var(--warning-wash);color:var(--warn-text);border:1px solid var(--warning);
+  border-radius:6px;padding:2px 8px;font-size:14px;font-weight:600}
   .brand-wrap,.brand{min-width:0}
   .header-right{min-width:0;flex-shrink:1}
   .header-right .connection{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

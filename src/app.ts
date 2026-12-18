@@ -9385,14 +9385,28 @@ if('serviceWorker' in navigator){
       // the repository was a release and a half ahead of the browser.
       const serving=data.version;
       $('#offline-status').title=`Served by build ${data.build}${serving?` (v${serving})`:''}`;
-      if(serving&&serving!==appPackage.version){
-        $('#app-version').textContent=`v${serving} · cached`;
-        $('#app-version').title=`This page is being served from a cached build of v${serving}. `
-          +`The files on disk are v${appPackage.version}. Reload to update.`;
-        toast(`You are looking at a cached v${serving}; v${appPackage.version} is installed.`,
+      // A DIFFERENT BUILD OF THE SAME VERSION IS ALSO A CACHED PAGE (0.234 item 19). This compared VERSION NUMBERS, so
+      // a rebuild of the version in hand -- which is every build during a day's work -- said nothing at all, and the
+      // only notice was a toast the next toast could replace. The practitioner met exactly that on the SQL clause
+      // colours. The build id is the content hash, so comparing the serving build with the build ON DISK (the manifest,
+      // which is deliberately not precached) catches both cases, and the header says so until it is acted on, where a
+      // toast cannot be overwritten.
+      void buildKnown.then(()=>{
+        const staleVersion=!!serving&&serving!==appPackage.version;
+        const staleBuild=!!runningBuild&&!!data.build&&runningBuild!==data.build;
+        if(!staleVersion&&!staleBuild)return;
+        $('#app-version').textContent=staleVersion?`v${serving} · cached`:`v${appPackage.version} · cached build`;
+        $('#app-version').classList.add('stale');
+        $('#app-version').title=staleVersion
+          ?`This page is being served from a cached build of v${serving}. The files on disk are v${appPackage.version}. `
+            +`Reload to update.`
+          :`This page is being served from an earlier build of v${appPackage.version}. A newer build of the same `
+            +`version is on disk. Reload to update.`;
+        toast(staleVersion?`You are looking at a cached v${serving}; v${appPackage.version} is installed.`
+          :`You are looking at an earlier build of v${appPackage.version}; a newer one is installed.`,
           {action:{label:'Update now',run:()=>navigator.serviceWorker.getRegistration()
             .then(async r=>{await r?.update().catch(()=>{});takeUpdate(r);})}});
-      }
+      });
     }
   });
   const askBuild=()=>navigator.serviceWorker.controller?.postMessage({type:'fieldwork-build'});

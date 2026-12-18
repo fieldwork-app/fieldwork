@@ -45,8 +45,18 @@ self.addEventListener('message',event=>{
  *  back to the cache when the network is unavailable, so a reload with a connection always gets
  *  the current build. Everything else stays cache-first, which is what makes this application work
  *  offline, and those assets are content-addressed anyway: a new build gives them new names.
+ *
+ *  THE STYLESHEET GOES WITH THE MODULES (0.234 item 19). `styles.css` was in this list, and the modules under `build/`
+ *  are not: a refresh took the new stylesheet and kept the old code. The practitioner met it on the SQL clause
+ *  colours -- the new `--sql-clause` arrived while the cached `sql-colours.js` went on emitting the old class names,
+ *  so the query looked LESS coloured than before rather than more. Nothing in the file's own history asked for it to
+ *  be fresh: it is precached with `cache: 'reload'` like every other file, so a worker's cache always holds its own
+ *  build's stylesheet, and serving it from there is what makes the page's appearance and the page's behaviour the
+ *  same build. What this does NOT settle is the navigation, which is still answered network-first: a page can still
+ *  be given a newer build's `index.html` over this build's modules. Whether a build whose modules have changed should
+ *  take over without being asked is the practitioner's decision, recorded in TODO item 19, and not made here.
  */
-const ALWAYS_FRESH=/\/(index\.html|sw\.js)$|\/build\/app\.js$|\/styles\.css$|\/$/;
+const ALWAYS_FRESH=/\/(index\.html|sw\.js)$|\/build\/app\.js$|\/$/;
 
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;

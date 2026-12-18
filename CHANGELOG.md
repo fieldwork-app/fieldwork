@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.234.0 — In development
 
+- **A refresh no longer shows new styling over old behaviour.** The stylesheet was fetched fresh while the
+  application's modules were served from the copy already on the device, so a reload could take a new look and keep the
+  old code — most visibly on the SQL clause colours, where the new colours arrived and the old code went on asking for
+  the old ones, and the query looked less coloured than before rather than more. The stylesheet now comes from the same
+  build as the modules it styles.
+- **The header says when an earlier build is being served, not only an earlier version.** It compared version numbers,
+  so a newer build of the version you already have said nothing, and the only notice was a message the next message
+  could replace. The version in the header now reads *cached build* until you reload, and says what is on disk.
 - **Workflows in no project say what they occupy, and can be deleted together.** Each row in **Project → In no project**
   now reads the space that workflow takes on this device — its own saved entry plus the data it references — and the
   list says what it holds in all, counted so that data shared by two workflows is counted once. Tick the rows you want
