@@ -2295,39 +2295,54 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     reads four metadata endpoints besides `/api/analytics`, and the kernel's `trend_*` family is not merely uncalled
     but undeclared in `src/kernel.ts`.
     **Tier 1 -- a wrong number, or a check that cannot find one.**
-    25. **`fepi-2`: a dose-response test that compiles, is unit-tested, and cannot be reached.**
+    **The cut the practitioner made reading it, 2026-12-18:** *"With the Epi audit, it points us to what we have can
+    and can improve versus what we don't and could have."* Written up with its evidence as the audit's section 6 --
+    checkable rather than judged, because section 5 had already read every module: roughly half the ten findings are
+    a mode, an option, a column or a binding over something that exists, and half have nothing to extend. **It
+    sequences within a batch and is not a licence to defer the second half**, which is what
+    `the-real-debt-is-unexplored-opportunity` (2026-10-26) forbids in as many words -- a register that counts things
+    counts cost, and the table is such a register. The one item where that direction's test plainly fails is
+    `fepi-4`: completeness is in the expensive column and the error it prevents, reading a reporting collapse as
+    outbreak control, is the most consequential on the list. **So item 26 keeps its Tier 1 place and is not demoted
+    for being dear.** Items below are marked **[have]** or **[new]** by that cut. The same split applies to the GIS
+    audit -- `drawnBounds` and `unwrapped` are [have], the Shapefile reader is [new] -- and is not tabulated there.
+    25. **[have] `fepi-2`: a dose-response test that compiles, is unit-tested, and cannot be reached.**
         `kernel/src/lib.rs:371-455` exports `trend_reset`, `trend_set_row`, `trend_chi_square`, `trend_p_value` and
         `trend_odds_ratio` with two Rust tests behind them, and nothing in `src/` declares or calls any of them.
         A monotonic gradient over `0, 1, 2, 3+` servings is the classic field argument for causation, and the code
         for it is already in the binary a practitioner downloads. **Smallest item here with the largest ratio of
         capability to work**, which is why it goes first: the estimator exists and only the binding and a table mode
         do not. `examine-widgets-before-proposing` says it extends `Two-by-two table` rather than arriving as a
-        widget.
-    26. **`fepi-3` and `fepi-4`: two ways a surveillance number reads as the opposite of what happened.** A
+        widget. **And the cut says it does not travel alone:** all three of `fepi-2`'s [have] pieces -- the binding,
+        the impact measures (`% of cases exposed`, `AF_e`, `PAF`, `VE = 1 - RR` are arithmetic over the `a, b, c, d`
+        the step already computes) and the single condition at `src/two-by-two-ui.ts:41` that drops `stratumColumn`
+        from a multi-exposure screen -- touch the same two modules, so they land in one pass with one Inspector, one
+        manual page and one lab check, per `batch-changes-per-gate` and `widget-work-includes-its-surfaces`.
+    26. **[new] `fepi-3` and `fepi-4`: two ways a surveillance number reads as the opposite of what happened.** A
         mid-outbreak `CFR` over all notified cases counts the still-hospitalised as survivors, so severity falls as
         a wave grows (Ghani et al. 2005); and a weekly count that drops because facilities stopped reporting reads
         as control. Both are `diagnose-never-refuse-data`: report the unresolved count and the completeness
         alongside the figure, never withhold the figure. Completeness needs an expected-units denominator the
         DHIS2 tab does not currently carry, so this item starts by establishing where that number comes from.
     **Tier 2 -- the practitioner's decisions.**
-    27. **`fepi-1`: which epidemiological week, and whether Fieldwork converts a date at all.** Adding
+    27. **[have+new] `fepi-1`: which epidemiological week, and whether Fieldwork converts a date at all.** Adding
         `'week-saturday'` is small and uncontroversial. The declared-format date reader is not: `parseDate`'s
         ISO-only rule is a deliberate refusal to guess (`src/case-series.ts:73`), and a **declared** format is a
         different thing from a guessed one -- but it is still a decision about where cleaning happens, since today
         the answer is "in Excel, before Fieldwork". Worth asking before building, because it sets whether `Data
         quality` becomes a cleaning surface.
-    28. **`Study design` prescribes two analyses Fieldwork cannot run.** `C2.2` names person-time or survival
+    28. **[new] `Study design` prescribes two analyses Fieldwork cannot run.** `C2.2` names person-time or survival
         methods (`data-1`); `CC4.2` and `CC4.3` name conditional logistic regression (`fepi-6`). In both the
         declaration is correct and the estimator is absent, so the surface sends a trainee where the application
         cannot follow. **One decision, not two:** either the estimators are built, or the options say plainly that
         the analysis has to happen elsewhere. Neither audit names this as one finding; section 5 does.
     **Tier 4 -- new capability, each needing a worked example to earn it.**
-    29. **`fepi-6`: `1:M` matched sets, and the specimen rollup.** Mantel-Haenszel `1:M` matched odds ratios need
+    29. **[have] `fepi-6`: `1:M` matched sets, and the specimen rollup.** Mantel-Haenszel `1:M` matched odds ratios need
         no iterative solver, and FETP practice routinely matches `1:2` to `1:4`, so today the matched path discards
         most of a small investigation's data. Separately, a **priority-order rollup** (`PCR+ > IgM+ > Pending >
         Negative`) on `Total within groups` or `One row per value` is the part of `fepi-6` that survived the
         validation pass -- the join itself already exists.
-    30. **`fepi-5` and `fepi-9`: what the transmission tree already holds.** Serial intervals, negative-interval
+    30. **[have, except the ABM] `fepi-5` and `fepi-9`: what the transmission tree already holds.** Serial intervals, negative-interval
         flags and offspring overdispersion are arithmetic over links `Transmission chains` has computed. The ABM
         (`kernel/src/abm.rs`) is a separate question and leans to *no*: `dive-deeper-is-separate-and-deferred` and
         the "what a simulation does not establish" guardrail both apply, and exposing a counterfactual step is a

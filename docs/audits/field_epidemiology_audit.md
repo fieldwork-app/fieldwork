@@ -336,3 +336,61 @@ trainee somewhere the application cannot follow. That is one finding about `Stud
 section 2 were not re-verified. Every "missing" finding above is missing *from the modules cited* — a capability
 reachable by some other route would not have been found by this method, which is how the `Relate a column` claim
 went wrong and is the reason it was checked at all.
+
+---
+
+## 6. The two kinds of finding this audit produced
+
+The practitioner, 2026-12-18, reading it: *"With the Epi audit, it points us to what we have can and can improve
+versus what we don't and could have."*
+
+That cut is not the same as section 4's priority order, and it is checkable rather than a matter of judgement: for
+each finding, either the capability is in the code and the gap is a mode, an option, a column or a binding over it,
+or there is nothing to extend. The validation pass in section 5 already read every one of these modules, so the
+column below is evidence and not an estimate.
+
+### Have it, and can improve it
+
+| Finding | What already exists | What the gap actually is |
+| --- | --- | --- |
+| `fepi-2` dose-response | `trend_reset`, `trend_set_row`, `trend_chi_square`, `trend_p_value`, `trend_odds_ratio` in `kernel/src/lib.rs:371-455`, with two Rust tests | a declaration in `src/kernel.ts` and a table mode. **The estimator ships in the binary already** |
+| `fepi-2` impact measures | `a, b, c, d`, `RR`, `OR`, `RD` in `src/two-by-two.ts:24-29` | arithmetic over numbers already computed: `a/(a+c)`, `(RR-1)/RR`, `1-RR` |
+| `fepi-2` stratified screens | `stratumColumn` works on a single exposure | one condition in `src/two-by-two-ui.ts:41` that deletes it when a list has more than one exposure |
+| `fepi-1` Saturday weeks | `PERIODS` with nine members including two week starts (`src/case-series.ts:24`) | a tenth member, and a label format |
+| `fepi-3` ongoing-outbreak `CFR` | `src/rate.ts` with Clopper-Pearson and Wilson intervals, `overallWithheld`, `vintageGap` | an outcome-resolution column and an unresolved count beside the naive figure |
+| `fepi-5` serial intervals | the linked pairs themselves, in `src/transmission-chains.ts:13-48` | arithmetic over links the step has already resolved, plus a flag for intervals at or below zero |
+| `fepi-6` `1:M` matched sets | the matched path, which already classifies and counts its exclusions (`src/two-by-two-matched.ts:34-42`) | Mantel-Haenszel over sets of one case and `m` controls -- **no iterative solver** |
+| `fepi-6` specimen rollup | `several: 'each'` on `Relate a column`, and four grouping functions | a fifth: highest-priority value per key |
+| `fepi-9` `7-1-7` cascade | `Apply ruleset` evaluating the thresholds, and the group steps | a template that assembles the legs, not a new computation |
+| `fepi-10` outbreak Table 1 | `Descriptive statistics` summarising columns overall or within a group | a stratified layout, and per-item non-missing denominators for binary symptom columns |
+
+### Do not have it, and could
+
+| Finding | Why there is nothing to extend |
+| --- | --- |
+| `fepi-1` declared date formats | `parseDate` is ISO-only on purpose; a format *reader* is a new cleaning surface, and a decision about whether cleaning happens in Fieldwork at all |
+| `fepi-3` age standardization | no reference-population machinery exists anywhere; `Direct` and `SMR` are new estimators |
+| `fepi-4` reporting completeness | needs an **expected-units denominator** that no module carries. The hardest of the ten, and the one whose absence most often reverses a conclusion |
+| `fepi-4` onset-to-report nowcast | a new estimator over a lag distribution nothing computes |
+| `fepi-5` $R_t$, contact roster, Gantt | Wallinga-Teunis or Cori is a new estimator; a roster is new state; a span mark is new in `Chart` |
+| `fepi-6` conditional logistic regression | `src/regression.ts` has no conditional likelihood and no solver for one |
+| `fepi-7` Tracker, org-unit boundaries, Go.Data, ODK | four new readers, and `the-formats-a-trainee-actually-has` already bears on them |
+| `fepi-8` SitRep delta | no snapshot of a previous table is kept, so there is nothing to diff against |
+| `fepi-9` the ABM as a step | the kernel code exists, but exposing a counterfactual simulation is a new widget **and a teaching commitment** |
+| `fepi-10` cluster-survey sizing | `ICC` and `DEFF = 1 + (m-1)rho` are a new formula in `src/sample-size.ts` |
+
+### What this cut must not be allowed to become
+
+It splits ten findings into roughly half, and the two halves are differently priced — the left is mostly a day each
+and carries its own tests, the right is a widget, an example and a lab check each. The reading that follows most
+easily from that is "do the improvements, defer the rest", and
+[`the-real-debt-is-unexplored-opportunity`](../directions.json) (2026-10-26) forbids exactly that reading: *"The only
+debt we have to worry about in a DE project, the real debt, is the debt of opportunity we create by not exploring."*
+Its argument is that a register which counts things counts cost, and cost is the cheap half of the ledger — the
+expensive half, what was not tried, appears in no file. A table like the one above is such a register, and it is
+biased the same way by construction.
+
+So the cut is useful for **sequencing within a batch** and is not a reason to defer the right-hand column. Its own
+test applies: name what a delay buys in the same terms as what it costs. On this audit the one item where that test
+plainly fails is `fepi-4` — reporting completeness is in the expensive column, and the thing it prevents is reading a
+reporting collapse as outbreak control, which is the most consequential error on the list.
