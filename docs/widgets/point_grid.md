@@ -25,7 +25,7 @@ to walk to, places to take a reading, a frame to sample from.
 1. Add the widget and connect a study area with a boundary.
 2. Open **Configure…** and set **Metres between points**. The preview draws the points inside the
    area and says how many there are.
-3. Run the workflow. Give the points to a Map to see them, to a Point table to list them, or to
+3. Run the workflow. Give the points to a Map to see them, to a Table to list them, or to
    anything else that takes points.
 
 **Closer together is many more points.** Halving the spacing makes about four times as many, so

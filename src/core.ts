@@ -1507,6 +1507,20 @@ export function summarizeStep(node:WorkflowNode,value:unknown):StepSummary|undef
       const answered=((value as {features?:{properties?:Record<string,unknown>}[]}|undefined)?.features??[])
         .filter(f=>typeof f.properties?.[attribute]==='number').length;
       return {places:v?.features?.length??0,answered,unreached:(v?.features?.length??0)-answered};}
+    // THE THREE GEOMETRY STEPS MOVED ONTO THE STANDARD INSPECTOR (0.234 item 10) read their Result from
+    // `result.outputs`, which holds terminal output steps alone, so each said "Not run yet" of a step that had just
+    // run (Gemini's review of PR #64, 2026-12-18). They summarise here instead, as every other process step does.
+    case 'point_grid':return {features:v?.features?.length??0};
+    case 'fill_interior_gaps':return {features:v?.features?.length??0,
+      gapsFilled:(value as {gapsFilled?:number}|undefined)?.gapsFilled??0};
+    // PIECES, NOT FEATURES: combinedArea returns a single MultiPolygon feature whose separate pieces are its
+    // coordinates, so counting features always gave 1 however many areas went in. The study-area path carries a
+    // boundary rather than features, and is not projected at all.
+    case 'summarize_combined_area':{
+      const g=(value as {features?:{geometry?:{type?:string;coordinates?:unknown[]}}[];boundary?:{type?:string;coordinates?:unknown[]}}|undefined);
+      const shape=g?.features?.[0]?.geometry??g?.boundary;
+      if(!shape)return undefined;
+      return {pieces:shape.type==='MultiPolygon'?(shape.coordinates?.length??0):1};}
     case 'mean_center':{const c=value as MeanCenter;return {longitude:c.coordinates[0],latitude:c.coordinates[1],count:c.count,
       ...(c.weight?{weightField:c.weight.field,weightTotal:c.weight.total}:{})};}
     default:return undefined;

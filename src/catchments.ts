@@ -294,6 +294,10 @@ export function passedOverSites(value:unknown):PassedOverSite[]{
   return Array.isArray(list)?list as PassedOverSite[]:[];
 }
 export interface Polygons {kind?:'hexbin';siteSourceNodeId?:string;
+  /** HOW MANY INTERIOR GAPS WERE DROPPED, from Fill interior gaps (Gemini's review of PR #64, 2026-12-18). It reached
+   *  the notes and the receipt and nothing else, so the step's own preview read `value.summary?.gapsFilled`, which was
+   *  never there, and said "0 gaps" whatever it filled. */
+  gapsFilled?:number;
   /** THE COLOURS A VALUE IS SHADED IN, as the Map chose (2026-12-09); absent is YlGnBu. Carried on the layer so the
    *  figure, its key and the interactive map read one choice. */
   ramp?:import('./presentation.js').SequentialRamp;

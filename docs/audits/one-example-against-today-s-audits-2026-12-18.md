@@ -44,7 +44,7 @@ exercise the finding at all —
 | **Reachable by a worked example** | **58** | the rest: `fepi-1`…`fepi-10`, `gis-1`…`gis-10`, `stat-1`…`stat-10`, `data-1`…`data-7`, `ped-1`…`ped-4`, `gap-1`/`gap-2` (three widgets), `gap-1` (plain language), `ds-3`…`ds-9` |
 
 So the honest ceiling for one example is **58 findings**, and no single example approaches it. The matrix below is
-about which subset of 51 a given example would exercise, with
+about which subset of 58 a given example would exercise, with
 [section 8 of the field epidemiology audit](field_epidemiology_audit.md#8-can-a-filled-gap-be-exercised-validly-and-if-not-what-example-is-needed)
 as the method: open the data, and ask whether the result means what its label says.
 
@@ -75,12 +75,19 @@ cannot exercise a step Fieldwork does not have, so every count below is conditio
 | Biostatistics | `stat-7` (nowcasting), `stat-9` (age standardization), `stat-2` (small counts) | `stat-3` (multiplicity on a 14-exposure screen), `stat-4` (Table 2 fallacy), `stat-8` | `stat-4`, `stat-8` | `stat-9`, `stat-2` |
 | Data types | `data-1` (episodes), `data-7` (EBS alerts) | — | `data-1` (if follow-up) | `data-3` (a long LIMS register, if added) |
 | GIS | `gis-9`'s `S5(b)` (a district count choropleth is the case that should warn), `gis-5` (dissolve by district, point-in-polygon join) | — | — | `gis-4` (zonal over WorldPop), `gis-5` |
-| Three widgets | `gap-1` and `gap-2`: a district grid is **`Point grid`**, an outbreak zone is **`Combine areas`**, administrative polygons with slivers are **`Fill interior gaps`** — the three widgets no example instantiates | — | — | `gap-1` partly |
+| Three widgets | `gap-1` and `gap-2`: a district grid is **`Point grid`**, an outbreak zone is **`Combined area`**, administrative polygons with slivers are **`Fill interior gaps`** — the three widgets no example instantiates | — | — | `gap-1` partly |
 | Pedagogy | `ped-1`…`ped-4` if built with faded practice and prediction prompts | `ped-2`, `ped-3` (`Two-by-two` is the walkthrough most owed) | `ped-3` | `ped-2` |
 | Plain language | `gap-1`: a SitRep is the product whose text the Index would be read against | — | — | — |
-| **Findings exercised** | **~17** | **~6** | **~4** | **~11** |
+| Data science | `ds-4` (weekly counts spread by district is `long -> wide`), `ds-6` (age and delay distributions), `ds-7` (a reporting-delay model wants its own diagnostics) | `ds-6`, `ds-7` | `ds-7` | `ds-6` |
+| **Findings exercised** | **~20** | **~8** | **~5** | **~12** |
 | **Data in hand?** | No — but synthetic by necessity (below) | No — needs a published outbreak with a graded exposure | **Yes.** `Epi` 2.66's `bdendo`, in the example's own `source/` | **Yes**, plus two additions |
 | **Cost** | Largest | Medium | **Smallest** | Small |
+
+**On the Data science row.** These are capability gaps, so the example earns them rather than closing them, and
+`ds-3` is deliberately absent from every column: a semicolon-delimited file is realistic for a ministry exporting
+from a French- or Portuguese-locale Excel and a contrivance if chosen to exercise a parser, so it belongs in an
+example only where the stated provenance is such an export. The counts moved from ~17/~6/~4/~11 when this row was
+added, which is the ninth audit's whole effect on the recommendation: it does not change the ranking.
 
 ## 4. The recommendation
 
@@ -98,7 +105,7 @@ against which a detector is checked. This example extends that method from one d
 cycle naturally contains their subjects: a denominator (`stat-9`), a count on a map (`gis-9`'s `S5(b)`), a district
 grid and a dissolve (the three unexercised widgets), and a written product (plain language `gap-1`).
 
-**Third, it closes a D10 debt that no other work will.** `Point grid`, `Combine areas` and `Fill interior gaps` are
+**Third, it closes a D10 debt that no other work will.** `Point grid`, `Combined area` and `Fill interior gaps` are
 instantiated by none of the 21 examples; that audit's disposition was *keep all three*, which leaves them kept and
 unexercised. A district analysis uses all three without contrivance — which is the test `widgets-not-configured-for-examples`
 sets, and it is the reason not to invent an example around them directly.

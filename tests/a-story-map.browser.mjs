@@ -190,6 +190,25 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="journeyTable"]').click();
   await page.locator('#inspector-content #story-chapters').click();
+  // THE NOTE IS STILL THERE WHEN THE DIALOG IS OPENED AGAIN, and a redraw does not wipe it (Gemini's review of PR #64,
+  // blocker 1, 2026-12-18). The draft keys its notes by the mark's id and the markup read them by the mark's *note* id,
+  // a different UUID, so every chapter carrying a story note opened with an empty box. A redraw -- any title, date or
+  // leg change -- rendered it empty again, and a practitioner who touched that empty box and applied had the authored
+  // note deleted outright (`notes.splice(at, 1)`). The dialog filled and applied in one go, which is why the test above
+  // passed over it.
+  const again=page.locator('#story-chapter-dialog');
+  await expect(again.locator('[data-story-note]')).toHaveValue('Each journey added up, leg by leg.');
+  // A REDRAW, through the one path that triggers it: `set` redraws, `note` does not.
+  await again.locator('[data-story-title]').fill('Each journey, added up');
+  await again.locator('[data-story-title]').blur();
+  await expect(again.locator('[data-story-note]')).toHaveValue('Each journey added up, leg by leg.');
+  await again.locator('#config-apply').click();
+  await openStory();
+  await expect(sections.last().locator('.story-text')).toHaveText('Each journey added up, leg by leg.');
+  await view.locator('[data-publication-back]').click();
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="journeyTable"]').click();
+  await page.locator('#inspector-content #story-chapters').click();
   await page.locator('#story-chapter-dialog [data-story-take]').uncheck();
   await page.locator('#story-chapter-dialog #config-apply').click();
 

@@ -559,32 +559,41 @@ function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_
     return '<p class="muted">Two study areas become one. What they cover together is drawn by the Map, and measured by '
       +'Calculate area.</p>';
   if(!from)return '<p class="muted">Connect the polygons, and what combining them would leave is counted here.</p>';
-  const input=kit.current()?kit.output(from) as {features?:{geometry?:Boundary}[]}|undefined:undefined;
-  if(!input?.features?.length)return '<p class="muted">Run the workflow once, and what combining the polygons would leave is counted here.</p>';
+  // THE LAYER ON THE PORT, not `result.outputs`, which holds terminal output steps alone and so left `input`
+  // undefined for ever -- after a run and when wired straight to a loaded Polygon layer (Gemini's review of PR #64).
+  const input=polygonsOn(kit,n.id) as {features?:{geometry?:Boundary}[]}|undefined;
+  if(!input?.features?.length)return '<p class="muted">Connect a polygon layer, and what combining the polygons would leave is counted here.</p>';
   try{
     const {value:made}=combinedArea(input as never,{...n,params:{...n.params,...params}},'preview',from);
     const parts=input.features.filter(f=>f.geometry).length;
     const rings=(g:Boundary)=>(g.type==='MultiPolygon'?g.coordinates:[g.coordinates]) as import('./types.js').Position[][][];
     const drawing=previewDrawing(made.features.filter(f=>f.geometry).map(f=>({kind:'result' as const,rings:rings(f.geometry as Boundary)})),
       'The one shape this step would leave');
-    return drawing+`<p class="standard-result"><strong>${made.features.length.toLocaleString('en')} `
-      +`${made.features.length===1?'polygon':'polygons'}</strong> from ${parts.toLocaleString('en')}: `
-      +`overlapping and touching ones become one.</p>`;
+    // PIECES, NOT FEATURES: the one feature made is a MultiPolygon, so its separate pieces are its coordinates.
+    const pieces=made.features.flatMap(f=>f.geometry?rings(f.geometry as Boundary):[]).length;
+    return drawing+`<p class="standard-result"><strong>${pieces.toLocaleString('en')} `
+      +`${pieces===1?'piece':'separate pieces'}</strong> from ${parts.toLocaleString('en')} `
+      +`${parts===1?'polygon':'polygons'}: overlapping and touching ones become one.</p>`;
   }catch(error){return `<p class="notice">${kit.esc(errorMessage(error))}</p>`;}
 }
 export const combinedAreaInspector:OwnInspector<'summarize_combined_area'>={
   markup:(n,kit)=>{const p=n.params,k=kit as AreaStepKit;
-    const out=k.current()?k.output(n.id) as {features?:unknown[]}|undefined:undefined;
+    const made=k.summary(n.id) as {pieces?:number}|undefined;
     return kit.section('Label',kit.name('combined-area-label',p.label||'Combined area'))
       +kit.section('Inputs',kit.inputs(n,{polygons:'The polygons to combine',area:'A study area to combine, optional',
         area2:'A second study area, optional'}))
+      // THE STUDY-AREA PATH IS NOT PROJECTED (Gemini's review of PR #64): `combineAreas` carries the outlines through
+      // as the parts of one MultiPolygon and never calls `metric`, so naming a UTM zone here claimed a measurement
+      // that is not made. The zone governs the polygons path, which does project.
       +kit.section('Settings',sentence(kit,p.yields==='area'
-        ?`Two study areas become one area covering both, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}.`
+        ?'Two study areas become one area covering both. The outlines are carried through unchanged: touching borders '
+          +'are not dissolved, because a published outline records where a boundary is. Nothing is measured here, and '
+          +'the UTM zone below governs the polygons path only.'
         :`Overlapping and touching polygons become one polygon, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}. `
           +'What it gives back is what it was given: areas in, one area out; polygons in, polygons out.')
         +zoneMismatch(kit,p)+configure)
-      +kit.section('Result',out?.features
-        ?`<div class="detail-row"><span>Polygons after combining</span><strong>${out.features.length.toLocaleString('en')}</strong></div>`
+      +kit.section('Result',made?.pieces!==undefined
+        ?`<div class="detail-row"><span>Separate pieces after combining</span><strong>${made.pieces.toLocaleString('en')}</strong></div>`
         :'<p class="notice">Not run yet, or changed since the last run.</p>');},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
@@ -609,30 +618,34 @@ export const combinedAreaInspector:OwnInspector<'summarize_combined_area'>={
 function fillGapsPreview(kit:AreaStepKit,n:WorkflowNode<'fill_interior_gaps'>):string{
   const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='polygons')?.from;
   if(!from)return '<p class="muted">Connect the polygons, and the gaps this step would drop are counted here.</p>';
-  const input=kit.current()?kit.output(from) as {features?:{geometry?:Boundary}[]}|undefined:undefined;
-  if(!input?.features?.length)return '<p class="muted">Run the workflow once, and the gaps this step would drop are counted here.</p>';
+  // THE LAYER ON THE PORT, for the reason combinedAreaPreview reads it (Gemini's review of PR #64).
+  const input=polygonsOn(kit,n.id) as {features?:{geometry?:Boundary}[]}|undefined;
+  if(!input?.features?.length)return '<p class="muted">Connect a polygon layer, and the gaps this step would drop are counted here.</p>';
   try{
     const made=fillInteriorGaps(input as never,n,'preview',from);
-    const summary=(made.value as unknown as {summary?:{gapsFilled?:number}}).summary;
+    // THE COUNT THE STEP ITSELF MADE: it was read from a `summary` the value never carried, so this said 0 gaps
+    // however many it filled.
+    const gaps=made.value.gapsFilled??0;
     const rings=(g:Boundary)=>(g.type==='MultiPolygon'?g.coordinates:[g.coordinates]) as import('./types.js').Position[][][];
     const drawing=previewDrawing(made.value.features.filter(f=>f.geometry).map(f=>({kind:'result' as const,rings:rings(f.geometry as Boundary)})),
       'The solid shapes this step would leave');
     // HOW MUCH BIGGER IS THE FINDING: filling a gap enlarges the polygon, and whether that is acceptable is the
     // judgement this step asks for.
-    return drawing+`<p class="standard-result"><strong>${(summary?.gapsFilled??0).toLocaleString('en')} `
-      +`${(summary?.gapsFilled??0)===1?'gap':'gaps'}</strong> would be dropped from `
+    return drawing+`<p class="standard-result"><strong>${gaps.toLocaleString('en')} `
+      +`${gaps===1?'gap':'gaps'}</strong> would be dropped from `
       +`${made.value.features.length.toLocaleString('en')} ${made.value.features.length===1?'polygon':'polygons'}, `
       +'which makes each one bigger by the area of the gaps inside it.</p>';
   }catch(error){return `<p class="notice">${kit.esc(errorMessage(error))}</p>`;}
 }
 export const fillGapsInspector:OwnInspector<'fill_interior_gaps'>={
-  markup:(n,kit)=>{const k=kit as AreaStepKit,out=k.current()?k.output(n.id) as {features?:unknown[]}|undefined:undefined;
+  markup:(n,kit)=>{const k=kit as AreaStepKit,made=k.summary(n.id) as {features?:number;gapsFilled?:number}|undefined;
     return kit.section('Label',kit.name('fill-gaps-label',n.params.label||'Filled gaps'))
       +kit.section('Inputs',kit.inputs(n,{polygons:'The polygons to make solid'}))
       +kit.section('Settings',sentence(kit,'Drops the gaps inside each polygon, so a ring becomes a disc. This ENLARGES '
         +'each polygon by the area of the gaps it held, which is a change to what the shape claims. Nothing to set.')+configure)
-      +kit.section('Result',out?.features
-        ?`<div class="detail-row"><span>Polygons made solid</span><strong>${out.features.length.toLocaleString('en')}</strong></div>`
+      +kit.section('Result',made?.features!==undefined
+        ?`<div class="detail-row"><span>Polygons made solid</span><strong>${made.features.toLocaleString('en')}</strong></div>`
+          +`<div class="detail-row"><span>Interior gaps dropped</span><strong>${(made.gapsFilled??0).toLocaleString('en')}</strong></div>`
         :'<p class="notice">Not run yet, or changed since the last run.</p>');},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
@@ -667,13 +680,13 @@ function pointGridPreview(kit:AreaStepKit,n:WorkflowNode<'point_grid'>,spacingM:
   }catch(error){return `<p class="notice">${kit.esc(errorMessage(error))}</p>`;}
 }
 export const pointGridInspector:OwnInspector<'point_grid'>={
-  markup:(n,kit)=>{const k=kit as AreaStepKit,out=k.current()?k.output(n.id) as {features?:unknown[]}|undefined:undefined;
+  markup:(n,kit)=>{const k=kit as AreaStepKit,made=k.summary(n.id) as {features?:number}|undefined;
     return kit.section('Label',kit.name('point-grid-label',n.params.label||'Point grid'))
       +kit.section('Inputs',kit.inputs(n,{area:'The study area to place points in'}))
       +kit.section('Settings',sentence(kit,`A point every ${n.params.spacingM.toLocaleString('en')} m inside the study `
         +'area, in rows and columns. These are places to sample or to visit, not records of anything that happened.')+configure)
-      +kit.section('Result',out?.features
-        ?`<div class="detail-row"><span>Points placed</span><strong>${out.features.length.toLocaleString('en')}</strong></div>`
+      +kit.section('Result',made?.features!==undefined
+        ?`<div class="detail-row"><span>Points placed</span><strong>${made.features.toLocaleString('en')}</strong></div>`
         :'<p class="notice">Not run yet, or changed since the last run.</p>');},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{

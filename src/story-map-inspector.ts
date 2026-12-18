@@ -50,7 +50,11 @@ export function storyInspectorMarkup(kit:StoryInspectorKit):string{
     const id=esc(m.id);
     return `<fieldset class="story-mark" data-story-mark="${id}"><legend>${esc(kit.chapterName(m.id))}</legend>`
       +`<label class="story-field">Title <input type="text" data-story-title value="${esc(m.title??'')}" placeholder="${esc(kit.stepName)}"></label>`
-      +`<label class="story-field">Story note <textarea data-story-note rows="5" spellcheck="true">${esc(kit.noteText(m.note))}</textarea></label>`
+      // THE DRAFT IS KEYED BY THE MARK, not by the note it points at (Gemini's review of PR #64, 2026-12-18). The
+      // dialog builds `notes` as `[m.id, textOf(m.note)]` and reads it back by the same key, so asking for
+      // `m.note` -- a different UUID, and absent on a mark just made -- returned nothing for every chapter that had
+      // a note. It opened blank, every redraw blanked it again, and applying after touching that box deleted the note.
+      +`<label class="story-field">Story note <textarea data-story-note rows="5" spellcheck="true">${esc(kit.noteText(m.id))}</textarea></label>`
       +`<div class="story-dates"><label class="story-field">Date <input type="date" data-story-date value="${esc(m.date??'')}"></label>`
       +`<label class="story-field">To <input type="date" data-story-date-end value="${esc(m.dateEnd??'')}"></label></div>`
       +(kit.legs.length?`<fieldset class="story-legs"><legend>Legs it plays</legend>`
