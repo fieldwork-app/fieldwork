@@ -148,11 +148,18 @@ different way of going wrong: two tables can disagree about the same measure. It
 
 ## As SQL
 
-After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its two inputs, each
+**Configure…** has an **As SQL** tab showing the query that makes this step's table in SQLite from its two inputs, each
 named by its step: a `JOIN` on the keys, compared as this step compares them. Rows with no match are dropped by a `JOIN`,
-or kept by a `LEFT JOIN` under the name you gave or with the column empty. Nothing runs it. SQLite's `LOWER` changes A
-to Z only, so where a key holds another capital letter, such as É, or a tab, the Inspector says no query is shown. A
-date within a period and names allowing for spelling have no query yet.
+or kept by a `LEFT JOIN` under the name you gave or with the column empty. It is written from the settings as they stand
+in the dialog, so changing the decision about unmatched rows rewrites the join before anything is applied. SQLite's
+`LOWER` changes A to Z only, so where a key holds another capital letter, such as É, or a tab, the tab says no query is
+shown. A date within a period and names allowing for spelling have no query yet.
+
+**Run it**, in that tab, runs the query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs in the same SQLite build the **Query tables with SQL** step uses, and adds nothing to your workflow. Two implementations agreeing on this data is what it reports; it does not establish that either is right.
+
+**Show me how it works** shows the same query over its made-up example, with the clause doing each step marked as the rows move.
+
+The query is coloured by what each piece is: the words SQL reserves, your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone.
 
 ## A date within a period, and a lag
 
@@ -264,6 +271,12 @@ The Inspector shows, read only, the SQL query that makes the step's table from i
 **Fixed, 2026-12-11 (PR #42's review):** bringing more columns from a key whose only rows have an empty value no
 longer stops the run; the receipt says rows kept with the value empty as such; and **As SQL** is right where the column
 is brought under a name the second table already has, or kept under a category that looks like a number.
+
+### 2026-12-17 · The query moved into Configure…, as a tab (0.21.0)
+
+**Changed:** **As SQL** is a tab of **Configure…** rather than a section of the Inspector. **Added:** **Run it**, which
+runs the shown query here on this step's own tables and compares what comes back with the table the step made; the same
+query in **Show me how it works**, with the clause doing each step marked; and colour, by what each piece is.
 
 ### 2026-12-10 · An empty value is a row; keep unmatched rows with the value left empty (0.19.0)
 

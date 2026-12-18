@@ -1,8 +1,11 @@
 /** THE SQL A TABLE STEP AMOUNTS TO, READ ONLY (experiment 248, question 6; the practitioner, 2026-12-09: "Show each
- *  step's SQL" first, before a SQL step). Each table step's Inspector shows the query that would make the same table in
- *  SQLite from the step's input, so a practitioner can learn SQL on their own data and see that two ways to a table are
- *  the same. Nothing here runs a query: the text is shown, and tests/sql-equivalent.test.mjs runs each one in SQLite
- *  on the step's input and compares the rows with the step's own result.
+ *  step's SQL" first, before a SQL step). Each table step shows the query that would make the same table in SQLite from
+ *  the step's input, so a practitioner can learn SQL on their own data and see that two ways to a table are the same.
+ *  SHOWN IN THE STEP'S CONFIGURE DIALOG, in an As SQL tab, since 2026-12-17 (the practitioner: *"I think the AS SQL
+ *  should be in Configure dialog, as a tab"*); it was printed in the Inspector's rail, about 400 wide, where a query
+ *  with quoted column names wraps mid-identifier. Nothing here runs a query -- `sql-run-tab.ts` does, in that tab, and
+ *  tests/sql-equivalent.test.mjs runs each one in SQLite on the step's input and compares the rows with the step's own
+ *  result.
  *
  *  WHAT THE QUERY READS. The input is a table named by its step's label, with the columns of the file: a wide file is one
  *  row per record with its own columns, never one row per record per column. A key column is text, an empty cell an empty
@@ -12,19 +15,24 @@
  *  this cannot write exactly is said as not shown, never approximated. */
 import {wideRecords,type DataTable} from './data-table.js';
 import type {ParamsByType} from './types.js';
+import {sqlMarkup} from './sql-colours.js';
 
 export interface SqlShown {sql?:string; notShown?:string;
   /** A published ruleset's contract as a query of its own (experiment 254): one row for each finding the step makes of it. */
   contractSql?:string}
-/** THE AS SQL SECTION'S BODY, the same in every table step's Inspector: the query, or why none is shown, or that the
- *  tables have not arrived. `make` runs only when they have; a step's refusal is said as its run says it. */
-export function sqlSectionBody(ready:boolean,make:()=>SqlShown,esc:(v:unknown)=>string,inputs='the input'):string{
+/** THE AS SQL SECTION'S BODY, the same wherever a table step shows its query: the query, or why none is shown, or that
+ *  the tables have not arrived. `make` runs only when they have; a step's refusal is said as its run says it.
+ *
+ *  `runs` says whether a **Run it** follows (`sql-run-tab.ts`, in the Configure dialogs since 2026-12-17). Where one
+ *  does, this does not end "Nothing runs it": the sentence was true of the Inspector, where nothing did, and became a
+ *  contradiction of the button underneath it the day the query moved into a tab. */
+export function sqlSectionBody(ready:boolean,make:()=>SqlShown,esc:(v:unknown)=>string,inputs='the input',runs=false):string{
   if(!ready)return '<p class="muted">Shown once the table arrives: run the workflow.</p>';
   let shown:SqlShown;try{shown=make();}catch(e){shown={notShown:(e as Error).message};}
-  const contract=shown.contractSql?`<pre class="sql-equivalent" aria-label="The contract's checks as SQL">${esc(shown.contractSql)}</pre>`
+  const contract=shown.contractSql?`<pre class="sql-equivalent" aria-label="The contract's checks as SQL">${sqlMarkup(shown.contractSql,esc)}</pre>`
     +`<small class="muted">The contract's checks as a query: one row for each finding the step makes of the table. Query tables runs it as it is.</small>`:'';
-  return contract+(shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${esc(shown.sql)}</pre>`
-    +`<small class="muted">The query that makes this table in SQLite from ${inputs}, named by ${inputs==='the input'?'its step':'their steps'}. Nothing runs it.</small>`
+  return contract+(shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${sqlMarkup(shown.sql,esc)}</pre>`
+    +`<small class="muted">The query that makes this table in SQLite from ${inputs}, named by ${inputs==='the input'?'its step':'their steps'}.${runs?'':' Nothing runs it.'}</small>`
     :`<p class="muted">${esc(shown.notShown??'')}</p>`);
 }
 

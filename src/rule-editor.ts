@@ -25,6 +25,8 @@ import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProble
 import {checkRulesetJson,rulesetText,autoBracket,highlightJson,rulesetTemplate,RULESET_TEMPLATES,arrivingProblems,parseJson,type JsonProblem,type RulesetFile,type TemplateId,type ArrivingColumns} from './ruleset-json.js';
 import {evaluateAuthored,OPERATOR_WORDS,localName,undescribedSentence,type Evaluation,type NoPrevious} from './rule-evaluation.js';
 import {openConfigDialog,type ConfigSections} from './config-dialog.js';
+import {applyRulesetSql} from './sql-equivalent.js';
+import {sqlConfigTab} from './sql-run-tab.js';
 import {DATE_FORMS,CLOCKS,type SubjectRecord} from './authored-application.js';
 
 type Authored=NonNullable<ParamsByType['apply_ruleset']['authored']>;
@@ -173,6 +175,11 @@ export interface EditorOptions extends Partial<ReviewOptions> {
   arriving?:ArrivingColumns;
   /** The step's name, for the dialog's heading. */
   step?:string;
+  /** THE TABLE THE RULES READ, where the records arrive as one and it can be had without a run: the As SQL tab's query
+   *  is written from it, because a query needs the columns' types and the rows' names (2026-12-17). */
+  table?:import('./data-table.js').DataTable;
+  /** That table's step, as the query names it. */
+  tableFrom?:string;
 }
 
 /** Rows a preview draws. The counts are of every record; this is how many are drawn, a display choice, not a cap on
@@ -637,6 +644,24 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       +(review?'':`<button class="button" id="rule-editor-add-otherwise" data-editor-add ${concludedColumns().length>otherwise.length?'':'disabled'}>+ Add an otherwise</button>`)
       +`</section>`;
 
+    /** AS SQL, A TAB OF THE RULE EDITOR (the practitioner, 2026-12-17: *"I think the AS SQL should be in Configure
+     *  dialog, as a tab"*, of Relate's, then *"Let's follow the pattern"*). The rules being written here, in SQL: one
+     *  CASE WHEN per rule, in the order the editor shows them, over the columns the fields declare. It is the query
+     *  Apply ruleset's Inspector used to print in a 400-wide rail.
+     *
+     *  Written from the DRAFT, so a rule changed above changes a WHEN below with nothing applied. Shown only where the
+     *  records arrive as a table: there is no query for points or polygons, and saying so is better than a query that
+     *  pretends the geometry away. No Run it, and the tab says why: the table these rules make is made by the run. */
+    const asSqlTab=():{tabs?:{id:string;label:string;body:string}[]}=>{
+      const table=options?.table;
+      if(!table)return {};
+      const {tab}=sqlConfigTab(esc,{ready:true,tables:[{name:options?.tableFrom??'input',table}],
+        make:()=>applyRulesetSql({fields,rules,otherwise,...(order?.by?{order}:{})} as never,
+          values as Record<string,number|string|null|undefined>,table,options?.tableFrom??'input',undefined),
+        instead:'This query is shown to read. Running it here would need a table these rules made, and that table is '
+          +'made by the run.'});
+      return {tabs:[tab]};
+    };
     const sectionsOf=():ConfigSections=>{
       choices=withConcluded();
       const count=compiledRuleCount({subject:'?s',rules:rules as never});
@@ -685,7 +710,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
           +(colour?`<div class="json-colour" aria-hidden="true">${highlightJson(text,bad)}</div>`:'')
           +`<textarea id="rule-json" spellcheck="false" autocomplete="off" wrap="off" aria-label="The ruleset as JSON" aria-describedby="rule-json-problems"${review?' readonly data-keep-enabled':''}>${esc(text)}</textarea></div></div>`
           +`<div id="rule-json-problems" aria-live="polite">${said}</div>`+arrivingPanel(),
-          preview:previewMarkup(),...(jsonProblems.length?{message:{tone:'refusal' as const,text:`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`},blocked:true}:{})};
+          preview:previewMarkup(),...asSqlTab(),...(jsonProblems.length?{message:{tone:'refusal' as const,text:`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`},blocked:true}:{})};
       }
       const settingsHtml=`<p class="rule-title"><strong>${esc(authored.title)}</strong></p>`
         +(review?(description?`<p class="rule-description" id="rule-description-text">${esc(description)}</p>`:'')
@@ -714,7 +739,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         ?`<p>${conflicts.length.toLocaleString('en')} record${conflicts.length===1?' has':'s have'} no value where two rules disagree: `
           +conflicts.slice(0,8).map(i=>`<strong>${esc(labelOf(i))}</strong>`).join(', ')+(conflicts.length>8?` and ${conflicts.length-8} more`:'')
           +'. Change a rule so only one matches them.</p>':undefined;
-      return {settings:settingsHtml,preview:previewMarkup(),...(decisions?{decisions}:{}),
+      return {settings:settingsHtml,preview:previewMarkup(),...(decisions?{decisions}:{}),...asSqlTab(),
         ...(problem?{message:{tone:'refusal' as const,text:problem},blocked:true}:{})};
     };
 

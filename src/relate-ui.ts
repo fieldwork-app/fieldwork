@@ -5,8 +5,8 @@ import {PREVIEW_ROWS} from './long-tables.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {DEFAULT_SPELLING_THRESHOLD,type SpellingSettings} from './spelling-match.js';
 import type {DataTable} from './data-table.js';
-import {relateTableSql,sqlSectionBody} from './sql-equivalent.js';
-import {sqlRunControls,wireSqlRun} from './sql-run-tab.js';
+import {relateTableSql} from './sql-equivalent.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {normaliseName} from './deduplicate-points.js';
 import type {ParamsByType} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -242,7 +242,7 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
   // The table the preview last drew, so its pages can turn.
   let shown:{table:DataTable;options:{pageSize:number;roles?:ColumnRoles}}|undefined;
   // WHAT THE AS SQL TAB LAST SHOWED, so Run it can execute exactly the query on screen against the tables it names.
-  let ranOn:{sql:string;made:DataTable}|undefined;
+  let ranOn:ReturnType<typeof sqlConfigTab>['run'];
   const select=(id:string,label:string,options:string[],current:string,empty:string,{optional=false}={})=>
     `<div class="field"><label class="field-label" for="${id}">${esc(label)}</label>`
     +`<select id="${id}"${options.length?'':' disabled'}>`
@@ -458,29 +458,24 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
       // tab"*). It was an Inspector section, in a 400-wide rail where a fourteen-line query with fifteen quoted column
       // names wraps mid-identifier. Here it has the width to be read, and a Run it that executes it on this step's own
       // tables -- the learning and the validation the practitioner asked this surface to carry.
-      ranOn=undefined;
-      const sqlBody=(()=>{
-        const made=shown?.table;
-        // THE PARAMS THE STEP WOULD HOLD IF APPLY WERE PRESSED, so the query shown is the query this join amounts to
-        // as it now stands -- including the decision about unmatched rows, which is what turns JOIN into LEFT JOIN.
-        const asStep={...requestOf(draft,{measureKey:view.measureKey}),label:view.step??'',
-          ...(draft.decision?{unmatched:{decision:draft.decision,...(draft.label?{label:draft.label}:{}),
-            ...(draft.reason?{reason:draft.reason}:{}),signature:shape.signature}}:{})} as ParamsByType['relate_table'];
-        const make=()=>relateTableSql(asStep,view.left!,view.right!,view.leftLabel,view.rightLabel,relateTable,normaliseName);
-        const body=sqlSectionBody(true,make,esc,'the inputs');
-        let query:string|undefined;
-        try{query=make().sql;}catch{query=undefined;}
-        if(query&&made)ranOn={sql:query,made};
-        return body+(query&&made?sqlRunControls(esc,`${view.leftLabel} and ${view.rightLabel}`)
-          :'<p class="muted">Run it appears once there is a query and a table to compare it with.</p>');
-      })();
-      return {settings,preview,decisions,tabs:[{id:'sql',label:'As SQL',body:sqlBody}],
+      // THE PARAMS THE STEP WOULD HOLD IF APPLY WERE PRESSED, so the query shown is the query this join amounts to
+      // as it now stands -- including the decision about unmatched rows, which is what turns JOIN into LEFT JOIN.
+      const asStep={...requestOf(draft,{measureKey:view.measureKey}),label:view.step??'',
+        ...(draft.decision?{unmatched:{decision:draft.decision,...(draft.label?{label:draft.label}:{}),
+          ...(draft.reason?{reason:draft.reason}:{}),signature:shape.signature}}:{})} as ParamsByType['relate_table'];
+      // A SELF-JOIN NAMES ONE TABLE ONCE: Hagelloch's join has the same table on both sides, and handing `queryTables`
+      // the same name twice would be two tables of one name.
+      const {tab,run}=sqlConfigTab(esc,{ready:true,made:shown?.table,inputs:'the inputs',
+        make:()=>relateTableSql(asStep,view.left!,view.right!,view.leftLabel,view.rightLabel,relateTable,normaliseName),
+        tables:[{name:view.leftLabel,table:view.left!},
+          ...(view.rightLabel===view.leftLabel?[]:[{name:view.rightLabel,table:view.right!}])]});
+      ranOn=run;
+      return {settings,preview,decisions,tabs:[tab],
         ...(blocked?{message:{tone:'refusal' as const,text:shape.labelRefusal!},blocked}:{})};
     },
     wire:(root,draft,redraw)=>{
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.relate-preview'),shown.table,esc,shown.options);
-      if(ranOn)wireSqlRun(root,{sql:ranOn.sql,made:ranOn.made,esc,
-        tables:[{name:view.leftLabel,table:view.left!},...(view.rightLabel===view.leftLabel?[]:[{name:view.rightLabel,table:view.right!}])]});
+      if(ranOn)wireSqlRun(root,{...ranOn,esc});
       const showMe=root.querySelector<HTMLButtonElement>('#relate-show-me');
       if(showMe)showMe.onclick=()=>openWalkthrough(relateWalkthrough({normalisation:draft.normalisation,spelling:draft.spelling,
         several:draft.several,decision:draft.decision,label:draft.label}),esc,showMe);

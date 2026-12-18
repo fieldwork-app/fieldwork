@@ -5,7 +5,8 @@
  *  rules shown as blocks, and what the last run did. Rules written on the step open in the rule editor; a published
  *  ruleset is chosen in a dialog of its own. Nothing here changed in what it does: the text is as it stood in app.ts,
  *  reading the application through the kit. */
-import {applyRulesetSql,sqlSectionBody} from './sql-equivalent.js';
+import {applyRulesetSql} from './sql-equivalent.js';
+import {sqlConfigTab} from './sql-run-tab.js';
 import {escapeHtml as esc} from './html-escape.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {Workflow,WorkflowNode,NodeType} from './types.js';
@@ -363,7 +364,11 @@ async function openAuthoredRules(kit:RulesetKit,nodeId:string){
   const arriving=from&&candidates.length?{source:String(from.params.label||kit.title(from.type)),
     columns:candidates.map(c=>({attribute:c.attribute,kind:c.kind,
       samples:[...new Set((preview?.records??[]).map(r=>r.properties[c.attribute]).filter(v=>v!==null&&v!==undefined&&v!=='').map(String))].slice(0,3)}))}:undefined;
+  // THE TABLE THE RULES READ, where they read one and it is on this device: the As SQL tab writes its query from it.
+  const inPort=node.params.ruleset?.inputs[0]?.[0]??'subjects',inKind=node.params.ruleset?.inputs[0]?.[1];
+  const inTable=inKind==='points'||inKind==='polygons'?undefined:kit.tableOn(nodeId,inPort);
   const edited=await openRuleEditor(authored.fields.length?authored:{...authored,fields:candidates as never},esc,{settingValues:node.params.parameters,preview,
+    ...(inTable?{table:inTable,tableFrom:kit.sourceName(nodeId,inPort,'input')}:{}),
     unitIri:unitIriFor,candidates:candidates as never,...(arriving?{arriving}:{}),step:node.params.label||kit.title('apply_ruleset'),
     ...(was==='points'||was==='table'||was==='polygons'?{recordsKind:was}:{}),
     ...(from?{recordsFrom:String(from.params.label||kit.title(from.type))}:{})});
@@ -456,7 +461,26 @@ function openRulesetConfig(kit:RulesetKit,nodeId:string){
         +newer.changes.map(c=>`<p>${esc(c.description)}</p>`+(c.incompatibility?`<p><strong>Incompatible:</strong> ${esc(c.incompatibility)}</p>`:'')
           +(c.deprecates?`<p><strong>No longer supported:</strong> ${esc(c.deprecates)}</p>`:'')).join(''):undefined;
       const unset=chosen.parameters.filter(q=>!Number.isFinite(draft.parameters[q.name]));
-      return {settings,preview,...(decisions?{decisions}:{}),
+      // AS SQL, A TAB OF THIS DIALOG (the practitioner, 2026-12-17). The rules are read as the Inspector read them to
+      // print this query: the chosen ruleset's own rules over the columns this draft binds them to, so the query shown
+      // is of the ruleset as it is about to be applied, column choices included. Not `direct`, which exists only for a
+      // ruleset the dialog can also EVALUATE here -- a published extract that carries a contract and no evaluable rules
+      // still has a query worth reading.
+      const asTable=chosen.inputContract.ports.inputs[0]?.[1]==='table';
+      const table=asTable?kit.tableOn(nodeId,chosen.inputContract.ports.inputs[0]?.[0]??'subjects'):undefined;
+      const rulesRead=chosen.authored&&chosen.inputContract.fieldFrom?.length
+        ?{fields:chosen.inputContract.fieldFrom.map(b=>({...b,attribute:draft.bindings[b.predicate]||b.attribute})),
+          rules:chosen.authored.rules,otherwise:otherwiseOf(chosen)}:undefined;
+      const sqlTabs=rulesRead&&asTable?[sqlConfigTab(esc,{ready:!!table,
+        make:()=>applyRulesetSql(rulesRead as never,draft.parameters,table!,
+          kit.sourceName(nodeId,chosen.inputContract.ports.inputs[0]?.[0]??'subjects','input'),
+          chosen.inputContract.tableContract?{title:chosen.title,table:chosen.inputContract.tableContract}:undefined),
+        tables:table?[{name:kit.sourceName(nodeId,chosen.inputContract.ports.inputs[0]?.[0]??'subjects','input'),table}]:[],
+        // NOTHING TO COMPARE IT WITH HERE: what these rules make of the records is a table the RUN makes, not this
+        // dialog, so there is no Run it. The agreement between the two is checked in the project's own checks.
+        instead:'This query is shown to read. Running it here would need a table these rules made, and that table is '
+          +'made by the run.'}).tab]:[];
+      return {settings,preview,...(decisions?{decisions}:{}),...(sqlTabs.length?{tabs:sqlTabs}:{}),
         ...(unset.length?{message:{tone:'refusal' as const,text:`Set ${unset.map(q=>q.name).join(' and ')} to a number.`},blocked:true}:{})};
     },
     wire:(root,draft,redraw)=>{
@@ -552,16 +576,13 @@ export const rulesetInspector:OwnInspector<'apply_ruleset'>={
       +(shown&&shown.rules.length?`<details class="standard-rules"><summary>The rules (${shown.rules.length}${shown.otherwise.length?`, ${shown.otherwise.length} otherwise`:''})</summary>`
         +(authored?.order?`<p class="description" data-rule-order>${esc(orderSentence(authored.order))}</p>`:'')
         +rulesList(shown.rules,shown.fields,readableValue,esc,shown.otherwise)+'</details>':''));
-    // AS SQL, WHERE THE RECORDS ARE A TABLE (2026-12-12): the query that gives the same table in SQLite, a second way to
-    // what the rules do beside the run's N3 receipt, the two to agree (tests/apply-ruleset-sql.test.mjs).
-    const port=p.ruleset?.inputs[0]?.[0]??'subjects',table=kit.tableOn(n.id,port);
-    const rulesRead=authored?{fields:authored.fields,rules:authored.rules,otherwise:authored.otherwise,order:authored.order}
-      :pinned?.authored&&pinned.inputContract.fieldFrom?.length?{fields:pinned.inputContract.fieldFrom.map(b=>({...b,attribute:p.bindings?.[b.predicate]||b.attribute})),
-        rules:pinned.authored.rules,otherwise:otherwiseOf(pinned)}:undefined;
-    if(rulesRead&&p.ruleset?.inputs[0]?.[1]!=='points'&&p.ruleset?.inputs[0]?.[1]!=='polygons')
-      html+=kit.section('As SQL',sqlSectionBody(table?.kind==='data-table',
-        ()=>applyRulesetSql(rulesRead as never,p.parameters??{},table!,kit.sourceName(n.id,port,'input'),
-          pinned?.inputContract.tableContract?{title:pinned.title,table:pinned.inputContract.tableContract}:undefined),esc));
+    // AS SQL MOVED TO CONFIGURE (the practitioner, 2026-12-17: *"I think the AS SQL should be in Configure dialog, as
+    // a tab"*, of Relate's; *"Let's follow the pattern"* of the rest). Apply ruleset's query is the longest any step
+    // shows -- one CASE WHEN per rule -- and the least readable of all of them in a 400-wide rail. It is now in the
+    // dialog that holds the rules: the rule editor for rules written here, the ruleset dialog for a published one.
+    if(p.ruleset?.inputs[0]?.[1]!=='points'&&p.ruleset?.inputs[0]?.[1]!=='polygons')
+      html+=kit.section('As SQL','<p class="muted">The query these rules amount to is under <strong>Configure\u2026</strong>, '
+        +'in its <strong>As SQL</strong> tab, where it can be read at full width.</p>');
     const receipt={method:kit.method(n.id)};
     const why=kit.unfinished(n.id);
     html+=kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`

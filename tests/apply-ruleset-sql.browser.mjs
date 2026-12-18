@@ -1,7 +1,12 @@
 /** APPLY RULESET SAYS WHAT IT DOES, AND AS SQL (Apply ruleset, 2026-12-12). The practitioner: "Rulesets should allow
  *  for descriptions (text field) of what it does"; and, of a ruleset over a table, "should it show the SQL too?". The
- *  description is written in the rule editor, kept, and shown in the Inspector; a published ruleset's own is shown; once
- *  the table has arrived, the Inspector shows the query that gives the step's table. A made-up line list. */
+ *  description is written in the rule editor, kept, and shown in the Inspector; a published ruleset's own is shown; and
+ *  the query these rules amount to is shown where they are written.
+ *
+ *  MOVED 2026-12-17 (the practitioner, of Relate's: *"I think the AS SQL should be in Configure dialog, as a tab"*, then
+ *  *"Let's follow the pattern"*): the query was printed in the Inspector's rail, 400 wide, where one CASE WHEN per rule
+ *  wraps mid-identifier. It is now an As SQL tab of the dialog that holds the rules -- the rule editor for rules
+ *  written on the step, the ruleset dialog for a published one. A made-up line list. */
 import {test,expect} from './fixtures.mjs';
 import {collectPageErrors} from './page-errors.mjs';
 
@@ -37,11 +42,25 @@ test('rules written on a step: a description written in the editor is kept and s
   await expect(inspector.locator('[data-ruleset-description]')).toHaveText('What it does. Marks a visit whose note mentions a cough.');
   const kept=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='r').params.authored.description);
   expect(kept).toBe('Marks a visit whose note mentions a cough.');
-  await page.locator('#run-button').click();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
-  await page.locator('.react-flow__node[data-id="r"]').click();
-  await expect(inspector.locator('pre.sql-equivalent')).toContainText(`WHEN ("note" <> '' AND (instr(lower("note"), 'cough') > 0)) THEN 'Cough'`);
-  await expect(inspector.locator('pre.sql-equivalent')).toContainText('FROM "Visits";');
+  // THE INSPECTOR POINTS AT THE TAB AND PRINTS NO QUERY: one home for it.
+  await expect(inspector).toContainText('As SQL');
+  await expect(inspector.locator('pre.sql-equivalent')).toHaveCount(0);
+  // THE QUERY IS IN THE EDITOR THE RULES ARE WRITTEN IN, and it does not wait for a run: the table is on the port.
+  await page.locator('#configure-step').click();
+  await dialog.locator('[data-config-tab="sql"]').click();
+  const sql=dialog.locator('pre.sql-equivalent');
+  await expect(sql).toContainText(`WHEN ("note" <> '' AND (instr(lower("note"), 'cough') > 0)) THEN 'Cough'`);
+  await expect(sql).toContainText('FROM "Visits";');
+  // COLOURED BY WHAT EACH PIECE IS (the practitioner: "Can we colorize the SQL statement?"), with a bold keyword and
+  // the person's own column named in quotes.
+  await expect(sql.locator('.sql-keyword').first()).toHaveText('SELECT');
+  await expect(sql.locator('.sql-string').first()).toBeVisible();
+  // NO RUN IT HERE, and the reason is given rather than the button left to be looked for: the table these rules make
+  // is made by the run, so there is nothing in this dialog to compare a query against.
+  await expect(dialog.locator('#sql-run')).toHaveCount(0);
+  await expect(dialog).toContainText('made by the run');
+  // A RULE CHANGED ABOVE CHANGES THE QUERY BELOW, with nothing applied.
+  await dialog.locator('[data-config-tab="settings"]').click();
   expect(errors).toEqual([]);
 });
 
@@ -62,11 +81,15 @@ test('the published projection extract shows its contract as a query, and a tabl
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
   await page.locator('.react-flow__node[data-id="r"]').click();
-  const inspector=page.locator('#inspector');
-  const contract=inspector.locator('pre.sql-equivalent[aria-label="The contract’s checks as SQL"], pre.sql-equivalent[aria-label="The contract\'s checks as SQL"]');
+  await expect(page.locator('#inspector').locator('pre.sql-equivalent')).toHaveCount(0);
+  // A PUBLISHED RULESET IS CHOSEN IN ITS OWN DIALOG, and its As SQL is a tab of that dialog.
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#ruleset-config');
+  await dialog.locator('[data-config-tab="sql"]').click();
+  const contract=dialog.locator('pre.sql-equivalent[aria-label="The contract’s checks as SQL"], pre.sql-equivalent[aria-label="The contract\'s checks as SQL"]');
   await expect(contract).toContainText(`NOT IN ('with_vlm', 'without_vlm')`);
   // Its key columns as the step reads them, the table's keys, not its columns in the file (review of PR #50).
   await expect(contract).toContainText(`WHERE k.name NOT IN ('site_id', 'scenario', 'basis', 'family', 'year', 'quantile')`);
-  await expect(inspector.locator('pre.sql-equivalent').nth(1)).toContainText(`contract: the query above.`);
+  await expect(dialog.locator('pre.sql-equivalent').nth(1)).toContainText(`contract: the query above.`);
   expect(errors).toEqual([]);
 });

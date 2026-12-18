@@ -9,6 +9,8 @@ import {openWalkthrough} from './table-walkthrough.js';
 import {groupWalkthrough} from './table-walkthroughs.js';
 import {openConfigDialog} from './config-dialog.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
+import {groupTableSql} from './sql-equivalent.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {AGGREGATES,groupTable,type Aggregate} from './group-table.js';
 
 type GroupParams=ParamsByType['group_table'];
@@ -70,6 +72,16 @@ const TOTAL_LABEL:Record<Aggregate,string>={sum:'Column to total',minimum:'Colum
 
 export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
   let shown:DataTable|undefined;
+  // AS SQL, A TAB OF THIS DIALOG (the practitioner, 2026-12-17, of Relate's: *"I think the AS SQL should be in Configure
+  // dialog, as a tab"*). Built from the draft: GROUP BY changes with every column ticked, which is the point of
+  // reading it here rather than after Apply.
+  let ranOn:ReturnType<typeof sqlConfigTab>['run'];
+  const asSql=(draft:GroupDraft,made?:DataTable)=>{
+    const p={label:view.step,by:[]} as GroupParams;applyGroupDraft(p,draft);
+    const {tab,run}=sqlConfigTab(esc,{ready:!!view.table,made,tables:view.table?[{name:view.sourceLabel,table:view.table}]:[],
+      make:()=>groupTableSql(p,view.table!,view.sourceLabel)});
+    ranOn=run;return [tab];
+  };
   const pickers=groupPickers(view.columns,view.table,view.valueField);
   openConfigDialog<GroupDraft>({
     id:'group-config',widget:'Total within groups',step:view.step,draft:view.initial,
@@ -106,9 +118,9 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
         +(draft.share&&adds?''
           :`<label class="check"><input type="checkbox" id="group-beside"${draft.beside?' checked':''}> Keep every row, with its group's value beside it</label>`);
       shown=undefined;
-      if(!draft.by.length)return {settings,preview:'<p class="muted">Choose the key columns to keep.</p>'};
+      if(!draft.by.length)return {settings,preview:'<p class="muted">Choose the key columns to keep.</p>',tabs:asSql(draft)};
       if(!view.table)return {settings,preview:'<p class="muted">Run the workflow once the table is connected, and the table these '
-        +'settings make is shown here before they are applied.</p>'};
+        +'settings make is shown here before they are applied.</p>',tabs:asSql(draft)};
       try{
         const result=groupTable(view.table,{by:draft.by,aggregate:draft.aggregate,
           ...(draft.total&&!draft.by.includes(draft.total)?{total:draft.total}:{}),...(draft.excludeMissing&&draft.aggregate!=='count'?{excludeMissing:true}:{}),
@@ -127,11 +139,13 @@ export function openGroupConfig(view:GroupConfigView,esc:Escape):void{
           ?`<p>${result.gaps.length} group${result.gaps.length===1?' holds':'s hold'} an empty cell and total${result.gaps.length===1?'s':''} to nothing known: `
             +result.gaps.slice(0,8).map(g=>`<strong>${esc(g.group)}</strong>`).join(', ')+(result.gaps.length>8?` and ${result.gaps.length-8} more`:'')
             +'. Tick “Total what is present” to total what was recorded, and say so.</p>':undefined;
-        return {settings,preview,...(decisions?{decisions}:{})};
-      }catch(error){return {settings,message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
+        return {settings,preview,...(decisions?{decisions}:{}),tabs:asSql(draft,result.table)};
+      }catch(error){return {settings,message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true,
+        tabs:asSql(draft)};}
     },
     wire:(root,draft,redraw)=>{
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.group-preview'),shown,esc,{pageSize:PREVIEW_ROWS});
+      if(ranOn)wireSqlRun(root,{...ranOn,esc});
       const showMe=root.querySelector<HTMLButtonElement>('#group-show-me');
       if(showMe)showMe.onclick=()=>openWalkthrough(groupWalkthrough({aggregate:draft.aggregate,excludeMissing:draft.excludeMissing}),esc,showMe);
       if(shown&&view.table)wireTablePages(root.querySelector<HTMLElement>('.group-before'),view.table,esc,{pageSize:PREVIEW_ROWS});

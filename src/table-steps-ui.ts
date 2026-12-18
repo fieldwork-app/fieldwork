@@ -13,7 +13,6 @@ import {control} from './dom.js';
 import {required} from './guards.js';
 import {openSelectConfig,selectDraftOf,applySelectDraft,selectSentence} from './select-ui.js';
 import {openGroupConfig,groupDraftOf,applyGroupDraft,groupSentence} from './group-ui.js';
-import {selectRowsSql,groupTableSql,sqlSectionBody,type SqlShown} from './sql-equivalent.js';
 import {oneRowInspector} from './one-row-per-value-ui.js';
 import {describeInspector} from './descriptive-statistics-ui.js';
 import {queryInspector} from './query-tables-ui.js';
@@ -331,13 +330,13 @@ const sentence=(kit:StepKit,text:string)=>`<p class="standard-sentence">${kit.es
 const said=(kit:TableStepKit,id:string,ran:string|undefined,warn=false)=>{const why=kit.unfinished(id);
   return `<p class="standard-result${why||warn?' standard-result-warning':''}">${kit.esc(why?`The last run could not compute this step: ${why}`:ran??'Not run yet.')}</p>`;};
 const nodeIn=<T extends NodeType>(kit:StepKit,n:WorkflowNode<T>)=>kit.workflow().nodes.find(x=>x.id===n.id) as WorkflowNode<T>|undefined;
-/** THE SQL THE STEP AMOUNTS TO, read only (experiment 248, question 6): the query that makes the same table in SQLite
- *  from the step's input, named by the input's step. Shown to read and copy; nothing runs it. */
-function asSql(k:TableStepKit,nodeId:string,make:(table:import('./data-table.js').DataTable,input:string)=>SqlShown):string{
-  const table=k.tableOn(nodeId,'records')??k.recordsTable(nodeId);
-  const body=sqlSectionBody(table?.kind==='data-table',()=>make(table!,k.sourceName(nodeId,'records','input')),k.esc);
-  return k.section('As SQL',body);
-}
+/** THE SQL THE STEP AMOUNTS TO MOVED TO CONFIGURE (the practitioner, 2026-12-17: *"I think the AS SQL should be in
+ *  Configure dialog, as a tab"*, said of Relate's and holding for every step that printed one). It was printed in this
+ *  rail, about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read. One home, and
+ *  a pointer to it: a query shown in two places is a query that will differ in one of them. */
+const asSql=(k:TableStepKit):string=>k.section('As SQL',
+  '<p class="muted">The query this step amounts to is under <strong>Configure\u2026</strong>, in its '
+  +'<strong>As SQL</strong> tab, where it can be read at full width and run on this table.</p>');
 export const regressionInspector:OwnInspector<'regression'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
     return kit.section('Label',kit.name('regression-label',p.label||k.title('regression')))+kit.section('Inputs',kit.inputs(n))
@@ -356,7 +355,7 @@ export const selectRowsInspector:OwnInspector<'select_rows'>={
       +kit.section('Inputs',kit.inputs(n,{records:'Table to choose rows from'}))
       +kit.section('Settings',sentence(k,selectSentence(p)))
       +kit.section('Result',said(k,n.id,line,absent.length>0)+'<div data-standard-result></div>')
-      +asSql(k,n.id,(table,input)=>selectRowsSql(p,table,input));},
+      +asSql(k);},
   wire:(n,kit,root)=>{const k=kit as TableStepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;
       const table=k.tableOn(n.id,'records');
@@ -373,7 +372,7 @@ export const groupTableInspector:OwnInspector<'group_table'>={
       +kit.section('Inputs',kit.inputs(n,{records:'Table to total'}))
       +kit.section('Settings',sentence(k,groupSentence(p)))
       +kit.section('Result',said(k,n.id,receipt?.method?`${receipt.method}.`:undefined,!!receipt?.gaps?.length)+'<div data-standard-result></div>')
-      +asSql(k,n.id,(table,input)=>groupTableSql(p,table,input));},
+      +asSql(k);},
   wire:(n,kit,root)=>{const k=kit as TableStepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;
       const table=k.tableOn(n.id,'records');

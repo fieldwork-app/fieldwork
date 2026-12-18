@@ -1,0 +1,80 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:select_rows",
+ "nodeType": "select_rows",
+ "version": "0.10.0",
+ "title": "Select rows by value",
+ "released": "2026-12-17",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['select_rows']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Takes a table and gives back the same table with fewer rows. Key columns, value field and unit are unchanged, because selecting rows does not change what the table measures."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt names the column, the values kept, how many rows were kept and dropped, and any named value the table did not hold.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/config-dialog.ts",
+   "src/core.ts",
+   "src/run-tables.ts",
+   "src/select-rows.ts",
+   "src/select-ui.ts",
+   "src/sql-equivalent.ts",
+   "src/table-steps-ui.ts",
+   "src/table-walkthrough.ts",
+   "src/table-walkthroughs.ts"
+  ],
+  "definition": "src/select-rows.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+  },
+  {
+   "kind": "added",
+   "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
+  },
+  {
+   "kind": "added",
+   "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
+  },
+  {
+   "kind": "added",
+   "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested on the same Table IX fixture, including the ordering the named values impose and a value absent from the table. Nothing here establishes that a selection is an honest one: keeping a subset of categories is exactly how a figure can mislead, and the widget cannot tell a partition from a cherry-pick. The range is unit tested (tests/select-a-range.test.mjs) and built from an empty canvas through the dialog in tests/select-range.browser.mjs, Chromium. 0.5.0: tests/table-walkthroughs.test.mjs holds the walkthrough to this step's own function under every choice it follows; tests/table-walkthroughs.browser.mjs opens it from Configure…, Chromium and WebKit. 0.6.1: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.7.0: tests/select-rows-list-cells.test.mjs failed before the change; tests/select-rows-list-cells.browser.mjs drives the separator in Configure…, Chromium, 2026-12-08. 0.9.0: 2026-12-09: tests/sql-equivalent.test.mjs runs each query shown in SQLite (sql.js 1.14.1) on the step's input and compares the rows with the step's own; mutation-checked by dropping the empty-cell rules, which it caught. tests/inspector-shows-the-sql.browser.mjs; Chromium. 0.10.0: the As SQL tab, Run it and the colours. tests/every-table-step-runs-its-query.browser.mjs drives this step's dialog, reads the query, runs it and reports the same table, 2 rows; it failed with the tab suppressed. tests/every-walkthrough-shows-its-query.test.mjs holds the walkthrough's clause lookups under all four ways of choosing; tests/the-query-is-coloured.test.mjs holds the split lossless and every ink to WCAG AA on the three themes. Chromium only."
+ }
+}

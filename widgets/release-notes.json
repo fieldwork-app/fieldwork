@@ -65,28 +65,44 @@
    ]
   },
   "append_rows": {
-   "version": "0.9.1",
+   "version": "0.10.0",
    "released": "2026-12-17",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A wide file stacked under a long one keeps its values in As SQL. The step melts the wide table, one row per record per column, and the query selected the wide table's own columns, found neither the measure nor the value among them, and filled both with blanks: two rows where the step made four, every value gone. The query now melts as the step does, one SELECT per column, in the step's order. Wide stacked on wide stays wide and is unchanged. Found by a second reader on PR #63 (`sql-4`)."
+     "kind": "added",
+     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+    },
+    {
+     "kind": "added",
+     "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
+    },
+    {
+     "kind": "added",
+     "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
+    },
+    {
+     "kind": "added",
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "apply_ruleset": {
-   "version": "0.26.0",
-   "released": "2026-12-15",
+   "version": "0.27.0",
+   "released": "2026-12-17",
    "changes": [
     {
      "kind": "added",
-     "description": "Whole-token text comparators containsToken (has an item matching any of) and notContainsToken (has no item matching any of), matching complete delimited items (separated by commas, semicolons, slashes, ampersands or spaces, ignoring capitals) so short codes or mutations such as M41L do not collide with M141L. Evaluated directly and shown in As SQL."
+     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a rule changed above rewrites a WHEN below before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
     },
     {
      "kind": "added",
-     "description": "Distinct token counting (countTokens) to count how many listed tokens appear in a delimited text column, and additive point scoring (addPoints) to sum points across every matching rule targeting a dedicated score column (supporting literal or setting-bound weights and combination interactions, while refusing any column that mixes addPoints with fixed conclusions). Both evaluate directly and compile to exact SQLite queries in As SQL."
+     "description": "There is no Run it for these rules, and the tab says why rather than leaving the button to be looked for: the table these rules make is made by the run, so this dialog has nothing to compare a query against. The query and the rules are held to each other in the project's own checks."
+    },
+    {
+     "kind": "added",
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
     }
    ],
    "breaking": false,
@@ -541,12 +557,24 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.13.2",
+   "version": "0.14.0",
    "released": "2026-12-17",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Two corrections to As SQL. Groups that tie on the number they are ordered by now keep the order they first came in, as the step's stable sort gives them, instead of whatever order SQLite happened to choose. And a total by every key column is now refused in the panel as the step refuses it on a run, in the step's own words, instead of offering a query for something that would not run. Found by a second reader on PR #63 (`sql-9`, `sql-11`)."
+     "kind": "added",
+     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+    },
+    {
+     "kind": "added",
+     "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
+    },
+    {
+     "kind": "added",
+     "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
+    },
+    {
+     "kind": "added",
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
     }
    ],
    "breaking": false,
@@ -1047,12 +1075,24 @@
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.9.1",
+   "version": "0.10.0",
    "released": "2026-12-17",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The As SQL for the first or last rows no longer ranks a cell of only spaces. The filter tested for exactly empty, so \"   \" passed it, and CAST(\"   \" AS REAL) is 0, which ranked it ahead of every real number when the smallest were asked for; the step itself skips such a cell. Found by a second reader on PR #63 (`sql-6`)."
+     "kind": "added",
+     "description": "As SQL moved out of the Inspector and into Configure…, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+    },
+    {
+     "kind": "added",
+     "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
+    },
+    {
+     "kind": "added",
+     "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
+    },
+    {
+     "kind": "added",
+     "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast."
     }
    ],
    "breaking": false,

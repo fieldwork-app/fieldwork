@@ -131,7 +131,7 @@
   {
    "id": "urn:fieldwork:widget:append_rows",
    "nodeType": "append_rows",
-   "currentVersion": "0.9.1",
+   "currentVersion": "0.10.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -212,13 +212,18 @@
      "version": "0.9.1",
      "path": "widgets/releases/append_rows/0.9.1.json",
      "sha256": "c510fc3bce23c5ac6340cd1bb62a99e39533c4b66912c7107e10c2843ef6424b"
+    },
+    {
+     "version": "0.10.0",
+     "path": "widgets/releases/append_rows/0.10.0.json",
+     "sha256": "8fd07051c14fc70aac481f9a99eee572815150d303ea05eea3a3e5769ed083ff"
     }
    ]
   },
   {
    "id": "urn:fieldwork:widget:apply_ruleset",
    "nodeType": "apply_ruleset",
-   "currentVersion": "0.26.0",
+   "currentVersion": "0.27.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -394,6 +399,11 @@
      "version": "0.26.0",
      "path": "widgets/releases/apply_ruleset/0.26.0.json",
      "sha256": "506c32f7799458ec3aa67e71c6e3379c20d745de587de7f8c1a5fcc7712503bd"
+    },
+    {
+     "version": "0.27.0",
+     "path": "widgets/releases/apply_ruleset/0.27.0.json",
+     "sha256": "cef7932a1a22c4cbbb8257282f8bfc1530aa802d27c736ebb1ef14733b485bad"
     }
    ]
   },
@@ -1732,7 +1742,7 @@
   {
    "id": "urn:fieldwork:widget:group_table",
    "nodeType": "group_table",
-   "currentVersion": "0.13.2",
+   "currentVersion": "0.14.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1853,6 +1863,11 @@
      "version": "0.13.2",
      "path": "widgets/releases/group_table/0.13.2.json",
      "sha256": "7a3cc0a75c13fbb6341e86a22a74611c93488d171cd893c700f22f7f1e1ed307"
+    },
+    {
+     "version": "0.14.0",
+     "path": "widgets/releases/group_table/0.14.0.json",
+     "sha256": "a61604b883b4c6a01d102ea86ca41a51c8bb5939492907c46300a8b20b99538a"
     }
    ]
   },
@@ -4262,7 +4277,7 @@
   {
    "id": "urn:fieldwork:widget:select_rows",
    "nodeType": "select_rows",
-   "currentVersion": "0.9.1",
+   "currentVersion": "0.10.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4333,6 +4348,11 @@
      "version": "0.9.1",
      "path": "widgets/releases/select_rows/0.9.1.json",
      "sha256": "08377069a45d3c8830586a819315c792fbbeca75f7c46f1b0318ef625dea553c"
+    },
+    {
+     "version": "0.10.0",
+     "path": "widgets/releases/select_rows/0.10.0.json",
+     "sha256": "779a21c971f37e42c822dff2ec03245cf31146d91e4ffb32ab93479d715ffa0e"
     }
    ]
   },

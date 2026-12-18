@@ -17,7 +17,7 @@
  *  It is evidence about the shown query, not a proof of the step, and the words say so. */
 import {loadSQLite} from './input-data.js';
 import {queryTables,SQLITE_ENGINE,type QueryInput} from './query-tables.js';
-import {sqlRowsOf} from './sql-equivalent.js';
+import {sqlRowsOf,sqlSectionBody,type SqlShown} from './sql-equivalent.js';
 import {errorMessage} from './guards.js';
 import type {DataTable} from './data-table.js';
 import type {Escape} from './types.js';
@@ -84,4 +84,59 @@ export function wireSqlRun(root:ParentNode,{sql,tables,made,esc}:{sql:string;tab
       said.innerHTML=`<p><strong>The query did not run.</strong> ${esc(errorMessage(error))}</p>`;
     }finally{button.disabled=false;}
   };
+}
+
+/** WHAT A WIDGET HANDS OVER to have its As SQL tab built. */
+export interface SqlTabInput {
+  /** Whether every table the query reads is here. False shows the waiting line and no Run it. */
+  ready:boolean;
+  /** The query, as `sql-equivalent.ts` writes it. Run only when `ready`; a refusal is caught and said. */
+  make:()=>SqlShown;
+  /** The step's own table, where the dialog has made one. Without it there is nothing to compare against. */
+  made?:DataTable|undefined;
+  /** The step's inputs, named exactly as the query names them. */
+  tables:readonly QueryInput[];
+  /** `the input` or `the inputs`, for the sentence under the query. */
+  inputs?:string;
+  /** WHERE NO TABLE OF THE STEP'S OWN CAN BE HAD, what to say in place of Run it. Apply ruleset's is made by the run,
+   *  not by its dialog, so there is nothing here to compare a query against and the tab says so rather than offering a
+   *  button that would compare it with nothing. */
+  instead?:string;
+}
+
+/** THE AS SQL TAB OF A CONFIGURE DIALOG, and what **Run it** needs to be wired.
+ *
+ *  One builder for every step that has one (Relate, Select rows by value, Total within groups, Append rows, Apply
+ *  ruleset), because five copies of this arrangement would be five chances for the query a widget shows and the query
+ *  it runs to drift apart.
+ *
+ *  `run` is undefined where there is no query, or no table of the step's own to compare what comes back with. Both
+ *  happen honestly: a step whose choices make it refuse has no query, and a step whose input has not arrived has no
+ *  table. The tab says which, and no button appears that could not do anything. */
+export function sqlConfigTab(esc:Escape,input:SqlTabInput):{tab:{id:string;label:string;body:string};
+    run?:{sql:string;made:DataTable;tables:readonly QueryInput[]}}{
+  // THE QUERY IS WRITTEN ONCE PER REDRAW, not twice. `relateTableSql` and `applyRulesetSql` RUN the step to write the
+  // query -- that is how they refuse exactly where it refuses -- so asking for it again to find out whether there is
+  // one would run the step a second time on every keystroke the dialog redraws on.
+  let shown:SqlShown|undefined;
+  if(input.ready)try{shown=input.make();}catch(error){shown={notShown:errorMessage(error)};}
+  const sql=shown?.sql;
+  const made=input.made;
+  // EACH TABLE NAMED ONCE, or the query cannot be run here: two steps of the same label, which nothing stops a person
+  // from making, would be two tables of one name in SQLite. The query still reads correctly; only Run it is held, and
+  // the reason is given rather than the button quietly vanishing.
+  const names=input.tables.map(t=>t.name);
+  const named=input.tables.length>0&&names.every(Boolean)&&new Set(names).size===names.length;
+  const can=!!sql&&!!made&&named;
+  // NOTHING IS SAID ABOUT RUNNING A QUERY THAT IS NOT THERE: where the step refuses, the body above has already said so
+  // in the step's own words, and a line about Run it underneath would answer a question nobody asked.
+  const after=can?sqlRunControls(esc,names.join(' and '))
+    :!input.ready||!sql?''
+    :made&&!named?'<p class="muted">Run it needs each table named once. Two of the steps feeding this one have the same '
+      +'name, so the query cannot be run here until one is renamed.</p>'
+    :input.instead?`<p class="muted">${esc(input.instead)}</p>`
+    :'<p class="muted">Run it appears once there is a query and a table to compare it with.</p>';
+  const body=sqlSectionBody(input.ready,()=>shown!,esc,input.inputs??'the input',can)+after;
+  return {tab:{id:'sql',label:'As SQL',body},
+    ...(can?{run:{sql:sql!,made:made!,tables:input.tables}}:{})};
 }

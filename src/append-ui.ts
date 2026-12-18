@@ -12,7 +12,8 @@ import {openWalkthrough} from './table-walkthrough.js';
 import {appendWalkthrough} from './table-walkthroughs.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
-import {appendRowsSql,sqlSectionBody} from './sql-equivalent.js';
+import {appendRowsSql} from './sql-equivalent.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {appendTables,appendSentence,appendTableCount,appendLabel,appendPort,valueMismatch,columnGrid,placeColumn,renameStacked,lineUpOf,fileColumnsOf,type StackUnder} from './append-rows.js';
 
 type Params=ParamsByType['append_rows'];
@@ -68,6 +69,18 @@ export interface AppendConfigView {
 
 export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
   let shown:DataTable|undefined;
+  // AS SQL, A TAB OF THIS DIALOG (the practitioner, 2026-12-17, of Relate's: *"I think the AS SQL should be in Configure
+  // dialog, as a tab"*). A UNION ALL of as many tables as the step has, which is the query least likely to be read in a
+  // rail: one SELECT per table, each with the columns the grid above lines up.
+  let ranOn:ReturnType<typeof sqlConfigTab>['run'];
+  const asSql=(d:AppendDraft,made?:DataTable)=>{
+    const ts=view.tables.slice(0,d.count),names=view.sources.slice(0,d.count);
+    const ready=ts.length>=d.count&&ts.every(t=>t?.kind==='data-table');
+    const {tab,run}=sqlConfigTab(esc,{ready,made,inputs:'the inputs',
+      tables:ready?ts.map((t,i)=>({name:names[i]??'',table:t as DataTable})):[],
+      make:()=>appendRowsSql(asParams(d),ts as DataTable[],names,appendTables,lineUpOf,appendLabel)});
+    ranOn=run;return [tab];
+  };
   openConfigDialog<AppendDraft>({
     id:'append-config',widget:'Append rows',step:view.step,draft:view.initial,
     sections:d=>{
@@ -121,7 +134,7 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
         const list=values.some(Boolean)?'<ul class="append-values">'+Array.from({length:d.count},(_,i)=>
           `<li>${esc(names[i]||`${name(i)}, not connected`)}: value column ${values[i]?`<strong>${esc(values[i]!)}</strong>`:'not known until a run'}</li>`).join('')+'</ul>':'';
         return {settings:withValues(settings),preview:list+'<p class="muted">Run the workflow once every table is connected, '
-          +'and the stacked table these settings make is shown here before they are applied.</p>',
+          +'and the stacked table these settings make is shown here before they are applied.</p>',tabs:asSql(d),
           ...(mismatch?{message:{tone:'warning' as const,text:mismatch}}:{})};
       }
       // THE COLUMNS, AS A GRID (2026-11-20): every stacked column, which of each table's columns fills it, and the
@@ -159,11 +172,13 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
             +dataTableMarkup(t as DataTable,esc,{limit:PREVIEW_ROWS})+'</details>';}).join('')+'</fieldset>';
       try{
         const result=appendTables(tables as DataTable[],asParams(d),names);shown=result.table;
-        return {settings:withValues(settings).replace('<!--columns-->',lineUp),preview:`<p><strong>After: the stacked table.</strong> ${esc(appendSentence(result,asParams(d)))}</p><div class="append-preview">${dataTableMarkup(result.table,esc,{pageSize:PREVIEW_ROWS})}</div>`};
-      }catch(error){return {settings:withValues(settings).replace('<!--columns-->',lineUp),message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
+        return {settings:withValues(settings).replace('<!--columns-->',lineUp),tabs:asSql(d,result.table),preview:`<p><strong>After: the stacked table.</strong> ${esc(appendSentence(result,asParams(d)))}</p><div class="append-preview">${dataTableMarkup(result.table,esc,{pageSize:PREVIEW_ROWS})}</div>`};
+      }catch(error){return {settings:withValues(settings).replace('<!--columns-->',lineUp),tabs:asSql(d),
+        message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
     },
     wire:(root,d,redraw)=>{
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.append-preview'),shown,esc,{pageSize:PREVIEW_ROWS});
+      if(ranOn)wireSqlRun(root,{...ranOn,esc});
       const showMe=root.querySelector<HTMLButtonElement>('#append-show-me');
       if(showMe)showMe.onclick=()=>openWalkthrough(appendWalkthrough({nameSource:d.nameSource,sourceColumn:d.sourceColumn,labels:d.labels}),esc,showMe);
       const on=(id:string,f:(el:HTMLInputElement)=>void,ev='change')=>root.querySelector<HTMLInputElement>(id)?.addEventListener(ev,e=>{f(e.target as HTMLInputElement);redraw();});
@@ -196,15 +211,12 @@ export function openAppendConfig(view:AppendConfigView,esc:Escape):void{
 
 /** APPEND ROWS' INSPECTOR, out of app.ts (2026-11-20, touched for its columns grid): the name, the inputs, one sentence,
  *  Configure…, and what the last run did. */
-/** THE SQL THE STEP AMOUNTS TO, read only (experiment 248): its tables as UNION ALL, each named by its step. */
-function appendSql(n:import('./types.js').WorkflowNode<'append_rows'>,k:StepKit):string{
-  const w=k.workflow(),ports=Array.from({length:appendTableCount(n.params)},(_,i)=>appendPort(i));
-  const tables=ports.map(port=>k.tableOn(n.id,port));
-  const names=ports.map(port=>{const from=w.edges.find(e=>e.to===n.id&&e.port===port)?.from,up=w.nodes.find(x=>x.id===from);
-    return up?(up.params.label||k.title(up.type)):'';});
-  return k.section('As SQL',sqlSectionBody(tables.every(t=>t?.kind==='data-table'),
-    ()=>appendRowsSql(n.params,tables as DataTable[],names,appendTables,lineUpOf,appendLabel),k.esc,'the inputs'));
-}
+/** THE SQL THE STEP AMOUNTS TO MOVED TO CONFIGURE (the practitioner, 2026-12-17: *"I think the AS SQL should be in
+ *  Configure dialog, as a tab"*). Append's is a UNION ALL of as many tables as the step has: the query least readable
+ *  of all of them in a 400-wide rail, and the one most worth reading. One home, and a pointer to it. */
+const appendSql=(k:StepKit):string=>k.section('As SQL',
+  '<p class="muted">The query this step amounts to is under <strong>Configure\u2026</strong>, in its '
+  +'<strong>As SQL</strong> tab, where it can be read at full width and run on these tables.</p>');
 export const appendInspector:OwnInspector<'append_rows'>={
   markup:(n,kit)=>{const k=kit as StepKit,p=n.params,why=k.unfinished(n.id);
     return kit.section('Label',kit.name('append-label',p.label||k.title('append_rows')))
@@ -213,7 +225,7 @@ export const appendInspector:OwnInspector<'append_rows'>={
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
         +`${kit.esc(why?`The last run could not compute this step: ${why}`:k.method(n.id)??'Not run yet.')}</p>`)
-      +appendSql(n,k);},
+      +appendSql(k);},
   wire:(n,kit,root)=>{const k=kit as StepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const w=kit.workflow(),node=w.nodes.find(x=>x.id===n.id);

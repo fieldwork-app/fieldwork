@@ -10,6 +10,8 @@ import {openWalkthrough} from './table-walkthrough.js';
 import {selectWalkthrough} from './table-walkthroughs.js';
 import {openConfigDialog} from './config-dialog.js';
 import {dataTableMarkup,wireTablePages} from './data-table-ui.js';
+import {selectRowsSql} from './sql-equivalent.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {selectRows,selectRange,selectFirst,firstSentence,orderOf,rangeSentence,cellValues,type SelectResult} from './select-rows.js';
 
 type SelectParams=ParamsByType['select_rows'];
@@ -80,6 +82,16 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
   // aid, not a setting, so it is kept here and survives the rebuild a tick causes.
   let filterText='',tickedOnly=false;
   let shown:{table:DataTable;options:{pageSize:number;roles:Record<string,'key'>}}|undefined;
+  // AS SQL, A TAB OF THIS DIALOG (the practitioner, 2026-12-17: *"I think the AS SQL should be in Configure dialog, as
+  // a tab"*, of Relate's; the same holds for every step that showed one in a 400-wide Inspector rail). Built from the
+  // draft, so the query shown is the query these settings amount to, not the applied step's.
+  let ranOn:ReturnType<typeof sqlConfigTab>['run'];
+  const asSql=(draft:SelectDraft,made?:DataTable)=>{
+    const p={label:view.step,keyColumn:'',values:[]} as SelectParams;applySelectDraft(p,draft);
+    const {tab,run}=sqlConfigTab(esc,{ready:!!view.table,made,tables:view.table?[{name:view.sourceLabel,table:view.table}]:[],
+      make:()=>selectRowsSql(p,view.table!,view.sourceLabel)});
+    ranOn=run;return [tab];
+  };
   // A WIDE FILE'S OWN COLUMNS, each with its values (2026-11-30, group C): choosing one keeps or drops whole records.
   // The melt's key, which keeps or drops columns, is offered once and said as the file's columns.
   const t=view.table,made=t?.wide&&t.keys.includes(t.wide.measureKey)?t.wide.measureKey:undefined;
@@ -166,11 +178,11 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
         }
       }
 
-      if(!draft.keyColumn)return {settings,preview:'<p class="muted">Choose the column to choose rows by.</p>'};
+      if(!draft.keyColumn)return {settings,preview:'<p class="muted">Choose the column to choose rows by.</p>',tabs:asSql(draft)};
       if(!view.table)return {settings,preview:'<p class="muted">Run the workflow once the table is connected, and the rows '
-        +'these settings keep are shown here before they are applied.</p>'};
+        +'these settings keep are shown here before they are applied.</p>',tabs:asSql(draft)};
       const picked=selection(view.table,draft);
-      if('refusal' in picked)return {settings,message:{tone:'refusal',text:picked.refusal},blocked:true};
+      if('refusal' in picked)return {settings,message:{tone:'refusal',text:picked.refusal},blocked:true,tabs:asSql(draft)};
       const preview=`<p class="select-preview-count">Keeps <strong>${count(picked.kept)}</strong> of `
         +`${count(picked.kept+picked.dropped)} ${view.table?.wide&&draft.keyColumn!==view.table.wide.measureKey?"records":"rows"}; ${count(picked.dropped)} left out.</p>`
         +`<div class="relate-preview">${dataTableMarkup(picked.table,esc,{pageSize:PREVIEW_ROWS,roles:{[draft.keyColumn]:'key'}})}</div>`;
@@ -181,10 +193,11 @@ export function openSelectConfig(view:SelectConfigView,esc:Escape):void{
           +'. Each run reports '+(picked.absent.length===1?'it':'them')+', because asking for a row that is not there is '
           +'usually a typo or a changed table upstream. Untick '+(picked.absent.length===1?'it':'them')+' to stop.</p>'
         :undefined;
-      return {settings,preview,...(decisions?{decisions}:{})};
+      return {settings,preview,...(decisions?{decisions}:{}),tabs:asSql(draft,picked.table)};
     },
     wire:(root,draft,redraw)=>{
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.relate-preview'),shown.table,esc,shown.options);
+      if(ranOn)wireSqlRun(root,{...ranOn,esc});
       const showMe=root.querySelector<HTMLButtonElement>('#select-show-me');
       if(showMe)showMe.onclick=()=>openWalkthrough(selectWalkthrough(draft.mode),esc,showMe);
       root.querySelector<HTMLSelectElement>('#select-key')?.addEventListener('change',e=>{

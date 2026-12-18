@@ -4395,6 +4395,33 @@ to check the step against, which no lab check covers today. **To settle first:**
 can be written as a query this surface can honestly show, and what it says where a chain is cyclic — the step's own
 behaviour there is what the query must match, not the other way round.
 
+### 40. Apply ruleset's query has no Run it, because its table is made by the run (2026-12-17)
+
+Came out of following Relate's pattern across the five steps that show **As SQL** (the practitioner: *"Let's follow the
+pattern"*). Four of the five now run the shown query in the dialog and compare the rows with the table the step itself
+made. **Apply ruleset cannot**, and the tab says so rather than offering a button that would compare a query with
+nothing.
+
+**Why.** The other four dialogs already make the step's table from the draft, for the preview beside the settings:
+`selection`, `groupTable`, `appendTables`, `relateTable`. Apply ruleset's dialogs do not. The rule editor evaluates the
+rules over the connected RECORDS for its Before and After (`evaluateAuthored`), which is not the step's output table,
+and the published ruleset's dialog concludes the same way. The step's table exists after a run, keyed by node id in the
+run's result — but comparing a **draft** query with a table made by the **applied** params would report a difference
+every time a rule is being edited, which is worse than no button.
+
+**What would close it**, in the order the cost rises:
+
+1. Have the dialogs make the step's table from the draft the way the other four do, through the step's own runner rather
+   than a second path — a second implementation inside a dialog is exactly what `sql-run-tab.ts` exists to avoid.
+2. Or offer Run it only while the draft equals the applied params, and say which. Cheap, and it makes the button appear
+   and disappear as a rule is typed, which is its own confusion.
+3. Or show what the query returns without comparing it with anything — honest, but a different claim from the one the
+   other four make, and it would need its own words.
+
+**Not decided**, and no cap or timeout is implied: `no-limits-without-decision`. Today's behaviour is recorded in the
+widget's manual page History (0.27.0) and in `tests/apply-ruleset-sql.browser.mjs`, which asserts that the tab says why
+there is no Run it.
+
 ## Deferred — decided to do later, which is not a decision to do it
 
 _Carried over whole from the root `TODO.md` of 2026-10-10 in the merge above, headings

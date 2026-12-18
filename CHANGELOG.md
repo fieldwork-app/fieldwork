@@ -21,6 +21,18 @@ shown in a local build is not a claim that it has been published.
   tables, and says whether it made the same table the step made. Nothing is added to your workflow and nothing is
   changed by running it. Two implementations agreeing on your data is what it reports; it does not establish that
   either is right.
+- **Every step that shows a query now shows it in Configure, and runs it there.** The practitioner asked for Relate's
+  pattern to be followed, so **Select rows by value**, **Total within groups**, **Append rows** and **Apply ruleset**
+  have moved their **As SQL** out of the Inspector's narrow rail into an **As SQL** tab of **Configure…**, written from
+  the settings in front of you: tick a column and the `GROUP BY` changes before anything is applied. The first three
+  carry **Run it**, which runs that query here on the step's own tables and says whether it made the same table the
+  step made; and their **Show me how it works** now shows the same query over its made-up example, with the clause
+  doing each step marked. Apply ruleset's query is shown to read: the table its rules make is made by the run, so
+  there is nothing in the dialog to compare it with, and the tab says so.
+- **The query is coloured by what each piece is.** Keywords, your own column and table names, the text SQL compares
+  against, numbers, and the comment lines the query carries, each in its own ink — and never colour alone: a keyword is
+  bold, a name keeps its quotes, a comment is italic. The inks are readable on the light, dark and high-contrast
+  themes alike.
 - **Relate's **Show me how it works** shows the same join as SQL, line by line.** The made-up example already stepped
   through a join five rows at a time; the query that does the same thing now sits under it, and the line doing the step
   on screen is marked as the rows move. The query is written from your own settings, so changing a decision rewrites it

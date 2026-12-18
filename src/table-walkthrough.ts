@@ -6,6 +6,32 @@
  *  moves or fades over a fraction of a second; with reduced motion asked for, nothing moves and each step is drawn as
  *  it ends. Headed "Made-up example", because nothing here is the person's data. */
 import type {Escape} from './types.js';
+import {sqlMarkup} from './sql-colours.js';
+
+/** THE MADE-UP EXAMPLE'S OWN QUERY, AND WHERE EACH CLAUSE IS IN IT.
+ *
+ *  Shared by every walkthrough that shows its step as SQL (Relate, Select rows by value, Total within groups, Append
+ *  rows). A walkthrough asks for the query of its own small tables and then asks *which lines say this*, by what they
+ *  say -- never by counting. `sql-equivalent.ts` builds each query as an array in a known order, and a line number
+ *  written in a walkthrough would be a second copy of that order, silently wrong the first time a clause moved.
+ *
+ *  WHERE THE STEP WOULD STOP THERE IS NO QUERY, and `lines` is empty with `note` carrying the step's own refusal: a
+ *  query exists only where a table does. */
+export function walkQuery(make:()=>{sql?:string;notShown?:string}):{lines:string[];note?:string;
+    where:(test:(line:string)=>boolean)=>number[];
+    between:(open:(line:string)=>boolean,close:(line:string)=>boolean)=>number[]}{
+  let shown:{sql?:string;notShown?:string};
+  try{shown=make();}catch(error){shown={notShown:error instanceof Error?error.message:String(error)};}
+  const lines=shown.sql?shown.sql.split('\n'):[];
+  const where=(test:(line:string)=>boolean)=>lines.flatMap((line,at)=>test(line)?[at]:[]);
+  const between=(open:(l:string)=>boolean,close:(l:string)=>boolean)=>{
+    const from=lines.findIndex(open);
+    if(from<0)return [];
+    const to=lines.findIndex((l,at)=>at>from&&close(l));
+    return lines.map((_,at)=>at).filter(at=>at>=from&&at<=(to<0?lines.length-1:to));
+  };
+  return {lines,...(shown.sql?{}:{note:shown.notShown}),where,between};
+}
 
 export interface WalkTable {label:string; columns:string[]; rows:string[][]}
 export type MarkState='looking'|'matched'|'unmatched'|'kept'|'several'|'stopped'|'unused';
@@ -68,7 +94,7 @@ export function walkthroughMarkup(walk:Walkthrough,at:number,esc:Escape):string{
       +(walk.sql.note?`<p class="muted">${esc(walk.sql.note)}</p>`:'')
       +`<pre>${walk.sql.lines.map((line,at)=>`<span class="walk-sql-line${now.has(at)?' is-now':''}"`
         +`${now.has(at)?' data-walk-sql-now="true"':''}>`
-        +`${now.has(at)?'<span class="visually-hidden">This step: </span>':''}${esc(line)||' '}</span>`).join('\n')}</pre></figure>`;
+        +`${now.has(at)?'<span class="visually-hidden">This step: </span>':''}${sqlMarkup(line,esc)||' '}</span>`).join('\n')}</pre></figure>`;
   };
   // THE RESULT SO FAR: every row the steps up to this one added, the newest marked; the final step replaces them with the step's own table.
   const final=walk.steps.slice(0,at+1).reverse().find(s=>s.final&&s.result);

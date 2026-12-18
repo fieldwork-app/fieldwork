@@ -85,9 +85,16 @@ An estimate's interval, declared by Regression, survives the stacking when every
 
 ## As SQL
 
-After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its inputs, each
+**Configure…** has an **As SQL** tab showing the query that makes this step's table in SQLite from its inputs, each
 named by its step: their rows one after another, `UNION ALL`, each table's columns lined up as this step lines them up.
-A column a table has not got is empty on its rows. Nothing runs it.
+A column a table has not got is empty on its rows. It is written from the settings as they stand in the dialog.
+
+**Run it**, in that tab, runs the query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs in the same SQLite build the **Query tables with SQL** step uses, and adds nothing to your workflow. Two implementations agreeing on this data is what it reports; it does not establish that either is right. Where two of the steps feeding this one have the same name, the query still reads
+correctly but cannot be run here, and the tab says so.
+
+**Show me how it works** shows the same query over its made-up example, with the clause doing each step marked as the rows move.
+
+The query is coloured by what each piece is: the words SQL reserves, your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone.
 
 ## What it will not do
 
@@ -103,6 +110,18 @@ A column a table has not got is empty on its rows. Nothing runs it.
 - Read a label as a number unless you say the labels are numbers.
 
 ## History
+
+### 2026-12-17 · The query moved into Configure…, as a tab (0.10.0)
+
+**Changed:** **As SQL** is a tab of **Configure…** rather than a section of the Inspector, where a query with quoted
+column names wrapped mid-identifier in a rail about 400 wide. It is written from the settings as they stand in the
+dialog, so a change rewrites a clause before anything is applied, and the Inspector points at it.
+**Added:** **Run it**, which runs the shown query here on this step's own tables and compares what comes back with the
+table the step made, in the same SQLite build the **Query tables with SQL** step uses; and the same query in **Show me
+how it works**, with the clause doing each step marked.
+**Added:** the query is coloured by what each piece is, with a bold keyword and quoted names so that nothing is told by
+colour alone.
+
 
 ### 2026-12-10 · The SQL it amounts to (0.9.0)
 
