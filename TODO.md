@@ -2148,7 +2148,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         *"vendor/street-engine.wasm (Graphways bf2184f as patched: graph.rs way_speed, clean_maxspeed and
         signal_direction, filters.rs way_passes_road_filter); src/street-engine.ts#networkFromBuffers;
         src/street-routes.ts#nearestAlongStreets"* -- records `computation.files` as the two `src/` files alone. The
-        wasm is 60 MB of the computation and is tracked in this repository. Rebuild it without touching
+        wasm is 1.08 MB (1,078,510 bytes) of the computation and is tracked in this repository. Rebuild it without touching
         `src/street-*.ts` and the digest does not move, so check 69 goes on reading `current` against code that
         changed: a check that cannot be trusted to find a change, which is the Tier 1 shape.
         **Why it is not in 0.234:** widening the filter changes `road-times-001.json`'s digest, which flips check 69
