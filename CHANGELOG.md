@@ -3,7 +3,7 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.234.0 — In development
+## 0.234.0 — 2026-12-18
 
 - **A refresh no longer shows new styling over old behaviour.** The stylesheet was fetched fresh while the
   application's modules were served from the copy already on the device, so a reload could take a new look and keep the
