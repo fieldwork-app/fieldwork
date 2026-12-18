@@ -4,6 +4,9 @@
  *  SHOWN IN THE STEP'S CONFIGURE DIALOG, in an As SQL tab, since 2026-12-17 (the practitioner: *"I think the AS SQL
  *  should be in Configure dialog, as a tab"*); it was printed in the Inspector's rail, about 400 wide, where a query
  *  with quoted column names wraps mid-identifier. Nothing here runs a query -- `sql-run-tab.ts` does, in that tab, and
+ *  A QUERY SCROLLS SIDEWAYS, so each `pre` is `tabindex="0" role="region"` with a label: a region that scrolls and
+ *  cannot be focused cannot be read without a mouse, which the gate caught on 2026-12-17 in Query tables' panel.
+ *
  *  tests/sql-equivalent.test.mjs runs each one in SQLite on the step's input and compares the rows with the step's own
  *  result.
  *
@@ -29,9 +32,9 @@ export interface SqlShown {sql?:string; notShown?:string;
 export function sqlSectionBody(ready:boolean,make:()=>SqlShown,esc:(v:unknown)=>string,inputs='the input',runs=false):string{
   if(!ready)return '<p class="muted">Shown once the table arrives: run the workflow.</p>';
   let shown:SqlShown;try{shown=make();}catch(e){shown={notShown:(e as Error).message};}
-  const contract=shown.contractSql?`<pre class="sql-equivalent" aria-label="The contract's checks as SQL">${sqlMarkup(shown.contractSql,esc)}</pre>`
+  const contract=shown.contractSql?`<pre class="sql-equivalent" tabindex="0" role="region" aria-label="The contract's checks as SQL">${sqlMarkup(shown.contractSql,esc)}</pre>`
     +`<small class="muted">The contract's checks as a query: one row for each finding the step makes of the table. Query tables runs it as it is.</small>`:'';
-  return contract+(shown.sql?`<pre class="sql-equivalent" aria-label="The SQL this step amounts to">${sqlMarkup(shown.sql,esc)}</pre>`
+  return contract+(shown.sql?`<pre class="sql-equivalent" tabindex="0" role="region" aria-label="The SQL this step amounts to">${sqlMarkup(shown.sql,esc)}</pre>`
     +`<small class="muted">The query that makes this table in SQLite from ${inputs}, named by ${inputs==='the input'?'its step':'their steps'}.${runs?'':' Nothing runs it.'}</small>`
     :`<p class="muted">${esc(shown.notShown??'')}</p>`);
 }

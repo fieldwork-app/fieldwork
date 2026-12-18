@@ -28,6 +28,10 @@ shown in a local build is not a claim that it has been published.
   **Run it**, which runs that query here on the step's own tables and says whether it made the same table the step
   made; and the first three's **Show me how it works** now shows the same query over its made-up example, with the clause
   doing each step marked.
+- **A query you can read, you can now also scroll with the keyboard.** The query shown in a panel or in the **As SQL**
+  tab is wider than the space it sits in, so it scrolls sideways; until now it could only be scrolled with a mouse or a
+  trackpad. It can now be reached by tabbing to it and scrolled with the arrow keys, and a screen reader announces
+  which query it is.
 - **A study's limitations are written for whoever reads the report.** Each answer in **Study design** shows a note
   beside it while you choose, and since the last release that note was also printed in the write-up's Discussion. The
   two have different readers: beside the option you can see the question and the other choices, and in a report you

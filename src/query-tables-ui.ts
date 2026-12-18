@@ -116,7 +116,7 @@ export const queryInspector:OwnInspector<'query_tables'>={
     return kit.section('Label',kit.name('query-label',p.label||'Query tables with SQL'))
       +kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${kit.esc(querySentence(p,namesOf(k,n)))}</p>`
-        +(queryRefusal(p.query)?'':`<pre class="sql-equivalent" aria-label="The query">${kit.esc(p.query)}</pre>`)+configure)
+        +(queryRefusal(p.query)?'':`<pre class="sql-equivalent" tabindex="0" role="region" aria-label="The query">${kit.esc(p.query)}</pre>`)+configure)
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
         +`${kit.esc(why?`The last run could not compute this step: ${why}`:ran??'Not run yet.')}</p><div data-standard-result></div>`);},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>{

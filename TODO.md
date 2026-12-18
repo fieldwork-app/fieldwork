@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-17_
+_Created 2026-10-10 · Updated 2026-12-18_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -1776,7 +1776,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       than the hand read did and says so: a plural noun in `-s` supplies a finite verb that is not there, so
       *"Partial edges."* is missed, and both misses are tested as known. It cannot refuse a save, set a threshold or
       rewrite a word. Recorded as notes-6 in the audit.
-    - **NEW, item 11: the gate's own cost and flake rate, measured.** Not previously an item; raised here because it
+    - **MEASURED 2026-12-17, item 11, and it found a defect.** In
+      [the gating audit](docs/audits/gating-audit.md#measured-2026-12-17-what-a-gate-costs-and-how-often-it-goes-red-by-itself),
+      from 39 gate logs and the JUnit report of a full run. The browser suite is 87.9 minutes of test time over 435
+      files and 1,016 tests; at six workers the longest-first packing reaches the perfect split exactly, so no
+      reordering saves anything, and the 1.8 minutes between the 14.7-minute bound and the 16.5 observed is per-worker
+      startup. **Parallelism runs out at about eleven workers**: past that the longest file binds and the suite cannot
+      finish under 8.7 minutes on any number of cores, which is a measured ceiling and not a chosen one. 8 of 32
+      recorded runs were red on one browser test. **The eighth was not a flake**: the same `a11y-scan-recent-widgets`
+      red that this item cited as evidence of flakiness was `scrollable-region-focusable` on `.sql-equivalent`, a
+      query that scrolls and could not be focused, fixed in the same batch with two unit tests written to fail in its
+      place. So a test that passes on re-run is not thereby a flake, and counting it as one hid a serious
+      accessibility defect for five days. Nothing was capped, retried or re-worked: `no-limits-without-decision`, and
+      the three options the figures support are stated in the audit with their costs, for the practitioner.
+      The item as raised:
+      **The gate's own cost and flake rate, measured.** Not previously an item; raised here because it
       meets the practitioner's own test. Two gates went red in one session from parallel load, each on a different test
       (`a-reload-shows-the-last-run`, then `geotiff-sheet`), each passing clean on re-run; `geotiff-sheet` took 12.3 s
       under load against **2.2 s alone, 5.6x**. Each gate is ~16.5 min and a red one costs another. **Measure before
