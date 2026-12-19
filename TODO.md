@@ -2204,15 +2204,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        The five notebooks (`70` to `74`) state their criteria in the check module's docstring but not in the notebook
        before the comparison cell, which is what README's rule names: a reader of the published notebook is shown a
        verdict before a tolerance. By lab PR; I do not merge.
-       **Two more, found the same day** when the gate gained three rules (lab PR #19, third commit). The first is a
-       **practitioner decision**: `detect-unusual-counts-001` holds an `rReference` section, R's figures from
-       `surveillance` 1.25.0, which check 53's fifth comparison reads. Retire that comparison as check 65's held
-       figures were, or declare held figures a fixture section; see
-       `docs/audits/r-oracles-retired-from-the-lab.md`, "One R figure the retirement missed". The second is mine: six
+       **Two more, found the same day** when the gate gained three rules (lab PR #19, third commit). ~~The first, a
+       practitioner decision: check 53's held `surveillance` figures in `detect-unusual-counts-001`.~~ **DONE
+       2026-12-19**, retired on the practitioner's "no more R lingering", with every other trace of R in the lab, in
+       PR #19's fourth commit; see `docs/audits/r-oracles-retired-from-the-lab.md`, "The second pass". The second is mine: six
        results keep their tolerance as an inline literal, so the tuning rule cannot see it -- `check-02-clip`, which
        records a disagreement now, then 23, 71, 72, 75 and 77. Give each a `criterion` field or its tolerance a named
        constant; the gate names them every run. `rate-ratio-snow-001` is also listed under fixture sections (`id`
        where every other says `fixtureId`), and the re-export above clears it.
+       **When PR #19 merges, move the lab pin and refresh `widgets/parity.json` in the same pass** (push, then pin,
+       then build). Eleven entries still name R in `external`, `criterion` or `measured` -- 33, 53, 58, 65, 70, 71, 72,
+       73, 76, 77, 78 -- and their `sha256` and `ranAt` describe the pinned results, which is why they cannot change
+       before the pin does. Check 53's entry moves `coversRelease` 0.3.0 to 0.5.1, and check 64's 0.11.0 to 0.11.3,
+       both fixtures re-exported with a `computation` digest.
     2. **`lab-4`: the parity ledger's two drifts, stated as two.** `51` of `78` entries sit behind `currentVersion`
        and `67` of `78` carry no `computation` digest -- different conditions with different counts, which the first
        draft of the audit merged. Backfill digests as fixtures are refreshed, and add the lab check `donut_geomask`

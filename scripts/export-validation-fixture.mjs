@@ -1559,10 +1559,11 @@ const builders={
     },files:{}};
   },
   async 'detect-unusual-counts-001'(){
-    // DETECT UNUSUAL COUNTS (experiment 228), its methods run through Fieldwork's own `detect` on four series: the 40 days
-    // the unit test holds to R, the syndromic example's gastrointestinal days, three seasonal years, and a sparse series.
+    // DETECT UNUSUAL COUNTS (experiment 228), its methods run through Fieldwork's own `detect` on four series: the 40
+    // made-up days, the syndromic example's gastrointestinal days, three seasonal years, and a sparse series.
     const {detect,DETECT_DEFAULTS}=await import('../build/aberration.js');
-    const r=JSON.parse(await readFile(new URL('../tests/fixtures/aberration-r-surveillance.json',import.meta.url),'utf8'));
+    // The 40 made-up days are read from the unit test's fixture; only their counts cross to the lab.
+    const fortyDays=JSON.parse(await readFile(new URL('../tests/fixtures/aberration-r-surveillance.json',import.meta.url),'utf8'));
     const day=(start,i)=>new Date(Date.parse(start)+i*864e5).toISOString().slice(0,10);
     // The syndromic example at the commit Fieldwork pins, beside this repository: each visit's date and generated syndrome.
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
@@ -1587,7 +1588,7 @@ const builders={
     const methods=['ears-c1','ears-c2','ears-c3','cusum','ewma'].map(method=>[{method}]);
     const series=[
       {id:'made-up-40',description:'40 made-up days, five of excess (days 25 to 29): the series Fieldwork\'s unit test holds to R.',
-        periods:Array.from({length:40},(_,i)=>day('2026-10-01',i)),counts:r.series,runs:runs(r.series,methods)},
+        periods:Array.from({length:40},(_,i)=>day('2026-10-01',i)),counts:fortyDays.series,runs:runs(fortyDays.series,methods)},
       {id:'syndromic-gi-2026',description:'Gastrointestinal visits per day in the syndromic worked example, by the syndrome each visit was generated as; a seeded outbreak 13 to 22 April.',
         source:{repository:pin.repository,commit:pin.commit,files:['data/visits.csv','data/truth.csv'].map(path=>({path,sha256:sha256(at(path))}))},
         periods:giDays,counts:giDays.map(d=>gi.get(d)??0),
@@ -1610,9 +1611,8 @@ const builders={
         c3:'Over the period and the 2 before, the sum of max(0, C2 statistic - 1), the current period counted (Hutwagner 2003); signals above z(1 - 0.025). Threshold: the count that brings C3 to z, 0 when the 2 before already pass z. No value where any of the three has no statistic.',
         cusum:'m the mean of the first baselinePeriods; S = max(0, S + (x - m)/sqrt(m) - k) from the first period after; signals where S >= h; threshold the least whole count reaching h from the S before; with reset, S starts again at 0 after a signal. Refused where m is 0.',
         ewma:'m and sigma (n - 1) of the first baselinePeriods; Z from m, Z = lambda x + (1 - lambda) Z; limit m + L sigma sqrt(lambda/(2 - lambda) (1 - (1 - lambda)^(2i))), i from 1 at the first period watched; signals above the limit. Refused where sigma is 0.',
-        normalQuantile:'Wichura\'s AS 241, as R\'s qnorm, in the Rust kernel (kernel/src/surveillance.rs) since 2026-12-02; before, an approximation refined against erfc, good to about 1e-7.'},
+        normalQuantile:'Wichura\'s AS 241 (Applied Statistics, 1988), in the Rust kernel (kernel/src/surveillance.rs) since 2026-12-02; before, an approximation refined against erfc, good to about 1e-7.'},
       series,
-      rReference:{source:r.source,C1:r.C1,C2:r.C2,C3:r.C3,cusum:r.cusum},
     },files:{}};
   },
   async 'scan-hagelloch-001'(){
@@ -2750,7 +2750,7 @@ const builders={
     return {fixture:{
       ...base('regression-linear-001','regression','Regression: linear','src/regression.ts#fitRegression; kernel/src/glm.rs'),
       source:'Rows made up for this check, written in this builder.',
-      declaredParameters:{level:95,semantics:'Linear regression (Gaussian, identity link) by IRLS, which is ordinary least squares. The residual variance is RSS/(n-p); each coefficient plus or minus t on n-p degrees of freedom times its standard error; p two-sided on the same t. Log-likelihood -n/2 (log(2 pi RSS/n) + 1). A categorical term against its first value in sorted order; a spline as R\'s bs(z, df = 4). A row missing any column the model reads is left out and has no fitted value.',
+      declaredParameters:{level:95,semantics:'Linear regression (Gaussian, identity link) by IRLS, which is ordinary least squares. The residual variance is RSS/(n-p); each coefficient plus or minus t on n-p degrees of freedom times its standard error; p two-sided on the same t. Log-likelihood -n/2 (log(2 pi RSS/n) + 1). A categorical term against its first value in sorted order; a spline as a cubic B-spline basis, bs(z, df = 4). A row missing any column the model reads is left out and has no fitted value.',
         equivalentTo:"statsmodels: smf.ols('y ~ x + C(g) + bs(z, df=4)', data).fit()"},
       input:{columns:COLUMNS,rows},output:{cases},
       note:'Recompute each case from the rows and its params. Only reported terms are listed; the intercept is not. fitted is one entry per input row, null where the row was left out.'
