@@ -2449,6 +2449,10 @@ const builders={
       ['An area in two parts, one with no value, a corner, a gap and a far square',shapes,{measure:'value',valueField:'y'}],
       ['A 6 by 6 grid of 1 to 36 in a fixed shuffled order',loose,{measure:'value',valueField:'y'}],
       ['Two islands, the first nearest the second, and a mainland of two',islands,{measure:'value',valueField:'y'}],
+      // ISLANDS LEFT OUT (Spatial autocorrelation 0.5.0; stat-9, the practitioner 2026-12-19: "Add"): the island taken out
+      // before the neighbours are built, so no area is joined to it.
+      ['The grid and its island, the island left out',grid,{measure:'value',valueField:'y',islands:'leave-out'}],
+      ['An area in two parts, one with no value, a corner, and the gap and far square left out',shapes,{measure:'value',valueField:'y',islands:'leave-out'}],
     ].map(([name,features,o])=>({name,features,options:{...o,shuffles,seed}}));
     const out=cases.map(c=>{
       const r=spatialAutocorrelation({features:c.features,sites:[]},c.options);
@@ -2461,7 +2465,7 @@ const builders={
     return {fixture:{
       ...base('spatial-autocorrelation-001','spatial_autocorrelation','Spatial autocorrelation: Moran\'s I and local Moran over areas','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/neighbours.rs; kernel/src/moran.rs'),
       declaredParameters:{shuffles,seed,significance:0.05,neighbours:'queen',weights:'row-standardised',
-        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). The layer\'s z = (I - E[I]) / sqrt(V[I]) with V[I] under randomization (Cliff and Ord, esda VI_rand), and p two-tailed from the normal curve, as ArcGIS states them (global.variance, global.z, global.p; since Spatial autocorrelation 0.4.0). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). Shuffled p-values (global.pShuffled, each area\'s p): the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
+        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands), or, where a case\'s options.islands is leave-out (since Spatial autocorrelation 0.5.0), left out before the neighbours are built and listed in excluded, so no area is joined. Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). The layer\'s z = (I - E[I]) / sqrt(V[I]) with V[I] under randomization (Cliff and Ord, esda VI_rand), and p two-tailed from the normal curve, as ArcGIS states them (global.variance, global.z, global.p; since Spatial autocorrelation 0.4.0). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). Shuffled p-values (global.pShuffled, each area\'s p): the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
       source:'Layers made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
   },
