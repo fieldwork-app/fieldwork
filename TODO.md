@@ -2217,6 +2217,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        73, 76, 77, 78 -- and their `sha256` and `ranAt` describe the pinned results, which is why they cannot change
        before the pin does. Check 53's entry moves `coversRelease` 0.3.0 to 0.5.1, and check 64's 0.11.0 to 0.11.3,
        both fixtures re-exported with a `computation` digest.
+       The same pass renames seven `notebook` fields to PR #19's names -- 65, 70, 71, 72, 73, 76, 78 lose their R
+       package from the file name. Renamed before the pin once (834f3f3d) and the pre-push gate refused it:
+       `validate:lab-notebooks` reads the notebook at the PINNED commit, where only the old names exist.
     2. **`lab-4`: the parity ledger's two drifts, stated as two.** `51` of `78` entries sit behind `currentVersion`
        and `67` of `78` carry no `computation` digest -- different conditions with different counts, which the first
        draft of the audit merged. Backfill digests as fixtures are refreshed, and add the lab check `donut_geomask`
