@@ -1772,11 +1772,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        05 for turf), and no lab re-run is asked for inside a batch that is still touching those files.
        **MOVED TO 0.235 on 2026-12-18**, asked as a timing question (*"Is it the right timing for the lab PR?"*) and
        answered with two reasons, the first of which was not known when this item was written.
-       **One: check 70's second opinion cannot run.** `content/checks/check_70_diagnostic_accuracy.py:95` returns
-       `{"status": "not available", "reason": "the browser kernel has no R"}` whenever R is absent, and `lab-3` records
-       that the lab's `pages.yml` installs no R at all. So a re-run today re-runs a check whose epiR limb is missing
-       and passes for that reason -- a green worth less than it looks. It follows `lab-3` (0.235 item 1), which is
-       already first in that batch for the same class of reason.
+       **One: check 70's second opinion cannot run.** `content/checks/check_70_diagnostic_accuracy.py:95` returned
+       `{"status": "not available", "reason": "the browser kernel has no R"}` whenever R was absent, and `lab-3`
+       recorded that the lab's `pages.yml` installed no R at all. So a re-run then re-ran a check whose epiR limb was
+       missing and passed for that reason -- a green worth less than it looked. **Settled 2026-12-19, the other way:**
+       `lab-3` retired the R arms rather than installing R, so check 70 now has no epiR limb to be missing. Its exact
+       intervals are compared against statsmodels and scipy, both of which run in the browser kernel, and a re-run is
+       no longer waiting on anything. This reason is spent; reason two below still stands on its own.
        **Two: the trap is still armed, and wider than when this item was written.** The digest covers
        `src/study-design.ts`, and 0.235 schedules at least two items that change Study design -- item 7's `A1.1`,
        `A1.2`, `CS3.1` behaviour decision, and item 28's prescribed-analyses decision. Exporting now re-opens the
@@ -2164,12 +2166,44 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     in [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md) for anything that claims one. A few items
     are cleanup, per `cleanup-items-every-batch`.
     **Tier 1 -- a wrong number, or a check that cannot find one.**
-    1. **`lab-3`: the lab's R oracles have never run in CI.** Seven R helpers exist in
-       `../validation-lab/content/checks/` and `pages.yml` installs no R, so checks 58, 70, 71, 72, 76, 77 and 65
-       record `not available` and pass. The lab's own README states the consequence outright. Since `pages.yml` now
-       gates lab pull requests, any regression that breaks agreement with `epiR`, `ape` or base R while agreeing with
-       a Python formula passes unseen. **This is the one that makes other "agrees" claims unfalsifiable**, which is
-       the same class as 0.234 item 6's parity limb, and it goes first for the same reason. By lab PR; I do not merge.
+    1. ~~**`lab-3`: the lab's R oracles have never run in CI.**~~ **DONE 2026-12-19, by retiring the oracles instead.**
+       The item was built first as written -- PR #18 installed R in `pages.yml` through `r-lib/actions`, added
+       `scripts/check_oracles.py` as a gate, and went green, R installing in about two minutes rather than the twenty
+       this item's source had guessed. Review of that PR then found a real silent-failure gap (checks `76`, `77` and
+       `78` passed `agrees: True` when a loaded R package failed at run time; measured, and fixed, before the PR was
+       closed). But the practitioner read the whole thing as drift: **the lab is Python in JupyterLite, and R was
+       never in that picture.** It is not: `README.md:3` says the lab recomputes "in Python", and
+       `check_65_metafor.py` already stated the rule that an R package's figures are held rather than run.
+       Three findings settled it. **No check needed R** -- all nine already computed the same quantities in Python,
+       and where no library offered one the check wrote it from the published source, which is a stronger independent
+       reading than a second package. **No reader ever saw an R answer** -- every arm opened with
+       `if sys.platform == "emscripten"` and returned "the browser kernel has no R", so the oracle existed for CI and
+       a maintainer's laptop and for nobody on the published site. **R in the browser is feasible and mispriced** --
+       r-wasm carries WASM builds of all five, but the five come to 226 MB of packages (`epiR` 94, `bibliometrix`
+       190) on an 11.6 MB runtime, and `bibliometrix` cannot be installed at all.
+       So the nine `.R` helpers, the held figures file and every `Rscript` call are gone; nine checks validate in
+       Python alone and all 76 notebooks pass; PR #18 was closed unmerged; seven notebooks were renamed. What each
+       package established is kept as a dated record in its notebook -- including the two findings that justified
+       asking (epiR caught check 71's rounding defect, metafor showed its own quadrature falling short in 65) -- and
+       **what was given up is written down too**: check 58 lost epiR's independent route to Greenland and Robins'
+       variance, and metafor's was the only reading of Breslow-Day's stratum rule that was not by construction.
+       Recorded in `docs/audits/r-oracles-retired-from-the-lab.md`.
+       *(This item also carried an inventory error, now moot: it said seven helpers over nine files, listed 65 --
+       which held figures and called no R at run time -- and omitted 73 and 78, which did.)*
+    1b. **`lab-5`: two lab fixtures are never verified, and five notebooks show a result before a tolerance.**
+       Found 2026-12-19 by writing `check_charter.py` (item 1), and listed there as dated gaps rather than hidden, so
+       the gate reports them every run without failing on them. Two are fixture work in **this** repository:
+       `ruleset-outreach-criteria-001`, `ruleset-access-review-001` and `ruleset-nb06-evidence-001` declare
+       `integrity.algorithm` `"sha-256"`, the name the lab superseded on 2026-10-11, so `load_fixture` rejects them and
+       `check_23_rulesets` reads all three with no digest at all; and `rate-ratio-snow-001` declares no `integrity`
+       field, so `check_27_rate_ratio` takes a digest over the file's bytes and never compares it -- a rule
+       `checks/fixtures.py` documents as unworkable, JupyterLite re-serialising a `.json` so the bytes are not the
+       file's. **Re-export all four from `scripts/export-validation-fixture.mjs` under `sha256-canonical-json`**, then
+       switch both checks to `load_fixture` and delete their entries from the gate's gap list. `check_34_points_from_xy`
+       was the same defect and is already fixed, with a tampered fixture proved rejected, so the shape is known.
+       The five notebooks (`70` to `74`) state their criteria in the check module's docstring but not in the notebook
+       before the comparison cell, which is what README's rule names: a reader of the published notebook is shown a
+       verdict before a tolerance. By lab PR; I do not merge.
     2. **`lab-4`: the parity ledger's two drifts, stated as two.** `51` of `78` entries sit behind `currentVersion`
        and `67` of `78` carry no `computation` digest -- different conditions with different counts, which the first
        draft of the audit merged. Backfill digests as fixtures are refreshed, and add the lab check `donut_geomask`
@@ -2342,8 +2376,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `docs/directions.json` (`fetp-trainees-bring-line-lists`, `recognisable-not-identical-an-epi-kernel-of-our-own`,
     both 2026-10-27 and 2026-10-26), and `recognisable-not-identical` says an FETP reader needs to recognise *"which
     statistics appear, in what order, under what labels, with which warnings"*, which is most of `fepi-2`. **So items
-    25, 26 and 29 go ahead of items 1 to 24 in this batch**, except item 1 (`lab-3`), which stays first because it is
-    the one that makes every other "agrees" claim unfalsifiable. The rest of the 0.235 list keeps its order behind
+    25, 26 and 29 go ahead of items 1 to 24 in this batch**, except item 1 (`lab-3`), which stayed first because it was
+    read as the one that made every other "agrees" claim unfalsifiable -- and which, done on 2026-12-19, turned out to
+    be the other way round: the R arms were never deciding a check, so retiring them cost nothing those claims rested
+    on. See item 1. The rest of the 0.235 list keeps its order behind
     them. Recorded as the audit's section 7, with the thing that emphasis actually changes: **which findings a shipped
     example can already exercise.** Three can -- the impact measures and the stratified screen on Oswego's 46-case,
     14-food line list, serial intervals on Hagelloch and MERS -- and that is D10 satisfied on data in the repository.

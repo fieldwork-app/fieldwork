@@ -1154,6 +1154,32 @@
      "found": "Stated on reading 108's narrowed closing condition, which had set the two views against each other. Nothing built: the receipt is still a <pre>, `n3` still does not ship, and no practitioner has yet seen a receipt drawn. The engine, however, is now in the dependency tree, so what remains is the parse and the view."
     }
    ]
+  },
+  {
+   "id": "the-lab-validates-in-python",
+   "stated": "2026-12-19",
+   "statedBy": "the practitioner",
+   "inTheirWords": "I think the concept of validation lab here has drifted. We refer to Python in JupyterLite as the validation lab. R was never initially in that picture. ... If Python is sufficient for all validations we should stick to it.",
+   "requiresInCode": "No check in validation-lab calls another language's runtime, and no foreign source file sits in content/checks/. Enforced by validation-lab/scripts/check_charter.py, which runs first in that repository's CI, before anything is installed: a .R helper reappearing, or a call spawning Rscript, fails the build. An R package's figures are not held either -- where one was consulted, what it established is a dated record in the notebook, not a figure recomputed each run.",
+   "recordedIn": [
+    "../validation-lab/README.md",
+    "../validation-lab/scripts/check_charter.py",
+    "../validation-lab/.github/workflows/pages.yml",
+    "docs/audits/r-oracles-retired-from-the-lab.md"
+   ],
+   "workItem": "TODO 0.235 item `lab-3`, and validation-lab PR #19 (PR #18 closed unmerged)",
+   "status": "built",
+   "lastChecked": "2026-12-19",
+   "checks": [
+    {
+     "date": "2026-12-19",
+     "found": "Stated while the opposite was being built. PR #18 had just added an R install and an oracle gate to the lab's CI and gone green, which deepened a drift rather than finding it: nine checks (58, 70, 71, 72, 73, 76, 77, 78, and 65 holding metafor's figures) had been calling R against a rule README.md:3 states in its third line and check_65_metafor.py stated outright. Nothing had noticed because nothing was looking -- every arm returned the same \"not available\" that a correctly skipped check returns, so the violation looked exactly like conformance, on every run, for weeks. Three findings settled it: no check needed R, all nine already computing the same quantities in Python and writing from the published source where no library offered one, which is a stronger independent reading than a second package; no reader ever saw an R answer, the lab publishing to a browser kernel that cannot spawn a subprocess; and R in the browser is feasible but mispriced, r-wasm carrying all five packages but the five coming to 226 MB (epiR 94, bibliometrix 190) on an 11.6 MB runtime, with bibliometrix uninstallable for want of an XML build. Acted on the same day: the nine .R helpers, the held figures file and every Rscript call removed, all 76 notebooks passing, seven notebooks renamed, PR #18 closed unmerged. What each package established is kept as a dated record, including the two findings that justified asking -- epiR caught check 71 rounding a survey's sample size down, metafor showed its own quadrature stopping short in 65 -- and what was given up is written down too: check 58 loses epiR's independent route to Greenland and Robins' variance, and metafor's was the only reading of Breslow-Day's stratum rule that was not by construction."
+    },
+    {
+     "date": "2026-12-19",
+     "found": "The practitioner then asked how to stop the drift recurring, which is the part that mattered. The cause was not R: it was that the lab's charter was eight prose rules and not one of them failed a build, where Fieldwork enforces its own with about ten validators. scripts/check_charter.py now decides five of the eight and runs before anything is installed. Writing it found four more things -- two real (check_34_points_from_xy recorded a byte digest it never compared, fixed and proved; check_23_rulesets and check_27_rate_ratio read fixtures nothing verifies, listed as dated gaps needing re-exported fixtures) and two artefacts of crude detection, which were fixed in the gate rather than allowlisted. A gap on its list is reported every run and does not fail; anything not on the list fails."
+    }
+   ]
   }
  ]
 }

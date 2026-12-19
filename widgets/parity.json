@@ -1232,7 +1232,7 @@
    "measured": "six made-up cases, 170 figures: five studies, one with no events, normal and t intervals; three regions with studies left out; four studies, two with no events, tau² 0; four identical; two studies",
    "ranAt": "2026-12-09T11:44:18.625067+00:00",
    "note": "The binomial-normal model by maximum likelihood. metafor's figures are held, made by check_65_metafor.R from the fixture whose integrity they record; the lab runs Python. Coverage of the interval is not established.",
-   "notebook": "65-pool-binomial-normal-vs-scipy-and-metafor.ipynb"
+   "notebook": "65-pool-binomial-normal-vs-scipy.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:contour_lines",
@@ -1356,7 +1356,7 @@
     "A table with an empty group, which the two-by-two refuses before any measure is computed.",
     "Whether 100% to 100% is the right interval where every observation is in the numerator: it is the reference program's convention, and what it gives up is measured, not judged."
    ],
-   "notebook": "70-diagnostic-accuracy-vs-scipy-statsmodels-and-epir.ipynb"
+   "notebook": "70-diagnostic-accuracy-vs-scipy-and-statsmodels.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:study_design",
@@ -1384,7 +1384,7 @@
     "That a case-control study cannot detect a risk ratio: a property of the design, taken as read, with only the refusal and its wording checked.",
     "What a study should do when the total exceeds the population: Fieldwork reports it; whether to census everyone is the practitioner's call."
    ],
-   "notebook": "71-sample-size-vs-scipy-statsmodels-and-epir.ipynb"
+   "notebook": "71-sample-size-vs-scipy-and-statsmodels.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:descriptive_statistics",
@@ -1412,7 +1412,7 @@
     "Any quartile type but 7, which Fieldwork does not offer.",
     "A column with values not recorded: Hagelloch's age and complications have none."
    ],
-   "notebook": "72-descriptive-statistics-vs-numpy-and-r.ipynb"
+   "notebook": "72-descriptive-statistics-vs-numpy.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:descriptive_statistics",
@@ -1444,7 +1444,7 @@
     "A tie for the mode: neither column here has two values level at the top.",
     "Fieldwork's sinusoidal junction search on a network larger than Soho's."
    ],
-   "notebook": "73-snow-deaths-by-pump-on-foot-vs-networkx-and-r.ipynb"
+   "notebook": "73-snow-deaths-by-pump-on-foot-vs-networkx-and-numpy.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:raster_input",
@@ -1536,7 +1536,7 @@
     "Anything from ape where R or the ape package is not installed on the runner: the per-case ape block says which it was.",
     "That genetic closeness proves direct transmission or direction of spread."
    ],
-   "notebook": "76-genetic-distance-vs-python-networkx-and-ape.ipynb"
+   "notebook": "76-genetic-distance-vs-python-and-networkx.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:tree_input",
@@ -1598,7 +1598,7 @@
     "The institutions, which have no mart of their own yet.",
     "That an authorship's position is Fieldwork's: it is the row's place in the source's own order, which both sides read from the same list. A reordering of the source would move both the same way."
    ],
-   "notebook": "78-fractional-shares-vs-pandas-and-bibliometrix.ipynb"
+   "notebook": "78-fractional-shares-vs-pandas.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."
