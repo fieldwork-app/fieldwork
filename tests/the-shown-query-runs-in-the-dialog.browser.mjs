@@ -56,7 +56,9 @@ test('As SQL is a tab, and the query it shows is this join’s own',async({page}
   await expect(query).toContainText('LOWER(TRIM("infector"))');
   // THE DECISION IS IN THE QUERY: keeping the unmatched rows is what makes the join outer.
   await expect(query).toContainText('LEFT JOIN');
-  await expect(query).toContainText('COALESCE(second."infector_prodrome", \'no infector recorded\')');
+  // WHETHER THE ROW MATCHED decides the label, not whether the brought cell is empty (Gemini's review of PR #64,
+  // 2026-12-18): a child whose infector IS recorded but has no prodrome date keeps an empty cell, as the step does.
+  await expect(query).toContainText('CASE WHEN second."key_1" IS NULL THEN \'no infector recorded\' ELSE second."infector_prodrome" END');
   // ARROW KEYS MOVE BETWEEN TABS, so the tablist works without a mouse.
   await tab.press('ArrowLeft');
   await expect(page.locator('[data-config-tab="settings"]')).toHaveAttribute('aria-selected','true');
@@ -118,4 +120,40 @@ test('Show me how it works shows the same step as SQL, and marks the line doing 
   // AND IT IS NOT TOLD BY COLOUR ALONE.
   await expect(walk.locator('.walk-sql-line.is-now').first()).toContainText('This step:');
   await walk.locator('[data-walk-close]').click();
+});
+
+/** TWO STEPS OF ONE NAME ARE NOT ONE TABLE (Gemini's review of PR #64, 2026-12-18). The self-join above is one step on
+ *  both of Relate's ports, which IS one table. Two different steps that happen to carry the same label are two, and
+ *  SQLite cannot be given two tables of one name -- so **Run it** is held back and the tab says which to rename,
+ *  rather than offering a button that can only be refused. The dialog folded them together by label, ran the first
+ *  table against itself for both sides, and reported that as agreeing with the step. */
+test('two different steps carrying one label hold Run it back, and the tab says to rename one',async({page})=>{
+  test.setTimeout(180_000);
+  const half=n=>({...data,features:data.features.slice(0,n)});
+  await seedWorkflow(page,{nodes:[
+    // Both labelled the same, which nothing stops a practitioner from doing, and holding different rows.
+    {id:'a',type:'point_input',x:20,y:20,params:{label:'Measles cases',data:half(60)}},
+    {id:'b',type:'point_input',x:20,y:260,params:{label:'Measles cases',data:half(30)}},
+    {id:'relate',type:'relate_table',x:380,y:140,params:{label:'Each case’s infector',on:'',bring:''}}],
+    edges:[{id:'e1',from:'a',to:'relate',port:'records'},{id:'e2',from:'b',to:'relate',port:'related'}]});
+  await page.locator('[data-view="workflow"]').click();
+  await expect(page.locator('#run-button')).toBeEnabled({timeout:60_000});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).not.toContainText('Running',{timeout:60_000});
+  await page.locator('.react-flow__node[data-id="relate"]').click();
+  await page.locator('#configure-step').click();
+  await page.locator('#relate-on').selectOption('infector');
+  await page.locator('#relate-right-on').selectOption('case_ID');
+  await page.locator('#relate-bring').selectOption('date_of_prodrome');
+  await page.locator('#relate-bring-as').fill('infector_prodrome');
+  await page.locator('#relate-bring-as').press('Tab');
+  await page.locator('[name="relate-decision"][value="keep"]').check();
+  await page.locator('#relate-join-label').fill('no infector recorded');
+  await page.locator('#relate-join-label').press('Tab');
+  await page.locator('[data-config-tab="sql"]').click();
+  // The query is still shown -- reading it is the point of the tab -- and it names both tables.
+  await expect(page.locator('pre.sql-equivalent')).toBeVisible();
+  await expect(page.locator('#sql-run')).toHaveCount(0);
+  await expect(page.locator('[data-config-tab="sql"]').locator('xpath=ancestor::dialog'))
+    .toContainText('Run it needs each table named once');
 });

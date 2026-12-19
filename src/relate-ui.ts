@@ -194,6 +194,8 @@ export function relateSentence(p:RelateParams,right:string):string{
 export interface RelateConfigView {
   step:string;
   leftLabel:string; rightLabel:string;
+  /** Which step feeds each side, by id. Equal means one step on both sides: a self-join, one table to the query. */
+  leftSource?:string; rightSource?:string;
   /** Columns each table declares, known before a run. */
   hereColumns:string[]; thereColumns:string[];
   /** The second table's value column, which can be brought too. */
@@ -473,14 +475,21 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
           ...(draft.reason?{reason:draft.reason}:{}),signature:shape.signature}}:{})} as ParamsByType['relate_table'];
       // A SELF-JOIN NAMES ONE TABLE ONCE: Hagelloch's join has the same table on both sides, and handing `queryTables`
       // the same name twice would be two tables of one name.
+      // ONE STEP ON BOTH SIDES is one table to the query. Where the ids are not known the labels decide, as they did
+      // before: the two sides of a join whose feeding steps cannot be told apart are at least told apart by name.
+      const sameSource=view.leftSource&&view.rightSource?view.leftSource===view.rightSource
+        :view.rightLabel===view.leftLabel;
       const {tab,run}=sqlConfigTab(esc,{ready:true,made:shown?.table,inputs:'the inputs',
         make:()=>relateTableSql(asStep,view.left!,view.right!,view.leftLabel,view.rightLabel,relateTable,normaliseName),
-        // THE SAME TABLE, NOT THE SAME NAME (Gemini's review of PR #64, 2026-12-18). Two distinct upstream steps that
+        // THE SAME STEP, NOT THE SAME NAME (Gemini's review of PR #64, 2026-12-18). Two distinct upstream steps that
         // happen to share a label -- two untitled "Tabular data" nodes -- were folded into one here, which slipped past
-        // sqlConfigTab's duplicate-name guard and ran a self-join on the left table for both sides. Comparing the
-        // tables themselves dedupes a real self-join and leaves two steps as two, where the guard then names the clash.
+        // sqlConfigTab's duplicate-name guard and ran a self-join on the left table for both sides.
+        // AND NOT THE SAME OBJECT EITHER, which was the first fix and the gate refused it: the two sides of
+        // Hagelloch's genuine self-join are resolved separately, so one step's table is two objects, the guard read
+        // two tables of one name and Run it was held back from the one example that exercises it. Which STEP feeds
+        // each side is the question, and the ids answer it.
         tables:[{name:view.leftLabel,table:view.left!},
-          ...(view.right===view.left?[]:[{name:view.rightLabel,table:view.right!}])]});
+          ...(sameSource?[]:[{name:view.rightLabel,table:view.right!}])]});
       ranOn=run;
       return {settings,preview,decisions,tabs:[tab],
         ...(blocked?{message:{tone:'refusal' as const,text:shape.labelRefusal!},blocked}:{})};
@@ -564,6 +573,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
 export interface RelateKit extends StepKit {
   /** What the step feeding a port is called, or `fallback`. */
   sourceName:(nodeId:string,port:string,fallback:string)=>string;
+  /** WHICH step feeds a port, by id: two steps can share a label, and one step feeding both sides is a self-join. */
+  sourceId?:(nodeId:string,port:string)=>string|undefined;
   /** What the last run related, and the columns it brought at each shift. */
   relation:(nodeId:string)=>RelateOutcome|undefined;
   shifted:(nodeId:string)=>ShiftColumn[]|undefined;
@@ -637,6 +648,7 @@ export const relateInspector:OwnInspector<'relate_table'>={
         step:p.label||k.title('relate_table'),
         leftLabel:k.sourceName(n.id,'records','the first table'),
         rightLabel:k.sourceName(n.id,'related','the second table'),
+        ...(k.sourceId?{leftSource:k.sourceId(n.id,'records'),rightSource:k.sourceId(n.id,'related')}:{}),
         hereColumns:k.keyColumns(n.id,'records'),thereColumns:k.keyColumns(n.id,'related'),
         ...(relatedValue?{relatedValue}:{}),...(p.measureKey?{measureKey:p.measureKey}:{}),
         ...(!right&&k.wideOn(n.id,'related')?{thereWide:k.wideOn(n.id,'related')!}:{}),

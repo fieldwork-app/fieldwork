@@ -636,6 +636,13 @@ export function drawnMode(node:WorkflowNode<'map_output'>,edges:{to:string;port:
  *  data, brought from Tabular data" names neither. The filename is then the only name the
  *  practitioner has actually given them.
  */
+/** WHICH STEP FEEDS A PORT, by id. `portSourceName` answers with a label, and two steps can carry one label -- which
+ *  is the whole of the question a self-join has to answer: one step on both sides of a join is one table to SQLite,
+ *  two steps that happen to share a label are two (Gemini's review of PR #64, 2026-12-18, and the gate that followed,
+ *  where comparing the two tables as objects called Hagelloch's genuine self-join two tables and held Run it back). */
+export function portSourceId(w:Workflow,nodeId:string,port:string):string|undefined{
+  return w.edges.find(e=>e.to===nodeId&&e.port===port)?.from;
+}
 export function portSourceName(w:Workflow,nodeId:string,port:string,fallback:string):string{
   const edge=w.edges.find(e=>e.to===nodeId&&e.port===port);
   const from=edge&&w.nodes.find(x=>x.id===edge.from);
