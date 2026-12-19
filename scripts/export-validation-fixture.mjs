@@ -2453,6 +2453,9 @@ const builders={
       // before the neighbours are built, so no area is joined to it.
       ['The grid and its island, the island left out',grid,{measure:'value',valueField:'y',islands:'leave-out'}],
       ['An area in two parts, one with no value, a corner, and the gap and far square left out',shapes,{measure:'value',valueField:'y',islands:'leave-out'}],
+      // A LAYER WITH NO ISLAND, islands left out (Gemini, lab PR #20): the rule changes nothing, and the reference had
+      // refused it as a rule it did not know.
+      ['The 6 by 6 grid, islands left out, where there are none',loose,{measure:'value',valueField:'y',islands:'leave-out'}],
     ].map(([name,features,o])=>({name,features,options:{...o,shuffles,seed}}));
     const out=cases.map(c=>{
       const r=spatialAutocorrelation({features:c.features,sites:[]},c.options);
