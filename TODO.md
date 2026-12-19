@@ -2207,10 +2207,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        **Two more, found the same day** when the gate gained three rules (lab PR #19, third commit). ~~The first, a
        practitioner decision: check 53's held `surveillance` figures in `detect-unusual-counts-001`.~~ **DONE
        2026-12-19**, retired on the practitioner's "no more R lingering", with every other trace of R in the lab, in
-       PR #19's fourth commit; see `docs/audits/r-oracles-retired-from-the-lab.md`, "The second pass". The second is mine: six
+       PR #19's fourth commit; see `docs/audits/r-oracles-retired-from-the-lab.md`, "The second pass". The second is mine: eight
        results keep their tolerance as an inline literal, so the tuning rule cannot see it -- `check-02-clip`, which
-       records a disagreement now, then 23, 71, 72, 75 and 77. Give each a `criterion` field or its tolerance a named
-       constant; the gate names them every run. `rate-ratio-snow-001` is also listed under fixture sections (`id`
+       records a disagreement now, then 23, 71, 72, 73, 75, 76 and 77. 73 and 76 were found by Gemini's review of PR
+       #19 (fifth commit): their constants are a reporting radius and gene coordinates, not tolerances. Give each a
+       `criterion` field or its tolerance a constant named as one; the gate names them every run. `rate-ratio-snow-001` is also listed under fixture sections (`id`
        where every other says `fixtureId`), and the re-export above clears it.
        **When PR #19 merges, move the lab pin and refresh `widgets/parity.json` in the same pass** (push, then pin,
        then build). Eleven entries still name R in `external`, `criterion` or `measured` -- 33, 53, 58, 65, 70, 71, 72,
