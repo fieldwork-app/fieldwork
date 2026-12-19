@@ -5,7 +5,8 @@ _Created 2026-12-19 · Updated 2026-12-19_
 **2026-12-19.** Nine of the Validation Lab's 76 checks asked an R package for a second opinion. All nine now validate
 in Python alone. The nine `.R` helpers, the one recorded figures file and every live `Rscript` call are gone from
 `validation-lab`, and PR #18 — which had just added an R install and an oracle gate to the lab's CI — was closed
-unmerged.
+unmerged. One held R figure the retirement missed, in a fixture rather than a check, is recorded
+[below](#one-r-figure-the-retirement-missed).
 
 This is an audit result, not an experiment: nothing new was built, and the finding is about what the lab was already
 doing.
@@ -101,6 +102,23 @@ package. Measured before the retirement: with `stop()` injected into `r_genetic_
 agreement, all three went to `agrees: False`. The arms are gone, so the defect is moot, but the principle is not —
 **absent is no finding, broken is one** — and it carries to any held or recorded figure: a missing one is a reported
 figure, never a silent pass.
+
+## One R figure the retirement missed
+
+**Found the same day, by the charter gate, not by the search that made the table above.** That search read
+`content/checks/`, where every R arm lived. It did not read `content/fixtures/`, and one fixture carries R's answer
+itself: `detect-unusual-counts-001.json` holds an `rReference` section with R's figures for the made-up-40 series,
+from `surveillance` 1.25.0 on R 4.4.1, run 2026-11-21. Check 53 reads them in its fifth comparison, as a third reading
+of the same days beside its own recomputation and the paper's method: EARS C1 and C2 thresholds within 1e-6 and
+CUSUM's the same, with C3 reported and not judged.
+
+It surfaced because the gate gained a rule that a fixture carries declared sections only, and `rReference` is not one.
+
+It breaks no Python-only rule: the figures are held, not run, so a reader of the published site does see them. But
+it is the same thing check 65's held metafor figures were, and those were removed as part of this retirement. So the
+two are now treated differently for no reason but where each was stored. The gate lists it as a dated gap, and the
+choice is the practitioner's: retire check 53's fifth comparison as check 65's was, or declare held figures a fixture
+section that carries the versions that made them.
 
 ## What this does not establish
 

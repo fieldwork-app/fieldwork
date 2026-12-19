@@ -1178,6 +1178,10 @@
     {
      "date": "2026-12-19",
      "found": "The practitioner then asked how to stop the drift recurring, which is the part that mattered. The cause was not R: it was that the lab's charter was eight prose rules and not one of them failed a build, where Fieldwork enforces its own with about ten validators. scripts/check_charter.py now decides five of the eight and runs before anything is installed. Writing it found four more things -- two real (check_34_points_from_xy recorded a byte digest it never compared, fixed and proved; check_23_rulesets and check_27_rate_ratio read fixtures nothing verifies, listed as dated gaps needing re-exported fixtures) and two artefacts of crude detection, which were fixed in the gate rather than allowlisted. A gap on its list is reported every run and does not fail; anything not on the list fails."
+    },
+    {
+     "date": "2026-12-19",
+     "found": "The practitioner asked which of the three rules left to review could be mechanised. Two could: a library both sides compute with is now declared with what it costs the check or fails the build (h3lib and libhdf5 are declared, so the README's 'neither side shares a numerical module' now also says so), and a disagreement turning to agreement in the same change that moved its tolerance fails, while a genuine fix with nothing else moved passes. The third, recomputing from declaredParameters and input only, cannot be read from the code: input often sits inside a fixture's output, and handing Fieldwork's output to an oracle is right when the oracle measures it and wrong only when it produces the expected value, the same dataflow either way. A taint pass flagged 37 of 75 modules at 265 sites. Only its door is checked: a fixture carries declared sections only. That rule found the one held R figure the retirement missed, surveillance 1.25.0 in the fixture check 53 reads. Every planted fault was caught; six results keep their tolerance where the tuning rule cannot see it, check 02's among them, and the gate names them on every run."
     }
    ]
   }
