@@ -1,6 +1,6 @@
 # Notes
 
-_Created 2026-11-07 · Updated 2026-12-17_
+_Created 2026-11-07 · Updated 2026-12-18_
 
 ## What it does
 
@@ -39,6 +39,12 @@ an exported project carries it. A note whose picture is not on this device says 
 
 The **Draft** buttons are in the top bar, so a draft opens from any tab. Notes stays on the tab you chose while the
 project is open. Left and right arrow keys move between tabs.
+
+**Under the box you write in**, a line appears once there is something to report about the words: how many of the
+note's sentences no subject was found in, each of those sentences quoted back, and any **house shorthand** -- a term
+such as *partial edges* or *minimum occupancy* that is used only inside Fieldwork and cannot be looked up anywhere.
+The line is counts and your own words, nothing else; it is absent when there is nothing to report, and it never stops
+a note being saved.
 
 A note can be moved to another part by dragging its card. Editing a machined note does not change it: the edit becomes an authored note that keeps the wording it was taken from.
 
@@ -140,8 +146,9 @@ canvas, and its Inspector says what the gallery takes from it: its chart, its ma
 of the write-up is not taken, and the Inspector says so. The marks are worked out each time a workflow runs and kept
 with the project, so they travel in every backup.
 
-**Story map** has no parts to fill either. With it chosen, every step's Inspector has **In the story map**. Tick it and
-the step becomes a section of the story, marked **Story** on the canvas. Each section has:
+**Story map** has no parts to fill either. With it chosen, every step's Inspector says which chapters the story takes
+from it and offers **Story chapters…**. In that dialog, tick **In the story map** and the step becomes a section of the
+story, marked **Story** on the canvas once you press **Apply**. Each section has:
 
 - a **Title**; left empty, the step's own name;
 - a **Story note**, the section's text, kept as a note of the project about that step, so Notes shows it too;
@@ -149,8 +156,8 @@ the step becomes a section of the story, marked **Story** on the canvas. Each se
 - **Legs it plays**, where the step draws a journey's lines: tick the legs this section plays.
 
 **Mark again** makes another section of the same step, with its own title, note and legs: one Map can be one section
-per leg. **Remove this section** takes one away; unticking **In the story map** takes them all. A note written for a
-section stays in Notes.
+per leg. **Remove this chapter** takes one away; unticking **In the story map** takes them all. Nothing is kept until
+**Apply**, and **Cancel** leaves the story as it was. A note written for a section stays in Notes.
 
 Once one is named, each target's tab shows its **outline**: every part that target needs, in reading order. Each part says:
 
@@ -303,5 +310,8 @@ as the study's limitations.
 - It does not check that a note is faithful to the works it cites, or that "my words" are. That is for the author and the reader; it seldom holds the source's text.
 - It does not quote for you. A sentence carried word for word from a source belongs in quotation marks, with its page.
 - The questions do not grade a note. A note that answers all of them can still be wrong.
+- The line under the writing box does not grade a note either, and it measures no length: a short note is not better
+  than a long one here. It also misses sentences -- a fragment whose last word ends in *-s*, such as *Partial edges*,
+  is not reported -- so a silent line is not a statement that the note reads well.
 - It does not check that alt text describes the picture, or that you may publish it. The picture's source and terms
   belong in the note or its citations.

@@ -148,7 +148,11 @@ export async function runGroupTable(ctx:StepContext<'group_table'>):Promise<unkn
   const table=inputs.records as unknown as import('./data-table.js').DataTable;
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step totals the rows of one.');
   // A COUNT OF ROWS NOBODY HAS DESCRIBED (0.231 item 7) is said as rows, and where to say what one row is.
-  const undescribed=(node.params.aggregate??'sum')==='count'&&!table.record?` What one row of ${originLabel(workflow,node.id)} is is not described: say it in its Describe columns…, and the count is named for it.`:'';
+  // "STANDS FOR", NOT "IS" (2026-12-18, the notes audience audit's second pass). Written as `... is is not
+  // described`: the first `is` closes the clause, the second opens the predicate, and they only meet once a label is
+  // substituted -- so the Oswego example printed "What one row of The line list, every column is is not described"
+  // into its Methods, twice, and a static read of this line never showed it.
+  const undescribed=(node.params.aggregate??'sum')==='count'&&!table.record?` What one row of ${originLabel(workflow,node.id)} stands for is not described: say it in its Describe columns…, and the count is named for it.`:'';
   const result=groupTable(table,node.params);
   value=result.table as unknown as DisplayValue;
   // AND THE WRITE-UP CARRIES IT, automatically. The practitioner, 2026-10-31: *"Once we

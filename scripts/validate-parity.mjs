@@ -19,6 +19,7 @@ import {readFile} from 'node:fs/promises';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {parityCurrency} from './computation-digest.mjs';
+import {labReader,labHasCommit} from './lab-source.mjs';
 
 const args=process.argv.slice(2);
 const lab=resolve(args.includes('--lab')?args[args.indexOf('--lab')+1]:'../validation-lab');
@@ -31,6 +32,17 @@ if(!existsSync(lab)){
   console.log(`Parity: ${parity.entries.length} entries, NONE verified -- validation-lab is not checked out at ${lab}.`);
   process.exit(process.env.FIELDWORK_LAB_OPTIONAL==='1'?0:1);
 }
+// THE EVIDENCE IS READ OUT OF THE PINNED COMMIT (0.234 item 6, 2026-12-17). This used to read the sibling working
+// copy, so a local pass meant "the clone agrees" and a CI pass meant "the pin agrees". They mean the same thing now.
+// See scripts/lab-source.mjs for the case a digest cannot catch.
+const useWorkingCopy=args.includes('--working-copy');
+if(!useWorkingCopy&&!await labHasCommit(lab,parity.lab.commit)){
+  console.log(`Parity: ${parity.entries.length} entries, NONE verified -- ${lab} does not hold the pinned commit `
+    +`${parity.lab.commit.slice(0,12)}. Fetch it there, or pass --working-copy to read the clone instead, which is `
+    +`not a result about the pin.`);
+  process.exit(process.env.FIELDWORK_LAB_OPTIONAL==='1'?0:1);
+}
+const source=labReader({lab,commit:parity.lab.commit,workingCopy:useWorkingCopy});
 const key=v=>v.split('.').map(Number);
 const later=(a,b)=>{const x=key(a),y=key(b);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
 const currentOf=new Map(registry.widgets.map(w=>[w.id,w]));
@@ -45,7 +57,7 @@ for(const entry of parity.entries){
   const problems=[];
   let result;
   try{
-    const text=await readFile(resolve(lab,entry.result),'utf8');
+    const text=await source.read(entry.result);
     if(sha256(text)!==entry.sha256)problems.push(`result digest ${sha256(text).slice(0,12)} does not match the recorded ${entry.sha256.slice(0,12)}`);
     result=JSON.parse(text);
   }catch(error){problems.push(`result file unreadable: ${error.message}`);}
@@ -100,5 +112,5 @@ const covered=new Set(parity.entries.map(e=>e.widget));
 const uncovered=registry.widgets.filter(w=>!covered.has(w.id));
 console.log(`\nParity recorded for ${covered.size} of ${registry.widgets.length} widgets. Without parity:`);
 console.log('  '+uncovered.map(w=>w.nodeType).join(', '));
-console.log(`Lab pinned at ${parity.lab.commit.slice(0,12)}; this run read a working copy at ${lab}.`);
+console.log(`Lab pinned at ${parity.lab.commit.slice(0,12)}; this run read ${source.describe()}.`);
 process.exitCode=failed?1:0;

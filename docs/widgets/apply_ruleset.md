@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-15_
+_Created 2026-11-08 · Updated 2026-12-18_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -28,7 +28,11 @@ arrive, each column's kind and its unit. Then the settings, the rules, and the o
 Inspector shows them under the step's sentence, as **What it does.**, and they are kept in the rules' JSON. A published
 ruleset shows its own.
 
-**As SQL**, in the Inspector, shows the query that gives the step's table in SQLite, once the table has arrived. Each
+**As SQL**, a tab of **Configure…** — the rule editor for rules written here, the ruleset dialog for a published one —
+shows the query that gives the step's table in SQLite, once the table has arrived. **Run it** runs that query over the
+table on the input port and says whether its rows are the table these rules make. It writes nothing to the workflow and
+leaves no step behind. Where the rules are concluded by the reasoner, a dialog cannot run them, so there is no button
+and the tab says which of the two reasons applies. The query is coloured by what each piece is: the words that open a clause — **SELECT**, **FROM**, **WHERE**, **GROUP BY** — in the strongest ink and the heaviest weight, since a query is read by its shape first; the other words SQL reserves in a quieter slate; your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone. Each
 new column is a `CASE`: the value of the rule that matches, the column left as it was where two matching rules
 disagree, and its otherwise where no rule gives one. A rule that reads what another rule concludes, such as a level
 computed from a baseline another rule computes, is computed in a query around the one that gives it. Where SQL cannot
@@ -427,6 +431,31 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-18 · Run it waits for the step, and a counted column is empty rather than zero (0.27.1)
+
+**Changed:** **Run it** is not drawn while the step refuses to apply the rules. A column the rules name that the
+table has not got, a setting with no number, or JSON the editor cannot read each blocks **Apply**; the **As SQL**
+tab now says what to set before **Run it** appears, rather than offering to compare the query with a table the step
+would never make. The query itself is unchanged and still shown.
+
+**Changed:** a rule that counts words leaves an empty cell where no rule matched, or where the text it counts is
+empty. The query wrote an empty piece of text, which an average or a total over its output reads as zero.
+
+### 2026-12-17 · The query moved into Configure…, as a tab (0.27.0)
+
+**Changed:** **As SQL** is a tab of **Configure…** rather than a section of the Inspector, where a query with quoted
+column names wrapped mid-identifier in a rail about 400 wide. It is written from the settings as they stand in the
+dialog, so a change rewrites a clause before anything is applied, and the Inspector points at it.
+**Added:** **Run it** runs the query over the table on the input port and reports whether its rows are the table the
+rules make, in both dialogs; where the reasoner concludes the rules, the tab says so instead. On its first comparison it
+found a computed column with nothing in it written as an empty string where the step writes nothing at all, which a
+later average or total would read as zero; that is fixed.
+**Added:** the query is coloured by what each piece is, with a bold keyword and quoted names so that nothing is told by
+colour alone.
+
+**Changed, the same day:** the words that open a clause are told apart from the other reserved words. A clause word carries the query's shape, so it takes the strongest ink and the heaviest weight, while **AND**, **CASE** and **NULL** sit inside a clause and read quieter, in a slate. Functions have an ink of their own too.
+
 
 ### 2026-12-15 · Whole-token matching, distinct token counts, and additive point scoring (0.26.0)
 

@@ -3,26 +3,30 @@ import {test,expect} from './fixtures.mjs';
 // "In an Inspector panel, it seems we do not have a standardized, user friendly interface because
 // we crammed so many things into it. The buttons for Deeper Dive and Manual are very tiny when
 // they are the most important links for users and learners." -- 2026-10-21.
-test('every panel opens with the same block, and its links are controls rather than small print',async({page})=>{
+test('every panel carries the same block, and its links are controls rather than small print',async({page})=>{
   await page.goto('/?example=blank');
   await page.locator('[data-view="workflow"]').click();
-  // A PANEL NOT YET ON THE STANDARD (experiment 186). Study area stood here until it moved to the standard on 2026-11-09,
-  // where the block is in Learn and record, after the settings; Polygon layer until it moved on 2026-12-07 (0.220).
-  // Combined area still has the older layout and a page.
+  // ON THE STANDARD, WHICH IS NOW EVERY LIVE WIDGET (experiment 186; 0.234 item 10 moved the last three). Study area
+  // moved on 2026-11-09, Polygon layer on 2026-12-07, Combined area, Fill interior gaps and Point grid on 2026-12-18.
+  // So the block is in Learn and record, AFTER the settings, and this asserts that rather than the older layout --
+  // there is no longer a live widget drawing the older one to assert it on.
   await page.locator('#node-library [data-add="point_input"]').click();
   await page.locator('#node-library [data-add="summarize_combined_area"]').click();
   const block=page.locator('#inspector-content .learn-block');
   await expect(block).toBeVisible();
-  // Directly under the title and its one line, before any control.
-  const before=await page.evaluate(()=>{
+  // In Learn and record, which is the last section: the settings come first.
+  const placed=await page.evaluate(()=>{
     const body=document.querySelector('#inspector-content');
     const learn=body.querySelector('.learn-block');
-    const control=body.querySelector('input,select,textarea,button:not(.learn-link)');
-    if(!learn||!control)return null;
-    // DOCUMENT_POSITION_FOLLOWING: the control comes after the block.
-    return !!(learn.compareDocumentPosition(control)&Node.DOCUMENT_POSITION_FOLLOWING);
+    const section=learn?.closest('[data-standard-section]')??learn?.closest('section');
+    const configure=body.querySelector('#configure-step');
+    if(!learn||!configure)return null;
+    // DOCUMENT_POSITION_PRECEDING: Configure… comes before the block.
+    return {after:!!(learn.compareDocumentPosition(configure)&Node.DOCUMENT_POSITION_PRECEDING),
+      heading:section?.querySelector('h3,h4,.inspector-section')?.textContent?.trim()??''};
   });
-  expect(before).toBe(true);
+  expect(placed.after).toBe(true);
+  expect(placed.heading).toMatch(/Learn and record/);
   // At the size of a control: the manual used to be 10px text.
   for(const link of await block.locator('.learn-link').all()){
     const box=await link.boundingBox();

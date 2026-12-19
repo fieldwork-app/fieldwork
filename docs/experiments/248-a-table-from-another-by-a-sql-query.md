@@ -1,6 +1,6 @@
 # 248 · A table from another by a SQL query
 
-_Created 2026-12-09 · Updated 2026-12-11_
+_Created 2026-12-09 · Updated 2026-12-17_
 
 **Status:** asked; answered 2026-12-09; the smaller step first (question 6) built for all four table steps, 2026-12-10; the SQL step's admission review written 2026-12-10, and the step built the same day as Query tables with SQL 0.1.0, with the visual builder in its dialog; the worked example added 2026-12-11 (the sea-level example's sixth workflow); the DuckDB check, lab check 67, merged 2026-12-11 (validation-lab PR #16): eight portable queries agree, 32 of 32 figures, and the four dialect queries differ as expected. Written before anything is built. The practitioner, 2026-12-09: *"Is it possible to actually produce
 a table from another by SQL query?"*, then, told what it would meet: *"Yes as an experiment"*.
@@ -181,6 +181,17 @@ The visual builder comes after the smaller step and the SQL step.
 rows, a section *As SQL*: the query that would make the same table, with the input named by its step's label. Nothing
 runs it; it changes no result.
 
+> **Superseded 2026-12-17, on where it is shown and on "nothing runs it".** The practitioner, looking at Hagelloch's
+> join: *"I think the AS SQL should be in Configure dialog, as a tab"*, and *"am wondering if as written the SQL
+> statement can be shown to execute on the input table?"*; then, of the point of the whole surface, *"The SQL part is
+> actually educational (informatics) [...] maximize its value for learning, and validation"*; and of the other steps,
+> *"Let's follow the pattern"*. So the query is now an **As SQL** tab of each step's **Configure…**, written from the
+> draft rather than the applied step, with a pointer left in the Inspector; Apply ruleset joined the four. Three of the
+> five carry **Run it**, which runs the shown query in the dialog through `queryTables` on the step's own tables and
+> compares the rows with the step's own table (`src/sql-run-tab.ts`). Apply ruleset has none, because the table its
+> rules make is made by the run. The reasoning in this section stands as written; the two claims corrected are the
+> surface and "nothing runs it".
+
 **What it must be.** The query a practitioner could run in SQLite on the step's input and get the step's table, not an
 illustration. Where the step and plain SQL differ, the query is written to match the step and the difference is said in
 a comment line in the query:
@@ -202,8 +213,9 @@ by a number with ties, a wide file's columns chosen; a sum with and without empt
 minimum and maximum, groups in their numbers' order, a key column totalled, and a wide file's columns totalled and its
 records counted. All 12 passed at once, so the test was itself checked: with the empty-cell rules taken out of the SQL
 it first caught one of the two; after a group holding both a value and an empty cell, and a number column with an
-empty cell, were added to its data, it caught both. `tests/inspector-shows-the-sql.browser.mjs` shows the queries in
-the Inspector, Chromium.
+empty cell, were added to its data, it caught both. `tests/inspector-shows-the-sql.browser.mjs` showed the queries in
+the Inspector, Chromium. (Renamed 2026-12-17 to `tests/the-inspector-points-at-the-query.browser.mjs`, when the queries
+moved into each step's Configure dialog: it now asserts that the rail points at the tab and prints no query.)
 
 **Gemini's review of Fieldwork PR #40 (2026-12-09)** found three queries that gave other rows than the step, each
 reproduced by a test that failed first: the first rows by a value, on a table already holding a column named `rank`,
@@ -240,7 +252,8 @@ with punctuation, case and spaces, the three decisions, the second table's value
 columns, a wide first table, and two keys SQLite cannot fold. All passed at once; each was then checked by breaking the
 built query: no punctuation folded (2 checks failed), no unmatched rows kept (4), a key's empty value brought beside its
 others (1, a check added for it), and the stacked order left unset (2). `tests/inspector-shows-the-sql.browser.mjs`
-shows both in the Inspector, Chromium.
+showed both in the Inspector, Chromium (renamed 2026-12-17, as above; Relate's and Append's queries are now asserted in
+`tests/the-shown-query-runs-in-the-dialog.browser.mjs` and `tests/every-table-step-runs-its-query.browser.mjs`).
 
 **A median is shown, 2026-12-10 (Total within groups 0.12.1).** The paragraphs above say SQLite has no median. SQLite
 on its own has none, but the sql.js build Fieldwork ships compiles in SQLite's extension functions, and its `median` is

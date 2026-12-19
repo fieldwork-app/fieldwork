@@ -1,6 +1,6 @@
 # What a declared study design reaches, and which designs could be added
 
-_Created 2026-12-17 · Updated 2026-12-17_
+_Created 2026-12-17 · Updated 2026-12-18_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed or scheduled
 by this document. Every count in it was read from the code on 2026-12-17.
@@ -112,10 +112,17 @@ none should be built because it appears here.
    stable population (E4) still gets a group-level rate with nothing said. Both answers
    are recorded; neither is read. This is the same class of defect the October pass
    found in `two_by_two`, one widget along.
-2. **An incomplete latest period (S4).** Surveillance's "is the latest period complete,
-   given reporting delay?" is the single most consequential answer in the set: a curve
-   whose last bar is incomplete reads as a decline. `case_series` has no idea the
-   question was asked, and nothing marks the bar.
+2. **An incomplete latest period (S4). CLOSED 2026-12-18 (0.234 item 4).** Surveillance's
+   "is the latest period complete, given reporting delay?" is the single most
+   consequential answer in the set: a curve whose last bar is incomplete reads as a
+   decline. `case_series` had no idea the question was asked, and nothing marked the bar.
+   It now reads it through `latestPeriodDeclaredFor` (`src/study-design.ts`), which calls
+   the walk this audit's 4d records and then asks `designQuestions` whether S4 was put at
+   all, so a stale answer under a changed source reaches nothing. An incomplete latest
+   period is drawn fainter and labelled *(so far)* in both renderers, the figure says so
+   under its title, and Methods records that the count is a count so far. *Not sure*
+   withholds the decline claim and marks nothing. Cases by period 0.16.0, Chart 0.38.0,
+   held by `tests/the-last-period-says-whether-it-is-complete.test.mjs`.
 3. **A changed case definition inside the period (S1).** Answered, and then a trend is
    drawn across the change as though it were one series.
 4. **A sampling design the analysis ignores (X6).** The question asks whether the
@@ -171,6 +178,65 @@ answers are the newest, so their reach is the thinnest.
     input to a step. That is a design decision, not a defect, and it is the one worth
     settling before items 1 to 11 are costed, because it decides whether each costs a
     port or nothing.
+
+    **Already settled, 2026-10-28 — found 2026-12-18, on the way to asking.** The
+    choice this item raises was made two months ago and is recorded in
+    [docs/directions.json](../directions.json) under
+    `a-study-design-opens-a-workflow-as-a-study-area-does`, which rules out *both* of
+    the shapes 4d names. Its `requiresInCode` reads: *"The declaration reaches a
+    computation through the graph and not as ambient workflow state — D5, each
+    qualifier on the input rather than in each consumer."* A workflow-level property is
+    therefore not open: the direction's own check of that date records that *"the D5
+    objection that sank a workflow-level field was that each consumer reaches for a
+    GLOBAL."*
+
+    And a port on every consumer is not the answer either. The same check settles the
+    mechanism and gives the reason a walk is not a global: *"A declaration made by a
+    NODE and found by walking upstream from the consumer is not a global: it has a node
+    id, a receipt and a place in the graph, and the walk is a real dependency even where
+    it is not an edge."* It names the precedent — `declaredKinds(workflow, nodeId)` and
+    `upstreamKeyValues(n)` already walk upstream for what a ruleset declared about
+    columns — states the trade-off plainly (*"an edge would say which design governs a
+    computation, a walk has to decide"*), and resolves it: **"Walk upstream only, and
+    refuse where two designs are upstream of one computation rather than picking"** —
+    the same shape as `relateTable` refusing an ambiguous key.
+
+    So items 1 to 11 cost neither a port each nor a workflow field. They cost **one
+    upstream walk, written once, with an ambiguity refusal**.
+
+    **And the walk is already built.** `designFor(w, nodeId)`
+    (`src/study-design.ts:331`) is the settled mechanism, in full and with its reasons
+    written beside it: a design wired by an edge wins outright *"because an edge is an
+    explicit statement and the walk is an inference"*, and only where there is no edge
+    does it fall back to `upstreamNodeIds` (`:314`), whose own comment records the
+    upstream-only decision and cites `docs/directions.json`. The ambiguity refusal is
+    there too, with the distinction the direction did not make: *"TWO NODES AGREEING IS
+    NOT AMBIGUITY"* — two nodes declaring the same design resolve, and only two different
+    answers return `{found:'ambiguous'}`. Nine assertions hold it in
+    `tests/a-workflow-declares-its-study-design.test.mjs`.
+
+    **One consumer uses it.** `countingDeclaredFor` (`:362`) reads `designFor` for
+    `shape_table_as_network`'s counting question, and `src/run-tables.ts:368` calls it in
+    a run. So the mechanism is not theoretical: it is in production, for one widget.
+
+    **The other consumers do not.** `two_by_two` and `regression` read the port directly
+    — `const connected = inputs.design` (`src/run-epidemiology.ts:112`) — so a design
+    declared two steps upstream governs a network's counting and does not govern a
+    two-by-two. `case_series` had neither a port nor a call, which is why `S4` reached it
+    not at all; it now calls `designFor` through `latestPeriodDeclaredFor`, with no port
+    added (2026-12-18, opportunity 2), so the walk has a second consumer in production
+    and the first that reaches a widget with no `design` port of its own.
+
+    *Corrected 2026-12-18, hours after the paragraph above was written: this section
+    first said "There is no walk" and that the walk "was never built", and offered
+    `src/map-communication.ts:278` as a traversal to copy. All three were wrong, found on
+    starting the implementation. `shape_table_as_network` did need a port added, but that
+    was for its own `design` input, not because nothing could walk.*
+
+    **This item is closed as a question, and most of the answer is already code.** What
+    remains is calling `designFor` from the consumers that still read the port directly,
+    and from the ones that read nothing — which is a change per consumer, not a mechanism
+    to design.
 
 ## 5. Which design classes are within purview
 

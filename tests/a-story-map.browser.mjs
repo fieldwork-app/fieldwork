@@ -158,16 +158,25 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   await expect(view.locator('.story-section h2').nth(1)).toHaveText('Case one: chartered flight, Arua to Entebbe');
   await view.locator('[data-publication-back]').click();
 
-  // MARKED IN A STEP'S INSPECTOR: the table of each journey becomes a section, its story note written there.
+  // MARKED IN A STEP'S CHAPTER DIALOG: the table of each journey becomes a section, its story note written there.
+  // The panel says what the story takes and the chapters are written in Story chapters… (inspector-13, 0.234 item 5).
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="journeyTable"]').click();
-  const take=page.locator('#inspector-content [data-story-take]');
+  await expect(page.locator('#inspector-content [data-story-taken]'))
+    .toHaveText('The story map does not take this step as a chapter.');
+  await page.locator('#inspector-content #story-chapters').click();
+  const chapters=page.locator('#story-chapter-dialog');
+  const take=chapters.locator('[data-story-take]');
   await expect(take).not.toBeChecked();
   await take.check();
+  await expect(chapters.locator('[data-story-mark] legend')).toHaveText(/new chapter/i);
+  await chapters.locator('[data-story-note]').fill('Each journey added up, leg by leg.');
+  await chapters.locator('[data-story-note]').blur();
+  // NOTHING IS KEPT UNTIL APPLY: the canvas carries no mark while the dialog is open.
+  await expect(page.locator('.react-flow__node[data-id="journeyTable"] [data-story-mark]')).toHaveCount(0);
+  await chapters.locator('#config-apply').click();
   await expect(page.locator('.react-flow__node[data-id="journeyTable"] [data-story-mark]')).toBeVisible();
-  await expect(page.locator('#inspector-content [data-story-mark] legend')).toHaveText('Chapter 8 of 8');
-  await page.locator('#inspector-content [data-story-note]').fill('Each journey added up, leg by leg.');
-  await page.locator('#inspector-content [data-story-note]').blur();
+  await expect(page.locator('#inspector-content [data-story-taken]')).toHaveText(/chapter 8 of 8/);
   await openStory();
   await expect(sections).toHaveCount(8);
   await expect(sections.last().locator('h2')).toHaveText('Each journey');
@@ -180,12 +189,35 @@ test('the two journeys as a story map: seven sections, each leg played to its en
   await view.locator('[data-publication-back]').click();
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="journeyTable"]').click();
-  await page.locator('#inspector-content [data-story-take]').uncheck();
+  await page.locator('#inspector-content #story-chapters').click();
+  // THE NOTE IS STILL THERE WHEN THE DIALOG IS OPENED AGAIN, and a redraw does not wipe it (Gemini's review of PR #64,
+  // blocker 1, 2026-12-18). The draft keys its notes by the mark's id and the markup read them by the mark's *note* id,
+  // a different UUID, so every chapter carrying a story note opened with an empty box. A redraw -- any title, date or
+  // leg change -- rendered it empty again, and a practitioner who touched that empty box and applied had the authored
+  // note deleted outright (`notes.splice(at, 1)`). The dialog filled and applied in one go, which is why the test above
+  // passed over it.
+  const again=page.locator('#story-chapter-dialog');
+  await expect(again.locator('[data-story-note]')).toHaveValue('Each journey added up, leg by leg.');
+  // A REDRAW, through the one path that triggers it: `set` redraws, `note` does not.
+  await again.locator('[data-story-title]').fill('Each journey, added up');
+  await again.locator('[data-story-title]').blur();
+  await expect(again.locator('[data-story-note]')).toHaveValue('Each journey added up, leg by leg.');
+  await again.locator('#config-apply').click();
+  await openStory();
+  await expect(sections.last().locator('.story-text')).toHaveText('Each journey added up, leg by leg.');
+  await view.locator('[data-publication-back]').click();
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="journeyTable"]').click();
+  await page.locator('#inspector-content #story-chapters').click();
+  await page.locator('#story-chapter-dialog [data-story-take]').uncheck();
+  await page.locator('#story-chapter-dialog #config-apply').click();
 
-  // THE LEGS BY NAME IN A CHAPTER'S INSPECTOR, and the journey in the Map's Configure… (experiment 253).
+  // THE LEGS BY NAME IN A CHAPTER'S DIALOG, and the journey in the Map's Configure… (experiment 253).
   await page.locator('.react-flow__node[data-id="road1"]').click();
-  await expect(page.locator('#inspector-content .story-legs label').first()).not.toHaveText(/^\s*c1-1\s*$/);
-  await expect(page.locator('#inspector-content .story-legs label').first()).toContainText('(c1-1)');
+  await page.locator('#inspector-content #story-chapters').click();
+  await expect(page.locator('#story-chapter-dialog .story-legs label').first()).not.toHaveText(/^\s*c1-1\s*$/);
+  await expect(page.locator('#story-chapter-dialog .story-legs label').first()).toContainText('(c1-1)');
+  await page.locator('#story-chapter-dialog #config-cancel').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   await page.locator('#inspector-content #configure-step').click();
   const dialog=page.locator('#map-config');

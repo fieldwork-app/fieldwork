@@ -1,0 +1,77 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:append_rows",
+ "nodeType": "append_rows",
+ "version": "0.10.1",
+ "title": "Append rows",
+ "released": "2026-12-18",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['append_rows']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   },
+   {
+    "name": "records_2",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Two tables in, one out: the rows of the second under the first, columns lined up by name. Both must have the same value column and unit; a key column only one has is empty on the other's rows."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt names how many rows came from each table and every column only one of them has.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/append-rows.ts",
+   "src/append-ui.ts",
+   "src/column-matches.ts",
+   "src/core.ts",
+   "src/figure-words.ts",
+   "src/inspector-kit.ts",
+   "src/reference-period.ts",
+   "src/table-walkthrough.ts",
+   "src/table-walkthroughs.ts",
+   "src/sql-equivalent.ts"
+  ],
+  "definition": "src/append-rows.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
+  },
+  {
+   "kind": "fixed",
+   "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Unit tested on columns both, one and neither table hold, different value columns and units, and a source column that clashes. The Salmonella example uses it to stack 32 cases on 81 matched panel controls. Nothing here establishes that two tables are fit to be stacked. 0.2.1: tests/append-rows.test.mjs; tests/population-example-opens.browser.mjs; Chromium. 0.2.2: tests/salmonella-from-scratch.browser.mjs (the matched panel controls appended through the dialog, the sentence naming both labels); Chromium. 0.3.0: tests/table-walkthroughs.test.mjs holds the walkthrough to this step's own function under every choice it follows; tests/table-walkthroughs.browser.mjs opens it from Configure\u2026, Chromium and WebKit. 0.5.1: tests/append-rows.test.mjs, one column under two names; the population example run end to end for Botswana in Chromium, 2026-11-23.\n\nTHE YEARS (experiment 230, 2026-11-24). Unit tested: all-silent says nothing; one year counted one way says nothing; a 2025 model under a 2022 census says three years apart and names both; three tables report 41 and not 3; the same year counted two ways is two periods; a silent table among stated ones is named; and the stacked table carries one period per source, labelled as the source column labels each row. 0.7.0: tests/append-rows.test.mjs (stacked under a chosen name; refused while the names differ; refused on a unit difference and on a name already a column). 0.7.2: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.9.0: 2026-12-10: tests/sql-equivalent.test.mjs runs each query shown in SQLite (sql.js 1.14.1) on the step's inputs and compares the rows with the step's own; mutation-checked by leaving the stacked order unset, which it caught. tests/inspector-shows-the-sql.browser.mjs; Chromium. NOT established: WebKit, which CI runs. PR #42 review, tests/sql-equivalent.test.mjs: a column stacked under another name is not also kept under its own. 0.10.0: the As SQL tab, Run it and the colours. tests/every-table-step-runs-its-query.browser.mjs reads the UNION ALL with both tables named, runs it and reports the same stacked table, 5 rows, and names the source column after it is ticked. tests/every-walkthrough-shows-its-query.test.mjs holds each table's own SELECT to its own lines. Chromium only. Checked 2026-12-18 by tests written to fail first: tests/a-scrollable-query-is-reachable-by-keyboard.test.mjs reproduced the walkthrough's query box carrying none of the keyboard attributes, and drawing an empty box where the walk makes no query. Neither establishes that the query says what the step does on any table but the ones tested."
+ }
+}

@@ -6,6 +6,32 @@
  *  moves or fades over a fraction of a second; with reduced motion asked for, nothing moves and each step is drawn as
  *  it ends. Headed "Made-up example", because nothing here is the person's data. */
 import type {Escape} from './types.js';
+import {sqlMarkup} from './sql-colours.js';
+
+/** THE MADE-UP EXAMPLE'S OWN QUERY, AND WHERE EACH CLAUSE IS IN IT.
+ *
+ *  Shared by every walkthrough that shows its step as SQL (Relate, Select rows by value, Total within groups, Append
+ *  rows). A walkthrough asks for the query of its own small tables and then asks *which lines say this*, by what they
+ *  say -- never by counting. `sql-equivalent.ts` builds each query as an array in a known order, and a line number
+ *  written in a walkthrough would be a second copy of that order, silently wrong the first time a clause moved.
+ *
+ *  WHERE THE STEP WOULD STOP THERE IS NO QUERY, and `lines` is empty with `note` carrying the step's own refusal: a
+ *  query exists only where a table does. */
+export function walkQuery(make:()=>{sql?:string;notShown?:string}):{lines:string[];note?:string;
+    where:(test:(line:string)=>boolean)=>number[];
+    between:(open:(line:string)=>boolean,close:(line:string)=>boolean)=>number[]}{
+  let shown:{sql?:string;notShown?:string};
+  try{shown=make();}catch(error){shown={notShown:error instanceof Error?error.message:String(error)};}
+  const lines=shown.sql?shown.sql.split('\n'):[];
+  const where=(test:(line:string)=>boolean)=>lines.flatMap((line,at)=>test(line)?[at]:[]);
+  const between=(open:(l:string)=>boolean,close:(l:string)=>boolean)=>{
+    const from=lines.findIndex(open);
+    if(from<0)return [];
+    const to=lines.findIndex((l,at)=>at>from&&close(l));
+    return lines.map((_,at)=>at).filter(at=>at>=from&&at<=(to<0?lines.length-1:to));
+  };
+  return {lines,...(shown.sql?{}:{note:shown.notShown}),where,between};
+}
 
 export interface WalkTable {label:string; columns:string[]; rows:string[][]}
 export type MarkState='looking'|'matched'|'unmatched'|'kept'|'several'|'stopped'|'unused';
@@ -21,6 +47,8 @@ export interface WalkStep {
   stopped?:boolean;
   /** A problem found so far will stop the step once every row is checked: no table will come out. */
   willStop?:boolean;
+  /** Which lines of `sql` this step is the work of, counted from 0. */
+  sqlLines?:number[];
   /** A SPATIAL STEP'S DRAWING (2026-11-20), in place of the result table and beside the input tables: made here from fixed shapes, never from a person's data.
    *  `key` says in words what each kind of line in it is, so nothing is told by colour alone. */
   figure?:{svg:string;key:string[];
@@ -28,6 +56,12 @@ export interface WalkStep {
     scale?:{title:string;entries:{label:string;color:string}[]}};
 }
 export interface Walkthrough {title:string; tables:WalkTable[]; resultColumns:string[]; steps:WalkStep[];
+  /** THE QUERY THIS EXAMPLE AMOUNTS TO, a line at a time, with the step lighting the lines doing its work (the
+   *  practitioner, 2026-12-17: *"when users see how a table is queried in SQL and how that query actually
+   *  'transforms' a table is enlightening"*). It is the query of the MADE-UP tables, generated from the same settings
+   *  the walk follows, so changing a decision in the dialog rewrites it here while the rows re-animate. Absent where
+   *  the step would stop: a query exists only where a table does, which is itself worth seeing. */
+  sql?:{lines:string[]; note?:string};
   /** What the step's own function made of the made-up input, where a check compares it with another surface's drawing. */ made?:unknown}
 
 const SHAPE:Record<MarkState,string>={looking:'›',matched:'✓',unmatched:'✕',kept:'+',several:'≡',stopped:'■',unused:'–'};
@@ -50,6 +84,25 @@ export function walkthroughMarkup(walk:Walkthrough,at:number,esc:Escape):string{
       +step.figure.scale.entries.map(e=>`<li><span class="walk-swatch" style="background:${esc(e.color)}" aria-hidden="true"></span>${esc(e.label)}</li>`).join('')
       +'</ul></div>':'')+'</figcaption></figure></div>'
     +`<p class="walk-say" aria-live="polite"><span class="walk-count">Step ${at+1} of ${walk.steps.length}.</span> ${esc(step.text)}</p>`;
+  // THE QUERY, WITH THIS STEP'S LINES MARKED. Marked by a bar and weight and named in words to a screen reader,
+  // never by colour alone; the whole query stays readable, because what a clause does is only legible beside the
+  // clauses it is not.
+  const sqlHtml=()=>{
+    if(!walk.sql)return '';
+    const now=new Set(step.sqlLines??[]);
+    // NO QUERY MEANS NO BOX. A step that refuses to make one returns `lines: []` with a note saying why
+    // (`relate-walkthrough.ts:66` and its catch), and the empty `<pre>` under that note read as a query that failed to
+    // load. The note stays; the box goes (2026-12-18).
+    // AND THE BOX SCROLLS, so it is reachable without a mouse: `.walk-sql pre` is `overflow-x:auto` like
+    // `pre.sql-equivalent`, which the gate caught on 2026-12-17 and this one was missed in the same pass.
+    return `<figure class="walk-sql"><figcaption>The same step, as SQL</figcaption>`
+      +(walk.sql.note?`<p class="muted">${esc(walk.sql.note)}</p>`:'')
+      +(walk.sql.lines.length?`<pre tabindex="0" role="region" aria-label="The same step, as SQL">`
+      +`${walk.sql.lines.map((line,at)=>`<span class="walk-sql-line${now.has(at)?' is-now':''}"`
+        +`${now.has(at)?' data-walk-sql-now="true"':''}>`
+        +`${now.has(at)?'<span class="visually-hidden">This step: </span>':''}${sqlMarkup(line,esc)||' '}</span>`).join('\n')}</pre>`:'')
+      +`</figure>`;
+  };
   // THE RESULT SO FAR: every row the steps up to this one added, the newest marked; the final step replaces them with the step's own table.
   const final=walk.steps.slice(0,at+1).reverse().find(s=>s.final&&s.result);
   const so:{row:string[];fresh:boolean}[]=final?final.result!.map(row=>({row,fresh:at===walk.steps.indexOf(final)}))
@@ -66,7 +119,7 @@ export function walkthroughMarkup(walk:Walkthrough,at:number,esc:Escape):string{
   // walkthrough exists to teach: the matching is fine and the outcome is still nothing.
   if(step.stopped)return `<p class="walk-made-up">Made-up example</p><div class="walk-tables">${walk.tables.map(tableHtml).join('')}`
     +`<figure class="walk-table walk-result"><figcaption>The result</figcaption><p class="walk-none"><span aria-hidden="true">■</span> `
-    +'No table: the step stops here, so nothing is passed on to the next step.'+`</p></figure></div>`
+    +'No table: the step stops here, so nothing is passed on to the next step.'+`</p></figure></div>`+sqlHtml()
     +`<p class="walk-say" aria-live="polite"><span class="walk-count">Step ${at+1} of ${walk.steps.length}.</span> ${esc(step.text)}</p>`;
   const result=`<figure class="walk-table walk-result${step.willStop?' walk-result-doomed':''}"><figcaption>The result${final?'':' so far'}</figcaption><table><thead><tr>`
     +walk.resultColumns.map(c=>`<th scope="col">${esc(c)}</th>`).join('')+'</tr></thead><tbody>'
@@ -77,7 +130,7 @@ export function walkthroughMarkup(walk:Walkthrough,at:number,esc:Escape):string{
     +(step.willStop?`<p class="walk-none"><span aria-hidden="true">■</span> None of this will be passed on: the step `
       +`will stop once every row is checked.</p>`:'')
     +'</figure>';
-  return `<p class="walk-made-up">Made-up example</p><div class="walk-tables">${walk.tables.map(tableHtml).join('')}${result}</div>`
+  return `<p class="walk-made-up">Made-up example</p><div class="walk-tables">${walk.tables.map(tableHtml).join('')}${result}</div>`+sqlHtml()
     +`<p class="walk-say" aria-live="polite"><span class="walk-count">Step ${at+1} of ${walk.steps.length}.</span> ${esc(step.text)}</p>`;
 }
 

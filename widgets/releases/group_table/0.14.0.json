@@ -1,0 +1,84 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "released": "2026-12-17",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "typescriptType": "ParamsByType['group_table']"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "id": "urn:fieldwork:widget:group_table",
+ "nodeType": "group_table",
+ "version": "0.14.0",
+ "title": "Total within groups",
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Takes a table and gives back one row per distinct combination of the key columns kept, holding the sum, minimum or maximum of the rows that collapsed into it, or how many there were. The key columns not kept are gone from the result."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt names the columns kept, the columns dropped, how many rows collapsed into how many groups, and every group that held an empty cell.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/app.ts",
+   "src/core.ts",
+   "src/data-table-ui.ts",
+   "src/group-table.ts",
+   "src/group-ui.ts",
+   "src/run-tables.ts",
+   "src/sql-equivalent.ts",
+   "src/table-steps-ui.ts",
+   "src/table-walkthrough.ts",
+   "src/table-walkthroughs.ts",
+   "tests/a-count-is-named-for-what-it-counts.test.mjs",
+   "tests/a-count-shaded-on-areas-is-flagged.test.mjs",
+   "src/downstream-names.ts",
+   "tests/a-renamed-column-is-renamed-where-it-is-read.test.mjs"
+  ],
+  "definition": "src/group-table.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "As SQL moved out of the Inspector and into Configure\u2026, as a tab of its own. The practitioner, 2026-12-17, of Relate's: \"I think the AS SQL should be in Configure dialog, as a tab\", then \"Let's follow the pattern\" for the rest. It was printed in a rail about 400 wide, where a query with quoted column names wraps mid-identifier and cannot be read; here it has the width to be read, and is written from the draft, so a setting changed rewrites a clause before anything is applied. The Inspector keeps a pointer to it: a query shown in two places is a query that will differ in one of them."
+  },
+  {
+   "kind": "added",
+   "description": "Run it, in that tab, runs the shown query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs through queryTables, the same engine and the same sql.js build the Query tables with SQL step runs, so the two are not two implementations of the query. Nothing is added to the workflow. What it reports is that two implementations gave the same rows on this data, and the words say so: it does not establish that either is right."
+  },
+  {
+   "kind": "added",
+   "description": "Show me how it works now shows the same made-up example as SQL, with the clause doing each step marked as the rows animate, and a note saying how the query differs from the walk: the walk works a row or a group at a time, the query states one thing that decides them all at once. The lines are found by what they say, not by counting."
+  },
+  {
+   "kind": "added",
+   "description": "The shown query is coloured by what each piece is -- keywords, the person's own column and table names, the text SQL compares against, numbers, and the comments the query carries to say what a clause is for (the practitioner, 2026-12-17: \"Can we colorize the SQL statement?\"). Never colour alone: a keyword is bold, a name keeps its quotes, a comment is italic, and every ink clears WCAG AA on its theme's code background in light, dark and high contrast. THE WORDS THAT OPEN A CLAUSE ARE THEIR OWN KIND, added the same day on reading the first coloured query (the practitioner: \"one color only for SQL key words. What if we colorize SELECT, FROM, WHERE, GROUP BY, etc. differently?\"): SELECT, FROM, WHERE, GROUP BY, ORDER BY, JOIN, ON, UNION ALL and the rest carry the strongest ink and the heaviest weight, because a query is read by its shape before it is read word by word, while AND, CASE, NULL and the other reserved words sit inside a clause and are quieter. Functions now have an ink of their own rather than sharing the keywords'. ALL is coloured as part of UNION ALL and as an ordinary reserved word elsewhere, so one phrase is not split into two kinds. Seven inks, each clearing WCAG AA on its theme's code background."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "PR #59\u2019s review (2026-12-15): tests/a-renamed-column-is-renamed-where-it-is-read.test.mjs, failing before the repair.\n\nWHAT ONE ROW IS (0.231 item 7; decided 2026-12-14, \"Describe columns\u2026\"). tests/a-count-is-named-for-what-it-counts.test.mjs: 3 visits counted where the rows are said to be visits; 3 rows counted, with What one row of Visits is is not described, where not. Failing before: rows in both. A COUNT STAYS A COUNT (0.231 item 3): tests/a-count-shaded-on-areas-is-flagged.test.mjs, a sum of counts shaded on areas is flagged, a mean is not. NOT established: WebKit.\n\nUnit tested as the second step of the Snow chain: 64 rows of Table VIII, related to a water supply category, totalled into six -- three supply categories by two measures -- and matching the hand-computed table exactly. Covers an empty cell, which totals to nothing known, and grouping by every column, which is refused as a no-op. Nothing here establishes that the rows totalled TOGETHER belong together: this step cannot tell a count from a rate and will add up rates on request, which is why only sum is offered and why the table's own unit is the only thing saying what the total counts. Lab check 29. Count rows is unit tested over a four-row table holding a blank; it establishes that rows are counted and not that a row is a subject. 0.4.0: tests/cell-edits.test.mjs (mean and median of 2, 4, 9 and of 3, 5; the median of a computed key column, not of the value column; a blank an empty cell; a word refused); tests/mers-from-scratch.browser.mjs (median days from exposure to onset by outcome, 6 and 7, matching the line list); Chromium. 0.4.1: tests/cell-edits.test.mjs (1.1 + 2.2 is 3.3, not 3.3000000000000003; whole numbers and 0.125 + 2.5 unchanged); tests/population-example-opens.browser.mjs (Rwanda: GHS-POP 5.6); Chromium. 0.4.2: tests/shares-within-groups.browser.mjs; tests/mers-from-scratch.browser.mjs; Chromium. 0.5.0: tests/relate-and-group.test.mjs asserts the three L\u00e4nder hand on their cases (3, 0, 11) as the value and that keeping every column without a total is still refused; Salmonella w8 hands each of the 16 L\u00e4nder its cases to Join a table to the study area, matching a count from the file (32 cases in 7 L\u00e4nder). 0.6.0: tests/table-walkthroughs.test.mjs holds the walkthrough to this step's own function under every choice it follows; tests/table-walkthroughs.browser.mjs opens it from Configure\u2026, Chromium and WebKit. 0.7.0: tests/table-stress.test.mjs (six made-up tables, each around one trap); Node with the reasoner, 2026-11-22.\n\nCOUNTS NAMED (2026-11-30). tests/literature-search.test.mjs: a count of works is works, in works, and Chart's caption says it; a table that does not say counts rows. Failed on the code before. tests/wide-records.test.mjs holds the PR #14 cases. Node. tests/appraise-works.test.mjs: four works counted into two groups. Node. 0.9.0: tests/group-table.test.mjs, age groups in age order and words in their first order. 0.9.1: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 2026-12-08: tests/totals-are-one-row-per-group.test.mjs, tests/chart-preview.browser.mjs (Chromium). tests/numbers-with-their-unit.test.mjs: hours totalled by bucket; a value in hours in a column of days leaves its group unknown and is counted. 0.12.0: 2026-12-09: tests/sql-equivalent.test.mjs runs each query shown in SQLite (sql.js 1.14.1) on the step's input and compares the rows with the step's own; mutation-checked by dropping the empty-cell rules, which it caught. tests/inspector-shows-the-sql.browser.mjs; Chromium. 0.12.1: 2026-12-10: tests/sql-equivalent.test.mjs runs the median query in SQLite (sql.js 1.14.1) and compares it with the step's, a group of two values and a group with an empty cell among them; the median test asserted the old message until then. Chromium not re-run for this. 0.12.2: tests/table-stress.test.mjs failed first, twice: the note was not on the receipt, then it was appended to no facts as 'undefined'. The facts now parse in the EYE reasoner. Found by the audit of audits, 2026-12-11. 0.14.0: the As SQL tab, Run it and the colours. tests/every-table-step-runs-its-query.browser.mjs ticks a column, reads the GROUP BY, runs the query and reports the same table, 2 rows; it failed with the tab suppressed, which is how the test was checked. tests/every-walkthrough-shows-its-query.test.mjs holds the clause lookups under all six aggregates, with and without empty cells excluded. Chromium only."
+ }
+}

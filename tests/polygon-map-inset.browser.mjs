@@ -1,4 +1,5 @@
 import {test,expect} from './fixtures.mjs';
+import {importWorkflow} from './import-workflow.mjs';
 import assert from 'node:assert/strict';
 
 // AN INSET ON A MAP THAT CARRIES POLYGONS. The practitioner, 2026-11-23: *"Inset does not work"*, and *"But the
@@ -77,9 +78,11 @@ const aroundTheMine=inset=>{
 };
 const placed=async(page,inset)=>{
   await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
-  await page.locator('#workflow-file').setInputFiles({name:'i.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify(aroundTheMine(inset)))});
-  await expect(page.locator('#workflow-state')).toContainText(/Run complete|Ready to run|Not ready/,{timeout:60000});
+  // WAITED FOR BY THE COUNT THE PAGE KEEPS, not by the toolbar's words: on the second pass round this loop the toolbar
+  // still reads the first pass's "Run complete" until the import lands, so a test that reads it there presses Run on
+  // the workflow it was about to replace (Gemini's review of PR #64, 2026-12-18).
+  await importWorkflow(page,aroundTheMine(inset),'i.json');
+  await expect(page.locator('#workflow-state')).toContainText(/Ready to run|Not ready/,{timeout:60000});
   await page.locator('#run-button').click().catch(()=>{});
   await expect(page.locator('#workflow-state')).toContainText(/Run complete|Run failed/,{timeout:180000});
   await page.locator('[data-view="results"]').click();

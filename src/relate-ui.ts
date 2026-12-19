@@ -5,7 +5,8 @@ import {PREVIEW_ROWS} from './long-tables.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {DEFAULT_SPELLING_THRESHOLD,type SpellingSettings} from './spelling-match.js';
 import type {DataTable} from './data-table.js';
-import {relateTableSql,sqlSectionBody} from './sql-equivalent.js';
+import {relateTableSql} from './sql-equivalent.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {normaliseName} from './deduplicate-points.js';
 import type {ParamsByType} from './types.js';
 import {openConfigDialog} from './config-dialog.js';
@@ -193,6 +194,8 @@ export function relateSentence(p:RelateParams,right:string):string{
 export interface RelateConfigView {
   step:string;
   leftLabel:string; rightLabel:string;
+  /** Which step feeds each side, by id. Equal means one step on both sides: a self-join, one table to the query. */
+  leftSource?:string; rightSource?:string;
   /** Columns each table declares, known before a run. */
   hereColumns:string[]; thereColumns:string[];
   /** The second table's value column, which can be brought too. */
@@ -240,6 +243,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
   let numerator='',denominator='';
   // The table the preview last drew, so its pages can turn.
   let shown:{table:DataTable;options:{pageSize:number;roles?:ColumnRoles}}|undefined;
+  // WHAT THE AS SQL TAB LAST SHOWED, so Run it can execute exactly the query on screen against the tables it names.
+  let ranOn:ReturnType<typeof sqlConfigTab>['run'];
   const select=(id:string,label:string,options:string[],current:string,empty:string,{optional=false}={})=>
     `<div class="field"><label class="field-label" for="${id}">${esc(label)}</label>`
     +`<select id="${id}"${options.length?'':' disabled'}>`
@@ -326,14 +331,22 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
           +`<button class="button small danger" data-drop-shift="${i}" aria-label="Remove shift ${i+1}">Remove</button></div>`).join('')
         +`<button class="button small" id="relate-shift-add">+ Add a shift</button></div>`;
 
+      // THE AS SQL TAB IS ALWAYS THERE (Gemini's review of PR #64, 2026-12-18). Every early return below omitted
+      // `tabs`, so the tab the Inspector tells the practitioner to open vanished whenever the settings were not yet
+      // complete -- unlike select-ui, group-ui and append-ui, which always build theirs and let `ready` say why it
+      // cannot run yet. Built not-ready here and rebuilt, ready, once there is a join to show.
+      // `make` is never called where `ready` is false, and the tab then explains itself through `sqlSectionBody`.
+      const notReady=()=>{
+        const {tab,run}=sqlConfigTab(esc,{ready:false,inputs:'the inputs',make:()=>({notShown:''}),tables:[]});
+        ranOn=run;return [tab];};
       if(!draft.on||!draft.bring)
-        return {settings,preview:'<p class="muted">Choose what to match on and what to bring across to see the join.</p>'};
-      if(shiftProblem)return {settings,message:{tone:'refusal',text:shiftProblem},blocked:true};
-      if(spellingProblem)return {settings,message:{tone:'refusal',text:spellingProblem},blocked:true};
-      if(!rightOn)return {settings,preview:'<p class="muted">Choose the column of the second table that holds the same names.</p>'};
+        return {settings,preview:'<p class="muted">Choose what to match on and what to bring across to see the join.</p>',tabs:notReady()};
+      if(shiftProblem)return {settings,message:{tone:'refusal',text:shiftProblem},blocked:true,tabs:notReady()};
+      if(spellingProblem)return {settings,message:{tone:'refusal',text:spellingProblem},blocked:true,tabs:notReady()};
+      if(!rightOn)return {settings,preview:'<p class="muted">Choose the column of the second table that holds the same names.</p>',tabs:notReady()};
       if(!view.left||!view.right)
         return {settings,preview:'<p class="muted">Run the workflow once both tables are connected, and the join is shown here before it is applied.</p>',
-          decisions:'<p class="muted">Whether any rows go unmatched is known once both tables are there.</p>'};
+          decisions:'<p class="muted">Whether any rows go unmatched is known once both tables are there.</p>',tabs:notReady()};
 
       const request=requestOf(draft,{measureKey:view.measureKey});
       // SEVERAL SHIFTS: one column each, every row kept, the empties counted per shift. Nothing is dropped, so there
@@ -451,10 +464,39 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
           +`<input id="relate-join-reason" maxlength="200" value="${esc(draft.reason)}"></div>`
         :'<p>Nothing to decide: no row is left out.</p>');
       const blocked=keeping&&!!shape.labelRefusal;
-      return {settings,preview,decisions,...(blocked?{message:{tone:'refusal' as const,text:shape.labelRefusal!},blocked}:{})};
+      // AS SQL, A TAB OF ITS OWN (the practitioner, 2026-12-17: *"I am thinking more in the same configure dialog but a
+      // tab"*). It was an Inspector section, in a 400-wide rail where a fourteen-line query with fifteen quoted column
+      // names wraps mid-identifier. Here it has the width to be read, and a Run it that executes it on this step's own
+      // tables -- the learning and the validation the practitioner asked this surface to carry.
+      // THE PARAMS THE STEP WOULD HOLD IF APPLY WERE PRESSED, so the query shown is the query this join amounts to
+      // as it now stands -- including the decision about unmatched rows, which is what turns JOIN into LEFT JOIN.
+      const asStep={...requestOf(draft,{measureKey:view.measureKey}),label:view.step??'',
+        ...(draft.decision?{unmatched:{decision:draft.decision,...(draft.label?{label:draft.label}:{}),
+          ...(draft.reason?{reason:draft.reason}:{}),signature:shape.signature}}:{})} as ParamsByType['relate_table'];
+      // A SELF-JOIN NAMES ONE TABLE ONCE: Hagelloch's join has the same table on both sides, and handing `queryTables`
+      // the same name twice would be two tables of one name.
+      // ONE STEP ON BOTH SIDES is one table to the query. Where the ids are not known the labels decide, as they did
+      // before: the two sides of a join whose feeding steps cannot be told apart are at least told apart by name.
+      const sameSource=view.leftSource&&view.rightSource?view.leftSource===view.rightSource
+        :view.rightLabel===view.leftLabel;
+      const {tab,run}=sqlConfigTab(esc,{ready:true,made:shown?.table,inputs:'the inputs',
+        make:()=>relateTableSql(asStep,view.left!,view.right!,view.leftLabel,view.rightLabel,relateTable,normaliseName),
+        // THE SAME STEP, NOT THE SAME NAME (Gemini's review of PR #64, 2026-12-18). Two distinct upstream steps that
+        // happen to share a label -- two untitled "Tabular data" nodes -- were folded into one here, which slipped past
+        // sqlConfigTab's duplicate-name guard and ran a self-join on the left table for both sides.
+        // AND NOT THE SAME OBJECT EITHER, which was the first fix and the gate refused it: the two sides of
+        // Hagelloch's genuine self-join are resolved separately, so one step's table is two objects, the guard read
+        // two tables of one name and Run it was held back from the one example that exercises it. Which STEP feeds
+        // each side is the question, and the ids answer it.
+        tables:[{name:view.leftLabel,table:view.left!},
+          ...(sameSource?[]:[{name:view.rightLabel,table:view.right!}])]});
+      ranOn=run;
+      return {settings,preview,decisions,tabs:[tab],
+        ...(blocked?{message:{tone:'refusal' as const,text:shape.labelRefusal!},blocked}:{})};
     },
     wire:(root,draft,redraw)=>{
       if(shown)wireTablePages(root.querySelector<HTMLElement>('.relate-preview'),shown.table,esc,shown.options);
+      if(ranOn)wireSqlRun(root,{...ranOn,esc});
       const showMe=root.querySelector<HTMLButtonElement>('#relate-show-me');
       if(showMe)showMe.onclick=()=>openWalkthrough(relateWalkthrough({normalisation:draft.normalisation,spelling:draft.spelling,
         several:draft.several,decision:draft.decision,label:draft.label}),esc,showMe);
@@ -531,6 +573,8 @@ export function openRelateConfig(view:RelateConfigView,esc:Escape):void{
 export interface RelateKit extends StepKit {
   /** What the step feeding a port is called, or `fallback`. */
   sourceName:(nodeId:string,port:string,fallback:string)=>string;
+  /** WHICH step feeds a port, by id: two steps can share a label, and one step feeding both sides is a self-join. */
+  sourceId?:(nodeId:string,port:string)=>string|undefined;
   /** What the last run related, and the columns it brought at each shift. */
   relation:(nodeId:string)=>RelateOutcome|undefined;
   shifted:(nodeId:string)=>ShiftColumn[]|undefined;
@@ -586,9 +630,12 @@ export const relateInspector:OwnInspector<'relate_table'>={
         :'Not run yet.';
     return html+kit.section('Result',`<p class="standard-result${relation?.dropped||why?' standard-result-warning':''}">${esc(line)}</p>`
       +'<div data-standard-result></div>')
-      // THE SQL THE STEP AMOUNTS TO, read only (experiment 248): a JOIN, each table named by its step.
-      +kit.section('As SQL',sqlSectionBody(joinLeft?.kind==='data-table'&&joinRight?.kind==='data-table',
-        ()=>relateTableSql(p,joinLeft!,joinRight!,left,right,relateTable,normaliseName),esc,'the inputs'));},
+      // THE SQL THE STEP AMOUNTS TO MOVED TO CONFIGURE (the practitioner, 2026-12-17: *"I think the AS SQL should be in
+      // Configure dialog, as a tab"*). It was printed here, in a rail about 400 wide, where a fourteen-line query with
+      // fifteen quoted column names wraps mid-identifier and cannot be read. One home, and a pointer to it: a query
+      // shown in two places is a query that will differ in one of them.
+      +kit.section('As SQL','<p class="muted">The query this step amounts to is under <strong>Configure…</strong>, '
+        +'in its <strong>As SQL</strong> tab, where it can be read at full width and run on these tables.</p>');},
   wire:(n,kit,root)=>{const k=kit as RelateKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=kit.workflow().nodes.find(x=>x.id===n.id);
@@ -601,6 +648,7 @@ export const relateInspector:OwnInspector<'relate_table'>={
         step:p.label||k.title('relate_table'),
         leftLabel:k.sourceName(n.id,'records','the first table'),
         rightLabel:k.sourceName(n.id,'related','the second table'),
+        ...(k.sourceId?{leftSource:k.sourceId(n.id,'records'),rightSource:k.sourceId(n.id,'related')}:{}),
         hereColumns:k.keyColumns(n.id,'records'),thereColumns:k.keyColumns(n.id,'related'),
         ...(relatedValue?{relatedValue}:{}),...(p.measureKey?{measureKey:p.measureKey}:{}),
         ...(!right&&k.wideOn(n.id,'related')?{thereWide:k.wideOn(n.id,'related')!}:{}),

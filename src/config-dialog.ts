@@ -28,6 +28,11 @@ export interface ConfigSections {
   message?:ConfigMessage;
   /** Apply is disabled while this is set, and the reason is the message. */
   blocked?:boolean;
+  /** A TAB OF ITS OWN, after the settings (the practitioner, 2026-12-17, of As SQL: *"I am thinking more in the same
+   *  configure dialog but a tab"*). Each holds a body the settings do not: something read, or run, beside the step
+   *  rather than inside it. The first tab is always the settings themselves and is not listed here. The chosen tab
+   *  survives a redraw, so a control inside one does not throw the person back to the settings. */
+  tabs?:{id:string; label:string; body:string}[];
 }
 export interface ConfigDialog<D> {
   /** The dialog element's id, so a test and a manual can name it. */
@@ -166,6 +171,8 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
     applyButton.textContent=was;applyButton.disabled=false;cancelButton.disabled=false;
   };
 
+  // WHICH TAB IS OPEN, kept outside `draw` so a redraw does not close the one being read.
+  let openTab='settings';
   let built=false;
   // A REDRAW ASKED FOR DURING A REDRAW runs after it, never inside it (2026-11-22): replacing the body removes the field
   // that has focus, the browser then fires that field's change, and a change redraws. Nested, the second replacement
@@ -187,7 +194,23 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
     const parts=spec.sections(draft);
     const rebuild=!(spec.bodyOnce&&built);built=true;
     if(rebuild)spec.beforeRedraw?.();
-    if(rebuild)body.innerHTML=spec.report?`<section class="config-section" data-config-section="report">${parts.settings}</section>`
+    // THE TABS, where a widget offers any: the settings first, then each of its own. A tab that is no longer offered
+    // sends the person back to the settings rather than leaving an empty body.
+    const tabs=parts.tabs??[];
+    if(openTab!=='settings'&&!tabs.some(t=>t.id===openTab))openTab='settings';
+    const tabList=tabs.length?`<div class="config-tabs" role="tablist" aria-label="${esc(spec.widget)}">`
+      +[{id:'settings',label:'Settings'},...tabs].map(t=>`<button type="button" role="tab" class="config-tab${t.id===openTab?' active':''}"`
+        +` id="${esc(spec.id)}-tab-${esc(t.id)}" data-config-tab="${esc(t.id)}" aria-selected="${t.id===openTab?'true':'false'}"`
+        +` tabindex="${t.id===openTab?'0':'-1'}">${esc(t.label)}</button>`).join('')+'</div>':'';
+    // NO TABS, NO WRAPPER: a tabpanel with no tablist above it is a role that describes nothing.
+    const panel=(id:string,inner:string)=>tabs.length
+      ?`<div class="config-tab-panel" role="tabpanel" id="${esc(spec.id)}-panel-${esc(id)}"`
+        +` aria-labelledby="${esc(spec.id)}-tab-${esc(id)}" tabindex="0"${id===openTab?'':' hidden'}>${inner}</div>`
+      :inner;
+    // EVERY PANEL IS BUILT AND THE UNCHOSEN ONES ARE HIDDEN, rather than only the chosen one being built: a widget's
+    // `wire` reaches into the body for its own controls, and a settings control that is absent because another tab is
+    // open would be a crash in every widget that does not guard each lookup.
+    if(rebuild)body.innerHTML=tabList+tabs.map(t=>panel(t.id,t.body)).join('')+panel('settings',spec.report?`<section class="config-section" data-config-section="report">${parts.settings}</section>`
       :spec.previewBeside
         ?'<div class="config-beside"><div class="config-beside-settings">'+section('Settings',parts.settings)+section('Presentation',parts.presentation)
           +section('Decisions',parts.decisions)+(parts.act?section(parts.act.heading,parts.act.body):'')
@@ -197,7 +220,19 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
           +`</div><div class="config-beside-preview" tabindex="0" role="region" aria-label="Preview">${section('Preview',parts.preview)}</div></div>`
       :section('Settings',parts.settings)+section('Presentation',parts.presentation)+section('Preview',parts.preview)+section('Decisions',parts.decisions)
         +(parts.act?section(parts.act.heading,parts.act.body):'')
-        +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):'');
+        +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):''));
+    // ARROW KEYS MOVE BETWEEN TABS, as a tablist is read by a screen reader to work (2026-12-17).
+    body.querySelectorAll<HTMLButtonElement>('[data-config-tab]').forEach((button,at,all)=>{
+      button.onclick=()=>{openTab=button.dataset.configTab!;draw();
+        body.querySelector<HTMLElement>(`[data-config-tab="${openTab}"]`)?.focus();};
+      button.onkeydown=event=>{
+        const step=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:event.key==='Home'?-at:event.key==='End'?all.length-1-at:0;
+        if(!step)return;
+        event.preventDefault();
+        const to=all[(at+step+all.length)%all.length]!;
+        openTab=to.dataset.configTab!;draw();
+        body.querySelector<HTMLElement>(`[data-config-tab="${openTab}"]`)?.focus();};
+    });
     slot.innerHTML=confirming
       ?`<div class="config-message config-message-warning" role="alert"><p>These changes are not applied. Discard them?</p>`
         +`<div class="config-message-actions"><button class="button" id="config-keep-editing">Keep editing</button>`

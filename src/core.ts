@@ -636,6 +636,13 @@ export function drawnMode(node:WorkflowNode<'map_output'>,edges:{to:string;port:
  *  data, brought from Tabular data" names neither. The filename is then the only name the
  *  practitioner has actually given them.
  */
+/** WHICH STEP FEEDS A PORT, by id. `portSourceName` answers with a label, and two steps can carry one label -- which
+ *  is the whole of the question a self-join has to answer: one step on both sides of a join is one table to SQLite,
+ *  two steps that happen to share a label are two (Gemini's review of PR #64, 2026-12-18, and the gate that followed,
+ *  where comparing the two tables as objects called Hagelloch's genuine self-join two tables and held Run it back). */
+export function portSourceId(w:Workflow,nodeId:string,port:string):string|undefined{
+  return w.edges.find(e=>e.to===nodeId&&e.port===port)?.from;
+}
 export function portSourceName(w:Workflow,nodeId:string,port:string,fallback:string):string{
   const edge=w.edges.find(e=>e.to===nodeId&&e.port===port);
   const from=edge&&w.nodes.find(x=>x.id===edge.from);
@@ -1252,7 +1259,13 @@ export function validateWorkflow(raw:unknown):Workflow {
       if (n.params.label !== undefined && (typeof n.params.label!=='string' || n.params.label.length>60)) throw new Error('Output names must be text of at most 60 characters.');
     }
     if (n.type==='network_output' && n.params.form!==undefined && !isNetworkForm(n.params.form)) throw new Error('A network is drawn as nodes and links, an adjacency matrix or an arc diagram.');
-    if (n.type==='point_grid' && (!Number.isFinite(n.params.spacingM) || n.params.spacingM<150 || n.params.spacingM>1000)) throw new Error('spacingM must be between 150 and 1000.');
+    if (n.type==='point_grid'){
+      // A NAME, FILLED WHERE A WORKFLOW SAVED BEFORE 0.234 HAS NONE (item 10): the widget carried no `label`, so every
+      // workflow holding one needs the field rather than a refusal.
+      n.params.label ??= 'Point grid';
+      if(typeof n.params.label!=='string'||!n.params.label.trim()||n.params.label.length>60)throw new Error('Name the point grid using 1–60 characters.');
+      if(!Number.isFinite(n.params.spacingM) || n.params.spacingM<150 || n.params.spacingM>1000) throw new Error('spacingM must be between 150 and 1000.');
+    }
     if (n.type==='policy' && (!Number.isFinite(n.params.thresholdKm) || n.params.thresholdKm<0 || n.params.thresholdKm>1000)) throw new Error('Distance threshold must be between 0 and 1,000 km.');
     if (n.type==='alert' && (![true,false,null].includes(n.params.active) || !/^\d{4}-\d{2}-\d{2}$/.test(n.params.date) || !Number.isFinite(Date.parse(n.params.date)) || new Date(n.params.date).toISOString().slice(0,10)!==n.params.date)) throw new Error('Invalid heat alert or assessment date.');
     if(n.type==='measure_area')validateAreaUnit(n.params.unit);
@@ -1501,6 +1514,20 @@ export function summarizeStep(node:WorkflowNode,value:unknown):StepSummary|undef
       const answered=((value as {features?:{properties?:Record<string,unknown>}[]}|undefined)?.features??[])
         .filter(f=>typeof f.properties?.[attribute]==='number').length;
       return {places:v?.features?.length??0,answered,unreached:(v?.features?.length??0)-answered};}
+    // THE THREE GEOMETRY STEPS MOVED ONTO THE STANDARD INSPECTOR (0.234 item 10) read their Result from
+    // `result.outputs`, which holds terminal output steps alone, so each said "Not run yet" of a step that had just
+    // run (Gemini's review of PR #64, 2026-12-18). They summarise here instead, as every other process step does.
+    case 'point_grid':return {features:v?.features?.length??0};
+    case 'fill_interior_gaps':return {features:v?.features?.length??0,
+      gapsFilled:(value as {gapsFilled?:number}|undefined)?.gapsFilled??0};
+    // PIECES, NOT FEATURES: combinedArea returns a single MultiPolygon feature whose separate pieces are its
+    // coordinates, so counting features always gave 1 however many areas went in. The study-area path carries a
+    // boundary rather than features, and is not projected at all.
+    case 'summarize_combined_area':{
+      const g=(value as {features?:{geometry?:{type?:string;coordinates?:unknown[]}}[];boundary?:{type?:string;coordinates?:unknown[]}}|undefined);
+      const shape=g?.features?.[0]?.geometry??g?.boundary;
+      if(!shape)return undefined;
+      return {pieces:shape.type==='MultiPolygon'?(shape.coordinates?.length??0):1};}
     case 'mean_center':{const c=value as MeanCenter;return {longitude:c.coordinates[0],latitude:c.coordinates[1],count:c.count,
       ...(c.weight?{weightField:c.weight.field,weightTotal:c.weight.total}:{})};}
     default:return undefined;

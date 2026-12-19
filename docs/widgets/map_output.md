@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-15_
+_Created 2026-10-14 · Updated 2026-12-18_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -363,7 +363,7 @@ While the project writes towards a story map, **Configure…** has a **Story map
 workflow's chapters draw, each a leg of the journey. Choose the column that puts the legs in order and the one that says
 how each was travelled; an icon is offered for each way of travelling, guessed from its word until you choose one. The
 table names each leg, with its order, how it was travelled, its icon and the way it plays. **Reverse** plays a leg from
-its end. A chapter's Inspector, under **In the story map**, chooses which of these legs it plays.
+its end. A chapter's **Story chapters…** dialog, under **In the story map**, chooses which of these legs it plays.
 
 ## Lines between records
 

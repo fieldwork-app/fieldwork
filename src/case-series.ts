@@ -30,6 +30,10 @@ export const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'] as const;
 /** The cycles: a period that repeats, counted by its place in the cycle and not along time. */
 const CYCLES:Partial<Record<Period,readonly string[]>>={weekday:WEEKDAYS,'month-of-year':MONTHS};
+/** A FOLDED CYCLE IS NOT A REPORTING AXIS (Gemini's review of PR #64, 2026-12-18): "Sunday" and "December" are
+ *  buckets every week and every year falls into, so the last of them is not the latest period and cannot be still
+ *  being reported. S4's answer is about a chronological series and is not asked of these. */
+export const isCyclicPeriod=(period:Period):boolean=>!!CYCLES[period];
 /** How many days a period of several days holds, where none is stated: three, the curve the practitioner asked for. */
 export const SEVERAL_DAYS=3;
 /** A series' period in words, its days counted: "3-day period", "week", "day of the week". */
@@ -60,6 +64,10 @@ export interface CaseSeries {
   /** A SPAN (2026-12-08): the column each record ends at, so it counts in every period from its date's to its end's,
    *  and the date a blank end runs to. A count of who was in post in a period, never of who began in it. */
   endField?:string; openUntil?:string;
+  /** WHETHER THE LATEST PERIOD IS COMPLETE, as the study design declares it (S4; 0.234 item 4). Set by the run from
+   *  `latestPeriodDeclaredFor`, absent where nothing was declared. Only `'incomplete'` marks a bin: `'complete'` and
+   *  `'not-stated'` are answers about the series, not about any one bar. */
+  latestPeriod?:'complete'|'incomplete'|'not-stated';
 }
 export type SeriesTable=DataTable&{series:CaseSeries};
 
@@ -275,6 +283,28 @@ function splitBins(bins:SeriesBin[],splitBy:string|null,byGroup:Map<string,Map<s
   return {splitBy,groups,bins:groups.flatMap(group=>bins.map(bin=>({...bin,group,count:byGroup.get(group)!.get(bin.key)??0})))};
 }
 
+/** WHAT THE LATEST PERIOD HOLDS, ACROSS EVERY GROUP, and whether the series fell into it (Gemini's review of PR #64,
+ *  2026-12-18). Two things were read off `bins.at(-1)` and both were wrong for a split series:
+ *
+ *    * `splitBins` lays the bins out group by group, each group holding every period, blank group last -- so the last
+ *      bin is the LAST GROUP's count in the last period, frequently 0, and that number was written into Methods as the
+ *      series' count so far.
+ *    * the limitation asserted "the fall at the end of this series is reporting delay" however the numbers moved, so a
+ *      surging outbreak whose latest period was already its highest was told its rise was delay.
+ *
+ *  Undefined where there is no last period to read, which is how the caller knows to say nothing. */
+export function latestPeriodReading(series:CaseSeries):{label:string;count:number;fell:boolean}|undefined{
+  const total=(key:string|null|undefined):{label:string;count:number}|undefined=>{
+    if(key===null||key===undefined)return undefined;
+    const inPeriod=series.bins.filter(b=>b.key===key);
+    return inPeriod.length?{label:inPeriod[0]!.label,count:inPeriod.reduce((sum,b)=>sum+b.count,0)}:undefined;};
+  const last=total(series.lastPeriod);
+  if(!last)return undefined;
+  const keys=[...new Set(series.bins.map(b=>b.key))];
+  const before=total(keys[keys.indexOf(series.lastPeriod!)-1]);
+  return {...last,fell:!!before&&last.count<before.count};
+}
+
 /** The key column a case-series table carries. Named so an Inspector can offer it without a run. */
 export const SERIES_TABLE_KEYS=['period'] as const;
 
@@ -291,9 +321,16 @@ export function seriesChart(series:CaseSeries):ChartSummary{
   const kinds:Record<DateKind,string>={onset:'date of onset',report:'date of report',death:'date of death',
     'specimen-collection':'date of specimen collection',other:'a date of unstated kind'};
   const records=series.datedRecords+series.undatedRecords;
+  // THE LAST BAR IS MARKED WHERE THE DECLARATION SAYS IT IS NOT FINISHED (S4; 0.234 item 4). Marked by PERIOD and not
+  // by position in the array, so that a split series marks the final period in every panel rather than only the last
+  // panel's -- reporting delay is a property of the date, and it does not pick one group to be late.
+  // NOT A FOLDED CYCLE (Gemini's review of PR #64): `at(-1)` is Sunday or December there, a bucket and not a latest
+  // period. `.key` is right for a split series, where every group carries the same period keys.
+  const latest=series.latestPeriod==='incomplete'&&!isCyclicPeriod(series.period)?series.bins.at(-1)?.key:undefined;
+  const mark=<T extends {key:string}>(bin:T):T=>latest!==undefined&&bin.key===latest?{...bin,incomplete:true}:bin;
   return {field:'period',total:series.total,
     // A SPLIT SERIES IS PANELS OF ONE CHART, one per value, which Chart draws as panels or, asked, stacked.
-    bins:series.splitBy?series.bins.map(({group,...bin})=>({...bin,panel:group??''})):series.bins,
+    bins:series.splitBy?series.bins.map(({group,...bin})=>mark({...bin,panel:group??''})):series.bins.map(mark),
     ...(series.splitBy?{panels:series.groups??[],temporal:series.period==='day',groupedBy:series.splitBy}:{}),
     ...(series.weightField?{records}:{}),
     ...(series.unit?{unit:series.unit}:{}),

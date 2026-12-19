@@ -107,10 +107,15 @@ import {supersession} from './rulesets.js';
 import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;}
 function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
-function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);}
+/** HOW MANY TIMES THE OPEN WORKFLOW HAS BEEN REPLACED. `replaceWorkflow` empties one object and refills it, so the
+ *  object itself is never a new object and `w !== workflow` cannot tell a caller that the workflow it was handed has
+ *  since become another one. Anything that awaits and then acts on the open workflow reads this before and after.
+ *  (Gemini's review of PR #64, 2026-12-18.) */
+let workflowGeneration=0;
+function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);workflowGeneration++;}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase,GROUP_HANDLE} from './port-names.js';
 import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
-import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
+import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portSourceId,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
@@ -118,6 +123,7 @@ import {lineLayersOf,lineLayersSvg} from './map-lines.js';
 import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT,type MapLayer} from './map-layer-list.js';
 import {applyFeatureEdits,applyTableEdits,editsAt,valueText,type CellEdit,type EditEntry} from './cell-edits.js';
 import {openEditRecords,type RecordsView} from './edit-records-ui.js';
+import {freedByDeleting,occupiedAcross,unreferencedDigests,workflowOccupies} from './workflow-storage.js';
 import {MAX_POLYGON_LAYERS,polygonPort} from './polygon-layers.js';
 import {MAX_RASTER_LAYERS,rasterPort,rasterPortsOf} from './raster-panels.js';
 import {partsTable,partsTableMarkup} from './map-parts-table.js';
@@ -159,7 +165,7 @@ import {typeset,toHTML} from './prose.js';
 import {moranCurveSvg} from './moran-curve.js';
 import {STORY_MAP,insertInBuildOrder,moveMark,moveId,legsInOrder,groundOf,type Story,type StoryMark} from './story-map.js';
 import {mountStoryMap,storyPlaceOf,STORY_PART_FALLBACKS,type StorySection,type StoryInput,type StoryPlace} from './story-map-view.js';
-import {storyInspectorMarkup,wireStoryInspector} from './story-map-inspector.js';
+import {storyInspectorMarkup,storyTakenSentence,wireStoryInspector} from './story-map-inspector.js';
 import {readNotes,WRITE_UP_PARTS,type Note,type WriteUpPart,moveNote,forkMachinedNote,
   UNWRITTEN,objectivesOf,type MachinedNote,FIGURE_SECTIONS,DEFAULT_FIGURE_SECTIONS,figureSection,LEFT_OUT,inWriteUp} from './notes.js';
 import {readAuthors,currentIdentity,attestIdentity,setCurrentIdentity,authorLabel,DEVICE_REPOSITORY_FIELDS,readRepository} from './identity.js';
@@ -392,9 +398,20 @@ let keptRunAt:string|null=null;
 async function showKeptRun(w:Workflow):Promise<boolean>{
   const key=storageKey(w);
   if(!key)return false;
+  // IS THIS STILL THE WORKFLOW THAT WAS ASKED ABOUT? `w !== workflow` could never say (Gemini's review of PR #64,
+  // 2026-12-18): `replaceWorkflow` empties the one object and refills it, so after an import — or a new canvas, or an
+  // example opened — `w` is the SAME object holding entirely different content, and the guard passed. What it was
+  // written to prevent then happened: this function awaits the build id and a read from IndexedDB, and a workflow
+  // imported while it waited was painted over with the previous one's kept run, `dirty` set false and a result put on
+  // screen where the import had left none. The remote table's **Fetch** button is drawn from "no result yet", so it
+  // was the button that disappeared (`tests/remote-table.browser.mjs`, this morning's gate).
+  // Counted instead: the workflow has been replaced if the count has moved, whatever the new one's key or fingerprint
+  // turns out to be. A fingerprint comparison would not do — an imported file can carry the fingerprint of the run
+  // that is kept and still have none of its data, since the fingerprint is taken with the data by reference.
+  const asked=workflowGeneration;
   await buildKnown;
   const kept=await keptRun(key,w,runningBuild);
-  if(!kept||w!==workflow)return false;
+  if(!kept||workflowGeneration!==asked)return false;
   // Startup and an example's opening can both ask; the second finds the kept run already on screen.
   if(busy||result)return !dirty&&keptRunAt===kept.at;
   result=kept.run;runWorkflow=kept.workflow;dirty=false;lastRunMs=null;keptRunAt=kept.at;
@@ -1225,7 +1242,10 @@ function drawRunProgress(){
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
  *  Relate first; the set grows as each widget is moved, and a check holds them to it. */
-export const STANDARD_INSPECTOR=new Set<NodeType>(['sequence_input','call_mutations','genetic_distance','tree_input','descriptive_statistics','query_tables','contour_lines','study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary']);
+export const STANDARD_INSPECTOR=new Set<NodeType>(['sequence_input','call_mutations','genetic_distance','tree_input','descriptive_statistics','query_tables','contour_lines','study_design','one_row_per_value','pool_estimates','spatial_autocorrelation','polygon_input','find_literature_for_terms','appraise_works','appraised_works_table','shape_table_as_network','network_output','line_input','search_satellite_catalog','find_satellite_products','transmission_chains','detect_unusual_counts','case_series','regression','point_input','chart_output','raster_input','sample_raster','measure_distance','table_output','relate_table','select_rows','table_input','find_health_facilities','group_table','apply_ruleset','map_output','deduplicate_records','rate','study_area','space_time_scan','map_image_input','two_by_two','append_rows','clip_raster','buffer_point','measure_area','clip_polygons','join_table_to_area','clip_points_to_area','summarize_points_to_polygon','summarize_hull','voronoi','isochrone','mean_center','donut_geomask','aggregate_points_to_h3_cell','reachable_nodes','snap_to_network','network_input','travel_over_ground','map_terms_to_vocabulary',
+  // THE LAST THREE, 0.234 item 10: Combined area, Fill interior gaps and Point grid, after the revisit the practitioner
+  // asked for. Every live widget is now on the standard Inspector.
+  'summarize_combined_area','fill_interior_gaps','point_grid']);
 function samplerProduct(node:WorkflowNode){
   const up=(id:string,port:string)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return e?workflow.nodes.find(m=>m.id===e.from):undefined;};
   const search=up(node.id,'files'),find=search?up(search.id,'product'):undefined;
@@ -2024,49 +2044,86 @@ function storyLinesIn(run:WorkflowRun|null|undefined,nodeId:string,isMap:boolean
   return (run?.outputs??[]).flatMap(o=>((o as {lines?:(import('./types.js').LineLayer&{sourceNodeId:string})[]}).lines??[])
     .filter(l=>(isMap&&o.nodeId===nodeId)||l.sourceNodeId===nodeId).flatMap(l=>l.features));
 }
+/** WHAT THE STORY MAP TAKES FROM THIS STEP, in one sentence, and the way in to write it (`inspector-13`, 0.234 item 5).
+ *  The chapter form was on this panel, on every step, writing to the project as each box was left; it is now the body
+ *  of `Story chapters\u2026`, a standard dialog with Cancel and Apply. */
 function storyInspectorSection(n:WorkflowNode):string{
   if(!writingTowardsStory())return '';
-  const project=projectNow(),story=storyOfProject(),all=story?.marks??[];
-  const notes=(project&&readProjects().find(p=>p.id===project.id)?.notes)||project?.notes||[];
-  const lines=story?.journey?storyLinesIn(result,n.id,n.type==='map_output'):[];
-  return `<div data-story-inspector>${storyInspectorMarkup({esc,marks:storyMarksOf(n.id),placeOf:id=>all.findIndex(m=>m.id===id)+1,
-    sections:all.length,noteText:id=>{const note=notes.find(x=>x.id===id);return note?.kind==='authored'?note.text:'';},
-    readOnly:keptHere(project),legs:story?.journey?legsInOrder(lines,story.journey).filter((l,i,all)=>all.findIndex(x=>x.order===l.order)===i)
-      .map(l=>({order:l.order,name:l.name})):[],
-    stepName:(n.params as {label?:string}).label||n.type})}</div>`;
+  const project=projectNow(),all=storyOfProject()?.marks??[],marks=storyMarksOf(n.id);
+  const readOnly=keptHere(project);
+  return `<div data-story-inspector><p class="standard-result" data-story-taken>`
+    +`${esc(storyTakenSentence(marks,id=>all.findIndex(m=>m.id===id)+1,all.length))}</p>`
+    +(readOnly?`<p class="standard-state">${esc(readOnly)}</p>`
+      :`<div class="inspector-actions"><button id="story-chapters" class="button">Story chapters\u2026</button></div>`)
+    +`</div>`;
 }
-/** What marking, unmarking and writing in the Inspector do: each kept at once, the canvas mark redrawn with it. */
+/** What marking, unmarking and writing do: to the dialog's draft as they are made, to the project on Apply, with the
+ *  canvas mark redrawn then. */
 function wireStorySection(n:WorkflowNode){
-  const host=optionalElement('[data-story-inspector]');if(!host)return;
+  const open=optionalElement('#story-chapters');if(!(open instanceof HTMLButtonElement))return;
+  open.onclick=()=>openStoryChapterDialog(n);
+}
+interface StoryChapterDraft {marks:StoryMark[]; notes:Record<string,string>}
+function openStoryChapterDialog(n:WorkflowNode){
   const key=storageKey(workflow);
   const story=()=>storyOfProject()??{marks:[]};
-  const kept=(next:Story,notes?:Note[])=>{if(!writeStory(next,notes))toast('That could not be kept on this device.',{tone:'failure'});render();};
+  const project=projectNow();
+  const held=(project&&readProjects().find(p=>p.id===project.id)?.notes)||project?.notes||[];
+  const textOf=(id:string|undefined)=>{const note=held.find(x=>x.id===id);return note?.kind==='authored'?note.text:'';};
+  const mine=storyMarksOf(n.id);
+  const draft:StoryChapterDraft={marks:structuredClone(mine) as StoryMark[],
+    notes:Object.fromEntries(mine.map(m=>[m.id,textOf(m.note)]))};
+  const lines=story().journey?storyLinesIn(result,n.id,n.type==='map_output'):[];
+  const legs=story().journey?legsInOrder(lines,story().journey!).filter((l,i,all)=>all.findIndex(x=>x.order===l.order)===i)
+    .map(l=>({order:l.order,name:l.name})):[];
+  // A CHAPTER'S PLACE IN THE STORY IS KNOWN ONLY FOR ONE THE STORY ALREADY HOLDS. One added here goes into build order
+  // on Apply, so until then it is named as what it is rather than given a number that would move.
+  const chapterName=(id:string)=>{const all=story().marks,at=all.findIndex(m=>m.id===id);
+    return at<0?'A new chapter, placed in build order when this is applied':`Chapter ${at+1} of ${all.length}`;};
   // BUILD ORDER ([202]): the project's workflows in their order, each one's steps in theirs.
   const rank=(m:StoryMark)=>{const keys=projectNow()?.workflows??[key];const w=keys.indexOf(m.workflow);
     const nodes=m.workflow===key?workflow.nodes:((readSavedWorkflows()[m.workflow] as {nodes?:{id:string}[]}|undefined)?.nodes??[]);
     return (w<0?keys.length:w)*100000+Math.max(0,nodes.findIndex(x=>x.id===m.node));};
-  const notesNow=()=>[...((projectNow()&&readProjects().find(p=>p.id===projectNow()!.id)?.notes)||[])] as Note[];
-  wireStoryInspector(host,{
-    mark:()=>{const s=story();kept({...s,marks:insertInBuildOrder(s.marks,{id:crypto.randomUUID(),workflow:key,node:n.id},rank)});},
-    unmark:()=>{const s=story();kept({...s,marks:s.marks.filter(m=>!(m.workflow===key&&m.node===n.id))});},
-    remove:id=>{const s=story();kept({...s,marks:s.marks.filter(m=>m.id!==id)});},
-    set:(id,patch)=>{const s=story();kept({...s,marks:s.marks.map(m=>{if(m.id!==id)return m;
-      const next:StoryMark={...m,...patch};
-      for(const k of ['title','date','dateEnd'] as const)if(!next[k])delete next[k];
-      // ABSENT IS EVERY LEG, EMPTY IS NONE (PR #42's review).
-      if(next.legs===undefined)delete next.legs;
-      if(next.dateEnd&&(!next.date||next.dateEnd<=next.date))delete next.dateEnd;
-      return next;})});},
-    // A STORY NOTE IS AN AUTHORED NOTE ABOUT THE STEP, so it is also in Notes and in every other draft.
-    note:(id,text)=>{const s=story(),m=s.marks.find(x=>x.id===id);if(!m)return;
-      const notes=notesNow(),words=text.trim(),at=notes.findIndex(x=>x.id===m.note);
-      if(at>=0&&notes[at]!.kind==='authored'){
-        if(words)notes[at]={...notes[at]!,text:words} as Note;else notes.splice(at,1);
-        kept(words?s:{...s,marks:s.marks.map(x=>x.id===id?(({note:_,...r})=>r)(x):x)},notes);return;}
-      if(!words)return;
-      const made:Note={kind:'authored',id:crypto.randomUUID(),section:n.type.endsWith('_output')?'Results':'Methods',text:words,about:n.id};
-      kept({...s,marks:s.marks.map(x=>x.id===id?{...x,note:made.id}:x)},[...notes,made]);},
-  });
+  openConfigDialog<StoryChapterDraft>({
+    id:'story-chapter-dialog',widget:'Story map',step:(n.params as {label?:string}).label||n.type,draft,
+    sections:d=>({settings:storyInspectorMarkup({esc,marks:d.marks,chapterName,
+      noteText:id=>d.notes[id??'']??'',legs,stepName:(n.params as {label?:string}).label||n.type})}),
+    wire:(root,d,redraw)=>wireStoryInspector(root,{
+      mark:()=>{const made:StoryMark={id:crypto.randomUUID(),workflow:key,node:n.id};d.marks.push(made);d.notes[made.id]='';redraw();},
+      unmark:()=>{d.marks.splice(0,d.marks.length);redraw();},
+      remove:id=>{d.marks.splice(d.marks.findIndex(m=>m.id===id),1);delete d.notes[id];redraw();},
+      set:(id,patch)=>{const at=d.marks.findIndex(m=>m.id===id);if(at<0)return;
+        const next:StoryMark={...d.marks[at]!,...patch};
+        for(const k of ['title','date','dateEnd'] as const)if(!next[k])delete next[k];
+        // ABSENT IS EVERY LEG, EMPTY IS NONE (PR #42's review).
+        if(next.legs===undefined)delete next.legs;
+        if(next.dateEnd&&(!next.date||next.dateEnd<=next.date))delete next.dateEnd;
+        d.marks[at]=next;redraw();},
+      note:(id,text)=>{d.notes[id]=text;},
+    }),
+    apply:d=>{
+      const s=story();
+      // THIS STEP'S CHAPTERS, AS THE DRAFT LEAVES THEM: the ones it still holds keep their place in the story, and a new
+      // one is put in build order, which is where an unmarked step's chapter went before.
+      const kept=new Set(d.marks.map(m=>m.id));
+      let marks=s.marks.filter(m=>!(m.workflow===key&&m.node===n.id)||kept.has(m.id))
+        .map(m=>d.marks.find(x=>x.id===m.id)??m);
+      for(const made of d.marks)if(!s.marks.some(m=>m.id===made.id))marks=insertInBuildOrder(marks,made,rank);
+      // A STORY NOTE IS AN AUTHORED NOTE ABOUT THE STEP, so it is also in Notes and in every other draft.
+      const notes=[...((projectNow()&&readProjects().find(p=>p.id===projectNow()!.id)?.notes)||[])] as Note[];
+      marks=marks.map(m=>{
+        if(!kept.has(m.id))return m;
+        const words=(d.notes[m.id]??'').trim(),at=notes.findIndex(x=>x.id===m.note);
+        if(at>=0&&notes[at]!.kind==='authored'){
+          if(words){notes[at]={...notes[at]!,text:words} as Note;return m;}
+          notes.splice(at,1);return (({note:_,...rest})=>rest as StoryMark)(m);}
+        if(!words)return m;
+        const made:Note={kind:'authored',id:crypto.randomUUID(),section:n.type.endsWith('_output')?'Results':'Methods',text:words,about:n.id};
+        notes.push(made);return {...m,note:made.id};});
+      if(!writeStory({...s,marks},notes))toast('That could not be kept on this device.',{tone:'failure'});
+      render();
+    },
+  },esc);
 }
 function runEvidenceText(){return result?result.receipts.map(receiptText).join('\n\n')+(result.provenanceN3?'\n\n# WORKFLOW, WIDGET AND REFERENCE PROVENANCE (recorded metadata, not rule premises)\n'+result.provenanceN3:''):'';}
 // A DECLARATION NODE STATES FACTS AND INFERS NOTHING, which is a third kind and not a rule with
@@ -2519,7 +2576,7 @@ function renderLibrary(search=''){
       :type==='call_mutations'?{type:'call_mutations' as const,params:{label:'Call mutations',referenceId:'hxb2-pol' as const,ambiguousCodonPolicy:'strict-phased' as const,band:64}}
       :type==='genetic_distance'?{type:'genetic_distance' as const,params:{label:'Genetic distance',metric:'tn93' as const,ambiguityMode:'resolve' as const,maxDistance:0.015,minOverlap:100,maskPreset:'none' as const}}
       :type==='tree_input'?{type:'tree_input' as const,params:{label:'Phylogenetic tree',branchUnit:'unknown' as const}}
-      :type==='point_grid'?{type:'point_grid' as const,params:{spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='query_tables'?{type:'query_tables' as const,params:{label:'Query tables with SQL'}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='descriptive_statistics'?{type:'descriptive_statistics' as const,params:{label:'Descriptive statistics'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='spatial_autocorrelation'?{type:'spatial_autocorrelation' as const,params:{label:'Spatial autocorrelation',measure:'value' as const,shuffles:999,seed:newScanSeed()}}:type==='contour_lines'?{type:'contour_lines' as const,params:{label:'Contour lines',interval:100,base:0,majorEvery:5,shape:CONTOUR_SHAPE,toleranceM:CONTOUR_TOLERANCE_M}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
+      :type==='point_grid'?{type:'point_grid' as const,params:{label:'Point grid',spacingM:250}}:type==='mean_center'?{type:'mean_center' as const,params:{label:'Mean center',zone:30,hemisphere:'north' as const}}:type==='comparison_map'?{type:'comparison_map' as const,params:{label:'Point comparison map'}}:type==='donut_geomask'?{type:'donut_geomask' as const,params:{label:'Donut geomasking',innerM:50,outerM:125,seed:42}}:type==='aggregate_points_to_h3_cell'?{type:'aggregate_points_to_h3_cell' as const,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2}}:type==='network_input'?{type:'network_input' as const,params:{label:'Street network',data:{nodes:[],edges:[],source:'Not prepared'},inputMethod:'file' as const,marginM:250}}:Object.hasOwn(CATCHMENT_TYPES,type)?[...johnSnowExample('snow-voronoi').nodes,...johnSnowExample('snow-isochrone').nodes].find(n=>n.type===type):type==='join_table_to_area'?{type:'join_table_to_area' as const,params:{label:'Values on the study area',keyField:'',normalisation:'fuzzy' as const}}:type==='regression'?{type:'regression' as const,params:{label:'Regression',family:'logistic' as const,outcome:'',exposure:{column:'',as:'categorical' as const},adjust:[],errors:'profile' as const}}:type==='append_rows'?{type:'append_rows' as const,params:{label:'Append rows'}}:type==='select_rows'?{type:'select_rows' as const,params:{label:'Select rows by value',keyColumn:'measure',values:[]}}:type==='query_tables'?{type:'query_tables' as const,params:{label:'Query tables with SQL'}}:type==='one_row_per_value'?{type:'one_row_per_value' as const,params:{label:'One row per value'}}:type==='descriptive_statistics'?{type:'descriptive_statistics' as const,params:{label:'Descriptive statistics'}}:type==='pool_estimates'?{type:'pool_estimates' as const,params:{label:'Pool estimates across studies',estimator:'paule-mandel' as const,hartungKnapp:true}}:type==='spatial_autocorrelation'?{type:'spatial_autocorrelation' as const,params:{label:'Spatial autocorrelation',measure:'value' as const,shuffles:999,seed:newScanSeed()}}:type==='contour_lines'?{type:'contour_lines' as const,params:{label:'Contour lines',interval:100,base:0,majorEvery:5,shape:CONTOUR_SHAPE,toleranceM:CONTOUR_TOLERANCE_M}}:type==='relate_table'?{type:'relate_table' as const,params:{label:'Relate a column from another table',on:'',bring:''}}:type==='transmission_chains'?{type:'transmission_chains' as const,params:{label:'Transmission chains'}}:type==='detect_unusual_counts'?{type:'detect_unusual_counts' as const,params:{label:'Detect unusual counts',timeField:'',method:'ears-c1' as const}}
       :type==='line_input'?{type:'line_input' as const,params:{label:'Line layer',inputMethod:'file' as const}}:type==='group_table'?{type:'group_table' as const,params:{label:'Total within groups',by:[]}}:type==='space_time_scan'?{type:'space_time_scan' as const,params:{label:'Space-time scan',dateField:'',...SCAN_DEFAULTS,seed:newScanSeed()}}:type==='find_satellite_products'?{type:'find_satellite_products' as const,params:{label:'Find satellite products'}}:type==='search_satellite_catalog'?{type:'search_satellite_catalog' as const,params:{label:'Search a satellite catalog',from:'',until:''}}:type==='study_design'?{type:'study_design' as const,params:{label:'Study design',design:'cohort' as const,period:'',unitOfAnalysis:'',note:''}}:type==='two_by_two'?{type:'two_by_two' as const,params:{label:'Two-by-two table',exposureColumn:'',exposed:'',unexposed:'',outcomeColumn:'',caseValue:'',nonCaseValue:'',level:95 as const}}:type==='rate'?{type:'rate' as const,params:{label:'Rate with a denominator',numeratorField:'',denominatorField:'',denominatorUnit:'people' as const,rateKind:'proportion' as const,multiplier:100,minimumDenominator:20,numeratorPeriod:'',denominatorVintage:''}}:type==='case_series'?{type:'case_series' as const,params:{label:'Cases by period',dateField:'',dateKind:'onset' as const,period:'week' as const}}:type==='polygon_input'?{type:'polygon_input' as const,params:{label:'Polygon layer',data:{features:[]}}}:type==='map_image_input'?{type:'map_image_input' as const,params:{label:'Georeferenced map image',image:{width:0,height:0,bytes:0,sha256:''},bounds:[0,0,0,0] as [number,number,number,number],opacity:0.85}}:type==='table_input'?{type:'table_input' as const,params:{label:'Tabular data',keys:[],valueField:'',data:{kind:'data-table' as const,keys:[],valueField:'',rows:[],rowCount:0,missingValueCount:0}}}:type==='deduplicate_records'?{type:'deduplicate_records' as const,params:{label:'Deduplicated records',pointInputCount:2,nameField:'name',nameMatch:'fuzzy' as const,fuzzyThreshold:0.88,blockDistanceM:500,nearDistanceM:50,matchThreshold:2,reviewThreshold:1,decisions:[]}}:type==='clip_points_to_area'?{type:'clip_points_to_area' as const,params:{label:'Points inside the area',keepBoundary:true,showExcluded:true}}:type==='raster_input'?{type:'raster_input' as const,params:{label:'Raster input'}}:type==='fill_interior_gaps'?{type:'fill_interior_gaps' as const,params:{label:'Filled gaps'}}:type==='stack_polygons'?{type:'stack_polygons' as const,params:{label:'Collected polygon layers'}}:type==='reachable_nodes'?{type:'reachable_nodes' as const,params:{label:'Reachable junctions',minutes:10,speedMPerMin:80,direction:'outbound' as const,travelMode:'walking' as const}}:type==='snap_to_network'?{type:'snap_to_network' as const,params:{label:'Snap sites to the network',zone:30,hemisphere:'north' as const,maxSnapM:150}}:type==='summarize_combined_area'?{type:'summarize_combined_area' as const,params:{label:'Combined area',zone:30,hemisphere:'north' as const}}:type==='summarize_hull'?{type:'summarize_hull' as const,params:{label:'Convex hull',zone:30,hemisphere:'north' as const}}:type==='find_health_facilities'?{type:'find_health_facilities' as const,params:{label:'Find health facilities',source:'openstreetmap-live' as const,kinds:['hospital','clinic'],requireName:true,data:null,retrieved:null}}:type==='buffer_point'?{type:'buffer_point' as const,params:{label:'Geometry buffer',pointId:'',distanceM:5000}}:type==='sample_raster'?{type:'sample_raster' as const,params:{label:'Sample a raster',attribute:'',valueUnit:''}}:type==='travel_over_ground'?{type:'travel_over_ground' as const,params:{label:'Travel time over ground',attribute:'minutes'}}:type==='appraise_works'?{type:'appraise_works' as const,params:{label:'Appraise works'}}:type==='appraised_works_table'?{type:'appraised_works_table' as const,params:{label:'Appraisal summaries',mart:'authors' as const}}:type==='shape_table_as_network'?{type:'shape_table_as_network' as const,params:{label:'Shape as a network',shape:'links' as const,gives:'nodes' as const}}:type==='network_output'?{type:'network_output' as const,params:{label:'Network'}}:type==='find_literature_for_terms'?{type:'find_literature_for_terms' as const,params:{label:'Find literature for each term',conceptColumn:'',termColumn:'',sources:['openalex','europe-pmc','pmc','pubmed'] as ('openalex'|'europe-pmc'|'pmc'|'pubmed')[]}}
       :type==='map_terms_to_vocabulary'?{type:'map_terms_to_vocabulary' as const,params:{label:'Map to a vocabulary',column:'',decisions:{}}}:type==='clip_raster'?{type:'clip_raster' as const,params:{label:'Clipped raster',method:'all-touched' as const,marginPixels:0}}:type==='chart_output'?{type:'chart_output' as const,params:{label:'Chart'}}:type==='table_output'?newTableOutput():type==='map_output'?newMapOutput():type==='point_input'?newObservations():type==='measure_area'?newAreaMeasurement():['blank','coverage'].includes(exampleKey(workflow))&&type==='study_area'?newStudyArea():template(exampleKey(workflow)).nodes.find(n=>n.type===type));
     // Every zone-taking widget was defaulted to Soho's 30/north in the branches above, which is
@@ -4933,6 +4990,7 @@ function rulesetKit():RulesetKit{
  *  run related. */
 function relateKit():RelateKit{
   return {...stepKit(),sourceName:(id,port,fallback)=>portSourceName(workflow,id,port,fallback),
+    sourceId:(id,port)=>portSourceId(workflow,id,port),
     relation:id=>result?.relations?.[id],shifted:id=>result?.relateShifts?.[id],
     keyColumns:(id,port)=>{const node=workflow.nodes.find(x=>x.id===id);return node?Object.keys(upstreamKeyValues(node,new Set(),port)??{}):[];},
     valueOn:(id,port)=>{const e=workflow.edges.find(x=>x.to===id&&x.port===port);return valueFieldOf(e&&workflow.nodes.find(m=>m.id===e.from));},
@@ -6874,7 +6932,7 @@ function deleteCurrentWorkflow(){deleteWorkflow(storageKey(workflow));}
 /** Deleting takes a KEY, not the open canvas, because the workflow most worth deleting is the one
  *  that will not open: *"The Health Facilities North Kivu · template workflow won't load so can't
  *  be deleted"*, 2026-10-21. A delete that works only on what is loaded cannot reach it. */
-function deleteWorkflow(key:string){
+function deleteWorkflow(key:string,options:{confirmed?:boolean}={}){
   if(busy)return;
   // A SHAPE TEST STANDING IN FOR A MEMBERSHIP TEST, which is the third time this pair of controls
   // has disagreed about what "example" means. `isExampleKey` asks whether a key has no slash --
@@ -6893,7 +6951,10 @@ function deleteWorkflow(key:string){
   }
   const open=key===storageKey(workflow);
   const name=(open?workflow.name:(readSavedWorkflows()[key] as {name?:string}|undefined)?.name)||workflowTitle(key);
-  if(!confirm(`Delete the workflow "${name}"? Its widgets, settings and anything saved with it are removed from this device, and this cannot be undone. Export it first if you want to keep it.`))return;
+  // ASKED ONCE, HERE OR AT THE BATCH: `deleteSelectedWorkflows` confirms for all of them together, naming each and
+  // what the whole deletion frees, so asking again per workflow would be a second question about a settled answer.
+  if(!options.confirmed
+    &&!confirm(`Delete the workflow "${name}"? Its widgets, settings and anything saved with it are removed from this device, and this cannot be undone. Export it first if you want to keep it.`))return;
   const projects=readProjects(),owner=projects.find(p=>p.workflows.includes(key));
   if(owner&&!writeProjects(projects.map(p=>p.id===owner.id?{...p,workflows:p.workflows.filter(k=>k!==key)}:p)))return;
   try{
@@ -7038,11 +7099,16 @@ $('#project-file-new').onclick=()=>{
  *
  *  TWO STORES, TWO LINES. The workspace store is small and fills with workflows; the large store
  *  is where a download's records are kept by digest, and the two are not interchangeable. */
+/** BYTES AS THE REST OF THE APPLICATION STATES THEM: KB below a megabyte, MB above it. One helper, so the storage
+ *  meter and the unfiled list cannot state the same number two ways. */
+const storageSize=(value:number)=>value<1e6
+  ?`${Math.max(1,Math.round(value/1024)).toLocaleString('en')} KB`
+  :`${(value/1e6).toFixed(1)} MB`;
 function renderProjectStorage():void{
   const used=storageUsedBytes(),share=used/STORAGE_QUOTA_BYTES;
   const tone=share>=STORAGE_FULL?'full':share>=STORAGE_TIGHT?'tight':'';
   const mb=(value:number)=>(value/1e6).toFixed(1);
-  const size=(value:number)=>value<1e6?`${Math.max(1,Math.round(value/1024)).toLocaleString('en')} KB`:`${mb(value)} MB`;
+  const size=storageSize;
   const held=payloadStoreBytes(),payloads=payloadCount();
   const large=payloadStoreKind()==='indexeddb';
   $('#storage-meter').innerHTML=
@@ -7086,22 +7152,86 @@ function renderUnfiledList(saved:Record<string,unknown>,current:string):void{
   section.hidden=!unfiled.length;
   if(section.hidden)return;
   const rows=$('#project-unfiled-rows');
-  rows.innerHTML='';
-  for(const key of unfiled){
-    const row=document.createElement('div');row.className='project-view-row';
-    const name=document.createElement('span');
-    name.textContent=((saved[key] as {name?:string})?.name||workflowTitle(key))
-      +(key===current?' \u00b7 open':'');
-    const count=document.createElement('span');count.className='muted';
-    const nodes=((saved[key] as {nodes?:unknown[]})?.nodes??[]).length;
-    count.textContent=nodes===1?'1 widget':`${nodes} widgets`;
-    const open=document.createElement('button');
-    open.className='button small';open.dataset.openWorkflow=key;open.textContent='Open';
-    open.disabled=key===current;
+  // WHAT EACH ROW OCCUPIES, AND A SELECTION TO DELETE AT ONCE (0.234 item 9). The practitioner, 2026-12-17, on a
+  // screenful of unfiled chart-example workflows: *"This is a long list of space occupying workflows that could be
+  // deleted. I wish there was a select all option or check boxes to batch delete"*, and *"We can add bytes occupied to
+  // each row"*. The row reads what the workflow occupies -- its own entry plus the payloads it references -- which is
+  // stable: it does not move when an unrelated workflow is deleted. What DELETING frees is a different number, because
+  // a shared digest frees nothing, and it is said at the confirmation, where it is actionable.
+  const held=cachedPayloads();
+  const bytesOf=(digest:string)=>heldPayloadBytes(digest,held[digest]);
+  const picked=new Set<string>();
+  const draw=()=>{
+    rows.innerHTML='';
+    const controls=document.createElement('div');controls.className='project-view-row unfiled-controls';
+    const all=document.createElement('label');all.className='unfiled-pick';
+    const allBox=document.createElement('input');allBox.type='checkbox';allBox.id='unfiled-select-all';
+    allBox.checked=picked.size===unfiled.length&&unfiled.length>0;
+    allBox.indeterminate=picked.size>0&&picked.size<unfiled.length;
+    allBox.onchange=()=>{if(allBox.checked)for(const key of unfiled)picked.add(key);else picked.clear();draw();};
+    const allText=document.createElement('span');
+    allText.textContent=unfiled.length===1?'Select the one here':`Select all ${unfiled.length}`;
+    all.append(allBox,allText);
     const remove=document.createElement('button');
-    remove.className='button small danger';remove.dataset.deleteWorkflow=key;remove.textContent='Delete';
-    row.append(name,count,open,remove);rows.append(row);
+    remove.className='button small danger';remove.dataset.deleteSelected='unfiled';
+    remove.textContent=picked.size?`Delete ${picked.size} selected`:'Delete selected';
+    remove.disabled=!picked.size;
+    // A TOTAL OVER DISTINCT DIGESTS: adding the rows up would count every shared payload twice and could exceed what
+    // the device holds.
+    const total=document.createElement('span');total.className='muted';
+    total.textContent=`${unfiled.length===1?'1 workflow':`${unfiled.length} workflows`}, `
+      +`${storageSize(occupiedAcross(unfiled.map(key=>saved[key]),bytesOf))} in all`;
+    controls.append(all,remove,total);rows.append(controls);
+    for(const key of unfiled){
+      const row=document.createElement('div');row.className='project-view-row';
+      const pick=document.createElement('label');pick.className='unfiled-pick';
+      const box=document.createElement('input');box.type='checkbox';box.dataset.unfiledPick=key;box.checked=picked.has(key);
+      box.onchange=()=>{if(box.checked)picked.add(key);else picked.delete(key);draw();};
+      const name=document.createElement('span');
+      name.textContent=((saved[key] as {name?:string})?.name||workflowTitle(key))
+        +(key===current?' \u00b7 open':'');
+      pick.append(box,name);
+      const count=document.createElement('span');count.className='muted';
+      const nodes=((saved[key] as {nodes?:unknown[]})?.nodes??[]).length;
+      count.textContent=nodes===1?'1 widget':`${nodes} widgets`;
+      const size=document.createElement('span');size.className='muted';size.dataset.unfiledBytes=key;
+      size.textContent=storageSize(workflowOccupies(saved[key],bytesOf));
+      const open=document.createElement('button');
+      open.className='button small';open.dataset.openWorkflow=key;open.textContent='Open';
+      open.disabled=key===current;
+      const one=document.createElement('button');
+      one.className='button small danger';one.dataset.deleteWorkflow=key;one.textContent='Delete';
+      row.append(pick,count,size,open,one);rows.append(row);
+    }
+  };
+  draw();
+}
+/** DELETING WHAT IS SELECTED: one confirmation, naming how many, which ones, and what it would free -- a figure that is
+ *  not the rows added up, because a payload another workflow still references is freed by neither. Deleting is not
+ *  undoable, and the list already draws the careful distinction that deleting a project leaves its workflows here. */
+function deleteSelectedWorkflows(keys:readonly string[]):void{
+  if(busy||!keys.length)return;
+  const shipped=keys.filter(key=>EXAMPLE_KEYS.includes(key));
+  if(shipped.length){
+    toast('A worked example ships with the application and stays. Use "Reset example" to discard your edits to it.',{tone:'warning'});
+    return;
   }
+  const saved=readSavedWorkflows();
+  const names=keys.map(key=>(saved[key] as {name?:string}|undefined)?.name||workflowTitle(key));
+  const held=cachedPayloads();
+  const freed=freedByDeleting(keys,saved,[workflow],digest=>heldPayloadBytes(digest,held[digest]));
+  // NAMED, NOT COUNTED ALONE: a list of names is what tells somebody they have the right ones selected. Long lists say
+  // how many more rather than running off the dialog.
+  const listed=names.slice(0,12).map(name=>`\u2022 ${name}`).join('\n')
+    +(names.length>12?`\n\u2022 and ${names.length-12} more`:'');
+  if(!confirm(`Delete ${keys.length===1?'this workflow':`these ${keys.length} workflows`}?\n\n${listed}\n\n`
+    +`Their widgets, settings and anything saved with them are removed from this device, and this cannot be undone. `
+    +`Export anything you want to keep first.\n\nThis frees ${storageSize(freed)}`
+    +(freed?'.':', because every payload these reference is also referenced by a workflow that stays.')))return;
+  for(const key of keys)deleteWorkflow(key,{confirmed:true});
+  toast(`${keys.length===1?'1 workflow':`${keys.length} workflows`} deleted.`);
+  renderStorageStatus();
+  if(currentView==='project')renderProjectView();
 }
 
 /** THE CATALOG OF WORKED EXAMPLES, which `widgets/examples.json` has described since 2026-10-23
@@ -7773,17 +7903,13 @@ function renderProjectSafety():void{
  *  back. A reference is a `dataRef` on any node of any saved workflow, plus the open canvas, which
  *  may not be saved yet. */
 function unreferencedPayloads():{digests:string[];bytes:number}{
-  const referenced=new Set<string>();
-  const collect=(w:unknown)=>{
-    for(const node of ((w as {nodes?:unknown[]})?.nodes??[])){
-      const ref=(node as {params?:{dataRef?:unknown}})?.params?.dataRef;
-      if(typeof ref==='string')referenced.add(ref);
-    }
-  };
-  for(const saved of Object.values(readSavedWorkflows()))collect(saved);
-  collect(workflow);
+  // EVERY KIND OF REFERENCE, NOT ONLY `dataRef` (0.234 item 9). This read `params.dataRef` alone, so a payload held
+  // under any other reference -- a table's data dictionary (`dictionaryRef`), a published source table (`sourceRef`),
+  // a study area (`areaRef`), a literature search (`searchRef`), an appraisal (`appraisalRef`) -- was counted as
+  // referred to by no workflow and offered for removal while the workflow holding it still pointed at it.
+  // `payloadRefsOf` reads the `Ref` suffix, which is the one place that list now lives.
   const held=cachedPayloads();
-  const digests=Object.keys(held).filter(digest=>!referenced.has(digest));
+  const digests=unreferencedDigests([...Object.values(readSavedWorkflows()),workflow],Object.keys(held));
   return {digests,bytes:digests.reduce((sum,digest)=>sum+heldPayloadBytes(digest,held[digest]),0)};
 }
 /** BEST-EFFORT STORAGE IS EVICTABLE, AND THIS APPLICATION'S DATA IS NOT CHEAP TO REPLACE.
@@ -8250,6 +8376,10 @@ const projectListAction=async(event:Event)=>{
   if(button.dataset.exportProject){await exportProject(button.dataset.exportProject);return;}
   if(button.dataset.exportRepository){
     await sealRepository(button.dataset.exportRepository);return;}
+  if(button.dataset.deleteSelected){
+    deleteSelectedWorkflows([...document.querySelectorAll<HTMLInputElement>('[data-unfiled-pick]')]
+      .filter(box=>box.checked).map(box=>box.dataset.unfiledPick!));
+    return;}
   if(removeKey){deleteWorkflow(removeKey);renderStorageStatus();
     if(currentView==='project')renderProjectView();return;}
   if(exportWorkflow){
@@ -8910,10 +9040,20 @@ $('#encrypted-export').onclick=()=>{try{if($('#backup-dialog').open)$('#backup-d
  *  come from this one.
  *
  *  Opening a new empty canvas already did this. Importing did not, on either path, so a file and
- *  a catalog fetch both inherited it. Cleared here so both do the same thing. */
+ *  a catalog fetch both inherited it. Cleared here so both do the same thing.
+ *
+ *  THE CANVAS IS REDRAWN TOO, not only the Results panel (Gemini's review of PR #64, 2026-12-18). Every caller runs
+ *  `change` first, which ends in `render()` while the previous run is still held — so the toolbar was written as
+ *  *"Changed · rerun to update"*, from `dirty && result`, and this function then dropped the result and refreshed the
+ *  Results panel alone. Nothing wrote the toolbar again until the next thing the practitioner did, so an imported
+ *  workflow said its settings had changed since a run that no longer existed. It is the second import into one page
+ *  that shows it: the first finds no previous run to report. That is the state
+ *  `tests/polygon-map-inset.browser.mjs` waited sixty seconds for on this morning's gate, having imported twice;
+ *  whatever redrew the canvas in time on the 123 runs that passed, it was not this function. */
 function discardPreviousRun():void{
   result=null;runWorkflow=null;activeOutputId=null;statuses={};
   runFailed=false;runIncomplete=false;dirty=true;
+  render();
   renderResults();
 }
 function applyImportedWorkflow(next:Workflow){const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes[0]?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');discardPreviousRun();renderLibrary();flow?.fit();toast('Workflow imported. Run it to update results.');}
@@ -9264,29 +9404,66 @@ $('#playback-exit').onclick=()=>setPlayback(null);
 $('#playback-start').onclick=()=>setPlayback(playbackStep===null?0:null);
 if(new URLSearchParams(location.search).get('playback')==='1')setPlayback(0);
 export let servingBuild='unknown';
+/** THE BUILD THIS PAGE'S CODE CAME FROM, which under policy B is no longer the build that is serving (0.234 item 19,
+ *  2026-12-18). A changed build now takes over at once, so by the time the practitioner looks, the serving worker is
+ *  the new one and the page is still running the old code -- and comparing the SERVING build with the build on disk
+ *  would then find them equal and say nothing, exactly when there is something to say.
+ *
+ *  The page cannot read its own build id: `build.mjs` bundles the application before it hashes the output, so the
+ *  hash cannot be injected into the bundle it is taken from. The first answer a worker gives is the closest honest
+ *  proxy -- the page's modules came from whatever was controlling when it loaded -- and it is recorded once.
+ *  `controllerChanged` closes the one ordering the proxy cannot: a takeover before the first answer arrives means the
+ *  page loaded under a worker that has since been replaced, so it is behind whatever the answer says. */
+let pageBuild:string|undefined;
+let controllerChanged=false;
+/** WHETHER A WORKER WAS ALREADY SERVING THIS PAGE WHEN IT LOADED, read before anything can claim it. A FIRST INSTALL
+ *  claims an uncontrolled page and raises `controllerchange` for it, and that is the application being cached for the
+ *  first time rather than a new build taking over an old one. Counting it as a takeover made a perfectly current page
+ *  say `cached build` and raise "You are looking at an earlier build" -- a false alarm about the practitioner's own
+ *  work, which is worse than saying nothing. Found by the gate of 2026-12-18, in `pushpin-save`; held by
+ *  `tests/a-first-install-is-not-a-cached-build.browser.mjs`. */
+const hadController='serviceWorker' in navigator&&!!navigator.serviceWorker.controller;
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',event=>{
     const data=event.data as {type?:string;build?:string;version?:string}|null;
     if(data?.type==='fieldwork-build'&&data.build){
       servingBuild=data.build;
+      pageBuild??=data.build;
       // Which VERSION is actually serving this page, in the header, beside the number the page
       // believes it is. The two disagree exactly when a cached build is being served, which is
       // the thing a practitioner cannot otherwise see: reported twice, three days apart, while
       // the repository was a release and a half ahead of the browser.
       const serving=data.version;
       $('#offline-status').title=`Served by build ${data.build}${serving?` (v${serving})`:''}`;
-      if(serving&&serving!==appPackage.version){
-        $('#app-version').textContent=`v${serving} · cached`;
-        $('#app-version').title=`This page is being served from a cached build of v${serving}. `
-          +`The files on disk are v${appPackage.version}. Reload to update.`;
-        toast(`You are looking at a cached v${serving}; v${appPackage.version} is installed.`,
+      // A DIFFERENT BUILD OF THE SAME VERSION IS ALSO A CACHED PAGE (0.234 item 19). This compared VERSION NUMBERS, so
+      // a rebuild of the version in hand -- which is every build during a day's work -- said nothing at all, and the
+      // only notice was a toast the next toast could replace. The practitioner met exactly that on the SQL clause
+      // colours. The build id is the content hash, so comparing the serving build with the build ON DISK (the manifest,
+      // which is deliberately not precached) catches both cases, and the header says so until it is acted on, where a
+      // toast cannot be overwritten.
+      void buildKnown.then(()=>{
+        const staleVersion=!!serving&&serving!==appPackage.version;
+        // THE BUILD THE PAGE IS RUNNING against the build on disk, not the build that is serving: see `pageBuild`.
+        const staleBuild=controllerChanged||(!!runningBuild&&!!pageBuild&&runningBuild!==pageBuild);
+        if(!staleVersion&&!staleBuild)return;
+        $('#app-version').textContent=staleVersion?`v${serving} · cached`:`v${appPackage.version} · cached build`;
+        $('#app-version').classList.add('stale');
+        $('#app-version').title=staleVersion
+          ?`This page is being served from a cached build of v${serving}. The files on disk are v${appPackage.version}. `
+            +`Reload to update.`
+          :`This page is being served from an earlier build of v${appPackage.version}. A newer build of the same `
+            +`version is on disk. Reload to update.`;
+        toast(staleVersion?`You are looking at a cached v${serving}; v${appPackage.version} is installed.`
+          :`You are looking at an earlier build of v${appPackage.version}; a newer one is installed.`,
           {action:{label:'Update now',run:()=>navigator.serviceWorker.getRegistration()
             .then(async r=>{await r?.update().catch(()=>{});takeUpdate(r);})}});
-      }
+      });
     }
   });
   const askBuild=()=>navigator.serviceWorker.controller?.postMessage({type:'fieldwork-build'});
-  // A NEW BUILD WAITS UNTIL THE PERSON ASKS FOR IT (sw.ts): asked, it takes over, and the page reloads onto it.
+  // A NEW BUILD TAKES OVER AT ONCE (sw.ts, policy B, 0.234 item 19): usually there is no waiting worker left to ask by
+  // the time a page could ask, and then this reloads onto the build that has already taken over. Asking is kept for
+  // the case where a worker IS waiting -- an install this page did not see through -- so the request still works.
   let updating=false;
   const takeUpdate=(registration?:ServiceWorkerRegistration|null)=>{
     const waiting=registration?.waiting;
@@ -9317,7 +9494,14 @@ if('serviceWorker' in navigator){
     // Not shown (the practitioner, 2026-11-11: the label "Available offline" was misleading); kept as a state the tests wait on.
     $('#offline-status').dataset.state=ok?'ready':'incomplete';
   }).catch(()=>{$('#offline-status').dataset.state='unavailable';});
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{askBuild();if(updating)location.reload();});
+  // A TAKEOVER IS ITSELF THE NOTICE UNDER POLICY B (0.234 item 19): the page goes on running the build it loaded, and
+  // a new one is now serving, so it is behind whatever the next answer says. `updating` means the page asked and is
+  // about to reload, where there is nothing to say.
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!updating&&hadController)controllerChanged=true;
+    askBuild();
+    if(updating)location.reload();
+  });
 }else{$('#offline-status').dataset.state='unsupported';}
 // A row for a workflow that was never saved is cleared on arrival, once, and said out loud.
 {

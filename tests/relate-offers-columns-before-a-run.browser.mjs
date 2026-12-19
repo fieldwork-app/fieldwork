@@ -34,5 +34,11 @@ test(`Bring across offers the file's "pop" before a run, ${name}`,async({page})=
   expect(offered).toContain('pop');
   expect(offered).not.toContain('variable');
   expect(offered).not.toContain('casos');
+  // AND THE AS SQL TAB IS THERE WHILE Bring across IS STILL EMPTY (Gemini's review of PR #64, 2026-12-18). Relate's
+  // early returns omitted `tabs`, so the tab the Inspector names disappeared exactly while a practitioner was choosing
+  // what to bring -- the moment they are most likely to open it to see what the step will do.
+  await expect(dialog.locator('[data-config-tab="sql"]')).toBeVisible();
+  await dialog.locator('[data-config-tab="sql"]').click();
+  await expect(dialog.locator('#relate-config-panel-sql')).toContainText('run the workflow');
   expect(errors).toEqual([]);
 });

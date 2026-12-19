@@ -84,7 +84,7 @@ export function fillInteriorGaps(
     +`fw:areaAddedSquareMetres ${addedM2.toFixed(2)}; `
     +metricCRSAssertion(projection.crs)
     +`prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>.\n`;
-  return {value:{...structuredClone(input),features,
+  return {value:{...structuredClone(input),features,gapsFilled,
     method:`${input.method}; interior gaps filled by keeping outer rings`,
     notes:[...input.notes,...notes]},
     receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],

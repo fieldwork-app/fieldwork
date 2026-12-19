@@ -243,6 +243,10 @@ html{scroll-padding-top:var(--project-bar-height,160px)}
   .brand>span:not(.app-version){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand img,.app-version{flex-shrink:0}
+/* AN EARLIER BUILD IS BEING SERVED (0.234 item 19): said in the header, where it stays until it is acted on, because a
+   toast is replaced by the next toast -- which is how this went unnoticed. 14 px on the warning wash, AA. */
+.app-version.stale{background:var(--warning-wash);color:var(--warn-text);border:1px solid var(--warning);
+  border-radius:6px;padding:2px 8px;font-size:14px;font-weight:600}
   .brand-wrap,.brand{min-width:0}
   .header-right{min-width:0;flex-shrink:1}
   .header-right .connection{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -320,6 +324,53 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 .config-body{overflow:auto;padding:8px 24px 20px;flex:1 1 auto}
 .config-body>*{flex-shrink:0}
 .config-dialog p,.config-dialog li,.config-dialog label,.config-dialog td,.config-dialog th{font-size:15px;color:var(--ink)}
+/* TABS IN THE CONFIGURE DIALOG (the practitioner, 2026-12-17, of As SQL: "I am thinking more in the same configure
+   dialog but a tab"): the settings first, then what a widget offers beside them. 15px, above this project's 14px
+   floor; the chosen tab is marked by weight and an underline, never by colour alone. */
+/* THE QUERY BESIDE THE WALKTHROUGH, the line doing this step marked (the practitioner, 2026-12-17: "how that query
+   actually 'transforms' a table is enlightening"). Marked by a bar and weight, and named in words to a screen reader,
+   never by colour alone; the whole query stays legible, because a clause reads against the ones it is not. */
+.walk-sql{margin:16px 0 0}
+.walk-sql figcaption{font-size:15px;font-weight:600;margin:0 0 6px}
+.walk-sql pre{font-size:14px;line-height:1.6;margin:0;overflow-x:auto;white-space:pre}
+.walk-sql .walk-sql-line{display:block;border-left:4px solid transparent;padding-left:10px}
+.walk-sql .walk-sql-line.is-now{border-left-color:var(--accent);font-weight:600;background:var(--surface-tint)}
+.walk-still .walk-sql .walk-sql-line{transition:none}
+
+/* RUNNING THE SHOWN QUERY, in the As SQL tab (the practitioner, 2026-12-17). The answer is marked by a word and a
+   border, never by colour alone. */
+.sql-run{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.sql-run .muted{font-size:14px}
+.sql-run-result{margin-top:8px}
+.sql-run-result:empty{display:none}
+.sql-run-result.is-same{border-left:4px solid var(--accent);padding-left:12px}
+.sql-run-result.is-different{border-left:4px solid var(--danger);padding-left:12px}
+.sql-run-result p{margin:0 0 6px}
+pre.sql-equivalent{font-size:14px;line-height:1.5;overflow-x:auto;white-space:pre}
+/* THE QUERY'S OWN INKS (the practitioner, 2026-12-17: "Can we colorize the SQL statement?"). Five kinds, each with a
+   cue that is not colour: a keyword is bold, a name keeps its double quotes, a string its single ones, a comment is
+   italic and starts with --. The light inks are the query's own and not the interface's purple and blue tokens,
+   which are 3.75:1 and 3.48:1 on this background -- below AA at 14px, and this reader has low vision. Every value
+   here clears 4.5:1 on its theme's code background; tests/the-query-is-coloured.test.mjs pins them. */
+:root,.story-map,.publication-page{--sql-clause:#5f3d86;--sql-keyword:#3f4a55;--sql-function:#8c3a63;--sql-name:#1f5673;--sql-string:#176b59;--sql-number:#8a4b1f;--sql-comment:#5b6e57}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]){--sql-clause:#b49ad0;--sql-keyword:#9fb0bf;--sql-function:#e8a2c2;--sql-name:#8fb8cc;--sql-string:#6fc3ae;--sql-number:#e0a970;--sql-comment:#b4c0b8}}
+:root[data-theme="dark"]{--sql-clause:#b49ad0;--sql-keyword:#9fb0bf;--sql-function:#e8a2c2;--sql-name:#8fb8cc;--sql-string:#6fc3ae;--sql-number:#e0a970;--sql-comment:#b4c0b8}
+:root[data-theme="contrast"]{--sql-clause:#4b2770;--sql-keyword:#16202b;--sql-function:#6b1f45;--sql-name:#0a3a57;--sql-string:#00473a;--sql-number:#5c3a00;--sql-comment:#1a1a1a}
+/* A CLAUSE WORD CARRIES THE QUERY'S SHAPE, so it is the one a reader finds first: the strongest ink and the heaviest
+   weight. The other reserved words sit inside a clause and are quieter, in a slate that is nobody else's hue here. */
+.sql-clause{color:var(--sql-clause);font-weight:700;letter-spacing:0.01em}
+.sql-keyword{color:var(--sql-keyword);font-weight:600}
+.sql-function{color:var(--sql-function)}
+.sql-name{color:var(--sql-name)}
+.sql-string{color:var(--sql-string)}
+.sql-number{color:var(--sql-number)}
+.sql-comment{color:var(--sql-comment);font-style:italic}
+.config-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 16px}
+.config-tab{font:inherit;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;
+  margin-bottom:-1px;color:var(--muted);cursor:pointer;border-radius:4px 4px 0 0;min-height:36px}
+.config-tab:hover{color:var(--ink)}
+.config-tab.active{color:var(--ink);font-weight:600;border-bottom-color:currentColor}
+.config-tab:focus-visible,.config-tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .config-section{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
 .config-section:first-child{border-top:0;margin-top:4px}
 .config-section>h3{font-size:17px;margin:0 0 8px}
@@ -726,6 +777,13 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
   padding:6px 0;border-top:1px solid var(--line)}
 @media (max-width:520px){.project-view-row{grid-template-columns:1fr auto}
   .project-view-row .muted{grid-column:1/-1}}
+/* THE UNFILED LIST: a box to pick with, the widgets, what the workflow occupies, then Open and Delete (0.234 item 9).
+   The box is 18 px and its label 15 px, so both are read without leaning in. */
+#project-unfiled-rows .project-view-row{grid-template-columns:1fr auto auto auto auto}
+.unfiled-pick{display:flex;gap:8px;align-items:center;font-size:15px}
+.unfiled-pick input[type=checkbox]{flex:none;width:18px;height:18px;margin:0}
+.unfiled-controls{border-top:0;font-size:15px}
+@media (max-width:520px){#project-unfiled-rows .project-view-row{grid-template-columns:1fr auto}}
 
 /* THE BREADCRUMB. Experiment 131: the shift between the two places a practitioner works, and the
    first thing in the application to say a workflow is inside a project. The project crumb is a
@@ -1047,6 +1105,11 @@ body.playing-back #node-library{border-left:2px solid var(--accent-muted-1)}
 #note-dialog .note-preview{margin-top:.6rem;padding:.6rem .7rem;border:1px dashed var(--line-soft-1);border-radius:.3rem}
 #note-dialog .note-status{font-size:0.875rem;margin:.5rem 0 0}
 #note-dialog .note-status:empty{display:none}
+/* PLAIN LANGUAGE, A SUBTLE CUE UNDER THE TEXT FIELD (the practitioner, 2026-12-17). Muted and 14px,
+   the floor this project writes to, because it is read beside the words and must not compete with
+   them; gone entirely when it has nothing to report, so an unremarkable note draws no mark at all. */
+#note-dialog .note-plain{font-size:0.875rem;line-height:1.5;color:var(--muted);margin:.35rem 0 0}
+#note-dialog .note-plain:empty{display:none}
 #note-dialog .note-status.is-failure{color:var(--danger-3)}
 .notes-note .unwritten{opacity:.6;font-style:italic}
 #note-dialog .panel{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--rule,#2a3a36)}
@@ -1155,6 +1218,10 @@ td.map-cell-problem{background:color-mix(in srgb,#b4553a 12%,transparent)}
 i.bar-zero{position:absolute;top:0;bottom:0;width:1px;background:var(--ink,#2b2b2b);opacity:.45}
 .bar-stack.diverging i.bar-zero{left:0;right:0;top:auto;width:auto;height:1px}
 .bar-negative{background:var(--bar-negative,#a8734f)}
+/* STILL BEING REPORTED (S4; 0.234 item 4). The latest period's bar, where the study design declares reporting
+   incomplete: hatched so a reader can see which bar the sentence above the chart is about. The hatch carries no
+   meaning on its own -- the sentence and the label's "(so far)" do that -- because this reader may not see it. */
+.bar-incomplete{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.65) 0 4px,transparent 4px 8px)}
 .exposure-list .check{display:flex;align-items:flex-start;justify-content:flex-start;gap:6px;margin:2px 0;text-align:left}
 .exposure-list .check input{flex:none;width:auto;margin:2px 0 0}
 /* A select's values: left-aligned like the exposure list, and a long list scrolls in its own box

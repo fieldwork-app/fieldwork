@@ -366,6 +366,32 @@ export function countingDeclaredFor(w:Workflow,nodeId:string):{counting:'full'|'
   return counting?{counting,nodeId:found.node.id}:undefined;
 }
 
+/** WHETHER THE LATEST PERIOD IS COMPLETE, for a step that counts by period (S4; 0.234 item 4).
+ *
+ *  An incomplete last period reads as a decline, which is the one thing an epidemic curve must not say by accident.
+ *  The question is put as "Is the latest period complete, given reporting delay?" and the answer travels here by the
+ *  same walk the counting question uses, for the same reason: a declaration is reached through the graph.
+ *
+ *  THE QUESTION IS ASKED, NOT ASSUMED. S4 belongs to the surveillance section, and surveillance left the list of
+ *  designs on 2026-11-01 -- "surveillance will be in stage 2 as a source" -- so S1 to S11 are put only where SRC
+ *  answers that the data came from a surveillance system. Answers survive a change of source on purpose, so a stale
+ *  S4 under a source that is no longer surveillance must not reach a run: `designQuestions` is asked whether the
+ *  question was put at all, rather than the gate being written out a second time here and drifting from it.
+ *
+ *  All three answers are returned, "not sure" included, because it is not an absence: S4.3 withholds a claim of
+ *  decline, which is a thing to say. Undefined where S4 was not asked, was not answered, or no design is declared --
+ *  and where the walk finds two different designs, which `designFor` refuses on its own. */
+const LATEST_PERIOD_ANSWERS:Record<string,'complete'|'incomplete'|'not-stated'>=
+  {'S4.1':'complete','S4.2':'incomplete','S4.3':'not-stated'};
+export function latestPeriodDeclaredFor(w:Workflow,nodeId:string):
+    {latest:'complete'|'incomplete'|'not-stated';nodeId:string}|undefined{
+  const found=designFor(w,nodeId);
+  if(found.found!=='one')return undefined;
+  if(!designQuestions(found.node.params).some(q=>q.id==='S4'))return undefined;
+  const latest=LATEST_PERIOD_ANSWERS[found.node.params.answers?.['S4']?.option??''];
+  return latest?{latest,nodeId:found.node.id}:undefined;
+}
+
 /** The refusal, worded where the licences are, so a surface can explain it rather than only perform it -- and so the
  *  two ways out are both named. A refusal that names one picks for the practitioner. */
 export const countingDisagrees=(declared:'full'|'fractional',counted:'full'|'fractional'):string=>

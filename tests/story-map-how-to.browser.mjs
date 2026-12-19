@@ -28,6 +28,11 @@ test('Notes of a project writing a story map open the steps for making one',asyn
   await howTo.click();
   const dialog=page.getByRole('dialog').filter({hasText:'Make the chapters'});
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('In the Inspector, tick In the story map');
+  // THE CHAPTERS ARE WRITTEN IN A DIALOG since 0.234 item 5 (2026-12-18): the Inspector's Story map section says which
+  // chapters the story takes from the step, and Story chapters… opens the form. This assertion read "In the Inspector,
+  // tick In the story map" and was the fourth story-map test, the one that reads docs/surfaces/story-map.md rather
+  // than driving the interface -- so updating the page and the other three left it behind, and the gate caught it.
+  await expect(dialog).toContainText('Press Story chapters… and tick In the story map');
+  await expect(dialog).toContainText('Press Apply');
   expect(errors).toEqual([]);
 });

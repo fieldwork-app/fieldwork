@@ -151,10 +151,12 @@ test('the story map after review: dark theme, narrow windows, focus kept, works 
   // A CHAPTER WITH EVERY LEG UNTICKED PLAYS NONE, and stays so.
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="road1"]').click();
-  const ticked=page.locator('#inspector-content [data-story-mark="c1-road"] [data-story-leg]:checked');
-  // CLICKED, NOT UNCHECKED: the Inspector is drawn again on each change, and uncheck would wait on the box it replaced.
+  await page.locator('#inspector-content #story-chapters').click();
+  const ticked=page.locator('#story-chapter-dialog [data-story-mark="c1-road"] [data-story-leg]:checked');
+  // CLICKED, NOT UNCHECKED: the body is drawn again on each change, and uncheck would wait on the box it replaced.
   for(let i=await ticked.count();i>0;i--){await ticked.first().click();await expect(ticked).toHaveCount(i-1);}
   await expect.soft(ticked).toHaveCount(0);
+  await page.locator('#story-chapter-dialog #config-apply').click();
   await openStory();
   await view.locator('[data-story-section="c1-road"]').focus();
   await expect.soft(view.locator('[data-story-status]')).toHaveText('Case one: by road, Nebbi to Arua');
@@ -165,8 +167,10 @@ test('the story map after review: dark theme, narrow windows, focus kept, works 
   await page.locator('[data-view="workflow"]').click();
   // One leg of the two chosen, so a chapter that plays every leg again is told apart.
   await page.locator('.react-flow__node[data-id="road1"]').click();
-  await page.locator('#inspector-content [data-story-mark="c1-road"] [data-story-leg]').first().click();
-  await expect(page.locator('#inspector-content [data-story-mark="c1-road"] [data-story-leg]:checked')).toHaveCount(1);
+  await page.locator('#inspector-content #story-chapters').click();
+  await page.locator('#story-chapter-dialog [data-story-mark="c1-road"] [data-story-leg]').first().click();
+  await expect(page.locator('#story-chapter-dialog [data-story-mark="c1-road"] [data-story-leg]:checked')).toHaveCount(1);
+  await page.locator('#story-chapter-dialog #config-apply').click();
   await page.locator('.react-flow__node[data-id="map"]').click();
   await page.locator('#inspector-content #configure-step').click();
   const dialog=page.locator('#map-config');
@@ -177,6 +181,8 @@ test('the story map after review: dark theme, narrow windows, focus kept, works 
   await expect.soft(dialog.locator('#story-mode')).toHaveValue('point_by');
   await dialog.locator('#config-apply').click();
   await page.locator('.react-flow__node[data-id="road1"]').click();
-  await expect.soft(page.locator('#inspector-content [data-story-mark="c1-road"] [data-story-leg]:not(:checked)')).toHaveCount(0);
+  await page.locator('#inspector-content #story-chapters').click();
+  await expect.soft(page.locator('#story-chapter-dialog [data-story-mark="c1-road"] [data-story-leg]:not(:checked)')).toHaveCount(0);
+  await page.locator('#story-chapter-dialog #config-cancel').click();
   expect(errors).toEqual([]);
 });

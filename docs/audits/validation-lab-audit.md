@@ -1,6 +1,6 @@
 # Audit — the Validation Lab
 
-_Created 2026-11-26 · Updated 2026-12-15_
+_Created 2026-11-26 · Updated 2026-12-18_
 
 Asked by the practitioner on 2026-11-26, in two questions:
 
@@ -242,8 +242,49 @@ widgets through `parity.json`. They were taken out, and their text stays in the 
   rule of 2026-10-13 requires: a reachable explanation of the zone choice. The practitioner chose a manual page for it,
   `docs/surfaces/utm-zone.md`. Each of those widgets' learn blocks now opens it.
 
+### `digest-1`, found 2026-12-18: the computation digest drops part of the declaration it reads
+
+Raised by Gemini's review of lab PR #16 as a non-blocking note, and checked against the code before it was recorded.
+`computingFiles` (`scripts/computation-digest.mjs:20`) keeps only the parts of an `implementation` string that match
+`/^(src|kernel)\//`. `road-times-001.json` names `vendor/street-engine.wasm` first in its implementation and records
+`computation.files` as `src/street-engine.ts` and `src/street-routes.ts` alone. The wasm is tracked in the application's
+repository, so rebuilding it without touching either TypeScript file leaves the digest where it was and check 69 goes on
+reading `current` against code that changed.
+
+The field is prose rather than a path list, which is the wider half of this. Splitting on `[;,]` turns that fixture's
+parenthetical into *"Graphways bf2184f as patched: graph.rs way_speed"*, *"clean_maxspeed and signal_direction"* and
+*"filters.rs way_passes_road_filter)"* — three fragments, none a path, all dropped without a word. Nine other fixtures
+name a non-path part the same way, among them `twoByTwoTests`, `phyloTipTable` and *"example-2015-mers-korea at its
+pinned commit"*. So the repair is not one regex: it asks whether an implementation declares paths that must all
+resolve, a missing one being an error rather than a silent omission, and that changes every fixture's contract.
+
+This module's own comment already says what the digest does not establish — that the named files are the whole
+computation. The defect is narrower and worse than that caveat: the author did name the wasm, and the reader discards
+it. Scheduled as item 19 of 0.235, deliberately after PR #16 merges, because widening the filter flips check 69 to
+`computation-changed` and costs the re-export that PR is closing.
+
+### `order-1`, found 2026-12-18: a lab re-run asked for mid-batch is re-opened by the batch
+
+PR #16 re-ran checks 69 and 70 against 0.234.0 fixtures and merged as `519c0a81`. Check 69 returned to `current`.
+Check 70 did not, and nothing about the re-run was wrong: its digest covers `src/study-design.ts`, the fixture was
+exported at Fieldwork `c3c28bde`, and `cb76f648` — 0.234 item 4, three commits later the same day — changed that file.
+Recomputing the digest at both commits confirms it: `faa01fca8857` at the export, `b6e55dcae106` after. So the re-run
+closed the drift that existed when it started, and the batch re-opened it while it ran.
+
+The lesson is about order rather than about either repository. A check measures named files in the application; a batch
+is a stream of commits to those files. Asking the lab to re-run while the batch is still open spends a run on a state
+that no longer exists by the time it merges. **A lab re-run belongs after the batch lands, not inside it** — unless
+the batch is known to be finished with the files that check measures, which is a judgement the author has to make and
+state.
+
+What this does not establish: that check 70's figures moved. They did not, in the re-run that merged, and the edit
+under the digest was `latestPeriodDeclaredFor`, which a two-by-two does not reach. A digest cannot say that, which is
+the whole reason it asks for a re-run rather than deciding for itself.
+
 ### Still open
 
+- **`order-1`.** Check 70 is re-run once more after 0.234 lands, with the proj4 and turf re-runs 0.233 carried.
+- **`digest-1`.** The implementation field's contract, above.
 - **Item 6.** The notebook prose waits for the practitioner's review.
 - **Item 7.** 12 widgets owe a check, and one is blocked.
 - **Checks that no longer rerun.** 23 and 25 record retired rulesets, and 50 needs its rasters laid out for the

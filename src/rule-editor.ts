@@ -23,8 +23,10 @@ import {compileAuthoredRuleset,compiledRuleCount,RULE_CEILING,authoredUnitProble
   COMPUTE_OPERATORS,readsPrevious,readsPreviousRows,evaluatedDirectly,otherwiseProblems,type Operand,type AuthoredOrder,
   type AuthoredOtherwise,bandRules,targetRules,isWordComparator,isSettingReference} from './authored-rules.js';
 import {checkRulesetJson,rulesetText,autoBracket,highlightJson,rulesetTemplate,RULESET_TEMPLATES,arrivingProblems,parseJson,type JsonProblem,type RulesetFile,type TemplateId,type ArrivingColumns} from './ruleset-json.js';
-import {evaluateAuthored,OPERATOR_WORDS,localName,undescribedSentence,type Evaluation,type NoPrevious} from './rule-evaluation.js';
+import {evaluateAuthored,evaluatedTable,OPERATOR_WORDS,localName,undescribedSentence,type Evaluation,type NoPrevious} from './rule-evaluation.js';
 import {openConfigDialog,type ConfigSections} from './config-dialog.js';
+import {applyRulesetSql} from './sql-equivalent.js';
+import {sqlConfigTab,wireSqlRun} from './sql-run-tab.js';
 import {DATE_FORMS,CLOCKS,type SubjectRecord} from './authored-application.js';
 
 type Authored=NonNullable<ParamsByType['apply_ruleset']['authored']>;
@@ -173,6 +175,11 @@ export interface EditorOptions extends Partial<ReviewOptions> {
   arriving?:ArrivingColumns;
   /** The step's name, for the dialog's heading. */
   step?:string;
+  /** THE TABLE THE RULES READ, where the records arrive as one and it can be had without a run: the As SQL tab's query
+   *  is written from it, because a query needs the columns' types and the rows' names (2026-12-17). */
+  table?:import('./data-table.js').DataTable;
+  /** That table's step, as the query names it. */
+  tableFrom?:string;
 }
 
 /** Rows a preview draws. The counts are of every record; this is how many are drawn, a display choice, not a cap on
@@ -637,6 +644,48 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
       +(review?'':`<button class="button" id="rule-editor-add-otherwise" data-editor-add ${concludedColumns().length>otherwise.length?'':'disabled'}>+ Add an otherwise</button>`)
       +`</section>`;
 
+    /** AS SQL, A TAB OF THE RULE EDITOR (the practitioner, 2026-12-17: *"I think the AS SQL should be in Configure
+     *  dialog, as a tab"*, of Relate's, then *"Let's follow the pattern"*). The rules being written here, in SQL: one
+     *  CASE WHEN per rule, in the order the editor shows them, over the columns the fields declare. It is the query
+     *  Apply ruleset's Inspector used to print in a 400-wide rail.
+     *
+     *  Written from the DRAFT, so a rule changed above changes a WHEN below with nothing applied. Shown only where the
+     *  records arrive as a table: there is no query for points or polygons, and saying so is better than a query that
+     *  pretends the geometry away.
+     *
+     *  AND RUN IT RUNS IT, against the table these rules make -- which this dialog does not have to build a second
+     *  way. `evaluation` is already computed, over the whole input table, for the Before and After beside the rules,
+     *  and `evaluatedTable` is the same pure function `runApplyRuleset` calls to turn that evaluation into the step's
+     *  table. So the comparison is the query against the step's own two functions, not against a copy of them.
+     *
+     *  WHERE THE RULES GO TO THE REASONER there is no Run it, and the tab says so. `evaluatedDirectly` is the run's own
+     *  test of which engine applies: rules it answers no for are concluded by an asynchronous reasoner that a dialog
+     *  cannot run, so a table built here would not be the table the run makes, and comparing a query against it would
+     *  be comparing two things neither of which is the step. */
+    let sqlRun:ReturnType<typeof sqlConfigTab>['run'];
+    // AND NO RUN IT WHERE APPLY IS BLOCKED (2026-12-18, Gemini's review of 0.234). `evaluation` is set whether or not
+    // the step will apply these rules, so Run it stood beside a refusal -- a declared column the table has not got, a
+    // unit that does not line up -- offering to compare the query with a table the step refuses to make. The query
+    // itself stays: reading it is how somebody sees what the rules would do, and seeing that it names a column the
+    // table has not got is part of understanding the refusal.
+    const asSqlTab=(blocked?:string):{tabs?:{id:string;label:string;body:string}[]}=>{
+      sqlRun=undefined;
+      const table=options?.table;
+      if(!table)return {};
+      const here=evaluatedDirectly({rules:rules as never,otherwise});
+      const made=!blocked&&here&&evaluation?evaluatedTable(table,evaluation):undefined;
+      const {tab,run}=sqlConfigTab(esc,{ready:true,made,tables:[{name:options?.tableFrom??'input',table}],
+        make:()=>applyRulesetSql({fields,rules,otherwise,...(order?.by?{order}:{})} as never,
+          values as Record<string,number|string|null|undefined>,table,options?.tableFrom??'input',undefined),
+        ...(made?{}:{instead:blocked
+          ?`Run it appears once the step can apply these rules. ${blocked}`
+          :here
+          ?'Run it appears once these rules can be applied to the records as they stand.'
+          :'These rules are concluded by the reasoner, which a dialog cannot run, so there is no table here to compare '
+            +'the query with. What they conclude is in the Result after a run.'})});
+      sqlRun=run;
+      return {tabs:[tab]};
+    };
     const sectionsOf=():ConfigSections=>{
       choices=withConcluded();
       const count=compiledRuleCount({subject:'?s',rules:rules as never});
@@ -685,7 +734,9 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
           +(colour?`<div class="json-colour" aria-hidden="true">${highlightJson(text,bad)}</div>`:'')
           +`<textarea id="rule-json" spellcheck="false" autocomplete="off" wrap="off" aria-label="The ruleset as JSON" aria-describedby="rule-json-problems"${review?' readonly data-keep-enabled':''}>${esc(text)}</textarea></div></div>`
           +`<div id="rule-json-problems" aria-live="polite">${said}</div>`+arrivingPanel(),
-          preview:previewMarkup(),...(jsonProblems.length?{message:{tone:'refusal' as const,text:`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`},blocked:true}:{})};
+          preview:previewMarkup(),
+          ...asSqlTab(jsonProblems.length?`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`:undefined),
+          ...(jsonProblems.length?{message:{tone:'refusal' as const,text:`Line ${jsonProblems[0]!.line}: ${jsonProblems[0]!.says}`},blocked:true}:{})};
       }
       const settingsHtml=`<p class="rule-title"><strong>${esc(authored.title)}</strong></p>`
         +(review?(description?`<p class="rule-description" id="rule-description-text">${esc(description)}</p>`:'')
@@ -714,7 +765,7 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
         ?`<p>${conflicts.length.toLocaleString('en')} record${conflicts.length===1?' has':'s have'} no value where two rules disagree: `
           +conflicts.slice(0,8).map(i=>`<strong>${esc(labelOf(i))}</strong>`).join(', ')+(conflicts.length>8?` and ${conflicts.length-8} more`:'')
           +'. Change a rule so only one matches them.</p>':undefined;
-      return {settings:settingsHtml,preview:previewMarkup(),...(decisions?{decisions}:{}),
+      return {settings:settingsHtml,preview:previewMarkup(),...(decisions?{decisions}:{}),...asSqlTab(problem||undefined),
         ...(problem?{message:{tone:'refusal' as const,text:problem},blocked:true}:{})};
     };
 
@@ -1071,7 +1122,8 @@ export function openRuleEditor(authored:Authored,esc:Escape,options?:EditorOptio
     openConfigDialog({
       id:'rule-editor',widget:'Apply ruleset',step:options?.step??authored.title,draft:state(),readOnly:!!review,wide:true,
       sections:draft=>{draftRef=draft;return sectionsOf();},
-      wire:(root,draft,redraw)=>{draftRef=draft;redrawFrame=redraw;wire(root);},
+      wire:(root,draft,redraw)=>{draftRef=draft;redrawFrame=redraw;wire(root);
+        if(sqlRun)wireSqlRun(root,{...sqlRun,esc});},
       apply:()=>resolve({rules,...(order?.by?{order}:{}),parameters:settings,values,otherwise,fields,description:description.trim(),
         ...(recordsKind?{recordsKind}:{})}),
       onClose:()=>resolve(undefined),

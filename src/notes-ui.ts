@@ -13,6 +13,7 @@ import {CITATION_TYPES,citationGaps,renderCitation,type CitationType} from './in
 import {METHOD_CITATION_STYLE} from './equations.js';
 import type {CitedWork} from './notes.js';
 import {noteImageFigure,noteImageFromFile,noteImageGaps,type NoteImage,type NoteImagePayload} from './note-image.js';
+import {readPlainLanguage,plainLanguageCue} from './note-plain-language.js';
 
 /** THE NOTES SURFACE, reaching for the Notes Board prototype.
  *
@@ -462,6 +463,7 @@ const DIALOG=`<dialog id="note-dialog" aria-labelledby="note-dialog-title">
 <div id="note-image-panel" hidden></div>
 <textarea id="note-text" class="note-text" rows="9" hidden
   aria-label="The note" spellcheck="true"></textarea>
+<p id="note-plain" class="note-plain" aria-live="polite"></p>
 <div id="note-preview" class="prose note-preview" hidden aria-live="polite"></div>
 <div id="note-items" class="note-items-editor" hidden></div><div id="note-links" class="note-links" hidden></div><div id="note-targets" class="note-targets"></div>
 <div id="note-versions" class="note-versions"></div><p id="note-why" class="why"></p><p id="note-status" class="note-status" role="status"></p>
@@ -599,6 +601,17 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
   const count=$('#note-count');
   const toolbar=$('#note-toolbar');
   const preview=$('#note-preview');
+  // PLAIN LANGUAGE, UNDER THE BOX THE WORDS ARE IN. The practitioner, 2026-12-17: *"Build it (note
+  // metrics) as a subtle cue under text field"*, acting on experiment 202's decision of 2026-11-15
+  // that the writing help is checks which flag and never rewrite. It reports two things and scores
+  // neither: sentences in which no subject was found, quoted back as the author wrote them, and
+  // house shorthand -- terms that exist only in this codebase and cannot be looked up anywhere.
+  // `src/note-plain-language.ts` says why no length is measured: both corpora this application
+  // already writes pass every length test, so a meter would reward the defect. It is empty when
+  // there is nothing to report, carries no threshold, and cannot stop a save.
+  const plain=$('#note-plain');
+  const measure=()=>{plain.textContent=plainLanguageCue(readPlainLanguage(area.value));};
+  plain.textContent='';
   toolbar.hidden=!writing;
   preview.hidden=true;
   body.hidden=writing;
@@ -689,6 +702,7 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
     section?.addEventListener('change',roleChanged);workFn?.addEventListener('change',roleChanged);
     const keptItems=()=>items.map(it=>({...it,text:it.text.trim()})).filter(it=>it.text);
     tell(area.value);
+    measure();
     save.textContent=fresh?'Add note':'Save';
     const unchanged=()=>area.value.trim()===was
       &&(!section||section.value===note.section)&&(!workFn||workFn.value===fn)&&(!workWords||workWords.value===wordsWas)&&(!workArgument||workArgument.value===argumentWas)
@@ -717,6 +731,7 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
       status.classList.remove('is-failure');
       relabel();
       show();
+      measure();
     };
     area.oninput=touched;
     show();
@@ -732,6 +747,8 @@ export function openNoteDialog(note:Note,context:NoteContext,esc:Escape){
       panel.hidden=which!=='cite';imagePanel.hidden=which!=='image';area.hidden=which!=='write';toolbar.hidden=which!=='write';
       if(which==='cite')drawCitations();else if(which==='image')drawImage();else show();
       if(which!=='write')preview.hidden=true;
+      // The cue belongs to the words, so it goes with them when another tab takes their place.
+      plain.textContent=which==='write'?plainLanguageCue(readPlainLanguage(area.value)):'';
       const label=tabs.querySelector<HTMLButtonElement>('[data-note-tab="cite"]');
       if(label)label.textContent=works.length?`Citations (${works.length})`:'Citations';
       const pictured=tabs.querySelector<HTMLButtonElement>('[data-note-tab="image"]');

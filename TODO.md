@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-17_
+_Created 2026-10-10 · Updated 2026-12-18_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -1566,11 +1566,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     **At the end of this batch: review and validate Gemini's SQL audit** (the practitioner, 2026-12-17: *"Gemini
     conducted an audit of SQL enabled widgets. The report is in docs/audit. We can review and validate towards the end
     of this batch."*). `docs/audits/widget_sql.md`, 340 lines, untracked as of that date -- one SQL executor against
-    five post-hoc renderers, a coverage matrix over 24 widgets, and findings `SQL-01` to at least `SQL-05` on
+    five post-hoc renderers, a coverage matrix over 24 widgets, and findings `sql-1` to at least `sql-5` on
     `sqlRowsOf` ignoring `numericKeys`, `As SQL` not being pipeline-substitutable, duplicate step labels producing
     self-querying SQL, and data loss appending a melted wide table to a long one. **Nothing is accepted on the report's
     say-so**: each finding is reproduced against the code before it is recorded, as Gemini's genomic work was checked
-    and pinned rather than taken. The finding names will want converting to the house form (`sql-1`, not `SQL-01`,
+    and pinned rather than taken. The finding names will want converting to the house form (`sql-1`, not `sql-1`,
     per `readable-finding-names`), and whether an audit of execution shape belongs in `docs/audits/` is settled -- it
     does (`process-reviews-are-audits`).
   - **0.234, planned 2026-12-17** (the practitioner: *"Then we need to think about what goes in the next batch based on
@@ -1579,7 +1579,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `efficiency-and-effectiveness-first` literally. The standing *"bibliometric study worked examples 1-3, one by one"*
     is **not withdrawn**; it waits, and the 1c gathering block stays its first step whenever it resumes.
     In order:
-    1. **`sqlRowsOf` carries `numericKeys`, and the five `As SQL` generators are brought into line.** The practitioner
+    1. **DONE 2026-12-17 (`1d69db6d`), and the marker was missing here.** `sqlRowsOf` now reads `numericKeys`, and
+       the figure that made it Tier 1 is measured: `AVG` over 1000, 9 and an empty cell gave 336.33 where the answer
+       is 504.5, because the column was created TEXT. **Declared is not the same as holds** -- a column counts as
+       numeric only where every non-empty cell is a plain number, through one shared `plainNumber`, because the first
+       fix put every declared key into `numbers` and silently disabled Apply ruleset's refusal to read `"unknown"` as
+       a number. No worked example reaches it: `sea-level-rise-philippines` is the only one using `query_tables`, 16
+       occurrences and zero `numericKeys`, so the tests come from the audit's own shapes. `sql-4`, `sql-6`, `sql-9`
+       and `sql-11` went with it, and Relate's generated SQL was corrected where it still coerced a now-NULL cell
+       to `''`. The entry as raised:
+       **`sqlRowsOf` carries `numericKeys`, and the five `As SQL` generators are brought into line.** The practitioner
        chose the wider scope over the loader alone. **The loader is the one that changes a number in a run**, not just
        a sentence in a panel: `runQueryTables` loads every input through `sqlRowsOf` (`src/run-tables.ts:85`), so a
        **Query tables with SQL** step over a table with numeric key columns -- from Relate a column, Total within
@@ -1590,23 +1599,129 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        whitespace-only cell the widget skips and the query keeps), `sql-9` (`ORDER BY CAST(... AS REAL)` with no
        `MIN(rowid)` tie-breaker) and `sql-11`'s refusal-parity limb, each reproduced in
        [the SQL audit's validation](docs/audits/widget_sql.md#7-validation-of-this-audit-2026-12-17).
-    2. **The dependency group the partition names for 0.234**: `maplibre-gl` 6.14.0 → 6.22.0 and
+    2. **Bumped 2026-12-18.** `maplibre-gl` 6.14.0 → 6.22.0 and `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1, both
+       installed, `tsc --noEmit` clean, built, 3,574 unit tests passing (0 failed, 4 skipped, unchanged), and 14 map
+       browser tests passing on Chromium (`basemap-options`, `basemap-reach`, `area-countries`, `contour-lines`). The
+       `@turf` drift the entry predicted is gone: levelling the two let `npm` collapse eight copies of `@turf/helpers`
+       into one. The cost is measured and recorded as a cost, not a gain — precache +26,122 bytes (+0.10%), the
+       MapLibre worker +16,306 (+3.2%) — in
+       [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md). `maplibre-gl` keeps its caret range, as
+       it had. **Left:** the full browser gate, and the lab re-runs this group needs (item 8, and checks 01, 06, 19,
+       24 for proj4 and 05 for turf, carried from 0.233) — lab changes go by pull request and I do not merge them.
+       ~~**The dependency group the partition names for 0.234**: `maplibre-gl` 6.14.0 → 6.22.0 and
        `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1, with the lab re-runs that group needs in the same batch. Settled
-       2026-12-16, not re-decided here.
-    3. **Study design, item 12: a port or a property of the workflow.** A declaration reaches a step only through a
+       2026-12-16, not re-decided here.~~
+    3. **CLOSED AS A QUESTION 2026-12-18: it was settled on 2026-10-28 and nobody needed to be asked.** Searched the
+       directions register before offering the choice (`check-settled-before-asking`) and found both shapes already
+       ruled out in `a-study-design-opens-a-workflow-as-a-study-area-does`. A workflow property is out — its
+       `requiresInCode` says the declaration reaches a computation *"through the graph and not as ambient workflow
+       state -- D5, each qualifier on the input rather than in each consumer"*, and its check of that date records
+       *"the D5 objection that sank a workflow-level field"*. A port on every consumer is out too: the same check
+       settles the mechanism as **"Walk upstream only, and refuse where two designs are upstream of one computation
+       rather than picking"**, the shape `relateTable` already uses for an ambiguous key, with
+       `declaredKinds(workflow, nodeId)` named as the precedent. So items 1 to 11 cost **one upstream walk written
+       once with an ambiguity refusal**, not eleven ports and not a workflow field. **And that walk is already
+       written**: `designFor` (`src/study-design.ts:331`) does edge-first, falls back to `upstreamNodeIds` (`:314`),
+       and refuses only two *different* answers (*"TWO NODES AGREEING IS NOT AMBIGUITY"*), held by nine assertions in
+       `tests/a-workflow-declares-its-study-design.test.mjs`. One consumer calls it in a run -- `countingDeclaredFor`
+       (`:362`) from `src/run-tables.ts:368`, for `shape_table_as_network`'s counting question. `two_by_two` and
+       `regression` still read the port directly (`src/run-epidemiology.ts:112`) and `case_series` reads nothing, so
+       the gap is per consumer, not a mechanism to build. **Corrected 2026-12-18, hours after this entry was first
+       written:** it said "there is no traversal, and no ambiguity refusal" and pointed at
+       `src/map-communication.ts:278` as something to copy. Wrong on all three counts, found on starting item 4.
+       **Left:** call `designFor` from the consumers that do not. Recorded in
+       [the audit's 4d](docs/audits/study-design-reach-2026-12-17.md).
+       ~~**Study design, item 12: a port or a property of the workflow.** A declaration reaches a step only through a
        `design` port walked upstream, which is why the counting check needed a port added before it could fire. Settling
        this decides what each of the other eleven opportunities costs, so it comes before any of them
-       ([the audit](docs/audits/study-design-reach-2026-12-17.md)).
-    4. **`S4`, whether the latest period is complete.** The sharpest single opportunity in that audit: an incomplete
-       last bar reads as a decline, the question is asked and answered, and `case_series` does not know it exists.
-    5. **`inspector-13`**, configuration items and data viewers on the Inspector panel rather than in `Configure…`,
-       which is the drift the practitioner saw and the reason the re-audit was commissioned.
-    6. **Cleanup** (`cleanup-items-every-batch`): `validate:parity` reading a working copy rather than the pin; the
-       lab's publishing gate running only `on: push: branches: [main]`, so a lab pull request gets no checks; a TODO
-       sweep, the last one 2026-12-11; and renaming `SQL-01`…`SQL-19` to the house form.
+       ([the audit](docs/audits/study-design-reach-2026-12-17.md)).~~
+    4. **DONE 2026-12-18. `S4`, whether the latest period is complete.** The sharpest single opportunity in that audit:
+       an incomplete last bar reads as a decline, the question is asked and answered, and `case_series` did not know it
+       existed. **Built on the walk that already existed** (item 3): `latestPeriodDeclaredFor(w, nodeId)`
+       (`src/study-design.ts`) calls `designFor`, then **asks `designQuestions` whether S4 was put at all** rather than
+       re-implementing the gate -- so an answer left behind by a source that is no longer surveillance, or by a design
+       the investigators allocated, reaches nothing. `S4.1` complete, `S4.2` incomplete, `S4.3` not stated; all three
+       return, because *not sure* withholds a decline claim and that is itself an answer. `runCaseSeries` sets
+       `CaseSeries.latestPeriod` and, for `S4.2` and `S4.3`, writes a Methods `limitation`. `seriesChart` marks the
+       latest period **by its key, not by array position**, so a split series marks it in every panel. Both renderers
+       carry it: `chartMarkup` draws `.bar-incomplete` (a hatch), labels the bar *(so far)* and prints a sentence above
+       the figure; `chartVegaSpec` and the three panel specs put `stillReportedNote(chart)` in the subtitle and halve
+       the bar's fill opacity. **The sentence carries the finding and the mark only points at which bar it is about** --
+       a figure is handed on without the run that made it, and this reader may not see a hatch at all. **Test first:**
+       `tests/the-last-period-says-whether-it-is-complete.test.mjs`, written and failing on the missing export before
+       any code, now 10 assertions green; 3,584 unit tests pass, `tsc` clean. Cases by period 0.16.0, Chart 0.38.0,
+       both manual pages and the changelog written. **Left:** nothing for this item; the other ten consumers in the
+       audit stay where item 3 put them.
+    5. **PART DONE 2026-12-18. `inspector-13`**, configuration items and data viewers on the Inspector panel rather than
+       in `Configure…`, which is the drift the practitioner saw and the reason the re-audit was commissioned.
+       **Done: the story-map limb, which was the widest** -- it reached EVERY step's Inspector whenever a project wrote
+       towards a story map, and wrote to project storage as each box was left. The panel now carries one sentence
+       (`storyTakenSentence`) and `Story chapters…`; the form is the body of `#story-chapter-dialog`, a standard
+       `openConfigDialog`, so it is drafted and applied. Three browser tests drive the dialog, one asserting the canvas
+       carries no mark while it is open; the WCAG sweep runs axe over panel and dialog. Manual pages for the story map,
+       Notes and Map rewritten.
+       **Not done, and each for a stated reason rather than for want of time:**
+       - **`table_input`, `point_input` and `study_area` fold into bespoke dialogs, not standard ones.** The audit's own
+         recommendation 1 says so: *"Wrap `#table-dialog` in `openConfigDialog`"*. `#table-dialog` (≈1,500 lines, seven
+         source tabs), `#area-dialog` (static in `index.html`) and `point_input`'s mixed
+         `openInputEditor`/`openConfigDialog` are `inspector-17`, which this batch does not hold. `ConfigSections.tabs`
+         -- the mechanism the recommendation names -- exists only inside `openConfigDialog`, so the fold cannot be
+         written before the rewrap. And the five dialogs to fold in (`columns-dialog`, `data-quality-ui`,
+         `edit-records-ui`, `source-dialog`, the dictionary viewer) are launched by the house pattern of **close, then
+         open** (`src/data-quality-ui.ts:293`), never nested, so launching them from inside a configuration dialog
+         would discard its draft. **Schedule with `inspector-17`**, as one piece of work.
+       - **`point_input`'s inline records table is a practitioner's own request, not drift.** It answers 2026-10-15,
+         quoted at the head of `tests/input-records.browser.mjs`: *"I cannot make sense of the green error dialog
+         because I cannot see the columns against which rules are made."* Taking it off the panel reverses that, so it
+         is the practitioner's to decide and not mine; `⤢ Quick look` shows the same rows, which is the alternative to
+         put to them. **Asked, not acted on.**
+       - **Post-run buttons** (`Download SVG`, `Save network file`, `Fetch the registers`) are acts on a result rather
+         than configuration. The audit lists them under `inspector-13` and its recommendations do not ask for their
+         removal; experiment 186's `act` section is where they would go if a dialog took them. **Left as they are,
+         stated.**
+    6. **Cleanup** (`cleanup-items-every-batch`): all four limbs closed.
+       - **DONE 2026-12-17.** `validate:parity` read a working copy rather than the pin; see Tier 1 below, where it was
+         promoted out of cleanup because a check that can report an agreement it did not verify makes every parity
+         claim unfalsifiable.
+       - **DONE 2026-12-17, and confirmed live 2026-12-18.** The lab's publishing gate ran only on
+         `push: branches: [main]`, so a lab pull request got no checks. Lab PR #16 is the first to carry one: `build`
+         **passed in 28m54s**, `deploy` skipped, which is the intended shape -- a pull request is checked and not
+         published.
+       - **DONE 2026-12-18.** `SQL-01`…`SQL-21` renamed to `sql-1`…`sql-21` ([[readable-finding-names]]), in
+         [the SQL audit](docs/audits/widget_sql.md) and here, 62 references in all. The audit's first line records the
+         rename, because commits and PR replies written before today name the old form.
+       - **DONE 2026-12-18.** The TODO sweep, the previous one 2026-12-11: the 0.234 block read against the code as
+         each item closed, items 2, 3, 4, 5, 6, 9, 13-17 and 19 brought up to date in the same pass, and item 6's own
+         lab-gate limb corrected -- it was listed outstanding here while lab PR #15 had merged it on 2026-12-17.
     **Added 2026-12-17 from the PR #63 review**, which found four things and had three confirmed against the code and
     one fixed in the batch itself:
-    7. **`DesignOption.caveat` is doing two jobs, and the write-up gets the wrong one.** `refinementLimitations`
+    7. **DONE 2026-12-17. `DesignOption.caveat` was doing two jobs, and the write-up got the wrong one.** Closed with
+       `limitation?:` beside `sentence?:`, 235 strings drafted and read by the practitioner before any code changed
+       (*"The text all look OK to me"*, on
+       [the drafts](docs/drafts/study-design-limitations-2026-12-17.md)): 194 written out, 41 printing nothing, 6
+       limitation limbs split out of a mixed caveat. Study design 0.12.0. Two of the four flagged questions were
+       settled in the same pass -- `DA1.3` now says what is not stated, and `S9.2`/`S10.2` name Groseclose and
+       Buckeridge 2017, resolved against `docs/research/study-design-decision-tree-2026-11-01.md`, which records that
+       S8 to S10 are built from it. **A second reading by Gemini, 2026-12-17**, pasted in by the practitioner, was
+       checked claim by claim against the code, and 20 of its fixes were taken: five more clearances print nothing
+       (`X3.1`, `X6.1`, `S9.1`, `S10.1`, `BIB2.3`, each a restatement of what Methods already prints); `X4.4` no longer
+       says intervals ARE wider, since `designEffect` lives only in `src/sample-size.ts` and no analysis step applies
+       it; `C3.4` no longer claims counts are given above, having no count slot; `BIB1.2` no longer says biomedical
+       coverage misses everything outside it, `BIB1` being `multi: true`; `E7.2` no longer asserts that a regression is
+       reported; the instructions left in `X3.2` and `CC6.2` are gone; `BIB6.3` covers preprints as well as
+       retractions, which is what BIB6 asks; `CC3.1` no longer tells a reader that a paper THIS PROJECT could not read
+       is closed; `CS1.3` and `CS2.3` state the limit rather than restating the answer; and the three Knol prevalence
+       counts in `CC1.3`, `CC2.3` and `CC3.5` are cut -- how often other studies left the question unclear suits the
+       answerer and not a reader of this study -- which reverses part of what was approved and was reported as such.
+       **Not taken, because they change behaviour rather than wording:** dropping `answerSentence`'s "so ‹reading› is
+       not given" from Methods where a limitation now says it (a duplication across the two notes on the 52 "not sure"
+       answers), and treating `CS3.1` as a stop alongside `A1.1`/`A1.2`. **STILL OPEN, and it is a behaviour question rather than a wording one:** `A1.1`, `A1.2`
+       and `CS3.1` are answers that contradict the declared design, and `investigatorAllocated` already suppresses
+       every limitation for the first two, so their drafted sentences are written but unreachable. Whether a report
+       should be refused for those answers, rather than printed with a sentence saying the design does not fit, was
+       asked and is not decided.
+       The original entry, kept because commits and PR #63's reply name its figures:
+       **`DesignOption.caveat` is doing two jobs, and the write-up gets the wrong one.** `refinementLimitations`
        (`src/study-design-questions.ts`) copies every chosen option's `caveat` into the report's Discussion as
        `fn: 'limitation'` (`src/run-epidemiology.ts:94`), but 159 authored `caveat` as the helper text beside a radio
        button. So an ordinary selection puts dialog navigation (`SRC.1` -> *"Brings the surveillance questions
@@ -1615,8 +1730,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        caveat"*, `X1.1` -> *"Time order secure"*) and imperative prompts to the author (`S10.1` -> *"State it"*,
        `BIB2.3` -> *"Say which one each figure uses"*) into prose a reader meets as the study's limitations. Confirmed
        by reading every quoted caveat in the source. The fix is a `limitation?: string` beside `sentence?:`, so that
-       what a radio button says and what the Discussion says stop being the same string. **I draft all ~50 limitation
-       sentences and the practitioner reviews them** -- decided 2026-12-17, when the practitioner replaced
+       what a radio button says and what the Discussion says stop being the same string. **MEASURED 2026-12-17, and
+       the figure quoted before this was wrong**: the 53 questions hold **235 options, of which 221 carry a caveat**
+       (52 of those on a "not sure" option), not the "~50" said earlier here, in the 2026-12-17 commits or in PR #63's
+       review reply. Every one of the 235 was then read, 2026-12-17, and the second wrong guess here was that most
+       caveats would survive the move unchanged: **none do**. A caveat is written to someone who has just read the
+       question and clicked the option, so it omits its subject -- *"Recall bias"*, *"Left truncation"*, *"As above"*,
+       *"State it"* -- and a report's reader has neither the question nor the option in front of them. The read gives
+       **37 of 235 that should print nothing** (23 of them carrying a caveat today: 18 clearances, 2 dialog
+       navigation, 1 statement about the report's own wording, 2 justifications for a choice; the other 14 already
+       carry none), **7 that mix a clearance with a limitation and must be split** (`C1.4`, `X6.1`, `E1.2`, `S3.1`,
+       `S11.1`, `BIB3.1`, `BIB4.1`), and **191 that need a written sentence**. Four further findings came out of the
+       read and need a decision before the code changes: `A1.1`, `A1.2` and `CS3.1` tell the answerer to go back and
+       change the declaration, so a report from those answers describes a design its own answers contradict;
+       `S9.2` and `S10.2` cite *"same source"* and the citation has to be resolved before either can be printed;
+       `DA1.3` carries no caveat where the other 52 "not sure" options do, which reads as an omission; and `CC1.3`,
+       `CC2.3` and `CC3.5` print how often *other* studies leave the question unclear, which suits the answerer and
+       sits oddly in a report about this study. A practitioner answering one cohort study meets about 9 of the 221,
+       which is how many reach any single report. **I draft the limitation text and the practitioner reviews it** --
+       decided 2026-12-17, when the practitioner replaced
        *"humans write the notes"* with *"agents draft notes, humans review"* (*"We will modify the humans writes notes
        to agents draft notes humans review rule since I have been asking you to draft notes"*), which is the wording
        `AGENTS.md` already carried. The earlier plan here -- ship the separation with only the already-serviceable
@@ -1630,11 +1762,129 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        `caveat` is read by a practitioner looking at a radio button, mid-decision, with the other options in view; a
        limitation is read by somebody reading the study's Discussion, who cannot see the dialog and never will. That
        difference is the whole defect, and it is why one string cannot do both jobs however it is worded.
-    8. **Lab check `70-diagnostic-accuracy` is `computation-changed`** in `widgets/parity-currency.json`: check 70's
-       digest covers `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. Re-run
-       it in the lab with item 2's re-runs so the digest returns to `current`.
+    8. **STILL OPEN after one re-run, and the reason is an ordering trap worth keeping.** Lab check
+       `70-diagnostic-accuracy` is `computation-changed` in `widgets/parity-currency.json`: its digest covers
+       `src/diagnostic-accuracy.ts` and `src/study-design.ts`, and this batch changed the second. PR #16 re-ran it and
+       merged on 2026-12-18 (`519c0a81`), the ledger is updated, and check 69 is back to `current` -- but check 70 is
+       not, because the fixture was exported at `c3c28bde` and item 4's `cb76f648` changed `src/study-design.ts`
+       afterwards. **A lab re-run asked for mid-batch is re-opened by any later commit touching the files it
+       measures.** So check 70 is re-run once more after 0.234 lands, with item 2's re-runs (01, 06, 19, 24 for proj4,
+       05 for turf), and no lab re-run is asked for inside a batch that is still touching those files.
+       **MOVED TO 0.235 on 2026-12-18**, asked as a timing question (*"Is it the right timing for the lab PR?"*) and
+       answered with two reasons, the first of which was not known when this item was written.
+       **One: check 70's second opinion cannot run.** `content/checks/check_70_diagnostic_accuracy.py:95` returns
+       `{"status": "not available", "reason": "the browser kernel has no R"}` whenever R is absent, and `lab-3` records
+       that the lab's `pages.yml` installs no R at all. So a re-run today re-runs a check whose epiR limb is missing
+       and passes for that reason -- a green worth less than it looks. It follows `lab-3` (0.235 item 1), which is
+       already first in that batch for the same class of reason.
+       **Two: the trap is still armed, and wider than when this item was written.** The digest covers
+       `src/study-design.ts`, and 0.235 schedules at least two items that change Study design -- item 7's `A1.1`,
+       `A1.2`, `CS3.1` behaviour decision, and item 28's prescribed-analyses decision. Exporting now re-opens the
+       drift the moment either lands, which is this item's own finding applied to itself.
+       **What is NOT moved:** item 2's five dependency re-runs (01, 06, 19, 24 for proj4, 05 for turf). They carry no
+       `computation` block at all -- they are among the 67 `not-recorded` in `widgets/parity-currency.json` -- so
+       nothing pins them to a file 0.235 will touch, and the bumps they check landed in `c3c28bde`, which is an
+       ancestor of the green gate. Holding them only widens the window in which proj4 and turf moved and nothing
+       independent checked the result. **They go now, as their own pull request, separately from check 70.**
+       **And a caution for reading that pull request:** `validate:parity` will pass either way, because a widget used
+       by an example and checked by no current-digest check reports "example only". The evidence is the lab's own
+       result files and the separations they measure, not the validator.
+    **Added 2026-12-18, from Gemini's review of the batch's eighteen commits.** Six findings, each checked against the
+    code before anything was taken and each reproduced by a test written to fail first. Five were fixed in the batch
+    (`late-pr-comments-fold-forward`); one is a finding rather than a fix:
+    13. **DONE 2026-12-18.** `countTokens` wrote `''` where the step writes nothing. `evaluation.computedColumns`
+        holds counted conclusions as well as computed ones (`src/rule-evaluation.ts:248`), so `evaluatedTable`
+        declares the column numeric and `sqlRowsOf` loads an empty cell as NULL -- the same defect as `sql-20`, eight
+        lines up in the same file, missed by the pass that fixed it. Apply ruleset 0.27.1.
+    14. **DONE 2026-12-18.** The Notes plain-language cue called ordinary epidemiological prose subjectless: *"Mean
+        age was 34 years."*, *"Sample size was 240."*, *"Weight was recorded for every child."*, *"Did the case
+        definition change?"*, *"St. Ann had 12 cases."* and five more. Worse than a miss, because the cue is drawn
+        under the practitioner's own writing box. A leading verb stem is read as a command only where a command's
+        object follows it, a question names its subject whatever its word order, and an abbreviation's full stop no
+        longer ends a sentence.
+    15. **DONE 2026-12-18.** The walkthrough's query box was the third scrollable query and the only one left out of
+        2026-12-17's keyboard fix, and a walk that makes no query drew an empty box under the note saying why.
+        Relate a column 0.21.1, Append rows 0.10.1, Select rows 0.10.1, Total within groups 0.14.1.
+    16. **DONE 2026-12-18.** **Run it** stood beside the step's own refusal. Where a column the rules name is absent,
+        a setting has no number, or the JSON will not parse, Apply is blocked and the As SQL tab went on offering to
+        compare the query with a table the step would never make. Both dialogs now say what to set first; the query
+        stays, because reading it is part of understanding the refusal. Apply ruleset 0.27.1.
+    17. **DONE 2026-12-18.** `sameRows` compared cells after `String(v).trim()`, so a query that trimmed text the step
+        kept, or left `'   '` where the step wrote `''`, was reported as **The same table**.
+    18. **NOT TAKEN, and recorded as `sql-21`** in [the SQL audit](docs/audits/widget_sql.md). The same review proposed
+        comparing the two tables' columns positionally rather than as a set, which is right in principle. Tried, it
+        turned a working example red: on Hagelloch's self-join the step's table has `case_ID` where its own query has
+        `gender`, so Relate's generator and Relate's step order their columns differently. Enforcing it would make
+        every Relate step report that its query does not make its table -- true of the order, misleading about the
+        values -- which is a change to what a teaching surface says and is the practitioner's to decide. Today's
+        behaviour is held by a test so the day it changes is deliberate.
+    19. **DONE 2026-12-18. The practitioner chose B** (*"For item 19, B"*): a build whose modules have changed takes
+        over at once, rather than the controlling worker serving its whole build until the update is accepted. A costs
+        a click per cycle and lands on [[rapid-cycle-on-a-local-server]], which is what decided it.
+        **What makes B safe is that the deletion moved, not the takeover.** `service-worker-4` of the 2026-12-02 review
+        was not about taking over; it was about taking over AND deleting the cache an open page's running code asks
+        for chunks from. So `install` ends in `skipWaiting`, and two things change with it: earlier builds are swept
+        only while no page is open (`clients.matchAll`, `includeUncontrolled`), and a content-addressed chunk this
+        build's cache lacks is looked for in the earlier builds' caches before the network. An **entry output** is
+        never answered from another cache -- `entryNames: '[name]'` means its name is the same in every build, and
+        answering one from elsewhere is the mixing this item began with. Four assertions in
+        `tests/a-worker-serves-its-own-build.test.mjs`, each failing on the old worker; the policy-A test is rewritten
+        and renamed `tests/an-update-takes-over-at-once.test.mjs`, and
+        [the review](docs/audits/independent-review-2026-12-02.md) records the revision against `service-worker-4`.
+        **And B moved what the notice has to compare.** The stale check read the SERVING build against the build on
+        disk; under B the serving worker is the new one within seconds, so those two agree exactly when the page is
+        still running the old code and there is something to say. It now compares the build the PAGE came from --
+        `pageBuild`, the first answer a worker gave, because `build.mjs` bundles the application before it hashes the
+        output and so cannot inject the hash into the bundle it is taken from -- and a takeover with no answer yet is
+        itself the signal (`controllerChanged`).
+        **Not established:** a browser left open on the application for weeks holds one extra build's files for as long
+        as it stays open; the sweep waits for a moment with no page, which every ordinary start reaches.
+        The first half, done earlier the same day: the mixing itself is fixed: `styles.css`
+        is no longer in `ALWAYS_FRESH`, so the stylesheet comes from the same build's cache as the modules it styles.
+        Nothing in its history asked for it to be fresh -- it is precached with `cache: 'reload'` like every other
+        file, so a worker's cache always holds its own build's stylesheet. Held by
+        `tests/the-stylesheet-goes-with-the-modules.test.mjs`, which reads the policy out of `src/sw.ts` and exercises
+        it, and which fails on the old pattern. **And the notice is now where a toast cannot replace it:** the stale
+        check compared VERSION NUMBERS, so a rebuild of the version in hand -- every build during a day's work, and
+        exactly the practitioner's case -- said nothing at all. It now compares the serving build id with the build on
+        disk, so the header reads `v0.234.0 · cached build` until it is acted on.
+        **The decision as it stood before it was made, kept because the commits name it:** A navigation is answered
+        network-first, so a page can be given a newer build's `index.html` over this build's modules. The two coherent
+        policies pull opposite ways and each costs something:
+        **(A) the controlling worker serves its whole build**, navigation included, and a new build arrives only when
+        the update is accepted -- coherent, but it costs a click per cycle, which lands on
+        [[rapid-cycle-on-a-local-server]]: the practitioner's 4199 is refreshed by script after every commit and would
+        then show the previous build until the prompt is pressed; **(B) a build whose modules have changed takes over
+        at once** -- coherent and no clicks, but it is what `service-worker-4` of the 2026-12-02 review fixed: taking
+        over deletes the cache that open pages ask for chunks from. A third shape, serving every fixed-name module
+        under `build/` network-first, keeps both freshness and coherence and pays a revalidation round trip per module
+        used, which [[offline-is-a-planned-flow]] and a field laptop on a slow link argue against.
+        The original entry:
+        **Found 2026-12-18, not scheduled: a refresh can serve new CSS over old JavaScript.** `src/sw.ts` serves
+        `index.html`, `sw.js`, `build/app.js` and `styles.css` network-first and every other built file cache-first,
+        so a browser that has the application cached takes a new stylesheet while keeping the old modules. The
+        practitioner met it the same day on the SQL clause colours: the new `--sql-clause` arrived, the old
+        `sql-colours.js` went on emitting `sql-keyword` for `SELECT`, and the query looked less coloured than before
+        rather than more. The update prompt exists (`src/app.ts:9295`) and was not noticed. Whether a build whose
+        modules have changed should take over without being asked is a decision, not a fix.
+
     **Added 2026-12-17, from the practitioner at the interface rather than from the review:**
-    9. **The unfiled workflow list has no way to delete more than one at a time.** The practitioner, 2026-12-17, on a
+    9. **DONE 2026-12-18.** Each row of **Project → In no project** reads what that workflow occupies -- its
+       `localStorage` entry plus every payload it references, the stable second reading the practitioner settled on --
+       and the list states what it holds in all, computed over DISTINCT digests so it cannot exceed what the device
+       holds. A checkbox per row and **Select all ‹n›** (the list is not paginated, so "all" is every row in it);
+       **Delete ‹n› selected** confirms once, naming how many, up to twelve by name with "and ‹n› more" beyond that,
+       and what the deletion would actually free -- `freedByDeleting`, which counts only payloads no surviving
+       workflow references, and says so in words where that figure is zero. `deleteWorkflow` takes `{confirmed}` so
+       the batch is not asked about twice. The arithmetic is `src/workflow-storage.ts`, pure and tested without a
+       browser (`tests/what-a-workflow-occupies.test.mjs`, 5 tests, written failing first); the list is covered by a
+       browser test in `tests/project-view.browser.mjs`. Checkbox 18 px, label 15 px (`practitioner-low-vision`).
+       **And a defect found in the writing:** `unreferencedPayloads` read `params.dataRef` alone, so a payload held
+       under any other reference -- `dictionaryRef`, `sourceRef`, `areaRef`, `searchRef`, `appraisalRef` -- was counted
+       as referred to by no workflow and offered for removal while the workflow holding it still pointed at it. Both
+       now read `payloadRefsOf`, which goes by the `Ref` suffix, so a seventh kind counts on the day it is written.
+       The original entry:
+       **The unfiled workflow list has no way to delete more than one at a time.** The practitioner, 2026-12-17, on a
        screenshot of **Project -> In no project** running to a screenful of chart-example workflows (*"Scatterplot: Did
        DTP1 coverage rise..."*, *"Strip Plot: How spread out were each facility's daily visits?"*, and more below the
        fold): *"This is a long list of space occupying workflows that could be deleted. I wish there was a select all
@@ -1677,12 +1927,214 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Surfaces this touches, per `widget-gaps-are-not-experiments` and `ui-friction-placement-and-semantics`: the
        Project view only -- this is not a widget, so no Inspector, manual page or walkthrough is owed, but the
        checkbox and its label must meet >=14 px and WCAG AA (`practitioner-low-vision`).
-    10. **The three widgets outside `STANDARD_INSPECTOR` get a deeper look, and the question is wider than the
-       Inspector.** The practitioner, 2026-12-17: *"Those three widgets need a deeper dive look and revisit."* This
-       **reverses what this entry said hours earlier** -- that `fill_interior_gaps`, `point_grid` and
-       `summarize_combined_area` had been outside the standard through two audits without obstructing anybody, so they
+    **FOUNDATIONS FIRST, ordered 2026-12-17** (the practitioner: *"Let's prioritize foundational issues."*). The ten
+    items above keep their numbers, because commits and PR #63's review reply name them; this is the order they are
+    worked in. Sorted against `efficiency-and-effectiveness-first` -- speed, fewer calls, less memory, right results,
+    measured before and after -- with a row added to
+    [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md) for each.
+    **Tier 1, the foundations: a wrong number, or a check that cannot be trusted to find one.**
+    - **Item 1** (`sqlRowsOf` carries `numericKeys`). The only item that changes a number IN A RUN rather than in a
+      panel. First, and nothing moves ahead of it.
+    - **DONE 2026-12-17. Item 6's parity limb** (`validate:parity` read a working copy, not the pin). The digest
+      check meant content was safe; what it could not catch was a result file present in the clone and ABSENT FROM
+      THE PIN -- a lab check written but unpushed, or pushed but unpinned -- where the digest matches, the check
+      passes, and the ledger records parity against a commit that does not hold the evidence. Now read with
+      `git show <pin>:<path>` (`scripts/lab-source.mjs`), so a local pass and a CI pass mean the same thing;
+      `--working-copy` still reads the clone and says so in every line that names the lab. 78 entries verified
+      against the pin. A check that can report an
+      agreement it did not verify makes every parity claim unfalsifiable, including the ones already made. Promoted out
+      of Cleanup, where it was filed as housekeeping and is not.
+    - **DONE, and confirmed working 2026-12-18. Item 6's lab-gate limb.** Fixed in the lab by PR #15, merged
+      2026-12-17 (`69d8a9a`, which carries `0c439a0` *"Publishing is guarded on the ref, and the ontology step stops
+      claiming to check the ontology"*). Found still listed as outstanding here on 2026-12-18 and checked against the
+      lab: the fix is on `main`. **First live evidence the same day:** lab PR #16, opened for the re-runs below,
+      received a `build` check on open -- which under the old `on: push: branches: [main]` trigger it would not have.
+      ~~**Item 6's lab-gate limb** (the publishing gate runs only `on: push: branches: [main]`, so a lab pull request
+      gets no checks). Same class: the lab is where "agrees" is established, and its own PRs are unchecked.~~
+    - **Item 7** (`DesignOption.caveat` reaching Discussion). Wrong content in a report a practitioner publishes, which
+      is "right results" for the write-up.
+    - **RE-RUN 2026-12-18, awaiting the lab PR. Item 8**, and item 2's group turned out to need the same PR.
+      [Lab PR #16](https://github.com/fieldwork-app/validation-lab/pull/16) re-runs **both** entries the currency
+      ledger reports as `computation-changed`: `two_by_two 70-diagnostic-accuracy`, whose digest covers
+      `src/study-design.ts` that item 7 changed, and `measure_distance 69-road-times-osmnx`, whose digest covers
+      `src/street-engine.ts` and `src/street-routes.ts`, last changed on 2026-12-14 after the check ran on 2026-12-13.
+      There was no open lab PR to fold these into, so this one was opened for them.
+      **Both still agree, and nothing moved.** Re-exported both fixtures from 0.234.0 and ran both checks: in each
+      fixture the only fields that changed were the application version, the export timestamp, the integrity hash over
+      those and the computation digest, and in each result the only fields that changed were the fixture's version,
+      the two digests and `ranAt`. **Not one measured figure moved in either check.** So the edits under those digests
+      do not reach anything either check measures -- which is precisely what a digest cannot establish and a re-run
+      can. Check 70: eight tables, 32 figures, with epiR 2.0.91 answering for every exact interval (locally, where R
+      is installed -- in CI it would record `not available` and pass, which is `lab-3`, the first item of 0.235).
+      Check 69: 15 matching probes agree, 76 segments, worst length 2.0e-12 relative, 2 s at the four segments
+      entering a signal and none elsewhere. No notebook, criterion or tolerance changed.
+      **MERGED 2026-12-18 as `519c0a81`, and the ledger is updated.** The pin moved from `c3c0684691f7` to the merge
+      commit and both entries took the new result digests and `ranAt` (`91890828653c` and `37f30d866678`), with
+      `computation.sha256` copied from the merged fixtures (`0a67f16ae5ed`, `faa01fca8857`). `coversRelease` and
+      `measured` were checked and are unchanged: the widgets are still at 0.13.0 and 0.10.0, and the new results carry
+      the same figures -- 15 probes, 8 rule findings, 76 segments, 4 signal segments, 3 journeys; 8 cases, 0
+      divergences, `agreesWithEpiR` true 19 times and false none. `validate:parity` verifies all 78 entries against
+      the pinned commit.
+      **AND CHECK 70 WENT STRAIGHT BACK TO `computation-changed`, by this batch's own hand.** Check 69 is `current`.
+      Check 70's digest covers `src/study-design.ts`, and **item 4 changed that file three commits later**: the lab's
+      fixture was exported at `c3c28bde`, whose digest is the `faa01fca8857` recorded, and `cb76f648` (S4) makes it
+      `b6e55dcae106`. Verified by recomputing at both commits. So the re-run closed the drift that existed when it
+      started and the batch re-opened it while it ran. **The lesson is the ordering, not the digest**: a lab re-run
+      asked for mid-batch is re-opened by any later commit touching the files it measures, so the re-run belongs after
+      the batch lands, not inside it. Item 8 therefore stays open and needs one more re-run of check 70, after 0.234.
+      ~~**Item 8** (check `70-diagnostic-accuracy` back to `current`). Ledger currency; cheap, and it is evidence.~~
+    - **DONE as a batch item, item 12: do the notes Fieldwork writes read to the audience they are printed for?**
+      Marked 2026-12-18, when I had listed its audit's next-pass task 2 as an open 0.234 item and the practitioner
+      corrected it: the batch item is the audit question, the audit answers it, and three of the four next-pass tasks
+      were done on top (1, the corpus measured at 195 strings; 3, the settings-sentence family confined to the panel
+      with a test; 4, the plain-language standard, for story maps). **Task 2 is a finding that now belongs to no
+      batch**, which is the shape AGENTS.md names as the failure the directions register exists to catch, so it is
+      scheduled below rather than left in a next-pass list.
+      **How it closed, which is the part worth keeping** (the practitioner, 2026-12-18: *"Isn't item 12 what I
+      reviewed and what Gemini provided feedback on?"* -- it is): the audit was read and its instrument built on the
+      practitioner's own direction (*"Build it (note metrics) as a subtle cue under text field"*), and then **item 14
+      is Gemini's review of that instrument** -- the cue called ordinary epidemiological prose subjectless (*"Mean
+      age was 34 years."*, *"St. Ann had 12 cases."*), which is worse than a miss because it is drawn under the
+      practitioner's own writing box, and it was repaired in the same batch. So item 12 passed two reviews and a
+      repair, which is the whole of what a batch item owes.
+      **And the repair came first, checked rather than assumed:** `44ba649f` (the `ABBREVIATIONS` rejoin and the
+      command-object rule) is an ancestor of `2939ff58` (the 195-string measurement), so the 195 and the 115 were
+      measured with the repaired cue and item 33 below is scheduled against sound figures. Raised by the
+      practitioner on 2026-12-17 off the back of item 7 (*"So do we need an audit of the notes both machines and
+      authored? Because I suspect that the notes are also unreadable by target audience"*), scope agreed the same
+      day. First pass done and in [the audit](docs/audits/notes-audience-2026-12-17.md). What it found: item 7's
+      defect is not local to the study-design caveats. `src/core.ts:1996` republishes a step's receipt `method`
+      string verbatim as a Methods note in a product, and **67 of 80 step types** can reach it -- one string
+      serving the run record and a publication's Methods section, which is the same two-audience shape as the
+      caveat serving the dialog and the Discussion. Of the **52 note-bearing `method:` strings** in `src/`, 18 open
+      with no finite verb and 17 carry a settings-recap semicolon against 13 written as complete sentences, so
+      roughly half are in the receipt's register. It also found the counter-evidence: `src/convex-hull.ts:80-85`
+      and `machinedNotes` (`src/relate-table.ts:861`) are good Methods prose, and the latter's comments record
+      being checked by printing it on real data. So the defect is unevenness, not incapacity.
+      **Next pass, begun 2026-12-18.** Task 3 is **done: the `*SettingsSentence` family reaches only the Inspector** --
+      eleven members, each declared in a `*-ui.ts` panel module and named by no other module, held by
+      `tests/a-settings-sentence-is-for-the-panel.test.mjs`, which reads the family out of the source and was
+      confirmed to fail while a reference stood in `src/run-tables.ts`. Task 1's instrument needed two repairs before
+      it read anything true, both recorded as `notes-10`: `--all-workflows` was taking the workspace bar's list at
+      `html[data-ready]`, which is not the example being open, so it read **Hagelloch's** workflows under MERS's
+      heading and timed out on each. And the sweep's shape is now a measurement rather than a guess -- on MERS's ten
+      workflows, 88 distinct notes, **76 in every one** and **82 of 88 in the workflow the example opens on**, because
+      the probe presses `[data-run-pending]` and one view assembles most of the write-up. So task 1 runs one workflow
+      an example across all 21, at a tenth of the cost for six notes of 88.
+      **Task 1 is done, 2026-12-18, and it sizes task 2** (`notes-11`): 21 examples attempted, **15 read**, 758 notes,
+      of which **236 are `Methods / machined / method` -- 195 distinct texts from 14 examples**, median 44 words.
+      **So the corpus is 195 strings and not 52**, nearly four times the census, which is `notes-8`'s point measured.
+      Six examples were not read and that is a gap in the measurement rather than a result about them: five timed out
+      running at 300 s (four are the raster and long-series examples, whose runs are network-bound) and the charts
+      example did not open, so 195 is a floor and raster sampling is under-represented.
+      **Two findings from the mechanical readings.** No method string instructs the author -- **0 of 195** -- so the
+      question that caught `S10.1` among the caveats finds nothing here, and the two corpora fail differently. And the
+      house shorthand `notes-6`'s cue was built to catch appears in **2 of 195**. Of the rest: 34 open lower case, 58
+      end without a full stop, 50 carry a sentence with no subject found, 24 carry back-reference words, and **80 are
+      clean on all six**.
+      **`kept Y of Ill` is a step type, not a string.** `notes-8` singled it out; the run shows **28 distinct
+      `kept …` / `left out …` strings printed 43 times across 9 of the 14 examples read**, each four to eleven words,
+      lower case, no subject, a raw cell value and a raw column name with neither glossed. **Select rows by value is
+      the largest contributor to the 115** that fail at least one reading, with 33, ahead of Apply ruleset (23), Total
+      within groups (22) and Rate with a denominator (18) -- and its 28 are one shape that could be rewritten once
+      rather than judged 28 times.
+      **Task 2 is scheduled, not rushed:** 115 strings need a human read, and by `agents-draft-notes-humans-review`
+      my read is a draft the practitioner reviews, so it does not belong in the last hour of a batch.
+      **Task 4 answered for one surface on 2026-12-18**, on the practitioner's *"For plain language let's start with
+      story maps"*: [`plain-language-story-maps-2026-12-18.md`](docs/audits/plain-language-story-maps-2026-12-18.md).
+      ISO 24495-1 is ruled out as paywalled (CHF 135) under `open-evidence-only`; the **CDC Clear Communication
+      Index** -- open, 20 items in four parts, OADC recommending 90 of 100 with two agreeing reviewers -- is the
+      candidate, as a reviewer's instrument and never a gate. Measured all 138 authored strings in the five examples
+      that carry a story map (12,642 words, 593 sentences): **21.3 words a sentence against the machined notes' 6 to
+      7**, so the two surfaces fail in opposite directions; **zero house shorthand**; and the note cue, pointed at a
+      story map unchanged, is **wrong 42 times out of 42** -- 7 chapter titles, 7 references, 11 noun-phrase
+      headings, 3 statistics lines, 1 misread, and 13 imperatives that are correct on a surface whose reader is the
+      person addressed. So the cue is NOT added to the story map's two writing boxes until the reading knows what
+      kind of string it has. **Still open for the practitioner:** whether a sentence length matters to them, and
+      whether a full Index review of one finished story map is worth an afternoon.
+      **Plain language added to the scope the same day** (*"Also plain language"*) and measured as
+      a second axis: both corpora are already SHORT -- a median of 6 to 7 words a sentence, 2 sentences of 338 over
+      25 words -- so shortness is the defect and not the remedy, and writing these for a reader makes them longer.
+      A fifth of all words run to three or more syllables in both. Of the specialist terms, most are standard
+      (`Dijkstra`, `Voronoi`, `WGS84`, `Moran`, `H3`) and are right for a peer reading Methods and wrong for a
+      trainee reading the Inspector, which argues for the same one-string-per-audience split rather than a
+      vocabulary rule; what fails on both surfaces is house shorthand that exists nowhere else -- `D1+D2+D3
+      buffered`, `partial edges`, `finite reporting envelope`, `minimum occupancy`, `blocking columns`. ~~**Open:**
+      whether a published plain-language standard applies and to which surface~~ -- **settled for story maps on
+      2026-12-18** (above); "plain and short" is still the rule on every other surface.
+      **Built the same day, on the practitioner's *"Build it (note metrics) as a subtle cue under text field"*:**
+      `src/note-plain-language.ts` and a line under the writing box in the note dialog, reporting the two findings
+      above and scoring neither -- sentences in which no subject was found, quoted back, and house shorthand matched
+      against the six terms named here. **No length is measured**, because notes-5 found a length meter would have
+      scored all 221 caveats excellent. **Specialist terms are not counted**, because that turns on who the Inspector's
+      reader is, which is open. Checked against this audit's own corpora: a subjectless sentence in 85 of the 221
+      caveats and in 18 of the 63 method strings, house shorthand in 4 -- the same four source sites. It reports less
+      than the hand read did and says so: a plural noun in `-s` supplies a finite verb that is not there, so
+      *"Partial edges."* is missed, and both misses are tested as known. It cannot refuse a save, set a threshold or
+      rewrite a word. Recorded as notes-6 in the audit.
+    - **MEASURED 2026-12-17, item 11, and it found a defect.** In
+      [the gating audit](docs/audits/gating-audit.md#measured-2026-12-17-what-a-gate-costs-and-how-often-it-goes-red-by-itself),
+      from 39 gate logs and the JUnit report of a full run. The browser suite is 87.9 minutes of test time over 435
+      files and 1,016 tests; at six workers the longest-first packing reaches the perfect split exactly, so no
+      reordering saves anything, and the 1.8 minutes between the 14.7-minute bound and the 16.5 observed is per-worker
+      startup. **Parallelism runs out at about eleven workers**: past that the longest file binds and the suite cannot
+      finish under 8.7 minutes on any number of cores, which is a measured ceiling and not a chosen one. 8 of 32
+      recorded runs were red on one browser test. **The eighth was not a flake**: the same `a11y-scan-recent-widgets`
+      red that this item cited as evidence of flakiness was `scrollable-region-focusable` on `.sql-equivalent`, a
+      query that scrolls and could not be focused, fixed in the same batch with two unit tests written to fail in its
+      place. So a test that passes on re-run is not thereby a flake, and counting it as one hid a serious
+      accessibility defect for five days. Nothing was capped, retried or re-worked: `no-limits-without-decision`, and
+      the three options the figures support are stated in the audit with their costs, for the practitioner.
+      The item as raised:
+      **The gate's own cost and flake rate, measured.** Not previously an item; raised here because it
+      meets the practitioner's own test. Two gates went red in one session from parallel load, each on a different test
+      (`a-reload-shows-the-last-run`, then `geotiff-sheet`), each passing clean on re-run; `geotiff-sheet` took 12.3 s
+      under load against **2.2 s alone, 5.6x**. Each gate is ~16.5 min and a red one costs another. **Measure before
+      proposing anything**: per-file durations, what the parallelism actually buys, and the flake rate across this
+      session's runs -- `a11y-scan` at 8.7 min, `brazil-dengue-from-scratch` at 8.0 min and `sea-level-from-scratch`
+      at 6.1 min are where the time is, and Playwright itself prints the advice. No cap, timeout or shard count is
+      chosen without the practitioner (`no-limits-without-decision`), and a measured ceiling is a finding, not a
+      number to pick (`limits-are-discovered`).
+    **Tier 2, the decision that sets other items' cost.**
+    - **CLOSED 2026-12-18 without costing anything: it was already decided on 2026-10-28.** Item 3 asked whether a
+      declaration reaches a step by port or as a property of the workflow. The directions register answers both halves
+      -- a workflow field was sunk by the D5 objection, and the settled mechanism is *"Walk upstream only, and refuse
+      where two designs are upstream of one computation rather than picking"*. So item 4 and the other eleven
+      opportunities cost one upstream walk written once, not eleven ports. See item 3 above.
+      ~~**Item 3** (a declaration reaches a step by port, or as a property of the workflow). Settling it decides what
+      item 4 and the other eleven study-design opportunities cost, so it comes before any of them -- but after Tier 1,
+      because it changes no number that is wrong today.~~
+    **Tier 3, feature and surface work, in this order:** item 4 (`S4`), ~~item 2 (the dependency group, with its lab
+    re-runs)~~ **done 2026-12-18, lab re-runs outstanding**, item 9 (the unfiled list's bytes and batch delete),
+    item 5 (`inspector-13`), item 10 (the three widgets' revisit), and item 6's remaining cleanup (the TODO sweep, the
+    `sql-1` -> `sql-1` rename).
+    **Owed before any of it, and tiny:** 0.233.0 is published and its CHANGELOG heading still reads
+    *"0.233.0 -- In development"*, so the live application tells a practitioner this version is unreleased. Set the
+    date on the 0.234 branch's first commit. Found 2026-12-17 when verifying the live assets after the merge.
+    10. **DONE 2026-12-18. The three widgets outside `STANDARD_INSPECTOR` get a deeper look, and the question is wider
+       than the Inspector.** The revisit's answer is **keep all three**, and the standardisation that follows was
+       carried out in the same pass. The audit is
+       [the three widgets outside the standard](docs/audits/three-widgets-outside-the-standard-2026-12-18.md).
+       What was found: each is a distinct spatial operation nothing else performs (`keep-1`), in a small module — 52,
+       92 and 137 lines — with unit tests that pass, 21 of them across Combined area and Fill interior gaps (`keep-2`).
+       So none of the three is a candidate for retirement, and `remove-now-notice-later` was not reached.
+       What was done: all three on the standard Inspector with a preview beside its settings in an `openConfigDialog`
+       dialog, the code in `src/area-steps-ui.ts` rather than `app.ts`; `point_grid` given the `label` it lacked
+       (optional in `src/types.ts`, filled by `validateWorkflow`, default `'Point grid'`); manual pages for
+       `fill_interior_gaps` and `point_grid`; release notes to 0.3.0, 0.2.0 and 0.4.0.
+       **What is still open, and is the substance of the original finding:** `gap-1`, no worked example instantiates
+       any of the three, so **D10 stays unmet** — verified by hand against the four examples `usage:widgets` could not
+       load, none of which names these node types. Standardising them does not close it;
+       `examples-teach-widget-features` does, and `widgets-not-configured-for-examples` says the example changes and
+       the widget does not. Also `gap-2`: `point_grid`'s only evidence is `shared-samples`, which pins the widget to
+       the function rather than testing spacing, containment or a degenerate area. Both carried in
+       [widget features exercised](docs/audits/widget-features-exercised.md).
+       **The record of how this entry got here.** The practitioner, 2026-12-17: *"Those three widgets need a deeper
+       dive look and revisit."* This **reversed what this entry said hours earlier** -- that `fill_interior_gaps`,
+       `point_grid` and `summarize_combined_area` had been outside the standard through two audits without obstructing anybody, so they
        were a finding and not yet work. Withdrawn; the practitioner asked for the revisit.
-       **What a first look already found**, before any dive, and it is not mainly about the Inspector:
+       **What the first look found**, before any dive, and it was not mainly about the Inspector (all of it as it
+       stood on 2026-12-17; the audit records what became of each):
        - All three are **classified `standard`** in `widgets/classification.json`, so none is retired and
          `no-standardizing-retired-widgets` does not exclude them.
        - All three are in `npm run usage:widgets`'s **"never instantiated by any example (28)"**, so **D10 is unmet**
@@ -1692,13 +2144,392 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          where every standardised widget carries one. The standard Inspector opens with Name, and this widget has no
          name to show -- which is a plausible reason it was never moved, and is a code fact rather than an oversight.
          `describe()` (`src/app.ts:1824`) subtitles it *"Demonstration points"*.
-       So the revisit asks whether each **earns** standardisation or whether the honest finding is that an unexercised,
+       So the revisit asked whether each **earned** standardisation or whether the honest finding is that an unexercised,
        undocumented widget should be reconsidered entirely. Both endings are open and neither is assumed:
        `retirement-is-an-audit-result` puts a retirement in `docs/audits/`, never in an experiment, and
        `remove-now-notice-later` governs the regime. Where the answer is keep, `standardize-widgets-when-touched`
        carries its Inspector, dialog, manual page and the code out of `app.ts` in the same pass, and
        `examine-widgets-before-proposing` applies to any replacement. Note *deeper dive* here is the practitioner's
        plain words and **not** the Dive Deeper notebooks, which are separate and deferred.
+  - **0.235, opened 2026-12-18** (the practitioner, on the five documents admitted that day: *"We will schedule the
+    research and audit actions for 0.235"*). **This batch is where the four audits and the FHIR research note become
+    work.** The documents are
+    [data types](docs/audits/data_types_audit.md), [UI/UX and low vision](docs/audits/ui_ux_audit.md),
+    [pedagogy](docs/audits/pedagogy_audit.md), [biostatistics and the lab](docs/audits/statistical_rigor_audit.md) and
+    [FHIR field collection](docs/research/fhir-field-collection-and-resource-optimization-2026-12-17.md). Each was read
+    claim by claim before admission: 198 code citations resolve, and the corrections a second reader made are recorded
+    in the documents themselves and in `ebf6aa75`. **Nothing below is a new finding**; every line points at a finding
+    already written down, so the audits stay the record and this list stays the schedule.
+    Ordered by `efficiency-and-effectiveness-first` -- right results before surfaces, with a measure before and after
+    in [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md) for anything that claims one. A few items
+    are cleanup, per `cleanup-items-every-batch`.
+    **Tier 1 -- a wrong number, or a check that cannot find one.**
+    1. **`lab-3`: the lab's R oracles have never run in CI.** Seven R helpers exist in
+       `../validation-lab/content/checks/` and `pages.yml` installs no R, so checks 58, 70, 71, 72, 76, 77 and 65
+       record `not available` and pass. The lab's own README states the consequence outright. Since `pages.yml` now
+       gates lab pull requests, any regression that breaks agreement with `epiR`, `ape` or base R while agreeing with
+       a Python formula passes unseen. **This is the one that makes other "agrees" claims unfalsifiable**, which is
+       the same class as 0.234 item 6's parity limb, and it goes first for the same reason. By lab PR; I do not merge.
+    2. **`lab-4`: the parity ledger's two drifts, stated as two.** `51` of `78` entries sit behind `currentVersion`
+       and `67` of `78` carry no `computation` digest -- different conditions with different counts, which the first
+       draft of the audit merged. Backfill digests as fixtures are refreshed, and add the lab check `donut_geomask`
+       has never had (`20` of `65` live widgets have no parity entry; most are inputs or outputs, this one is a
+       stochastic geoprivacy transformation).
+    3. **`stat-1`: `designEffect` reaches nothing that estimates.** It lives only in `src/sample-size.ts` and
+       `src/sample-size-ui.ts`; no analysis step applies it, so every interval outside the time-series GLM is an
+       i.i.d. interval. Already half-recorded: 0.234 item 7 cut `X4.4`'s claim that intervals ARE wider for exactly
+       this reason. Decide whether a declared design effect reaches `two_by_two`, `rate` and `regression`, or whether
+       the honest answer is that it does not and the surfaces say so.
+    4. **`stat-9`: islands are wired to their nearest neighbour in silence.** `kernel/src/moran.rs` connects every
+       island to its nearest polygon with `w_ij = 1.0`, which is a modelling choice the result does not state.
+    5. **`stat-3` and `stat-5`: multiplicity and equidispersion.** LISA maps and `fitEachExposure` screening report
+       unadjusted `p`; `Regression`'s Poisson default is `errors: 'model'`. Both are "right results" and both are
+       reported rather than refused (`diagnose-never-refuse-data`).
+    **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
+    6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
+       `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become
+       code before it is discussed, and each wants a measurement on the tier it claims -- Tier A's `100,000 streamed
+       records` was never measured on 4 GB hardware. The note's own figures are verified and reproduce; it is only the
+       caps that are proposals.
+    7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
+       Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
+    8. **`ped-5` and the `dd-*` spike: curriculum metadata and the three-notebook slice.** Admitted as recorded
+       recommendations and **not scheduled as work here**: Dive Deeper is deferred until the widgets are mature enough
+       to teach from (`dive-deeper-is-separate-and-deferred`), and `tier`/`track`/`competencies` on
+       `widgets/examples.json` is a curriculum decision rather than a defect. Listed so the schedule does not read as
+       though the audit asked for nothing.
+    **Tier 3 -- surfaces, with low vision first.**
+    9. **`id-1`: the lock warning is unreachable behind any open dialog.** `#lock-warning` is appended to
+       `document.body` (`src/app.ts:8851`), and a modal `<dialog>` renders in the top layer above it -- so the one
+       minute's notice before credentials lock, and its **Keep them open** button, are invisible and unclickable
+       whenever a dialog is open. The comment at that spot cites WCAG 2.2.1 Timing adjustable, which is the criterion
+       it fails. **First of the surface items**, because it loses a practitioner's unlocked work with no warning they
+       can see.
+    10. **`id-4`: no way to see a passphrase as it is typed.** Eight `type="password"` inputs across Credentials,
+       Identity and the encrypted-package dialog, no reveal toggle on any, and two of them ask for the same long
+       passphrase twice with no recovery if it is mistyped. `practitioner-low-vision` makes this concrete rather than
+       theoretical.
+    11. **`ui-1`, `ui-5`, `ui-6`: contrast, hover-only descriptions, and small targets.** Hardcoded light-mode canvas
+        strokes against WCAG 1.4.11; `.hover-description` and `.node-output-tip` reachable by pointer only;
+        `11x11 px` port handles. All three are Section 508 territory and belong with
+        [the 508 audit](docs/audits/section-508-audit.md), which `conformance-is-an-audit` already governs.
+    12. **`cfg-1`: make `previewBeside` the default where a preview exists.** Five dialogs place the preview beside the
+        settings and the rest put it below the fold beside roughly `500 px` of empty space. `previews-beside-not-below`
+        is already the settled direction, and `.config-beside` already implements the split, so this is applying a
+        decision rather than taking one. **Test the drawn layout, not a class.**
+    13. **`cfg-2`: six bespoke step dialogs join `openConfigDialog`.** `#area-dialog`, `#input-dialog`,
+        `Tabular data`, `#layer-dialog`, `Edit records` and `#evidence-dialog` -- six, not the seven the first draft
+        listed, since `#dedup-review` is a number input and `#data-table-dialog` does not exist. They diverge on close
+        target (`29x29 px` against `.config-close`'s `44x44`), on prose size, on the dirty-close guard and on the
+        run-in-flight queue. `standardize-widgets-when-touched` means each moves when it is touched anyway, so this
+        item is the ones nothing else will touch.
+    14. **`ped-2`: the epidemiological steps have no `Show me how it works`.** Confirmed by count, not estimate: 17
+        walkthrough builders exist and cover 4 table transforms, 12 spatial or raster steps and 1 detector, so
+        **Study design, Two-by-two table, Rate with a denominator, Cases by period, Descriptive statistics,
+        Regression, Pool estimates, Spatial autocorrelation and Space-time scan have none** -- the nine steps where a
+        trainee is most likely to be wrong and least able to tell. Not Dive Deeper: this is the in-app walkthrough
+        that already exists for `Append rows` and `Voronoi`, so the surface, the dialog and the "Made-up example"
+        convention are all built. Start with `Two-by-two table` (how `a, b, c, d` become risk and odds ratios, how
+        stratifying splits one confounded table, why McNemar counts only discordant pairs) and
+        `Rate with a denominator`. `examples-teach-widget-features` and `widget-work-includes-its-surfaces` both apply.
+    **Tier 4 -- new data shapes, each needing a worked example to earn it.**
+    15. **`data-1` to `data-7`, in the audit's own order.** Time-to-event and person-time (`data-1`) is first and is
+        the same gap `stat-7` names from the other side: no censoring, survival or nowcasting estimator exists, and
+        **Study design option `C2.2` already tells a practitioner to use "person-time or survival methods"**, so the
+        declaration prescribes a method no step can run. Each of the seven carries an example, a field question, the
+        widgets it would exercise and a lab oracle in the audit's recommendations table; `examine-widgets-before-proposing`
+        applies before any new widget, and `widgets-not-configured-for-examples` before any example-shaped default.
+    **Cleanup, per `cleanup-items-every-batch`.**
+    16. **`ped-6`'s remaining three debts.** Enable GitHub Pages on `digital-twin-ph/dive-deeper` so the lesson links
+        resolve (its two Pages runs, both 2026-10-20, failed at deploy with *"Ensure GitHub Pages has been enabled"*;
+        the notebooks built, only the deployment failed) -- a repository setting, the practitioner's to make. Fix the
+        markdown serialized without trailing newlines in **both** notebooks (`112` of `112` non-final markdown lines in
+        `mean-center.ipynb`, `12` of `13` in `street-network.ipynb`'s first cell). Verify
+        `widgets/dive-deeper.json`'s pin with `git cat-file` as `parity.json` does -- **reporting the lesson's age, not
+        failing on it** (`emergence-cannot-be-mandated`). **Not** repointing the address: `digital-twin-ph/dive-deeper`
+        is correct and `fieldwork-app/dive-deeper` does not exist.
+    17. **`lab-6`: Check 33 reaches Zenodo over the network at run time**, which skips in Pyodide and couples CI to an
+        outside service's uptime. By lab PR.
+    18. **`ui-9`: about 150 numbered CSS tokens across four stylesheets.** Housekeeping, and the kind that quietly
+        makes every later contrast fix harder to verify.
+    19. **`digest-1`: the computation digest drops part of the declaration it is reading.** Raised 2026-12-18 by
+        Gemini's review of lab PR #16, as a non-blocking note for a later batch, and checked here before it was
+        scheduled. `computingFiles` (`scripts/computation-digest.mjs:20`) keeps only the parts of an
+        `implementation` string matching `/^(src|kernel)\//`, so `road-times-001.json` -- whose implementation reads
+        *"vendor/street-engine.wasm (Graphways bf2184f as patched: graph.rs way_speed, clean_maxspeed and
+        signal_direction, filters.rs way_passes_road_filter); src/street-engine.ts#networkFromBuffers;
+        src/street-routes.ts#nearestAlongStreets"* -- records `computation.files` as the two `src/` files alone. The
+        wasm is 1.08 MB (1,078,510 bytes) of the computation and is tracked in this repository. Rebuild it without touching
+        `src/street-*.ts` and the digest does not move, so check 69 goes on reading `current` against code that
+        changed: a check that cannot be trusted to find a change, which is the Tier 1 shape.
+        **Why it is not in 0.234:** widening the filter changes `road-times-001.json`'s digest, which flips check 69
+        to `computation-changed` and costs another fixture re-export and lab re-run -- the very work PR #16 is
+        closing. Doing it after that merges rather than across it, per `batch-changes-per-gate`.
+        **What the fix has to settle, and it is wider than one regex:** the field is prose, not a path list. Splitting
+        on `[;,]` breaks the parenthetical into *"Graphways bf2184f as patched: graph.rs way_speed"*, *"clean_maxspeed
+        and signal_direction"* and *"filters.rs way_passes_road_filter)"*, none of which is a path and all of which are
+        silently dropped. Nine other fixtures name a non-path part the same way (`twoByTwoTests`, `phyloTipTable`,
+        *"example-2015-mers-korea at its pinned commit"*). So the question is whether a declaration states paths that
+        must all resolve -- a missing one being an error rather than a silent omission -- and that is a change to
+        every fixture's contract, not to one filter. The module's own comment already says what it does not
+        establish; the defect is that it discards something the author did name.
+        **Second limb, surfaced on lab PR #17 (`2026-12-18`):** `src/mean-center.ts`, `src/reproject.ts`, and
+        `src/network-snap.ts` reach `proj4` through `src/catchments.ts#metric` (`src/catchments.ts:8, 422`), and
+        `src/area-computation.ts` reaches Karney's ellipsoid area through `src/earth.ts` / `kernel/src/earth.rs`
+        (`@turf/area` and `@turf/boolean-point-in-polygon` are `devDependencies` imported only in `tests/`). Naming
+        only the entry file in `implementation` leaves `computation.sha256` unchanged across both helper edits and
+        library version bumps (`proj4` `2.19.10` → `2.23.0`), so settling the fixture contract should decide whether
+        transitive local helpers and computing dependency versions in `package.json` belong in `computation` too.
+    **Added 2026-12-18, after the schedule was written: the GIS audit.**
+    [`gis_audit.md`](docs/audits/gis_audit.md) was committed the same day (`61f442a0`, on the practitioner's *"One
+    more audit from a GIS expert perspective"*) and **admitted to 0.234 after a validation pass**, recorded as the
+    audit's own section 5: every code citation behind `gis-1` to `gis-10` was re-read at the cited location and
+    resolves, the `65` live widgets check out against `widgets/classification.json`, and **one claim was corrected**
+    -- `donut_geomask` is one of eight computing widgets awaiting a lab check, not the only Rust estimator without
+    one. Nothing was run, so `gis-3`, `gis-4` and `gis-8` are hazards read from code until a test fails on them.
+    Its items continue the tiers above.
+    **Tier 1 -- a wrong number, or a check that cannot find one.**
+    20. **`gis-8`: two antimeridian defects, one of them plain.** `drawnBounds` (`src/tile-extract.ts:49-57`) takes
+        `Math.min`/`Math.max` over raw longitudes instead of calling `extentBoxes`, so an offline tile import for a
+        study area crossing `180°` asks for a band around the whole planet -- measurable, and the first of these to
+        get a failing test. Second, `unwrapped` (`src/study-area.ts:52`) is exported and used by no renderer, which
+        [the antimeridian audit](docs/audits/antimeridian-study-areas.md) already records, so Fiji and New Zealand
+        draw at both edges of the world. Both are repairs with a test, not decisions.
+    21. **`gis-7`: the donut draws radius uniformly, so masked points crowd the inner ring.** `kernel/src/donut.rs:41`
+        draws `inner + (outer - inner) * random()`; annular area grows as `2*pi*r*dr`, so areal density goes as
+        `1/r` and a `50`-`500 m` donut is `10x` denser at the inner edge than the outer. Offer
+        `r = sqrt(a^2 + u(b^2 - a^2))` (Hampton et al. 2010) alongside what exists -- **alongside, not instead**:
+        the present draw is what every masked export so far used, and a geoprivacy change that silently alters past
+        behaviour is worse than the bias. Its lab Check 79 is **item 2's check**, not a second one. The containing-
+        boundary constraint (points displaced into water or across a border) is the same item.
+    22. **`gis-4` and `gis-3`: measure the hazard before building the remedy.** Centre-of-cell zonal attribution
+        (`kernel/src/zonal.rs`) drops a ward smaller than a `1`-`10 km` cell, and planar `CRS84` clipping
+        (`src/catchments.ts:547`) disagrees with geodesic area (`src/earth.ts:38`) on long sparsely-digitised edges.
+        Both are arithmetic that can be measured today against `exactextract` and `pyproj.Geod` on a fixture, and
+        `limits-are-discovered` says the densification spacing and the coverage threshold are measurements rather
+        than chosen numbers. **Measure first; the `Area-weighted fractional coverage` option follows the number.**
+    **Tier 4 -- new data shapes, each needing a worked example to earn it.**
+    23. **`gis-2`: `Raster input` refuses the projection Fieldwork's vector steps already speak.** `src/raster.ts:110`
+        accepts `EPSG:4326` and `EPSG:3857` only, while `src/metric-crs.ts` already works in `EPSG:326xx`/`327xx` --
+        the family Sentinel-2 L2A, Landsat Collection 2 and most drone and flood rasters ship in. Projecting the
+        query geometry into the raster's own grid avoids resampling the pixels. Highest-value of the reader gaps,
+        and it needs an example (`widgets-not-configured-for-examples` before any file-shaped default).
+    24. **`gis-1` and `gis-5`: the formats and operations a ministry hands over.** A `.prj`-mandatory zipped
+        Shapefile reader, and the asymmetry between the four vector inputs (`Study area` takes GeoJSON only though
+        `src/geopackage-polygons.ts` exists; `Line layer` takes no `.gpkg`; `Polygon layer` takes no `.kml`) -- the
+        asymmetry half is cleanup-sized and the reader is not. Then the two missing operations that block ordinary
+        analysis: tagging each case point with the polygon it falls in, and dissolving polygons by a column.
+        `examine-widgets-before-proposing` applies to both before any new palette entry, and `Voronoi`'s `50 km`
+        refusal (`src/catchments.ts:541`) is a chosen number that `no-limits-without-decision` says is the
+        practitioner's, not mine, to replace.
+    **What the GIS audit contributes and this batch does not hold:** `gis-6` (road surface, slope, barriers and
+    multi-cutoff bands on `Network isochrone`), `gis-9` (local `.pmtiles`, city-scale zoom, static vector basemaps,
+    and the `S5(b)`/`S2` conformance rules, which belong with
+    [experiment 256](docs/experiments/256-science-and-art-both-done-well.md) rather than here), `gis-10` (`.gpkg`
+    export and projective/TPS sheet warping), and within `gis-5` the areal/dasymetric apportionment and KDE. They
+    are admitted findings and stay in the audit.
+
+    **Added 2026-12-18: the field epidemiology audit.**
+    [`field_epidemiology_audit.md`](docs/audits/field_epidemiology_audit.md), committed as `962702fb` on the
+    practitioner's *"Pretend you are a field epidemiologist"*, **admitted after a validation pass** recorded as its
+    section 5. Eleven claims re-read at their cited locations and confirmed; **one corrected and two refined** --
+    `Relate a column` does have a one-to-many join (`several: 'each'`, built 2026-11-12 for MERS), the DHIS2 module
+    reads four metadata endpoints besides `/api/analytics`, and the kernel's `trend_*` family is not merely uncalled
+    but undeclared in `src/kernel.ts`.
+    **Tier 1 -- a wrong number, or a check that cannot find one.**
+    **The order of work in this batch changed, 2026-12-18:** *"I would put a lot of emphasis on that audit since one
+    fieldwork audience is field epidemiologists."* Not a new preference -- the audience is twice settled in
+    `docs/directions.json` (`fetp-trainees-bring-line-lists`, `recognisable-not-identical-an-epi-kernel-of-our-own`,
+    both 2026-10-27 and 2026-10-26), and `recognisable-not-identical` says an FETP reader needs to recognise *"which
+    statistics appear, in what order, under what labels, with which warnings"*, which is most of `fepi-2`. **So items
+    25, 26 and 29 go ahead of items 1 to 24 in this batch**, except item 1 (`lab-3`), which stays first because it is
+    the one that makes every other "agrees" claim unfalsifiable. The rest of the 0.235 list keeps its order behind
+    them. Recorded as the audit's section 7, with the thing that emphasis actually changes: **which findings a shipped
+    example can already exercise.** Three can -- the impact measures and the stratified screen on Oswego's 46-case,
+    14-food line list, serial intervals on Hagelloch and MERS -- and that is D10 satisfied on data in the repository.
+    Three cannot: `1:M` matched sets (no example has `1:2`+ sets), `CFR` (no outcome-resolution column) and
+    completeness (no expected reporting units). ~~**And one qualification against my own [have] marking below:** the
+    dose-response test is [have] on the strength of the estimator, but Oswego's exposures are all yes/no, so the
+    servings gradient has no shipped data.~~ **Withdrawn the same day, and the next question is what withdrew it.**
+    **Asked next, 2026-12-18:** *"The unexercised opportunity is can the gaps if filled be exercised validly in our
+    existing worked examples? If not what worked examples do we need and are they implementable?"* Answered for all
+    ten findings as the audit's **section 8**, by opening each example's data files rather than reading its
+    description -- **which overturned four of section 7's answers, every one of them too pessimistic.**
+    **Seven of the ten can be exercised validly on data already here**, and two of those on columns that already
+    hold the answer, which makes them checks rather than demonstrations: `mers-korea-2015` ships `diff_dt_onset` on
+    its contact pairs (the serial interval itself) and the four `7-1-7` milestone dates as columns. The dose-response
+    test does have shipped data, in two examples and in both directions -- `los-angeles-endometrial-1976`'s `dur` and
+    `cest`, which are Breslow and Day's own ordered dose variables, and `sierra-leone-measles`' `MEA Routine measles
+    doses` (0: 589, 1: 244, 2: 98, 3: 33, 4: 39), a protective gradient. And `mers-korea-2015`'s line list is keyed
+    by notification **week number**, which is `fepi-1`'s `YYYY-Www` case sitting in the repository already.
+    **The cheapest worked example on the list is half-written:** `fepi-6`'s `1:M` matched sets need the fuller form
+    of a dataset that example already ships, and its own README states the limit -- *"This is the 1:1 subset of a
+    study that matched four controls to each case"* -- from the same study, publication and R package (`Epi` 2.66) in
+    its `source/`. No acquisition, no licence question.
+    **And the most consequential gap has the most tractable example.** `fepi-4`'s completeness needs an expected-units
+    denominator, and `syndromic-surveillance-2026` is a made-up district that enumerates its facilities and already
+    ships a `truth.csv` for checking a detector against what was planted -- so a reporting collapse can be seeded on
+    purpose. The same example hosts `fepi-8`'s two-snapshot delta.
+    **What genuinely needs new data:** a long lab register for the specimen rollup (every shipped lab file is wide),
+    an outbreak with resolved outcomes for `CFR` (Sierra Leone's 6 deaths show the distinction but cannot carry an
+    estimate), an age-structured reference population for standardisation (`population-models-census` ships
+    `name,population` only; the WHO World Standard Population is open and tiny), and a contact-monitoring roster.
+    `fepi-7`'s readers need a server rather than a dataset, so they can only ever be recorded fixtures.
+    **One open question, and it cuts against building an example at all:** `fepi-1`'s declared date formats cannot be
+    reproduced from the repository, because every shipped CSV was normalised before it was committed. Making a raw
+    district register to exercise it risks `widgets-not-configured-for-examples` -- a file shaped to the feature.
+    **The cut the practitioner made reading it, 2026-12-18:** *"With the Epi audit, it points us to what we have can
+    and can improve versus what we don't and could have."* Written up with its evidence as the audit's section 6 --
+    checkable rather than judged, because section 5 had already read every module: roughly half the ten findings are
+    a mode, an option, a column or a binding over something that exists, and half have nothing to extend. **It
+    sequences within a batch and is not a licence to defer the second half**, which is what
+    `the-real-debt-is-unexplored-opportunity` (2026-10-26) forbids in as many words -- a register that counts things
+    counts cost, and the table is such a register. The one item where that direction's test plainly fails is
+    `fepi-4`: completeness is in the expensive column and the error it prevents, reading a reporting collapse as
+    outbreak control, is the most consequential on the list. **So item 26 keeps its Tier 1 place and is not demoted
+    for being dear.** Items below are marked **[have]** or **[new]** by that cut. The same split applies to the GIS
+    audit -- `drawnBounds` and `unwrapped` are [have], the Shapefile reader is [new] -- and is not tabulated there.
+    25. **[have] `fepi-2`: a dose-response test that compiles, is unit-tested, and cannot be reached.**
+        `kernel/src/lib.rs:371-455` exports `trend_reset`, `trend_set_row`, `trend_chi_square`, `trend_p_value` and
+        `trend_odds_ratio` with two Rust tests behind them, and nothing in `src/` declares or calls any of them.
+        A monotonic gradient over `0, 1, 2, 3+` servings is the classic field argument for causation, and the code
+        for it is already in the binary a practitioner downloads. **Smallest item here with the largest ratio of
+        capability to work**, which is why it goes first: the estimator exists and only the binding and a table mode
+        do not. `examine-widgets-before-proposing` says it extends `Two-by-two table` rather than arriving as a
+        widget. **And the cut says it does not travel alone:** all three of `fepi-2`'s [have] pieces -- the binding,
+        the impact measures (`% of cases exposed`, `AF_e`, `PAF`, `VE = 1 - RR` are arithmetic over the `a, b, c, d`
+        the step already computes) and the single condition at `src/two-by-two-ui.ts:41` that drops `stratumColumn`
+        from a multi-exposure screen -- touch the same two modules, so they land in one pass with one Inspector, one
+        manual page and one lab check, per `batch-changes-per-gate` and `widget-work-includes-its-surfaces`.
+    26. **[new] `fepi-3` and `fepi-4`: two ways a surveillance number reads as the opposite of what happened.** A
+        mid-outbreak `CFR` over all notified cases counts the still-hospitalised as survivors, so severity falls as
+        a wave grows (Ghani et al. 2005); and a weekly count that drops because facilities stopped reporting reads
+        as control. Both are `diagnose-never-refuse-data`: report the unresolved count and the completeness
+        alongside the figure, never withhold the figure. Completeness needs an expected-units denominator the
+        DHIS2 tab does not currently carry, so this item starts by establishing where that number comes from.
+    **Tier 2 -- the practitioner's decisions.**
+    27. **[have+new] `fepi-1`: which epidemiological week, and whether Fieldwork converts a date at all.** Adding
+        `'week-saturday'` is small and uncontroversial. The declared-format date reader is not: `parseDate`'s
+        ISO-only rule is a deliberate refusal to guess (`src/case-series.ts:73`), and a **declared** format is a
+        different thing from a guessed one -- but it is still a decision about where cleaning happens, since today
+        the answer is "in Excel, before Fieldwork". Worth asking before building, because it sets whether `Data
+        quality` becomes a cleaning surface.
+    28. **[new] `Study design` prescribes two analyses Fieldwork cannot run.** `C2.2` names person-time or survival
+        methods (`data-1`); `CC4.2` and `CC4.3` name conditional logistic regression (`fepi-6`). In both the
+        declaration is correct and the estimator is absent, so the surface sends a trainee where the application
+        cannot follow. **One decision, not two:** either the estimators are built, or the options say plainly that
+        the analysis has to happen elsewhere. Neither audit names this as one finding; section 5 does.
+    **Tier 4 -- new capability, each needing a worked example to earn it.**
+    29. **[have] `fepi-6`: `1:M` matched sets, and the specimen rollup.** Mantel-Haenszel `1:M` matched odds ratios need
+        no iterative solver, and FETP practice routinely matches `1:2` to `1:4`, so today the matched path discards
+        most of a small investigation's data. Separately, a **priority-order rollup** (`PCR+ > IgM+ > Pending >
+        Negative`) on `Total within groups` or `One row per value` is the part of `fepi-6` that survived the
+        validation pass -- the join itself already exists.
+    30. **[have, except the ABM] `fepi-5` and `fepi-9`: what the transmission tree already holds.** Serial intervals, negative-interval
+        flags and offspring overdispersion are arithmetic over links `Transmission chains` has computed. The ABM
+        (`kernel/src/abm.rs`) is a separate question and leans to *no*: `dive-deeper-is-separate-and-deferred` and
+        the "what a simulation does not establish" guardrail both apply, and exposing a counterfactual step is a
+        much larger commitment than summarising pairs that exist.
+    **Cleanup, per `cleanup-items-every-batch`.**
+    31. **`validate:fixtures` reaches three outside services at gate time.** Found on 2026-12-18 when the gate on
+        `a9f75467` went red with `contours-001: fetch failed` and passed on a re-run with the endpoint answering 200
+        in under a second. `contours-001` reads Copernicus DEM from Planetary Computer, `population-districts-001`
+        reads GHSL from S3 and `regression-nyc-001` reads Zenodo, each live, inside a gate check. This is `lab-6`'s
+        shape exactly -- a check coupled to somebody else's uptime -- and its real cost is that it **teaches you to
+        re-run a red without reading it**. `live-check-workflow-allowed` already settles where such a check belongs.
+    32. **Check 70's re-run, moved here from 0.234 item 8.** Two reasons, both recorded there: its epiR limb returns
+        "not available" with no R installed, so it must follow item 1 (`lab-3`); and its digest covers
+        `src/study-design.ts`, which items 7 and 28 both change, so it must follow those too. **Last of the lab work
+        in this batch, not first** -- the one item here whose correct position is the end.
+    33. **The notes-audience read, from 0.234 item 12's audit rather than from the batch.** 195 Methods strings, 80
+        clean on the six mechanical readings and **115 needing a human read** against the four questions. Scheduled
+        here because it was finished as an audit and left unscheduled as work, which is the failure AGENTS.md names.
+        `agents-draft-notes-humans-review` sets its shape: my read is a draft the practitioner reviews, so the
+        deliverable is a marked corpus for review and not a verdict. **Select rows by value is a third of it** -- 33
+        of the 115, and its 28 `kept ... ` / `left out ... ` strings are one shape repeated across nine examples, so
+        it is rewritten once rather than judged 28 times. Do that limb first; it may change the count the rest is
+        judged against.
+    34. **Two undeclared caps, and the reason the ledger cannot see them.** Found 2026-12-18 while checking the
+        matrix's claim that *"a district grid is `Point grid`"* (the practitioner, on being told: *"OK"*).
+        `Point grid` refuses above **10,000 cells** (`src/point-grid.ts:41`, `if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000) throw`,
+        *"This study area needs too many grid cells. Reduce its extent or increase sample spacing."*); at the widget's
+        250 m default that is about a **25 km x 25 km** extent, so a district fits and a province does not. `Voronoi
+        catchments` refuses above **50 km** across (`src/catchments.ts:541`). **Neither is in `widgets/caps.json`'s
+        41 entries, and neither is a measured number** -- `no-limits-without-decision` and `limits-are-discovered`
+        both apply, and like `Voronoi`'s refusal in item 24 the replacement value is the practitioner's to set, not
+        mine. **The mechanism is the finding, not the two misses:** `scripts/validate-caps.mjs` matches only
+        `/^export const ([A-Z][A-Z0-9_]*)\s*=\s*([0-9][0-9_.]*)\s*;/gm` across `watchedFiles`, so a cap written as a
+        bare literal at its point of use escapes it by construction -- `src/catchments.ts` **is** a watched file and
+        its 50 km still escaped, and `src/point-grid.ts` is not watched at all. So the ledger's promise that *"every
+        magnitude constant in a watched file must be declared"* holds only for the ones spelled as exported
+        constants. Three limbs: sweep every `src/` and `kernel/src/` file for inline refusing literals and report the
+        count before deciding anything; name the two found so far to the practitioner with what each refuses and what
+        would measure it; and decide whether the validator should read literals too or whether the rule is instead
+        that a refusing number must be an exported constant -- the second is enforceable and the first is a guess at
+        intent, so it is probably the second, but that is a decision and not a repair. A repair needs a failing test
+        (`a-repair-needs-a-failing-test`): the test is the sweep finding a literal the ledger does not hold.
+        Recorded against [the matrix](docs/audits/one-example-against-today-s-audits-2026-12-18.md).
+    **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
+    org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
+    stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
+    the contact-monitoring roster. Admitted findings; they stay in the audit.
+
+    **Added 2026-12-18: the data science and data engineering audit, the ninth of the day.**
+    [`data_science_audit.md`](docs/audits/data_science_audit.md), on the practitioner's *"Pretend you are a data
+    science expert. Can you do the same audit and write it up under docs/audit?"*, `ds-1` to `ds-10` across a ten-stage
+    lifecycle. **Admitted after a validation pass** recorded as its section 6: six of ten re-read at their cited
+    locations, **all six confirmed**, absence claims first because that is where the GIS and field epidemiology audits
+    each had one wrong. `ds-2`, `ds-5`, `ds-8` and `ds-10` were **not** re-read, which is a thinner basis than the
+    other two audits had and is stated rather than assumed. Two things changed: one recommendation is stale, and one
+    finding splits.
+    35. **`ds-4`, live half: a numeric column that travels undeclared, now that the declaration is load-bearing.**
+        `src/one-row-per-value.ts:46` writes `String(1/values.length)` into the share column and `:65` never adds it to
+        `numericKeys`. **Before 2026-12-17 that cost nothing** -- every key loaded as text regardless -- but 0.234
+        item 1 (`1d69db6d`) made `numericKeys` the thing that decides `REAL` from `TEXT` in both `As SQL` and the
+        runtime (`src/query-tables.ts:88` types from `numbers`, which `sqlRowsOf` now fills). So fixing `sql-1` turned
+        *"`numericKeys` is ignored"* into *"`numericKeys` is relied upon"*, and **every `table -> table` step that mints
+        a numeric key column without declaring it became wrong in the same moment** -- wider than the one step named,
+        and Gemini's own recommendation says so. **Not a regression and no reason to hold 0.234:** the column was text
+        before the fix and is text after it. The work is a sweep of every step that adds a key column, failing test
+        first (`a-repair-needs-a-failing-test`): a `One row per value` output queried for `share > 0.5` or averaged,
+        which a declared column answers and an undeclared one does not. **Tier 1 by `efficiency-and-effectiveness-first`:
+        it is a wrong number, not a missing feature.**
+    36. **`ds-4`, struck half, recorded so it is not re-found.** The audit's second `numericKeys` citation --
+        `sqlRowsOf` loading declared columns as `TEXT`, with *"9" > "50"* filtering and zero-imputed `AVG` -- **was
+        repaired on 2026-12-17**, one day before the audit was written, and `src/sql-equivalent.ts:57-70` carries the
+        fix and the measured case (`AVG` over 1000, 9 and an empty cell gave 336.33 instead of 504.5). The audit cited
+        `sql-1` from the SQL audit, which was accurate when *that* audit was written. No work; the entry exists so the
+        next reader of `ds-4` does not go looking.
+    37. **`ds-3`'s Parquet limb is a wiring job, not an adoption.** The recommendation to *"evaluate a zero-network
+        WASM Parquet reader/writer"* is stale: **`hyparquet` and `hyparquet-compressors` already ship** and are already
+        exercised on Overture Maps data in `src/overture-network.ts` and `src/overture-places.ts`. The finding holds --
+        `.parquet` cannot be imported as a table -- but the cost is wiring the shipped reader to `Tabular data`. 0.235
+        already bumps `hyparquet` 1.31.3 -> 1.35.1 in the dependency table, so **either do the two together or keep
+        them well apart**; a reader newly wired and newly bumped in one gate tells you nothing about which moved.
+        The delimiter half is separate and is confirmed: `src/input-data.ts:71` hard-codes `if(c===',')endField()` and
+        `delimiterOf` is reachable only from the typed/pasted path, so a semicolon file lands as one column, silently.
+    38. **`ds-7`'s interaction terms, admissible only as a declared term.** `src/regression.ts:9` states: *"WHAT IS NOT
+        DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not added."* Read in context that is
+        non-automation, not refusal -- so `A x B` is admissible as a term the practitioner declares and not as
+        something Fieldwork proposes, which is what `ai-builds-expertise` and `statements-are-scaffolding` would also
+        say. The same paragraph sets the acceptance test: the design matrix is built *"the way R's model.matrix does
+        for the terms used"*, so an interaction must reproduce R's `A:B` expansion column for column -- a Validation
+        Lab check, not a unit test.
+    39. **Re-read the four findings this pass did not, before anything is built on them.** `ds-2` first: its whole-DAG
+        re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
+        front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then
+        `ds-5`, `ds-8`, `ds-10`. A claim admitted on another claim's strength is not admitted.
+    **What the data science audit contributes and this batch does not hold:** `ds-1` (the columnar `DataTable` backing
+    store), `ds-6` (histogram, boxplot and a correlation matrix), `ds-8` (`PCA`, clustering, penalized GLM), `ds-9`
+    (graph centrality and forecasting), and `ds-10` (notebook export, which is
+    `dive-deeper-is-separate-and-deferred`). Admitted findings; they stay in the audit. **Note on `ds-6` and `ds-7`:**
+    both overlap the biostatistics audit's `stat-*` findings, and whichever is scheduled first should carry the other's
+    citation rather than build twice.
+
+    **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
+    `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
+    `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
+    absence here is a judgement about order, not about whether they are real.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
@@ -4255,6 +5086,76 @@ with TODO we will put it in 0.232"*).
   - **Accuracy:** the open copy reports MAE 3.0 m and R² 0.86 on its own lidar test set, 3.1 m against GEDI; **no
     figures by biome**, none for mangroves, cities, Southeast Asia or the Philippines. Heights are whole metres.
   - The clip and the four metadata files are kept outside any repository, for a worked use still to choose.
+
+### 38. OpenHistoryMap as a basemap (2026-12-17)
+
+The practitioner, 2026-12-17: *"What happened to trying out OpenHistoryMap basemap?"* **Nothing had: the name appears
+nowhere in this repository, in `docs/directions.json`, in `docs/todo-history.md`, in any experiment or audit, or in any
+transcript on this machine. It was raised somewhere that never reached the record, and nothing was tried.** Written down
+here so it cannot be lost again.
+
+- **Why it would matter.** `BASEMAP_CHOICES` (`src/basemaps.ts:20`) offers 14 grounds and every one of them is today's
+  Earth. A historical ground is the thing the 1854 and 1855 cholera examples, item 28 and item 26 all want and none has:
+  Snow's deaths are drawn over modern Soho, and the only historical ground Fieldwork can draw is a scanned plate carried
+  as a map image and placed by hand (143, 201).
+- **The question that decides everything else, before any work:** raster tiles or a vector style only. `src/basemaps.ts:16`
+  records why — a raster basemap is baked into a static figure, so the figure carries its own ground and is
+  reproducible; a vector style is a stylesheet and a static figure carries no renderer. Vector-only would mean the
+  interactive map alone, like the three OpenFreeMap styles, and `VECTOR_BASEMAP_CHOICES` would carry it.
+- **The rest to check, none of it looked up yet, open evidence only and asking before any download:** its tile terms and
+  attribution; whether a ground can be asked for by year, which is what would make it worth more than a scan; what
+  coverage exists for 1854 London and for the other examples' places; whether its tiles answer a browser's requests
+  (CORS), the question CHMv2 failed on in item 37; and who keeps it, since a basemap that disappears takes every figure
+  drawn on it with it.
+- **Against it:** a georeferenced plate of the right year is the honest ground for a historical analysis, and a modern
+  rendering of old geography is a model of the past, not a record of it. Whichever it turns out to be, the basemap must
+  say which — the same rule the rest of this application is built on.
+
+### 39. The recursive query, where the step is a chain (2026-12-17)
+
+Came out of moving **As SQL** into Configure. The practitioner, looking at Hagelloch's *Each case's infector*: *"it's
+actually the same table being joined, a recursive join, if I am not mistaken. That is worth teaching and becomes
+valuable if the users / trainees come across a SQL-enabled data source."*
+
+**It is a self-join, and the distinction is the teachable part.** `first` and `second` are both
+`"188 measles cases, one per child"`, matched `first."infector" = second."case_ID"`: one hop, each child and the child
+who infected them. A **recursive** join is `WITH RECURSIVE`, the output fed back in until it stops — child, infector,
+their infector, and on.
+
+**And the same workflow already computes the recursive case, with no As SQL at all.** *Transmission chains*
+(`transmission_chains`) gives each child its chain, generation, offspring and chain size. It lives in
+`src/outbreak-steps-ui.ts`, which never calls `sqlSectionBody`, so the one step whose query would actually teach
+recursion shows none.
+
+**To do:** a `WITH RECURSIVE` As SQL for Transmission chains, in a Configure tab as Relate now has, run there against
+the step's own table. Two reasons, both the practitioner's: a trainee who meets a SQL-enabled data source will meet
+recursive CTEs and nowhere else in Fieldwork shows one; and it gives the lab a second implementation of the chain walk
+to check the step against, which no lab check covers today. **To settle first:** whether a chain of unbounded depth
+can be written as a query this surface can honestly show, and what it says where a chain is cyclic — the step's own
+behaviour there is what the query must match, not the other way round.
+
+### 40. Apply ruleset's query has no Run it, because its table is made by the run (2026-12-17) — closed the same day
+
+Came out of following Relate's pattern across the five steps that show **As SQL** (the practitioner: *"Let's follow the
+pattern"*). Four of the five ran the shown query in the dialog and compared the rows with the table the step itself
+made; Apply ruleset's tab said instead why it could not.
+
+**Closed 2026-12-17** by the practitioner's *"How do we address the no run in apply ruleset?"*, along option 1 below,
+and the premise of the item turned out to be half wrong. Both of Apply ruleset's dialogs **already** evaluate the rules
+over the whole input table, for the Before and After beside the rules, and `evaluatedTable` is the same pure function
+`runApplyRuleset` calls to turn that evaluation into the step's table. So the dialog did not have to build the table a
+second way: it already held both halves, and **Run it** now compares the query against the step's own two functions. It
+appears in the rule editor and in the published-ruleset dialog wherever `evaluatedDirectly` says these rules apply to
+the records as they stand. Where the reasoner concludes them, there is still no Run it — a dialog cannot run EYE-JS —
+and the tab now says which of the two reasons applies.
+
+**What it found on its first comparison**: a computed column with nothing in it was written `''` where the step writes
+`NULL`, which a later `AVG` or `SUM` reads as zero. Recorded as `sql-20` in
+[docs/audits/widget_sql.md](docs/audits/widget_sql.md), fixed in `applyRulesetSql`, with a test that fails while the
+defect is there. The agreement suite could not see it: its `cell()` helper maps `null` to `''`.
+
+**What was not taken**: options 2 and 3 (gating Run it on the draft equalling the applied params; showing what the query
+returns without comparing it). Neither is needed now, and neither is scheduled.
 
 ## Deferred — decided to do later, which is not a decision to do it
 

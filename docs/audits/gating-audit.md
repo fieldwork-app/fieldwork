@@ -1,6 +1,6 @@
 # Audit — the release gate
 
-_Created 2026-11-19 · Updated 2026-12-04_
+_Created 2026-11-19 · Updated 2026-12-18_
 
 Asked by the practitioner on 2026-11-19, while gate 219 ran: *"Why does gate 219 take that long?"*, then *"Maybe
 conditional gates, where things will likely fail given the updates?"*, and, on the proposal to write it up as an
@@ -323,6 +323,145 @@ many on 2026-11-19 (one failure). One run of each says nothing about how often s
 
 **Decided 2026-12-04:** the practitioner chose six, `scripts/gate.sh`'s default now; a test that fails only at six
 sends it back to four, recorded here.
+
+## Measured 2026-12-17: what a gate costs, and how often it goes red by itself
+
+TODO item 11, raised because two gates went red in one session from parallel load, each on a different test and each
+passing clean on re-run. Measured rather than estimated: **39 gate logs kept in this session's scratchpad**, of which 32
+record a browser-suite summary, and the JUnit report of the 12:30 run, which times all 1,016 tests individually.
+
+### Where the time goes
+
+| | |
+| --- | --- |
+| Browser suite, wall clock | **16.4 to 17.1 min**, 25 runs between 2026-12-16 and 2026-12-17 (993 to 999 tests) |
+| Browser test time, summed | **87.9 min** over 435 files, 1,016 tests |
+| Longest single file | **8.7 min** — `a11y-scan.browser.mjs`, 9 tests on one worker |
+| Longest single test | **7.9 min** — `brazil-dengue-from-scratch`, one test |
+| The three heaviest files | **22.6 of the 87.9 minutes, 26%**, and two of the three are a single test |
+
+`fullyParallel` is `false`, so **a file is the unit a worker takes**, start to finish. Scheduling the 435 files
+longest-first, which is what Playwright does:
+
+| Workers | Perfectly split | Packed longest-first | Observed |
+| --- | --- | --- | --- |
+| 4 | 22.0 min | 22.0 min | |
+| 5 | 17.6 min | 17.6 min | |
+| 6 | 14.7 min | 14.7 min | 16.5 min |
+| 8 | 11.0 min | 11.0 min | |
+| 10 | 8.8 min | 8.8 min | |
+| 12 | 7.3 min | **8.7 min** | |
+| 16 | 5.5 min | **8.7 min** | |
+
+**Two findings, both discovered and neither chosen** ([[limits-are-discovered]]):
+
+1. **The packing is not the problem.** Up to ten workers the longest-first schedule reaches the perfect split exactly,
+   so no reordering of files can save anything. The 1.8 minutes between the 14.7-minute bound and the 16.5 observed is
+   fixed overhead — per-worker server and browser startup — about 12%.
+2. **Parallelism runs out at about eleven workers.** Past that the longest file binds and the suite cannot finish in
+   under **8.7 minutes** however many cores are thrown at it. That is the measured ceiling of this approach, not a
+   number anybody picked. Going below it would mean splitting `a11y-scan`, `brazil-dengue-from-scratch` and
+   `sea-level-from-scratch`, each of which is one long walk through a worked example on purpose.
+
+### How often a gate goes red by itself
+
+Of the **32 runs with a recorded result, 8 were red on a single browser test**, and in every case the named test
+passed on the next run with no change to the code in between. **Seven of the eight were flakes; the eighth was a
+defect, and this audit got it wrong first.** The 2026-12-12 red on `a11y-scan-recent-widgets` is listed below as a
+flake because that is what it looked like; the same scan failed again on the gate of `012d7aa0`, hours after this
+section was drafted, with `scrollable-region-focusable (serious)` on `.sql-equivalent` in Query tables' panel. A query
+scrolls sideways and the `pre` had no `tabindex`, so it could not be scrolled without a mouse. It appears only when the
+query is wide enough to overflow, which is why it comes and goes with the width of the rail when the scan runs, and why
+re-running made it look innocent. **So the rate is 7 flakes in 32 runs, not 8**, and the lesson is the sharper half of
+this item: a test that passes on re-run is not thereby a flake, and counting it as one hid a serious accessibility
+defect for five days.
+
+| Date | Test that failed | Next run |
+| --- | --- | --- |
+| 12-12 19:57 | `a11y-scan-recent-widgets` | passed — **not a flake: see above** |
+| 12-13 00:12 | `a-stopped-step-is-brought-into-view` | passed |
+| 12-16 06:06 | `manual-opens-once` | passed |
+| 12-16 06:27 | `pushpin-save` | passed |
+| 12-17 07:06 | `geotiff-sheet` | passed |
+| 12-17 10:16 | `a-reload-shows-the-last-run` | passed |
+| 12-17 12:10 | `geotiff-sheet` | passed |
+
+**Five distinct tests flaked, six incidents, and only `geotiff-sheet` twice.** A defect would show as the same test failing
+repeatedly; a different test each time, each unreproducible, is the signature of timing under load, which
+[[gate-timeouts-are-starvation]] already records from the other direction.
+
+**And measuring it cost 2.7 minutes.** The gate of `012d7aa0` took **19.2 minutes** against the 16.4 to 17.1 baseline,
+because the JUnit report and these logs were being parsed beside it. The measurement perturbed what it measured, which
+is the same effect as `geotiff-sheet`'s 5.6x under load, seen from the inside.
+
+**What a red costs.** `retries` is `0`, so one flaky test fails the whole gate and the whole gate is run again: about
+17 minutes. At one run in four, **the expected cost of flakes is about 4 minutes of every landing**, a quarter of the
+gate again.
+
+### Added 2026-12-18: two red gates in a row, on the same commit
+
+The two gates run after this section was drafted both went red, with **four failures across four different tests** and
+no overlap between the runs: `a11y-scan-recent-widgets` and `pin-map-room`, then `area-measurement` and
+`mers-from-scratch`. The first of those four was the accessibility defect above. The other three were interaction
+timeouts -- a 15-second click, a 10-second poll waiting for an edge to appear on the canvas -- and `area-measurement`
+and `mers-from-scratch` were then run together, alone on the machine, and **both passed in 1.9 minutes**.
+
+**Two reds in two runs is a worse rate than the 7 in 32 above**, and two failures in one run had not happened before in
+this window. What is different: the machine now carries the practitioner's own server on 4199, a browser on it, and
+these test runs, where most of the 32 ran with less beside them. The second gate still took 17.0 minutes, inside the
+normal band, so the contention is not extreme, and the suite has grown to 1,009 tests.
+
+**Then a third red, and the cause was the machine, which nobody had looked at.** The gate was re-run on the same
+commit with the practitioner's server and these analyses deliberately stopped, and it failed again -- two more tests,
+`epidemic-curve` and `raster`, both waiting 15 seconds for something to appear. Only then was the machine itself
+measured:
+
+| | |
+| --- | --- |
+| `mediaanalysisd` | **179% of a core** |
+| `spotlightknowledged.updater` | 81% |
+| Load averages, 1 / 5 / 15 min | **6.05 / 14.06 / 17.50**, on 14 cores |
+
+So all three gates ran inside a macOS indexing storm, at a load of 14 to 17 where six workers alone would be about 6.
+"The machine was quiet" was an assumption, stated twice, and it was false both times. **The six failures are one
+finding, not six**: a gate's result depends on work the gate cannot see and nobody was recording.
+
+`scripts/gate.sh` now prints the load averages and the core count at the start of every gate and again at the end, so a
+red gate can be read at all. That is a line in a log, not a threshold: nothing waits for a quiet machine or refuses a
+busy one (`no-limits-without-decision`).
+
+**A timeout and a wrong answer are not the same kind of red**, which is the distinction the eighth failure taught. A
+test that times out on a click and then passes alone was starved of a machine; a test that asserts something false and
+then passes is being asked a question whose answer depends on the conditions, and that is where a defect hides. The
+three timeouts here are the first kind on the evidence available, and that evidence is one clean re-run each, not a
+reproduction of the failure.
+
+### What follows, and what is not decided
+
+Nothing here chooses a worker count, a retry count, a timeout or a cap: `no-limits-without-decision`. Three things the
+figures would support, each with its measured cost, for the practitioner to decide or refuse:
+
+- **`retries: 1` for the browser project.** A flaky test would cost its own time again — at most 8.7 minutes, usually
+  seconds — instead of a 17-minute re-gate, and Playwright marks it `flaky` rather than passing it silently, so the
+  rate stays visible. The argument against is that a retry can hide a real intermittent defect; the rate above says
+  what would be hidden.
+- **More workers, up to about ten.** The machine has 14 cores. Ten workers would put the bound at 8.8 minutes, close
+  to the 8.7-minute floor, so it is the last worker count that buys anything. Against: 8 workers failed a test on
+  2026-11-19, and the standing rule is that a test failing only at a higher count sends it back.
+- **Splitting the three long walks.** It is the only route below 8.7 minutes, and it would mean a worked example's walk
+  no longer runs as one walk, which is what makes it evidence.
+
+### What this does not establish
+
+- **That the flake rate is one in four in general.** It is one in four across 32 runs on one machine in two days, with
+  other work running beside most of them. A quieter machine would differ.
+- **That the seven remaining reds were all flakes.** Each passed on re-run, which is what a flake looks like and also
+  what a real defect looks like when it only shows under some layout or some timing. One of the original eight was
+  exactly that. Nothing here reproduces any of the seven, and none has been read the way the eighth was.
+- **Where the rest of the gate's time goes.** These figures are the browser suite. Build, the unit suite and the
+  thirty-odd validators sit outside them and were not timed here.
+- **That the per-test times are the same under other loads.** `geotiff-sheet` took 12.3 s under load against 2.2 s
+  alone, 5.6x, which is the same measurement from the other end.
 
 ## What this does not establish
 

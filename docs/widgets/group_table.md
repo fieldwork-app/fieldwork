@@ -1,6 +1,6 @@
 # Total within groups
 
-_Created 2026-10-26 · Updated 2026-12-15_
+_Created 2026-10-26 · Updated 2026-12-18_
 
 **Addition, or a count.** It takes a table, keeps the key columns you name, and adds up the values
 of every row that agrees on them, or counts those rows.
@@ -35,11 +35,18 @@ It is not offered with shares, which are one per group.
 
 ## The SQL it amounts to
 
-After a run, the Inspector's **As SQL** shows the query that makes this step's table in SQLite from its input, which is
-named by its step. It is there to read and copy; nothing runs it. SQL's `SUM` skips an empty cell without saying, so
-where empty cells are not excluded the query makes a group's total unknown when it holds one, as this step does. Not
-shown yet: shares, each row beside its group, a wide file totalled by its columns, and a column read in its unit. A
-median is `MEDIAN`, which the SQLite build Fieldwork uses has and SQLite on its own does not.
+**Configure…** has an **As SQL** tab showing the query that makes this step's table in SQLite from its input, which is
+named by its step. It is written from the settings as they stand in the dialog, so a column ticked changes the
+`GROUP BY` before anything is applied. SQL's `SUM` skips an empty cell without saying, so where empty cells are not
+excluded the query makes a group's total unknown when it holds one, as this step does. Not shown yet: shares, each row
+beside its group, a wide file totalled by its columns, and a column read in its unit. A median is `MEDIAN`, which the
+SQLite build Fieldwork uses has and SQLite on its own does not.
+
+**Run it**, in that tab, runs the query here on this step's own tables and says whether what came back is the table the step itself made, cell for cell. It runs in the same SQLite build the **Query tables with SQL** step uses, and adds nothing to your workflow. Two implementations agreeing on this data is what it reports; it does not establish that either is right.
+
+**Show me how it works** shows the same query over its made-up example, with the clause doing each step marked as the rows move.
+
+The query is coloured by what each piece is: the words that open a clause — **SELECT**, **FROM**, **WHERE**, **GROUP BY** — in the strongest ink and the heaviest weight, since a query is read by its shape first; the other words SQL reserves in a quieter slate; your own column and table names, the text it compares against, numbers, and the comment lines the query carries. A keyword is bold as well as coloured and a name keeps its quotes, so nothing is told by colour alone.
 
 ## Seeing what this step did
 
@@ -127,6 +134,27 @@ gives one row per group too, and **Table** shows each group on one row.
 The South London example: *Were deaths more common with one water supply than the other?* The MERS-CoV example: *How long from exposure to onset, and from onset to death?*.
 
 ## History
+
+### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.14.1)
+
+**Changed:** the query under **Show me how it works** carries a tab stop, a region role and a label, so it can be
+reached and scrolled without a mouse, as the queries in the panel and in **As SQL** already could.
+
+**Changed:** a step of the walk that makes no query says why and no longer draws an empty query box under the note.
+
+### 2026-12-17 · The query moved into Configure…, as a tab (0.14.0)
+
+**Changed:** **As SQL** is a tab of **Configure…** rather than a section of the Inspector, where a query with quoted
+column names wrapped mid-identifier in a rail about 400 wide. It is written from the settings as they stand in the
+dialog, so a change rewrites a clause before anything is applied, and the Inspector points at it.
+**Added:** **Run it**, which runs the shown query here on this step's own tables and compares what comes back with the
+table the step made, in the same SQLite build the **Query tables with SQL** step uses; and the same query in **Show me
+how it works**, with the clause doing each step marked.
+**Added:** the query is coloured by what each piece is, with a bold keyword and quoted names so that nothing is told by
+colour alone.
+
+**Changed, the same day:** the words that open a clause are told apart from the other reserved words. A clause word carries the query's shape, so it takes the strongest ink and the heaviest weight, while **AND**, **CASE** and **NULL** sit inside a clause and read quieter, in a slate. Functions have an ink of their own too.
+
 
 ### 2026-12-15 · A count beside each row named for what a row is (0.13.1)
 

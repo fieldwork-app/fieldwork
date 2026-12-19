@@ -3,7 +3,170 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.233.0 — In development
+## 0.234.0 — 2026-12-18
+
+- **A refresh no longer shows new styling over old behaviour.** The stylesheet was fetched fresh while the
+  application's modules were served from the copy already on the device, so a reload could take a new look and keep the
+  old code — most visibly on the SQL clause colours, where the new colours arrived and the old code went on asking for
+  the old ones, and the query looked less coloured than before rather than more. The stylesheet now comes from the same
+  build as the modules it styles — on the first refresh after a rebuild as well, which is where it still mixed: the
+  refresh fetched a new page and a new `app.js`, and took the stylesheet, and the modules `app.js` loads by name, from
+  the copy already on the device. A page the network answered now gets those from the network too, falling back to the
+  device's copy if the connection goes. A page answered from the device — offline, or on a slow connection — is
+  unchanged.
+- **A new build takes over as soon as it is installed, instead of waiting to be asked.** Until now a build that had
+  finished downloading sat and waited for **Reload to use it** to be pressed, so a refresh showed the previous one
+  until somebody acted on a prompt. It now takes over at once, which is what a refresh is for. The tab that was
+  already open goes on running the build it loaded, as it always did — it keeps its own files until it is reloaded,
+  rather than losing them underneath itself — and the version in the header says **cached build** while that is true,
+  so the page that is behind is the page that says so. Earlier builds' files are also cleared out properly now: the
+  sweep first checked that no page was open, which is never true of the start that installs a build, so it never ran
+  and one more build's files were kept on the device for every rebuild. It now clears every earlier build, keeping the
+  one an open page could still be reading from.
+- **The header says when an earlier build is being served, not only an earlier version.** It compared version numbers,
+  so a newer build of the version you already have said nothing, and the only notice was a message the next message
+  could replace. The version in the header now reads *cached build* until you reload, and says what is on disk.
+- **Workflows in no project say what they occupy, and can be deleted together.** Each row in **Project → In no project**
+  now reads the space that workflow takes on this device — its own saved entry plus the data it references — and the
+  list says what it holds in all, counted so that data shared by two workflows is counted once. Tick the rows you want
+  gone, or **Select all**, and **Delete selected** asks once: how many, which ones by name, and how much deleting them
+  would actually free, which is less than the rows add up to whenever two of them share the same data.
+- **The data store no longer offers to remove data a workflow is still using.** *"Referred to by no workflow"* counted
+  only one kind of reference, so a table's data dictionary, a published source table, a saved study area, a literature
+  search and an appraisal were all listed as unreferenced while the workflow holding them still pointed at them.
+- **A story map's chapters are written in a dialog, not on every step's panel.** While a project writes towards a story
+  map, each step's Inspector carried the whole chapter form — a title, a five-row note box, two date pickers and a
+  checkbox for each leg — and each box wrote to the project as you left it, with nothing to cancel. The panel now says
+  in one sentence which chapters the story takes from this step, and **Story chapters…** opens the form as an ordinary
+  configuration dialog: write the chapter, press **Apply**, or **Cancel** and the story is as it was. A chapter added
+  there says it will be placed in the story's build order when applied, rather than showing a number that would move.
+- **An epidemic curve says when its last bar is a count so far.** A series almost always ends in a period reporting has
+  not caught up with, and that last bar falls whether or not cases did. **Cases by period** now reads the study design
+  upstream of it: where surveillance is the source and *Is the latest period complete, given reporting delay?* is
+  answered **Incomplete**, the last period is drawn fainter — labelled *(so far)* in the HTML figure, dimmed in the
+  Vega-Lite one, including stratified curves drawn as stacked bars or as series — the figure carries a sentence under
+  its title naming that period, and Methods records that its count is a count so far and not a total. Where the series
+  did fall into that period, Methods says the fall reads as reporting delay rather than as a fall in cases; where it
+  rose, it says the count will only rise further, because asserting a fall that the numbers do not show would be its
+  own error. A series folded into a cycle — by weekday, or by month of the year — has no latest period and is left
+  alone. **Not sure** withholds any decline claim without
+  marking a bar; **Complete** marks nothing, so a mark always means something. Leave the question unanswered, or the
+  design out, and nothing is marked and nothing is claimed.
+- **The last three widgets on the old panel take the standard Inspector, and one of them gains a name.** **Combined
+  area**, **Fill interior gaps** and **Point grid** were the only live steps still drawing the pre-186 panel. Each now
+  opens with Name, Inputs, Settings, Result and Learn and record, and its settings are changed in a full-window dialog
+  that draws what the step would leave beside them, applied or cancelled as a draft. **Point grid** had no name of its
+  own at all, which is a plain reason it was never moved: it now carries a label like every other step, and a saved
+  workflow without one is filled in on open. Two of the three also had no manual page, and now do. The computations are
+  unchanged; what was examined and why all three were kept is in
+  [the audit](docs/audits/three-widgets-outside-the-standard-2026-12-18.md), which also records that no worked example
+  instantiates any of them — a gap in the teaching material, not in the widgets. Each of the three Results reads what
+  the run recorded of the step, so none of them says *not run* of a step that ran, and **Fill interior gaps** now
+  reports how many interior gaps it dropped as well as how many polygons it made solid.
+- **The map library and the point-in-polygon test are current again.** `maplibre-gl` moves from 6.14.0 to 6.22.0 and
+  `@turf/boolean-point-in-polygon` from 7.3.5 to 7.5.1, which also ends a drift: the two `@turf` packages come from
+  one monorepo and had gone onto different versions because only `@turf/area` was bumped. Bringing them level let
+  `npm` collapse eight copies of `@turf/helpers` in `node_modules` into one. It costs a little on the wire — the
+  precache grows 26 KB (0.10%) and the MapLibre worker 16 KB (3.2%) — so this is currency, not a saving, and it is
+  recorded that way in [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md). Nothing a practitioner
+  does changes.
+- **An imported workflow no longer says its settings have changed since a run it does not have.** Importing a file
+  cleared the previous run's results but left the toolbar reading *"Changed · rerun to update"* until the next thing
+  you did, because only the Results panel was redrawn. It now reads *Ready to run*, which is what it is.
+- **Run it no longer offers to run a query the step would refuse.** Where **Apply ruleset** cannot apply its rules —
+  a column the rules name is not in the table, or a setting has no number — the dialog says so and **Run it** is not
+  drawn. It said what was missing and offered the comparison anyway, against a table the step would never make. The
+  query itself stays: reading it is how you see what the rules would do, and seeing it name a column your table has
+  not got is part of understanding the refusal.
+- **A counted column with nothing in it is empty, not zero.** A rule that counts words wrote an empty piece of text
+  where no rule matched, or where the text it counts is empty. In a column of numbers an average or a total reads
+  that as zero. It is now left empty, as the step itself leaves it — the same fix as the computed columns in this
+  release, in the rule beside them.
+- **Run it does not forgive a space.** It compared cells with the spaces at either end removed, so a query that
+  trimmed text your step kept, or left spaces where the step left a cell empty, was reported as the same table.
+- **The query in Show me how it works can be scrolled by keyboard, and no longer leaves an empty box.** A walk whose
+  step makes no query said why and then drew an empty query box under it.
+- **The note cue no longer calls ordinary sentences subjectless.** *"Mean age was 34 years."*, *"Sample size was
+  240."*, *"Did the case definition change?"* and *"St. Ann had 12 cases."* were all reported as naming no subject.
+  A sentence opening with a word that is also a noun is read as a command only when a command's object follows it; a
+  question names its subject whatever the order of its words; and an abbreviation's full stop no longer ends a
+  sentence.
+
+- **A number in a key column is read as a number, in a run and not only in a panel.** When you tell Fieldwork that a
+  key column holds numbers, **Query tables with SQL** now loads it as one. Before, it arrived as text: 1000 sorted
+  below 9, and an empty cell counted in an average instead of being left out — an average of 1000, 9 and one empty
+  cell gave 336.33 where the answer is 504.5. A column still loads as text if any of its cells is not a plain number,
+  so nothing you wrote is changed into something else.
+- **Four steps' As SQL now does what the step does.** The first or last rows no longer rank a cell holding only
+  spaces. Groups that tie keep the order they first came in. A total by every key column is refused in the panel, as
+  it is on a run. A wide file stacked under a long one keeps its values, where the query used to leave them blank.
+- **A number brought by Relate with no match is left empty** rather than written as an empty piece of text.
+- **The name you give the unmatched rows is written only on rows that found no match.** The query decided by whether
+  the brought cell was empty, which is not the same question: a row that matched and brought a number nobody had
+  filled in was labelled as unmatched. It now asks whether the row matched at all, so a matched row's empty cell stays
+  empty, as the step leaves it.
+- **A wide table's numeric key column is no longer read as one of its measures in As SQL.** Telling Fieldwork that a
+  key column holds numbers used to make four steps' queries treat it as something to carry across or to total — a
+  year, or an age band written as a number, summed as though it were a count. The queries now read the same split
+  between what identifies a record and what is measured about it that the table itself declares. A column of numbers
+  that comes out empty on every row also stays a column of numbers, instead of turning into text.
+- **Relate's As SQL tab stays while you are still choosing.** The tab the Inspector sends you to disappeared whenever
+  the settings were incomplete — exactly while you were choosing what to bring across. It is now always there, and
+  says it will show the query once the table arrives.
+- **Run it is held back where two steps feeding one step have the same name in different case.** *Cases* and *cases*
+  are one table to the query and were two to the dialog, so the button was offered and the query refused it. The
+  dialog now reads the names as the query does and says which to rename.
+- **Relate's query is in Configure, in an As SQL tab, and you can run it there.** The query a join amounts to used to
+  print in the Inspector, in a column too narrow to read a line of SQL in. It now has a tab of its own in
+  **Configure…**, at full width, and it is rewritten as you change the settings — choose to keep the unmatched rows and
+  the join becomes a `LEFT JOIN`, with the name you chose for them written in front of you. **Run it** runs that query here, on this step's own
+  tables, and says whether it made the same table the step made. Nothing is added to your workflow and nothing is
+  changed by running it. Two implementations agreeing on your data is what it reports; it does not establish that
+  either is right.
+- **Every step that shows a query now shows it in Configure, and runs it there.** The practitioner asked for Relate's
+  pattern to be followed, so **Select rows by value**, **Total within groups**, **Append rows** and **Apply ruleset**
+  have moved their **As SQL** out of the Inspector's narrow rail into an **As SQL** tab of **Configure…**, written from
+  the settings in front of you: tick a column and the `GROUP BY` changes before anything is applied. Each carries
+  **Run it**, which runs that query here on the step's own tables and says whether it made the same table the step
+  made; and the first three's **Show me how it works** now shows the same query over its made-up example, with the clause
+  doing each step marked.
+- **A query you can read, you can now also scroll with the keyboard.** The query shown in a panel or in the **As SQL**
+  tab is wider than the space it sits in, so it scrolls sideways; until now it could only be scrolled with a mouse or a
+  trackpad. It can now be reached by tabbing to it and scrolled with the arrow keys, and a screen reader announces
+  which query it is.
+- **A study's limitations are written for whoever reads the report.** Each answer in **Study design** shows a note
+  beside it while you choose, and since the last release that note was also printed in the write-up's Discussion. The
+  two have different readers: beside the option you can see the question and the other choices, and in a report you
+  cannot. So a report could tell its reader *"Brings the surveillance questions below"*, *"As above"* or *"State it"*,
+  and could list as a limitation an answer that in fact cleared the concern. Every answer now has its own sentence for
+  the report — written out for 194 of them, nothing at all for the 41 that clear a concern — and the notes beside the
+  options are unchanged. Two answers that cited *"the same source"* now name it, and one that said nothing where every
+  other *not sure* answer says something now says what is not stated.
+- **Apply ruleset's query can be run too, and running it found a mistake.** **Run it** runs the query over the table
+  coming into the step and says whether its rows are the table your rules make. Rules the reasoner has to work out
+  cannot be run in a dialog, and the tab says so rather than offering a button. The first comparison it made reported
+  a difference, on rules that had been checked for weeks: a computed column with nothing in it was written as an empty
+  piece of text, where the step leaves it empty. An average or total over that column read the empty cells as zero.
+  That is fixed, and a check now fails if it comes back.
+- **The query is coloured by what each piece is, and its shape is coloured first.** The words that open a clause —
+  **SELECT**, **FROM**, **WHERE**, **GROUP BY**, **UNION ALL** — carry the strongest ink and the heaviest weight,
+  because a query is read by its shape before it is read word by word. The other words SQL reserves, such as **AND**,
+  **CASE** and **NULL**, sit inside a clause and are quieter; functions, your own column and table names, the text SQL
+  compares against, numbers and the comment lines the query carries each have an ink too. Never colour alone: a clause
+  word is heavier than a word inside one, a name keeps its quotes, a comment is italic. Every ink is readable on the
+  light, dark and high-contrast themes alike.
+- **Relate's Show me how it works shows the same join as SQL, line by line.** The made-up example already stepped
+  through a join five rows at a time; the query that does the same thing now sits under it, and the line doing the step
+  on screen is marked as the rows move. The query is written from your own settings, so changing a decision rewrites it
+  while the walk replays. Where your choices make the step stop, there is no query, and it says so — a query exists only
+  where a table does.
+- **A note says what it reads like, while you write it.** Under the box you write a note in, a line appears once there
+  is something to report: how many of the note's sentences no subject was found in, each quoted back, and any term
+  used only inside Fieldwork, such as *partial edges* or *minimum occupancy*, which a reader cannot look up anywhere.
+  It measures no length, because a short note is not a clearer one; it says nothing at all when there is nothing to
+  report; and it cannot change a word or stop a note being saved.
+
+## 0.233.0 — 2026-12-17
 
 - **A citation count saved before its index was recorded no longer says whose it is.** A count and the index that
   gave it travel as a pair from this release on, but a search you kept before it has the count and not the index, and

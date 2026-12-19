@@ -33,5 +33,12 @@ else
 fi
 
 echo "Gating $(git -C "$here" log --oneline -1 "$sha") in $tree on port $port, browsers: $browsers"
+# WHAT THE MACHINE WAS DOING, in the log, because a gate cannot see it and its result depends on it. On 2026-12-18
+# three gates in a row went red on six different tests, each waiting for something to appear, and each passing alone;
+# the machine was taken for idle. It was not: `mediaanalysisd` was at 179% of a core and Spotlight's indexer at 81%,
+# with load averages of 14 to 17.5 on 14 cores. A red gate is not readable without this line.
+echo "Machine at start: load averages$(uptime | sed 's/.*load averages://'), $(sysctl -n hw.ncpu) cores"
 cd "$tree"
-FIELDWORK_TEST_PORT="$port" FIELDWORK_BROWSERS="$browsers" FIELDWORK_WORKERS="$workers" npm run check
+FIELDWORK_TEST_PORT="$port" FIELDWORK_BROWSERS="$browsers" FIELDWORK_WORKERS="$workers" npm run check \
+  && echo "Machine at end: load averages$(uptime | sed 's/.*load averages://')" \
+  || { echo "Machine at end: load averages$(uptime | sed 's/.*load averages://')"; exit 1; }

@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {storedTable} from './stored-table.mjs';
+import {importWorkflowFile} from './import-workflow.mjs';
 import {zipSync,strToU8} from 'fflate';
 import {collectPageErrors} from './page-errors.mjs';
 import {readFileSync} from 'node:fs';
@@ -20,7 +21,7 @@ test('fetched from a zip, kept as a spec, fetched again by digest, and refused w
   let served=original;
   await page.route(URL,route=>route.fulfill({status:200,body:served,headers:{'access-control-allow-origin':'*'}}));
   await page.goto('/');await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=blank');
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
   await page.locator('#node-library [data-add="table_input"]').click();
   await page.locator('#configure-step').click();
   await page.locator('#table-tab-remote').click();
@@ -58,8 +59,8 @@ test('fetched from a zip, kept as a spec, fetched again by digest, and refused w
     tx.onsuccess=()=>{const db=tx.result,clear=db.transaction('pdfs','readwrite');clear.objectStore('pdfs').clear();
       clear.oncomplete=()=>{db.close();resolve();};};}));
   await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=blank');
-  await page.locator('#workflow-file').setInputFiles(file);
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await importWorkflowFile(page,file);
   await page.locator('[data-view="workflow"]').click();
   const tableId=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='table_input').id);
   await page.locator(`.react-flow__node[data-id="${tableId}"]`).click();
@@ -89,8 +90,8 @@ test('fetched from a zip, kept as a spec, fetched again by digest, and refused w
   served=archive(csv.replace('31','77'));
   let requests=0;page.on('request',request=>{if(request.url()===URL)requests++;});
   await page.evaluate(()=>localStorage.clear());
-  await page.goto('/?example=blank');
-  await page.locator('#workflow-file').setInputFiles(file);
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await importWorkflowFile(page,file);
   await page.locator('[data-view="workflow"]').click();
   const reopened=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='table_input').id);
   await page.locator(`.react-flow__node[data-id="${reopened}"]`).click();

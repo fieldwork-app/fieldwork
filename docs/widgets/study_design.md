@@ -155,7 +155,9 @@ For a cohort or an ecological study, the first page after the design is **the ta
 
 The dialog runs one page at a time with **Next** and **Back**. Your answers are kept as a draft until **Apply**, which writes them all to the step; **Cancel**, × or Escape leave the step as it was, and ask first when something was answered. Selecting a design sets its questions. Where the table already says where each cell comes from, the first asks only whether any of it comes from a surveillance system. A blank for the group is filled from the table page, and you can change it. For a case-control
 study that means how cases arose, when controls were sampled, whether they were matched, and where
-they came from. Each answer writes a sentence into **Methods**, and some carry a caveat. Answer
+they came from. Each answer writes a sentence into **Methods**, and most carry a caveat, shown beside the option while you choose it.
+What the write-up prints is a second sentence, written for somebody reading the report rather than the dialog; where
+an answer clears a concern rather than raising one, the report prints nothing for it. Answer
 *not sure / not stated* when that is the truth: nothing stops, and the note says what is unknown. A
 blank you leave stays visible in the sentence as `‹blank›`.
 
@@ -221,6 +223,17 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-17 · The limitation a report prints is written for its reader (0.12.0)
+
+**Changed:** what the write-up prints for each answer. Until now it printed the caveat shown beside the option, which is
+written to somebody mid-decision, with the question and the other choices in front of them — so a report's limitations
+could read *"Brings the surveillance questions below"*, *"As above"*, *"State it"* or *"No alignment caveat"*, which say
+nothing to somebody reading the study. Every answer now has a sentence of its own for the report: 194 are written out,
+and 41 print nothing, because an answer that clears a concern is not a limitation. The
+caveats beside the options are unchanged. Two small things were settled with it: *not sure or not stated* on how people
+came into a diagnostic accuracy study now says so, where it alone said nothing; and two surveillance answers that cited
+*"the same source"* name it, since a report's reader cannot see the question above.
 
 ### 2026-12-17 · What an answer costs, written into the write-up (0.11.0)
 
