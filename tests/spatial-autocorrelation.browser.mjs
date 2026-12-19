@@ -31,7 +31,8 @@ test('a layer is tested through Configure…, applied and run, and the result sa
   await dialog.locator('#config-apply').click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#inspector-content .standard-sentence')).toHaveText(
-    'Tests heat for areas more alike their neighbours than chance: Moran\'s I over the layer and local Moran for each area, 999 shuffles, seed 7.');
+    'Tests heat for areas more alike their neighbours than chance: Moran\'s I over the layer and local Moran for each area, 999 shuffles, seed 7.'
+    +' An area with no shared border is given its nearest.');
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('[data-view="workflow"]').click();
@@ -66,5 +67,39 @@ test('a Map of the tested layer shows Moran’s I on a bell curve under it, the 
   await page.locator('#result-tabs').getByText('Areas and their labels').click();
   await page.locator('#result-tabs').getByText('Heat and its clusters').click();
   await expect(page.locator('#map-panel .moran-curve')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+/* ISLANDS LEFT OUT, WHEN CHOSEN (stat-9; the practitioner, 2026-12-19: "Add"). The grid and one area far to the east. */
+test('an island is left out through Configure…, named in the result and drawn as left out for no shared border',async({page})=>{
+  const errors=collectPageErrors(page);
+  const island={id:'a16',name:'Area 16',geometry:square(1.5,0.1),properties:{name:'Area 16',heat:2}};
+  const withIsland={...workflow,nodes:workflow.nodes.map(n=>n.id==='areas'?{...n,params:{...n.params,data:{features:[...features,island]}}}
+    :n.id==='s'?{...n,params:{...n.params,valueField:'heat'}}:n)};
+  await page.goto('/?example=blank');
+  await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'i.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(withIsland))});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="s"]').click();
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('given the nearest by centroid: Area 16');
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#autocorrelation-dialog');
+  await expect(dialog.locator('input[name="ac-islands"][value="nearest"]')).toBeChecked();
+  await dialog.getByLabel('Leave it out of the test').check();
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('An area with no shared border is left out.');
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="s"]').click();
+  const result=page.locator('#inspector-content .standard-result');
+  await expect(result).toContainText('over 16 areas is 0.614');
+  await expect(result).toContainText('Left out: Area 16 (no shared border, and islands are left out).');
+  await expect(result).not.toContainText('given the nearest');
+  await page.locator('[data-view="results"]').click();
+  await expect(page.getByText('Left out: no shared border').first()).toBeVisible();
   expect(errors).toEqual([]);
 });

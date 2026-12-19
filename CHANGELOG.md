@@ -3,6 +3,14 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.235.0 — In development
+
+- **Spatial autocorrelation can leave islands out (0.5.0).** An area that shares no border with another was always
+  given its nearest area as a neighbour. In **Configure…** it can now be left out of the test instead: it is named in
+  the result with the reason, drawn white as **Left out: no shared border**, and the receipt says which rule was used.
+  Giving it the nearest stays the default, so a saved workflow runs as before. Checked against esda 2.10.0; the lab's
+  check of the new rule is still owed.
+
 ## 0.234.0 — 2026-12-18
 
 - **A refresh no longer shows new styling over old behaviour.** The stylesheet was fetched fresh while the

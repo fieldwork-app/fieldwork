@@ -6,7 +6,8 @@
  *
  *  NEIGHBOURS BY QUEEN CONTIGUITY, as set for 0.219: two areas are neighbours when their outlines share a vertex, as
  *  libpysal's Queen reads shared coordinates. An area with none, an island, is given its nearest by centroid, and the
- *  result counts them. Parts of one unit (Angra dos Reis is 14 polygons) are one area: they carry one id.
+ *  result counts them; or, where the practitioner asks, it is left out and said so (stat-9, 2026-12-19). Parts of one
+ *  unit (Angra dos Reis is 14 polygons) are one area: they carry one id.
  *
  *  RATES (the practitioner, 2026-12-08: "Rate-adjusted Moran's I"): given events and a population, each area's rate is
  *  standardised by Assunção and Reis's empirical Bayes variance first, so a small area's noisy rate does not pass for a
@@ -25,19 +26,29 @@ export const SIGNIFICANCE=0.05;
 export const CLUSTER_WORDS={1:'High among high',2:'Low among high',3:'Low among low',4:'High among low'} as const;
 export const NOT_DISTINGUISHABLE='Not distinguishable from chance';
 export const LEFT_OUT='Left out: no value';
+/** An island left out has a value; it is drawn for the reason it was left out. */
+export const LEFT_OUT_ALONE='Left out: no shared border';
 /** EACH LABEL'S COLOUR (2026-12-09). The practitioner, of the Brazil map where "not distinguishable from chance" was a
  *  strong blue across most of the state: *"Yes to dengue's map key"*, to grey for no finding and four clearly different
  *  colours. The cluster map's convention (GeoDa's, from ColorBrewer's RdYlBu): high among high red, low among low blue,
  *  the two outliers their paler kin, no finding pale grey, and an area left out white. In this order in the key. */
 export const CLUSTER_COLOURS:Readonly<Record<string,string>>={[CLUSTER_WORDS[1]]:'#d7191c',[CLUSTER_WORDS[3]]:'#2c7bb6',
-  [CLUSTER_WORDS[4]]:'#fdae61',[CLUSTER_WORDS[2]]:'#abd9e9',[NOT_DISTINGUISHABLE]:'#e6e6e6',[LEFT_OUT]:'#ffffff'};
+  [CLUSTER_WORDS[4]]:'#fdae61',[CLUSTER_WORDS[2]]:'#abd9e9',[NOT_DISTINGUISHABLE]:'#e6e6e6',[LEFT_OUT]:'#ffffff',
+  [LEFT_OUT_ALONE]:'#ffffff'};
 export const COLUMNS={localI:'local_moran_i',p:'local_p',cluster:'cluster'} as const;
 
 export interface AutocorrelationOptions {
   /** 'value': one numeric column. 'rate': events and a population, standardised first. */
   measure:'value'|'rate';
   valueField?:string;eventsField?:string;populationField?:string;
-  shuffles:number;seed:number}
+  shuffles:number;seed:number;
+  /** An area that shares no border: given its nearest by centroid (the default, as set for 0.219), or left out of the
+   *  test and said so (stat-9, the practitioner 2026-12-19). */
+  islands?:IslandRule}
+export type IslandRule='nearest'|'leave-out';
+export const ISLAND_RULES:Readonly<Record<IslandRule,string>>={nearest:'the nearest by centroid for an area with none',
+  'leave-out':'an area with none left out'};
+export const LEFT_OUT_ISLAND='no shared border, and islands are left out';
 
 export interface AreaFigures {id:string;name:string;localI:number;p:number;quadrant:1|2|3|4;cluster:string}
 export interface AutocorrelationResult {options:AutocorrelationOptions;
@@ -46,6 +57,8 @@ export interface AutocorrelationResult {options:AutocorrelationOptions;
   islands:string[];
   /** Areas left out, each with why. Never refused, always said. */
   excluded:{name:string;why:string}[];
+  /** The ids of the areas left out as islands, where the rule asked for it. */
+  islandsLeftOut:string[];
   /** The layer's figures. z and p by formula under randomization, p two-tailed, as ArcGIS states them (NaN below four
    *  areas); the shuffles' p one-sided as esda counts it, and their z (NaN with no shuffles). */
   global:{i:number;expected:number;variance:number;z:number;p:number;pShuffled:number;meanShuffled:number;sdShuffled:number;zShuffled:number};
@@ -94,6 +107,8 @@ export function validateAutocorrelationOptions(o:Partial<AutocorrelationOptions>
     if(o.eventsField===o.populationField)throw new Error('The events and the population are two different columns.');
   }else if(!o.valueField)throw new Error('Choose the column holding each area’s value.');
   if(!Number.isInteger(o.shuffles)||o.shuffles!<0)throw new Error('The number of shuffles is a whole number, 0 or more.');
+  if(o.islands!==undefined&&!(o.islands in ISLAND_RULES))
+    throw new Error(`An area with no shared border is given its nearest or left out, not "${String(o.islands)}": choose how islands are read.`);
 }
 
 /** The test over a polygon layer: its areas (parts with one id are one area), their neighbours, and both statistics. */
@@ -123,6 +138,15 @@ export function spatialAutocorrelation(layer:Polygons,options:AutocorrelationOpt
       kept.push({id,name,parts,y,pop:0});
     }
   }
+  // ISLANDS LEFT OUT, WHEN ASKED: found by shared vertices alone, as the kernel finds them, and taken out before the
+  // neighbours are built, so no area is joined to one. Taking one out changes no other area's neighbours: it shared none.
+  const islandsLeftOut:string[]=[];
+  if(options.islands==='leave-out'&&kept.length){
+    const {islands:alone}=queenNeighbours(kept.map(a=>a.parts.flatMap(i=>polygonsOf(features[i]!.geometry))));
+    const out=new Set(alone);
+    for(const i of alone){excluded.push({name:kept[i]!.name,why:LEFT_OUT_ISLAND});islandsLeftOut.push(kept[i]!.id);}
+    kept.splice(0,kept.length,...kept.filter((_,i)=>!out.has(i)));
+  }
   if(kept.length<3)throw new Error(`Moran's I needs three areas with a value, and ${kept.length} ${kept.length===1?'has':'have'} one`
     +(excluded.length?`: ${excluded.length} left out, ${excluded.map(e=>`${e.name} (${e.why})`).join(', ')}.`:'.'));
   const {lists,islands}=queenNeighbours(kept.map(a=>a.parts.flatMap(i=>polygonsOf(features[i]!.geometry))));
@@ -144,7 +168,7 @@ export function spatialAutocorrelation(layer:Polygons,options:AutocorrelationOpt
     return {id:a.id,name:a.name,localI:f[base]!,p,quadrant:q,
       cluster:options.shuffles>0&&p<SIGNIFICANCE?CLUSTER_WORDS[q]:NOT_DISTINGUISHABLE};});
   const counts:Record<string,number>={};for(const a of local)counts[a.cluster]=(counts[a.cluster]??0)+1;
-  return {options,areas:n,links,islands:islands.map(i=>kept[i]!.name),excluded,
+  return {options,areas:n,links,islands:islands.map(i=>kept[i]!.name),excluded,islandsLeftOut,
     global:{i:g(0),expected:g(1),variance:g(6),z:g(7),p:Number.isFinite(g(7))?2*normalUpper(Math.abs(g(7))):NaN,
       pShuffled:g(2),meanShuffled:g(3),sdShuffled:g(4),zShuffled:g(5)},local,counts};
 }
@@ -152,12 +176,13 @@ export function spatialAutocorrelation(layer:Polygons,options:AutocorrelationOpt
 /** The layer handed on: every part as it came, each carrying its area's local I, p-value and label as columns, and the
  *  label as the category a map shades by. A part of an area left out keeps its outline and says why. */
 export function autocorrelationLayer(layer:Polygons,result:AutocorrelationResult,label:string):Polygons{
-  const byId=new Map(result.local.map(a=>[a.id,a]));
+  const byId=new Map(result.local.map(a=>[a.id,a])),alone=new Set(result.islandsLeftOut??[]);
   const features=(layer.features as unknown as {id?:unknown;properties?:Record<string,unknown>|null}[]).map((f,i)=>{
     const id=f.id===undefined||f.id===null||f.id===''?`#${i}`:String(f.id),a=byId.get(id);
     const {value:_value,category:_category,...rest}=f as Record<string,unknown>;
-    return {...rest,category:a?a.cluster:LEFT_OUT,
-      properties:{...(f.properties??{}),[COLUMNS.localI]:a?a.localI:null,[COLUMNS.p]:a?a.p:null,[COLUMNS.cluster]:a?a.cluster:LEFT_OUT}};
+    const left=alone.has(id)?LEFT_OUT_ALONE:LEFT_OUT;
+    return {...rest,category:a?a.cluster:left,
+      properties:{...(f.properties??{}),[COLUMNS.localI]:a?a.localI:null,[COLUMNS.p]:a?a.p:null,[COLUMNS.cluster]:a?a.cluster:left}};
   });
   const {valueColumn:_vc,valueName:_vn,valueUnit:_vu,frames:_fr,...kept}=layer as Polygons&Record<string,unknown>;
   return {...kept,features:features as unknown as Polygons['features'],layerName:label,categoryColours:CLUSTER_COLOURS,
@@ -193,7 +218,7 @@ export function autocorrelationReceipt(node:{id:string},r:AutocorrelationResult,
     +`${activity} a fw:AutocorrelationComputation, prov:Activity; prov:used <${base}output:${source}>; `
     +(o.measure==='rate'?`fw:eventsField ${quote(o.eventsField!)}; fw:populationField ${quote(o.populationField!)}; fw:rateStandardisation "Assunção and Reis"; `
       :`fw:testedValueField ${quote(o.valueField!)}; `)
-    +`fw:neighbourRule "queen contiguity, the nearest by centroid for an area with none"; fw:weightsStandardisation "row"; `
+    +`fw:neighbourRule ${quote(`queen contiguity, ${ISLAND_RULES[o.islands??'nearest']}`)}; fw:weightsStandardisation "row"; `
     +`fw:replications "${o.shuffles}"^^xsd:integer; fw:randomSeed "${o.seed}"^^xsd:integer.\n`
     +`${entity} a fw:AutocorrelationResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:testedAreaCount "${r.areas}"^^xsd:integer; fw:neighbourLinkCount "${r.links}"^^xsd:integer; fw:islandCount "${r.islands.length}"^^xsd:integer; `
@@ -201,7 +226,7 @@ export function autocorrelationReceipt(node:{id:string},r:AutocorrelationResult,
     +`fw:moranVariance ${num(r.global.variance)}; fw:moranZ ${num(r.global.z)}; fw:normalP ${num(r.global.p)}; fw:permutationP ${num(r.global.pShuffled)}.\n`;
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`Moran's I and Anselin's local Moran${o.measure==='rate'?' on rates standardised by Assunção and Reis’s empirical Bayes variance':''}, `
-      +`neighbours by queen contiguity with rows standardised, an area with none given its nearest by centroid; `
+      +`neighbours by queen contiguity with rows standardised, ${o.islands==='leave-out'?'an area with none left out':'an area with none given its nearest by centroid'}; `
       +`the layer's z and two-tailed p by formula, V[I] under randomization, as ArcGIS states them; `
       +(o.shuffles?`p-values from ${o.shuffles} shuffles (seed ${o.seed}), the layer's by shuffling every value, each area's by drawing its neighbours from the others, the nearer tail counted, as PySAL's esda does.`
         :'no shuffles, so no area has a p-value.')} as Receipt;

@@ -1,6 +1,6 @@
 # Spatial autocorrelation
 
-_Created 2026-12-08 · Updated 2026-12-11_
+_Created 2026-12-08 · Updated 2026-12-19_
 
 ## What it does
 
@@ -21,7 +21,8 @@ municipality:
 | Not distinguishable from chance | either | either, or p ≥ 0.05 |
 
 Two areas are **neighbours** when their outlines touch, even at one corner. An area that touches none, such as an
-island, is given the nearest area as its neighbour. The result names these areas.
+island, is given the nearest area as its neighbour, and the result names these areas. Or, if you choose, it is left
+out of the test, named in the result and drawn as **Left out: no shared border**.
 
 The layer's **z-score and p-value** are worked out by formula, as ArcGIS's Spatial Autocorrelation tool does: z is how
 far Moran's I is from its expected value, and p counts both directions, clustered and dispersed. So a z beyond ±1.96
@@ -43,12 +44,14 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 3. Press **Configure…** and choose **What to test**:
    - **A value in each area**, then the column;
    - **A rate**, then the **Events** column and the **Population at risk** column.
-4. Leave **Shuffles of the values** at 999, or change it. Press **Apply**, then **Run**.
-5. The result says Moran's I, its z-score and p-value, the p-value from the shuffles, and how many areas carry each label.
-6. Connect the result to **Map** to shade each area by its label: high among high red, low among low blue, high among
+4. Under **An area that shares no border with another**, keep **Give it the nearest area as its neighbour**, or choose
+   **Leave it out of the test**. An island whose nearest area is across open water may be better left out.
+5. Leave **Shuffles of the values** at 999, or change it. Press **Apply**, then **Run**.
+6. The result says Moran's I, its z-score and p-value, the p-value from the shuffles, and how many areas carry each label.
+7. Connect the result to **Map** to shade each area by its label: high among high red, low among low blue, high among
    low light orange, low among high light blue, not distinguishable from chance pale grey, and an area left out white, or to **Table** to list each area's local Moran's I
    (`local_moran_i`), its p-value (`local_p`) and its label (`cluster`).
-7. Under the Map, **Moran's I against chance** places the run's z on a bell curve: the further right, the more alike
+8. Under the Map, **Moran's I against chance** places the run's z on a bell curve: the further right, the more alike
    neighbours are; the further left, the more unlike. The p beside it is the one each band names; the shuffles' p
    follows it.
 
@@ -59,9 +62,19 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
   how many to expect.
 - Other boundaries over the same ground can give another answer. The result names the layer and its number of areas.
 - An area with no value is left out, named in the result, and drawn as **Left out: no value**.
+- It does not decide whether an island belongs with its nearest area. You choose, and the result says which.
 - It needs at least three areas with a value, and values that differ.
 
 ## History
+
+### 2026-12-19 · Islands left out, if you choose (0.5.0)
+
+**Added:** **An area that shares no border with another** in Configure…: give it the nearest area as its neighbour, as
+before, or leave it out of the test. An area left out is named in the result, with the reason, and drawn white as **Left out: no shared border**.
+The receipt states which rule was used. Giving it the nearest stays the default, so a workflow saved before runs as it
+did. Moran's I, z and each area's local I with islands left out agree with esda 2.10.0 on the 4 × 4 grid with its
+island left out. From the statistical rigor audit's `stat-9`, which also called the nearest rule silent: it was not,
+since 0.1.0 the result named each island so joined.
 
 ### 2026-12-11 · No z from a variance of zero (0.4.1)
 

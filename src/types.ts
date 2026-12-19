@@ -342,7 +342,7 @@ export interface ParamsByType {
   /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): one numeric column, or events and a population standardised
    *  first, tested for Moran's I over the layer and local Moran per area; shuffles and their seed, stated in the receipt. */
   spatial_autocorrelation:{label:string;measure?:'value'|'rate';valueField?:string;eventsField?:string;populationField?:string;
-    shuffles?:number;seed?:number};
+    shuffles?:number;seed?:number;islands?:'nearest'|'leave-out'};
   pool_estimates:{label:string;studyField?:string;eventsField?:string;totalField?:string;groupBy?:string;
     estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean;model?:import('./pool-estimates.js').PoolModel};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};

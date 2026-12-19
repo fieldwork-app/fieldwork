@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spatialAutocorrelation,autocorrelationLayer,queenNeighbours,NOT_DISTINGUISHABLE,LEFT_OUT} from '../build/spatial-autocorrelation.js';
+import {spatialAutocorrelation,autocorrelationLayer,autocorrelationSentence,autocorrelationReceipt,queenNeighbours,NOT_DISTINGUISHABLE,LEFT_OUT,LEFT_OUT_ALONE,CLUSTER_COLOURS} from '../build/spatial-autocorrelation.js';
 
 /** A 4 by 4 grid of unit squares, and one square far to the east that touches nothing. The values in the assertions are
  *  esda 2.10.0's on the same layer: libpysal 4.15.1's Queen.from_dataframe, its island given its nearest by
@@ -117,4 +117,36 @@ test('a variance under randomization of zero leaves z by formula not computed, a
   const said=autocorrelationLayer(grid,r,'x').method;
   assert.doesNotMatch(said,/needs four areas or more/);
   assert.match(said,/z not computed by formula: its variance under randomization is zero/);
+});
+
+test('islands left out, when asked: the island is listed as left out and the grid is tested alone, as esda tests it',()=>{
+  // stat-9 (statistical rigor audit), the practitioner 2026-12-19: "Add". esda 2.10.0 on the 4 x 4 grid without the
+  // island, libpysal's queen neighbours, rows standardised: I, EI, VI_rand, z_rand, p_rand, and the first local I.
+  const r=spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:0,seed:1,islands:'leave-out'});
+  assert.equal(r.areas,16);
+  assert.deepEqual(r.islands,[]);
+  assert.deepEqual(r.excluded,[{name:'Area 16',why:'no shared border, and islands are left out'}]);
+  assert.ok(Math.abs(r.global.i-0.6143603465851173)<1e-12,String(r.global.i));
+  assert.ok(Math.abs(r.global.expected+1/15)<1e-15);
+  assert.ok(Math.abs(r.global.variance-0.017090075750599912)<1e-14,String(r.global.variance));
+  assert.ok(Math.abs(r.global.z-5.209455647825479)<1e-12,String(r.global.z));
+  assert.ok(Math.abs(r.local[0].localI-1.264334862385321)<1e-12,String(r.local[0].localI));
+  assert.match(autocorrelationSentence(r),/Left out: Area 16 \(no shared border, and islands are left out\)\./);
+  assert.doesNotMatch(autocorrelationSentence(r),/given the nearest/);
+  const receipt=autocorrelationReceipt({id:'n'},r,'run','src');
+  assert.match(receipt.facts,/fw:neighbourRule "queen contiguity, an area with none left out"/);
+  assert.match(receipt.method,/an area with none left out/);
+  // The island keeps its outline and is drawn as left out for the reason it was: it has a value, so not "no value".
+  const out=autocorrelationLayer(layer(),r,'x');
+  assert.equal(out.features[16].category,LEFT_OUT_ALONE);
+  assert.equal(out.features[16].properties.cluster,LEFT_OUT_ALONE);
+  assert.equal(CLUSTER_COLOURS[LEFT_OUT_ALONE],CLUSTER_COLOURS[LEFT_OUT]);
+  assert.notEqual(LEFT_OUT_ALONE,LEFT_OUT);
+});
+
+test('the island rule defaults to the nearest, as set for 0.219, and the receipt says so',()=>{
+  const r=spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:0,seed:1});
+  assert.deepEqual(r.islands,['Area 16']);
+  assert.match(autocorrelationReceipt({id:'n'},r,'run','src').facts,/fw:neighbourRule "queen contiguity, the nearest by centroid for an area with none"/);
+  assert.throws(()=>spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:0,seed:1,islands:'drop'}),/islands/);
 });

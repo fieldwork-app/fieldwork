@@ -1152,20 +1152,12 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.4.1",
-   "released": "2026-12-11",
+   "version": "0.5.0",
+   "released": "2026-12-19",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A variance under randomization that is zero in exact arithmetic is held to be zero, so z and p by formula are not computed from a rounding residual: on a 2 by 2 grid of values 1 to 4 they had been stated, with p = 1.000."
-    },
-    {
-     "kind": "fixed",
-     "description": "Where z by formula is not computed over four areas or more, the reason given is a variance of zero, not \"it needs four areas or more\"."
-    },
-    {
-     "kind": "fixed",
-     "description": "A two-sided p by formula is never above one: at z = 0 it was 1.00000003."
+     "kind": "added",
+     "description": "An area that shares no border with another is given its nearest area, as before and by default, or left out of the test, as the practitioner chooses in Configure… (stat-9 of the statistical rigor audit). An island left out is named in the result with the reason, drawn white as \"Left out: no shared border\", and the receipt's neighbour rule says which rule was used. A workflow saved before runs as it did."
     }
    ],
    "breaking": false,
