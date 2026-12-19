@@ -1,6 +1,6 @@
 # Biostatistical audit of Fieldwork and the Validation Lab: strengths, estimator vulnerabilities, and verification gaps
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-19_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every estimator,
 interval rule, parity count, and check script cited below was read directly from `src/`, `kernel/src/`, `widgets/parity.json`,
@@ -164,6 +164,11 @@ diagnose** and **what the variance, interval, and multiplicity formulas actually
   standardization), and `src/rate.ts` lacks direct or indirect (`SMR`) age standardization.
 - **Remedy:** Expose an explicit island rule (`exclude` vs. `nearest`, named in the receipt) in `Spatial autocorrelation`,
   and add direct/indirect age standardization to `Rate with a denominator`.
+- *(Corrected 2026-12-19, when `stat-9` was taken up. The wiring is not silent, and was not when this was written. Since
+  `Spatial autocorrelation` 0.1.0 (2026-12-08), four places state it: the result sentence names each island and says
+  it was given the nearest by centroid; the receipt carries `fw:neighbourRule` and `fw:islandCount`; the method says it;
+  the manual page says it. Experiment 247 records the rule as set for 0.219, and lab check 63 tests it, two near islands
+  included. What stands is narrower: the rule is fixed, with no choice to leave islands out.)*
 
 ### `stat-10` — Meta-analysis (`Pool estimates`) restricted to single proportions
 - **Evidence:** `src/pool-estimates.ts` pools `events / total` only.

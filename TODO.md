@@ -2247,6 +2247,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        widget's manual page History as it is built.
     4. **`stat-9`: islands are wired to their nearest neighbour in silence.** `kernel/src/moran.rs` connects every
        island to its nearest polygon with `w_ij = 1.0`, which is a modelling choice the result does not state.
+       **Checked 2026-12-19: it does state it**, in the sentence (each island named), the receipt, the method and the
+       manual page, since 0.1.0; the audit carries the correction. Experiment 247 set the rule for 0.219. Left: whether
+       to offer leaving islands out as well as giving them the nearest (the audit's remedy), the practitioner's call.
+       The audit's other half, direct and indirect age standardisation in `rate`, is `data-2`'s and waits with it.
     5. **`stat-3` and `stat-5`: multiplicity and equidispersion.** LISA maps and `fitEachExposure` screening report
        unadjusted `p`; `Regression`'s Poisson default is `errors: 'model'`. Both are "right results" and both are
        reported rather than refused (`diagnose-never-refuse-data`).
