@@ -2230,6 +2230,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        i.i.d. interval. Already half-recorded: 0.234 item 7 cut `X4.4`'s claim that intervals ARE wider for exactly
        this reason. Decide whether a declared design effect reaches `two_by_two`, `rate` and `regression`, or whether
        the honest answer is that it does not and the surfaces say so.
+       **Decided 2026-12-19: C**, intervals computed from the weights, strata and clusters themselves (*"C"*, over
+       saying so (A) or one declared design effect (B)). The audit's remedy is the plan: survey-design roles (`weight`,
+       `stratum`, `cluster`), Taylor linearisation with clusters taken as drawn with replacement, t on clusters minus
+       strata degrees of freedom, and the design effect reported beside each estimate. In order: the roles in Describe
+       columns…, carried forward with the table; `rate` and `descriptive_statistics` (weighted proportion and mean);
+       `two_by_two` (risk ratio, odds ratio, risk difference); `regression` (the stratified cluster sandwich in the
+       kernel, beside HAC); then Study design X6.1, which until then adds the limitation that Fieldwork's intervals are
+       unadjusted. Data and the lab's reference are [`data-2`](docs/audits/data_types_audit.md)'s: NHANES (public
+       domain) or the MSF/LSHTM vaccination cluster survey on Zenodo (CC BY 4.0), against `samplics`. Ask before
+       downloading either. Four choices are the practitioner's, proposed 2026-12-19: a stratum with one cluster
+       (centre on the overall mean and flag it; or merge with a named stratum; or no interval); a proportion near 0 or
+       1 (Korn and Graubard; or the logit scale); finite population correction (left out at first); where the design is
+       declared (roles in Describe columns…; or a setting on each estimator). The method's standard references are not
+       open; open accounts are still to be found. A project of its own, not a 0.235 item. The dated record goes in each
+       widget's manual page History as it is built.
     4. **`stat-9`: islands are wired to their nearest neighbour in silence.** `kernel/src/moran.rs` connects every
        island to its nearest polygon with `w_ij = 1.0`, which is a modelling choice the result does not state.
     5. **`stat-3` and `stat-5`: multiplicity and equidispersion.** LISA maps and `fitEachExposure` screening report
