@@ -377,7 +377,7 @@
       "value": 250000,
       "unit": "rows",
       "basis": "measured",
-      "evidence": "Measured 2026-11-04 in Chromium on a build with every row ceiling lifted: at 250,000 rows import, save, reload, a date range, panel charts, a Poisson regression with strata and HAC, and export all completed (slowest: the panel chart, 26-32 s). At 500,000 the page stopped answering clicks for over 15 s during the panel chart and the regression; at 1,000,000 the tab crashed. The regression kernel's buffers (kernel/src/glm.rs MAX_ROWS) are set to the same number. docs/experiments/175-how-large-a-table.md.",
+      "evidence": "Measured 2026-11-04 in Chromium on a build with every row ceiling lifted: at 250,000 rows import, save, reload, a date range, panel charts, a Poisson regression with strata and HAC, and export all completed (slowest: the panel chart, 26-32 s). At 500,000 the page stopped answering clicks for over 15 s during the panel chart and the regression; at 1,000,000 the tab crashed. The regression kernel's buffers (kernel/src/glm.rs MAX_ROWS) are set to the same number. Measured again 2026-12-20 on 0.235, with the heap read and the CPU also slowed 4x: at 250,000 every data step completed within 2.2 s (8.1 s slowed), and at 500,000 slowed within 13.7 s; the first data step to fail was Select rows at 1,000,000; the heap at 250,000 was 755 MB at the most against a 3,760 MB ceiling. docs/experiments/175-how-large-a-table.md.",
       "refuses": "A table of more rows, or a wide file whose melted values exceed it.",
       "liftTest": "Measure again past 250,000 with the steps that slowed first (the panel chart, the page holding every row) changed; the cap follows the first step that fails.",
       "kind": "discovery"
@@ -401,7 +401,7 @@
       "value": 250000,
       "unit": "points",
       "basis": "measured",
-      "evidence": "Measured 2026-11-04 in Chromium: 250,000 points in seven panels drew in 26-32 s, 100,000 in 10 s, 25,571 in 2.7 s. At 500,000 the page stopped answering. Equal to the table limit, so a table that can be read can be drawn. docs/experiments/175-how-large-a-table.md.",
+      "evidence": "Measured 2026-11-04 in Chromium: 250,000 points in seven panels drew in 26-32 s, 100,000 in 10 s, 25,571 in 2.7 s. At 500,000 the page stopped answering. Equal to the table limit, so a table that can be read can be drawn. Measured again 2026-12-20 on 0.235: 22-24 s at 250,000 and 375-392 s at 500,000; with the CPU slowed 4x, 33 s at 100,000 and the page froze at 250,000, so on a slower computer this limit is past where the chart stops coping. docs/experiments/175-how-large-a-table.md.",
       "refuses": "A panel chart of more points than that.",
       "liftTest": "Whether 30 s for a chart is read as the application failing or the data being large is the practitioner observation in the experiment; drawing fewer marks per pixel would change the measurement.",
       "kind": "discovery"

@@ -19,7 +19,7 @@
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
-//                   | appraised-works-shares-001
+//                   | appraised-works-shares-001 | donut-geomask-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -36,7 +36,7 @@ import {combinedArea} from '../build/combined-area.js';
 import {voronoi,clipPolygons,summarizePolygons,isochrone} from '../build/catchments.js';
 import {collectPolygonLayers} from '../build/polygon-layers.js';
 import {bufferPoint,BUFFER_POINT_STEPS} from '../build/buffer-point.js';
-import {aggregateHex} from '../build/geoprivacy.js';
+import {aggregateHex,moveDonut,displacementBand,nearerOriginals,spatialK} from '../build/geoprivacy.js';
 import {parseFasta} from '../build/sequence-set.js';
 import {HXB2_POL_GENES,buildReferenceIndex,alignQueryToReference,callMutationsFromAlignment,reverseComplement} from '../build/pairwise-align-and-call.js';
 import {buildHxb2SdrmMask,projectAlignmentsToWindow,computeGeneticDistances} from '../build/genetic-distance.js';
@@ -315,6 +315,58 @@ const hivPol=async()=>{
   return hivPolRead;
 };
 const builders={
+  'donut-geomask-001'(){
+    // THE DONUT'S SEEDED DRAW, AND EACH MOVED POINT'S SPATIAL k (lab check 81; TODO items 2 and 21, 2026-12-20), on
+    // Snow's 250 death locations -- the only widget in the ledger whose output is deliberately wrong, so what the lab
+    // checks is a procedure: every figure is reproducible from the declared parameters alone. The generator is a 32-bit
+    // linear congruential one with Numerical Recipes' constants, drawn bearing first and distance second, once per point
+    // in input order, and each point is carried that far along the WGS84 geodesic (kernel/src/donut.rs).
+    //
+    // Cases, because one would not reach the conditions that matter:
+    //   50-500 m at seed 7, the band the geoprivacy literature uses and the kernel's own test, under both draws;
+    //   the same band at another seed, so the lab can confirm the seed drives the draw rather than decorating it;
+    //   0-100 m under both draws, where the inner radius is zero and a move can be of almost no length;
+    //   50-125 m at seed 42 under both draws, the band whose k the donut's release record states for these deaths.
+    //
+    // The radial distribution is measured, not judged: even over the distance (unset, what every masked export before
+    // 0.7.0 used, areal density falling as 1/r) or even over the ring's area (Hampton and others 2010, Int J Health Geogr
+    // 9:56). k counts the originals strictly nearer a moved point than its own, plus one: a teaching measure of points,
+    // not of the people living around them.
+    const deaths=johnSnowExample('snow-voronoi').nodes.find(n=>n.id==='locations').params.data;
+    // The last case leaves the draw unset, as every workflow saved before 0.7.0 does (Gemini's review of PR #23), so the
+    // lab can see that unset is even over the distance; and each moved point carries its properties as the widget writes
+    // them, so the lab can see that none points back to the original it came from.
+    const cases=[[50,500,7,'distance'],[50,500,7,'area'],[50,500,20261218,'distance'],[0,100,7,'distance'],[0,100,7,'area'],
+      [50,125,42,'distance'],[50,125,42,'area'],[50,500,7,undefined]].map(([innerM,outerM,seed,radialDraw])=>{
+        const params={label:'Move points in a donut',innerM,outerM,seed,...(radialDraw?{radialDraw}:{})};
+        const moved=moveDonut(deaths,params);
+        return {name:`${innerM}-${outerM} m, seed ${seed}, ${radialDraw===undefined?'the draw unset':`even over the ${radialDraw==='area'?'ring\u2019s area':'distance'}`}`,
+          options:{innerM,outerM,seed,...(radialDraw?{radialDraw}:{})},
+          moved:moved.features.map(f=>({id:String(f.id),properties:f.properties,coordinates:f.geometry.coordinates})),
+          displacement:displacementBand(deaths,moved),
+          nearerOriginals:nearerOriginals(deaths,moved),
+          spatialK:spatialK(deaths,moved)};
+      });
+    return {fixture:{
+      ...base('donut-geomask-001','donut_geomask','Move points in a donut: the seeded draw, and each moved point\u2019s spatial k','src/geoprivacy.ts#moveDonut; src/geoprivacy.ts#spatialK; kernel/src/donut.rs'),
+      declaredParameters:{
+        computationCRS:'OGC:CRS84',ellipsoid:'WGS84',
+        generator:'A 32-bit linear congruential generator, state <- (1664525 state + 1013904223) mod 2^32, started at the seed, each draw the new state divided by 2^32. Numerical Recipes\u2019 constants.',
+        drawRule:'For each point in input order, two draws: the first is a bearing, 360 degrees times the draw, clockwise from north; the second, u, gives the distance in metres: inner + (outer - inner) u even over the distance, or sqrt(inner^2 + u (outer^2 - inner^2)) even over the ring\u2019s area. The bearings are the same under both.',
+        moveRule:'The point is carried that bearing and that distance along the WGS84 geodesic, by the direct geodesic problem.',
+        radialDistribution:'Even over the distance: distance uniform on [inner, outer], so areal density over the ring falls as 1/r. Even over the ring\u2019s area: P(distance <= r) = (r^2 - inner^2) / (outer^2 - inner^2).',
+        orderRule:'One moved point per input point, in input order. The moved layer carries no field pointing back to the point it came from.',
+        unsetDrawRule:'A step with no radialDraw draws even over the distance, so a workflow saved before 0.7.0 moves its points where it always did.',
+        displacementRule:'The band reported is the least, median and greatest geodesic distance from each original point to its own moved point, in metres, the median being the lower of the two middle values at an even count. Only the step that moved the points can pair them.',
+        spatialKRule:'For each moved point, nearerOriginals is the count of original points strictly nearer it, along the WGS84 geodesic, than its own original; its spatial k is that count plus one. ownNearest is the count of moved points with k = 1; median is the lower middle k at an even count.',
+        semantics:'A demonstration of geomasking, not a privacy guarantee, and the widget says so. The seed is published with the output, so the draw is reproducible by anyone holding it; a masked dataset released with its seed is not masked.'
+      },
+      input:{points:deaths.features.map(f=>({id:String(f.id),properties:f.properties??{},
+        coordinates:f.geometry?f.geometry.coordinates:null}))},
+      output:{cases},
+      note:'For each case, redraw the generator in Python, take bearing then distance per point in input order, move each point with pyproj\u2019s WGS84 geodesic, and compare coordinates. Then recompute every geodesic distance, check it lies in the band, recompute the reported displacement band, test the radial distribution against both models, and recount every moved point\u2019s nearer originals by brute force. Check that the case with the draw unset moves the points where the distance draw at the same seed does, and that no moved point\u2019s id or properties carry its original\u2019s id or any of its original\u2019s property values.'
+    },files:{}};
+  },
   'hex-soho-001'(){
     // The 250 death locations grouped into H3 cells, which is what the geoprivacy example does.
     // Two things are checked and only one is arithmetic: the cell each point lands in, which is

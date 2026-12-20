@@ -28,14 +28,20 @@ function wideCsv(n){const out=['date,site,o3,tmean,stratum,holiday,count'];
   return out.join('\n')+'\n';}
 
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
-const heap=page=>page.evaluate(()=>performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):null);
+// THE HEAP, through the DevTools protocol (2026-12-20): performance.memory is coarsened without a flag, which is why 175
+// could not read it. MEASURE_SLOW slows the CPU by that factor, to stand in for an ordinary laptop's speed.
+let cdp=null;
+const heap=async page=>{if(!cdp)return null;if(process.env.MEASURE_GC)await cdp.send('HeapProfiler.collectGarbage');const m=(await cdp.send('Performance.getMetrics')).metrics;return Math.round(m.find(x=>x.name==='JSHeapUsedSize').value/1e6);};
 const state=page=>page.locator('#workflow-state').innerText().catch(()=>'');
 
 test.skip(!N,'Set MEASURE_ROWS to measure; this is experiment 175, not a gate test.');
 
 test(`measure a table of ${N} rows`,async({page,browserName})=>{
   test.setTimeout(3_600_000);
-  const results={rows:N,browser:browserName,steps:[]};
+  const results={rows:N,browser:browserName,slow:Number(process.env.MEASURE_SLOW||1),steps:[]};
+  if(browserName==='chromium'){cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
+    if(process.env.MEASURE_SLOW)await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.MEASURE_SLOW)});}
+  let crashed=false;page.on('crash',()=>{crashed=true;console.log(`${N} THE TAB CRASHED`);});
   const record=(step,ms,outcome,extra={})=>{results.steps.push({step,ms:Math.round(ms),outcome,...extra});
     console.log(`${N} ${step}: ${Math.round(ms)} ms · ${outcome}`);};
   const timed=async(step,fn,extra)=>{const t=performance.now();
@@ -141,5 +147,5 @@ test(`measure a table of ${N} rows`,async({page,browserName})=>{
     return `${(results.exportBytes/1e6).toFixed(1)} MB`;});
 
   mkdirSync('test-results',{recursive:true});
-  writeFileSync(`test-results/measure-${N}.json`,JSON.stringify(results,null,2));
+  writeFileSync(`test-results/measure-${N}${process.env.MEASURE_SLOW?'-slow'+process.env.MEASURE_SLOW:''}.json`,JSON.stringify(results,null,2));
 });
