@@ -11,6 +11,11 @@ shown in a local build is not a claim that it has been published.
   app cannot read is now named in the Projects view with the reason, and creating or changing another project no
   longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
 
+- **Brazil's lag models are set beside two others.** In *Did warmer ground weeks earlier go with more cases?*, the
+  seven Poisson models with scaled intervals now sit beside the same models with unscaled intervals, and as negative
+  binomial, each in its own table. They agree with statsmodels 0.15.0 on the same weeks. Built by the example's manual,
+  played back in Chromium.
+
 - **Negative binomial's alpha and k are in the table (Regression 0.17.1).** They were in the sentence only, and a
   model fitted once per exposure column gave neither. Each model's alpha, k and their limits are now rows of the table
   of estimates. Checked in Chromium.
