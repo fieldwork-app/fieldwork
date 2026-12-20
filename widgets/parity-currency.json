@@ -64,7 +64,7 @@
   "urn:fieldwork:widget:shape_table_as_network 61-literature-networks": "not-recorded",
   "urn:fieldwork:widget:pool_estimates 62-pool-estimates": "not-recorded",
   "urn:fieldwork:widget:rate 57-rate": "not-recorded",
-  "urn:fieldwork:widget:spatial_autocorrelation 63-spatial-autocorrelation": "current",
+  "urn:fieldwork:widget:spatial_autocorrelation 63-spatial-autocorrelation": "computation-changed",
   "urn:fieldwork:widget:regression 64-regression-linear": "computation-changed",
   "urn:fieldwork:widget:pool_estimates 65-pool-binomial-normal": "not-recorded",
   "urn:fieldwork:widget:contour_lines 66-contour-lines": "not-recorded",

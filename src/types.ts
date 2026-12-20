@@ -342,7 +342,7 @@ export interface ParamsByType {
   /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): one numeric column, or events and a population standardised
    *  first, tested for Moran's I over the layer and local Moran per area; shuffles and their seed, stated in the receipt. */
   spatial_autocorrelation:{label:string;measure?:'value'|'rate';valueField?:string;eventsField?:string;populationField?:string;
-    shuffles?:number;seed?:number;islands?:'nearest'|'leave-out'};
+    shuffles?:number;seed?:number;islands?:'nearest'|'leave-out';multiplicity?:'none'|'holm'|'fdr'};
   pool_estimates:{label:string;studyField?:string;eventsField?:string;totalField?:string;groupBy?:string;
     estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean;model?:import('./pool-estimates.js').PoolModel};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};
@@ -365,7 +365,9 @@ export interface ParamsByType {
      *  adjusted for `perModel[k]` in its place; `column` is then `perModel[0]`. */
     adjust:{column:string;as:'numeric'|'categorical'|'spline'|'quantiles';reference?:string;df?:number;groups?:number;perModel?:string[]}[];
     /** One strata column, or several taken together (experiment 182). */
-    strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number};
+    strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number;
+    /** With one model per exposure column, each exposure's p adjusted over them all (stat-3); none when absent. */
+    multiplicity?:'none'|'holm'|'fdr'};
   /** DETECT UNUSUAL COUNTS (2026-11-21): a table of counts per period, one series or one per `groupField`, and a method
    *  with its settings; see aberration.ts. */
   detect_unusual_counts:{label:string;timeField:string;groupField?:string;method:import('./aberration.js').DetectMethod;

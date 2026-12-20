@@ -67,6 +67,14 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 
 ## History
 
+### 2026-12-20 · Adjusted for the number of areas, if you choose (0.6.0)
+
+**Added:** **Each area's p-value, with many areas tested at once** in Configure…: as it is, adjusted by Benjamini and
+Hochberg, or adjusted by Holm. Adjusted, each area is labelled from its adjusted value, **q**, in a `local_q` column, and
+the sentence says which method was used and what it holds. With few shuffles no area may be able to reach q < 0.05;
+the sentence then says so, and that more shuffles would let one. Unadjusted stays the default, so a workflow saved
+before runs as it did.
+
 ### 2026-12-19 · Islands left out, if you choose (0.5.0)
 
 **Added:** **An area that shares no border with another** in Configure…: give it the nearest area as its neighbour, as

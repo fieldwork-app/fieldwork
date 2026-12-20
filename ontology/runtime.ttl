@@ -947,6 +947,12 @@ fw:populationField a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputa
 fw:rateStandardisation a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
   rdfs:label "How each area's rate was standardised before testing";
   rdfs:comment "Assunção and Reis: the rate less the overall rate, over the square root of its empirical Bayes variance."; fw:implementationStatus "implemented".
+fw:adjustedPValue a owl:DatatypeProperty; rdfs:domain fw:EpiEstimate; rdfs:range xsd:double;
+  rdfs:label "p-value adjusted for the number of comparisons";
+  rdfs:comment "q: the estimate's p adjusted over every exposure term of the models fitted together, by the method fw:multipleComparisonAdjustment names. Audit finding stat-3."; fw:implementationStatus "implemented".
+fw:multipleComparisonAdjustment a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:AutocorrelationComputation fw:RegressionModel ) ]; rdfs:range xsd:string;
+  rdfs:label "How p-values were adjusted for the number of tests";
+  rdfs:comment "none, Holm (step-down; the chance of any false label held at the level) or Benjamini-Hochberg (the false discovery rate held at the level), as statsmodels' multipletests computes them. Audit finding stat-3."; fw:implementationStatus "implemented".
 fw:neighbourRule a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
   rdfs:label "Rule by which two areas are neighbours"; fw:implementationStatus "implemented".
 fw:weightsStandardisation a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;

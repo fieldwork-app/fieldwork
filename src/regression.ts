@@ -11,6 +11,7 @@
  *  complete-case default does, and the count is part of the result. */
 import {normalUpper} from './normal-tail.js';
 import {kernel} from './kernel.js';
+import {adjustedP,MULTIPLICITY_NAMES} from './multiplicity.js';
 import {wideRecords} from './data-table.js';
 import {exclusionReason,exposureColumnsOf,modelParams,termNumber} from './regression-sample.js';
 export {exposureColumnsOf,modelParams};
@@ -54,6 +55,10 @@ export interface Estimate {term:string; column:string; level?:string; ratio:numb
   /** THE INTERVAL ALLOWING FOR THE DISPERSION (the practitioner, 2026-12-19), where a Poisson interval takes it as 1:
    *  the Wald interval scaled by the Pearson dispersion, computed as the scaled fit computes it, so the two agree. */
   scaled?:{lower:number;upper:number};
+  /** P ADJUSTED FOR THE NUMBER OF COMPARISONS (audit finding stat-3; the practitioner, 2026-12-19): with one model per
+   *  exposure column and Holm or Benjamini-Hochberg asked for, each exposure term's p adjusted over every exposure term
+   *  of every model fitted. Never on a term the models are adjusted for, and never on the interval. */
+  q?:number;
   /** Why this term has no estimate: its category, or the reference, has no cases, no controls or no events, so the
    *  likelihood has no maximum and the fit stops somewhere along a ridge. Its numbers are then NaN and never shown. */
   unavailable?:string}
@@ -316,7 +321,9 @@ export interface RegressionParams {family:Family;outcome:string;cases?:string[];
   exposureColumns?:string[];adjust:Term[];
   strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number;
   /** 'rows': the table's rows, each with its fitted value and residual, in place of the estimates (experiment 247). */
-  gives?:'estimates'|'rows'}
+  gives?:'estimates'|'rows';
+  /** With one model per exposure column, each exposure's p adjusted over them all (stat-3); none when absent. */
+  multiplicity?:'none'|'holm'|'fdr'}
 export function specFrom(params:RegressionParams):RegressionSpec{
   if(!params.outcome?.trim())throw new Error('Choose the outcome column.');
   if(!params.exposure?.column?.trim())throw new Error('Choose the exposure column.');
@@ -449,12 +456,15 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
     `fw:iterationCount ${int(result.iterations)}`,
     ...(result.family==='poisson'&&Number.isFinite(result.dispersion)?[`fw:pearsonDispersion ${num(result.dispersion)}`]:[]),
     ...(designDeclared?[]:['fw:noDesignDeclared true']),
+    // Only where an estimate was adjusted: a single model with the setting left over from several states nothing.
+    ...(params.multiplicity&&params.multiplicity!=='none'&&result.estimates.some(e=>e.q!==undefined)?[`fw:multipleComparisonAdjustment ${quote(MULTIPLICITY_NAMES[params.multiplicity])}`]:[]),
   ];
   const estimates=result.estimates.map(e=>`${entity} fw:estimate [ a fw:EpiEstimate; `
     +`fw:estimateName ${quote(result.measure)}; fw:modelTerm ${quote(e.term)}; `
     +(e.unavailable?`fw:estimateUnavailable ${quote(e.unavailable)}; `
       :`fw:estimateValue ${num(e.ratio)}; fw:intervalLower ${num(e.lower)}; fw:intervalUpper ${num(e.upper)}; `
-        +(e.scaled?`fw:dispersionScaledLower ${num(e.scaled.lower)}; fw:dispersionScaledUpper ${num(e.scaled.upper)}; `:''))
+        +(e.scaled?`fw:dispersionScaledLower ${num(e.scaled.lower)}; fw:dispersionScaledUpper ${num(e.scaled.upper)}; `:'')
+        +(e.q!==undefined?`fw:adjustedPValue ${num(e.q)}; `:''))
     +`fw:intervalMethod ${quote(result.errors)}; fw:intervalLevel ${int(result.level)} ].`).join('\n');
   return {lines,estimates};
 }
@@ -493,7 +503,7 @@ export interface ModelRow {
 export function fitEachExposure(rows:Row[],params:RegressionParams,shifts?:Record<string,number>,
   measure?:string|null):ModelRow[]{
   const columns=exposurePlan(params);
-  return fittedModels(columns.map((_column,k)=>fitModel(rows,params,columns,k,shifts,measure)));
+  return fittedModels(columns.map((_column,k)=>fitModel(rows,params,columns,k,shifts,measure)),params);
 }
 /** THE SAME FITS, ONE AT A TIME, with `before` awaited ahead of each: the run reports "model k of n" and lets the page
  *  draw it, which one synchronous call of seven Poisson fits did not (Brazil, 35 s, the practitioner 2026-11-12). */
@@ -501,7 +511,7 @@ export async function fitEachExposureStepwise(rows:Row[],params:RegressionParams
   measure:string|null|undefined,before:(k:number,of:number)=>Promise<void>):Promise<ModelRow[]>{
   const columns=exposurePlan(params),models:ModelRow[]=[];
   for(let k=0;k<columns.length;k++){await before(k,columns.length);models.push(fitModel(rows,params,columns,k,shifts,measure));}
-  return fittedModels(models);
+  return fittedModels(models,params);
 }
 function exposurePlan(params:RegressionParams):string[]{
   const columns=exposureColumnsOf(params);
@@ -522,11 +532,23 @@ function fitModel(rows:Row[],params:RegressionParams,columns:string[],k:number,s
     return {column,result:measure?{...fitted,measure}:fitted,reason:null,...at};
   }catch(error){return {column,result:null,reason:error instanceof Error?error.message:String(error),...at};}
 }
-function fittedModels(models:ModelRow[]):ModelRow[]{
+function fittedModels(models:ModelRow[],params:RegressionParams):ModelRow[]{
   if(!models.some(m=>m.result))throw new Error(`No exposure column could be fitted: `
     +models.map(m=>`${m.column} (${m.reason})`).join('; '));
-  return models;
+  return adjustAcrossModels(models,params.multiplicity??'none');
 }
+/** EVERY EXPOSURE TERM'S p, ADJUSTED TOGETHER (stat-3): the family is each fitted model's exposure terms, a category's
+ *  levels each one of them; a term with no estimate is not counted. 'none' leaves every estimate as it was. */
+export function adjustAcrossModels(models:ModelRow[],method:NonNullable<RegressionParams['multiplicity']>):ModelRow[]{
+  if(method==='none')return models;
+  const at:{m:number;e:number}[]=[],ps:number[]=[];
+  models.forEach((m,i)=>m.result?.estimates.forEach((e,j)=>{if(e.column===m.column&&!e.unavailable&&Number.isFinite(e.p)){at.push({m:i,e:j});ps.push(e.p);}}));
+  const qs=adjustedP(ps,method);
+  const out=models.map(m=>m.result?{...m,result:{...m.result,estimates:m.result.estimates.map(e=>({...e}))}}:m);
+  at.forEach(({m,e},k)=>{out[m]!.result!.estimates[e]!.q=qs[k]!;});
+  return out;
+}
+const qWords=(q:number)=>q<0.001?'q < 0.001':`q ${q.toFixed(3)}`;
 
 /** MODEL k's OWN SETTINGS: the k-th exposure column, and the k-th column of every adjustment that follows the shift.
  *  Everything else is the same in every model. */
@@ -544,12 +566,16 @@ export function regressionsTable(models:ModelRow[],columns?:Record<string,{label
   const statistics:[string,(e:Estimate)=>number][]=[[name,e=>e.ratio],[`lower ${level}%`,e=>e.lower],
     [`upper ${level}%`,e=>e.upper],['p',e=>e.p]];
   const rows:DataTableRow[]=[];
+  const adjustedOver=models.some(m=>m.result?.estimates.some(e=>e.q!==undefined));
   for(const m of models){
     const keyOf=(term:string,role:string,statistic:string)=>({exposure:m.column,
       ...(shifted?{shift_days:m.shiftDays===undefined?'':String(m.shiftDays)}:{}),role,term,statistic});
     if(!m.result){for(const [statistic] of statistics)rows.push({key:keyOf(m.column,'exposure',statistic),value:null});continue;}
-    for(const e of m.result.estimates)for(const [statistic,read] of statistics)
-      rows.push({key:keyOf(termName(e),e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
+    for(const e of m.result.estimates){
+      for(const [statistic,read] of statistics)
+        rows.push({key:keyOf(termName(e),e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
+      if(adjustedOver)if(e.column===m.column)rows.push({key:keyOf(termName(e),'exposure','q'),value:e.q??null});
+    }
   }
   const single=regressionTable(first,columns);
   const meanings=Object.assign({},...models.filter(m=>m.result).map(m=>(regressionTable(m.result!,columns) as {meanings?:Record<string,string>}).meanings??{}));
@@ -575,15 +601,18 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
   // EACH MODEL'S OWN COUNTS: rows, strata and dispersion differ from model to model, so none is stated once for all.
   const dispersed=/\(\d+(\.\d+)?\)$/.test(first.errors)||takesDispersionAsOne(params,first.dispersion);
   const fitted=models.filter(m=>m.result).map(m=>{const r=m.result!,e=r.estimates[0]!;
-    return `${m.column}: ${e.unavailable?`no estimate, ${e.unavailable},`:`${round(e.ratio)} (${round(e.lower)} to ${round(e.upper)})`} for ${e.level!==undefined&&e.level!==''?e.level:e.term}, `
+    return `${m.column}: ${e.unavailable?`no estimate, ${e.unavailable},`:`${round(e.ratio)} (${round(e.lower)} to ${round(e.upper)})${e.q!==undefined?`, ${qWords(e.q)}`:''}`} for ${e.level!==undefined&&e.level!==''?e.level:e.term}, `
       +`${r.rows.used.toLocaleString('en')} rows${r.rows.leftOut?`, ${r.rows.leftOut.toLocaleString('en')} left out`:''}`
       +(r.strata?`, ${r.strata.used.toLocaleString('en')} strata${r.strata.dropped?`, ${r.strata.dropped.toLocaleString('en')} without events dropped`:''}`:'')
       +(dispersed?`, dispersion ${r.dispersion.toFixed(3)}`:'')
       +(r.estimates.some(x=>x.unavailable&&x!==e)?`, no estimate for ${r.estimates.filter(x=>x.unavailable&&x!==e).map(x=>x.term).join(', ')} (separated)`:'');});
   const failed=models.filter(m=>!m.result);
+  const method=params.multiplicity??'none';
+  const tested=models.reduce((s,m)=>s+(m.result?.estimates.filter(e=>e.q!==undefined).length??0),0);
   return `${models.length} ${model} of ${params.outcome}, one per exposure column and each on its own rows${adjusted}; `
     +`${first.measure}, ${dispersed?first.errors.replace(/the Pearson dispersion \(\d+(\.\d+)?\)$/,"each model's Pearson dispersion"):first.errors} intervals. ${fitted.join('. ')}. `
-    +`${fitted.length} ${first.level}% intervals, none adjusted for the number of comparisons.`
+    +(method==='none'?`${fitted.length} ${first.level}% intervals, none adjusted for the number of comparisons.`
+      :`Each exposure's p adjusted over the ${tested} exposure ${tested===1?'term':'terms'} by ${method==='holm'?"Holm's method, so the chance that any is below 0.05 by chance alone is at most 0.05":"Benjamini and Hochberg's method, so about one in twenty of those below 0.05 is expected to be by chance"}, and given as q; the ${fitted.length} ${first.level}% intervals are not adjusted.`)
     +(takesDispersionAsOne(params,first.dispersion)?' Each takes its Pearson dispersion as 1.':'')
     +(failed.length?` Not fitted: ${failed.map(m=>`${m.column} (${m.reason})`).join('; ')}`:'');
 }

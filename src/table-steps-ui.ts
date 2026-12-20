@@ -41,7 +41,8 @@ const strataOf=(strata:string|string[]|undefined):string[]=>(Array.isArray(strat
 export function regressionPlan(p:import('./types.js').ParamsByType['regression']):string{
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
   const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':'Linear regression',strata=strataOf(p.strata);
-  const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`:'';
+  const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`
+    +(p.multiplicity==='holm'?", each exposure's p adjusted over them by Holm's method":p.multiplicity==='fdr'?", each exposure's p adjusted over them by Benjamini and Hochberg's method":''):'';
   const intervals={profile:'likelihood-ratio',wald:'Wald',overdispersed:'Wald, scaled for overdispersion',hac:`HAC with ${p.hacLag??0} lags`}[p.errors];
   // EACH TERM AS IT ENTERS THE MODEL (2026-12-09): a spline with its degrees of freedom, groups with how many.
   const as=(t:{as:string;df?:number;groups?:number})=>t.as==='spline'?`spline, ${t.df??4} df`:t.as==='quantiles'?`${t.groups??10} groups of equal size`:t.as;
@@ -242,6 +243,12 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
           +option('profile','Likelihood-ratio (profile)',p.errors==='profile')+option('wald','Wald, from the model',p.errors==='wald')
           +(p.family==='poisson'?option('overdispersed','Wald, scaled for overdispersion',p.errors==='overdispersed')+option('hac','Wald, HAC (Newey-West) for serial correlation',p.errors==='hac'):'')
           +`</select></div>`)
+        // MANY EXPOSURES AT ONCE (stat-3; the practitioner, 2026-12-19): one model per column tests as many exposures.
+        +((p.exposureColumns?.length??0)>1
+          ?`<div class="field"><label class="field-label" for="reg-multiplicity">Each exposure's p-value, with ${p.exposureColumns!.length} tested at once</label><select id="reg-multiplicity">`
+            +option('none','As it is: about one in twenty below 0.05 by chance',(p.multiplicity??'none')==='none')
+            +option('fdr','Adjusted by Benjamini and Hochberg: about one in twenty of those below 0.05 by chance',p.multiplicity==='fdr')
+            +option('holm','Adjusted by Holm: any below 0.05 by chance at most one time in twenty',p.multiplicity==='holm')+`</select></div>`:'')
         +`<div class="field"><label class="field-label" for="reg-gives">Gives</label><select id="reg-gives">`
           +option('estimates','The estimates, one row per term',(p.gives??'estimates')==='estimates')
           +option('rows','Each row with its fitted value and residual',p.gives==='rows')+`</select></div>`
@@ -257,6 +264,7 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
     root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'linear';
       if(p.family!=='poisson'){delete p.strata;delete p.offset;if(p.errors==='hac'||p.errors==='overdispersed')p.errors='profile';}
       if(p.family==='linear')p.errors='wald';}));
+    root.querySelector<HTMLElement>('#reg-multiplicity')?.addEventListener('change',e=>reg(p=>{const v=control(e).value as 'none'|'holm'|'fdr';if(v==='none')delete p.multiplicity;else p.multiplicity=v;}));
     root.querySelector<HTMLElement>('#reg-gives')?.addEventListener('change',e=>reg(p=>{if(control(e).value==='rows')p.gives='rows';else delete p.gives;}));
     root.querySelector<HTMLElement>('#reg-outcome')?.addEventListener('change',e=>reg(p=>{p.outcome=control(e).value;delete p.cases;delete p.controls;}));
     root.querySelectorAll<HTMLInputElement>('[data-reg-case],[data-reg-control]').forEach(el=>el.addEventListener('change',()=>reg(p=>{

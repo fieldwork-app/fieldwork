@@ -78,3 +78,28 @@ test('the shift columns are offered as more exposures, and each ticked one is it
   await expect(results).toContainText('Poisson regression of casos on LST_Day_1km_0d');
   expect(errors).toEqual([]);
 });
+
+/** MANY EXPOSURES ADJUSTED TOGETHER THROUGH CONFIGURE… (stat-3, Regression 0.14.0): the choice is offered only with
+ *  several exposure columns; Benjamini and Hochberg chosen, the settings and the result say so, and q is a statistic. */
+test('with several exposures, each exposure\'s p is adjusted by Benjamini and Hochberg through Configure…',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');
+  await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
+  await upload(page);
+  await run(page);
+  await page.locator('.react-flow__node[data-id="models"]').click();
+  await page.locator('#configure-step').click();
+  await expect(page.locator('#reg-multiplicity')).toHaveCount(0);
+  for(const c of ['LST_Day_1km_-7d','LST_Day_1km_-14d'])await page.locator(`#reg-exposures input[value="${c}"]`).check();
+  await expect(page.locator('#reg-multiplicity')).toHaveValue('none');
+  await page.locator('#reg-multiplicity').selectOption('fdr');
+  await page.locator('#config-apply').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText("each exposure's p adjusted over them by Benjamini and Hochberg's method");
+  await run(page);
+  await page.locator('[data-view="results"]').click();
+  const results=page.locator('#results, main').first();
+  await expect(results).toContainText("Each exposure's p adjusted over the 3 exposure terms by Benjamini and Hochberg's method");
+  await expect(results).toContainText('intervals are not adjusted');
+  await expect(results).not.toContainText('none adjusted for the number of comparisons');
+  expect(errors).toEqual([]);
+});

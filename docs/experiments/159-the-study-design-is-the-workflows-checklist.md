@@ -1,6 +1,6 @@
 # 159 · The study design is the workflow's checklist
 
-_Created 2026-11-01 · Updated 2026-11-01_
+_Created 2026-11-01 · Updated 2026-12-19_
 
 **Status:** tried — stage 2 and a first checklist are built. Whether either helps a practitioner is
 not observed.

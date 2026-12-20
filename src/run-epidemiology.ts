@@ -320,7 +320,7 @@ export async function runSpatialAutocorrelation(ctx:StepContext<'spatial_autocor
   const p=node.params;
   const result=spatialAutocorrelation(layer,{measure:p.measure??'value',...(p.valueField?{valueField:p.valueField}:{}),
     ...(p.eventsField?{eventsField:p.eventsField}:{}),...(p.populationField?{populationField:p.populationField}:{}),
-    shuffles:p.shuffles??SHUFFLES,seed:p.seed??1,...(p.islands?{islands:p.islands}:{})});
+    shuffles:p.shuffles??SHUFFLES,seed:p.seed??1,...(p.islands?{islands:p.islands}:{}),...(p.multiplicity&&p.multiplicity!=='none'?{multiplicity:p.multiplicity}:{})});
   const receipt=autocorrelationReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='polygons')?.from??'');
   const {autocorrelationSentence}=await import('./spatial-autocorrelation.js');
   receipts.push({...receipt,method:`${autocorrelationSentence(result)} ${receipt.method}`} as Receipt);

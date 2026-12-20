@@ -103,3 +103,32 @@ test('an island is left out through Configure…, named in the result and drawn 
   await expect(page.getByText('Left out: no shared border').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** ADJUSTED FOR THE NUMBER OF AREAS THROUGH CONFIGURE… (stat-3, 0.6.0): unadjusted by default; Holm chosen, applied and
+ *  run, the settings and the result say so, and each area carries its q. */
+test('each area\'s p is adjusted by Holm through Configure…, and the settings, result and layer say so',async({page})=>{
+  const errors=collectPageErrors(page);
+  const set={...workflow,nodes:workflow.nodes.map(n=>n.id==='s'?{...n,params:{...n.params,valueField:'heat'}}:n)};
+  await page.goto('/?example=blank');
+  await page.waitForSelector('html[data-ready]');
+  await page.locator('#workflow-file').setInputFiles({name:'m.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(set))});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="s"]').click();
+  await page.locator('#configure-step').click();
+  const dialog=page.locator('#autocorrelation-dialog');
+  await expect(dialog.locator('input[name="ac-multiplicity"][value="none"]')).toBeChecked();
+  await dialog.getByLabel(/Adjusted by Holm/).check();
+  await dialog.locator('#config-apply').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText("adjusted for the number of areas by Holm's method");
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="s"]').click();
+  const result=page.locator('#inspector-content .standard-result');
+  await expect(result).toContainText("adjusted over the 16 areas by Holm's method");
+  await expect(result).not.toContainText('would be labelled by chance alone');
+  await page.locator('[data-view="results"]').click();
+  await expect(page.getByRole('columnheader',{name:'local_q',exact:true}).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

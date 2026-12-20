@@ -953,16 +953,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.13.0",
-   "released": "2026-12-19",
+   "version": "0.14.0",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "changed",
-     "description": "beside a Poisson model's Pearson dispersion, the sentence says what it means for the interval: *the counts vary about 3.2 times as much as these intervals assume. Allowing for it, 95% 1.066 to 1.160.* The interval allowing for it is the one *Wald, scaled for overdispersion* gives. No threshold, no flag."
-    },
-    {
      "kind": "added",
-     "description": "each Poisson model's dispersion is listed in the data quality tab, with its interval taken as 1 and allowing for it, uncoloured; the receipt records the interval allowing for it as `fw:dispersionScaledLower` and `fw:dispersionScaledUpper`."
+     "description": "with one model per exposure column, each exposure's p can be adjusted over every exposure term of the models, by Benjamini and Hochberg's false discovery rate or by Holm's method (stat-3 of the statistical rigor audit). The sentence gives each q and says which method and what it holds, and that the intervals are not adjusted; the table adds a `q` row per exposure term; the receipt records `fw:adjustedPValue` per estimate and `fw:multipleComparisonAdjustment` per model. Unadjusted stays the default."
     }
    ],
    "breaking": false,
@@ -1152,12 +1148,12 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.5.0",
-   "released": "2026-12-19",
+   "version": "0.6.0",
+   "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "An area that shares no border with another is given its nearest area, as before and by default, or left out of the test, as the practitioner chooses in Configure… (stat-9 of the statistical rigor audit). An island left out is named in the result with the reason, drawn white as \"Left out: no shared border\", and the receipt's neighbour rule says which rule was used. A workflow saved before runs as it did."
+     "description": "Each area's p-value can be adjusted for the number of areas tested, by Benjamini and Hochberg's false discovery rate or by Holm's method, as the practitioner chooses in Configure… (stat-3 of the statistical rigor audit). The label is then read from the adjusted value, q, carried in a `local_q` column; the sentence says which method and what it holds, and where the shuffles leave no adjusted value below 0.05, says so and that more shuffles would let one. The receipt records `fw:multipleComparisonAdjustment`. Unadjusted stays the default, and a workflow saved before runs as it did."
     }
    ],
    "breaking": false,

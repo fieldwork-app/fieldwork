@@ -98,6 +98,13 @@ matched studies, or exact methods.
 
 ## History
 
+### 2026-12-20 · Many exposures adjusted together, if you choose (0.14.0)
+
+**Added:** with one model per exposure column, **Each exposure's p-value** in Configure…: as it is, adjusted by
+Benjamini and Hochberg, or adjusted by Holm, over every exposure term of the models. The sentence gives each model's
+**q** and says the intervals are not adjusted; the table adds a `q` row for each exposure term. Unadjusted stays the
+default.
+
 ### 2026-12-19 · What the dispersion does to the interval (0.13.0)
 
 **Changed:** beside a Poisson model's Pearson dispersion, the sentence now says what it means, for example *the counts

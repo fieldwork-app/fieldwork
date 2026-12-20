@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spatialAutocorrelation,autocorrelationLayer,autocorrelationSentence,autocorrelationReceipt,queenNeighbours,NOT_DISTINGUISHABLE,LEFT_OUT,LEFT_OUT_ALONE,CLUSTER_COLOURS} from '../build/spatial-autocorrelation.js';
+import {spatialAutocorrelation,autocorrelationLayer,autocorrelationSentence,autocorrelationReceipt,queenNeighbours,NOT_DISTINGUISHABLE,LEFT_OUT,LEFT_OUT_ALONE,CLUSTER_COLOURS,COLUMNS} from '../build/spatial-autocorrelation.js';
+import {adjustedP} from '../build/multiplicity.js';
 
 /** A 4 by 4 grid of unit squares, and one square far to the east that touches nothing. The values in the assertions are
  *  esda 2.10.0's on the same layer: libpysal 4.15.1's Queen.from_dataframe, its island given its nearest by
@@ -149,4 +150,36 @@ test('the island rule defaults to the nearest, as set for 0.219, and the receipt
   assert.deepEqual(r.islands,['Area 16']);
   assert.match(autocorrelationReceipt({id:'n'},r,'run','src').facts,/fw:neighbourRule "queen contiguity, the nearest by centroid for an area with none"/);
   assert.throws(()=>spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:0,seed:1,islands:'drop'}),/islands/);
+});
+
+/** ADJUSTED FOR THE NUMBER OF AREAS (audit finding stat-3; the practitioner, 2026-12-19, yes to the options). q is each
+ *  area's shuffled p adjusted over the areas tested, by the method tests/multiplicity.test.mjs checks against statsmodels'
+ *  multipletests; the label is read from q, and the layer, the sentence and the receipt say which. */
+test('each area\'s p adjusted by Holm or Benjamini-Hochberg: the label is read from q, and the layer, sentence and receipt say so',()=>{
+  const base={measure:'value',valueField:'y',shuffles:999,seed:42};
+  const none=spatialAutocorrelation(layer(),base);
+  const p=none.local.map(a=>a.p);
+  assert.deepEqual(none.local.map(a=>a.q),p,'unadjusted, q is p');
+  for(const method of ['holm','fdr']){
+    const r=spatialAutocorrelation(layer(),{...base,multiplicity:method});
+    assert.deepEqual(r.local.map(a=>a.p),p,'the shuffles are the same');
+    assert.deepEqual(r.local.map(a=>a.q),adjustedP(p,method));
+    for(const a of r.local)assert.equal(a.cluster!==NOT_DISTINGUISHABLE,a.q<0.05,`${a.name}: q ${a.q}, ${a.cluster}`);
+    const out=autocorrelationLayer(layer(),r,'ac');
+    assert.equal(out.features[0].properties[COLUMNS.q],r.local[0].q);
+    const facts=autocorrelationReceipt({id:'n'},r,'run','src').facts;
+    assert.match(facts,new RegExp(`fw:multipleComparisonAdjustment "${method==='holm'?'Holm':'Benjamini-Hochberg'}"`));
+    assert.match(autocorrelationSentence(r),method==='holm'?/by Holm's method/:/by Benjamini and Hochberg's method/);
+    assert.match(autocorrelationSentence(r),/q < 0\.05/);
+  }
+  assert.ok(!(COLUMNS.q in autocorrelationLayer(layer(),none,'ac').features[0].properties),'no q column when nothing is adjusted');
+  assert.match(autocorrelationReceipt({id:'n'},none,'run','src').facts,/fw:multipleComparisonAdjustment "none"/);
+  assert.throws(()=>spatialAutocorrelation(layer(),{...base,multiplicity:'bonferroni'}),/Holm/);
+});
+
+test('where the shuffles leave no adjusted value below 0.05, the sentence says so and that more shuffles would let one',()=>{
+  const r=spatialAutocorrelation(layer(),{measure:'value',valueField:'y',shuffles:99,seed:42,multiplicity:'holm'});
+  // 17 areas, the floor 1/100: Holm's least q is 17/100.
+  assert.ok(r.local.every(a=>a.cluster===NOT_DISTINGUISHABLE));
+  assert.match(autocorrelationSentence(r),/With 99 shuffles no p is below 0\.010, so no adjusted value can fall below 0\.05; more shuffles would let one\./);
 });

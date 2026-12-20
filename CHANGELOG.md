@@ -11,6 +11,12 @@ shown in a local build is not a claim that it has been published.
   app cannot read is now named in the Projects view with the reason, and creating or changing another project no
   longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
 
+- **Many tests at once can be adjusted for (Spatial autocorrelation 0.6.0, Regression 0.14.0).** Labelling each of 92
+  municipalities at p < 0.05 labels about five by chance alone, and so does testing seven lags of one exposure. Both
+  widgets can now adjust each p-value for the number tested, by Benjamini and Hochberg or by Holm, chosen in
+  **Configure…**. The adjusted value, q, is in the layer or the table, and the sentence says which method and what it
+  holds. Unadjusted stays the default. Checked against statsmodels 0.15.0 in Chromium; the lab's checks are owed.
+
 - **Spatial autocorrelation can leave islands out (0.5.0).** An area that shares no border with another was always
   given its nearest area as a neighbour. In **Configure…** it can now be left out of the test instead: it is named in
   the result with the reason, drawn white as **Left out: no shared border**, and the receipt says which rule was used.

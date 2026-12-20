@@ -2283,6 +2283,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        - **(a) multiplicity:** Benjamini-Hochberg and Holm options in Spatial autocorrelation (local) and on one model per
          exposure, `none` the default so saved workflows run as before; adjusted p (q) beside p; the number of shuffles a
          setting (999 floors p at 0.001). Lab: `statsmodels.stats.multitest`, `esda`.
+         **Built 2026-12-20: Spatial autocorrelation 0.6.0 and Regression 0.14.0**, `src/multiplicity.ts` checked
+         against statsmodels 0.15.0's `multipletests`. Adjusted, a LISA label is read from q (`local_q`); one model per
+         exposure adjusts every exposure term together and adds a `q` row; intervals are not adjusted. Owed: the lab's
+         checks of both (statsmodels and esda).
        - **(d) one declared `exposure × modifier` interaction term** in Regression. Lab: `statsmodels`.
        - **(c) negative binomial (NB2, alpha by maximum likelihood)** as a Regression family. Measure first whether the
          data are overdispersed. Examples: **Hagelloch** secondary cases per child, no exposure, k = 1/alpha as the

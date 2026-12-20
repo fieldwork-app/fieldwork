@@ -14,10 +14,17 @@
  *  cluster.
  *
  *  WHAT IT IS NOT. Clustered is not caused; a high-among-high area is not an outbreak; each area's label is one of many
- *  tests, and at 0.05 about one area in twenty is labelled by chance alone. The sentence says how many were tested. */
+ *  tests, and at 0.05 about one area in twenty is labelled by chance alone. The sentence says how many were tested.
+ *
+ *  ADJUSTED FOR THE NUMBER OF AREAS, WHEN ASKED (audit finding stat-3; the practitioner, 2026-12-19, yes to the
+ *  options): each area's p is adjusted over the areas tested, by Holm's step-down (the chance that any area is labelled
+ *  by chance alone held at 0.05) or Benjamini and Hochberg's false discovery rate (about one label in twenty expected to
+ *  be by chance), as statsmodels' multipletests computes them, and the label is read from the adjusted value, q. None
+ *  stays the default: an unadjusted label says so in its sentence. */
 import {notByFormula} from './moran-curve.js';
 import {normalUpper} from './normal-tail.js';
 import {kernel} from './kernel.js';
+import {adjustedP,MULTIPLICITY_NAMES,type Multiplicity} from './multiplicity.js';
 import type {Receipt} from './results.js';
 import type {Polygons} from './catchments.js';
 
@@ -35,7 +42,7 @@ export const LEFT_OUT_ALONE='Left out: no shared border';
 export const CLUSTER_COLOURS:Readonly<Record<string,string>>={[CLUSTER_WORDS[1]]:'#d7191c',[CLUSTER_WORDS[3]]:'#2c7bb6',
   [CLUSTER_WORDS[4]]:'#fdae61',[CLUSTER_WORDS[2]]:'#abd9e9',[NOT_DISTINGUISHABLE]:'#e6e6e6',[LEFT_OUT]:'#ffffff',
   [LEFT_OUT_ALONE]:'#ffffff'};
-export const COLUMNS={localI:'local_moran_i',p:'local_p',cluster:'cluster'} as const;
+export const COLUMNS={localI:'local_moran_i',p:'local_p',q:'local_q',cluster:'cluster'} as const;
 
 export interface AutocorrelationOptions {
   /** 'value': one numeric column. 'rate': events and a population, standardised first. */
@@ -44,13 +51,16 @@ export interface AutocorrelationOptions {
   shuffles:number;seed:number;
   /** An area that shares no border: given its nearest by centroid (the default, as set for 0.219), or left out of the
    *  test and said so (stat-9, the practitioner 2026-12-19). */
-  islands?:IslandRule}
+  islands?:IslandRule;
+  /** Each area's p adjusted over the areas tested (stat-3); none when absent. */
+  multiplicity?:Multiplicity}
 export type IslandRule='nearest'|'leave-out';
 export const ISLAND_RULES:Readonly<Record<IslandRule,string>>={nearest:'the nearest by centroid for an area with none',
   'leave-out':'an area with none left out'};
 export const LEFT_OUT_ISLAND='no shared border, and islands are left out';
 
-export interface AreaFigures {id:string;name:string;localI:number;p:number;quadrant:1|2|3|4;cluster:string}
+/** q is p adjusted over the areas tested, as the options ask; p itself where nothing is adjusted. */
+export interface AreaFigures {id:string;name:string;localI:number;p:number;q:number;quadrant:1|2|3|4;cluster:string}
 export interface AutocorrelationResult {options:AutocorrelationOptions;
   areas:number;links:number;
   /** Areas with no shared vertex, each given its nearest by centroid. */
@@ -109,6 +119,8 @@ export function validateAutocorrelationOptions(o:Partial<AutocorrelationOptions>
   if(!Number.isInteger(o.shuffles)||o.shuffles!<0)throw new Error('The number of shuffles is a whole number, 0 or more.');
   if(o.islands!==undefined&&!(o.islands in ISLAND_RULES))
     throw new Error(`An area with no shared border is given its nearest or left out, not "${String(o.islands)}": choose how islands are read.`);
+  if(o.multiplicity!==undefined&&!(o.multiplicity in MULTIPLICITY_NAMES))
+    throw new Error(`Each area's p is adjusted by Holm's method, by Benjamini and Hochberg's, or not at all, not "${String(o.multiplicity)}".`);
 }
 
 /** The test over a polygon layer: its areas (parts with one id are one area), their neighbours, and both statistics. */
@@ -164,9 +176,11 @@ export function spatialAutocorrelation(layer:Polygons,options:AutocorrelationOpt
     :`The kernel refused the neighbours it was given (code ${code}).`);
   f=mem();
   const out=at(4),g=(k:number)=>f[out+k]!;
-  const local:AreaFigures[]=kept.map((a,i)=>{const base=out+8+4*i,p=f[base+2]!,q=f[base+1]! as 1|2|3|4;
-    return {id:a.id,name:a.name,localI:f[base]!,p,quadrant:q,
-      cluster:options.shuffles>0&&p<SIGNIFICANCE?CLUSTER_WORDS[q]:NOT_DISTINGUISHABLE};});
+  const ps=kept.map((_,i)=>options.shuffles>0?f[out+8+4*i+2]!:NaN);
+  const qs=adjustedP(ps,options.multiplicity??'none');
+  const local:AreaFigures[]=kept.map((a,i)=>{const base=out+8+4*i,p=f[base+2]!,quadrant=f[base+1]! as 1|2|3|4,q=options.shuffles>0?qs[i]!:p;
+    return {id:a.id,name:a.name,localI:f[base]!,p,q,quadrant,
+      cluster:options.shuffles>0&&q<SIGNIFICANCE?CLUSTER_WORDS[quadrant]:NOT_DISTINGUISHABLE};});
   const counts:Record<string,number>={};for(const a of local)counts[a.cluster]=(counts[a.cluster]??0)+1;
   return {options,areas:n,links,islands:islands.map(i=>kept[i]!.name),excluded,islandsLeftOut,
     global:{i:g(0),expected:g(1),variance:g(6),z:g(7),p:Number.isFinite(g(7))?2*normalUpper(Math.abs(g(7))):NaN,
@@ -182,7 +196,8 @@ export function autocorrelationLayer(layer:Polygons,result:AutocorrelationResult
     const {value:_value,category:_category,...rest}=f as Record<string,unknown>;
     const left=alone.has(id)?LEFT_OUT_ALONE:LEFT_OUT;
     return {...rest,category:a?a.cluster:left,
-      properties:{...(f.properties??{}),[COLUMNS.localI]:a?a.localI:null,[COLUMNS.p]:a?a.p:null,[COLUMNS.cluster]:a?a.cluster:left}};
+      properties:{...(f.properties??{}),[COLUMNS.localI]:a?a.localI:null,[COLUMNS.p]:a?a.p:null,
+        ...(adjusted(result.options)?{[COLUMNS.q]:a?a.q:null}:{}),[COLUMNS.cluster]:a?a.cluster:left}};
   });
   const {valueColumn:_vc,valueName:_vn,valueUnit:_vu,frames:_fr,...kept}=layer as Polygons&Record<string,unknown>;
   return {...kept,features:features as unknown as Polygons['features'],layerName:label,categoryColours:CLUSTER_COLOURS,
@@ -190,6 +205,7 @@ export function autocorrelationLayer(layer:Polygons,result:AutocorrelationResult
     method:autocorrelationSentence(result),notes:[...(layer.notes??[]),autocorrelationSentence(result)]} as Polygons;
 }
 
+const adjusted=(o:AutocorrelationOptions)=>(o.multiplicity??'none')!=='none'&&o.shuffles>0;
 const fixed=(x:number,d=3)=>Number.isFinite(x)?x.toFixed(d):'not computed';
 /** The shuffles' p: at its floor, said as at most 1 / (shuffles + 1). */
 export const shuffledPWords=(p:number,shuffles:number)=>!(shuffles>0)||!Number.isFinite(p)?'no shuffles'
@@ -200,13 +216,27 @@ export const layerPWords=(g:AutocorrelationResult['global'],shuffles:number,area
     :`z not computed by formula: ${notByFormula(areas)}`)
   +`; ${shuffledPWords(g.pShuffled,shuffles)}${shuffles>0&&Number.isFinite(g.pShuffled)?' (one-sided, as esda counts it)':''}`;
 
+/** THE LOCAL LABELS, and what chance alone would give: unadjusted, about one area in twenty; adjusted, what the method
+ *  holds, and where the shuffles' floor leaves no adjusted value below 0.05, that it does. */
+function localWords(r:AutocorrelationResult,labelled:string[]):string{
+  const o=r.options,m=r.areas;
+  if(!adjusted(o))return labelled.length?`Locally, ${labelled.join(', ')} at p < ${SIGNIFICANCE}, of ${m} areas tested one by one; about ${Math.round(m*SIGNIFICANCE)} would be labelled by chance alone.`
+    :`No area is labelled at p < ${SIGNIFICANCE}, of ${m} tested.`;
+  const how=o.multiplicity==='holm'?`each area's p adjusted over the ${m} areas by Holm's method, so the chance that any area is labelled by chance alone is at most ${SIGNIFICANCE}`
+    :`each area's p adjusted over the ${m} areas by Benjamini and Hochberg's method, so about one label in ${Math.round(1/SIGNIFICANCE)} is expected to be by chance`;
+  const floor=1/(o.shuffles+1),least=o.multiplicity==='holm'?m*floor:floor;
+  const blocked=!labelled.length&&least>=SIGNIFICANCE?` With ${o.shuffles} shuffles no p is below ${fixed(floor,3)}, so no adjusted value can fall below ${SIGNIFICANCE}; more shuffles would let one.`:'';
+  return labelled.length?`Locally, ${labelled.join(', ')} at q < ${SIGNIFICANCE}, ${how}.`
+    :`No area is labelled at q < ${SIGNIFICANCE}, ${how}.${blocked}`;
+}
+
 /** WHAT THE RUN FOUND, in one sentence the result section shows. */
 export function autocorrelationSentence(r:AutocorrelationResult):string{
   const o=r.options,what=o.measure==='rate'?`${o.eventsField} per ${o.populationField}, standardised (Assunção and Reis)`:o.valueField;
   const labelled=Object.entries(r.counts).filter(([k])=>k!==NOT_DISTINGUISHABLE).map(([k,v])=>`${v} ${k.toLowerCase()}`);
   return `Moran's I of ${what} over ${r.areas} areas is ${fixed(r.global.i)} (${fixed(r.global.expected)} expected with no pattern), `
     +`${layerPWords(r.global,o.shuffles,r.areas)}. `
-    +`${labelled.length?`Locally, ${labelled.join(', ')} at p < ${SIGNIFICANCE}, of ${r.areas} areas tested one by one; about ${Math.round(r.areas*SIGNIFICANCE)} would be labelled by chance alone.`:`No area is labelled at p < ${SIGNIFICANCE}, of ${r.areas} tested.`}`
+    +localWords(r,labelled)
     +(r.islands.length?` ${r.islands.length} ${r.islands.length===1?'area shares':'areas share'} no border and ${r.islands.length===1?'was':'were'} given the nearest by centroid: ${r.islands.join(', ')}.`:'')
     +(r.excluded.length?` Left out: ${r.excluded.map(e=>`${e.name} (${e.why})`).join(', ')}.`:'');
 }
@@ -219,7 +249,8 @@ export function autocorrelationReceipt(node:{id:string},r:AutocorrelationResult,
     +(o.measure==='rate'?`fw:eventsField ${quote(o.eventsField!)}; fw:populationField ${quote(o.populationField!)}; fw:rateStandardisation "Assunção and Reis"; `
       :`fw:testedValueField ${quote(o.valueField!)}; `)
     +`fw:neighbourRule ${quote(`queen contiguity, ${ISLAND_RULES[o.islands??'nearest']}`)}; fw:weightsStandardisation "row"; `
-    +`fw:replications "${o.shuffles}"^^xsd:integer; fw:randomSeed "${o.seed}"^^xsd:integer.\n`
+    +`fw:replications "${o.shuffles}"^^xsd:integer; fw:randomSeed "${o.seed}"^^xsd:integer; `
+    +`fw:multipleComparisonAdjustment ${quote(adjusted(o)?MULTIPLICITY_NAMES[o.multiplicity!]:'none')}.\n`
     +`${entity} a fw:AutocorrelationResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:testedAreaCount "${r.areas}"^^xsd:integer; fw:neighbourLinkCount "${r.links}"^^xsd:integer; fw:islandCount "${r.islands.length}"^^xsd:integer; `
     +`fw:excludedAreaCount "${r.excluded.length}"^^xsd:integer; fw:moranI ${num(r.global.i)}; fw:moranExpected ${num(r.global.expected)}; `
@@ -229,5 +260,6 @@ export function autocorrelationReceipt(node:{id:string},r:AutocorrelationResult,
       +`neighbours by queen contiguity with rows standardised, ${o.islands==='leave-out'?'an area with none left out':'an area with none given its nearest by centroid'}; `
       +`the layer's z and two-tailed p by formula, V[I] under randomization, as ArcGIS states them; `
       +(o.shuffles?`p-values from ${o.shuffles} shuffles (seed ${o.seed}), the layer's by shuffling every value, each area's by drawing its neighbours from the others, the nearer tail counted, as PySAL's esda does.`
-        :'no shuffles, so no area has a p-value.')} as Receipt;
+        :'no shuffles, so no area has a p-value.')
+      +(adjusted(o)?` Each area's p adjusted over the ${r.areas} areas by ${o.multiplicity==='holm'?"Holm's step-down method":"Benjamini and Hochberg's false discovery rate"}, as statsmodels' multipletests computes it, and labelled from the adjusted value.`:'')} as Receipt;
 }
