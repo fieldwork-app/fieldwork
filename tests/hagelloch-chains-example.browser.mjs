@@ -15,8 +15,9 @@ test('Hagelloch: who infected whom opens, runs, and shows the intervals, the sec
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:90_000});
   await page.locator('[data-view="results"]').click();
   const tabs=page.locator('#result-tabs [data-output]');
-  // Five with the network (experiment 241), and since 0.222 a sixth: Transmission chains' table.
-  await expect(tabs).toHaveCount(6);
+  // Five with the network (experiment 241), since 0.222 a sixth: Transmission chains' table; and since 0.235 a seventh,
+  // the spread of secondary cases.
+  await expect(tabs).toHaveCount(7);
   await page.getByRole('tab',{name:'▥ Who infected whom',exact:true}).click();
   // Drawn by Vega-Lite (the practitioner, 2026-11-09): a symbol per case, and two rules per link, down then across.
   await expect(page.locator('#vega-chart g.mark-symbol.role-mark path')).toHaveCount(188,{timeout:30_000});
@@ -38,6 +39,19 @@ test('Hagelloch: who infected whom opens, runs, and shows the intervals, the sec
   await expect(page.locator('#result-metrics')).toContainText('90 links at one place, not drawn');
   await expect(page.locator('#result-metrics')).toContainText('4 name nothing in infector');
   await expect(page.locator('#map-communication-key')).toContainText('Line into generation 3 (46)');
+  // HOW UNEVENLY THE CHILDREN INFECTED OTHERS (0.235): each child's offspring alone, Poisson then negative binomial,
+  // the numbers statsmodels 0.15.0 gives on the same 188 children (tests/regression-negative-binomial.test.mjs).
+  // Serial interval's note on the 4 children with no infector stays up over the canvas's lower right: close it, as a
+  // reader would, before opening the step drawn there.
+  await page.locator('#toast').getByRole('button',{name:'Close this message'}).click();
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="offspring-poisson"]').click();
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('Poisson regression of offspring, with no exposure: mean count 0.979');
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('Pearson dispersion 7.0');
+  await page.locator('.react-flow__node[data-id="offspring-nb"]').click();
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('Negative binomial regression of offspring, with no exposure: mean count 0.979');
+  await expect(page.locator('#inspector-content .standard-result')).toContainText('so k = 1 / alpha = 0.255');
+  await page.locator('[data-view="results"]').click();
   await page.screenshot({path:'test-results/hagelloch-chains-example.png',fullPage:true});
   expect(errors).toEqual([]);
 });

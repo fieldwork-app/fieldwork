@@ -11,6 +11,10 @@ shown in a local build is not a claim that it has been published.
   app cannot read is now named in the Projects view with the reason, and creating or changing another project no
   longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
 
+- **Hagelloch's *Who infected whom* shows how unevenly the children infected others.** Two new steps read each
+  child's secondary cases: Poisson gives the mean, 0.979, with a Pearson dispersion of 7.0; negative binomial gives the
+  same mean with k = 0.255. A seventh tab shows the negative binomial result. Checked in Chromium.
+
 - **Regression can describe a count alone (0.17.0).** With **No exposure** ticked, a Poisson or negative binomial
   model gives the outcome's mean and, for negative binomial, alpha and k: how unevenly the counts fall, as for
   Hagelloch's secondary cases per child. Two repairs come with it: a spline exposure gave no result, and the receipts

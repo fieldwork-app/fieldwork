@@ -687,12 +687,13 @@
    "exampleUses": [
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
+    "hagelloch-chains",
     "london-ozone-2002-2006",
     "nyc-asthma-ozone-2016-2025",
     "salmonella-germany-2021",
     "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 6,
+   "exampleUseCount": 7,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
