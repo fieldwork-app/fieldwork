@@ -2309,6 +2309,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          **Built 2026-12-20: Regression 0.16.0**, the fit in `kernel/src/negbin.rs` (strata profiled out, alpha at 0
          when the counts vary no more than Poisson). Next: the two examples. Hagelloch was settled as **no exposure**
          (k of the offspring distribution); Regression needs an exposure today, so an intercept-only model comes first.
+         **Built 2026-12-20: Regression 0.17.0**, No exposure for a count. Found on the way and repaired in it: a spline
+         exposure had no estimate, and the shapes refused linear and groups-of-equal-size receipts. Next: the examples.
     **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
     6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
        `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become

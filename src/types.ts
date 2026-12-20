@@ -369,7 +369,9 @@ export interface ParamsByType {
     /** With one model per exposure column, each exposure's p adjusted over them all (stat-3); none when absent. */
     multiplicity?:'none'|'holm'|'fdr';
     /** One declared interaction: the exposure times this variable, which is one of `adjust` (ds-7). */
-    interaction?:{modifier:string}};
+    interaction?:{modifier:string};
+    /** The outcome alone, a count model with no exposure: its mean or rate, and for negative binomial its spread. */
+    noExposure?:boolean};
   /** DETECT UNUSUAL COUNTS (2026-11-21): a table of counts per period, one series or one per `groupField`, and a method
    *  with its settings; see aberration.ts. */
   detect_unusual_counts:{label:string;timeField:string;groupField?:string;method:import('./aberration.js').DetectMethod;

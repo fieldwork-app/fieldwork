@@ -160,3 +160,31 @@ test('negative binomial is chosen in Configure…, keeps the strata, and the res
   await expect(results).toContainText('Alpha is 0: the counts vary no more than a Poisson model allows');
   expect(errors).toEqual([]);
 });
+
+/** THE OUTCOME ALONE THROUGH CONFIGURE… (Regression 0.17.0): offered for counts; ticked, the exposure, its
+ *  adjustments and strata go, and the result gives the mean count. */
+test('no exposure is ticked in Configure…, and the result gives the outcome\'s mean alone',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');
+  await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
+  await upload(page);
+  await run(page);
+  await page.locator('.react-flow__node[data-id="models"]').click();
+  await page.locator('#configure-step').click();
+  await page.locator('#reg-no-exposure').check();
+  await expect(page.locator('#reg-exposure')).toHaveCount(0);
+  await expect(page.locator('#reg-strata')).toHaveCount(0);
+  await expect(page.locator('#reg-offset')).toHaveCount(1);
+  await page.locator('#reg-errors').selectOption('wald');
+  await page.locator('#config-apply').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('Poisson regression of casos, with no exposure: its mean.');
+  await run(page);
+  await page.locator('[data-view="results"]').click();
+  await expect(page.locator('#results, main').first()).toContainText(/Poisson regression of casos, with no exposure: mean count [\d.]+ \(95% [\d.]+ to [\d.]+\) per row/);
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="models"]').click();
+  await page.locator('#configure-step').click();
+  await page.locator('#reg-family').selectOption('logistic');
+  await expect(page.locator('#reg-no-exposure')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

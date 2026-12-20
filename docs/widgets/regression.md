@@ -98,6 +98,15 @@ matched studies, or exact methods.
 
 ## History
 
+### 2026-12-20 · No exposure, for a count (0.17.0)
+
+**Added:** **No exposure: the outcome's mean and its spread alone** in Configure…, for Poisson and negative binomial
+models. The result gives the outcome's mean, or its rate per unit of the offset, and for negative binomial alpha and k.
+Ticking it takes away the exposure, the variables adjusted for and the strata; the offset stays.
+
+**Fixed:** a spline exposure gave no result. Its numbers are now shown, one for each basis column, and the sentence says
+they are read together, as a curve.
+
 ### 2026-12-20 · Negative binomial, for counts that vary more (0.16.0)
 
 **Added:** **Negative binomial regression** in Configure…, beside Poisson, for counts that vary more than a Poisson

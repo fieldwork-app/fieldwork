@@ -203,7 +203,8 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   // ratio under cohort and ecological designs, an odds ratio wherever the two-by-two allows one. A run-time check,
   // before the fit, so a measure the design cannot support is never computed and then hidden.
   const declared=inputs.design as unknown as DeclaredDesign|undefined;
-  const licensed=regressionMeasure(declared,node.params.family);
+  // A model with no exposure gives a mean or a rate, which no design renames: there is no comparison to license.
+  const licensed=node.params.noExposure?null:regressionMeasure(declared,node.params.family);
   const source=workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from;
   const designed=!!declared;
   // ONE MODEL PER EXPOSURE COLUMN (experiment 185), each on its own rows, in one table.
@@ -234,7 +235,7 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   }
   const sentence=regressionSentence(result,node.params)
     +(declared?` ${declared.sentence}`:'');
-  const found=dispersionFindings([{column:node.params.exposure.column,result}],node.params);
+  const found=dispersionFindings([{column:node.params.noExposure?node.params.outcome:node.params.exposure.column,result}],node.params);
   value={...regressionTable(result,table.columns),sentence,...(found.length?{findings:found}:{})} as unknown as DisplayValue;
   receipts.push({...regressionReceipt(node,result,node.params,runId,
     workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from,!!declared),

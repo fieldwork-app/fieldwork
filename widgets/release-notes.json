@@ -953,12 +953,20 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.16.0",
+   "version": "0.17.0",
    "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "A negative binomial family (NB2) beside Poisson, for counts that vary more than a Poisson model allows: rate ratios, strata and an offset as for Poisson, alpha fitted with the coefficients in the Rust kernel. The sentence gives alpha with its interval and k = 1 / alpha, the overdispersion measure of the superspreading literature; where the counts vary no more than Poisson allows, it says alpha is 0 and gives the Poisson estimates. Scaled and HAC intervals are not offered for it: it allows for the spread itself. The receipt records fw:negativeBinomialAlpha and its limits."
+     "description": "No exposure, for a count: in Configure…, a Poisson or negative binomial model of the outcome alone, giving its mean (or its rate per unit of the offset) and, for negative binomial, alpha and k. For Hagelloch's offspring distribution, as settled with the practitioner. The receipt states fw:interceptOnly true in place of an exposure. Logistic and linear models, adjustments and strata are refused with it, with the reason."
+    },
+    {
+     "kind": "fixed",
+     "description": "A spline exposure reported no estimate, and the result sentence failed: the rule that reports an exposure's columns was set and not used. Its basis coefficients are now reported, as R's summary shows them, and the sentence says they are read together, as a curve."
+    },
+    {
+     "kind": "fixed",
+     "description": "The receipt shapes listed only the logistic and Poisson families and the numeric, categorical and spline entries, so a linear model's receipt, and one with groups of equal size, did not conform. Both are listed, and a test fits each."
     }
    ],
    "breaking": false,

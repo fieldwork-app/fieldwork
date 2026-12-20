@@ -681,6 +681,8 @@ fw:interactionModifierLevel a owl:DatatypeProperty; rdfs:label "Level of the mod
   rdfs:comment "On an x:m term, the ratio of ratios: the modifier's level, or \"per unit\" where the modifier is numeric."; fw:implementationStatus "implemented".
 fw:withinModifierLevel a owl:DatatypeProperty; rdfs:label "Level of the modifier an estimate is within"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
   rdfs:comment "The exposure's estimate where the modifier is at this level: its own coefficient plus the interaction's, the variance of the sum from the kernel, Wald."; fw:implementationStatus "implemented".
+fw:interceptOnly a owl:DatatypeProperty; rdfs:label "Fitted with no exposure"; rdfs:domain fw:RegressionModel; rdfs:range xsd:boolean;
+  rdfs:comment "A count model of the outcome alone: an intercept and nothing else, giving its mean or its rate per unit of the offset, and for negative binomial its spread (Hagelloch's offspring distribution)."; fw:implementationStatus "implemented".
 fw:negativeBinomialAlpha a owl:DatatypeProperty; rdfs:label "Negative binomial alpha"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
   rdfs:comment "NB2: the variance is the mean plus alpha times its square, alpha by maximum likelihood with the coefficients. k = 1 / alpha is the overdispersion parameter of the superspreading literature."; fw:implementationStatus "implemented".
 fw:negativeBinomialAlphaLower a owl:DatatypeProperty; rdfs:label "Negative binomial alpha, lower limit"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;

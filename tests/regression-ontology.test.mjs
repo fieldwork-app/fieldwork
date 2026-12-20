@@ -64,7 +64,8 @@ test('a receipt that leaves out what the shapes require does not conform',async(
     ['an interval method',facts.replace(/fw:intervalMethod "[^"]*"; /g,'')],
     ['a model term',facts.replace(/fw:modelTerm "[^"]*"; /g,'')],
     ['the error method',facts.replace(/fw:errorMethod "[^"]*";\n {2}/,'')],
-    ['a family it does not have',facts.replace('fw:modelFamily "poisson"','fw:modelFamily "linear"')],
+    // "probit", not "linear": linear regression is a family since 2026-12-08, and the shapes say so since 2026-12-20.
+    ['a family it does not have',facts.replace('fw:modelFamily "poisson"','fw:modelFamily "probit"')],
     ['an upper bound',facts.replace(/; fw:intervalUpper "[^"]*"\^\^xsd:double/g,'')],
   ])assert.equal((await conforms(broken)).conforms,false,`a receipt without ${what} conformed`);
 });

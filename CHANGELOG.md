@@ -11,6 +11,12 @@ shown in a local build is not a claim that it has been published.
   app cannot read is now named in the Projects view with the reason, and creating or changing another project no
   longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
 
+- **Regression can describe a count alone (0.17.0).** With **No exposure** ticked, a Poisson or negative binomial
+  model gives the outcome's mean and, for negative binomial, alpha and k: how unevenly the counts fall, as for
+  Hagelloch's secondary cases per child. Two repairs come with it: a spline exposure gave no result, and the receipts
+  of linear models and of groups of equal size did not pass the checks they are held to. Checked against statsmodels
+  0.15.0 in Chromium.
+
 - **Regression fits negative binomial models (0.16.0).** For counts that vary more than a Poisson model allows, such
   as Hagelloch's secondary cases per child or Brazil's weekly dengue counts. It gives rate ratios with strata and an
   offset, and states **alpha** and **k = 1 / alpha**, the measure of how unevenly the counts fall. The fit runs in the

@@ -52,6 +52,9 @@ export interface RegressionSpec {
   level?:number;
   /** ONE DECLARED INTERACTION: the exposure times `modifier`, which must be one of `adjust`. */
   interaction?:{modifier:string};
+  /** NO EXPOSURE (the practitioner, 2026-12-19, of Hagelloch: k of the offspring distribution): the outcome alone, an
+   *  intercept and nothing else, for a count model. `exposure` is then not read. */
+  noExposure?:boolean;
 }
 export type Row=Record<string,string|number|null|undefined>;
 /** The strata columns as a list: none, one, or several, as saved. */
@@ -146,7 +149,13 @@ const asText=(v:Row[string])=>v===null||v===undefined?'':String(v).trim();
 export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   const level=spec.level??95,z=Z[level];
   if(z===undefined)throw new Error(`${level}% is not an interval level this computes.`);
-  const terms=[spec.exposure,...(spec.adjust??[])];
+  // THE OUTCOME ALONE: a count model's mean, or its rate per unit of the offset, and for negative binomial its spread.
+  if(spec.noExposure){
+    if(!countFamily(spec.family))throw new Error('With no exposure, a model describes a count: choose Poisson or negative binomial.');
+    if(spec.adjust?.length||strataOf(spec.strata).length||spec.interaction)
+      throw new Error('With no exposure there is nothing to adjust, stratify or modify: remove those, or choose an exposure.');
+  }
+  const terms=spec.noExposure?[]:[spec.exposure,...(spec.adjust??[])];
   const seen=new Set<string>();
   for(const term of terms){if(seen.has(term.column))throw new Error(`"${term.column}" is in the model twice.`);seen.add(term.column);}
   if(seen.has(spec.outcome))throw new Error(`"${spec.outcome}" cannot be both the outcome and a variable.`);
@@ -187,7 +196,8 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   // COLUMNS, named as R names them.
   const columns:string[]=strataColumns.length?[]:['(Intercept)'];
   const makers:((row:Row)=>number[])[]=[];
-  const owner:{column:string;level?:string;report:boolean;interaction?:Estimate['interaction'];shown?:string}[]=strataColumns.length?[]:[{column:'(Intercept)',report:false}];
+  const owner:{column:string;level?:string;report:boolean;interaction?:Estimate['interaction'];shown?:string}[]=strataColumns.length?[]
+    :[{column:'(Intercept)',report:!!spec.noExposure,...(spec.noExposure?{shown:spec.offset?'rate':'mean count'}:{})}];
   // WHICH COLUMNS ARE ONE TERM'S CATEGORIES, and its reference, so a category with no cases can be found (separation).
   const indicators:{column:string;reference:string;first:number;count:number}[]=[];
   // EACH TERM'S OWN COLUMNS, for an interaction: index, R's name, the level it codes, and its value in a row.
@@ -227,9 +237,11 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       parts.set(term.column,others.map(l=>({name:`${term.column}${l}`,level:l,value:(row:Row)=>asText(row[term.column])===l?1:0})));
       categoricalReference.set(term.column,reference);
     }else{
+      // A SPLINE EXPOSURE'S BASIS COEFFICIENTS ARE REPORTED, as R's summary shows them; one adjusted for is not (found
+      // 2026-12-20: `report` was set and not used, so a spline exposure had no estimate and the sentence failed).
       const df=term.df??4;
       const {basis}=bsBasis(used.map(row=>termNumber(row[term.column])),df);
-      for(let k=1;k<=df;k++){columns.push(`bs(${term.column}, df = ${df})${k}`);owner.push({column:term.column,level:`spline ${k}`,report:false});}
+      for(let k=1;k<=df;k++){columns.push(`bs(${term.column}, df = ${df})${k}`);owner.push({column:term.column,level:`spline ${k}`,report});}
       makers.push(row=>basis(termNumber(row[term.column])));
     }
   }
@@ -381,7 +393,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       e.lower=Math.exp(limit(-1));e.upper=Math.exp(limit(1));
     }
   }
-  return {family:spec.family,measure:spec.family==='logistic'?'odds ratio':countFamily(spec.family)?'rate ratio':'difference',estimates,
+  return {family:spec.family,measure:spec.noExposure?(spec.offset?'rate':'mean count'):spec.family==='logistic'?'odds ratio':countFamily(spec.family)?'rate ratio':'difference',estimates,
     ...(nb?{alpha:{value:nb.alpha,lower:nb.alpha-z*nb.se,upper:nb.alpha+z*nb.se,se:nb.se}}:{}),
     adjustedFor:(spec.adjust??[]).map(t=>t.column).concat(strataColumns.length?[`${strataColumns.join(' × ')} (strata)`]:[]),
     rows:{used:used.length,leftOut:input.length-used.length,reasons},
@@ -404,18 +416,22 @@ export interface RegressionParams {family:Family;outcome:string;cases?:string[];
   strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number;
   /** 'rows': the table's rows, each with its fitted value and residual, in place of the estimates (experiment 247). */
   gives?:'estimates'|'rows';
+  /** The outcome alone: a count model with no exposure (see RegressionSpec.noExposure). */
+  noExposure?:boolean;
   /** With one model per exposure column, each exposure's p adjusted over them all (stat-3); none when absent. */
   multiplicity?:'none'|'holm'|'fdr';
   /** One declared interaction: the exposure times this variable, which is one of `adjust` (ds-7). */
   interaction?:{modifier:string}}
 export function specFrom(params:RegressionParams):RegressionSpec{
   if(!params.outcome?.trim())throw new Error('Choose the outcome column.');
-  if(!params.exposure?.column?.trim())throw new Error('Choose the exposure column.');
+  if(!params.noExposure&&!params.exposure?.column?.trim())throw new Error('Choose the exposure column.');
+  if(params.noExposure&&(params.exposureColumns?.length??0)>1)throw new Error('With no exposure there is one model: clear the other exposure columns.');
   return {family:params.family,outcome:params.outcome,...(params.cases?{cases:params.cases}:{}),...(params.controls?{controls:params.controls}:{}),
     exposure:params.exposure,adjust:params.adjust??[],...(strataOf(params.strata).length?{strata:strataOf(params.strata)}:{}),...(params.offset?{offset:params.offset}:{}),
     errors:params.family==='linear'?{kind:'model'}:params.errors==='hac'?{kind:'hac',lag:params.hacLag??0}:params.errors==='profile'?{kind:'profile'}
       :params.errors==='overdispersed'?{kind:'overdispersed'}:{kind:'model'},
-    level:params.level??95,...(params.interaction?.modifier?{interaction:{modifier:params.interaction.modifier}}:{})};
+    level:params.level??95,...(params.interaction?.modifier?{interaction:{modifier:params.interaction.modifier}}:{}),
+    ...(params.noExposure?{noExposure:true}:{})};
 }
 
 /** A table's rows as records: each key column and the value field, by name. */
@@ -495,11 +511,18 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
   const reasons=Object.entries(result.rows.reasons).map(([why,n])=>`${n.toLocaleString('en')} ${why}`).join('; ');
   const left=result.rows.leftOut?` ${result.rows.leftOut.toLocaleString('en')} row${result.rows.leftOut===1?'':'s'} left out: ${reasons}.`:'';
   const strata=result.strata?` ${result.strata.used.toLocaleString('en')} strata${result.strata.dropped?`, ${result.strata.dropped} without events dropped`:''}.`:'';
+  if(params.noExposure){
+    const per=params.offset?` per unit of the offset (${params.offset})`:' per row';
+    return `${model} of ${params.outcome}, with no exposure: ${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)})${per}`
+      +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${left}`
+      +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'')+alphaSentence(result);
+  }
   return `${model} of ${params.outcome} on ${params.exposure.column}${adjusted}: `
     // THE TERM AS THE TABLE BELOW NAMES IT (Gemini's review of PR #51): *age_group7: 10-14*, not R's *age_group710-14*.
     +(e.unavailable?`no ${result.measure} for ${termName(e)}, ${e.unavailable}`
       :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${termName(e)}${atReference(result,params)}`)
     +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`
+    +(params.exposure.as==='spline'?' A spline\u2019s numbers are of its basis columns, one each, not a ratio per unit: they are read together, as a curve.':'')
     +interactionSentence(result,params,e,round)+alphaSentence(result)
     +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'');
 }
@@ -565,8 +588,7 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
     `prov:wasDerivedFrom <urn:fieldwork:run:${runId}:output:${sourceNodeId}>`,
     `fw:modelFamily ${quote(result.family)}`,
     `fw:outcomeAttribute ${quote(params.outcome)}`,
-    `fw:exposureAttribute ${quote(params.exposure.column)}`,
-    `fw:exposureTerm ${term(params.exposure)}`,
+    ...(params.noExposure?['fw:interceptOnly true']:[`fw:exposureAttribute ${quote(params.exposure.column)}`,`fw:exposureTerm ${term(params.exposure)}`]),
     ...(params.adjust??[]).map(t=>`fw:adjustmentTerm ${term(t)}`),
     ...strataOf(params.strata).map(c=>`fw:stratumAttribute ${quote(c)}`),
     ...(params.offset?.trim()?[`fw:offsetAttribute ${quote(params.offset.trim())}`]:[]),
@@ -640,6 +662,7 @@ export async function fitEachExposureStepwise(rows:Row[],params:RegressionParams
   return fittedModels(models,params);
 }
 function exposurePlan(params:RegressionParams):string[]{
+  if(params.noExposure&&(params.exposureColumns?.length??0)>1)throw new Error('With no exposure there is one model: clear the other exposure columns.');
   const columns=exposureColumnsOf(params);
   const empty=columns.findIndex(c=>!c);
   if(empty>=0)throw new Error(`Exposure column ${empty+1} is not chosen.`);

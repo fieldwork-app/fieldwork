@@ -63,3 +63,35 @@ test('counts that vary less than Poisson allows: alpha 0, the Poisson estimates,
   close(nb.estimates[0].ratio,po.estimates[0].ratio,1e-12,'the Poisson rate ratio');
   assert.match(regressionSentence(nb,{family:'negbin',outcome:'y',exposure:{column:'x',as:'numeric'},adjust:[],errors:'wald'}),/Alpha is 0: the counts vary no more than a Poisson model allows/);
 });
+
+/** THE OUTCOME ALONE (2026-12-20; the practitioner, 2026-12-19, of Hagelloch: no exposure, k of the offspring
+ *  distribution). statsmodels 0.15.0, sm.NegativeBinomial(secondary, ones), Newton to 1e-14, on all 188 children. */
+const OFFSPRING={intercept:-0.02150620522096358,seIntercept:0.16222022559280647,alpha:3.925556368744851,seAlpha:0.767703422897,llf:-235.61901428769423};
+
+test('Hagelloch with no exposure: the mean secondary cases per child, alpha and k, as statsmodels gives them (seen failing)',async()=>{
+  const params={family:'negbin',outcome:'secondary',exposure:{column:'',as:'numeric'},adjust:[],errors:'wald',noExposure:true};
+  const r=fitRegression(children,specFrom(params));
+  assert.equal(r.rows.used,188);
+  assert.equal(r.measure,'mean count');
+  const e=r.estimates[0];
+  close(e.coefficient,OFFSPRING.intercept,1e-7,'log mean');close(e.se,OFFSPRING.seIntercept,1e-6,'its standard error');
+  close(r.alpha.value,OFFSPRING.alpha,1e-7,'alpha');close(r.alpha.se,OFFSPRING.seAlpha,1e-6,'alpha\'s standard error');
+  close(r.loglik,OFFSPRING.llf,1e-10,'log-likelihood');
+  const s=regressionSentence(r,params);
+  assert.match(s,/^Negative binomial regression of secondary, with no exposure: mean count 0\.979 \(95% [\d.]+ to [\d.]+\) per row/);
+  assert.match(s,/so k = 1 \/ alpha = 0\.255/);
+  const receipt=regressionReceipt({id:'nb'},r,params,'r1','src',false);
+  assert.match(receipt.facts,/fw:interceptOnly true/);
+  assert.doesNotMatch(receipt.facts,/fw:exposureAttribute/);
+  const report=await validateGraph(new Store(new Parser().parse(receipt.facts)));
+  assert.equal(report.conforms,true,report.results.map(x=>`${x.path?.value} ${x.message}`).join('\n'));
+});
+
+test('no exposure is for a count, alone: logistic, an adjustment or strata are refused with the reason',()=>{
+  const base={outcome:'secondary',exposure:{column:'',as:'numeric'},adjust:[],errors:'wald',noExposure:true};
+  assert.throws(()=>fitRegression(children,specFrom({...base,family:'linear'})),/choose Poisson or negative binomial/);
+  assert.throws(()=>fitRegression(children,specFrom({...base,family:'negbin',adjust:[{column:'gender',as:'categorical'}]})),/nothing to adjust/);
+  assert.throws(()=>specFrom({...base,family:'negbin',exposureColumns:['a','b']}),/one model/);
+  const poisson=fitRegression(children,specFrom({...base,family:'poisson'}));
+  close(poisson.estimates[0].ratio,184/188,1e-9,'Poisson\'s mean is the mean');
+});

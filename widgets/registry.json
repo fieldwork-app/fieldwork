@@ -3790,7 +3790,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.16.0",
+   "currentVersion": "0.17.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3906,6 +3906,11 @@
      "version": "0.16.0",
      "path": "widgets/releases/regression/0.16.0.json",
      "sha256": "63a2cfb8257b4dbd00ec3c5ffcbce0af7b3cb47665f0066c78a5a0ba37e90c4e"
+    },
+    {
+     "version": "0.17.0",
+     "path": "widgets/releases/regression/0.17.0.json",
+     "sha256": "c5182006ead5962705ec8781a04a8d302a484bb5d525b0eeb7cac24f47f4f69c"
     }
    ]
   },
