@@ -4,7 +4,8 @@ name: Live services check
 # answers geoBoundaries from recorded copies; the verify job in pages.yml has none, so every push is already checked
 # against the live services. A service can change with no change of ours, so this runs the browser tests against them
 # weekly, Sunday at 05:00 UTC (midnight in New York in winter, 1 a.m. in summer), and on demand, with the sentence check
-# for the workflows that read satellite files from Planetary Computer, which the gate leaves to it. A failure opens an
+# for the workflows that read satellite files from Planetary Computer, which the gate leaves to it, and the fixture
+# builders that read an outside service, which the gate also leaves to it (0.235 item 31). A failure opens an
 # issue, or adds to the open one, naming the tests that failed. It never blocks a release.
 on:
   schedule:
@@ -65,6 +66,14 @@ jobs:
         run: |
           set -o pipefail
           node scripts/sentence-numbers.mjs --strict 2>&1 | tee "$RUNNER_TEMP/sentences.log"
+      # THE FIXTURE BUILDERS THAT READ AN OUTSIDE SERVICE (0.235 item 31): the gate builds every other one with the
+      # network refused, and leaves these, listed in LIVE_BUILDERS in scripts/export-validation-fixture.mjs, to here.
+      - id: fixtures
+        name: The lab's fixtures that read outside services
+        if: always()
+        run: |
+          set -o pipefail
+          node scripts/export-validation-fixture.mjs --dry-run --live 2>&1 | tee "$RUNNER_TEMP/fixtures.log"
       - id: browser
         name: The browser tests, against the live services
         if: always()
@@ -92,6 +101,10 @@ jobs:
             echo 'Failed, as the run listed them:'
             echo
             grep -E '✘' "$RUNNER_TEMP/live.log" 2>/dev/null | sed -E 's/^ *✘ *[0-9]+ /- /' | sort -u | head -40 || true
+            if [ "${{ steps.fixtures.outcome }}" = 'failure' ]; then
+              echo '- the fixture builders that read outside services:'
+              tail -20 "$RUNNER_TEMP/fixtures.log" | sed 's/^/    /'
+            fi
             if [ "${{ steps.sentences.outcome }}" = 'failure' ]; then
               echo '- validate:sentence-numbers, with the satellite files read live:'
               tail -20 "$RUNNER_TEMP/sentences.log" | sed 's/^/    /'

@@ -2588,6 +2588,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         reads GHSL from S3 and `regression-nyc-001` reads Zenodo, each live, inside a gate check. This is `lab-6`'s
         shape exactly -- a check coupled to somebody else's uptime -- and its real cost is that it **teaches you to
         re-run a red without reading it**. `live-check-workflow-allowed` already settles where such a check belongs.
+        **Built 2026-12-20.** Measured with the network refused: two builders reached out, `contours-001` and
+        `rate-rio-001`; the other two named here stop first for want of a local copy. `rate-rio-001` now reads the
+        example's checkout, held to the table's SHA-256; `contours-001` is in `LIVE_BUILDERS` and built by the weekly live
+        check; the gate's dry run refuses the network, so a new builder that reaches out fails naming its host
+        ([gating audit](docs/audits/gating-audit.md), 2026-12-20).
     32. **Check 70's re-run, moved here from 0.234 item 8.** Two reasons, both recorded there: its epiR limb returns
         "not available" with no R installed, so it must follow item 1 (`lab-3`); and its digest covers
         `src/study-design.ts`, which items 7 and 28 both change, so it must follow those too. **Last of the lab work

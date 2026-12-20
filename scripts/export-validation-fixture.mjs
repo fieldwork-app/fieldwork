@@ -80,6 +80,7 @@ import {gunzipSync} from 'node:zlib';
 import {deduplicatePoints,jaroWinkler,normaliseName} from '../build/deduplicate-points.js';
 import {runInThisContext} from 'node:vm';
 import {readFileSync,existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {resolveRuleset} from '../build/rulesets.js';
 import {readAtPoints,OFF_SWATH_FACTOR,OFF_SWATH_FLOOR} from '../build/satellite-read.js';
 import {sampleTable,readerFor} from '../build/satellite-sample.js';
@@ -106,6 +107,23 @@ const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.
 const registry=JSON.parse(await readFile(new URL('../widgets/registry.json',import.meta.url),'utf8'));
 const widgetOf=nodeType=>registry.widgets.find(w=>w.nodeType===nodeType);
 const sha256=data=>createHash('sha256').update(data).digest('hex');
+
+/** A TABLE AN EXAMPLE FETCHES FROM ITS OWN REPOSITORY, read from the checkout beside this one (item 31, 2026-12-20):
+ *  no builder reaches the network at gate time. The spec names a raw.githubusercontent.com address at a commit and the
+ *  file's SHA-256. The bytes come from that commit if the checkout has it, or else from the commit it is at -- CI clones
+ *  each example at its catalogue pin, one commit deep -- and either is used only if its digest is the spec's. */
+const pinnedRemoteFile=spec=>{
+  const m=/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/([^/]+)\/([0-9a-f]{40})\/(.+)$/.exec(spec.url);
+  if(!m||spec.entry||spec.archiveSha256)throw new Error(`${spec.url} is not a file at a commit of an example repository, so it cannot be read without the network.`);
+  const [,repo,commit,path]=m,dir=new URL(`../../${repo}/`,import.meta.url).pathname;
+  if(!existsSync(dir))throw new Error(`${repo} is not on this machine beside this repository.`);
+  for(const at of [commit,'HEAD']){
+    let bytes;
+    try{bytes=execFileSync('git',['-C',dir,'show',`${at}:${decodeURIComponent(path)}`],{maxBuffer:1<<30,env:OWN_REPO_ENV,stdio:['ignore','pipe','ignore']});}catch{continue;}
+    if(sha256(bytes)===spec.sha256)return new File([bytes],path.split('/').pop());
+  }
+  throw new Error(`No copy of ${path} in ${repo} beside this repository has the digest the table was read with (${spec.sha256.slice(0,12)}…).`);
+};
 const MAX_ROWS_SALMONELLA=20000,MAX_ROWS_NYC=20000;
 
 /** JSON with every object's keys sorted and no whitespace.
@@ -2857,9 +2875,9 @@ const builders={
     const {execFileSync}=await import('node:child_process');
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const w=validateWorkflow(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);
-    const {fetchRemoteTable}=await import('../build/remote-table.js');const {tableFromFetched}=await import('../build/data-table-ui.js');
+    const {tableFromFetched}=await import('../build/data-table-ui.js');
     for(const n of w.nodes){if(n.type!=='table_input'||!n.params.remote||n.params.data?.rows?.length)continue;const q=n.params;
-      const read=await tableFromFetched(await fetchRemoteTable(q.remote),{keys:q.keys,valueField:q.valueField,unit:q.unit,...(q.wide?{wide:q.wide}:{}),
+      const read=await tableFromFetched(pinnedRemoteFile(q.remote),{keys:q.keys,valueField:q.valueField,unit:q.unit,...(q.wide?{wide:q.wide}:{}),
         primaryKey:q.data.primaryKey,secondaryKeys:q.data.secondaryKeys});
       n.params.data={...read.data,...(q.data.source?{source:q.data.source}:{})};}
     const {computeRate,fromTable,fromWideTable}=await import('../build/rate.js');
@@ -3371,16 +3389,28 @@ function seal(fixture,files){
     .replace(/\[\s+(\[-?[\d.eE+-]+,-?[\d.eE+-]+\](?:,\s+\[-?[\d.eE+-]+,-?[\d.eE+-]+\])*)\s+\]/g,(_m,ring)=>`[${ring.replace(/,\s+/g,',')}]`)+'\n';
 }
 
+/** BUILDERS THAT READ AN OUTSIDE SERVICE, by name and host (item 31, 2026-12-20). A gate check coupled to somebody
+ *  else's uptime goes red with no change of ours and teaches the reader to re-run a red without reading it. These are
+ *  not built in the gate; the weekly live check (.github/workflows/live-check.yml) builds them with `--dry-run --live`,
+ *  and a failure there opens an issue. Every other builder is built with the network refused, so a new one that reaches
+ *  out fails in the gate, naming the host, until it reads a recorded copy or is listed here. */
+const LIVE_BUILDERS={'contours-001':'Copernicus DEM from planetarycomputer.microsoft.com'};
+
 if(process.argv.includes('--dry-run')){
+  const live=process.argv.includes('--live');
+  // THE NETWORK REFUSED, outside --live: a builder that reaches out is named with the host it asked for.
+  if(!live)globalThis.fetch=async request=>{const url=String(request?.url??request);
+    throw new Error(`reaches ${new URL(url).host} at gate time (${url}). Read a recorded copy, or list the builder in LIVE_BUILDERS so the weekly live check builds it.`);};
   const missing=/is not checked out beside this repository/;
   // DATA NOBODY MAY REDISTRIBUTE: a builder that needs a local copy of a package whose terms keep it out of every
   // repository (NYC's counts) cannot build where that copy is absent. Named, per builder, rather than counted broken.
   const external=/Set NYC_PKG to a local copy|Set FIELDWORK_HIV_POL_FASTA to a local copy/;
   // AN EXAMPLE THIS MACHINE DOES NOT HOLD: CI checks out some examples and not others. Named, and the rest still built.
   const elsewhere=/is not on this machine beside this repository/;
-  const broken=[],notHere=[];
+  const broken=[],notHere=[],elsewhereLive=[];
   let skipped=null;
   for(const [fixtureId,build] of Object.entries(builders)){
+    if(Object.hasOwn(LIVE_BUILDERS,fixtureId)!==live){if(!live)elsewhereLive.push(fixtureId);continue;}
     // Sealed as an export seals it, and nothing written: a value the canonical form refuses fails here, in the gate.
     try{const {fixture,files}=await build();seal(fixture,files);}
     catch(error){
@@ -3391,11 +3421,14 @@ if(process.argv.includes('--dry-run')){
     }
   }
   if(notHere.length)console.log(`Validation fixtures: ${notHere.join(', ')} not built here: needs a local copy of data that is not redistributed, or an example not checked out here.`);
+  if(elsewhereLive.length)console.log(`Validation fixtures: ${elsewhereLive.map(id=>`${id} (${LIVE_BUILDERS[id]})`).join(', ')} ${elsewhereLive.length===1?'reads an outside service, so the weekly live check builds it':'read outside services, so the weekly live check builds them'}, not the gate.`);
   if(skipped){
     console.log('Validation fixtures: not built. '+skipped);
     process.exit(0);
   }
-  const total=Object.keys(builders).length;
+  const total=live?Object.keys(LIVE_BUILDERS).length:Object.keys(builders).length-elsewhereLive.length;
+  const unknown=Object.keys(LIVE_BUILDERS).filter(id=>!builders[id]);
+  if(unknown.length){console.error(`Validation fixtures: LIVE_BUILDERS names ${unknown.join(', ')}, which no builder is.`);process.exit(1);}
   if(broken.length){
     console.error(`Validation fixtures: ${broken.length} of ${total} builder(s) cannot build.`);
     for(const {fixtureId,message} of broken)console.error(`  \u2022 ${fixtureId}: ${message}`);
@@ -3403,7 +3436,7 @@ if(process.argv.includes('--dry-run')){
     console.error('  parity check is pinned to a release the application no longer behaves like.');
     process.exit(1);
   }
-  console.log(`Validation fixtures: ${total-notHere.length} of ${total} builders build and seal, nothing written.`);
+  console.log(`Validation fixtures: ${total-notHere.length} of ${total} ${live?'live ':''}builders build and seal, nothing written${live?'':', the network refused'}.`);
   process.exit(0);
 }
 

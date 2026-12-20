@@ -471,3 +471,32 @@ figures would support, each with its measured cost, for the practitioner to deci
 - That widget releases name all their files. A missing file would make a conditional rule skip silently.
 - Savings under other loads. Gate 214 took 45 minutes on a similar suite.
 - Whether the NYC and Nigeria published projects came from live runs. That was inferred from their contents.
+
+## Measured 2026-12-20: what `validate:fixtures` asks of the outside world
+
+Asked by the practitioner on 2026-12-20 (*"Yes 31"*), after three pushes that day were held by a red gate with
+nothing of ours at fault: `contours-001: fetch failed` twice, then `contours-001` and `rate-rio-001` together. The
+dry run was run with `fetch` replaced by one that refuses and records the host.
+
+| Builder | Host | Why |
+| --- | --- | --- |
+| `contours-001` | planetarycomputer.microsoft.com | Copernicus DEM, read live |
+| `rate-rio-001` | raw.githubusercontent.com | the Brazil example's table, fetched by its URL though the same bytes sit in the checkout beside this one |
+
+TODO item 31 had also named `population-districts-001` (GHSL on S3) and `regression-nyc-001` (Zenodo). Neither reached
+out: both stop first for want of a local copy and are named *not built here*.
+
+**Changed (0.235 item 31):**
+- `rate-rio-001` reads the table from the example's checkout, at the table's own commit or, where CI holds the example
+  one commit deep, at the commit it is at, either only if its SHA-256 is the one the table was read with.
+- `contours-001` is listed in `LIVE_BUILDERS` with its host. The gate does not build it and says so. The weekly live
+  check builds it with `--dry-run --live`, and a failure there joins the issue the check opens.
+- The gate's dry run refuses the network. A builder that reaches out fails, naming the host and the two ways out: a
+  recorded copy, or `LIVE_BUILDERS`. Seen failing with the list emptied: `contours-001: reaches
+  planetarycomputer.microsoft.com at gate time`.
+
+After the change, 70 of 73 builders build and seal in the gate with the network refused, and `--live` builds the one
+live builder.
+
+**Not established:** that the weekly run passes the live builder; it has not run with it yet. Whether any outside
+request is made by a means other than `fetch`; none is known, and the refusing `fetch` would not see one.
