@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "e3206b3fa6058799343542227f9c53ff123abf1f",
+  "commit": "e5f2af0f949c029df898f539ac897c19dc710f61",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1259,6 +1259,32 @@
      "src/regression.ts"
     ],
     "sha256": "a1ab7089cbb4cc7307371827f43d4babefd1faabc84f5ff0b009888ebfda86d4"
+   }
+  },
+  {
+   "widget": "urn:fieldwork:widget:spatial_autocorrelation",
+   "coversRelease": "0.6.1",
+   "check": "80-local-q",
+   "result": "content/results/check-80-local-q.json",
+   "sha256": "3a17fed3829ac4e9091e4c0b0e3dea336f6492e0be724d340ac32adbb3ae070f",
+   "external": [
+    "statsmodels 0.15.0",
+    "esda 2.10.0",
+    "libpysal 4.15.1"
+   ],
+   "criterion": "q within 1e-12 of multipletests on Fieldwork's p, and q equal to p with no adjustment; under Benjamini and Hochberg the labelled areas exactly those below esda's fdr cutoff; each quadrant as esda's Moran_Local, and each label the quadrant's word exactly where q < 0.05; no p below 1 / (shuffles + 1)",
+   "outcome": "agrees",
+   "measured": "five cases, 37 figures, on a made-up 8 by 8 grid with one planted hot spot: no adjustment, Holm and Benjamini-Hochberg, each at 999 and 9999 shuffles; 28, 0, 5, 19 and 21 areas labelled",
+   "ranAt": "2026-12-20T18:25:57.488913+00:00",
+   "note": "Agreement on how each area's p is adjusted and how its label is read from q. The local p themselves are taken as given here (check 63 holds them against an exact count); whether a layer's areas are the right family to adjust over is the analyst's to judge; nothing about a real map is established.",
+   "notebook": "80-local-q-vs-statsmodels-and-esda.ipynb",
+   "computation": {
+    "files": [
+     "kernel/src/moran.rs",
+     "kernel/src/multiplicity.rs",
+     "src/spatial-autocorrelation.ts"
+    ],
+    "sha256": "2693c6ec602783ad5633dd6eafd8e5c46fe26e30641fb8fd066310078be6d293"
    }
   },
   {
