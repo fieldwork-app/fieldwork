@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "4a35250bfe991c4dc3722eada5062c3283538f89",
+  "commit": "f48afe5dce914658cb36dd3f4deb26ecc99d8bad",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -645,14 +645,14 @@
    "coversRelease": "0.9.0",
    "check": "33-regression",
    "result": "content/results/check-33-regression.json",
-   "sha256": "6d729e3a1cb459b23cff8705ead2923f16579f3d46951e9c3b66df2fa135b423",
+   "sha256": "ecfbd3af93cea4de169688bfc79bc8bbde0d009525e5e7f3a0749afa898102be",
    "external": [
     "statsmodels 0.15.0",
     "patsy 1.0.3",
     "scipy 1.18.1",
     "pandas 2.3.3"
    ],
-   "criterion": "Every reported term's coefficient and model-based standard error within 1e-6 (relative) of statsmodels' GLM fitted to tol 1e-12; likelihood-ratio limits within 1e-4 of limits found by refitting statsmodels' model with the coefficient held fixed; NYC's HAC standard errors within 1e-6 of statsmodels' Newey-West at 14 lags without correction on the stratum fixed-effects model; NYC's ozone coefficient and HAC standard error within 1e-9 of the authors' archived R result; the same rows used. AMENDED after the first run: statsmodels' default tolerance stopped Salmonella one iteration early, and the tightened fit equals Fieldwork's to 15 digits. A term with a standard error above 1,000 is separated and compared only on being separated in both.",
+   "criterion": "Every reported term's coefficient and model-based standard error within 1e-6 (relative) of statsmodels' GLM fitted to tol 1e-12; likelihood-ratio limits within 1e-4 of limits found by refitting statsmodels' model with the coefficient held fixed; NYC's HAC standard errors within 1e-6 of statsmodels' Newey-West at 14 lags without correction on the stratum fixed-effects model; NYC's ozone coefficient and HAC standard error within 1e-9 of the authors' archived figures; the same rows used. AMENDED after the first run: statsmodels' default tolerance stopped Salmonella one iteration early, and the tightened fit equals Fieldwork's to 15 digits. A term with a standard error above 1,000 is separated and compared only on being separated in both.",
    "outcome": "agrees",
    "notEstablished": [
     "That either model is well specified, or that an adjusted estimate is causal.",
@@ -660,8 +660,8 @@
     "Offsets, overdispersed errors and wider categorical exposures: neither example uses them.",
     "Separated terms: only that both implementations find them separated. Fieldwork reports them as ordinary odds ratios with no warning (the panel case's 80+ age group), which this check records and does not excuse."
    ],
-   "ranAt": "2026-11-26T13:42:03.010333+00:00",
-   "measured": "Five comparisons. Salmonella, cases against classical controls (142 rows) and panel controls (113), likelihood-ratio and Wald: worst relative difference 1.3e-10, the published 96 (15-2067) and 18 (4.6-101) recomputed. NYC, 3,643 rows and 840 strata: HAC and model-based errors 1.1e-12, and the authors' R result reproduced. FINDING AGAINST FIELDWORK: the panel case's 80+ age group is separated (standard errors 29,232 and 1,596,022) and Fieldwork reports it as an odds ratio of 1.27e8 (0.016 to 2.8e10) with no warning.",
+   "ranAt": "2026-12-19T05:36:44.116682+00:00",
+   "measured": "Five comparisons. Salmonella, cases against classical controls (142 rows) and panel controls (113), likelihood-ratio and Wald: worst relative difference 1.3e-10, the published 96 (15-2067) and 18 (4.6-101) recomputed. NYC, 3,643 rows and 840 strata: HAC and model-based errors 1.1e-12, and the authors' archived figures reproduced. FINDING AGAINST FIELDWORK: the panel case's 80+ age group is separated (standard errors 29,232 and 1,596,022) and Fieldwork reports it as an odds ratio of 1.27e8 (0.016 to 2.8e10) with no warning.",
    "note": "NYC's daily counts are NYC DOHMH's, all rights reserved, so the fixture carries no rows: it names the authors' Zenodo package and its digest, and the check fetches it. External validation only; a lesson on regression belongs in dive-deeper.",
    "notebook": "33-regression-vs-statsmodels.ipynb"
   },
@@ -670,7 +670,7 @@
    "coversRelease": "0.19.0",
    "check": "34-points-from-xy",
    "result": "content/results/check-34-points-from-xy.json",
-   "sha256": "015a16285ed298418b8b0ec9bcd34c0b228c13814d55818bc51666d42f771711",
+   "sha256": "5407b02015d234c045b1b4f7073bc28f438da7c1794998e43808ae11279db340",
    "external": [
     "geopandas 1.2.0",
     "shapely 2.2.0",
@@ -679,7 +679,7 @@
    "criterion": "the same rows placed and not placed; every placed x and y exactly geopandas.points_from_xy's; the same count of distinct positions; CRS EPSG:4326 with the longitude as x",
    "outcome": "agrees",
    "measured": "NYC ozone monitors, totalled by site and position: 6 of 6 placed, 6 distinct positions, every placed point exactly geopandas'; Rows a run must diagnose rather than refuse: 5 of 9 placed, 4 distinct positions, every placed point exactly geopandas'",
-   "ranAt": "2026-11-26T13:42:03.444884+00:00",
+   "ranAt": "2026-12-19T04:50:33.725339+00:00",
    "notEstablished": [
     "That a published position is where the monitor stands: it is the custodian's claim.",
     "Any CRS but CRS84."
@@ -926,26 +926,31 @@
   },
   {
    "widget": "urn:fieldwork:widget:detect_unusual_counts",
-   "coversRelease": "0.3.0",
+   "coversRelease": "0.5.1",
    "check": "53-detect-unusual-counts",
    "result": "content/results/check-53-detect-unusual-counts.json",
-   "sha256": "76ea0fc573a03632f628dc5d2ba3e5fb28b8d8073e12fc1b659cfa709a8e9b3d",
+   "sha256": "0e1237ed132942325c798c78e1f9eac64d61d214c2eed75a2dc277a0ebf1392f",
    "external": [
     "numpy 2.5.3",
-    "scipy 1.18.1",
-    "R surveillance 1.25.0 (recorded values)"
+    "scipy 1.18.1"
    ],
-   "criterion": "Every period's expected count, threshold, statistic and limit within 1e-6 (relative above 1); the same signals, a period at its limit listed rather than counted; the same refusals; on the 40 made-up days, EARS C1 and C2 thresholds and CUSUM's the same as R's recorded values, C3 reported only",
+   "criterion": "Every period's expected count, threshold, statistic and limit within 1e-6 (relative above 1); the same signals, a period at its limit listed rather than counted; the same refusals",
    "outcome": "agrees",
-   "measured": "24 runs on four series (40 made-up days with an excess; the syndromic example's 175 gastrointestinal days; three seasonal years, weekly; a sparse rare condition): all agree, including two refusals alike. Against R: C1, C2 and CUSUM identical thresholds and signal days; C3 differs on the first day of the rise, as declared. Seasonal: CUSUM on the first year signals 50 of 156 weeks, EWMA none, EARS on each autumn rise.",
-   "ranAt": "2026-11-26T13:47:20+00:00",
+   "measured": "24 runs on four series (40 made-up days with an excess; the syndromic example's 175 gastrointestinal days; three seasonal years, weekly; a sparse rare condition): all agree, including two refusals alike. Seasonal: CUSUM on the first year signals 50 of 156 weeks, EWMA none, EARS on each autumn rise.",
+   "ranAt": "2026-12-19T05:31:11+00:00",
    "notEstablished": [
     "That a signal is an outbreak: both sides compute the same statistic from the same baseline.",
     "That any alpha, h or L suits a surveillance system: they are decisions about false alarms.",
     "A seasonal baseline (Farrington, or a GLM): Fieldwork has none, and seasonal-weekly shows what follows.",
     "Fieldwork's reading of a table into a series (periods put in order, a missing period counted as 0): the fixture carries the series as Fieldwork read them, so that step is checked by Fieldwork's own tests."
    ],
-   "notebook": "53-detect-unusual-counts-vs-numpy.ipynb"
+   "notebook": "53-detect-unusual-counts-vs-numpy.ipynb",
+   "computation": {
+    "files": [
+     "src/aberration.ts"
+    ],
+    "sha256": "73bbbbd592e65b5eb0a2822f734f4b4cd14b6e8b39ec85e173681a0ab593e98c"
+   }
   },
   {
    "widget": "urn:fieldwork:widget:chart_output",
@@ -1085,17 +1090,16 @@
    "coversRelease": "0.9.0",
    "check": "58-two-by-two-strata",
    "result": "content/results/check-58-two-by-two-strata.json",
-   "sha256": "b82a98a16af1cfe8a887e98f0f9a60bb95b9e32a3a7a2b6e2636b9c3c1b3d0d6",
+   "sha256": "d6fbab46aa9cf3d92cf4a44e6f53ffb5a14030febbe9d2b257f90c3cbfb8510d",
    "external": [
     "statsmodels 0.15.0",
-    "scipy 1.18.1",
-    "epiR 2.0.91 (R 4.4.1), where R is installed"
+    "scipy 1.18.1"
    ],
-   "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula, and within 1e-6 of each of epiR and metafor that answers; an error from R is recorded, and a case neither answers diverges",
+   "criterion": "each stratum's cells and the pairs equal; every Mantel-Haenszel, Breslow-Day and matched-pairs figure within 1e-9 relative of statsmodels and scipy; the Mantel-Haenszel risk ratio's interval within 1e-9 of Greenland and Robins' formula, written in the check from the paper",
    "outcome": "agrees",
-   "measured": "six cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, a stratum where everyone is a case, 50 matched pairs): every figure agrees; the risk ratio's interval three ways; on MERS through metafor, as epiR gives none",
-   "ranAt": "2026-12-02T02:49:05.802704+00:00",
-   "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper; epiR, by other authors, guards against a misreading both share. Copilot's review of PR #16 then found what this check had also missed: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (62/51, not 2). Both corrected; the case is in the fixture.",
+   "measured": "six cases (Oswego within sex, MERS within age class, Salmonella within sex, three strata of counts, a stratum where everyone is a case, 50 matched pairs): every figure agrees; the risk ratio's interval against statsmodels and against Greenland and Robins",
+   "ranAt": "2026-12-19T05:36:44.995258+00:00",
+   "note": "The first run found a defect: Breslow-Day came out with no value over MERS's eight age classes, three holding no comparison; Fieldwork now passes only the strata that hold one, and agrees (1.93). The Greenland-Robins formula is written in the check from the paper and shares its variance, so a misreading of the paper would be shared. Copilot's review of PR #16 then found what this check had also missed: a stratum where everyone is a case counts in the Mantel-Haenszel risk ratio (62/51, not 2). Both corrected; the case is in the fixture.",
    "notebook": "58-two-by-two-strata-vs-statsmodels.ipynb"
   },
   {
@@ -1201,10 +1205,10 @@
   },
   {
    "widget": "urn:fieldwork:widget:regression",
-   "coversRelease": "0.11.0",
+   "coversRelease": "0.11.3",
    "check": "64-regression-linear",
    "result": "content/results/check-64-regression-linear.json",
-   "sha256": "57419b5512b7da319c551761a8f9210e1d6d69ad36ef250924ad122c6bf6a171",
+   "sha256": "15b011756410d45860ea41e841522b53c72f5b855c9214b558dced7dfa013d32",
    "external": [
     "statsmodels 0.15.0",
     "patsy 1.0.3"
@@ -1212,27 +1216,32 @@
    "criterion": "within 1e-9 relative (1e-12 absolute near 0) of statsmodels OLS; the same rows used and left out; no fitted value where a row was left out",
    "outcome": "agrees",
    "measured": "four made-up models, 67 figures: y on x; adjusted for a categorical g; adjusted for a spline of z with 4 df; y on g alone",
-   "ranAt": "2026-12-09T11:48:35.634547+00:00",
+   "ranAt": "2026-12-19T05:36:45.773024+00:00",
    "note": "Agreement with statsmodels on made-up rows. That a straight line suits the data, and that the residuals are independent and equally spread, is not established. Linear regression with strata or an offset is refused by Fieldwork and not here.",
-   "notebook": "64-regression-linear-vs-statsmodels.ipynb"
+   "notebook": "64-regression-linear-vs-statsmodels.ipynb",
+   "computation": {
+    "files": [
+     "kernel/src/glm.rs",
+     "src/regression.ts"
+    ],
+    "sha256": "4c96ef7afd865830d5b994a6740ab009d05c0972fdea8a01841fa53a56156fae"
+   }
   },
   {
    "widget": "urn:fieldwork:widget:pool_estimates",
    "coversRelease": "0.2.0",
    "check": "65-pool-binomial-normal",
    "result": "content/results/check-65-pool-binomial-normal.json",
-   "sha256": "19dc8280b76817cac03e641e2eae41bd1fbb42d2002b051828ec3af65c41a83d",
+   "sha256": "79d41ca9d55a541d47e670d1ac569a617e34dadf5761ede869cd0e1bbb03ed5c",
    "external": [
-    "scipy 1.18.1",
-    "metafor 4.8.0 (held figures)",
-    "lme4 2.0.1 (held figures)"
+    "scipy 1.18.1"
    ],
-   "criterion": "within 1e-4 relative (1e-6 absolute near 0) of scipy; within 1e-4 relative of metafor, or, where a figure rests on a fit that agrees with scipy, Fieldwork's log likelihood at or above metafor's; the likelihood ratio test never excused; the same studies left out and groups pooled",
+   "criterion": "within 1e-4 relative (1e-6 absolute near 0) of scipy; the same studies left out, the same groups pooled and the same groups too small to pool; the degrees of freedom, studies less one",
    "outcome": "agrees",
    "measured": "six made-up cases, 170 figures: five studies, one with no events, normal and t intervals; three regions with studies left out; four studies, two with no events, tau² 0; four identical; two studies",
-   "ranAt": "2026-12-09T11:44:18.625067+00:00",
-   "note": "The binomial-normal model by maximum likelihood. metafor's figures are held, made by check_65_metafor.R from the fixture whose integrity they record; the lab runs Python. Coverage of the interval is not established.",
-   "notebook": "65-pool-binomial-normal-vs-scipy-and-metafor.ipynb"
+   "ranAt": "2026-12-19T05:36:48.679998+00:00",
+   "note": "The binomial-normal model by maximum likelihood. Coverage of the interval is not established.",
+   "notebook": "65-pool-binomial-normal-vs-scipy.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:contour_lines",
@@ -1333,7 +1342,7 @@
    "coversRelease": "0.10.0",
    "check": "70-diagnostic-accuracy",
    "result": "content/results/check-70-diagnostic-accuracy.json",
-   "sha256": "37f30d866678956734d27985244c768eabe87b22e5b6319320925e80c93cd512",
+   "sha256": "da7bd9ebb90f89fe057a4fac9b8e13ed207c9243b2c3b7876e25f899ceaf0d4a",
    "computation": {
     "files": [
      "src/diagnostic-accuracy.ts",
@@ -1343,27 +1352,26 @@
    },
    "external": [
     "scipy (beta distribution)",
-    "statsmodels proportion_confint",
-    "epiR 2.0.91 epi.tests, where R is installed"
+    "statsmodels proportion_confint"
    ],
-   "criterion": "each of sensitivity, specificity and the two predictive values within 1e-12 of its formula; each exact bound within 1e-9 relative of scipy's and statsmodels'; each Wilson bound within 1e-9 of the 1927 formula at z = 1.96 and 1e-6 absolute of statsmodels' at the exact quantile; the interval's method the one the denominator's rule names, the 100% convention included; and every exact interval within 1e-6 relative of epiR's",
+   "criterion": "each of sensitivity, specificity and the two predictive values within 1e-12 of its formula; each exact bound within 1e-9 relative of scipy's and statsmodels'; each Wilson bound within 1e-9 of the 1927 formula at z = 1.96 and 1e-6 absolute of statsmodels' at the exact quantile; the interval's method the one the denominator's rule names, the 100% convention included",
    "outcome": "agrees",
-   "measured": "eight tables, 32 figures: every value, bound and method agrees, and epiR answered for every exact interval. Where a numerator is its whole denominator at 300, four figures take the reference program's 100% convention; what that gives up against Wilson's interval, 0.0126 of the lower bound, is recorded beside each",
-   "ranAt": "2026-12-18T15:27:13+00:00",
+   "measured": "eight tables, 32 figures: every value, bound and method agrees. Where a numerator is its whole denominator at 300, four figures take the reference program's 100% convention; what that gives up against Wilson's interval, 0.0126 of the lower bound, is recorded beside each",
+   "ranAt": "2026-12-19T05:40:25+00:00",
    "notEstablished": [
     "That the rows and columns were named the right way round: the practitioner's declaration.",
     "Whether the predictive values should be reported: it follows how people were enrolled, the practitioner's answer.",
     "A table with an empty group, which the two-by-two refuses before any measure is computed.",
     "Whether 100% to 100% is the right interval where every observation is in the numerator: it is the reference program's convention, and what it gives up is measured, not judged."
    ],
-   "notebook": "70-diagnostic-accuracy-vs-scipy-statsmodels-and-epir.ipynb"
+   "notebook": "70-diagnostic-accuracy-vs-scipy-and-statsmodels.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:study_design",
    "coversRelease": "0.9.0",
    "check": "71-sample-size",
    "result": "content/results/check-71-sample-size.json",
-   "sha256": "7a3bee1699c921ee1a060d938abcf7d328384d3b4743556809ebc32b5c109c6d",
+   "sha256": "2762d5f3ab950a8069e82fa1eb98cfcbb3eaa6f259d5eb4f7c34861ac295a56b",
    "computation": {
     "files": [
      "src/sample-size.ts"
@@ -1371,27 +1379,26 @@
     "sha256": "1dbfc31b699b07af11858f74beecff4cef9077ab8249b5093ecb9618f98bf921"
    },
    "external": [
-    "numpy and scipy (normal quantile)",
-    "epiR 2.0.91 epi.sssimpleestb and epi.sscompb, where R is installed"
+    "numpy and scipy (normal quantile)"
    ],
-   "criterion": "every group size, total and per cluster equal exactly to the formulas written again here; Fleiss without correction equal to statsmodels' after rounding up; epiR's unrounded sizes within 1e-9 relative; a survey whose total exceeds its population flagged as such; and each refused ask refused, with an independent reading finding the same fault",
+   "criterion": "every group size, total and per cluster equal exactly to the formulas written again here; Fleiss without correction equal to statsmodels' after rounding up; a survey whose total exceeds its population flagged as such; and each refused ask refused, with an independent reading finding the same fault",
    "outcome": "agrees",
    "measured": "seven surveys, nine pairs of groups and four refused asks all agree. One survey asks 90 people of a population of 50, from a design effect and rounding each cluster up, and is flagged rather than answered silently. Of the four refusals three are arithmetic and are recomputed here; the fourth, a case-control study asked for a risk ratio, is read for naming what to state instead",
-   "ranAt": "2026-12-16T12:09:51+00:00",
+   "ranAt": "2026-12-19T05:40:26+00:00",
    "notEstablished": [
     "That the inputs are right for the study: they are the practitioner's assumptions, each carried into the receipt.",
     "A matched design, a cluster-randomised one, or a test's sensitivity: none is offered.",
     "That a case-control study cannot detect a risk ratio: a property of the design, taken as read, with only the refusal and its wording checked.",
     "What a study should do when the total exceeds the population: Fieldwork reports it; whether to census everyone is the practitioner's call."
    ],
-   "notebook": "71-sample-size-vs-scipy-statsmodels-and-epir.ipynb"
+   "notebook": "71-sample-size-vs-scipy-and-statsmodels.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:descriptive_statistics",
    "coversRelease": "0.2.0",
    "check": "72-descriptive-hagelloch",
    "result": "content/results/check-72-descriptive-hagelloch.json",
-   "sha256": "2e318e3e30732d14d8ec4d46ca040b31cbf444cdfbdf3d54e00fcb7df7d132a1",
+   "sha256": "138343928967ff248835af076ee620c0fafdd8b25f20e1e17b0e03e947f7708b",
    "computation": {
     "files": [
      "src/descriptive-statistics.ts"
@@ -1399,27 +1406,26 @@
     "sha256": "3f4c815a78db8b2b018ad0a2354935bbb1c158c208be4d6e4e9bf17a85f13b78"
    },
    "external": [
-    "numpy",
-    "R 4.4 (quantile type 7, sd)"
+    "numpy"
    ],
-   "criterion": "every row of each table, n, not recorded, mean, sample standard deviation, median, mode, values tied as mode, quartiles by Hyndman and Fan type 7, minimum and maximum, in each group and All, within 1e-9 of numpy and of R; no row missing or extra",
+   "criterion": "every row of each table, n, not recorded, mean, sample standard deviation, median, mode, values tied as mode, quartiles by Hyndman and Fan type 7, minimum and maximum, in each group and All, within 1e-9 of numpy; no row missing or extra",
    "outcome": "agrees",
-   "measured": "two tables of 52 rows each, by gender and by class: every row agrees with numpy and with R, the mode and the tie count included. R has no mode function, so that opinion is written out in r_describe.R from the same definition",
-   "ranAt": "2026-12-16T12:09:52+00:00",
+   "measured": "two tables of 52 rows each, by gender and by class: every row agrees with numpy, the mode and the tie count included. numpy has no mode function, so the mode is written out in the check from the same definition",
+   "ranAt": "2026-12-19T05:40:27+00:00",
    "notEstablished": [
     "A tie for the mode: every group of Hagelloch's ages has one value ahead of the rest, so the smallest-of-the-tied rule rests on Fieldwork's own unit tests here.",
     "That age is the column to describe, or gender and class the groups: the workflow's choices.",
     "Any quartile type but 7, which Fieldwork does not offer.",
     "A column with values not recorded: Hagelloch's age and complications have none."
    ],
-   "notebook": "72-descriptive-statistics-vs-numpy-and-r.ipynb"
+   "notebook": "72-descriptive-statistics-vs-numpy.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:descriptive_statistics",
    "coversRelease": "0.2.0",
    "check": "73-descriptive-snow",
    "result": "content/results/check-73-descriptive-snow.json",
-   "sha256": "15b2aac4e4c465f568870c29542df5ed92400fe0ccf17a25a1d84e9e8224bd6e",
+   "sha256": "eb4b5d4a4ed2772584963c294b085238121bb8cac701727f095aeeee269aa592",
    "computation": {
     "files": [
      "src/descriptive-statistics.ts",
@@ -1430,13 +1436,12 @@
    "external": [
     "networkx (Dijkstra)",
     "pyproj (WGS84 geodesic)",
-    "numpy",
-    "R 4.4"
+    "numpy"
    ],
-   "criterion": "each of the 250 addresses assigned the same nearest pump on foot as Fieldwork, every leg within 1e-6 m; then every row of both tables, the mode and the values tied as mode included, within 1e-9 of numpy and of R, over records made from this check's own assignment",
+   "criterion": "each of the 250 addresses assigned the same nearest pump on foot as Fieldwork, every leg within 1e-6 m; then every row of both tables, the mode and the values tied as mode included, within 1e-9 of numpy, over records made from this check's own assignment",
    "outcome": "agrees",
-   "measured": "all 250 addresses take the same pump, every leg within 2e-9 m; 11 rows overall and 110 by pump, every one agreeing with numpy and with R. The deaths at an address have a mode of 1; the walk to the pump has none at all, no two addresses being the same distance, so the rule that leaves both empty is exercised",
-   "ranAt": "2026-12-16T12:09:53+00:00",
+   "measured": "all 250 addresses take the same pump, every leg within 2e-9 m; 11 rows overall and 110 by pump, every one agreeing with numpy. The deaths at an address have a mode of 1; the walk to the pump has none at all, no two addresses being the same distance, so the rule that leaves both empty is exercised",
+   "ranAt": "2026-12-19T05:40:27+00:00",
    "notEstablished": [
     "That the streets are Soho's in 1854: the network is a present-day OpenStreetMap graph.",
     "That an address's nearest pump is the one anyone there drank from.",
@@ -1444,14 +1449,14 @@
     "A tie for the mode: neither column here has two values level at the top.",
     "Fieldwork's sinusoidal junction search on a network larger than Soho's."
    ],
-   "notebook": "73-snow-deaths-by-pump-on-foot-vs-networkx-and-r.ipynb"
+   "notebook": "73-snow-deaths-by-pump-on-foot-vs-networkx-and-numpy.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:raster_input",
    "coversRelease": "0.20.0",
    "check": "74-web-mercator",
    "result": "content/results/check-74-web-mercator.json",
-   "sha256": "c60b25ecf769b0257e7f518ee0ff825e4a6c3e9eaad2ff2a21676503aecb4101",
+   "sha256": "1dd184fb74f0f5a14e596afe7b54daaa93c889776d6e98629df1a5f04d2ad797",
    "computation": {
     "files": [
      "src/web-mercator.ts"
@@ -1465,7 +1470,7 @@
    "criterion": "each grid's width and height equal to the stated rule's, its corners and cell size within 1e-9 degrees, with GDAL doing the projection; every cell equal to rasterio's nearest-neighbour reprojection at an exact transform; a cell GDAL leaves as nodata on its own edge held instead to the file row the rule gives it; and two tiles cut on a lattice centre keeping every row of the span once between them",
    "outcome": "agrees",
    "measured": "seven grids, 10,476 cells, none differing: Manila, Oslo, Cape Town, across the equator, CHMv2's own 1.19 m cell, and the two halves of a file cut on a lattice centre. The tile above the seam keeps 19 rows and the tile below 20, all 39 of the span between them, none twice and none lost. Four cells on the seam row are GDAL's nodata, 1.7e-11 degrees outside its window, and agree with the rule's own answer",
-   "ranAt": "2026-12-16T12:09:54+00:00",
+   "ranAt": "2026-12-19T05:40:28+00:00",
    "notEstablished": [
     "That CHMv2's heights are right: the cells are synthetic.",
     "Any resampling but nearest.",
@@ -1481,7 +1486,7 @@
    "coversRelease": "0.1.0",
    "check": "75-call-mutations",
    "result": "content/results/check-75-call-mutations.json",
-   "sha256": "297f6411cd3dab221142831a19ef75e05501aa0051085343f448ec7db531638f",
+   "sha256": "4c72bc8b24ffbc995d5f403e48d7c686d28eb179c07922826764eec2402a0267",
    "computation": {
     "files": [
      "kernel/src/sequence_align.rs",
@@ -1498,7 +1503,7 @@
    "criterion": "every synthetic case matching an independent Python banded Gotoh aligner and IUPAC codon translator on strand, mutations, deletions, insertions and ambiguous codons; and every GenBank isolate matching Steegen Table 2 exactly across PI, NRTI and NNRTI",
    "outcome": "agrees",
    "measured": "eight synthetic cases and five GenBank HIV-1 pol isolates, none differing. The reverse-complemented sequence is read as the minus strand and called as its forward twin; RTR stays ambiguous under strict-phased and is called V75I and V75M under permissive; D67del and T69ins are reported as a deletion and an insertion rather than as substitutions. KT893006.1, KT893009.1, KT893038.1, KT893090.1 and KT893126.1 agree with the published calls",
-   "ranAt": "2026-12-16T21:38:01+00:00",
+   "ranAt": "2026-12-19T05:40:31+00:00",
    "note": "Each sequence is aligned three times: by Fieldwork, by the banded Gotoh aligner written in the lab in numpy with the same declared scoring, and by Bio.Align.PairwiseAligner, which is another author’s and decides strand by score rather than by seed hits. Biopython landed on the same alignment in all thirteen cases, gap for gap, including the three-base deletion at D67 and the insertion at T69. Steegen Table 2, called by Stanford CPR v6.0, is the outside opinion on the calls themselves.",
    "notEstablished": [
     "That the codon translator is a third party’s. All three alignments are read into amino-acid changes by the lab’s own translate_gene, whoever aligned them; the outside opinion on the calls is the five Steegen isolates.",
@@ -1513,7 +1518,7 @@
    "coversRelease": "0.1.0",
    "check": "76-genetic-distance",
    "result": "content/results/check-76-genetic-distance.json",
-   "sha256": "5f700e595c468fc5dba23bfbde520eeb1b842856e40cbe10f10f1dd6a1f02149",
+   "sha256": "df1870cfb11bb805811408e55cb87a6ccb84120da67cba79149920a893f09c22",
    "computation": {
     "files": [
      "kernel/src/genetic_distance.rs",
@@ -1523,27 +1528,25 @@
     "sha256": "7db0169957b96afa2a9d03b2a82384d2e8af900d2ce495d456e9f6c1a787e145"
    },
    "external": [
-    "networkx 3.6",
-    "R ape 5.8.1, dist.dna"
+    "networkx 3.6"
    ],
    "criterion": "every distance within 1e-7 of an independent Python implementation of TN93, p-distance and SNP counting; the WHO 2009 SDRM mask equal, position for position, to the 43 codons of Bennett and others 2009 projected onto HXB2 coordinates in the lab; and the clusters equal to NetworkX connected components over the links",
    "outcome": "agrees",
    "measured": "nine cases, the largest difference 4.81e-9. The mask is the published one: all 129 nucleotide positions derived from the 43 WHO 2009 codons over HXB2 2253..3554 are the positions the fixture carries, and the pair differing only at K103N and M184V is 2 SNPs apart over 1,302 bases unmasked and 0 apart over the 1,173 left. The six Steegen isolates cluster into three components of two, as NetworkX finds them",
-   "ranAt": "2026-12-16T21:38:03+00:00",
-   "note": "R’s ape::dist.dna answered five of the nine cases, the largest difference 2.2e-09. It is asked wherever it is being asked the same question: the five whose sequences are canonical ACGT, with any masked column deleted before it sees them. Asking 1,302 sites for the unmasked drug-resistance pair and 1,173 for the masked one tells the WHO mask’s 129 positions a second way, from the other side. The mask is derived from the publication in the lab rather than read from the fixture, so a codon moved inside the window would be reported rather than passing on a count of 129.",
+   "ranAt": "2026-12-19T05:40:31+00:00",
+   "note": "The mask is derived from the publication in the lab rather than read from the fixture, so a codon moved inside the window would be reported rather than passing on a count of 129.",
    "notEstablished": [
-    "A second opinion on the three ambiguity modes and on the gapped six-isolate cluster: ape is asked only about the five canonical-ACGT cases, so a disagreement would be about the distance and not about whose ambiguity convention is whose.",
-    "Anything from ape where R or the ape package is not installed on the runner: the per-case ape block says which it was.",
+    "A second implementation of the three ambiguity modes: each is written out here once, from the convention the fixture declares, so a misreading of that convention would be shared.",
     "That genetic closeness proves direct transmission or direction of spread."
    ],
-   "notebook": "76-genetic-distance-vs-python-networkx-and-ape.ipynb"
+   "notebook": "76-genetic-distance-vs-python-and-networkx.ipynb"
   },
   {
    "widget": "urn:fieldwork:widget:tree_input",
    "coversRelease": "0.1.0",
    "check": "77-phylo-tree",
    "result": "content/results/check-77-phylo-tree.json",
-   "sha256": "f2f878da9abc18ae195df6fdfc86216e9a087900ccb2684ff8de91ee157e8ae6",
+   "sha256": "c359ea991d85eee14ea287dd7ba1806534acf25dd137081c554cc2f42486abfa",
    "computation": {
     "files": [
      "src/phylo-tree.ts"
@@ -1553,17 +1556,16 @@
    "external": [
     "networkx 3.6",
     "scipy 1.18.1",
-    "biopython 1.89, Bio.Phylo",
-    "R ape 5.8.1, read.tree and is.rooted"
+    "biopython 1.89, Bio.Phylo"
    ],
    "criterion": "every tip root-to-tip distance within 1e-7 of NetworkX weighted shortest path and every depth equal to the unweighted one, in Newick and in Auspice v2 JSON; a positive molecular-clock slope from SciPy linregress; and the cladogram and the unrooted tree read from their own Newick with the lab parser rather than from the summary",
    "outcome": "agrees",
    "measured": "four trees, none differing. The dated Newick tree agrees on all 8 tips to 8.67e-19; the Auspice tree on all 4 exactly, with a clock of 0.00686 per year and an R-squared of 0.7029; the cladogram reads as 4 tips, 7 nodes, no branch lengths and 6 branches missing one; the unrooted tree has 3 children at its root and a greatest root-to-tip distance of 0.3",
-   "ranAt": "2026-12-16T22:09:22+00:00",
-   "note": "Bio.Phylo and ape::read.tree read all three Newick trees and agree on tip counts, node totals, branch lengths, every root-to-tip distance and the farthest tip. Rootedness is each reader’s own verdict where it has one, so ape::is.rooted is what is compared rather than the root’s degree restated. One difference is recorded as itself under labelConvention: Newick has an unquoted underscore stand for a blank, so Fieldwork reports EBOV_02 as EBOV 02 while both readers keep the underscore; tips are matched on the converted label. The clock slope is a property of four synthetic sampling dates, not a published substitution rate; the criterion is only that it is positive.",
+   "ranAt": "2026-12-19T05:40:33+00:00",
+   "note": "Bio.Phylo reads all three Newick trees and agree on tip counts, node totals, branch lengths, every root-to-tip distance and the farthest tip. Rootedness is read from the root’s own degree, as Bio.Phylo has no call that answers it: three children at the root is what unrooted means in Newick. One difference is recorded as itself under labelConvention: Newick has an unquoted underscore stand for a blank, so Fieldwork reports EBOV_02 as EBOV 02 while Bio.Phylo keeps the underscore; tips are matched on the converted label. The clock slope is a property of four synthetic sampling dates, not a published substitution rate; the criterion is only that it is positive.",
    "notEstablished": [
-    "A second reading of the Auspice v2 JSON. Bio.Phylo and ape read Newick; the Auspice tree is checked against NetworkX and SciPy only.",
-    "Anything about the two readers where they are not installed: the result’s environment names the ones that answered.",
+    "A second reading of the Auspice v2 JSON. Bio.Phylo reads Newick; the Auspice tree is checked against NetworkX and SciPy only.",
+    "Anything from Bio.Phylo where it is not installed: the result's environment says whether it answered.",
     "Phylogenetic tree inference (out of scope for Fieldwork)."
    ],
    "notebook": "77-phylo-tree-vs-networkx-and-scipy.ipynb"
@@ -1573,7 +1575,7 @@
    "coversRelease": "0.5.0",
    "check": "78-fractional-shares",
    "result": "content/results/check-78-fractional-shares.json",
-   "sha256": "cad0eb5035b92b18d0b09631fea4747ea254e8221da50b88a319ceffd2199476",
+   "sha256": "ecfecad91599014bbf46b550ca96b993e834e17f80ccdee2c98a3334dc91cbbb",
    "computation": {
     "files": [
      "src/appraise-marts.ts"
@@ -1581,24 +1583,23 @@
     "sha256": "35f295c958be02d15575d4312dba1e2d11cd1eec9f44f6aed0cd9f3bdd2337b4"
    },
    "external": [
-    "pandas 2.3.3",
-    "R bibliometrix 5.2.1, biblioAnalysis Authors and AuthorsFrac"
+    "pandas 2.3.3"
    ],
    "criterion": "each mart's number of rows equal and the digest of its share lines equal, a share to nine decimals; every country's and every author's full count exactly and fractional total to 1e-9; and the shares adding back to the number of works naming at least one author, and at least one country",
    "outcome": "agrees",
-   "measured": "192,210 author rows and 29,549 country rows by digest; all 195 countries and all 130,010 authors counted whole and shared out; the author shares adding to 25,293.000000000 against the 25,293 works naming an author, and the country shares to 18,326.000000000 against the 18,326 naming a country. bibliometrix gives the same digest over every author, duplicate authorships included",
-   "ranAt": "2026-12-17T10:13:59.187921+00:00",
-   "note": "Fieldwork's own table is what both implementations are compared with, so neither rests on the other. bibliometrix is deliberately not asked about the countries: its country tally counts the corresponding author's country, a different quantity from the straight fractional count of the work (Perianes-Rodriguez 2016), so comparing them would report a difference of definition as a disagreement. That the comparison is live was checked before the result was recorded: full counting in place of 1/k fails both the digest and the invariant, one country's share moved by 1e-6 fails that country's total alone, and dropping one work from what bibliometrix is given makes its digest differ. The R arm is CPython only, as the browser kernel has no R, and records “not available” there.",
+   "measured": "192,210 author rows and 29,549 country rows by digest; all 195 countries and all 130,010 authors counted whole and shared out; the author shares adding to 25,293.000000000 against the 25,293 works naming an author, and the country shares to 18,326.000000000 against the 18,326 naming a country",
+   "ranAt": "2026-12-19T05:36:56.037361+00:00",
+   "note": "Fieldwork's own table is what pandas is compared with, so neither rests on the other. That the comparison is live was checked before the result was recorded: full counting in place of 1/k fails both the digest and the invariant, and one country's share moved by 1e-6 fails that country's total alone.",
    "notEstablished": [
     "That the source named the authors or the countries correctly: the source's question, not the arithmetic's.",
     "Which line differs, where a digest does not match: a digest says whether all agree.",
     "That 1/k is the right way to share a work out: the design declares that, and this check only holds it to it.",
-    "That VOSviewer would compute the same: it is not run here. bibliometrix is, where R and the package are installed, and the result's environment says which answered.",
-    "Who is who. Two authors sharing a name are one key in all three tallies, and an organisation named as an author is a key like any other.",
+    "That VOSviewer would compute the same: it is not run here.",
+    "Who is who. Two authors sharing a name are one key in both tallies, and an organisation named as an author is a key like any other.",
     "The institutions, which have no mart of their own yet.",
     "That an authorship's position is Fieldwork's: it is the row's place in the source's own order, which both sides read from the same list. A reordering of the source would move both the same way."
    ],
-   "notebook": "78-fractional-shares-vs-pandas-and-bibliometrix.ipynb"
+   "notebook": "78-fractional-shares-vs-pandas.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

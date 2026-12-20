@@ -364,8 +364,24 @@ function readProjects():Project[]{
   catch{return [];}
 }
 const allProjects=():Project[]=>[...BUILT_IN_PROJECTS,...readProjects()];
+/** THE STORED PROJECTS THIS VERSION CANNOT READ, with why (TODO item 13). `readProjects` leaves them out, and they were
+ *  dropped without a word: the charts example's project vanished after an import that reported success. Said in the
+ *  Projects view, and kept by every write. */
+function unreadableProjects():{entry:unknown;name:string;why:string}[]{
+  try{const raw=JSON.parse(localStorage.getItem(PROJECTS)||'[]');
+    return Array.isArray(raw)?raw.flatMap(entry=>{try{validateProject(entry);return [];}
+      catch(error){const name=entry&&typeof entry==='object'&&typeof (entry as {name?:unknown}).name==='string'
+        ?(entry as {name:string}).name:'A project with no readable name';
+        return [{entry,name,why:error instanceof Error?error.message:String(error)}];}}):[];}
+  catch{return [];}
+}
 function writeProjects(projects:Project[]):boolean{
-  try{localStorage.setItem(PROJECTS,JSON.stringify(projects));return true;}
+  // A RECORD THIS VERSION CANNOT READ IS KEPT, not erased by the next write (TODO item 13). Every writer reads the
+  // projects it can, changes them and writes them back, so making or renaming any project dropped the rest.
+  const ids=new Set(projects.map(p=>p.id));
+  const kept=unreadableProjects().map(u=>u.entry)
+    .filter(entry=>!(entry&&typeof entry==='object'&&ids.has((entry as {id?:unknown}).id as string)));
+  try{localStorage.setItem(PROJECTS,JSON.stringify([...projects,...kept]));return true;}
   catch{$('#save-status').textContent='Storage unavailable — export to keep';return false;}
 }
 // Named workspaces first, then the fallback. The fallback treats any workflow holding a study
@@ -7665,6 +7681,12 @@ function renderManualFloat(resume=false):void{
 }
 function renderProjectView():void{
   renderUnfiled();
+  {const unread=unreadableProjects(),at=$('#project-unreadable');
+    at.hidden=!unread.length;
+    at.textContent=unread.length?`${unread.length===1?'One project':`${unread.length} projects`} on this device could not be read, `
+      +`so ${unread.length===1?'it is':'they are'} not in the Project list: `
+      +unread.map(u=>`\u201c${u.name}\u201d (${u.why})`).join('; ')
+      +`. ${unread.length===1?'Its record is':'Their records are'} kept on this device, and any of ${unread.length===1?'its':'their'} workflows here are under No project.`:'';}
   renderExampleCatalog();
   // The storage figures moved here from the dialog behind the pill: this is where a practitioner
   // asks what a project holds, so it is where the answer belongs.

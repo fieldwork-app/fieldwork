@@ -2213,6 +2213,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        #19 (fifth commit): their constants are a reporting radius and gene coordinates, not tolerances. Give each a
        `criterion` field or its tolerance a constant named as one; the gate names them every run. `rate-ratio-snow-001` is also listed under fixture sections (`id`
        where every other says `fixtureId`), and the re-export above clears it.
+       **DONE 2026-12-19: PR #19 merged as `f48afe5`, and the pin moved there.** The eleven entries now state what the
+       lab's results at the pin record, with no R; 15 results refreshed, all agreeing; checks 53 and 64 carry their
+       `computation` digests with the files they name. `validate:parity`, `validate:lab-notebooks` and `check:fast`
+       pass. The plan as written:
        **When PR #19 merges, move the lab pin and refresh `widgets/parity.json` in the same pass** (push, then pin,
        then build). Eleven entries still name R in `external`, `criterion` or `measured` -- 33, 53, 58, 65, 70, 71, 72,
        73, 76, 77, 78 -- and their `sha256` and `ranAt` describe the pinned results, which is why they cannot change
@@ -2847,6 +2851,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        example and asserts it opens in its project with its Gallery tab -- the gap that let 51 past every gate, since
        `tests/charts-example-opens-as-a-gallery.test.mjs` checks the bundle's targets and never opens it; and a pass for
        the record already on a practitioner's device.
+       **Done 2026-12-19, in 0.235** (the practitioner again, of the same example: *"it shows up as workflows with No
+       project"*). (i) The cap is out. Measured in Node: reading a project record takes 0.005 ms at 51 workflows, 0.03 ms
+       at 500 and 0.33 ms at 5,000 (59 KB), so the record is not where a large project's cost lies; its workflows'
+       data is, which the storage meter already counts. (ii) The Projects view names a stored project this version
+       cannot read, and why. (iv) Every write keeps such a record instead of erasing it. Tests that failed before:
+       `validateProject` on 51 and 500 workflows; the charts example opened from its checkout into its own project, 51
+       workflows, Gallery tab (Chromium); an unreadable record said and kept when another project is made (Chromium).
+       The record already on a device reads again once this build loads, unless a later write erased it; then its
+       workflows sit under No project and **Fetch again and open** makes the project anew. **Left:** (iii) a record
+       that cannot be read still cannot be deleted from the interface; it is named and kept, which is safe, but
+       removing it needs a control of its own.
     14. **Out of memory running a project's workflows from Notes** (the practitioner, 2026-12-16, on the deployed site,
        South London: a browser "Out of Memory" page; then *"the second time the Notes workflow run finished"*). Not
        reproduced after a reload, so it is a cliff reached by accumulation rather than a fixed cost. **Two behaviours,

@@ -273,7 +273,8 @@ export const exportPredatesWork=(project:Project):boolean=>
   !!project.exportedAt&&!!project.changedAt
   &&Date.parse(project.changedAt)>Date.parse(project.exportedAt);
 
-const MAX_WORKFLOWS=50;
+// NO CAP ON A PROJECT'S WORKFLOWS (TODO item 13, 2026-12-19). It was 50 from ca3e4b73, chosen and never measured, and
+// the charts example's 51 were refused on every read, silently: the import reported success and the project vanished.
 /** Checked at the storage boundary, like `validateWorkflow`: a stored project is practitioner
  *  data that a previous version of this application wrote, so it is read defensively. */
 /** The publication's written parts, by key (src/publication.ts), and the longest any may be. */
@@ -301,7 +302,7 @@ export function validateProject(raw:unknown):Project{
   // known rather than invented.
   if(!isRecord(raw)||(raw.schema!=='fieldwork/project/2'&&raw.schema!=='fieldwork/project/1')||typeof raw.id!=='string'||!raw.id
     ||typeof raw.name!=='string'||typeof raw.subject!=='string'||!Array.isArray(raw.workflows)
-    ||raw.workflows.length>MAX_WORKFLOWS||raw.workflows.some(w=>typeof w!=='string'||!w))
+    ||raw.workflows.some(w=>typeof w!=='string'||!w))
     throw new Error('Project could not be read. It names an investigation and the workflows in it.');
   const moment=(value:unknown):string|undefined=>
     typeof value==='string'&&!Number.isNaN(Date.parse(value))?value:undefined;

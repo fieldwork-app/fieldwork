@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **A project of more than 50 workflows opens as a project again.** The charts example has 51, and a limit of 50 that
+  nobody had decided made the app refuse its project every time it was read, without a word: the import said it had
+  worked, and the 51 workflows appeared under No project with no Gallery tab. The limit is gone. A stored project the
+  app cannot read is now named in the Projects view with the reason, and creating or changing another project no
+  longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
+
 - **Spatial autocorrelation can leave islands out (0.5.0).** An area that shares no border with another was always
   given its nearest area as a neighbour. In **Configure…** it can now be left out of the test instead: it is named in
   the result with the reason, drawn white as **Left out: no shared border**, and the receipt says which rule was used.

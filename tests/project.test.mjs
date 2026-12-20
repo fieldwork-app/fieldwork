@@ -76,9 +76,10 @@ test('a stored project is read defensively and duplicate workflows collapse',()=
     undefined,'and a moment that is not one is dropped rather than carried');
   for(const bad of [null,{},{schema:'fieldwork/project/3',id:'p',name:'P',subject:'',workflows:[]},
     {schema:'fieldwork/project/1',id:'',name:'P',subject:'',workflows:[]},
-    {schema:'fieldwork/project/1',id:'p',name:'P',subject:'',workflows:[1]},
-    {schema:'fieldwork/project/1',id:'p',name:'P',subject:'',workflows:Array(51).fill('k')}])
+    {schema:'fieldwork/project/1',id:'p',name:'P',subject:'',workflows:[1]}])
     assert.throws(()=>validateProject(bad),/Project could not be read/);
+  // Fifty-one workflows were refused here until 2026-12-19, by a cap of 50 nobody had decided (TODO item 13): the charts
+  // example's project vanished on every read. A project of any length is read now; tests/project-conversion.test.mjs.
 });
 
 // The practitioner's sequence, 2026-10-19, with the qualifier they sharpened: input widgets from
