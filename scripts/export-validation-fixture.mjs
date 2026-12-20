@@ -2493,7 +2493,7 @@ const builders={
       ...base('spatial-autocorrelation-q-001','spatial_autocorrelation','Spatial autocorrelation: each area\'s p adjusted, and the label read from q','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/moran.rs; kernel/src/multiplicity.rs'),
       declaredParameters:{significance:SIGNIFICANCE,labels:[1,2,3,4].map(quadrant=>({quadrant,label:CLUSTER_WORDS[quadrant]})),unlabelled:NOT_DISTINGUISHABLE,
         semantics:'Each area\'s local p is its permutation p over the shuffles, never below 1 / (shuffles + 1). Adjusted over the areas tested: Holm\'s step-down (the running maximum of (m - k + 1) p_(k), at most 1) or Benjamini and Hochberg\'s step-up (the running minimum of m p_(k) / k from the largest, at most 1); with none, q is p. An area is labelled by its quadrant (1 High among high, 2 Low among high, 3 Low among low, 4 High among low) where q < significance, and Not distinguishable from chance otherwise.',
-        equivalentTo:"statsmodels: multipletests(p, method='holm' | 'fdr_bh')[1]; esda: fdr(p, 0.05) is the largest p at or below which Benjamini and Hochberg reject"},
+        equivalentTo:"statsmodels: multipletests(p, method='holm' | 'fdr_bh')[1]; esda: fdr(p, 0.05) is Benjamini and Hochberg's step-up threshold k alpha / m at the largest rank k with p_(k) < k alpha / m (alpha / m where there is none), and an area is rejected where its p is strictly below it"},
       source:'A layer made up for this check, written in this builder.',
       input:{features,seed},output:{cases}},files:{}};
   },
