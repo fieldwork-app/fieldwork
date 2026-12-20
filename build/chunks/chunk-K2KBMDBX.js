@@ -1,0 +1,2 @@
+import{p as i}from"./chunk-VRYB6A35.js";async function d(o,n,s={},t={}){let r=i(o,{...n,renderer:"vega-lite"},s);t.width&&t.width>0&&typeof r.width=="number"&&Object.assign(r,{width:t.width,autosize:{type:"fit-x",contains:"padding"}});let[m,e]=await Promise.all([import("./build-BNWUJLNL.js"),import("./vega.module-ZH63XSTE.js")]),a=new e.View(e.parse(m.compile(r).spec),{renderer:"none"});try{return await a.toSVG()}finally{a.finalize()}}export{d as a};
+//# sourceMappingURL=chunk-K2KBMDBX.js.map

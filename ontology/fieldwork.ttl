@@ -460,6 +460,10 @@ fw:movedNearestPumpId a owl:DatatypeProperty.
 fw:innerRadius a owl:ObjectProperty.
 fw:outerRadius a owl:ObjectProperty.
 fw:randomSeed a owl:DatatypeProperty.
+fw:ownOriginalNearestCount a owl:DatatypeProperty;
+  rdfs:comment "How many moved points have their own original as the nearest original: a spatial k of 1, re-identified by matching each to its nearest. Counts points, not people.".
+fw:spatialKMedian a owl:DatatypeProperty;
+  rdfs:comment "The median, over the moved points, of one more than the number of originals strictly nearer a moved point than its own: its spatial k. The lower middle value at an even count. A teaching measure.".
 fw:radialDraw a owl:DatatypeProperty;
   rdfs:comment "How a donut's distance was drawn: \"distance\", even over the distance between the radii, so points crowd the inner ring; or \"area\", even over the ring's area (Hampton and others 2010). Stated on every donut receipt from 2026-12-20; a receipt without it was drawn over the distance.".
 fw:h3Resolution a owl:DatatypeProperty.

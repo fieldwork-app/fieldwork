@@ -1081,7 +1081,7 @@ function valueFieldOf(up:WorkflowNode|undefined,seen=new Set<string>()):string|u
   if(!up||seen.has(up.id))return undefined;
   seen.add(up.id);
   if(up.type==='table_input')return up.params.data.valueField||up.params.valueField||undefined;
-  if(up.type==='measure_distance')return 'distance';
+  if(up.type==='measure_distance')return up.params.every?up.params.unit:'distance';
   // A SATELLITE SAMPLE'S VALUE is named by its product's layer, which the run writes as the table's value (2026-12-09).
   if(up.type==='sample_raster'&&up.params.source==='satellite-files')return sampledColumnOf(samplerProduct(up),up.params.layer);
   if(up.type==='detect_unusual_counts')return 'value';
@@ -1458,7 +1458,7 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
     const span=search?.type==='search_satellite_catalog'&&search.params.from?sampleDays(search.params.from,search.params.until||search.params.from):[];
     return Object.fromEntries(SAMPLE_KEYS.map(k=>k==='point_id'?[idColumn,ids]:[k,k==='date'?span:[]]));
   }
-  if(up.type==='measure_distance')return distancesColumns(up);
+  if(up.type==='measure_distance')return up.params.every?{point:[],candidate:[]}:distancesColumns(up);
   // Totalling DROPS the columns not kept, so offering them downstream would offer a column that
   // is no longer there.
   if(up.type==='group_table'){

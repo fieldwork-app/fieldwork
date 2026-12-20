@@ -431,7 +431,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         else if(isPointForm(el.value)){const was=draft.figure;draft.figure=el.value;draft.renderer='vega-lite';
           if(arrivedTable&&(!draft.points||was!==el.value))draft.points=suggestedSettings(arrivedTable,el.value);}
         else delete draft.figure;});
-      on('[data-points-check]',el=>{const key=el.dataset.pointsCheck as 'outline';draft.points={...draft.points,[key]:(el as HTMLElement as HTMLInputElement).checked};});
+      on('[data-points-check]',el=>{const key=el.dataset.pointsCheck as 'outline'|'listed';draft.points={...draft.points,[key]:(el as HTMLElement as HTMLInputElement).checked};});
       on('[data-points]',el=>{const key=el.dataset.points as keyof PointSettings,points:PointSettings={...draft.points};
         if(key==='matchOn'){const held=new Set(points.matchOn??[]);if((el as HTMLElement as HTMLInputElement).checked)held.add(el.value);else held.delete(el.value);points.matchOn=[...held];}
         else if(el.value)(points as Record<string,string>)[key]=el.value;else delete points[key];
@@ -603,9 +603,10 @@ function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],
     +select('bandBy','Low, middle and high from','The column whose values say which row is the low, the middle and the high of each point.',false)
     +(s.bandBy?value('bandLow','The low',s.bandBy)+value('bandMid','The middle, drawn as the line',s.bandBy)+value('bandHigh','The high',s.bandBy):'')
     +select('colourBy','Colour by','At most six values, a line and a range each.')+pick;
-  if(form==='heatmap')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
+  if(form==='heatmap')return notice+select('rows','One row for each',s.listed?'Rows are in the table\u2019s order.':'Rows are ordered by each one\u2019s median, highest first.',false)
     +select('along','Along the top','A column of dates, or of categories.',false)
-    +select('oneAtATime','One at a time','Its values are a choice under the chart; one cell each per row and column.')+ramp+pick;
+    +select('oneAtATime','One at a time','Its values are a choice under the chart; one cell each per row and column.')
+    +`<label class="check"><input type="checkbox" id="chart-points-listed" data-points-check="listed" ${s.listed?'checked':''}> Rows and columns in the table\u2019s order</label>`+ramp+pick;
   return notice+select('x','Numbers across','A column of numbers, the value up. Or pair two values of a column, below.')
     +select('pairBy','Or pair two values of','One value across, the other up, row by row.')
     +(s.pairBy?value('pairX','Across')+value('pairY','Up')

@@ -858,6 +858,9 @@ export interface ParamsByType {
   measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string;
     /** Each point to the candidate it names rather than the nearest (0.217). */
     named?:NamedCandidate;
+    /** Each point to EVERY candidate, one row a pair, and the output is then a table (2026-12-20): a displacement matrix
+     *  where the candidates are the points a donut moved. In a straight line; not with `named` or a street network. */
+    every?:boolean;
     /** With a street network connected: the speed a route's minutes are at, metres a minute (0.215). */
     speedMPerMin?:number;
     /** In a straight line, a leg's time as stated (0.229): a speed in km an hour or a time in minutes, a central figure

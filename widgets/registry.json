@@ -739,7 +739,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.38.0",
+   "currentVersion": "0.39.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1050,6 +1050,11 @@
      "version": "0.38.0",
      "path": "widgets/releases/chart_output/0.38.0.json",
      "sha256": "d7076a525d46aba742b63092f04fa250c8d811f787ddca30c379042adcefa0f7"
+    },
+    {
+     "version": "0.39.0",
+     "path": "widgets/releases/chart_output/0.39.0.json",
+     "sha256": "7d473716dc05bb30b4904e5ec1cc23f678c76012aed12754c842c2363ff46bd8"
     }
    ]
   },
@@ -1476,7 +1481,7 @@
   {
    "id": "urn:fieldwork:widget:donut_geomask",
    "nodeType": "donut_geomask",
-   "currentVersion": "0.7.0",
+   "currentVersion": "0.8.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1517,6 +1522,11 @@
      "version": "0.7.0",
      "path": "widgets/releases/donut_geomask/0.7.0.json",
      "sha256": "87fa0dbd632a05de7f9ba1d2b6d8197f4ce92a33046e01c55989f6c44706cbf2"
+    },
+    {
+     "version": "0.8.0",
+     "path": "widgets/releases/donut_geomask/0.8.0.json",
+     "sha256": "3cdcd5ca2d8ae08793ff90154c70aa39a9e42661d0be4e269a05268cd3f3e9d9"
     }
    ]
   },
@@ -2795,7 +2805,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.13.0",
+   "currentVersion": "0.14.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2871,6 +2881,11 @@
      "version": "0.13.0",
      "path": "widgets/releases/measure_distance/0.13.0.json",
      "sha256": "9830475d1740892613ebb1536a32a2f4f87a1b5394afd3f3565bb657f0e334e5"
+    },
+    {
+     "version": "0.14.0",
+     "path": "widgets/releases/measure_distance/0.14.0.json",
+     "sha256": "ba9cfdd88fb917acde3f3cefa9e741e0bdc324d3a507cee4e62bb2651f72ed75"
     }
    ],
    "previousNodeTypes": [

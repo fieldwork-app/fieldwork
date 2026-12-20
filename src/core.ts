@@ -515,6 +515,8 @@ export function outputOf(node:WorkflowNode):PortType|null{
   // THE AREA BELOW EACH LEVEL (2026-12-10): Contour lines' polygons where it yields them.
   if(node.type==='contour_lines'&&node.params.yields==='below')return 'polygons';
   if(node.type==='apply_ruleset')return node.params.ruleset?.output??null;
+  // EVERY POINT TO EVERY CANDIDATE (2026-12-20) is one row a pair, a table, not one nearest per point.
+  if(node.type==='measure_distance'&&node.params.every)return 'table';
   if(node.type==='deduplicate_records'&&node.params.format==='table')return 'table';
   // THE OUTPUT FOLLOWS THE INPUT (experiment 205): satellite files give a table of places by period; a raster over areas
   // gives the areas, each with its total; a raster at points, the points with their values.

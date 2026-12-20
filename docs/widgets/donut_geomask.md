@@ -1,6 +1,6 @@
 # Move points in a donut
 
-_Created 2026-11-22 · Updated 2026-12-11_
+_Created 2026-11-22 · Updated 2026-12-20_
 
 **A geoprivacy teaching step.** It takes points and gives back the same number of points, each moved a random distance
 in a random direction, between a least and a most distance from where it was.
@@ -25,6 +25,15 @@ The same seed gives the same directions under both; only the distances differ. T
 It says how far the points moved: the least, the median and the most, in metres, in its receipt. Only this step knows
 which moved point came from which original, so only it can say. It never says how far any one point moved.
 
+It also says what someone matching each moved point to the nearest original would find:
+
+- **Nearest original is its own**: how many moved points lead straight back to where they came from.
+- **Originals at least as near, median**: for a typical moved point, how many originals are as near as its own, or
+  nearer. This is its spatial k. One means it is found again; ten means it could be any of ten.
+
+These count points, not the people living around them. The **Preview** in **Configure…** gives both for each way of
+drawing the distance, so you can see what the choice does.
+
 ## What you connect
 
 | Port | What goes there |
@@ -48,6 +57,12 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not remove the original.** The source stays in the project and in the run's evidence.
 
 ## History
+
+### 2026-12-20 · Says how often a moved point leads back to its own (0.8.0)
+
+The Result and the receipt say how many moved points have their own original nearest, and the median spatial k. The
+Preview compares both ways of drawing the distance. **Show me how** moves four homes and ends on a table of each moved
+point's distance from every home.
 
 ### 2026-12-20 · Draws evenly over the ring's area, if chosen (0.7.0)
 

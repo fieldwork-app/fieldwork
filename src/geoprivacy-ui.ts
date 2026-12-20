@@ -6,7 +6,7 @@ import type {WorkflowNode} from './types.js';
 import type {InspectorKit,OwnInspector} from './inspector-kit.js';
 import type {AreaStepKit} from './area-steps-ui.js';
 import {openConfigDialog} from './config-dialog.js';
-import {validatePrivacyNode,moveDonut,aggregateHex} from './geoprivacy.js';
+import {validatePrivacyNode,moveDonut,aggregateHex,spatialK} from './geoprivacy.js';
 import {errorMessage} from './guards.js';
 import {SHOW_ME,showMeIn} from './table-walkthrough.js';
 import {donutWalkthrough,h3Walkthrough,previewDrawing,classedScale} from './spatial-walkthroughs.js';
@@ -46,6 +46,20 @@ const where=(f:{geometry?:unknown})=>(f.geometry as {coordinates:import('./types
 const previewFailed=(kit:InspectorKit,error:unknown)=>
   `<p class="muted">This cannot be previewed yet: ${kit.esc(error instanceof Error?error.message:String(error))}</p>`;
 
+/** BOTH DRAWS, SIDE BY SIDE (TODO item 21's plan (b), 2026-12-20): how many moved points would have their own original
+ *  as the nearest, and the median count of originals at least as near, under each, so the choice is seen in its effect.
+ *  Counted on these points with this seed; it counts points, not the people living around them. */
+function kCompared(kit:InspectorKit,input:import('./types.js').PointCollection,params:WorkflowNode<'donut_geomask'>['params']):string{
+  const located=input.features.filter(f=>f.geometry);
+  if(located.length!==input.features.length||located.length<2)return '';
+  const of=(radialDraw:'distance'|'area')=>spatialK(input,moveDonut(input,{...params,radialDraw}))!;
+  const rows=(['distance','area'] as const).map(d=>{const k=of(d);
+    return `<tr><th scope="row">${d==='area'?'Even over the ring\u2019s area':'Even over the distance'}${(params.radialDraw??'distance')===d?' (chosen)':''}</th>`
+      +`<td>${k.ownNearest.toLocaleString('en')} of ${k.count.toLocaleString('en')}</td><td>${k.median.toLocaleString('en')}</td></tr>`;}).join('');
+  return `<table class="preview-table donut-k"><caption>Matching each moved point to its nearest original, with this seed</caption>`
+    +`<thead><tr><th scope="col">How the distance is drawn</th><th scope="col">Nearest original is its own</th><th scope="col">Originals at least as near, median</th></tr></thead>`
+    +`<tbody>${rows}</tbody></table>`;
+}
 function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut_geomask'>['params']):string{
   const input=pointsOn(kit,n.id);
   if(!input)return waitingForPoints+SHOW_ME;
@@ -70,7 +84,7 @@ function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut
       {gone:'Faint: where each point was',result:'Filled: where this seed moves it'});
     return drawing+`<p class="standard-result"><strong>${moved.features.length.toLocaleString('en')} points would move.</strong> `
       +`Nearest ${kit.esc(m(at(0)))}, middle ${kit.esc(m(at(0.5)))}, furthest ${kit.esc(m(metres[metres.length-1]!))}, `
-      +`with this seed. Each keeps a new name and id, and nothing else of the record.</p>`+SHOW_ME;
+      +`with this seed. Each keeps a new name and id, and nothing else of the record.</p>`+kCompared(kit,input,params)+SHOW_ME;
   }catch(error){return previewFailed(kit,error)+SHOW_ME;}
 }
 
@@ -111,7 +125,10 @@ const kept=(kit:InspectorKit,n:WorkflowNode)=>(kit as AreaStepKit).summary(n.id)
  *  pair each moved point with its own original. */
 const moved=(kit:InspectorKit,n:WorkflowNode)=>{
   const band=(kit as AreaStepKit).method?.(n.id)?.match(/Each point moved ([\d.]+) to ([\d.]+) m, median ([\d.]+) m/);
-  return band?row(kit,'How far they moved',`${band[1]} to ${band[2]} m, median ${band[3]} m`):'';};
+  const k=(kit as AreaStepKit).method?.(n.id)?.match(/Nearest original its own: (\d+) of (\d+) moved points; originals at least as near, median (\d+)/);
+  return (band?row(kit,'How far they moved',`${band[1]} to ${band[2]} m, median ${band[3]} m`):'')
+    +(k?row(kit,'Nearest original is its own',`${Number(k[1]).toLocaleString('en')} of ${Number(k[2]).toLocaleString('en')} points`)
+      +row(kit,'Originals at least as near, median',k[3]!):'');};
 const NOTEBOOKS='<p class="muted">Calibrating a mask to a stated risk is not done here. The <a href="https://git.cdc.gov/jupyterlite/2026-Map-Encryption-Library" target="_blank" rel="noopener noreferrer">geoprivacy notebooks</a> go further.</p>';
 function refusal(check:()=>void):{blocked?:boolean;message?:{tone:'refusal';text:string}}{
   try{check();return {};}catch(error){return {blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}

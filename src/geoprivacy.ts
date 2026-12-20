@@ -50,15 +50,38 @@ export function displacementBand(input:PointCollection,output:PointCollection):{
   const metres=input.features.map((f,i)=>geodesicMetres(f.geometry!.coordinates,output.features[i]!.geometry!.coordinates)).sort((a,b)=>a-b);
   return {minimum:metres[0]!,median:metres[(metres.length-1)>>1]!,maximum:metres.at(-1)!};
 }
+/** HOW MANY ORIGINALS LIE NEARER EACH MOVED POINT THAN ITS OWN, in input order (TODO item 21's plan (b), 2026-12-20):
+ *  kernel/src/donut.rs#donut_nearer. One more is the point's spatial k. Only the step that moved the points can pair them. */
+export function nearerOriginals(input:PointCollection,output:PointCollection):number[]|undefined{
+  if(!input?.features?.length||input.features.length!==output.features.length)return undefined;
+  const k=kernelHere(),n=input.features.length;
+  if(!k.donut_pairs_prepare(n))throw new Error(`${n.toLocaleString('en')} points are more than the kernel's memory holds.`);
+  const at=new Float64Array(k.memory.buffer,k.donut_pairs_ptr(),7*n);
+  input.features.forEach((f,i)=>{at[2*i]=f.geometry!.coordinates[0]!;at[2*i+1]=f.geometry!.coordinates[1]!;});
+  output.features.forEach((f,i)=>{at[2*n+2*i]=f.geometry!.coordinates[0]!;at[2*n+2*i+1]=f.geometry!.coordinates[1]!;});
+  k.donut_nearer();
+  return Array.from(new Float64Array(k.memory.buffer,k.donut_pairs_ptr()+48*n,n));
+}
+/** What a reader matching each moved point to its nearest original would find: how many moved points have their own
+ *  original nearest (spatial k of 1), and the median k, the lower middle value at an even count. A teaching measure: it
+ *  counts points, not the people living around them. */
+export function spatialK(input:PointCollection,output:PointCollection):{ownNearest:number;median:number;count:number}|undefined{
+  const nearer=nearerOriginals(input,output);
+  if(!nearer)return undefined;
+  const k=nearer.map(c=>c+1).sort((a,b)=>a-b);
+  return {ownNearest:k.filter(v=>v===1).length,median:k[(k.length-1)>>1]!,count:k.length};
+}
 export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_points_to_h3_cell'>,runId:string,sourceId:string,inputCount:number,output:PointCollection|Polygons,input?:PointCollection):Receipt{
   const activity=`urn:fieldwork:run:${runId}:output:${node.id}:activity`,entity=`urn:fieldwork:run:${runId}:output:${node.id}`;
   const type=node.type==='donut_geomask'?'DonutGeomasking':'HexAggregation';
   const features=node.type==='donut_geomask'?(output as PointCollection).features:(output as Polygons).features;
   const outputCount=features.length;
   const band=node.type==='donut_geomask'&&input?displacementBand(input,output as PointCollection):undefined;
+  const k=node.type==='donut_geomask'&&input?spatialK(input,output as PointCollection):undefined;
   const metres=(m:number)=>`[ a qudt:QuantityValue; qudt:numericValue ${m.toFixed(9)}; qudt:unit <http://qudt.org/vocab/unit/M> ]`;
   const parameters=node.type==='donut_geomask'?`fw:innerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.innerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:outerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.outerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:randomSeed ${node.params.seed}; fw:radialDraw "${node.params.radialDraw??'distance'}"`
     +(band?`; fw:displacementMinimum ${metres(band.minimum)}; fw:displacementMedian ${metres(band.median)}; fw:displacementMaximum ${metres(band.maximum)}`:'')
+    +(k?`; fw:ownOriginalNearestCount ${k.ownNearest}; fw:spatialKMedian ${k.median}`:'')
     :`fw:h3Resolution ${node.params.resolution}; fw:minimumOccupancy ${node.params.minOccupancy}`;
   let facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n<${activity}> a fw:${type}, prov:Activity; prov:used <urn:fieldwork:run:${runId}:output:${sourceId}>; ${parameters}; fw:inputCount ${inputCount}; fw:outputCount ${outputCount}.\n<${entity}> a ${node.type==='donut_geomask'?'fw:MovedPointDataset':'fw:HexCellDataset'}, geo:FeatureCollection, prov:Entity; fw:recordCount ${outputCount}; prov:wasGeneratedBy <${activity}>; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:output:${sourceId}>.\n`;
   for(const feature of features){const item=`${entity}:feature:${feature.id}`,geometry=`${item}:geometry`;
@@ -66,5 +89,6 @@ export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_poin
     facts+=`<${entity}> fw:member <${item}>.\n<${item}> a ${node.type==='donut_geomask'?'fw:MovedPoint':'fw:HexCell'}, geo:Feature; geo:hasGeometry <${geometry}>${node.type==='aggregate_points_to_h3_cell'?`; fw:recordCount ${(feature as Polygons['features'][number]).count}`:''}.\n<${geometry}> a geo:Geometry; geo:asWKT ${JSON.stringify('<http://www.opengis.net/def/crs/OGC/1.3/CRS84> '+wkt)}^^geo:wktLiteral.\n`;
   }
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],method:node.type==='donut_geomask'?'Reproducible educational displacement; seeded noncryptographic generator; no privacy guarantee.'
-    +(band?` Each point moved ${band.minimum.toFixed(1)} to ${band.maximum.toFixed(1)} m, median ${band.median.toFixed(1)} m, along the geodesic on the WGS84 ellipsoid.`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
+    +(band?` Each point moved ${band.minimum.toFixed(1)} to ${band.maximum.toFixed(1)} m, median ${band.median.toFixed(1)} m, along the geodesic on the WGS84 ellipsoid.`:'')
+    +(k?` Nearest original its own: ${k.ownNearest} of ${k.count} moved points; originals at least as near, median ${k.median}.`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
 }

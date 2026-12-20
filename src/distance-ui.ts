@@ -2,6 +2,7 @@
  *  Configure… with the unit and the conditions a candidate must meet. What it reads of the application comes through
  *  DistanceKit. */
 import type {PointCollection,StatedTime,Workflow,WorkflowNode} from './types.js';
+import {pairCount} from './distance-matrix.js';
 import {escapeHtml as esc} from './html-escape.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {DataTable} from './data-table.js';
@@ -37,6 +38,8 @@ export function distanceSentence(w:Workflow,n:WorkflowNode<'measure_distance'>):
     .map(c=>`whose ${c.field} is ${c.comparator==='in'?'':'not '}one of ${c.values.join(', ')||'nothing yet'}`).join(' and ');
   const streets=from('network'),speed=n.params.speedMPerMin;
   const named=n.params.named;
+  if(n.params.every)return `For each point of ${from('points')||'the points connected'}, the straight-line distance to every one of `
+    +`${from('candidates')||'the candidates connected'}${narrowed?`, among those ${narrowed}`:''}, in ${n.params.unit}: one row a pair, a table.`;
   return `For each point of ${from('points')||'the points connected'}, the ${streets?`distance along the streets of ${streets}`:'straight-line distance'} to `
     +(named?`the one of ${from('candidates')||'the candidates connected'} it names, its ${named.pointColumn} matched to their ${named.candidateColumn}`
       :`the nearest of ${from('candidates')||'the candidates connected'}`)
@@ -77,9 +80,21 @@ function statedFields(s:StatedTime|undefined):string{
 function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,draft:WorkflowNode<'measure_distance'>['params']):string{
   const said=`<p class="muted">${esc(distanceSentence(kit.workflow(),{...node,params:draft}))}</p>`;
   const points=kit.layerOn(node.id,'points'),candidates=kit.layerOn(node.id,'candidates');
-  if(!points||!candidates)return said+`<p class="muted">Connect `
-    +`${!points&&!candidates?'the points and the candidates':!points?'the points':'the candidates'}`
-    +', and what this step would measure is counted here.</p>';
+  // CONNECTED, BUT MADE BY A STEP (2026-12-20): "Connect the candidates" was said of candidates a donut had moved, which
+  // were connected; a step's output is not held for a dialog, so it is said to be waiting, not missing.
+  const wired=(port:string)=>kit.workflow().edges.some(e=>e.to===node.id&&e.port===port);
+  const missing=[!points?'points':'',!candidates?'candidates':''].filter(Boolean);
+  if(!points||!candidates){
+    const loose=missing.filter(p=>!wired(p)),made=missing.filter(p=>wired(p));
+    return said+`<p class="muted">${loose.length?`Connect the ${loose.join(' and the ')}, and what this step would measure is counted here.`
+      :`The ${made.join(' and the ')} come from a step whose points this dialog does not hold, so nothing is counted before the run; the Result counts what it measured.`}</p>`;
+  }
+  // EVERY CANDIDATE (2026-12-20): how many rows it makes, before it runs; it grows as points times candidates.
+  if(draft.every){
+    const kept=candidates.features.filter(f=>satisfies(f.properties,draft.candidateFilter)).length,rows=pairCount(points.features.length,kept);
+    return said+`<p class="standard-result"><strong>${rows.toLocaleString('en-US')} rows</strong>: ${points.features.length.toLocaleString('en-US')} points `
+      +`times ${kept.toLocaleString('en-US')} candidates, one row a pair.</p>`;
+  }
   // NAMED ONCE BOTH COLUMNS ARE CHOSEN; until then the preview measures to the nearest.
   draft={...draft,named:draft.named?.pointColumn&&draft.named.candidateColumn?draft.named:undefined};
   // ALONG THE STREETS where the network is on this device (0.215): the run's own search, and its routes drawn.
@@ -135,9 +150,10 @@ function whichCandidate(kit:DistanceKit,nodeId:string,draft:WorkflowNode<'measur
   const pick=(id:string,label:string,list:string[],now:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
     +`<select id="${id}"><option value=""${now?'':' selected'}>Choose a column</option>`
     +list.map(c=>`<option value="${esc(c)}"${c===now?' selected':''}>${esc(c)}</option>`).join('')+'</select></div>';
-  const named=draft.named;
+  const named=draft.named,every=!!draft.every;
   return `<div class="field"><label class="field-label" for="distance-which">Which candidate</label><select id="distance-which">`
-    +`<option value="nearest"${named?'':' selected'}>The nearest</option><option value="named"${named?' selected':''}>The one each point names</option></select></div>`
+    +`<option value="nearest"${named||every?'':' selected'}>The nearest</option><option value="named"${named?' selected':''}>The one each point names</option>`
+    +`<option value="every"${every?' selected':''}>Every candidate: a table, one row a pair</option></select></div>`
     +(named?pick('distance-point-column','The point names it in',columns(kit.layerOn(nodeId,'points')),named.pointColumn)
       +pick('distance-candidate-column','The candidate\u2019s name is in',columns(kit.layerOn(nodeId,'candidates')),named.candidateColumn):'');
 }
@@ -201,7 +217,9 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
         const c=el.dataset.roadSpeed!,v=Number(el.value),set=draft.roadSpeedsKmh!;
         if(el.value.trim()&&Number.isFinite(v)&&v>0&&v!==engineSpeedKmh(c))set[c]=v;else delete set[c];redraw();}));
       root.querySelector<HTMLSelectElement>('#distance-which')?.addEventListener('change',e=>{
-        if((e.target as HTMLSelectElement).value==='named')draft.named={pointColumn:'',candidateColumn:''};else delete draft.named;redraw();});
+        const v=(e.target as HTMLSelectElement).value;
+        if(v==='named')draft.named={pointColumn:'',candidateColumn:''};else delete draft.named;
+        if(v==='every')draft.every=true;else delete draft.every;redraw();});
       root.querySelector<HTMLSelectElement>('#distance-point-column')?.addEventListener('change',e=>{draft.named!.pointColumn=(e.target as HTMLSelectElement).value;redraw();});
       root.querySelector<HTMLSelectElement>('#distance-candidate-column')?.addEventListener('change',e=>{draft.named!.candidateColumn=(e.target as HTMLSelectElement).value;redraw();});
       root.querySelector('#filter-add')?.addEventListener('click',()=>{list().push({field:'',comparator:'in',values:[]});redraw();});
@@ -221,11 +239,11 @@ export const distanceInspector:OwnInspector<'measure_distance'>={
   markup:(n,kitIn)=>{
     const kit=kitIn as DistanceKit,measured=kit.made(n.id),why=kit.unfinished(n.id);
     return kit.section('Label',`<div class="field"><label class="field-label" for="distance-label">Label</label><input id="distance-label" maxlength="60" value="${esc(n.params.label||TYPES.measure_distance.title)}"></div>`)
-      +kit.section('Inputs',kit.inputs(n,{points:'Points to measure from',candidates:'Candidates, the nearest of which is found',network:'Street network, to measure along its streets (optional)'}))
+      +kit.section('Inputs',kit.inputs(n,{points:'Points to measure from',candidates:n.params.every?'Candidates, each measured to every point':'Candidates, the nearest of which is found',network:'Street network, to measure along its streets (optional)'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(distanceSentence(kit.workflow(),n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
-        :measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):measured.keys.includes('minutes')?', and minutes, as stated'+(measured.keys.includes('minutes_low')?', with minutes_low and minutes_high':''):''}${measured.keys.includes('d2_minutes')?', and d2_minutes, the time along the streets, with d2_at_posted_speed, the part of d2 timed at a speed posted on the road':''}.`:'Not run yet.')}</p>`
+        :measured&&n.params.every?`${measured.rowCount.toLocaleString()} pairs measured, one row each; ${measured.missingValueCount.toLocaleString()} with no distance, for want of coordinates. A table step after it reads point, candidate and ${n.params.unit}.`:measured?`${measured.rowCount.toLocaleString()} point${measured.rowCount===1?'':'s'} measured; ${measured.missingValueCount.toLocaleString()} with no nearest candidate. A table step after it reads point_id, nearest_id and each candidate's attributes as nearest_<attribute>${measured.keys.includes('d2')?', and d1, d2 and d3, the legs along the streets'+(measured.keys.includes('minutes')?', and minutes':''):measured.keys.includes('minutes')?', and minutes, as stated'+(measured.keys.includes('minutes_low')?', with minutes_low and minutes_high':''):''}${measured.keys.includes('d2_minutes')?', and d2_minutes, the time along the streets, with d2_at_posted_speed, the part of d2 timed at a speed posted on the road':''}.`:'Not run yet.')}</p>`
         +(measured?.keys.includes('d2_minutes')?`<p class="standard-result" data-road-speeds-said>D2's time is the speed posted on each road where OpenStreetMap has one, otherwise its class speed: ${esc(roadSpeedsWords(n.params.roadSpeedsKmh))}. Traffic signals add 2 seconds each. Private roads, rest areas and service areas are driven.</p>`:''));
   },
   wire:(n,kitIn,root)=>{

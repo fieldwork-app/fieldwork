@@ -3,6 +3,7 @@
  *  the run's context rather than reaching into the executor. The text of each step is as it stood in the switch; a
  *  step that ended there now returns its value. */
 import {notSpeeds,roadSpeedsWords} from './road-speeds.js';
+import {everyPair} from './distance-matrix.js';
 import {networkFromLines} from './network-from-lines.js';
 import {knowNetworkKey,keptByNetwork,networkWork} from './network-measures.js';
 import facilityRegisters from '../widgets/facility-registers.json' with {type:'json'};
@@ -234,6 +235,12 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   const named=node.params.named;
   if(named&&(!named.pointColumn||!named.candidateColumn))
     throw new Error(`Choose the column ${!named.pointColumn?'the point names its candidate in':'holding the candidate\u2019s name'} in this step\u2019s Configure…`);
+  if(node.params.every){
+    if(inputs.network)throw new Error('Every candidate is measured in a straight line. Disconnect the street network, or choose the nearest candidate in this step\u2019s Configure…');
+    if(named)throw new Error('Choose every candidate or the one each point names in this step\u2019s Configure…, not both.');
+    const {table}=everyPair(inputs.points,inputs.candidates,node.params.unit,node.params.candidateFilter);
+    return table;
+  }
   // ALONG THE STREETS where a network is connected (0.215): src/street-routes.ts.
   if(inputs.network)return measureAlongStreets(ctx);
   const stated=node.params.statedTime;

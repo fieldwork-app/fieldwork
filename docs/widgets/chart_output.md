@@ -224,7 +224,9 @@ A row with no value is not drawn and is counted in the caption; in the heat map 
 its range, the rows that agree on every column but the three values' make one point; a point missing its low, middle or
 high is not drawn, and is counted. Two lines at one place along the bottom are refused, naming the column they differ
 in: colour by it, or select rows first. The range and the
-heat map order their rows by each subject's median, the one number these forms compute, and the caption says so. A heat
+heat map order their rows by each subject's median, the one number these forms compute, and the caption says so. Tick
+**Rows and columns in the table's order** to draw a heat map as the table lists it instead, as a displacement matrix
+needs. A heat
 map with two rows in one cell is refused, naming them: choose a column to show one value at a time, or select rows first.
 Opened, each form fills the columns that suit it, and you can change them. These forms are drawn by the Vega-Lite
 renderer only.
@@ -338,6 +340,10 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-20 · A heat map in the table's order (0.39.0)
+
+The heat map can keep its rows and columns in the order the table lists them.
 
 ### 2026-12-18 · A period still being reported (0.38.0)
 

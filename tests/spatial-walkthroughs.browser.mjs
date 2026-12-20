@@ -39,7 +39,7 @@ const CASES=[
   ['voronoi',4,'3 cells, each the ground nearer its pump than any other'],
   ['isochrone',4,'where the clinic can reach in 10 minutes, 0.31 km²'],
   ['mean_center',4,'one point, each house counted by its deaths'],
-  ['donut_geomask',4,'the point moved 57 m, in the direction and by the distance seed 42 picks inside the ring'],
+  ['donut_geomask',4,"Home 1's point moved 57 m, each in the direction and by the distance seed 42 picks inside its ring"],
   ['aggregate_points_to_h3_cell',4,'2 cells, each with its count of homes']];
 // The steps whose result carries a value, and the scale each ends on: Map's, compared with Map's figure of the same
 // polygons in tests/walkthrough-scale-is-maps.test.mjs.

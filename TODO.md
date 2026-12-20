@@ -2467,6 +2467,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         the matrix for a few made-up homes in Show me how -- a teaching measure: it counts points, not the people around
         them; (c) the gallery (example-charts) gains a few made-up points masked, drawn on a map with the rings, and
         their displacement matrix as a Table Heatmap.
+        **Built 2026-12-20: (a), (b) and (c).** Measure distance 0.14.0 offers **Every point to every candidate**, one
+        row a pair; Chart 0.39.0 can keep a heatmap's rows and columns in the table's order; Move points in a donut 0.8.0
+        states how many moved points have their own original nearest and the median k, in its Result and receipt
+        (`fw:ownOriginalNearestCount`, `fw:spatialKMedian`), counted in the kernel, compares both draws in the preview,
+        and shows four homes' matrix in Show me how. On Snow's 250 deaths, 50-125 m, seed 42: own original nearest for 4
+        of 250 moved points (median k 31) under the distance draw, 3 of 250 (median k 35) under the area draw. The
+        gallery's numbers 50 and 51 are the six made-up homes' map and matrix (example-charts `e975263`). A kernel test
+        against brute force failed with a planted fault; Node and Chromium tests pass. No row ceiling was added to
+        every-pair: n points by m candidates is n x m rows. Still open: lab check 81, and the containing boundary.
     22. **`gis-4` and `gis-3`: measure the hazard before building the remedy.** Centre-of-cell zonal attribution
         (`kernel/src/zonal.rs`) drops a ward smaller than a `1`-`10 km` cell, and planar `CRS84` clipping
         (`src/catchments.ts:547`) disagrees with geodesic area (`src/earth.ts:38`) on long sparsely-digitised edges.

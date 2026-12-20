@@ -205,12 +205,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.38.0",
-   "released": "2026-12-18",
+   "version": "0.39.0",
+   "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "A bin the series says is still being reported is drawn fainter, labelled '(so far)', and named in a sentence under the figure's title, so the fall at the end of an epidemic curve reads as reporting delay rather than as a fall in cases. Both renderers carry it."
+     "description": "The heat map can keep rows and columns in the table's order rather than ordering rows by their median, so a displacement matrix has each moved point's own original on its diagonal. The caption says which order is drawn."
     }
    ],
    "breaking": false,
@@ -419,16 +419,20 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.7.0",
+   "version": "0.8.0",
    "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "How the distance is drawn: evenly over the ring's area, so points spread across the ring (Hampton and others 2010), beside the draw it has always made, evenly over the distance, under which more points land near the inner edge. Left unset, a step draws as before, so a saved workflow moves its points where it always did. The same seed gives the same bearings under both; only the distances differ."
+     "description": "How many moved points have their own original as the nearest, and the median number of originals at least as near each moved point (its spatial k), in the Result and the receipt (fw:ownOriginalNearestCount, fw:spatialKMedian). Counted in the kernel, along the WGS84 geodesic. A teaching measure: it counts points, not the people around them."
     },
     {
      "kind": "added",
-     "description": "The receipt states how the distance was drawn (fw:radialDraw), \"distance\" when it was not chosen."
+     "description": "Configure…'s Preview counts both for each way of drawing the distance, side by side, on the points connected and this seed."
+    },
+    {
+     "kind": "changed",
+     "description": "Show me how moves four made-up homes, and ends on the table of each moved point's distance from every home: a displacement matrix, each row marked by whether its own home is nearest."
     }
    ],
    "breaking": false,
@@ -666,36 +670,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.13.0",
-   "released": "2026-12-13",
+   "version": "0.14.0",
+   "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "Along a street network built for driving from an extract, d2_minutes is the time along the streets: each segment's seconds at its road class's speed, or at the speed posted on it, summed over the same segments as d2. d2_at_posted_speed is the part of d2 timed at a posted speed. The Inspector names the speeds."
-    },
-    {
-     "kind": "added",
-     "description": "In a straight line, Time for each line takes a stated speed in km an hour or a stated time in minutes: a central figure, an optional low and high, and where the figure comes from. The run gives minutes, with minutes_low and minutes_high for a range, and its method names the figures and the source. A stated time with no central figure asks for one."
-    },
-    {
-     "kind": "fixed",
-     "description": "D2's time now includes 2 s at each traffic signal entered, as the Inspector says. Before, no signal added any time."
-    },
-    {
-     "kind": "added",
-     "description": "Along a driving network, Configure… offers Speeds for D2's time: the street engine's speeds first, or a speed set for each road class. A road with a speed posted on it keeps that speed either way. The Result and the method name the speeds used, each one set marked, and say that private roads, rest areas and service areas are driven."
-    },
-    {
-     "kind": "fixed",
-     "description": "A point and its candidate joining the streets at one junction get no time for D2 on a network with no driving times, a walking one among them."
-    },
-    {
-     "kind": "fixed",
-     "description": "A stated time out of order (low above the central, high below it), at 0 or infinite, and a speed set that is not a speed above 0, are said before the step runs, rather than giving minutes out of order or the engine's speed under the set one's name."
-    },
-    {
-     "kind": "fixed",
-     "description": "A speed set for a road class is shown in Configure… only when it is a number."
+     "description": "Which candidate offers Every candidate: each point measured to every candidate in a straight line, one row a pair, in the order the layers list them, and the step's output is then a table of point, candidate and the distance. The Preview says how many rows it makes before it runs. With originals as the points and the points a donut moved as the candidates, it is a displacement matrix."
     }
    ],
    "breaking": false,

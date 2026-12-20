@@ -478,17 +478,29 @@ export function donutWalkthrough(innerM:number,outerM:number,seed:number,radialD
   const ok=Number.isFinite(innerM)&&Number.isFinite(outerM)&&innerM>=0&&outerM>innerM&&outerM<=5000&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295;
   const inner=ok?innerM:50,outer=ok?outerM:125,s=ok?seed:42;
   const home:Position=[30.02,-1.015];
-  const moved=moveDonut(pointsOf([{name:'Home',at:home}]),{label:'Walk',innerM:inner,outerM:outer,seed:s,radialDraw}).features[0]!;
-  const to=moved.geometry!.coordinates as Position;
+  // FOUR HOMES, Home 1 first (TODO item 21's plan (b), 2026-12-20): the seed's first two draws move Home 1 as they moved
+  // the one home before, and the last step's table is the displacement matrix, each moved point against every home.
+  const d=outer*0.6,east=d/metresEast(home[1]),north=d/metresNorth(home[1]);
+  const homes:{name:string;at:Position}[]=[{name:'Home 1',at:home},{name:'Home 2',at:[home[0]+east,home[1]]},
+    {name:'Home 3',at:[home[0],home[1]+north]},{name:'Home 4',at:[home[0]+east,home[1]+north]}];
+  const moved=moveDonut(pointsOf(homes),{label:'Walk',innerM:inner,outerM:outer,seed:s,radialDraw}).features;
+  const to=moved.map(f=>f.geometry!.coordinates as Position);
   const close=ring(circle(home,inner)),donut:Position[][][]=[[[...circle(home,outer),circle(home,outer)[0]!],[...circle(home,inner),circle(home,inner)[0]!]]];
-  return {title:'Move points in a donut, step by step',tables:[],resultColumns:[],steps:[
-    step(`A made-up home where a case lives${ok?'':' (shown with 50 to 125 m and seed 42, as the settings are not ones the step accepts)'}.`,[{kind:'look',point:home,label:'Home'},{kind:'area',rings:ring(circle(home,outer))}]),
-    step(`It will not stay within ${metres(inner)} of where it was: so close would give the home away.`,[{kind:'gone',rings:close},{kind:'input',point:home,label:'Home'}]),
-    step(`Nor go beyond ${metres(outer)}: so far would put it where it says nothing about the case.`,[{kind:'look',rings:donut},{kind:'input',point:home,label:'Home'}]),
-    step(`What the step passes on: the point moved ${metres(Math.round(apart(home,to)))}, in the direction and by the distance seed ${s} picks inside the ring, `
-      +`${radialDraw==='area'?'the distance spread evenly over the ring\u2019s area':'the distance drawn evenly between the two radii, which puts more points near the inner edge'}, `
-      +`named "${String(moved.properties.name)}"; nothing else of the record is carried. The same seed moves it the same way again, so this teaches the method and protects nobody.`,
-      [{kind:'gone',rings:donut},{kind:'gone',point:home},{kind:'result',point:to,label:String(moved.properties.name)}],true)]};
+  const far=to.map(t=>homes.map(h=>Math.round(apart(h.at,t))));
+  const nearer=far.map((row,j)=>row.filter((m,i)=>i!==j&&m<row[j]!).length);
+  const found=nearer.filter(c=>c===0).length;
+  const matrix={label:'How far each moved point is from each home, in metres',columns:['',...homes.map(h=>h.name)],
+    rows:far.map((row,j)=>[`Moved ${j+1}`,...row.map(String)])};
+  return {title:'Move points in a donut, step by step',tables:[matrix],resultColumns:[],steps:[
+    step(`A made-up home where a case lives${ok?'':' (shown with 50 to 125 m and seed 42, as the settings are not ones the step accepts)'}.`,[{kind:'look',point:home,label:'Home 1'},{kind:'area',rings:ring(circle(home,outer))}]),
+    step(`It will not stay within ${metres(inner)} of where it was: so close would give the home away.`,[{kind:'gone',rings:close},{kind:'input',point:home,label:'Home 1'}]),
+    step(`Nor go beyond ${metres(outer)}: so far would put it where it says nothing about the case.`,[{kind:'look',rings:donut},{kind:'input',point:home,label:'Home 1'}]),
+    step(`What the step passes on: four made-up homes moved, Home 1's point moved ${metres(far[0]![0]!)}, each in the direction and by the distance seed ${s} picks inside its ring, `
+      +`${radialDraw==='area'?'the distance spread evenly over the ring\u2019s area':'the distance drawn evenly between the two radii, which puts more points near the inner edge'}. `
+      +`The table gives each moved point's distance from every home. Matched to the nearest home, ${found} of the 4 would be found again. `
+      +`Nothing else of the record is carried. The same seed moves them the same way again, so this teaches the method and protects nobody.`,
+      [{kind:'gone',rings:donut},...homes.map(h=>({kind:'gone' as const,point:h.at})),...to.map((t,j)=>({kind:'result' as const,point:t,label:`Moved ${j+1}`}))],true,
+      nearer.map((c,j)=>({table:0,row:j,state:(c===0?'matched':'several') as 'matched'|'several',word:c===0?'own home nearest':`${c} ${c===1?'home':'homes'} nearer`})))]};
 }
 
 export function h3Walkthrough(resolution:number,minOccupancy:number):Walkthrough{

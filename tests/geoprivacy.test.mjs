@@ -177,3 +177,11 @@ test('the donut receipt states how its distance was drawn, distance when unset',
   assert.match(at({label:'Move',innerM:50,outerM:500,seed:7}),/fw:radialDraw "distance"/);
   assert.match(at({label:'Move',innerM:50,outerM:500,seed:7,radialDraw:'area'}),/fw:radialDraw "area"/);
 });
+test('the donut receipt states how many moved points have their own original nearest, and the median spatial k',()=>{
+  const node={id:'d',type:'donut_geomask',x:0,y:0,params:{label:'Move',innerM:50,outerM:125,seed:42}};
+  const moved=moveDonut(input,node.params),{facts,method}=privacyReceipt(node,'r','p',input.features.length,moved,input);
+  const own=Number(facts.match(/fw:ownOriginalNearestCount (\d+)/)?.[1]),median=Number(facts.match(/fw:spatialKMedian (\d+)/)?.[1]);
+  assert.ok(own>=0&&own<=input.features.length,`own nearest ${own}`);
+  assert.ok(median>=1,`median k ${median}`);
+  assert.match(method,new RegExp(`Nearest original its own: ${own} of ${input.features.length} moved points; originals at least as near, median ${median}`));
+});

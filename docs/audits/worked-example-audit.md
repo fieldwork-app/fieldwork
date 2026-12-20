@@ -18,9 +18,9 @@ asset shows up.
 
 | Reach | Widgets |
 | --- | --- |
-| Used by no workflow | **11** |
+| Used by no workflow | **10** |
 | Used by exactly one | 9 |
-| Used by two or more | **45** |
+| Used by two or more | **46** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
 2026-10-29: use of the monolith is use of its components. Four of the unused names below are
@@ -29,7 +29,6 @@ fixed — see experiment 64.
 
 ### Used by no workflow
 
-- `buffer_point`
 - `clip_points_to_area`
 - `fill_interior_gaps`
 - `map_terms_to_vocabulary`
@@ -47,13 +46,13 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 
 | Widget | Its only example |
 | --- | --- |
+| `buffer_point` | charts-from-the-worked-examples |
 | `space_time_scan` | hagelloch-cluster |
 | `clip_raster` | sea-level-rise-philippines |
 | `query_tables` | sea-level-rise-philippines |
 | `find_health_facilities` | sierra-leone-measles |
 | `summarize_hull` | snow-extent |
 | `aggregate_points_to_h3_cell` | snow-geoprivacy |
-| `donut_geomask` | snow-geoprivacy |
 | `mean_center` | snow-geoprivacy |
 | `voronoi` | snow-voronoi |
 
@@ -105,6 +104,7 @@ evidence about that example.
 | `clip_polygons` | 2 | snow-isochrone, snow-voronoi |
 | `contour_lines` | 2 | brazil-dengue-rj-2024, sea-level-rise-philippines |
 | `detect_unusual_counts` | 2 | charts-from-the-worked-examples, syndromic-surveillance-2026 |
+| `donut_geomask` | 2 | charts-from-the-worked-examples, snow-geoprivacy |
 | `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `pool_estimates` | 2 | africa-hiv-drug-resistance-2025, west-africa-ebola-genomics-2014 |
 | `search_satellite_catalog` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
@@ -121,8 +121,9 @@ rows above `case_series` are the ones that have genuinely done both.
 
 | Example | Widgets it is the sole user of |
 | --- | --- |
-| snow-geoprivacy | **3** — `aggregate_points_to_h3_cell`, `donut_geomask`, `mean_center` |
+| snow-geoprivacy | **2** — `aggregate_points_to_h3_cell`, `mean_center` |
 | sea-level-rise-philippines | **2** — `clip_raster`, `query_tables` |
+| charts-from-the-worked-examples | **1** — `buffer_point` |
 | sierra-leone-measles | **1** — `find_health_facilities` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
@@ -288,7 +289,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:drc-ebola-2026` declares 8 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:drc-street-networks` declares 10 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:charts-from-the-worked-examples` declares 33 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:charts-from-the-worked-examples` declares 35 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:west-africa-ebola-genomics-2014` declares 17 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:africa-hiv-drug-resistance-2025` declares 20 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:western-cape-dr-tb-2018` declares 19 node types. Its inputs are files in its own repository.
@@ -301,11 +302,11 @@ doing: that is a decision with a cost, and this file measures.
 
 **R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
-**R2. Ask D11 of the 9 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
+**R2. Ask D11 of the 8 widgets no workflow reaches.** `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 2 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 
-**R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 3 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
+**R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 2 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
 
 **R5. Extend the from-scratch rebuilds to every example.** 14 tests rebuild a worked example from an empty canvas and its published files, 14 of the 21 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-ebola` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
 

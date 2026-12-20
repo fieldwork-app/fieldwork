@@ -11,6 +11,11 @@ point in Juba to a point in Bunia.
 It measures the straight-line distance from every point to every candidate and keeps the nearest, as a geodesic on the
 WGS84 ellipsoid. It gives one row per point: the point, its nearest candidate, and the distance.
 
+With **Every candidate** chosen in **Which candidate**, it keeps them all: one row for each point and candidate, in the
+order the layers list them, with columns **point**, **candidate** and the distance. The result is then a table, and
+grows as points times candidates; the Preview says how many rows before it runs. Connect the original points and the
+points **Move points in a donut** moved, and a **Chart** heat map of it is a displacement matrix.
+
 With a street network connected, the distance follows the streets in three legs, the
 [route distance legs](../glossary.md#route-distance-legs):
 
@@ -99,6 +104,10 @@ The sea-level example (each facility's nearest tide gauge).
 hospital across the border to Bunia's.
 
 ## History
+
+### 2026-12-20 · Every candidate, one row a pair (0.14.0)
+
+**Which candidate** offers **Every candidate**: each point measured to all of them, in a straight line, as a table.
 
 ### 2026-12-14 · Stated times and speeds are checked (0.13.0)
 

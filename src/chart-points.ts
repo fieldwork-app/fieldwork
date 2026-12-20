@@ -53,6 +53,9 @@ export interface PointSettings {
   pickBy?:string;
   /** heatmap: a column shown one value at a time, chosen on the chart. */
   oneAtATime?:string;
+  /** heatmap: rows and columns in the order the table lists them, not by median (2026-12-20, a displacement matrix:
+   *  each moved point against every original reads only where both run in the points' order, its own on the diagonal). */
+  listed?:boolean;
   /** xy: a number column across, the value up. */
   x?:string;
   /** xy: or two values of this column, `pairX` across and `pairY` up, paired on the rows that agree on `matchOn`. */
@@ -66,7 +69,7 @@ export interface PointSettings {
 export interface PointRow {x:string|number; y:number|null; g?:string; p?:string; r?:string; o?:string; n?:number|null;
   /** band: the low and the high of the point's range. */ lo?:number|null; hi?:number|null}
 export interface PointChart {form:PointForm; rows:PointRow[]; xTitle:string; yTitle:string; unit?:string;
-  colours?:string[]; picks?:string[]; pickTitle?:string; order?:string[]; rowsTitle?:string; only?:{title:string;values:string[]};
+  colours?:string[]; picks?:string[]; pickTitle?:string; order?:string[]; xOrder?:string[]; rowsTitle?:string; only?:{title:string;values:string[]};
   colourTitle?:string; temporal?:boolean; diagonal?:boolean; absent:number;
   /** The column shading the marks, and how many marks have no number in it (drawn grey). */
   shadeTitle?:string; unshaded?:number; ramp?:ShadeRamp; outline?:boolean;
@@ -192,7 +195,9 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
     // EACH ROW'S MEDIAN decides its place, highest first: the one computation these forms make, and said.
     const held=new Map<string,number[]>();
     for(const row of table.rows)if(row.value!==null)(held.get(named(by,row))??held.set(named(by,row),[]).get(named(by,row))!).push(row.value);
-    const order=[...distinct(table,by),...(hasBlank(by)?[`${by} blank`]:[])].sort((a,b)=>(held.has(b)?median(held.get(b)!):-Infinity)-(held.has(a)?median(held.get(a)!):-Infinity)||a.localeCompare(b));
+    const listed=form==='heatmap'&&!!s.listed;
+    const order=[...distinct(table,by),...(hasBlank(by)?[`${by} blank`]:[])];
+    if(!listed)order.sort((a,b)=>(held.has(b)?median(held.get(b)!):-Infinity)-(held.has(a)?median(held.get(a)!):-Infinity)||a.localeCompare(b));
     if(along){
       const seen=new Set<string>();
       // KEYED AS DRAWN (review of PR #24): "" and "   " are one row, "<column> blank", and were two keys here.
@@ -203,7 +208,7 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
     }
     const rows=table.rows.map(row=>({x:along?row.key[along]??'':'',y:row.value,r:named(by,row),...(colours?{g:row.key[s.colourBy!]??''}:{}),
       ...(only?{o:row.key[only]??''}:{}),...pick(row)}));
-    points={form,rows,xTitle:along??yTitle,yTitle,...(unit?{unit}:{}),order,rowsTitle:by,temporal:!!along&&isDate(table,along),
+    points={form,rows,xTitle:along??yTitle,yTitle,...(unit?{unit}:{}),order,...(listed&&along?{xOrder:distinct(table,along)}:{}),rowsTitle:by,temporal:!!along&&isDate(table,along),
       ...(colours?{colours,colourTitle:s.colourBy}:{}),...(only?{only:{title:only,values:distinct(table,only)}}:{}),absent:rows.filter(r=>r.y===null).length};
   }else if(form==='band'){
     const along=need(table,s.along,'along the bottom');
@@ -278,7 +283,7 @@ export function pointChart(table:DataTable,form:PointForm,s:PointSettings={}):Ch
   const p=points;
   const what=p.form==='dots'?`${value} by ${p.xTitle}, every row a dot${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :p.form==='strip'?`${value} for each ${p.rowsTitle}, every row a mark, ordered by each ${p.rowsTitle}'s median, highest first${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
-    :p.form==='heatmap'?`${value} by ${p.rowsTitle} and ${p.xTitle}, a cell for each row, ordered by each ${p.rowsTitle}'s median, highest first${p.only?`, one ${p.only.title} at a time`:''}`
+    :p.form==='heatmap'?`${value} by ${p.rowsTitle} and ${p.xTitle}, a cell for each row, ${p.xOrder?'rows and columns in the table\u2019s order':`ordered by each ${p.rowsTitle}'s median, highest first`}${p.only?`, one ${p.only.title} at a time`:''}`
     :p.form==='band'?`${value} by ${p.xTitle}: ${p.band!.by} ${p.band!.mid} as a line, shaded from ${p.band!.low} to ${p.band!.high}${p.colourTitle?`, one colour for each ${p.colourTitle}`:''}`
     :`${value} against ${p.xTitle}`;
   return summary(table,p,picks,pickBy,what,s);
@@ -358,7 +363,7 @@ export function pointVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
     body={height:{step:18},transform:[valid,...(p.only?[{filter:'datum.o===only'}]:[])],params:[...only,...picked],mark:{type:'rect' as const},
       encoding:{y:{field:'r',type:'nominal' as const,title:null,sort:p.order,axis:{labelLimit:240}},
         x:p.temporal?{...time('x'),type:'ordinal' as const,title:null,axis:{format:'%-d %b',labelAngle:-60,labelOverlap:true,orient:'top' as const}}
-          :{field:'x',type:'ordinal' as const,title:null,axis:{labelAngle:-60,labelOverlap:true,orient:'top' as const}},
+          :{field:'x',type:'ordinal' as const,title:null,...(p.xOrder?{sort:p.xOrder}:{}),axis:{labelAngle:-60,labelOverlap:true,orient:'top' as const}},
         color:{field:'y',type:'quantitative' as const,title:yTitle,scale:rampScale,legend:{orient:'top' as const,gradientLength:260}},
         ...faded(1,0.2),tooltip:tip}};
   }else{
