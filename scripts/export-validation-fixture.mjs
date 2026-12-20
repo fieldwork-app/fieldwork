@@ -14,7 +14,7 @@
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
-//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
+//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
@@ -2761,6 +2761,66 @@ const builders={
         equivalentTo:"statsmodels: smf.ols('y ~ x + C(g) + bs(z, df=4)', data).fit()"},
       input:{columns:COLUMNS,rows},output:{cases},
       note:'Recompute each case from the rows and its params. Only reported terms are listed; the intercept is not. fitted is one entry per input row, null where the row was left out.'
+    },files:{}};
+  },
+  async 'regression-counts-001'(){
+    // INTERACTION, NEGATIVE BINOMIAL AND ADJUSTED P (2026-12-20, Regression 0.14.0 to 0.17.1; each owed to the lab
+    // since it was built). Three kinds of case, each recomputed by the lab from the rows and its params:
+    //   - one declared interaction, Poisson with an offset, logistic and linear, on the made-up rows of
+    //     tests/fixtures/interaction-reference.json: every term, and the exposure's estimate within each modifier level;
+    //   - negative binomial: Hagelloch's secondary cases per child by gender and alone, and Brazil 2024's weekly cases
+    //     on air temperature within each municipality with a log population offset, alpha and its interval with them;
+    //   - one Poisson model per exposure column, each exposure's p adjusted over the models by Holm and by
+    //     Benjamini-Hochberg, given as q.
+    const {fitRegression,specFrom,fitEachExposure}=await import('../build/regression.js');
+    const estimates=r=>r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,lower:e.lower,upper:e.upper,p:e.p,
+      ...(e.level!==undefined?{level:e.level}:{}),...(e.interaction?{interaction:e.interaction}:{}),...(e.within?{within:e.within}:{}),
+      ...(e.q!==undefined?{q:e.q}:{})}));
+    const model=r=>({columns:r.columns,rows:r.rows,loglik:r.loglik,level:r.level,...(r.strata?{strata:r.strata}:{}),
+      ...(r.alpha?{alpha:r.alpha}:{}),estimates:estimates(r)});
+    const synthetic=JSON.parse(await readFile(new URL('../tests/fixtures/interaction-reference.json',import.meta.url),'utf8')).rows
+      .map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(v)])));
+    const interaction=[
+      {note:'Poisson: temp by zone, with a log population offset',params:{family:'poisson',outcome:'cases',exposure:{column:'temp',as:'numeric'},
+        adjust:[{column:'zone',as:'categorical'}],offset:'logpop',errors:'wald',interaction:{modifier:'zone'}}},
+      {note:'Logistic: sex by age group',params:{family:'logistic',outcome:'ill',cases:['yes'],controls:['no'],exposure:{column:'sex',as:'categorical'},
+        adjust:[{column:'age',as:'categorical'}],errors:'wald',interaction:{modifier:'age'}}},
+      {note:'Linear: dose by weight',params:{family:'linear',outcome:'bp',exposure:{column:'dose',as:'numeric'},
+        adjust:[{column:'weight',as:'numeric'}],errors:'wald',interaction:{modifier:'weight'}}},
+    ].map(c=>({...c,...model(fitRegression(synthetic,specFrom(c.params)))}));
+    // HAGELLOCH: each child's secondary cases, counted from the infector column as Transmission chains counts them.
+    const hagelloch=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8')).features.map(f=>f.properties);
+    const infected=new Map();for(const c of hagelloch)if(c.infector!==null&&c.infector!==undefined)infected.set(c.infector,(infected.get(c.infector)??0)+1);
+    const children=hagelloch.map(c=>({case_ID:String(c.case_ID),infector:c.infector===null||c.infector===undefined?'':String(c.infector),
+      secondary:String(infected.get(c.case_ID)??0),gender:c.gender??''}));
+    // BRAZIL 2024: the example's weekly table, with the log of the population as the offset.
+    const csv=new URL('../../example-2024-brazil-dengue/data/dengue-rj-2024.csv',import.meta.url);
+    let text;
+    try{text=readFileSync(csv,'utf8');}
+    catch{throw new Error('example-2024-brazil-dengue is not on this machine beside this repository, so this fixture cannot be rebuilt here.');}
+    const t=parseCSV(text,250_000,40_000_000);const h=t.headers.map(x=>x.trim());
+    const brazil=t.rows.map(v=>Object.fromEntries(h.map((x,i)=>[x,v[i]??''])))
+      .map(r=>({municipio:r.municipio,casos:r.casos,tempmed:r.tempmed,pop:r.pop,lpop:r.pop===''?'':String(Math.log(Number(r.pop)))}));
+    const negbin=[
+      {note:'Hagelloch: secondary cases per child by gender',data:'hagelloch',params:{family:'negbin',outcome:'secondary',exposure:{column:'gender',as:'categorical'},adjust:[],errors:'wald'}},
+      {note:'Hagelloch: secondary cases per child, no exposure',data:'hagelloch',params:{family:'negbin',outcome:'secondary',exposure:{column:'',as:'numeric'},adjust:[],errors:'wald',noExposure:true}},
+      {note:'Brazil 2024: weekly cases on air temperature, within each municipality, per head',data:'brazil',params:{family:'negbin',outcome:'casos',exposure:{column:'tempmed',as:'numeric'},
+        adjust:[],strata:['municipio'],offset:'lpop',errors:'wald'}},
+    ].map(c=>({...c,...model(fitRegression(c.data==='hagelloch'?children:brazil,specFrom(c.params)))}));
+    const each={family:'poisson',outcome:'cases',exposure:{column:'temp',as:'numeric'},exposureColumns:['temp','dose','weight','bp'],
+      adjust:[{column:'zone',as:'categorical'}],offset:'logpop',errors:'wald'};
+    const multiplicity=['holm','fdr'].map(method=>({note:`One Poisson model per exposure column, adjusted by ${method==='holm'?'Holm':'Benjamini-Hochberg'}`,
+      params:{...each,multiplicity:method},models:fitEachExposure(synthetic,{...each,multiplicity:method}).map(m=>({column:m.column,...model(m.result)}))}));
+    return {fixture:{
+      ...base('regression-counts-001','regression','Regression: interaction, negative binomial, adjusted p','src/regression.ts#fitRegression; src/regression.ts#fitEachExposure; kernel/src/glm.rs; kernel/src/negbin.rs; kernel/src/multiplicity.rs'),
+      source:'Three tables. synthetic: rows made up for Fieldwork\'s tests (tests/fixtures/interaction-reference.json). hagelloch: the 188 cases of Pfeilsticker\'s 1861 measles outbreak as the outbreaks R package (1.9.0) gives them, each child\'s secondary cases counted from infector. brazil: Sánchez-Marqués and Sánchez, DATASET_MULTIMODAL_V8, Zenodo doi:10.5281/zenodo.22029053, CC BY 4.0, as extracted to example-2024-brazil-dengue/data/dengue-rj-2024.csv; tempmed is InfoDengue\'s weekly mean air temperature.',
+      declaredParameters:{level:95,
+        semantics:'INTERACTION: the columns are R\'s model.matrix for x * m, every main effect before x:m, a categorical term against its first value in sorted order. Within each level l of a categorical modifier, the exposure\'s estimate is b_x + b_x:m[l], with variance v_xx + v_ll + 2 v_xl from the model covariance; at the reference level it is b_x. Logistic: the outcome is 1 for cases, 0 for controls. NEGATIVE BINOMIAL (NB2): Var(y) = mu + alpha mu^2, k = 1 / alpha, alpha and the coefficients by maximum likelihood, standard errors from the observed information; strata absorbed by maximum likelihood over the stratum intercepts, a stratum with no events dropped; no exposure is the intercept alone. Wald intervals on the coefficient scale; alpha\'s on its own scale. ADJUSTED P: over the exposure term of each model, Holm\'s step-down or Benjamini-Hochberg\'s step-up, q never above 1; the intervals are not adjusted. A row missing any column the model reads is left out.',
+        equivalentTo:"statsmodels: smf.glm('cases ~ temp * C(zone)', family=Poisson(), offset=logpop); smf.glm('ill01 ~ C(sex) * C(age)', family=Binomial()); smf.ols('bp ~ dose * weight'); smf.negativebinomial('y ~ x [+ C(stratum)]', offset=...).fit(method='newton'); statsmodels.stats.multitest.multipletests(p, method='holm' | 'fdr_bh')"},
+      input:{tables:{synthetic:{columns:Object.keys(synthetic[0]),rows:synthetic},hagelloch:{columns:Object.keys(children[0]),rows:children},
+        brazil:{csvSha256:sha256(readFileSync(csv)),columns:Object.keys(brazil[0]),rowCount:brazil.length,rows:brazil}}},
+      output:{interaction,negbin,multiplicity},
+      note:'Recompute each case from its table and params. interaction and multiplicity cases read synthetic; each negbin case names its table in data. Only reported terms are listed; the intercept is not, except as no exposure\'s one estimate.'
     },files:{}};
   },
   async 'rate-rio-001'(){

@@ -2285,12 +2285,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          setting (999 floors p at 0.001). Lab: `statsmodels.stats.multitest`, `esda`.
          **Built 2026-12-20: Spatial autocorrelation 0.6.0 and Regression 0.14.0**, `src/multiplicity.ts` checked
          against statsmodels 0.15.0's `multipletests`. Adjusted, a LISA label is read from q (`local_q`); one model per
-         exposure adjusts every exposure term together and adds a `q` row; intervals are not adjusted. Owed: the lab's
-         checks of both (statsmodels and esda).
+         exposure adjusts every exposure term together and adds a `q` row; intervals are not adjusted. **Lab check 79**
+         (validation-lab PR #21, 2026-12-20) recomputes Regression's q with `multipletests`; Spatial autocorrelation's
+         `local_q` against esda is still owed.
        - **(d) one declared `exposure × modifier` interaction term** in Regression. Lab: `statsmodels`.
          **Built 2026-12-20: Regression 0.15.0.** Numeric or categorical, x:m in R's order, within-level estimates from
          the kernel's `glm_sum_variance`; checked against statsmodels 0.15.0 on three families. Not built: a spline or
-         groups in an interaction (refused, with the reason). Owed: the lab check against R's `model.matrix` (item 38).
+         groups in an interaction (refused, with the reason). **Lab check 79** recomputes it with statsmodels and patsy's
+         `x * m`, whose columns follow `model.matrix`'s order; R itself is retired from the lab, so item 38's check
+         against R is not run.
        - **The kernel holds the statistics** (the practitioner, 2026-12-20: *"The stats and epi improvements should
          likely be in the Rust kernel"*). Done for this batch: Holm and Benjamini-Hochberg (`kernel/src/multiplicity.rs`)
          and the within-level variance; negative binomial is to be written there from the start.
@@ -2310,7 +2313,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          when the counts vary no more than Poisson). Next: the two examples. Hagelloch was settled as **no exposure**
          (k of the offspring distribution); Regression needs an exposure today, so an intercept-only model comes first.
          **Built 2026-12-20: Regression 0.17.0**, No exposure for a count. Found on the way and repaired in it: a spline
-         exposure had no estimate, and the shapes refused linear and groups-of-equal-size receipts. Next: the examples.
+         exposure had no estimate, and the shapes refused linear and groups-of-equal-size receipts.
+         **Examples built 2026-12-20:** Hagelloch's *Who infected whom* (Poisson then negative binomial on each child's
+         offspring) and Brazil's fourth workflow (scaled Poisson, unscaled Poisson and negative binomial side by side,
+         example 5fb45d3); Regression 0.17.1 puts alpha and k in the table. Sources and step text drafted for review:
+         docs/drafts/hagelloch-secondary-cases-2026-12-20.md. **Lab check 79** (PR #21) recomputes all of it with
+         statsmodels: 183 of 183 figures. Its parity entry in widgets/parity.json, and the lab pin, follow the merge.
     **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
     6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
        `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become
