@@ -2279,6 +2279,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        code before it is discussed, and each wants a measurement on the tier it claims -- Tier A's `100,000 streamed
        records` was never measured on 4 GB hardware. The note's own figures are verified and reproduce; it is only the
        caps that are proposals.
+       **Researched and pushed 2026-12-19** (the practitioner: *"Any ceiling is researched and tested not assumed"*):
+       [experiment 264](docs/experiments/264-fhir-reading-ceilings-researched-and-pushed.md). None survives as written.
+       Servers lower `_count` silently and their largest pages run from 50 to 1,000 (AWS refuses above 100); holding
+       every page needed about 120 MB of heap for 98,139 Observations and crashed below it, while streaming read them
+       all under a 24 MB limit; the heap stayed near 20 MB, the page process grew about 190 MB in both engines. What it
+       suggests is a rule that adapts (page size from each page's time and bytes; rows kept from the heap limit where
+       Chromium states it), for the practitioner to decide. Still owed: a 4 GB laptop and a real iPad.
     7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
        Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
     8. **`ped-5` and the `dd-*` spike: curriculum metadata and the three-notebook slice.** Admitted as recorded

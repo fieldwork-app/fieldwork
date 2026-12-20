@@ -137,6 +137,10 @@ finding rather than a chosen number: `_count=500..1000` as a default page size, 
 below (`100,000 streamed records` on Tier A was not measured on 4 GB hardware), and the `25 MB` peak-RAM target in the
 finding above. None may become code before it is discussed and decided, and each wants a measurement on the tier it
 claims.
+*Researched and pushed 2026-12-19, in [experiment 264](../experiments/264-fhir-reading-ceilings-researched-and-pushed.md):
+none of the three survives as written. Servers lower `_count` and differ tenfold in the largest page they serve;
+streaming kept Chromium's heap near 20 MB over 98,139 records, but the page process grew about 190 MB; holding every
+page needed about 120 MB of heap and crashed below it. Not yet measured on a 4 GB laptop or an iPad.*
 
 ### Measured baselines
 - **Fieldwork PWA precache (`build/asset-manifest.json`):** **`735` files totalling `25,947,081` bytes (`25.95 MB`
