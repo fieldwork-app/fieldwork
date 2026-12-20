@@ -460,6 +460,8 @@ fw:movedNearestPumpId a owl:DatatypeProperty.
 fw:innerRadius a owl:ObjectProperty.
 fw:outerRadius a owl:ObjectProperty.
 fw:randomSeed a owl:DatatypeProperty.
+fw:radialDraw a owl:DatatypeProperty;
+  rdfs:comment "How a donut's distance was drawn: \"distance\", even over the distance between the radii, so points crowd the inner ring; or \"area\", even over the ring's area (Hampton and others 2010). Stated on every donut receipt from 2026-12-20; a receipt without it was drawn over the distance.".
 fw:h3Resolution a owl:DatatypeProperty.
 fw:minimumOccupancy a owl:DatatypeProperty.
 fw:inputCount a owl:DatatypeProperty.

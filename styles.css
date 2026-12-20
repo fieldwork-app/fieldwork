@@ -2368,3 +2368,5 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 @media (prefers-reduced-motion:reduce){
   #opening-dialog,#opening-dialog *{animation:none!important;transition:none!important}
 }
+/* WHAT NEEDS A CONNECTION (2026-12-20): beside the run state, in the notice's colours, at the toolbar's 14 px. */
+.network-need{font-size:14px;color:var(--warning-5);background:var(--warning-wash-3);border:1px solid var(--warning-wash-4);border-radius:4px;padding:3px 8px;white-space:nowrap}

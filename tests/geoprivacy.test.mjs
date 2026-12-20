@@ -148,3 +148,32 @@ test('the donut receipt says the band is measured on the WGS84 ellipsoid, not a 
   assert.doesNotMatch(method,/sphere/);
   assert.match(method,/WGS84 ellipsoid/);
 });
+
+/** gis-7 (TODO item 21, 2026-12-20): the donut offers a distance drawn even over the ring's AREA beside the draw it has
+ *  always made, even over the distance. Unset is the old draw, so a saved workflow moves its points where it always did;
+ *  the area draw takes the same bearings from the same seed and only the distances differ. */
+/** The initial bearing between two points on the sphere, in degrees: enough to tell two draws took the same direction. */
+const bearingDegrees=([lon1,lat1],[lon2,lat2])=>{const r=Math.PI/180,f1=lat1*r,f2=lat2*r,dl=(lon2-lon1)*r;
+  return (Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/r+360)%360;};
+test('the donut draws over the ring\u2019s area when asked, and over the distance otherwise, as before',()=>{
+  const base={label:'Donut',innerM:50,outerM:500,seed:7};
+  const before=moveDonut(input,base),said=moveDonut(input,{...base,radialDraw:'distance'}),area=moveDonut(input,{...base,radialDraw:'area'});
+  assert.deepEqual(said,before,'distance, said or unset, is the same draw');
+  const at=(c,i)=>input.features[i].geometry.coordinates;
+  const far=area.features.map((f,i)=>distanceKm(at(f,i),f.geometry.coordinates)*1000);
+  assert.ok(far.every(m=>m>=50-0.01&&m<=500+0.01),'inside the band');
+  const half=Math.sqrt((50*50+500*500)/2),share=fs=>fs.filter((f,i)=>distanceKm(at(f,i),f.geometry.coordinates)*1000<half).length/fs.length;
+  assert.ok(Math.abs(share(area.features)-0.5)<0.1,`area: ${share(area.features)} inside the area-halving radius`);
+  assert.ok(share(before.features)>0.6,`distance: ${share(before.features)} inside it, the inner-ring crowding`);
+  for(let i=0;i<input.features.length;i++){
+    const b=bearingDegrees(at(null,i),before.features[i].geometry.coordinates),a=bearingDegrees(at(null,i),area.features[i].geometry.coordinates);
+    assert.ok(Math.abs(((a-b+540)%360)-180)<0.01,`point ${i}: the same bearing under both draws`);
+  }
+  assert.throws(()=>moveDonut(input,{...base,radialDraw:'gaussian'}),/area/);
+});
+test('the donut receipt states how its distance was drawn, distance when unset',()=>{
+  const one={type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{},geometry:{type:'Point',coordinates:[-0.1366,51.5133]}}]};
+  const at=params=>{const node={id:'d',type:'donut_geomask',x:0,y:0,params};return privacyReceipt(node,'r','p',1,moveDonut(one,params),one).facts;};
+  assert.match(at({label:'Move',innerM:50,outerM:500,seed:7}),/fw:radialDraw "distance"/);
+  assert.match(at({label:'Move',innerM:50,outerM:500,seed:7,radialDraw:'area'}),/fw:radialDraw "area"/);
+});

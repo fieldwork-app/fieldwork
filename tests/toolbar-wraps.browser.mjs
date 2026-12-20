@@ -12,7 +12,8 @@ for(const width of [1280,1440,1920]){
     const tab=await page.locator('.tab[data-view="widgets"]').boundingBox();
     const tabs=await page.locator('.canvas-toolbar .tabs').evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
     expect(tabs.scroll).toBeLessThanOrEqual(tabs.client+1);
-    for(const id of ['#workflow-state','#fullscreen-workbench']){
+    for(const id of ['#workflow-state','#workflow-network','#fullscreen-workbench']){
+      if(!await page.locator(id).isVisible())continue;
       const box=await page.locator(id).boundingBox();
       const overlaps=box.x<tab.x+tab.width&&tab.x<box.x+box.width&&box.y<tab.y+tab.height&&tab.y<box.y+box.height;
       expect(overlaps,`${id} overlaps the Widgets tab`).toBe(false);

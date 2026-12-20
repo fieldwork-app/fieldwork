@@ -11,6 +11,8 @@ export function validatePrivacyNode(node:WorkflowNode):void {
   if(node.type==='donut_geomask'){
     const {innerM,outerM,seed}=node.params;
     if(!Number.isFinite(innerM)||!Number.isFinite(outerM)||innerM<0||outerM<=innerM||outerM>5000||!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw new Error('Use a 0–5,000 m donut with outer radius greater than inner radius and a 32-bit demonstration seed.');
+    const draw=node.params.radialDraw;
+    if(draw!==undefined&&draw!=='distance'&&draw!=='area')throw new Error('Draw the distance evenly over the distance or over the ring\u2019s area.');
   }else if(!Number.isInteger(node.params.resolution)||node.params.resolution<0||node.params.resolution>15||!Number.isInteger(node.params.minOccupancy)||node.params.minOccupancy<2||node.params.minOccupancy>100)throw new Error('Use H3 resolution 0–15 and minimum cell occupancy 2–100.');
 }
 function located(input:PointCollection):PointFeature[]{
@@ -25,7 +27,9 @@ export function moveDonut(input:PointCollection,params:WorkflowNode<'donut_geoma
   if(!k.donut_prepare(n))throw new Error(`${n.toLocaleString('en')} points are more than the kernel's memory holds.`);
   const at=new Float64Array(k.memory.buffer,k.donut_ptr(),2*n);
   points.forEach((f,i)=>{at[2*i]=f.geometry!.coordinates[0]!;at[2*i+1]=f.geometry!.coordinates[1]!;});
-  k.donut_run(params.innerM,params.outerM,params.seed>>>0);
+  // EVEN OVER THE DISTANCE unless the step says area (gis-7, TODO item 21, 2026-12-20): unset is the draw every masked
+  // export before then used, kept so a saved workflow moves its points where it always did.
+  k.donut_run(params.innerM,params.outerM,params.seed>>>0,params.radialDraw==='area'?1:0);
   const moved=new Float64Array(k.memory.buffer,k.donut_ptr(),2*n);
   return {type:'FeatureCollection',features:points.map((_,i)=>
     ({type:'Feature' as const,id:`moved-${i+1}`,properties:{name:`Moved location ${i+1}`},geometry:{type:'Point' as const,coordinates:[moved[2*i]!,moved[2*i+1]!] as Position}}))};
@@ -53,7 +57,7 @@ export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_poin
   const outputCount=features.length;
   const band=node.type==='donut_geomask'&&input?displacementBand(input,output as PointCollection):undefined;
   const metres=(m:number)=>`[ a qudt:QuantityValue; qudt:numericValue ${m.toFixed(9)}; qudt:unit <http://qudt.org/vocab/unit/M> ]`;
-  const parameters=node.type==='donut_geomask'?`fw:innerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.innerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:outerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.outerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:randomSeed ${node.params.seed}`
+  const parameters=node.type==='donut_geomask'?`fw:innerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.innerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:outerRadius [ a qudt:QuantityValue; qudt:numericValue ${node.params.outerM}; qudt:unit <http://qudt.org/vocab/unit/M> ]; fw:randomSeed ${node.params.seed}; fw:radialDraw "${node.params.radialDraw??'distance'}"`
     +(band?`; fw:displacementMinimum ${metres(band.minimum)}; fw:displacementMedian ${metres(band.median)}; fw:displacementMaximum ${metres(band.maximum)}`:'')
     :`fw:h3Resolution ${node.params.resolution}; fw:minimumOccupancy ${node.params.minOccupancy}`;
   let facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n@prefix qudt: <http://qudt.org/schema/qudt/>.\n<${activity}> a fw:${type}, prov:Activity; prov:used <urn:fieldwork:run:${runId}:output:${sourceId}>; ${parameters}; fw:inputCount ${inputCount}; fw:outputCount ${outputCount}.\n<${entity}> a ${node.type==='donut_geomask'?'fw:MovedPointDataset':'fw:HexCellDataset'}, geo:FeatureCollection, prov:Entity; fw:recordCount ${outputCount}; prov:wasGeneratedBy <${activity}>; prov:wasDerivedFrom <urn:fieldwork:run:${runId}:output:${sourceId}>.\n`;

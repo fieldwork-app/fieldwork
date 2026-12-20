@@ -119,29 +119,38 @@ function refusal(check:()=>void):{blocked?:boolean;message?:{tone:'refusal';text
 const field=(kit:InspectorKit,id:string,label:string,value:string,min:number,max:number,hint='')=>
   `<div class="field"><label class="field-label" for="${id}">${label}</label><input id="${id}" type="number" min="${min}" max="${max}" step="1" value="${kit.esc(value)}">${hint?`<small>${hint}</small>`:''}</div>`;
 
-interface DonutDraft {innerM:string;outerM:string;seed:string}
+interface DonutDraft {innerM:string;outerM:string;seed:string;radialDraw:'distance'|'area'}
+/** HOW THE DISTANCE IS DRAWN, said plainly (gis-7, TODO item 21, 2026-12-20). Unset is even over the distance, the draw
+ *  every saved workflow used, so it is offered beside the even-over-area one and not replaced by it. */
+const DRAWS={distance:'Even over the distance: more points end up near the inner edge',
+  area:'Even over the ring\u2019s area: points spread evenly across the ring'} as const;
+const drawSaid=(d:'distance'|'area'|undefined)=>d==='area'?'spread evenly over the ring\u2019s area':'drawn evenly over the distance, so more land near the inner edge';
 export const donutInspector:OwnInspector<'donut_geomask'>={
   markup:(n,kit)=>{const p=n.params,out=kept(kit,n);
     return kit.section('Label',kit.name('donut-label',p.label||'Move points in a donut'))
       +kit.section('Inputs',kit.inputs(n,{points:'The points to move'}))
       +kit.section('Settings',sentence(kit,`Moves each point in a random direction, between ${p.innerM.toLocaleString('en')} and ${p.outerM.toLocaleString('en')} m from where it was, `
+        +`${drawSaid(p.radialDraw)}, `
         +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.')+configure)
       +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n):notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;const p=node.params;
-      const params=(d:DonutDraft)=>({...p,innerM:Number(d.innerM),outerM:Number(d.outerM),seed:Number(d.seed)});
+      const params=(d:DonutDraft)=>({...p,innerM:Number(d.innerM),outerM:Number(d.outerM),seed:Number(d.seed),radialDraw:d.radialDraw});
       openConfigDialog<DonutDraft>({id:'donut-dialog',widget:'Move points in a donut',step:p.label||'',
-        draft:{innerM:String(p.innerM),outerM:String(p.outerM),seed:String(p.seed)},
+        draft:{innerM:String(p.innerM),outerM:String(p.outerM),seed:String(p.seed),radialDraw:p.radialDraw??'distance'},
         sections:d=>({settings:field(kit,'donut-inner','Least distance moved (metres)',d.innerM,0,5000)
           +field(kit,'donut-outer','Most distance moved (metres)',d.outerM,1,5000)
+          +`<div class="field"><label class="field-label" for="donut-draw">How the distance is drawn</label><select id="donut-draw">${
+            (['distance','area'] as const).map(v=>`<option value="${v}"${d.radialDraw===v?' selected':''}>${DRAWS[v]}</option>`).join('')}</select></div>`
           +field(kit,'donut-seed','Seed',d.seed,0,4294967295,'The same seed moves the same points the same way, so a run can be repeated. Predictable, so not for real protection.')
           +NOTEBOOKS,preview:donutPreview(kit,n,params(d)),
           ...refusal(()=>validatePrivacyNode({...node,params:params(d)}))}),
         wire:(r,d,redraw)=>{
           for(const [id,key] of [['donut-inner','innerM'],['donut-outer','outerM'],['donut-seed','seed']] as const)
             r.querySelector<HTMLInputElement>(`#${id}`)!.onchange=e=>{d[key]=(e.target as HTMLInputElement).value;redraw();};
-          showMeIn(r,kit.esc,()=>donutWalkthrough(Number(d.innerM),Number(d.outerM),Number(d.seed)));},
+          r.querySelector<HTMLSelectElement>('#donut-draw')!.onchange=e=>{d.radialDraw=(e.target as HTMLSelectElement).value==='area'?'area':'distance';redraw();};
+          showMeIn(r,kit.esc,()=>donutWalkthrough(Number(d.innerM),Number(d.outerM),Number(d.seed),d.radialDraw));},
         apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='donut_geomask')Object.assign(t.params,params(d));}),
       },kit.esc);
     });

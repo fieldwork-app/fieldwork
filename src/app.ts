@@ -95,6 +95,7 @@ import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
 import {waitsFor,waitingStep} from './run-waits.js';
+import {networkNeeds} from './network-needs.js';
 import {readKeptDocument} from './example-document.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
@@ -555,6 +556,15 @@ function showIncomplete(e:IncompleteWorkflow):void{
 }
 /** Every table in this workflow fetched from where it is published and not yet here, fetched in turn, then the run. A
  *  fetch that fails says which table and why, and offers the example manual's steps for it where there are any. */
+/** WHAT IN THIS WORKFLOW NEEDS A CONNECTION, beside its run state (the practitioner, 2026-12-20): shown only when
+ *  something does, and pressed, each step and why, so what to fetch can be fetched while there is a network. */
+function drawNetworkNeeds():void{
+  const button=$('#workflow-network') as HTMLButtonElement,needs=networkNeeds(workflow);
+  button.hidden=!needs.length;
+  const said=needs.map(n=>`${n.step}: ${n.why}.`).join(' ');
+  button.setAttribute('aria-label',needs.length?`Needs a connection. ${said}`:'Needs a connection');
+  button.onclick=()=>toast(`Needs a connection. ${said}${needs.some(n=>/fetched from|not downloaded|map image/.test(n.why))?' Fetch these while connected and the run needs no network for them.':''}`,{tone:'notice'});
+}
 async function fetchWaitingAndRun():Promise<void>{
   for(const node of workflow.nodes){
     if(node.type!=='table_input'||!node.params.remote||node.params.data.rows.length)continue;
@@ -1982,6 +1992,7 @@ function render(){
   for(const id of ['#new-project','#project-new','#blank-project','#backup-button'])
     ($(id) as HTMLButtonElement).disabled=busy;
   if(!workflow.nodes.length)$('#workflow-state').textContent='Add Study area to begin';
+  drawNetworkNeeds();
   renderN3();
 }
 /** A TABULAR DATA NODE, SAID AS ITS FILE IS (2026-11-29): "1 key columns -> value" and the melted table's rows were the

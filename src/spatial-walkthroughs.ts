@@ -474,11 +474,11 @@ export function meanCenterWalkthrough(weightField:string):Walkthrough{
 /** A circle of a radius in metres, in 48 steps, near enough round at the equator. */
 const circle=(c:Position,r:number):Position[]=>Array.from({length:48},(_,i)=>{const a=2*Math.PI*i/48;
   return [c[0]+r*Math.cos(a)/metresEast(c[1]),c[1]+r*Math.sin(a)/metresNorth(c[1])] as Position;});
-export function donutWalkthrough(innerM:number,outerM:number,seed:number):Walkthrough{
+export function donutWalkthrough(innerM:number,outerM:number,seed:number,radialDraw:'distance'|'area'='distance'):Walkthrough{
   const ok=Number.isFinite(innerM)&&Number.isFinite(outerM)&&innerM>=0&&outerM>innerM&&outerM<=5000&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295;
   const inner=ok?innerM:50,outer=ok?outerM:125,s=ok?seed:42;
   const home:Position=[30.02,-1.015];
-  const moved=moveDonut(pointsOf([{name:'Home',at:home}]),{label:'Walk',innerM:inner,outerM:outer,seed:s}).features[0]!;
+  const moved=moveDonut(pointsOf([{name:'Home',at:home}]),{label:'Walk',innerM:inner,outerM:outer,seed:s,radialDraw}).features[0]!;
   const to=moved.geometry!.coordinates as Position;
   const close=ring(circle(home,inner)),donut:Position[][][]=[[[...circle(home,outer),circle(home,outer)[0]!],[...circle(home,inner),circle(home,inner)[0]!]]];
   return {title:'Move points in a donut, step by step',tables:[],resultColumns:[],steps:[
@@ -486,6 +486,7 @@ export function donutWalkthrough(innerM:number,outerM:number,seed:number):Walkth
     step(`It will not stay within ${metres(inner)} of where it was: so close would give the home away.`,[{kind:'gone',rings:close},{kind:'input',point:home,label:'Home'}]),
     step(`Nor go beyond ${metres(outer)}: so far would put it where it says nothing about the case.`,[{kind:'look',rings:donut},{kind:'input',point:home,label:'Home'}]),
     step(`What the step passes on: the point moved ${metres(Math.round(apart(home,to)))}, in the direction and by the distance seed ${s} picks inside the ring, `
+      +`${radialDraw==='area'?'the distance spread evenly over the ring\u2019s area':'the distance drawn evenly between the two radii, which puts more points near the inner edge'}, `
       +`named "${String(moved.properties.name)}"; nothing else of the record is carried. The same seed moves it the same way again, so this teaches the method and protects nobody.`,
       [{kind:'gone',rings:donut},{kind:'gone',point:home},{kind:'result',point:to,label:String(moved.properties.name)}],true)]};
 }

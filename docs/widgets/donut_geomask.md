@@ -13,6 +13,15 @@ name and id, and nothing else of the record is carried.
 
 The **seed** makes the moves repeatable: the same seed moves the same points the same way.
 
+**How the distance is drawn** has two choices:
+
+- **Even over the distance.** Every distance between the least and the most is equally likely. The ring is smaller
+  near its inner edge, so more points end up there, closer to where they were. Steps made before 2026-12-20 draw this
+  way, and so does a step where nothing was chosen.
+- **Even over the ring's area.** Points spread evenly across the ring.
+
+The same seed gives the same directions under both; only the distances differ. The receipt says which was used.
+
 It says how far the points moved: the least, the median and the most, in metres, in its receipt. Only this step knows
 which moved point came from which original, so only it can say. It never says how far any one point moved.
 
@@ -28,7 +37,7 @@ and measure between them, and from each to the places that matter, with **Measur
 ## How to use it
 
 1. Connect the points.
-2. In **Configure…**, set the least and most distance in metres (up to 5,000) and the seed.
+2. In **Configure…**, set the least and most distance in metres (up to 5,000), how the distance is drawn, and the seed.
 3. Run, and compare the moved points with the originals.
 
 ## What it will not do
@@ -39,6 +48,11 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not remove the original.** The source stays in the project and in the run's evidence.
 
 ## History
+
+### 2026-12-20 · Draws evenly over the ring's area, if chosen (0.7.0)
+
+**Configure…** offers **How the distance is drawn**. The new choice spreads points evenly across the ring. The other
+choice is the draw the step has always made, and it puts more points near the inner edge. A step keeps the draw it had.
 
 ### 2026-12-11 · Points are moved in the kernel (0.6.1)
 

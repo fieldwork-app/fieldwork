@@ -2449,8 +2449,24 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         `1/r` and a `50`-`500 m` donut is `10x` denser at the inner edge than the outer. Offer
         `r = sqrt(a^2 + u(b^2 - a^2))` (Hampton et al. 2010) alongside what exists -- **alongside, not instead**:
         the present draw is what every masked export so far used, and a geoprivacy change that silently alters past
-        behaviour is worse than the bias. Its lab Check 79 is **item 2's check**, not a second one. The containing-
-        boundary constraint (points displaced into water or across a border) is the same item.
+        behaviour is worse than the bias. Its lab check is **item 2's check**, not a second one (it was written as
+        check 79 before that number went to Regression; it will be check 81). The containing-boundary constraint
+        (points displaced into water or across a border) is the same item.
+        **Built 2026-12-20: Move points in a donut 0.7.0.** Configure… offers **How the distance is drawn**: even over
+        the distance (unset, the draw every saved workflow used) or even over the ring's area, from the same draw, so the
+        bearings are the same under both. The receipt states `fw:radialDraw`, declared in the ontology and required by its
+        shape. A kernel test failed at 0.67 inside the area-halving radius on the old draw; Node and Chromium tests pass.
+        Still open: the containing-boundary constraint, and the lab's redraw (item 2).
+        **Planned 2026-12-20, and asked to be built (the practitioner: *"Can a donut geomask of a data set be presented
+        visually as a displacement matrix?"*, then *"Yes to build and add to gallery"*, and *"We also need a gallery
+        entry for a donut just to show what donut geomasking looks like for a few points"*):**
+        (a) Measure distance offers **every point to every candidate** beside the nearest and the named one, one row a
+        pair, so the original points against the moved ones are a displacement matrix Chart draws as a table heatmap;
+        (b) the donut states, for each moved point, how many originals lie nearer it than its own (one more than that is
+        its spatial k), as a distribution in its Result and receipt, both draws compared in the Configure… preview, and
+        the matrix for a few made-up homes in Show me how -- a teaching measure: it counts points, not the people around
+        them; (c) the gallery (example-charts) gains a few made-up points masked, drawn on a map with the rings, and
+        their displacement matrix as a Table Heatmap.
     22. **`gis-4` and `gis-3`: measure the hazard before building the remedy.** Centre-of-cell zonal attribution
         (`kernel/src/zonal.rs`) drops a ward smaller than a `1`-`10 km` cell, and planar `CRS84` clipping
         (`src/catchments.ts:547`) disagrees with geodesic area (`src/earth.ts:38`) on long sparsely-digitised edges.
@@ -2675,6 +2691,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
         front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then
         `ds-5`, `ds-8`, `ds-10`. A claim admitted on another claim's strength is not admitted.
+    40. **Done 2026-12-20: what a workflow needs a connection for, said beside its run state** (the practitioner:
+        *"if the workflow needs an online fetch can we add a small indicator about network required or something
+        similar?"*, then *"If the data for the workflow are fetched already then no need for network. If workflow
+        needs online basemap then network required."*). `src/network-needs.ts` lists, from an inventory of every step
+        type: a fetched table not on this device, a street network not downloaded, an offered map image not placed,
+        satellite files, a raster streamed from a URL that Sample a raster reads, and an online basemap. Steps that
+        reach a service only from Configure… keep what they found and are not listed. **Needs a connection** shows only
+        then, and pressed, says each step and why (tests/network-needs.test.mjs, tests/network-needs.browser.mjs,
+        Chromium). Not established: tiles a static figure has kept are counted as needing the network still, since the
+        tile store is asynchronous; the label errs toward saying so.
     **What the data science audit contributes and this batch does not hold:** `ds-1` (the columnar `DataTable` backing
     store), `ds-6` (histogram, boxplot and a correlation matrix), `ds-8` (`PCA`, clustering, penalized GLM), `ds-9`
     (graph centrality and forecasting), and `ds-10` (notebook export, which is

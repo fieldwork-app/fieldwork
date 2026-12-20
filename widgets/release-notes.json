@@ -419,16 +419,16 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.6.1",
-   "released": "2026-12-11",
+   "version": "0.7.0",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Points are moved in the kernel, one call for all of them: a hundred thousand in 58.5 ms, from 65.0. Each point lands where it did, to the bit, for the same seed."
+     "kind": "added",
+     "description": "How the distance is drawn: evenly over the ring's area, so points spread across the ring (Hampton and others 2010), beside the draw it has always made, evenly over the distance, under which more points land near the inner edge. Left unset, a step draws as before, so a saved workflow moves its points where it always did. The same seed gives the same bearings under both; only the distances differ."
     },
     {
-     "kind": "fixed",
-     "description": "The receipt says each point's distance is measured along the geodesic on the WGS84 ellipsoid; it still said \"on the sphere\", which it has not been since 2026-12-02."
+     "kind": "added",
+     "description": "The receipt states how the distance was drawn (fw:radialDraw), \"distance\" when it was not chosen."
     }
    ],
    "breaking": false,

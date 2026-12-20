@@ -59,6 +59,20 @@ test('Move points in a donut draws where each point was and where the seed moves
   await expect.poll(()=>d.locator('.preview-drawing .walk-point.walk-shape-result').first().getAttribute('cx')).not.toBe(before);
 });
 
+// gis-7 (TODO item 21, 2026-12-20): how the distance is drawn is offered beside the seed, the draw the step had first,
+// and the other choice moves the points again: the same directions, other distances.
+test('Move points in a donut offers how the distance is drawn, and the preview follows the choice',async({page})=>{
+  const d=await open(page,'snow-geoprivacy','move','#donut-dialog');
+  const draw=d.locator('#donut-draw');
+  await expect(draw).toHaveValue('distance');
+  await expect(d.locator('label[for="donut-draw"]')).toHaveText('How the distance is drawn');
+  const before=await d.locator('.preview-drawing .walk-point.walk-shape-result').first().getAttribute('cx');
+  await draw.selectOption('area');
+  await expect.poll(()=>d.locator('.preview-drawing .walk-point.walk-shape-result').first().getAttribute('cx')).not.toBe(before);
+  await d.getByRole('button',{name:'Apply'}).click();
+  await expect(page.locator('#inspector-content')).toContainText('spread evenly over the ring');
+});
+
 test('Aggregate points to H3 cells draws the cells it keeps, shaded by count, and the points it leaves out',async({page})=>{
   const d=await open(page,'snow-geoprivacy','group','#h3-dialog');
   const drawing=d.locator('.preview-drawing');
