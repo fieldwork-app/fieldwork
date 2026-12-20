@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "f48afe5dce914658cb36dd3f4deb26ecc99d8bad",
+  "commit": "1dbf6513a9dfc0159e0475e676ac26bbc2648a7e",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1187,21 +1187,29 @@
   },
   {
    "widget": "urn:fieldwork:widget:spatial_autocorrelation",
-   "coversRelease": "0.4.0",
+   "coversRelease": "0.5.0",
    "check": "63-spatial-autocorrelation",
    "result": "content/results/check-63-spatial-autocorrelation.json",
-   "sha256": "14b768e07d3944f592ff87ca3e138682a55d1bd7a5b37e9c8df73b02bbf0b932",
+   "sha256": "afe09e16166dbf13a3c9f665fb94854a783d5c87098710bee11c3b07ba665422",
    "external": [
     "esda 2.10.0",
     "libpysal 4.15.1",
     "geopandas 1.2.0"
    ],
-   "criterion": "the same areas left out, islands and neighbour lists, exactly; I, E[I], V[I] and each local I within 1e-12 relative; z by formula within 1e-11; the layer's p by formula within 2e-07 relative of esda's p_rand; each quadrant exactly; each shuffled p within 4 sqrt(p(1-p)/999) + 0.002 of the exact p, a tie counted in either tail, where at most 200,000 draws or orderings, else esda with 99,999 permutations",
+   "criterion": "the same areas left out, each for the same reason, islands and neighbour lists, exactly; I, E[I], V[I] and each local I within 1e-12 relative; z by formula within 1e-11; the layer's p by formula within 2e-07 relative of esda's p_rand; each quadrant exactly; each shuffled p within 4 sqrt(p(1-p)/999) + 0.002 of the exact p, a tie counted in either tail, where at most 200,000 draws or orderings, else esda with 99,999 permutations",
    "outcome": "agrees",
-   "measured": "five made-up layers, 403 figures: a 4 by 4 grid and an island by value; the same grid by rate; an area in two parts, one with no value; a 6 by 6 grid in a fixed shuffled order; two islands",
-   "ranAt": "2026-12-11T18:59:45.960747+00:00",
-   "note": "Agreement with PySAL on made-up squares, not a proof the method is right. p-values agree within what 999 shuffles allow, not exactly, since the random streams differ. A real boundary file, whose areas may not share vertices, is not tested. Two Fieldwork defects were found and fixed while the check was written (ties on either tail; every area tested). Run again on 2026-12-11 against Spatial autocorrelation 0.4.0, which adds V[I], z and p by formula under randomization (the ArcGIS convention): they agree with esda's. The normal curve's fit to a small layer is not established; four of the five layers have fewer than 30 areas.",
-   "notebook": "63-spatial-autocorrelation-vs-pysal.ipynb"
+   "measured": "eight made-up layers, 696 figures: a 4 by 4 grid and an island by value; the same grid by rate; an area in two parts, one with no value; a 6 by 6 grid in a fixed shuffled order; two islands; and three with islands left out: the grid's island, the gap and far square, and the 6 by 6 grid, which has none",
+   "ranAt": "2026-12-19T15:31:13.060897+00:00",
+   "note": "Agreement with PySAL on made-up squares, not a proof the method is right. p-values agree within what 999 shuffles allow, not exactly, since the random streams differ. A real boundary file, whose areas may not share vertices, is not tested. Two Fieldwork defects were found and fixed while the check was written (ties on either tail; every area tested). Run again on 2026-12-11 against Spatial autocorrelation 0.4.0, which adds V[I], z and p by formula under randomization (the ArcGIS convention): they agree with esda's. Run again on 2026-12-19 against Spatial autocorrelation 0.5.0, which can leave an area with no shared border out of the test instead of giving it its nearest (audit finding stat-9): three cases leave islands out, and the areas left out, each with its reason, are the same on both sides. The normal curve's fit to a small layer is not established; six of the eight layers have fewer than 30 areas.",
+   "notebook": "63-spatial-autocorrelation-vs-pysal.ipynb",
+   "computation": {
+    "files": [
+     "kernel/src/moran.rs",
+     "kernel/src/neighbours.rs",
+     "src/spatial-autocorrelation.ts"
+    ],
+    "sha256": "2536654c4abe5afb2bbdd34d7c7e8ce04d7e84e64ba448080f84c98568ff75f9"
+   }
   },
   {
    "widget": "urn:fieldwork:widget:regression",

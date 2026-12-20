@@ -2256,8 +2256,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        manual page, since 0.1.0; the audit carries the correction. Experiment 247 set the rule for 0.219. Left: whether
        to offer leaving islands out as well as giving them the nearest (the audit's remedy), the practitioner's call.
        **Built 2026-12-19** (*"Add"*): Spatial autocorrelation 0.5.0, nearest by default, leave out in Configure…; lab
-       check 63 tests it in [lab PR #20](https://github.com/fieldwork-app/validation-lab/pull/20). When the lab pin
-       moves, check 63's parity entry moves to release 0.5.0.
+       check 63 tests it in [lab PR #20](https://github.com/fieldwork-app/validation-lab/pull/20). **Merged
+       2026-12-19 as `1dbf651`; the pin moved there and check 63's entry covers 0.5.0**: eight cases, 696 figures,
+       all agreeing, three with islands left out.
        The audit's other half, direct and indirect age standardisation in `rate`, is `data-2`'s and waits with it.
     5. **`stat-3` and `stat-5`: multiplicity and equidispersion.** LISA maps and `fitEachExposure` screening report
        unadjusted `p`; `Regression`'s Poisson default is `errors: 'model'`. Both are "right results" and both are
