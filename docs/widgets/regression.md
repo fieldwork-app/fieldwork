@@ -98,6 +98,14 @@ matched studies, or exact methods.
 
 ## History
 
+### 2026-12-20 · An effect that differs by another variable (0.15.0)
+
+**Added:** **Let the effect of the exposure differ by** in Configure…, offered once the model is adjusted for a
+numeric or categorical variable. Choosing one adds an interaction: the result gives the exposure's estimate within each
+level of that variable, and the interaction's p-value. The exposure's own estimate is then its effect where the
+variable is at its reference (or 0, if numeric), and the sentence says so. Removing the variable removes the
+interaction. Nothing is chosen by default.
+
 ### 2026-12-20 · Many exposures adjusted together, if you choose (0.14.0)
 
 **Added:** with one model per exposure column, **Each exposure's p-value** in Configure…: as it is, adjusted by

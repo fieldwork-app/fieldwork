@@ -37,6 +37,9 @@ export interface TableStepKit extends StepKit {
 /** Regression's strata as a list, as `strataOf` in regression.ts reads them; kept here so the Inspector does not load the model's kernel. */
 const strataOf=(strata:string|string[]|undefined):string[]=>(Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
+/** Which kinds of variable an interaction is built for (ds-7): numeric and categorical. */
+const interactable=(as:string)=>as==='numeric'||as==='categorical';
+
 /** WHAT REGRESSION WILL FIT, in one sentence (experiment 186). */
 export function regressionPlan(p:import('./types.js').ParamsByType['regression']):string{
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
@@ -49,6 +52,7 @@ export function regressionPlan(p:import('./types.js').ParamsByType['regression']
   const per=p.exposure.as==='numeric'&&p.exposure.per&&p.exposure.per!==1?`, per ${p.exposure.per}`:'';
   return `${model} of ${p.outcome} on ${p.exposure.column} (${as(p.exposure)}${per})${several}`
     +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.as==='spline'||t.as==='quantiles'?`${t.column} (${as(t)})`:t.column).join(', ')}`:', unadjusted')
+    +(p.interaction?.modifier?`, its effect allowed to differ by ${p.interaction.modifier} (an interaction)`:'')
     +(strata.length?`, within strata of ${strata.join(', ')}`:'')+(p.offset?`, offset by ${p.offset}`:'')
     +(p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
     +(p.gives==='rows'?', giving each row its fitted value and residual.':'.');
@@ -243,6 +247,12 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
           +option('profile','Likelihood-ratio (profile)',p.errors==='profile')+option('wald','Wald, from the model',p.errors==='wald')
           +(p.family==='poisson'?option('overdispersed','Wald, scaled for overdispersion',p.errors==='overdispersed')+option('hac','Wald, HAC (Newey-West) for serial correlation',p.errors==='hac'):'')
           +`</select></div>`)
+        // ONE DECLARED INTERACTION (ds-7; the practitioner, 2026-12-19): offered among the variables already adjusted
+        // for, so the modifier's own effect is in the model. Nothing is proposed: none is the default.
+        +(interactable(p.exposure.as)&&p.adjust.some(t=>interactable(t.as))
+          ?`<div class="field"><label class="field-label" for="reg-interaction">Let the effect of ${esc(p.exposure.column||'the exposure')} differ by</label><select id="reg-interaction">`
+            +option('','Nothing: one effect for every row',!p.interaction)
+            +p.adjust.filter(t=>interactable(t.as)).map(t=>option(t.column,`${t.column} (an interaction)`,p.interaction?.modifier===t.column)).join('')+`</select></div>`:'')
         // MANY EXPOSURES AT ONCE (stat-3; the practitioner, 2026-12-19): one model per column tests as many exposures.
         +((p.exposureColumns?.length??0)>1
           ?`<div class="field"><label class="field-label" for="reg-multiplicity">Each exposure's p-value, with ${p.exposureColumns!.length} tested at once</label><select id="reg-multiplicity">`
@@ -260,10 +270,16 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         ...(columns.length?{}:{message:{tone:'warning' as const,text:'Connect a table first: its columns are the choices here.'}})};
     },
     wire:(root,d,redraw)=>{
-      const reg=(edit:(params:Draft)=>void)=>{edit(d);redraw();};
+      // AN INTERACTION NEEDS ITS MODIFIER IN THE MODEL, and both variables numeric or categorical: a change that
+      // takes either away takes the interaction with it, rather than leaving a setting the fit would refuse.
+      const tidy=(p:Draft)=>{const m=p.interaction?.modifier;if(!m)return;
+        const t=p.adjust.find(x=>x.column===m);
+        if(!t||!interactable(t.as)||!interactable(p.exposure.as))delete p.interaction;};
+      const reg=(edit:(params:Draft)=>void)=>{edit(d);tidy(d);redraw();};
     root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'linear';
       if(p.family!=='poisson'){delete p.strata;delete p.offset;if(p.errors==='hac'||p.errors==='overdispersed')p.errors='profile';}
       if(p.family==='linear')p.errors='wald';}));
+    root.querySelector<HTMLElement>('#reg-interaction')?.addEventListener('change',e=>reg(p=>{const v=control(e).value;if(v)p.interaction={modifier:v};else delete p.interaction;}));
     root.querySelector<HTMLElement>('#reg-multiplicity')?.addEventListener('change',e=>reg(p=>{const v=control(e).value as 'none'|'holm'|'fdr';if(v==='none')delete p.multiplicity;else p.multiplicity=v;}));
     root.querySelector<HTMLElement>('#reg-gives')?.addEventListener('change',e=>reg(p=>{if(control(e).value==='rows')p.gives='rows';else delete p.gives;}));
     root.querySelector<HTMLElement>('#reg-outcome')?.addEventListener('change',e=>reg(p=>{p.outcome=control(e).value;delete p.cases;delete p.controls;}));

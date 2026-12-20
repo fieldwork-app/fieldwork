@@ -494,6 +494,16 @@ pub extern "C" fn glm_covariance(row: u32, col: u32) -> f64 {
     unsafe { *inv_ptr().add(row as usize * MAX_COLS + col as usize) }
 }
 
+/// THE VARIANCE OF A SUM OF TWO COEFFICIENTS, b_a + b_b: v_aa + v_bb + 2 v_ab, from the inverse information, or from the
+/// HAC covariance with `lag` lags where `hac` is 1 (ds-7: an exposure's estimate within one level of its modifier is
+/// its own coefficient plus the interaction's). Before any dispersion scaling, as `glm_covariance` is. `a` equal to `b`
+/// is the variance of twice the coefficient, as the formula says.
+#[unsafe(no_mangle)]
+pub extern "C" fn glm_sum_variance(a: u32, b: u32, hac: u32, lag: u32, stratified: u32) -> f64 {
+    let c = |r: u32, k: u32| if hac != 0 { glm_hac_covariance(r, k, lag, stratified) } else { glm_covariance(r, k) };
+    c(a, a) + c(b, b) + 2.0 * c(a, b)
+}
+
 /// Student's t: the two-sided p of `t` on `df` degrees of freedom, and the value whose two-sided tail is `alpha`. For
 /// linear regression's intervals and p-values, as statsmodels' OLS gives them.
 #[unsafe(no_mangle)] pub extern "C" fn t_two_sided_p(t: f64, df: f64) -> f64 { crate::surveillance::t_two_sided(t, df) }
@@ -652,6 +662,29 @@ mod tests {
         let woolf = sqrt(1.0 / a as f64 + 1.0 / b as f64 + 1.0 / c as f64 + 1.0 / d as f64);
         assert!((or - (20.0 * 90.0) / (80.0 * 10.0)).abs() < 1e-9, "odds ratio {or}");
         assert!((sqrt(glm_covariance(1, 1)) - woolf).abs() < 1e-9);
+    }
+
+    /// AN INTERACTION, SATURATED (ds-7): exposure, modifier and their product, two strata of a two-by-two. The exposure's
+    /// estimate within the second stratum, b_x + b_x:m, is that stratum's own odds ratio, and the variance of the sum
+    /// is that stratum's Woolf variance, sqrt(1/a + 1/b + 1/c + 1/d) squared.
+    #[test]
+    fn an_exposure_within_a_stratum_is_the_stratums_own_odds_ratio() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        let mut rows = vec![];
+        // Columns: intercept, exposure, modifier, exposure × modifier.
+        let cells: [(f64, f64, usize, usize); 4] = [(0.0, 0.0, 30, 70), (1.0, 0.0, 20, 80), (0.0, 1.0, 12, 88), (1.0, 1.0, 40, 60)];
+        let xs: Vec<[f64; 4]> = cells.iter().map(|&(x, m, _, _)| [1.0, x, m, x * m]).collect();
+        for (k, &(_, _, cases, controls)) in cells.iter().enumerate() {
+            for _ in 0..cases { rows.push((1.0, &xs[k][..], 0.0, NO_STRATUM)); }
+            for _ in 0..controls { rows.push((0.0, &xs[k][..], 0.0, NO_STRATUM)); }
+        }
+        load(&rows);
+        assert_eq!(glm_fit(BINOMIAL, 0, 0, 0.0), 0);
+        let within = glm_coefficient(1) + glm_coefficient(3);
+        assert!((exp(within) - (40.0 * 88.0) / (60.0 * 12.0)).abs() < 1e-8, "within {}", exp(within));
+        let woolf = 1.0 / 40.0 + 1.0 / 60.0 + 1.0 / 12.0 + 1.0 / 88.0;
+        assert!((glm_sum_variance(1, 3, 0, 0, 0) - woolf).abs() < 1e-9, "variance {}", glm_sum_variance(1, 3, 0, 0, 0));
+        assert!((glm_sum_variance(1, 1, 0, 0, 0) - 4.0 * glm_covariance(1, 1)).abs() < 1e-12);
     }
 
     /// Poisson with an offset of log person-time: the exposure's rate ratio is the ratio of rates.

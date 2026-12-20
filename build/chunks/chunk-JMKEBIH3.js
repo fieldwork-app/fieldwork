@@ -1,2 +1,0 @@
-var u={none:"none",holm:"Holm",fdr:"Benjamini-Hochberg"};function c(e,m){if(m==="none")return[...e];let i=e.map((n,t)=>[n,t]).filter(([n])=>Number.isFinite(n)).sort((n,t)=>n[0]-t[0]),o=i.length,r=e.map(()=>NaN);if(m==="holm"){let n=0;i.forEach(([t,l],a)=>{n=Math.max(n,Math.min(1,(o-a)*t)),r[l]=n})}else{let n=1;for(let t=o-1;t>=0;t--){let[l,a]=i[t];n=Math.min(n,Math.min(1,l*o/(t+1))),r[a]=n}}return r}export{u as a,c as b};
-//# sourceMappingURL=chunk-JMKEBIH3.js.map

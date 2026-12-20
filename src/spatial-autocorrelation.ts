@@ -178,6 +178,8 @@ export function spatialAutocorrelation(layer:Polygons,options:AutocorrelationOpt
   const out=at(4),g=(k:number)=>f[out+k]!;
   const ps=kept.map((_,i)=>options.shuffles>0?f[out+8+4*i+2]!:NaN);
   const qs=adjustedP(ps,options.multiplicity??'none');
+  // The adjustment is the kernel's: its memory may have grown, so the view is taken again.
+  f=mem();
   const local:AreaFigures[]=kept.map((a,i)=>{const base=out+8+4*i,p=f[base+2]!,quadrant=f[base+1]! as 1|2|3|4,q=options.shuffles>0?qs[i]!:p;
     return {id:a.id,name:a.name,localI:f[base]!,p,q,quadrant,
       cluster:options.shuffles>0&&q<SIGNIFICANCE?CLUSTER_WORDS[quadrant]:NOT_DISTINGUISHABLE};});

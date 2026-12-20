@@ -11,6 +11,13 @@ shown in a local build is not a claim that it has been published.
   app cannot read is now named in the Projects view with the reason, and creating or changing another project no
   longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
 
+- **Regression can let an effect differ by another variable (0.15.0).** Once a model is adjusted for a variable, the
+  exposure's effect can be allowed to differ by it: an interaction, declared in **Configure…**, never proposed. The
+  result gives the exposure's estimate within each level of that variable and the interaction's p-value, and says that
+  the exposure's own estimate is now its effect at the variable's reference. Checked against statsmodels 0.15.0 for
+  Poisson, logistic and linear models in Chromium; the lab's check against R is owed. The adjustment for many tests
+  now runs in the Fieldwork kernel, with the same results.
+
 - **Many tests at once can be adjusted for (Spatial autocorrelation 0.6.0, Regression 0.14.0).** Labelling each of 92
   municipalities at p < 0.05 labels about five by chance alone, and so does testing seven lags of one exposure. Both
   widgets can now adjust each p-value for the number tested, by Benjamini and Hochberg or by Holm, chosen in

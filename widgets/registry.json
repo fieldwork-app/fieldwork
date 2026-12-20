@@ -3790,7 +3790,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.14.0",
+   "currentVersion": "0.15.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3896,6 +3896,11 @@
      "version": "0.14.0",
      "path": "widgets/releases/regression/0.14.0.json",
      "sha256": "9c65cd31072fbf69f944bb73aa52efaee9b6f6e9298c0845b3841e1b9c9398dc"
+    },
+    {
+     "version": "0.15.0",
+     "path": "widgets/releases/regression/0.15.0.json",
+     "sha256": "ca281b5ee14d1768df2ed8ed038efebca1c8c67aca57182a5f46651a2abce59e"
     }
    ]
   },
@@ -4608,7 +4613,7 @@
   {
    "id": "urn:fieldwork:widget:spatial_autocorrelation",
    "nodeType": "spatial_autocorrelation",
-   "currentVersion": "0.6.0",
+   "currentVersion": "0.6.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -4649,6 +4654,11 @@
      "version": "0.6.0",
      "path": "widgets/releases/spatial_autocorrelation/0.6.0.json",
      "sha256": "bd221c945771f79797a9d5b78185e2207d0f36f1b4cf32e4bdac5a54a0fc06c4"
+    },
+    {
+     "version": "0.6.1",
+     "path": "widgets/releases/spatial_autocorrelation/0.6.1.json",
+     "sha256": "0a6f38eafcf6160fd258f04b3e41f969accde4a5623dd9f18d160ec78ad8f253"
     }
    ]
   },

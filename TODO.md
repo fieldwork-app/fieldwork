@@ -2288,6 +2288,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          exposure adjusts every exposure term together and adds a `q` row; intervals are not adjusted. Owed: the lab's
          checks of both (statsmodels and esda).
        - **(d) one declared `exposure × modifier` interaction term** in Regression. Lab: `statsmodels`.
+         **Built 2026-12-20: Regression 0.15.0.** Numeric or categorical, x:m in R's order, within-level estimates from
+         the kernel's `glm_sum_variance`; checked against statsmodels 0.15.0 on three families. Not built: a spline or
+         groups in an interaction (refused, with the reason). Owed: the lab check against R's `model.matrix` (item 38).
+       - **The kernel holds the statistics** (the practitioner, 2026-12-20: *"The stats and epi improvements should
+         likely be in the Rust kernel"*). Done for this batch: Holm and Benjamini-Hochberg (`kernel/src/multiplicity.rs`)
+         and the within-level variance; negative binomial is to be written there from the start.
        - **(c) negative binomial (NB2, alpha by maximum likelihood)** as a Regression family. Measure first whether the
          data are overdispersed. Examples: **Hagelloch** secondary cases per child, no exposure, k = 1/alpha as the
          superspreading measure; **Brazil dengue** weekly cases against lagged temperature, Poisson, scaled and negative

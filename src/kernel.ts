@@ -45,6 +45,8 @@ export interface Kernel {
   glm_set_row(row:number,outcome:number,offset:number,stratum:number):number;
   glm_fit(family:number,stratified:number,maxIter:number,tol:number):number;
   glm_coefficient(col:number):number; glm_covariance(row:number,col:number):number;
+  /** The variance of b_a + b_b, model-based or HAC (hac 1), before dispersion scaling (ds-7, an exposure within a level). */
+  glm_sum_variance(a:number,b:number,hac:number,lag:number,stratified:number):number;
   glm_hac_covariance(col:number,other:number,lag:number,stratified:number):number;
   glm_iterations():number; glm_loglik():number; glm_pearson():number;
   glm_used_rows():number; glm_used_strata():number; glm_dropped_strata():number; glm_fitted_value(row:number):number;
@@ -147,6 +149,9 @@ export interface Kernel {
   pairs_room(pairs:number):number; pairs_within(metres:number):number;
   // Pooling proportions across studies (kernel/src/pool.rs, experiment 245): events then totals at pool_ptr(0); four numbers a
   // study, then twelve of the pooled result, at pool_ptr(1). pool_run returns the studies pooled or a negative code.
+  // Adjusted p-values (kernel/src/multiplicity.rs, stat-3): p at multiplicity_ptr(0), adjusted at (1); run with 1 Holm,
+  // 2 Benjamini-Hochberg, returns how many were counted as tests or a negative code.
+  multiplicity_prepare(tests:number):number; multiplicity_ptr(which:number):number; multiplicity_run(method:number):number;
   pool_prepare(studies:number):number; pool_ptr(which:number):number;
   pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
   // Moran's I and local Moran over areas (kernel/src/moran.rs, experiment 247): values (0), populations (1), where each

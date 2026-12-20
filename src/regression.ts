@@ -6,7 +6,14 @@
  *  have the same columns: an intercept, treatment-coded indicators for a categorical variable (reference first), and
  *  `bs(x, df, degree = 3)` for a spline, with knots where R puts them.
  *
- *  WHAT IS NOT DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not added, and a model that did
+ *  ONE DECLARED INTERACTION (audit findings ds-7 and stat-3's (d); the practitioner, 2026-12-19, yes): the exposure
+ *  times one variable the model is already adjusted for, so its main effect is in the model, as R's `x * m` gives it.
+ *  The columns are R's `x:m`, after every main effect, the exposure's levels varying fastest. Reported: each
+ *  interaction term, the ratio of ratios, and for a categorical modifier the exposure's estimate within each of its
+ *  levels, from the full covariance. With an interaction the exposure's own estimate is its effect where the modifier
+ *  is at its reference (or 0, if numeric), and the sentence says so.
+ *
+ *  WHAT IS NOT DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not proposed, and a model that did
  *  not converge reports no estimate. A row missing any variable the model uses is left out and counted, as R's
  *  complete-case default does, and the count is part of the result. */
 import {normalUpper} from './normal-tail.js';
@@ -40,6 +47,8 @@ export interface RegressionSpec {
   /** Standard errors: from the model, scaled by the Pearson dispersion, or HAC (Newey-West) with this many lags. */
   errors?:{kind:'model'}|{kind:'overdispersed'}|{kind:'hac'; lag:number}|{kind:'profile'};
   level?:number;
+  /** ONE DECLARED INTERACTION: the exposure times `modifier`, which must be one of `adjust`. */
+  interaction?:{modifier:string};
 }
 export type Row=Record<string,string|number|null|undefined>;
 /** The strata columns as a list: none, one, or several, as saved. */
@@ -49,7 +58,7 @@ export const strataOf=(strata:string|string[]|undefined):string[]=>
 /** `ratio` is the estimate as reported: a ratio for logistic and Poisson, a difference for linear regression. */
 /** A TERM AS A TABLE NAMES IT (the label review, 2026-12-14): a level as its column and its value, "age_group7: 10-14",
  *  not R's "age_group710-14". The estimate keeps R's name, which the Validation Lab reads. */
-export const termName=(e:Pick<Estimate,'term'|'column'|'level'>):string=>e.level!==undefined&&e.level!==''?`${e.column}: ${e.level}`:e.term;
+export const termName=(e:Pick<Estimate,'term'|'column'|'level'>&{shown?:string}):string=>e.shown??(e.level!==undefined&&e.level!==''?`${e.column}: ${e.level}`:e.term);
 export interface Estimate {term:string; column:string; level?:string; ratio:number; lower:number; upper:number;
   coefficient:number; se:number; p:number;
   /** THE INTERVAL ALLOWING FOR THE DISPERSION (the practitioner, 2026-12-19), where a Poisson interval takes it as 1:
@@ -59,6 +68,12 @@ export interface Estimate {term:string; column:string; level?:string; ratio:numb
    *  exposure column and Holm or Benjamini-Hochberg asked for, each exposure term's p adjusted over every exposure term
    *  of every model fitted. Never on a term the models are adjusted for, and never on the interval. */
   q?:number;
+  /** AN INTERACTION'S ESTIMATES (ds-7): `interaction` on an `x:m` term, the ratio of ratios; `within` on the
+   *  exposure's estimate where the modifier is at one level, b_x + b_x:m, from the full covariance and always Wald.
+   *  `shown` is the name the table and the sentence give it: "temp × mes: 2", "temp, where mes is 2". */
+  interaction?:{modifier:string;modifierLevel?:string};
+  within?:{modifier:string;modifierLevel:string};
+  shown?:string;
   /** Why this term has no estimate: its category, or the reference, has no cases, no controls or no events, so the
    *  likelihood has no maximum and the fit stops somewhere along a ridge. Its numbers are then NaN and never shown. */
   unavailable?:string}
@@ -139,6 +154,12 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   if(new Set(strataColumns).size!==strataColumns.length)throw new Error('A strata column is named twice.');
   if(spec.family==='logistic'&&!(spec.cases?.length&&spec.controls?.length))
     throw new Error('Say which outcome values are cases and which are controls.');
+  const modifierTerm=spec.interaction?(spec.adjust??[]).find(t=>t.column===spec.interaction!.modifier):undefined;
+  if(spec.interaction){
+    if(!modifierTerm)throw new Error(`The interaction's modifier "${spec.interaction.modifier}" must also be a variable the model is adjusted for, so its own effect is in the model.`);
+    for(const t of [spec.exposure,modifierTerm])if(t.as!=='numeric'&&t.as!=='categorical')
+      throw new Error(`An interaction is built for numeric and categorical variables; ${t.column} enters as ${t.as==='spline'?'a spline':'groups'}. Enter it as numeric or categorical to declare one.`);
+  }
 
   // COMPLETE CASES, counted by reason.
   const reasons:Record<string,number>={};
@@ -159,9 +180,12 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   // COLUMNS, named as R names them.
   const columns:string[]=strataColumns.length?[]:['(Intercept)'];
   const makers:((row:Row)=>number[])[]=[];
-  const owner:{column:string;level?:string;report:boolean}[]=strataColumns.length?[]:[{column:'(Intercept)',report:false}];
+  const owner:{column:string;level?:string;report:boolean;interaction?:Estimate['interaction'];shown?:string}[]=strataColumns.length?[]:[{column:'(Intercept)',report:false}];
   // WHICH COLUMNS ARE ONE TERM'S CATEGORIES, and its reference, so a category with no cases can be found (separation).
   const indicators:{column:string;reference:string;first:number;count:number}[]=[];
+  // EACH TERM'S OWN COLUMNS, for an interaction: index, R's name, the level it codes, and its value in a row.
+  const parts=new Map<string,{name:string;level?:string;value:(row:Row)=>number}[]>();
+  const categoricalReference=new Map<string,string>();
   for(const [index,term] of terms.entries()){
     const report=index===0||term.as!=='spline';
     if(term.as==='numeric'){
@@ -169,6 +193,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       const per=term.per&&term.per>0?term.per:1;
       columns.push(per===1?term.column:`${term.column} per ${per}`);owner.push({column:term.column,report});
       makers.push(row=>[termNumber(row[term.column])/per]);
+      parts.set(term.column,[{name:columns.at(-1)!,value:row=>termNumber(row[term.column])/per}]);
     }else if(term.as==='quantiles'){
       // GROUPS OF ABOUT EQUAL SIZE, cut at the quantiles of the rows used, as R's cut(x, quantile(x, 0:g/g),
       // include.lowest = TRUE) cuts them: each group up to and including its upper break, the lowest including its lower.
@@ -192,11 +217,29 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       indicators.push({column:term.column,reference,first:columns.length,count:others.length});
       for(const l of others){columns.push(`${term.column}${l}`);owner.push({column:term.column,level:l,report});}
       makers.push(row=>others.map(l=>asText(row[term.column])===l?1:0));
+      parts.set(term.column,others.map(l=>({name:`${term.column}${l}`,level:l,value:(row:Row)=>asText(row[term.column])===l?1:0})));
+      categoricalReference.set(term.column,reference);
     }else{
       const df=term.df??4;
       const {basis}=bsBasis(used.map(row=>termNumber(row[term.column])),df);
       for(let k=1;k<=df;k++){columns.push(`bs(${term.column}, df = ${df})${k}`);owner.push({column:term.column,level:`spline ${k}`,report:false});}
       makers.push(row=>basis(termNumber(row[term.column])));
+    }
+  }
+  // THE INTERACTION'S COLUMNS, after every main effect, as R's model.matrix puts x:m: each modifier column in turn,
+  // the exposure's columns varying fastest within it.
+  const exposureAt=new Map<string,number>(),interactionAt:{j:number;x:number;level?:string}[]=[];
+  if(spec.interaction){
+    const xs=parts.get(spec.exposure.column)!,ms=parts.get(modifierTerm!.column)!;
+    xs.forEach(x=>exposureAt.set(x.name,columns.indexOf(x.name)));
+    for(const m of ms)for(const x of xs){
+      interactionAt.push({j:columns.length,x:columns.indexOf(x.name),...(m.level!==undefined?{level:m.level}:{})});
+      columns.push(`${x.name}:${m.name}`);
+      const xPart=x.level!==undefined?`${spec.exposure.column}: ${x.level}`:spec.exposure.column;
+      owner.push({column:spec.exposure.column,...(x.level!==undefined?{level:x.level}:{}),report:true,
+        interaction:{modifier:modifierTerm!.column,...(m.level!==undefined?{modifierLevel:m.level}:{})},
+        shown:`${xPart} × ${m.level!==undefined?`${modifierTerm!.column}: ${m.level}`:modifierTerm!.column}`});
+      makers.push(row=>[x.value(row)*m.value(row)]);
     }
   }
   // THE KERNEL'S LIMITS (2026-12-09): 64 columns, and 8,000,000 cells, rows times columns.
@@ -241,6 +284,9 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       else if(reference)separated.set(j,`separated: ${t.column} ${t.reference}, the reference, has ${reference}`);
     }
   }
+  // A COMBINATION NO ROW HAS: its column is all zeros, and the kernel would call the model collinear. Said plainly.
+  for(const {j} of interactionAt)if(design.every(row=>row[j]===0))
+    throw new Error(`No row has ${owner[j]!.shown!.replace(' × ',' together with ')}, so their interaction cannot be estimated. Combine levels, or leave the interaction out.`);
   const status=fit();
   if(status!==0)throw new Error((KERNEL_ERRORS[status]??`The kernel refused the model (${status}).`)
     +(status===-4&&separated.size?` ${[...separated.values()][0]!.replace(/^separated: /,'')}, so the term is separated.`:''));
@@ -263,16 +309,42 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   owner.forEach((o,j)=>{
     if(!o.report)return;
     const coefficient=kernel.glm_coefficient(j),se=Math.sqrt(variance(j));
-    if(separated.has(j)){estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),
+    const tags={...(o.interaction?{interaction:o.interaction}:{}),...(o.shown?{shown:o.shown}:{})};
+    if(separated.has(j)){estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),...tags,
       ratio:NaN,lower:NaN,upper:NaN,coefficient:NaN,se:NaN,p:NaN,unavailable:separated.get(j)!});return;}
     const asOne=spec.family==='poisson'&&(errors.kind==='model'||errors.kind==='profile')&&Number.isFinite(dispersion);
     const scaledSe=asOne?Math.sqrt(kernel.glm_covariance(j,j)*Math.max(1,dispersion)):NaN;
-    estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),
+    estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),...tags,
       ...(asOne?{scaled:{lower:Math.exp(coefficient-z*scaledSe),upper:Math.exp(coefficient+z*scaledSe)}}:{}),
       ...(linear?{ratio:coefficient,lower:coefficient-t*se,upper:coefficient+t*se}
         :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se)}),
       coefficient,se,p:linear?kernel.t_two_sided_p(coefficient/se,residualDf):2*normalUpper(Math.abs(coefficient/se))});
   });
+  // THE EXPOSURE WITHIN EACH LEVEL OF A CATEGORICAL MODIFIER: b_x at the reference, b_x + b_x:m at each other level,
+  // its variance v_xx + v_ii + 2 v_xi from the covariance the intervals use; Wald, whatever the intervals are.
+  if(spec.interaction&&modifierTerm!.as==='categorical'){
+    const covariance=(a:number,b:number)=>linear?kernel.glm_covariance(a,b)*dispersion:errors.kind==='hac'?kernel.glm_hac_covariance(a,b,errors.lag,strataColumns.length?1:0)
+      :errors.kind==='overdispersed'?kernel.glm_covariance(a,b)*Math.max(1,dispersion):kernel.glm_covariance(a,b);
+    const reference=categoricalReference.get(modifierTerm!.column)!;
+    const made=(term:string,column:string,level:string|undefined,modifierLevel:string,coefficient:number,se:number):Estimate=>{
+      const xPart=level!==undefined?`${column}: ${level}`:column;
+      return {term,column,...(level!==undefined?{level}:{}),within:{modifier:modifierTerm!.column,modifierLevel},
+        shown:`${xPart}, where ${modifierTerm!.column} is ${modifierLevel}`,coefficient,se,
+        ...(linear?{ratio:coefficient,lower:coefficient-t*se,upper:coefficient+t*se}
+          :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se)}),
+        p:linear?kernel.t_two_sided_p(coefficient/se,residualDf):2*normalUpper(Math.abs(coefficient/se))};};
+    // The sum's variance is the kernel's (glm_sum_variance), scaled as a single coefficient's is.
+    const sumVariance=(a:number,b:number)=>{const v=kernel.glm_sum_variance(a,b,errors.kind==='hac'?1:0,errors.kind==='hac'?errors.lag:0,strataColumns.length?1:0);
+      return linear?v*dispersion:errors.kind==='overdispersed'?v*Math.max(1,dispersion):v;};
+    for(const [name,x] of exposureAt){
+      const o=owner[x]!,b=kernel.glm_coefficient(x);
+      estimates.push(made(`${name} | ${modifierTerm!.column}=${reference}`,o.column,o.level,reference,b,Math.sqrt(covariance(x,x))));
+      for(const i of interactionAt.filter(i=>i.x===x)){
+        const sum=b+kernel.glm_coefficient(i.j),v=sumVariance(x,i.j);
+        estimates.push(made(`${name} | ${modifierTerm!.column}=${i.level}`,o.column,o.level,i.level!,sum,Math.sqrt(v)));
+      }
+    }
+  }
   const fitted={used:kernel.glm_used_rows(),strataUsed:kernel.glm_used_strata(),strataDropped:kernel.glm_dropped_strata(),
     iterations:kernel.glm_iterations(),loglik:kernel.glm_loglik()};
 
@@ -284,7 +356,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     const target=fitted.loglik-z*z/2;
     const profile=(j:number,at:number)=>{const code=fit(j,at);return code===0?kernel.glm_loglik():-Infinity;};
     for(const e of estimates){
-      if(e.unavailable)continue;
+      if(e.unavailable||e.within)continue;
       const j=columns.indexOf(e.term);
       const limit=(direction:1|-1)=>{
         // Bracket by doubling the step from the estimate, then bisect on the coefficient.
@@ -323,7 +395,9 @@ export interface RegressionParams {family:Family;outcome:string;cases?:string[];
   /** 'rows': the table's rows, each with its fitted value and residual, in place of the estimates (experiment 247). */
   gives?:'estimates'|'rows';
   /** With one model per exposure column, each exposure's p adjusted over them all (stat-3); none when absent. */
-  multiplicity?:'none'|'holm'|'fdr'}
+  multiplicity?:'none'|'holm'|'fdr';
+  /** One declared interaction: the exposure times this variable, which is one of `adjust` (ds-7). */
+  interaction?:{modifier:string}}
 export function specFrom(params:RegressionParams):RegressionSpec{
   if(!params.outcome?.trim())throw new Error('Choose the outcome column.');
   if(!params.exposure?.column?.trim())throw new Error('Choose the exposure column.');
@@ -331,7 +405,7 @@ export function specFrom(params:RegressionParams):RegressionSpec{
     exposure:params.exposure,adjust:params.adjust??[],...(strataOf(params.strata).length?{strata:strataOf(params.strata)}:{}),...(params.offset?{offset:params.offset}:{}),
     errors:params.family==='linear'?{kind:'model'}:params.errors==='hac'?{kind:'hac',lag:params.hacLag??0}:params.errors==='profile'?{kind:'profile'}
       :params.errors==='overdispersed'?{kind:'overdispersed'}:{kind:'model'},
-    level:params.level??95};
+    level:params.level??95,...(params.interaction?.modifier?{interaction:{modifier:params.interaction.modifier}}:{})};
 }
 
 /** A table's rows as records: each key column and the value field, by name. */
@@ -414,9 +488,34 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
   return `${model} of ${params.outcome} on ${params.exposure.column}${adjusted}: `
     // THE TERM AS THE TABLE BELOW NAMES IT (Gemini's review of PR #51): *age_group7: 10-14*, not R's *age_group710-14*.
     +(e.unavailable?`no ${result.measure} for ${termName(e)}, ${e.unavailable}`
-      :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${termName(e)}`)
+      :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${termName(e)}${atReference(result,params)}`)
     +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`
+    +interactionSentence(result,params,e,round)
     +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'');
+}
+
+/** WITH AN INTERACTION, WHERE THE EXPOSURE'S OWN ESTIMATE HOLDS: at the modifier's reference, or where it is 0. */
+function atReference(result:RegressionResult,params:RegressionParams):string{
+  const m=params.interaction?.modifier;if(!m)return '';
+  const reference=result.estimates.find(x=>x.within?.modifier===m&&x.term.endsWith(`=${x.within.modifierLevel}`)&&!result.estimates.some(y=>y.interaction?.modifierLevel===x.within!.modifierLevel));
+  return reference?`, where ${m} is ${reference.within!.modifierLevel}, its reference`:`, where ${m} is 0`;
+}
+const pWords=(p:number)=>!Number.isFinite(p)?'not computed':p<0.001?'< 0.001':p.toFixed(3);
+/** THE INTERACTION IN WORDS (ds-7): the exposure's estimate within each other level of a categorical modifier, with
+ *  the interaction's p for each; for a numeric modifier, how the ratio changes for each unit of it. */
+function interactionSentence(result:RegressionResult,params:RegressionParams,e:Estimate,round:(v:number)=>string):string{
+  const m=params.interaction?.modifier;if(!m)return '';
+  const mine=(x:Estimate)=>x.column===e.column&&(x.level??'')===(e.level??'');
+  const terms=result.estimates.filter(x=>x.interaction&&mine(x));
+  const head=` The effect of ${params.exposure.column} is allowed to differ by ${m} (an interaction)`;
+  if(terms.some(x=>x.interaction!.modifierLevel===undefined)){
+    const x=terms[0]!;
+    return `${head}: the ${result.measure} is multiplied by ${round(x.ratio)} (${result.level}% ${round(x.lower)} to ${round(x.upper)}) for each unit of ${m}, p ${pWords(x.p)}.`
+      .replace(' is multiplied by',result.family==='linear'?' changes by':' is multiplied by');
+  }
+  const within=terms.map(x=>{const w=result.estimates.find(y=>y.within&&mine(y)&&y.within.modifierLevel===x.interaction!.modifierLevel);
+    return w?`where ${m} is ${w.within!.modifierLevel}, ${round(w.ratio)} (${result.level}% ${round(w.lower)} to ${round(w.upper)}), interaction p ${pWords(x.p)}`:'';}).filter(Boolean);
+  return `${head}: ${within.join('; ')}${params.errors==='profile'?'. Within each level, the intervals are Wald':''}.`;
 }
 
 /** EVERY OTHER SEPARATED TERM, named with its reason: the sentence otherwise speaks of the first estimate only. */
@@ -456,6 +555,7 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
     `fw:iterationCount ${int(result.iterations)}`,
     ...(result.family==='poisson'&&Number.isFinite(result.dispersion)?[`fw:pearsonDispersion ${num(result.dispersion)}`]:[]),
     ...(designDeclared?[]:['fw:noDesignDeclared true']),
+    ...(params.interaction?.modifier?[`fw:interactionModifier ${quote(params.interaction.modifier)}`]:[]),
     // Only where an estimate was adjusted: a single model with the setting left over from several states nothing.
     ...(params.multiplicity&&params.multiplicity!=='none'&&result.estimates.some(e=>e.q!==undefined)?[`fw:multipleComparisonAdjustment ${quote(MULTIPLICITY_NAMES[params.multiplicity])}`]:[]),
   ];
@@ -465,7 +565,9 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
       :`fw:estimateValue ${num(e.ratio)}; fw:intervalLower ${num(e.lower)}; fw:intervalUpper ${num(e.upper)}; `
         +(e.scaled?`fw:dispersionScaledLower ${num(e.scaled.lower)}; fw:dispersionScaledUpper ${num(e.scaled.upper)}; `:'')
         +(e.q!==undefined?`fw:adjustedPValue ${num(e.q)}; `:''))
-    +`fw:intervalMethod ${quote(result.errors)}; fw:intervalLevel ${int(result.level)} ].`).join('\n');
+    +(e.interaction?`fw:interactionModifierLevel ${quote(e.interaction.modifierLevel??'per unit')}; `:'')
+    +(e.within?`fw:withinModifierLevel ${quote(e.within.modifierLevel)}; `:'')
+    +`fw:intervalMethod ${quote(e.within&&result.errors==='likelihood-ratio (profile)'?'model-based (Wald)':result.errors)}; fw:intervalLevel ${int(result.level)} ].`).join('\n');
   return {lines,estimates};
 }
 const PREFIXES=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
@@ -542,7 +644,7 @@ function fittedModels(models:ModelRow[],params:RegressionParams):ModelRow[]{
 export function adjustAcrossModels(models:ModelRow[],method:NonNullable<RegressionParams['multiplicity']>):ModelRow[]{
   if(method==='none')return models;
   const at:{m:number;e:number}[]=[],ps:number[]=[];
-  models.forEach((m,i)=>m.result?.estimates.forEach((e,j)=>{if(e.column===m.column&&!e.unavailable&&Number.isFinite(e.p)){at.push({m:i,e:j});ps.push(e.p);}}));
+  models.forEach((m,i)=>m.result?.estimates.forEach((e,j)=>{if(e.column===m.column&&!e.interaction&&!e.within&&!e.unavailable&&Number.isFinite(e.p)){at.push({m:i,e:j});ps.push(e.p);}}));
   const qs=adjustedP(ps,method);
   const out=models.map(m=>m.result?{...m,result:{...m.result,estimates:m.result.estimates.map(e=>({...e}))}}:m);
   at.forEach(({m,e},k)=>{out[m]!.result!.estimates[e]!.q=qs[k]!;});
@@ -573,8 +675,8 @@ export function regressionsTable(models:ModelRow[],columns?:Record<string,{label
     if(!m.result){for(const [statistic] of statistics)rows.push({key:keyOf(m.column,'exposure',statistic),value:null});continue;}
     for(const e of m.result.estimates){
       for(const [statistic,read] of statistics)
-        rows.push({key:keyOf(termName(e),e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
-      if(adjustedOver)if(e.column===m.column)rows.push({key:keyOf(termName(e),'exposure','q'),value:e.q??null});
+        rows.push({key:keyOf(termName(e),e.interaction?'interaction':e.within?'within a level':e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
+      if(adjustedOver)if(e.column===m.column&&!e.interaction&&!e.within)rows.push({key:keyOf(termName(e),'exposure','q'),value:e.q??null});
     }
   }
   const single=regressionTable(first,columns);

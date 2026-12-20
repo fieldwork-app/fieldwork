@@ -103,3 +103,34 @@ test('with several exposures, each exposure\'s p is adjusted by Benjamini and Ho
   await expect(results).not.toContainText('none adjusted for the number of comparisons');
   expect(errors).toEqual([]);
 });
+
+/** ONE DECLARED INTERACTION THROUGH CONFIGURE… (ds-7, Regression 0.15.0): offered only once a variable is adjusted for,
+ *  none by default; chosen, the settings and the result say so; the variable removed, the interaction goes with it. */
+test('the exposure\'s effect is allowed to differ by a variable adjusted for, through Configure…',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');
+  await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
+  await upload(page);
+  await run(page);
+  await page.locator('.react-flow__node[data-id="models"]').click();
+  await page.locator('#configure-step').click();
+  await expect(page.locator('#reg-interaction')).toHaveCount(0);
+  await page.locator('#reg-adjust-add').selectOption('mes');
+  await expect(page.locator('#reg-interaction')).toHaveValue('');
+  await page.locator('#reg-interaction').selectOption('mes');
+  await page.locator('#config-apply').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('its effect allowed to differ by mes (an interaction)');
+  await run(page);
+  await page.locator('[data-view="results"]').click();
+  const results=page.locator('#results, main').first();
+  await expect(results).toContainText('The effect of LST_Day_1km_0d is allowed to differ by mes (an interaction)');
+  await expect(results).toContainText(/for LST_Day_1km_0d, where mes is /);
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="models"]').click();
+  await page.locator('#configure-step').click();
+  await page.locator('[data-reg-adjust-remove="mes"]').click();
+  await expect(page.locator('#reg-interaction')).toHaveCount(0);
+  await page.locator('#config-apply').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).not.toContainText('an interaction');
+  expect(errors).toEqual([]);
+});

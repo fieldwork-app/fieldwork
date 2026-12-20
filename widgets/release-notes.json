@@ -953,12 +953,16 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.14.0",
+   "version": "0.15.0",
    "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "with one model per exposure column, each exposure's p can be adjusted over every exposure term of the models, by Benjamini and Hochberg's false discovery rate or by Holm's method (stat-3 of the statistical rigor audit). The sentence gives each q and says which method and what it holds, and that the intervals are not adjusted; the table adds a `q` row per exposure term; the receipt records `fw:adjustedPValue` per estimate and `fw:multipleComparisonAdjustment` per model. Unadjusted stays the default."
+     "description": "One declared interaction: in Configure…, the effect of the exposure can be allowed to differ by a variable the model is adjusted for (audit finding ds-7). The columns are R's x:m, after every main effect. Reported: each interaction term, and for a categorical modifier the exposure's estimate within each of its levels, its variance from the kernel. The sentence says the exposure's own estimate is where the modifier is at its reference (or 0), gives each level's, and the interaction's p. A combination no row has is refused with the reason. Numeric and categorical variables only; a spline or groups is refused with the reason. None stays the default."
+    },
+    {
+     "kind": "changed",
+     "description": "With one model per exposure, each exposure's adjusted p is computed in the Rust kernel, with the same values as before; interaction and within-level estimates are not counted among the exposures adjusted."
     }
    ],
    "breaking": false,
@@ -1148,12 +1152,12 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.6.0",
+   "version": "0.6.1",
    "released": "2026-12-20",
    "changes": [
     {
-     "kind": "added",
-     "description": "Each area's p-value can be adjusted for the number of areas tested, by Benjamini and Hochberg's false discovery rate or by Holm's method, as the practitioner chooses in Configure… (stat-3 of the statistical rigor audit). The label is then read from the adjusted value, q, carried in a `local_q` column; the sentence says which method and what it holds, and where the shuffles leave no adjusted value below 0.05, says so and that more shuffles would let one. The receipt records `fw:multipleComparisonAdjustment`. Unadjusted stays the default, and a workflow saved before runs as it did."
+     "kind": "changed",
+     "description": "Each area's adjusted p is computed in the Rust kernel, with the same values as before."
     }
    ],
    "breaking": false,

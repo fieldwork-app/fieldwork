@@ -4,22 +4,22 @@
  *  as every step did until then, and stays the default so a saved workflow runs as before.
  *
  *  A missing p (an area or a model with none) is left missing and not counted among the tests. Checked against
- *  statsmodels' `multipletests` in tests/multiplicity.test.mjs. */
+ *  statsmodels' `multipletests` in the kernel's own tests and in tests/multiplicity.test.mjs. */
+import {kernel} from './kernel.js';
 export type Multiplicity='none'|'holm'|'fdr';
 export const MULTIPLICITY_NAMES:Readonly<Record<Multiplicity,string>>={none:'none',holm:'Holm',fdr:'Benjamini-Hochberg'};
 
+/** In the kernel (kernel/src/multiplicity.rs; the practitioner, 2026-12-20: "The stats and epi improvements should likely
+ *  be in the Rust kernel"): this hands it the p-values and reads the adjusted ones back. */
 export function adjustedP(p:readonly number[],method:Multiplicity):number[]{
   if(method==='none')return [...p];
-  const order=p.map((v,i)=>[v,i] as const).filter(([v])=>Number.isFinite(v)).sort((a,b)=>a[0]-b[0]);
-  const m=order.length,out=p.map(()=>NaN);
-  if(method==='holm'){
-    // STEP DOWN: the k-th smallest times (m - k), never below the one before, never above 1.
-    let running=0;
-    order.forEach(([v,i],k)=>{running=Math.max(running,Math.min(1,(m-k)*v));out[i]=running;});
-  }else{
-    // STEP UP: the k-th smallest times m / k, never above the one after, never above 1.
-    let running=1;
-    for(let k=m-1;k>=0;k--){const [v,i]=order[k]!;running=Math.min(running,Math.min(1,v*m/(k+1)));out[i]=running;}
-  }
-  return out;
+  if(!p.length)return [];
+  if(!kernel.multiplicity_prepare(p.length))throw new Error(`The kernel could not take ${p.length} p-values in memory.`);
+  let f=new Float64Array(kernel.memory.buffer);
+  const at=kernel.multiplicity_ptr(0)/8;
+  p.forEach((v,i)=>{f[at+i]=Number.isFinite(v)?v:NaN;});
+  const code=kernel.multiplicity_run(method==='holm'?1:2);
+  if(code<0)throw new Error(`The kernel refused to adjust the p-values (code ${code}).`);
+  f=new Float64Array(kernel.memory.buffer);
+  return Array.from(f.subarray(kernel.multiplicity_ptr(1)/8,kernel.multiplicity_ptr(1)/8+p.length));
 }

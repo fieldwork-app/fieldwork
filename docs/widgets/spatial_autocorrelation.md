@@ -67,6 +67,10 @@ It is a step that **takes a polygon layer** (`polygons`) and **gives a polygon l
 
 ## History
 
+### 2026-12-20 · The adjustment in the kernel (0.6.1)
+
+**Changed:** each area's adjusted p is computed in the Fieldwork kernel. The values are the same.
+
 ### 2026-12-20 · Adjusted for the number of areas, if you choose (0.6.0)
 
 **Added:** **Each area's p-value, with many areas tested at once** in Configure…: as it is, adjusted by Benjamini and
