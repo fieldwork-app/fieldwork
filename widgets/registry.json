@@ -2805,7 +2805,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.14.0",
+   "currentVersion": "0.15.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2886,6 +2886,11 @@
      "version": "0.14.0",
      "path": "widgets/releases/measure_distance/0.14.0.json",
      "sha256": "ba9cfdd88fb917acde3f3cefa9e741e0bdc324d3a507cee4e62bb2651f72ed75"
+    },
+    {
+     "version": "0.15.0",
+     "path": "widgets/releases/measure_distance/0.15.0.json",
+     "sha256": "90b53369eadd92226a3175fd3d32ded95ee69744bd079283fe160b4fd1d40020"
     }
    ],
    "previousNodeTypes": [

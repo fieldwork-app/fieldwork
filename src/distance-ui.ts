@@ -2,7 +2,7 @@
  *  Configure… with the unit and the conditions a candidate must meet. What it reads of the application comes through
  *  DistanceKit. */
 import type {PointCollection,StatedTime,Workflow,WorkflowNode} from './types.js';
-import {pairCount} from './distance-matrix.js';
+import {pairCount,pairsOverLimit} from './distance-matrix.js';
 import {escapeHtml as esc} from './html-escape.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import type {DataTable} from './data-table.js';
@@ -92,6 +92,9 @@ function distancePreview(kit:DistanceKit,node:WorkflowNode<'measure_distance'>,d
   // EVERY CANDIDATE (2026-12-20): how many rows it makes, before it runs; it grows as points times candidates.
   if(draft.every){
     const kept=candidates.features.filter(f=>satisfies(f.properties,draft.candidateFilter)).length,rows=pairCount(points.features.length,kept);
+    // PAST THE TABLE LIMIT, said here in the words the run refuses with (2026-12-20).
+    const over=pairsOverLimit(points.features.length,kept);
+    if(over)return said+`<p class="notice" data-pairs-over>${over}</p>`;
     return said+`<p class="standard-result"><strong>${rows.toLocaleString('en-US')} rows</strong>: ${points.features.length.toLocaleString('en-US')} points `
       +`times ${kept.toLocaleString('en-US')} candidates, one row a pair.</p>`;
   }

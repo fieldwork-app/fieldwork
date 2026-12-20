@@ -670,12 +670,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.14.0",
+   "version": "0.15.0",
    "released": "2026-12-20",
    "changes": [
     {
-     "kind": "added",
-     "description": "Which candidate offers Every candidate: each point measured to every candidate in a straight line, one row a pair, in the order the layers list them, and the step's output is then a table of point, candidate and the distance. The Preview says how many rows it makes before it runs. With originals as the points and the points a donut moved as the candidates, it is a displacement matrix."
+     "kind": "changed",
+     "description": "Every candidate holds at most 250,000 rows, the table limit, measured again on 0.235 (experiment 175), as every other way a table is made does. Past it the step refuses before measuring and says why, for example 501 points by 500 candidates is 250,500 pairs; Configure says the same before it runs."
     }
    ],
    "breaking": false,

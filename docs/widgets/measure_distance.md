@@ -13,7 +13,8 @@ WGS84 ellipsoid. It gives one row per point: the point, its nearest candidate, a
 
 With **Every candidate** chosen in **Which candidate**, it keeps them all: one row for each point and candidate, in the
 order the layers list them, with columns **point**, **candidate** and the distance. The result is then a table, and
-grows as points times candidates; the Preview says how many rows before it runs. Connect the original points and the
+grows as points times candidates; the Preview says how many rows before it runs. A table holds at most 250,000 rows, so
+past that the step stops and says how many pairs there would be. Connect the original points and the
 points **Move points in a donut** moved, and a **Chart** heat map of it is a displacement matrix.
 
 With a street network connected, the distance follows the streets in three legs, the
@@ -104,6 +105,10 @@ The sea-level example (each facility's nearest tide gauge).
 hospital across the border to Bunia's.
 
 ## History
+
+### 2026-12-20 · Every candidate holds at most 250,000 rows (0.15.0)
+
+Past the table limit, **Every candidate** stops before measuring and says how many pairs there would be.
 
 ### 2026-12-20 · Every candidate, one row a pair (0.14.0)
 

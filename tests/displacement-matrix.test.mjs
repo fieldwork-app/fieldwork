@@ -46,3 +46,15 @@ test('Chart\u2019s heat map keeps a matrix in the table\u2019s order when asked,
   assert.deepEqual(p.xOrder,['Moved location 1','Moved location 2','Moved location 3','Moved location 4','Moved location 5']);
   assert.equal(pointChart(table,'heatmap',{rows:'point',along:'candidate'}).points.xOrder,undefined);
 });
+
+/** THE TABLE LIMIT (the practitioner, 2026-12-20: "If 250k is tested we can use it"): every point to every candidate is a
+ *  table, so it holds at most MAX_TABLE_ROWS rows, measured again on 0.235 (experiment 175). It refuses before measuring,
+ *  saying the count, as every other way a table is made does; at the limit it runs. */
+test('Every point to every candidate refuses past the table limit, before measuring, and runs at it',async()=>{
+  const {MAX_TABLE_ROWS}=await import('../build/data-table.js');
+  const layer=n=>({type:'FeatureCollection',features:Array.from({length:n},(_,i)=>({type:'Feature',id:`p${i}`,properties:{},
+    geometry:{type:'Point',coordinates:[-0.15+(i%40)*0.0004,51.5+Math.floor(i/40)*0.0003]}}))});
+  assert.equal(MAX_TABLE_ROWS,250_000);
+  assert.throws(()=>everyPair(layer(501),layer(500),'metres'),/501 points by 500 candidates is 250,500 pairs; a table holds at most 250,000 rows/);
+  assert.equal(everyPair(layer(500),layer(500),'metres').table.rowCount,250_000);
+});
