@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Parser,Store} from 'n3';
 import {validateGraph} from '../scripts/validate-ontology.mjs';
 import {fitRegression,specFrom,rowsOf,exposureColumnsOf,fitEachExposure,fitEachExposureStepwise,regressionsTable,regressionsSentence,modelParams,
-  regressionsReceipt} from '../build/regression.js';
+  regressionsReceipt,dispersionFindings} from '../build/regression.js';
 import {relateAtShifts} from '../build/relate-table.js';
 
 /** ONE MODEL PER EXPOSURE COLUMN, EACH ON ITS OWN ROWS. Experiment 185, stage 2. The Brazil lag workflows fitted one
@@ -128,4 +128,9 @@ test('stat-5: one model per exposure states each model\'s Pearson dispersion whe
   for(const m of models.filter(x=>x.result))assert.ok(sentence.includes(`dispersion ${m.result.dispersion.toFixed(3)}`),m.column);
   assert.match(sentence,/none adjusted for the number of comparisons\. Each takes its Pearson dispersion as 1\.$/);
   assert.doesNotMatch(regressionsSentence(fitEachExposure(rows,params,related.table.columnShifts),params),/as 1\./);
+  // EACH MODEL'S DISPERSION IS A FINDING, listed in the data quality tab with the interval allowing for it, uncoloured.
+  const found=dispersionFindings(models,wald);
+  assert.equal(found.length,models.filter(x=>x.result).length);
+  for(const f of found){assert.equal(f.kind,'pearson-dispersion');assert.match(f.text,/^[^:]+: Pearson dispersion \d+\.\d{3}\./);}
+  assert.deepEqual(dispersionFindings(fitEachExposure(rows,params,related.table.columnShifts),params),[]);
 });

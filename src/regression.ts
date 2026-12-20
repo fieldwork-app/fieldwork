@@ -51,6 +51,9 @@ export const strataOf=(strata:string|string[]|undefined):string[]=>
 export const termName=(e:Pick<Estimate,'term'|'column'|'level'>):string=>e.level!==undefined&&e.level!==''?`${e.column}: ${e.level}`:e.term;
 export interface Estimate {term:string; column:string; level?:string; ratio:number; lower:number; upper:number;
   coefficient:number; se:number; p:number;
+  /** THE INTERVAL ALLOWING FOR THE DISPERSION (the practitioner, 2026-12-19), where a Poisson interval takes it as 1:
+   *  the Wald interval scaled by the Pearson dispersion, computed as the scaled fit computes it, so the two agree. */
+  scaled?:{lower:number;upper:number};
   /** Why this term has no estimate: its category, or the reference, has no cases, no controls or no events, so the
    *  likelihood has no maximum and the fit stops somewhere along a ridge. Its numbers are then NaN and never shown. */
   unavailable?:string}
@@ -257,7 +260,10 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     const coefficient=kernel.glm_coefficient(j),se=Math.sqrt(variance(j));
     if(separated.has(j)){estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),
       ratio:NaN,lower:NaN,upper:NaN,coefficient:NaN,se:NaN,p:NaN,unavailable:separated.get(j)!});return;}
+    const asOne=spec.family==='poisson'&&(errors.kind==='model'||errors.kind==='profile')&&Number.isFinite(dispersion);
+    const scaledSe=asOne?Math.sqrt(kernel.glm_covariance(j,j)*Math.max(1,dispersion)):NaN;
     estimates.push({term:columns[j]!,column:o.column,...(o.level?{level:o.level}:{}),
+      ...(asOne?{scaled:{lower:Math.exp(coefficient-z*scaledSe),upper:Math.exp(coefficient+z*scaledSe)}}:{}),
       ...(linear?{ratio:coefficient,lower:coefficient-t*se,upper:coefficient+t*se}
         :{ratio:Math.exp(coefficient),lower:Math.exp(coefficient-z*se),upper:Math.exp(coefficient+z*se)}),
       coefficient,se,p:linear?kernel.t_two_sided_p(coefficient/se,residualDf):2*normalUpper(Math.abs(coefficient/se))});
@@ -365,6 +371,29 @@ function takesDispersionAsOne(params:RegressionParams,dispersion:number):boolean
   return params.family==='poisson'&&params.errors!=='overdispersed'&&params.errors!=='hac'&&Number.isFinite(dispersion);
 }
 
+/** WHAT THE DISPERSION DOES TO THE INTERVAL, in words, beside the number (the practitioner, 2026-12-19, asking how to
+ *  back the figure so it is not misread): how much more the counts vary than the interval assumes, and the interval
+ *  that allows for it. No threshold, no flag. */
+function dispersionSentence(dispersion:number,e:Estimate,level:number,round:(v:number)=>string):string{
+  const said=` Pearson dispersion ${dispersion.toFixed(3)}`;
+  if(dispersion<=1)return `${said}: the counts vary no more than these intervals assume, so allowing for it changes nothing.`;
+  return `${said}: the counts vary about ${dispersion.toFixed(1)} times as much as these intervals assume.`
+    +(e.scaled&&!e.unavailable?` Allowing for it, ${level}% ${round(e.scaled.lower)} to ${round(e.scaled.upper)}.`:'');
+}
+
+/** EACH POISSON MODEL'S DISPERSION, AS A FINDING for the data quality tab: listed, uncoloured, with the interval that
+ *  allows for it. One per fitted model; none where the intervals already allow for it or the family is not Poisson. */
+export function dispersionFindings(models:readonly {column:string;result?:RegressionResult|null}[],params:RegressionParams):
+  {kind:'pearson-dispersion';rows:number[];column:string;text:string}[]{
+  const round=(v:number)=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
+  return models.flatMap(m=>{const r=m.result;if(!r||!takesDispersionAsOne(params,r.dispersion))return [];
+    const e=r.estimates[0]!;
+    const interval=e.unavailable?'':` ${r.level}% ${round(e.lower)} to ${round(e.upper)} taking it as 1`
+      +(e.scaled&&r.dispersion>1?`; ${round(e.scaled.lower)} to ${round(e.scaled.upper)} allowing for it`:'')+'.';
+    return [{kind:'pearson-dispersion' as const,rows:[],column:m.column,
+      text:`${m.column}: Pearson dispersion ${r.dispersion.toFixed(3)}.${interval}`}];});
+}
+
 /** What was fitted, in a sentence a reader can check against the paper they are reproducing. */
 export function regressionSentence(result:RegressionResult,params:RegressionParams):string{
   const e=result.estimates[0]!;
@@ -380,7 +409,7 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
     +(e.unavailable?`no ${result.measure} for ${termName(e)}, ${e.unavailable}`
       :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${termName(e)}`)
     +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`
-    +(takesDispersionAsOne(params,result.dispersion)?` Pearson dispersion ${result.dispersion.toFixed(3)}; these intervals take it as 1.`:'');
+    +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'');
 }
 
 /** EVERY OTHER SEPARATED TERM, named with its reason: the sentence otherwise speaks of the first estimate only. */
@@ -424,7 +453,8 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
   const estimates=result.estimates.map(e=>`${entity} fw:estimate [ a fw:EpiEstimate; `
     +`fw:estimateName ${quote(result.measure)}; fw:modelTerm ${quote(e.term)}; `
     +(e.unavailable?`fw:estimateUnavailable ${quote(e.unavailable)}; `
-      :`fw:estimateValue ${num(e.ratio)}; fw:intervalLower ${num(e.lower)}; fw:intervalUpper ${num(e.upper)}; `)
+      :`fw:estimateValue ${num(e.ratio)}; fw:intervalLower ${num(e.lower)}; fw:intervalUpper ${num(e.upper)}; `
+        +(e.scaled?`fw:dispersionScaledLower ${num(e.scaled.lower)}; fw:dispersionScaledUpper ${num(e.scaled.upper)}; `:''))
     +`fw:intervalMethod ${quote(result.errors)}; fw:intervalLevel ${int(result.level)} ].`).join('\n');
   return {lines,estimates};
 }

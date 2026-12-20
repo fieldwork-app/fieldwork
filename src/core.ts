@@ -49,7 +49,7 @@ import {workflowMetricCRS} from './metric-crs.js';
 export {RENAMED_NODE_TYPES};
 import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
-import {declarationGaps,dataIssuesOf} from './results.js';
+import {declarationGaps,contradictionsOf,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
 export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;studies:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign;sequences?:import('./sequence-set.js').SequenceSet;calls?:import('./data-table.js').DataTable&{projectedSequences?:import('./sequence-set.js').SequenceSet;projectionWindow?:{start1:number;end1:number;referenceAccession?:string}}}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
@@ -1976,10 +1976,10 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // any value, so this does not need to know which widgets report omissions.
   const alerts:WorkflowRun['alerts']=plan.flatMap(node=>{
     const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value);
-    const gaps=declarationGaps(value,node.id),dataIssues=dataIssuesOf(value,node.id);
-    return unconnected.length||offNetwork.length||gaps.length||dataIssues.length
+    const gaps=declarationGaps(value,node.id),dataIssues=dataIssuesOf(value,node.id),contradictions=contradictionsOf(value,node.id);
+    return unconnected.length||offNetwork.length||gaps.length||dataIssues.length||contradictions.length
       ?[{nodeId:node.id,unconnected,offNetwork,...(gaps.length?{gaps}:{}),
-         ...(dataIssues.length?{dataIssues}:{})}]:[];
+         ...(dataIssues.length?{dataIssues}:{}),...(contradictions.length?{contradictions}:{})}]:[];
   });
   // THE TABLES THE RUN PASSED BETWEEN STEPS, kept so a practitioner can look at one.
   //

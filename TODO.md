@@ -2273,6 +2273,29 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        with more shuffles, and q-values on the screens; (b) a flag at a dispersion cut-off (the audit's 1.5 is
        nobody's decision, `no-limits-without-decision`); (c) a negative binomial family; (d) an `exposure × modifier`
        interaction term.
+       **Decided 2026-12-19** (the practitioner, on the recommendations: *"Let's carry out the rest of the
+       recommendations"*, and of negative binomial: *"Let's do that for negative binomial - Hagelloch and Brazil as
+       examples"*). In this order, Regression's changes in one release:
+       - **(b) no dispersion flag.** Instead each Poisson sentence with Wald or likelihood-ratio intervals also gives the
+         interval that allows for the dispersion (the scaled one, beside the one that takes it as 1), and the data
+         quality tab lists every Poisson model's dispersion with that interval, uncoloured. A Pearson chi-square test is
+         held until watching trainees read the two intervals shows it is needed (write the expected reading first).
+       - **(a) multiplicity:** Benjamini-Hochberg and Holm options in Spatial autocorrelation (local) and on one model per
+         exposure, `none` the default so saved workflows run as before; adjusted p (q) beside p; the number of shuffles a
+         setting (999 floors p at 0.001). Lab: `statsmodels.stats.multitest`, `esda`.
+       - **(d) one declared `exposure × modifier` interaction term** in Regression. Lab: `statsmodels`.
+       - **(c) negative binomial (NB2, alpha by maximum likelihood)** as a Regression family. Measure first whether the
+         data are overdispersed. Examples: **Hagelloch** secondary cases per child, no exposure, k = 1/alpha as the
+         superspreading measure; **Brazil dengue** weekly cases against lagged temperature, Poisson, scaled and negative
+         binomial side by side. Lab: `statsmodels` NegativeBinomial. Open accounts of k and superspreading to be found
+         before the example text is written.
+         **Measured first, 2026-12-19** (statsmodels 0.15.0): **Hagelloch**, 188 children, mean 0.979 secondary cases,
+         variance 6.909, 126 with none and one with 30; Poisson's Pearson dispersion 7.06; NB2 alpha 3.926 (95% 2.421 to
+         5.430), so **k = 0.255**; log likelihood -235.6 against Poisson's -363.6; the 20% of children causing most cases
+         caused 84%. **Brazil 2024**, 4,876 municipality-weeks in 92 municipalities, cases against same-week mean
+         temperature with municipality strata and log population offset: dispersion 108.4; Poisson rate ratio 1.4524 per
+         degree, NB2 1.5470 (1.5131 to 1.5817), alpha 2.313 -- the estimate moves, not only the interval. The example's
+         own exposure is lagged ground temperature, not measured here.
     **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
     6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
        `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become
@@ -2290,6 +2313,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Nothing to build until the FHIR reader is: the rule is written into that item below.
     7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
        Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
+       **Decided 2026-12-19: print, with the contradiction stated** (*"Let's carry out the rest of the
+       recommendations"*, on the recommendation to print). All three answers alike: the report is written, the
+       drafted sentence saying the declared design does not fit comes first, and Study design is flagged on the
+       canvas and in the data quality tab. Decision 3 of experiment 159 changes from a stop to a statement; the
+       receipt says the design was contradicted rather than `fw:designStopped`.
     8. **`ped-5` and the `dd-*` spike: curriculum metadata and the three-notebook slice.** Admitted as recorded
        recommendations and **not scheduled as work here**: Dive Deeper is deferred until the widgets are mature enough
        to teach from (`dive-deeper-is-separate-and-deferred`), and `tier`/`track`/`competencies` on

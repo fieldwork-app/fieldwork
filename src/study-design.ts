@@ -25,7 +25,7 @@
  */
 import type {ParamsByType,Workflow,WorkflowNode} from './types.js';
 import type {TwoByTwoResult} from './two-by-two.js';
-import {designQuestions,investigatorAllocated,samplingOf} from './study-design-questions.js';
+import {contradictingAnswers,contradictionSentences,designQuestions,samplingOf} from './study-design-questions.js';
 import {SAMPLE_SIZES_FOR,sampleSize,sampleSizeSentence,underSampling,type SampleSizeParams} from './sample-size.js';
 import {DIAGNOSTIC_MEASURES,PREDICTIVE_VALUES,diagnosticEstimates,predictiveValuesBecause,predictiveValuesStand} from './diagnostic-accuracy.js';
 
@@ -224,7 +224,7 @@ export function rateRatioDesignSentence(declared:DeclaredDesign):string{
 /** The rate ratio's name under a declared design, null when none is declared; a design that does not license one
  *  stops the step, saying why. */
 export function rateRatioMeasure(declared:DeclaredDesign|undefined):string|null{
-  if(!declared||declared.stopped)return null;
+  if(!declared)return null;
   const licence=RATE_RATIO_LICENCES[declared.design];
   if('stops' in licence)throw new Error(licence.stops);
   return licence.name;
@@ -235,7 +235,7 @@ export function rateRatioMeasure(declared:DeclaredDesign|undefined):string|null{
  *  check, read from the same declaration the two-by-two reads. */
 export function regressionMeasure(declared:DeclaredDesign|undefined,family:'logistic'|'poisson'|'linear'):string|null{
   // A linear model's difference is not a ratio any design names: it keeps its neutral name under every design.
-  if(!declared||declared.stopped||family==='linear')return null;
+  if(!declared||family==='linear')return null;
   const licence=REGRESSION_LICENCES[declared.design][family];
   if('stops' in licence)throw new Error(licence.stops);
   return licence.name;
@@ -404,7 +404,6 @@ export const countingDisagrees=(declared:'full'|'fractional',counted:'full'|'fra
 /** The sentence a receipt and a machined note both use, so one declaration is not worded two
  *  ways -- the rule `twoByTwoSentence` and `rateRatioSentence` already keep. */
 export const studyDesignSentence=(node:WorkflowNode<'study_design'>):string=>{
-  if(investigatorAllocated(node.params))return 'No study design was declared.';
   const {design,period,unitOfAnalysis}=node.params;
   const licence=DESIGN_LICENCES[design];
   const unit=unitOfAnalysis.trim()||licence.unitOfAnalysis;
@@ -414,7 +413,10 @@ export const studyDesignSentence=(node:WorkflowNode<'study_design'>):string=>{
   const article=design==='ecological'?'an':'a';
   return `Declared as ${article} ${design==='diagnostic-accuracy'?'diagnostic accuracy':design} study`
     +(period.trim()?`, ${period.trim()}`:'')
-    +`. The unit of analysis is the ${unit}. ${licence.because}`;
+    +`. The unit of analysis is the ${unit}. ${licence.because}`
+    // THE CONTRADICTION, IN THE SENTENCE EVERY ESTIMATE QUOTES (decision 3 revised, 2026-12-19), so no figure that names
+    // this design leaves it behind.
+    +contradictionSentences(node.params).map(t=>` ${t}`).join('');
 };
 
 /** HOW MANY TO STUDY, where the design offers the calculation kept (2026-12-15): its sentence, which carries every
@@ -455,8 +457,8 @@ export function plannedSample(params:Pick<ParamsByType['study_design'],'design'|
  *  had to look the design up again could disagree with the sentence beside it. */
 export interface DeclaredDesign {
   kind:'study-design';
-  /** Investigators allocated exposure, so nothing here governs a computation. */
-  stopped?:boolean;
+  /** The answers that contradict the declared design (A1.1, A1.2, CS3.1): the design still governs, and says so. */
+  contradictedBy?:string[];
   design:StudyDesign;
   period:string;
   unitOfAnalysis:string;
@@ -476,23 +478,24 @@ export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:strin
   const unit=node.params.unitOfAnalysis.trim()||licence.unitOfAnalysis;
   const included=includedMeasures(node.params);
   const withheld=boxedMeasures(node.params.design,node.params.answers).filter(name=>!included.includes(name));
-  const stopped=investigatorAllocated(node.params);
+  const contradicted=contradictingAnswers(node.params);
   const facts=`@prefix fw: <urn:fieldwork:>.\n`
     +`${entity} a fw:StudyDesign;\n`
-    +(stopped?`  fw:designStopped true`:`  fw:studyDesignKind ${quote(node.params.design)};\n`
+    +(`  fw:studyDesignKind ${quote(node.params.design)};\n`
     +(node.params.period.trim()?`  fw:studyPeriod ${quote(node.params.period.trim())};\n`:'')
     +`  fw:unitOfAnalysis ${quote(unit)}`)
-    +(!stopped&&licensedFor(node.params.design,node.params.answers).length
+    +contradicted.map(id=>`  fw:designContradictedBy ${quote(id)};\n`).join('')
+    +(licensedFor(node.params.design,node.params.answers).length
       ?`;\n`+licensedFor(node.params.design,node.params.answers).map(name=>`  fw:licensedEstimate ${quote(name)}`).join(';\n')
       :'')
     // A MEASURE WITHHELD ON PURPOSE IS A FACT ABOUT THE ANALYSIS, not a presentation choice, so a
     // reader can tell one nobody ran from one somebody decided to leave out.
-    +(stopped?[]:withheld).map(name=>`;\n  fw:withheldEstimate ${quote(name)}`).join('')
+    +withheld.map(name=>`;\n  fw:withheldEstimate ${quote(name)}`).join('')
     +designQuestions(node.params).flatMap(q=>{
       const answer=node.params.answers?.[q.id]?.option;
       return answer?answer.split(' ').map(id=>`;\n  fw:refinementAnswer ${quote(id)}`):[];
     }).join('')
-    +(stopped?'':plannedSample(node.params)?.facts??'')
+    +(plannedSample(node.params)?.facts??'')
     +`.\n`;
   // THE SAME SHAPE EVERY OTHER RECEIPT HAS, including the empty fields. `receiptText` renders a
   // receipt by its kind and falls through to a RULE node's shape, which reads `conclusions` --

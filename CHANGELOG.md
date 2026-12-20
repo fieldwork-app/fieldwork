@@ -22,6 +22,17 @@ shown in a local build is not a claim that it has been published.
   It now follows the sentence, *Pearson dispersion 3.186; these intervals take it as 1.*, and the receipt records it.
   Nothing is refused and no threshold is applied. Scaled and HAC intervals are unchanged.
 
+- **Regression says what the dispersion does to the interval (0.13.0).** Beside a Poisson model's Pearson dispersion
+  the sentence now reads, for example, *the counts vary about 3.2 times as much as these intervals assume. Allowing for
+  it, 95% 1.066 to 1.160.* The second interval is the one the scaled option gives. Each Poisson model's dispersion is
+  also listed in the data quality tab with both intervals. No threshold and no flag.
+
+- **Study design states a contradicted design instead of stopping (0.13.0).** Answering that the investigators
+  allocated exposure, or that a case series has an internal comparator, used to stop the declaration for the first two
+  and print nothing about it. All three now behave alike: the design is declared and governs, the report says first
+  that it does not fit, and the step is flagged on the canvas. A saved workflow with one of these answers now reads its
+  tables under the declared design rather than under neutral names.
+
 ## 0.234.0 — 2026-12-18
 
 - **A refresh no longer shows new styling over old behaviour.** The stylesheet was fetched fresh while the

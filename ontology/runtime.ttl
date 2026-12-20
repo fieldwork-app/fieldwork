@@ -590,7 +590,12 @@ fw:withheldEstimate a owl:DatatypeProperty; rdfs:label "withheld estimate";
   rdfs:comment "A measure the declared design licenses and the practitioner chose not to report. Written so that a measure left out on purpose can be told from one nobody ran." .
 fw:designStopped a owl:DatatypeProperty; rdfs:label "design stopped";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:boolean;
-  rdfs:comment "Investigators allocated exposure, so no study design is declared: the five designs are observational." .
+  rdfs:comment "Investigators allocated exposure, so no study design is declared: the five designs are observational. DEPRECATED 2026-12-19: decision 3 now states the contradiction rather than stopping; see fw:designContradictedBy." ;
+  owl:deprecated true; dcterms:isReplacedBy fw:designContradictedBy; fw:implementationStatus "retired";
+  skos:changeNote "2026-12-19: decision 3 revised by the practitioner. Investigator allocation no longer stops the declaration; the contradiction is stated and recorded as fw:designContradictedBy." .
+fw:designContradictedBy a owl:DatatypeProperty; rdfs:label "design contradicted by";
+  rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
+  rdfs:comment "An answer that contradicts the declared design (A1.1 or A1.2, investigators allocated exposure; CS3.1, a case series with an internal comparator). The design is declared and governs as written; the report says first that it does not fit. Since 2026-12-19, in place of fw:designStopped." .
 fw:sampleSizeCalculation a owl:DatatypeProperty; rdfs:label "sample size calculation";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
   rdfs:comment "Which calculation of how many to study was kept: survey (a proportion within a margin), two-groups (a cohort's or a cross-sectional study's exposed and unexposed) or case-control. Added 2026-12-15." .
@@ -666,6 +671,10 @@ fw:usedStratumCount a owl:DatatypeProperty; rdfs:label "used stratum count"; rdf
 fw:droppedStratumCount a owl:DatatypeProperty; rdfs:label "dropped stratum count"; rdfs:domain fw:RegressionModel; rdfs:range xsd:integer;
   rdfs:comment "Strata with no events, which carry no information in a conditional Poisson model.".
 fw:iterationCount a owl:DatatypeProperty; rdfs:label "iteration count"; rdfs:domain fw:RegressionModel; rdfs:range xsd:integer.
+fw:dispersionScaledLower a owl:DatatypeProperty; rdfs:label "lower limit allowing for the dispersion"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:double;
+  rdfs:comment "Where a Poisson interval takes the dispersion as 1: the lower limit of the Wald interval scaled by the Pearson dispersion, as the scaled fit gives it (2026-12-19, audit finding stat-5)." .
+fw:dispersionScaledUpper a owl:DatatypeProperty; rdfs:label "upper limit allowing for the dispersion"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:double;
+  rdfs:comment "The upper limit of the same interval." .
 fw:pearsonDispersion a owl:DatatypeProperty; rdfs:label "Pearson dispersion"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
   rdfs:comment "A Poisson model's Pearson chi-square over its residual degrees of freedom: 1 where the variance equals the mean, as Wald and likelihood-ratio intervals assume. Recorded whatever the intervals, since 2026-12-19 (audit finding stat-5)." .
 fw:modelTerm a owl:DatatypeProperty; rdfs:label "model term"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;

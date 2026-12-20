@@ -52,12 +52,14 @@ test('two designs on separate branches each govern their own table',async()=>{
   assert.match(r.machined.t2[0].text,/\*\*odds ratio\*\*/);
 });
 
-test('investigator allocation leaves a connected table under neutral names',async()=>{
+// DECISION 3 REVISED, 2026-12-19: investigator allocation no longer stops the declaration. The table is read under the
+// declared design, and the design's note says first that it does not fit.
+test('investigator allocation is said first, and the connected table reads under the declared design',async()=>{
   const d=design('d','cohort');d.params.answers={A1:{option:'A1.1'}};
   const r=await run(flow([d,tbt('t','The table'),out('o')],
     [{id:'1',from:'cells',to:'t',port:'records'},{id:'2',from:'d',to:'t',port:'design'},{id:'3',from:'t',to:'o',port:'table'}]));
-  assert.match(r.machined.t[0].text,/ratio of row proportions/);
-  assert.match(r.machined.d[0].text,/^No study design was declared\. Exposure was allocated by the investigators/);
+  assert.doesNotMatch(r.machined.t[0].text,/ratio of row proportions/);
+  assert.match(r.machined.d[0].text,/^Declared as a cohort study\. .*That is a trial, and not a study of the kind this report describes/);
 });
 
 test('online ground is a stated limitation, and bundled ground needs none',()=>{

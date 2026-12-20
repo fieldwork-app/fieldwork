@@ -1,0 +1,2 @@
+import{S as s}from"./chunk-YJOAI2S5.js";import{c as a}from"./chunk-WXNYAUFT.js";var n=class extends Error{};function l(e,r=()=>!0,o=a){let i=0;return s(e,{filter:t=>{if(!r(t))return!1;if(i+=Math.max(t.size,t.originalSize),i>o)throw new n(`This file expands to more than the ${o/1e6} MB that may be read back in.`);return!0}})}var p=(e,r)=>e instanceof n?e:new Error(r);export{n as a,l as b,p as c};
+//# sourceMappingURL=chunk-5CE7XL5R.js.map

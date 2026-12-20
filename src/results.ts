@@ -182,7 +182,16 @@ export interface RunAlert {nodeId:string;
   gaps?:DeclarationGap[];
   /** What the records could not tell a step that applied rules to them. Distinct from `gaps`:
    *  a gap is something nobody DECLARED, an issue is something the data itself could not say. */
-  dataIssues?:import('./authored-application.js').DataIssue[]}
+  dataIssues?:import('./authored-application.js').DataIssue[];
+  /** ANSWERS THAT CONTRADICT A DECLARED DESIGN (decision 3 revised, 2026-12-19): each in the report's words. The report
+   *  is written; the step is flagged so the contradiction is seen before what follows it. */
+  contradictions?:string[]}
+/** A study design's contradictions, raised only by the step that found them, as data issues are. */
+export function contradictionsOf(value:unknown,nodeId:string):string[]{
+  const held=value as {kind?:unknown;contradictions?:unknown;issuedBy?:unknown}|null|undefined;
+  return held?.kind==='study-design'&&held.issuedBy===nodeId&&Array.isArray(held.contradictions)
+    ?held.contradictions.filter((t):t is string=>typeof t==='string'):[];
+}
 /** Declaration gaps a value carries, read without knowing what the value is -- the same way
  *  `unconnectedSites` reads any value, so the run does not need to know which widgets declare. */
 export function declarationGaps(value:unknown,nodeId?:string):DeclarationGap[]{

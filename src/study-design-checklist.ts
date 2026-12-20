@@ -10,7 +10,7 @@
  *  IT REPORTS AND DOES NOT GRADE. No item stops a run and there is no score. An item read from the
  *  graph says the workflow holds a thing, never that the thing is right. */
 import {DESIGN_LICENCES,includedMeasures,upstreamNodeIds} from './study-design.js';
-import {designQuestions,chosenOption,investigatorAllocated,openSlots,DESIGN_TABLES,TABLE_CELLS,cellDescribed} from './study-design-questions.js';
+import {contradictionSentences,designQuestions,chosenOption,openSlots,DESIGN_TABLES,TABLE_CELLS,cellDescribed} from './study-design-questions.js';
 import type {Workflow,WorkflowNode} from './types.js';
 
 /** `unknown` is "not sure / not stated", which is an answer. `open` is no answer yet. `differs`
@@ -51,9 +51,11 @@ function implemented(w:Workflow,node:WorkflowNode<'study_design'>):ChecklistItem
   const tables=governed.filter(n=>n.type==='two_by_two') as WorkflowNode<'two_by_two'>[];
   const rest=governed.filter(n=>n.type!=='two_by_two');
   const items:ChecklistItem[]=[];
-  if(investigatorAllocated(node.params))return [item('stopped',
-    'No design is declared, because investigators allocated exposure',false,
-    'The five designs are observational. Computations run under neutral names. Change the answer on allocation, or remove this step.')];
+  // A CONTRADICTION IS OPEN, AND THE REST STILL COUNTS (decision 3 revised, 2026-12-19): the report is written, and
+  // says the declared design does not fit.
+  const contradictions=contradictionSentences(node.params);
+  if(contradictions.length)items.push(item('contradicted','The answers say the declared design does not fit',false,
+    `${contradictions.join(' ')} The report says so first. Change the design or the answer, if either is wrong.`));
 
   if(licence.estimates.length){
     // A REGRESSION IS A COMPARISON TOO, and reads the design's licences (experiment 176). The Rate ratio widget counted
@@ -111,9 +113,8 @@ function declared(node:WorkflowNode<'study_design'>):ChecklistItem[]{
   const table=node.params.table;
   const hasTable=Boolean(DESIGN_TABLES[node.params.design]);
   const blanks=TABLE_CELLS.filter(key=>!cellDescribed(table?.cells?.[key]));
-  const stop=investigatorAllocated(node.params);
-  return [...(stop?[]:[stated('period','Study period stated',node.params.period)]),
-    ...(hasTable&&!stop?[stated('table-groups','The groups and outcome are named',
+  return [stated('period','Study period stated',node.params.period),
+    ...(hasTable?[stated('table-groups','The groups and outcome are named',
       table?.exposed&&table.unexposed&&table.outcome?'yes':''),
     {...stated('table-cells','Each cell says what it counts and where it comes from',blanks.length?'':'yes'),
       ...(blanks.length?{detail:`Not yet described: ${blanks.join(', ')}.`}:{})}]:[]),

@@ -953,16 +953,16 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.12.0",
+   "version": "0.13.0",
    "released": "2026-12-19",
    "changes": [
     {
      "kind": "changed",
-     "description": "a Poisson model whose intervals are Wald or likelihood-ratio states its Pearson dispersion in the sentence above the table, *Pearson dispersion 3.186; these intervals take it as 1.*, and one model per exposure states each model's. Scaled and HAC intervals already allow for it. No threshold: whether it is large enough to matter is the reader's judgement."
+     "description": "beside a Poisson model's Pearson dispersion, the sentence says what it means for the interval: *the counts vary about 3.2 times as much as these intervals assume. Allowing for it, 95% 1.066 to 1.160.* The interval allowing for it is the one *Wald, scaled for overdispersion* gives. No threshold, no flag."
     },
     {
      "kind": "added",
-     "description": "the receipt records a Poisson model's Pearson dispersion, `fw:pearsonDispersion`, whatever its intervals."
+     "description": "each Poisson model's dispersion is listed in the data quality tab, with its interval taken as 1 and allowing for it, uncoloured; the receipt records the interval allowing for it as `fw:dispersionScaledLower` and `fw:dispersionScaledUpper`."
     }
    ],
    "breaking": false,
@@ -1200,16 +1200,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.12.0",
-   "released": "2026-12-17",
+   "version": "0.13.0",
+   "released": "2026-12-19",
    "changes": [
     {
-     "kind": "added",
-     "description": "What an answer carries is written into the write-up, as a limitation. Each question's options have named what choosing them costs since 0.6.0 -- \"Name why trends would have run parallel\", \"Measured variables only\", \"Coverage is uneven by language, discipline and region\" -- and that text went no further than the dialog. The run now writes a second machined note from the same declaration, holding the caveat of every chosen answer, as section Discussion and function limitation (Limitations is a function here, not a section: a note filed under a section of that name is dropped). Methods still says what was done. An unanswered question carries nothing, because an open question is not a caveat, and an answer to a question the design does not ask carries nothing either. Experiment 261's section 1b asked this of the bibliometric questions; it holds for all seven designs, since every design's questions carry caveats."
-    },
-    {
      "kind": "changed",
-     "description": "What a report's Discussion prints is written for its reader, and is no longer the text shown beside the radio button. 0.11.0 carried each chosen answer's caveat into the write-up; a caveat is written to somebody mid-decision with the question and the other options in front of them, so an ordinary selection put dialog navigation (\"Brings the surveillance questions below\"), back-references to options the reader cannot see (\"As above\", \"None beyond CS2\"), imperative prompts to the author (\"State it\") and positive clearances that are the ABSENCE of a limitation (\"No alignment caveat\") into prose a reader meets as the study's limitations. Every one of the 235 options now carries a limitation of its own, drafted option by option and read by the practitioner before any of it was written (the practitioner, 2026-12-17: \"And agents tailor what they draft to the audience of the render targets.\"): 194 are written as sentences that stand without the question beside them, 41 print nothing because a clearance is not a limitation, and 6 caveats that mixed a clearance with a limitation print the limitation limb only. A second reading the same day, checked claim by claim against the code, moved five more to nothing (each a restatement of what Methods already prints), corrected two sentences that told a reader what the report contains, cut two instructions to the author, cut a note about a paper this project could not read, and cut three figures about how often OTHER studies left the question unclear, which suit the answerer and not a reader of this study. The caveats themselves are untouched, all 221 of them, because the dialog is their correct audience. Two points settled in the same pass: DA1.3 carried no caveat where the other 52 \"not sure / not stated\" options do, and now says what is not stated; and S9.2 and S10.2 cited \"(same source, p. 72)\", which resolves beside the question and nowhere else, so they name Groseclose and Buckeridge 2017."
+     "description": "an answer that contradicts the declared design (investigators allocated exposure, A1.1 and A1.2; a case series with an internal comparator, CS3.1) no longer stops the declaration. The design is declared and governs; the report says the contradiction first, in Methods and in Discussion; the step is flagged on the canvas; the receipt records `fw:designContradictedBy` in place of `fw:designStopped`."
     }
    ],
    "breaking": false,

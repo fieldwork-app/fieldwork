@@ -27,9 +27,9 @@ test('what each declared design licenses from a regression, as the practitioner 
   });
   assert.match(outcome('bibliometric','poisson'),/counts published works, not people/);
   assert.match(outcome('case-control','poisson'),/Choose logistic regression/);
-  // No design, or a stopped one, keeps the neutral name.
+  // No design keeps the neutral name. A contradicted one governs as declared (decision 3 revised, 2026-12-19).
   assert.equal(regressionMeasure(undefined,'poisson'),null);
-  assert.equal(regressionMeasure({...declared('case-control'),stopped:true},'poisson'),null);
+  assert.match(outcome('case-control','poisson'),/Choose logistic regression/);
   assert.deepEqual(Object.keys(REGRESSION_LICENCES).sort(),[...STUDY_DESIGNS].sort());
 });
 

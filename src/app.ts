@@ -1728,6 +1728,9 @@ const designHeading=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>
   [...new Set(designIssues(alert).map(i=>ISSUE_LABEL[i.kind??'CountOnAreas']))].join(' · ');
 function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const said=[];
+  // A CONTRADICTED DESIGN, said first: everything this step governs is read under it (decision 3 revised, 2026-12-19).
+  if(alert.contradictions?.length)said.push(`The answers say the declared design does not fit. The report is written as `
+    +`declared and says so first: ${alert.contradictions.join(' ')}`);
   if(designIssues(alert).length)said.push('The figure is drawn as asked. What it shows, and what it may be read as showing, is below.');
   // Said first, because it changes how every number below it should be read: these records were
   // classified on the basis that a value was not there.

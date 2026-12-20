@@ -205,9 +205,11 @@ were compared, and does not compare each with the declared groups.
   what counts as impact, how records were matched, whether a country means an affiliation or the
   place the research was about, and whether retractions were checked. It is not asked who allocated
   exposure or whether the outcome can spread, because a published work has neither.
-- **It will not declare a study whose investigators allocated exposure.** The five designs are
-  observational, so answering that investigators allocated exposure stops the declaration, and
-  computations run under neutral names.
+- **It will not hide an answer that contradicts the design.** Answering that the investigators
+  allocated exposure, or that a case series has an internal comparator, does not stop the report.
+  The design is declared as you chose it, and the report says first, in Methods and in Discussion,
+  that the design does not fit. The step is flagged on the canvas until the design or the answer
+  changes.
 - **It will not check that your period is consistent with your data.** The period is text for a
   reader and a title. Whether a denominator covers the numerator's period is not checked.
 - **It will not travel to another workflow.** A design governs the workflow it is in. A project of
@@ -223,6 +225,15 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-19 · A design its answers contradict is said, not stopped (0.13.0)
+
+**Changed:** three answers say the declared design does not fit: the investigators allocated exposure, by
+randomisation or otherwise, and a case series has an internal comparator. The first two used to stop the declaration:
+no design, later questions not asked, no limitation printed, and the sentences written for them never reached a
+report. Now all three behave alike. The design is declared and governs the steps it is connected to; the report says
+the contradiction first, in Methods and in Discussion; the step is flagged on the canvas; and the receipt records
+`fw:designContradictedBy`, in place of `fw:designStopped`.
 
 ### 2026-12-17 · The limitation a report prints is written for its reader (0.12.0)
 

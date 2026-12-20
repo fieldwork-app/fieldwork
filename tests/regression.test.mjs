@@ -171,7 +171,7 @@ test('a regression table writes its p values and estimates as statistics, not as
   assert.ok(longest<=5,`a cell is written to ${longest} decimal places`);
 });
 
-test('stat-5: a Poisson sentence states the Pearson dispersion whenever its intervals take it as 1',async()=>{
+test('stat-5: a Poisson sentence states the Pearson dispersion whenever its intervals take it as 1, and the interval allowing for it',async()=>{
   // OVERDISPERSED COUNTS: each row's count is its mean times a gamma-like spread, so the Pearson dispersion is well above 1.
   const rows=[];let seed=11;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let i=0;i<200;i++){const x=i%10,mu=Math.exp(1+0.1*x),spread=rand()<0.5?0.2:1.8;rows.push({x,y:Math.round(mu*spread*(0.5+rand()))});}
@@ -179,11 +179,17 @@ test('stat-5: a Poisson sentence states the Pearson dispersion whenever its inte
   for(const errors of ['wald','profile']){
     const p=params(errors),r=await fitRegression(rows,specFrom(p));
     assert.ok(r.dispersion>1.5,`dispersion ${r.dispersion}`);
-    assert.match(regressionSentence(r,p),new RegExp(`Pearson dispersion ${r.dispersion.toFixed(3)}; these intervals take it as 1\\.`));
+    // THE INTERVAL ALLOWING FOR IT (the practitioner, 2026-12-19) is the one the scaled fit gives, to the digit shown.
+    const scaledFit=await fitRegression(rows,specFrom(params('overdispersed'))),e=scaledFit.estimates[0];
+    const round=v=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
+    assert.match(regressionSentence(r,p),new RegExp(`Pearson dispersion ${r.dispersion.toFixed(3)}: the counts vary about ${r.dispersion.toFixed(1)} times as much as these intervals assume\\. Allowing for it, 95% ${round(e.lower)} to ${round(e.upper)}\\.`));
+    const facts=regressionReceipt({id:'m'},r,p,'t','src',false).facts;
+    assert.ok(facts.includes(`fw:dispersionScaledLower "${e.lower}"^^xsd:double`),'the receipt holds the scaled lower bound');
+    assert.ok(facts.includes(`fw:dispersionScaledUpper "${e.upper}"^^xsd:double`),'and the upper');
     // THE RECEIPT HOLDS THE NUMBER THE SENTENCE STATES (experiment 208's rule, validate:sentence-numbers).
     assert.ok(regressionReceipt({id:'m'},r,p,'t','src',false).facts.includes(`fw:pearsonDispersion "${r.dispersion}"^^xsd:double`));}
   const scaled=params('overdispersed'),s=await fitRegression(rows,specFrom(scaled));
-  assert.doesNotMatch(regressionSentence(s,scaled),/take it as 1/);
+  assert.doesNotMatch(regressionSentence(s,scaled),/Allowing for it|as these intervals assume/);
   const ill=[...Array(30).fill({ill:'Y',ate:'Y'}),...Array(20).fill({ill:'N',ate:'Y'}),...Array(10).fill({ill:'Y',ate:'N'}),...Array(40).fill({ill:'N',ate:'N'})];
   const logistic={family:'logistic',outcome:'ill',cases:['Y'],controls:['N'],exposure:{column:'ate',as:'categorical',reference:'N'},errors:'wald'};
   assert.doesNotMatch(regressionSentence(await fitRegression(ill,specFrom(logistic)),logistic),/dispersion/);

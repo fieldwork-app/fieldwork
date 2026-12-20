@@ -98,6 +98,13 @@ matched studies, or exact methods.
 
 ## History
 
+### 2026-12-19 · What the dispersion does to the interval (0.13.0)
+
+**Changed:** beside a Poisson model's Pearson dispersion, the sentence now says what it means, for example *the counts
+vary about 3.2 times as much as these intervals assume. Allowing for it, 95% 1.066 to 1.160.* The second interval is
+the one **Wald, scaled for overdispersion** gives. **Added:** each Poisson model's dispersion is listed in the data
+quality tab with both intervals.
+
 ### 2026-12-19 · The Pearson dispersion stated (0.12.0)
 
 **Changed:** a Poisson model with Wald or likelihood-ratio intervals states its Pearson dispersion after the sentence,
