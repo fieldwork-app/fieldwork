@@ -52,6 +52,10 @@ test('Hagelloch: who infected whom opens, runs, and shows the intervals, the sec
   await expect(page.locator('#inspector-content .standard-result')).toContainText('Negative binomial regression of offspring, with no exposure: mean count 0.979');
   await expect(page.locator('#inspector-content .standard-result')).toContainText('so k = 1 / alpha = 0.255');
   await page.locator('[data-view="results"]').click();
+  // Its tab shows the spread its label promises: alpha and k are rows of the table (Regression 0.17.1).
+  await page.getByRole('tab',{name:'Mean secondary cases and their spread'}).click();
+  for(const statistic of ['alpha upper 95%','k lower 95%'])
+    await expect(page.getByRole('rowheader',{name:statistic,exact:true}).first()).toBeVisible();
   await page.screenshot({path:'test-results/hagelloch-chains-example.png',fullPage:true});
   expect(errors).toEqual([]);
 });

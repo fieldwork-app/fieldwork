@@ -452,6 +452,18 @@ export function rowsOf(table:{keys:string[];valueField:string;rows:{key:Record<s
 }
 
 /** THE RESULT AS A TABLE: one row per term and statistic, so Table output draws a term per row. */
+/** NEGATIVE BINOMIAL'S ALPHA AND k, AS ROWS (seen failing, 2026-12-20: Hagelloch's "Mean secondary cases and their
+ *  spread" showed the mean alone). Their limits are named apart, "alpha lower 95%", so the table's declared interval
+ *  stays the estimate's. k = 1 / alpha, its limits the other way about; where alpha's limit is 0 or below, k's is
+ *  unbounded and left empty. */
+function alphaRows(result:RegressionResult):{term:string;statistic:string;value:number|null}[]{
+  const a=result.alpha;if(!a)return [];
+  const k=(v:number)=>v>0&&Number.isFinite(v)?1/v:null,l=result.level;
+  return [{term:'alpha',statistic:'alpha',value:a.value},{term:'alpha',statistic:`alpha lower ${l}%`,value:Number.isFinite(a.lower)?a.lower:null},
+    {term:'alpha',statistic:`alpha upper ${l}%`,value:Number.isFinite(a.upper)?a.upper:null},
+    {term:'k',statistic:'k',value:k(a.value)},{term:'k',statistic:`k lower ${l}%`,value:k(a.upper)},{term:'k',statistic:`k upper ${l}%`,value:k(a.lower)}];
+}
+
 export function regressionTable(result:RegressionResult,columns?:Record<string,{label?:string;unit?:string;description?:string;confirmed:boolean}>){
   // EACH TERM'S MEANING, from the column it comes from, where that column has an accepted description (experiment 172).
   const meaningOf=(column:string)=>{const m=columns?.[column];if(!m?.confirmed)return '';
@@ -461,7 +473,8 @@ export function regressionTable(result:RegressionResult,columns?:Record<string,{
   const statistics:[string,(e:Estimate)=>number][]=[[name,e=>e.ratio],[`lower ${result.level}%`,e=>e.lower],
     [`upper ${result.level}%`,e=>e.upper],['p',e=>e.p]];
   // A SEPARATED TERM'S STATISTICS ARE MISSING, not NaN: it has no estimate to show.
-  const rows=result.estimates.flatMap(e=>statistics.map(([statistic,read])=>({key:{term:termName(e),statistic},value:e.unavailable?null:read(e)})));
+  const rows=[...result.estimates.flatMap(e=>statistics.map(([statistic,read])=>({key:{term:termName(e),statistic},value:e.unavailable?null:read(e)}))),
+    ...alphaRows(result).map(x=>({key:{term:x.term,statistic:x.statistic},value:x.value}))];
   return {kind:'data-table' as const,keys:['term','statistic'],valueField:'value',rows,rowCount:rows.length,
     missingValueCount:rows.filter(r=>r.value===null).length,
     // THE INTERVAL, DECLARED: which statistic is the estimate and which are its limits (experiment 181).
@@ -725,6 +738,7 @@ export function regressionsTable(models:ModelRow[],columns?:Record<string,{label
         rows.push({key:keyOf(termName(e),e.interaction?'interaction':e.within?'within a level':e.column===m.column?'exposure':'adjusted for',statistic),value:e.unavailable?null:read(e)});
       if(adjustedOver)if(e.column===m.column&&!e.interaction&&!e.within)rows.push({key:keyOf(termName(e),'exposure','q'),value:e.q??null});
     }
+    for(const x of alphaRows(m.result))rows.push({key:keyOf(x.term,'dispersion',x.statistic),value:x.value});
   }
   const single=regressionTable(first,columns);
   const meanings=Object.assign({},...models.filter(m=>m.result).map(m=>(regressionTable(m.result!,columns) as {meanings?:Record<string,string>}).meanings??{}));
@@ -754,6 +768,8 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
       +`${r.rows.used.toLocaleString('en')} rows${r.rows.leftOut?`, ${r.rows.leftOut.toLocaleString('en')} left out`:''}`
       +(r.strata?`, ${r.strata.used.toLocaleString('en')} strata${r.strata.dropped?`, ${r.strata.dropped.toLocaleString('en')} without events dropped`:''}`:'')
       +(dispersed?`, dispersion ${r.dispersion.toFixed(3)}`:'')
+      // EACH MODEL'S OWN ALPHA, as its dispersion is said (seen failing, 2026-12-20: Brazil's seven stated none).
+      +(r.alpha?r.alpha.value===0?', alpha 0':`, alpha ${r.alpha.value.toFixed(3)}, k ${(1/r.alpha.value).toFixed(3)}`:'')
       +(r.estimates.some(x=>x.unavailable&&x!==e)?`, no estimate for ${r.estimates.filter(x=>x.unavailable&&x!==e).map(x=>x.term).join(', ')} (separated)`:'');});
   const failed=models.filter(m=>!m.result);
   const method=params.multiplicity??'none';

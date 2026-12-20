@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Parser,Store} from 'n3';
 import {validateGraph} from '../scripts/validate-ontology.mjs';
-import {fitRegression,specFrom,regressionSentence,regressionReceipt} from '../build/regression.js';
+import {fitRegression,specFrom,regressionSentence,regressionReceipt,regressionTable,regressionsTable,regressionsSentence,fitEachExposure} from '../build/regression.js';
 
 /** NEGATIVE BINOMIAL REGRESSION (NB2) through the widget (the practitioner, 2026-12-19: "Let's do that for negative
  *  binomial - Hagelloch and Brazil as examples"). The kernel's own tests hold the fit to statsmodels 0.15.0 on synthetic
@@ -14,7 +14,7 @@ const close=(a,b,tol,what)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b))
 
 const cases=JSON.parse(readFileSync('examples/hagelloch-1861/cases.json','utf8')).features.map(f=>f.properties);
 const infected=new Map();for(const c of cases)if(c.infector!==null&&c.infector!==undefined)infected.set(c.infector,(infected.get(c.infector)??0)+1);
-const children=cases.map(c=>({secondary:infected.get(c.case_ID)??0,gender:c.gender??''}));
+const children=cases.map(c=>({secondary:infected.get(c.case_ID)??0,gender:c.gender??'',age:c.age,age_again:c.age}));
 
 /** statsmodels 0.15.0, smf.negativebinomial('secondary ~ gender'), Newton to 1e-14, on the 177 children with a gender. */
 const HAGELLOCH={intercept:-0.06213178110700589,male:0.10380447750757363,alpha:3.8646723906102767,
@@ -94,4 +94,31 @@ test('no exposure is for a count, alone: logistic, an adjustment or strata are r
   assert.throws(()=>specFrom({...base,family:'negbin',exposureColumns:['a','b']}),/one model/);
   const poisson=fitRegression(children,specFrom({...base,family:'poisson'}));
   close(poisson.estimates[0].ratio,184/188,1e-9,'Poisson\'s mean is the mean');
+});
+
+/** ALPHA AND k IN THE TABLE, NOT ONLY IN THE SENTENCE (seen failing, 2026-12-20): Hagelloch's tab "Mean secondary cases
+ *  and their spread" showed the mean alone, and Brazil's models fitted once per shift stated no alpha anywhere. Each
+ *  model's alpha, its Wald interval and k are rows of their own, named apart from the estimate's interval. */
+test('negative binomial\'s alpha and k are rows of the table, one model or one per exposure, and each model says its alpha (seen failing)',()=>{
+  const params={family:'negbin',outcome:'secondary',exposure:{column:'',as:'numeric'},adjust:[],errors:'wald',noExposure:true};
+  const r=fitRegression(children,specFrom(params));
+  const t=regressionTable(r);
+  const at=(term,statistic)=>t.rows.find(x=>x.key.term===term&&x.key.statistic===statistic)?.value;
+  close(at('alpha','alpha'),OFFSPRING.alpha,1e-7,'alpha in the table');
+  close(at('alpha','alpha lower 95%'),r.alpha.lower,1e-12,'its lower limit');
+  close(at('alpha','alpha upper 95%'),r.alpha.upper,1e-12,'its upper limit');
+  close(at('k','k'),1/OFFSPRING.alpha,1e-7,'k in the table');
+  // The estimate's interval is still the estimate's: alpha's limits are not read as the mean's.
+  assert.equal(t.interval.lower,'lower 95%');
+  assert.equal(t.rows.filter(x=>x.key.statistic==='lower 95%').length,1);
+  const each={family:'negbin',outcome:'secondary',exposure:{column:'age',as:'numeric'},exposureColumns:['age','age_again'],adjust:[],errors:'wald'};
+  const models=fitEachExposure(children,each);
+  const alone=fitRegression(children,specFrom({...each,exposureColumns:undefined}));
+  const many=regressionsTable(models);
+  for(const column of ['age','age_again']){
+    const row=many.rows.find(x=>x.key.exposure===column&&x.key.term==='alpha'&&x.key.statistic==='alpha');
+    assert.ok(row,`${column}: no alpha row`);close(row.value,alone.alpha.value,1e-9,`${column}'s alpha`);
+    assert.equal(row.key.role,'dispersion');
+  }
+  assert.match(regressionsSentence(models,each),new RegExp(`age: [^,]*, 188 rows, alpha ${alone.alpha.value.toFixed(3)}, k ${(1/alone.alpha.value).toFixed(3)}`));
 });

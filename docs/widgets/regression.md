@@ -93,10 +93,16 @@ adjustment with how it entered the model, strata, an offset, how the intervals w
 coefficient is an `fw:EpiEstimate` naming its term, interval method and level, and two SHACL shapes check that it
 says so.
 
-**It does not do** model selection, interaction terms, random effects, conditional logistic regression for individually
+**It does not do** model selection, more than one interaction, random effects, conditional logistic regression for individually
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-20 · Alpha and k in the table (0.17.1)
+
+**Fixed:** a negative binomial model's alpha and k were in its sentence only. They are now rows of the table of
+estimates: alpha with its lower and upper limits, and k with its own. Where one model is fitted per exposure column, each
+model has its own alpha and k rows, with the role **dispersion**, and each model's line in the sentence gives them.
 
 ### 2026-12-20 · No exposure, for a count (0.17.0)
 

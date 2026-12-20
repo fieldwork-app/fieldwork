@@ -953,20 +953,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.17.0",
+   "version": "0.17.1",
    "released": "2026-12-20",
    "changes": [
     {
-     "kind": "added",
-     "description": "No exposure, for a count: in Configure…, a Poisson or negative binomial model of the outcome alone, giving its mean (or its rate per unit of the offset) and, for negative binomial, alpha and k. For Hagelloch's offspring distribution, as settled with the practitioner. The receipt states fw:interceptOnly true in place of an exposure. Logistic and linear models, adjustments and strata are refused with it, with the reason."
-    },
-    {
      "kind": "fixed",
-     "description": "A spline exposure reported no estimate, and the result sentence failed: the rule that reports an exposure's columns was set and not used. Its basis coefficients are now reported, as R's summary shows them, and the sentence says they are read together, as a curve."
-    },
-    {
-     "kind": "fixed",
-     "description": "The receipt shapes listed only the logistic and Poisson families and the numeric, categorical and spline entries, so a linear model's receipt, and one with groups of equal size, did not conform. Both are listed, and a test fits each."
+     "description": "Negative binomial's alpha and k were said in the sentence of one model and nowhere else: the table of estimates held the mean or rate ratios alone, and a model fitted once per exposure column stated no alpha at all. Each model's alpha, its Wald interval and k are now rows of the table, named apart from the estimate's interval (alpha lower 95%, k upper 95%), with the role dispersion where there is one model per column; and each such model's sentence gives its alpha and k."
     }
    ],
    "breaking": false,

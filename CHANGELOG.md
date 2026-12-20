@@ -11,6 +11,10 @@ shown in a local build is not a claim that it has been published.
   app cannot read is now named in the Projects view with the reason, and creating or changing another project no
   longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
 
+- **Negative binomial's alpha and k are in the table (Regression 0.17.1).** They were in the sentence only, and a
+  model fitted once per exposure column gave neither. Each model's alpha, k and their limits are now rows of the table
+  of estimates. Checked in Chromium.
+
 - **Hagelloch's *Who infected whom* shows how unevenly the children infected others.** Two new steps read each
   child's secondary cases: Poisson gives the mean, 0.979, with a Pearson dispersion of 7.0; negative binomial gives the
   same mean with k = 0.255. A seventh tab shows the negative binomial result. Checked in Chromium.
