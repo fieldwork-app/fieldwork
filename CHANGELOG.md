@@ -11,6 +11,12 @@ shown in a local build is not a claim that it has been published.
   app cannot read is now named in the Projects view with the reason, and creating or changing another project no
   longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
 
+- **Regression fits negative binomial models (0.16.0).** For counts that vary more than a Poisson model allows, such
+  as Hagelloch's secondary cases per child or Brazil's weekly dengue counts. It gives rate ratios with strata and an
+  offset, and states **alpha** and **k = 1 / alpha**, the measure of how unevenly the counts fall. The fit runs in the
+  Fieldwork kernel and agrees with statsmodels 0.15.0. Where the counts vary no more than Poisson allows, it says
+  alpha is 0 and gives the Poisson estimates. Checked in Chromium; the lab's check is owed.
+
 - **Regression can let an effect differ by another variable (0.15.0).** Once a model is adjusted for a variable, the
   exposure's effect can be allowed to differ by it: an interaction, declared in **Configure…**, never proposed. The
   result gives the exposure's estimate within each level of that variable and the interaction's p-value, and says that

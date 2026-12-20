@@ -120,7 +120,7 @@ fw:EpiEstimateShape a sh:NodeShape; sh:targetClass fw:EpiEstimate;
 # A REGRESSION STATES WHAT IT FITTED: the family, the outcome, the exposure and how it entered, how the intervals were
 # made and how many rows were used; and each of its estimates names the term it is for.
 fw:RegressionModelShape a sh:NodeShape; sh:targetClass fw:RegressionModel;
-  sh:property [ sh:path fw:modelFamily; sh:minCount 1; sh:maxCount 1; sh:in ( "logistic" "poisson" ) ];
+  sh:property [ sh:path fw:modelFamily; sh:minCount 1; sh:maxCount 1; sh:in ( "logistic" "poisson" "negbin" ) ];
   sh:property [ sh:path fw:outcomeAttribute; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string ];
   sh:property [ sh:path fw:exposureAttribute; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string ];
   sh:property [ sh:path fw:exposureTerm; sh:minCount 1; sh:maxCount 1; sh:node fw:ModelTermShape ];

@@ -681,6 +681,12 @@ fw:interactionModifierLevel a owl:DatatypeProperty; rdfs:label "Level of the mod
   rdfs:comment "On an x:m term, the ratio of ratios: the modifier's level, or \"per unit\" where the modifier is numeric."; fw:implementationStatus "implemented".
 fw:withinModifierLevel a owl:DatatypeProperty; rdfs:label "Level of the modifier an estimate is within"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
   rdfs:comment "The exposure's estimate where the modifier is at this level: its own coefficient plus the interaction's, the variance of the sum from the kernel, Wald."; fw:implementationStatus "implemented".
+fw:negativeBinomialAlpha a owl:DatatypeProperty; rdfs:label "Negative binomial alpha"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
+  rdfs:comment "NB2: the variance is the mean plus alpha times its square, alpha by maximum likelihood with the coefficients. k = 1 / alpha is the overdispersion parameter of the superspreading literature."; fw:implementationStatus "implemented".
+fw:negativeBinomialAlphaLower a owl:DatatypeProperty; rdfs:label "Negative binomial alpha, lower limit"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
+  rdfs:comment "Wald, on alpha's own scale, from the observed information, as statsmodels gives it."; fw:implementationStatus "implemented".
+fw:negativeBinomialAlphaUpper a owl:DatatypeProperty; rdfs:label "Negative binomial alpha, upper limit"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
+  rdfs:comment "Wald, on alpha's own scale, from the observed information, as statsmodels gives it."; fw:implementationStatus "implemented".
 fw:pearsonDispersion a owl:DatatypeProperty; rdfs:label "Pearson dispersion"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
   rdfs:comment "A Poisson model's Pearson chi-square over its residual degrees of freedom: 1 where the variance equals the mean, as Wald and likelihood-ratio intervals assume. Recorded whatever the intervals, since 2026-12-19 (audit finding stat-5)." .
 fw:modelTerm a owl:DatatypeProperty; rdfs:label "model term"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;

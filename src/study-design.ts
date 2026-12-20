@@ -233,10 +233,11 @@ export function rateRatioMeasure(declared:DeclaredDesign|undefined):string|null{
 /** The measure a regression reports under a declared design: its licensed name, or null when no design is declared and
  *  the measure keeps its neutral name. A measure the design does not license stops the step, saying why: a run-time
  *  check, read from the same declaration the two-by-two reads. */
-export function regressionMeasure(declared:DeclaredDesign|undefined,family:'logistic'|'poisson'|'linear'):string|null{
+export function regressionMeasure(declared:DeclaredDesign|undefined,family:'logistic'|'poisson'|'negbin'|'linear'):string|null{
   // A linear model's difference is not a ratio any design names: it keeps its neutral name under every design.
   if(!declared||family==='linear')return null;
-  const licence=REGRESSION_LICENCES[declared.design][family];
+  // A negative binomial model's rate ratio is licensed as a Poisson model's is: the same measure, a wider spread.
+  const licence=REGRESSION_LICENCES[declared.design][family==='negbin'?'poisson':family];
   if('stops' in licence)throw new Error(licence.stops);
   return licence.name;
 }

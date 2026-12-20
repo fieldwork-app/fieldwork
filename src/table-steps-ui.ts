@@ -43,7 +43,7 @@ const interactable=(as:string)=>as==='numeric'||as==='categorical';
 /** WHAT REGRESSION WILL FIT, in one sentence (experiment 186). */
 export function regressionPlan(p:import('./types.js').ParamsByType['regression']):string{
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
-  const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':'Linear regression',strata=strataOf(p.strata);
+  const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':p.family==='negbin'?'Negative binomial regression':'Linear regression',strata=strataOf(p.strata);
   const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`
     +(p.multiplicity==='holm'?", each exposure's p adjusted over them by Holm's method":p.multiplicity==='fdr'?", each exposure's p adjusted over them by Benjamini and Hochberg's method":''):'';
   const intervals={profile:'likelihood-ratio',wald:'Wald',overdispersed:'Wald, scaled for overdispersion',hac:`HAC with ${p.hacLag??0} lags`}[p.errors];
@@ -190,6 +190,7 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
       const settings=''
         +`<div class="field"><label class="field-label" for="reg-family">Model</label><select id="reg-family">`
           +option('logistic','Logistic regression · odds ratios',p.family==='logistic')+option('poisson','Poisson regression · rate ratios',p.family==='poisson')
+          +option('negbin','Negative binomial regression · rate ratios, counts that vary more',p.family==='negbin')
           +option('linear','Linear regression · differences',p.family==='linear')+`</select></div>`
         +columnSelect('reg-outcome','Outcome',p.outcome)
         +(p.family==='logistic'&&p.outcome&&values(p.outcome).length
@@ -233,7 +234,7 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
           :'<p class="muted">Nothing: the estimate is unadjusted.</p>')
         +`<div class="field"><label class="field-label" for="reg-adjust-add">Add a variable</label><select id="reg-adjust-add">${option('','Choose a column…',true)}`
           +columns.filter(c=>c!==p.outcome&&c!==p.exposure.column&&!p.adjust.some(t=>t.column===c)).map(c=>option(c,c,false)).join('')+`</select></div>`
-        +(p.family==='poisson'
+        +(p.family==='poisson'||p.family==='negbin'
           // SEVERAL STRATA COLUMNS TOGETHER (experiment 182): each chosen column gets its own select, and one more is
           // offered empty, so municipality, year and month are three choices in a row. The first keeps its saved id.
           ?(()=>{const chosen=strataOf(p.strata);
@@ -276,8 +277,9 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         const t=p.adjust.find(x=>x.column===m);
         if(!t||!interactable(t.as)||!interactable(p.exposure.as))delete p.interaction;};
       const reg=(edit:(params:Draft)=>void)=>{edit(d);tidy(d);redraw();};
-    root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'linear';
-      if(p.family!=='poisson'){delete p.strata;delete p.offset;if(p.errors==='hac'||p.errors==='overdispersed')p.errors='profile';}
+    root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'negbin'|'linear';
+      if(p.family!=='poisson'&&p.family!=='negbin'){delete p.strata;delete p.offset;}
+      if(p.family!=='poisson'&&(p.errors==='hac'||p.errors==='overdispersed'))p.errors='profile';
       if(p.family==='linear')p.errors='wald';}));
     root.querySelector<HTMLElement>('#reg-interaction')?.addEventListener('change',e=>reg(p=>{const v=control(e).value;if(v)p.interaction={modifier:v};else delete p.interaction;}));
     root.querySelector<HTMLElement>('#reg-multiplicity')?.addEventListener('change',e=>reg(p=>{const v=control(e).value as 'none'|'holm'|'fdr';if(v==='none')delete p.multiplicity;else p.multiplicity=v;}));

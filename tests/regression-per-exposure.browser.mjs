@@ -134,3 +134,29 @@ test('the exposure\'s effect is allowed to differ by a variable adjusted for, th
   await expect(page.locator('#inspector-content .standard-sentence')).not.toContainText('an interaction');
   expect(errors).toEqual([]);
 });
+
+/** NEGATIVE BINOMIAL THROUGH CONFIGURE… (Regression 0.16.0): the family offered beside Poisson, its strata and offset
+ *  kept, the scaled and HAC intervals not offered; the result says what alpha is. */
+test('negative binomial is chosen in Configure…, keeps the strata, and the result says what alpha is',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');
+  await expect(page.locator('#node-library')).toBeVisible({timeout:45000});
+  await upload(page);
+  await run(page);
+  await page.locator('.react-flow__node[data-id="models"]').click();
+  await page.locator('#configure-step').click();
+  await page.locator('#reg-family').selectOption('negbin');
+  await expect(page.locator('#reg-strata')).toHaveValue('municipio');
+  await expect(page.locator('#reg-errors option[value="overdispersed"]')).toHaveCount(0);
+  await expect(page.locator('#reg-errors option[value="hac"]')).toHaveCount(0);
+  await page.locator('#reg-errors').selectOption('wald');
+  await page.locator('#config-apply').click();
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('Negative binomial regression of casos on LST_Day_1km_0d');
+  await run(page);
+  await page.locator('[data-view="results"]').click();
+  const results=page.locator('#results, main').first();
+  // These synthetic counts vary less than Poisson allows within municipalities (Pearson dispersion 0.30): alpha's
+  // maximum is at 0, said as such. Alpha and k are held to statsmodels in tests/regression-negative-binomial.test.mjs.
+  await expect(results).toContainText('Alpha is 0: the counts vary no more than a Poisson model allows');
+  expect(errors).toEqual([]);
+});

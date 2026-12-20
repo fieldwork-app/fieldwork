@@ -354,7 +354,7 @@ export interface ParamsByType {
     first?:import('./select-rows.js').FirstRequest};
   /** Logistic or Poisson regression over a table's rows (experiment 167). Terms name columns of the table: the row's
    *  key columns and its value field alike. `order` is the column rows are sorted by for HAC errors. */
-  regression:{label:string;family:'logistic'|'poisson'|'linear';outcome:string;cases?:string[];controls?:string[];
+  regression:{label:string;family:'logistic'|'poisson'|'negbin'|'linear';outcome:string;cases?:string[];controls?:string[];
     exposure:{column:string;as:'numeric'|'categorical'|'spline'|'quantiles';reference?:string;df?:number;groups?:number;per?:number};
     /** ONE MODEL PER COLUMN (experiment 185): two or more exposure columns, the first being `exposure.column`, each
      *  entered as `exposure` says and fitted on its own rows. Absent or one column: the single model. */

@@ -1,0 +1,21 @@
+import numpy as np,pandas as pd,statsmodels,statsmodels.api as sm,warnings
+warnings.simplefilter('ignore')
+rng=np.random.default_rng(20261220)
+def nb(mu,a):return rng.poisson(rng.gamma(1/a,a*mu))
+# A: unstratified, intercept + x + binary z, alpha 0.8
+n=60;x=np.round(rng.normal(0,1,n),3);z=rng.integers(0,2,n).astype(float)
+yA=nb(np.exp(0.5+0.4*x-0.6*z),0.8)
+XA=np.column_stack([np.ones(n),x,z])
+mA=sm.NegativeBinomial(yA,XA).fit(method='newton',maxiter=200,tol=1e-14,disp=0)
+# B: 5 strata as fixed effects + x, offset log(t)
+nB=75;s=np.repeat(np.arange(5),15);xb=np.round(rng.normal(0,1,nB),3);t=rng.integers(5,50,nB).astype(float)
+yB=nb(np.exp(-2+np.array([0,.5,-.5,1,.2])[s]+0.3*xb+np.log(t)),1.5)
+D=pd.get_dummies(s,prefix='s',drop_first=False).astype(float).values
+XB=np.column_stack([xb,D])
+mB=sm.NegativeBinomial(yB,XB,offset=np.log(t)).fit(method='newton',maxiter=300,tol=1e-14,disp=0)
+f=lambda v:', '.join(repr(float(u)) for u in v)
+print('// statsmodels',statsmodels.__version__)
+print('const A_X: [f64; %d] = [%s];'%(n,f(x)));print('const A_Z: [f64; %d] = [%s];'%(n,f(z)));print('const A_Y: [f64; %d] = [%s];'%(n,f(yA)))
+print('// A params',f(mA.params),'bse',f(mA.bse),'llf',repr(mA.llf),'converged',mA.mle_retvals['converged'])
+print('const B_S: [u32; %d] = [%s];'%(nB,', '.join(str(v) for v in s)));print('const B_X: [f64; %d] = [%s];'%(nB,f(xb)));print('const B_T: [f64; %d] = [%s];'%(nB,f(t)));print('const B_Y: [f64; %d] = [%s];'%(nB,f(yB)))
+print('// B params',f(mB.params),'bse',f(mB.bse),'llf',repr(mB.llf),'converged',mB.mle_retvals['converged'])

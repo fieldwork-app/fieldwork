@@ -37,7 +37,7 @@ export const strataOf=(strata:string|string[]|undefined):string[]=>
   (Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
 export interface SampleRule {
-  family:'logistic'|'poisson'|'linear';
+  family:'logistic'|'poisson'|'negbin'|'linear';
   outcome:string;
   cases?:string[];
   controls?:string[];

@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-19_
+_Created 2026-10-10 · Updated 2026-12-20_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -2306,6 +2306,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          temperature with municipality strata and log population offset: dispersion 108.4; Poisson rate ratio 1.4524 per
          degree, NB2 1.5470 (1.5131 to 1.5817), alpha 2.313 -- the estimate moves, not only the interval. The example's
          own exposure is lagged ground temperature, not measured here.
+         **Built 2026-12-20: Regression 0.16.0**, the fit in `kernel/src/negbin.rs` (strata profiled out, alpha at 0
+         when the counts vary no more than Poisson). Next: the two examples. Hagelloch was settled as **no exposure**
+         (k of the offspring distribution); Regression needs an exposure today, so an intercept-only model comes first.
     **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
     6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
        `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become

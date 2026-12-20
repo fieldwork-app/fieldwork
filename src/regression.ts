@@ -23,7 +23,10 @@ import {wideRecords} from './data-table.js';
 import {exclusionReason,exposureColumnsOf,modelParams,termNumber} from './regression-sample.js';
 export {exposureColumnsOf,modelParams};
 
-export type Family='logistic'|'poisson'|'linear';
+/** 'negbin': negative binomial (NB2), alpha by maximum likelihood in the kernel (kernel/src/negbin.rs). */
+export type Family='logistic'|'poisson'|'negbin'|'linear';
+/** Families of counts, with a rate ratio, an offset and strata. */
+export const countFamily=(f:Family)=>f==='poisson'||f==='negbin';
 export type TermKind='numeric'|'categorical'|'spline'|'quantiles';
 export interface Term {column:string; as:TermKind; reference?:string; df?:number;
   /** Quantiles: how many groups (10, tenths). */
@@ -87,6 +90,8 @@ export interface RegressionResult {
   rows:{used:number; leftOut:number; reasons:Record<string,number>};
   strata?:{used:number; dropped:number};
   iterations:number; loglik:number; dispersion:number; residualDf:number;
+  /** NEGATIVE BINOMIAL: alpha, Var(y) = mu + alpha mu^2, with its Wald interval and standard error; k is 1 / alpha. */
+  alpha?:{value:number;lower:number;upper:number;se:number};
   errors:string; level:number;
   /** The columns of the design matrix, in R's naming, so the model can be compared with R's. */
   columns:string[];
@@ -102,7 +107,7 @@ const KERNEL_ERRORS:Record<number,string>={
   [-2]:'An outcome value cannot be modelled: logistic outcomes must be case or control, Poisson outcomes counts.',
   [-3]:'Two or more columns of the model carry the same information (collinear), or a category never occurs.',
   [-4]:'The fit did not converge, so no estimate is reported.',
-  [-5]:'Strata are absorbed for Poisson models only.',
+  [-5]:'Strata are absorbed for Poisson and negative binomial models only.',
   [-6]:'No stratum has any outcome, so the data carry no information.'};
 
 /** R's quantile type 7, which `bs()` places its knots by. */
@@ -146,7 +151,9 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   for(const term of terms){if(seen.has(term.column))throw new Error(`"${term.column}" is in the model twice.`);seen.add(term.column);}
   if(seen.has(spec.outcome))throw new Error(`"${spec.outcome}" cannot be both the outcome and a variable.`);
   const strataColumns=strataOf(spec.strata);
-  if(spec.family!=='poisson'&&(strataColumns.length||spec.offset))throw new Error('Strata and an offset are for Poisson models.');
+  if(!countFamily(spec.family)&&(strataColumns.length||spec.offset))throw new Error('Strata and an offset are for Poisson and negative binomial models.');
+  if(spec.family==='negbin'&&spec.errors&&(spec.errors.kind==='hac'||spec.errors.kind==='overdispersed'))
+    throw new Error('A negative binomial model allows for the extra spread itself: its intervals are Wald or likelihood-ratio.');
   if(spec.family==='linear'&&spec.errors&&spec.errors.kind!=='model')
     throw new Error('A linear regression\u2019s intervals are from the model, on Student\u2019s t.');
   for(const c of strataColumns){if(seen.has(c))throw new Error(`"${c}" is both a variable and a strata column.`);
@@ -262,7 +269,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       if(!kernel.glm_set_row(i,outcome[i]!,offsets[i]!+(held===undefined?0:at*values[held]!),strata[i]!))
         throw new Error(`Row ${usedAt[i]!+1}: the kernel refused the outcome ${outcome[i]} or its offset.`);
     });
-    return kernel.glm_fit(spec.family==='logistic'?0:spec.family==='poisson'?1:2,strataColumns.length?1:0,100,1e-10);
+    return kernel.glm_fit(spec.family==='logistic'?0:spec.family==='poisson'?1:spec.family==='negbin'?3:2,strataColumns.length?1:0,100,1e-10);
   };
   // SEPARATION (lab check 33, 2026-11-05): a category, or the reference, in which every row is a case, or none is,
   // or with no events at all, has no finite estimate. The fit stops somewhere along the ridge (Salmonella's 80+ age
@@ -347,6 +354,8 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   }
   const fitted={used:kernel.glm_used_rows(),strataUsed:kernel.glm_used_strata(),strataDropped:kernel.glm_dropped_strata(),
     iterations:kernel.glm_iterations(),loglik:kernel.glm_loglik()};
+  // ALPHA, read before any refit for a profile interval moves it: its Wald interval on alpha's own scale, as statsmodels gives it.
+  const nb=spec.family==='negbin'?{alpha:kernel.glm_alpha(),se:Math.sqrt(kernel.glm_alpha_variance())}:undefined;
 
   // LIKELIHOOD-RATIO INTERVALS: each limit is where the log-likelihood, refitted with the coefficient held there, has
   // fallen by z^2/2 from its maximum -- R's confint() for a GLM. Asymmetric on the log scale where the data are thin,
@@ -372,7 +381,8 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       e.lower=Math.exp(limit(-1));e.upper=Math.exp(limit(1));
     }
   }
-  return {family:spec.family,measure:spec.family==='logistic'?'odds ratio':spec.family==='poisson'?'rate ratio':'difference',estimates,
+  return {family:spec.family,measure:spec.family==='logistic'?'odds ratio':countFamily(spec.family)?'rate ratio':'difference',estimates,
+    ...(nb?{alpha:{value:nb.alpha,lower:nb.alpha-z*nb.se,upper:nb.alpha+z*nb.se,se:nb.se}}:{}),
     adjustedFor:(spec.adjust??[]).map(t=>t.column).concat(strataColumns.length?[`${strataColumns.join(' × ')} (strata)`]:[]),
     rows:{used:used.length,leftOut:input.length-used.length,reasons},
     ...(strataColumns.length?{strata:{used:fitted.strataUsed,dropped:fitted.strataDropped}}:{}),
@@ -479,7 +489,7 @@ export function dispersionFindings(models:readonly {column:string;result?:Regres
 export function regressionSentence(result:RegressionResult,params:RegressionParams):string{
   const e=result.estimates[0]!;
   const round=(v:number)=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
-  const model=params.family==='logistic'?'Logistic regression':params.family==='poisson'?'Poisson regression':'Linear regression';
+  const model=params.family==='logistic'?'Logistic regression':params.family==='poisson'?'Poisson regression':params.family==='negbin'?'Negative binomial regression':'Linear regression';
   const adjusted=result.adjustedFor.length?`, adjusted for ${result.adjustedFor.join(', ')}`:', unadjusted';
   // WHY EACH ROW WAS LEFT OUT, as counted: a control group not chosen is not a missing value.
   const reasons=Object.entries(result.rows.reasons).map(([why,n])=>`${n.toLocaleString('en')} ${why}`).join('; ');
@@ -490,8 +500,20 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
     +(e.unavailable?`no ${result.measure} for ${termName(e)}, ${e.unavailable}`
       :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${termName(e)}${atReference(result,params)}`)
     +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`
-    +interactionSentence(result,params,e,round)
+    +interactionSentence(result,params,e,round)+alphaSentence(result)
     +(takesDispersionAsOne(params,result.dispersion)?dispersionSentence(result.dispersion,e,result.level,round):'');
+}
+
+/** ALPHA AND k, in words (the practitioner, 2026-12-19, of negative binomial: Hagelloch's superspreading and Brazil's
+ *  dengue). Alpha is how far the counts spread beyond a Poisson model's; k = 1 / alpha is the measure of overdispersion
+ *  the superspreading literature reports, small where a few rows hold most of the counts. */
+function alphaSentence(result:RegressionResult):string{
+  const a=result.alpha;if(!a)return '';
+  // AT ITS BOUNDARY (kernel/src/negbin.rs): the counts vary no more than Poisson allows, and the fit is Poisson's.
+  if(a.value===0)return ' Alpha is 0: the counts vary no more than a Poisson model allows, so these are the Poisson estimates.';
+  const k=(v:number)=>v>0?(1/v).toFixed(3):'unbounded';
+  return ` Alpha ${a.value.toFixed(3)} (${result.level}% ${a.lower.toFixed(3)} to ${a.upper.toFixed(3)}): the variance is the mean plus ${a.value.toFixed(3)} times its square, `
+    +`so k = 1 / alpha = ${k(a.value)} (${k(a.upper)} to ${k(a.lower)}); the smaller k, the more the counts are held by a few rows.`;
 }
 
 /** WITH AN INTERACTION, WHERE THE EXPOSURE'S OWN ESTIMATE HOLDS: at the modifier's reference, or where it is 0. */
@@ -554,6 +576,8 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
     ...(result.strata?[`fw:usedStratumCount ${int(result.strata.used)}`,`fw:droppedStratumCount ${int(result.strata.dropped)}`]:[]),
     `fw:iterationCount ${int(result.iterations)}`,
     ...(result.family==='poisson'&&Number.isFinite(result.dispersion)?[`fw:pearsonDispersion ${num(result.dispersion)}`]:[]),
+    ...(result.alpha?[`fw:negativeBinomialAlpha ${num(result.alpha.value)}`,
+      ...(Number.isFinite(result.alpha.lower)?[`fw:negativeBinomialAlphaLower ${num(result.alpha.lower)}`,`fw:negativeBinomialAlphaUpper ${num(result.alpha.upper)}`]:[])]:[]),
     ...(designDeclared?[]:['fw:noDesignDeclared true']),
     ...(params.interaction?.modifier?[`fw:interactionModifier ${quote(params.interaction.modifier)}`]:[]),
     // Only where an estimate was adjusted: a single model with the setting left over from several states nothing.
@@ -694,7 +718,7 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
   // BY SIZE, WHATEVER THE SIGN, as regressionSentence rounds (the review of PR #39: -15.2345 was given three places).
   const round=(v:number)=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
   const first=models.find(m=>m.result)!.result!;
-  const model=params.family==='logistic'?'logistic regressions':params.family==='poisson'?'Poisson regressions':'linear regressions';
+  const model=params.family==='logistic'?'logistic regressions':params.family==='poisson'?'Poisson regressions':params.family==='negbin'?'negative binomial regressions':'linear regressions';
   // AN ADJUSTMENT THAT FOLLOWS THE SHIFT is named once, as the column without its shift, "at its own shift".
   const firstFitted=models.findIndex(m=>m.result);
   const followed=new Map((params.adjust??[]).filter(t=>t.perModel).map(t=>[t.perModel![firstFitted]!,t]));

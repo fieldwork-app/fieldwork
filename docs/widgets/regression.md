@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-19_
+_Created 2026-11-04 · Updated 2026-12-20_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios; linear regression for a measured outcome, reporting
@@ -97,6 +97,15 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-20 · Negative binomial, for counts that vary more (0.16.0)
+
+**Added:** **Negative binomial regression** in Configure…, beside Poisson, for counts that vary more than a Poisson
+model allows. It gives rate ratios and takes strata and an offset, as Poisson does. The result adds **alpha**, how far
+the counts spread beyond Poisson, and **k = 1 / alpha**: the smaller k, the more the counts are held by a few rows.
+Where the counts vary no more than Poisson allows, the result says alpha is 0 and gives the Poisson estimates. Its
+intervals are Wald or likelihood-ratio; the scaled and HAC choices are not offered, since it allows for the spread
+itself.
 
 ### 2026-12-20 · An effect that differs by another variable (0.15.0)
 

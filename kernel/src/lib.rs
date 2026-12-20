@@ -25,6 +25,9 @@ pub(crate) fn fits(bytes: u128) -> bool {
 
 pub mod glm;
 
+/// Negative binomial regression (NB2), alpha by maximum likelihood, strata as fixed effects profiled out.
+pub mod negbin;
+
 /// The space-time permutation scan's test. TODO 17, step 3.
 pub mod scan;
 

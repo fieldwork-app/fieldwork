@@ -953,16 +953,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.15.0",
+   "version": "0.16.0",
    "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "One declared interaction: in Configure…, the effect of the exposure can be allowed to differ by a variable the model is adjusted for (audit finding ds-7). The columns are R's x:m, after every main effect. Reported: each interaction term, and for a categorical modifier the exposure's estimate within each of its levels, its variance from the kernel. The sentence says the exposure's own estimate is where the modifier is at its reference (or 0), gives each level's, and the interaction's p. A combination no row has is refused with the reason. Numeric and categorical variables only; a spline or groups is refused with the reason. None stays the default."
-    },
-    {
-     "kind": "changed",
-     "description": "With one model per exposure, each exposure's adjusted p is computed in the Rust kernel, with the same values as before; interaction and within-level estimates are not counted among the exposures adjusted."
+     "description": "A negative binomial family (NB2) beside Poisson, for counts that vary more than a Poisson model allows: rate ratios, strata and an offset as for Poisson, alpha fitted with the coefficients in the Rust kernel. The sentence gives alpha with its interval and k = 1 / alpha, the overdispersion measure of the superspreading literature; where the counts vary no more than Poisson allows, it says alpha is 0 and gives the Poisson estimates. Scaled and HAC intervals are not offered for it: it allows for the spread itself. The receipt records fw:negativeBinomialAlpha and its limits."
     }
    ],
    "breaking": false,

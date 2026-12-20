@@ -47,6 +47,8 @@ export interface Kernel {
   glm_coefficient(col:number):number; glm_covariance(row:number,col:number):number;
   /** The variance of b_a + b_b, model-based or HAC (hac 1), before dispersion scaling (ds-7, an exposure within a level). */
   glm_sum_variance(a:number,b:number,hac:number,lag:number,stratified:number):number;
+  /** Negative binomial (family 3, kernel/src/negbin.rs): alpha and its variance from the observed information. */
+  glm_alpha():number; glm_alpha_variance():number;
   glm_hac_covariance(col:number,other:number,lag:number,stratified:number):number;
   glm_iterations():number; glm_loglik():number; glm_pearson():number;
   glm_used_rows():number; glm_used_strata():number; glm_dropped_strata():number; glm_fitted_value(row:number):number;
