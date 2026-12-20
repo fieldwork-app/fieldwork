@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-18_
+_Created 2026-10-10 · Updated 2026-12-19_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -2263,6 +2263,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     5. **`stat-3` and `stat-5`: multiplicity and equidispersion.** LISA maps and `fitEachExposure` screening report
        unadjusted `p`; `Regression`'s Poisson default is `errors: 'model'`. Both are "right results" and both are
        reported rather than refused (`diagnose-never-refuse-data`).
+       **Checked 2026-12-19.** `stat-3`'s multiplicity is unadjusted but not silent: the LISA sentence says *"of N
+       areas tested one by one; about X would be labelled by chance alone"*, and the screening sentence ends *"none
+       adjusted for the number of comparisons"* -- experiment 161 recorded it as a limitation, stated. The audit
+       carries the correction. `stat-5`'s hazard was real: with Wald or likelihood-ratio intervals the Pearson
+       dispersion was computed and never shown. **Built 2026-12-19: Regression 0.12.0** states it in the sentence
+       (*"Pearson dispersion 3.186; these intervals take it as 1."*) and records `fw:pearsonDispersion` in the
+       receipt, with no threshold. Left, the practitioner's call: (a) Benjamini-Hochberg and Holm options for LISA,
+       with more shuffles, and q-values on the screens; (b) a flag at a dispersion cut-off (the audit's 1.5 is
+       nobody's decision, `no-limits-without-decision`); (c) a negative binomial family; (d) an `exposure × modifier`
+       interaction term.
     **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
     6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
        `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become

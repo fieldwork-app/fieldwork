@@ -357,6 +357,14 @@ export function regressionTable(result:RegressionResult,columns?:Record<string,{
     ...(Object.keys(meanings).length?{meanings}:{})};
 }
 
+/** THE DISPERSION A POISSON INTERVAL TAKES AS 1 (audit finding stat-5, 2026-12-19). Wald and likelihood-ratio intervals
+ *  assume the variance equals the mean; the Pearson dispersion says how far the counts are from that, and was computed
+ *  and never shown. Stated, with no threshold: whether it is large enough to matter is the reader's judgement. Scaled
+ *  and HAC intervals allow for it already, and say so in their own name. */
+function takesDispersionAsOne(params:RegressionParams,dispersion:number):boolean{
+  return params.family==='poisson'&&params.errors!=='overdispersed'&&params.errors!=='hac'&&Number.isFinite(dispersion);
+}
+
 /** What was fitted, in a sentence a reader can check against the paper they are reproducing. */
 export function regressionSentence(result:RegressionResult,params:RegressionParams):string{
   const e=result.estimates[0]!;
@@ -371,7 +379,8 @@ export function regressionSentence(result:RegressionResult,params:RegressionPara
     // THE TERM AS THE TABLE BELOW NAMES IT (Gemini's review of PR #51): *age_group7: 10-14*, not R's *age_group710-14*.
     +(e.unavailable?`no ${result.measure} for ${termName(e)}, ${e.unavailable}`
       :`${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)}) for ${termName(e)}`)
-    +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`;
+    +`, ${result.errors} intervals, ${result.rows.used.toLocaleString('en')} rows.${strata}${left}${separatedSentence(result,e)}`
+    +(takesDispersionAsOne(params,result.dispersion)?` Pearson dispersion ${result.dispersion.toFixed(3)}; these intervals take it as 1.`:'');
 }
 
 /** EVERY OTHER SEPARATED TERM, named with its reason: the sentence otherwise speaks of the first estimate only. */
@@ -409,6 +418,7 @@ function modelFacts(entity:string,result:RegressionResult,params:RegressionParam
     `fw:leftOutRecordCount ${int(result.rows.leftOut)}`,
     ...(result.strata?[`fw:usedStratumCount ${int(result.strata.used)}`,`fw:droppedStratumCount ${int(result.strata.dropped)}`]:[]),
     `fw:iterationCount ${int(result.iterations)}`,
+    ...(result.family==='poisson'&&Number.isFinite(result.dispersion)?[`fw:pearsonDispersion ${num(result.dispersion)}`]:[]),
     ...(designDeclared?[]:['fw:noDesignDeclared true']),
   ];
   const estimates=result.estimates.map(e=>`${entity} fw:estimate [ a fw:EpiEstimate; `
@@ -533,7 +543,7 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
   const named=first.adjustedFor.map(c=>followed.has(c)?`${unshifted(c)} at its own shift`:c);
   const adjusted=named.length?`, each adjusted for ${named.join(', ')}`:', each unadjusted';
   // EACH MODEL'S OWN COUNTS: rows, strata and dispersion differ from model to model, so none is stated once for all.
-  const dispersed=/\(\d+(\.\d+)?\)$/.test(first.errors);
+  const dispersed=/\(\d+(\.\d+)?\)$/.test(first.errors)||takesDispersionAsOne(params,first.dispersion);
   const fitted=models.filter(m=>m.result).map(m=>{const r=m.result!,e=r.estimates[0]!;
     return `${m.column}: ${e.unavailable?`no estimate, ${e.unavailable},`:`${round(e.ratio)} (${round(e.lower)} to ${round(e.upper)})`} for ${e.level!==undefined&&e.level!==''?e.level:e.term}, `
       +`${r.rows.used.toLocaleString('en')} rows${r.rows.leftOut?`, ${r.rows.leftOut.toLocaleString('en')} left out`:''}`
@@ -544,6 +554,7 @@ export function regressionsSentence(models:ModelRow[],params:RegressionParams):s
   return `${models.length} ${model} of ${params.outcome}, one per exposure column and each on its own rows${adjusted}; `
     +`${first.measure}, ${dispersed?first.errors.replace(/the Pearson dispersion \(\d+(\.\d+)?\)$/,"each model's Pearson dispersion"):first.errors} intervals. ${fitted.join('. ')}. `
     +`${fitted.length} ${first.level}% intervals, none adjusted for the number of comparisons.`
+    +(takesDispersionAsOne(params,first.dispersion)?' Each takes its Pearson dispersion as 1.':'')
     +(failed.length?` Not fitted: ${failed.map(m=>`${m.column} (${m.reason})`).join('; ')}`:'');
 }
 

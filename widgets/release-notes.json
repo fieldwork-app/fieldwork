@@ -953,16 +953,16 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.11.3",
-   "released": "2026-12-14",
+   "version": "0.12.0",
+   "released": "2026-12-19",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "a term in the table, and on its chart, names a level as its column and its value, *age_group7: 10-14* and *sex: Male*, not R's *age_group710-14* and *sexMale*. The estimate in the receipt keeps R's name."
+     "kind": "changed",
+     "description": "a Poisson model whose intervals are Wald or likelihood-ratio states its Pearson dispersion in the sentence above the table, *Pearson dispersion 3.186; these intervals take it as 1.*, and one model per exposure states each model's. Scaled and HAC intervals already allow for it. No threshold: whether it is large enough to matter is the reader's judgement."
     },
     {
-     "kind": "fixed",
-     "description": "the sentence above the table names a level as the table does, *for ate: Y*, not *for ateY*."
+     "kind": "added",
+     "description": "the receipt records a Poisson model's Pearson dispersion, `fw:pearsonDispersion`, whatever its intervals."
     }
    ],
    "breaking": false,

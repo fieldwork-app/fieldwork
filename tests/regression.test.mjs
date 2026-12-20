@@ -170,3 +170,21 @@ test('a regression table writes its p values and estimates as statistics, not as
   const longest=[...html.matchAll(/>(-?\d+\.(\d+))</g)].map(m=>m[2].length).sort((a,b)=>b-a)[0]??0;
   assert.ok(longest<=5,`a cell is written to ${longest} decimal places`);
 });
+
+test('stat-5: a Poisson sentence states the Pearson dispersion whenever its intervals take it as 1',async()=>{
+  // OVERDISPERSED COUNTS: each row's count is its mean times a gamma-like spread, so the Pearson dispersion is well above 1.
+  const rows=[];let seed=11;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<200;i++){const x=i%10,mu=Math.exp(1+0.1*x),spread=rand()<0.5?0.2:1.8;rows.push({x,y:Math.round(mu*spread*(0.5+rand()))});}
+  const params=errors=>({family:'poisson',outcome:'y',exposure:{column:'x',as:'numeric'},errors});
+  for(const errors of ['wald','profile']){
+    const p=params(errors),r=await fitRegression(rows,specFrom(p));
+    assert.ok(r.dispersion>1.5,`dispersion ${r.dispersion}`);
+    assert.match(regressionSentence(r,p),new RegExp(`Pearson dispersion ${r.dispersion.toFixed(3)}; these intervals take it as 1\\.`));
+    // THE RECEIPT HOLDS THE NUMBER THE SENTENCE STATES (experiment 208's rule, validate:sentence-numbers).
+    assert.ok(regressionReceipt({id:'m'},r,p,'t','src',false).facts.includes(`fw:pearsonDispersion "${r.dispersion}"^^xsd:double`));}
+  const scaled=params('overdispersed'),s=await fitRegression(rows,specFrom(scaled));
+  assert.doesNotMatch(regressionSentence(s,scaled),/take it as 1/);
+  const ill=[...Array(30).fill({ill:'Y',ate:'Y'}),...Array(20).fill({ill:'N',ate:'Y'}),...Array(10).fill({ill:'Y',ate:'N'}),...Array(40).fill({ill:'N',ate:'N'})];
+  const logistic={family:'logistic',outcome:'ill',cases:['Y'],controls:['N'],exposure:{column:'ate',as:'categorical',reference:'N'},errors:'wald'};
+  assert.doesNotMatch(regressionSentence(await fitRegression(ill,specFrom(logistic)),logistic),/dispersion/);
+});

@@ -15,7 +15,12 @@ shown in a local build is not a claim that it has been published.
   given its nearest area as a neighbour. In **Configure…** it can now be left out of the test instead: it is named in
   the result with the reason, drawn white as **Left out: no shared border**, and the receipt says which rule was used.
   Giving it the nearest stays the default, so a saved workflow runs as before. Checked against esda 2.10.0; the lab's
-  check of the new rule is still owed.
+  check of the new rule is now in: lab check 63, eight cases, all agreeing.
+
+- **Regression states a Poisson model's Pearson dispersion (0.12.0).** Wald and likelihood-ratio intervals take the
+  variance to equal the mean. The dispersion says how far the counts are from that, and was computed but never shown.
+  It now follows the sentence, *Pearson dispersion 3.186; these intervals take it as 1.*, and the receipt records it.
+  Nothing is refused and no threshold is applied. Scaled and HAC intervals are unchanged.
 
 ## 0.234.0 — 2026-12-18
 

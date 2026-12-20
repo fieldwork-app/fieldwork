@@ -98,6 +98,13 @@ matched studies, or exact methods.
 
 ## History
 
+### 2026-12-19 · The Pearson dispersion stated (0.12.0)
+
+**Changed:** a Poisson model with Wald or likelihood-ratio intervals states its Pearson dispersion after the sentence,
+for example *Pearson dispersion 3.186; these intervals take it as 1.* Those intervals assume the variance equals the
+mean, which is a dispersion of 1. Choose **Wald, scaled for overdispersion** or **HAC** for intervals that allow for it.
+One model per exposure states each model's. The receipt records it as `fw:pearsonDispersion`. Audit finding `stat-5`.
+
 ### 2026-12-14 · A level named by its column and its value (0.11.3)
 
 **Fixed:** a term in the table, and on its chart, reads *age_group7: 10-14* and *sex: Male*, not *age_group710-14* and

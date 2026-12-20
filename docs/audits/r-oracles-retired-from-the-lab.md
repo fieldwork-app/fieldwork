@@ -1,6 +1,6 @@
 # The Validation Lab's R oracles, retired
 
-_Created 2026-12-19 · Updated 2026-12-19_
+_Created 2026-12-18 · Updated 2026-12-19_
 
 **2026-12-19.** Nine of the Validation Lab's 76 checks asked an R package for a second opinion. All nine now validate
 in Python alone. The nine `.R` helpers, the one recorded figures file and every live `Rscript` call are gone from

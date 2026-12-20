@@ -120,3 +120,12 @@ test('fitted one at a time, the models are the same, and each is announced befor
   assert.deepEqual(heard,columns.map((_c,k)=>`${k} of ${columns.length}`));
   assert.deepEqual(stepwise,fitEachExposure(rows,params,related.table.columnShifts));
 });
+
+test('stat-5: one model per exposure states each model\'s Pearson dispersion when its intervals take it as 1',()=>{
+  const wald={...params,errors:'wald'};
+  const models=fitEachExposure(rows,wald,related.table.columnShifts);
+  const sentence=regressionsSentence(models,wald);
+  for(const m of models.filter(x=>x.result))assert.ok(sentence.includes(`dispersion ${m.result.dispersion.toFixed(3)}`),m.column);
+  assert.match(sentence,/none adjusted for the number of comparisons\. Each takes its Pearson dispersion as 1\.$/);
+  assert.doesNotMatch(regressionsSentence(fitEachExposure(rows,params,related.table.columnShifts),params),/as 1\./);
+});
