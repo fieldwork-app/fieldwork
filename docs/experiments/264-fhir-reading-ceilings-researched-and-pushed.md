@@ -1,6 +1,6 @@
 # 264 · Ceilings for reading FHIR in a browser, researched and pushed
 
-_Created 2026-12-20 · Updated 2026-12-20_
+_Created 2026-12-19 · Updated 2026-12-19_
 
 **Status:** tried, on one computer. The three ceilings the FHIR research note proposed were researched and then pushed
 in Chromium and WebKit against a local HAPI server. None of them survives as written. What replaces them is a rule
@@ -110,7 +110,7 @@ The JS heap columns are Chromium's; the process columns cover both engines. The 
 
 ## What this suggests, for the practitioner to decide
 
-Nothing below is decided, and none of it is a ceiling.
+None of it is a ceiling. Decided 2026-12-19: adaptive (see Updates).
 
 - **Stream, never hold.** Flatten each page as it arrives. This is the note's own proposal, now measured.
 - **Let the page size follow what each page shows.**
@@ -138,6 +138,12 @@ Nothing below is decided, and none of it is a ceiling.
 - Encryption, which Fieldwork requires for FHIR data: nothing here encrypts, and sealing each page will cost memory
   and time of its own.
 - Anything about a server other than this HAPI, or about 98,139 records being a large or a small read.
+
+## Updates
+
+- **2026-12-19, decided: adaptive.** The practitioner, on the rule suggested above: *"Yes adaptive"*. Recorded as the
+  direction `fhir-reading-adapts-to-server-and-browser` in `docs/directions.json`, and written into TODO's FHIR server
+  item. Nothing is built: Fieldwork has no FHIR reader yet, and the constants the rule needs are to be measured.
 
 ## Sources
 

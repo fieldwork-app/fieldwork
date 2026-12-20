@@ -2286,6 +2286,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        all under a 24 MB limit; the heap stayed near 20 MB, the page process grew about 190 MB in both engines. What it
        suggests is a rule that adapts (page size from each page's time and bytes; rows kept from the heap limit where
        Chromium states it), for the practitioner to decide. Still owed: a 4 GB laptop and a real iPad.
+       **Decided 2026-12-19: adaptive** (*"Yes adaptive"*), the direction `fhir-reading-adapts-to-server-and-browser`.
+       Nothing to build until the FHIR reader is: the rule is written into that item below.
     7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
        Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
     8. **`ped-5` and the `dd-*` spike: curriculum metadata and the three-notebook slice.** Admitted as recorded
@@ -3365,7 +3367,11 @@ From reading Groendyke, Welch and Hunter (2012) in full; findings in
   receipt naming server, query, time and view. **Spike first**, as DHIS2's was: a local HAPI FHIR server in Docker
   loaded with Synthea's synthetic patients (each download named, with its source and size, and approved first), to
   measure CORS, paging and the time for 10,000 records from a page; whether the public HAPI test server answers a page,
-  read only. Synthetic patients only in tests and examples. **Open:** which resource first (Observation or Condition
+  read only. Synthetic patients only in tests and examples. **Reading adapts** (the practitioner, 2026-12-19, *"Yes
+  adaptive"*; [experiment 264](docs/experiments/264-fhir-reading-ceilings-researched-and-pushed.md)): stream each page
+  into the table and let it go; read the page size the server actually served and move it by each page's time and
+  bytes; bound the rows kept by the heap limit where the browser states one; no fixed page size, record ceiling or
+  memory target. **Open:** which resource first (Observation or Condition
   proposed, the case-count shape the epidemiology widgets read). Not scheduled.
   **Always encrypted** (the practitioner, 2026-12-12): records, responses and everything made from them, on the device
   and in every file that leaves it, keyed by the unlocked identity file; none unlocked, none fetched or kept; no plain

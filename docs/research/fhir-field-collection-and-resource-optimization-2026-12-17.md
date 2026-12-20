@@ -1,6 +1,6 @@
 # FHIR field data collection, device targets, and resource optimization in low-resource settings
 
-_Created 2026-12-17 · Updated 2026-12-18_
+_Created 2026-12-17 · Updated 2026-12-19_
 
 **Standing of this note.** Research asked for by the practitioner on 2026-12-17: how Fieldwork can leverage HL7 FHIR for
 field data collection, offline form authoring, and specification validation, whether it works in low-resource settings across

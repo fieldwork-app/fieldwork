@@ -1188,6 +1188,26 @@
      "found": "The practitioner: \"There should be no more R lingering for cleaner validation set up.\" Check 53's held surveillance figures were retired, its fixture re-exported from the current exporter without them (release 0.3.0 to 0.5.1, all 24 runs agree), and every dated R history was moved from the lab's checks, notebooks and README into the retirement audit. The sweep read fixtures and results too and found three statements that were false rather than historical: notebook 76 still listing ape among its comparisons, check 76 still recording an ape version, and check 77 saying ape answered rootedness. Kept on purpose: data provenance from R packages, check 33's comparison with a paper's archived result, and Fieldwork's own unit-test fixture. The lab's gate now also fails on a listed gap that no longer occurs."
     }
    ]
+  },
+  {
+   "id": "fhir-reading-adapts-to-server-and-browser",
+   "stated": "2026-12-19",
+   "statedBy": "the practitioner",
+   "inTheirWords": "We should research those targets and how the ceiling adapts to a browser based setting. Any ceiling is researched and tested not assumed. ... Yes adaptive",
+   "requiresInCode": "READING A FHIR SERVER ADAPTS; IT CARRIES NO FIXED PAGE SIZE, RECORD CEILING OR MEMORY TARGET. When Fieldwork reads a FHIR server (TODO, Read data from a FHIR server): (1) it streams, flattening each page into the table as it arrives and letting the page go, never holding the pages; (2) it asks for a page size and reads how many records the page actually holds, since a server may lower `_count` without a word, and it moves the size from what each page measures (its time and bytes): larger while a page stays quick, smaller when one is slow or refused, a refusal of the size being read as that and not as a failure of the read; (3) it finds the memory ceiling at run time where the browser states one (Chromium's heap limit) to bound the rows a step keeps, and where it states none (WebKit, every iPad) the brink is measured on the devices, not assumed. Withdrawn: the research note's `_count=500..1000` default, its per-tier record ceilings and its 25 MB target. Any constant the rule needs (how quick is quick, how far a size moves) is measured, not chosen.",
+   "recordedIn": [
+    "docs/experiments/264-fhir-reading-ceilings-researched-and-pushed.md",
+    "docs/research/fhir-field-collection-and-resource-optimization-2026-12-17.md"
+   ],
+   "workItem": "TODO 0.235 item 6, and the unscheduled Read data from a FHIR server",
+   "status": "open",
+   "lastChecked": "2026-12-19",
+   "checks": [
+    {
+     "date": "2026-12-19",
+     "found": "Decided on experiment 264's measurements: holding every page needed about 120 MB of heap for 98,139 Observations and crashed below it, streaming read them all under a 24 MB limit, and servers serve 50 to 1,000 a page. Nothing to change in code yet: Fieldwork has no FHIR reader. The rule binds the reader when it is built; still owed, the brink on a 4 GB laptop and a real iPad."
+    }
+   ]
   }
  ]
 }
