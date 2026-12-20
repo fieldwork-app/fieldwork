@@ -14,7 +14,7 @@
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
-//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | regression-counts-001 | query-tables-001
+//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
@@ -2471,6 +2471,31 @@ const builders={
         semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands), or, where a case\'s options.islands is leave-out (since Spatial autocorrelation 0.5.0), left out before the neighbours are built and listed in excluded, so no area is joined. Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). The layer\'s z = (I - E[I]) / sqrt(V[I]) with V[I] under randomization (Cliff and Ord, esda VI_rand), and p two-tailed from the normal curve, as ArcGIS states them (global.variance, global.z, global.p; since Spatial autocorrelation 0.4.0). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). Shuffled p-values (global.pShuffled, each area\'s p): the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
       source:'Layers made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'spatial-autocorrelation-q-001'(){
+    // EACH AREA'S p ADJUSTED, AND THE LABEL READ FROM q (2026-12-20, Spatial autocorrelation 0.6.0; stat-3, lab check
+    // 80): a made-up 8 by 8 grid, written here, high in one corner with a fixed noise, so that adjusting changes which
+    // areas are labelled. Unadjusted, Holm's and Benjamini-Hochberg's, at 999 shuffles and at 9,999: with 999, no p is
+    // below 0.001, so Holm's smallest q is 64 / 1,000 and no area can be labelled.
+    const {spatialAutocorrelation,CLUSTER_WORDS,NOT_DISTINGUISHABLE,SIGNIFICANCE}=await import('../build/spatial-autocorrelation.js');
+    const square=(x,y)=>({type:'Polygon',coordinates:[[[x,y],[x+1,y],[x+1,y+1],[x,y+1],[x,y]]]});
+    const noise=[0.3,-1.1,0.8,-0.2,1.5,-0.7,0.1,-1.6,0.9,0.4,-0.5,1.2,-0.9,0.0,0.6,-1.3,1.1,-0.4,0.2,-0.8,1.4,-0.1,0.7,-1.5,0.5,-0.6,1.0,-1.0,0.3,-0.3,1.3,-1.2];
+    const N=8,features=Array.from({length:N*N},(_,i)=>{const x=i%N,y=Math.floor(i/N);
+      return {id:`s${i}`,name:`s${i}`,geometry:square(x,y),
+        properties:{y:Math.round((10*Math.exp(-((x-1)**2+(y-1)**2)/6)+2*noise[(i*7)%noise.length])*100)/100}};});
+    const seed=20261220;
+    const cases=[['none',999],['holm',999],['holm',9999],['fdr',999],['fdr',9999]].map(([multiplicity,shuffles])=>{
+      const options={measure:'value',valueField:'y',shuffles,seed,multiplicity};
+      const r=spatialAutocorrelation({features,sites:[]},options);
+      return {name:`${multiplicity==='none'?'Unadjusted':multiplicity==='holm'?'Holm':'Benjamini-Hochberg'}, ${shuffles.toLocaleString('en')} shuffles`,
+        options,areas:r.areas,local:r.local.map(({id,localI,p,q,quadrant,cluster})=>({id,localI,p,q,quadrant,cluster}))};});
+    return {fixture:{
+      ...base('spatial-autocorrelation-q-001','spatial_autocorrelation','Spatial autocorrelation: each area\'s p adjusted, and the label read from q','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/moran.rs; kernel/src/multiplicity.rs'),
+      declaredParameters:{significance:SIGNIFICANCE,labels:[1,2,3,4].map(quadrant=>({quadrant,label:CLUSTER_WORDS[quadrant]})),unlabelled:NOT_DISTINGUISHABLE,
+        semantics:'Each area\'s local p is its permutation p over the shuffles, never below 1 / (shuffles + 1). Adjusted over the areas tested: Holm\'s step-down (the running maximum of (m - k + 1) p_(k), at most 1) or Benjamini and Hochberg\'s step-up (the running minimum of m p_(k) / k from the largest, at most 1); with none, q is p. An area is labelled by its quadrant (1 High among high, 2 Low among high, 3 Low among low, 4 High among low) where q < significance, and Not distinguishable from chance otherwise.',
+        equivalentTo:"statsmodels: multipletests(p, method='holm' | 'fdr_bh')[1]; esda: fdr(p, 0.05) is the largest p at or below which Benjamini and Hochberg reject"},
+      source:'A layer made up for this check, written in this builder.',
+      input:{features,seed},output:{cases}},files:{}};
   },
   async 'road-times-001'(){
     // TRAVEL TIME ALONG THE STREETS (0.229 item 1, Measure distance 0.13.0): a made-up town of 25 junctions, written here,

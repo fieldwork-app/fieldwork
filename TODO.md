@@ -2286,8 +2286,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          **Built 2026-12-20: Spatial autocorrelation 0.6.0 and Regression 0.14.0**, `src/multiplicity.ts` checked
          against statsmodels 0.15.0's `multipletests`. Adjusted, a LISA label is read from q (`local_q`); one model per
          exposure adjusts every exposure term together and adds a `q` row; intervals are not adjusted. **Lab check 79**
-         (validation-lab PR #21, 2026-12-20) recomputes Regression's q with `multipletests`; Spatial autocorrelation's
-         `local_q` against esda is still owed.
+         (validation-lab PR #21, 2026-12-20) recomputes Regression's q with `multipletests`; **lab check 80** (PR #22) recomputes Spatial
+         autocorrelation's `local_q` with `multipletests`, the areas labelled against esda's `fdr` cutoff, and each
+         label from esda's quadrant: 32 of 32. Its parity entry follows the merge.
        - **(d) one declared `exposure × modifier` interaction term** in Regression. Lab: `statsmodels`.
          **Built 2026-12-20: Regression 0.15.0.** Numeric or categorical, x:m in R's order, within-level estimates from
          the kernel's `glm_sum_variance`; checked against statsmodels 0.15.0 on three families. Not built: a spline or
