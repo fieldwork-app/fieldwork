@@ -2318,7 +2318,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          offspring) and Brazil's fourth workflow (scaled Poisson, unscaled Poisson and negative binomial side by side,
          example 5fb45d3); Regression 0.17.1 puts alpha and k in the table. Sources and step text drafted for review:
          docs/drafts/hagelloch-secondary-cases-2026-12-20.md. **Lab check 79** (PR #21) recomputes all of it with
-         statsmodels: 183 of 183 figures. Its parity entry in widgets/parity.json, and the lab pin, follow the merge.
+         statsmodels: 237 of 237 figures, recorded in widgets/parity.json with the lab pinned at its merge (PR #21).
     **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
     6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
        `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become

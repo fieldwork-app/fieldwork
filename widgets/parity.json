@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "1dbf6513a9dfc0159e0475e676ac26bbc2648a7e",
+  "commit": "e3206b3fa6058799343542227f9c53ff123abf1f",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1233,6 +1233,32 @@
      "src/regression.ts"
     ],
     "sha256": "4c96ef7afd865830d5b994a6740ab009d05c0972fdea8a01841fa53a56156fae"
+   }
+  },
+  {
+   "widget": "urn:fieldwork:widget:regression",
+   "coversRelease": "0.17.1",
+   "check": "79-regression-counts",
+   "result": "content/results/check-79-regression-counts.json",
+   "sha256": "f01cef40ccf050aa652ec234f88c944c77d21c1cbdf740cfbcf9296cb6f54d4b",
+   "external": [
+    "statsmodels 0.15.0",
+    "patsy 1.0.3"
+   ],
+   "criterion": "coefficients, interval limits, alpha and its limits within 1e-6 relative; standard errors and p within 1e-5 relative; the log-likelihood within 1e-8; the same rows and strata; q within 1e-12 of multipletests on Fieldwork's p and 1e-5 on statsmodels' p",
+   "outcome": "agrees",
+   "measured": "eight cases, 237 figures: one interaction in Poisson with an offset, logistic and linear models on made-up rows, with the exposure within each level; negative binomial on Hagelloch's secondary cases by gender and alone, and on Brazil 2024's weekly cases within 92 municipalities with a log population offset, alpha included; Holm and Benjamini-Hochberg q over four Poisson models, one per exposure column",
+   "ranAt": "2026-12-20T17:23:18.066153+00:00",
+   "note": "Agreement with statsmodels on these rows. That any model suits its data is not established; nor alpha at its boundary of 0, separation, likelihood-ratio intervals or an interaction with strata, none of which is in the fixture; nor whether the models adjusted over belong together.",
+   "notebook": "79-regression-interaction-negbin-multiplicity-vs-statsmodels.ipynb",
+   "computation": {
+    "files": [
+     "kernel/src/glm.rs",
+     "kernel/src/multiplicity.rs",
+     "kernel/src/negbin.rs",
+     "src/regression.ts"
+    ],
+    "sha256": "a1ab7089cbb4cc7307371827f43d4babefd1faabc84f5ff0b009888ebfda86d4"
    }
   },
   {
