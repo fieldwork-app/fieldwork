@@ -30,7 +30,8 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   await page.locator('#area-apply').click();
   const box=(await saved()).nodes[0].params.geometry;assert.equal(box.coordinates[0].length,5);
   const areaId=(await saved()).nodes[0].id,label='Old Naledi <pilot> & study';
-  await page.locator('#study-area-label').fill(label);await page.locator('#study-area-label-form button').click();
+  await page.locator('#study-area-label').fill(label);
+  await page.locator('form[data-label-form="study-area-label"] button[type="submit"]').click();
   assert.equal((await saved()).nodes[0].id,areaId);assert.deepEqual((await saved()).nodes[0].params.geometry,box);
   await page.locator('[data-view="workflow"]').click();
   await expect(page.locator('.react-flow__node')).toContainText(label);

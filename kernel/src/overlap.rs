@@ -461,7 +461,25 @@ pub(crate) mod bump {
     /// Where the allocator stands; `release` returns to it, giving back everything allocated since. Nothing allocated
     /// after a mark may be kept past its release.
     pub fn mark() -> (usize, usize, usize) { unsafe { (CUR, NEXT, LIMIT) } }
-    pub fn release(m: (usize, usize, usize)) { unsafe { (CUR, NEXT, LIMIT) = m; } }
+    /// GROWN PAGES SURVIVE THE RELEASE THAT FREES WHAT WAS PUT IN THEM (2026-12-21, the second review of PR #65).
+    /// Nothing allocated after a mark may be kept past its release -- but the PAGES are not an allocation, and giving
+    /// them back to the operating system is not something wasm can do: `memory_grow` only ever grows. Restoring the
+    /// mark's limit therefore hid the pages rather than freeing them, so the next call grew the memory again and
+    /// orphaned the chunk before it. Measured on 0cda504f: 500 points kept out of a 2,000-vertex water polygon grew
+    /// the kernel by 768 MiB in one call, and 8,000 points reached 4 GiB and trapped.
+    ///
+    /// Three cases. Where the allocation stayed in this chunk (`CUR == m.0`), the limit may have been pushed out and is
+    /// kept at whichever is larger: everything from the mark's `NEXT` upwards is free again. Where it moved to a new
+    /// arena that begins at or above the mark's limit (`START >= m.2`), nothing live sits in that arena -- every byte
+    /// live before the mark is below `m.1` -- so the allocator carries on in it from its start. Otherwise the mark is
+    /// restored exactly, as before.
+    pub fn release(m: (usize, usize, usize)) {
+        unsafe {
+            if CUR == m.0 { (CUR, NEXT, LIMIT) = (m.0, m.1, LIMIT.max(m.2)); }
+            else if START >= m.2 { (CUR, NEXT, LIMIT) = (START, START, END); }
+            else { (CUR, NEXT, LIMIT) = m; }
+        }
+    }
     #[cfg(target_arch = "wasm32")]
     fn grow(bytes: usize) -> Option<(usize, usize)> {
         let pages = bytes.checked_add(PAGE - 1)? / PAGE;

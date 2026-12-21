@@ -410,6 +410,11 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-21 · Named by the same form as every other step (0.65.3)
+
+The step is named by the same form as every other step, with its **Apply label** button. It was a plain field with no button, which took the name when you left it. Leaving the field still names the step.
+An empty name is refused rather than quietly replaced by “Map”.
+
 ### 2026-12-20 · The key names the area it was given (0.65.2)
 
 Inside and outside are said of the area connected to the map, by its name. A map given a 50 km band says a point is outside that band, not outside the study area.

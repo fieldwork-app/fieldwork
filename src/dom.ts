@@ -134,7 +134,6 @@ export interface SelectorElements {
   '#area-dialog':HTMLDialogElement;
   '#help-dialog':HTMLDialogElement;
   '#input-dialog':HTMLDialogElement;
-  '#study-area-label-form':HTMLFormElement;
   '#coverage-exclude-form':HTMLFormElement;
   '#pin-field-values':HTMLTextAreaElement;
   '#pin-pair-values':HTMLTextAreaElement;

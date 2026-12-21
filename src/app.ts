@@ -3171,7 +3171,7 @@ function renderInspector(){
   optionalElement('#manage-references')?.addEventListener('click',()=>{let baseline=JSON.stringify(n.references||[]);openEvidenceEditor(n,refs=>{const current=workflow.nodes.find(x=>x.id===n.id);if(!current||JSON.stringify(current.references||[])!==baseline)throw new Error('The step changed while editing. Close and reopen its references.');const saved=change(w=>{required(w.nodes.find(x=>x.id===n.id)).references=structuredClone(refs);},{requirePersistence:true});if(saved)baseline=JSON.stringify(refs);return saved;});});
   optionalElement('#add-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>;node.params.pointInputCount=(node.params.pointInputCount??1)+1;}));
   optionalElement('#remove-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>,count=node.params.pointInputCount??1;if(count>1){w.edges=w.edges.filter(e=>!(e.to===n.id&&e.port===pointPort(count-1)));node.params.pointInputCount=count-1;}}));
-  document.querySelectorAll<HTMLInputElement>('#map-label,#table-label').forEach(el=>el.addEventListener('change',e=>change(w=>required(w.nodes.find(x=>x.id===n.id)).params.label=control(e).value.trim()||TYPES[n.type].title)));
+
   optionalElement('#polygon-label')?.addEventListener('change',event=>change(w=>{
     getNode(w,n.id,'polygon_input').params.label=(event.target as HTMLInputElement).value;}));
   // WHICH PROPERTY NAMES A LAYER'S MARKS. Stored per source node, beside the pin class.
@@ -3218,7 +3218,7 @@ function renderInspector(){
   document.querySelectorAll<HTMLInputElement>('#output-totals').forEach(el=>
     el.addEventListener('change',()=>change(w=>{
       getNode(w,n.id,'table_output').params.totalsAsserted=el.checked||undefined;})));
-  document.querySelectorAll<HTMLInputElement>('#chart-label').forEach(el=>el.addEventListener('change',()=>change(w=>{required(w.nodes.find(x=>x.id===n.id)).params.label=el.value.trim()||'Chart';})));
+
   // Reading, not editing: it opens a dialog and touches nothing that is saved.
   optionalElement('#table-convert-on-run')?.addEventListener('change',e=>{
     const on=(e.currentTarget as HTMLInputElement).checked;
@@ -3385,7 +3385,7 @@ function renderInspector(){
     }));
   if(n.type==='apply_ruleset')rulesetInspector.wire(n,rulesetKit(),document);
   if(n.type==='measure_distance')distanceInspector.wire(n,distanceKit(),document);
-  optionalElement('#source-label')?.addEventListener('change',e=>change(w=>required(w.nodes.find(x=>x.id===n.id)).params.label=control(e).value.trim()||TYPES[n.type].title));
+
   optionalElement('#replace-data')?.addEventListener('click',()=>{importNode=n.id;$('#geojson-file').click();});
   // Every label form, one handler. Saving on change stays -- nothing typed is lost by not
   // pressing the button -- and an empty label is refused rather than written onto the canvas.
@@ -5258,7 +5258,7 @@ function studyAreaKit():StudyAreaKit{
   return {...stepKit(),edit:id=>editStudyArea(id)};
 }
 function inspectorKit():InspectorKit{
-  return {esc,section:standardSection,name:(id,value)=>labelForm(id,'Label',value),inputs:standardInputs,
+  return {esc,section:standardSection,name:(id,value,maxLength)=>labelForm(id,'Label',value,maxLength),inputs:standardInputs,
     workflow:()=>workflow,change:edit=>change(edit)};
 }
 /** MAP'S KIT (map-ui.ts): the standard one, with the last run and what its figure and dialog need of the application. */

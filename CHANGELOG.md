@@ -5,6 +5,19 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **Many points kept out of water no longer exhaust the kernel (Move points in a donut 0.11.2).** Meeting each ring
+  against the water near it needs memory, and the kernel took it from the browser for every point and never used it
+  twice: 500 points against a 2,000-vertex water polygon grew it by 768 MiB in one call, and 8,000 points reached 4 GiB
+  and stopped the kernel outright. The same 500 points now cost 1.7 MiB, and the 8,000 complete in 26 seconds. Where
+  each point lands is unchanged.
+
+- **Every step is named the same way (Study area 0.17.4, Map 0.65.3, Point table 0.16.2).** Naming a step was three
+  gestures: the standard **Apply label** form on most widgets, a form of its own on Study area, and on Map and Point
+  table a plain field with no button that took the name when you left it. The practitioner asked for one gesture on
+  2026-10-20; this finishes it. Typing and leaving the field still names the step, so nothing typed is lost, and an
+  empty name is refused rather than quietly replaced by the widget's title. A study area can still be named in
+  Configure… as well, which is a second control for the same name and a question of its own.
+
 - **Ground too narrow to land in is ground a donut's ring cannot reach (Move points in a donut 0.11.1).** A move that
   lands outside the boundary, or in water, is drawn again. The draws are spread over the whole ring, so landing on a
   strip of allowed land a millionth of a metre wide took more draws than the generator can make, and the tab froze

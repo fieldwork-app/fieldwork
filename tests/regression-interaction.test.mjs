@@ -113,3 +113,22 @@ test('an exposure level with no cases is unavailable within each level of the mo
   for(const e of within)assert.ok(e.unavailable,
     `within ${e.within.modifierLevel}: ratio ${e.ratio}, upper ${e.upper}, from a separated level`);
 });
+
+/** THE MODIFIER'S REFERENCE LEVEL, WHERE THAT IS THE SEPARATED ONE (2026-12-21, the second review of PR #65). A numeric
+ *  exposure sits in no indicator term of its own, so nothing marked it separated; its estimate within the modifier's
+ *  reference level is fitted from that level alone, and where that level has no cases there is nothing to estimate. The
+ *  rows for every other level were already withheld, which made the one that remained look like the sound one. */
+test('a numeric exposure within a modifier level with no cases is unavailable, reference level included',()=>{
+  const rows=[];
+  for(const zone of ['coast','hills'])for(let i=0;i<20;i++)
+    // No case anywhere in coast, the reference level; hills carries them.
+    rows.push({ill:zone==='hills'&&i%3===0?'yes':'no',temp:10+(i%7),zone});
+  const r=fitRegression(rows,specFrom({family:'logistic',outcome:'ill',cases:['yes'],controls:['no'],
+    exposure:{column:'temp',as:'numeric'},adjust:[{column:'zone',as:'categorical'}],errors:'wald',
+    interaction:{modifier:'zone'}}));
+  const within=r.estimates.filter(e=>e.within);
+  const at=within.find(e=>e.within.modifierLevel==='coast');
+  assert.ok(at,`the reference level is reported: ${within.map(e=>e.within.modifierLevel)}`);
+  assert.ok(at.unavailable,`temp within coast is estimated from a level with no cases: ratio ${at.ratio}`);
+  assert.match(at.unavailable,/the reference, has no cases/);
+});

@@ -162,6 +162,14 @@ London** workflows each use their own Soho extent, which is why three of them di
 
 ## History
 
+### 2026-12-21 · Named by the shared form, not one of its own (0.17.4)
+
+The step is named by the same form as every other step, with its **Apply label** button. This widget had a form of its own that looked the same: its own ids, its own handler, its own refusal of an empty
+name. There is one of each now. Names of up to 100 characters are still allowed here, where other steps allow 60.
+
+A study area can also be named in **Configure…**, under *Study area label*. That is a second control for the same
+name, and whether to keep it is a separate question.
+
 ### 2026-12-11 · Countries found by intersection in the kernel (0.17.3)
 
 **Changed:** which countries the area reaches, and its share in each, are found by intersection in the kernel, where

@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-20_
+_Created 2026-11-04 · Updated 2026-12-21_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios; negative binomial for counts that vary more than
@@ -60,9 +60,9 @@ question, where **Relate a column from another table** has brought the temperatu
   role is *exposure* with **Select rows by value**, and choose **shift_days** as the chart's category column.
 - **A column that cannot be fitted is a row saying so**, with empty values, and the result says why. The step stops
   only when no column can be fitted.
-- **The result says how many intervals there are**, and whether they are adjusted for the number of comparisons.
-  Unadjusted is the default, and the sentence says so; choosing Holm or Benjamini–Hochberg adds an adjusted *q*
-  beside each *p*.
+- **The result says how many intervals there are**, and that the intervals themselves are not adjusted for the number
+  of comparisons. Holm and Benjamini–Hochberg adjust each *p*, reported as a *q* beside it; the interval around each
+  estimate is unchanged. Unadjusted is the default.
 
 **An adjusted variable can follow the shift.** With several models, each adjusted variable has a box, *follows the
 shift: each model is adjusted for its own column*. Tick it, and a column is chosen for each model, filled in Relate's
@@ -103,6 +103,12 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-21 · A numeric exposure within a reference level with no cases (0.17.3)
+
+The exposure within each level of a categorical modifier is reported level by level. Where the modifier's reference
+level holds no cases, there is nothing to estimate within it; a numeric exposure said otherwise, because it belongs to
+no categorical term and so was never marked. It now gives the same reason the other levels give.
 
 ### 2026-12-21 · A separated level is separated within the modifier too (0.17.2)
 

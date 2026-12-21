@@ -288,6 +288,9 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   // group read 1.27e8 here and a standard error of 1,596,022 in statsmodels), so the term is said to be separated and
   // given no number. Found by the categories alone: a separation by a combination of terms is not detected.
   const separated=new Map<number,string>();
+  // A TERM'S REFERENCE LEVEL, WHERE IT IS THE SEPARATED ONE, by its column: a numeric exposure within the modifier's
+  // reference level is estimated from that level alone, and nothing above names it (the second review of PR #65).
+  const referenceSeparated=new Map<string,string>();
   if(spec.family!=='linear')for(const t of indicators){
     const lacks=(inside:(row:number[])=>boolean)=>{
       let cases=0,controls=0,events=0;
@@ -296,6 +299,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     };
     const own=(row:number[])=>row.slice(t.first,t.first+t.count);
     const reference=lacks(row=>own(row).every(v=>v===0));
+    if(reference)referenceSeparated.set(t.column,`separated: ${t.column} ${t.reference}, the reference, has ${reference}`);
     for(let k=0;k<t.count;k++){
       const j=t.first+k,level=owner[j]!.level!;
       const here=lacks(row=>row[j]===1);
@@ -371,7 +375,10 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     for(const [name,x] of exposureAt){
       const o=owner[x]!,b=kernel.glm_coefficient(x);
       const at=made(`${name} | ${modifierTerm!.column}=${reference}`,o.column,o.level,reference,b,Math.sqrt(covariance(x,x)));
-      estimates.push(separated.has(x)?noneOf(at,separated.get(x)!):at);
+      // WITHIN THE MODIFIER'S REFERENCE LEVEL there is nothing to estimate when that level is the separated one, even
+      // where the exposure is numeric and so is in no indicator term of its own.
+      const whyHere=separated.get(x)??referenceSeparated.get(modifierTerm!.column);
+      estimates.push(whyHere!==undefined?noneOf(at,whyHere):at);
       for(const i of interactionAt.filter(i=>i.x===x)){
         const sum=b+kernel.glm_coefficient(i.j),v=sumVariance(x,i.j);
         const here=made(`${name} | ${modifierTerm!.column}=${i.level}`,o.column,o.level,i.level!,sum,Math.sqrt(v));

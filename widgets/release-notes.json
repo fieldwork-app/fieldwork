@@ -415,12 +415,12 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.11.1",
+   "version": "0.11.2",
    "released": "2026-12-21",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Ground too narrow to land in is ground the ring is not said to reach. Drawing again was ended only by landing on allowed ground, and the draws are spread over the whole ring, so a strip of land a millionth of a metre wide took more draws than the generator can make: the run never ended, and the tab was frozen with it, in Configure’s preview as well as in a run. Measured in Chromium at 2.1 million draws a second: a strip of a centimetre costs 96,216 draws, a tenth of a millimetre 3.2 million and 1.6 seconds, ten micrometres 47 million and 22 seconds, and a micrometre never ended. Ground narrower than half a metre, which costs about 1,500 draws, is now treated as ground the ring cannot reach: the point is moved anyway and flagged, as a point whose ring reaches nothing always has been. A million draws for one point is a backstop behind that floor."
+     "description": "Keeping many points out of a detailed water polygon no longer grows the kernel's memory point by point. Meeting each ring against the water near it allocates, and the allocator gave back the pages it had just taken from the browser as though they had never been taken: the next point grew the memory again and abandoned the chunk before it. Measured in Chromium: 500 points against a 2,000-vertex water polygon grew the kernel by 768 MiB in one call, and 8,000 points reached 4 GiB and stopped the kernel outright. The same 500 points now cost 1.7 MiB, and the 8,000 complete in 26 seconds at 1.8 MiB. Nothing about where a point lands has changed."
     }
    ],
    "breaking": false,
@@ -604,12 +604,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.65.2",
-   "released": "2026-12-20",
+   "version": "0.65.3",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "changed",
-     "description": "The key names the area the points are inside or outside, by the label of the step that made it, in place of \"the study area\": a band Geometry buffer drew is not the study area a reader has in mind."
+     "description": "The Label field in the Inspector is the standard label form, with an Apply label button, as every other widget's is. It was a plain field that took the name when it lost focus and offered no button, so naming a Map was a different gesture from naming the steps around it. Typing and leaving the field still names the step, so nothing typed is lost; an empty name is now refused instead of replacing the name with the widget's title."
     }
    ],
    "breaking": false,
@@ -925,12 +925,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.17.2",
+   "version": "0.17.3",
    "released": "2026-12-21",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A level with no cases of its own has no estimate within a level of the modifier either. The exposure within each level of a categorical modifier is the sum of two coefficients, and it was formed from the fit whatever the main table had found: a level already refused as separated reached the table, the sentence and the receipt as a ratio of 1e-11 with an upper limit of Infinity. The interaction of a separated term is now separated too, and every estimate built on one says what it says elsewhere — no number, and the reason."
+     "description": "A numeric exposure is unavailable within the modifier's reference level when that level has no cases. A numeric exposure sits in no indicator term, so nothing marked it separated, and its estimate within the reference level was fitted from that level alone: a ratio of 0.9998 with no cases behind it. The rows for every other level were already withheld, which made the one that remained look like the sound one."
     }
    ],
    "breaking": false,
@@ -1148,20 +1148,12 @@
    ]
   },
   "study_area": {
-   "version": "0.17.3",
-   "released": "2026-12-11",
+   "version": "0.17.4",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "changed",
-     "description": "Which countries the area reaches, and its share in each, are found by intersection in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
-    },
-    {
-     "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "description": "The Label field in the Inspector is the shared label form rather than one of this widget's own. It looked the same and behaved almost the same, with its own ids and its own submit handler and its own refusal of an empty name; now there is one form, one handler and one refusal across every widget. Names of up to 100 characters are still allowed here. The study area can also still be named in Configure…, which is a second control for the same name and a question of its own."
     }
    ],
    "breaking": false,
@@ -1228,12 +1220,12 @@
    "migrationFrom": []
   },
   "table_output": {
-   "version": "0.16.1",
-   "released": "2026-12-04",
+   "version": "0.16.2",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "changed",
-     "description": "Inputs holds only the table's own list of what is connected. The write-up section is chosen in Configure… and kept on Apply, as on Map, rather than under Name."
+     "description": "The Label field in the Inspector is the standard label form, with an Apply label button, as every other widget's is. It was a plain field that took the name when it lost focus and offered no button. Typing and leaving the field still names the step; an empty name is refused instead of replacing the name with the widget's title."
     }
    ],
    "breaking": false,

@@ -1,6 +1,6 @@
 # Move points in a donut
 
-_Created 2026-11-22 · Updated 2026-12-20_
+_Created 2026-11-22 · Updated 2026-12-21_
 
 **A geoprivacy teaching step.** It takes points and gives back the same number of points, each moved a random distance
 in a random direction, between a least and a most distance from where it was.
@@ -92,6 +92,13 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.
 
 ## History
+
+### 2026-12-21 · Many points kept out of water no longer exhaust the kernel (0.11.2)
+
+Keeping points inside a boundary and out of water meets each ring against the water near it, and that work needs
+memory. The kernel was taking memory from the browser for every point and never using it twice: **500 points against
+a detailed water polygon grew it by 768 MiB**, and 8,000 points stopped the kernel altogether. The same 500 points now
+cost 1.7 MiB. Where each point lands is unchanged — the same seed gives the same moves as before.
 
 ### 2026-12-21 · Ground too narrow to land in is not ground the ring reaches (0.11.1)
 

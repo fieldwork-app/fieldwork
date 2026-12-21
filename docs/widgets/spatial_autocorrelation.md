@@ -1,6 +1,6 @@
 # Spatial autocorrelation
 
-_Created 2026-12-08 · Updated 2026-12-20_
+_Created 2026-12-08 · Updated 2026-12-21_
 
 ## What it does
 

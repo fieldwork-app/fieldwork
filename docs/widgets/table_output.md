@@ -118,6 +118,11 @@ contingency tables.
 
 ## History
 
+### 2026-12-21 · Named by the same form as every other step (0.16.2)
+
+The step is named by the same form as every other step, with its **Apply label** button. It was a plain field with no button, which took the name when you left it. Leaving the field still names the step.
+An empty name is refused rather than quietly replaced by “Point table”.
+
 ### 2026-12-04 · Its own inputs, and the write-up section in Configure… (0.16.1)
 
 Inputs holds only the table's own list of what is connected. The write-up section is chosen in **Configure…** and kept on Apply, as on Map, rather than under Name.
