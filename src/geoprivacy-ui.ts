@@ -29,15 +29,17 @@ const configure='<div class="inspector-actions"><button id="configure-step" clas
  *  SAID WHERE THERE IS NOTHING TO COMPUTE, rather than left blank: an empty Preview reads as a broken dialog, which
  *  is the objection `area-steps-ui.ts` records under "SAID, NOT SWALLOWED". */
 const waitingForPoints='<p class="muted">Connect the points, and what this step would make of them is counted here.</p>';
-/** The points arriving on a port, as a collection the step's own functions take. `pointChoices` is the one reader of
- *  a port that sees a layer an upstream step COMPUTED as well as one stored on a node. */
+/** The points arriving on a port, as a collection the step's own functions take: the source's own records where it
+ *  holds them, and otherwise every placed feature on the port, a layer an upstream step COMPUTED included. */
 const pointsOn=(kit:InspectorKit,nodeId:string):import('./types.js').PointCollection|null=>{
-  // THE WHOLE LAYER where the source holds it (2026-11-28): the picker's features stop at 500, so a larger layer was
-  // counted, and would have been drawn, from its first 500 points. The picker remains the way to a computed layer.
+  // THE WHOLE LAYER, held or computed (2026-11-28; Gemini's review of PR #65, note 4, 2026-12-21): the picker's
+  // features stop at 500, so a larger layer was counted, and would have been drawn, from its first 500 points. The
+  // source's own records were read whole from that day; a layer an upstream step COMPUTED still came through the
+  // picker, and now comes through `pointFeaturesOn`, which cuts nothing off.
   const records=(kit as AreaStepKit).recordsOn(nodeId,'points');
   const own=records?.features.filter(f=>f.geometry&&Array.isArray(f.geometry.coordinates));
   if(own?.length)return {type:'FeatureCollection',features:own};
-  const {features}=(kit as AreaStepKit).pointChoices(nodeId,'points');
+  const features=(kit as AreaStepKit).pointFeaturesOn(nodeId,'points');
   const placed=features.filter(f=>f.geometry&&Array.isArray(f.geometry.coordinates));
   if(!placed.length)return null;
   return {type:'FeatureCollection',features:placed.map((f,i)=>({type:'Feature',id:`p${i+1}`,
@@ -82,6 +84,15 @@ function boundsOn(kit:InspectorKit,n:WorkflowNode):Bounds{
 /** THE RUN'S OWN MOVES, DRAWN, opened from the Result in a full-window dialog: in the Inspector's width its labels
  *  shrank to a few pixels (2026-12-20). The points the step was given and the ones it made, paired in order. */
 const DRAW_BUTTON='<div class="inspector-actions"><button type="button" class="button" id="donut-draw-moves">Draw the moves</button></div>';
+/** WHETHER THERE IS A DRAWING TO OPEN, without drawing it (Gemini's review of PR #65, note 4): the Inspector asked by
+ *  building the whole drawing -- a ring, two arrows and two dots for every point -- and then throwing it away, on every
+ *  render. It asks the same questions donutDrawing asks before it draws, and the drawing is built once, on the click. */
+function canDrawMoves(kit:InspectorKit,n:WorkflowNode<'donut_geomask'>):boolean{
+  const k=kit as AreaStepKit;if(!k.current())return false;
+  const input=pointsOn(kit,n.id),made=k.computedLayer?.(n.id)?.features;
+  if(!input||!made?.length)return false;
+  return input.features.length>0&&input.features.length===made.length;
+}
 function resultDrawing(kit:InspectorKit,n:WorkflowNode<'donut_geomask'>):string{
   const k=kit as AreaStepKit;if(!k.current())return '';
   const input=pointsOn(kit,n.id),made=k.computedLayer?.(n.id)?.features;
@@ -191,7 +202,7 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
         +keptSaid(kit,n)
         +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.'
         +(p.drawMoves?' Its drawing of the moves goes in the notes and the gallery: it shows where every point was.':''))+configure)
-      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n)+keptResult(kit,n)+(resultDrawing(kit,n)?DRAW_BUTTON:''):notRun);},
+      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n)+keptResult(kit,n)+(canDrawMoves(kit,n)?DRAW_BUTTON:''):notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#donut-draw-moves')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;const drawing=resultDrawing(kit,node);if(!drawing)return;

@@ -4829,42 +4829,50 @@ function areaStepKit():AreaStepKit{
     // THE NAMED LAYER A STEP COMPUTED (2026-11-25), for the dialogs downstream of one. `result.computed` is keyed
     // by every step that made a small enough named layer, which is where a Voronoi's catchments live between runs.
     computedLayer:(id:string)=>result?.computed?.[id],
+    pointFeaturesOn:(id,port)=>gatherPointFeatures(id,port).filter(f=>Array.isArray(f.geometry.coordinates)),
     pointChoices:(id,port)=>{
-      // THE PORTS THIS STEP SHOWS AS ONE, and only those. Geometry buffer buffers points, lines or a polygon
-      // layer through a single group, so a feature from any of them can be the one named. Expanding that to every
-      // step counted Summarize points to polygons' OWN polygon layer as points -- 5 where 3 were connected
-      // (2026-11-23). The group a port belongs to is the right answer; a port in no group stands alone.
-      const type=workflow.nodes.find(x=>x.id===id)?.type;
-      const group=type?Object.values(PORT_GROUPS[type]??{}).find(ports=>ports.includes(port)):undefined;
-      const ports=group?[...group]:[port];
-      const features:{name:string;geometry:{type:string;coordinates:unknown}}[]=[];
-      for(const wanted of ports){
-        const e=workflow.edges.find(x=>x.to===id&&x.port===wanted);
-        if(!e)continue;
-        const source=workflow.nodes.find(n=>n.id===e.from);
-        const held=(source?.params as {data?:{features?:{id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}}[]}}|undefined)?.data?.features;
-        // WHAT THE STEP COMPUTED, where it computed one (2026-11-24). `outputs` holds the workflow's OUTPUT nodes
-        // only, so looking a source up in it never matched an intermediate step: a border, a buffer or a clip had
-        // its features nowhere a dialog could reach, and the picker stayed on its placeholder however often the
-        // workflow was run. `result.computed` is keyed by every step that made a small enough named layer.
-        const ran=result?.outputs.find(o=>o.nodeId===e.from) as
-          {rows?:{name?:unknown;recordId?:unknown;coordinates?:[number,number]}[];features?:{name?:unknown;id?:unknown;geometry?:{type:string;coordinates:unknown}}[]}|undefined;
-        const made=result?.computed?.[e.from];
-        const from=held?.length?held:(made?.features??ran?.features??[]);
-        for(const f of from)if(f.geometry)
-          features.push({name:String((f as {properties?:{name?:unknown}}).properties?.name
-            ??(f as {name?:unknown}).name??(f as {id?:unknown}).id??'').trim(),
-            geometry:f.geometry});
-        if(!from.length)for(const row of ran?.rows??[])if(row.coordinates)
-          features.push({name:String(row.name??row.recordId??'').trim(),
-            geometry:{type:'Point',coordinates:row.coordinates}});
-      }
+      const features=gatherPointFeatures(id,port);
       const seen=new Set<string>();
       for(const f of features)if(f.name)seen.add(f.name);
-      // CAPPED, because a layer may carry a quarter of a million records and a list that long is not a choice.
+      // CAPPED, because a layer may carry a quarter of a million records and a list that long is not a choice. A
+      // PREVIEW IS NOT A LIST (Gemini's review of PR #65, note 4): a preview that counts or draws what a step would
+      // make of the points must see all of them, and reads `pointFeaturesOn` instead.
       const names=[...seen].slice(0,POINT_CHOICE_LIMIT);
       return {names,total:seen.size,features:features.slice(0,POINT_CHOICE_LIMIT)};},
     zoneAdvice};
+}
+/** EVERY PLACED POINT ON A PORT, name and geometry, with nothing cut off: the ports a step shows as one, read from the
+ *  source's own records where it holds them, from a layer an upstream step COMPUTED where it does not, and from the
+ *  last run's rows where neither has them. `pointChoices` caps this for a picker's list; a preview that counts or draws
+ *  what the step would make of the points reads it whole (Gemini's review of PR #65, note 4: a donut preview below a
+ *  computed layer counted and would have drawn its first 500 points). */
+function gatherPointFeatures(id:string,port:string):{name:string;geometry:{type:string;coordinates:unknown}}[]{
+      const type=workflow.nodes.find(x=>x.id===id)?.type;
+  const group=type?Object.values(PORT_GROUPS[type]??{}).find(ports=>ports.includes(port)):undefined;
+  const ports=group?[...group]:[port];
+  const features:{name:string;geometry:{type:string;coordinates:unknown}}[]=[];
+  for(const wanted of ports){
+    const e=workflow.edges.find(x=>x.to===id&&x.port===wanted);
+    if(!e)continue;
+    const source=workflow.nodes.find(n=>n.id===e.from);
+    const held=(source?.params as {data?:{features?:{id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}}[]}}|undefined)?.data?.features;
+    // WHAT THE STEP COMPUTED, where it computed one (2026-11-24). `outputs` holds the workflow's OUTPUT nodes
+    // only, so looking a source up in it never matched an intermediate step: a border, a buffer or a clip had
+    // its features nowhere a dialog could reach, and the picker stayed on its placeholder however often the
+    // workflow was run. `result.computed` is keyed by every step that made a small enough named layer.
+    const ran=result?.outputs.find(o=>o.nodeId===e.from) as
+      {rows?:{name?:unknown;recordId?:unknown;coordinates?:[number,number]}[];features?:{name?:unknown;id?:unknown;geometry?:{type:string;coordinates:unknown}}[]}|undefined;
+    const made=result?.computed?.[e.from];
+    const from=held?.length?held:(made?.features??ran?.features??[]);
+    for(const f of from)if(f.geometry)
+      features.push({name:String((f as {properties?:{name?:unknown}}).properties?.name
+        ??(f as {name?:unknown}).name??(f as {id?:unknown}).id??'').trim(),
+        geometry:f.geometry});
+    if(!from.length)for(const row of ran?.rows??[])if(row.coordinates)
+      features.push({name:String(row.name??row.recordId??'').trim(),
+        geometry:{type:'Point',coordinates:row.coordinates}});
+  }
+  return features;
 }
 /** How many point names one step will list. Above it the list is cut and the dialog says by how much. */
 const POINT_CHOICE_LIMIT=500;

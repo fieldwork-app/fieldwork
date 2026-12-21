@@ -1506,7 +1506,7 @@
   {
    "id": "urn:fieldwork:widget:donut_geomask",
    "nodeType": "donut_geomask",
-   "currentVersion": "0.11.2",
+   "currentVersion": "0.11.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -1577,6 +1577,11 @@
      "version": "0.11.2",
      "path": "widgets/releases/donut_geomask/0.11.2.json",
      "sha256": "6d94c6334ea09a20c8858b1df0d86072ed05c71394a2212fcd9d944bbd032edb"
+    },
+    {
+     "version": "0.11.3",
+     "path": "widgets/releases/donut_geomask/0.11.3.json",
+     "sha256": "aca28d6507d878b1e181c34c7db9e7d4db224732c9c7a0edf3786697c3e9eaf5"
     }
    ]
   },
@@ -3002,7 +3007,7 @@
   {
    "id": "urn:fieldwork:widget:network_input",
    "nodeType": "network_input",
-   "currentVersion": "0.19.0",
+   "currentVersion": "0.19.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3118,6 +3123,11 @@
      "version": "0.19.0",
      "path": "widgets/releases/network_input/0.19.0.json",
      "sha256": "071e8ea7b83e2c05b466054ff1fd146fe0d78e1f1be35bfcbccb627394c2f460"
+    },
+    {
+     "version": "0.19.1",
+     "path": "widgets/releases/network_input/0.19.1.json",
+     "sha256": "7dfd477eb06a0f587bdcccb2b4f8ff287e1e02d1c33bbbf97ce6a78521324880"
     }
    ]
   },
@@ -5002,7 +5012,7 @@
   {
    "id": "urn:fieldwork:widget:study_design",
    "nodeType": "study_design",
-   "currentVersion": "0.13.1",
+   "currentVersion": "0.13.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -5083,6 +5093,11 @@
      "version": "0.13.1",
      "path": "widgets/releases/study_design/0.13.1.json",
      "sha256": "ba991e75f9171cf9ba17b3c3d037cba073641d43f57a8bfa3f3c5c81ddac883b"
+    },
+    {
+     "version": "0.13.2",
+     "path": "widgets/releases/study_design/0.13.2.json",
+     "sha256": "dedad0992418452728bd07581e93fd733392d0e3f6a4ff2b239ee29d33f79d2c"
     }
    ]
   },
@@ -5672,7 +5687,7 @@
   {
    "id": "urn:fieldwork:widget:two_by_two",
    "nodeType": "two_by_two",
-   "currentVersion": "0.10.0",
+   "currentVersion": "0.10.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -5763,6 +5778,11 @@
      "version": "0.10.0",
      "path": "widgets/releases/two_by_two/0.10.0.json",
      "sha256": "4d33e47310ca7c71ed2a27455f1d0f429a1606d7f5682d48875137c211abc60b"
+    },
+    {
+     "version": "0.10.1",
+     "path": "widgets/releases/two_by_two/0.10.1.json",
+     "sha256": "2cbfc448f98833416993c233eb0edcd8b1bf71d9b2c699f167a62b36ea68c8a1"
     }
    ]
   },

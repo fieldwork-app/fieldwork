@@ -293,6 +293,27 @@ test('A2 holds several options, and None and not sure stand alone',()=>{
   assert.match(facts,/refinementAnswer "A2\.1";\n  fw:refinementAnswer "A2\.3"/);
 });
 
+/** WHAT THE PRACTITIONER TYPED REACHES THE REPORT (Gemini's review of PR #65, note 4). A1.2 asks on what basis the
+ *  investigators assigned exposure and its drafted sentence carries the answer, but every drafted sentence of a
+ *  contradicting answer is suppressed so the contradiction is not said twice -- so the basis, asked for and typed in,
+ *  was printed nowhere at all. A contradicting answer whose sentence has a blank now says that sentence beside its
+ *  limitation, once its blanks are filled; A1.1, whose sentence has none, is unchanged. */
+test('a contradicting answer says the basis the practitioner typed, and says nothing twice',()=>{
+  const p=params('cohort',{period:'1854',answers:{A1:{option:'A1.2',fills:{basis:'ward of residence'}}}});
+  const said=studyDesignSentence({params:p});
+  assert.match(said,/on the basis of ward of residence/);
+  assert.equal((said.match(/ward of residence/g)??[]).length,1,'said once');
+  assert.ok(!refinementSentences(p).some(t=>/allocated by the investigators/.test(t)),'not said twice');
+  const items=designChecklist(workflow('cohort',p),'d');
+  assert.match(items.find(i=>i.id==='contradicted').detail,/ward of residence/);
+  // UNFILLED, the limitation stands alone: a blank marker is not a sentence to print, and the open blank is reported.
+  const open=params('cohort',{period:'1854',answers:{A1:{option:'A1.2'}}});
+  assert.doesNotMatch(studyDesignSentence({params:open}),/\u2039basis\u203a/);
+  // A1.1 HAS NO BLANK, so its limitation is all that is said, as before.
+  const a1=params('cohort',{period:'1854',answers:{A1:{option:'A1.1'}}});
+  assert.ok(!/allocated by the investigators/.test(studyDesignSentence({params:a1})),'A1.1 unchanged');
+});
+
 test('an answer that contradicts the design is said first, and the design still governs (decision 3 revised, 2026-12-19)',()=>{
   // The practitioner, 2026-12-19, on printing rather than refusing: "Let's carry out the rest of the recommendations".
   // It was a stop: no design, later questions unasked, every limitation suppressed.

@@ -407,12 +407,24 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.11.2",
+   "version": "0.11.3",
    "released": "2026-12-21",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Keeping many points out of a detailed water polygon no longer grows the kernel's memory point by point. Meeting each ring against the water near it allocates, and the allocator gave back the pages it had just taken from the browser as though they had never been taken: the next point grew the memory again and abandoned the chunk before it. Measured in Chromium: 500 points against a 2,000-vertex water polygon grew the kernel by 768 MiB in one call, and 8,000 points reached 4 GiB and stopped the kernel outright. The same 500 points now cost 1.7 MiB, and the 8,000 complete in 26 seconds at 1.8 MiB. Nothing about where a point lands has changed."
+     "description": "The drawing of the moves is drawn to scale: a degree of longitude is shortened by the cosine of the latitude, as a map does. Longitude and latitude were laid on one scale, so a round band came out 1.603 times as wide as it is tall at London's latitude and an arrow was drawn pointing further east than the move goes. Every Show me how drawing and every step's preview is drawn the same way."
+    },
+    {
+     "kind": "fixed",
+     "description": "The drawing of the moves in the notes is one figure with one caption. It was a figure wrapped in a second figure, the outer one carrying the note's class and no caption at all."
+    },
+    {
+     "kind": "changed",
+     "description": "The Result asks whether there is a drawing to open without building it. It built the whole drawing -- a ring, two arrows and two dots for every point -- and threw it away, on every render of the Inspector: 20.7 ms and 2.5 MiB of markup for 8,000 points, each time the panel was drawn."
+    },
+    {
+     "kind": "changed",
+     "description": "The Preview reads every point on the port, where it used to fall back to the picker's features, which stop at 500. A layer the source holds was already read whole."
     }
    ],
    "breaking": false,
@@ -675,28 +687,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.19.0",
-   "released": "2026-12-13",
+   "version": "0.19.1",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "A network read from an extract for driving keeps each segment's driving seconds, at its road class's speed or the speed posted on it, the metres of it timed at a posted speed, and its road class. A network saved before has none of them; read it again from its extract."
-    },
-    {
      "kind": "fixed",
-     "description": "A traffic signal now delays a driver by 2 s on each segment entering it, in the direction traffic_signals:direction says. The street engine read a signal's position and dropped its tags, so no signal delayed anybody. The 2 s are not scaled as a segment's length is."
-    },
-    {
-     "kind": "changed",
-     "description": "Read for driving from an extract, a junction is kept wherever a road's class, its speed or whether a speed is posted changes, so each road between junctions has one speed and a class's speed can be set in Measure distance. Over central London this keeps 2.0% more junctions, over Rwanda 0.4%; building takes as long. Configure… says a driving network keeps private roads, rest areas and service areas."
-    },
-    {
-     "kind": "fixed",
-     "description": "Traffic signals in an extract reach the street engine: reading the extract in pieces kept each node and dropped its tags, so a signal delayed nobody in any file read."
-    },
-    {
-     "kind": "fixed",
-     "description": "Where junctions within 5 m of each other are merged, a segment's metres at a posted speed are rescaled with its length."
+     "description": "A step waiting for a street network is reported as needing a connection only where the network is fetched: downloaded from OpenStreetMap, or read from Overture Maps. A GraphML or JSON file, a published .osm.pbf extract and Microsoft's road detections are files chosen on this device, and each was reported as \"not downloaded yet\", naming a download that never happens. The reason now names the service the network comes from."
     }
    ],
    "breaking": false,
@@ -1160,12 +1156,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.13.1",
+   "version": "0.13.2",
    "released": "2026-12-21",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A design contradicted by an answer writes a receipt that parses. Every clause of the receipt after the first opens with its separator; the contradicted answers closed with one instead, so the receipt held two separators in a row and no reader could parse it. The receipt's content is unchanged. Its test parses the receipt now rather than matching it with a regular expression, which is how the fault passed unseen."
+     "description": "An answer that contradicts the declared design and asks for something in words -- A1.2, on what basis the investigators assigned exposure -- says what was typed. Every drafted sentence of a contradicting answer is suppressed so the contradiction is not said twice, so the basis was asked for and printed nowhere. An answer whose sentence has no blank is unchanged, and an unfilled blank is still not printed."
     }
    ],
    "breaking": false,
@@ -1302,16 +1298,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.10.0",
-   "released": "2026-12-15",
+   "version": "0.10.1",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "Under a declared diagnostic accuracy design, the table reports sensitivity a/(a+c), specificity d/(b+d), and, where enrolment allows, the positive and negative predictive values a/(a+b) and d/(c+d), each with the interval Rate gives a proportion: exact (Clopper-Pearson) below a denominator of 300, the Wilson score from 300, at 95%. At 90% or 99% each value stands and its interval says it is computed at 95% only. The Methods note writes each formula with its numbers; the risk and odds ratios are listed as not reported."
-    },
-    {
-     "kind": "added",
-     "description": "A Wilson score interval names its quantile: the method says z = 1.96, as computed, and gives the interval at the exact quantile, z = 1.959964, beside it. The receipt records both (fw:intervalZ, fw:exactQuantileZ, fw:exactQuantileLower, fw:exactQuantileUpper). The interval shown is unchanged."
+     "kind": "fixed",
+     "description": "Under the rate layout the four-cell reason is replaced by the rate-ratio one wherever it sits in the declared sentence. It was cut only from the end, and a contradicting answer's limitation is printed after it since 2026-12-19, so a contradicted design carried both reasons at once -- one of them speaking of a/(a+b), which is false of events over units at risk."
     }
    ],
    "breaking": false,

@@ -215,10 +215,13 @@ export const RATE_RATIO_LICENCES:Record<StudyDesign,{name:string;because:string}
  *  licence's reason in place of the four-cell one, which speaks of a/(a+b) and is false of events over units at risk. */
 export function rateRatioDesignSentence(declared:DeclaredDesign):string{
   const licence=RATE_RATIO_LICENCES[declared.design];
-  const stated=declared.sentence.endsWith(declared.licence.because)
-    ?declared.sentence.slice(0,declared.sentence.length-declared.licence.because.length).trimEnd()
-    :declared.sentence;
-  return 'because' in licence?`${stated} ${licence.because}`:stated;
+  // CUT WHEREVER IT SITS (Gemini's review of PR #65, note 4): this matched the four-cell reason only at the END of the
+  // declared sentence, and since 2026-12-19 a contradicting answer's limitation is printed after it, so a contradicted
+  // design kept the four-cell reason and the rate-ratio one side by side. What follows the reason is kept, after it.
+  const at=declared.sentence.lastIndexOf(declared.licence.because);
+  const head=at<0?declared.sentence:declared.sentence.slice(0,at).trimEnd();
+  const rest=at<0?'':declared.sentence.slice(at+declared.licence.because.length).trim();
+  return [head,'because' in licence?licence.because:'',rest].filter(Boolean).join(' ');
 }
 
 /** The rate ratio's name under a declared design, null when none is declared; a design that does not license one

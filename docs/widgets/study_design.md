@@ -226,6 +226,12 @@ comparable, and whether a denominator's period covers its numerator's, are untou
 
 ## History
 
+### 2026-12-21 · The basis you type is printed (0.13.2)
+
+An answer that says the investigators assigned exposure, but not by randomisation, asks on what basis. The report said
+the declared design does not fit and stopped there, so what you typed went nowhere. It is printed now, once, in the
+design's sentence and in the checklist item.
+
 ### 2026-12-21 · A contradicted design writes a receipt that parses (0.13.1)
 
 Answering that exposure was assigned by the investigators, or that a case series has an internal comparator,

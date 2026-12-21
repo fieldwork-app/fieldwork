@@ -174,6 +174,12 @@ the border.
 
 ## History
 
+### 2026-12-21 · Only a network that is fetched needs a connection (0.19.1)
+
+A step waiting for a street network is reported as needing a connection only where the network comes from a service:
+**Download from OpenStreetMap** or **Overture Maps**. A GraphML or JSON file, a published `.osm.pbf` extract and
+Microsoft's road detections are files you choose on this device, and each was reported as not downloaded yet.
+
 ### 2026-12-14 · Signals reach the engine from every extract (0.19.0)
 
 **Fixed:** reading an extract in pieces kept each node and dropped its tags, so a traffic signal delayed nobody in any

@@ -36,7 +36,15 @@ export function networkNeeds(w:Workflow,{held=(url:string)=>!!deviceCopyOf(url)}
       if(p.remote&&!p.data.rows.length&&!(p.convertOnRun&&p.sourceTable)&&!held(p.remote.url))
         add(n,'Table',`its table is fetched from ${hostOf(p.remote.url)}`);
     }else if(n.type==='network_input'){
-      if(n.params.inputMethod!=='lines'&&!n.params.data.nodes.length)add(n,'Street network','its street network is not downloaded yet');
+      // ONLY THE METHODS THAT FETCH (Gemini's review of PR #65, note 4): a GraphML or JSON file, a published .osm.pbf
+      // extract and Microsoft's road detections are all files chosen on this device, and a network built from a line
+      // layer is built at run. Every method but those two was reported as "not downloaded yet", naming a download that
+      // never happens. Unset is the file method (`methodOf`, network-input-ui.ts), so it needs nothing either.
+      const fetches=n.params.inputMethod==='osm'||n.params.inputMethod==='overture';
+      if(fetches&&!n.params.data.nodes.length)
+        add(n,'Street network',n.params.inputMethod==='overture'
+          ?'its street network is read from Overture Maps transportation'
+          :'its street network is downloaded from OpenStreetMap');
     }else if(n.type==='map_image_input'){
       const o=n.params.offered;
       if(o&&!n.params.image?.width)add(n,'Map image',`its map image is fetched from ${o.url?hostOf(o.url):'the example\u2019s repository'}`);

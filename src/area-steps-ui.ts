@@ -42,6 +42,11 @@ export interface AreaStepKit extends InspectorKit {
    *  neither has them yet, which is the only case a name must still be typed in. */
   pointChoices:(nodeId:string,port:string)=>{names:string[];total:number;
     features:{name:string;geometry:{type:string;coordinates:unknown}}[]};
+  /** EVERY PLACED POINT ON A PORT, with nothing cut off (Gemini's review of PR #65, note 4). `pointChoices` caps its
+   *  features at the number a picker will list, so a preview below a layer an upstream step computed counted, and
+   *  would have drawn, its first 500 points. A preview that counts or draws what the step would make of the points
+   *  reads this instead; a picker's list still reads `pointChoices`. */
+  pointFeaturesOn:(nodeId:string,port:string)=>{name:string;geometry:{type:string;coordinates:unknown}}[];
   /** What a process step made in the last run, in a few numbers, while that run is current. */
   summary:(nodeId:string)=>Record<string,number|string|undefined>|undefined;
   /** THE NAMED LAYER A STEP COMPUTED, by the step's own id (2026-11-25). A layer a step MAKES is stored on no node

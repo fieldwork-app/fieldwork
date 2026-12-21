@@ -93,6 +93,15 @@ and measure between them, and from each to the places that matter, with **Measur
 
 ## History
 
+### 2026-12-21 · Drawn to scale, and drawn once (0.11.3)
+
+The drawing of the moves is drawn as a map draws: a degree of longitude is shortened by the cosine of the latitude, so
+a round band is round. At London's latitude it was 1.6 times as wide as it is tall, and an arrow pointed further east
+than the move went. Every step's preview and every **Show me how** drawing is drawn the same way. In the notes the
+drawing is one figure with one caption, where it was a figure inside a figure. The Result asks whether there is a
+drawing to open without building it: it used to build the whole drawing and throw it away each time the panel was
+drawn. The Preview reads every point arriving on the port.
+
 ### 2026-12-21 · Many points kept out of water no longer exhaust the kernel (0.11.2)
 
 Keeping points inside a boundary and out of water meets each ring against the water near it, and that work needs

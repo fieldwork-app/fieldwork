@@ -29,6 +29,12 @@ test('a street network not downloaded, satellite files and an unplaced offered i
   assert.equal(networkNeeds(wf([net('osm',[])]),{held:none}).length,1);
   assert.equal(networkNeeds(wf([net('osm',[{id:'a'}])]),{held:none}).length,0,'downloaded');
   assert.equal(networkNeeds(wf([net('lines',[])]),{held:none}).length,0,'built from a line layer at run');
+  assert.equal(networkNeeds(wf([net('overture',[])]),{held:none}).length,1,'Overture is fetched');
+  // ONLY WHAT IS FETCHED (Gemini's review of PR #65, note 4). A GraphML or JSON file, a published .osm.pbf extract and
+  // Microsoft's road detections are all files the practitioner chooses on this device, so a step waiting for one needs
+  // no connection at all; it was reported as "not downloaded yet", which named a download that never happens.
+  for(const method of ['file','extract','detections'])
+    assert.deepEqual(networkNeeds(wf([net(method,[])]),{held:none}),[],method);
   const raster={id:'r',type:'raster_input',x:0,y:0,params:{label:'Sea surface',source:'satellite-files'}};
   assert.match(networkNeeds(wf([raster]),{held:none})[0].why,/Planetary Computer/);
   const image=(image)=>({id:'i',type:'map_image_input',x:0,y:0,params:{label:'Map 2',offered:{url:'https://example.org/map.tif',filename:'m',credit:'c'},image}});

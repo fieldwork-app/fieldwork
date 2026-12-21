@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DESIGN_LICENCES,boxedMeasures,includedMeasures,notEstimable,readUnderDesign,readUndeclared,studyDesignReceipt}
+import {DESIGN_LICENCES,boxedMeasures,includedMeasures,notEstimable,rateRatioDesignSentence,readUnderDesign,readUndeclared,studyDesignReceipt}
   from '../build/study-design.js';
 import {withDesign,withMeasure} from '../build/study-design-dialog.js';
 import {computeTwoByTwo,twoByTwoSentence,twoByTwoReceipt,twoByTwoEstimateRows}
@@ -130,4 +130,23 @@ test('a measure the design does not license cannot be reintroduced by an edited 
     ['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
   assert.deepEqual(notEstimable('cohort'),[]);
   assert.deepEqual(notEstimable('case-control'),['risk ratio','risk difference']);
+});
+
+/** THE FOUR-CELL REASON IS REPLACED, NOT LEFT BESIDE ITS REPLACEMENT (Gemini's review of PR #65, note 4). A rate ratio
+ *  is events over units at risk, so the declaration's reason -- which speaks of a/(a+b) -- is cut out and the
+ *  rate-ratio one put in its place. The cut matched only at the END of the declared sentence, and since 2026-12-19 a
+ *  contradicting answer's limitation is printed after it, so a contradicted design kept both reasons at once. */
+test('the rate ratio replaces the four-cell reason wherever it sits in the declared sentence',()=>{
+  const licence=DESIGN_LICENCES.cohort;
+  const contradiction='Exposure was assigned by the investigators, but not by randomisation.';
+  const head='Declared as a cohort study. The unit of analysis is the person.';
+  const d=contradicted=>({kind:'study-design',design:'cohort',period:'',unitOfAnalysis:licence.unitOfAnalysis,licence,
+    included:[],withheld:[],sentence:`${head} ${licence.because}${contradicted?` ${contradiction}`:''}`});
+  for(const contradicted of [false,true]){
+    const said=rateRatioDesignSentence(d(contradicted));
+    assert.ok(!said.includes(licence.because),`the four-cell reason is gone (contradicted: ${contradicted})`);
+    assert.ok(said.startsWith(head),'the declaration itself is kept');
+    assert.ok(said.includes('rate'),'the rate-ratio reason is said');
+    assert.equal(said.includes(contradiction),contradicted,'a contradiction is kept, and none is invented');
+  }
 });

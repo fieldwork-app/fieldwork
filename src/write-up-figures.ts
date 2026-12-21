@@ -251,7 +251,10 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
   // THE DONUT'S MOVES (TODO item 43, 2026-12-20): drawn as its step's Draw the moves draws them, only where the step put
   // them in the notes.
   const moves=run.donutMoves?.[nodeId];
-  if(moves){const drawn=donutDrawing(moves.before,moves.after,moves);if(drawn)return `<figure class="notes-figure" data-figure="moves">${drawn}</figure>`;}
+  // ONE FIGURE (Gemini's review of PR #65, note 4): the drawing is a <figure> with its own <figcaption> for the key,
+  // and wrapping it gave the note two nested figures, the outer one with no caption. It carries the note's attributes.
+  if(moves){const drawn=donutDrawing(moves.before,moves.after,moves,{className:'notes-figure',dataFigure:'moves'});
+    if(drawn)return drawn;}
   const network=networkOf(output);
   if(network)return `<figure class="notes-figure" data-figure="network">${run.networkSvg?.(nodeId)??'<p class="muted">Drawing the network\u2026</p>'}</figure>`;
   if(output?.view==='bars'){

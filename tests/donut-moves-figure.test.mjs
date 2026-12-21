@@ -33,6 +33,11 @@ test('A donut with its drawing on records its moves, writes their note and draws
   assert.match(figure,/data-figure="moves"/);
   assert.equal((figure.match(/walk-arrow-look/g)??[]).length,3,'three moves drawn in full');
   assert.match(figure,/\d{1,3}°, \d+ m/,'each labelled with its bearing and distance');
+  // ONE FIGURE, NOT A FIGURE INSIDE A FIGURE (Gemini's review of PR #65, note 4): the drawing is a <figure> with its
+  // own <figcaption> for the key, and the note wrapped it in a second one, so a reader's page held two nested figures
+  // and the outer one had no caption at all.
+  assert.equal((figure.match(/<figure/g)??[]).length,1,'the note carries one figure');
+  assert.equal((figure.match(/<figcaption/g)??[]).length,1,'with one caption, the drawing\u2019s key');
 });
 
 test('Off, or unset, a donut keeps no moves in the run and has no figure',async()=>{

@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-20_
+_Created 2026-12-03 · Updated 2026-12-21_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -136,6 +136,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-18 | `maplibre-gl` 6.14.0 → 6.22.0, `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1 | **cost, not a gain** | precache 26,027,720 bytes; `maplibre-gl-worker.mjs` 508,314 bytes; 8 copies of `@turf/helpers` in `node_modules` | precache 26,053,842 bytes (+26,122, +0.10%); worker 524,620 bytes (+16,306, +3.2%); **1** copy of `@turf/helpers` | this machine, `build/asset-manifest.json` at 0.234.0; 3,574 unit tests and 14 map browser tests on Chromium | 0.234 item 2 |
 | 2026-12-20 | `validate:fixtures` builds with the network refused (0.235 item 31) | speed, effectiveness | two builders reached Planetary Computer and raw.githubusercontent.com at gate time; three pushes held in one day by their timeouts; 61 to 63 s | none reaches out, one left to the weekly live check by name; a new one that reaches out fails naming its host; 48 s | the fast gate on this Mac, 14 checks at once | [gating audit](gating-audit.md) |
 | 2026-12-20 | every gallery figure reads (TODO item 43; closes experiment 256's A1) | effectiveness | 0 of 52 figures of the charts example's gallery with their smallest text at 14 px and no labels overlapping, drawn at 620 px and shown at 314 px: median smallest text 6.7 px | 52 of 52 on the Notes tab (one to a row, 653 px) and 52 of 52 in Draft (two to a row, 549 px; tree and networks 1,102 px), each drawn at the width it is shown | the charts example, 1300 px window, Chromium | `tests/gallery-figures-are-readable.browser.mjs`; Chart 0.40.0, Map 0.65.1, Network 0.3.0 |
+| 2026-12-21 | the donut's Result asked whether there is a drawing by building it (Gemini's review of PR #65, note 4) | speed, memory | the whole drawing built and thrown away on every render of the Inspector: 1.2 ms and 83 KiB at 250 points, 3.1 ms and 314 KiB at 1,000, 20.7 ms and 2,495 KiB at 8,000 | none: the same questions are asked of the layer, and the drawing is built once, on the click | Node 24 on this Mac, five renders averaged | `src/geoprivacy-ui.ts` `canDrawMoves`; Move points in a donut 0.11.3 |
 
 ## Baselines
 

@@ -62,7 +62,8 @@ function arrowSvg(kind:Kind,x1:number,y1:number,x2:number,y2:number):string{
   return `<g class="walk-arrow walk-arrow-${kind}"><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(bx)}" y2="${f(by)}"/>`
     +`<polygon points="${f(x2)},${f(y2)} ${f(bx+wx)},${f(by+wy)} ${f(bx-wx)},${f(by-wy)}"/></g>`;
 }
-/** The shapes drawn in a 360 by 240 box, longitude across and latitude up, at the scale of the widest shape. */
+/** The shapes drawn in a 360 by 240 box, longitude across and latitude up, at the scale of the widest shape, with a
+ *  degree of longitude shortened by the cosine of the latitude so a round shape is drawn round. */
 function draw(shapes:Shape[],label:string,shading?:Scale,said?:Partial<Record<Kind,string>>):{svg:string;key:string[];scale?:Scale}{
   // THE BOUNDS IN ONE PASS (review of #5, 2026-11-27): every coordinate spread into Math.min and Math.max threw RangeError
   // on an 80,000-vertex ring, well inside the input budget.
@@ -71,8 +72,14 @@ function draw(shapes:Shape[],label:string,shading?:Scale,said?:Partial<Record<Ki
   for(const s of shapes){for(const poly of s.rings??[])for(const r of poly)for(const p of r)take(p);if(s.point)take(s.point);if(s.arrow){take(s.arrow.from);take(s.arrow.to);}}
   // ROOM FOR A LABEL on the right and above: a label is drawn up and to the right of its shape, and one on the widest
   // shape's edge was cut off (Summarize's "H6", 2026-11-22). The shapes take 260 by 180 of the 360 by 240 box.
-  const scale=Math.min(260/((e-w)||1e-3),180/((n-south)||1e-3));
-  const x=(lon:number)=>20+(lon-w)*scale+(260-(e-w)*scale)/2,y=(lat:number)=>40+(n-lat)*scale+(180-(n-south)*scale)/2;
+  // A DEGREE EAST IS SHORTER THAN A DEGREE NORTH (Gemini's review of PR #65, note 4): longitude and latitude were laid
+  // on one scale, so a round band came out 1.603 times as wide as it is tall at London's latitude, and an arrow was
+  // drawn pointing further east than the move goes. Longitude is shortened by the cosine of the latitude drawn at, as a
+  // map in plate carree does; at the equator nothing changes. Clamped so a drawing at a pole still has a width.
+  const k=Math.max(Math.cos((n+south)/2*Math.PI/180),1e-6);
+  const across=(e-w)*k;
+  const scale=Math.min(260/(across||1e-3),180/((n-south)||1e-3));
+  const x=(lon:number)=>20+(lon-w)*k*scale+(260-across*scale)/2,y=(lat:number)=>40+(n-lat)*scale+(180-(n-south)*scale)/2;
   const path=(rings:Position[][][])=>rings.map(poly=>poly.map(r=>'M'+r.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L')+'Z').join(' ')).join(' ');
   const body=shapes.map(s=>s.rings
     ?`<path class="walk-shape walk-shape-${s.kind}${s.band?' walk-band':''}" d="${path(s.rings)}" fill-rule="evenodd"${s.fill?` style="fill:${s.fill};fill-opacity:${s.fillOpacity??.78}"`:''}/>`
@@ -100,7 +107,13 @@ export type PreviewScale=Scale;
  *  preview"*). The scale is keyed as the walkthrough player keys it (table-walkthrough.ts), so the two read alike. */
 /** WITH ITS OWN WORDS FOR A KIND (2026-11-28), where the walkthroughs' key would misname what is drawn: a faint point in
  *  Move points in a donut is where a point WAS, not one left out, and a line in Measure distance is not filled. */
-export function previewDrawing(shapes:PreviewShape[],label:string,scale?:PreviewScale,said?:Partial<Record<Kind,string>>):string{
+/** THE FIGURE'S OWN ATTRIBUTES (Gemini's review of PR #65, note 4), for a caller that puts the drawing where a figure
+ *  belongs: a note's figure wrapped this one in a second <figure>, and the outer one carried the note's class and
+ *  `data-figure` while the caption stayed inside the inner one. The drawing takes them instead, and there is one
+ *  figure with one caption. */
+export type DrawingFigure={className?:string;dataFigure?:string};
+export function previewDrawing(shapes:PreviewShape[],label:string,scale?:PreviewScale,said?:Partial<Record<Kind,string>>,
+  as?:DrawingFigure):string{
   // LARGEST FILLED SHAPE FIRST (2026-11-27). The practitioner, of Summarize's Preview on Snow's isochrone: *"The larger
   // polygon (longer travel) should not be at the top surface, it covers the other smaller isochrone band polygons."*
   // Nested bands arrive shortest first, so the 15-minute band was drawn last over the 1, 5 and 10. Shapes that do not
@@ -113,7 +126,8 @@ export function previewDrawing(shapes:PreviewShape[],label:string,scale?:Preview
   const scaleKey=scale?`<div class="walk-scale"><p class="walk-scale-title">${escapeHtml(scale.title)}</p><ul>`
     +scale.entries.map(e=>`<li><span class="walk-swatch" style="background:${escapeHtml(e.color)}" aria-hidden="true"></span>${escapeHtml(e.label)}</li>`).join('')
     +'</ul></div>':'';
-  return `<figure class="walk-figure preview-drawing">${svg}<figcaption><ul class="walk-key">${key.map(k=>`<li>${escapeHtml(k)}</li>`).join('')}</ul>${scaleKey}</figcaption></figure>`;
+  return `<figure class="walk-figure preview-drawing${as?.className?` ${as.className}`:''}"${
+    as?.dataFigure?` data-figure="${escapeHtml(as.dataFigure)}"`:''}>${svg}<figcaption><ul class="walk-key">${key.map(k=>`<li>${escapeHtml(k)}</li>`).join('')}</ul>${scaleKey}</figcaption></figure>`;
 }
 const ring=(points:Position[]):Position[][][]=>[[[...points,points[0]!]]];
 const partsOf=(g:Boundary):Position[][][]=>g.type==='MultiPolygon'?g.coordinates as Position[][][]:[g.coordinates as Position[][]];
@@ -527,10 +541,11 @@ export const shownOf=(at:readonly Position[])=>{
   const gap=(i:number)=>Math.min(...picked.map(j=>Math.hypot(at[i]![0]-at[j]![0],(at[i]![1]-at[j]![1]))));
   while(picked.length<Math.min(3,at.length)){let best=-1,far=-1;at.forEach((_,i)=>{if(picked.includes(i))return;const g=gap(i);if(g>far){far=g;best=i;}});picked.push(best);}
   return picked;};
-export function donutDrawing(before:readonly Position[],after:readonly Position[],params:{innerM:number;outerM:number}):string{
+export function donutDrawing(before:readonly Position[],after:readonly Position[],params:{innerM:number;outerM:number},
+  as?:DrawingFigure):string{
   if(!before.length||before.length!==after.length)return '';
   return previewDrawing(donutShapes(before,after,params.innerM,params.outerM,shownOf(before)),
-    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,DONUT_KEY);
+    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,DONUT_KEY,as);
 }
 export function donutWalkthrough(innerM:number,outerM:number,seed:number,radialDraw:'distance'|'area'='distance'):Walkthrough{
   const ok=Number.isFinite(innerM)&&Number.isFinite(outerM)&&innerM>=0&&outerM>innerM&&outerM<=5000&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295;

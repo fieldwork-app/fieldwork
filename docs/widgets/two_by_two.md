@@ -252,6 +252,11 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
 
+### 2026-12-21 · One reason under the rate layout (0.10.1)
+
+Under the rate layout the declaration's four-cell reason, which speaks of `a/(a+b)`, is replaced by the rate-ratio one.
+Where an answer contradicted the declared design the sentence carried both at once.
+
 ### 2026-12-15 · A test against its reference (0.10.0)
 
 **Added:** under a declared diagnostic accuracy design, sensitivity, specificity and the positive and negative

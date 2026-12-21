@@ -5,6 +5,26 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **Drawings are drawn to scale (Move points in a donut 0.11.3).** Every step's preview and every **Show me how**
+  drawing laid longitude and latitude on one scale, so a round band came out 1.6 times as wide as it is tall at
+  London's latitude, and an arrow pointing north-east was drawn pointing further east than the move goes. A degree of
+  longitude is now shortened by the cosine of the latitude, as a map does; at the equator nothing changes. The donut's
+  drawing in the notes is also one figure with one caption, where it was a figure inside a figure, and the Inspector no
+  longer builds the whole drawing and throws it away on every render -- 20.7 ms and 2.5 MiB of markup for 8,000 points,
+  each time the panel was drawn.
+
+- **Only a network that is fetched needs a connection (Street network 0.19.1).** The connection indicator reported
+  every street network waiting for its data as "not downloaded yet", naming a download that never happens: a GraphML or
+  JSON file, a published `.osm.pbf` extract and Microsoft's road detections are all files chosen on this device. It
+  reports **Download from OpenStreetMap** and **Overture Maps**, and names which of the two.
+
+- **What you type about a contradicting answer is printed (Study design 0.13.2, Two-by-two 0.10.1).** An answer that
+  says the investigators assigned exposure but not by randomisation asks on what basis; the report says the declared
+  design does not fit and suppressed the sentence that carried the answer, so the basis reached no page at all. It is
+  printed now, once. Under the rate layout, a contradicted design also carried two reasons for what may be estimated,
+  one of them the four-cell `a/(a+b)` reason that is false of events over units at risk; the rate-ratio reason replaces
+  it wherever it sits.
+
 - **A model of the outcome alone, and the width a negative binomial holds (Regression 0.17.4).** Ticking **No
   exposure** left **Likelihood-ratio (profile)** on offer under Intervals, and choosing it stopped the run: that
   interval refits the model with one column held, and the outcome alone has no other column to hold. The option is
