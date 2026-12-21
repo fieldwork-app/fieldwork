@@ -78,6 +78,8 @@ and measure between them, and from each to the places that matter, with **Measur
 
 - **It does not make data safe to share.** Whether a mask protects anyone depends on the population around each point,
   and that is not calculated here. The seed is predictable, so anyone with it can repeat the moves.
+- **It does not vary the ring from point to point.** Every point uses the same least and most distance, so anyone who
+  knows them knows the ring each true position is in.
 - **It does not keep attributes.** A moved point has a new name and id only, so it cannot be weighted afterwards.
 - **It does not remove the original.** The source stays in the project and in the run's evidence.
 - **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.

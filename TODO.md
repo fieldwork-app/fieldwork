@@ -4868,7 +4868,9 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    - a John Snow run with the notebooks' ranges beside the present 50–125 m band, and the example's reference to name
      the notebook it follows;
    - a lab check, by PR, on the spread of radii and distances against the notebooks' rule;
-   - the manual page, its History, and Show me how to say the band is drawn per point when it is.
+   - the manual page rewritten where it describes the ring as one least and one most distance (What it does, How the
+     distance is drawn, Seeing the moves), the limit added 2026-12-20 under What it will not do removed, a History
+     entry, and Show me how to say the band is drawn per point when it is.
    NB02's sweep of re-identification tries (10–19) and of the distance that counts as found again (3–29 m) belongs to
    (b), not here.
 
