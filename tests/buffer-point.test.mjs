@@ -240,3 +240,20 @@ test('a hundred overlapping circles dissolve, to the area a grid of points count
   assert.ok(Math.abs(d.combinedM2-counted)/counted<0.002,`${d.combinedM2} m² against ${counted} counted`);
   assert.ok(d.combinedM2<=d.partsArea);
 });
+
+/** EVERY FIGURE THE DISSOLVED SENTENCE STATES IS IN THE RECEIPT (validate:sentence-numbers, 2026-12-20). The DRC
+ *  Ebola border workflow's band said the 32 stretches cover so many m² apart, so many once combined, so many twice,
+ *  and that they span 4.32°, and none of the four was in the step's facts: a reader of the receipt could not check
+ *  the sentence against anything. The parts and combined areas are the terms Combine areas already states. */
+test('a dissolved buffer records the areas and span its sentence states',()=>{
+  const {receipt}=bufferFeatures({lines:border},scope({distanceM:50000}),'r',{rasterSteps:[]});
+  const fact=name=>{const m=receipt.facts.match(new RegExp(`fw:${name} ([0-9.]+)`));return m&&Number(m[1]);};
+  const said=receipt.method.match(/cover (\d+) m² between them and (\d+) m² once combined; (\d+) m² was covered more than once/);
+  assert.ok(said,receipt.method);
+  assert.equal(fact('partsAreaSquareMetres')?.toFixed(0),said[1]);
+  assert.equal(fact('combinedAreaSquareMetres')?.toFixed(0),said[2]);
+  assert.equal(fact('overlapAreaSquareMetres')?.toFixed(0),said[3]);
+  const span=receipt.method.match(/They span ([0-9.]+)°/);
+  assert.ok(span,'a 3.5° border is a scattered scope, and says so');
+  assert.equal(fact('spanDegrees')?.toFixed(2),span[1]);
+});

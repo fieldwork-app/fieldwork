@@ -152,16 +152,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.3",
-   "released": "2026-12-12",
+   "version": "0.8.4",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "changed",
-     "description": "the radius has no ceiling. It was 50,000 metres."
-    },
-    {
      "kind": "fixed",
-     "description": "a line or an area more than 100 km from its middle is widened in pieces of 200 km, each about its own centre. A 50 km buffer of a line from Cape Town to Cairo was 47.4 km wide in places; it is now 50 km all along, within 0.01%. Lisbon to Moscow was 1.8% narrow. Nothing smaller changes."
+     "description": "A combined buffer's receipt records the areas and span its sentence states: the parts' summed area, the combined area, the overlap and, where the features are scattered, their span in degrees."
     }
    ],
    "breaking": false,

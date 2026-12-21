@@ -233,6 +233,11 @@ export function bufferFeatures(
     +buffered.map(b=>`fw:sourcePoint ${JSON.stringify(b.name)}; `).join('')
     +(buffered.length===1?`fw:circleAreaFraction "${fraction.toFixed(4)}"^^xsd:decimal; `:'')
     +`fw:partCount ${buffered.length}; `
+    // What the dissolved sentence states, so each figure in it can be checked against the receipt
+    // (validate:sentence-numbers, 2026-12-20). The parts and combined areas are Combine areas' terms.
+    +(buffered.length>1?`fw:partsAreaSquareMetres ${partsArea.toFixed(2)}; fw:combinedAreaSquareMetres ${combinedM2.toFixed(2)}; `
+      +`fw:overlapAreaSquareMetres ${overlapM2.toFixed(2)}; `:'')
+    +(scattered?`fw:spanDegrees ${span.toFixed(4)}; `:'')
     +`fw:bufferDistance [ a qudt:QuantityValue; qudt:numericValue ${distanceM}; qudt:unit <http://qudt.org/vocab/unit/M> ].\n`
     +`<${areaId}> a fw:StudyArea, geo:Feature; prov:wasGeneratedBy <${activity}>; geo:hasGeometry <${geometryId}>.\n`
     +`<${geometryId}> a geo:Geometry; ${geometryByReference(geometry)}.\n`;

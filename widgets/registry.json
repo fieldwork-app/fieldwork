@@ -541,7 +541,7 @@
   {
    "id": "urn:fieldwork:widget:buffer_point",
    "nodeType": "buffer_point",
-   "currentVersion": "0.8.3",
+   "currentVersion": "0.8.4",
    "releases": [
     {
      "version": "0.1.0",
@@ -597,6 +597,11 @@
      "version": "0.8.3",
      "path": "widgets/releases/buffer_point/0.8.3.json",
      "sha256": "7ccf10a50f19051d3cd8e5e6df8ab797d444fdbe4f6bc78b03c81b309532144b"
+    },
+    {
+     "version": "0.8.4",
+     "path": "widgets/releases/buffer_point/0.8.4.json",
+     "sha256": "362f106e81979082cbe268d17d2031b645604e7e97190ae246dcda6477a54516"
     }
    ]
   },
