@@ -208,6 +208,8 @@ Each is a step for the practitioner to take or leave. *Scheduled 2026-12-14: ste
    Printed, Aggregate Bar Chart (Sorted) falls to 7.9 px. In the gallery the figures are drawn for a wider column and
    shrunk to 314 px, so every label shrinks with them. NOT established: WebKit; other examples' drafts; whether a
    label at 12 px reads for the practitioner.
+   *2026-12-20: re-measured by a test, `tests/gallery-figures-are-readable.browser.mjs`, 0 of 52 in the gallery; the
+   remedy decided and planned in TODO item 43.*
 3. **Classes on polygons.** A test that fails today: a polygon layer with **Classes: at 10** draws two classes split at
    10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question. *Done 2026-12-14 (Map 0.64.0), `tests/polygon-classes.test.mjs`.*
 4. **A count shaded on areas is flagged.** A test that fails today: a Map shading a column the table declares a count

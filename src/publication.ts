@@ -49,12 +49,34 @@ export const roleKey=(role:string)=>`role:${role}`;
 export type FigureWidth='full'|'half'|'third';
 export type FigurePlace='line'|'beside'|'left'|'right'|'out';
 export const layoutKey=(kind:ProductKind,noteId:string)=>`layout:${kind}:${noteId}`;
-/** Where nothing is kept: full width on its own line, and half in a gallery, two to a row. */
-export const defaultLayout=(kind:ProductKind):{width:FigureWidth;place:FigurePlace}=>({width:kind===GALLERY?'half':'full',place:'line'});
-export function readLayout(value:string|undefined,kind:ProductKind='publication'):{width:FigureWidth;place:FigurePlace}{
+/** FULL WIDTH IN A GALLERY BY WHAT IT IS (the practitioner, 2026-12-20: "the phylogenetic tree in the gallery probably
+ *  warrants a whole page treatment because it's hard to read"; TODO item 43): a tree's tips and a network's nodes are
+ *  too many to read at half a row. */
+const FULL_IN_A_GALLERY:ReadonlySet<string>=new Set(['tree','network']);
+/** Where nothing is kept: full width on its own line, and half in a gallery, two to a row, unless the figure is one a
+ *  gallery shows full width. */
+export const defaultLayout=(kind:ProductKind,figure?:string|null):{width:FigureWidth;place:FigurePlace}=>
+  ({width:kind===GALLERY&&!(figure&&FULL_IN_A_GALLERY.has(figure))?'half':'full',place:'line'});
+export function readLayout(value:string|undefined,kind:ProductKind='publication',figure?:string|null):{width:FigureWidth;place:FigurePlace}{
   const [w,p]=(value||'').split('|');
-  return {width:w==='half'||w==='third'||w==='full'?w:defaultLayout(kind).width,place:p==='beside'||p==='left'||p==='right'||p==='out'?p:'line'};
+  return {width:w==='half'||w==='third'||w==='full'?w:defaultLayout(kind,figure).width,place:p==='beside'||p==='left'||p==='right'||p==='out'?p:'line'};
 }
+/** A GALLERY'S PAGE ON SCREEN, the width its figures are drawn for (TODO item 43, decided 2026-12-20, "Wider on screen"):
+ *  a figure drawn for the width it is shown at keeps its 14 px text. The page is 76rem less 48 px each side
+ *  (`.pub-kind-gallery` in styles.css); half is 49% of it and a third 32%, as `.pub-w-half` and `.pub-w-third` are. */
+export const GALLERY_PAGE_PX=1120;
+/** THE PAGE'S CONTENT WIDTH where it is shown: the space it has, at most 76rem, less its 48 px each side. */
+export const galleryPagePx=(available:number)=>available>0?Math.max(240,Math.min(1216,available)-96):GALLERY_PAGE_PX;
+/** TWO TO A ROW ONLY WHERE TWO FIT (TODO item 43): half a row narrower than this crowds a chart's 14 px labels (drawn at
+ *  314 px on 2026-12-20, 32 of 52 figures had labels overlapping), so a narrower page shows its figures one to a row. */
+export const GALLERY_HALF_AT_LEAST_PX=490;
+export const shownWidth=(width:FigureWidth,pagePx:number):FigureWidth=>
+  width==='full'||pagePx*(width==='half'?.49:.32)>=GALLERY_HALF_AT_LEAST_PX?width:pagePx*.49>=GALLERY_HALF_AT_LEAST_PX?'half':'full';
+/** A figure's frame, `.notes-figure`'s 0.5rem padding and 1 px border each side: the drawing is this much narrower. */
+const FIGURE_FRAME_PX=18;
+export const galleryFigurePx=(width:FigureWidth,pagePx=GALLERY_PAGE_PX)=>Math.floor(pagePx*(width==='full'?1:width==='half'?.49:.32))-FIGURE_FRAME_PX;
+/** The figure kind a figure's markup declares. */
+export const figureKindIn=(markup:string|undefined)=>/data-figure="([a-z-]+)"/.exec(markup??'')?.[1]??null;
 
 export interface PublicationInput {
   /** Publication when absent. */
@@ -78,8 +100,12 @@ export interface PublicationInput {
   /** WHAT A FIGURE IS, for the gallery: its name and its type, as its step names them (the practitioner, 2026-12-06: "It
    *  lacks the name and type of chart"). Said over the figure where the caller knows them. */
   figureNameOf?:(note:Note)=>{name:string;type:string}|undefined;
-  /** The figure a note speaks for, as markup, as the Notes tab draws it. */
-  figureOf:(note:Note)=>string|undefined;
+  /** The figure a note speaks for, as markup, as the Notes tab draws it; drawn for `width` px where one is given. */
+  figureOf:(note:Note,width?:number)=>string|undefined;
+  /** What a note's figure is (chart, map, network...), without drawing it, where the caller can say. */
+  figureKindOf?:(note:Note)=>string|null|undefined;
+  /** THE SPACE A GALLERY HAS ON SCREEN, in px, where the caller can measure it: its figures are drawn for it. */
+  galleryAvailablePx?:number;
   references:readonly ReferenceEntry[];
   /** What the person has written for each part, by key, kept with the project. */
   written?:Readonly<Record<string,string>>;
@@ -92,7 +118,9 @@ export interface PublicationInput {
 /** An input's picture: a stable id for its layout, its workflow's name, its caption as markup, and the figure. */
 export interface VisualInput {id:string; workflow:string; caption:string; figure:string;
   /** The picture's own digest, so the same picture held by two workflows is one figure. */
-  digest?:string}
+  digest?:string;
+  /** The figure drawn for `px` wide, where it can be drawn again (TODO item 43): a gallery draws it for its width. */
+  drawAt?:(px:number)=>string}
 /** A GEOREFERENCED IMAGE AS THE GALLERY SHOWS IT (experiment 244): the picture as it was chosen, captioned with what
  *  its input states and how it was placed. Nothing where no image has been chosen yet. */
 export function mapImageVisual(node:{id:string;params:{label:string;data?:string;image?:{width:number;height:number};
@@ -111,12 +139,12 @@ export function mapImageVisual(node:{id:string;params:{label:string;data?:string
 /** A PHYLOGENETIC TREE AS THE GALLERY SHOWS IT (experiment 259, Phase B): the scale-barred Experiment-256 SVG
  *  phylogram from a Phylogenetic tree step, captioned with its tip count, format, rooting, and branch-length unit. */
 export function phyloTreeVisual(node:{id:string;params:{label:string;data?:PhyloTree;dataRef?:string;colorBy?:string}},
-  workflowKey:string,workflow:string,esc:Escape,renderedSvg?:string):VisualInput|undefined{
-  const tree=node.params.data;
+  workflowKey:string,workflow:string,esc:Escape,renderedSvg?:string,ranTree?:PhyloTree):VisualInput|undefined{
+  const tree=node.params.data?.kind==='phylo-tree'?node.params.data:ranTree;
   if(!renderedSvg&&tree?.kind!=='phylo-tree')return undefined;
   const label=(node.params.label||'Phylogenetic tree').replace(/\.$/,'');
-  let svg=renderedSvg;
-  if(!svg&&tree){
+  const drawn=(width?:number)=>{
+    if(!tree)return undefined;
     const tipGroups:Record<string,string>={};
     const colorBy=node.params.colorBy?.trim();
     if(colorBy){
@@ -124,8 +152,9 @@ export function phyloTreeVisual(node:{id:string;params:{label:string;data?:Phylo
         if(nd.isTip&&nd.attrs[colorBy]!==undefined)tipGroups[nd.name]=String(nd.attrs[colorBy]);
       }
     }
-    svg=phyloTreeSvg(tree,{title:label,...(colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:colorBy}:{})});
-  }
+    return phyloTreeSvg(tree,{title:label,...(colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:colorBy}:{}),...(width?{width}:{})});
+  };
+  const svg=renderedSvg??drawn();
   if(!svg)return undefined;
   const s=tree?.summary;
   const fmt=tree?.format==='auspice-v2'?'Nextstrain Auspice v2 JSON':'Newick';
@@ -139,6 +168,7 @@ export function phyloTreeVisual(node:{id:string;params:{label:string;data?:Phylo
     ...(node.params.dataRef?{digest:node.params.dataRef}:{}),
     caption:`<strong>${esc(label)}.</strong> ${esc(detail)}`,
     figure:`<figure class="notes-figure" data-figure="tree">${svg}</figure>`,
+    ...(tree?{drawAt:(px:number)=>`<figure class="notes-figure" data-figure="tree">${drawn(px)}</figure>`}:{}),
   };
 }
 export interface AttachableTable {rows:number; source?:boolean; csv:()=>string; fetchedFrom?:string}
@@ -245,13 +275,19 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
   const numbered=(html:string)=>{let f=0,t=0;
     return html.replace(/<strong>(Figure|Table) \d+\.<\/strong>/g,(_,what:string)=>`<strong>${what} ${what==='Figure'?++f:++t}.</strong>`);};
   // THE FIGURE'S PLACE IN THIS PRODUCT, and, where it can be kept, the controls that set it. They do not print.
-  const placed=(note:Note,inner:string,tag:'figure'|'div',extra:string)=>{
+  const pagePx=galleryPagePx(input.galleryAvailablePx??0);
+  const widthSet=(id:string|undefined)=>!!id&&/^(full|half|third)\|/.test(written[layoutKey(kind,id)]??'');
+  const galleryWidth=(id:string|undefined,width:FigureWidth)=>widthSet(id)?width:shownWidth(width,pagePx);
+  const placed=(note:Note,inner:string,tag:'figure'|'div',extra:string,figure?:string|null)=>{
     const id=note.id;
-    const {width,place}=readLayout(id?written[layoutKey(kind,id)]:undefined,kind);
+    const kept=readLayout(id?written[layoutKey(kind,id)]:undefined,kind,figure??figureKindIn(inner));
+    // AS SHOWN, in a gallery: a width somebody set, as they set it; the default, one to a row where two do not fit.
+    const {place}=kept,width=kind===GALLERY?galleryWidth(id,kept.width):kept.width;
     // NO TEXT TO RUN ROUND in a gallery: a figure is on its line or left out.
     const places=kind===GALLERY?PLACES.filter(([v])=>v==='line'||v==='out'):PLACES;
-    const tools=input.writable&&id?`<div class="pub-layout" data-pub-layout="${esc(id)}">`
-      +`<label>Width <select data-pub-width>${WIDTHS.map(([v,l])=>`<option value="${v}"${v===width?' selected':''}>${l}</option>`).join('')}</select></label>`
+    const figured=figure??figureKindIn(inner);
+    const tools=input.writable&&id?`<div class="pub-layout" data-pub-layout="${esc(id)}"${figured?` data-pub-figure="${esc(figured)}"`:''}>`
+      +`<label>Width <select data-pub-width>${WIDTHS.map(([v,l])=>`<option value="${v}"${v===kept.width?' selected':''}>${l}</option>`).join('')}</select></label>`
       // A GALLERY'S FIGURES ARE PICKED, all of them to start (the practitioner, 2026-12-06: *"we should then be able to pick
       // which artifacts we want included, default is all"*): Include, kept as the place it always was, on its line or out.
       +(kind===GALLERY
@@ -354,9 +390,12 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
     // its note is its caption, and the workflow it came from is named under it. The same figure from two workflows once.
     const shown=merged(input.notes.filter(note=>{
       if(note.kind==='derived'&&fnOf(note)==='source')return false;
-      const figure=input.figureOf(note)??'',kind=/data-figure="([a-z-]+)"/.exec(figure)?.[1];
+      // ASKED WITHOUT DRAWING where the caller can say: drawing here would draw every figure at a width it is not shown at.
+      const said=input.figureKindOf?.(note);
+      if(said)return galleryTakes(said);
+      const figure=input.figureOf(note)??'',kind=figureKindIn(figure);
       // A PICTURE SOMEBODY PUT IN THEIR NOTE is a visual product too.
-      return figure.includes('data-note-image=')||galleryTakes(kind);}),input.workflowOf??input.sourceOf);
+      return figure.includes('data-note-image=')||galleryTakes(kind??undefined);}),input.workflowOf??input.sourceOf);
     const from=(names:readonly string[])=>{const all=names.map(esc).join('; ');
       // A name that is a question ends on its own mark.
       return names.length?`<p class="pub-from">Workflow${names.length>1?'s':''}: ${all}${/[.?!]$/.test(all)?'':'.'}</p>`:'';};
@@ -366,15 +405,22 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
     for(const v of input.visualInputs??[]){
       const same=pictures.find(x=>(x.v.digest??x.v.figure)===(v.digest??v.figure));
       if(same){if(!same.names.includes(v.workflow))same.names.push(v.workflow);}else pictures.push({v,names:[v.workflow]});}
-    const inputs=pictures.map(({v,names})=>placed({kind:'derived',id:v.id,section:'Methods',text:''} as Note,
-      `${v.figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${v.caption}${from(names)}</figcaption>`,'figure','pub-figure'));
+    const inputs=pictures.map(({v,names})=>{
+      // DRAWN FOR THE WIDTH IT IS SHOWN AT where it can be (TODO item 43), as a chart is.
+      const what=figureKindIn(v.figure),{width}=readLayout(written[layoutKey(kind,v.id)],kind,what);
+      const figure=v.drawAt?v.drawAt(galleryFigurePx(galleryWidth(v.id,width),pagePx)):v.figure;
+      return placed({kind:'derived',id:v.id,section:'Methods',text:''} as Note,
+        `${figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${v.caption}${from(names)}</figcaption>`,'figure','pub-figure',what);});
     const tiles=[...inputs,...shown.map(({note,from:names})=>{
-      let figure=input.figureOf(note)!;
+      // DRAWN FOR THE WIDTH IT IS SHOWN AT (TODO item 43): its width as kept, or the gallery's default for what it is.
+      const what=input.figureKindOf?.(note)??null;
+      const {width}=readLayout(note.id?written[layoutKey(kind,note.id)]:undefined,kind,what);
+      let figure=input.figureOf(note,galleryFigurePx(galleryWidth(note.id,width),pagePx))??input.figureOf(note)!;
       if(/data-figure="map"/.test(figure))figure=withoutHeading(figure);
       const caption=prose(note).replace(/^<p>/,'').replace(/<\/p>$/,'');
       const named=input.figureNameOf?.(note);
       if(named)figure=`<p class="pub-figure-name"><strong>${esc(named.name)}</strong> · ${esc(named.type)}</p>${figure}`;
-      return placed(note,`${figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${caption}${from(names)}</figcaption>`,'figure','pub-figure');
+      return placed(note,`${figure}<figcaption class="pub-caption"><strong>Figure 1.</strong> ${caption}${from(names)}</figcaption>`,'figure','pub-figure',what);
     })];
     const head=`<p class="pub-kicker">Gallery</p>`
       +`<h1 data-pub-part="${roleKey('title')}">${esc(written[roleKey('title')]?.trim()||input.title)}</h1>`+control(roleKey('title'),'Edit title')

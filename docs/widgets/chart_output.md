@@ -341,6 +341,10 @@ it.
 
 ## History
 
+### 2026-12-20 · Charts read at their size on the page (0.40.0)
+
+Charts drawn for the gallery and the write-up are now drawn at the width they are shown at, panels included, so their text is 14 px on the page. Long names under vertical bars are set level, on lines under their bar, instead of turned on end.
+
 ### 2026-12-20 · A heat map in the table's order (0.39.0)
 
 The heat map can keep its rows and columns in the order the table lists them.

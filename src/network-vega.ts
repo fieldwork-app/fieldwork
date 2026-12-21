@@ -17,7 +17,7 @@ export {NETWORK_FORMS,isNetworkForm,type NetworkForm} from './network-forms.js';
 
 /** The canvas's own colours (network-figure.ts falls back to these when the page names none). */
 const INK='#1a1a1a',QUIET='#4a4a4a',NODE='#1f6f5c',LINK='#6b6b6b',SURFACE='#ffffff',PALE='#d3e8df';
-const WIDTH=640,FONT=14;
+const DEFAULT_WIDTH=640,FONT=14;
 const NAMES_WHERE_THEY_FIT='Names where they fit, most linked first; every node is in the nodes table.';
 
 /** The nodes in the order the matrix and the arc diagram draw them: connected group, then most linked, then name. */
@@ -28,7 +28,10 @@ export function networkOrder(figure:NetworkFigure):string[]{
     ||b.degree-a.degree||a.label.localeCompare(b.label)||a.id.localeCompare(b.id)).map(n=>n.id);
 }
 
-export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link'}:{title?:string;form?:NetworkForm}={}):Record<string,unknown>{
+export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link',width,spaced=true}:{title?:string;form?:NetworkForm;width?:number;spaced?:boolean}={}):Record<string,unknown>{
+  // DRAWN FOR THE WIDTH IT IS SHOWN AT, where one is given (TODO item 43): the plot is that less the 16 px padding each
+  // side, so its 14 px names are 14 px as shown.
+  const WIDTH=width&&width>0?Math.max(240,Math.round(width-32)):DEFAULT_WIDTH;
   const nodes=figure.nodes.map(n=>({id:n.id,label:n.label,x:n.x,y:n.y,degree:n.degree,component:n.component}));
   const links=figure.links.map(l=>({source:l.source,target:l.target,weight:l.weight}));
   const base={$schema:'https://vega.github.io/schema/vega/v6.json',background:SURFACE,padding:16,autosize:'pad',
@@ -40,8 +43,18 @@ export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link'}
     tooltip:{signal:"datum.label+': '+datum.degree+(datum.degree===1?' link':' links')"}};
   // NAMES WHERE THEY FIT: Vega's label transform places each name beside its node, most linked first, and hides one that
   // would cover a node or another name. It needs a canvas to measure text, so it places names in a browser only.
-  const names=(anchor:string[])=>({type:'text',from:{data:'dots'},encode:{update:{text:{field:'datum.label'},fontSize:{value:FONT},fill:{value:INK}}},
-    transform:[{type:'label',size:{signal:'[width, height]'},avoidMarks:['dots'],anchor,offset:[2],sort:{field:'datum.degree',order:'descending'}}]});
+  // ROOM BETWEEN NAMES (TODO item 43): the transform keeps a name off another's box, which is the text's own size, so two
+  // names could sit one on the other with no gap and read as one, "Saskia Tejland" over "Hommes F". Each name is placed
+  // as if it were 3 px larger, unseen, and drawn at 14 px where it was placed, so every name keeps clear of the next.
+  // Unseen by its fill: the transform sets each name's opacity as it places it.
+  // WITHOUT A CANVAS (Node) the transform places no name, and a mark drawn from its places has none to read: one mark.
+  const names=(anchor:string[])=>!spaced?[{type:'text',from:{data:'dots'},encode:{update:{text:{field:'datum.label'},fontSize:{value:FONT},fill:{value:INK}}},
+      transform:[{type:'label',size:{signal:'[width, height]'},avoidMarks:['dots'],anchor,offset:[2],sort:{field:'datum.degree',order:'descending'}}]}]
+    :[{type:'text',name:'placed-names',from:{data:'dots'},
+      encode:{update:{text:{field:'datum.label'},fontSize:{value:FONT+3},fill:{value:INK},fillOpacity:{value:0}}},
+      transform:[{type:'label',size:{signal:'[width, height]'},avoidMarks:['dots'],anchor,offset:[2],sort:{field:'datum.degree',order:'descending'}}]},
+    {type:'text',from:{data:'placed-names'},encode:{update:{text:{field:'datum.datum.label'},fontSize:{value:FONT},fill:{value:INK},
+      x:{field:'x'},y:{field:'y'},align:{field:'align'},baseline:{field:'baseline'},opacity:{signal:'datum.opacity>0?1:0'}}}}];
 
   if(form==='matrix'){
     const order=networkOrder(figure);
@@ -102,7 +115,7 @@ export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link'}
   // NODE-LINK. An arrow on a directed link stops at the edge of the node it points to, so its head is seen.
   const arrows=figure.directed?[{type:'symbol',from:{data:'links'},encode:{update:{shape:{value:'triangle-right'},size:{value:50},
     fill:{value:LINK},x:{field:'ax'},y:{field:'ay'},angle:{field:'angle'}}}}]:[];
-  return {...base,width:WIDTH,height:480,
+  return {...base,width:WIDTH,height:Math.round(WIDTH*.75),
     data:[{name:'nodes',values:nodes},
       {name:'links',values:links,transform:[
         {type:'lookup',from:'nodes',key:'id',fields:['source','target'],as:['s','t']},
@@ -123,7 +136,7 @@ export function networkVegaSpec(figure:NetworkFigure,{title='',form='node-link'}
     marks:[{type:'path',from:{data:'linkpath'},encode:{update:{path:{field:'path'},stroke:{value:LINK},strokeWidth:{value:1.5},strokeOpacity:{value:0.7}}}},
       ...arrows,
       {type:'symbol',name:'dots',from:{data:'nodes'},encode:{update:{x:{scale:'x',field:'x'},y:{scale:'y',field:'y'},size:{scale:'size',field:'degree'},...dot}}},
-      names(['bottom','top','right','left'])]};
+      ...names(['bottom','top','right','left'])]};
 }
 
 /** THE SPECIFICATION AS THE RECEIPT RECORDS IT: every data set named and its values left out, since they are the two
@@ -136,12 +149,18 @@ export function recordedNetworkSpec(spec:Record<string,unknown>):Record<string,u
 }
 
 /** Drawn as an SVG, off the page: for the Notes, a draft, a gallery and the dialog's preview. */
-export async function networkVegaSvg(figure:NetworkFigure,options:{title?:string;form?:NetworkForm}={}):Promise<string>{
+export async function networkVegaSvg(figure:NetworkFigure,given:{title?:string;form?:NetworkForm;width?:number}={}):Promise<string>{
+  const options={...given,spaced:typeof document!=='undefined'||typeof OffscreenCanvas!=='undefined'};
   const vega=await import('vega');
-  const view=new vega.View(vega.parse(networkVegaSpec(figure,options) as never),{renderer:'none'});
+  const draw=async(spec:Record<string,unknown>)=>{const view=new vega.View(vega.parse(spec as never),{renderer:'none'});
+    try{return await view.toSVG();}finally{view.finalize();}};
+  let svg=await draw(networkVegaSpec(figure,options));
+  // NO WIDER THAN ASKED (TODO item 43): the names the padding makes room for widen the drawing past the plot, so it was
+  // shown smaller than drawn and its 14 px names read at 13.5. Drawn once more, narrower by what it overran.
+  const drawnWidth=Number(/^<svg\b[^>]*\swidth="([\d.]+)"/.exec(svg)?.[1]);
+  if(options.width&&drawnWidth>options.width+0.5)svg=await draw(networkVegaSpec(figure,{...options,width:options.width-(drawnWidth-options.width)}));
   // ONE IMAGE, NAMED (WCAG 1.1.1; the scan of 0.228 item 7): Vega gives each mark a role with no title, which reads as
   // dozens of unnamed images. The figure is named once and its parts are not announced, as a map figure's are not.
-  try{const svg=(await view.toSVG()).replace(/\s(role|aria-[a-z]+)="[^"]*"/g,'');
-    return svg.replace(/^<svg\b/,`<svg role="img" aria-label="${escapeHtml(options.title||'Network')}"`);}
-  finally{view.finalize();}
+  svg=svg.replace(/\s(role|aria-[a-z]+)="[^"]*"/g,'');
+  return svg.replace(/^<svg\b/,`<svg role="img" aria-label="${escapeHtml(options.title||'Network')}"`);
 }

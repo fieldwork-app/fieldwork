@@ -1734,6 +1734,11 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 .publication-page .pub-left-out p{margin:4px 0 0}
 /* A GALLERY (experiment 244): figures in rows, each with its caption and the workflow it came from. */
 .publication-page .pub-gallery{display:flex;flex-wrap:wrap;gap:24px 2%;align-items:flex-start;margin:20px 0}
+/* A GALLERY IS WIDER ON SCREEN (TODO item 43, the practitioner, 2026-12-20: "Wider on screen"): on the print page's 46rem
+ * two to a row were 314 px, and every figure's 14 px text read at about 6.7 px. 76rem less 48 px each side is the
+ * 1,120 px its figures are drawn for (GALLERY_PAGE_PX in publication.ts). Printed, the page keeps its own width. */
+@media screen{.publication-page.pub-kind-gallery{max-width:76rem}
+  .notes-view:has([data-notes-panel="gallery"]:not([hidden])){max-width:calc(76rem + 36px)}}
 .publication-page .pub-gallery>.pub-figure{margin:0}
 .publication-page .pub-gallery>.pub-left-out{width:100%;margin:0}
 .publication-page .pub-from{font:14px/1.4 system-ui,sans-serif;color:#3d3d3d;margin:4px 0 0}

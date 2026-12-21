@@ -872,7 +872,7 @@ function galleryMarksFor(key:string,ran:Workflow,run:WorkflowRun,entry:WriteUpEn
       if(mapImageVisual(node as WorkflowNode<'map_image_input'>,key,ran.name||key,esc))marks.push({node:node.id,figure:'image',...label});
       continue;}
     if(node.type==='tree_input'){
-      if(phyloTreeVisual(node as WorkflowNode<'tree_input'>,key,ran.name||key,esc,run.phyloSvgs?.[node.id]))marks.push({node:node.id,figure:'tree',...label});
+      if(phyloTreeVisual(node as WorkflowNode<'tree_input'>,key,ran.name||key,esc,run.phyloSvgs?.[node.id],run.phyloTrees?.[node.id]))marks.push({node:node.id,figure:'tree',...label});
       continue;}
     if(!noted.has(node.id))continue;
     const kind=figureKindFor(node.id,run,esc,id=>chartDrawable(held,id));
@@ -4181,8 +4181,9 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
       const locator=inset.arrange==='locator';
       // As wide as it is drawn: a focus circle may be held under the width chosen by the limit.
       const shrink=850/(locator?insetWidth(inset):focusDiameter(inset,wholeFrame.height).diameter);
-      const composed=composeInset(drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,undefined,locator?shrink:1,mapNode?.params.lineArrows),wholeFrame),
-        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,partBox,locator?1:shrink,mapNode?.params.lineArrows),partFrame),inset,
+      // NORTH MARKED ONCE, on the large frame: the small one is the whole map for a locator, the part for a focus.
+      const composed=composeInset(drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,undefined,locator?shrink:1,mapNode?.params.lineArrows,!locator),wholeFrame),
+        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,partBox,locator?1:shrink,mapNode?.params.lineArrows,locator),partFrame),inset,
         result.rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),
         insetNames(own.nodes.find(x=>x.id===own.edges.find(e=>e.to===mapNode?.id&&e.port==='area')?.from)?.params as AreaParams|undefined,inset.box,
           result.boundary as Boundary|undefined),
@@ -6076,7 +6077,7 @@ function renderNotesView(){
     const held=heldFor(e.workflowKey);
     return (held?.workflow.nodes??[]).flatMap(n=>{
       const v=n.type==='map_image_input'?mapImageVisual(n as WorkflowNode<'map_image_input'>,e.workflowKey,e.workflowName,esc)
-        :n.type==='tree_input'?phyloTreeVisual(n as WorkflowNode<'tree_input'>,e.workflowKey,e.workflowName,esc,held?.run.phyloSvgs?.[n.id])
+        :n.type==='tree_input'?phyloTreeVisual(n as WorkflowNode<'tree_input'>,e.workflowKey,e.workflowName,esc,held?.run.phyloSvgs?.[n.id],held?.run.phyloTrees?.[n.id])
         :undefined;
       return v?[v]:[];});});
   // WHICH WORKFLOWS CANNOT BE DRAWN, by name. Asked of MEMORY rather than of the store, which is
@@ -6165,14 +6166,14 @@ function renderNotesView(){
     return notesChartSvg.get(key)!;
   };
   // A NETWORK FROM ITS VEGA SPECIFICATION (network-vega.ts), drawn off the page and kept, as a chart's is.
-  const networkSvgOf=(held:{run:WorkflowRun; workflow:Workflow})=>(nodeId:string):string|null=>{
+  const networkSvgOf=(held:{run:WorkflowRun; workflow:Workflow},width?:number)=>(nodeId:string):string|null=>{
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId) as unknown as {kind?:string;graph?:import('./network-figure.js').NetworkFigure}|undefined;
     const node=held.workflow.nodes.find((n):n is WorkflowNode<'network_output'>=>n.id===nodeId&&n.type==='network_output');
     if(output?.kind!=='network'||!output.graph||!node)return null;
-    const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}`,drawn=notesNetworkSvg.get(key);
+    const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}:${width??''}`,drawn=notesNetworkSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesNetworkSvg.set(key,'<p class="muted">Drawing the network\u2026</p>');
-    void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form}))
+    void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form,...(width?{width}:{})}))
       .then(svg=>{notesNetworkSvg.set(key,svg);refreshNotesIfOpen();},
         error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesNetworkSvg.get(key)!;
@@ -6240,9 +6241,17 @@ function renderNotesView(){
     if(note.kind!=='machined'&&note.kind!=='derived')return undefined;
     const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
     const held=heldFor(key);
-    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
+    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held,width),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
   const figureOf=figureAt();
+  /** WHAT A NOTE'S FIGURE IS, without drawing it: `figureFor`'s own order, as the gallery's marks ask it (TODO item 43). */
+  const figureKindOf=(note:Note):string|null=>{
+    if(note.kind==='authored')return null;
+    const id='nodeId' in note&&note.nodeId?note.nodeId:undefined;
+    if(!id||(note.kind==='machined'&&!describedNode(note.id))||(note.kind!=='machined'&&note.kind!=='derived'))return null;
+    const held=heldFor('workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow));
+    return held?figureKindFor(id,held.run,esc,nodeId=>chartDrawable(held,nodeId)):null;
+  };
   // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
   // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.
   const figureNameOf=(note:Note):{name:string;type:string}|undefined=>{
@@ -6429,19 +6438,20 @@ function renderNotesView(){
           useView:(note,view)=>keepExplore({...exploreOf(),views:{...exploreOf().views,[note]:view}})}}}:{})};
   };
   // THE DRAFT'S INPUT, as stored now: for Draft, and for the gallery the Notes tab shows.
-  const draftInput=(kind:ProductKind|undefined):PublicationInput=>({
-    ...(kind?{kind}:{}),
+  const draftInput=(kind:ProductKind|undefined,galleryAvailablePx?:number):PublicationInput=>({
+    ...(kind?{kind}:{}),...(galleryAvailablePx?{galleryAvailablePx}:{}),
     targets:(project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[],
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf:figureAt(WRITE_UP_FIGURE_WIDTH),figureNameOf,references,tableOf,
+    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf:(note,width)=>figureAt(width??WRITE_UP_FIGURE_WIDTH)(note),figureKindOf,figureNameOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
     written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project),storyOf});
   // EVERY "Write" that opens the draft, the outline's among them.
   for(const opener of document.querySelectorAll<HTMLElement>('#notes-view [data-publication]'))opener.addEventListener('click',()=>openPublication(
     // A TARGET'S DRAFT OPENS AS THAT TARGET; a plain Draft as the kind last chosen.
-    draftInput(isProductKind(opener.dataset.publicationOpen)?opener.dataset.publicationOpen as ProductKind:undefined),
+    // DRAFT IS THE WHOLE WINDOW, less its 16 px each side (TODO item 43).
+    draftInput(isProductKind(opener.dataset.publicationOpen)?opener.dataset.publicationOpen as ProductKind:undefined,window.innerWidth-32),
     // KEPT WITH THE PROJECT, as its notes are; a shipped example has nowhere to keep it, and is offered no Write.
     (key,text)=>{if(!project)return null;const stored=readProjects(),at=stored.findIndex(p=>p.id===project.id);
       if(at<0)return null;const publication={...(stored[at]!.publication||{})};
@@ -6458,7 +6468,9 @@ function renderNotesView(){
   {const panel=document.querySelector<HTMLElement>('#notes-view [data-notes-panel="gallery"]');
    if(panel){panel.querySelector('.muted')?.remove();
      panel.insertAdjacentHTML('beforeend',
-       `<section class="notes-gallery">${withObjectUrls(publicationParts({...draftInput(GALLERY),writable:false},esc).html,'notes')}</section>`);}}
+       `<section class="notes-gallery">${withObjectUrls(publicationParts({...draftInput(GALLERY,
+         // THE SPACE THE NOTES TAB GIVES IT (TODO item 43): the work area, less the view's 18 px each side.
+         Math.min(1216,($('#notes-view').parentElement?.clientWidth??0)-36)),writable:false},esc).html,'notes')}</section>`);}}
   // WHAT NOTES NO LONGER SHOWS IS LET GO, a picture the draft still shows kept for it.
   releaseObjectUrls('notes',objectUrlsIn($('#notes-view').innerHTML));
   // THE FORMULAE, ONCE THE PANEL IS IN THE DOCUMENT. `notesPanel` returns the LaTeX on the
@@ -6564,7 +6576,7 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
     if(tools){
       const width=tools.querySelector<HTMLSelectElement>('[data-pub-width]')!.value,include=tools.querySelector<HTMLInputElement>('[data-pub-include]');
       const place=include?(include.checked?'line':'out'):tools.querySelector<HTMLSelectElement>('[data-pub-place]')!.value;
-      const fallback=defaultLayout(kind);
+      const fallback=defaultLayout(kind,tools.dataset.pubFigure);
       const kept=keep(layoutKey(kind,tools.dataset.pubLayout!),width===fallback.width&&place===fallback.place?'':`${width}|${place}`);
       if(!kept){toast('That could not be kept on this device.',{tone:'failure'});return;}
       input={...input,written:kept};draw();

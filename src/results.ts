@@ -289,6 +289,9 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
   contourRasters?:Record<string,ContourRaster>;
   /** The SVG phylogram each Phylogenetic tree step rendered in this run, by node (experiment 259). */
   phyloSvgs?:Record<string,string>;
+  /** Each Phylogenetic tree step's tree in this run, by node, so a gallery can draw it for the width it is shown at
+   *  (TODO item 43). */
+  phyloTrees?:Record<string,import('./phylo-tree.js').PhyloTree>;
   /** Each Sequence data step's loaded SequenceSet summary for Inspector preview (experiment 259). */
   sequenceSummaries?:Record<string,import('./data-table.js').DataTable>}
 

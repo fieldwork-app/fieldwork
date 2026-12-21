@@ -1,0 +1,89 @@
+import {test,expect} from './fixtures.mjs';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {collectPageErrors} from './page-errors.mjs';
+
+/** EVERY GALLERY FIGURE READS (the practitioner, 2026-12-20: "Each gallery chart should pass a readability test so we can
+ *  adjust them", after "the phylogenetic tree in the gallery probably warrants a whole page treatment because it's hard
+ *  to read"). Two qualities, each figure held to both on its own, as it is shown on a 1300 px screen:
+ *  - its smallest visible text is at least 14 px as shown, the floor for the practitioner, who has low vision;
+ *  - no two visible labels overlap.
+ *  Text drawn on a canvas cannot be measured, so a figure drawn on one fails as unmeasured. Each figure's measures are
+ *  written to the test's output as gallery-readability.json, so the figures can be adjusted one by one. On the charts
+ *  example, checked out beside this repository at the commit the catalogue pins. */
+test.use({serviceWorkers:'block'});
+const REPO=new URL('../../example-charts/',import.meta.url);
+const skip=existsSync(REPO)?false:'example-charts is not checked out beside this repository.';
+const FLOOR=14;
+
+test('every figure in the charts example\u2019s gallery reads: 14 px text or more, no labels overlapping',async({page},info)=>{
+  test.skip(!!skip,skip);test.setTimeout(900000);
+  const errors=collectPageErrors(page);
+  await page.setViewportSize({width:1300,height:1600});
+  await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/example-charts\/[0-9a-f]{40}\//,route=>{
+    const path=new URL(route.request().url()).pathname.split('/').slice(4).join('/');
+    route.fulfill({status:200,body:readFileSync(new URL(path,REPO)),headers:{'access-control-allow-origin':'*'}});});
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('[data-view="project"]').click();
+  const id='urn:fieldwork:example:charts-from-the-worked-examples';
+  await page.locator(`[data-open-example="${id}"]`).click();
+  await expect(page.locator(`[data-example-status="${id}"]`)).toContainText('digest matched',{timeout:120000});
+  await page.locator('[data-view="notes"]').click();
+  const pending=page.locator('[data-run-pending]');
+  if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:800000});}
+  await page.locator('[data-view="notes"]').click();
+  await page.locator('#notes-view [data-notes-tab="gallery"]').click();
+  const measure=async(where,file,shots)=>{
+  const panel=page.locator(where);
+  await expect(panel.locator('.pub-gallery > .pub-figure').first()).toBeVisible();
+  // SETTLED: nothing still drawing, and the page's text the same on two reads a second apart (a first probe measured
+  // figures mid-redraw, two drawings of one figure at once).
+  await expect(panel.getByText(/^Drawing the (map|network|chart)/)).toHaveCount(0,{timeout:120000});
+  let was='';
+  await expect.poll(async()=>{const now=await panel.evaluate(el=>el.innerHTML.length+':'+el.querySelectorAll('svg text').length);
+    const same=now===was;was=now;return same;},{timeout:120000,intervals:[1000]}).toBe(true);
+  const figures=await panel.evaluate((_,where)=>[...document.querySelectorAll(`${where} .pub-gallery > .pub-figure`)].map((fig,i)=>{
+    const seen=el=>{for(let e=el;e&&e!==fig;e=e.parentElement){const cs=getComputedStyle(e);
+      if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0||e.getAttribute('opacity')==='0'||e.getAttribute('fill-opacity')==='0')return false;}return true;};
+    // EVERY PIECE OF TEXT IN THE FIGURE ITSELF, the caption apart: SVG text at its drawn size times the drawing's scale,
+    // HTML text at its computed size.
+    const drawn=fig.querySelector('[data-figure]')??fig;
+    const svgText=[...drawn.querySelectorAll('svg text')].filter(t=>t.textContent.trim()&&seen(t));
+    const htmlText=[...drawn.querySelectorAll('*')].filter(e=>!e.closest('svg')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&seen(e));
+    const shown=t=>{const svg=t.ownerSVGElement,vb=svg?.viewBox?.baseVal,k=vb&&vb.width?svg.getBoundingClientRect().width/vb.width:1;
+      return parseFloat(getComputedStyle(t).fontSize)*k;};
+    const measured=[...svgText.map(t=>[shown(t),t]),...htmlText.map(e=>[parseFloat(getComputedStyle(e).fontSize),e])].filter(([px])=>px>0);
+    const sizes=measured.map(([px])=>px);
+    const smallest=sizes.length?Math.min(...sizes):null;
+    const least=measured.find(([px])=>px===smallest)?.[1];
+    const svg=drawn.querySelector('svg'),vb=svg?.viewBox?.baseVal;
+    const boxes=svgText.map(t=>({t:t.textContent.trim().slice(0,30),r:t.getBoundingClientRect()})).filter(b=>b.r.width>0);
+    const overlapping=[];
+    for(let a=0;a<boxes.length;a++)for(let b=a+1;b<boxes.length;b++){const p=boxes[a].r,q=boxes[b].r;
+      if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)overlapping.push([boxes[a].t,boxes[b].t]);}
+    const caption=fig.querySelector('.pub-caption')?.textContent??'';
+    return {n:i+1,name:/Figure \d+\.\s*([^.]*)/.exec(caption)?.[1]?.trim()??'',kind:fig.querySelector('[data-figure]')?.getAttribute('data-figure')??null,
+      shownWidth:Math.round(fig.getBoundingClientRect().width),canvas:drawn.querySelectorAll('canvas').length,texts:sizes.length,
+      smallestPx:smallest===null?null:+smallest.toFixed(1),smallestText:least?.textContent?.trim().slice(0,40)??null,drawnPx:vb?.width?Math.round(vb.width):null,svgShownPx:svg?Math.round(svg.getBoundingClientRect().width):null,overlaps:overlapping.length,overlapping:overlapping.slice(0,5)};}),where);
+  writeFileSync(info.outputPath(file),JSON.stringify(figures,null,1));
+  if(process.env.GALLERY_SHOTS&&shots)for(const n of process.env.GALLERY_SHOTS.split(',').map(Number))
+    await panel.locator('.pub-gallery > .pub-figure').nth(n-1).screenshot({path:`${process.env.GALLERY_SHOTS_DIR}/${file.replace('.json','')}-${n}.png`});
+  const said=figures.flatMap(f=>[
+    ...(f.canvas?[`${f.n} ${f.name}: drawn on a canvas, its text cannot be measured`]:[]),
+    ...(f.smallestPx!==null&&f.smallestPx<FLOOR?[`${f.n} ${f.name}: smallest text ${f.smallestPx} px as shown, at ${f.shownWidth} px wide`]:[]),
+    ...(f.overlaps?[`${f.n} ${f.name}: ${f.overlaps} pairs of labels overlap, such as ${f.overlapping.map(p=>`"${p[0]}" and "${p[1]}"`).slice(0,2).join(', ')}`]:[])]);
+  return {figures,said};};
+  // ON THE NOTES TAB, between the palette and the Inspector: one to a row where two do not fit.
+  const notes=await measure('#notes-view [data-notes-panel="gallery"]','gallery-readability-notes.json',true);
+  // IN DRAFT, the whole window: two to a row, the tree and the networks full width.
+  await page.locator('#notes-view [data-publication]').first().click();
+  await expect(page.locator('#publication-view .pub-kicker')).toHaveText('Gallery');
+  const draft=await measure('#publication-view .publication-page','gallery-readability-draft.json',true);
+  const [first,second]=await page.locator('#publication-view .pub-gallery > .pub-figure').evaluateAll(f=>f.slice(1,3).map(e=>e.getBoundingClientRect().toJSON()));
+  expect(Math.abs(first.y-second.y)<2,'two charts to a row in Draft').toBe(true);
+  for(const [where,{figures,said}] of [['Notes',notes],['Draft',draft]]){
+    expect(figures.length,`${where}: the gallery has its figures`).toBeGreaterThan(40);
+    expect(said,`${where}: every figure reads`).toEqual([]);
+  }
+  expect(errors).toEqual([]);
+});

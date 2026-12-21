@@ -205,12 +205,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.39.0",
+   "version": "0.40.0",
    "released": "2026-12-20",
    "changes": [
     {
-     "kind": "added",
-     "description": "The heat map can keep rows and columns in the table's order rather than ordering rows by their median, so a displacement matrix has each moved point's own original on its diagonal. The caption says which order is drawn."
+     "kind": "changed",
+     "description": "Drawn for the width it is shown at, panels included: a chart in panels or side by side is narrowed to the width asked, and its title and subtitle are wrapped to it, so its 14 px text is 14 px on the page. Before, the side-by-side pyramids were drawn 795 px wide for a 653 px column and their labels read at 11.5 px."
+    },
+    {
+     "kind": "changed",
+     "description": "Long names under vertical bars are set level, on up to four lines under their bar, where every word fits the bar’s width; before, they were turned on end and the axis title was drawn across them (Snow’s water companies)."
     }
    ],
    "breaking": false,
@@ -612,12 +616,16 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.65.0",
-   "released": "2026-12-15",
+   "version": "0.65.1",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A layer shaded in three to nine classes takes ColorBrewer's colours for that many (YlGnBu and Blues to nine, YlOrRd to eight, as colorbrewer2.org's file holds them, in src/colorbrewer.ts with its Apache 2.0 notice), not that many of the five. Five, the default, is unchanged; past the most a scheme has, the darkest is shared, as before; viridis is unchanged."
+     "kind": "fixed",
+     "description": "A shaded map’s key drawn smaller than 850 px keeps its values clear of the key’s line: the values and swatches move up by as much as the text grows. Both DTP1 maps’ values ran into the line."
+    },
+    {
+     "kind": "fixed",
+     "description": "An inset or a locator marks north once, on the large frame: the small frame drew its own north mark, at 5.6 px on the page on Lycoming’s map."
     }
    ],
    "breaking": false,
@@ -719,12 +727,16 @@
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.2.2",
-   "released": "2026-12-12",
+   "version": "0.3.0",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label (*Network* in Results). Each of its marks had been an image without a name, which a screen reader announced one by one."
+     "kind": "changed",
+     "description": "Drawn for the width it is shown at, so its 14 px names are 14 px on the page; no wider than asked."
+    },
+    {
+     "kind": "changed",
+     "description": "Names keep clear of each other: each is placed as if 3 px larger and drawn at 14 px, so two names no longer sit one on the other and read as one."
     }
    ],
    "breaking": false,

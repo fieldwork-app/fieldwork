@@ -410,6 +410,10 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-20 · A key and a north mark that read (0.65.1)
+
+A shaded map drawn smaller than its full width keeps the values in its key clear of the line under them. A map with an inset or a locator marks north once.
+
 ### 2026-12-15 · ColorBrewer's colours for the number of classes (0.65.0)
 
 **Changed:** a layer shaded in three to nine classes takes ColorBrewer's colours for that many (YlGnBu, YlOrRd to eight,

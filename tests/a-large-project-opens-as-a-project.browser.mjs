@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {readFileSync,existsSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {collectPageErrors} from './page-errors.mjs';
 
 /** THE CHARTS EXAMPLE OPENS AS A PROJECT (TODO item 13). The practitioner, 2026-12-16: "after loading it does not load as
@@ -10,8 +11,11 @@ import {collectPageErrors} from './page-errors.mjs';
 test.use({serviceWorkers:'block'});
 const REPO=new URL('../../example-charts/',import.meta.url);
 const skip=existsSync(REPO)?false:'example-charts is not checked out beside this repository.';
+/** As many as the example holds, read from it: written as 51, it went stale when the gallery gained its two donut
+ *  figures (53 since example-charts e975263). */
+const COUNT=skip?0:JSON.parse(gunzipSync(readFileSync(new URL('fieldwork-project.json.gz',REPO))).toString()).workflows.length;
 
-test('the charts example opens in its own project, all 51 workflows in it, with its Gallery tab',async({page})=>{
+test('the charts example opens in its own project, all its workflows in it, with its Gallery tab',async({page})=>{
   test.skip(!!skip,skip);test.setTimeout(180000);
   const errors=collectPageErrors(page);
   await page.route(/raw\.githubusercontent\.com\/digital-twin-ph\/example-charts\/[0-9a-f]{40}\//,route=>{
@@ -24,7 +28,7 @@ test('the charts example opens in its own project, all 51 workflows in it, with 
   await page.locator(`[data-open-example="${id}"]`).click();
   await expect(page.locator(`[data-example-status="${id}"]`)).toContainText('digest matched',{timeout:120000});
   await expect(page.locator('#project-select')).toHaveValue('vega-lite-s-gallery-from-the-worked-examples');
-  await expect(page.locator('#project-select option:checked')).toContainText('51 workflows');
+  await expect(page.locator('#project-select option:checked')).toContainText(`${COUNT} workflows`);
   await expect(page.locator('#project-view-title')).toHaveText('Vega-Lite\u2019s gallery, from the worked examples');
   await page.locator('[data-view="notes"]').click();
   await expect(page.locator('#notes-view [data-notes-tab]')).toHaveText(['Notes','Plan','Gallery']);

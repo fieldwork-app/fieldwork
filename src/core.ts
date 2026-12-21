@@ -2045,14 +2045,15 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         builtNetworks[n.id]=values.get(n.id) as import('./catchments.js').Network;
       return Object.keys(builtNetworks).length?{builtNetworks}:{};})(),
     ...(Object.keys(contourRasters).length?{contourRasters}:{}),
-    ...(()=>{const phyloSvgs:Record<string,string>={};
+    ...(()=>{const phyloSvgs:Record<string,string>={},phyloTrees:Record<string,import('./phylo-tree.js').PhyloTree>={};
       for(const n of workflow.nodes){
         if(n.type==='tree_input'&&values.has(n.id)){
-          const svg=(values.get(n.id) as {treeSvg?:string}|undefined)?.treeSvg;
-          if(typeof svg==='string'&&svg)phyloSvgs[n.id]=svg;
+          const held=values.get(n.id) as {treeSvg?:string;phyloTree?:import('./phylo-tree.js').PhyloTree}|undefined;
+          if(typeof held?.treeSvg==='string'&&held.treeSvg)phyloSvgs[n.id]=held.treeSvg;
+          if(held?.phyloTree?.kind==='phylo-tree')phyloTrees[n.id]=held.phyloTree;
         }
       }
-      return Object.keys(phyloSvgs).length?{phyloSvgs}:{};})(),
+      return {...(Object.keys(phyloSvgs).length?{phyloSvgs}:{}),...(Object.keys(phyloTrees).length?{phyloTrees}:{})};})(),
     ...(()=>{const sequenceSummaries:Record<string,DataTable>={};
       for(const n of workflow.nodes){
         if(n.type==='sequence_input'&&values.has(n.id)){

@@ -2755,6 +2755,37 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         are; a unit with none listed says whether none was recorded or it was not curated. Then Move points in a donut
         uses a curated unit's water without being asked, and the receipt names the source; the same list gives land
         area for rates per km². HydroLAKES is several hundred MB: asked before it is downloaded.
+        **Lakes held 2026-12-20** (boundaries `3f10378`): HydroLAKES 1.0 for the BRA, COD, KOR, RWA and SLE levels,
+        21,209, 944, 630, 66 and 58 lakes, 47 MB in all. The USA's 104,488 lakes (about 196 MB) and the rest of North
+        America are left for now (the practitioner: *"Leave USA lakes / North America for now."*). Not done: the
+        OpenStreetMap riverbanks, and the donut using the held water without being asked.
+    43. **Every gallery figure reads** (the practitioner, 2026-12-20: *"Each gallery chart should pass a readability test so
+        we can adjust them"*, after *"the phylogenetic tree in the gallery probably warrants a whole page treatment because
+        it's hard to read"*; closes experiment 256's A1). `tests/gallery-figures-are-readable.browser.mjs` holds each
+        figure of the charts example's gallery, on a 1300 px screen, to two qualities: its smallest visible text at
+        14 px or more as shown, and no two visible labels overlapping. Measured 2026-12-20 (Chromium): **0 of 52 pass**.
+        Every figure is drawn for a 620 px column and shown at 314 px, two to a row on the print page, so 14 px text
+        shows at about 6.7 px; three also overlap (Lookup, and both DTP1 maps' keys). Tried: drawn at 314 px, text
+        rises to about 13 px and labels overlap on 32 figures. **Decided 2026-12-20, *"Wider on screen"*:** two to a
+        row on a wider page on screen, each figure drawn at the width it is shown, the dense ones full width; printing
+        keeps the page's width. **Built 2026-12-20, 52 of 52 pass, on the Notes tab and in Draft** (Chart 0.40.0, Map
+        0.65.1, Network 0.3.0): the Notes tab, between the palette and the Inspector, has about 800 px, so its gallery
+        shows one to a row where two would be under 490 px each; Draft, the whole window, two to a row at 549 px; a
+        width somebody sets is kept as set. Each figure is drawn for its shown width less its 18 px frame; panelled
+        charts and titles narrowed to it; long bar names set level on lines; a map's key spaced for its larger text; an
+        inset marks north once; network names placed with room between. The test is a browser test, so the full gate
+        runs it, skipped where example-charts is not beside the repository. Not done: WebKit, print; the donut's drawing below.
+        To build, as planned:
+        - the gallery's page wider on screen, and each chart, map, network and tree drawn at the width it is shown;
+        - a figure's default width in a gallery by what it is: the tree and the networks full width, and any other the
+          test finds crowded at half;
+        - Chart's smallest text 14 px (its axis labels drew at about 13 px at the width shown), and the panelled
+          charts, which ignore the width they are given (Trellis, the pyramids, Argmax, difference from average);
+        - Map's key not overlapping its title (both DTP1 maps), and the 2.7 px text on Lycoming's map;
+        - each figure the test still lists, adjusted one by one until it passes; the test then joins the gate;
+        - the donut's own drawing taken as a figure, as the tree's is, so John Snow's write-up and the gallery's
+          entries 50 and 51 show it from `snow-geoprivacy` (the practitioner, 2026-12-20: *"Yes to 50 and 51 and add
+          the same donut visual to John Snow"*).
     **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
@@ -3099,6 +3130,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        ground is drawn for. **First step, before any building:** coverage at each example's extent and date. London 1861
        is mapped; Hagelloch in 1861 is a village in Wuerttemberg and probably is not, and a blank ground for the example
        that most needs period ground is worse than none.
+       **Coverage checked 2026-12-20** (the practitioner: *"Yes for coverage"*), through OHM's public Overpass API
+       (`overpass-api.openhistoricalmap.org`), counts only, nothing downloaded. A feature counts where its `start_date`
+       is on or before the year and it has no `end_date` before it:
+       | Example, year | Box | Features then | Roads | Buildings | Period boundaries at the point |
+       | --- | --- | --- | --- | --- | --- |
+       | Soho, Broad Street, 1854 | 51.509–51.516 N, 0.142–0.130 W | 398 | 277 | 42 | England and Wales; United Kingdom of Great Britain and Ireland |
+       | South London water districts, 1854 | 51.44–51.51 N, 0.20–0.02 W | 3,137 | 1,577 | 622 | (48 water features) |
+       | Hagelloch, 1861 | 48.53–48.55 N, 8.98–9.01 E | **0** | 0 | 0 | Württemberg (1810–1871); German Confederation (1850–1866) |
+       | Around Tübingen, 1861 | 48.40–48.65 N, 8.85–9.20 E | 927 | 303 | 562 | as above |
+       | Oswego and Lycoming, NY, 1940 | 43.45–43.55 N, 76.55–76.35 W | **7** | 0 | 0 | New York; Oswego County; Town of Scriba |
+       | Central Los Angeles, 1976 | 34.00–34.10 N, 118.30–118.20 W | 535 | 216 | 0 | California; Los Angeles County |
+       **What it says:** a period ground for London in 1854 exists, streets and some buildings, so Snow's two examples
+       could be drawn on it. For Hagelloch and for Oswego there is no ground: their period boundaries exist, nothing
+       else, so the georeferenced plate stays Hagelloch's only period ground. Los Angeles has 1976 streets and no
+       buildings. Both the style (`openhistoricalmap.org/map-styles/main/main.json`) and the vector tiles
+       (`vtiles.openhistoricalmap.org`) answer with `access-control-allow-origin: *`, so a browser can use them (the
+       question CHMv2 failed on). **Not established:** how accurate the London streets are against Snow's map; whether
+       the style draws one date without the date filter; the terms of use of OHM's tile service, as distinct from its
+       data's CC0. Its boundaries are community data and carry oddities: an "United States Empire" at level 1 for 1940
+       and 1976. **Next, if wanted:** London alone, as a vector ground on the interactive map, the plates keeping the
+       printed figures.
     21. **N3 drawn as a semantic graph, tested 2026-12-16 and doable** (the practitioner: *"can we explore the rendering
        of N3 as a semantic graph? Can you test whether this is doable?"*). Tested end to end on a real receipt --
        `seriesReceipt` of an actual `caseSeries`, parsed with the `n3` package already in the dependencies, triples

@@ -44,7 +44,10 @@ export function staticBoundaryMap(output:DisplayValue,selected:string|null|undef
    *  times larger, so on the page they are the size they are on the whole map. */
   markScale=1,
   /** Whether lines show which way they run (2026-11-24), as the Map's Configure dialog sets. See `marksDirection`. */
-  lineArrows?:import('./map-lines.js').ArrowChoice){
+  lineArrows?:import('./map-lines.js').ArrowChoice,
+  /** Whether this drawing marks north: one figure marks it once, so the small frame of an inset or a locator does not
+   *  (TODO item 43: Lycoming's locator drew a second "N ↑" at 5.6 px on the page). */
+  north=true){
   const {polygons,project,height}=staticMapFrame(output,box);
   let svg=`<rect width="850" height="${height}" fill="#f0f3e9"/>`;
   // TAGGED AS CARRYING NO VALUE. This polygon is a boundary: it says where the study area is and
@@ -143,5 +146,5 @@ export function staticBoundaryMap(output:DisplayValue,selected:string|null|undef
   flush();
   // No caption or instruction printed on the figure (2026-11-11): the map's title and key say what it is.
   return svg
-    +`<text x="826" y="25" text-anchor="middle">N \u2191</text>`;
+    +(north?`<text x="826" y="25" text-anchor="middle">N \u2191</text>`:'');
 }

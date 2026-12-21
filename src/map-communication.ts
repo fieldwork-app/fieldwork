@@ -306,6 +306,14 @@ export function standaloneMapSvg(content:string,viewBox:string,spec:MapPresentat
   content=content.replace(/\s(tabindex|role|aria-[a-z]+)="[^"]*"/g,'').replace(/<a\b[^>]*>|<\/a>/g,'');
   // TEXT INSIDE THE MAP AT ITS SIZE ON THE PAGE: the plot is shrunk by `fit`, so its words are drawn 1/fit larger.
   if(fit<1)content=content.replace(/font-size(="|:\s*)(\d+(?:\.\d+)?)/g,(_,how,size)=>`font-size${how}${+(Number(size)/fit).toFixed(1)}`);
+  // THE KEY'S LINES SPACED FOR THEIR LARGER TEXT (TODO item 43): its values sat 17 units above the key's line, room for
+  // 14 px text and not for the 18 px it is drawn at in a 653 px figure, so both DTP1 maps' values ran into the line. The
+  // ramp's values rise by the text's growth, its swatches by twice that, and the band behind them grows to hold them.
+  if(fit<1&&content.includes('data-plot-ramp=')){
+    const grow=+(14/fit-14).toFixed(1);
+    content=content.replace(/<(rect|text)\b([^>]*?) data-plot-ramp="(swatch|value)"/g,(_,tag,rest,part)=>`<${tag} transform="translate(0 ${-(part==='swatch'?2:1)*grow})"${rest} data-plot-ramp="${part}"`)
+      .replace(/<rect data-plot-key-band x="0" y="([\d.]+)" width="850" height="([\d.]+)"/,(_,y,h)=>`<rect data-plot-key-band x="0" y="${+(Number(y)-2*grow).toFixed(1)}" width="850" height="${+(Number(h)+2*grow).toFixed(1)}"`);
+  }
   // ONE KEY, NOT TWO (2026-11-14): a categorical plot draws its classes and a key line at the foot of its own frame, over
   // the map, for the page; a figure that draws its own key says the same thing below the map, so the plot's is left out.
   // BUT A SHADED MAP'S LINE STAYS (2026-11-15): under a ramp it says what the shade is and how it was classed ("5 quantile

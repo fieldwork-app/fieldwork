@@ -54,6 +54,10 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 
 ## History
 
+### 2026-12-20 · Names that read, at the width shown (0.3.0)
+
+A network is drawn for the width it is shown at, and its names keep a little space between them.
+
 ### 2026-12-12 · The preview named for a screen reader (0.2.2)
 
 **Fixed:** the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label
