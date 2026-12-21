@@ -2808,8 +2808,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     at the border"*). Their own workflow has a 50 km Geometry buffer around the hand-pinned Kibali mine and the bats
     from the African Bat Database. The practitioner's V2 file (26 July 2026) is byte-for-byte figshare's file 67270397
     (doi:10.6084/m9.figshare.26363308.v6). Found while checking: figshare's record now states no licence, for v6 or
-    v5, where `docs/research/bats.md` read CC BY 4.0 from it on 2026-11-23. To settle before the bats enter the
-    example.
+    v5, where `docs/research/bats.md` read CC BY 4.0 from it on 2026-11-23.
+    **The licence is settled, 2026-12-21** (the practitioner: *"Let's research the license issue"*): **CC BY 4.0**, and
+    the file may go in the example with attribution. figshare says two things and the one that governs is the DOI
+    registration — figshare's own DataCite record, client `figshare.ars`, refreshed 2026-08-13 after v6 was published,
+    states `cc-by-4.0` on the concept DOI and all six version DOIs, while its REST API returns a null licence for all
+    of them. A control of six unrelated figshare datasets returned CC BY 4.0 for five, so the API reports a licence
+    when one is set; the blank field is a gap in the item's metadata, not a withdrawal from versions already registered
+    under the licence. The evidence is written up under the first entry of `docs/research/bats.md`, together with two
+    things it does not settle: the **article** is CC BY-NC-ND 4.0, so nothing may be quoted or redrawn from the paper
+    on the data's terms, and the 1,519 GBIF-sourced and 12,034 museum-accession records keep whatever terms sit behind
+    them. The item page's blank licence field is for the authors or figshare to correct, and saying so is the
+    practitioner's to send if they want it fixed.
     **What it holds:** the three genomic examples' manuals (Ebola, HIV drug resistance, Western Cape TB); item 2, the
     Ebola example on Upper Uele and Ituri, now unblocked by item 1; item 3, descriptive epidemiology in the outbreak
     examples, Oswego and MERS first, with item 0d before it; and item 4, laboratory timeliness in the Sierra Leone
