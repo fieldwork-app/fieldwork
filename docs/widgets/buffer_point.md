@@ -1,6 +1,6 @@
 # Geometry buffer
 
-_Created 2026-11-20 · Updated 2026-12-13_
+_Created 2026-11-20 · Updated 2026-12-20_
 
 **A study area drawn around one place.** Everything within a stated distance of a well, a clinic or a city centre.
 
@@ -44,8 +44,8 @@ you have set.
 It draws the 50 km band around the border the two countries share, and **Points inside the area** keeps the facilities
 inside it.
 
-It is also used in projects of their own that are not worked examples: a band around a border, around a mine, or around
-anything else whose reach is the question.
+It is also used in projects that are not worked examples: a band around a border, around a mine, or around anything
+else whose reach is the question.
 
 ## History
 
