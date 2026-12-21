@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,multiWorkflowProjects,newProject,validateProject,siblingInputs,SHAREABLE_INPUT_TYPES,payloadDigest,dehydrateWorkflow,hydrateWorkflow} from '../build/project.js';
+import {BUILT_IN_AUTHOR,BUILT_IN_PROJECTS,WORKFLOW_LABELS,projectOfWorkflow,projectById,multiWorkflowProjects,newProject,validateProject,siblingInputs,SHAREABLE_INPUT_TYPES,payloadDigest,dehydrateWorkflow,hydrateWorkflow} from '../build/project.js';
 
 // The picker was a FOURTH copy of the example vocabulary -- the `exampleId` union, the deep-link
 // allowlist, the options in index.html and the project registry -- and this test existed to keep
@@ -243,6 +243,23 @@ test('A PROJECT KEEPS WHAT IS WRITTEN BY ROLE, THE FORMAT AND ITS FIGURES\' PLAC
   assert.deepEqual(Object.keys(kept).sort(),['kind','layout:publication:t:description','layout:sitrep-who:map:description',
     'role:highlights','role:period','title']);
   assert.equal(validateProject({...raw,publication:{kind:'poster'}}).publication,undefined,'an unknown kind is dropped');
+});
+
+/** NAMED BY LOGIN ON THEIR OWN WORK (2026-12-21, asked which name should appear: "Use my login"). Both built-in
+ *  projects name the same author the same way; the 1854 cholera project named nobody, because authorship had only ever
+ *  arrived through a notes file and it has none. A display name is deliberately absent: every surface prints
+ *  `name||login`, so an absent name is how the login reaches the author line. */
+test('every built-in project names its author, by login and with no display name', ()=>{
+  for(const project of BUILT_IN_PROJECTS){
+    assert.ok(project.authors?.length,`${project.id} names an author`);
+    assert.deepEqual(project.authors.map(a=>a.login),['hermantolentino'],`${project.id} by login`);
+    for(const author of project.authors){
+      assert.equal(author.name,undefined,`${project.id}: no display name, so the login is printed`);
+      assert.equal(author.basis,'declared',`${project.id}: declared, since nothing attested it`);
+    }
+  }
+  // The same login the notes file carries, so the two sources cannot drift apart.
+  assert.equal(BUILT_IN_AUTHOR.login,projectById('hagelloch-1861').notes[0].author);
 });
 
 test('Hagelloch carries its author\'s notes on the 1861 response, each read as any project\'s notes are', ()=>{

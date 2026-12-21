@@ -5,6 +5,14 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **Both worked examples name their author, by login.** Asked which name should appear on their own work, the
+  practitioner chose their GitHub login. Measles in Hagelloch has carried it since its notes arrived, through the notes
+  file; the 1854 cholera project carried no author at all, because authorship had only ever reached a project through a
+  notes file and it has none — so six workflows were published with nobody named. Both are named from one place now. No
+  display name is recorded, which is how the login reaches the author line: every surface prints the name if there is
+  one and the login otherwise. The basis stays **declared** — nothing here has presented a credential to GitHub, so the
+  strongest claim the application makes is that a name was entered.
+
 - **A start the browser cut off is tried again, and a second failure is said in words.** `build/app.js` imports its
   chunks, and a module script fails as a whole: one chunk failing to arrive meant none of the application ran, and the
   page then sat there showing the static markup with nothing bound, no error and nothing to press. The page now asks

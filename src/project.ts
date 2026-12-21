@@ -182,8 +182,19 @@ function authoredNotesOf(file:{author:string;notes:Record<string,unknown>[];work
     works:((n.works as string[]|undefined)??[]).map(key=>file.works[key]).filter(Boolean)}));
   return {notes:readNotes(raw).notes,authors:[{login:file.author,basis:'declared'}]};
 }
+/** WHO WROTE THE WORKED EXAMPLES, named as they asked to be named (2026-12-21, asked which name should appear on their
+ *  own work: *"Use my login"*). Hagelloch has carried it since its notes arrived, through the file above; the 1854
+ *  cholera project carried no author at all, because it has no notes file, and authorship of six workflows is not a
+ *  fact about notes. Both are named from here now.
+ *
+ *  A LOGIN AND NOT A DISPLAY NAME, which is the whole of what was decided: `name` stays unset, so every surface prints
+ *  the login -- `app.ts` renders `a.name||a.login` into the publication's author line, and `contributions.ts` proposes
+ *  CRediT roles against it. `declared` is the honest basis and not a lesser one: nothing here has presented a credential
+ *  to GitHub, so the strongest claim this application can make is that a name was entered (`identity.ts`). Attesting it
+ *  would need a token presented and is a different piece of work. */
+export const BUILT_IN_AUTHOR:import('./identity.js').Author={login:'hermantolentino',basis:'declared'};
 export const BUILT_IN_PROJECTS:readonly Project[]=[
-  {schema:'fieldwork/project/2',id:'cholera-london-1854',name:'1854 Cholera Outbreak in London',subject:'One cholera outbreak, one question to each workflow: where and when people died, which pump was nearest, who lived within a walk of it, how far it spread, and what the source coordinates disclose',workflows:['snow-deaths','snow-curve','snow-voronoi','snow-isochrone','snow-extent','snow-geoprivacy']},
+  {schema:'fieldwork/project/2',id:'cholera-london-1854',name:'1854 Cholera Outbreak in London',subject:'One cholera outbreak, one question to each workflow: where and when people died, which pump was nearest, who lived within a walk of it, how far it spread, and what the source coordinates disclose',workflows:['snow-deaths','snow-curve','snow-voronoi','snow-isochrone','snow-extent','snow-geoprivacy'],authors:[BUILT_IN_AUTHOR]},
   {schema:'fieldwork/project/2',id:'hagelloch-1861',name:'Measles in Hagelloch, 1861',subject:'A closed outbreak with a complete line list',workflows:['hagelloch','hagelloch-chains','hagelloch-cluster','hagelloch-sheet','hagelloch-people'],
     ...authoredNotesOf(hagellochNotes)},
 ];
