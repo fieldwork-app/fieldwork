@@ -106,6 +106,13 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-21 · Each pair on its own row (0.15.2)
+
+Every point to every candidate names each row for its point and each column for its candidate. Two points called the
+same thing are numbered after the first -- `Health Post`, `Health Post (2)` -- and a point with no name is its position,
+`Point 3`. Before this, two points of the same name, or two with no name at all, keyed the same row twice and Chart
+refused the table.
+
 ### 2026-12-21 · Named by the shared form (0.15.1)
 
 **Changed:** the panel's **Label** is the shared form with its **Apply label** button. It had been a plain field of

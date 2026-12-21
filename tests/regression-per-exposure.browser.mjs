@@ -171,11 +171,17 @@ test('no exposure is ticked in Configure…, and the result gives the outcome\'s
   await run(page);
   await page.locator('.react-flow__node[data-id="models"]').click();
   await page.locator('#configure-step').click();
+  await page.locator('#reg-errors').selectOption('profile');
   await page.locator('#reg-no-exposure').check();
   await expect(page.locator('#reg-exposure')).toHaveCount(0);
   await expect(page.locator('#reg-strata')).toHaveCount(0);
   await expect(page.locator('#reg-offset')).toHaveCount(1);
-  await page.locator('#reg-errors').selectOption('wald');
+  // NO LIKELIHOOD-RATIO INTERVAL ON THE OUTCOME ALONE (Gemini's review of PR #65, note 1): there is no second column
+  // to hold while the model refits, so it is not offered, and a model already set to it is moved to Wald.
+  await expect(page.locator('#reg-errors option[value="profile"]')).toHaveCount(0);
+  await expect(page.locator('#reg-errors')).toHaveValue('wald');
+  // AND THE PREVIEW NAMES ONLY WHAT THE MODEL READS: not the exposure column it was told to leave out.
+  await expect(page.locator('#regression-config [data-config-section="preview"]')).toContainText('rows are usable by this model (casos).');
   await page.locator('#config-apply').click();
   await expect(page.locator('#inspector-content .standard-sentence')).toContainText('Poisson regression of casos, with no exposure: its mean.');
   await run(page);

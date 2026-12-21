@@ -650,12 +650,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.15.1",
+   "version": "0.15.2",
    "released": "2026-12-21",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Label field in the Inspector is the shared label form with its Apply label button, where it was a plain field of this widget's own that took the name when the field lost focus. Submitting now applies it, an empty name is refused in the same words as everywhere else, and typing a name still saves it on change."
+     "kind": "fixed",
+     "description": "Every point to every candidate keys each pair on its own row: a repeated name is numbered after its first bearer (Health Post, Health Post (2)) and a point with no name at all is its position (Point 3). Two points of the same name, or two with none, keyed the same row twice, and Chart refused the table a displacement matrix exists to draw."
     }
    ],
    "breaking": false,
@@ -917,12 +917,20 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.17.3",
+   "version": "0.17.4",
    "released": "2026-12-21",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A numeric exposure is unavailable within the modifier's reference level when that level has no cases. A numeric exposure sits in no indicator term, so nothing marked it separated, and its estimate within the reference level was fitted from that level alone: a ratio of 0.9998 with no cases behind it. The rows for every other level were already withheld, which made the one that remained look like the sound one."
+     "description": "A likelihood-ratio (profile) interval is no longer offered when the model is the outcome alone, and a model already set to it moves to Wald when no exposure is ticked: there is no second column to hold while the model refits, so choosing it threw on Run."
+    },
+    {
+     "kind": "fixed",
+     "description": "With no exposure, the usable-rows preview names only the columns the model reads. It named the exposure column and its adjustments, which the model had been told to leave out."
+    },
+    {
+     "kind": "fixed",
+     "description": "A negative binomial is refused above 63 design columns, not 64, and says why: alpha is fitted beside the coefficients in the kernel's working matrices, so a 64-column negative binomial was refused by the kernel with a shape error this check exists to prevent."
     }
    ],
    "breaking": false,

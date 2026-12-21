@@ -39,7 +39,7 @@ left out.
 | **Strata** (Poisson) | Fixed effects for each value of a column, or for each combination of several: choose a column, then **Together with** for each further one. Municipality, year and month together compare each week only with weeks of the same municipality, month and year. Absorbed, so thousands of strata cost little |
 | **Offset** (Poisson) | A column holding the log of person-time or population |
 | **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order. Linear regression's intervals are from the model, on Student's t |
-| **No exposure** (counts) | The outcome's mean alone, or its rate per unit of the offset, with no exposure column: for a count you want described rather than compared. Choose **Wald** intervals with it, since a likelihood-ratio interval needs another column to refit |
+| **No exposure** (counts) | The outcome's mean alone, or its rate per unit of the offset, with no exposure column: for a count you want described rather than compared. Intervals then offers **Wald** and not **Likelihood-ratio**, which needs another column to refit |
 | **An interaction** | One numeric or categorical variable the exposure's effect may differ by. The result gives the exposure within each level of it, and the interaction's p-value |
 | **Adjust for many tests** | Holm or Benjamini–Hochberg across the estimates, reported as an adjusted *q* beside each *p*. Unadjusted is the default |
 | **Gives** | The **estimates**, one row per term, or **each row** of the input with its **fitted** value and **residual**. A residual is what the model leaves unexplained; connect the rows to **Spatial autocorrelation**, through a join to the areas, to see whether it clusters |
@@ -103,6 +103,14 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-21 · The outcome alone, and the width a negative binomial holds (0.17.4)
+
+With **no exposure** ticked, Intervals no longer offers **Likelihood-ratio (profile)**: that interval refits the model
+with one column held, and the outcome alone has no other column to hold. A model already set to it moves to **Wald**.
+The usable-rows line names only the columns the model reads, where it used to name the exposure column it had been told
+to leave out. A negative binomial is refused above 63 columns rather than 64, and says that alpha is fitted beside
+them.
 
 ### 2026-12-21 · A numeric exposure within a reference level with no cases (0.17.3)
 

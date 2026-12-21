@@ -5,6 +5,20 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **A model of the outcome alone, and the width a negative binomial holds (Regression 0.17.4).** Ticking **No
+  exposure** left **Likelihood-ratio (profile)** on offer under Intervals, and choosing it stopped the run: that
+  interval refits the model with one column held, and the outcome alone has no other column to hold. The option is
+  gone in that case now, and a model already set to it moves to Wald. The usable-rows line beneath the settings also
+  named the exposure column and its adjustments, which the model had been told to leave out; it names only what the
+  model reads. A negative binomial is refused above 63 columns rather than 64, in words that say why: alpha is fitted
+  beside the coefficients, so the sixty-fourth column had no room.
+
+- **A displacement matrix with two points of the same name (Measure distance 0.15.2).** Every point to every candidate
+  keyed each row on the point's name, so two points called `Health Post`, or two carrying no name at all, keyed the
+  same row twice and Chart refused the table the matrix exists to draw. A repeated name is numbered after the first --
+  `Health Post`, `Health Post (2)` -- and a point with no name is its position, `Point 3`, so the axis reads rather
+  than showing a blank.
+
 - **Many points kept out of water no longer exhaust the kernel (Move points in a donut 0.11.2).** Meeting each ring
   against the water near it needs memory, and the kernel took it from the browser for every point and never used it
   twice: 500 points against a 2,000-vertex water polygon grew it by 768 MiB in one call, and 8,000 points reached 4 GiB

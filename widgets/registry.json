@@ -2875,7 +2875,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.15.1",
+   "currentVersion": "0.15.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -2966,6 +2966,11 @@
      "version": "0.15.1",
      "path": "widgets/releases/measure_distance/0.15.1.json",
      "sha256": "d5f34b427a55a265b0d157f26eebdc297e5dbb0f881fa05bce0ce3000341aa09"
+    },
+    {
+     "version": "0.15.2",
+     "path": "widgets/releases/measure_distance/0.15.2.json",
+     "sha256": "d88c5abe3d63baadd97d212b052b31125375aaaa7c5f3bbd1a55c576bed6b0cd"
     }
    ],
    "previousNodeTypes": [
@@ -3895,7 +3900,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.17.3",
+   "currentVersion": "0.17.4",
    "releases": [
     {
      "version": "0.1.0",
@@ -4031,6 +4036,11 @@
      "version": "0.17.3",
      "path": "widgets/releases/regression/0.17.3.json",
      "sha256": "b58ab4382bd84bf1d099befdf76e89feda7b4f30ad4843de3181514ce861c646"
+    },
+    {
+     "version": "0.17.4",
+     "path": "widgets/releases/regression/0.17.4.json",
+     "sha256": "a3d97c69491d01da3a5656c64a354b8230504f54d946b30c17bde5d3ba47cbe2"
     }
    ]
   },

@@ -58,3 +58,26 @@ test('Every point to every candidate refuses past the table limit, before measur
   assert.throws(()=>everyPair(layer(501),layer(500),'metres'),/501 points by 500 candidates is 250,500 pairs; a table holds at most 250,000 rows/);
   assert.equal(everyPair(layer(500),layer(500),'metres').table.rowCount,250_000);
 });
+
+/** REPEATED AND MISSING NAMES (Gemini's review of PR #65, note 2, 2026-12-21). The rows are keyed by `point` and
+ *  `candidate` and declared as the table's primary key, so two features sharing a name -- two facilities both called
+ *  "Health Post" -- or carrying neither a name nor an id made the same key twice, and Chart refused the matrix the
+ *  table exists to draw. A repeated name is numbered after its first bearer; a nameless feature is its position. */
+const at=(lon,lat,properties,id)=>({type:'Feature',...(id===undefined?{}:{id}),properties,geometry:{type:'Point',coordinates:[lon,lat]}});
+test('two points of the same name, and points with no name at all, each key their own row', () => {
+  const same={type:'FeatureCollection',features:[
+    at(-0.1366,51.5133,{name:'Health Post'},'a'),
+    at(-0.1359,51.5133,{name:'Health Post'},'b'),
+    at(-0.1366,51.5138,{},undefined),
+    at(-0.1359,51.5138,{},undefined)]};
+  const {table:t}=everyPair(same,same,'metres');
+  assert.equal(t.rows.length,16);
+  const keys=t.rows.map(r=>`${r.key.point}|${r.key.candidate}`);
+  assert.equal(new Set(keys).size,16,'every (point, candidate) key is its own');
+  assert.deepEqual([...new Set(t.rows.map(r=>r.key.point))],
+    ['Health Post','Health Post (2)','Point 3','Point 4']);
+  // AND CHART DRAWS IT: the refusal this note reported came from here.
+  const p=pointChart(t,'heatmap',{rows:'point',along:'candidate',listed:true}).points;
+  assert.deepEqual(p.order,['Health Post','Health Post (2)','Point 3','Point 4']);
+  assert.deepEqual(p.xOrder,['Health Post','Health Post (2)','Point 3','Point 4']);
+});

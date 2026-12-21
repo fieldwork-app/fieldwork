@@ -1,0 +1,130 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:regression",
+ "nodeType": "regression",
+ "version": "0.17.4",
+ "title": "Regression",
+ "released": "2026-12-21",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['regression']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   },
+   {
+    "name": "design",
+    "type": "design"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [
+   "design"
+  ],
+  "note": "A table in, a table of estimates out: one row per reported term with its ratio, interval limits and p. The design port is optional. A declared design decides the measure: a rate ratio under cohort and ecological designs, an odds ratio wherever the two-by-two allows one (a prevalence odds ratio under a cross-sectional design); anything else stops the step, saying why. Linear regression reports differences, not ratios, and takes no design measure. With Gives set to each row, the output is the input table, one row per record, with its fitted value and residual."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary -- not meaning the terms are undeclared. fw:RegressionModel is declared in ontology/runtime.ttl, and each coefficient is an fw:EpiEstimate, the class the two-by-two uses. The receipt states the family, the outcome, the exposure and every adjustment with how it entered the model, strata, an offset, the error method, rows used and left out, strata used and dropped, and for each estimate its name, term, interval method and level. fw:RegressionModelShape and fw:EpiEstimateShape in ontology/shapes/quality-and-design.ttl hold the receipt to that. Experiment 176.",
+  "emits": {
+   "classes": [
+    "EpiEstimate",
+    "RegressionModel"
+   ],
+   "properties": [
+    "adjustedPValue",
+    "adjustmentTerm",
+    "dispersionScaledLower",
+    "dispersionScaledUpper",
+    "droppedStratumCount",
+    "errorMethod",
+    "estimate",
+    "estimateName",
+    "estimateUnavailable",
+    "estimateValue",
+    "exposureAttribute",
+    "exposureTerm",
+    "interactionModifier",
+    "interactionModifierLevel",
+    "interceptOnly",
+    "intervalLevel",
+    "intervalLower",
+    "intervalMethod",
+    "intervalUpper",
+    "iterationCount",
+    "leftOutRecordCount",
+    "modelFamily",
+    "modelTerm",
+    "multipleComparisonAdjustment",
+    "negativeBinomialAlpha",
+    "negativeBinomialAlphaLower",
+    "negativeBinomialAlphaUpper",
+    "noDesignDeclared",
+    "offsetAttribute",
+    "outcomeAttribute",
+    "pearsonDispersion",
+    "stratumAttribute",
+    "termAttribute",
+    "termDegreesOfFreedom",
+    "termEntry",
+    "termGroupCount",
+    "termPerUnits",
+    "termReference",
+    "usedRecordCount",
+    "usedStratumCount",
+    "withinModifierLevel"
+   ]
+  }
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/glm.rs",
+   "src/app.ts",
+   "src/config-dialog.ts",
+   "src/core.ts",
+   "src/regression.ts",
+   "src/table-steps-ui.ts",
+   "src/regression-sample.ts",
+   "src/run-epidemiology.ts",
+   "src/study-design.ts",
+   "src/normal-tail.ts",
+   "src/multiplicity.ts",
+   "kernel/src/multiplicity.rs",
+   "kernel/src/negbin.rs"
+  ],
+  "definition": "src/regression.ts"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "A likelihood-ratio (profile) interval is no longer offered when the model is the outcome alone, and a model already set to it moves to Wald when no exposure is ticked: there is no second column to hold while the model refits, so choosing it threw on Run."
+  },
+  {
+   "kind": "fixed",
+   "description": "With no exposure, the usable-rows preview names only the columns the model reads. It named the exposure column and its adjustments, which the model had been told to leave out."
+  },
+  {
+   "kind": "fixed",
+   "description": "A negative binomial is refused above 63 design columns, not 64, and says why: alpha is fitted beside the coefficients in the kernel's working matrices, so a 64-column negative binomial was refused by the kernel with a shape error this check exists to prevent."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "ALPHA AND k IN THE TABLE (2026-12-20). tests/regression-negative-binomial.test.mjs (seen failing): Hagelloch's 188 children with no exposure give rows alpha, alpha lower 95%, alpha upper 95% and k equal to the fit's, statsmodels 0.15.0's alpha to 1e-7, and the table's declared interval is still the mean's, with one lower 95% row; two exposure columns fitted one model each give each model's alpha as a row with the role dispersion, equal to the single model's, and each model's sentence says alpha and k. Brazil 2024's seven shifts, fitted as negative binomial by the example's script, against statsmodels 0.15.0 on the same 4,692 weeks (each shift on its own rows, 4,001 to 4,636): every rate ratio, both its limits and alpha equal to three decimals (alpha 0.641 to 0.721, k 1.39 to 1.56). NOT established: WebKit; the lab's check (owed).\n\nNO EXPOSURE, AND TWO REPAIRS (2026-12-20). tests/regression-negative-binomial.test.mjs: Hagelloch's 188 children with no exposure against statsmodels 0.15.0's NegativeBinomial on an intercept: the log mean and alpha to 1e-7, their standard errors to 1e-6, the log-likelihood to 1e-10, mean 0.979 and k 0.255 in the sentence, the receipt with fw:interceptOnly conforming to the shapes; Poisson's mean is the sample mean; logistic, adjustment and several exposures refused (seen failing). tests/regression-receipt-shapes.test.mjs: linear, groups of equal size, logistic, a spline exposure and negative binomial each conform (the first two and the spline seen failing). tests/regression-per-exposure.browser.mjs: No exposure ticked takes the exposure and strata away, keeps the offset, says the mean; not offered for logistic. NOT established: WebKit; the lab's check (owed).\n\nNEGATIVE BINOMIAL (2026-12-20; the practitioner, 2026-12-19: \"Let's do that for negative binomial - Hagelloch and Brazil as examples\"). kernel/src/negbin.rs: Newton on the full log-likelihood in the coefficients, log alpha and each stratum's intercept, the strata profiled out by a Schur complement; its tests hold statsmodels 0.15.0's NegativeBinomial on synthetic rows, unstratified and with five strata as indicator columns (coefficients and alpha to 1e-7, standard errors to 1e-6, log-likelihood to 1e-10), a stratum without events dropped without changing them, and underdispersed counts giving alpha 0 and the Poisson fit (seen failing: the fit had reported no convergence). tests/regression-negative-binomial.test.mjs: Hagelloch's secondary cases per child by gender against statsmodels to the same tolerances, k 0.259; the sentence, the receipt conforming to the shapes, scaled and HAC refused. Brazil 2024, 4,876 weeks over 92 municipalities with a log population offset, checked by hand against the measurement of 2026-12-19: rate ratio 1.547 (1.513 to 1.582) per degree, alpha 2.313, in 27 ms. tests/regression-per-exposure.browser.mjs: chosen in Configure…, strata kept, the scaled and HAC intervals not offered. NOT established: WebKit; the lab's check (owed); likelihood-ratio intervals with strata and no other column, refused as for Poisson.\n\nONE DECLARED INTERACTION (2026-12-20; the practitioner, 2026-12-19, yes to (d)). tests/regression-interaction.test.mjs, on synthetic rows and statsmodels 0.15.0's fits of x * m (tests/fixtures/interaction-reference.py): Poisson numeric by categorical with an offset, logistic categorical by categorical, and linear numeric by numeric, each coefficient, standard error and p, and each within-level estimate and its standard error from the covariance, to 1e-6 or better; R's column names and order; the sentence, table and receipt name the modifier and its levels and conform to the shapes; a modifier not adjusted for, a spline, and an empty combination refused (all seen failing first). Kernel: glm.rs's saturated two-stratum test, the within-stratum odds ratio and its variance equal to that stratum's own and Woolf's. tests/regression-per-exposure.browser.mjs: the control offered only once a variable is adjusted for, chosen, said, and taken away with the variable. NOT established: WebKit; the lab's check against R's model.matrix (owed, as TODO item 38 asks); likelihood-ratio intervals within levels (Wald, and said).\n\nIN THE KERNEL (2026-12-20; the practitioner: \"The stats and epi improvements should likely be in the Rust kernel\"). Holm and Benjamini-Hochberg are computed by kernel/src/multiplicity.rs; its own tests hold statsmodels 0.15.0's multipletests values to 1e-12, and tests/multiplicity.test.mjs holds them through the module the widgets call.\n\nADJUSTED FOR THE NUMBER OF COMPARISONS (2026-12-20; the practitioner, 2026-12-19, yes to the options for stat-3). tests/multiplicity.test.mjs: Holm and Benjamini-Hochberg against statsmodels 0.15.0's multipletests to 1e-12. tests/regression-per-exposure.test.mjs: each exposure's q is its p adjusted by that function over the five lag models, p and the intervals unchanged, no q on a term a model is adjusted for, one q row per exposure term in the table, the sentence names the method and no longer says none is adjusted, and the receipt with fw:adjustedPValue conforms to the shapes. NOT established: WebKit; a lab check (owed); whether the lags of one series are a family to adjust over, which is the practitioner's to judge.\n\nTHE INTERVAL ALLOWING FOR THE DISPERSION (2026-12-19, the practitioner on backing the figure so it is not misread). tests/regression.test.mjs: the sentence's interval allowing for it equals the scaled fit's interval to the digit shown, and the receipt holds both bounds (seen failing). tests/regression-per-exposure.test.mjs: one finding per Poisson model, none where the intervals are scaled (seen failing).\n\nDISPERSION STATED (2026-12-19, audit finding stat-5). tests/regression.test.mjs: a Poisson sentence with Wald or likelihood-ratio intervals states the Pearson dispersion and the receipt holds it; scaled intervals and logistic models do not (seen failing). tests/regression-per-exposure.test.mjs: one model per exposure states each model's (seen failing).\n\nLABEL REVIEW (2026-12-14). tests/regression.test.mjs: the table names a level as its column and its value, the estimate keeps R's name (seen failing); tests/chart-intervals.test.mjs and tests/salmonella-from-scratch.browser.mjs read the new names. The Validation Lab's check 33 reads the estimate's name, unchanged.\n\nKernel unit tests: a two-by-two as logistic regression gives its odds ratio and Woolf's standard error; an unadjusted Poisson model gives the rate ratio; absorbed strata give the coefficients of the model with stratum indicators. Published figures reproduced on the authors' own data: NYC ozone 1.0609 per 10 ppb, coefficient and HAC standard error equal to the authors' archived R result to 12 significant figures; Salmonella Galia melon adjusted for age group (7 groups) and sex, 96 (15-2067) and 18 (4.6-101) against the published 96 (15-2100) and 18 (4.6-100). Nothing here establishes that a model is well specified. One model per exposure column (0.4.0): each model's estimates equal the single model fitted on that column alone, and each uses exactly the rows its own column has a value on, never the rows common to all (tests/regression-per-exposure.test.mjs, synthetic data). Not yet compared with Validation Lab checks 36 and 37 or the 2010-2025 figures in experiment 182. 0.6.0: tests/regression-per-exposure.browser.mjs and tests/salmonella-from-scratch.browser.mjs set the model in Configure… and check the Inspector's sentence; Chromium. tests/regression-per-exposure.test.mjs: fitted one at a time, the models equal those fitted together, each announced before it is fitted.\n\nTHE PREVIEW (2026-11-25). Browser tested on Chromium: tests/settings-previews.browser.mjs asserts 8 of 10 rows complete where two are empty in the exposure, the case split, and the exposure's smallest level. NOT established: that the rows counted here are exactly the rows the fit uses, which would need a test holding both.\n\nTHE SHARED RULE (2026-11-25). tests/regression.test.mjs and tests/regression-per-exposure.test.mjs pass unchanged across the extraction, so the fit's sample is the same as before; tests/settings-previews.browser.mjs asserts the Preview's count and its reasons on Chromium. NOT established: that the two agree on every shape, which would need a test fitting and previewing the same table.\n\nPER-MODEL SAMPLE AND SHARED NORMALIZATION (2026-11-26). tests/settings-previews.browser.mjs asserts two exposures with different samples and a padded case value, on Chromium; the fit's own tests pass unchanged across moving the two helpers. Found in review of 0.198.0. 0.10.1: tests/run-and-view-in-result.browser.mjs failed before the change (inspector-5); Chromium, 2026-12-04. 0.11.0: linear regression agrees with statsmodels 0.15.0 OLS on x=1..6, y=[1,3,2,5,4,6] (coefficients, standard error, log-likelihood, fitted value, interval and p to 1e-12; kernel/src/glm.rs and tests/regression-linear.test.mjs, synthetic data); residual rows sum to zero and a row left out gets no residual. Agreement on one small case; no Validation Lab parity for the linear family yet. 0.11.1: tests/regression.test.mjs failed first (a category with controls only reported a number); on the Salmonella data against the panel controls, age_group7 80+ is separated (no controls) and Galia melon stays 18.4 (4.608 to 101). tests/regression-ontology.test.mjs: the separated estimate states fw:estimateUnavailable and conforms to fw:EpiEstimateShape. NOT detected: separation by a combination of terms, or by a numeric term. Found by lab check 33, 2026-11-05.\n\nGemini's review of PR #51 (2026-12-14): each fix with a test seen failing first.\n\nTHE OUTCOME ALONE, AND THE NEGATIVE BINOMIAL'S WIDTH (0.17.4, 2026-12-21, Gemini's review of PR #65 note 1). tests/regression-per-exposure.browser.mjs: with profile chosen and no exposure then ticked, the option is gone, the select reads Wald, and the preview names only the outcome; seen failing on the code before (the option stayed and the preview named the exposure). tests/a-model-is-refused-at-the-width-the-kernel-holds.test.mjs: 63 negative binomial columns fit, 64 are refused in words that say alpha sits beside them, and 64 linear columns still fit; seen failing with the cap at 64 (the kernel refused the shape instead). NOT established: WebKit, which CI runs; an intercept-only profile interval, which needs a kernel that accepts a fit with no design column and is the practitioner's to decide."
+ }
+}

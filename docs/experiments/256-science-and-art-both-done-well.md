@@ -210,6 +210,11 @@ Each is a step for the practitioner to take or leave. *Scheduled 2026-12-14: ste
    label at 12 px reads for the practitioner.
    *2026-12-20: re-measured by a test, `tests/gallery-figures-are-readable.browser.mjs`, 0 of 52 in the gallery; the
    remedy decided and planned in TODO item 43.*
+   *2026-12-21: remedied and re-measured by the same test -- **52 of 52 read, in both places**, the smallest text
+   exactly 14 px. Every gallery figure is now drawn at the width it is shown (`5a0bf6f5`) rather than drawn for a wider
+   column and shrunk, which is what put every label under the floor. Measured in the notes panel at 671 px and in
+   draft between 549 and 1,120 px; Chromium. NOT established: WebKit, and whether 14 px reads for the practitioner --
+   the floor is a standard, not an observation of them reading it.*
 3. **Classes on polygons.** A test that fails today: a polygon layer with **Classes: at 10** draws two classes split at
    10, and its key says so. Then equal steps. Tried on HIVDR's provincial map, where WHO's 10% line is the question. *Done 2026-12-14 (Map 0.64.0), `tests/polygon-classes.test.mjs`.*
 4. **A count shaded on areas is flagged.** A test that fails today: a Map shading a column the table declares a count

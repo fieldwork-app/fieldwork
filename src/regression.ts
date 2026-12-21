@@ -262,7 +262,12 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     }
   }
   // THE KERNEL'S LIMITS (2026-12-09): 64 columns, and 8,000,000 cells, rows times columns.
-  if(columns.length>64)throw new Error(`The model has ${columns.length} columns; the kernel fits at most 64.`);
+  // ONE FEWER FOR A NEGATIVE BINOMIAL (Gemini's review of PR #65, note 1): alpha sits beside the coefficients in the
+  // kernel's working matrices (`kernel/src/negbin.rs`, `if p + 1 > MAX_COLS`), so 64 design columns are refused there
+  // with a shape error this check was meant to prevent. The number said is the number that fits.
+  const columnCap=spec.family==='negbin'?63:64;
+  if(columns.length>columnCap)throw new Error(`The model has ${columns.length} columns; the kernel fits at most ${columnCap}`
+    +`${spec.family==='negbin'?', because a negative binomial fits alpha beside them':''}.`);
   if(used.length*columns.length>8_000_000)throw new Error(`The model has ${columns.length} columns over ${used.length.toLocaleString('en')} rows; the kernel holds at most 8,000,000 values.`);
   // THE DESIGN, built once: a refit for a profile interval reloads it without one column.
   const strataIndex=new Map<string,number>();

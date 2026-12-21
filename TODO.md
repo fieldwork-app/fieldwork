@@ -2456,7 +2456,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         the distance (unset, the draw every saved workflow used) or even over the ring's area, from the same draw, so the
         bearings are the same under both. The receipt states `fw:radialDraw`, declared in the ontology and required by its
         shape. A kernel test failed at 0.67 inside the area-halving radius on the old draw; Node and Chromium tests pass.
-        Still open: the containing-boundary constraint, and the lab's redraw (item 2).
+        The containing-boundary constraint followed on 2026-12-20 (0.9.0: keep within a study area or polygon layer, and out
+        of water). Still open: the lab's redraw (item 2), and its independent check of the bounded draw.
         **Planned 2026-12-20, and asked to be built (the practitioner: *"Can a donut geomask of a data set be presented
         visually as a displacement matrix?"*, then *"Yes to build and add to gallery"*, and *"We also need a gallery
         entry for a donut just to show what donut geomasking looks like for a few points"*):**
@@ -2482,7 +2483,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         to be investigated (*"For slow chart we have to investigate"*), was mostly Playwright's trace recorder: with it off,
         5.0 s at 250,000 rows, 19.6 s with the CPU 4x slower (experiment 175, corrected 2026-12-20); where its remaining 4 s
         goes is not yet profiled. Lab check 81 merged (PR #23) and pinned at `00ca14b`: agrees, 90 of 90 figures in eight
-        cases. Still open: the containing boundary.
+        cases. Still open: the lab's check of the containing boundary -- the constraint itself shipped 2026-12-20 in
+        `donut_geomask` 0.9.0, and check 81 still covers the unbounded move, as item 32's own note says.
     22. **`gis-4` and `gis-3`: measure the hazard before building the remedy.** Centre-of-cell zonal attribution
         (`kernel/src/zonal.rs`) drops a ward smaller than a `1`-`10 km` cell, and planar `CRS84` clipping
         (`src/catchments.ts:547`) disagrees with geodesic area (`src/earth.ts:38`) on long sparsely-digitised edges.
@@ -4947,9 +4949,11 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    gap ... is showing the donut inner and outer band of donut and the directed line from original point to displaced
    point. The displacement also carries the bearing in degrees."*; the lines drawn by the donut itself, chosen over a link
    kept on the moved points): Preview, the Result's **Draw the moves**, and Show me how on six homes; and
-   `snow-geoprivacy` gains the displacement matrix on the 250 death addresses. **Still open:** gallery entries 50 and 51 are drawn
-   from six made-up homes, against the practitioner's rule that the gallery compiles the worked examples' figures
-   (2026-12-20); they are to be redrawn from `snow-geoprivacy`.
+   `snow-geoprivacy` gains the displacement matrix on the 250 death addresses. **Done 2026-12-20:** gallery entries 50
+   and 51 are drawn from `snow-geoprivacy`'s own 250 death addresses, not from the six made-up homes they were drawn
+   from when this was written, which is what the practitioner's rule requires -- the gallery compiles the worked
+   examples' figures. example-charts' README says what they do not establish: they count addresses, not the people
+   living at them, and the seed is published.
    **Found on the way, 2026-12-20:** every Chart over a table's own values wrote `fw:chartMeasureKind "value"`, which the
    receipt's shape did not allow; the displacement matrix was the first such chart a test audited against the shapes
    (`tests/geoprivacy.test.mjs`, failing). `"value"` is now declared and allowed. Not done: a banded chart writes

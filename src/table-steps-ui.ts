@@ -130,7 +130,9 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
   return plan
     +`<p class="standard-result"><strong>${n(complete.length)}</strong> of ${n(rows.length)} rows `
     +`${complete.length===1?'is':'are'} usable by this model `
-    +`(${[d.outcome,d.exposure.column,...d.adjust.map(t=>t.column),...strataOf(d.strata),
+    // THE COLUMNS THE MODEL ACTUALLY READS (Gemini's review of PR #65, note 1): with no exposure it reads the outcome,
+    // and naming the exposure column here said the model used a column it had been told to leave out.
+    +`(${[d.outcome,...(d.noExposure?[]:[d.exposure.column,...d.adjust.map(t=>t.column)]),...strataOf(d.strata),
         ...(d.offset?[d.offset]:[])].filter(Boolean).map(esc).join(', ')}).</p>`
     +(caseRows===null
       ?(outcomes.size&&outcomes.size<=6
@@ -252,7 +254,10 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         +(p.family==='linear'
           ?`<p class="description">Intervals are from the model, on Student\u2019s t.</p>`
           :`<div class="field"><label class="field-label" for="reg-errors">Intervals</label><select id="reg-errors">`
-          +option('profile','Likelihood-ratio (profile)',p.errors==='profile')+option('wald','Wald, from the model',p.errors==='wald')
+          // NOT OFFERED WITH THE OUTCOME ALONE (Gemini's review of PR #65, note 1): a likelihood-ratio interval refits
+          // the model with one column held, and the outcome alone has no other column to refit, so choosing it threw
+          // on Run. What is not offered cannot be chosen.
+          +(alone?'':option('profile','Likelihood-ratio (profile)',p.errors==='profile'))+option('wald','Wald, from the model',p.errors==='wald')
           +(p.family==='poisson'?option('overdispersed','Wald, scaled for overdispersion',p.errors==='overdispersed')+option('hac','Wald, HAC (Newey-West) for serial correlation',p.errors==='hac'):'')
           +`</select></div>`)
         // ONE DECLARED INTERACTION (ds-7; the practitioner, 2026-12-19): offered among the variables already adjusted
@@ -289,7 +294,9 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
       if(p.family!=='poisson'&&(p.errors==='hac'||p.errors==='overdispersed'))p.errors='profile';
       if(p.family==='linear')p.errors='wald';}));
     root.querySelector<HTMLInputElement>('#reg-no-exposure')?.addEventListener('change',e=>reg(p=>{
-      if((e.target as HTMLInputElement).checked){p.noExposure=true;p.adjust=[];delete p.strata;delete p.interaction;delete p.exposureColumns;delete p.multiplicity;}
+      if((e.target as HTMLInputElement).checked){p.noExposure=true;p.adjust=[];delete p.strata;delete p.interaction;delete p.exposureColumns;delete p.multiplicity;
+        // The outcome alone has one column, and a likelihood-ratio interval needs another to refit.
+        if(p.errors==='profile')p.errors='wald';}
       else delete p.noExposure;}));
     root.querySelector<HTMLElement>('#reg-interaction')?.addEventListener('change',e=>reg(p=>{const v=control(e).value;if(v)p.interaction={modifier:v};else delete p.interaction;}));
     root.querySelector<HTMLElement>('#reg-multiplicity')?.addEventListener('change',e=>reg(p=>{const v=control(e).value as 'none'|'holm'|'fdr';if(v==='none')delete p.multiplicity;else p.multiplicity=v;}));
