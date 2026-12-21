@@ -2843,6 +2843,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        its own databases are being deleted and it is about to replace itself. Holding the module on a promise that never
        resolves, so none of that happens, still failed 3 of 10. It is a defect of its own and has no failing test, so it
        is not repaired here.
+       **The repair stays and the cause is dug into here** (the practitioner, 2026-12-21: *"Keep the repair and dig
+       deeper in next batch"*). The repair is not a reason to stop: it recovers the start, it does not explain the
+       abort, and the same abort reaches any page the worker serves.
+       **The obstacle to look at first is that the measurement changes the thing measured.** A `console.log` in the
+       fetch handler and a side-channel `fetch` per event each made it pass, so worker-side evidence has to arrive
+       without giving the worker work. Not yet tried, in this order:
+         - **Keep a second client open.** The theory is that the worker loses its last client when the page is replaced.
+           Open a second tab on the origin before `?forget-datasets`, so it never does. If the aborts stop, the theory
+           is confirmed and the rest follows; if they do not, it is dead and a day is saved. This is the sharpest test
+           available and it was not run.
+         - **Ask the worker's own target.** `ServiceWorker.enable` is not on the session `browser.newBrowserCDPSession()`
+           gives (checked: "wasn't found"), so reach it through `Target.setDiscoverTargets` and attach to the
+           `service_worker` target, or read `chrome://serviceworker-internals`. Either says whether the worker was
+           stopped and restarted, which no evidence here does.
+         - **Log from the worker without a fetch or a console.** A `BroadcastChannel` message read by a second page
+           that stays open, or a Cache entry written per event, so the record survives the worker's death.
+         - **Ask whether the flow matters at all.** Two fast navigations in a row, with no forgetting and no storage
+           deleted, may be enough to raise it; if so, `?forget-datasets` is a coincidence and the repair's reach is
+           wider than one URL.
+         - **Then upstream.** Fix the Chromium version this is seen on and search its bug tracker before writing any
+           more of our own explanation.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
