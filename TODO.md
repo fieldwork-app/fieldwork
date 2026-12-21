@@ -2804,6 +2804,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     second workflow (`3121ee7`); South Sudan's states are held in boundaries (`b1ebf49`). 5 facilities in DR Congo and 1
     in South Sudan inside the band. Found on the way: the Map's key calls the facilities outside the band "Outside the
     study area"; a facility retrieval records the export's size and not its sha256.
+    **The Kibali workflow is paused** (the practitioner: *"Let's pause the bat example here and just go with facilities
+    at the border"*). Their own workflow has a 50 km Geometry buffer around the hand-pinned Kibali mine and the bats
+    from the African Bat Database. The practitioner's V2 file (26 July 2026) is byte-for-byte figshare's file 67270397
+    (doi:10.6084/m9.figshare.26363308.v6). Found while checking: figshare's record now states no licence, for v6 or
+    v5, where `docs/research/bats.md` read CC BY 4.0 from it on 2026-11-23. To settle before the bats enter the
+    example.
     **What it holds:** the three genomic examples' manuals (Ebola, HIV drug resistance, Western Cape TB); item 2, the
     Ebola example on Upper Uele and Ituri, now unblocked by item 1; item 3, descriptive epidemiology in the outbreak
     examples, Oswego and MERS first, with item 0d before it; and item 4, laboratory timeliness in the Sierra Leone
