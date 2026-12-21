@@ -17,7 +17,7 @@ import hagellochNotes from '../examples/hagelloch-1861/notes.json';
  *
  *  It had already hit it twice, inside the worked examples:
  *    - `snow-voronoi`, `snow-isochrone`, `snow-geoprivacy` and `snow-extent` each embed their own
- *      `structuredClone` of `examples/john-snow/points.json` -- 42,566 bytes, 250 deaths and eight
+ *      `structuredClone` of `examples/john-snow/points.json` -- 42,566 bytes, 250 death locations and eight
  *      pumps, four times over, and a workflow is written twice on every save. 340,528 bytes, 6.5%
  *      of the 5,226,496 bytes `localStorage` was measured to hold, to store one outbreak.
  *    - `old-naledi` and `raster` both import `boundary` from `examples/old-naledi/data.js`.

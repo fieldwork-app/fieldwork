@@ -2471,7 +2471,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         row a pair; Chart 0.39.0 can keep a heatmap's rows and columns in the table's order; Move points in a donut 0.8.0
         states how many moved points have their own original nearest and the median k, in its Result and receipt
         (`fw:ownOriginalNearestCount`, `fw:spatialKMedian`), counted in the kernel, compares both draws in the preview,
-        and shows four homes' matrix in Show me how. On Snow's 250 deaths, 50-125 m, seed 42: own original nearest for 4
+        and shows four homes' matrix in Show me how. On Snow's 250 death addresses, 50-125 m, seed 42: own original nearest for 4
         of 250 moved points (median k 31) under the distance draw, 3 of 250 (median k 35) under the area draw. The
         gallery's numbers 50 and 51 are the six made-up homes' map and matrix (example-charts `e975263`). A kernel test
         against brute force failed with a planted fault; Node and Chromium tests pass. No row ceiling was added to
@@ -2795,6 +2795,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
     absence here is a judgement about order, not about whether they are real.
+  - **0.236, planned 2026-12-21** (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
+    the next batch first by digging into it."*). In order:
+    1. **First: why the page `?forget-datasets` returns to sometimes never starts.** `a-reload-shows-the-last-run.browser.mjs`
+       times out at line 65 on `html[data-ready]`: the page shows `index.html`'s static shell ("Ready to run" is literal
+       markup there) and `build/app.js` never evaluates. 0.235 went out with it red, named in
+       [PR #65](https://github.com/fieldwork-app/fieldwork/pull/65#issuecomment-7919963068). **What is established:** it is a
+       regression, not starvation -- `main` `41ba7eee` passed 12 of 12 and `ec050e4e` 24 of 24, and the bisect ends at
+       `efaaf36c` (the displacement matrix); within that commit the trigger is the new `src/distance-matrix.ts`, imported by
+       `run-spatial.ts` and `distance-ui.ts`, and `core.ts`'s two lines, none of which runs at startup, so what changed is
+       the chunk graph. Run alone it fails about one run in four. It needs the service worker: with
+       `test.use({serviceWorkers:'block'})` the test passed 3 of 3 under three workers, where it failed 6 of 6 with the
+       worker live. On a stuck page every module is served from the service worker's cache, Chromium aborts 9 to 32 chunk
+       requests in one millisecond about 75 ms after navigation (`net::ERR_ABORTED`), the module script fires `error`, and
+       there is no page error or console message; a later `import('/build/app.js')` starts the app. **Ruled out:** requests
+       left in flight by the old page, the worker's takeover or a non-200 reply from it, the kernel bytes, the
+       `distance-matrix` build entry alone, new import cycles; holding startup on a recovery promise brought it to 1 of 16,
+       not 0. **What it does not establish:** why Chromium aborts the load. **Next:** Chromium's net log and a trace of a
+       stuck page, then the repair, with this test repeated as the failing test. A reload when the app script fails to load
+       was proposed and not chosen; it is to be weighed only once the cause is known.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
@@ -4928,7 +4947,7 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    gap ... is showing the donut inner and outer band of donut and the directed line from original point to displaced
    point. The displacement also carries the bearing in degrees."*; the lines drawn by the donut itself, chosen over a link
    kept on the moved points): Preview, the Result's **Draw the moves**, and Show me how on six homes; and
-   `snow-geoprivacy` gains the displacement matrix on the 250 deaths. **Still open:** gallery entries 50 and 51 are drawn
+   `snow-geoprivacy` gains the displacement matrix on the 250 death addresses. **Still open:** gallery entries 50 and 51 are drawn
    from six made-up homes, against the practitioner's rule that the gallery compiles the worked examples' figures
    (2026-12-20); they are to be redrawn from `snow-geoprivacy`.
    **Found on the way, 2026-12-20:** every Chart over a table's own values wrote `fw:chartMeasureKind "value"`, which the

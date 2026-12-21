@@ -256,8 +256,8 @@ than the result, because a reader counting checks would otherwise count this one
 the Voronoi comparison, where the two methods share nothing.
 
 It also needed **two** resolutions, because the example's own setting does not exercise the rule
-the widget depends on. At resolution 9 all 250 deaths fall into five cells above the minimum and
-nothing is dropped. At resolution 11 the rule withholds 13 cells and **13 of 250 deaths vanish
+the widget depends on. At resolution 9 all 250 death locations fall into five cells above the minimum and
+nothing is dropped. At resolution 11 the rule withholds 13 cells and **13 of 250 death locations vanish
 from the output** — not shown as a small count, not shown as zero, absent. That is the same
 shape of finding as `14-summarize-polygons`: the fixture a widget's own example provides may not
 contain the case the widget's rule is for.

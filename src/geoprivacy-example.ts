@@ -29,12 +29,18 @@ export function geoprivacyExample():Workflow{
     {id:'comparison-map',type:'map_output',x:1540,y:200,params:{label:'PRIVATE · original vs moved centers',pointInputCount:5}},
     {id:'comparison-distances',type:'table_output',x:1840,y:560,params:{label:'PRIVATE · how far the centres moved'}},
     // THE DISPLACEMENT MATRIX (2026-12-20; the practitioner: the gallery compiles the worked examples' figures, so the
-    // matrix is built here on the deaths themselves, not on made-up homes): each death's distance from every moved point,
-    // one row a pair, drawn as a heat map in the layers' order. Its own on the diagonal: where a column's lightest cell is
-    // on the diagonal, that moved point's nearest death is its own. 250 by 250 is 62,500 pairs, inside the table limit.
-    {id:'matrix',type:'measure_distance',x:1540,y:820,params:{label:'Each death to every moved point',unit:'metres',every:true}},
+    // matrix is built here on the example's own points, not on made-up homes): each address's distance from every moved
+    // point, one row a pair, drawn as a heat map in the layers' order. Its own on the diagonal: where a column's lightest
+    // cell is on the diagonal, that moved point's nearest address is its own. 250 by 250 is 62,500 pairs, inside the
+    // table limit.
+    //
+    // A POINT HERE IS AN ADDRESS, NOT A DEATH (the practitioner, 2026-12-21: *"It's not 250 deaths but 250 houses with
+    // deaths"*). Snow recorded 489 deaths at 250 addresses, 1 to 15 at each, which is what `john-snow.ts` says of the
+    // same points; what the donut moves is a house, and calling a moved point a death states a count the data does not
+    // carry.
+    {id:'matrix',type:'measure_distance',x:1540,y:820,params:{label:'Each address to every moved point',unit:'metres',every:true}},
     {id:'matrix-chart',type:'chart_output',x:1840,y:820,params:{label:'PRIVATE · displacement matrix',figure:'heatmap',
-      points:{rows:'point',along:'candidate',listed:true},chartTitle:'How far each death is from every point the donut moved, in metres'}},
+      points:{rows:'point',along:'candidate',listed:true},chartTitle:'How far each address is from every point the donut moved, in metres'}},
     {id:'group',type:'aggregate_points_to_h3_cell',x:330,y:665,params:{label:'H3 cell aggregation',resolution:9,minOccupancy:2},references:[ref('hex-notebook','Hex grid binning notebook',notebookUrl+'/-/blob/948eeda/00c-hex-grid-binning.ipynb','method','H3 cells and minimum occupancy; occupancy does not ensure anonymity.')]},
     {id:'after-group-map',type:'map_output',x:640,y:680,params:{label:'AFTER · H3 cells map',inputMode:'polygons',presentation:'plot'}},
     {id:'after-group-table',type:'table_output',x:640,y:915,params:{label:'AFTER · H3 cells table',inputMode:'polygons'}}

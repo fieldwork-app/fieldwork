@@ -1,6 +1,6 @@
 # Audit of Audits — Open Issues, Ledger Hygiene & Re-run Queue
 
-_Created 2026-12-11 · Updated 2026-12-15_
+_Created 2026-12-11 · Updated 2026-12-21_
 
 **Audited state:** `next-batch-0.226` @ `02e2303b` (`0.226.0` in development; Validation Lab pinned at `3ccf026e`).
 **Scope:** All **50** audit documents in [`docs/audits/`](.) plus the live tracking ledgers [`widgets/audit-queue.json`](../../widgets/audit-queue.json), [`widgets/blockers.json`](../../widgets/blockers.json), [`widgets/check-coverage.json`](../../widgets/check-coverage.json), [`widgets/parity.json`](../../widgets/parity.json), [`widgets/caps.json`](../../widgets/caps.json), and [`widgets/registry.json`](../../widgets/registry.json).
