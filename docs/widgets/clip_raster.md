@@ -52,6 +52,12 @@ No worked example uses it today. The Old Naledi example did, until it was retire
 
 ## History
 
+### 2026-12-21 · The clip dialog no longer asks for a name (1.4.2)
+
+**Changed:** the dialog that draws the cutline is the study area's dialog, and its name field was relabelled
+*Clipped raster label* -- a second control for a name the panel already takes through **Apply label**. The field is
+gone from both widgets; name the step in its panel.
+
 ### 2026-12-10 · The boundary of the study area connected (1.4.1)
 
 **Fixed:** connecting a different study area copies that area's boundary. The first one connected was kept: in the

@@ -108,7 +108,6 @@ export interface SelectorElements {
   '#area-file-status':HTMLElement;
   '#project-examples-list':HTMLElement;
   '#area-online':HTMLInputElement;
-  '#area-name':HTMLInputElement;
   '#area-west':HTMLInputElement;
   '#area-south':HTMLInputElement;
   '#area-east':HTMLInputElement;

@@ -106,6 +106,12 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-21 · Named by the shared form (0.15.1)
+
+**Changed:** the panel's **Label** is the shared form with its **Apply label** button. It had been a plain field of
+this widget's own that took the name when the field lost focus and had no button at all. An empty name is now
+refused in the same words as everywhere else, and typing a name still saves it without pressing the button.
+
 ### 2026-12-20 · Every candidate holds at most 250,000 rows (0.15.0)
 
 Past the table limit, **Every candidate** stops before measuring and says how many pairs there would be.

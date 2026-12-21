@@ -1,6 +1,6 @@
 # Study area
 
-_Created 2026-10-19 · Updated 2026-12-11_
+_Created 2026-10-19 · Updated 2026-12-21_
 
 **An input widget.** It defines where your work takes place: one shape, kept on this device, that
 every later step can be scoped to.
@@ -65,7 +65,8 @@ country reads the list.
    ticked units**. A unit's every part goes with it. A boundary no unit is left from goes too, with its source and
    licence. At least one unit stays; to start again, use the units you want.
 4. Press **Apply study area**.
-5. Give it a label that says what it is. The label travels into the receipts.
+5. Name it in the panel's **Label** field and press **Apply label**. The name says what the area is, and it travels
+   into the receipts and onto the map inside **Configure…**.
 
 **Its parts.** An area acquired as administrative units keeps each unit as a part, named as its boundary names it.
 The panel's Result says how many, and **View the parts** lists each part's name and id. A table joined to the area is
@@ -161,6 +162,13 @@ London** workflows each use their own Soho extent, which is why three of them di
 **Street networks: three sources, and routes across a border** uses Bunia and Goma, Ituri with North Kivu, and Central Equatoria with Ituri across the border.
 
 ## History
+
+### 2026-12-21 · One place to name a study area (0.17.5)
+
+**Changed:** **Configure…** no longer asks for the step's name. It carried a second field for the same name, *Study
+area label*, beside the panel's **Apply label** form, so the name could be typed in two places and the two could
+disagree. The map inside the dialog still draws the name the step carries. The question the 0.17.4 entry below left
+open is answered: the second control is gone, not kept.
 
 ### 2026-12-21 · Named by the shared form, not one of its own (0.17.4)
 

@@ -18,6 +18,14 @@ shown in a local build is not a claim that it has been published.
   empty name is refused rather than quietly replaced by the widget's title. A study area can still be named in
   Configure… as well, which is a second control for the same name and a question of its own.
 
+- **Now on every widget, with no exceptions (Measure distance 0.15.1, Sample a raster 0.12.2, Study area 0.17.5, Clip
+  raster 1.4.2).** Two more widgets were found naming a step their own way -- Measure distance, and Sample a raster
+  when it reads a raster rather than satellite files -- and the study area's dialog asked for the name a second time,
+  under a caption of its own, which the clip dialog reused for the clipped raster. All of them use the one form now,
+  and the dialog reads the name instead of asking for it: the map inside it still draws what the step is called.
+  Checked by walking **every widget the palette offers** and naming each one, so a widget that arrives later is covered
+  without anybody remembering to add it to a list.
+
 - **Ground too narrow to land in is ground a donut's ring cannot reach (Move points in a donut 0.11.1).** A move that
   lands outside the boundary, or in water, is drawn again. The draws are spread over the whole ring, so landing on a
   strip of allowed land a millionth of a metre wide took more draws than the generator can make, and the tab froze

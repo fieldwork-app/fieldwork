@@ -28,8 +28,8 @@ const nodes={};
 const node=(page,as)=>page.locator(`.react-flow__node[data-id="${nodes[as]}"]`);
 
 async function add(page,type,as,labelId,label){
-  // A STUDY AREA IS NAMED IN ITS OWN DIALOG (`#area-name`), not in the Inspector: `provinces` types it there.
-  // Every other step here carries the standard Inspector Label field.
+  // EVERY STEP IS NAMED IN THE INSPECTOR, study areas included since 2026-12-21: the standard Label field and its
+  // Apply label button.
   await page.locator('[data-view="workflow"]').click();
   const before=new Set((await saved(page)).nodes.map(n=>n.id));
   await page.locator(`#node-library [data-add="${type}"]`).click();
@@ -38,16 +38,11 @@ async function add(page,type,as,labelId,label){
   nodes[as]=(await saved(page)).nodes.find(n=>!before.has(n.id)).id;
   // NAMED AS A PRACTITIONER NAMES A STEP: the Inspector's Label field and its Apply label button
   // (the practitioner, 2026-10-20: *"Let's move to standardize the labeling with 'Apply Label' button"*).
-  if(!labelId)return;
   await node(page,as).dispatchEvent('click');
   const field=page.locator(`#${labelId}`);
   await expect(field,`${type}: the Inspector's Label field`).toBeVisible({timeout:30_000});
   await field.fill(label);
-  // MOST STEPS CARRY THE STANDARD LABEL FORM and its Apply label button; Map and Point table keep a plain field that
-  // takes the name on change (`src/app.ts` wires `#map-label` and `#table-label` that way). Either is a practitioner's
-  // gesture; which one a widget offers is not this test's subject. [inspector gap, reported 2026-12-21]
-  const form=page.locator(`form[data-label-form="${labelId}"] button[type="submit"]`);
-  if(await form.count())await form.click();else await field.dispatchEvent('change');
+  await page.locator(`form[data-label-form="${labelId}"] button[type="submit"]`).click();
   await expect.poll(async()=>(await saved(page)).nodes.find(n=>n.id===nodes[as]).params.label,
     {message:`${type} is named "${label}"`}).toBe(label);
 }
@@ -71,7 +66,7 @@ async function connect(page,from,to,port){
     {message:`${from} reaches ${to}'s ${port}`,timeout:30_000}).toBe(true);
 }
 
-async function provinces(page,as,iso,names,label){
+async function provinces(page,as,iso,names){
   await node(page,as).dispatchEvent('click');
   await page.locator('#inspector-content #configure-step').click();
   await page.locator('#area-boundary-source summary').click();
@@ -81,7 +76,6 @@ async function provinces(page,as,iso,names,label){
   await expect(page.locator('#area-boundary-units')).toBeVisible({timeout:120_000});
   await page.locator('#area-boundary-pick').selectOption(names.map(label=>({label})));
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-name').fill(label);
   await page.locator('#area-apply').click();
   await expect.poll(()=>page.locator('#area-dialog').evaluate(d=>d.open),{timeout:120_000}).toBe(false);
 }
@@ -126,8 +120,8 @@ test('Health facilities within 50 km of the border between DR Congo and South Su
 
   // THE TWO COUNTRIES' AREAS, then the border they share, the band around it, each country's facilities, and what the
   // band keeps: added in the order a reader follows, left to right.
-  await add(page,'study_area','cod',null);
-  await add(page,'study_area','ssd',null);
+  await add(page,'study_area','cod','study-area-label','Upper Uele and Ituri');
+  await add(page,'study_area','ssd','study-area-label','South Sudan\u2019s Equatoria states');
   await add(page,'line_input','border','line-label','Their border');
   await add(page,'buffer_point','band','bp-label',`Within ${KM} km of the border`);
   await add(page,'find_health_facilities','cod-facilities','hf-label','Hospitals and clinics, DR Congo');
@@ -138,8 +132,8 @@ test('Health facilities within 50 km of the border between DR Congo and South Su
   await add(page,'table_output','cod-table','table-label','DR Congo\u2019s facilities near the border');
   await add(page,'table_output','ssd-table','table-label','South Sudan\u2019s facilities near the border');
 
-  await provinces(page,'cod','COD',['Upper Uele','Ituri'],'Upper Uele and Ituri');
-  await provinces(page,'ssd','SSD',['Central Equatoria','Eastern Equatoria','Western Equatoria'],'South Sudan\u2019s Equatoria states');
+  await provinces(page,'cod','COD',['Upper Uele','Ituri']);
+  await provinces(page,'ssd','SSD',['Central Equatoria','Eastern Equatoria','Western Equatoria']);
   // THE LINE LAYER IS THE BORDER OF TWO AREAS, chosen before the areas are wired: its two area inputs are its own, and
   // exist only once the layer is one (found 2026-12-21: wiring them first is refused as an incompatible connection).
   await configure(page,'border','line-config',async d=>{await d.locator('#line-method').selectOption('border');});

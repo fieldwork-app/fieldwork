@@ -223,6 +223,12 @@ dengue and New York ozone read satellite files with it.
 
 ## History
 
+### 2026-12-21 · Named by the shared form, whichever source it reads (0.12.2)
+
+**Changed:** the panel's **Label** is the shared form with its **Apply label** button when the step reads a raster,
+as it already was when the step reads satellite files. One widget had offered two different naming controls
+depending on which source it was set to.
+
 ### 2026-12-10 · Another raster from the Inspector (0.12.1)
 
 **Added:** **Add another raster** in the Inspector reads a raster beside those held, as a drop on the canvas does.

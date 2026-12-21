@@ -241,7 +241,7 @@ function openDistanceConfig(kit:DistanceKit,nodeId:string){
 export const distanceInspector:OwnInspector<'measure_distance'>={
   markup:(n,kitIn)=>{
     const kit=kitIn as DistanceKit,measured=kit.made(n.id),why=kit.unfinished(n.id);
-    return kit.section('Label',`<div class="field"><label class="field-label" for="distance-label">Label</label><input id="distance-label" maxlength="60" value="${esc(n.params.label||TYPES.measure_distance.title)}"></div>`)
+    return kit.section('Label',kit.name('distance-label',n.params.label||TYPES.measure_distance.title))
       +kit.section('Inputs',kit.inputs(n,{points:'Points to measure from',candidates:n.params.every?'Candidates, each measured to every point':'Candidates, the nearest of which is found',network:'Street network, to measure along its streets (optional)'}))
       +kit.section('Settings',`<p class="standard-sentence">${esc(distanceSentence(kit.workflow(),n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')
@@ -251,8 +251,7 @@ export const distanceInspector:OwnInspector<'measure_distance'>={
   },
   wire:(n,kitIn,root)=>{
     const kit=kitIn as DistanceKit;
+    // The Label form is wired once for every widget, in app.ts: see labelForm.
     root.querySelector('#configure-step')?.addEventListener('click',()=>openDistanceConfig(kit,n.id));
-    root.querySelector<HTMLInputElement>('#distance-label')?.addEventListener('change',e=>kit.change(w=>{const v=(e.target as HTMLInputElement).value.trim();
-      const p=getNode(w,n.id).params;if(v&&v!==TYPES.measure_distance.title)p.label=v;else delete p.label;}));
   },
 };

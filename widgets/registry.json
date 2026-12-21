@@ -1160,7 +1160,7 @@
   {
    "id": "urn:fieldwork:widget:clip_raster",
    "nodeType": "clip_raster",
-   "currentVersion": "1.4.1",
+   "currentVersion": "1.4.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -1226,6 +1226,11 @@
      "version": "1.4.1",
      "path": "widgets/releases/clip_raster/1.4.1.json",
      "sha256": "2ca3671df6a6bdf41548f305669f7c3746a1063d2047f45f402b41cfa5dad4bf"
+    },
+    {
+     "version": "1.4.2",
+     "path": "widgets/releases/clip_raster/1.4.2.json",
+     "sha256": "c782c44f88bc45a023f67966109fac55369d9164398651166639a0fee742fb14"
     }
    ]
   },
@@ -2870,7 +2875,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.15.0",
+   "currentVersion": "0.15.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -2956,6 +2961,11 @@
      "version": "0.15.0",
      "path": "widgets/releases/measure_distance/0.15.0.json",
      "sha256": "90b53369eadd92226a3175fd3d32ded95ee69744bd079283fe160b4fd1d40020"
+    },
+    {
+     "version": "0.15.1",
+     "path": "widgets/releases/measure_distance/0.15.1.json",
+     "sha256": "d5f34b427a55a265b0d157f26eebdc297e5dbb0f881fa05bce0ce3000341aa09"
     }
    ],
    "previousNodeTypes": [
@@ -4246,7 +4256,7 @@
   {
    "id": "urn:fieldwork:widget:sample_raster",
    "nodeType": "sample_raster",
-   "currentVersion": "0.12.1",
+   "currentVersion": "0.12.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -4342,6 +4352,11 @@
      "version": "0.12.1",
      "path": "widgets/releases/sample_raster/0.12.1.json",
      "sha256": "2231a541857aeb039d4ce078a08f67e017bbacc8c5c3222694dbbac6b85c3864"
+    },
+    {
+     "version": "0.12.2",
+     "path": "widgets/releases/sample_raster/0.12.2.json",
+     "sha256": "bd7b2eacb08f2526598c0f5cac4947e09376b79b67a6357021ea3e42d04c12d7"
     }
    ]
   },
@@ -4807,7 +4822,7 @@
   {
    "id": "urn:fieldwork:widget:study_area",
    "nodeType": "study_area",
-   "currentVersion": "0.17.4",
+   "currentVersion": "0.17.5",
    "releases": [
     {
      "version": "0.1.0",
@@ -4963,6 +4978,11 @@
      "version": "0.17.4",
      "path": "widgets/releases/study_area/0.17.4.json",
      "sha256": "7c304808a1f81e5868bfc9cc342fbb2908fbb857ea266b397a4fbe12cd7d7a96"
+    },
+    {
+     "version": "0.17.5",
+     "path": "widgets/releases/study_area/0.17.5.json",
+     "sha256": "dccdcce9c3b92d2facd1064b70cfe712830849504662039a00b3c68fa4afb624"
     }
    ],
    "previousNodeTypes": [
