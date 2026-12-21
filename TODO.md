@@ -4856,6 +4856,21 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    receipt's shape did not allow; the displacement matrix was the first such chart a test audited against the shapes
    (`tests/geoprivacy.test.mjs`, failing). `"value"` is now declared and allowed. Not done: a banded chart writes
    `band-difference-of-<kind>`, also outside the shape, and no test audits one.
+   (d) **Radii drawn per point, as the case-study notebooks do** (agreed 2026-12-20, for the next batch). The
+   PHI-Case-Studies geoprivacy notebooks (NB01 cell 24, NB02 cell 12) draw each point's inner radius from one range
+   (50–60 m) and its outer radius from another (200–350 m, or 250–350 m), and keep the radii each point got
+   (`gmBANDlo`, `gmBANDhi`) with its bearing and distance. Our donut uses one inner and one outer radius for every
+   point, so anyone who knows the band knows the ring each original point sits in. To build:
+   - an option to draw each point's inner and outer radius from a range, the seed still deciding every draw, written
+     in the receipt as the two ranges;
+   - a separate output marked PRIVATE with each point's radii, bearing and distance, never on the moved points
+     shared, since a moved point with its bearing and distance gives back the original exactly;
+   - a John Snow run with the notebooks' ranges beside the present 50–125 m band, and the example's reference to name
+     the notebook it follows;
+   - a lab check, by PR, on the spread of radii and distances against the notebooks' rule;
+   - the manual page, its History, and Show me how to say the band is drawn per point when it is.
+   NB02's sweep of re-identification tries (10–19) and of the distance that counts as found again (3–29 m) belongs to
+   (b), not here.
 
 ### 33. Each worked example retold in Python notebooks
 
