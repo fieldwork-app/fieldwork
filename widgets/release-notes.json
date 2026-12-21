@@ -419,20 +419,24 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.8.0",
+   "version": "0.9.0",
    "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "How many moved points have their own original as the nearest, and the median number of originals at least as near each moved point (its spatial k), in the Result and the receipt (fw:ownOriginalNearestCount, fw:spatialKMedian). Counted in the kernel, along the WGS84 geodesic. A teaching measure: it counts points, not the people around them."
+     "description": "Keep within: an optional study area or polygon layer. Each point is drawn again, on the same seeded stream, until it lands strictly inside the polygon it started in. Both connected at once is refused as ambiguous."
     },
     {
      "kind": "added",
-     "description": "Configure…'s Preview counts both for each way of drawing the distance, side by side, on the points connected and this seed."
+     "description": "Keep out of water: an optional polygon layer of water. A draw on or inside any of its polygons is drawn again."
+    },
+    {
+     "kind": "added",
+     "description": "A point that cannot be kept inside is moved as before and named, never dropped: its original lies in no polygon of the boundary, or no part of its ring is inside its polygon and out of water. The widget is flagged, one row per point (Not kept inside), and the receipt states each as a data issue and with fw:notKeptReason. The kernel confirms a ring can reach allowed ground before drawing, so there is no cut-off on the draws; the receipt counts them (fw:redrawCount, fw:redrawnPointCount, fw:notKeptCount) and names the boundary and the water (fw:keptWithin, fw:keptOutOfWater)."
     },
     {
      "kind": "changed",
-     "description": "Show me how moves four made-up homes, and ends on the table of each moved point's distance from every home: a displacement matrix, each row marked by whether its own home is nearest."
+     "description": "Configure…'s Preview moves the points with the boundary and the water connected, by the function the run uses. With neither connected the step moves its points exactly as 0.8.0 did."
     }
    ],
    "breaking": false,

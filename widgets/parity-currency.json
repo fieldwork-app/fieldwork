@@ -68,7 +68,7 @@
   "urn:fieldwork:widget:regression 64-regression-linear": "computation-changed",
   "urn:fieldwork:widget:regression 79-regression-counts": "current",
   "urn:fieldwork:widget:spatial_autocorrelation 80-local-q": "current",
-  "urn:fieldwork:widget:donut_geomask 81-donut-geomask": "current",
+  "urn:fieldwork:widget:donut_geomask 81-donut-geomask": "computation-changed",
   "urn:fieldwork:widget:pool_estimates 65-pool-binomial-normal": "not-recorded",
   "urn:fieldwork:widget:contour_lines 66-contour-lines": "not-recorded",
   "urn:fieldwork:widget:query_tables 67-query-tables-duckdb": "not-recorded",

@@ -34,11 +34,28 @@ It also says what someone matching each moved point to the nearest original woul
 These count points, not the people living around them. The **Preview** in **Configure…** gives both for each way of
 drawing the distance, so you can see what the choice does.
 
+### Keeping points inside, and out of water
+
+Connect a study area or a polygon layer to **Keep within**, and each point stays inside the polygon it started in. Connect
+a polygon layer of lakes and rivers to **Keep out of water**, and no point lands in water. A move that lands outside is
+drawn again, with the same seed, so the run can still be repeated.
+
+Sometimes a point cannot be kept inside:
+
+- its original lies in no polygon of the boundary, or
+- no part of its ring is inside its polygon and out of water, as for a point on a small island.
+
+That point is moved as it would be with nothing connected, and listed. The widget is flagged, and the list shows each
+point, named **Not kept inside**, with the reason. The Result says how many were kept inside and how many moves were
+drawn again.
+
 ## What you connect
 
 | Port | What goes there |
 | --- | --- |
 | **points** | the points to move |
+| **Keep within** (optional) | a study area or a polygon layer, not both |
+| **Keep out of water** (optional) | a polygon layer of water |
 
 Out come the moved points. To see what the move cost, give the originals and the moved points each a **Mean center**,
 and measure between them, and from each to the places that matter, with **Measure distance**.
@@ -55,8 +72,14 @@ and measure between them, and from each to the places that matter, with **Measur
   and that is not calculated here. The seed is predictable, so anyone with it can repeat the moves.
 - **It does not keep attributes.** A moved point has a new name and id only, so it cannot be weighted afterwards.
 - **It does not remove the original.** The source stays in the project and in the run's evidence.
+- **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.
 
 ## History
+
+### 2026-12-20 · Keeps points inside a boundary and out of water (0.9.0)
+
+Two optional inputs: **Keep within**, a study area or a polygon layer, and **Keep out of water**, a polygon layer. A
+point that cannot be kept inside is moved anyway, flagged and named. With neither connected, points move as before.
 
 ### 2026-12-20 · Says how often a moved point leads back to its own (0.8.0)
 

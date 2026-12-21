@@ -114,7 +114,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // layers, and a Table output of Compare point sets' distances (docs/audits/comparison-map-retired.md). Kept so a saved
   // workflow naming it is migrated.
   comparison_map:{title:'Comparison map',group:'Outputs',icon:'◈',color:'green',description:'Retired — connect the points to a Map; Mean center and Measure distance compare the two sets',inputs:[['comparison','point-comparison']],output:null},
-  donut_geomask:{title:'Move points in a donut',group:'Spatial operations',icon:'◎',color:'teal',description:'Shift points within a configured distance band; educational preview, not a privacy guarantee',inputs:[['points','points']],output:'points'},
+  donut_geomask:{title:'Move points in a donut',group:'Spatial operations',icon:'◎',color:'teal',description:'Shift points within a configured distance band, kept within a study area or polygon layer and out of water if connected; educational preview, not a privacy guarantee',inputs:[['points','points'],['area','area'],['polygons','polygons'],['water','polygons']],output:'points'},
   aggregate_points_to_h3_cell:{title:'Aggregate points to H3 cells',group:'Spatial operations',icon:'⬡',color:'teal',description:'Count points in hexagonal cells and omit sparse cells. Hexbinning, onto the fixed H3 index',inputs:[['points','points']],output:'polygons'},
   // RETIRED 2026-11-06 (0.37.0); its code removed 2026-11-21 (0.158.0). Kept so a saved workflow holding one is refused by name.
   buffer_area:{title:'Buffer study area',group:'Spatial operations',icon:'◎',color:'teal',description:'Expand an acquisition boundary without changing the reporting area',inputs:[['area','area']],output:'area'},
@@ -557,6 +557,8 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='raster_input')return node.params.source==='satellite-files'?all:all.filter(([port])=>port!=='files');
   // THE STREETS ARE OPTIONAL (0.215): without them the distance is a straight line, with them it follows the streets.
   if(node.type==='measure_distance')return all.filter(([port])=>port!=='network');
+  // THE BOUNDARY AND THE WATER ARE CHOICES (TODO item 41, 2026-12-20): without them the donut moves points as it always did.
+  if(node.type==='donut_geomask')return all.filter(([port])=>port==='points');
   // THE CLASS TABLE IS OPTIONAL (2026-12-04): works are appraised with or without classes.
   if(node.type==='appraise_works')return all.filter(([port])=>port!=='classes');
   // A STUDY AREA OR A POLYGON LAYER, never both and never neither (2026-11-24). The same shape as the sampler

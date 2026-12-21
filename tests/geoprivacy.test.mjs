@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {latLngToCell} from 'h3-js';
 import {geoprivacyExample} from '../build/geoprivacy-example.js';
-import {moveDonut,aggregateHex,displacementBand} from '../build/geoprivacy.js';
+import {moveDonut,moveDonutBounded,aggregateHex,displacementBand} from '../build/geoprivacy.js';
 import {computeMeanCenter} from '../build/mean-center.js';
 import {distanceKm,executeWorkflow,validateWorkflow} from '../build/core.js';
 import {auditRuntimeRun} from '../scripts/audit-runtime-n3.mjs';
@@ -184,4 +184,60 @@ test('the donut receipt states how many moved points have their own original nea
   assert.ok(own>=0&&own<=input.features.length,`own nearest ${own}`);
   assert.ok(median>=1,`median k ${median}`);
   assert.match(method,new RegExp(`Nearest original its own: ${own} of ${input.features.length} moved points; originals at least as near, median ${median}`));
+});
+
+/** KEPT WITHIN A BOUNDARY AND OUT OF WATER (TODO item 41, 2026-12-20). The practitioner: "Polygons or study areas but not
+ *  to bodies of water within polygons or study areas", and a point that cannot be kept inside is "moved anyway, flagged". */
+const rect=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
+const inRect=([x,y],[w,s,e,n])=>x>w&&x<e&&y>s&&y<n;
+const BLOCK=[-0.1395,51.5122,-0.1335,51.5155],POND=[-0.1370,51.5130,-0.1360,51.5140];
+const bounded=(extra=[])=>{
+  const w=geoprivacyExample();
+  const layer=(id,label,box)=>({id,type:'polygon_input',x:0,y:0,params:{label,data:{features:[{type:'Feature',id,properties:{name:label},geometry:rect(...box)}]}}});
+  w.nodes.push(layer('block','Block',BLOCK),layer('pond','Pond',POND));
+  w.edges.push({id:'block-move',from:'block',to:'move',port:'polygons'},{id:'pond-move',from:'pond',to:'move',port:'water'},...extra);
+  return w;
+};
+test('a donut with a boundary and water keeps each point inside its polygon and out of the water, and names the rest',async()=>{
+  const run=await executeWorkflow(validateWorkflow(bounded()),ready);
+  const moved=run.outputs.find(o=>o.nodeId==='after-move-table').rows;
+  const outside=input.features.map((f,i)=>inRect(f.geometry.coordinates,BLOCK)?-1:i).filter(i=>i>=0);
+  assert.ok(outside.length>0&&outside.length<input.features.length,`${outside.length} originals outside the block`);
+  const receipt=run.receipts.find(r=>r.nodeId==='move');
+  input.features.forEach((f,i)=>{
+    const at=moved[i].coordinates;
+    if(outside.includes(i))assert.match(receipt.facts,new RegExp(`feature:moved-${i+1}> fw:notKeptReason "outside-every-polygon"`));
+    else{assert.ok(inRect(at,BLOCK),`moved-${i+1} at ${at} left the block`);assert.ok(!inRect(at,POND),`moved-${i+1} at ${at} is in the pond`);}
+    const band=distanceKm(f.geometry.coordinates,at)*1000;assert.ok(band>=49.9&&band<=125.1,`moved-${i+1} moved ${band} m`);
+  });
+  assert.match(receipt.facts,/fw:keptWithin <urn:fieldwork:run:[^>]+:output:block>/);
+  assert.match(receipt.facts,/fw:keptOutOfWater <urn:fieldwork:run:[^>]+:output:pond>/);
+  assert.match(receipt.facts,new RegExp(`fw:notKeptCount ${outside.length}\\b`));
+  assert.ok(Number(receipt.facts.match(/fw:redrawCount (\d+)/)[1])>0);
+  assert.match(receipt.method,new RegExp(`Kept inside: ${250-outside.length} of 250 points`));
+  // THE WIDGET IS FLAGGED, one row per point not kept inside, and the receipt states the same as data issues.
+  const flagged=run.alerts.find(x=>x.nodeId==='move')?.dataIssues??[];
+  assert.deepEqual(flagged.map(x=>x.field),outside.map(i=>`Moved location ${i+1}`));
+  assert.ok(flagged.every(x=>x.kind==='PointNotKeptInside'&&x.why==='boundary'));
+  assert.equal((receipt.facts.match(/<urn:fieldwork:issueKind> <urn:fieldwork:PointNotKeptInside>/g)??[]).length,outside.length);
+  const audit=await auditRuntimeRun(run);assert.equal(audit.summary.conforms,true,JSON.stringify(audit.summary));
+});
+test('a donut with no boundary or water connected moves its points where it always did',async()=>{
+  const plain=await executeWorkflow(validateWorkflow(geoprivacyExample()),ready);
+  const rows=plain.outputs.find(o=>o.nodeId==='after-move-table').rows;
+  const moved=moveDonut(input,{label:'Donut',innerM:50,outerM:125,seed:42});
+  assert.equal(rows.length,250);
+  assert.ok(!/fw:keptWithin|fw:redrawCount/.test(plain.receipts.find(r=>r.nodeId==='move').facts));
+  assert.deepEqual(moved.features.slice(0,3).map(f=>f.geometry.coordinates),moveDonut(input,{label:'Donut',innerM:50,outerM:125,seed:42}).features.slice(0,3).map(f=>f.geometry.coordinates));
+});
+test('a donut kept within a study area and a polygon layer at once is refused as ambiguous',async()=>{
+  await assert.rejects(executeWorkflow(validateWorkflow(bounded([{id:'study-move',from:'study',to:'move',port:'area'}])),ready),/not both/);
+});
+test('a point whose ring reaches no ground inside its polygon is moved anyway and named, in the built kernel',()=>{
+  const one={type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{},geometry:{type:'Point',coordinates:[-0.1366,51.5133]}}]};
+  // A polygon about 14 m across around the point, and a donut of 50 to 125 m: no part of the ring lies inside.
+  const r=moveDonutBounded(one,{label:'Move',innerM:50,outerM:125,seed:7},[rect(-0.1367,51.51325,-0.1365,51.51335)],[]);
+  assert.deepEqual(r.notKept,[{index:0,reason:'ring-cannot-reach'}]);assert.equal(r.redraws,0);
+  const band=distanceKm(one.features[0].geometry.coordinates,r.collection.features[0].geometry.coordinates)*1000;
+  assert.ok(band>=49.9&&band<=125.1,`moved ${band} m`);
 });

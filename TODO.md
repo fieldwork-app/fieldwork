@@ -2724,6 +2724,37 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     both overlap the biostatistics audit's `stat-*` findings, and whichever is scheduled first should carry the other's
     citation rather than build twice.
 
+    41. **Move points in a donut keeps each point within its boundary and out of water** (TODO item 21's containing
+        boundary; gis-7's recommendation, *"accept an optional containing boundary (Study area or source polygon) via
+        deterministic seeded rejection sampling"*). **Decided 2026-12-20** (the practitioner: *"Polygons or study areas
+        but not to bodies of water within polygons or study areas"*, and, for a point that cannot be kept inside, *"Move
+        it anyway, flag it"*): an optional **Keep within** input, a polygon layer or a study area, each point kept in the
+        polygon its original is in; an optional **Keep out of water** input; a draw outside is redrawn from the same
+        seed, so the moves are reproducible and each draw's distribution is kept, conditioned on where a point may go.
+        Whether a point can be kept inside is decided before drawing, from the ring and the allowed ground; one that
+        cannot, or whose original is in no polygon, is moved without the boundary and named in the step and the data
+        quality tab. No cut-off on redraws: the overlay's own precision is where a sliver stops counting as ground, and
+        the redraws are reported. Without a boundary every saved workflow moves its points as before.
+        **Built 2026-12-20, donut_geomask 0.9.0:** `kernel/src/donut.rs` `donut_bounded_run` (the quick path where no
+        edge is near the ring; otherwise the ring met with its polygon and the water near it, and a point of what is
+        left confirmed by the tests a draw is held to); the ports `area`, `polygons` and `water` (Keep within, Keep out
+        of water), both boundaries at once refused; the Preview by the run's own function; the Result's "Kept inside";
+        the flag, one row per point (`PointNotKeptInside`, declared in the ontology), and the receipt's `fw:keptWithin`,
+        `fw:keptOutOfWater`, `fw:redrawCount`, `fw:redrawnPointCount`, `fw:notKeptCount` and `fw:notKeptReason`, shaped.
+        Tests: kernel (two of three failing on a stub), `tests/geoprivacy.test.mjs` (failing first on a wasm-only
+        allocator defect the native tests could not see), `tests/donut-kept-within.browser.mjs` (Chromium; written after
+        the code, not seen failing). **Still open:** the lab's independent check of the bounded draw (check 81 is
+        `computation-changed`: it still covers the unbounded move); a ring across the antimeridian (gis-8, item 20);
+        item 42's curated water.
+    42. **A curated list of boundaries with water inside them**, in the boundaries sibling repo (the practitioner,
+        2026-12-20: *"We can also probably keep a curated list of boundaries that have water polygons inside?"*, then
+        *"Yes"* to the plan). Beside each level: which units hold water, how much (count, km², share of the unit) and
+        from which source; the water polygons as their source published them, grouped by the unit they fall in. Lakes
+        and reservoirs from HydroLAKES (CC BY 4.0; its own 10 ha minimum, stated); river areas from OpenStreetMap
+        riverbanks (ODbL, share-alike, in folders of their own). Pinned, and reviewed six-monthly as the census tables
+        are; a unit with none listed says whether none was recorded or it was not curated. Then Move points in a donut
+        uses a curated unit's water without being asked, and the receipt names the source; the same list gives land
+        area for rates per km². HydroLAKES is several hundred MB: asked before it is downloaded.
     **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their

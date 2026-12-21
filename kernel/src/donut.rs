@@ -3,6 +3,7 @@
 //! congruential one, Numerical Recipes' constants) drawn in the same order, so the moved points are the same to the bit.
 //! Layout after the region's start: f64[2n], each point's longitude and latitude, overwritten by where it is moved to.
 
+extern crate alloc;
 use crate::region::Region;
 
 static mut REGION: Region = Region::new();
@@ -112,9 +113,396 @@ pub extern "C" fn donut_nearer() {
     }
 }
 
+// ── KEEP WITHIN A BOUNDARY, AND OUT OF WATER (TODO item 41, 2026-12-20) ─────────────────────────────────────────────
+// The practitioner: "Polygons or study areas but not to bodies of water within polygons or study areas", and a point that
+// cannot be kept inside: "Move it anyway, flag it". Layout after the region's start: f64[2 av] the boundary's vertices,
+// f64[2 wv] the water's, u32[ap + 1] each boundary polygon's first ring, u32[ar + 1] each ring's first vertex, the same
+// two for the water, then, written by `donut_bounded_run`, u32[n] each point's outcome and u32[n] its redraws.
+
+static mut BOUNDS: Region = Region::new();
+static mut BSHAPE: [usize; 6] = [0; 6]; // boundary polygons, rings, vertices; water polygons, rings, vertices
+
+/// Kept inside its original's polygon and out of water.
+pub const KEPT: u32 = 0;
+/// Its original lies in no polygon of the boundary, so it was moved without it.
+pub const OUTSIDE_EVERY_POLYGON: u32 = 1;
+/// No part of its ring is inside its polygon and out of water, so it was moved without them.
+pub const RING_CANNOT_REACH: u32 = 2;
+
+fn bounds_offsets() -> [usize; 9] {
+    let [ap, ar, av, wp, wr, wv] = unsafe { BSHAPE };
+    let n = unsafe { POINTS };
+    let a_coords = 0;
+    let w_coords = a_coords + av * 16;
+    let a_polys = w_coords + wv * 16;
+    let a_rings = a_polys + (ap + 1) * 4;
+    let w_polys = a_rings + (ar + 1) * 4;
+    let w_rings = w_polys + (wp + 1) * 4;
+    let status = w_rings + (wr + 1) * 4;
+    let redraws = status + n * 4;
+    [a_coords, w_coords, a_polys, a_rings, w_polys, w_rings, status, redraws, redraws + n * 4]
+}
+
+/// Room for a boundary of `ap` polygons, `ar` rings and `av` vertices and water of `wp`, `wr` and `wv`, for the points
+/// `donut_prepare` made room for; 1, or 0 where memory could not be had. Either may be empty.
+#[unsafe(no_mangle)]
+pub extern "C" fn donut_bounds_prepare(ap: u32, ar: u32, av: u32, wp: u32, wr: u32, wv: u32) -> u32 {
+    unsafe { BSHAPE = [ap as usize, ar as usize, av as usize, wp as usize, wr as usize, wv as usize] };
+    let bytes = bounds_offsets()[8] as u128 + 16;
+    let region = unsafe { &mut *core::ptr::addr_of_mut!(BOUNDS) };
+    if region.at_least(bytes).is_none() { 0 } else { 1 }
+}
+
+/// Where the boundary's vertices (0), the water's (1), the boundary's polygons (2) and rings (3), the water's polygons (4)
+/// and rings (5), each point's outcome (6) or its redraws (7) are.
+#[unsafe(no_mangle)]
+pub extern "C" fn donut_bounds_ptr(which: u32) -> usize {
+    unsafe { (*core::ptr::addr_of!(BOUNDS)).base() + bounds_offsets()[(which as usize).min(7)] }
+}
+
+/// Every point moved as `donut_run` moves it, each draw that lands outside its original's polygon or in water drawn
+/// again from the same generator. Returns 1, or 0 where a ring's first and last vertices differ.
+#[unsafe(no_mangle)]
+pub extern "C" fn donut_bounded_run(inner: f64, outer: f64, seed: u32, areal: u32) -> u32 {
+    let [ap, ar, av, wp, wr, wv] = unsafe { BSHAPE };
+    let n = unsafe { POINTS };
+    let base = unsafe { (*core::ptr::addr_of!(BOUNDS)).base() };
+    let o = bounds_offsets();
+    let (mut bound, mut water) = unsafe {
+        (Layer::new(core::slice::from_raw_parts((base + o[0]) as *const f64, 2 * av),
+            core::slice::from_raw_parts((base + o[2]) as *const u32, ap + 1), core::slice::from_raw_parts((base + o[3]) as *const u32, ar + 1)),
+         Layer::new(core::slice::from_raw_parts((base + o[1]) as *const f64, 2 * wv),
+            core::slice::from_raw_parts((base + o[4]) as *const u32, wp + 1), core::slice::from_raw_parts((base + o[5]) as *const u32, wr + 1)))
+    };
+    // RESET FIRST: the boxes `closed` measures are allocated, and in wasm a reset after them hands their memory to the
+    // edge index (found 2026-12-20: every point read as outside every polygon in the browser, never natively).
+    crate::overlap::bump::reset();
+    if !bound.closed() || !water.closed() { return 0; }
+    let edges = EdgeIndex::new(&[&bound, &water]);
+    let status = unsafe { core::slice::from_raw_parts_mut((base + o[6]) as *mut u32, n) };
+    let redraws = unsafe { core::slice::from_raw_parts_mut((base + o[7]) as *mut u32, n) };
+    let points = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2 * n) };
+    let mut state = seed;
+    let mut random = || {
+        state = 1_664_525u32.wrapping_mul(state).wrapping_add(1_013_904_223);
+        state as f64 / 4_294_967_296.0
+    };
+    let pi = core::f64::consts::PI;
+    let bounded = ap > 0;
+    for i in 0..n {
+        let (lon, lat) = (points[2 * i], points[2 * i + 1]);
+        // WHICH POLYGON IS ITS OWN, and whether its ring can reach ground inside it and out of water, before any draw.
+        let own = if bounded { bound.containing(lon, lat) } else { None };
+        let outcome = if bounded && own.is_none() { OUTSIDE_EVERY_POLYGON }
+            else if reachable(lon, lat, inner, outer, own, &bound, &water, &edges) { KEPT } else { RING_CANNOT_REACH };
+        let allowed = |x: f64, y: f64| (!bounded || own.map_or(false, |k| bound.strictly_inside(k, x, y))) && !water.covers(x, y);
+        let mut again = 0u32;
+        loop {
+            let angle = 2.0 * pi * random();
+            let u = random();
+            let distance = if areal == 1 { libm::sqrt(inner * inner + u * (outer * outer - inner * inner)) } else { inner + (outer - inner) * u };
+            let y = crate::geodesic::geodesic_direct(lat, lon, angle * 180.0 / pi, distance);
+            let x = crate::geodesic::geodesic_last(3);
+            if outcome != KEPT || allowed(x, y) {
+                points[2 * i] = x;
+                points[2 * i + 1] = y;
+                break;
+            }
+            again += 1;
+        }
+        status[i] = outcome;
+        redraws[i] = again;
+    }
+    1
+}
+
+/// A layer of polygons as the host wrote it, each polygon's bounding box beside it.
+struct Layer<'a> { coords: &'a [f64], polys: &'a [u32], rings: &'a [u32], boxes: alloc::vec::Vec<[f64; 4]> }
+
+impl<'a> Layer<'a> {
+    fn new(coords: &'a [f64], polys: &'a [u32], rings: &'a [u32]) -> Self { Layer { coords, polys, rings, boxes: alloc::vec::Vec::new() } }
+    fn count(&self) -> usize { self.polys.len().saturating_sub(1) }
+    fn rings_of(&self, k: usize) -> &[u32] { &self.rings[self.polys[k] as usize..=self.polys[k + 1] as usize] }
+    /// Each ring's first and last vertex the same, as point-in-polygon-hao requires; and the boxes, measured once.
+    fn closed(&mut self) -> bool {
+        for r in 0..self.rings.len().saturating_sub(1) {
+            let (a, b) = (self.rings[r] as usize, self.rings[r + 1] as usize);
+            if b > a && (self.coords[2 * a] != self.coords[2 * (b - 1)] || self.coords[2 * a + 1] != self.coords[2 * (b - 1) + 1]) { return false; }
+        }
+        for k in 0..self.count() {
+            let mut b = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+            let rs = self.rings_of(k);
+            for v in rs[0] as usize..rs[rs.len() - 1] as usize {
+                let (x, y) = (self.coords[2 * v], self.coords[2 * v + 1]);
+                b = [b[0].min(x), b[1].min(y), b[2].max(x), b[3].max(y)];
+            }
+            self.boxes.push(b);
+        }
+        true
+    }
+    fn in_box(&self, k: usize, x: f64, y: f64) -> bool { let b = self.boxes[k]; x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] }
+    /// The first polygon the point is inside or on the boundary of.
+    fn containing(&self, x: f64, y: f64) -> Option<usize> {
+        (0..self.count()).find(|&k| self.in_box(k, x, y) && crate::relation::point_in_polygon(x, y, self.rings_of(k), self.coords) != Some(false))
+    }
+    fn strictly_inside(&self, k: usize, x: f64, y: f64) -> bool {
+        self.in_box(k, x, y) && crate::relation::point_in_polygon(x, y, self.rings_of(k), self.coords) == Some(true)
+    }
+    /// Inside or on the boundary of any polygon: water's edge counts as water.
+    fn covers(&self, x: f64, y: f64) -> bool {
+        (0..self.count()).any(|k| self.in_box(k, x, y) && crate::relation::point_in_polygon(x, y, self.rings_of(k), self.coords) != Some(false))
+    }
+    /// Polygon k's rings, each clipped to the box (Sutherland-Hodgman), outer anticlockwise and holes clockwise.
+    fn clipped(&self, k: usize, b: [f64; 4]) -> alloc::vec::Vec<alloc::vec::Vec<[f64; 2]>> {
+        let rs = self.rings_of(k);
+        let mut shape = alloc::vec::Vec::new();
+        for r in 0..rs.len() - 1 {
+            let ring: alloc::vec::Vec<[f64; 2]> = (rs[r] as usize..rs[r + 1] as usize - 1).map(|v| [self.coords[2 * v], self.coords[2 * v + 1]]).collect();
+            let mut c = clip_to_box(&ring, b);
+            if c.len() < 3 { if r == 0 { return alloc::vec::Vec::new(); } continue; }
+            let a = signed_area(&c);
+            if (r == 0) != (a > 0.0) { c.reverse(); }
+            shape.push(c);
+        }
+        shape
+    }
+}
+
+fn signed_area(ring: &[[f64; 2]]) -> f64 {
+    let mut s = 0.0;
+    for i in 0..ring.len() { let (a, b) = (ring[i], ring[(i + 1) % ring.len()]); s += a[0] * b[1] - b[0] * a[1]; }
+    s / 2.0
+}
+
+fn clip_to_box(ring: &[[f64; 2]], b: [f64; 4]) -> alloc::vec::Vec<[f64; 2]> {
+    let mut out: alloc::vec::Vec<[f64; 2]> = ring.to_vec();
+    for side in 0..4 {
+        let inside = |p: [f64; 2]| match side { 0 => p[0] >= b[0], 1 => p[0] <= b[2], 2 => p[1] >= b[1], _ => p[1] <= b[3] };
+        let cut = |p: [f64; 2], q: [f64; 2]| {
+            let (t, fixed) = match side {
+                0 => ((b[0] - p[0]) / (q[0] - p[0]), 0), 1 => ((b[2] - p[0]) / (q[0] - p[0]), 0),
+                2 => ((b[1] - p[1]) / (q[1] - p[1]), 1), _ => ((b[3] - p[1]) / (q[1] - p[1]), 1),
+            };
+            let mut r = [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])];
+            r[fixed] = match side { 0 => b[0], 1 => b[2], 2 => b[1], _ => b[3] };
+            r
+        };
+        let input = core::mem::take(&mut out);
+        if input.is_empty() { break; }
+        for i in 0..input.len() {
+            let (p, q) = (input[(i + input.len() - 1) % input.len()], input[i]);
+            match (inside(p), inside(q)) {
+                (true, true) => out.push(q),
+                (true, false) => out.push(cut(p, q)),
+                (false, true) => { out.push(cut(p, q)); out.push(q); }
+                (false, false) => {}
+            }
+        }
+    }
+    out
+}
+
+/// Every edge of the layers, indexed in bands of latitude, so a ring's box is tested against the few edges near it.
+struct EdgeIndex { south: f64, band: f64, tallest: f64, starts: alloc::vec::Vec<u32>, boxes: alloc::vec::Vec<[f64; 4]> }
+
+impl EdgeIndex {
+    fn new(layers: &[&Layer]) -> Self {
+        let mut boxes = alloc::vec::Vec::new();
+        for l in layers {
+            for r in 0..l.rings.len().saturating_sub(1) {
+                for v in l.rings[r] as usize..(l.rings[r + 1] as usize).saturating_sub(1) {
+                    let (x0, y0, x1, y1) = (l.coords[2 * v], l.coords[2 * v + 1], l.coords[2 * v + 2], l.coords[2 * v + 3]);
+                    boxes.push([x0.min(x1), y0.min(y1), x0.max(x1), y0.max(y1)]);
+                }
+            }
+        }
+        boxes.sort_unstable_by(|a, b| a[1].total_cmp(&b[1]));
+        let south = boxes.first().map_or(0.0, |b| b[1]);
+        let north = boxes.iter().fold(south, |m, b| m.max(b[3]));
+        let bands = core::cmp::max(1, boxes.len() / 8);
+        let band = if north > south { (north - south) / bands as f64 } else { 1.0 };
+        // Each band's first edge, by southern edge. A query starts as far south as the tallest edge reaches, so no edge
+        // crossing the box is missed.
+        let mut starts = alloc::vec![0u32; bands + 1];
+        let mut k = 0usize;
+        for i in 0..=bands {
+            let limit = south + band * i as f64;
+            while k < boxes.len() && boxes[k][1] < limit { k += 1; }
+            starts[i] = k as u32;
+        }
+        starts[bands] = boxes.len() as u32;
+        let tallest = boxes.iter().fold(0.0f64, |m, e| m.max(e[3] - e[1]));
+        EdgeIndex { south, band, tallest, starts, boxes }
+    }
+    /// Whether any edge's box meets the box.
+    fn meets(&self, b: [f64; 4]) -> bool {
+        let bands = self.starts.len() - 1;
+        let at = |y: f64| -> usize { let i = libm::floor((y - self.south) / self.band); if i < 0.0 { 0 } else if i as usize > bands { bands } else { i as usize } };
+        let (from, to) = (self.starts[at(b[1] - self.tallest)] as usize, self.starts[(at(b[3]) + 1).min(bands)] as usize);
+        self.boxes[from..to].iter().any(|e| e[0] <= b[2] && e[2] >= b[0] && e[1] <= b[3] && e[3] >= b[1])
+    }
+}
+
+/// The ring's box in degrees, a little wider than the ring.
+fn ring_box(lon: f64, lat: f64, outer: f64) -> [f64; 4] {
+    let dlat = outer / 110_574.0 * 1.02 + 1e-9;
+    let c = libm::cos(lat * core::f64::consts::PI / 180.0).max(1e-6);
+    let dlon = outer / (111_320.0 * c) * 1.02 + 1e-9;
+    [lon - dlon, lat - dlat, lon + dlon, lat + dlat]
+}
+
+/// CAN ITS RING REACH ALLOWED GROUND? Where no edge of the boundary or the water lies in the ring's box, and the point is
+/// inside its polygon and out of water, the whole ring is allowed. Otherwise the ring, drawn as a polygon, is met with
+/// its polygon and the water near it, and a point of what remains is confirmed by the tests a draw is held to: strictly
+/// inside the ring, strictly inside the polygon, out of water. Every condition is open, so ground around that point is
+/// allowed too, and drawing again is certain to end.
+fn reachable(lon: f64, lat: f64, inner: f64, outer: f64, own: Option<usize>, bound: &Layer, water: &Layer, edges: &EdgeIndex) -> bool {
+    let bounded = bound.count() > 0;
+    let b = ring_box(lon, lat, outer);
+    let at_home = (!bounded || own.map_or(false, |k| bound.strictly_inside(k, lon, lat))) && !water.covers(lon, lat);
+    if at_home && !edges.meets(b) { return true; }
+    let mark = crate::overlap::bump::mark();
+    let answer = (|| {
+        let circle = |r: f64| -> alloc::vec::Vec<[f64; 2]> {
+            (0..256).map(|j| {
+                let y = crate::geodesic::geodesic_direct(lat, lon, j as f64 * 360.0 / 256.0, r);
+                [crate::geodesic::geodesic_last(3), y]
+            }).collect()
+        };
+        let mut ring = alloc::vec![circle(outer)];
+        if signed_area(&ring[0]) < 0.0 { ring[0].reverse(); }
+        if inner > 0.0 { let mut hole = circle(inner); if signed_area(&hole) > 0.0 { hole.reverse(); } ring.push(hole); }
+        let mut ground = alloc::vec![ring];
+        if bounded {
+            let k = match own { Some(k) => k, None => return false };
+            let shape = bound.clipped(k, b);
+            if shape.is_empty() { return false; }
+            ground = crate::union::intersect_shapes(&ground, &alloc::vec![shape]);
+        }
+        let wet: alloc::vec::Vec<_> = (0..water.count())
+            .filter(|&k| { let w = water.boxes[k]; w[0] <= b[2] && w[2] >= b[0] && w[1] <= b[3] && w[3] >= b[1] })
+            .map(|k| water.clipped(k, b)).filter(|s| !s.is_empty()).collect();
+        if !wet.is_empty() { ground = crate::union::difference_shapes(&ground, &wet); }
+        // A POINT OF WHAT REMAINS, confirmed: across each piece at a few heights, the middle of the widest span inside it.
+        let allowed = |x: f64, y: f64| {
+            let d = crate::geodesic::geodesic_inverse(lat, lon, y, x);
+            d > inner && d < outer && (!bounded || own.map_or(false, |k| bound.strictly_inside(k, x, y))) && !water.covers(x, y)
+        };
+        for shape in &ground {
+            let (lo, hi) = shape[0].iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| (lo.min(p[1]), hi.max(p[1])));
+            for f in [0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875] {
+                let y = lo + (hi - lo) * f;
+                let mut xs = alloc::vec::Vec::new();
+                for r in shape {
+                    for i in 0..r.len() {
+                        let (p, q) = (r[i], r[(i + 1) % r.len()]);
+                        if (p[1] <= y) != (q[1] <= y) { xs.push(p[0] + (y - p[1]) / (q[1] - p[1]) * (q[0] - p[0])); }
+                    }
+                }
+                xs.sort_unstable_by(|a, b| a.total_cmp(b));
+                let mut best: Option<(f64, f64)> = None;
+                for pair in xs.chunks(2) {
+                    if pair.len() == 2 && best.map_or(true, |(w, _)| pair[1] - pair[0] > w) { best = Some((pair[1] - pair[0], (pair[0] + pair[1]) / 2.0)); }
+                }
+                if let Some((w, x)) = best { if w > 0.0 && allowed(x, y) { return true; } }
+            }
+        }
+        false
+    })();
+    crate::overlap::bump::release(mark);
+    answer
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── KEEP WITHIN, AND OUT OF WATER (TODO item 41) ──
+    /// Square rings, written to the boundary region: `boundary` and `water` are lists of polygons, each a list of rings
+    /// of (lon, lat) corners; each ring is closed here.
+    fn bounds(boundary: &[&[&[[f64; 2]]]], water: &[&[&[[f64; 2]]]]) {
+        let count = |layer: &[&[&[[f64; 2]]]]| (layer.len(), layer.iter().map(|p| p.len()).sum::<usize>(),
+            layer.iter().flat_map(|p| p.iter()).map(|r| r.len() + 1).sum::<usize>());
+        let (ap, ar, av) = count(boundary);
+        let (wp, wr, wv) = count(water);
+        assert_eq!(donut_bounds_prepare(ap as u32, ar as u32, av as u32, wp as u32, wr as u32, wv as u32), 1);
+        let write = |layer: &[&[&[[f64; 2]]]], coords: usize, polys: usize, rings: usize, v: usize, r: usize, pc: usize| unsafe {
+            let c = core::slice::from_raw_parts_mut(donut_bounds_ptr(coords as u32) as *mut f64, 2 * v);
+            let pg = core::slice::from_raw_parts_mut(donut_bounds_ptr(polys as u32) as *mut u32, pc + 1);
+            let rg = core::slice::from_raw_parts_mut(donut_bounds_ptr(rings as u32) as *mut u32, r + 1);
+            let (mut vi, mut ri) = (0usize, 0usize);
+            for (pi, poly) in layer.iter().enumerate() {
+                pg[pi] = ri as u32;
+                for ring in poly.iter() {
+                    rg[ri] = vi as u32; ri += 1;
+                    for q in ring.iter().chain(core::iter::once(&ring[0])) { c[2 * vi] = q[0]; c[2 * vi + 1] = q[1]; vi += 1; }
+                }
+            }
+            pg[pc] = ri as u32; rg[r] = vi as u32;
+        };
+        write(boundary, 0, 2, 3, av, ar, ap);
+        write(water, 1, 4, 5, wv, wr, wp);
+    }
+    fn rect(w: f64, s: f64, e: f64, n: f64) -> [[f64; 2]; 4] { [[w, s], [e, s], [e, n], [w, n]] }
+    fn inside(x: f64, y: f64, r: &[[f64; 2]; 4]) -> bool { x > r[0][0] && x < r[1][0] && y > r[0][1] && y < r[2][1] }
+    fn outcomes(n: usize) -> (&'static [u32], &'static [u32]) {
+        unsafe { (core::slice::from_raw_parts(donut_bounds_ptr(6) as *const u32, n), core::slice::from_raw_parts(donut_bounds_ptr(7) as *const u32, n)) }
+    }
+    /// Points beside a boundary's edge, with a lake across part of each ring: every point kept inside, none in the lake,
+    /// every one inside its ring, and some redrawn. The edge runs at longitude -0.1360, about 40 m east of the points.
+    #[test]
+    fn points_are_kept_within_the_boundary_and_out_of_water() {
+        let n = 200;
+        let area = rect(-0.1400, 51.5100, -0.1360, 51.5170);
+        let lake = rect(-0.1385, 51.5128, -0.1375, 51.5138);
+        bounds(&[&[&area]], &[&[&lake]]);
+        assert_eq!(donut_prepare(n as u32), 1);
+        let p = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2 * n) };
+        for i in 0..n { p[2 * i] = -0.1366; p[2 * i + 1] = 51.5133 + (i % 5) as f64 * 0.00001; }
+        let orig: Vec<[f64; 2]> = (0..n).map(|i| [p[2 * i], p[2 * i + 1]]).collect();
+        assert_eq!(donut_bounded_run(20.0, 120.0, 7, 1), 1);
+        let (status, redraws) = outcomes(n);
+        for i in 0..n {
+            let (x, y) = (p[2 * i], p[2 * i + 1]);
+            assert_eq!(status[i], KEPT, "point {i}");
+            assert!(inside(x, y, &area), "point {i} at {x}, {y} left the boundary");
+            assert!(!inside(x, y, &lake), "point {i} at {x}, {y} is in the lake");
+            let d = crate::geodesic::geodesic_inverse(orig[i][1], orig[i][0], y, x);
+            assert!((20.0 - 1e-6..=120.0 + 1e-6).contains(&d), "point {i} moved {d} m");
+        }
+        assert!(redraws.iter().sum::<u32>() > 0, "the edge 40 m away was never met");
+    }
+    /// A boundary and water far from every ring move the points exactly where `donut_run` does: nothing redrawn.
+    #[test]
+    fn a_boundary_no_ring_meets_moves_points_as_before() {
+        let n = 50;
+        let set = |p: &mut [f64]| for i in 0..n { p[2 * i] = -0.1366 + i as f64 * 1e-4; p[2 * i + 1] = 51.5133; };
+        assert_eq!(donut_prepare(n as u32), 1);
+        let p = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2 * n) };
+        set(p); donut_run(50.0, 500.0, 7, 0);
+        let free: Vec<f64> = p.to_vec();
+        bounds(&[&[&rect(-1.0, 51.0, 1.0, 52.0)]], &[&[&rect(0.5, 51.0, 0.6, 51.1)]]);
+        set(p);
+        assert_eq!(donut_bounded_run(50.0, 500.0, 7, 0), 1);
+        assert_eq!(p.to_vec(), free);
+        assert!(outcomes(n).1.iter().all(|&r| r == 0));
+    }
+    /// A polygon smaller than the inner radius, and a point outside every polygon: each moved anyway, inside its ring,
+    /// and flagged; neither redrawn.
+    #[test]
+    fn a_point_that_cannot_be_kept_inside_is_moved_and_flagged() {
+        let n = 2;
+        bounds(&[&[&rect(-0.13665, 51.51328, -0.13655, 51.51332)]], &[]);
+        assert_eq!(donut_prepare(n as u32), 1);
+        let p = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2 * n) };
+        p[0] = -0.1366; p[1] = 51.5133; p[2] = 0.5; p[3] = 51.5;
+        assert_eq!(donut_bounded_run(50.0, 500.0, 7, 0), 1);
+        let (status, redraws) = outcomes(n);
+        assert_eq!(status.to_vec(), [RING_CANNOT_REACH, OUTSIDE_EVERY_POLYGON]);
+        assert_eq!(redraws.to_vec(), [0, 0]);
+        let d = crate::geodesic::geodesic_inverse(51.5133, -0.1366, p[1], p[0]);
+        assert!((50.0 - 1e-6..=500.0 + 1e-6).contains(&d), "{d}");
+    }
     #[test]
     fn each_point_lands_in_the_band() {
         assert_eq!(donut_prepare(50), 1);

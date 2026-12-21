@@ -1731,7 +1731,8 @@ function dataIssueNotice(run:WorkflowRun){
 
 /** HOW A FIGURE IS DRAWN (0.231 item 3) apart from what the rules could not read: the first is about the drawing, the
  *  second about the records. */
-const readIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why!=='design');
+const readIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why!=='design'&&i.why!=='boundary');
+const boundaryIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why==='boundary');
 const designIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why==='design');
 /** The heading of a finding about the drawing alone: its kind's label, or the labels of several. */
 const designHeading=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>
@@ -1742,6 +1743,9 @@ function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   if(alert.contradictions?.length)said.push(`The answers say the declared design does not fit. The report is written as `
     +`declared and says so first: ${alert.contradictions.join(' ')}`);
   if(designIssues(alert).length)said.push('The figure is drawn as asked. What it shows, and what it may be read as showing, is below.');
+  // A POINT NOT KEPT INSIDE (TODO item 41): moved anyway, never dropped, and named so it can be looked at.
+  if(boundaryIssues(alert).length){const n=boundaryIssues(alert).length;
+    said.push(`${n} point${n===1?' was':'s were'} moved without the boundary or the water, listed below. Check where ${n===1?'its original lies':'their originals lie'} against the boundary, or change the donut's distances.`);}
   // Said first, because it changes how every number below it should be read: these records were
   // classified on the basis that a value was not there.
   if(readIssues(alert).length)said.push(
@@ -1811,8 +1815,8 @@ const offersFor=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>{const n=work
 function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean){
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
   const offers=repairsOffered(n,alert);
-  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
-  const heading=issuesOnly?(readIssues(alert).length?'Read as not recorded':designHeading(alert)):gapsOnly?'Not declared':'Out of bounds';
+  const [first,third]=issuesOnly&&boundaryIssues(alert).length===alert.dataIssues!.length?['Point','Why']:issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
+  const heading=alertHeading(alert,issuesOnly,gapsOnly);
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
       +`<table class="alert-table"><thead><tr><th>${first}</th><th>What happened</th><th>${third}</th></tr></thead><tbody>`
@@ -1825,6 +1829,10 @@ function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof node
       root.closest('dialog')?.querySelector<HTMLButtonElement>('#config-cancel')?.click();
       repairColumn(source!,repair!,to as 'number'|'boolean'|'term');};});},apply:()=>{}},esc);
 }
+/** The alert's heading: what kind of thing was found. */
+const alertHeading=(alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean)=>
+  issuesOnly?(readIssues(alert).length?'Read as not recorded':designIssues(alert).length?designHeading(alert):ISSUE_LABEL.PointNotKeptInside)
+    :gapsOnly?'Not declared':'Out of bounds';
 function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const parts=[];
   // ONE COLUMN IN RECORDS, SEVERAL IN COLUMNS. Summing records across columns counted a record once per column it
@@ -1832,6 +1840,7 @@ function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const unread=unreadHeadline(readIssues(alert));
   if(unread)parts.push(unread);
   for(const issue of designIssues(alert))parts.push(`${issue.field}, on ${issue.count} of ${issue.of} areas`);
+  if(boundaryIssues(alert).length)parts.push(`${boundaryIssues(alert).length} of ${boundaryIssues(alert)[0]!.of} points moved without the boundary`);
   if(alert.gaps?.length)parts.push(`${alert.gaps.length} undeclared`);
   if(alert.unconnected.length)parts.push(`${alert.unconnected.length} with no result`);
   if(alert.offNetwork.length)parts.push(`${alert.offNetwork.length} routed off-network`);
@@ -2820,7 +2829,7 @@ function renderInspector(){
     &&!alert.unconnected.length&&!alert.offNetwork.length;
   // THE WARNING IS READ WHOLE, in a dialog (the practitioner, 2026-11-12: its rightmost columns fell off the Inspector).
   // The Inspector keeps what was found and the way in.
-  if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${issuesOnly?(readIssues(alert).length?'Read as not recorded':designHeading(alert)):gapsOnly?'Not declared':'Out of bounds'} · ${esc(alertHeadline(alert))}</strong>`
+  if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${alertHeading(alert,issuesOnly,gapsOnly)} · ${esc(alertHeadline(alert))}</strong>`
     +`<p><button type="button" class="button" id="alert-details">See what was found</button></p>${dirty?'<p class="muted">From the previous run — rerun after changes.</p>':''}</div>`;
   if(!standard)content+=diveDeeperPanel(n.type,esc);
   if(Object.hasOwn(AREA_STEP_INSPECTORS,n.type)){

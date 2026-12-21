@@ -6,7 +6,8 @@ import type {WorkflowNode} from './types.js';
 import type {InspectorKit,OwnInspector} from './inspector-kit.js';
 import type {AreaStepKit} from './area-steps-ui.js';
 import {openConfigDialog} from './config-dialog.js';
-import {validatePrivacyNode,moveDonut,aggregateHex,spatialK} from './geoprivacy.js';
+import {validatePrivacyNode,moveDonut,moveDonutBounded,keptSentence,aggregateHex,spatialK} from './geoprivacy.js';
+import type {Boundary} from './types.js';
 import {errorMessage} from './guards.js';
 import {SHOW_ME,showMeIn} from './table-walkthrough.js';
 import {donutWalkthrough,h3Walkthrough,previewDrawing,classedScale} from './spatial-walkthroughs.js';
@@ -60,12 +61,35 @@ function kCompared(kit:InspectorKit,input:import('./types.js').PointCollection,p
     +`<thead><tr><th scope="col">How the distance is drawn</th><th scope="col">Nearest original is its own</th><th scope="col">Originals at least as near, median</th></tr></thead>`
     +`<tbody>${rows}</tbody></table>`;
 }
+/** THE BOUNDARY AND THE WATER CONNECTED, as the run reads them (TODO item 41, 2026-12-20): undefined where neither is
+ *  connected; 'waiting' where one is connected and its polygons are not on the device yet. */
+type Bounds={within:Boundary[];water:Boundary[];both:boolean}|'waiting'|undefined;
+function boundsOn(kit:InspectorKit,n:WorkflowNode):Bounds{
+  const k=kit as AreaStepKit,edges=kit.workflow().edges.filter(e=>e.to===n.id);
+  const from=(port:string)=>edges.find(e=>e.port===port)?.from;
+  const [area,polygons,water]=[from('area'),from('polygons'),from('water')];
+  if(!area&&!polygons&&!water)return undefined;
+  const shapes=(id:string):Boundary[]|undefined=>{
+    const node=kit.workflow().nodes.find(x=>x.id===id),held=(node?.params as {data?:{features?:{geometry?:{type:string}}[]}}|undefined)?.data?.features;
+    const features=held?.length?held:k.computedLayer?.(id)?.features;
+    return features?.map(f=>f.geometry).filter((g):g is Boundary=>g?.type==='Polygon'||g?.type==='MultiPolygon');};
+  const areaShape=area?((k.current()?k.output(area)?.boundary:undefined)??(kit.workflow().nodes.find(x=>x.id===area)?.params as {geometry?:Boundary}|undefined)?.geometry):undefined;
+  const within=area?(areaShape?[areaShape]:undefined):polygons?shapes(polygons):[];
+  const wet=water?shapes(water):[];
+  if(!within||!wet)return 'waiting';
+  return {within,water:wet,both:!!area&&!!polygons};
+}
 function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut_geomask'>['params']):string{
   const input=pointsOn(kit,n.id);
   if(!input)return waitingForPoints+SHOW_ME;
+  const bounds=boundsOn(kit,n);
+  if(bounds==='waiting')return '<p class="muted">The boundary or the water arrives when the workflow runs, and what this step would make of the points is shown here then.</p>'+SHOW_ME;
+  if(bounds?.both)return '<p class="notice">Connect a study area or a polygon layer to keep the points within, not both.</p>'+SHOW_ME;
   try{
     const before=input.features;
-    const moved=moveDonut(input,params);
+    // ONE RULE FOR THE PREVIEW AND THE RUN: the bounded move where a boundary or water is connected, as the runner does.
+    const bounded=bounds?moveDonutBounded(input,params,bounds.within,bounds.water):undefined;
+    const moved=bounded?bounded.collection:moveDonut(input,params);
     // MEASURED, NOT PROMISED: the ring is what the settings ask for, and this is how far the points actually went.
     const metres=moved.features.map((f,i)=>{
       const a=before[i]?.geometry?.coordinates as [number,number]|undefined,b=f.geometry?.coordinates as [number,number]|undefined;
@@ -84,7 +108,8 @@ function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut
       {gone:'Faint: where each point was',result:'Filled: where this seed moves it'});
     return drawing+`<p class="standard-result"><strong>${moved.features.length.toLocaleString('en')} points would move.</strong> `
       +`Nearest ${kit.esc(m(at(0)))}, middle ${kit.esc(m(at(0.5)))}, furthest ${kit.esc(m(metres[metres.length-1]!))}, `
-      +`with this seed. Each keeps a new name and id, and nothing else of the record.</p>`+kCompared(kit,input,params)+SHOW_ME;
+      +`with this seed. Each keeps a new name and id, and nothing else of the record.</p>`
+      +(bounded?`<p class="standard-result">${kit.esc(keptSentence(bounded))}</p>`:'')+(bounded?'':kCompared(kit,input,params))+SHOW_ME;
   }catch(error){return previewFailed(kit,error)+SHOW_ME;}
 }
 
@@ -129,6 +154,17 @@ const moved=(kit:InspectorKit,n:WorkflowNode)=>{
   return (band?row(kit,'How far they moved',`${band[1]} to ${band[2]} m, median ${band[3]} m`):'')
     +(k?row(kit,'Nearest original is its own',`${Number(k[1]).toLocaleString('en')} of ${Number(k[2]).toLocaleString('en')} points`)
       +row(kit,'Originals at least as near, median',k[3]!):'');};
+/** What the connected boundary and water do, in the Settings sentence. */
+const keptSaid=(kit:InspectorKit,n:WorkflowNode)=>{const ports=new Set(kit.workflow().edges.filter(e=>e.to===n.id).map(e=>e.port));
+  const within=ports.has('area')||ports.has('polygons'),water=ports.has('water');
+  return within||water?`drawn again until it lands ${within?'inside the polygon it started in':''}${within&&water?' and ':''}${water?'out of the water':''}, `:'';};
+/** WHAT THE BOUNDARY DID, as the run's receipt states it: how many were kept inside, and the points that were not. */
+const keptResult=(kit:InspectorKit,n:WorkflowNode)=>{
+  const said=(kit as AreaStepKit).method?.(n.id)?.match(/Kept inside: [^]*$/)?.[0];
+  if(!said)return '';
+  const [first,...rest]=said.split(/(?<=\.) (?=Not inside|Ring reaches)/);
+  return row(kit,'Kept inside',first!.replace(/^Kept inside: /,'').replace(/\.$/,''))
+    +(rest.length?`<p class="notice" data-not-kept>${kit.esc(rest.join(' '))}</p>`:'');};
 const NOTEBOOKS='<p class="muted">Calibrating a mask to a stated risk is not done here. The <a href="https://git.cdc.gov/jupyterlite/2026-Map-Encryption-Library" target="_blank" rel="noopener noreferrer">geoprivacy notebooks</a> go further.</p>';
 function refusal(check:()=>void):{blocked?:boolean;message?:{tone:'refusal';text:string}}{
   try{check();return {};}catch(error){return {blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
@@ -145,11 +181,12 @@ const drawSaid=(d:'distance'|'area'|undefined)=>d==='area'?'spread evenly over t
 export const donutInspector:OwnInspector<'donut_geomask'>={
   markup:(n,kit)=>{const p=n.params,out=kept(kit,n);
     return kit.section('Label',kit.name('donut-label',p.label||'Move points in a donut'))
-      +kit.section('Inputs',kit.inputs(n,{points:'The points to move'}))
+      +kit.section('Inputs',kit.inputs(n,{points:'The points to move',area:'Keep within: a study area (optional)',polygons:'Keep within: a polygon layer (optional)',water:'Keep out of water: a polygon layer (optional)'}))
       +kit.section('Settings',sentence(kit,`Moves each point in a random direction, between ${p.innerM.toLocaleString('en')} and ${p.outerM.toLocaleString('en')} m from where it was, `
         +`${drawSaid(p.radialDraw)}, `
+        +keptSaid(kit,n)
         +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.')+configure)
-      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n):notRun);},
+      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n)+keptResult(kit,n):notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;const p=node.params;
