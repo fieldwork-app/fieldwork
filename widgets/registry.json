@@ -739,7 +739,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.40.0",
+   "currentVersion": "0.40.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1060,6 +1060,11 @@
      "version": "0.40.0",
      "path": "widgets/releases/chart_output/0.40.0.json",
      "sha256": "d48e31f874ebd1203c007f13d7729157ebd7851422ae56a64fc78045f8fe2235"
+    },
+    {
+     "version": "0.40.1",
+     "path": "widgets/releases/chart_output/0.40.1.json",
+     "sha256": "71d9e657fabf46fef373387567999e9cc21e429052282ad679ecda33b46c0e76"
     }
    ]
   },
@@ -1614,7 +1619,7 @@
   {
    "id": "urn:fieldwork:widget:find_health_facilities",
    "nodeType": "find_health_facilities",
-   "currentVersion": "0.6.1",
+   "currentVersion": "0.6.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -1675,6 +1680,11 @@
      "version": "0.6.1",
      "path": "widgets/releases/find_health_facilities/0.6.1.json",
      "sha256": "ea80df30b305150111f1810b20706685710198566e226cef3c1d32a98f70160e"
+    },
+    {
+     "version": "0.6.2",
+     "path": "widgets/releases/find_health_facilities/0.6.2.json",
+     "sha256": "f64cd267952bdb15e665945a8f6b779d5f1e025b0b2ea2513cf9b09c2c10faee"
     }
    ]
   },
@@ -2192,7 +2202,7 @@
   {
    "id": "urn:fieldwork:widget:map_output",
    "nodeType": "map_output",
-   "currentVersion": "0.65.1",
+   "currentVersion": "0.65.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -2723,6 +2733,11 @@
      "version": "0.65.1",
      "path": "widgets/releases/map_output/0.65.1.json",
      "sha256": "ea42e1868fa8b0cf99f5e896870cd6cd45e1853166d90f7d678260584d8d004d"
+    },
+    {
+     "version": "0.65.2",
+     "path": "widgets/releases/map_output/0.65.2.json",
+     "sha256": "59dea2341522ff13a4fb4ac9e43d3e81af3592169da5eae1c61794610d2bbe5d"
     }
    ]
   },

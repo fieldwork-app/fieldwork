@@ -410,6 +410,10 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-20 · The key names the area it was given (0.65.2)
+
+Inside and outside are said of the area connected to the map, by its name. A map given a 50 km band says a point is outside that band, not outside the study area.
+
 ### 2026-12-20 · A key and a north mark that read (0.65.1)
 
 A shaded map drawn smaller than its full width keeps the values in its key clear of the line under them. A map with an inset or a locator marks north once.

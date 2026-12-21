@@ -158,20 +158,22 @@ async function fetchOverpass(bounds:readonly [number,number,number,number],kinds
   });
 }
 
-export async function fetchHotExport(iso3:string,fetcher:typeof fetch):Promise<{payload:unknown;filename:string;bytes:number}>{
+export async function fetchHotExport(iso3:string,fetcher:typeof fetch):Promise<{payload:unknown;filename:string;bytes:number;sha256:string}>{
   const url=hotExportURL(iso3);
   const response=await fetcher(url);
   if(response.status===404)throw new Error(
     `The Humanitarian OpenStreetMap Team publishes no health-facility extract for ${normalizeCountryCode(iso3)}, or the path has changed. Try the live OpenStreetMap query instead.`);
   if(!response.ok)throw new Error(`The HDX export could not be downloaded: HTTP ${response.status}.`);
   const blob=await response.blob();
+  // THE FILE'S DIGEST, as downloaded (2026-12-20): its size alone cannot say which export was read.
+  const sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const reader=new ZipReader(new BlobReader(blob),{strictness:'strict',checkSignature:true});
   try{
     const entries=await reader.getEntries();
     const entry=entries.find(candidate=>/\.(geojson|json)$/i.test(candidate.filename)&&!candidate.directory) as FileEntry|undefined;
     if(!entry)throw new Error('The HDX export holds no GeoJSON file.');
     const content=await entry.getData(new TextWriter());
-    return {payload:JSON.parse(content),filename:entry.filename,bytes:blob.size};
+    return {payload:JSON.parse(content),filename:entry.filename,bytes:blob.size,sha256};
   }finally{await reader.close();}
 }
 
@@ -194,7 +196,7 @@ export async function downloadFacilities(
   const bounds=boundsOf(boundary);
   const kinds=[...area.kinds];
   const requireName=area.requireName;
-  let records:readonly unknown[], filename:string|undefined, bytes:number|undefined, scope:string;
+  let records:readonly unknown[], filename:string|undefined, bytes:number|undefined, sha256:string|undefined, scope:string;
   let extra:Partial<FacilityRetrieval>={};
   if(source==='openstreetmap-live'){
     records=facilityRecordsIn(await fetchOverpass(bounds,kinds,fetcher));
@@ -212,7 +214,7 @@ export async function downloadFacilities(
       unmappedCategory:scan.unmappedCategory,minConfidence};
   }else{
     const got=await fetchHotExport(area.country,fetcher);
-    records=facilityRecordsIn(got.payload);filename=got.filename;bytes=got.bytes;
+    records=facilityRecordsIn(got.payload);filename=got.filename;bytes=got.bytes;sha256=got.sha256;
     scope=`${normalizeCountryCode(area.country)} export, clipped to the study area`;
   }
   // EVERY RECORD A SOURCE RETURNS IS READ (0.228, 2026-12-12). MAX_FACILITY_RECORDS refused more than 20,000 before
@@ -238,7 +240,7 @@ export async function downloadFacilities(
     licenceIRI:descriptor.licenceIRI,sourceIRI:descriptor.sourceIRI,
     attribution:descriptor.attribution,origin:descriptor.origin,kept:parsed.kept,
     dropped:parsed.dropped,at:new Date().toISOString(),scope,...extra,
-    ...(filename?{filename}:{}),...(bytes!==undefined?{bytes}:{})}};
+    ...(filename?{filename}:{}),...(bytes!==undefined?{bytes}:{}),...(sha256?{sha256}:{})}};
 }
 
 /** Draft-level checks: what must hold for the node to be saved at all. Kept separate from

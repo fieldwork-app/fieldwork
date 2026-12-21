@@ -88,7 +88,7 @@ test('a chosen mark is drawn on the map and shown in the legend',async({page})=>
   // spatial relation in the fill channel rather than in a hue of its own.
   const key=page.locator('#map-communication-header-key');
   await expect(key).toContainText('188 measles cases, one per child (188)');
-  await expect(key).toContainText('Inside the study area (filled)');
+  await expect(key).toContainText(/Inside \u201c[^\u201d]+\u201d \(filled\)/);
   // Every case in this example is inside, so the legend says only that. It lists the values the
   // map DREW, not every value the vocabulary allows -- a legend naming points a clip set aside,
   // on a map where nothing was clipped, tells the reader something untrue.

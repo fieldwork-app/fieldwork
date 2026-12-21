@@ -68,6 +68,10 @@ points carrying the outcome, the register's name and identifier, and the score.
 
 ## History
 
+### 2026-12-20 · Records the HDX export's digest (0.6.2)
+
+A retrieval from the HDX country export now records the file's checksum (sha256) beside its size.
+
 ### 2026-12-12 · Every record a source returns is read (0.6.1)
 
 **Changed:** a source that returns more than 20,000 records is read whole. It was refused. A million records are read and

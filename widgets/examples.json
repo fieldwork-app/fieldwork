@@ -1305,7 +1305,7 @@
       "id": "urn:fieldwork:example:drc-ebola-2026",
       "title": "Ebola in DR Congo: mining sites and fruit bats",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
-      "commit": "3121ee7dfff97b6efb1225bd3f1e7cf8802cf14e",
+      "commit": "4f88d0e0c5234699d58741f807f575387025f663",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
       "licence": {
         "data": "mixed: the project file holds OpenStreetMap data (DR Congo\u2019s provinces and the health facilities), so it is distributed under ODbL 1.0",
@@ -1338,8 +1338,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "2910c196e541fa92f75d5c804c4cddee2d55e153f55b40d6417ff07d2c61ab4e",
-          "bytes": 782744
+          "sha256": "4085ff3353418cd9862092fe22b78f7df0981d1c5992bdc88b7c50b1d4bd03a2",
+          "bytes": 782450
         },
         {
           "path": "data/terms.csv",
@@ -1353,8 +1353,8 @@
         },
         {
           "path": "data/border-facilities-workflow.json.gz",
-          "sha256": "cc511a532bb724073c3f96a94f02ef791e25f6416cdfc90fdae710a958521749",
-          "bytes": 323582
+          "sha256": "0d7038d01ee8e5f9449bab768f572b41bd43d46eeb07c096a1d6772b9e907ba3",
+          "bytes": 323283
         },
         {
           "path": "provenance.json",

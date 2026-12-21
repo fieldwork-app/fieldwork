@@ -126,6 +126,8 @@ test('Health facilities within 50 km of the border between DR Congo and South Su
     await expect(page.getByRole('tab',{name:new RegExp(`${tab}$`)})).toHaveCount(1);
   await page.getByRole('tab',{name:/^\W*Facilities near the border$/}).click();
   await page.waitForTimeout(1500);
+  // THE KEY NAMES THE BAND, not the study area: the facilities beyond it are inside the provinces studied.
+  await expect(page.locator('#map-communication-header-key')).toContainText(`Outside \u201cWithin ${KM} km of the border\u201d (hollow)`);
   await page.screenshot({path:'test-results/ebola-border-facilities.png',fullPage:true});
   // THE SAME SETTINGS AS THE EXAMPLE HOLDS, step for step, where its repository is beside this one: what was entered
   // here is what the example carries. Data, digests and revision counters are left out; the steps' settings are not.
