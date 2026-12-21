@@ -518,6 +518,18 @@ export function donutShapes(before:readonly Position[],after:readonly Position[]
 export const DONUT_KEY:Partial<Record<Kind,string>>={input:'Grey dot: where a point was',result:'Filled dot: where it was moved',
   look:'Arrow: the move, labelled with its bearing in degrees clockwise from north; shaded band, or a pair of rings: the ground between the inner and outer distance',
   gone:'Faint arrow: each other point\u2019s move'};
+/** THREE POINTS DRAWN IN FULL, FAR APART: the first, then the farthest from it, then the farthest from both, so their
+ *  bands do not lie over each other. The same three for the same points. */
+export const shownOf=(at:readonly Position[])=>{
+  if(!at.length)return [];const picked=[0];
+  const gap=(i:number)=>Math.min(...picked.map(j=>Math.hypot(at[i]![0]-at[j]![0],(at[i]![1]-at[j]![1]))));
+  while(picked.length<Math.min(3,at.length)){let best=-1,far=-1;at.forEach((_,i)=>{if(picked.includes(i))return;const g=gap(i);if(g>far){far=g;best=i;}});picked.push(best);}
+  return picked;};
+export function donutDrawing(before:readonly Position[],after:readonly Position[],params:{innerM:number;outerM:number}):string{
+  if(!before.length||before.length!==after.length)return '';
+  return previewDrawing(donutShapes(before,after,params.innerM,params.outerM,shownOf(before)),
+    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,DONUT_KEY);
+}
 export function donutWalkthrough(innerM:number,outerM:number,seed:number,radialDraw:'distance'|'area'='distance'):Walkthrough{
   const ok=Number.isFinite(innerM)&&Number.isFinite(outerM)&&innerM>=0&&outerM>innerM&&outerM<=5000&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295;
   const inner=ok?innerM:50,outer=ok?outerM:125,s=ok?seed:42;

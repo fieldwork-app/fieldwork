@@ -50,9 +50,9 @@
  "counts": {
   "declared only": 3,
   "example only": 5,
-  "parity only": 5,
+  "parity only": 6,
   "example, lab not applicable": 9,
-  "example+parity": 41,
+  "example+parity": 40,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -138,14 +138,12 @@
   },
   {
    "nodeType": "buffer_point",
-   "exampleUses": [
-    "charts-from-the-worked-examples"
-   ],
-   "exampleUseCount": 1,
+   "exampleUses": [],
+   "exampleUseCount": 0,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "example+parity"
+   "rung": "parity only"
   },
   {
    "nodeType": "call_mutations",

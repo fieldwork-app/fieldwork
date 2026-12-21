@@ -2774,7 +2774,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         width somebody sets is kept as set. Each figure is drawn for its shown width less its 18 px frame; panelled
         charts and titles narrowed to it; long bar names set level on lines; a map's key spaced for its larger text; an
         inset marks north once; network names placed with room between. The test is a browser test, so the full gate
-        runs it, skipped where example-charts is not beside the repository. Not done: WebKit, print; the donut's drawing below.
+        runs it, skipped where example-charts is not beside the repository. Not done: WebKit, print. **The donut's drawing
+        built 2026-12-20** (Move points in a donut 0.11.0): a Configure… setting, off to start, puts the drawing of the
+        moves in the notes and the gallery, because it shows where every point was; John Snow's example turns it on.
+        example-charts `94ec22a` takes entries 50 and 51 from `snow-geoprivacy` in place of six made-up homes. Both pass
+        the test: 50 at 16 px smallest text, 51 at 14 px, no overlaps. The test counts label against label, not label
+        against point; the drawing's labels got a wider halo after a look at 50, where they sat over the dense deaths.
         To build, as planned:
         - the gallery's page wider on screen, and each chart, map, network and tree drawn at the width it is shown;
         - a figure's default width in a gallery by what it is: the tree and the networks full width, and any other the

@@ -39,3 +39,24 @@ test('Move points in a donut draws each move as an arrow with its band and its b
   await expect(walk.locator('table').first()).toContainText('Bearing');
   expect(errors).toEqual([]);
 });
+
+/** THE MOVES AS A FIGURE IN THE NOTES (TODO item 43, 2026-12-20): John Snow's example puts the donut's drawing in the
+ *  notes, as its Configure… setting says, so the write-up and a gallery carry the same drawing the Result opens. */
+test('John Snow\u2019s notes carry the donut\u2019s drawing of the moves',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=snow-geoprivacy');await page.waitForSelector('html[data-ready]');
+  await runOpened(page,{timeout:60000});
+  await page.locator('[data-view="notes"]').click();
+  const figure=page.locator('#notes-view figure[data-figure="moves"]');
+  await expect(figure).toHaveCount(1);
+  await expect(figure.locator('.walk-arrow-look')).toHaveCount(3);
+  await expect(figure.locator('.walk-arrow-gone')).toHaveCount(247);
+  await expect(page.locator('#notes-view').getByText('Each of the 250 points was moved between 50 and 125 m.')).toBeVisible();
+  // THE SETTING IS SAID, and offered in Configure…, on.
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="move"]').click();
+  await expect(page.locator('#inspector-content').getByText('Its drawing of the moves goes in the notes and the gallery')).toBeVisible();
+  await page.locator('#inspector-content #configure-step').click();
+  await expect(page.locator('#donut-draw-in-notes')).toBeChecked();
+  expect(errors).toEqual([]);
+});

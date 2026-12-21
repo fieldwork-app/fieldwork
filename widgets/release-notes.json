@@ -423,16 +423,12 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.10.0",
+   "version": "0.11.0",
    "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "The moves drawn as the PHI-Case-Studies geoprivacy notebook draws them: every move an arrow from where the point was to where it was moved, and three points far apart drawn in full, with the band between the inner and outer distance and the bearing in degrees clockwise from north and the distance. In Configure…'s Preview and, from the Result, in Draw the moves, a full-window drawing of the run's own moves. The pairs are the step's own; the moved points it passes on still carry nothing of their originals."
-    },
-    {
-     "kind": "changed",
-     "description": "Show me how moves six made-up homes, as the gallery does, with a step for Home 1's band, arrow and bearing; the displacement matrix gains a Bearing column."
+     "description": "Put the drawing of the moves in the notes and the gallery: a setting in Configure…, off to start, because the drawing shows where every point was. When it is on, the run keeps the step’s own pairs, writes a note saying how far the points were moved, and the notes and a gallery draw the moves as Draw the moves does. John Snow’s geoprivacy example turns it on. Off or unset, nothing of the moves is kept in the run."
     }
    ],
    "breaking": false,

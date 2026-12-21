@@ -14,6 +14,7 @@ export function validatePrivacyNode(node:WorkflowNode):void {
     if(!Number.isFinite(innerM)||!Number.isFinite(outerM)||innerM<0||outerM<=innerM||outerM>5000||!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw new Error('Use a 0–5,000 m donut with outer radius greater than inner radius and a 32-bit demonstration seed.');
     const draw=node.params.radialDraw;
     if(draw!==undefined&&draw!=='distance'&&draw!=='area')throw new Error('Draw the distance evenly over the distance or over the ring\u2019s area.');
+    if(node.params.drawMoves!==undefined&&typeof node.params.drawMoves!=='boolean')throw new Error('Put the drawing of the moves in the notes, or leave it out.');
   }else if(!Number.isInteger(node.params.resolution)||node.params.resolution<0||node.params.resolution>15||!Number.isInteger(node.params.minOccupancy)||node.params.minOccupancy<2||node.params.minOccupancy>100)throw new Error('Use H3 resolution 0–15 and minimum cell occupancy 2–100.');
 }
 function located(input:PointCollection):PointFeature[]{
@@ -153,4 +154,11 @@ export function privacyReceipt(node:WorkflowNode<'donut_geomask'|'aggregate_poin
     +(band?` Each point moved ${band.minimum.toFixed(1)} to ${band.maximum.toFixed(1)} m, median ${band.median.toFixed(1)} m, along the geodesic on the WGS84 ellipsoid.`:'')
     +(k?` Nearest original its own: ${k.ownNearest} of ${k.count} moved points; originals at least as near, median ${k.median}.`:'')
     +(bounds?` ${keptSentence(bounds.result)}`:''):'H3 aggregation with sparse-cell omission; no anonymity guarantee.'};
+}
+/** WHAT THE DRAWING OF THE MOVES SAYS, as its note in the notes and its caption in a gallery (TODO item 43). */
+export function donutMovesSentence(count:number,innerM:number,outerM:number):string{
+  const full=Math.min(3,count),many=count===1?'The one point was':`Each of the ${count.toLocaleString('en')} points was`;
+  return `${many} moved between ${innerM.toLocaleString('en')} and ${outerM.toLocaleString('en')} m. `
+    +`The drawing shows ${full===count?(count===1?'it':`all ${count===2?'two':'three'}`):`${full===1?'one':full===2?'two':'three'}, far apart,`} in full: `
+    +`${count===1?'the band it':'the band each'} could be moved into, an arrow to where it went, its bearing in degrees clockwise from north, and its distance.`;
 }

@@ -1709,7 +1709,7 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 :is(#table-walkthrough,.preview-drawing) .walk-with-figure{align-items:center}
 :is(#table-walkthrough,.preview-drawing) .walk-with-figure .walk-figure{flex:2 1 22rem;margin:0}
 :is(#table-walkthrough,.preview-drawing) .walk-key li{font-size:16px;line-height:1.5;color:var(--text,#111)}
-:is(#table-walkthrough,.preview-drawing) .walk-shape-label{fill:var(--text,#111);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--surface-raised,#fff);stroke-width:3px;stroke-linejoin:round}
+:is(#table-walkthrough,.preview-drawing) .walk-shape-label{fill:var(--text,#111);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--surface-raised,#fff);stroke-width:6px;stroke-linejoin:round}
 #table-walkthrough tr.walk-fresh{animation:walk-in .4s ease-out}
 @keyframes walk-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 :is(#table-walkthrough,.preview-drawing) .walk-say{font-size:17px;line-height:1.5;margin:14px 0 8px;min-height:3em}

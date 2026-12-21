@@ -1,6 +1,6 @@
 # 256 · Science and art, both done well: in Fieldwork, its processes and its outputs
 
-_Created 2026-12-14 · Updated 2026-12-14_
+_Created 2026-12-14 · Updated 2026-12-20_
 
 **Status:** asked 2026-12-14. A review of an outside draft, written before anything is built. Committed in 0.230 at the
 practitioner's word (*"Yes to commit 256 in this batch"*). **Scheduled 2026-12-14:** steps 2 to 5 and the

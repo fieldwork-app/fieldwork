@@ -21,7 +21,7 @@ import {lengthKm as lineLengthKm} from './line-layer.js';
 import {validEdits} from './cell-edits.js';
 import {isRasterPort,rasterPort,rasterPortsOf,validRasterShading,MAX_RASTER_LAYERS,MAX_GROUND_LAYERS,groundPort,isGroundPort} from './raster-panels.js';
 import {validateFillNode} from './fill-interior-gaps.js';
-import {validatePrivacyNode} from './geoprivacy.js';
+import {validatePrivacyNode,donutMovesSentence} from './geoprivacy.js';
 import {validateMeanCenterNode} from './mean-center.js';
 import type {MeanCenter} from './mean-center.js';
 import {detectSettings} from './aberration.js';
@@ -1597,6 +1597,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // run, and a step's Result must not say "not run" of a step that ran (2026-11-22).
   const stepSummaries:Record<string,StepSummary>={},carriedBy:Record<string,string>={};
   const contourRasters:Record<string,import("./results.js").ContourRaster>={};
+  const donutMoves:Record<string,import("./results.js").DonutMoves>={};
   /** WHAT EACH STEP COMPUTED, named, for the dialogs downstream (2026-11-24). See `computed` in results.ts for why.
    *  Only layers of named geometry, and only while they are small enough to be worth naming one by one. */
   const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
@@ -1796,6 +1797,19 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       if(sentence&&inWriteUp(node.params)){const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:figureSection(node.params,node.type),
         nodeId:node.id,text:`**${node.params.label||'PRISMA flow'}.** ${sentence}`};
         machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
+    }
+    // THE DONUT'S MOVES AS A FIGURE, ONLY WHERE THE STEP SAYS SO (TODO item 43, 2026-12-20): the drawing shows where every
+    // point really was, so it reaches the notes and a gallery only for points the practitioner chose to show, as John
+    // Snow's historical deaths are. The pairs are the step's own, kept in this run and in no layer it passes on.
+    if(node.type==='donut_geomask'&&node.params.drawMoves===true&&isRecord(value)){
+      const before=inputs.points?.features??[],after=(value as unknown as PointCollection).features??[];
+      if(before.length&&before.length===after.length&&before.every(f=>f.geometry)&&after.every(f=>f.geometry)){
+        donutMoves[node.id]={before:before.map(f=>f.geometry!.coordinates),after:after.map(f=>f.geometry!.coordinates),
+          innerM:node.params.innerM,outerM:node.params.outerM};
+        const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:'Results',nodeId:node.id,
+          text:`**${node.params.label||'Move points in a donut'}.** ${donutMovesSentence(before.length,node.params.innerM,node.params.outerM)}`};
+        machined[node.id]=[...(machined[node.id]??[]),note];withNote(receipts,runId,node.id,[note]);
+      }
     }
     // A NETWORK SAYS WHAT IT DREW, in Results, as a transmission tree does (experiment 244, 2026-12-07: it wrote no note, so
     // its figure reached neither the Notes nor a gallery).
@@ -2045,6 +2059,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         builtNetworks[n.id]=values.get(n.id) as import('./catchments.js').Network;
       return Object.keys(builtNetworks).length?{builtNetworks}:{};})(),
     ...(Object.keys(contourRasters).length?{contourRasters}:{}),
+    ...(Object.keys(donutMoves).length?{donutMoves}:{}),
     ...(()=>{const phyloSvgs:Record<string,string>={},phyloTrees:Record<string,import('./phylo-tree.js').PhyloTree>={};
       for(const n of workflow.nodes){
         if(n.type==='tree_input'&&values.has(n.id)){

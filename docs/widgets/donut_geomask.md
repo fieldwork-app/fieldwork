@@ -42,6 +42,10 @@ to where it was moved. Three points, far apart, are drawn in full: the band betw
 the arrow labelled with its bearing, in degrees clockwise from north, and its distance. Only this step draws the arrows:
 the moved points it passes on do not say which original each came from.
 
+To put the drawing in the notes and the gallery, tick **Put the drawing of the moves in the notes and the gallery** in
+**Configure…**. It is off to start, because the drawing shows where every point was. Leave it off for points that must
+stay private. John Snow's geoprivacy example has it on: its deaths are historical and public.
+
 ### Keeping points inside, and out of water
 
 Connect a study area or a polygon layer to **Keep within**, and each point stays inside the polygon it started in. Connect
@@ -72,6 +76,7 @@ and measure between them, and from each to the places that matter, with **Measur
 
 1. Connect the points.
 2. In **Configure…**, set the least and most distance in metres (up to 5,000), how the distance is drawn, and the seed.
+   Tick the drawing of the moves only if the points may be shown.
 3. Run, and compare the moved points with the originals.
 
 ## What it will not do
@@ -85,6 +90,11 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.
 
 ## History
+
+### 2026-12-20 · Its drawing of the moves can go in the notes (0.11.0)
+
+A new setting in **Configure…**, off to start, puts the drawing of the moves in the notes and the gallery. John Snow's
+geoprivacy example turns it on.
 
 ### 2026-12-20 · Draws each move as an arrow, with its band and bearing (0.10.0)
 

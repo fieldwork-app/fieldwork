@@ -10,7 +10,7 @@ import {validatePrivacyNode,moveDonut,moveDonutBounded,keptSentence,aggregateHex
 import type {Boundary} from './types.js';
 import {errorMessage} from './guards.js';
 import {SHOW_ME,showMeIn} from './table-walkthrough.js';
-import {donutWalkthrough,h3Walkthrough,previewDrawing,classedScale,donutShapes,DONUT_KEY} from './spatial-walkthroughs.js';
+import {donutWalkthrough,h3Walkthrough,previewDrawing,classedScale,donutDrawing} from './spatial-walkthroughs.js';
 import {latLngToCell} from 'h3-js';
 
 const sentence=(kit:InspectorKit,text:string)=>`<p class="standard-sentence">${kit.esc(text)}</p>`;
@@ -78,18 +78,6 @@ function boundsOn(kit:InspectorKit,n:WorkflowNode):Bounds{
   const wet=water?shapes(water):[];
   if(!within||!wet)return 'waiting';
   return {within,water:wet,both:!!area&&!!polygons};
-}
-/** THREE POINTS DRAWN IN FULL, FAR APART: the first, then the farthest from it, then the farthest from both, so their
- *  bands do not lie over each other. The same three for the same points. */
-const shownOf=(at:readonly import('./types.js').Position[])=>{
-  if(!at.length)return [];const picked=[0];
-  const gap=(i:number)=>Math.min(...picked.map(j=>Math.hypot(at[i]![0]-at[j]![0],(at[i]![1]-at[j]![1]))));
-  while(picked.length<Math.min(3,at.length)){let best=-1,far=-1;at.forEach((_,i)=>{if(picked.includes(i))return;const g=gap(i);if(g>far){far=g;best=i;}});picked.push(best);}
-  return picked;};
-function donutDrawing(before:import('./types.js').Position[],after:import('./types.js').Position[],params:WorkflowNode<'donut_geomask'>['params']):string{
-  if(!before.length||before.length!==after.length)return '';
-  return previewDrawing(donutShapes(before,after,params.innerM,params.outerM,shownOf(before)),
-    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,DONUT_KEY);
 }
 /** THE RUN'S OWN MOVES, DRAWN, opened from the Result in a full-window dialog: in the Inspector's width its labels
  *  shrank to a few pixels (2026-12-20). The points the step was given and the ones it made, paired in order. */
@@ -188,7 +176,7 @@ function refusal(check:()=>void):{blocked?:boolean;message?:{tone:'refusal';text
 const field=(kit:InspectorKit,id:string,label:string,value:string,min:number,max:number,hint='')=>
   `<div class="field"><label class="field-label" for="${id}">${label}</label><input id="${id}" type="number" min="${min}" max="${max}" step="1" value="${kit.esc(value)}">${hint?`<small>${hint}</small>`:''}</div>`;
 
-interface DonutDraft {innerM:string;outerM:string;seed:string;radialDraw:'distance'|'area'}
+interface DonutDraft {innerM:string;outerM:string;seed:string;radialDraw:'distance'|'area';drawMoves:boolean}
 /** HOW THE DISTANCE IS DRAWN, said plainly (gis-7, TODO item 21, 2026-12-20). Unset is even over the distance, the draw
  *  every saved workflow used, so it is offered beside the even-over-area one and not replaced by it. */
 const DRAWS={distance:'Even over the distance: more points end up near the inner edge',
@@ -201,7 +189,8 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
       +kit.section('Settings',sentence(kit,`Moves each point in a random direction, between ${p.innerM.toLocaleString('en')} and ${p.outerM.toLocaleString('en')} m from where it was, `
         +`${drawSaid(p.radialDraw)}, `
         +keptSaid(kit,n)
-        +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.')+configure)
+        +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.'
+        +(p.drawMoves?' Its drawing of the moves goes in the notes and the gallery: it shows where every point was.':''))+configure)
       +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n)+keptResult(kit,n)+(resultDrawing(kit,n)?DRAW_BUTTON:''):notRun);},
   wire:(n,kit,root)=>{
     root.querySelector('#donut-draw-moves')?.addEventListener('click',()=>{
@@ -211,22 +200,25 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
     });
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;const p=node.params;
-      const params=(d:DonutDraft)=>({...p,innerM:Number(d.innerM),outerM:Number(d.outerM),seed:Number(d.seed),radialDraw:d.radialDraw});
+      const params=(d:DonutDraft)=>({...p,innerM:Number(d.innerM),outerM:Number(d.outerM),seed:Number(d.seed),radialDraw:d.radialDraw,drawMoves:d.drawMoves});
       openConfigDialog<DonutDraft>({id:'donut-dialog',widget:'Move points in a donut',step:p.label||'',
-        draft:{innerM:String(p.innerM),outerM:String(p.outerM),seed:String(p.seed),radialDraw:p.radialDraw??'distance'},
+        draft:{innerM:String(p.innerM),outerM:String(p.outerM),seed:String(p.seed),radialDraw:p.radialDraw??'distance',drawMoves:p.drawMoves===true},
         sections:d=>({settings:field(kit,'donut-inner','Least distance moved (metres)',d.innerM,0,5000)
           +field(kit,'donut-outer','Most distance moved (metres)',d.outerM,1,5000)
           +`<div class="field"><label class="field-label" for="donut-draw">How the distance is drawn</label><select id="donut-draw">${
             (['distance','area'] as const).map(v=>`<option value="${v}"${d.radialDraw===v?' selected':''}>${DRAWS[v]}</option>`).join('')}</select></div>`
           +field(kit,'donut-seed','Seed',d.seed,0,4294967295,'The same seed moves the same points the same way, so a run can be repeated. Predictable, so not for real protection.')
+          +`<div class="field"><label class="check"><input type="checkbox" id="donut-draw-in-notes"${d.drawMoves?' checked':''}> Put the drawing of the moves in the notes and the gallery</label>`
+          +'<small>It shows where every point was. Leave it off for points that must stay private.</small></div>'
           +NOTEBOOKS,preview:donutPreview(kit,n,params(d)),
           ...refusal(()=>validatePrivacyNode({...node,params:params(d)}))}),
         wire:(r,d,redraw)=>{
           for(const [id,key] of [['donut-inner','innerM'],['donut-outer','outerM'],['donut-seed','seed']] as const)
             r.querySelector<HTMLInputElement>(`#${id}`)!.onchange=e=>{d[key]=(e.target as HTMLInputElement).value;redraw();};
           r.querySelector<HTMLSelectElement>('#donut-draw')!.onchange=e=>{d.radialDraw=(e.target as HTMLSelectElement).value==='area'?'area':'distance';redraw();};
+          r.querySelector<HTMLInputElement>('#donut-draw-in-notes')!.onchange=e=>{d.drawMoves=(e.target as HTMLInputElement).checked;redraw();};
           showMeIn(r,kit.esc,()=>donutWalkthrough(Number(d.innerM),Number(d.outerM),Number(d.seed),d.radialDraw));},
-        apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='donut_geomask')Object.assign(t.params,params(d));}),
+        apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='donut_geomask'){Object.assign(t.params,params(d));if(!t.params.drawMoves)delete t.params.drawMoves;}}),
       },kit.esc);
     });
   },
