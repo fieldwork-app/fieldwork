@@ -2816,6 +2816,30 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        not 0. **What it does not establish:** why Chromium aborts the load. **Next:** Chromium's net log and a trace of a
        stuck page, then the repair, with this test repeated as the failing test. A reload when the app script fails to load
        was proposed and not chosen; it is to be weighed only once the cause is known.
+       **Repaired 2026-12-21, and the cause is narrowed but not settled.** Two things were added to what was established
+       above. First, Chromium's own net log of a stuck start (`--log-net-log`, capture mode Everything, which the earlier
+       work had not tried) holds **no request for any chunk at all**: the navigation, the four stylesheets and
+       `build/app.js` reach the network, and the imports that fail never become a network request. So the fetch events
+       are aborted inside the service worker, which is why no failure, no status and no page error is visible anywhere.
+       Second, anything that gives the worker more to do removes the failure: a `console.log` at the top of its fetch
+       handler, or a side-channel `fetch` per chunk event, each passed 8 of 8 where the same build failed 3 of 8. The
+       mechanism consistent with both is that the worker is torn down as the page that was its only client is replaced,
+       and the batch of fetch events dispatched to it next is failed rather than retried. **Still not established:** why
+       Chromium fails them instead of restarting the worker, so this is a narrowing and not a cause.
+       **The repair chosen is therefore the one that was deferred**, and it is deliberate: whatever aborts a chunk, a
+       module script fails as a whole, and the application's own behaviour -- a static shell with nothing bound, no
+       error and nothing to press -- is wrong independently of the abort. `index.html` now watches the module element
+       for `error` and, where the application never reached `data-ready`, reloads once (`fieldwork-start-retry` in
+       `sessionStorage`, cleared by `app.ts` when a start succeeds); a second failure puts `#start-failed` on the page
+       in words. `tests/a-start-the-browser-cut-off-is-tried-again.browser.mjs` holds both cases with the chunk refused
+       by the test rather than by a cache, and both were seen failing on the markup before. `a-reload-shows-the-last-run`
+       passed 10 of 10 where it had failed 3 of 8, and the recovery was seen to fire in 5 of 12 instrumented runs (6 to
+       35 requests aborted each time, and the extra start after them).
+       **Measured and not the cause, recorded so it is not tried twice:** `?forget-datasets` does not stop the rest of
+       `app.ts` from running, so the page registers the service worker, starts the reasoner and writes to storage while
+       its own databases are being deleted and it is about to replace itself. Holding the module on a promise that never
+       resolves, so none of that happens, still failed 3 of 10. It is a defect of its own and has no failing test, so it
+       is not repaired here.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

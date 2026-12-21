@@ -9597,6 +9597,9 @@ if(($('#workflow-file') as HTMLInputElement).files?.length)$('#workflow-file').d
 // A card fitted before the canvas's font arrived is fitted again in it (card-text.ts).
 refitWhenFontsLoad(render);
 document.documentElement.dataset.ready='true';
+// THE START SUCCEEDED, so the one retry index.html keeps for an aborted module is spent on the next failure and not on
+// this tab's history. Cleared here rather than on `load`, which fires for a failed start too.
+try{sessionStorage.removeItem('fieldwork-start-retry');}catch{/* storage refused; the retry flag simply stays */}
 void maybeOpenOpeningDialog({
   version:appPackage.version,esc,
   onOpenExamples:()=>{switchView('project');showProjectTab('examples');},

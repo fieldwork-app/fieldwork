@@ -383,8 +383,16 @@ defect for five days.
 | 12-16 06:06 | `manual-opens-once` | passed |
 | 12-16 06:27 | `pushpin-save` | passed |
 | 12-17 07:06 | `geotiff-sheet` | passed |
-| 12-17 10:16 | `a-reload-shows-the-last-run` | passed |
+| 12-17 10:16 | `a-reload-shows-the-last-run` | passed — **not a flake: see below** |
 | 12-17 12:10 | `geotiff-sheet` | passed |
+
+**And the second row of this table was a defect too (2026-12-21).** `a-reload-shows-the-last-run` was counted a flake
+here because it passed on re-run. It was the start that `?forget-datasets` returns to failing outright: `build/app.js`'s
+imports aborted inside the service worker, about two starts in five, leaving a page with nothing bound. It went red
+again in the gates of 0.235 and was repaired there. That is the second entry in this table to turn out to be a defect,
+against the same reasoning, so the rate is **5 flakes in 32 runs, not 7**, and the item's own lesson now has two
+instances rather than one: **a test that passes on re-run is not thereby a flake**, and re-running it is how both of
+these stayed hidden.
 
 **Five distinct tests flaked, six incidents, and only `geotiff-sheet` twice.** A defect would show as the same test failing
 repeatedly; a different test each time, each unreproducible, is the signature of timing under load, which

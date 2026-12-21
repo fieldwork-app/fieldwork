@@ -5,6 +5,13 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **A start the browser cut off is tried again, and a second failure is said in words.** `build/app.js` imports its
+  chunks, and a module script fails as a whole: one chunk failing to arrive meant none of the application ran, and the
+  page then sat there showing the static markup with nothing bound, no error and nothing to press. The page now asks
+  again, once; a second failure puts a notice on the page saying what happened and what to do. Met in the gate, where
+  the page `?forget-datasets` returns to had every one of its imports failed at once with `ERR_ABORTED` — about two
+  starts in five, and none of those requests reached the network.
+
 - **A likelihood-ratio interval for the outcome alone (Regression 0.17.5).** With **No exposure** ticked, Intervals
   offers **Likelihood-ratio (profile)** again. The interval holds one coefficient at a limit and refits the rest; with
   the outcome alone there is no other column, and the kernel refused a fit of no columns, so 0.17.4 withdrew the option.

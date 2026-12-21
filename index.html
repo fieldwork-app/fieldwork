@@ -97,6 +97,39 @@
     
   <dialog id="layer-dialog" aria-labelledby="layer-dialog-title"><div class="dialog-heading"><h2 id="layer-dialog-title">Manage layers</h2><button id="layer-dialog-close" class="icon-button" aria-label="Close">×</button></div><p class="description">Ports receive; layers are displayed, and they do not correspond one to one. Everything this map can draw is listed here, bottom of the stack first. Order them, group the ones that belong together, and switch one off without disconnecting it. A layer is named by the widget or the data it came from — rename it there.</p><div id="layer-dialog-rows" role="list"></div><p class="notice" id="layer-dialog-note"></p><div class="dialog-actions"><span class="layer-group-declare"><input id="layer-group-name" maxlength="60" placeholder="Name a group of layers" aria-label="Name a group of layers"><button id="layer-dialog-declare" class="button">Declare group</button></span><button id="layer-dialog-reset" class="button">Reset to defaults</button><button id="layer-dialog-done" class="button">Done</button></div></dialog>
   <dialog id="help-dialog" aria-labelledby="help-dialog-title"><div class="dialog-heading"><h2 id="help-dialog-title">How Fieldwork works</h2><button id="close-help" class="icon-button" aria-label="Close help">×</button></div><p>Fieldwork turns data into answers you can show and check. Everything runs on this device; nothing is uploaded unless you choose to share it.</p><ol><li><strong>Start a project.</strong> One investigation, named with its subject, and what you are writing towards: a publication, a situation report, a surveillance report.</li><li><strong>Ask a question.</strong> Each workflow answers one question. Add data, connect steps from the widget library, and run.</li><li><strong>Read the results.</strong> Tables, charts and maps in Results; select a place or a row to see where it came from.</li><li><strong>Write it up.</strong> Notes holds what each step records and what you write. The outline shows what your report still needs. <strong>Publication</strong> lays it out as a document to print or save as PDF.</li><li><strong>Learn from the worked examples.</strong> Open one on the Project tab, and follow its Manual tab to build it yourself.</li><li><strong>Keep your work.</strong> <strong>Back up</strong> saves the project to a file; <strong>Import</strong> opens one.</li></ol><p>Keyboard: Tab moves between controls; Enter activates. A selected step moves with the arrow keys; Delete removes it. To connect two steps, select the one that takes the input and choose its source in the Inspector. Ctrl or Cmd with Z undoes an edit. In Safari, hold Option with Tab, or turn on <em>Press Tab to highlight each item</em> in Safari's Advanced settings.</p><p class="muted">The canvas is drawn with <a href="https://reactflow.dev" rel="noopener noreferrer" target="_blank">React Flow</a> (MIT licence). <button type="button" id="replay-opening" class="text-button">Show welcome banner</button></p></dialog>
-  <script type="module" src="./build/app.js"></script>
+  <script type="module" id="app-module" src="./build/app.js"></script>
+  <!-- A MODULE THE BROWSER ABORTED LEFT A BLANK PAGE AND SAID NOTHING. A module script fails as a whole: one of the
+       chunks it imports failing to arrive means none of the application runs, and the page then sits there with the
+       markup below and no behaviour at all -- no error, no notice, nothing to press. Seen under the service worker
+       when the page that asked for the files was replaced a moment earlier: Chromium failed every one of that page's
+       imports at once with ERR_ABORTED, none of them reaching the network. A load cut off that way is recovered by
+       asking again, so the page reloads itself once; a second failure is reported in words, because the third thing a
+       page can do -- stay blank -- is the one that tells the practitioner nothing. Classic script, not a module, so it
+       runs whatever happens to the module beside it, and it is attached after the element exists and before a deferred
+       module can fail. `fieldwork-start-retry` is cleared by the application itself once it has started (app.ts), so
+       the one retry is per failed start and not per tab. -->
+  <script>
+    (function(){
+      var el=document.getElementById('app-module');
+      if(!el)return;
+      el.addEventListener('error',function(){
+        if(document.documentElement.dataset.ready)return;
+        var tried=false;
+        try{tried=sessionStorage.getItem('fieldwork-start-retry')==='1';}catch(e){/* storage refused: report rather than loop */}
+        if(!tried){
+          try{sessionStorage.setItem('fieldwork-start-retry','1');}catch(e){return;}
+          location.reload();return;
+        }
+        var said=document.createElement('p');
+        said.id='start-failed';
+        said.setAttribute('role','alert');
+        said.textContent='Fieldwork could not finish loading: the browser stopped one of its files before it arrived. '
+          +'Reload this page to try again. If it keeps happening, add ?reset-cache to the end of the address and open it.';
+        said.style.cssText='position:fixed;inset:0;z-index:9999;margin:0;padding:2rem;overflow:auto;'
+          +'background:#ffffff;color:#121212;font:400 1.125rem/1.6 system-ui,-apple-system,sans-serif';
+        document.body.appendChild(said);
+      });
+    })();
+  </script>
 </body>
 </html>
