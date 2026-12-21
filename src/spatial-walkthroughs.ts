@@ -85,7 +85,9 @@ function draw(shapes:Shape[],label:string,shading?:Scale,said?:Partial<Record<Ki
       // AN ARROW'S LABEL BELOW ITS HEAD (2026-12-20): the point it starts from carries its own label up and to the right.
       return `<text class="walk-shape-label" data-at="${lx.toFixed(1)}" x="${(lx+8).toFixed(1)}" y="${(y(at[1])+(s.arrow?20:-8)).toFixed(1)}">${escapeHtml(s.label!)}</text>`;}).join('');
   const kinds=[...new Set(shapes.map(s=>s.kind))];
-  return {svg:`<svg class="walk-drawing" viewBox="0 0 360 240" role="img" aria-label="${label}">${body}</svg>`,
+  // ESCAPED HERE, where the attribute is written, so every caller is covered by one rule: a step's own words
+  // carry quotation marks, and a column name a practitioner typed carries whatever they typed (PR #65, 2026-12-21).
+  return {svg:`<svg class="walk-drawing" viewBox="0 0 360 240" role="img" aria-label="${escapeHtml(label)}">${body}</svg>`,
     key:kinds.map(k=>said?.[k]??(k==='result'&&shading?KEY_SCALED:KEY[k])),...(shading?{scale:shading}:{})};
 }
 /** A DIALOG'S PREVIEW, DRAWN AS SHOW ME HOW DRAWS (2026-11-27): the practitioner, of Clip polygons' Preview, which gave
@@ -107,7 +109,7 @@ export function previewDrawing(shapes:PreviewShape[],label:string,scale?:Preview
     for(let i=0;i<r.length-1;i++)a+=r[i]![0]*r[i+1]![1]-r[i+1]![0]*r[i]![1];return t+Math.abs(a)/2;},0);
   const filled=shapes.filter(s=>s.kind==='result'&&s.rings).sort((a,b)=>extent(b)-extent(a));
   let next=0;shapes=shapes.map(s=>s.kind==='result'&&s.rings?filled[next++]!:s);
-  const {svg,key}=draw(shapes,escapeHtml(label),scale,said);
+  const {svg,key}=draw(shapes,label,scale,said);
   const scaleKey=scale?`<div class="walk-scale"><p class="walk-scale-title">${escapeHtml(scale.title)}</p><ul>`
     +scale.entries.map(e=>`<li><span class="walk-swatch" style="background:${escapeHtml(e.color)}" aria-hidden="true"></span>${escapeHtml(e.label)}</li>`).join('')
     +'</ul></div>':'';

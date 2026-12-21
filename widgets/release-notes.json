@@ -201,12 +201,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.40.1",
-   "released": "2026-12-20",
+   "version": "0.40.2",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A chart that differences neighbouring bands writes its measure kind as band-difference-of- and the kind; the receipt's shape now admits those, where it refused every banded chart's receipt."
+     "description": "Two more of a chart receipt's own values are admitted by its shape: the unit status a chart writes when it differences its bands, and the line mark. The fix of 2026-12-20 admitted the measure kind a banded chart writes and not the unit status beside it, so every banded receipt still failed its own shape; the line mark has been offered since the mark was a choice and was never in the shape. The test now validates a receipt against the shapes rather than reading one property out of the file."
     }
    ],
    "breaking": false,
@@ -415,12 +415,12 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.11.0",
-   "released": "2026-12-20",
+   "version": "0.11.1",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "Put the drawing of the moves in the notes and the gallery: a setting in Configure…, off to start, because the drawing shows where every point was. When it is on, the run keeps the step’s own pairs, writes a note saying how far the points were moved, and the notes and a gallery draw the moves as Draw the moves does. John Snow’s geoprivacy example turns it on. Off or unset, nothing of the moves is kept in the run."
+     "kind": "fixed",
+     "description": "Ground too narrow to land in is ground the ring is not said to reach. Drawing again was ended only by landing on allowed ground, and the draws are spread over the whole ring, so a strip of land a millionth of a metre wide took more draws than the generator can make: the run never ended, and the tab was frozen with it, in Configure’s preview as well as in a run. Measured in Chromium at 2.1 million draws a second: a strip of a centimetre costs 96,216 draws, a tenth of a millimetre 3.2 million and 1.6 seconds, ten micrometres 47 million and 22 seconds, and a micrometre never ended. Ground narrower than half a metre, which costs about 1,500 draws, is now treated as ground the ring cannot reach: the point is moved anyway and flagged, as a point whose ring reaches nothing always has been. A million draws for one point is a backstop behind that floor."
     }
    ],
    "breaking": false,
@@ -925,12 +925,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.17.1",
-   "released": "2026-12-20",
+   "version": "0.17.2",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Negative binomial's alpha and k were said in the sentence of one model and nowhere else: the table of estimates held the mean or rate ratios alone, and a model fitted once per exposure column stated no alpha at all. Each model's alpha, its Wald interval and k are now rows of the table, named apart from the estimate's interval (alpha lower 95%, k upper 95%), with the role dispersion where there is one model per column; and each such model's sentence gives its alpha and k."
+     "description": "A level with no cases of its own has no estimate within a level of the modifier either. The exposure within each level of a categorical modifier is the sum of two coefficients, and it was formed from the fit whatever the main table had found: a level already refused as separated reached the table, the sentence and the receipt as a ratio of 1e-11 with an upper limit of Infinity. The interaction of a separated term is now separated too, and every estimate built on one says what it says elsewhere — no number, and the reason."
     }
    ],
    "breaking": false,
@@ -1168,12 +1168,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.13.0",
-   "released": "2026-12-19",
+   "version": "0.13.1",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "changed",
-     "description": "an answer that contradicts the declared design (investigators allocated exposure, A1.1 and A1.2; a case series with an internal comparator, CS3.1) no longer stops the declaration. The design is declared and governs; the report says the contradiction first, in Methods and in Discussion; the step is flagged on the canvas; the receipt records `fw:designContradictedBy` in place of `fw:designStopped`."
+     "kind": "fixed",
+     "description": "A design contradicted by an answer writes a receipt that parses. Every clause of the receipt after the first opens with its separator; the contradicted answers closed with one instead, so the receipt held two separators in a row and no reader could parse it. The receipt's content is unchanged. Its test parses the receipt now rather than matching it with a regular expression, which is how the fault passed unseen."
     }
    ],
    "breaking": false,

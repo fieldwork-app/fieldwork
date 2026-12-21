@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Parser} from 'n3';
 import {STUDY_DESIGNS,migrateSurveillanceDesign,studyDesignReceipt,studyDesignSentence} from '../build/study-design.js';
 import {DESIGN_QUESTIONS,designQuestions,refinementSentences,refinementLimitations,answerSentence,openSlots,tableSentences,inheritedFill}
   from '../build/study-design-questions.js';
@@ -303,6 +304,10 @@ test('an answer that contradicts the design is said first, and the design still 
   assert.equal(refinementLimitations(p)[0],'Exposure was assigned by the investigators, by randomisation. That is a trial, and not a study of the kind this report describes, so the design named above does not fit it.');
   assert.ok(!refinementSentences(p).some(t=>/allocated by the investigators/.test(t)),'not said twice');
   const {facts}=studyDesignReceipt({id:'d',params:p},'run');
+  // PARSED, NOT MATCHED (2026-12-21): a receipt a reader cannot parse is not a receipt. Found by the
+  // review of PR #65: a contradicted design wrote `fw:unitOfAnalysis "person"  fw:designContradictedBy
+  // "A1.1";\n;`, which every assertion below matched and no parser would read.
+  new Parser().parse(facts);
   assert.match(facts,/fw:studyDesignKind "cohort"/);
   assert.match(facts,/fw:designContradictedBy "A1\.1"/);
   assert.doesNotMatch(facts,/designStopped/);
@@ -313,7 +318,9 @@ test('an answer that contradicts the design is said first, and the design still 
   // A CASE SERIES WITH AN INTERNAL COMPARATOR behaves the same way.
   const cs=params('case-series',{answers:{CS3:{option:'CS3.1'}}});
   assert.equal(refinementLimitations(cs)[0],'There is an internal denominator or comparator, which makes this study comparative; a case series is not then the design it is.');
-  assert.match(studyDesignReceipt({id:'d',params:cs},'run').facts,/fw:designContradictedBy "CS3\.1"/);
+  const csFacts=studyDesignReceipt({id:'d',params:cs},'run').facts;
+  new Parser().parse(csFacts);
+  assert.match(csFacts,/fw:designContradictedBy "CS3\.1"/);
   assert.equal(designChecklist(workflow('case-series',cs),'d').find(i=>i.id==='contradicted').status,'open');
 });
 

@@ -485,7 +485,10 @@ export function studyDesignReceipt(node:WorkflowNode<'study_design'>,runId:strin
     +(`  fw:studyDesignKind ${quote(node.params.design)};\n`
     +(node.params.period.trim()?`  fw:studyPeriod ${quote(node.params.period.trim())};\n`:'')
     +`  fw:unitOfAnalysis ${quote(unit)}`)
-    +contradicted.map(id=>`  fw:designContradictedBy ${quote(id)};\n`).join('')
+    // EVERY CLAUSE AFTER THE FIRST OPENS WITH ITS SEPARATOR, as the ones below do: this one closed with
+    // one instead, so a contradicted design wrote two in a row and no parser would read the receipt
+    // (the review of PR #65, 2026-12-21).
+    +contradicted.map(id=>`;\n  fw:designContradictedBy ${quote(id)}`).join('')
     +(licensedFor(node.params.design,node.params.answers).length
       ?`;\n`+licensedFor(node.params.design,node.params.answers).map(name=>`  fw:licensedEstimate ${quote(name)}`).join(';\n')
       :'')

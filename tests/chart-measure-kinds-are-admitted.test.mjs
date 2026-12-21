@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {Parser, Store} from 'n3';
 import {chartSpecificationFacts} from '../build/chart-vega.js';
+import {validateGraph, summarize} from '../scripts/validate-ontology.mjs';
 
 /** EVERY MEASURE KIND A CHART WRITES IS ONE ITS RECEIPT SHAPE ADMITS (2026-12-20). A chart that differences its bands
  *  writes `band-difference-of-<kind>`, and the shape's sh:in listed only the four kinds, so every banded receipt failed
@@ -19,4 +21,20 @@ test('each measure kind, banded or not, is admitted by the receipt shape',()=>{
       const said=written(kind,banded);
       assert.ok(admitted.includes(said),`${said} is written and the shape does not admit it`);
     }
+});
+
+/** THE RECEIPT IS VALIDATED, NOT READ (2026-12-21). The test above reads one property's `sh:in` out of the shape file
+ *  with a regular expression, so it saw the measure kind admitted and missed everything else the same receipt writes.
+ *  The review of PR #65 found two: a banded chart's `fw:chartUnitStatus`, which the fix of 2026-12-20 did not admit,
+ *  and the `line` mark, which `src/chart-vega.ts` has accepted and the shape has never admitted. */
+const conformanceOf=async params=>summarize(await validateGraph(new Store(new Parser().parse(
+  chartSpecificationFacts({id:'c',type:'chart_output',params:{label:'Bands',...params}},'r','s',chart,'record-count')))));
+
+test('a chart receipt conforms to its own shape, banded or marked however the widget allows',async()=>{
+  for(const params of [{},{bandMeasure:'difference'},{bandMeasure:'cumulative'},
+    {mark:'bar'},{mark:'point'},{mark:'line'},{mark:'line',bandMeasure:'difference'}]){
+    const report=await conformanceOf(params);
+    assert.ok(report.conforms,`${JSON.stringify(params)} writes a receipt its shape refuses: `
+      +report.results.map(r=>`${r.path} ${r.message.join(' ')}`).join('; '));
+  }
 });

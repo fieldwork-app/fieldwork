@@ -744,7 +744,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.40.1",
+   "currentVersion": "0.40.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -1070,6 +1070,11 @@
      "version": "0.40.1",
      "path": "widgets/releases/chart_output/0.40.1.json",
      "sha256": "71d9e657fabf46fef373387567999e9cc21e429052282ad679ecda33b46c0e76"
+    },
+    {
+     "version": "0.40.2",
+     "path": "widgets/releases/chart_output/0.40.2.json",
+     "sha256": "e1c6f8d995ece45a23abaf328628c86a02b6ea46676e7f24205ae185272d7882"
     }
    ]
   },
@@ -1496,7 +1501,7 @@
   {
    "id": "urn:fieldwork:widget:donut_geomask",
    "nodeType": "donut_geomask",
-   "currentVersion": "0.11.0",
+   "currentVersion": "0.11.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -1557,6 +1562,11 @@
      "version": "0.11.0",
      "path": "widgets/releases/donut_geomask/0.11.0.json",
      "sha256": "67b0d311e1b2c95d76ae19235b86e0320bbc08def8ce509b891807e70b51a1b2"
+    },
+    {
+     "version": "0.11.1",
+     "path": "widgets/releases/donut_geomask/0.11.1.json",
+     "sha256": "b5cca20dbaeef121657b3d679fbc9940f425b8d9bedaeda50e0ff48b647de6b9"
     }
    ]
   },
@@ -3865,7 +3875,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.17.1",
+   "currentVersion": "0.17.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -3991,6 +4001,11 @@
      "version": "0.17.1",
      "path": "widgets/releases/regression/0.17.1.json",
      "sha256": "751f528dd32e658c0a0c3f8558e318b5d61bbb4fc793cdf934439fb63975a703"
+    },
+    {
+     "version": "0.17.2",
+     "path": "widgets/releases/regression/0.17.2.json",
+     "sha256": "9ea283607a9b6d94fb0f5021a77b0011b60a6adb5786eaf775fcf67c1ef86c79"
     }
    ]
   },
@@ -4937,7 +4952,7 @@
   {
    "id": "urn:fieldwork:widget:study_design",
    "nodeType": "study_design",
-   "currentVersion": "0.13.0",
+   "currentVersion": "0.13.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -5013,6 +5028,11 @@
      "version": "0.13.0",
      "path": "widgets/releases/study_design/0.13.0.json",
      "sha256": "6c59dee5f9b21f85a97ff6c218ef39f9c9d4f8e4acb4cfe631d35e66703bd5e8"
+    },
+    {
+     "version": "0.13.1",
+     "path": "widgets/releases/study_design/0.13.1.json",
+     "sha256": "ba991e75f9171cf9ba17b3c3d037cba073641d43f57a8bfa3f3c5c81ddac883b"
     }
    ]
   },

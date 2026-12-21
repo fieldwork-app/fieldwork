@@ -208,6 +208,13 @@ pub(crate) fn fit(stratified: bool, max_iter: u32, tol: f64) -> i32 {
     // allows, the maximum is at alpha = 0, and the fit is the Poisson fit already in place: said, not chased.
     if !(score0 > 0.0) {
         unsafe { ALPHA = 0.0; ALPHA_VARIANCE = f64::NAN; }
+        // THE UNCONDITIONAL LIKELIHOOD, WRITTEN HERE TOO (2026-12-21, the review of PR #65). With strata absorbed the
+        // Poisson fit underneath leaves the conditional multinomial log-likelihood in place, and the fit above this
+        // boundary writes the unconditional one: a profile interval that crossed alpha = 0 was then computed across two
+        // different likelihoods. This is the Poisson log-likelihood of the fit in place, which is what alpha = 0 means.
+        let mut ll = 0.0;
+        groups.each(|s, rows| rows(&mut |i| { let e = eta(i, &beta, s); ll += y(i) * e - exp(e) - glm::lgamma1p(y(i)); }));
+        unsafe { STATS.loglik = ll; }
         return 0;
     }
     let mut a = if den > 0.0 { (num / den).clamp(1e-3, 1e3) } else { 1.0 };
@@ -338,6 +345,39 @@ mod tests {
         assert!(glm_alpha_variance().is_nan());
         close(glm_coefficient(1), b, 1e-12, "the Poisson coefficient");
         close(glm_covariance(1, 1), v, 1e-12, "the Poisson variance");
+    }
+
+    /// THE SAME LIKELIHOOD EITHER WAY AT ALPHA = 0 (2026-12-21, the review of PR #65). With strata absorbed, the
+    /// Poisson fit underneath leaves the CONDITIONAL multinomial log-likelihood in place, and the fit above alpha = 0
+    /// writes the unconditional one: so the number jumped as alpha reached its boundary, and a profile interval that
+    /// crossed the boundary was computed across two different likelihoods. The model with a column per stratum is the
+    /// same model, so its log-likelihood is the one to hold to, as `strata_profiled_out_...` holds its coefficients.
+    #[test]
+    fn at_alpha_zero_strata_absorbed_report_the_same_likelihood_as_columns() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        // Counts that vary less than Poisson allows, in two strata, so the likelihood is highest at alpha = 0.
+        let ys = [5.0, 6.0, 5.0, 7.0, 6.0, 5.0, 6.0, 7.0, 6.0, 6.0, 8.0, 7.0, 8.0, 7.0, 9.0, 8.0, 8.0, 9.0, 8.0, 9.0];
+        let x = |i: usize| (i % 5) as f64 * 0.1;
+        assert_eq!(glm_reset(ys.len() as u32, 1), 1);
+        for (i, yv) in ys.iter().enumerate() {
+            assert_eq!(glm_set_x(i as u32, 0, x(i)), 1);
+            assert_eq!(glm_set_row(i as u32, *yv, 0.0, (i / 10) as u32), 1);
+        }
+        assert_eq!(glm_fit(NEGBIN, 1, 300, 1e-12), 0);
+        assert_eq!(glm_alpha(), 0.0, "these counts are not overdispersed");
+        let (absorbed, slope) = (glm_loglik(), glm_coefficient(0));
+        // The same model written out: an intercept, the column, and an indicator for the second stratum.
+        assert_eq!(glm_reset(ys.len() as u32, 3), 1);
+        for (i, yv) in ys.iter().enumerate() {
+            for (j, v) in [1.0, x(i), if i / 10 == 1 { 1.0 } else { 0.0 }].iter().enumerate() {
+                assert_eq!(glm_set_x(i as u32, j as u32, *v), 1);
+            }
+            assert_eq!(glm_set_row(i as u32, *yv, 0.0, NO_STRATUM), 1);
+        }
+        assert_eq!(glm_fit(NEGBIN, 0, 300, 1e-12), 0);
+        assert_eq!(glm_alpha(), 0.0);
+        close(slope, glm_coefficient(1), 1e-9, "the column's coefficient");
+        close(absorbed, glm_loglik(), 1e-9, "the log-likelihood at alpha = 0");
     }
 
     /// Five strata as fixed effects, absorbed, with an offset: the same coefficient, error and alpha as statsmodels'

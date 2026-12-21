@@ -49,8 +49,10 @@ function polygonsOf(boundaries:readonly Boundary[]):Position[][][]{
 /** THE DONUT, KEPT WITHIN A BOUNDARY AND OUT OF WATER (TODO item 41, 2026-12-20). The practitioner: *"Polygons or study
  *  areas but not to bodies of water within polygons or study areas."* Each point is drawn again, on the same seeded
  *  stream, until it lands strictly inside the polygon it started in and outside every water polygon. A point whose ring
- *  cannot reach such ground is moved anyway and named (*"Move it anyway, flag it"*), never dropped. No cut-off on the
- *  draws: the kernel confirms a ring can reach allowed ground before drawing, so drawing again always ends. Longitude and
+ *  cannot reach such ground is moved anyway and named (*"Move it anyway, flag it"*), never dropped. The ground must be
+ *  wide enough to land in, not merely wider than nothing (`MIN_REACHABLE_SPAN_M`, half a metre, measured 2026-12-21):
+ *  a point of allowed ground makes drawing again end with probability one, which is not the same as ending, and a strip
+ *  a millionth of a metre wide never ended. A millionth of the draws the floor admits is a backstop behind it. Longitude and
  *  latitude are taken as they are; a ring crossing the antimeridian is not handled (gis-8, TODO item 20). */
 export function moveDonutBounded(input:PointCollection,params:WorkflowNode<'donut_geomask'>['params'],within:readonly Boundary[],water:readonly Boundary[]):BoundedDonut{
   validatePrivacyNode({id:'check',type:'donut_geomask',x:0,y:0,params});
@@ -117,7 +119,7 @@ export function spatialK(input:PointCollection,output:PointCollection):{ownNeare
 /** Why one point was not kept inside, in words, for the flag and the receipt. */
 export const notKeptSays=(reason:NotKept['reason'])=>reason==='outside-every-polygon'
   ?'Its original lies in no polygon of the boundary, so it was moved without the boundary.'
-  :'No part of its ring lies inside its polygon and out of water, so it was moved without them.';
+  :'No part of its ring lies inside its polygon and out of water with room to land in, so it was moved without them.';
 /** What the boundary and the water did, in a sentence, for the receipt and the Result. */
 export function keptSentence(r:BoundedDonut):string{
   const n=r.collection.features.length,out=r.notKept.filter(x=>x.reason==='outside-every-polygon'),far=r.notKept.filter(x=>x.reason==='ring-cannot-reach');

@@ -93,3 +93,23 @@ test('without an interaction nothing changes, and one model per exposure carries
   for(const m of models)assert.ok(m.result.columns.includes(`${m.column}:zonehills`));
   assert.ok(models.every(m=>m.result.estimates.filter(e=>e.q!==undefined).length===0));
 });
+
+/** A SEPARATED LEVEL IS SEPARATED WITHIN EVERY LEVEL OF THE MODIFIER TOO (2026-12-21, the review of PR #65). A level
+ *  with no cases has no finite estimate, and the main loop says so; the exposure-within-the-modifier estimates were
+ *  built from the kernel's coefficients whatever the main loop had found, so a ratio of 1e-11 and an upper limit of
+ *  Infinity reached the table, the sentence and the receipt as though they were estimates. */
+test('an exposure level with no cases is unavailable within each level of the modifier as well',()=>{
+  const none=[];
+  for(const age of ['young','old'])for(const sex of ['F','M'])for(let i=0;i<12;i++)
+    // Every M is a control, whatever the age: M is separated, and F carries the cases.
+    none.push({ill:sex==='M'?'no':(i%3===0?'yes':'no'),sex,age});
+  const r=fitRegression(none,specFrom({family:'logistic',outcome:'ill',cases:['yes'],controls:['no'],
+    exposure:{column:'sex',as:'categorical'},adjust:[{column:'age',as:'categorical'}],errors:'wald',
+    interaction:{modifier:'age'}}));
+  const mains=r.estimates.filter(e=>e.term==='sexM'||e.term.startsWith('sexM:'));
+  for(const e of mains)assert.ok(e.unavailable,`${e.term} is estimated from a separated level: ratio ${e.ratio}`);
+  const within=r.estimates.filter(e=>e.within);
+  assert.ok(within.length>=2,'the exposure is reported within each level of the modifier');
+  for(const e of within)assert.ok(e.unavailable,
+    `within ${e.within.modifierLevel}: ratio ${e.ratio}, upper ${e.upper}, from a separated level`);
+});

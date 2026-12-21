@@ -128,6 +128,21 @@ pub const KEPT: u32 = 0;
 pub const OUTSIDE_EVERY_POLYGON: u32 = 1;
 /// No part of its ring is inside its polygon and out of water, so it was moved without them.
 pub const RING_CANNOT_REACH: u32 = 2;
+/// THE NARROWEST GROUND A RING IS SAID TO REACH, in metres (2026-12-21, measured: see
+/// `measure_the_rejection_loop`). Confirming a point of allowed ground is not enough on its own --
+/// the draws are uniform over the ring, so the number it takes to land on that ground is the ring's
+/// area over the ground's, and the generator below offers at most 2^31 distinct draws. A strip of
+/// 1 cm costs 96,216 draws (50 ms in Chromium), 0.1 mm costs 3.2 million (1.6 s), 10 um costs 47
+/// million (22 s) and 1 um never ended. Ground this side of the floor costs about 1,500 draws, a
+/// millisecond and a half. Narrower than this is ground the ring is not said to reach: the point is
+/// moved anyway and flagged, which is what a point whose ring reaches nothing has always done.
+pub const MIN_REACHABLE_SPAN_M: f64 = 0.5;
+/// THE MOST DRAWS ONE POINT TAKES, as a backstop to the floor above (the same measurement). The
+/// floor is measured across a few heights of each piece of allowed ground, so ground wide enough at
+/// those heights and almost nowhere else can still pass it; this bounds what that costs at half a
+/// second in Chromium. Reaching it flags the point as one whose ring reaches nothing, which is the
+/// nearest true statement: no draw found that ground.
+pub const MAX_DRAWS_PER_POINT: u32 = 1_000_000;
 
 fn bounds_offsets() -> [usize; 9] {
     let [ap, ar, av, wp, wr, wv] = unsafe { BSHAPE };
@@ -193,7 +208,7 @@ pub extern "C" fn donut_bounded_run(inner: f64, outer: f64, seed: u32, areal: u3
         let (lon, lat) = (points[2 * i], points[2 * i + 1]);
         // WHICH POLYGON IS ITS OWN, and whether its ring can reach ground inside it and out of water, before any draw.
         let own = if bounded { bound.containing(lon, lat) } else { None };
-        let outcome = if bounded && own.is_none() { OUTSIDE_EVERY_POLYGON }
+        let mut outcome = if bounded && own.is_none() { OUTSIDE_EVERY_POLYGON }
             else if reachable(lon, lat, inner, outer, own, &bound, &water, &edges) { KEPT } else { RING_CANNOT_REACH };
         let allowed = |x: f64, y: f64| (!bounded || own.map_or(false, |k| bound.strictly_inside(k, x, y))) && !water.covers(x, y);
         let mut again = 0u32;
@@ -203,7 +218,10 @@ pub extern "C" fn donut_bounded_run(inner: f64, outer: f64, seed: u32, areal: u3
             let distance = if areal == 1 { libm::sqrt(inner * inner + u * (outer * outer - inner * inner)) } else { inner + (outer - inner) * u };
             let y = crate::geodesic::geodesic_direct(lat, lon, angle * 180.0 / pi, distance);
             let x = crate::geodesic::geodesic_last(3);
-            if outcome != KEPT || allowed(x, y) {
+            if outcome != KEPT || allowed(x, y) || again >= MAX_DRAWS_PER_POINT {
+                // THE BACKSTOP REACHED: this many draws found no allowed ground, so the ring is not
+                // said to reach any, and the point is moved anyway and flagged like any other.
+                if outcome == KEPT && again >= MAX_DRAWS_PER_POINT { outcome = RING_CANNOT_REACH; }
                 points[2 * i] = x;
                 points[2 * i + 1] = y;
                 break;
@@ -355,7 +373,9 @@ fn ring_box(lon: f64, lat: f64, outer: f64) -> [f64; 4] {
 /// inside its polygon and out of water, the whole ring is allowed. Otherwise the ring, drawn as a polygon, is met with
 /// its polygon and the water near it, and a point of what remains is confirmed by the tests a draw is held to: strictly
 /// inside the ring, strictly inside the polygon, out of water. Every condition is open, so ground around that point is
-/// allowed too, and drawing again is certain to end.
+/// allowed too. That ground must also be wide enough to land in (MIN_REACHABLE_SPAN_M): a point of
+/// allowed ground makes drawing again end with probability one, which is not the same as ending, and
+/// at a millionth of a metre it did not end at all.
 fn reachable(lon: f64, lat: f64, inner: f64, outer: f64, own: Option<usize>, bound: &Layer, water: &Layer, edges: &EdgeIndex) -> bool {
     let bounded = bound.count() > 0;
     let b = ring_box(lon, lat, outer);
@@ -404,7 +424,11 @@ fn reachable(lon: f64, lat: f64, inner: f64, outer: f64, own: Option<usize>, bou
                 for pair in xs.chunks(2) {
                     if pair.len() == 2 && best.map_or(true, |(w, _)| pair[1] - pair[0] > w) { best = Some((pair[1] - pair[0], (pair[0] + pair[1]) / 2.0)); }
                 }
-                if let Some((w, x)) = best { if w > 0.0 && allowed(x, y) { return true; } }
+                // WIDE ENOUGH TO LAND IN, not merely wider than nothing: see MIN_REACHABLE_SPAN_M.
+                if let Some((w, x)) = best {
+                    let span = crate::geodesic::geodesic_inverse(y, x - w / 2.0, y, x + w / 2.0);
+                    if span >= MIN_REACHABLE_SPAN_M && allowed(x, y) { return true; }
+                }
             }
         }
         false
@@ -563,5 +587,87 @@ mod tests {
             if brute > 0.0 { some += 1; }
         }
         assert!(some > 0, "the case reaches points with nearer originals");
+    }
+
+    // ── MEASURING WHAT THE REJECTION LOOP COSTS (2026-12-21, the Gemini review of PR #65) ──
+    /// GROUND TOO NARROW TO DRAW ONTO IS GROUND THE RING CANNOT REACH (2026-12-21, the Gemini review
+    /// of PR #65). Water covers the whole ring but a strip a millionth of a metre wide, which the
+    /// scan confirms as reachable and no draw ever lands in: measured at 2.1 million draws a second
+    /// in Chromium, a strip of 10 um already costs 47 million draws and 22 seconds of a frozen tab,
+    /// and a strip of 1 um did not end at all. The point is moved anyway and flagged, as a point
+    /// whose ring reaches nothing has been since the ring was first bounded.
+    /// Run in a thread with a deadline, so the defect fails this test instead of hanging the gate.
+    #[test]
+    fn a_ring_reaching_only_a_sliver_is_flagged_instead_of_drawn_for_ever() {
+        use std::time::Duration;
+        let (lon, lat) = (-0.1366f64, 51.5133f64);
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let span = 0.02;
+            // A strip one millionth of a metre wide, at this latitude, through the point.
+            let half = 1e-6 / 2.0 / 69_300.0;
+            let area = rect(lon - span, lat - span, lon + span, lat + span);
+            let west = rect(lon - span, lat - span, lon - half, lat + span);
+            let east = rect(lon + half, lat - span, lon + span, lat + span);
+            bounds(&[&[&area]], &[&[&west], &[&east]]);
+            assert_eq!(donut_prepare(1), 1);
+            let p = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2) };
+            p[0] = lon; p[1] = lat;
+            let ran = donut_bounded_run(50.0, 500.0, 7, 0);
+            let (status, redraws) = outcomes(1);
+            let _ = tx.send((ran, status[0], redraws[0], [p[0], p[1]]));
+        });
+        let (ran, status, redraws, at) = rx.recv_timeout(Duration::from_secs(10))
+            .expect("the draw did not end: ground too narrow to land in was taken as reachable");
+        assert_eq!(ran, 1);
+        assert_eq!(status, RING_CANNOT_REACH, "a sliver no draw can land in is not ground the ring reaches");
+        assert_eq!(redraws, 0, "nothing is drawn again once the ring is known to reach nothing");
+        let moved = crate::geodesic::geodesic_inverse(lat, lon, at[1], at[0]);
+        assert!((50.0 - 1e-6..=500.0 + 1e-6).contains(&moved), "moved anyway, inside its ring: {moved} m");
+    }
+
+    /// NOT A TEST OF BEHAVIOUR, a measurement, so it is ignored by the gate: run it with
+    /// `cargo test --release measure_the_rejection_loop -- --ignored --nocapture`.
+    /// Water covers the whole ring but a strip of land `w` metres wide through the point, so the
+    /// share of the ring a draw may land in is known from the geometry and can be made as small as
+    /// we like. The question the measurement answers is where drawing again stops ending.
+    #[test]
+    #[ignore]
+    fn measure_the_rejection_loop() {
+        use std::time::{Duration, Instant};
+        // One degree of longitude here, in metres, so a width in metres can be placed on the map.
+        let (lon, lat) = (-0.1366f64, 51.5133f64);
+        let per_degree = crate::geodesic::geodesic_inverse(lat, lon, lat, lon + 1.0);
+        let (inner, outer) = (50.0f64, 500.0f64);
+        println!("width_m,share_of_ring,expected_redraws,measured_redraws,seconds");
+        for &w in &[200.0f64, 50.0, 10.0, 2.0, 0.5, 0.1, 0.01, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7] {
+            let half = w / 2.0 / per_degree;
+            // The ring, with room to spare, and water either side of the strip.
+            let span = 0.02;
+            let area = rect(lon - span, lat - span, lon + span, lat + span);
+            let west = rect(lon - span, lat - span, lon - half, lat + span);
+            let east = rect(lon + half, lat - span, lon + span, lat + span);
+            // A strip of width w across a ring of radii 50 and 500 m: 2 * w * (outer - inner) of
+            // pi * (outer^2 - inner^2), which is the share of draws that may be kept.
+            let share = 2.0 * w * (outer - inner) / (core::f64::consts::PI * (outer * outer - inner * inner));
+            let (tx, rx) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                bounds(&[&[&area]], &[&[&west], &[&east]]);
+                assert_eq!(donut_prepare(1), 1);
+                let p = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2) };
+                p[0] = lon; p[1] = lat;
+                let at = Instant::now();
+                let ok = donut_bounded_run(inner, outer, 7, 0);
+                let (status, redraws) = outcomes(1);
+                let _ = tx.send((ok, status[0], redraws[0], at.elapsed()));
+            });
+            match rx.recv_timeout(Duration::from_secs(20)) {
+                Ok((ok, status, redraws, took)) => {
+                    let said = if status == KEPT { format!("{redraws}") } else { format!("not kept ({status}), {redraws}") };
+                    println!("{w},{share:.3e},{:.0},{said},{:.3},ran={ok}", (1.0 - share) / share, took.as_secs_f64());
+                }
+                Err(_) => { println!("{w},{share:.3e},{:.0},DID NOT END IN 20 s,>20", (1.0 - share) / share); break; }
+            }
+        }
     }
 }

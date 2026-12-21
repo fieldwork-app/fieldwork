@@ -50,12 +50,14 @@ stay private. John Snow's geoprivacy example has it on: its deaths are historica
 
 Connect a study area or a polygon layer to **Keep within**, and each point stays inside the polygon it started in. Connect
 a polygon layer of lakes and rivers to **Keep out of water**, and no point lands in water. A move that lands outside is
-drawn again, with the same seed, so the run can still be repeated.
+drawn again, with the same seed, so the run can still be repeated. Ground narrower than half a metre is not ground the
+ring is said to reach: the draws are spread over the whole ring, so landing on a strip that thin takes millions of them.
 
 Sometimes a point cannot be kept inside:
 
 - its original lies in no polygon of the boundary, or
-- no part of its ring is inside its polygon and out of water, as for a point on a small island.
+- no part of its ring is inside its polygon and out of water with room to land in: as for a point on a small island, or
+  where the only ground left is a strip narrower than half a metre.
 
 That point is moved as it would be with nothing connected, and listed. The widget is flagged, and the list shows each
 point, named **Not kept inside**, with the reason. The Result says how many were kept inside and how many moves were
@@ -90,6 +92,18 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.
 
 ## History
+
+### 2026-12-21 · Ground too narrow to land in is not ground the ring reaches (0.11.1)
+
+A move that lands outside the boundary, or in water, is drawn again. The draws are spread over the whole ring, so the
+number it takes to land on a strip of allowed ground is the ring’s area over the strip’s. Measured in Chromium at 2.1
+million draws a second: a strip a centimetre wide costs 96,216 draws, a tenth of a millimetre 3.2 million and 1.6
+seconds, ten micrometres 47 million and 22 seconds, and a millionth of a metre never ended at all — the tab was frozen
+with it, in Configure’s preview as much as in a run.
+
+Ground narrower than half a metre, which costs about 1,500 draws, is now ground the ring is not said to reach. The
+point is moved as it would be with nothing connected, and flagged, which is what a point whose ring reaches nothing has
+done since the ring was first bounded. A million draws for one point stands behind that floor as a backstop.
 
 ### 2026-12-20 · Its drawing of the moves can go in the notes (0.11.0)
 

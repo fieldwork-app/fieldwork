@@ -303,6 +303,14 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       else if(reference)separated.set(j,`separated: ${t.column} ${t.reference}, the reference, has ${reference}`);
     }
   }
+  // AN INTERACTION OF A SEPARATED TERM IS SEPARATED (2026-12-21, the review of PR #65): the product of a column with no
+  // finite estimate has none either, and the fit stops along the same ridge. Found by the levels, as the separation is.
+  for(const i of interactionAt){
+    const why=separated.get(i.x)??(i.level!==undefined
+      ?[...separated.entries()].find(([j])=>owner[j]!.column===modifierTerm?.column&&owner[j]!.level===i.level)?.[1]
+      :undefined);
+    if(why!==undefined&&!separated.has(i.j))separated.set(i.j,why);
+  }
   // A COMBINATION NO ROW HAS: its column is all zeros, and the kernel would call the model collinear. Said plainly.
   for(const {j} of interactionAt)if(design.every(row=>row[j]===0))
     throw new Error(`No row has ${owner[j]!.shown!.replace(' × ',' together with ')}, so their interaction cannot be estimated. Combine levels, or leave the interaction out.`);
@@ -355,12 +363,20 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     // The sum's variance is the kernel's (glm_sum_variance), scaled as a single coefficient's is.
     const sumVariance=(a:number,b:number)=>{const v=kernel.glm_sum_variance(a,b,errors.kind==='hac'?1:0,errors.kind==='hac'?errors.lag:0,strataColumns.length?1:0);
       return linear?v*dispersion:errors.kind==='overdispersed'?v*Math.max(1,dispersion):v;};
+    // A SEPARATED TERM HAS NO ESTIMATE WITHIN A LEVEL EITHER (2026-12-21, the review of PR #65): the number here is the
+    // sum of coefficients the main loop has already refused to report, so it was an unconverged ridge value with an
+    // upper limit of Infinity, printed in the table, the sentence and the receipt as though it were an estimate.
+    const noneOf=(e:Estimate,why:string):Estimate=>({...e,ratio:NaN,lower:NaN,upper:NaN,coefficient:NaN,se:NaN,p:NaN,
+      unavailable:why});
     for(const [name,x] of exposureAt){
       const o=owner[x]!,b=kernel.glm_coefficient(x);
-      estimates.push(made(`${name} | ${modifierTerm!.column}=${reference}`,o.column,o.level,reference,b,Math.sqrt(covariance(x,x))));
+      const at=made(`${name} | ${modifierTerm!.column}=${reference}`,o.column,o.level,reference,b,Math.sqrt(covariance(x,x)));
+      estimates.push(separated.has(x)?noneOf(at,separated.get(x)!):at);
       for(const i of interactionAt.filter(i=>i.x===x)){
         const sum=b+kernel.glm_coefficient(i.j),v=sumVariance(x,i.j);
-        estimates.push(made(`${name} | ${modifierTerm!.column}=${i.level}`,o.column,o.level,i.level!,sum,Math.sqrt(v)));
+        const here=made(`${name} | ${modifierTerm!.column}=${i.level}`,o.column,o.level,i.level!,sum,Math.sqrt(v));
+        const why=separated.get(x)??separated.get(i.j);
+        estimates.push(why!==undefined?noneOf(here,why):here);
       }
     }
   }

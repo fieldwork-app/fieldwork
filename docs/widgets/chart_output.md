@@ -341,6 +341,12 @@ it.
 
 ## History
 
+### 2026-12-21 · A banded receipt, and a line, conform to the chart shape (0.40.2)
+
+A chart writes a receipt and a shape says what a receipt may hold. Two values it writes were missing from the shape:
+the unit status for a chart that differences its bands, and the `line` mark. Nothing a reader sees changes; a receipt
+that failed its own shape now passes it.
+
 ### 2026-12-20 · A banded chart's receipt passes its check (0.40.1)
 
 A chart drawing the difference between neighbouring bands wrote a receipt its own check refused. It passes now.

@@ -5,6 +5,53 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **Ground too narrow to land in is ground a donut's ring cannot reach (Move points in a donut 0.11.1).** A move that
+  lands outside the boundary, or in water, is drawn again. The draws are spread over the whole ring, so landing on a
+  strip of allowed land a millionth of a metre wide took more draws than the generator can make, and the tab froze
+  waiting. Measured in Chromium at 2.1 million draws a second: a strip of a centimetre costs 96,216 draws, a tenth of a
+  millimetre 1.6 seconds, ten micrometres 22 seconds, a micrometre never ended. Land narrower than half a metre, which
+  costs about 1,500 draws, is now land the ring is not said to reach: the point is moved anyway and flagged, as a point
+  whose ring reaches nothing always has been.
+
+- **A separated level is separated within the modifier too (Regression 0.17.2).** An exposure level with no cases of
+  its own has no estimate, and the table has said so for some time; the exposure within each level of a categorical
+  modifier was built from the fit regardless, so a refused level reached the table with a ratio near zero and an upper
+  limit of Infinity. Those estimates now give the same reason as the term they are built from.
+
+- **A contradicted design writes a receipt that parses (Study design 0.13.1), and a banded chart conforms to its own
+  shape (Chart 0.40.2).** Two receipts could not pass the checks they are held to: a design contradicted by an answer
+  wrote two separators in a row, and a chart that differences its bands wrote a unit status its shape did not admit, as
+  did the line mark. What the receipts say is unchanged.
+
+- **A drawing's label keeps its quotation marks.** Every *Show me how* step and dialog preview names its drawing for a
+  screen reader. A step whose words open with a quotation mark closed that name where it began, so the reader was given
+  nothing; a column name typed by a practitioner could carry markup of its own into the page. The name is now escaped
+  where it is written, once, for every drawing.
+
+- **Move points in a donut draws each move, keeps points inside, and shows the displacement as a matrix (0.7.0 to
+  0.11.0).** Configure… offers how the distance is drawn, over the ring's length or its area; **Keep within** a study
+  area or polygon layer and **Keep out of water** hold each point to the land it started on, naming any point whose ring
+  cannot reach such land; each move can be drawn with its band and its bearing, in the notes and the gallery; and the
+  displacements read as a matrix with the spatial k each ring gives. John Snow's geoprivacy example shows all of it.
+
+- **Measure distance holds every point to every candidate within the table limit (0.15.0).** Every pair of a large
+  layer is a large table, and the limit it is held to was measured on this release rather than assumed.
+
+- **The Ebola example answers a second question: which health facilities are within 50 km of the border with South
+  Sudan.** The two countries' areas, the border they share as a line, a 50 km band around it from **Geometry buffer**,
+  each country's hospitals and clinics from the HOT export on HDX, and **Points inside the area** keeping those within
+  the band: 5 facilities of 84 in DR Congo, 1 of 241 in South Sudan. Built through the interface from an empty canvas.
+
+- **A workflow says what needs a connection before it is run.** Each step that fetches from a service is marked, and a
+  step whose data is already held is not: a run that needs the network says so first.
+
+- **Every figure in the gallery reads at the width it is shown.** Each is now checked for text no smaller than 14 px
+  and for labels that do not overlap their axis, at the size a reader sees.
+
+- **The Validation Lab is Python alone.** Nine R helpers, the figures held for them and every Rscript call are gone;
+  the nine checks that used them recompute in Python, and what each R package established is kept as a dated record,
+  including what was given up. The lab's own gate now refuses a notebook that reaches for R.
+
 - **A project of more than 50 workflows opens as a project again.** The charts example has 51, and a limit of 50 that
   nobody had decided made the app refuse its project every time it was read, without a word: the import said it had
   worked, and the 51 workflows appeared under No project with no Gallery tab. The limit is gone. A stored project the
@@ -34,20 +81,21 @@ shown in a local build is not a claim that it has been published.
   as Hagelloch's secondary cases per child or Brazil's weekly dengue counts. It gives rate ratios with strata and an
   offset, and states **alpha** and **k = 1 / alpha**, the measure of how unevenly the counts fall. The fit runs in the
   Fieldwork kernel and agrees with statsmodels 0.15.0. Where the counts vary no more than Poisson allows, it says
-  alpha is 0 and gives the Poisson estimates. Checked in Chromium; the lab's check is owed.
+  alpha is 0 and gives the Poisson estimates. Checked in Chromium, and in lab check 79, which recomputes the fit
+  against statsmodels.
 
 - **Regression can let an effect differ by another variable (0.15.0).** Once a model is adjusted for a variable, the
   exposure's effect can be allowed to differ by it: an interaction, declared in **Configure…**, never proposed. The
   result gives the exposure's estimate within each level of that variable and the interaction's p-value, and says that
   the exposure's own estimate is now its effect at the variable's reference. Checked against statsmodels 0.15.0 for
-  Poisson, logistic and linear models in Chromium; the lab's check against R is owed. The adjustment for many tests
+  Poisson, logistic and linear models in Chromium, and in lab check 79. The adjustment for many tests
   now runs in the Fieldwork kernel, with the same results.
 
 - **Many tests at once can be adjusted for (Spatial autocorrelation 0.6.0, Regression 0.14.0).** Labelling each of 92
   municipalities at p < 0.05 labels about five by chance alone, and so does testing seven lags of one exposure. Both
   widgets can now adjust each p-value for the number tested, by Benjamini and Hochberg or by Holm, chosen in
   **Configure…**. The adjusted value, q, is in the layer or the table, and the sentence says which method and what it
-  holds. Unadjusted stays the default. Checked against statsmodels 0.15.0 in Chromium; the lab's checks are owed.
+  holds. Unadjusted stays the default. Checked against statsmodels 0.15.0 in Chromium, and in lab checks 79 and 80.
 
 - **Spatial autocorrelation can leave islands out (0.5.0).** An area that shares no border with another was always
   given its nearest area as a neighbour. In **Configure…** it can now be left out of the test instead: it is named in

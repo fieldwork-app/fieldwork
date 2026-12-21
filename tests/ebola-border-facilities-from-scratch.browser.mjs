@@ -19,36 +19,60 @@ const HDX=`${homedir()}/Downloads/Fieldwork/hdx-hot-health-facilities`;
 const EXPORT=process.env.EBOLA_EXPORT;
 const KM=50;
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
-const node=(page,id)=>page.locator(`.react-flow__node[data-id="${id}"]`);
 
-const TYPES=['study_area','line_input','buffer_point','find_health_facilities','clip_points_to_area','map_output','table_output'];
-function layout(made){
-  const p=(type,params)=>({...structuredClone(made[type]),...params});
-  return {name:`Which health facilities are within ${KM} km of the border between DR Congo and South Sudan?`,nodes:[
-    {id:'cod',type:'study_area',x:20,y:80,params:p('study_area',{label:'Upper Uele and Ituri'})},
-    {id:'ssd',type:'study_area',x:20,y:420,params:p('study_area',{label:'South Sudan\u2019s Equatoria states'})},
-    {id:'border',type:'line_input',x:320,y:250,params:p('line_input',{label:'Their border',inputMethod:'border'})},
-    {id:'band',type:'buffer_point',x:620,y:250,params:p('buffer_point',{label:`Within ${KM} km of the border`})},
-    {id:'cod-facilities',type:'find_health_facilities',x:320,y:40,params:p('find_health_facilities',{label:'Hospitals and clinics, DR Congo'})},
-    {id:'ssd-facilities',type:'find_health_facilities',x:320,y:520,params:p('find_health_facilities',{label:'Hospitals and clinics, South Sudan'})},
-    {id:'cod-near',type:'clip_points_to_area',x:920,y:80,params:p('clip_points_to_area',{label:'DR Congo\u2019s, near the border'})},
-    {id:'ssd-near',type:'clip_points_to_area',x:920,y:420,params:p('clip_points_to_area',{label:'South Sudan\u2019s, near the border'})},
-    {id:'map',type:'map_output',x:1220,y:250,params:p('map_output',{label:'Facilities near the border',pointInputCount:2})},
-    {id:'cod-table',type:'table_output',x:1220,y:40,params:p('table_output',{label:'DR Congo\u2019s facilities near the border'})},
-    {id:'ssd-table',type:'table_output',x:1220,y:520,params:p('table_output',{label:'South Sudan\u2019s facilities near the border'})}],
-  edges:[
-    {id:'b1',from:'cod',to:'border',port:'area'},{id:'b2',from:'ssd',to:'border',port:'area_2'},
-    {id:'b3',from:'border',to:'band',port:'lines'},
-    {id:'f1',from:'cod',to:'cod-facilities',port:'area'},{id:'f2',from:'ssd',to:'ssd-facilities',port:'area'},
-    {id:'n1',from:'cod-facilities',to:'cod-near',port:'points'},{id:'n2',from:'band',to:'cod-near',port:'area'},
-    {id:'n3',from:'ssd-facilities',to:'ssd-near',port:'points'},{id:'n4',from:'band',to:'ssd-near',port:'area'},
-    {id:'m1',from:'band',to:'map',port:'area'},{id:'m2',from:'border',to:'map',port:'lines'},
-    {id:'m3',from:'cod-near',to:'map',port:'points'},{id:'m4',from:'ssd-near',to:'map',port:'points_2'},
-    {id:'t1',from:'cod-near',to:'cod-table',port:'points'},{id:'t2',from:'ssd-near',to:'ssd-table',port:'points'}]};
+/** EVERY STEP ADDED FROM THE PALETTE, NAMED IN THE INSPECTOR AND WIRED THROUGH ITS INPUT LISTS, as AGENTS.md requires of
+ *  a worked example: nothing here assembles workflow JSON. Rewritten 2026-12-21 after the review of PR #65, which found
+ *  the first version importing a hand-authored layout. Ports are chosen in the Inspector rather than dragged, as
+ *  `manual-runner.mjs` chooses them: a port is three pixels wide and can sit off the canvas on a workflow this size. */
+const nodes={};
+const node=(page,as)=>page.locator(`.react-flow__node[data-id="${nodes[as]}"]`);
+
+async function add(page,type,as,labelId,label){
+  // A STUDY AREA IS NAMED IN ITS OWN DIALOG (`#area-name`), not in the Inspector: `provinces` types it there.
+  // Every other step here carries the standard Inspector Label field.
+  await page.locator('[data-view="workflow"]').click();
+  const before=new Set((await saved(page)).nodes.map(n=>n.id));
+  await page.locator(`#node-library [data-add="${type}"]`).click();
+  await expect.poll(async()=>(await saved(page)).nodes.filter(n=>!before.has(n.id)).length,
+    {message:`the added ${type} is saved`,timeout:60_000}).toBe(1);
+  nodes[as]=(await saved(page)).nodes.find(n=>!before.has(n.id)).id;
+  // NAMED AS A PRACTITIONER NAMES A STEP: the Inspector's Label field and its Apply label button
+  // (the practitioner, 2026-10-20: *"Let's move to standardize the labeling with 'Apply Label' button"*).
+  if(!labelId)return;
+  await node(page,as).dispatchEvent('click');
+  const field=page.locator(`#${labelId}`);
+  await expect(field,`${type}: the Inspector's Label field`).toBeVisible({timeout:30_000});
+  await field.fill(label);
+  // MOST STEPS CARRY THE STANDARD LABEL FORM and its Apply label button; Map and Point table keep a plain field that
+  // takes the name on change (`src/app.ts` wires `#map-label` and `#table-label` that way). Either is a practitioner's
+  // gesture; which one a widget offers is not this test's subject. [inspector gap, reported 2026-12-21]
+  const form=page.locator(`form[data-label-form="${labelId}"] button[type="submit"]`);
+  if(await form.count())await form.click();else await field.dispatchEvent('change');
+  await expect.poll(async()=>(await saved(page)).nodes.find(n=>n.id===nodes[as]).params.label,
+    {message:`${type} is named "${label}"`}).toBe(label);
 }
 
-async function provinces(page,id,iso,names){
-  await node(page,id).click();
+async function connect(page,from,to,port){
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('#tidy-button').click();await page.waitForTimeout(300);
+  await node(page,to).dispatchEvent('click');
+  const own=page.locator(`.inspector [data-map-port="${port}"]`);
+  // Map and Point table hold a list per connected input and one to add another, which binds to the port
+  // the chosen source's type belongs to (the Inspector audit, 2026-12-04, inspector-6).
+  const type=(await saved(page)).nodes.find(n=>n.id===nodes[to]).type;
+  const adder=type==='map_output'?'#map-add-layer':type==='table_output'?'#table-add-input':undefined;
+  // A PORT SHOWN UNDER ITS GROUP (src/port-names.ts PORT_GROUPS): Geometry buffer takes points, lines or polygons on
+  // one row, "Around", and Points inside the area is listed by its own ports.
+  const group=type==='buffer_point'?'around':undefined;
+  const list=await own.count()?own.first():page.locator(adder??`#connect-${group??port}`);
+  await expect(list,`the list for ${type}'s ${port}`).toBeVisible({timeout:30_000});
+  await list.selectOption(nodes[from]);
+  await expect.poll(async()=>(await saved(page)).edges.some(e=>e.from===nodes[from]&&e.to===nodes[to]&&e.port===port),
+    {message:`${from} reaches ${to}'s ${port}`,timeout:30_000}).toBe(true);
+}
+
+async function provinces(page,as,iso,names,label){
+  await node(page,as).dispatchEvent('click');
   await page.locator('#inspector-content #configure-step').click();
   await page.locator('#area-boundary-source summary').click();
   await page.locator('#area-iso').fill(iso);
@@ -57,11 +81,12 @@ async function provinces(page,id,iso,names){
   await expect(page.locator('#area-boundary-units')).toBeVisible({timeout:120_000});
   await page.locator('#area-boundary-pick').selectOption(names.map(label=>({label})));
   await page.locator('#area-boundary-use').click();
+  await page.locator('#area-name').fill(label);
   await page.locator('#area-apply').click();
   await expect.poll(()=>page.locator('#area-dialog').evaluate(d=>d.open),{timeout:120_000}).toBe(false);
 }
-async function configure(page,id,dialog,fill){
-  await node(page,id).click();
+async function configure(page,as,dialog,fill){
+  await node(page,as).dispatchEvent('click');
   await page.locator('#inspector-content #configure-step').click();
   const d=page.locator(`#${dialog}`);
   await expect(d).toBeVisible();
@@ -69,58 +94,83 @@ async function configure(page,id,dialog,fill){
   await d.locator('#config-apply').click();
   await expect(d).toHaveCount(0);
 }
-async function facilities(page,id,iso){
-  await configure(page,id,'facilities-config',async d=>{
+async function facilities(page,as,iso){
+  await configure(page,as,'facilities-config',async d=>{
     await d.locator('#hf-source').selectOption('hdx-hot-export');
     await d.locator('#hf-country').selectOption(iso);
     await d.locator('#hf-kinds').fill('hospital, clinic');
     await d.locator('#hf-kinds').dispatchEvent('change');
     await d.locator('#hf-require-name').check();
   });
-  await node(page,id).click();
+  await node(page,as).dispatchEvent('click');
   await page.locator('#hf-retrieve').click();
   await expect(page.locator('#hf-status')).toHaveText(/facilities retrieved|^$/,{timeout:120_000});
-  await expect.poll(async()=>(await saved(page)).nodes.find(n=>n.id===id).params.retrieved?.kept,{timeout:120_000}).toBeGreaterThan(0);
+  await expect.poll(async()=>(await saved(page)).nodes.find(n=>n.id===nodes[as]).params.retrieved?.kept,{timeout:120_000}).toBeGreaterThan(0);
 }
 
 test('Health facilities within 50 km of the border between DR Congo and South Sudan, built through the interface',async({page})=>{
   test.skip(!existsSync(`${HDX}/hotosm_cod_health_facilities_points_geojson.zip`),'The HDX exports are not in ~/Downloads/Fieldwork.');
-  test.setTimeout(900_000);
+  test.setTimeout(1800_000);
   for(const iso of ['cod','ssd'])await page.route(new RegExp(`/hotosm_${iso}_health_facilities_points_geojson\\.zip$`),route=>route.fulfill({status:200,
     body:readFileSync(`${HDX}/hotosm_${iso}_health_facilities_points_geojson.zip`),headers:{'access-control-allow-origin':'*','content-type':'application/zip'}}));
-  // EACH STEP AS THE PALETTE MAKES IT, so the seeded steps are ones the application would make.
-  await page.goto('/?example=blank');
-  await page.locator('[data-view="workflow"]').click();
-  for(const type of TYPES)await page.locator(`#node-library [data-add="${type}"]`).click();
-  const made=Object.fromEntries((await saved(page)).nodes.map(n=>[n.type,n.params]));
-  expect(Object.keys(made).sort()).toEqual([...TYPES].sort());
-  // THE LAYOUT IMPORTED, as a practitioner opens a workflow file: the steps and their wiring, with no data yet.
-  await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();});
   await page.goto('/?example=blank');
   await page.waitForSelector('html[data-ready]');
-  await page.locator('#workflow-file').setInputFiles({name:'border-facilities.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({schema:'fieldwork/workflow/1',exampleId:'blank',...layout(made)}))});
-  await page.locator('[data-view="workflow"]').click();
-  await expect(node(page,'band')).toBeAttached({timeout:30_000});
+  // A PROJECT FIRST, as the example is one: a workflow is named inside its project, which is where the field lives.
+  await page.locator('#new-project').click();
+  await page.locator('#project-name-input').fill('Ebola in DR Congo');
+  await page.locator('#project-adopt-current').check();
+  await page.locator('#project-create').click();
+  await page.locator('[data-view="project"]').click();
+  await page.locator('#workflow-name-edit').fill(`Which health facilities are within ${KM} km of the border between DR Congo and South Sudan?`);
+  await page.locator('#project-apply').click();
 
-  await provinces(page,'cod','COD',['Upper Uele','Ituri']);
-  await provinces(page,'ssd','SSD',['Central Equatoria','Eastern Equatoria','Western Equatoria']);
-  // A BORDER'S TWO AREA INPUTS EXIST ONLY ONCE THE LAYER IS ONE, so the layout says so, as choosing it in Configure…
-  // does before the areas are wired; the dialog is opened to see it said.
-  await configure(page,'border','line-config',async d=>{await expect(d.locator('#line-method')).toHaveValue('border');});
+  // THE TWO COUNTRIES' AREAS, then the border they share, the band around it, each country's facilities, and what the
+  // band keeps: added in the order a reader follows, left to right.
+  await add(page,'study_area','cod',null);
+  await add(page,'study_area','ssd',null);
+  await add(page,'line_input','border','line-label','Their border');
+  await add(page,'buffer_point','band','bp-label',`Within ${KM} km of the border`);
+  await add(page,'find_health_facilities','cod-facilities','hf-label','Hospitals and clinics, DR Congo');
+  await add(page,'find_health_facilities','ssd-facilities','hf-label','Hospitals and clinics, South Sudan');
+  await add(page,'clip_points_to_area','cod-near','clip-points-label','DR Congo\u2019s, near the border');
+  await add(page,'clip_points_to_area','ssd-near','clip-points-label','South Sudan\u2019s, near the border');
+  await add(page,'map_output','map','map-label','Facilities near the border');
+  await add(page,'table_output','cod-table','table-label','DR Congo\u2019s facilities near the border');
+  await add(page,'table_output','ssd-table','table-label','South Sudan\u2019s facilities near the border');
+
+  await provinces(page,'cod','COD',['Upper Uele','Ituri'],'Upper Uele and Ituri');
+  await provinces(page,'ssd','SSD',['Central Equatoria','Eastern Equatoria','Western Equatoria'],'South Sudan\u2019s Equatoria states');
+  // THE LINE LAYER IS THE BORDER OF TWO AREAS, chosen before the areas are wired: its two area inputs are its own, and
+  // exist only once the layer is one (found 2026-12-21: wiring them first is refused as an incompatible connection).
+  await configure(page,'border','line-config',async d=>{await d.locator('#line-method').selectOption('border');});
+  await connect(page,'cod','border','area');
+  await connect(page,'ssd','border','area_2');
+  await connect(page,'border','band','lines');
   await configure(page,'band','buffer-point-dialog',async d=>{
     await d.locator('#bp-distance').fill(String(KM*1000));await d.locator('#bp-distance').dispatchEvent('change');});
+  await connect(page,'cod','cod-facilities','area');
+  await connect(page,'ssd','ssd-facilities','area');
   await facilities(page,'cod-facilities','COD');
   await facilities(page,'ssd-facilities','SSD');
+  await connect(page,'cod-facilities','cod-near','points');
+  await connect(page,'band','cod-near','area');
+  await connect(page,'ssd-facilities','ssd-near','points');
+  await connect(page,'band','ssd-near','area');
+  await connect(page,'band','map','area');
+  await connect(page,'border','map','lines');
+  await connect(page,'cod-near','map','points');
+  await connect(page,'ssd-near','map','points_2');
+  await connect(page,'cod-near','cod-table','points');
+  await connect(page,'ssd-near','ssd-table','points');
 
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:600_000});
   const w=await saved(page);
-  const params=id=>w.nodes.find(n=>n.id===id).params;
+  const params=as=>w.nodes.find(n=>n.id===nodes[as]).params;
   expect(params('band').distanceM).toBe(KM*1000);
   expect(params('border').inputMethod).toBe('border');
-  for(const id of ['cod-facilities','ssd-facilities']){
-    expect(params(id).source).toBe('hdx-hot-export');expect(params(id).kinds).toEqual(['hospital','clinic']);expect(params(id).requireName).toBe(true);}
+  for(const as of ['cod-facilities','ssd-facilities']){
+    expect(params(as).source).toBe('hdx-hot-export');expect(params(as).kinds).toEqual(['hospital','clinic']);expect(params(as).requireName).toBe(true);}
   await page.locator('[data-view="results"]').click();
   for(const tab of ['Facilities near the border','DR Congo\u2019s facilities near the border','South Sudan\u2019s facilities near the border'])
     await expect(page.getByRole('tab',{name:new RegExp(`${tab}$`)})).toHaveCount(1);
@@ -130,14 +180,17 @@ test('Health facilities within 50 km of the border between DR Congo and South Su
   await expect(page.locator('#map-communication-header-key')).toContainText(`Outside \u201cWithin ${KM} km of the border\u201d (hollow)`);
   await page.screenshot({path:'test-results/ebola-border-facilities.png',fullPage:true});
   // THE SAME SETTINGS AS THE EXAMPLE HOLDS, step for step, where its repository is beside this one: what was entered
-  // here is what the example carries. Data, digests and revision counters are left out; the steps' settings are not.
+  // here is what the example carries, its step names included. Data, digests and revision counters are left out.
   const PINNED=new URL('../../example-2026-drc-ebola/data/border-facilities-workflow.json.gz',import.meta.url).pathname;
   if(existsSync(PINNED)){
     const SKIP=new Set(['data','retrieved','revisions','areaRef','dataRef','geometry','boundary','spatialReference']);
-    const settings=doc=>Object.fromEntries(doc.nodes.map(n=>[n.id,{type:n.type,...Object.fromEntries(Object.entries(n.params).filter(([k])=>!SKIP.has(k)))}]));
+    const settings=doc=>Object.values(Object.fromEntries(doc.nodes.map(n=>[n.params.label,
+      {type:n.type,...Object.fromEntries(Object.entries(n.params).filter(([k])=>!SKIP.has(k)))}])));
     const pinned=JSON.parse(gunzipSync(readFileSync(PINNED)).toString('utf8'));
     expect(settings(await saved(page))).toEqual(settings(pinned));
-    expect((await saved(page)).edges.map(e=>[e.from,e.to,e.port]).sort()).toEqual(pinned.edges.map(e=>[e.from,e.to,e.port]).sort());
+    const wiring=doc=>{const name=id=>doc.nodes.find(n=>n.id===id).params.label;
+      return doc.edges.map(e=>[name(e.from),name(e.to),e.port]).sort();};
+    expect(wiring(await saved(page))).toEqual(wiring(pinned));
   }
   if(EXPORT){
     const download=page.waitForEvent('download');
@@ -146,8 +199,6 @@ test('Health facilities within 50 km of the border between DR Congo and South Su
   }
 });
 
-/** THE EXAMPLE AS PINNED, opened as a practitioner opens it: its files read at the pinned commit, each digest checked; the
- *  project's two workflows; and the border workflow, run, keeping 5 and 1 facilities inside the band. */
 test('The Ebola example opens with its border workflow, and the band keeps 5 and 1 facilities',async({page})=>{
   const REPO=new URL('../../example-2026-drc-ebola/',import.meta.url).pathname;
   test.skip(!existsSync(REPO),'example-2026-drc-ebola is not beside this repository.');

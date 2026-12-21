@@ -3,8 +3,9 @@
 _Created 2026-11-04 · Updated 2026-12-20_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
-regression for counts over time or area, reporting rate ratios; linear regression for a measured outcome, reporting
-differences. Each estimate is adjusted for the variables you add.
+regression for counts over time or area, reporting rate ratios; negative binomial for counts that vary more than
+Poisson allows; linear regression for a measured outcome, reporting differences. Each estimate is adjusted for the
+variables you add.
 
 ## What it does
 
@@ -31,13 +32,16 @@ left out.
 
 | Setting | What it decides |
 | --- | --- |
-| **Model** | Logistic (odds ratios), Poisson (rate ratios) or linear (differences) |
+| **Model** | Logistic (odds ratios), Poisson (rate ratios), **negative binomial** (rate ratios, for counts that vary more than Poisson allows, with alpha and k) or linear (differences) |
 | **Outcome** | The column modelled. For logistic, tick which of its values are **cases** and which **controls**; rows with other values are left out |
 | **Exposure** | The column whose ratio you want, as **numeric** (a ratio per unit, or **per how many units**: 10 gives a ratio per 10 µg/m³), **categorical** (a ratio per value against a **reference value**), a **spline** with its **degrees of freedom**, or **groups of equal size** with **how many groups** |
 | **Add a variable** | Each adjustment variable, one at a time, as numeric, categorical, **Spline, 4 df** (R's `bs(x, df)`, for a curved relation such as season and trend; its **degrees of freedom** can be changed, and the choice then names them) or **Groups of equal size** (the column cut at its quantiles, as R's `cut(x, quantile(x, 0:10/10))` for tenths; the lowest group is the reference). A column of dates is read as days, so a spline of the date is a spline of time |
 | **Strata** (Poisson) | Fixed effects for each value of a column, or for each combination of several: choose a column, then **Together with** for each further one. Municipality, year and month together compare each week only with weeks of the same municipality, month and year. Absorbed, so thousands of strata cost little |
 | **Offset** (Poisson) | A column holding the log of person-time or population |
 | **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order. Linear regression's intervals are from the model, on Student's t |
+| **No exposure** (counts) | The outcome's mean alone, or its rate per unit of the offset, with no exposure column: for a count you want described rather than compared. Choose **Wald** intervals with it, since a likelihood-ratio interval needs another column to refit |
+| **An interaction** | One numeric or categorical variable the exposure's effect may differ by. The result gives the exposure within each level of it, and the interaction's p-value |
+| **Adjust for many tests** | Holm or Benjamini–Hochberg across the estimates, reported as an adjusted *q* beside each *p*. Unadjusted is the default |
 | **Gives** | The **estimates**, one row per term, or **each row** of the input with its **fitted** value and **residual**. A residual is what the model leaves unexplained; connect the rows to **Spatial autocorrelation**, through a join to the areas, to see whether it clusters |
 
 **A row missing any variable the model uses is left out**, as R does by default, and the result says how many and why.
@@ -56,7 +60,9 @@ question, where **Relate a column from another table** has brought the temperatu
   role is *exposure* with **Select rows by value**, and choose **shift_days** as the chart's category column.
 - **A column that cannot be fitted is a row saying so**, with empty values, and the result says why. The step stops
   only when no column can be fitted.
-- **The result says how many intervals there are**, and that none is adjusted for the number of comparisons.
+- **The result says how many intervals there are**, and whether they are adjusted for the number of comparisons.
+  Unadjusted is the default, and the sentence says so; choosing Holm or Benjamini–Hochberg adds an adjusted *q*
+  beside each *p*.
 
 **An adjusted variable can follow the shift.** With several models, each adjusted variable has a box, *follows the
 shift: each model is adjusted for its own column*. Tick it, and a column is chosen for each model, filled in Relate's
@@ -97,6 +103,14 @@ says so.
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-21 · A separated level is separated within the modifier too (0.17.2)
+
+An exposure level with no cases of its own, or no controls, has no finite estimate; the table has said so since
+0.11.0. The exposure within each level of a categorical modifier is the sum of the exposure's coefficient and the
+interaction's, and it was built from the fit whatever the table had found, so a level already refused showed a ratio
+near zero and an upper limit of Infinity. Those estimates now carry the same reason as the term they are built from,
+and so does the interaction itself.
 
 ### 2026-12-20 · Alpha and k in the table (0.17.1)
 

@@ -226,6 +226,13 @@ comparable, and whether a denominator's period covers its numerator's, are untou
 
 ## History
 
+### 2026-12-21 · A contradicted design writes a receipt that parses (0.13.1)
+
+Answering that exposure was assigned by the investigators, or that a case series has an internal comparator,
+contradicts the design named above it, and the receipt records which answer did so. That record was written with a
+separator on the wrong side, so the receipt could not be parsed at all. The receipt says exactly what it said before;
+it can now be read.
+
 ### 2026-12-19 · A design its answers contradict is said, not stopped (0.13.0)
 
 **Changed:** three answers say the declared design does not fit: the investigators allocated exposure, by
