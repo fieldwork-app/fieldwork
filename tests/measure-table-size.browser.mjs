@@ -8,7 +8,9 @@ import {writeFileSync,mkdirSync,statSync} from 'node:fs';
  *  Data shaped like the NYC remote-sensing plan: a long table of seven measures by day (3,653 days, 25,571 rows), with
  *  sites added past that; and a wide table of the same length for the regression. Each step is timed on its own and its
  *  outcome is recorded as the page states it, failure included. Results go to test-results/measure-<rows>.json. */
-test.use({serviceWorkers:'block'});
+// NO TRACE RECORDER (2026-12-20): the configuration records every test, keeping the trace on failure, and its page copies
+// cost most of what the panel chart was measured to take (experiment 175, corrected the same day).
+test.use({serviceWorkers:'block',trace:'off'});
 
 const N=Number(process.env.MEASURE_ROWS||0);
 const LIMIT=Number(process.env.MEASURE_LIMIT_MS||300_000);
@@ -29,9 +31,9 @@ function wideCsv(n){const out=['date,site,o3,tmean,stratum,holiday,count'];
 
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
 // THE HEAP, through the DevTools protocol (2026-12-20): performance.memory is coarsened without a flag, which is why 175
-// could not read it. MEASURE_SLOW slows the CPU by that factor, to stand in for an ordinary laptop's speed.
+// could not read it. MEASURE_SLOW slows the CPU by that factor, to stand in for an ordinary laptop's speed; MEASURE_GC collects garbage before each reading.
 let cdp=null;
-const heap=async page=>{if(!cdp)return null;if(process.env.MEASURE_GC)await cdp.send('HeapProfiler.collectGarbage');const m=(await cdp.send('Performance.getMetrics')).metrics;return Math.round(m.find(x=>x.name==='JSHeapUsedSize').value/1e6);};
+const heap=async page=>{if(!cdp)return null;if(process.env.MEASURE_GC)await cdp.send('HeapProfiler.collectGarbage');if(process.env.MEASURE_GC)await cdp.send('HeapProfiler.collectGarbage');const m=(await cdp.send('Performance.getMetrics')).metrics;return Math.round(m.find(x=>x.name==='JSHeapUsedSize').value/1e6);};
 const state=page=>page.locator('#workflow-state').innerText().catch(()=>'');
 
 test.skip(!N,'Set MEASURE_ROWS to measure; this is experiment 175, not a gate test.');

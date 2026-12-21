@@ -9,8 +9,8 @@
  "measuredAt": "2026-12-17",
  "counts": {
   "widgets": 65,
-  "covered": 45,
-  "awaiting": 8,
+  "covered": 46,
+  "awaiting": 7,
   "none": 11,
   "blocked": 1
  },
@@ -116,8 +116,9 @@
   {
    "nodeType": "donut_geomask",
    "expectation": "parity",
-   "check": null,
-   "computes": "Displaces each point by a seeded random distance within an annulus, and states how far its points moved, least, median and most."
+   "check": "81-donut-geomask",
+   "computes": "Displaces each point by a seeded random bearing and distance within an annulus, even over the distance or over its area, and states how far its points moved, least, median and most, and how many originals lie nearer each moved point than its own.",
+   "reason": "A masked layer is shared because it is said to be masked: the draw, the ring and each moved point's spatial k must be what the step states. Each is recomputable from the declared generator and the WGS84 geodesic."
   },
   {
    "nodeType": "fill_interior_gaps",

@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "e5f2af0f949c029df898f539ac897c19dc710f61",
+  "commit": "00ca14b4951dafa35a02cdcf2eb47fd16519cc6c",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1285,6 +1285,30 @@
      "src/spatial-autocorrelation.ts"
     ],
     "sha256": "2693c6ec602783ad5633dd6eafd8e5c46fe26e30641fb8fd066310078be6d293"
+   }
+  },
+  {
+   "widget": "urn:fieldwork:widget:donut_geomask",
+   "coversRelease": "0.8.0",
+   "check": "81-donut-geomask",
+   "result": "content/results/check-81-donut-geomask.json",
+   "sha256": "a05ef18b59d0d1d42d7d08b3290455ca9a78a9a04a8b912ed7776eb3366670c6",
+   "external": [
+    "pyproj 3.8.0",
+    "scipy 1.18.1"
+   ],
+   "criterion": "each moved point within 1e-6 m of pyproj's WGS84 move of the declared generator's bearing and distance; every own distance inside the ring and within 1e-6 m of the distance drawn; the displacement band within 1e-6 m; the declared radial model not rejected by Kolmogorov-Smirnov at 0.01; a second seed moving every point; the draw unset moving every point where the distance draw does; no moved point carrying its original's id or property values; each count of strictly nearer originals, the count with k = 1 and the median k equal to brute force over every pair, with no near tie",
+   "outcome": "agrees",
+   "measured": "eight cases, 90 figures, on Snow's 250 death locations: 50-500 m and 0-100 m under both draws, 50-500 m at a second seed and with the draw unset, and 50-125 m at seed 42 under both draws; own original nearest for 1 to 29 moved points, median k 12 to 92",
+   "ranAt": "2026-12-20T23:27:44.959884+00:00",
+   "note": "Agreement on the procedure: the seeded draw, the geodesic move, the band, the radial distribution and each moved point's spatial k. That the masking protects anyone is not established (the seed is published, and k counts points, not people), nor that the area draw suits a study, nor anything about points moved into water or across a border.",
+   "notebook": "81-donut-geomask-vs-pyproj.ipynb",
+   "computation": {
+    "files": [
+     "kernel/src/donut.rs",
+     "src/geoprivacy.ts"
+    ],
+    "sha256": "909ee284b4d56782b4605fa7aaa883df4261efcae7df25a54abbd0807c455cc5"
    }
   },
   {

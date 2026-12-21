@@ -113,7 +113,8 @@ kernel's `MAX_ROWS`) and the file limit to 200 MB. Two things were added to the 
 DevTools protocol (`Performance.getMetrics`), which moves with size where `performance.memory` did not, with
 `MEASURE_GC` collecting garbage before each reading; and `MEASURE_SLOW`, which slows Chromium's CPU by that factor to
 stand in for an ordinary laptop's speed. Chromium, on the development Mac (14 cores, 38 GB), one run at each size.
-Times in seconds.
+Times in seconds. **This first table was taken with Playwright's trace recorder on and overstates every step; it is
+corrected below, the same day, with the recorder off.**
 
 | Step | 100,000, CPU 4x slower | 250,000 | 250,000, CPU 4x slower | 500,000 | 500,000, CPU 4x slower | 1,000,000 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -141,20 +142,48 @@ which Chart refused at its 250,000 points, and which Table showed in a page of r
 9,000,000 in 20.5 s, 2.6 GB. Every point to every candidate does not apply the table limit: every other way a table is
 made does.
 
+### Corrected the same day: the trace recorder, not the chart
+
+Asked to investigate why the panel chart was slow (the practitioner: *"For slow chart we have to investigate"*), its
+code was timed on its own in the page: at 250,000 rows the summary took 0.15 s, the Vega-Lite specification 0.04 s and
+the drawing 0.67 s. In the application it took 1.5 s to run and about 2 s to draw. Inside the harness, a CPU profile
+put 10.7 s of the drawing's 17.7 s in `captureSnapshot`, Playwright's trace recorder, which copies the whole page at
+every action. `playwright.config.mjs` has `trace: 'retain-on-failure'` since 2026-10-06: every test is recorded and
+the trace kept only on failure, so every measurement in this experiment, November's included, carried that cost. The
+harness now turns tracing off itself (`test.use({trace:'off'})`).
+
+The same measurement with the recorder off, garbage collected before each heap reading. Times in seconds.
+
+| Step | 250,000 | 250,000, CPU 4x slower | 500,000 | 500,000, CPU 4x slower | 1,000,000 |
+| --- | --- | --- | --- | --- | --- |
+| Import long: read, save | 0.9, 0.4 | 3.4, 1.5 | 1.7, 0.7 | 6.5, 2.8 | 3.4, 1.4 |
+| Import wide: read, save | 1.9, 0.9 | 7.4, 3.4 | 1.5, 1.7 | 5.7, 7.5 | 3.1, 3.5 |
+| Reload, both tables back whole | 1.3 | 4.9 | 2.5 | 9.8 | 4.5 |
+| Whole table to a table | 1.6 | 6.0 | 3.2 | 12.6 | 10.5 |
+| Select a date range | 1.1 | 4.0 | 5.7 | 8.3 | 11.6 |
+| Panel chart, every row | **5.0** | **19.6** | 10.2 | **the page froze**: no answer to a click within 15 s | 26.3 |
+| Inspector, the dates listed | 0.8 | 2.7 | 1.4 | 5.6 | 2.8 |
+| Poisson regression, strata, HAC | 1.5 | 6.2 | 3.1 | 12.7 | 10.7 |
+| Export (file size) | 0.8 (4.3 MB) | 3.0 (4.3 MB) | 1.6 (8.5 MB) | 6.5 (8.5 MB) | 3.0 (17.0 MB) |
+| Heap at the most | 518 MB | 515 MB | 1,016 MB | 650 MB | 2,022 MB |
+
 ### What it shows
 
-- **The table limit holds.** Every data step at 250,000 completed within 2.2 s, and within 8.1 s with the CPU 4x
-  slower; at 500,000 slowed, within 13.7 s. The first data step to fail is Select rows at 1,000,000.
-- **The panel chart is where the application stops coping, and on a slower computer it stops sooner than its limit.**
-  At full speed it completes at 250,000 (22-24 s, against 26-32 s on 0.23) and takes six minutes at 500,000. With the
-  CPU 4x slower it completes at 100,000 (33 s) and freezes the page at 250,000, the limit it is allowed.
-- **It is the panel chart, not the number of points.** Chart's heat map drew the same 250,000 points in 7.4 s with the
-  CPU 4x slower, where the panel chart froze the page.
-- **Memory is not the brink at 250,000**: 755 MB at the most against a 3,760 MB ceiling.
+- **250,000 holds on both speeds, with the recorder off**: every step completes, the slowest the panel chart at 5.0 s,
+  and 19.6 s with the CPU 4x slower. The table limit and the panel limit stand.
+- **The first step to fail is the panel chart at 500,000 with the CPU 4x slower**, which froze the page. At full speed
+  this Mac completes every step at 1,000,000, the panel chart in 26 s, with the heap at 2.0 GB of a 3.76 GB ceiling: a
+  fast computer can take more, an ordinary one not twice as much.
+- **The panel chart is the slowest step, but not by the margin first measured**: 5.0 s at 250,000 against 1.6 s for a
+  whole table to a table. Its own code takes under 1 s; what the rest of the run does with a chart's input is not yet
+  profiled with the recorder off.
+- **What the earlier tables said about the brink was the recorder's cost**: the panel chart's 22-24 s at 250,000 and
+  six minutes at 500,000, the freeze at 250,000 slowed, and in November the tab crashing at 1,000,000.
 
 ### What this does not establish
 
 - WebKit, or a computer with less memory: a slowed CPU stands in for a slower computer, not a smaller one.
 - One run at each size; the times at 250,000 and 500,000 at full speed were each run twice and are given as ranges.
-- Why the panel chart is so much slower than the heat map for the same points.
+- Where the panel chart's remaining 4 s at 250,000 goes, outside its own code.
+- Whether November's caps would have been set higher with the recorder off: its measurements carried the same cost.
 - Whether a practitioner would wait 33 s for a chart, which is this experiment's practitioner observation.

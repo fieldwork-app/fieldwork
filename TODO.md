@@ -2478,8 +2478,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         every-pair at first. **Then 2026-12-20, decided** (the practitioner: *"The decision should be how much can we safely
         tolerate in a typical setting?"*, then, the table limit measured again on 0.235, experiment 175: *"If 250k is tested we
         can use it"*): Measure distance 0.15.0 holds every-pair to the table limit, 250,000 rows, refused before measuring
-        and said in Configure; a unit test failed first. Lab check 81 is PR #23 (validation-lab). Still open: its pin, and the
-        containing boundary.
+        and said in Configure; a unit test failed first. The slow panel chart, asked
+        to be investigated (*"For slow chart we have to investigate"*), was mostly Playwright's trace recorder: with it off,
+        5.0 s at 250,000 rows, 19.6 s with the CPU 4x slower (experiment 175, corrected 2026-12-20); where its remaining 4 s
+        goes is not yet profiled. Lab check 81 merged (PR #23) and pinned at `00ca14b`: agrees, 90 of 90 figures in eight
+        cases. Still open: the containing boundary.
     22. **`gis-4` and `gis-3`: measure the hazard before building the remedy.** Centre-of-cell zonal attribution
         (`kernel/src/zonal.rs`) drops a ward smaller than a `1`-`10 km` cell, and planar `CRS84` clipping
         (`src/catchments.ts:547`) disagrees with geodesic area (`src/earth.ts:38`) on long sparsely-digitised edges.
