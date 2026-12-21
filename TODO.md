@@ -2798,10 +2798,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
     absence here is a judgement about order, not about whether they are real.
   - **0.236, planned 2026-12-21** (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
-    the next batch first by digging into it."*). In order:
-    1. **First: why the page `?forget-datasets` returns to sometimes never starts.** `a-reload-shows-the-last-run.browser.mjs`
-       times out at line 65 on `html[data-ready]`: the page shows `index.html`'s static shell ("Ready to run" is literal
-       markup there) and `build/app.js` never evaluates. 0.235 went out with it red, named in
+    the next batch first by digging into it."*). The red was dug into and repaired inside 0.235 instead (`ebec3202`,
+    gate green: 1,036 passed, 17 skipped), so what this batch opens on is the half of it the repair does not answer. In
+    order:
+    1. **Why Chromium aborts the load, which the repair does not explain.** The red itself is fixed in 0.235, so this is
+       the cause and not the symptom. `a-reload-shows-the-last-run.browser.mjs` used to time out at line 65 on
+       `html[data-ready]`: the page showed `index.html`'s static shell ("Ready to run" is literal
+       markup there) and `build/app.js` never evaluated. It was named in
        [PR #65](https://github.com/fieldwork-app/fieldwork/pull/65#issuecomment-7919963068). **What is established:** it is a
        regression, not starvation -- `main` `41ba7eee` passed 12 of 12 and `ec050e4e` 24 of 24, and the bisect ends at
        `efaaf36c` (the displacement matrix); within that commit the trigger is the new `src/distance-matrix.ts`, imported by

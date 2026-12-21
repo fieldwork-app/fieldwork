@@ -1514,7 +1514,7 @@
       "id": "urn:fieldwork:example:charts-from-the-worked-examples",
       "title": "Vega-Lite\u2019s gallery, from the worked examples",
       "repository": "https://github.com/digital-twin-ph/example-charts",
-      "commit": "94ec22af32b2d011c901547354dd7a1705009626",
+      "commit": "c0e60ed6b4860ad4b3475bd747ad5e18c40022ef",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-charts",
       "licence": {
         "data": "mixed: each workflow keeps its example's terms; the maps carry OpenStreetMap and data built from it (ODbL 1.0), so the project file is distributed under ODbL 1.0",
@@ -1567,13 +1567,13 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "797988ee9046ed12547c8b75b234c7b540b9cfcc243a3798e5c96d334870f96a",
-          "bytes": 16858382
+          "sha256": "c4fe189ef4659e114557c39f0fbf5bcf52ecbd234787d3a92e565bd5495e6c00",
+          "bytes": 16858392
         },
         {
           "path": "sources.json",
-          "sha256": "24d4b133d9c21012f2fce038e4f6554f3e4d6ce66bb18b24c45fa9a982db3fc2",
-          "bytes": 30001
+          "sha256": "8ca0a3e443826cd5826c1ab10032789a58b9aba4597358be065f44a7ddeb7bd9",
+          "bytes": 30008
         },
         {
           "path": "provenance.json",

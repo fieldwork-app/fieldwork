@@ -88,7 +88,7 @@ export function aggregateHex(input:PointCollection,params:WorkflowNode<'aggregat
 /** HOW FAR EACH POINT MOVED, least, median and most (2026-11-30, Compare point sets retired;
  *  docs/audits/compare-point-sets-retirement.md). Only the step that moved the points can pair each with its own original:
  *  the moved layer carries nothing that points back, on purpose, and the nearest moved point to an original is mostly
- *  another one's (12.3 m against 88.3 m on Snow's deaths). The geodesic distance on the ellipsoid the donut is drawn
+ *  another one's (12.3 m against 88.3 m on Snow's addresses). The geodesic distance on the ellipsoid the donut is drawn
  *  on, so the band lies inside the radii asked for. The band alone is stated; no point's own distance is. */
 export function displacementBand(input:PointCollection,output:PointCollection):{minimum:number;median:number;maximum:number}|undefined{
   if(!input?.features?.length||input.features.length!==output.features.length)return undefined;
