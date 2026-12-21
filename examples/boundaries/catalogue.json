@@ -1,7 +1,7 @@
 {
  "repository": "https://github.com/digital-twin-ph/boundaries",
- "commit": "f0cb20d072027ecfff12ccecf3af10a1a76cfff1",
- "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/f0cb20d072027ecfff12ccecf3af10a1a76cfff1/",
+ "commit": "b1ebf499d3e25cde9097c96a778624b0f0a506e4",
+ "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/b1ebf499d3e25cde9097c96a778624b0f0a506e4/",
  "levels": [
   {
    "iso": "ALL",
@@ -897,6 +897,23 @@
      "path": "SLE/ADM0/parts/p001.geojson",
      "bytes": 364967,
      "sha256": "3ca5107860da4ba535c726071cd0ee598adc6d664f3501997d37755ca3598cda"
+    }
+   ]
+  },
+  {
+   "iso": "SSD",
+   "adm": "ADM1",
+   "boundaryID": "SSD-ADM1-48771326",
+   "level": {
+    "path": "SSD/ADM1/level.json",
+    "bytes": 2205,
+    "sha256": "dda62fa5230cb230f4d0529f30de81a1f6cd3b0eb2b168496d0fdb948634e74d"
+   },
+   "parts": [
+    {
+     "path": "SSD/ADM1/parts/p001.geojson",
+     "bytes": 354746,
+     "sha256": "60b3f0de755c3d8ca098879aebdca92188e3f95026cc492b2aaad008aa8cafa3"
     }
    ]
   },

@@ -1305,35 +1305,41 @@
       "id": "urn:fieldwork:example:drc-ebola-2026",
       "title": "Ebola in DR Congo: mining sites and fruit bats",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
-      "commit": "753f6c14e289209cd596e4d8a0f9873498873564",
+      "commit": "3121ee7dfff97b6efb1225bd3f1e7cf8802cf14e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
       "licence": {
-        "data": "mixed",
-        "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC)",
-        "note": "OpenAlex's data is CC0; Europe PMC's and PubMed Central's records keep their services' terms (not reviewed); abstracts removed. The repository's own files CC0-1.0."
+        "data": "mixed: the project file holds OpenStreetMap data (DR Congo\u2019s provinces and the health facilities), so it is distributed under ODbL 1.0",
+        "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); geoBoundaries, held in digital-twin-ph/boundaries; OpenStreetMap\u2019s health facilities as the Humanitarian OpenStreetMap Team\u2019s HDX exports, retrieved 2026-12-21",
+        "note": "OpenAlex\u2019s data is CC0; Europe PMC\u2019s and PubMed Central\u2019s records keep their services\u2019 terms (not reviewed); abstracts removed. DR Congo\u2019s provinces and the facilities ODbL 1.0; South Sudan\u2019s states CC BY 3.0 IGO. The repository\u2019s own files CC0-1.0. Listed in NOTICE.txt."
       },
-      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions. Seven works decided on their title and abstract and classed by what they are about, any number of classes a work, to show how.",
+      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions. Seven works decided on their title and abstract and classed by what they are about, any number of classes a work, to show how. And the health facilities within 50 km of the border with South Sudan: the two countries\u2019 border, a 50 km band around it, and each country\u2019s named hospitals and clinics from OpenStreetMap kept inside it.",
       "carries": {
         "workflow": true,
         "data": true,
-        "geography": false
+        "geography": true
       },
-      "notYet": "The literature only: the mining sites and bat records are not in the project yet. Only seven works have been read and decided, to show how.",
+      "notYet": "The mining sites and bat records are not in the project yet. Only seven works have been read and decided, to show how.",
       "uses": [
         "appraise_works",
         "appraised_works_table",
+        "buffer_point",
         "chart_output",
+        "clip_points_to_area",
         "deduplicate_records",
+        "find_health_facilities",
         "find_literature_for_terms",
         "group_table",
+        "line_input",
+        "map_output",
+        "study_area",
         "table_input",
         "table_output"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "413157195b887deb9085e18186118d09476c5acea59c8155713f1f7c1d1c925a",
-          "bytes": 459167
+          "sha256": "2910c196e541fa92f75d5c804c4cddee2d55e153f55b40d6417ff07d2c61ab4e",
+          "bytes": 782744
         },
         {
           "path": "data/terms.csv",
@@ -1346,12 +1352,22 @@
           "bytes": 456890
         },
         {
+          "path": "data/border-facilities-workflow.json.gz",
+          "sha256": "cc511a532bb724073c3f96a94f02ef791e25f6416cdfc90fdae710a958521749",
+          "bytes": 323582
+        },
+        {
           "path": "provenance.json",
-          "sha256": "d730085d00e241c74bac74aef0b780b558453c4bc1f9dcbfa3a32dd097ff8c92",
-          "bytes": 1697
+          "sha256": "9f7fa23d3765ef732905524c7f1b76e0136627bc329145ed764aa936062216be",
+          "bytes": 2727
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "9bb06de5c4d0ee481ba13370dce10ad522e623b64541c8aba933bf129bab88c3",
+          "bytes": 2175
         }
       ],
-      "workflowCount": 1
+      "workflowCount": 2
     },
     {
       "id": "urn:fieldwork:example:los-angeles-endometrial-1976",

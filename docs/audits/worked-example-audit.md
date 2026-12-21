@@ -18,9 +18,9 @@ asset shows up.
 
 | Reach | Widgets |
 | --- | --- |
-| Used by no workflow | **11** |
-| Used by exactly one | 8 |
-| Used by two or more | **46** |
+| Used by no workflow | **9** |
+| Used by exactly one | 9 |
+| Used by two or more | **47** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
 2026-10-29: use of the monolith is use of its components. Four of the unused names below are
@@ -29,8 +29,6 @@ fixed — see experiment 64.
 
 ### Used by no workflow
 
-- `buffer_point`
-- `clip_points_to_area`
 - `fill_interior_gaps`
 - `map_terms_to_vocabulary`
 - `measure_area`
@@ -47,10 +45,11 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 
 | Widget | Its only example |
 | --- | --- |
+| `buffer_point` | drc-ebola-2026 |
+| `clip_points_to_area` | drc-ebola-2026 |
 | `space_time_scan` | hagelloch-cluster |
 | `clip_raster` | sea-level-rise-philippines |
 | `query_tables` | sea-level-rise-philippines |
-| `find_health_facilities` | sierra-leone-measles |
 | `summarize_hull` | snow-extent |
 | `aggregate_points_to_h3_cell` | snow-geoprivacy |
 | `mean_center` | snow-geoprivacy |
@@ -65,9 +64,9 @@ evidence about that example.
 | Widget | Examples | Which |
 | --- | ---: | --- |
 | `table_output` | 28 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, london-ozone-2002-2006, los-angeles-endometrial-1976, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
-| `map_output` | 26 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
+| `map_output` | 27 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
+| `study_area` | 24 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
 | `chart_output` | 23 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-curve, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
-| `study_area` | 23 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, sea-level-rise-philippines, sierra-leone-measles, snow-deaths, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
 | `table_input` | 21 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, london-ozone-2002-2006, los-angeles-endometrial-1976, mers-korea-2015, nigeria-immunization-2024, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, snow-curve, south-london-1854, syndromic-surveillance-2026, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
 | `group_table` | 19 | africa-hiv-drug-resistance-2025, brazil-dengue-rj-2024, charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, hagelloch-chains, hagelloch-people, mers-korea-2015, nyc-asthma-ozone-2016-2025, open-access-epi-journals-2026, oswego-1940, population-models-census, salmonella-germany-2021, sea-level-rise-philippines, sierra-leone-measles, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018, workflows-rulesets |
 | `point_input` | 19 | charts-from-the-worked-examples, drc-street-networks, hagelloch, hagelloch-chains, hagelloch-cluster, hagelloch-people, hagelloch-sheet, mers-korea-2015, nyc-asthma-ozone-2016-2025, oswego-1940, sea-level-rise-philippines, snow-deaths, snow-extent, snow-geoprivacy, snow-isochrone, snow-voronoi, south-london-1854, western-cape-dr-tb-2018, workflows-rulesets |
@@ -84,6 +83,7 @@ evidence about that example.
 | `network_output` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
 | `shape_table_as_network` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
 | `study_design` | 5 | charts-from-the-worked-examples, los-angeles-endometrial-1976, salmonella-germany-2021, south-london-1854, western-cape-dr-tb-2018 |
+| `line_input` | 4 | charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, west-africa-ebola-genomics-2014 |
 | `network_input` | 4 | charts-from-the-worked-examples, drc-street-networks, snow-deaths, snow-isochrone |
 | `polygon_input` | 4 | charts-from-the-worked-examples, nigeria-immunization-2024, salmonella-germany-2021, south-london-1854 |
 | `sample_raster` | 4 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, population-models-census, sea-level-rise-philippines |
@@ -95,7 +95,6 @@ evidence about that example.
 | `find_literature_for_terms` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
 | `genetic_distance` | 3 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, western-cape-dr-tb-2018 |
 | `isochrone` | 3 | charts-from-the-worked-examples, drc-street-networks, snow-isochrone |
-| `line_input` | 3 | charts-from-the-worked-examples, drc-street-networks, west-africa-ebola-genomics-2014 |
 | `map_image_input` | 3 | hagelloch-cluster, hagelloch-sheet, south-london-1854 |
 | `raster_input` | 3 | brazil-dengue-rj-2024, population-models-census, sea-level-rise-philippines |
 | `sequence_input` | 3 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, western-cape-dr-tb-2018 |
@@ -105,6 +104,7 @@ evidence about that example.
 | `contour_lines` | 2 | brazil-dengue-rj-2024, sea-level-rise-philippines |
 | `detect_unusual_counts` | 2 | charts-from-the-worked-examples, syndromic-surveillance-2026 |
 | `donut_geomask` | 2 | charts-from-the-worked-examples, snow-geoprivacy |
+| `find_health_facilities` | 2 | drc-ebola-2026, sierra-leone-measles |
 | `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `pool_estimates` | 2 | africa-hiv-drug-resistance-2025, west-africa-ebola-genomics-2014 |
 | `search_satellite_catalog` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
@@ -122,8 +122,8 @@ rows above `case_series` are the ones that have genuinely done both.
 | Example | Widgets it is the sole user of |
 | --- | --- |
 | snow-geoprivacy | **2** — `aggregate_points_to_h3_cell`, `mean_center` |
+| drc-ebola-2026 | **2** — `buffer_point`, `clip_points_to_area` |
 | sea-level-rise-philippines | **2** — `clip_raster`, `query_tables` |
-| sierra-leone-measles | **1** — `find_health_facilities` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
 | snow-voronoi | **1** — `voronoi` |
@@ -285,7 +285,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:population-models-census` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:syndromic-surveillance-2026` declares 7 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:open-access-epi-journals-2026` declares 15 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:drc-ebola-2026` declares 8 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:drc-ebola-2026` declares 14 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:los-angeles-endometrial-1976` declares 4 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:drc-street-networks` declares 10 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:charts-from-the-worked-examples` declares 34 node types. Its inputs are files in its own repository.
@@ -301,13 +301,13 @@ doing: that is a decision with a cost, and this file measures.
 
 **R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
-**R2. Ask D11 of the 9 widgets no workflow reaches.** `buffer_point`, `clip_points_to_area`, `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
+**R2. Ask D11 of the 7 widgets no workflow reaches.** `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 2 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 
 **R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 2 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
 
-**R5. Extend the from-scratch rebuilds to every example.** 14 tests rebuild a worked example from an empty canvas and its published files, 14 of the 21 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-ebola` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
+**R5. Extend the from-scratch rebuilds to every example.** 15 tests rebuild a worked example from an empty canvas and its published files, 14 of the 21 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-ebola` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
 
 **R6. Check that a declared source resolves, not only that it exists.** This audit reads whether `sourceInfo` or `provenance` is present. `validate:examples` verifies the pinned bundle's per-file digests; nothing verifies a shipped example's declared source, so a dead URL or a moved file reads as declared.
 

@@ -2798,6 +2798,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
+    **Added 2026-12-21** (the practitioner: *"Can add that workflow to the Ebola example"*, then *"Yes add it"*): their
+    own workflow of health facilities within 50 km of the border with South Sudan, rebuilt through the interface by
+    `tests/ebola-border-facilities-from-scratch.browser.mjs` with Points inside the area added, is the Ebola example's
+    second workflow (`3121ee7`); South Sudan's states are held in boundaries (`b1ebf49`). 5 facilities in DR Congo and 1
+    in South Sudan inside the band. Found on the way: the Map's key calls the facilities outside the band "Outside the
+    study area"; a facility retrieval records the export's size and not its sha256.
     **What it holds:** the three genomic examples' manuals (Ebola, HIV drug resistance, Western Cape TB); item 2, the
     Ebola example on Upper Uele and Ituri, now unblocked by item 1; item 3, descriptive epidemiology in the outbreak
     examples, Oswego and MERS first, with item 0d before it; and item 4, laboratory timeliness in the Sierra Leone
