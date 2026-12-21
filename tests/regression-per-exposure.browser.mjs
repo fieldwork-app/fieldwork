@@ -176,10 +176,17 @@ test('no exposure is ticked in Configure…, and the result gives the outcome\'s
   await expect(page.locator('#reg-exposure')).toHaveCount(0);
   await expect(page.locator('#reg-strata')).toHaveCount(0);
   await expect(page.locator('#reg-offset')).toHaveCount(1);
-  // NO LIKELIHOOD-RATIO INTERVAL ON THE OUTCOME ALONE (Gemini's review of PR #65, note 1): there is no second column
-  // to hold while the model refits, so it is not offered, and a model already set to it is moved to Wald.
+  // A LIKELIHOOD-RATIO INTERVAL ON THE OUTCOME ALONE (Regression 0.17.5): holding its one coefficient leaves the offset
+  // to fit by itself, which the kernel now does, so the option stays offered and the setting is kept.
+  await expect(page.locator('#reg-errors option[value="profile"]')).toHaveCount(1);
+  await expect(page.locator('#reg-errors')).toHaveValue('profile');
+  // EXCEPT UNDER A NEGATIVE BINOMIAL, which fits alpha beside the columns and has no fit for alpha without one: there
+  // the interval falls back to Wald, and the option comes back when the family does.
+  await page.locator('#reg-family').selectOption('negbin');
   await expect(page.locator('#reg-errors option[value="profile"]')).toHaveCount(0);
   await expect(page.locator('#reg-errors')).toHaveValue('wald');
+  await page.locator('#reg-family').selectOption('poisson');
+  await page.locator('#reg-errors').selectOption('profile');
   // AND THE PREVIEW NAMES ONLY WHAT THE MODEL READS: not the exposure column it was told to leave out.
   await expect(page.locator('#regression-config [data-config-section="preview"]')).toContainText('rows are usable by this model (casos).');
   await page.locator('#config-apply').click();

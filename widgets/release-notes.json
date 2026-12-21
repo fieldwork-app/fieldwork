@@ -909,20 +909,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.17.4",
+   "version": "0.17.5",
    "released": "2026-12-21",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A likelihood-ratio (profile) interval is no longer offered when the model is the outcome alone, and a model already set to it moves to Wald when no exposure is ticked: there is no second column to hold while the model refits, so choosing it threw on Run."
-    },
-    {
-     "kind": "fixed",
-     "description": "With no exposure, the usable-rows preview names only the columns the model reads. It named the exposure column and its adjustments, which the model had been told to leave out."
-    },
-    {
-     "kind": "fixed",
-     "description": "A negative binomial is refused above 63 design columns, not 64, and says why: alpha is fitted beside the coefficients in the kernel's working matrices, so a 64-column negative binomial was refused by the kernel with a shape error this check exists to prevent."
+     "kind": "changed",
+     "description": "A likelihood-ratio (profile) interval is offered again when the model is the outcome alone. Holding its one coefficient at a limit leaves the offset to fit by itself: the kernel now does that fit and gives its log-likelihood, where it had refused a design of no columns, which is why 0.17.4 withdrew the option. A negative binomial is the exception -- its refit would leave alpha to fit with no column -- so there the interval falls back to Wald, and the option returns with the family."
     }
    ],
    "breaking": false,

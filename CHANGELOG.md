@@ -5,6 +5,13 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **A likelihood-ratio interval for the outcome alone (Regression 0.17.5).** With **No exposure** ticked, Intervals
+  offers **Likelihood-ratio (profile)** again. The interval holds one coefficient at a limit and refits the rest; with
+  the outcome alone there is no other column, and the kernel refused a fit of no columns, so 0.17.4 withdrew the option.
+  The kernel now fits the offset by itself and gives that fit's log-likelihood, which is the number each limit is found
+  by. A negative binomial is the exception: its refit would leave alpha to fit with no column, so there the interval
+  stays **Wald**, and the option returns when the family does.
+
 - **The donut's comparison of its two draws, over a grid (Move points in a donut 0.11.4).** Matching each moved point to
   its nearest original measured every original against every moved point, pruned only by a window of latitude, which
   prunes nothing where points sit closer together than the ring is wide. The kernel now sorts the originals into cells a

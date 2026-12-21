@@ -254,10 +254,11 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         +(p.family==='linear'
           ?`<p class="description">Intervals are from the model, on Student\u2019s t.</p>`
           :`<div class="field"><label class="field-label" for="reg-errors">Intervals</label><select id="reg-errors">`
-          // NOT OFFERED WITH THE OUTCOME ALONE (Gemini's review of PR #65, note 1): a likelihood-ratio interval refits
-          // the model with one column held, and the outcome alone has no other column to refit, so choosing it threw
-          // on Run. What is not offered cannot be chosen.
-          +(alone?'':option('profile','Likelihood-ratio (profile)',p.errors==='profile'))+option('wald','Wald, from the model',p.errors==='wald')
+          // THE OUTCOME ALONE KEEPS ITS LIKELIHOOD-RATIO INTERVAL (0.17.5, the practitioner: "Let's solve the intercept
+          // only profile"): holding its one coefficient leaves the offset to fit by itself, which the kernel now does.
+          // A negative binomial fits alpha beside the columns and the kernel has no fit for alpha without one, so
+          // there the interval stays Wald.
+          +(alone&&p.family==='negbin'?'':option('profile','Likelihood-ratio (profile)',p.errors==='profile'))+option('wald','Wald, from the model',p.errors==='wald')
           +(p.family==='poisson'?option('overdispersed','Wald, scaled for overdispersion',p.errors==='overdispersed')+option('hac','Wald, HAC (Newey-West) for serial correlation',p.errors==='hac'):'')
           +`</select></div>`)
         // ONE DECLARED INTERACTION (ds-7; the practitioner, 2026-12-19): offered among the variables already adjusted
@@ -285,7 +286,11 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
     wire:(root,d,redraw)=>{
       // AN INTERACTION NEEDS ITS MODIFIER IN THE MODEL, and both variables numeric or categorical: a change that
       // takes either away takes the interaction with it, rather than leaving a setting the fit would refuse.
-      const tidy=(p:Draft)=>{const m=p.interaction?.modifier;if(!m)return;
+      const tidy=(p:Draft)=>{
+        // A NEGATIVE BINOMIAL ON THE OUTCOME ALONE HAS NO LIKELIHOOD-RATIO INTERVAL: the refit would leave alpha to fit
+        // with no column, which the kernel refuses. Whichever setting is changed last, the interval falls back to Wald.
+        if(p.noExposure&&p.family==='negbin'&&p.errors==='profile')p.errors='wald';
+        const m=p.interaction?.modifier;if(!m)return;
         const t=p.adjust.find(x=>x.column===m);
         if(!t||!interactable(t.as)||!interactable(p.exposure.as))delete p.interaction;};
       const reg=(edit:(params:Draft)=>void)=>{edit(d);tidy(d);redraw();};
@@ -294,9 +299,7 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
       if(p.family!=='poisson'&&(p.errors==='hac'||p.errors==='overdispersed'))p.errors='profile';
       if(p.family==='linear')p.errors='wald';}));
     root.querySelector<HTMLInputElement>('#reg-no-exposure')?.addEventListener('change',e=>reg(p=>{
-      if((e.target as HTMLInputElement).checked){p.noExposure=true;p.adjust=[];delete p.strata;delete p.interaction;delete p.exposureColumns;delete p.multiplicity;
-        // The outcome alone has one column, and a likelihood-ratio interval needs another to refit.
-        if(p.errors==='profile')p.errors='wald';}
+      if((e.target as HTMLInputElement).checked){p.noExposure=true;p.adjust=[];delete p.strata;delete p.interaction;delete p.exposureColumns;delete p.multiplicity;}
       else delete p.noExposure;}));
     root.querySelector<HTMLElement>('#reg-interaction')?.addEventListener('change',e=>reg(p=>{const v=control(e).value;if(v)p.interaction={modifier:v};else delete p.interaction;}));
     root.querySelector<HTMLElement>('#reg-multiplicity')?.addEventListener('change',e=>reg(p=>{const v=control(e).value as 'none'|'holm'|'fdr';if(v==='none')delete p.multiplicity;else p.multiplicity=v;}));

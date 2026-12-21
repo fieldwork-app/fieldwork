@@ -278,7 +278,10 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   /** Loads the design, optionally with column `held` removed and its coefficient fixed at `at`, and fits it. */
   const fit=(held?:number,at=0):number=>{
     const width=columns.length-(held===undefined?0:1);
-    if(!kernel.glm_reset(used.length,width))throw new Error(`The kernel fits at most 250,000 rows; this has ${used.length.toLocaleString('en')}.`);
+    // WHAT WAS REFUSED, SAID (Gemini's review of PR #65, note 1): every refused reset said the model had too many rows,
+    // whatever the reason -- a width the kernel does not hold, or more cells than it has room for.
+    if(!kernel.glm_reset(used.length,width))throw new Error(`The kernel refused a model of ${used.length.toLocaleString('en')} rows`
+      +` and ${width} column${width===1?'':'s'}: it fits at most 250,000 rows, 64 columns, and 8,000,000 values in all.`);
     design.forEach((values,i)=>{
       let c=0;
       // EVERY VALUE THE KERNEL REFUSES IS SAID (2026-12-09): a refused row was left at zero and fitted on.
@@ -401,7 +404,11 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   // fallen by z^2/2 from its maximum -- R's confint() for a GLM. Asymmetric on the log scale where the data are thin,
   // which is where a Wald interval misleads. Found 2026-11-04: Salmonella's published intervals are of this kind.
   if(errors.kind==='profile'){
-    if(columns.length<2)throw new Error('A likelihood-ratio interval needs at least one other column to refit.');
+    // THE OUTCOME ALONE HAS ONE COEFFICIENT, AND A PROFILE INTERVAL FOR IT (2026-12-21, the practitioner: "Let's solve
+    // the intercept only profile"). Holding it leaves nothing to estimate, which the kernel refused: glm_reset would
+    // not take a design of no columns and glm_fit returned a shape error, so the interval was impossible and the
+    // Inspector stopped offering it. The kernel now fits the offset by itself and gives that fit's log-likelihood,
+    // which is the number each limit is found by.
     const target=fitted.loglik-z*z/2;
     const profile=(j:number,at:number)=>{const code=fit(j,at);return code===0?kernel.glm_loglik():-Infinity;};
     for(const e of estimates){

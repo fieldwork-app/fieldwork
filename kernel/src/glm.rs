@@ -91,7 +91,11 @@ pub(crate) fn shape() -> (usize, usize) { unsafe { SHAPE } }
 #[unsafe(no_mangle)]
 pub extern "C" fn glm_reset(rows: u32, cols: u32) -> u32 {
     let (rows, cols) = (rows as usize, cols as usize);
-    if rows == 0 || rows > MAX_ROWS || cols == 0 || cols > MAX_COLS || rows * cols > MAX_CELLS {
+    // NO COLUMNS IS A MODEL (2026-12-21, the practitioner: "Let's solve the intercept only profile"). A profile
+    // interval holds one coefficient at a trial value and refits over the others; for the outcome alone there are no
+    // others, so the refit is the offset by itself and there is nothing to estimate. `glm_fit` computes its
+    // log-likelihood without iterating, which is the number a profile interval asks for.
+    if rows == 0 || rows > MAX_ROWS || cols > MAX_COLS || rows * cols > MAX_CELLS {
         unsafe { SHAPE = (0, 0) };
         return 0;
     }
@@ -315,6 +319,32 @@ fn finish_unstratified(family: u32, beta: &[f64; MAX_COLS]) -> i32 {
 }
 const STATS_ITER_OK: i32 = 0;
 
+/// THE FIT WITH NOTHING TO ESTIMATE (2026-12-21): every row's linear predictor is its offset, so there is no system to
+/// solve and no iteration to do. The log-likelihood is the same sum `finish_unstratified` takes, so a profile interval
+/// on the one coefficient compares like with like; the Gaussian's is at its maximum-likelihood variance, as there.
+/// There is no coefficient and no information matrix, so `glm_coefficient` and `glm_covariance` answer for no column.
+fn fit_offset_only(family: u32) -> i32 {
+    let (n, _) = shape();
+    let (mut loglik, mut pearson) = (0.0, 0.0);
+    for i in 0..n {
+        let e = offset(i);
+        let m = if family == POISSON { exp(e) } else if family == GAUSSIAN { e } else { 1.0 / (1.0 + exp(-e)) };
+        if !m.is_finite() { return ERR_DATA; }
+        let m = if family == GAUSSIAN { m } else { m.clamp(1e-300, if family == POISSON { f64::MAX } else { 1.0 - 1e-15 }) };
+        unsafe { *mu_ptr().add(i) = m };
+        let yi = y(i);
+        let w = if family == POISSON { m } else if family == GAUSSIAN { 1.0 } else { m * (1.0 - m) };
+        loglik += if family == POISSON { yi * log(m) - m - lgamma1p(yi) } else if family == GAUSSIAN { 0.0 } else { yi * log(m) + (1.0 - yi) * log(1.0 - m) };
+        pearson += (yi - m) * (yi - m) / w;
+    }
+    if family == GAUSSIAN { loglik = -(n as f64) / 2.0 * (log(2.0 * core::f64::consts::PI * pearson / n as f64) + 1.0); }
+    unsafe {
+        STATS.loglik = loglik; STATS.pearson = pearson; STATS.iterations = 0;
+        STATS.used_rows = n as u32; STATS.used_strata = 0; STATS.dropped_strata = 0; STATS.fitted = true;
+    }
+    STATS_ITER_OK
+}
+
 /// log(y!) for the Poisson log-likelihood, as log Γ(y + 1), so an outcome that is not whole has its own (kernel-8: a
 /// sum over whole numbers had counted 2.5 as 2 and anything under 2 as 0).
 pub(crate) fn lgamma1p(y: f64) -> f64 {
@@ -465,7 +495,7 @@ fn finish_stratified(beta: &[f64; MAX_COLS], strata: usize) -> i32 {
 pub extern "C" fn glm_fit(family: u32, stratified: u32, max_iter: u32, tol: f64) -> i32 {
     let (n, p) = shape();
     unsafe { STATS = Stats::empty() };
-    if n == 0 || p == 0 { return ERR_SHAPE; }
+    if n == 0 { return ERR_SHAPE; }
     if family != BINOMIAL && family != POISSON && family != GAUSSIAN && family != NEGBIN { return ERR_FAMILY; }
     for i in 0..n {
         if family == BINOMIAL && y(i) != 0.0 && y(i) != 1.0 { return ERR_DATA; }
@@ -473,6 +503,13 @@ pub extern "C" fn glm_fit(family: u32, stratified: u32, max_iter: u32, tol: f64)
     }
     let tol = if tol > 0.0 && tol.is_finite() { tol } else { 1e-10 };
     let max_iter = if max_iter == 0 { 100 } else { max_iter };
+    // NOTHING TO ESTIMATE: the linear predictor is the offset, so the fit is one pass over the rows. A stratified fit
+    // has no intercept to hold in the first place, and a negative binomial fits alpha beside the coefficients, so
+    // neither takes this route.
+    if p == 0 {
+        if stratified != 0 || family == NEGBIN { return ERR_SHAPE; }
+        return fit_offset_only(family);
+    }
     if family == NEGBIN { return crate::negbin::fit(stratified != 0, max_iter, tol); }
     if stratified != 0 {
         if family != POISSON { return ERR_FAMILY; }
