@@ -49,9 +49,12 @@ test('Mean center of the moved points draws from what the donut computed',async(
 test('Move points in a donut draws where each point was and where the seed moves it',async({page})=>{
   const d=await open(page,'snow-geoprivacy','move','#donut-dialog');
   const drawing=d.locator('.preview-drawing');
-  await expect(drawing.locator('.walk-point.walk-shape-gone')).toHaveCount(250);
+  // AS NB01 DRAWS IT SINCE 2026-12-20: where each was, where it went, an arrow between, three with rings and bearing.
+  await expect(drawing.locator('.walk-point.walk-shape-input')).toHaveCount(250);
   await expect(drawing.locator('.walk-point.walk-shape-result')).toHaveCount(250);
-  await expect(drawing.locator('.walk-key li')).toHaveText(['Faint: where each point was','Filled: where this seed moves it']);
+  await expect(drawing.locator('.walk-arrow')).toHaveCount(250);
+  await expect(drawing.locator('.walk-key li')).toHaveText(['Grey dot: where a point was','Faint arrow: each other point\u2019s move',
+    'Filled dot: where it was moved',/^Arrow: the move, labelled with its bearing in degrees clockwise from north/]);
   // THE SEED MOVES THEM: another seed, other places.
   const before=await drawing.locator('.walk-point.walk-shape-result').first().getAttribute('cx');
   await d.locator('#donut-seed').fill('7');

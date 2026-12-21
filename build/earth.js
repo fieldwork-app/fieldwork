@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f,g,h,i}from"./chunks/chunk-6HWODIXA.js";import"./chunks/chunk-QESKD5EM.js";import"./chunks/chunk-KVMUXFPB.js";export{a as WGS84,d as cellAreaM2,g as destination,h as geodesicCircle,f as geodesicMetres,b as metresEast,c as metresNorth,e as nearbyMetres,i as polygonAreaM2};
+import{a,b,c,d,e,f,g,h,i,j}from"./chunks/chunk-3BSLOKGM.js";import"./chunks/chunk-QESKD5EM.js";import"./chunks/chunk-KVMUXFPB.js";export{a as WGS84,g as bearingDegrees,d as cellAreaM2,h as destination,i as geodesicCircle,f as geodesicMetres,b as metresEast,c as metresNorth,e as nearbyMetres,j as polygonAreaM2};
 //# sourceMappingURL=earth.js.map

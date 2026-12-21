@@ -234,7 +234,7 @@ fw:ChartSpecificationShape a sh:NodeShape; sh:targetClass fw:ChartSpecification;
   sh:property [ sh:path fw:chartMark; sh:minCount 1; sh:maxCount 1; sh:in ("bar" "point") ];
   sh:property [ sh:path fw:chartOrientation; sh:minCount 1; sh:maxCount 1; sh:in ("horizontal" "vertical") ];
   sh:property [ sh:path fw:chartField; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:minLength 1 ];
-  sh:property [ sh:path fw:chartMeasureKind; sh:minCount 1; sh:maxCount 1; sh:in ("record-count" "location-membership-count" "numeric-total") ];
+  sh:property [ sh:path fw:chartMeasureKind; sh:minCount 1; sh:maxCount 1; sh:in ("record-count" "location-membership-count" "numeric-total" "value") ];
   sh:property [ sh:path fw:chartUnitStatus; sh:minCount 1; sh:maxCount 1; sh:in ("records" "location-memberships" "source-unit-not-specified") ];
   sh:property [ sh:path fw:chartLegend; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:boolean ];
   sh:property [ sh:path fw:chartSourceNote; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:minLength 1 ];

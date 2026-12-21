@@ -4835,6 +4835,27 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    far the centre shifts) and counting by H3 cell, one question each, then map encryption from the geoprivacy notebooks
    (git.cdc.gov/jupyterlite/2026-Map-Encryption-Library), which needs an experiment record and its admission review
    before any widget. Until then `snow-geoprivacy` stays in the John Snow project, last ([210](docs/experiments/210-proposing-a-chart-or-a-map-from-the-data.md)).
+   **Added 2026-12-20** (the practitioner, *"Yes to TODO entries"*, after asking whether the displacement matrix used
+   k-anonymity: it does not; its figure is a spatial k counted against the other cases, not against the people around
+   them):
+   (a) **Spatial k-anonymity against a population layer**: for each moved point, how many households or residents lie
+   nearer it than its true location, as the geomasking literature counts it. Needs an address or population layer for
+   the study area, which the John Snow example does not hold; the 1854 buildings are a candidate. The manual says
+   meanwhile that spatial k is not k-anonymity.
+   (b) **Re-identification by reverse geomask**, as the PHI-Case-Studies notebook NB01 tests it (cells 20 to 36): each
+   moved point masked again from where it lies, for a number of tries, and counted re-identified when a try lands within
+   a set distance of its original. Its rate and effort over band widths, as NB02 plots them.
+   (c) **Done 2026-12-20, donut_geomask 0.10.0**: the donut draws its moves as NB01's map does (the practitioner: *"The key
+   gap ... is showing the donut inner and outer band of donut and the directed line from original point to displaced
+   point. The displacement also carries the bearing in degrees."*; the lines drawn by the donut itself, chosen over a link
+   kept on the moved points): Preview, the Result's **Draw the moves**, and Show me how on six homes; and
+   `snow-geoprivacy` gains the displacement matrix on the 250 deaths. **Still open:** gallery entries 50 and 51 are drawn
+   from six made-up homes, against the practitioner's rule that the gallery compiles the worked examples' figures
+   (2026-12-20); they are to be redrawn from `snow-geoprivacy`.
+   **Found on the way, 2026-12-20:** every Chart over a table's own values wrote `fw:chartMeasureKind "value"`, which the
+   receipt's shape did not allow; the displacement matrix was the first such chart a test audited against the shapes
+   (`tests/geoprivacy.test.mjs`, failing). `"value"` is now declared and allowed. Not done: a banded chart writes
+   `band-difference-of-<kind>`, also outside the shape, and no test audits one.
 
 ### 33. Each worked example retold in Python notebooks
 

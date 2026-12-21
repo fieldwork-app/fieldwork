@@ -10,7 +10,7 @@ import {validatePrivacyNode,moveDonut,moveDonutBounded,keptSentence,aggregateHex
 import type {Boundary} from './types.js';
 import {errorMessage} from './guards.js';
 import {SHOW_ME,showMeIn} from './table-walkthrough.js';
-import {donutWalkthrough,h3Walkthrough,previewDrawing,classedScale} from './spatial-walkthroughs.js';
+import {donutWalkthrough,h3Walkthrough,previewDrawing,classedScale,donutShapes,DONUT_KEY} from './spatial-walkthroughs.js';
 import {latLngToCell} from 'h3-js';
 
 const sentence=(kit:InspectorKit,text:string)=>`<p class="standard-sentence">${kit.esc(text)}</p>`;
@@ -79,6 +79,27 @@ function boundsOn(kit:InspectorKit,n:WorkflowNode):Bounds{
   if(!within||!wet)return 'waiting';
   return {within,water:wet,both:!!area&&!!polygons};
 }
+/** THREE POINTS DRAWN IN FULL, FAR APART: the first, then the farthest from it, then the farthest from both, so their
+ *  bands do not lie over each other. The same three for the same points. */
+const shownOf=(at:readonly import('./types.js').Position[])=>{
+  if(!at.length)return [];const picked=[0];
+  const gap=(i:number)=>Math.min(...picked.map(j=>Math.hypot(at[i]![0]-at[j]![0],(at[i]![1]-at[j]![1]))));
+  while(picked.length<Math.min(3,at.length)){let best=-1,far=-1;at.forEach((_,i)=>{if(picked.includes(i))return;const g=gap(i);if(g>far){far=g;best=i;}});picked.push(best);}
+  return picked;};
+function donutDrawing(before:import('./types.js').Position[],after:import('./types.js').Position[],params:WorkflowNode<'donut_geomask'>['params']):string{
+  if(!before.length||before.length!==after.length)return '';
+  return previewDrawing(donutShapes(before,after,params.innerM,params.outerM,shownOf(before)),
+    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,DONUT_KEY);
+}
+/** THE RUN'S OWN MOVES, DRAWN, opened from the Result in a full-window dialog: in the Inspector's width its labels
+ *  shrank to a few pixels (2026-12-20). The points the step was given and the ones it made, paired in order. */
+const DRAW_BUTTON='<div class="inspector-actions"><button type="button" class="button" id="donut-draw-moves">Draw the moves</button></div>';
+function resultDrawing(kit:InspectorKit,n:WorkflowNode<'donut_geomask'>):string{
+  const k=kit as AreaStepKit;if(!k.current())return '';
+  const input=pointsOn(kit,n.id),made=k.computedLayer?.(n.id)?.features;
+  if(!input||!made?.length)return '';
+  return donutDrawing(input.features.map(f=>where(f)),made.map(f=>where(f as {geometry?:unknown})),n.params);
+}
 function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut_geomask'>['params']):string{
   const input=pointsOn(kit,n.id);
   if(!input)return waitingForPoints+SHOW_ME;
@@ -99,13 +120,8 @@ function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut
     if(!metres.length)return waitingForPoints+SHOW_ME;
     const at=(q:number)=>metres[Math.min(metres.length-1,Math.floor(q*metres.length))]!;
     const m=(v:number)=>`${Math.round(v).toLocaleString('en')} m`;
-    // DRAWN (2026-11-28), as Show me how ends: where each point was, faint, and where this seed moves it. Listed by the
-    // preview audit's re-review of 2026-11-27 as numbers with no reason recorded for not drawing.
-    const drawing=previewDrawing([
-      ...before.map(f=>({kind:'gone' as const,point:where(f)})),
-      ...moved.features.filter(f=>f.geometry).map(f=>({kind:'result' as const,point:where(f)}))],
-      'Where the points were, and where this step would move them',undefined,
-      {gone:'Faint: where each point was',result:'Filled: where this seed moves it'});
+    // DRAWN AS NB01's MAP (2026-12-20): every move a faint arrow, three in full with their band, bearing and distance.
+    const drawing=donutDrawing(before.map(f=>where(f)),moved.features.map(f=>where(f)),params);
     return drawing+`<p class="standard-result"><strong>${moved.features.length.toLocaleString('en')} points would move.</strong> `
       +`Nearest ${kit.esc(m(at(0)))}, middle ${kit.esc(m(at(0.5)))}, furthest ${kit.esc(m(metres[metres.length-1]!))}, `
       +`with this seed. Each keeps a new name and id, and nothing else of the record.</p>`
@@ -186,8 +202,13 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
         +`${drawSaid(p.radialDraw)}, `
         +keptSaid(kit,n)
         +'and gives it a new name and id; nothing else of the record is carried. A teaching transformation, not a privacy guarantee.')+configure)
-      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n)+keptResult(kit,n):notRun);},
+      +kit.section('Result',out!==undefined?row(kit,'Points moved',Number(out).toLocaleString('en'))+moved(kit,n)+keptResult(kit,n)+(resultDrawing(kit,n)?DRAW_BUTTON:''):notRun);},
   wire:(n,kit,root)=>{
+    root.querySelector('#donut-draw-moves')?.addEventListener('click',()=>{
+      const node=nodeIn(kit,n);if(!node)return;const drawing=resultDrawing(kit,node);if(!drawing)return;
+      openConfigDialog<Record<string,never>>({id:'donut-moves-dialog',widget:'Where the points were moved',step:node.params.label||'',draft:{},
+        readOnly:true,wide:true,report:true,sections:()=>({settings:drawing}),wire:()=>{},apply:()=>{}},kit.esc);
+    });
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;const p=node.params;
       const params=(d:DonutDraft)=>({...p,innerM:Number(d.innerM),outerM:Number(d.outerM),seed:Number(d.seed),radialDraw:d.radialDraw});

@@ -419,24 +419,16 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.9.0",
+   "version": "0.10.0",
    "released": "2026-12-20",
    "changes": [
     {
      "kind": "added",
-     "description": "Keep within: an optional study area or polygon layer. Each point is drawn again, on the same seeded stream, until it lands strictly inside the polygon it started in. Both connected at once is refused as ambiguous."
-    },
-    {
-     "kind": "added",
-     "description": "Keep out of water: an optional polygon layer of water. A draw on or inside any of its polygons is drawn again."
-    },
-    {
-     "kind": "added",
-     "description": "A point that cannot be kept inside is moved as before and named, never dropped: its original lies in no polygon of the boundary, or no part of its ring is inside its polygon and out of water. The widget is flagged, one row per point (Not kept inside), and the receipt states each as a data issue and with fw:notKeptReason. The kernel confirms a ring can reach allowed ground before drawing, so there is no cut-off on the draws; the receipt counts them (fw:redrawCount, fw:redrawnPointCount, fw:notKeptCount) and names the boundary and the water (fw:keptWithin, fw:keptOutOfWater)."
+     "description": "The moves drawn as the PHI-Case-Studies geoprivacy notebook draws them: every move an arrow from where the point was to where it was moved, and three points far apart drawn in full, with the band between the inner and outer distance and the bearing in degrees clockwise from north and the distance. In Configure…'s Preview and, from the Result, in Draw the moves, a full-window drawing of the run's own moves. The pairs are the step's own; the moved points it passes on still carry nothing of their originals."
     },
     {
      "kind": "changed",
-     "description": "Configure…'s Preview moves the points with the boundary and the water connected, by the function the run uses. With neither connected the step moves its points exactly as 0.8.0 did."
+     "description": "Show me how moves six made-up homes, as the gallery does, with a step for Home 1's band, arrow and bearing; the displacement matrix gains a Bearing column."
     }
    ],
    "breaking": false,

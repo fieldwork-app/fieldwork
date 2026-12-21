@@ -23,6 +23,12 @@ export const nearbyMetres=(a:Readonly<Position>|readonly number[],b:Readonly<Pos
 /** The geodesic distance in metres between two longitude-latitude positions. */
 export const geodesicMetres=(a:Readonly<Position>|readonly number[],b:Readonly<Position>|readonly number[]):number=>
   kernelHere().geodesic_inverse(a[1]!,a[0]!,b[1]!,b[0]!);
+/** THE BEARING FROM `a` TO `b`, in degrees clockwise from north, 0 to under 360: the forward azimuth of the geodesic
+ *  between them. For a point the donut moved, the bearing it was moved on (2026-12-20). */
+export function bearingDegrees(a:Readonly<Position>|readonly number[],b:Readonly<Position>|readonly number[]):number{
+  const k=kernelHere();k.geodesic_inverse(a[1]!,a[0]!,b[1]!,b[0]!);
+  const azi=k.geodesic_last(0);return azi<0?azi+360:azi>=360?azi-360:azi;
+}
 /** Where `metres` along the geodesic from `from`, setting out at `bearing` degrees clockwise from north, arrives. */
 export function destination(from:Readonly<Position>|readonly number[],bearing:number,metres:number):Position{
   const k=kernelHere(),lat=k.geodesic_direct(from[1]!,from[0]!,bearing,metres);

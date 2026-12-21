@@ -31,8 +31,16 @@ It also says what someone matching each moved point to the nearest original woul
 - **Originals at least as near, median**: for a typical moved point, how many originals are as near as its own, or
   nearer. This is its spatial k. One means it is found again; ten means it could be any of ten.
 
-These count points, not the people living around them. The **Preview** in **Configure…** gives both for each way of
+These count points, not the people living around them. The second is not k-anonymity, which counts the households or
+residents around a moved point, not the other cases. The **Preview** in **Configure…** gives both for each way of
 drawing the distance, so you can see what the choice does.
+
+### Seeing the moves
+
+The **Preview** in **Configure…**, and **Draw the moves** in the Result, draw each move as an arrow from where the point was
+to where it was moved. Three points, far apart, are drawn in full: the band between the least and the most distance, and
+the arrow labelled with its bearing, in degrees clockwise from north, and its distance. Only this step draws the arrows:
+the moved points it passes on do not say which original each came from.
 
 ### Keeping points inside, and out of water
 
@@ -75,6 +83,10 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.
 
 ## History
+
+### 2026-12-20 · Draws each move as an arrow, with its band and bearing (0.10.0)
+
+The Preview and **Draw the moves** show where each point went, with three drawn in full. **Show me how** moves six homes.
 
 ### 2026-12-20 · Keeps points inside a boundary and out of water (0.9.0)
 

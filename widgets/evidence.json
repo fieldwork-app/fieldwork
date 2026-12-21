@@ -199,6 +199,7 @@
     "sea-level-rise-philippines",
     "sierra-leone-measles",
     "snow-curve",
+    "snow-geoprivacy",
     "snow-isochrone",
     "snow-voronoi",
     "south-london-1854",
@@ -206,7 +207,7 @@
     "west-africa-ebola-genomics-2014",
     "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 22,
+   "exampleUseCount": 23,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

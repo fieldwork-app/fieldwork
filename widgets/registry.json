@@ -1481,7 +1481,7 @@
   {
    "id": "urn:fieldwork:widget:donut_geomask",
    "nodeType": "donut_geomask",
-   "currentVersion": "0.9.0",
+   "currentVersion": "0.10.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1532,6 +1532,11 @@
      "version": "0.9.0",
      "path": "widgets/releases/donut_geomask/0.9.0.json",
      "sha256": "11e51bf9967025da0c7b2279bf10a9fc6349dc0d2fe656a89627897db4ce937d"
+    },
+    {
+     "version": "0.10.0",
+     "path": "widgets/releases/donut_geomask/0.10.0.json",
+     "sha256": "619bda8768ef71f43cf4b08cd85918f8128d32d50c0cd8917f60f14a4ee07e71"
     }
    ]
   },

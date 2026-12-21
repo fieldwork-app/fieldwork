@@ -5,6 +5,7 @@ import {geoprivacyExample} from '../build/geoprivacy-example.js';
 import {moveDonut,moveDonutBounded,aggregateHex,displacementBand} from '../build/geoprivacy.js';
 import {computeMeanCenter} from '../build/mean-center.js';
 import {distanceKm,executeWorkflow,validateWorkflow} from '../build/core.js';
+import {bearingDegrees as geodesicBearing} from '../build/earth.js';
 import {auditRuntimeRun} from '../scripts/audit-runtime-n3.mjs';
 
 const ready=async()=>[{subject:'urn:fieldwork:area:study',predicate:'urn:fieldwork:readyForSpatialAnalysis',object:'true',objectType:'Literal',datatype:'http://www.w3.org/2001/XMLSchema#boolean'}];
@@ -240,4 +241,14 @@ test('a point whose ring reaches no ground inside its polygon is moved anyway an
   assert.deepEqual(r.notKept,[{index:0,reason:'ring-cannot-reach'}]);assert.equal(r.redraws,0);
   const band=distanceKm(one.features[0].geometry.coordinates,r.collection.features[0].geometry.coordinates)*1000;
   assert.ok(band>=49.9&&band<=125.1,`moved ${band} m`);
+});
+test('the bearing drawn for a moved point is the one the seed drew, in degrees clockwise from north',()=>{
+  // THE GENERATOR AS THE KERNEL RUNS IT: the first draw is the bearing (kernel/src/donut.rs).
+  for(const seed of [7,42,4294967295]){
+    const state=(Math.imul(1664525,seed)+1013904223)>>>0,drawn=360*state/2**32;
+    const one={type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{},geometry:{type:'Point',coordinates:[-0.1366,51.5133]}}]};
+    const moved=moveDonut(one,{label:'Move',innerM:50,outerM:125,seed});
+    const b=geodesicBearing(one.features[0].geometry.coordinates,moved.features[0].geometry.coordinates);
+    assert.ok(Math.abs(b-drawn)<1e-6,`seed ${seed}: ${b} against ${drawn}`);
+  }
 });
