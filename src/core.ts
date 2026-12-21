@@ -1599,13 +1599,20 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const contourRasters:Record<string,import("./results.js").ContourRaster>={};
   const donutMoves:Record<string,import("./results.js").DonutMoves>={};
   /** WHAT EACH STEP COMPUTED, named, for the dialogs downstream (2026-11-24). See `computed` in results.ts for why.
-   *  Only layers of named geometry, and only while they are small enough to be worth naming one by one. */
+   *  Every layer of named geometry, whatever its size, since 2026-12-21.
+   *
+   *  THE 500 IS GONE (the practitioner, 2026-12-21, having read the measurements). It was set when the only reader was
+   *  a picker's list of names, which 500 serves; a preview now computes what the next step would make of these
+   *  features, so above 500 every preview below a computed layer said it was waiting for a run that had already
+   *  happened. Measured before it was lifted, in Chromium on one Mac, 10,000 points through a clip into a donut:
+   *  holding the layer cost about 3 MB in the kept run (30.9 to 33.9 MB) and 2 MiB of heap (36.3 to 38.4 MiB), and the
+   *  numbers a preview reads from it cost 39 ms. A picker's list is still capped where it is read, by
+   *  POINT_CHOICE_LIMIT in app.ts, because a list of 10,000 names is not a choice. */
   const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
-  const NAMEABLE=500;
   const remember=(node:WorkflowNode,value:unknown):void=>{
     const layer=value as {features?:({id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}|null}&Record<string,unknown>)[]}|undefined;
     const all=layer?.features;
-    if(!Array.isArray(all)||!all.length||all.length>NAMEABLE)return;
+    if(!Array.isArray(all)||!all.length)return;
     // AND WHAT EACH CARRIES THAT A PREVIEW SHADES BY (2026-11-27): an isochrone band's minutes, a summary's value,
     // total, count, category. Kept as names and shapes alone, Clip polygons' Preview drew Snow's 1-, 5-, 10- and
     // 15-minute bands as one blob, with nothing to tell them apart.

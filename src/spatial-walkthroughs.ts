@@ -517,19 +517,30 @@ const circle=(c:Position,r:number):Position[]=>Array.from({length:48},(_,i)=>{co
 export function donutShapes(before:readonly Position[],after:readonly Position[],innerM:number,outerM:number,shown:readonly number[],
   names?:readonly string[],labelled:'bearing'|'bearing-and-distance'='bearing-and-distance'):PreviewShape[]{
   const full=new Set(shown),out:PreviewShape[]=[],dense=before.length>12?{small:true as const}:{};
+  // EVERY POINT COUNTED, A MEASURED NUMBER OF THEM DRAWN (the practitioner, 2026-12-21: "Agree with first choice", of
+  // counting all and drawing some). A move is five elements -- a faint arrow of two, and two dots -- and the browser
+  // lays each one out: measured in Chromium on one Mac, 2,000 moves took 33 ms and 10,014 elements, 20,000 took 217 ms
+  // and 100,014, 50,000 took 583 ms and 100,000 took 1.38 s. Above DRAWN_MOVES the other moves are drawn evenly spaced
+  // through the layer, in the layer's own order, and the key says how many of how many are drawn. The count, the
+  // distances and every number beside the drawing are the whole layer's, and the three drawn in full are always drawn.
+  const step=Math.max(1,Math.ceil(before.length/DRAWN_MOVES));
+  const drawn=(i:number)=>step===1||i%step===0;
   const roundRing=(c:Position,r:number)=>{const ring=geodesicCircle(c,r,64);return ring;};
   // ONE BAND FILLED, SEVERAL OUTLINED, as NB01 draws its rings: filled bands laid over each other hide one another.
   for(const i of shown){const c=before[i]!,rings=[roundRing(c,outerM),...(innerM>0?[roundRing(c,innerM).slice().reverse()]:[])];
     out.push(shown.length===1?{kind:'look',band:true,rings:[rings]}:{kind:'input',rings:rings.map(r=>[r])});}
-  before.forEach((b,i)=>{if(!full.has(i))out.push({kind:'gone',arrow:{from:b,to:after[i]!}});});
-  before.forEach((b,i)=>{if(!full.has(i))out.push({kind:'input',point:b,...dense});});
-  after.forEach((a,i)=>{if(!full.has(i))out.push({kind:'result',point:a,...dense});});
+  before.forEach((b,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'gone',arrow:{from:b,to:after[i]!}});});
+  before.forEach((b,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'input',point:b,...dense});});
+  after.forEach((a,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'result',point:a,...dense});});
   for(const i of shown){const b=before[i]!,a=after[i]!;
     out.push({kind:'look',arrow:{from:b,to:a},label:labelled==='bearing'?`${Math.round(bearingDegrees(b,a))}°`
       :`${Math.round(bearingDegrees(b,a))}°, ${Math.round(geodesicMetres(b,a))} m`,at:a});
     out.push({kind:'input',point:b,...(names?.[i]?{label:names[i]}:{})},{kind:'result',point:a});}
   return out;
 }
+/** HOW MANY MOVES ARE DRAWN (2026-12-21), measured in Chromium on one Mac: 20,000 moves are 100,014 elements and
+ *  217 ms to lay out, where 50,000 are 583 ms and 100,000 are 1.38 s. Every point is still counted and measured. */
+export const DRAWN_MOVES=20_000;
 /** The key for the donut's drawing, in its own words. */
 export const DONUT_KEY:Partial<Record<Kind,string>>={input:'Grey dot: where a point was',result:'Filled dot: where it was moved',
   look:'Arrow: the move, labelled with its bearing in degrees clockwise from north; shaded band, or a pair of rings: the ground between the inner and outer distance',
@@ -544,8 +555,18 @@ export const shownOf=(at:readonly Position[])=>{
 export function donutDrawing(before:readonly Position[],after:readonly Position[],params:{innerM:number;outerM:number},
   as?:DrawingFigure):string{
   if(!before.length||before.length!==after.length)return '';
-  return previewDrawing(donutShapes(before,after,params.innerM,params.outerM,shownOf(before)),
-    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,DONUT_KEY,as);
+  // WHAT WAS DRAWN, SAID, where not every move is drawn: a reader counting arrows must not read the count off them.
+  const step=Math.max(1,Math.ceil(before.length/DRAWN_MOVES));
+  const shown=shownOf(before);
+  // THE FAINT ARROWS ACTUALLY DRAWN: the sample, less any of the three drawn in full that falls inside it.
+  const faint=Math.ceil(before.length/step)-shown.filter(i=>i%step===0).length;
+  const said=step>1
+    ?{...DONUT_KEY,gone:`Faint arrow: ${faint.toLocaleString('en')} of the ${before.length.toLocaleString('en')} points’ moves, `
+      +'evenly spaced through the layer, with the three in full drawn as well. Every point was moved, and every number '
+      +'here is of them all'}
+    :DONUT_KEY;
+  return previewDrawing(donutShapes(before,after,params.innerM,params.outerM,shown),
+    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,said,as);
 }
 export function donutWalkthrough(innerM:number,outerM:number,seed:number,radialDraw:'distance'|'area'='distance'):Walkthrough{
   const ok=Number.isFinite(innerM)&&Number.isFinite(outerM)&&innerM>=0&&outerM>innerM&&outerM<=5000&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295;

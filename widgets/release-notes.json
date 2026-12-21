@@ -407,24 +407,20 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.11.3",
+   "version": "0.11.4",
    "released": "2026-12-21",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The drawing of the moves is drawn to scale: a degree of longitude is shortened by the cosine of the latitude, as a map does. Longitude and latitude were laid on one scale, so a round band came out 1.603 times as wide as it is tall at London's latitude and an arrow was drawn pointing further east than the move goes. Every Show me how drawing and every step's preview is drawn the same way."
-    },
-    {
-     "kind": "fixed",
-     "description": "The drawing of the moves in the notes is one figure with one caption. It was a figure wrapped in a second figure, the outer one carrying the note's class and no caption at all."
+     "kind": "changed",
+     "description": "The Preview reads a layer an upstream step computed whatever its size, where the run remembered such a layer only while it held fewer than 500 features and the Preview below a larger one said it was waiting for a run that had already happened."
     },
     {
      "kind": "changed",
-     "description": "The Result asks whether there is a drawing to open without building it. It built the whole drawing -- a ring, two arrows and two dots for every point -- and threw it away, on every render of the Inspector: 20.7 ms and 2.5 MiB of markup for 8,000 points, each time the panel was drawn."
+     "description": "Above 20,000 points the drawing draws the three in full and an evenly spaced sample of the other moves, and the key says how many of how many it drew. Every point is still moved, counted and measured: the count, the distances and the tables beside the drawing are the whole layer's. A move is five elements and the browser lays each one out, so 100,000 of them took 1.38 s to draw where 20,000 took 217 ms."
     },
     {
      "kind": "changed",
-     "description": "The Preview reads every point on the port, where it used to fall back to the picker's features, which stop at 500. A layer the source holds was already read whole."
+     "description": "The Preview's comparison of the two draws is worked out over a grid of the points near each one, where it measured every original against every moved point and pruned only by a window of latitude. The counts are the same counts; at 10,000 points spread over 10 km it takes 25 ms where it took 1,293, over 2 km 454 ms where it took 5,359, and packed into a 400 m square 7.9 s where it took 21."
     }
    ],
    "breaking": false,

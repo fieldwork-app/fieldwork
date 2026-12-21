@@ -93,6 +93,16 @@ and measure between them, and from each to the places that matter, with **Measur
 
 ## History
 
+### 2026-12-21 · Every point counted, a measured number drawn (0.11.4)
+
+The Preview reads a layer an earlier step worked out whatever its size. Before this the run remembered such a layer only
+while it held fewer than 500 features, so below a larger one the Preview said it was waiting for a run that had already
+happened.
+
+Above 20,000 points the drawing shows the three in full and an evenly spaced sample of the other moves, and the key
+says how many of how many it drew. Every point is still moved, counted and measured: the count, the distances and the
+tables beside the drawing are the whole layer's.
+
 ### 2026-12-21 · Drawn to scale, and drawn once (0.11.3)
 
 The drawing of the moves is drawn as a map draws: a degree of longitude is shortened by the cosine of the latitude, so

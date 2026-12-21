@@ -5,6 +5,23 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **The donut's comparison of its two draws, over a grid (Move points in a donut 0.11.4).** Matching each moved point to
+  its nearest original measured every original against every moved point, pruned only by a window of latitude, which
+  prunes nothing where points sit closer together than the ring is wide. The kernel now sorts the originals into cells a
+  ring's reach across and measures only the cells a point's own move can reach. The counts are the same counts, held to
+  a brute-force count in the kernel's own tests on packed, polar and single-place layers. At 10,000 points it takes
+  25 ms over 10 km of ground where it took 1,293 ms, 454 ms over 2 km where it took 5,359, and 7.9 s where they are
+  packed into a 400 m square and it took 21 s. What is left there is the answer's own size: the median point has 924
+  originals nearer than its own, and each has to be measured.
+
+- **A preview below a step that works out a layer (Move points in a donut 0.11.4).** A run remembered the layer a step
+  computed only while it held fewer than 500 features, so every preview below a larger one said it was waiting for a run
+  that had already happened. The layer is remembered whatever its size now: measured at 10,000 points, holding it costs
+  about 3 MB in a kept run and 2 MiB of memory, and the numbers a preview reads from it cost 39 ms. Where a drawing
+  would otherwise lay out five elements for each of tens of thousands of points, it draws the three in full and an
+  evenly spaced sample of the rest and says how many of how many it drew -- every number beside it is still the whole
+  layer's. A picker's list of names is still capped at 500, because a list of 10,000 names is not a choice.
+
 - **Drawings are drawn to scale (Move points in a donut 0.11.3).** Every step's preview and every **Show me how**
   drawing laid longitude and latitude on one scale, so a round band came out 1.6 times as wide as it is tall at
   London's latitude, and an arrow pointing north-east was drawn pointing further east than the move goes. A degree of

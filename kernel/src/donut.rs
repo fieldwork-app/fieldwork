@@ -63,7 +63,9 @@ static mut PAIRED: usize = 0;
 #[unsafe(no_mangle)]
 pub extern "C" fn donut_pairs_prepare(points: u32) -> u32 {
     let region = unsafe { &mut *core::ptr::addr_of_mut!(PAIRS) };
-    if region.at_least(points as u128 * 56).is_none() {
+    // THE PAIRS, AND THE GRID OVER THE ORIGINALS (2026-12-21): f64[7n] as the comment above says, and after it the
+    // grid's own two arrays, u32[cells + 1] and u32[n], with the cells held to 2n so the ask is a multiple of n.
+    if region.at_least(points as u128 * 68 + 8).is_none() {
         return 0;
     }
     unsafe { PAIRED = points as usize };
@@ -76,37 +78,151 @@ pub extern "C" fn donut_pairs_ptr() -> usize {
     unsafe { (*core::ptr::addr_of!(PAIRS)).base() }
 }
 
-/// Each moved point's count of originals strictly nearer it than its own, along the WGS84 geodesic. Originals are sorted
-/// by latitude, and for each moved point only those within its own displacement in latitude are measured: an original
-/// further north or south than that cannot be nearer.
+/// Each moved point's count of originals strictly nearer it than its own, along the WGS84 geodesic.
+///
+/// A GRID OVER THE ORIGINALS (2026-12-21, the practitioner: "Let's build it now"). Each moved point can only be beaten
+/// by an original within its own displacement, and a ring moves a point at most 5 km, so the work belongs to the points
+/// NEAR each one rather than to the layer. It was a sort by latitude and a window of the displacement in latitude,
+/// which prunes nothing where the points are packed closer than the ring is wide: measured in a browser, 10,000 points
+/// cost 1.3 s at 100 points a square kilometre, 5.4 s at 2,500 and 21 s at 62,500, and the preview asks for it twice.
+///
+/// The originals are counting-sorted into square-ish cells a reach wide, so the rectangle that must hold every candidate
+/// -- the displacement in latitude, and in longitude at the highest latitude it can reach -- covers a handful of cells
+/// whatever the layer's size. The rectangle is a superset of the disc, and every candidate in it is still measured with
+/// the same geodesic and the same strict comparison, so the counts are the counts the brute force gives.
 #[unsafe(no_mangle)]
 pub extern "C" fn donut_nearer() {
     let n = unsafe { PAIRED };
-    let all = unsafe { core::slice::from_raw_parts_mut(donut_pairs_ptr() as *mut f64, 7 * n) };
-    let (points, rest) = all.split_at_mut(4 * n);
-    let (keys, counts) = rest.split_at_mut(2 * n);
-    let (original, moved) = points.split_at(2 * n);
-    for i in 0..n {
-        keys[2 * i] = original[2 * i + 1];
-        keys[2 * i + 1] = i as f64;
+    if n == 0 {
+        return;
     }
-    let pairs = unsafe { core::slice::from_raw_parts_mut(keys.as_mut_ptr() as *mut [f64; 2], n) };
-    pairs.sort_unstable_by(|a, b| a[0].total_cmp(&b[0]));
-    // The least metres a degree of latitude spans, at the equator, so the window is never too narrow.
+    let base = donut_pairs_ptr();
+    let all = unsafe { core::slice::from_raw_parts_mut(base as *mut f64, 7 * n) };
+    let (points, rest) = all.split_at_mut(4 * n);
+    let (work, counts) = rest.split_at_mut(2 * n);
+    let (original, moved) = points.split_at(2 * n);
+    // EACH POINT'S OWN DISTANCE, kept in the working space: the only thing an original has to beat.
+    let (own, _spare) = work.split_at_mut(n);
+    let mut reach = 0.0f64;
+    for j in 0..n {
+        own[j] = crate::geodesic::geodesic_inverse(original[2 * j + 1], original[2 * j], moved[2 * j + 1], moved[2 * j]);
+        if own[j] > reach {
+            reach = own[j];
+        }
+    }
+    // NOTHING MOVED, NOTHING TO BEAT: an original cannot be strictly nearer than no distance at all.
+    if !(reach > 0.0) {
+        for c in counts.iter_mut().take(n) {
+            *c = 0.0;
+        }
+        return;
+    }
+    // The least metres a degree of latitude spans, at the equator, so a window is never too narrow.
     let metres_per_degree = 110_574.0;
+    // A DEGREE OF LONGITUDE AT THE HIGHEST LATITUDE IN PLAY, which is where it is shortest, so the window in longitude
+    // is never too narrow either. Clamped so a layer at a pole still has a width.
+    let mut top = 0.0f64;
+    for j in 0..n {
+        let lat = libm::fabs(original[2 * j + 1]);
+        if lat > top {
+            top = lat;
+        }
+        let lat = libm::fabs(moved[2 * j + 1]);
+        if lat > top {
+            top = lat;
+        }
+    }
+    let edge = top + reach / metres_per_degree;
+    let cos = {
+        let c = libm::cos(edge * core::f64::consts::PI / 180.0);
+        if c < 1e-6 { 1e-6 } else { c }
+    };
+    let metres_per_degree_east = 111_320.0 * cos;
+    let cell_lat = reach / metres_per_degree;
+    let cell_lon = reach / metres_per_degree_east;
+    // THE GROUND THE ORIGINALS COVER, and the grid over it: a cell a reach wide, so the rectangle around any moved point
+    // spans at most three cells each way. Cells are held to 2n, because a grid with more cells than points costs more to
+    // walk than it saves; where the ground needs more, the cells are widened until it fits.
+    let (mut west, mut east, mut south, mut north) = (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
+    for i in 0..n {
+        let (lon, lat) = (original[2 * i], original[2 * i + 1]);
+        if lon < west { west = lon; }
+        if lon > east { east = lon; }
+        if lat < south { south = lat; }
+        if lat > north { north = lat; }
+    }
+    let (mut cell_lon, mut cell_lat) = (cell_lon, cell_lat);
+    let (mut nx, mut ny) = (1usize, 1usize);
+    for _ in 0..64 {
+        nx = (((east - west) / cell_lon) as usize).saturating_add(1);
+        ny = (((north - south) / cell_lat) as usize).saturating_add(1);
+        if nx.saturating_mul(ny) <= 2 * n + 1 {
+            break;
+        }
+        cell_lon *= 2.0;
+        cell_lat *= 2.0;
+    }
+    let cells = nx * ny;
+    let at = |lon: f64, lat: f64| -> (usize, usize) {
+        let x = ((lon - west) / cell_lon) as isize;
+        let y = ((lat - south) / cell_lat) as isize;
+        (x.clamp(0, nx as isize - 1) as usize, y.clamp(0, ny as isize - 1) as usize)
+    };
+    let starts = unsafe { core::slice::from_raw_parts_mut((base + 56 * n) as *mut u32, cells + 1) };
+    let order = unsafe { core::slice::from_raw_parts_mut((base + 56 * n + 4 * (cells + 1)) as *mut u32, n) };
+    for s in starts.iter_mut() {
+        *s = 0;
+    }
+    for i in 0..n {
+        let (x, y) = at(original[2 * i], original[2 * i + 1]);
+        starts[y * nx + x + 1] += 1;
+    }
+    for c in 0..cells {
+        starts[c + 1] += starts[c];
+    }
+    // The running index each cell fills from, borrowed from the next cell's start and put back by the pass below.
+    for i in 0..n {
+        let (x, y) = at(original[2 * i], original[2 * i + 1]);
+        let c = y * nx + x;
+        order[starts[c] as usize] = i as u32;
+        starts[c] += 1;
+    }
+    for c in (1..=cells).rev() {
+        starts[c] = starts[c - 1];
+    }
+    starts[0] = 0;
     for j in 0..n {
         let (lon, lat) = (moved[2 * j], moved[2 * j + 1]);
-        let own = crate::geodesic::geodesic_inverse(original[2 * j + 1], original[2 * j], lat, lon);
-        let reach = own / metres_per_degree + 1e-9;
-        let start = pairs.partition_point(|p| p[0] < lat - reach);
+        let own = own[j];
+        if !(own > 0.0) {
+            counts[j] = 0.0;
+            continue;
+        }
+        let (west_lon, east_lon) = (lon - own / metres_per_degree_east, lon + own / metres_per_degree_east);
+        let (south_lat, north_lat) = (lat - own / metres_per_degree, lat + own / metres_per_degree);
+        let (x0, y0) = at(west_lon, south_lat);
+        let (x1, y1) = at(east_lon, north_lat);
         let mut nearer = 0u32;
-        for p in &pairs[start..] {
-            if p[0] > lat + reach {
-                break;
-            }
-            let i = p[1] as usize;
-            if i != j && crate::geodesic::geodesic_inverse(original[2 * i + 1], original[2 * i], lat, lon) < own {
-                nearer += 1;
+        for y in y0..=y1 {
+            for x in x0..=x1 {
+                let c = y * nx + x;
+                for k in starts[c] as usize..starts[c + 1] as usize {
+                    let i = order[k] as usize;
+                    if i == j {
+                        continue;
+                    }
+                    // THE RECTANGLE AGAIN, POINT BY POINT, before the geodesic: a cell is a whole reach wide, so most of
+                    // what it holds lies outside the rectangle the candidates must be in, and a geodesic costs about
+                    // 0.7 us where two comparisons cost nothing. The rectangle is a superset of the disc, so this
+                    // skips only points that cannot be nearer.
+                    let (clon, clat) = (original[2 * i], original[2 * i + 1]);
+                    if clat < south_lat || clat > north_lat || clon < west_lon || clon > east_lon {
+                        continue;
+                    }
+                    if crate::geodesic::geodesic_inverse(clat, clon, lat, lon) < own {
+                        nearer += 1;
+                    }
+                }
             }
         }
         counts[j] = nearer as f64;
@@ -587,6 +703,49 @@ mod tests {
             if brute > 0.0 { some += 1; }
         }
         assert!(some > 0, "the case reaches points with nearer originals");
+    }
+
+    /// THE GRID GIVES THE BRUTE FORCE'S COUNTS WHERE THE WINDOW GAVE NOTHING AWAY (2026-12-21): points packed closer
+    /// than the ring is wide, which is the case the latitude window never pruned; a layer at 71 degrees north, where a
+    /// degree of longitude is a third of a degree of latitude; and every point in one place, where no original can be
+    /// strictly nearer than no distance at all.
+    #[test]
+    fn nearer_counts_hold_where_the_points_are_packed_and_far_north() {
+        for (label, lon0, lat0, spread, inner, outer) in [
+            ("packed", -0.14f64, 51.51f64, 0.0004f64, 50.0f64, 125.0f64),
+            ("far north", 25.0, 71.0, 0.01, 50.0, 500.0),
+            ("one place", -0.14, 51.51, 0.0, 50.0, 125.0),
+        ] {
+            let n = 400usize;
+            let mut state = 7u32;
+            let mut random = || { state = 1_664_525u32.wrapping_mul(state).wrapping_add(1_013_904_223); state as f64 / 4_294_967_296.0 };
+            let mut original = [0.0f64; 800];
+            for i in 0..n {
+                original[2 * i] = lon0 + spread * random();
+                original[2 * i + 1] = lat0 + spread * random();
+            }
+            assert_eq!(donut_prepare(n as u32), 1);
+            let p = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2 * n) };
+            p.copy_from_slice(&original);
+            donut_run(inner, outer, 11, 1);
+            let moved: [f64; 800] = core::array::from_fn(|k| p[k]);
+            assert_eq!(donut_pairs_prepare(n as u32), 1);
+            let q = unsafe { core::slice::from_raw_parts_mut(donut_pairs_ptr() as *mut f64, 7 * n) };
+            q[..2 * n].copy_from_slice(&original[..2 * n]);
+            q[2 * n..4 * n].copy_from_slice(&moved[..2 * n]);
+            donut_nearer();
+            let mut highest = 0.0f64;
+            for j in 0..n {
+                let at = |i: usize| crate::geodesic::geodesic_inverse(original[2 * i + 1], original[2 * i], moved[2 * j + 1], moved[2 * j]);
+                let own = at(j);
+                let brute = (0..n).filter(|&i| i != j && at(i) < own).count() as f64;
+                assert_eq!(q[6 * n + j], brute, "{label}, moved point {j}");
+                if brute > highest { highest = brute; }
+            }
+            if label == "packed" {
+                assert!(highest > 50.0, "packed: the case has points with many nearer originals, not {highest}");
+            }
+        }
     }
 
     // ── MEASURING WHAT THE REJECTION LOOP COSTS (2026-12-21, the Gemini review of PR #65) ──
