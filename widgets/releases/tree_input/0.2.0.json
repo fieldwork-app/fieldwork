@@ -69,6 +69,10 @@
   {
    "kind": "changed",
    "description": "Configure… previews a large tree whole, 5 px a tip with its axis, in place of 560 px shared among its tips."
+  },
+  {
+   "kind": "changed",
+   "description": "The Inspector's Result opens the whole tree on a page of its own instead of drawing it in its column, where the Makona tree's 1,610 tips were 560 px of overlapping rows in a 360 px box, cut off at the side. Download tree (SVG) saves the whole tree, 5 px a tip with its axis."
   }
  ],
  "evidence": {

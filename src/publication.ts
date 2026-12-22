@@ -15,7 +15,7 @@
 import {notesOfPart,noteKey,objectivesOf,UNWRITTEN,type Note,type WriteUpPart} from './notes.js';
 import {toHTML} from './prose.js';
 import {namedLicence} from './map-image.js';
-import {phyloTreeSvg,summaryCollapse,type PhyloTree} from './phylo-tree.js';
+import {phyloTreeSvg,summaryCollapse,tipGroupsBy,type PhyloTree} from './phylo-tree.js';
 import {wholeTreeButton,SUMMARY_ROWS,SUMMARY_ROW_PX} from './phylo-tree-page.js';
 import {workKey,type ReferenceEntry} from './references.js';
 import type {Escape} from './types.js';
@@ -146,13 +146,8 @@ export function phyloTreeVisual(node:{id:string;params:{label:string;data?:Phylo
   const label=(node.params.label||'Phylogenetic tree').replace(/\.$/,'');
   const drawn=(width?:number)=>{
     if(!tree)return undefined;
-    const tipGroups:Record<string,string>={};
     const colorBy=node.params.colorBy?.trim();
-    if(colorBy){
-      for(const nd of tree.nodes){
-        if(nd.isTip&&nd.attrs[colorBy]!==undefined)tipGroups[nd.name]=String(nd.attrs[colorBy]);
-      }
-    }
+    const tipGroups=tipGroupsBy(tree,colorBy);
     const opts={title:label,...(colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:colorBy}:{})};
     // SUMMARISED WHERE ITS TIPS DO NOT FIT (0.236 item 2): clades collapsed until each row has 16 px, and the whole
     // tree one press away, on a page of its own.

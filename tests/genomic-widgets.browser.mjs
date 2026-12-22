@@ -4,7 +4,7 @@ import {test,expect} from './fixtures.mjs';
  *  1. Sequence data Configure… previews QC summary, refuses FASTQ, applies FASTA; chained to Call mutations
  *     and Genetic distance, runs cleanly in Chromium with receipts and output tables.
  *  2. Phylogenetic tree Configure… previews the scale-barred Experiment-256 SVG phylogram, applies, runs,
- *     and displays the SVG figure + Download tree (SVG) button in the Inspector.
+ *     and opens the tree on a page of its own from the Inspector, beside Download tree (SVG) (0.236 item 2).
  */
 const node=(id,type,x,params)=>({id,type,x,y:0,params:{label:id,...params}});
 const edge=(from,to,port)=>({id:`${from}-${to}-${port}`,from,to,port});
@@ -120,8 +120,15 @@ test('Phylogenetic tree Configure… previews SVG phylogram and Inspector render
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:60000});
   await treeNode.click();
   await expect(page.locator('#inspector-content .standard-result')).toContainText('Read a Newick phylogenetic tree with 4 tips');
-  await expect(page.locator('.phylo-inspector-figure svg')).toHaveCount(1);
+  // NOT DRAWN IN THE INSPECTOR'S COLUMN (0.236 item 2): the whole tree opens in the full window, every tip named.
+  await expect(page.locator('#inspector-content svg[aria-label$="tips)"]')).toHaveCount(0);
   await expect(page.locator('#download-phylo-svg')).toBeVisible();
+  await page.locator('#inspector-content').getByRole('button',{name:'Open the whole tree'}).click();
+  const whole=page.locator('#whole-tree-dialog');
+  await expect(whole.locator('svg circle')).toHaveCount(4);
+  await expect(whole.getByText(/^Distance from the root, substitutions\/site/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(whole).toBeHidden();
 });
 
 test('Gallery harvests Phylogenetic tree SVG phylogram when project writes towards Gallery',async({page})=>{

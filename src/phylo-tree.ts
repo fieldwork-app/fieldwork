@@ -406,6 +406,12 @@ export interface PhyloSvgOptions {
   pressable?:boolean;
 }
 
+/** EACH TIP'S VALUE OF ONE TRAIT, for colouring by it: empty where no tip has it. */
+export function tipGroupsBy(tree:PhyloTree,colorBy:string|undefined):Record<string,string>{
+  const groups:Record<string,string>={},key=colorBy?.trim();
+  if(key)for(const n of tree.nodes)if(n.isTip&&n.attrs[key]!==undefined)groups[n.name]=String(n.attrs[key]);
+  return groups;
+}
 /** A TREE TOO DENSE TO READ, SUMMARISED IN AT MOST `maxRows` ROWS (the practitioner, 2026-12-21, "Yes to 1 and 3", on
  *  the Makona tree drawn 0.45 px a tip in the gallery). Every clade of at most `t` tips that is not inside a larger
  *  such clade becomes one row, for the least `t` that brings the rows within `maxRows`; a tip alone is a row of its own.

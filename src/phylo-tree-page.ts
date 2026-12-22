@@ -18,20 +18,21 @@ type Held={tree:PhyloTree;opts:PhyloSvgOptions};
 const held=new Map<string,Held>();
 let listening=false;
 /** The button under a summarised tree, and what it opens. Kept by the figure's id, the newest drawing winning. */
-export function wholeTreeButton(id:string,tree:PhyloTree,opts:PhyloSvgOptions):string{
+export function wholeTreeButton(id:string,tree:PhyloTree,opts:PhyloSvgOptions,as:'paragraph'|'button'='paragraph'):string{
   held.set(id,{tree,opts});
   if(!listening&&typeof document!=='undefined'){listening=true;
     document.addEventListener('click',event=>{
       const button=(event.target as Element|null)?.closest?.<HTMLElement>('[data-whole-tree]');
       if(button)openWholeTree(button.dataset.wholeTree!);});}
-  return `<p class="phylo-whole"><button type="button" class="button" data-whole-tree="${esc(id)}">Open the whole tree</button></p>`;
+  const button=`<button type="button" class="button" data-whole-tree="${esc(id)}">Open the whole tree</button>`;
+  return as==='button'?button:`<p class="phylo-whole">${button}</p>`;
 }
 export function openWholeTree(id:string):void{
   const h=held.get(id);if(!h)return;
   const {tree,opts}=h;
   const summary=summaryCollapse(tree,SUMMARY_ROWS);
   const draw=(collapsed:ReadonlySet<number>)=>phyloTreeSvg(tree,{...opts,width:Math.max(760,(window.innerWidth||1200)-96),
-    rowPx:WHOLE_ROW_PX,axis:true,pressable:true,collapsed});
+    ...(tree.summary.tipCount>SUMMARY_ROWS?{rowPx:WHOLE_ROW_PX}:{}),axis:true,pressable:true,collapsed});
   // WHAT IS COLLAPSED IS A VIEW, NOT A SETTING: kept outside the dialog's draft, so closing it never asks whether to
   // discard changes, because there is nothing to apply.
   const d={collapsed:new Set<number>()};

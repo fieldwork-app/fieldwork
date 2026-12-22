@@ -4957,6 +4957,7 @@ function tableStepKit():TableStepKit{
 function genomicKit():GenomicStepKit{
   return {...stepKit(),receipt:id=>result?.receipts.find(r=>r.nodeId===id),
     phyloSvg:id=>dirty?undefined:result?.phyloSvgs?.[id],
+    phyloTree:id=>dirty?undefined:result?.phyloTrees?.[id],
     sequenceSummary:id=>dirty?undefined:result?.sequenceSummaries?.[id],
     keepPayload:async data=>{const digest=await payloadDigest(data);await keepDataset(digest,data);return digest;}};
 }

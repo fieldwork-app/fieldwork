@@ -2944,6 +2944,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Measured: the tree's hidden marks 53% to 0% on the Notes tab, 43% to 0% in Draft. **Not done:** the floor for
        3 (asked); a keyboard can open wedges but not reach the squares (1,609 of them as tab stops was not tried);
        WebKit; the whole tree printed.
+       **The worked example itself, 2026-12-22** (the practitioner: *"The phylogeny tree is still not drawn in the West
+       Africa Ebola worked example 2014-2015"*). Run in the browser, its workflow 6 drew the tree in one place only, the
+       Inspector's column: the old drawing, 1,610 tips in 560 px inside a 360 px box, cut off at the side. Results
+       lists outputs only, and the tree is a source; the Notes tab and a publication draft show an input's picture only
+       in a gallery, which this example does not make. Repaired: the Inspector's Result opens the whole tree on its
+       page, as the donut's moves open, and Download tree (SVG) saves the whole tree with its axis
+       (`tests/genomic-widgets.browser.mjs` asserts no tree drawn in the column, and the page opening with every tip).
+       **Not done, asked:** the tree in the Notes tab, a publication draft or Results, where a source's picture has no
+       place today; the same holds for a georeferenced map image.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
