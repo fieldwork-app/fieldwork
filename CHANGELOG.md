@@ -3,7 +3,9 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.235.0 — In development
+## 0.236.0 — In development
+
+## 0.235.0 — 2026-12-22
 
 - **The donut's comparison counts across the antimeridian, and at the equator (Move points in a donut 0.11.5).** The
   grid added in 0.11.4 compared longitudes as numbers on a line, so a cluster either side of 180 degrees — Taveuni,

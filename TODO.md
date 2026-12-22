@@ -2153,7 +2153,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        carries its Inspector, dialog, manual page and the code out of `app.ts` in the same pass, and
        `examine-widgets-before-proposing` applies to any replacement. Note *deeper dive* here is the practitioner's
        plain words and **not** the Dive Deeper notebooks, which are separate and deferred.
-  - **0.235, opened 2026-12-18** (the practitioner, on the five documents admitted that day: *"We will schedule the
+  - **0.235, merged 2026-12-22** as [PR #65](https://github.com/fieldwork-app/fieldwork/pull/65), 65 commits, the gate on
+    `f19509ee` green (1,036 passed, 17 skipped) and the Pages deploy succeeded. Opened 2026-12-18 (the practitioner, on the five documents admitted that day: *"We will schedule the
     research and audit actions for 0.235"*). **This batch is where the four audits and the FHIR research note become
     work.** The documents are
     [data types](docs/audits/data_types_audit.md), [UI/UX and low vision](docs/audits/ui_ux_audit.md),
@@ -2797,7 +2798,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
     absence here is a judgement about order, not about whether they are real.
-  - **0.236, planned 2026-12-21** (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
+  - **0.236, open from 2026-12-22**, the batch in hand. Planned 2026-12-21 (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
     the next batch first by digging into it."*). The red was dug into and repaired inside 0.235 instead (`ebec3202`,
     gate green: 1,036 passed, 17 skipped), so what this batch opens on is the half of it the repair does not answer. In
     order:
