@@ -2910,6 +2910,30 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
            can say without the worker doing any work of its own.
          - **Then upstream**, on Chromium 156.0.8078.4: search its bug tracker before writing any more of our own
            explanation.
+    2. **The phylogenetic tree reads, and the gallery test measures crowding** (the practitioner, 2026-12-21, on a
+       screenshot of the Makona tree in the charts example's gallery: *"Yes to 1 and 3"*, of three offered). Item 43
+       made the tree full width and its text 14 px, and its test passes, but the tree still does not read: 1,610 tips
+       are drawn 0.45 px apart (`rowStep` in `phyloTreeSvg`, 560 px shared among the tips, floor 0.45) with 2 px tip
+       dots, so whole clades merge, no lineage can be followed, and no axis gives a branch's length. The test passes
+       because it measures text and labels, never marks.
+       - **1, a whole-page view.** The gallery keeps a summary of the tree, and the whole tree gets a page of its own,
+         full height at about 4 to 6 px a tip, with an axis in the tree's own branch unit and clades that can be
+         collapsed.
+       - **3, a crowding test in item 43's test.** Beside the 14 px text and the labels, each figure's point marks
+         hidden by other marks, as shown. Measured on every figure before a floor is proposed: the floor is a decision.
+       Not chosen: the gallery figure alone made tall enough to read (about 6,400 px).
+       **3 measured, 2026-12-22** (Chromium, the charts example at its pin; recorded in the test's JSON as `marks`,
+       `marksHidden`, `hiddenShare`, failing nothing until a floor is decided). 18 of the 52 figures draw point marks;
+       9 have some hidden, on the Notes tab (Draft in brackets where it differs): Eurosurveillance co-authors 85%
+       (42%), the Makona tree 53% (43%), countries publishing together 51% (30%), donut geomasking 48%, the line with a
+       confidence band 34%, filled circles 31% (36%), varying stroke dash 2 of 7, markers with invalid values 3 of 12,
+       the scatterplot 18% (23%); the other 9 none. **What it does not establish:** the 34 figures without point marks
+       are not measured at all (bars, areas, lines, and a map's points where they are drawn as paths: map 41 counts 2),
+       and the three line charts' few hidden marks have not been looked at, so whether they are coincident data or a
+       second layer drawn over the first is not known. The two scatterplots' overlaps are the cars data's own repeated
+       values, so a floor of none would fail figures that draw their data correctly.
+       **Open before the renderer is changed:** `phyloTreeSvg` is experiment 259's, Phase B, which Gemini builds;
+       asked whether Gemini is still working on it.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

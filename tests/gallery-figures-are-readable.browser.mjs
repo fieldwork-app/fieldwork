@@ -61,10 +61,23 @@ test('every figure in the charts example\u2019s gallery reads: 14 px text or mor
     const overlapping=[];
     for(let a=0;a<boxes.length;a++)for(let b=a+1;b<boxes.length;b++){const p=boxes[a].r,q=boxes[b].r;
       if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)overlapping.push([boxes[a].t,boxes[b].t]);}
+    // MARKS HIDDEN BY MARKS (the practitioner, 2026-12-21, "Yes to 1 and 3": a crowding test beside the text test). A
+    // point mark -- an SVG circle, or a Vega symbol -- whose centre lies inside another mark as shown cannot be told
+    // apart from it: the tree's 1,610 tips were drawn 0.45 px apart at 2 px radius. Measured on a grid, so a figure of
+    // thousands of marks is not compared pair by pair.
+    const pts=[...drawn.querySelectorAll('svg circle, svg .mark-symbol path')].filter(m=>seen(m)&&!m.closest('.role-legend'))
+      .map(m=>m.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0)
+      .map(r=>({x:r.left+r.width/2,y:r.top+r.height/2,r:Math.min(r.width,r.height)/2}));
+    const cell=Math.max(4,...pts.map(p=>p.r))*2,grid=new Map();
+    pts.forEach((p,i)=>{const k=Math.floor(p.x/cell)+','+Math.floor(p.y/cell);(grid.get(k)??grid.set(k,[]).get(k)).push(i);});
+    let hidden=0;
+    pts.forEach((p,i)=>{const gx=Math.floor(p.x/cell),gy=Math.floor(p.y/cell);
+      search:for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((gx+dx)+','+(gy+dy))??[]){
+        if(j===i)continue;const q=pts[j];if(Math.hypot(p.x-q.x,p.y-q.y)<q.r){hidden++;break search;}}});
     const caption=fig.querySelector('.pub-caption')?.textContent??'';
     return {n:i+1,name:/Figure \d+\.\s*([^.]*)/.exec(caption)?.[1]?.trim()??'',kind:fig.querySelector('[data-figure]')?.getAttribute('data-figure')??null,
       shownWidth:Math.round(fig.getBoundingClientRect().width),canvas:drawn.querySelectorAll('canvas').length,texts:sizes.length,
-      smallestPx:smallest===null?null:+smallest.toFixed(1),smallestText:least?.textContent?.trim().slice(0,40)??null,drawnPx:vb?.width?Math.round(vb.width):null,svgShownPx:svg?Math.round(svg.getBoundingClientRect().width):null,overlaps:overlapping.length,overlapping:overlapping.slice(0,5)};}),where);
+      smallestPx:smallest===null?null:+smallest.toFixed(1),smallestText:least?.textContent?.trim().slice(0,40)??null,drawnPx:vb?.width?Math.round(vb.width):null,svgShownPx:svg?Math.round(svg.getBoundingClientRect().width):null,overlaps:overlapping.length,overlapping:overlapping.slice(0,5),marks:pts.length,marksHidden:hidden,hiddenShare:pts.length?+(hidden/pts.length).toFixed(3):0};}),where);
   writeFileSync(info.outputPath(file),JSON.stringify(figures,null,1));
   if(process.env.GALLERY_SHOTS&&shots)for(const n of process.env.GALLERY_SHOTS.split(',').map(Number))
     await panel.locator('.pub-gallery > .pub-figure').nth(n-1).screenshot({path:`${process.env.GALLERY_SHOTS_DIR}/${file.replace('.json','')}-${n}.png`});
