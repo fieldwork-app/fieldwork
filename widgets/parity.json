@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "00ca14b4951dafa35a02cdcf2eb47fd16519cc6c",
+  "commit": "da824e9505a97448cfdfbaaca7a28b59aeaa35b7",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1684,6 +1684,69 @@
     "That an authorship's position is Fieldwork's: it is the row's place in the source's own order, which both sides read from the same list. A reordering of the source would move both the same way."
    ],
    "notebook": "78-fractional-shares-vs-pandas.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:two_by_two",
+   "coversRelease": "0.11.0",
+   "check": "82-two-by-two-impact-trend",
+   "result": "content/results/check-82-two-by-two-impact-trend.json",
+   "sha256": "8a1f940ef9043a2a3e498ea7ffbc5d035c2e88f7bf01a923a453c11dea6c7599",
+   "computation": {
+    "files": [
+     "kernel/src/lib.rs",
+     "src/two-by-two-impact.ts"
+    ],
+    "sha256": "4fdba1a1b7f727b19cc42f67e72fa2cd01f99fb6f72c9181b3ea9efa1db7c5da"
+   },
+   "external": [
+    "statsmodels Table2x2",
+    "statsmodels Table (linear-by-linear trend)",
+    "scipy"
+   ],
+   "criterion": "every cell and level count equal, counted again from the fixture's rows; every ratio, bound, fraction, chi-square and p within 1e-9 relative (absolute below 1); the attributable pair where R > 1, the prevented fraction where R < 1, none at 1",
+   "outcome": "agrees",
+   "measured": "23 cases, 145 of 145 figures",
+   "ranAt": "2026-12-22T20:38:26.733824+00:00",
+   "note": "The fixture was exported before the population attributable fraction's interval and the screening method were added to src/two-by-two-impact.ts, so the computation digest recorded is the earlier one: neither of those is covered by this check.",
+   "notEstablished": [
+    "That a fraction means anything causal: it rests on the design and on confounding no table shows.",
+    "A misreading of Miettinen (1974) shared by both sides, which take the formula from the same paper.",
+    "An interval for the population attributable fraction, which Fieldwork does not compute.",
+    "That a level's score is the right one, which is the practitioner's.",
+    "Anything about matched data: the endometrial trend here reads the 126 subjects unmatched.",
+    "A level whose reference has a zero cell. No case here has one.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "82-two-by-two-impact-trend-vs-statsmodels.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:rate",
+   "coversRelease": "0.10.0",
+   "check": "83-rate-unresolved",
+   "result": "content/results/check-83-rate-unresolved.json",
+   "sha256": "0ef9914adc5dd9aa8ccf83de7ce2da6988485030caf814de4f5f38e25ee3d849",
+   "computation": {
+    "files": [
+     "src/rate.ts"
+    ],
+    "sha256": "cd54ae76280b1ffb377617d2df00b00562f0b300df3a301f5b3757d8c77fe438"
+   },
+   "external": [
+    "pandas",
+    "statsmodels proportion_confint"
+   ],
+   "criterion": "each group's unresolved and known counts equal pandas' sums, blank where pandas' is; each figure among the outcomes known within 1e-12 relative, none exactly where the rules give none; each interval within 1e-9 on the proportion's scale (beta at 95% below 300 known, wilson at z = 1.96 from 300); every group reported, its rate over every case kept, a reason wherever there is no figure, no bounds without an interval",
+   "outcome": "agrees",
+   "measured": "26 figures and 11 intervals over three runs",
+   "ranAt": "2026-12-22T21:27:26.951129+00:00",
+   "note": "The counts are synthetic, made to reach every rule, including a blank beside a counted record and a group whose denominator is above 300 while its known count is below. Each assertion added after review was seen to fail against a mutated copy of the output before the result was recorded.",
+   "notEstablished": [
+    "That the unresolved column counts what it says: the practitioner declares it.",
+    "Which of the two figures is nearer the final one: no count can say while outcomes are pending.",
+    "Anything on real outbreak data: the counts are synthetic.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "83-rate-unresolved-vs-pandas-and-statsmodels.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."
