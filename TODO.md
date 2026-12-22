@@ -2802,6 +2802,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     the next batch first by digging into it."*). The red was dug into and repaired inside 0.235 instead (`ebec3202`,
     gate green: 1,036 passed, 17 skipped), so what this batch opens on is the half of it the repair does not answer. In
     order:
+    **Priorities, set 2026-12-22** (the practitioner: *"Yes add them to as batches to 0.236 and 0.237. We also decided
+    the dependency TODO's are spread across batches. The TODO from multiple audits are our priority to finish. Before
+    that the two open items (Chromium abort) as top priority."*). First, item 1's two open steps: the worker's own
+    target, then Chromium 156's tracker. Then the audit findings 0.235 opened and merged without finishing, item 3
+    below. This batch takes the first half, and 0.237 the second. 0.235's entries stay the record of each finding;
+    the lists below are the schedule. The dependency group stays one a batch, as the table under "Dependencies, one
+    group a batch" spreads it, after the audit items. Item 2 is built but for what it names as still open.
     1. **Why Chromium aborts the load, which the repair does not explain.** The red itself is fixed in 0.235, so this is
        the cause and not the symptom. `a-reload-shows-the-last-run.browser.mjs` used to time out at line 65 on
        `html[data-ready]`: the page showed `index.html`'s static shell ("Ready to run" is literal
@@ -2990,6 +2997,42 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Circles 31% / 36%; Line Chart with Varying Stroke Dash 2 of 7; Line Chart with Markers and Invalid Values 3 of
        12; Scatterplot 18% / 23%. Overlap may be the data in some of them, the scatter's especially. Not established:
        that 0.4 reads as context, and not as missing, to a reader with low vision.
+    3. **The multi-perspective audits, first half** (0.235's numbering, each entry under 0.235 above). Right results,
+       and checks that cannot find a wrong one, first (`efficiency-and-effectiveness-first`):
+       - **Statistics and the lab:** 3 `stat-1` (`designEffect` reaches nothing that estimates); 19 `digest-1` (the
+         computation digest drops part of the declaration); 2 `lab-4` (the parity ledger's two drifts); 17 `lab-6`
+         (check 33 reaches Zenodo at run time); 32 check 70's re-run.
+       - **Field epidemiology:** 25 `fepi-2` (a dose-response test that cannot be reached); 26 `fepi-3` and `fepi-4`
+         (two ways a surveillance number reads as the opposite of what happened).
+       - **GIS:** 20 `gis-8` (two antimeridian defects).
+       - **Data science:** 35 `ds-4`'s live half (a numeric column that travels undeclared); 39 the four findings to
+         re-read before anything is built on them.
+       - **Three decisions to ask, not build:** 6 the FHIR note's three caps; 34 the two undeclared caps
+         (`no-limits-without-decision`); 7 `A1.1`, `A1.2` and `CS3.1`, refuse a report or print it with a sentence,
+         asked in 0.234 and left undecided.
+       Then the dependency group for this batch: `n3`, `rdf-validate-shacl` 0.6.5 to 0.7.0, `cytoscape`, `temml`,
+       `vega` 6.4.3.
+       **Not yet named:** this batch's cleanup items (`cleanup-items-every-batch`).
+  - **0.237, planned 2026-12-22**, the multi-perspective audits' second half (the same words as 0.236's priorities).
+    0.235's numbering, each entry under 0.235 above:
+    - **UI/UX and low vision:** 11 `ui-1`, `ui-5`, `ui-6` (contrast, hover-only descriptions, small targets); 9 `id-1`
+      (the lock warning hidden behind an open dialog); 10 `id-4` (no way to see a passphrase as it is typed); 12
+      `cfg-1` (the preview beside by default); 13 `cfg-2` (six bespoke dialogs join `openConfigDialog`); 18 `ui-9`
+      (about 150 numbered CSS tokens).
+    - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
+      design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
+      `fepi-5` and `fepi-9` (what the transmission tree already holds).
+    - **GIS:** 22 `gis-4` and `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
+      24 `gis-1` and `gis-5` (the formats and operations a ministry hands over); 42 a curated list of boundaries with
+      water inside them.
+    - **Pedagogy:** 14 `ped-2` (no Show me how on the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16
+      `ped-6`'s three debts.
+    - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
+      `ds-7`'s interaction terms.
+    - **Notes:** 33 the notes-audience read.
+    Then its dependency group, the tooling and the types. Some of these are larger than one batch (`data-1` to `data-7`,
+    `gis-1` and `gis-5`): what 0.237 does not finish is named at its close, not dropped. Built in 0.235 and not listed:
+    `lab-3`, `lab-5`, `stat-9`, `stat-3` and `stat-5`, `gis-7`, item 31, item 40, item 41, item 43.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
