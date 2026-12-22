@@ -1432,7 +1432,7 @@
   {
    "id": "urn:fieldwork:widget:descriptive_statistics",
    "nodeType": "descriptive_statistics",
-   "currentVersion": "0.2.0",
+   "currentVersion": "0.3.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1443,6 +1443,11 @@
      "version": "0.2.0",
      "path": "widgets/releases/descriptive_statistics/0.2.0.json",
      "sha256": "56bea6f2facf266e78daeabe6685a6d5742582571245a1651dbaa57db313c3f4"
+    },
+    {
+     "version": "0.3.0",
+     "path": "widgets/releases/descriptive_statistics/0.3.0.json",
+     "sha256": "d3378d819c00a11efe66e14ef7775fae0483ad6bc11f19726f953d69b385606e"
     }
    ]
   },
@@ -5837,7 +5842,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/two_by_two/0.11.0.json",
-     "sha256": "51437b21a3a9f90a677fc48f9d46139824766cfe4c88f349d87adee6727a192d"
+     "sha256": "e34b6fbdcf3569a21596312d88ce6e793cef208f557942a21be80afcbff1394a"
     }
    ]
   },

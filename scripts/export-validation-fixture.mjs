@@ -2995,10 +2995,12 @@ const builders={
     // examples carries resolved outcomes (the field epidemiology audit, section 8), so the counts are made to reach every
     // rule -- a group of several records, one beside a blank, one where the unresolved leave no room for the deaths, one
     // with no outcome known, one below the stated minimum, and known counts on both sides of 300, where the interval
-    // changes from exact to Wilson. Built by the step's own function, with and without the interval.
+    // changes from exact to Wilson. Built by the step's own function, with and without the interval. C has a counted record
+    // beside the blank, so a partial blank is not read as zero; I has 350 cases but 250 known, so the switch to Wilson is
+    // read from the known count, not the denominator (both from the PR 25 review).
     const {computeRate}=await import('../build/rate.js');
-    const rows=[['A',10,40,10],['A',20,60,30],['B',120,600,200],['B',30,150,50],['C',10,50,''],['D',30,50,25],['E',0,10,10],
-      ['F',2,8,1],['G',45,900,0],['H',0,30,5]];
+    const rows=[['A',10,40,10],['A',20,60,30],['B',120,600,200],['B',30,150,50],['C',5,20,4],['C',5,30,''],['D',30,50,25],
+      ['E',0,10,10],['F',2,8,1],['G',45,900,0],['H',0,30,5],['I',40,350,100]];
     const records=rows.map(([district,deaths,cases,held],i)=>({id:`r${i+1}`,properties:{district,deaths,cases,'in hospital':held}}));
     const declared={numeratorField:'deaths',denominatorField:'cases',groupBy:'district',unresolvedField:'in hospital',
       denominatorUnit:'people',rateKind:'proportion',multiplier:100,minimumDenominator:10,numeratorPeriod:'2025',denominatorVintage:'2025'};

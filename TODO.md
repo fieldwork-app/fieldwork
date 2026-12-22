@@ -3074,10 +3074,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          figures: Oswego's 14 foods under a cohort design, the endometrial oestrogen use under case-control, a
          protective table, and the trend over the endometrial `dur` (17.72) and `cest` (19.71), Sierra Leone's measles
          doses (8.72) and the kernel's rows (26.6), against statsmodels' `Table2x2` and linear-by-linear test and
-         Mantel's formula. Its PR is [validation-lab #24](https://github.com/fieldwork-app/validation-lab/pull/24), and the parity entry waits for its merge, since the ledger pins one
-         lab commit. **Still open:** Farrington's screening
-         method (it needs the population's coverage, a number the table does not hold); an interval for the PAF. WebKit
-         not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
+         Mantel's formula. Its PR, [validation-lab #24](https://github.com/fieldwork-app/validation-lab/pull/24), merged 2026-12-22, and the
+         parity entry is recorded with the lab pinned at da824e9. **The PAF's interval and Farrington's screening method,
+         built 2026-12-22, folded into 0.11.0 (unpublished):** the PAF's interval by the delta method on ln(1 − PAF), the
+         case-control and cohort forms; and, where the practitioner types the population's vaccine coverage, VE by the
+         screening method with Wald's interval on the logit of the proportion of cases vaccinated, the coverage taken as
+         known. Unavailable, with the reason, for no unvaccinated case, a coverage outside 0 to 100, or no cases.
+         `tests/a-two-by-two-says-what-it-means-for-the-cases.test.mjs` (13, the new ones failing before). **Still open:**
+         a lab check for both; check 82's parity entry covers the code before them, and says so. WebKit not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
          (folded into 0.11.0, unpublished). **Lab check 82 revised after review**: 23 cases, 145 of 145, three reference
          faults fixed (a level of no cases; statsmodels' half added to a zero cell, which moved the trend 44.25 to 43.66;
          the declared level), none in Fieldwork.
@@ -3092,10 +3096,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          **Lab check 83** (branch `lab-83-rate-unresolved`, fixture `rate-unresolved-001`, synthetic counts because no
          worked example carries resolved outcomes) agrees in CPython, 23 figures and 9 intervals, against pandas and
          statsmodels; its interval criterion was changed after the first run, from the exact quantile on the per-100
-         scale to z = 1.96 within 1e-9 on the proportion's scale, and the notebook says why. Its PR is
-         [validation-lab #25](https://github.com/fieldwork-app/validation-lab/pull/25); the parity entry waits for it.
-         **Still open in `fepi-3`:** direct and indirect (SMR) age standardization, not scheduled in item 26; a worked
-         example with resolved outcomes (none of the examples carries one). WebKit not run.
+         scale to z = 1.96 within 1e-9 on the proportion's scale, and the notebook says why. Revised after review: every
+         group held to be reported, its rate kept, a reason wherever there is no figure, no bounds without an interval,
+         and two cases added (a blank beside a counted record; 350 cases with 250 known), so 26 figures and 11 intervals.
+         [validation-lab #25](https://github.com/fieldwork-app/validation-lab/pull/25) merged 2026-12-22; parity entry
+         recorded. **Still open in `fepi-3`:** direct and indirect (SMR) age standardization, in this batch by item 26's
+         decision; a worked example with resolved outcomes (none of the examples carries one). WebKit not run.
+         **`fepi-4`'s completeness built 2026-12-22, Cases by period 0.17.0.** An optional reporting-unit column and an
+         optional connected **register** of the units expected to report. Each period's completeness is the units with at
+         least one record over those expected (a 0 is a report), against IDSR's 80% unless the practitioner sets another;
+         without a register, the units seen anywhere in the series, said as an upper bound. Said beside the table, in the
+         chart's caption (the periods below target), the receipt and the Methods note; never withheld.
+         `tests/a-silent-unit-is-not-a-zero.test.mjs` (7) and `.browser.mjs`, Chromium. **Still open:** the dropped
+         facility-week in `example-2026-syndromic-surveillance`; a lab check. **The onset-to-report lag, built the same
+         day, Describe 0.3.0:** percentiles to name (90th, 95th) after the maximum, R's type 7, and the manual's section
+         on computing the delay in Apply ruleset first (`tests/a-lag-is-read-by-its-percentiles.test.mjs`, 3). No nowcast:
+         no method has been decided.
        - **GIS:** 20 `gis-8` (two antimeridian defects). **Built 2026-12-22, Map 0.66.0, both limbs on the static
          side.** The tile import's extent is the narrowest run of the longitudes drawn, which may cross 180°, and
          `tilesIn` counts columns either side: a Fiji-shaped area gives columns 0 and 15 at zoom 4, where it gave all

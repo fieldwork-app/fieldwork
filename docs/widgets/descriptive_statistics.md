@@ -29,6 +29,7 @@ It is a step that **takes a table** (`records`) and **gives a table**. It sits u
    - Choose **By** to compare groups, and **Within** to repeat that in strata.
    - With By chosen, choose what a category's percent is of: each group's recorded values, or each value's recorded
      values across the groups.
+   - Type **Percentiles too, for numbers** to add percentiles beyond the median and quartiles, such as `90, 95`.
 3. The preview beside the settings shows the table the last run's records make. Press **Apply**.
 4. Connect the result to **Table** to show it, or to the write-up.
 
@@ -47,11 +48,19 @@ by how many. Every value is listed in every group, with n 0 where a group has no
 ## How the numbers are worked out
 
 - The standard deviation divides by n − 1.
-- The quartiles and the median are R's `quantile` with its default, type 7.
+- The quartiles, the median and any percentiles asked are R's `quantile` with its default, type 7.
 - The mode is the smallest of the values that occur most often, and **values tied as mode** says how many did, so a
   column with two modes does not read as a column with one. Where no value repeats, there is no mode and both cells
   are empty.
 - A record with nothing in the by or within column is not dropped: it forms a group of its own, **not recorded**.
+
+## The delay from onset to report
+
+To see how long reports take to arrive, compute each case's delay first: in **Apply ruleset**, a rule that takes the
+onset date from the report date gives days. Describe that column with percentiles `90, 95`. The median is the usual
+delay. The 95th percentile is about how many days it takes for nearly all of a period's reports to arrive, so roughly
+that many of the latest days of an epidemic curve are still filling. A negative minimum is a report dated before its
+onset: look at those records.
 
 ## What it will not do
 
@@ -62,6 +71,11 @@ by how many. Every value is listed in every group, with n 0 where a group has no
 - It does not weight records, as a survey's design would.
 
 ## History
+
+### 2026-12-22 · Percentiles beyond the quartiles (0.3.0)
+
+**Added:** **Percentiles too, for numbers**: such as the 90th and 95th of an onset-to-report delay, by the same rule as
+the quartiles. Nothing else in the table changes.
 
 ### 2026-12-16 · The mode, and the tie behind it (0.2.0)
 

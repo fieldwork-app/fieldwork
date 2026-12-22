@@ -34,8 +34,12 @@ test('the share of cases exposed and the two attributable fractions, from the ri
   assert.equal(Math.round(1000*paf.value)/10,76.7,'the audit\'s 76.7%');
   const ratio=read.estimates.find(e=>e.name==='risk ratio');
   close(afe.lower,(ratio.lower-1)/ratio.lower);close(afe.upper,(ratio.upper-1)/ratio.upper);
-  assert.equal(paf.lower,null,'the population fraction has no interval here, and says so');
-  assert.ok(paf.intervalUnavailable);
+  // ITS INTERVAL (0.236): the delta method on ln(1 - PAF) = ln(c/m1 * N/n0), a and c binomial in their groups.
+  const [a,b,c,d]=[43,11,3,18],m1=a+c,n1=a+b,n0=c+d,N=n1+n0;
+  const centre=Math.log(c/m1*N/n0),se=Math.sqrt(a*b/(n1*m1*m1)+a*a*d/(c*m1*m1*n0)),z=1.959963984540054;
+  close(paf.lower,1-Math.exp(centre+z*se));close(paf.upper,1-Math.exp(centre-z*se));
+  assert.ok(paf.lower<paf.value&&paf.value<paf.upper);
+  assert.equal(paf.intervalMethod,'delta method on ln(1 − PAF)');
   assert.match(afe.method,/risk ratio/);
 });
 
@@ -134,7 +138,8 @@ test('the Methods note writes the share of cases, the fractions and the trend, i
   assert.match(note,/\\frac\{a\}\{a\+c\} = \\frac\{43\}\{46\} = 0\.9348/);
   assert.match(note,/\*\*attributable fraction among the exposed\*\*, with \$R\$ the risk ratio, its bounds carried through/);
   assert.match(note,/\\mathrm\{PAF\} = \\frac\{a\}\{a\+c\} \\cdot \\frac\{R-1\}\{R\} = 76\.7\\%/);
-  assert.match(note,/No interval is computed for the population fraction here\./);
+  assert.match(note,/its interval by the delta method on ln\(1 − PAF\)/);
+  assert.match(note,/\\mathrm\{PAF\} = [^$]*= 76\.7\\%, \\quad [\d.]+\\% \\text\{ to \} [\d.]+\\%/);
   // Undeclared: the share alone, and why.
   const bare=computeTwoByTwo(VANILLA,REQUEST);
   const plain=twoByTwoEquationNote({...bare,impact:impactOf(bare)},'n').text;
@@ -151,4 +156,54 @@ test('the Methods note writes the share of cases, the fractions and the trend, i
   assert.match(trend,/\\chi\^2_\{\\mathrm\{trend\}\}.* = 26\.60\$\$/s);
   // A result without them, as an older one is, adds nothing.
   assert.doesNotMatch(twoByTwoEquationNote(bare,'n').text,/Cases exposed|Dose-response/);
+});
+
+test('the PAF\'s interval from the odds ratio of a case-control study, and none where a cell it divides by is 0',()=>{
+  const table=counts([['Y','ill',55],['Y','well',19],['N','ill',8],['N','well',44]]);
+  const read=readUnderDesign(computeTwoByTwo(table,REQUEST),declared('case-control'));
+  const paf=impactOf(read).measures.find(m=>m.name==='population attributable fraction');
+  // 1 - PAF = (c/m1)/(d/m0), Var ln = a/(c m1) + b/(d m0).
+  const [a,b,c,d]=[55,19,8,44],m1=a+c,m0=b+d,centre=Math.log((c/m1)/(d/m0)),se=Math.sqrt(a/(c*m1)+b/(d*m0)),z=1.959963984540054;
+  close(paf.value,1-Math.exp(centre));
+  close(paf.lower,1-Math.exp(centre+z*se));close(paf.upper,1-Math.exp(centre-z*se));
+  const html=twoByTwoMarkup({...read,impact:impactOf(read)},esc);
+  assert.match(html,/data-impact-interval-method>\(delta method on ln\(1 − PAF\)\)/);
+  // No unexposed control: d = 0, so the odds ratio is infinite and no fraction is read from it, or the controls have none.
+  const zero=readUnderDesign(computeTwoByTwo(counts([['Y','ill',5],['Y','well',3],['N','ill',2],['N','well',0]]),REQUEST),declared('case-control'));
+  const z0=impactOf(zero).measures.find(m=>m.name==='population attributable fraction');
+  assert.ok(!z0||(z0.lower===null&&/0/.test(z0.intervalUnavailable)));
+});
+
+test('Farrington\'s screening method from the cases and the population\'s coverage, with its interval on the logit',()=>{
+  // 100 cases, 40 vaccinated, in a population 80% vaccinated: VE = 1 - (0.4/0.6)(0.2/0.8) = 5/6.
+  const cases=counts([['Y','ill',40],['Y','well',0],['N','ill',60],['N','well',0]]);
+  const read=readUnderDesign(computeTwoByTwo(cases,{...REQUEST,populationCoverage:80}),declared('cohort'));
+  const ve=impactOf(read).measures.find(m=>m.name==='vaccine effectiveness, screening method');
+  close(ve.value,5/6);
+  const centre=Math.log(0.4/0.6)-Math.log(0.8/0.2),se=Math.sqrt(1/40+1/60),z=1.959963984540054;
+  close(ve.lower,1-Math.exp(centre+z*se));close(ve.upper,1-Math.exp(centre-z*se));
+  assert.ok(ve.lower<ve.value&&ve.value<ve.upper);
+  assert.match(ve.method,/Farrington 1993/);assert.equal(ve.intervalMethod,'Wald on the logit of PCV, PPV taken as known');
+  // Without a coverage, none; with no design, it is still computed, and the fractions are not.
+  assert.equal(impactOf(readUnderDesign(computeTwoByTwo(cases,REQUEST),declared('cohort'))).measures.some(m=>/screening/.test(m.name)),false);
+  const bare=computeTwoByTwo(cases,{...REQUEST,populationCoverage:80});
+  assert.ok(impactOf(bare).measures.some(m=>/screening/.test(m.name)));
+  // Every case vaccinated: no finite estimate, said; none vaccinated: 100%, no interval; a coverage of 100%: refused.
+  const all=impactOf(computeTwoByTwo(counts([['Y','ill',9],['N','ill',0],['Y','well',1],['N','well',1]]),{...REQUEST,populationCoverage:80}));
+  assert.match(all.screeningUnavailable,/every case is vaccinated/);
+  const none=impactOf(computeTwoByTwo(counts([['Y','ill',0],['N','ill',9],['Y','well',1],['N','well',1]]),{...REQUEST,populationCoverage:80}));
+  const v=none.measures.find(m=>/screening/.test(m.name));assert.equal(v.value,1);assert.equal(v.lower,null);
+  assert.match(impactOf(computeTwoByTwo(cases,{...REQUEST,populationCoverage:100})).screeningUnavailable,/below 100%/);
+  // The figure, the note and the receipt.
+  const result={...read,impact:impactOf(read)};
+  assert.match(twoByTwoMarkup(result,esc),/vaccine effectiveness, screening method/);
+  assert.match(twoByTwoEquationNote(result,'n').text,/\\mathrm\{VE\} = 1 - \\frac\{\\mathrm\{PCV\}\}\{1-\\mathrm\{PCV\}\}/);
+});
+
+test('the dialog keeps the coverage as a number, and drops it for several exposures or a blank',()=>{
+  const p={label:'',exposureColumn:'vaccinated',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95};
+  const d=twoByTwoDraftOf(p);d.coverage='72.5';applyTwoByTwoDraft(p,d);assert.equal(p.populationCoverage,72.5);
+  const blank=twoByTwoDraftOf(p);blank.coverage='';applyTwoByTwoDraft(p,blank);assert.equal(p.populationCoverage,undefined);
+  const screen=twoByTwoDraftOf(p);screen.rowsAreSubjects=true;screen.exposures=['a','b'];screen.coverage='50';applyTwoByTwoDraft(p,screen);
+  assert.equal(p.populationCoverage,undefined);
 });

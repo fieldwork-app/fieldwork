@@ -416,15 +416,25 @@ function impactLines(result:TwoByTwoResult):string{
       ?`, \\quad ${pct(Math.min(m.lower,m.upper))} \\text{ to } ${pct(Math.max(m.lower,m.upper))}`:'';
     for(const m of i.measures){
       const population=m.name.startsWith('population');
+      if(m.name==='vaccine effectiveness, screening method'){
+        // FARRINGTON'S SCREENING METHOD: from the cases and the population's coverage, not from a ratio.
+        text+=`\n\n**${m.name}**, with PCV $= a/(a+c)$ the cases vaccinated and PPV the population's coverage (Farrington 1993):`
+          +`\n\n$$\\mathrm{VE} = 1 - \\frac{\\mathrm{PCV}}{1-\\mathrm{PCV}} \\cdot \\frac{1-\\mathrm{PPV}}{\\mathrm{PPV}}`
+          +` = ${pct(m.value)}${bounds(m)}$$`
+          +(m.intervalMethod?`\n\nIts interval is ${m.intervalMethod}: $\\mathrm{logit}(\\mathrm{PCV}) \\pm z\\sqrt{1/a + 1/c}$.`:'')
+          +(m.intervalUnavailable?`\n\n${m.intervalUnavailable}`:'');
+        continue;
+      }
       const formula=m.name.startsWith('attributable')?'\\mathrm{AF_e} = \\frac{R-1}{R}'
         :population?'\\mathrm{PAF} = \\frac{a}{a+c} \\cdot \\frac{R-1}{R}'
         :'\\mathrm{PF_e} = 1 - R';
       text+=`\n\n**${m.name}**, with $R$ the ${i.from}${population?' (Miettinen 1974)':''}`
-        +`${m.lower!==null&&m.upper!==null?', its bounds carried through from the ratio\'s':''}:`
+        +`${m.lower!==null&&m.upper!==null?(m.intervalMethod?`, its interval by the ${m.intervalMethod}, $1 - \\exp\\left(\\ln(1-\\mathrm{PAF}) \\pm z\\sqrt{V}\\right)$`:', its bounds carried through from the ratio\'s'):''}:`
         +`\n\n$$${formula} = ${pct(m.value)}${bounds(m)}$$`
         +(m.intervalUnavailable?`\n\n${m.intervalUnavailable}`:'');
     }
     if(i.unavailable)text+=`\n\nNo fraction is attributed: ${i.unavailable.charAt(0).toLowerCase()}${i.unavailable.slice(1)}`;
+    if(i.screeningUnavailable)text+=`\n\n${i.screeningUnavailable}`;
   }
   const t=result.trend;
   if(t){

@@ -787,6 +787,10 @@ fw:discordantPairCount a owl:DatatypeProperty; rdfs:label "discordant pair count
 fw:smallestExpectedCount a owl:DatatypeProperty; rdfs:label "smallest expected count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
   rdfs:comment "The smallest cell count expected were exposure and outcome unrelated: below 5 the chi-squares rest on an approximation.".
 # WHAT A CONTRAST MEANS FOR THE CASES, AND THE TREND OVER SCORED LEVELS (fepi-2, 0.236).
+fw:populationCoverage a owl:DatatypeProperty; rdfs:label "the population's vaccine coverage, %"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "Stated by the practitioner for Farrington's screening method: no table of cases holds it (0.236).".
+fw:screeningUnavailable a owl:DatatypeProperty; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string;
+  rdfs:comment "Why the screening method gave no estimate where a coverage was stated.".
 fw:casesExposedProportion a owl:DatatypeProperty; rdfs:label "proportion of cases exposed"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
   rdfs:comment "a/(a+c): the share of the cases who were exposed. Arithmetic over the cases alone, so it stands under every design.".
 fw:impactMeasure a owl:ObjectProperty; rdfs:label "impact measure"; rdfs:domain fw:TwoByTwo; rdfs:range fw:EpiEstimate;

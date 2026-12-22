@@ -175,11 +175,13 @@ export function twoByTwoImpactMarkup(result:TwoByTwoResult,esc:Escape):string{
       +`<td class="tbt-interval"></td><td class="tbt-method">a / (a + c)</td></tr>`)
     +i.measures.map(m=>`<tr><th scope="row">${esc(m.name)}</th><td class="tbt-value">${esc(pct(m.value))}</td>`
       +`<td class="tbt-interval">${m.lower!==null&&m.upper!==null?`${esc(pct(m.lower))} to ${esc(pct(m.upper))}`
+          +(m.intervalMethod?` <span class="tbt-quantile" data-impact-interval-method>(${esc(m.intervalMethod)})</span>`:'')
         :`<span class="tbt-absent">${esc(m.intervalUnavailable??'No interval.')}</span>`}</td>`
       +`<td class="tbt-method">${esc(m.method)}</td></tr>`).join('');
+  const screening=i.screeningUnavailable?`<tr><th scope="row">vaccine effectiveness, screening method</th><td colspan="3" data-impact-unavailable>${esc(i.screeningUnavailable)}</td></tr>`:'';
   return `<table class="two-by-two-impact" data-impact><caption>What it means for the cases</caption><thead><tr>`
     +`<th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Confidence interval</th><th scope="col">Formula</th></tr></thead>`
-    +`<tbody>${rows}</tbody></table>`
+    +`<tbody>${rows}${screening}</tbody></table>`
     +(i.unavailable?`<p class="tbt-warning muted" data-impact-unavailable>${esc(i.unavailable)}</p>`:'');
 }
 

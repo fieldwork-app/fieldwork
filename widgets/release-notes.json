@@ -359,36 +359,12 @@
    ]
   },
   "descriptive_statistics": {
-   "version": "0.2.0",
-   "released": "2026-12-16",
+   "version": "0.3.0",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "added",
-     "description": "The mode of a column of numbers, and how many values tied for it (the practitioner, 2026-12-16: \"descriptive stats has no mode\"). A wide row holds one cell for each statistic, so a tie cannot be a list: the mode is the smallest of the values that occur most often, and \"values tied as mode\" says how many did, so a column with two modes never reads as a column with one. Where no value repeats there is no mode, and both cells are empty rather than naming the smallest value of a column that has no most frequent one."
-    },
-    {
-     "kind": "added",
-     "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
-    },
-    {
-     "kind": "fixed",
-     "description": "The number column is named number, kept clear of the key columns: it was named value beside a key column value, and a table described again had each category written over by its number."
-    },
-    {
-     "kind": "fixed",
-     "description": "A group whose value is All or not recorded keeps its records: the step’s own All, for every record, and its not recorded, for blank cells, take a number after them where the file has the name, and the sentence says so."
-    },
-    {
-     "kind": "fixed",
-     "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
-    },
-    {
-     "kind": "fixed",
-     "description": "Every number the step’s sentence states is in its receipt: the quartile type, the columns of numbers and of categories, and the records with no by or within value."
-    },
-    {
-     "kind": "fixed",
-     "description": "The preview’s Next rows and Previous rows turn its pages."
+     "description": "Percentiles beyond the quartiles, for columns of numbers (fepi-4's onset-to-report lag): each asked between 0 and 100, R's type 7 as the quartiles, rows after the maximum named '90th percentile' and so on. Without them the table is unchanged."
     }
    ],
    "breaking": false,
@@ -1324,6 +1300,10 @@
     {
      "kind": "added",
      "description": "The Methods note writes them too, in the letters: a/(a+c) with its counts; each fraction's formula with R the ratio it was read from, its value and the bounds carried through, and why the population fraction has none; or, with no design declared, why no fraction is attributed. With dose-response, each level's odds against the lowest-scored and the chi-square for linear trend, its formula, value and p (fepi-2's remainder)."
+    },
+    {
+     "kind": "added",
+     "description": "The population attributable fraction's interval, by the delta method on ln(1 − PAF): from the odds ratio, Var = a/(c·m₁) + b/(d·m₀); from the risk ratio, each group binomial, Var = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀); none where a cell it divides by is 0. And Farrington's screening method where the practitioner types the population's vaccine coverage: VE = 1 − [PCV/(1 − PCV)]·[(1 − PPV)/PPV], PCV = a/(a+c), its interval Wald's on the logit of PCV with the coverage taken as known; fw:populationCoverage and fw:screeningUnavailable in the receipt."
     }
    ],
    "breaking": false,

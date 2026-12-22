@@ -23,6 +23,7 @@
  *  `trend_*` functions, compiled and tested since they were written and unreachable until now. */
 import type {DataTable} from './data-table.js';
 import {kernel} from './kernel.js';
+import {Z_FOR_LEVEL} from './epi-estimate.js';
 import {cellOf,type TwoByTwoRequest,type TwoByTwoResult} from './two-by-two.js';
 
 export interface ImpactMeasure {
@@ -31,6 +32,8 @@ export interface ImpactMeasure {
   method:string;
   /** Why it has no interval, where it has none. */
   intervalUnavailable?:string;
+  /** How its interval was worked out, where it is not carried through from the ratio's. */
+  intervalMethod?:string;
 }
 export interface TwoByTwoImpact {
   /** a/(a+c): null where there are no cases. */
@@ -40,12 +43,48 @@ export interface TwoByTwoImpact {
   measures:ImpactMeasure[];
   /** Why no fraction is reported, where none is. */
   unavailable:string|null;
+  /** Why the screening method gave no estimate, where the coverage was stated and it gave none. */
+  screeningUnavailable?:string;
 }
 
 /** The ratio the design reports first, of the two a fraction can be read from. */
 const leadRatio=(result:TwoByTwoResult)=>result.estimates.find(e=>(e.name==='risk ratio'||e.name==='odds ratio')&&e.value!==null);
 
+/** WHAT A CONTRAST MEANS FOR THE CASES, and, where the population's coverage is stated, the screening method's vaccine
+ *  effectiveness beside it. */
 export function impactOf(result:TwoByTwoResult):TwoByTwoImpact{
+  const base=impactFromRatio(result);
+  const coverage=result.request.populationCoverage;
+  if(coverage===undefined||result.reading?.design==='diagnostic-accuracy')return base;
+  const screening=screeningMethod(result,coverage);
+  return typeof screening==='string'?{...base,screeningUnavailable:screening}:{...base,measures:[...base.measures,screening]};
+}
+
+/** FARRINGTON'S SCREENING METHOD (0.236, the practitioner's decision of 2026-12-22): from the cases alone and the
+ *  population's coverage. With PCV = a/(a+c), the share of cases vaccinated, and PPV the coverage,
+ *  VE = 1 − [PCV/(1 − PCV)] · [(1 − PPV)/PPV], the cases' odds of vaccination against the population's. Its interval is
+ *  Wald's on the logit of PCV, SE = √(1/a + 1/c), with PPV taken as known: the logistic regression of vaccination among
+ *  cases with logit(PPV) as an offset, which is Farrington's (1993) model with one stratum. A coverage measured with
+ *  error makes the true interval wider. The exposed group must be the vaccinated one. */
+export const SCREENING_METHOD='vaccine effectiveness, screening method';
+function screeningMethod(result:TwoByTwoResult,coverage:number):ImpactMeasure|string{
+  const {exposedCases:a,unexposedCases:c}=result.cells;
+  const method=`1 − [PCV/(1 − PCV)] · [(1 − PPV)/PPV], PCV = a/(a+c) the cases vaccinated, PPV = ${coverage}% the population's coverage (Farrington 1993)`;
+  if(!(coverage>0&&coverage<100))return `No screening-method estimate: the coverage must be above 0% and below 100%, not ${coverage}%.`;
+  if(a+c===0)return 'No screening-method estimate: there are no cases.';
+  const ppv=coverage/100,pcv=a/(a+c),logit=(p:number)=>Math.log(p/(1-p));
+  // EVERY CASE ON ONE SIDE: none vaccinated gives 100% with no interval; none unvaccinated gives no finite estimate.
+  if(c===0)return 'No screening-method estimate: every case is vaccinated, so the odds have no finite value.';
+  if(a===0)return {name:SCREENING_METHOD,value:1,lower:null,upper:null,method,
+    intervalUnavailable:'No vaccinated case, so the estimate is 100% and its interval is not computed.'};
+  const z=Z_FOR_LEVEL[result.request.level];
+  const centre=logit(pcv)-logit(ppv),half=z?z*Math.sqrt(1/a+1/c):NaN;
+  return {name:SCREENING_METHOD,value:1-Math.exp(centre),
+    ...(Number.isFinite(half)?{lower:1-Math.exp(centre+half),upper:1-Math.exp(centre-half),intervalMethod:'Wald on the logit of PCV, PPV taken as known'}
+      :{lower:null,upper:null,intervalUnavailable:`No interval at ${result.request.level}%.`}),method};
+}
+
+function impactFromRatio(result:TwoByTwoResult):TwoByTwoImpact{
   const {exposedCases:a,unexposedCases:c}=result.cells;
   const casesExposed=a+c?a/(a+c):null;
   const none=(why:string):TwoByTwoImpact=>({casesExposed,from:null,measures:[],unavailable:why});
@@ -63,13 +102,36 @@ export function impactOf(result:TwoByTwoResult):TwoByTwoImpact{
     return {casesExposed,from:named,unavailable:null,measures:[
       {name:'attributable fraction among the exposed',value:af(R),lower:L===null?null:af(L),upper:U===null?null:af(U),
         method:`(R − 1) / R, R the ${named}`},
-      {name:'population attributable fraction',value:casesExposed*af(R),lower:null,upper:null,
-        method:`a/(a+c) × (R − 1) / R (Miettinen 1974), R the ${named}`,
-        intervalUnavailable:'No interval is computed for the population fraction here.'}]};
+      {name:'population attributable fraction',value:casesExposed*af(R),...pafInterval(result,ratio.name),
+        method:`a/(a+c) × (R − 1) / R (Miettinen 1974), R the ${named}`}]};
   }
   return {casesExposed,from:named,unavailable:null,measures:[
     {name:'prevented fraction among the exposed (vaccine effectiveness where the exposure is vaccination)',value:1-R,
       lower:U===null?null:1-U,upper:L===null?null:1-L,method:`1 − R, R the ${named}`}]};
+}
+
+/** THE POPULATION FRACTION'S INTERVAL (0.236, the practitioner's decision of 2026-12-22): by the delta method on
+ *  ln(1 − PAF), which is a ratio of two proportions in the letters.
+ *
+ *  From the odds ratio (case-control), 1 − PAF = (c/m₁) / (d/m₀), the unexposed shares of the cases and of the controls,
+ *  so Var ln(1 − PAF) = a/(c·m₁) + b/(d·m₀), with m₁ = a + c and m₀ = b + d.
+ *  From the risk ratio (each group binomial, its size fixed), 1 − PAF = c/m₁ · N/n₀, so only a and c vary:
+ *  Var ln(1 − PAF) = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀), with n₁ = a + b and n₀ = c + d.
+ *  The bounds are 1 − exp(ln(1 − PAF) ± z·√Var). Derived here, not read from a primary source; lab check 82 holds it to
+ *  an outside implementation. None where a cell it divides by is 0. */
+function pafInterval(result:TwoByTwoResult,ratio:string):{lower:number|null;upper:number|null;intervalUnavailable?:string;intervalMethod?:string}{
+  const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=result.cells;
+  const m1=a+c,m0=b+d,n1=a+b,n0=c+d;
+  const z=Z_FOR_LEVEL[result.request.level];
+  const none=(why:string)=>({lower:null,upper:null,intervalUnavailable:why});
+  if(!z)return none(`No interval at ${result.request.level}%.`);
+  const variance=ratio==='odds ratio'
+    ?(c>0&&d>0&&m1>0&&m0>0?a/(c*m1)+b/(d*m0):NaN)
+    :(c>0&&m1>0&&n1>0&&n0>0?a*b/(n1*m1*m1)+a*a*d/(c*m1*m1*n0):NaN);
+  if(!Number.isFinite(variance))return none('No interval: a cell it divides by is 0.');
+  const centre=ratio==='odds ratio'?Math.log((c/m1)/(d/m0)):Math.log((c/m1)*((n1+n0)/n0));
+  const half=z*Math.sqrt(variance);
+  return {lower:1-Math.exp(centre+half),upper:1-Math.exp(centre-half),intervalMethod:'delta method on ln(1 − PAF)'};
 }
 
 export interface TrendLevel {value:string; score:number; cases:number; nonCases:number;

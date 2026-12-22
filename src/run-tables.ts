@@ -270,7 +270,7 @@ export async function runDescriptiveStatistics(ctx:StepContext<'descriptive_stat
   if(table?.kind!=='data-table')throw new Error('Connect a table: this step describes its columns.');
   const [{describeTable},{declaredUpstream,scalesOf}]=await Promise.all([import('./descriptive-statistics.js'),import('./column-metadata.js')]);
   const p=node.params;
-  const result=describeTable(table,{...(p.columns?{columns:p.columns}:{}),...(p.by?{by:p.by}:{}),...(p.within?{within:p.within}:{}),
+  const result=describeTable(table,{...(p.columns?{columns:p.columns}:{}),...(p.by?{by:p.by}:{}),...(p.within?{within:p.within}:{}),...(p.percentiles?.length?{percentiles:p.percentiles}:{}),
     ...(p.percentOf?{percentOf:p.percentOf}:{})},scalesOf(declaredUpstream(workflow.nodes,workflow.edges,node.id)));
   // EVERY NUMBER THE SENTENCE STATES, HELD (PR #59's re-review, 2026-12-15; experiment 208's rule).
   const kinds=(k:string)=>result.described.filter(d=>d.kind===k).length;

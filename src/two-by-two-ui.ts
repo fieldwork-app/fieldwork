@@ -21,6 +21,8 @@ export interface TwoByTwoDraft {
   matchColumn:string;
   /** Each level of the exposure column scored for the trend, as typed; a blank leaves the level out (fepi-2). */
   trendScores:Record<string,string>;
+  /** The population's vaccine coverage, %, as typed; '' for none (the screening method, 0.236). */
+  coverage:string;
 }
 
 export function twoByTwoDraftOf(p:Params):TwoByTwoDraft{
@@ -28,7 +30,8 @@ export function twoByTwoDraftOf(p:Params):TwoByTwoDraft{
     exposureColumn:p.exposureColumn,exposures:[...(p.exposureColumns??(p.exposureColumn?[p.exposureColumn]:[]))],
     exposed:p.exposed,unexposed:p.unexposed,outcomeColumn:p.outcomeColumn,caseValue:p.caseValue,
     nonCaseValue:p.nonCaseValue,unitsAtRiskValue:p.unitsAtRiskValue??'',level:p.level,stratumColumn:p.stratumColumn??'',matchColumn:p.matchColumn??'',
-    trendScores:Object.fromEntries((p.trendScores??[]).map(t=>[t.value,String(t.score)]))};
+    trendScores:Object.fromEntries((p.trendScores??[]).map(t=>[t.value,String(t.score)])),
+    coverage:p.populationCoverage===undefined?'':String(p.populationCoverage)};
 }
 
 export function applyTwoByTwoDraft(p:Params,d:TwoByTwoDraft):void{
@@ -46,6 +49,9 @@ export function applyTwoByTwoDraft(p:Params,d:TwoByTwoDraft):void{
   // ORDERED LEVELS OF ONE EXPOSURE, scored (fepi-2): two or more, or none at all.
   const scores=trendScoresOf(d);
   if(scores.length>=2)p.trendScores=scores;else delete p.trendScores;
+  // THE POPULATION'S COVERAGE, for one exposure of cases and non-cases: a number, or none.
+  const coverage=d.coverage?.trim()?Number(d.coverage):NaN;
+  if(!rates&&!(list&&d.exposures.length>1)&&!(list&&!!d.matchColumn)&&Number.isFinite(coverage))p.populationCoverage=coverage;else delete p.populationCoverage;
 }
 
 /** The levels scored for a trend, in the order the draft holds them; only where one exposure is compared and its
@@ -68,7 +74,8 @@ export function twoByTwoSettingsSentence(p:Params):string{
     :`${p.caseValue} against ${p.nonCaseValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}, `
       +`${p.rowsAreSubjects?'each row one subject':'each row a count'}`
       +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched in pairs by ${p.matchColumn}`:''}`
-      +`${p.trendScores?.length?`, a trend over ${p.trendScores.length} scored levels`:''}; ${p.level}% intervals.`;
+      +`${p.trendScores?.length?`, a trend over ${p.trendScores.length} scored levels`:''}`
+      +`${p.populationCoverage!==undefined?`, vaccine effectiveness by the screening method at ${p.populationCoverage}% coverage`:''}; ${p.level}% intervals.`;
 }
 
 export interface TwoByTwoConfigView {
@@ -140,6 +147,11 @@ export function openTwoByTwoConfig(view:TwoByTwoConfigView,esc:Escape):void{
             +(view.values[exposureColumn]??[]).map((v,i)=>`<div class="field"><label class="field-label" for="twobytwo-score-${i}">${esc(v)}</label>`
               +`<input id="twobytwo-score-${i}" type="number" step="any" data-twobytwo-score="${esc(v)}" value="${esc(d.trendScores[v]??'')}"></div>`).join('')
             +'</fieldset>')
+        // FARRINGTON'S SCREENING METHOD (0.236): the population's coverage, which no table of cases holds.
+        +(rates||(list&&d.exposures.length>1)||(list&&d.matchColumn)?''
+          :`<div class="field"><label class="field-label" for="twobytwo-coverage">Vaccine coverage in the population, % (optional, for the screening method)</label>`
+            +`<input id="twobytwo-coverage" type="number" min="0" max="100" step="any" value="${esc(d.coverage??'')}">`
+            +`<p class="muted">Where ${esc(exposureColumn||'the exposure')} is vaccination and ${esc(d.exposed||'the exposed value')} is vaccinated: the share of the population the cases came from that is vaccinated.</p></div>`)
         +`<div class="field"><label class="field-label" for="twobytwo-level">Interval level</label><select id="twobytwo-level">`
         +[90,95,99].map(l=>`<option value="${l}"${d.level===l?' selected':''}>${l}%</option>`).join('')+'</select></div>';
       const request={label:'',exposureColumn,exposed:d.exposed,unexposed:d.unexposed,outcomeColumn:d.outcomeColumn,
@@ -174,6 +186,7 @@ export function openTwoByTwoConfig(view:TwoByTwoConfigView,esc:Escape):void{
       // A SCORE IS KEPT AS TYPED and read as a number on Apply; the input keeps its focus, so no redraw.
       root.querySelectorAll<HTMLInputElement>('[data-twobytwo-score]').forEach(el=>el.addEventListener('input',()=>{
         d.trendScores={...d.trendScores,[el.dataset.twobytwoScore!]:el.value};}));
+      root.querySelector<HTMLInputElement>('#twobytwo-coverage')?.addEventListener('input',e=>{d.coverage=(e.target as HTMLInputElement).value;});
       root.querySelector<HTMLSelectElement>('#twobytwo-level')?.addEventListener('change',e=>{
         d.level=Number((e.target as HTMLSelectElement).value) as 90|95|99;redraw();});
     },

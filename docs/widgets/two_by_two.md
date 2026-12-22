@@ -180,11 +180,18 @@ Under the estimates, a table headed **What it means for the cases**:
 | **attributable fraction among the exposed** | (R − 1) / R | a design is connected and R is above 1 |
 | **population attributable fraction** | a/(a+c) × (R − 1) / R (Miettinen 1974) | the same |
 | **prevented fraction among the exposed** | 1 − R | a design is connected and R is below 1 |
+| **vaccine effectiveness, screening method** | 1 − [PCV/(1 − PCV)] · [(1 − PPV)/PPV] (Farrington 1993) | a coverage is typed |
 
 R is the risk ratio a cohort reports, or the odds ratio of a case-control study. The table says which. Where the
 exposure is a vaccine, the prevented fraction is the vaccine effectiveness. The fractions among the exposed have the
-ratio's interval carried through the same formula. The population fraction has no interval. On Oswego's vanilla ice
-cream, 93.5% of cases were exposed and the population attributable fraction is 76.7%.
+ratio's interval carried through the same formula. The population fraction's interval is worked out by the delta
+method on ln(1 − PAF), and the table names that method. On Oswego's vanilla ice cream, 93.5% of cases were exposed and
+the population attributable fraction is 76.7%.
+
+**The screening method.** Where the exposure is vaccination, type **Vaccine coverage in the population, %**. PCV is
+the share of cases vaccinated, a / (a + c), and PPV is the coverage you typed. The non-cases are not used. The interval
+is Wald's on the logit of PCV, with the coverage taken as known. A coverage that was itself estimated makes the true
+interval wider. With every case vaccinated there is no finite estimate, and the table says so.
 
 With no study design connected, only the share of cases is reported. The table says why the fractions are not.
 
@@ -286,6 +293,9 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 ## History
 
 ### 2026-12-22 · What it means for the cases, and dose-response (0.11.0)
+
+**Added:** an interval for the population attributable fraction, and vaccine effectiveness by the screening method
+where the population's coverage is typed.
 
 **Added:** the share of cases exposed, and, under a declared design, the attributable fractions or the prevented
 fraction, each with its formula.

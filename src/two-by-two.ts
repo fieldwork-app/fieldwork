@@ -68,6 +68,9 @@ const RESULTS_PANEL:ConventionalLabelSource='results-panel';
 export interface TwoByTwoRequest {
   /** The key column holding the exposure, and the two of its values being compared. */
   exposureColumn:string; exposed:string; unexposed:string;
+  /** THE POPULATION'S VACCINE COVERAGE, a percentage, for Farrington's screening method (0.236): stated by the
+   *  practitioner, since no table of cases holds it. Absent, no screening-method estimate. */
+  populationCoverage?:number;
   /** The key column holding the outcome, and which of its values is the case. */
   outcomeColumn:string; caseValue:string; nonCaseValue:string;
   level:IntervalLevel;
@@ -506,8 +509,12 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     +(result.strata?`;\n  fw:stratumAttribute ${quote(result.strata.column)};\n  fw:stratumCount "${result.strata.strata.length}"^^xsd:integer;\n`
       +`  fw:informativeStratumCount "${result.strata.informative}"^^xsd:integer`:'')
     +(result.impact?.casesExposed!=null?`;\n  fw:casesExposedProportion ${num(result.impact.casesExposed)}`:'')
+    // THE COVERAGE STATED FOR THE SCREENING METHOD, and why it gave no estimate where it gave none (0.236).
+    +(result.request.populationCoverage!==undefined?`;\n  fw:populationCoverage ${num(result.request.populationCoverage)}`:'')
+    +(result.impact?.screeningUnavailable?`;\n  fw:screeningUnavailable ${quote(result.impact.screeningUnavailable)}`:'')
     +(result.impact?.measures??[]).map(m=>`;\n  fw:impactMeasure [ a fw:EpiEstimate; fw:estimateName ${quote(m.name)}; fw:estimateValue ${num(m.value)}; fw:formula ${quote(m.method)}`
-      +(m.lower!==null&&m.upper!==null?`; fw:intervalLower ${num(m.lower)}; fw:intervalUpper ${num(m.upper)}`:'')+' ]').join('')
+      +(m.lower!==null&&m.upper!==null?`; fw:intervalLower ${num(m.lower)}; fw:intervalUpper ${num(m.upper)}`
+        +(m.intervalMethod?`; fw:intervalMethod ${quote(m.intervalMethod)}`:''):'')+' ]').join('')
     +(result.trend?`;\n  fw:trendAttribute ${quote(result.trend.column)};\n  fw:trendLevelCount "${result.trend.levels.length}"^^xsd:integer`
       +(result.trend.chiSquare!==null?`;\n  fw:trendChiSquare ${num(result.trend.chiSquare)};\n  fw:trendPValue ${num(result.trend.p!)}`
         :`;\n  fw:trendUnavailable ${quote(result.trend.unavailable??'')}`)

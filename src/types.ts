@@ -338,7 +338,8 @@ export interface ParamsByType {
   one_row_per_value:{label:string;column?:string;separator?:string};
   /** DESCRIPTIVE STATISTICS (experiment 257): the columns to describe (absent: every column), the column whose groups
    *  each is described within, the column whose strata repeat that, and what a category's percent is of. */
-  descriptive_statistics:{label:string;columns?:string[];by?:string;within?:string;percentOf?:'group'|'value'};
+  descriptive_statistics:{label:string;columns?:string[];by?:string;within?:string;percentOf?:'group'|'value';
+    /** Percentiles beyond the quartiles, for columns of numbers (fepi-4, 0.236). */ percentiles?:number[]};
   /** POOL ESTIMATES ACROSS STUDIES (experiment 245): the columns naming each study and holding its events and total, an
    *  optional column to pool within, and the between-study variance estimator and interval, each stated in the receipt. */
   /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): one numeric column, or events and a population standardised
@@ -531,7 +532,8 @@ export interface ParamsByType {
     matchColumn?:string;
     /** Ordered levels of the exposure column, each with its score, for the chi-square for trend (fepi-2). In the order the
      *  practitioner gave them; the trend reads them by score. */
-    trendScores?:{value:string;score:number}[]};
+    trendScores?:{value:string;score:number}[];
+    /** The population's vaccine coverage, a percentage, for the screening method (0.236). */ populationCoverage?:number};
   /** WHAT KIND OF STUDY THIS IS, declared and never inferred.
    *
    *  The practitioner, 2026-10-28: *"Case control, cohort, cross-sectional studies carry with
