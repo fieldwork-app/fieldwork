@@ -2884,17 +2884,32 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        finishes. The second tab holds an open connection to `fieldwork-runs`, so the flow's `deleteDatabase` is blocked
        and waits for it; every later `open` queues behind the blocked delete and the page hangs. It has no failing test
        and is not repaired here.
+       **The worker logged from inside, 2026-12-21**, on a copy of the repaired build served apart (Chromium
+       156.0.8078.4), with a `BroadcastChannel` read by a second page held open for the whole test. Three builds of the
+       worker, the real test run 10 times on each, aborts counted per run:
+       | Worker | Runs with aborts |
+       |---|---|
+       | No probe | 6 of 10 (6 to 35 requests) |
+       | A message at script start, install and activate only | 6 of 10 (6 to 39) |
+       | The same, and a message as every fetch event arrives and as its answer settles | 0 of 10 |
+       **The worker is not torn down.** In every run, aborted or clean, the worker's script started exactly once, about
+       9.7 s before the aborts, and never again: the same instance served the page before the aborts and the recovery
+       reload after them, so a worker stopped and restarted, the account this item carried until now, is ruled out
+       directly as well as by the held-open client. In every aborted run the aborts fall 85 to 108 ms after the
+       navigation to `/` that `?forget-datasets` returns to, and the recovery reload follows 25 to 50 ms after that.
+       **A message per fetch event hides it**, the third kind of per-event work to do so after the `console.log` and
+       the side-channel `fetch`, so whether the failed events were ever dispatched to the worker is still not seen.
+       **Not reproduced outside the test:** a script of its own that runs the example and cuts a start short at 150 ms
+       gave 0 of 12 under each worker, and 0 of 12 with a page route added as the fixture's are; what the test does that
+       the script does not is not yet named. The short reproduction recorded above was not kept and was not rebuilt.
        **Next, in this order:**
-         - **Log from the worker without a fetch or a console.** A `BroadcastChannel` message read by a second page
-           that stays open, or a Cache entry written per event, so the record survives the worker's death. This is now
-           the only way to answer the open question, and the reproduction it has to run under is the short one: run the
-           workflow, then cut a start short.
          - **Ask the worker's own target.** `ServiceWorker.enable` is not on the session `browser.newBrowserCDPSession()`
            gives (checked: "wasn't found"), so reach it through `Target.setDiscoverTargets` and attach to the
-           `service_worker` target, or read `chrome://serviceworker-internals`. Either says whether the worker was
-           stopped and restarted, which no evidence here does.
-         - **Then upstream.** Fix the Chromium version this is seen on and search its bug tracker before writing any
-           more of our own explanation.
+           `service_worker` target, or read `chrome://serviceworker-internals`. Restarting is answered (above); what is
+           left is whether the failed events were dispatched to the worker at all, which the target's Network domain
+           can say without the worker doing any work of its own.
+         - **Then upstream**, on Chromium 156.0.8078.4: search its bug tracker before writing any more of our own
+           explanation.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
