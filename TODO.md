@@ -2849,20 +2849,50 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        abort, and the same abort reaches any page the worker serves.
        **The obstacle to look at first is that the measurement changes the thing measured.** A `console.log` in the
        fetch handler and a side-channel `fetch` per event each made it pass, so worker-side evidence has to arrive
-       without giving the worker work. Not yet tried, in this order:
-         - **Keep a second client open.** The theory is that the worker loses its last client when the page is replaced.
-           Open a second tab on the origin before `?forget-datasets`, so it never does. If the aborts stop, the theory
-           is confirmed and the rest follows; if they do not, it is dead and a day is saved. This is the sharpest test
-           available and it was not run.
+       without giving the worker work.
+       **Six of those experiments were run, 2026-12-21** (the practitioner: *"Let's dig"*), each on the repaired build,
+       counting `net::ERR_ABORTED` on the page and the main frame's navigations from just before the navigation under
+       test. The abort count and the navigation count agree in every single run: a run with no abort takes one
+       navigation fewer than a run with aborts, which is the repair's recovery reload firing exactly when something was
+       aborted and never otherwise. Measured:
+       | Arm | Runs with aborts |
+       |---|---|
+       | The whole sequence through `?forget-datasets` (the control) | 2 of 10 |
+       | An inert same-origin client (`key.html`, controller confirmed) held open across it | 6 of 10 |
+       | A plain start in place of the forget flow, the sequence otherwise whole | 0 of 12 |
+       | The workflow run, then a start cut short at 150 ms, nothing forgotten | 3 of 12 |
+       | The workflow run, the kept runs emptied, then a start cut short | 5 of 14 |
+       | A warm start, then a start cut short, and nothing else | 0 of 16 |
+       | The example opened and not run, then a start cut short | 0 of 16 |
+       | The same, idling 7 s so the elapsed time matches an arm that reproduces | 0 of 14 |
+       **Three theories are dead.** The worker does *not* lose its last client: a controlled second client held open
+       across the navigation did not stop the aborts, and coincided with more of them. `?forget-datasets` is *not* the
+       cause: the same sequence with a plain start in its place gave 0 of 12, while cutting a start short with nothing
+       forgotten at all reproduces at the control's own rate. Neither is the kept run: emptying the runs store first
+       (`kept=0` confirmed each run) reproduced 5 of 14. And it is not the clock -- idling for the run's duration at
+       the same 11.4 s wall time gave 0 of 14.
+       **What two conditions are now established as necessary.** The workflow must have been run, and a navigation must
+       land while the module graph is still being fetched. Neither alone does it: a warm start cut short is 0 of 16, and
+       the example opened but never run is 0 of 16. With the earlier result that blocking the service worker makes the
+       whole thing pass 10 of 10, the account consistent with every arm is that a run leaves the worker serving a much
+       larger set of cached chunks, and a navigation arriving mid-load leaves the next document's chunk events failed
+       inside the worker rather than retried -- which is why the net log holds no chunk request at all.
+       **What this does not establish:** why the events are failed rather than retried, which is still the open question
+       and still needs evidence from inside the worker. The reach is wider than first thought: any page the worker
+       serves, after any run, that is navigated away from mid-load.
+       **Found on the way, and a defect of its own:** with a second Fieldwork tab open, forgetting datasets never
+       finishes. The second tab holds an open connection to `fieldwork-runs`, so the flow's `deleteDatabase` is blocked
+       and waits for it; every later `open` queues behind the blocked delete and the page hangs. It has no failing test
+       and is not repaired here.
+       **Next, in this order:**
+         - **Log from the worker without a fetch or a console.** A `BroadcastChannel` message read by a second page
+           that stays open, or a Cache entry written per event, so the record survives the worker's death. This is now
+           the only way to answer the open question, and the reproduction it has to run under is the short one: run the
+           workflow, then cut a start short.
          - **Ask the worker's own target.** `ServiceWorker.enable` is not on the session `browser.newBrowserCDPSession()`
            gives (checked: "wasn't found"), so reach it through `Target.setDiscoverTargets` and attach to the
            `service_worker` target, or read `chrome://serviceworker-internals`. Either says whether the worker was
            stopped and restarted, which no evidence here does.
-         - **Log from the worker without a fetch or a console.** A `BroadcastChannel` message read by a second page
-           that stays open, or a Cache entry written per event, so the record survives the worker's death.
-         - **Ask whether the flow matters at all.** Two fast navigations in a row, with no forgetting and no storage
-           deleted, may be enough to raise it; if so, `?forget-datasets` is a coincidence and the repair's reach is
-           wider than one URL.
          - **Then upstream.** Fix the Chromium version this is seen on and search its bug tracker before writing any
            more of our own explanation.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
