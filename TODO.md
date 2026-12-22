@@ -3070,8 +3070,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          doses (8.72) and the kernel's rows (26.6), against statsmodels' `Table2x2` and linear-by-linear test and
          Mantel's formula. Its PR is [validation-lab #24](https://github.com/fieldwork-app/validation-lab/pull/24), and the parity entry waits for its merge, since the ledger pins one
          lab commit. **Still open:** Farrington's screening
-         method (it needs the population's coverage, a number the table does not hold); an interval for the PAF; the
-         equation note in Notes does not yet write the fractions or the trend. WebKit not run.
+         method (it needs the population's coverage, a number the table does not hold); an interval for the PAF. WebKit
+         not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
+         (folded into 0.11.0, unpublished). **Lab check 82 revised after review**: 23 cases, 145 of 145, three reference
+         faults fixed (a level of no cases; statsmodels' half added to a zero cell, which moved the trend 44.25 to 43.66;
+         the declared level), none in Fieldwork.
          **`fepi-3`'s case fatality half built 2026-12-22, Rate with a denominator 0.10.0.** An optional **Unresolved**
          count for a proportion, the cases whose outcome is not yet known. Each group, and every group together, gets the
          numerator over the denominator less the unresolved, beside the figure over every case, with its interval by the

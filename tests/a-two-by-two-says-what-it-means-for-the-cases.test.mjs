@@ -12,6 +12,7 @@ import {computeExposures} from '../build/exposure-table.js';
 import {DESIGN_LICENCES,readUnderDesign,readUndeclared} from '../build/study-design.js';
 import {applyTwoByTwoDraft,twoByTwoDraftOf} from '../build/two-by-two-ui.js';
 import {twoByTwoMarkup} from '../build/two-by-two-view.js';
+import {twoByTwoEquationNote} from '../build/equations.js';
 
 const close=(actual,expected,tol=1e-9)=>assert.ok(Math.abs(actual-expected)<tol,`${actual} is not ${expected}`);
 const counts=rows=>({kind:'data-table',keys:['e','o'],valueField:'n',missingValueCount:0,rowCount:rows.length,
@@ -124,4 +125,30 @@ test('the dialog keeps two or more scores as numbers, and drops a lone or blank 
   assert.deepEqual(twoByTwoDraftOf(p).trendScores,{'0':'0','1':'1','3':'3'});
   applyTwoByTwoDraft(p,{...twoByTwoDraftOf(p),trendScores:{'0':'0'}});
   assert.equal(p.trendScores,undefined);
+});
+
+test('the Methods note writes the share of cases, the fractions and the trend, in the letters (fepi-2\'s remainder)',()=>{
+  const read=readUnderDesign(computeTwoByTwo(VANILLA,REQUEST),declared('cohort'));
+  const note=twoByTwoEquationNote({...read,impact:impactOf(read)},'n').text;
+  assert.match(note,/\*\*Cases exposed\*\*/);
+  assert.match(note,/\\frac\{a\}\{a\+c\} = \\frac\{43\}\{46\} = 0\.9348/);
+  assert.match(note,/\*\*attributable fraction among the exposed\*\*, with \$R\$ the risk ratio, its bounds carried through/);
+  assert.match(note,/\\mathrm\{PAF\} = \\frac\{a\}\{a\+c\} \\cdot \\frac\{R-1\}\{R\} = 76\.7\\%/);
+  assert.match(note,/No interval is computed for the population fraction here\./);
+  // Undeclared: the share alone, and why.
+  const bare=computeTwoByTwo(VANILLA,REQUEST);
+  const plain=twoByTwoEquationNote({...bare,impact:impactOf(bare)},'n').text;
+  assert.match(plain,/No fraction is attributed: no study design is connected/);
+  assert.doesNotMatch(plain,/PAF/);
+  // The trend, over the kernel's rows.
+  const graded=counts([['0','ill',10],['0','well',90],['1','ill',20],['1','well',80],['2','ill',30],['2','well',70],['3','ill',40],['3','well',60]]);
+  const req={...REQUEST,exposed:'3',unexposed:'0'};
+  const t=trendOf(graded,req,[0,1,2,3].map(k=>({value:String(k),score:k})));
+  const g=readUnderDesign(computeTwoByTwo(graded,req),declared('cohort'));
+  const trend=twoByTwoEquationNote({...g,trend:t},'n').text;
+  assert.match(trend,/\*\*Dose-response\*\* over 4 scored levels of e/);
+  assert.match(trend,/0 \(score 0\) 1\.00; 1 \(score 1\) 2\.25; 2 \(score 2\) 3\.86; 3 \(score 3\) 6\.00\./);
+  assert.match(trend,/\\chi\^2_\{\\mathrm\{trend\}\}.* = 26\.60\$\$/s);
+  // A result without them, as an older one is, adds nothing.
+  assert.doesNotMatch(twoByTwoEquationNote(bare,'n').text,/Cases exposed|Dose-response/);
 });

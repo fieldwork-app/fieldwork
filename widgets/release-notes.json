@@ -1320,6 +1320,10 @@
     {
      "kind": "added",
      "description": "A screen of several exposures can be stratified: Stratify by was dropped whenever more than one exposure was ticked. Each exposure's Mantel-Haenszel ratio and interval sit beside its crude one, with % of cases exposed and, under a declared design, PAF, %. fepi-2."
+    },
+    {
+     "kind": "added",
+     "description": "The Methods note writes them too, in the letters: a/(a+c) with its counts; each fraction's formula with R the ratio it was read from, its value and the bounds carried through, and why the population fraction has none; or, with no design declared, why no fraction is attributed. With dose-response, each level's odds against the lowest-scored and the chi-square for linear trend, its formula, value and p (fepi-2's remainder)."
     }
    ],
    "breaking": false,

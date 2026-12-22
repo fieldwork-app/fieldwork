@@ -401,6 +401,46 @@ const estimateLines=(estimate:EpiEstimate,symbolic:string,instantiated:string):s
     ?`\n\n$$${symbolic}$$\n\nNot computed: ${estimate.unavailable}`
     :`\n\n$$${symbolic}$$\n\n$$${instantiated}$$`);
 
+/** WHAT THE CONTRAST MEANS FOR THE CASES, AND THE TREND, IN THE SAME LETTERS (fepi-2's remainder, 0.236): the share of
+ *  cases exposed always, the fractions the design licenses with the ratio they were read from, and the chi-square for
+ *  trend over the scored levels. Only what the result holds: an older result without them adds nothing. */
+function impactLines(result:TwoByTwoResult):string{
+  let text='';
+  const i=result.impact;
+  if(i&&i.casesExposed!==null){
+    const {exposedCases:a,unexposedCases:c}=result.cells;
+    text+=`\n\n**Cases exposed**, the share of the cases in the exposed group:`
+      +`\n\n$$\\frac{a}{a+c} = \\frac{${figure(a)}}{${figure(a+c)}} = ${round(i.casesExposed,4)}$$`;
+    const pct=(v:number)=>`${round(v*100,1)}\\%`;
+    const bounds=(m:{lower:number|null;upper:number|null})=>m.lower!==null&&m.upper!==null
+      ?`, \\quad ${pct(Math.min(m.lower,m.upper))} \\text{ to } ${pct(Math.max(m.lower,m.upper))}`:'';
+    for(const m of i.measures){
+      const population=m.name.startsWith('population');
+      const formula=m.name.startsWith('attributable')?'\\mathrm{AF_e} = \\frac{R-1}{R}'
+        :population?'\\mathrm{PAF} = \\frac{a}{a+c} \\cdot \\frac{R-1}{R}'
+        :'\\mathrm{PF_e} = 1 - R';
+      text+=`\n\n**${m.name}**, with $R$ the ${i.from}${population?' (Miettinen 1974)':''}`
+        +`${m.lower!==null&&m.upper!==null?', its bounds carried through from the ratio\'s':''}:`
+        +`\n\n$$${formula} = ${pct(m.value)}${bounds(m)}$$`
+        +(m.intervalUnavailable?`\n\n${m.intervalUnavailable}`:'');
+    }
+    if(i.unavailable)text+=`\n\nNo fraction is attributed: ${i.unavailable.charAt(0).toLowerCase()}${i.unavailable.slice(1)}`;
+  }
+  const t=result.trend;
+  if(t){
+    text+=`\n\n**Dose-response** over ${t.levels.length} scored levels of ${t.column}, each level $k$ with its score $s_k$, `
+      +`its cases $a_k$ and non-cases $b_k$, and $n_k = a_k + b_k$; $N$ every subject and $m_1$ every case. `
+      +`Each level's odds against the lowest-scored, $(a_k b_0)/(b_k a_0)$: `
+      +t.levels.map(l=>`${l.value} (score ${said(l.score)}) ${l.oddsRatio===null?'none':round(l.oddsRatio,2)}`).join('; ')+'.'
+      +`\n\nThe chi-square for linear trend, the extended Mantel-Haenszel test (Mantel 1963), on 1 degree of freedom:`
+      +`\n\n$$\\chi^2_{\\mathrm{trend}} = \\frac{\\left(\\sum_k a_k s_k - \\frac{m_1}{N}\\sum_k n_k s_k\\right)^2}`
+      +`{\\frac{m_1 (N - m_1)}{N^2 (N-1)}\\left(N \\sum_k n_k s_k^2 - \\left(\\sum_k n_k s_k\\right)^2\\right)}`
+      +(t.chiSquare===null?`$$\n\nNot computed: ${t.unavailable??''}`
+        :` = ${round(t.chiSquare,2)}$$\n\n$p ${t.p===null?'not computed':t.p<0.0001?'< 0.0001':`= ${t.p.toFixed(4)}`}$.`);
+  }
+  return text;
+}
+
 /** THE NOTE A TWO-BY-TWO MACHINES.
  *
  *  IN THE LETTERS a, b, c, d, which is the vocabulary experiment 147 settled on the practitioner's
@@ -597,6 +637,7 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
   if(left.length)text+=`\n\nNot reported under this design: ${left.join(', ')}.`;
   if(result.reading?.design===null)text+=`\n\nNo study design was connected, so these measures `
     +`are named by their arithmetic and not by what they measure.`;
+  text+=impactLines(result);
   if(result.strataLeftOut.length)
     text+=`\n\nThis table also holds `
       +`${result.strataLeftOut.map(v=>`"${v}"`).join(', ')} in ${exposureColumn}, which is in `
