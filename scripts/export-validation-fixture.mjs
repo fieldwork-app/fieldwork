@@ -2229,23 +2229,35 @@ const builders={
     const endo=lineList('urn:fieldwork:example:los-angeles-endometrial-1976','example-1976-los-angeles-endometrial','data/bdendo11.csv',['d','est','dur','cest']);
     const measles=lineList('urn:fieldwork:example:sierra-leone-measles','example-2019-sierra-leone-measles','data/measles-sierra-leone-semisynthetic.csv',['MEA Routine measles doses','LRS Specimen test 01 - result']);
     const lead=r=>{const e=r.estimates.find(x=>(x.name==='risk ratio'||x.name==='odds ratio')&&x.value!==null);return e?{name:e.reportedAs??e.name,value:e.value,lower:e.lower,upper:e.upper}:null;};
-    const impactCase=(name,table,request,design,source)=>{const r=readUnderDesign(computeTwoByTwo(table,request),declared(design));const i=impactOf(r);
+    // NO DESIGN DECLARED (PR #24's review): the table as computed, read under nothing, so only the share of cases exposed.
+    const impactCase=(name,table,request,design,source)=>{const computed=computeTwoByTwo(table,request);
+      const r=design?readUnderDesign(computed,declared(design)):computed;const i=impactOf(r);
       return {name,kind:'impact',source,design,declared:request,
         fieldwork:{cells:[r.cells.exposedCases,r.cells.exposedNonCases,r.cells.unexposedCases,r.cells.unexposedNonCases],ratio:lead(r),
-          casesExposed:i.casesExposed,measures:i.measures.map(({name,value,lower,upper})=>({name,value,lower,upper}))}};};
+          casesExposed:i.casesExposed,measures:i.measures.map(({name,value,lower,upper})=>({name,value,lower,upper})),
+          ...(i.unavailable?{unavailable:i.unavailable}:{})}};};
     const oswegoRequest={exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level:95,rowsAreSubjects:true};
     const screen=computeExposures(oswego.table,{...oswegoRequest,exposureColumn:FOODS[0]},FOODS,r=>readUnderDesign(r,declared('cohort')));
     const protective=[['Y','ill',5],['Y','well',95],['N','ill',25],['N','well',75]].map(([e,o,value])=>({key:{e,o},value}));
+    // A PROTECTIVE CASE-CONTROL TABLE (PR #24's review): the prevented fraction read from an odds ratio below 1.
+    const protectiveControls=[['Y','case',20],['Y','control',60],['N','case',80],['N','control',40]].map(([e,o,value])=>({key:{e,o},value}));
     const cases=[
       ...screen.rows.filter(row=>row.result).map(row=>impactCase(`Oswego: ${row.column}`,oswego.table,{...oswegoRequest,exposureColumn:row.column},'cohort',oswego.source)),
       impactCase('Endometrial: oestrogen use, unmatched',endo.table,{exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true},'case-control',endo.source),
       impactCase('a protective exposure',{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows:protective},
-        {exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},'cohort','written here')];
+        {exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},'cohort','written here'),
+      impactCase('a protective exposure, case-control',{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows:protectiveControls},
+        {exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95},'case-control','written here'),
+      impactCase('Oswego: Ice cream (vanilla), no design declared',oswego.table,{...oswegoRequest,exposureColumn:'Ice cream (vanilla)'},null,oswego.source)];
     const trendCase=(name,table,request,scores,source)=>{const t=trendOf(table,request,scores);
       return {name,kind:'trend',source,declared:{...request,trendScores:scores},
         fieldwork:{levels:t.levels.map(({value,score,cases,nonCases,oddsRatio})=>({value,score,cases,nonCases,oddsRatio})),chiSquare:t.chiSquare,p:t.p}};};
     const scored=n=>Array.from({length:n},(_,k)=>({value:String(k),score:k}));
     const reference=[['0',10,90],['1',20,80],['2',30,70],['3',40,60]].flatMap(([s,a,b])=>[{key:{s,o:'ill'},value:a},{key:{s,o:'well'},value:b}]);
+    // SCORES UNEVENLY SPACED AND WRITTEN OUT OF ORDER, AND A LEVEL WITH NO CASES (PR #24's review): the weighting beyond
+    // 0..k-1, the sort, and an odds ratio of 0 against the lowest level.
+    const uneven=[['0',10,90],['1',0,50],['2',30,70],['3',45,55]].flatMap(([s,a,b])=>[{key:{s,o:'ill'},value:a},{key:{s,o:'well'},value:b}]);
+    const unevenScores=[{value:'3',score:10},{value:'0',score:0},{value:'2',score:4},{value:'1',score:1.5}];
     const endoTrend=column=>({exposureColumn:column,exposed:'1',unexposed:'0',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true});
     cases.push(
       trendCase('Endometrial: duration of use, dur 0 to 4',endo.table,endoTrend('dur'),scored(5),endo.source),
@@ -2253,12 +2265,16 @@ const builders={
       trendCase('Sierra Leone: routine measles doses 0 to 4, against the laboratory result',measles.table,
         {exposureColumn:'MEA Routine measles doses',exposed:'4',unexposed:'0',outcomeColumn:'LRS Specimen test 01 - result',caseValue:'Positive',nonCaseValue:'Negative',level:95,rowsAreSubjects:true},scored(5),measles.source),
       trendCase('the kernel\'s reference rows',{kind:'data-table',keys:['s','o'],valueField:'n',rowCount:8,missingValueCount:0,rows:reference},
-        {exposureColumn:'s',exposed:'3',unexposed:'0',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},scored(4),'kernel/src/lib.rs, chi_square_for_trend_matches_independent_reference_values'));
+        {exposureColumn:'s',exposed:'3',unexposed:'0',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},scored(4),'kernel/src/lib.rs, chi_square_for_trend_matches_independent_reference_values'),
+      trendCase('scores unevenly spaced, out of order, one level with no cases',{kind:'data-table',keys:['s','o'],valueField:'n',rowCount:8,missingValueCount:0,rows:uneven},
+        {exposureColumn:'s',exposed:'3',unexposed:'0',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},unevenScores,'written here'));
     return {fixture:{
       ...base('two-by-two-impact-001','two_by_two','Two-by-two table: impact measures and the chi-square for trend','src/two-by-two-impact.ts#impactOf; src/two-by-two-impact.ts#trendOf; kernel/src/lib.rs#trend_chi_square'),
       declaredParameters:{semantics:'Impact: a/(a+c) the share of cases exposed; under a declared design, with R the risk ratio a cohort reports or the odds ratio a case-control study reports, (R-1)/R the attributable fraction among the exposed with the ratio\'s bounds carried through, and a/(a+c)(R-1)/R the population attributable fraction (Miettinen 1974) where R > 1; 1-R the prevented fraction among the exposed, its bounds 1-U and 1-L, where R < 1. Trend: levels sorted by score; each level\'s odds ratio against the lowest-scored; the extended Mantel-Haenszel chi-square for linear trend (Mantel 1963), variance with N - 1, and its p on one degree of freedom. A row with an empty value in either column is in no level.'},
       source:'Oswego, Los Angeles endometrial and Sierra Leone measles worked examples at their pinned commits, a table written here, and the kernel\'s reference rows.',
-      input:{oswego:oswego.table.rows,endometrial:endo.table.rows,measles:measles.table.rows,'a protective exposure':protective,'the kernel\'s reference rows':reference},
+      input:{oswego:oswego.table.rows,endometrial:endo.table.rows,measles:measles.table.rows,'a protective exposure':protective,
+        'a protective exposure, case-control':protectiveControls,'the kernel\'s reference rows':reference,
+        'scores unevenly spaced, out of order, one level with no cases':uneven},
       output:{cases}},files:{}};
   },
   async 'two-by-two-endometrial-001'(){
