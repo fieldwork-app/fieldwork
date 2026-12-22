@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-21_
+_Created 2026-10-10 · Updated 2026-12-22_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -2976,6 +2976,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        example's `provenance.json` lists neither the tree file nor its upstream, because `scripts/prepare.py` writes
        that file and no script in the example made the Auspice JSON. The example's build script still assembles JSON
        rather than driving the interface.
+       **The pass mark, set 2026-12-22** (the practitioner, asked what was recommended: *"Agree set per figure ceiling for
+       pass mark"*). Each figure's hidden share as measured that day, rounded up to the whole per cent, is its ceiling on
+       the Notes tab and in Draft, and a figure not listed is held at none. The test fails only on a figure more crowded
+       than its ceiling. Two runs measured the same. A ceiling records the crowding, it does not call it right. **The
+       donut was the design, not a defect** (the practitioner: *"The donut visualization is aesthetic in nature"*, drawn
+       as the geoprivacy notebook NB01 draws it, a few donuts highlighted and the rest subdued, then *"Yes"* to doing the
+       same). Fieldwork drew only the other moves' arrows faint, not their dots. Move points in a donut 0.12.0 draws them
+       see-through (0.4, NB01's 0.3 to 0.4), and the test leaves a mark under half strength uncounted as context: 240 of
+       500 hidden before, now 0 of the 6 marks in full, with no ceiling. Every other figure measured the same as before.
+       **Still crowded, each to be looked at on its own** (Notes / Draft): Who writes together in Eurosurveillance 85% /
+       42%; Countries whose authors publish together 51% / 30%; Line Chart with Confidence Interval Band 34%; Filled
+       Circles 31% / 36%; Line Chart with Varying Stroke Dash 2 of 7; Line Chart with Markers and Invalid Values 3 of
+       12; Scatterplot 18% / 23%. Overlap may be the data in some of them, the scatter's especially. Not established:
+       that 0.4 reads as context, and not as missing, to a reader with low vision.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

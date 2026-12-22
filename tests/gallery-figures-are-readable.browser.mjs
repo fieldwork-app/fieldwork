@@ -14,6 +14,19 @@ test.use({serviceWorkers:'block'});
 const REPO=new URL('../../example-charts/',import.meta.url);
 const skip=existsSync(REPO)?false:'example-charts is not checked out beside this repository.';
 const FLOOR=14;
+/** EACH FIGURE'S CEILING ON HIDDEN MARKS (the practitioner, 2026-12-22: "Agree set per figure ceiling for pass mark"):
+ *  the share of its point marks whose centre lies inside another mark, as measured on CEILINGS_MEASURED, rounded up to
+ *  the next whole per cent. A figure fails only when it is more crowded than that; a figure not listed is held at
+ *  none. A ceiling records today's crowding, it does not call it right: the figures above 10% are listed in TODO
+ *  0.236 item 2 to be looked at one by one. Donut geomasking has none: its context points are drawn see-through, as the geoprivacy
+ *  notebook NB01 draws them, and a mark drawn as context is not counted (48% hidden before, every dot at full strength). */
+const CEILINGS_MEASURED='2026-12-22';
+const CEILINGS={
+  Notes:{'Scatterplot':0.19,'Filled Circles':0.31,'Line Chart with Markers and Invalid Values':0.25,'Line Chart with Varying Stroke Dash':0.29,
+    'Line Chart with Confidence Interval Band':0.35,'Countries whose authors publish together':0.52,'Who writes together in Eurosurveillance':0.85},
+  Draft:{'Scatterplot':0.23,'Filled Circles':0.36,'Line Chart with Markers and Invalid Values':0.25,'Line Chart with Varying Stroke Dash':0.29,
+    'Line Chart with Confidence Interval Band':0.35,'Countries whose authors publish together':0.31,'Who writes together in Eurosurveillance':0.42}};
+const ceilingOf=(where,name)=>CEILINGS[where][name]??0;
 
 test('every figure in the charts example\u2019s gallery reads: 14 px text or more, no labels overlapping',async({page},info)=>{
   test.skip(!!skip,skip);test.setTimeout(900000);
@@ -65,7 +78,10 @@ test('every figure in the charts example\u2019s gallery reads: 14 px text or mor
     // point mark -- an SVG circle, or a Vega symbol -- whose centre lies inside another mark as shown cannot be told
     // apart from it: the tree's 1,610 tips were drawn 0.45 px apart at 2 px radius. Measured on a grid, so a figure of
     // thousands of marks is not compared pair by pair.
-    const pts=[...drawn.querySelectorAll('svg circle, svg .mark-symbol path')].filter(m=>seen(m)&&!m.closest('.role-legend'))
+    // A MARK DRAWN AS CONTEXT, see-through under half (the practitioner, 2026-12-22: a few donuts highlighted and "the rest
+    // as subdued", as the geoprivacy notebook NB01 draws them), is not read one by one, so it is not counted.
+    const strength=m=>{let k=1;for(let e=m;e&&e!==fig;e=e.parentElement)k*=+getComputedStyle(e).opacity;return k;};
+    const pts=[...drawn.querySelectorAll('svg circle, svg .mark-symbol path')].filter(m=>seen(m)&&!m.closest('.role-legend')&&strength(m)>=0.5)
       .map(m=>m.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0)
       .map(r=>({x:r.left+r.width/2,y:r.top+r.height/2,r:Math.min(r.width,r.height)/2}));
     const cell=Math.max(4,...pts.map(p=>p.r))*2,grid=new Map();
@@ -116,6 +132,9 @@ test('every figure in the charts example\u2019s gallery reads: 14 px text or mor
   for(const [where,{figures,said}] of [['Notes',notes],['Draft',draft]]){
     expect(figures.length,`${where}: the gallery has its figures`).toBeGreaterThan(40);
     expect(said,`${where}: every figure reads`).toEqual([]);
+    const crowded=figures.filter(f=>f.hiddenShare>ceilingOf(where,f.name)).map(f=>`${f.n} ${f.name}: ${f.marksHidden} of ${f.marks} marks `
+      +`hidden (${Math.round(f.hiddenShare*100)}%), above its ceiling of ${Math.round(ceilingOf(where,f.name)*100)}% measured ${CEILINGS_MEASURED}`);
+    expect(crowded,`${where}: no figure more crowded than its ceiling`).toEqual([]);
   }
   expect(errors).toEqual([]);
 });

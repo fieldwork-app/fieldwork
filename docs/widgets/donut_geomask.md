@@ -39,7 +39,9 @@ drawing the distance, so you can see what the choice does.
 
 The **Preview** in **Configure…**, and **Draw the moves** in the Result, draw each move as an arrow from where the point was
 to where it was moved. Three points, far apart, are drawn in full: the band between the least and the most distance, and
-the arrow labelled with its bearing, in degrees clockwise from north, and its distance. Only this step draws the arrows:
+the arrow labelled with its bearing, in degrees clockwise from north, and its distance. Every other point is drawn
+faint, where it was and where it was moved, with a faint arrow between: it shows the spread, not values to read one by
+one. Only this step draws the arrows:
 the moved points it passes on do not say which original each came from.
 
 To put the drawing in the notes and the gallery, tick **Put the drawing of the moves in the notes and the gallery** in
@@ -92,6 +94,12 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.
 
 ## History
+
+### 2026-12-22 · The other points drawn faint (0.12.0)
+
+The drawing of the moves now draws every point outside the three moves in full see-through, where it was and where it
+was moved, as the geoprivacy notebook NB01 draws the points outside its few donuts. Before, only their arrows were
+faint, and in John Snow's 250 addresses their dots stacked along the streets as strongly as the three in full.
 
 ### 2026-12-22 · The grid across the antimeridian, and at the equator (0.11.5)
 

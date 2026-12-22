@@ -1700,6 +1700,9 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 /* THE BAND A POINT MAY BE MOVED INTO: the ground between the inner and outer rings, lightly filled. */
 :is(#table-walkthrough,.preview-drawing) .walk-shape.walk-band{fill:var(--accent-soft,#cfe6df);fill-opacity:.45;stroke:var(--accent,#176b59);stroke-width:1.5}
 :is(#table-walkthrough,.preview-drawing) .walk-point.walk-shape-look,:is(#table-walkthrough,.preview-drawing) .walk-point.walk-shape-result{fill:var(--accent,#176b59)}
+/* CONTEXT POINTS (2026-12-22): see-through, as the geoprivacy notebook NB01 draws the points outside its few donuts
+   (0.3 to 0.4 there), so the moves drawn in full stand out. Context, not read one by one: the full ones keep their contrast. */
+:is(#table-walkthrough,.preview-drawing) .walk-point.walk-faint{opacity:.4}
 :is(#table-walkthrough,.preview-drawing) .walk-key{margin:4px 0 0;padding-left:1.2em}
 :is(#table-walkthrough,.preview-drawing) .walk-scale{margin:8px 0 0}
 :is(#table-walkthrough,.preview-drawing) .walk-scale-title{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--text,#111)}

@@ -37,7 +37,11 @@ interface Shape {kind:Kind;rings?:Position[][][];point?:Position;label?:string;a
   /** The ground a donut may move a point into, between its two rings: lightly filled. */
   band?:true;
   /** A point drawn small, where a layer is dense enough that full-size dots would hide what lies between them. */
-  small?:true}
+  small?:true;
+  /** CONTEXT, NOT READ ONE BY ONE (the practitioner, 2026-12-22, of the geoprivacy notebook NB01: "highlight a few
+   *  donuts and render the rest as subdued", so a reader sees what a donut looks like without reading every value).
+   *  Drawn see-through, as NB01 draws the points outside its few donuts. */
+  faint?:true}
 /** THE SCALE A RESULT IS SHADED ON (the practitioner, 2026-11-26, on Summarize's last step: "shouldn't the goal be in
  *  summarization to render a shading corresponding to the resulting scale?"). Read off the step's own output by the
  *  functions Map shades and keys a polygon layer with (`polygonShading`, `classRanges` over `shadedValues`), so the
@@ -83,7 +87,7 @@ function draw(shapes:Shape[],label:string,shading?:Scale,said?:Partial<Record<Ki
   const path=(rings:Position[][][])=>rings.map(poly=>poly.map(r=>'M'+r.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L')+'Z').join(' ')).join(' ');
   const body=shapes.map(s=>s.rings
     ?`<path class="walk-shape walk-shape-${s.kind}${s.band?' walk-band':''}" d="${path(s.rings)}" fill-rule="evenodd"${s.fill?` style="fill:${s.fill};fill-opacity:${s.fillOpacity??.78}"`:''}/>`
-    :s.point?`<circle class="walk-shape walk-shape-${s.kind} walk-point" cx="${x(s.point[0]).toFixed(1)}" cy="${y(s.point[1]).toFixed(1)}" r="${s.small?2.5:5}"/>`
+    :s.point?`<circle class="walk-shape walk-shape-${s.kind} walk-point${s.faint?' walk-faint':''}" cx="${x(s.point[0]).toFixed(1)}" cy="${y(s.point[1]).toFixed(1)}" r="${s.small?2.5:5}"/>`
     :s.arrow?arrowSvg(s.kind,x(s.arrow.from[0]),y(s.arrow.from[1]),x(s.arrow.to[0]),y(s.arrow.to[1])):'').join('')
     +shapes.filter(s=>s.label).map(s=>{const at=s.at??s.point??s.rings![0]![0]![0]!;
       // A LABEL STAYS IN THE DRAWING (2026-11-26): drawn to the right of its point, and kept inside by the player, which
@@ -530,8 +534,9 @@ export function donutShapes(before:readonly Position[],after:readonly Position[]
   for(const i of shown){const c=before[i]!,rings=[roundRing(c,outerM),...(innerM>0?[roundRing(c,innerM).slice().reverse()]:[])];
     out.push(shown.length===1?{kind:'look',band:true,rings:[rings]}:{kind:'input',rings:rings.map(r=>[r])});}
   before.forEach((b,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'gone',arrow:{from:b,to:after[i]!}});});
-  before.forEach((b,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'input',point:b,...dense});});
-  after.forEach((a,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'result',point:a,...dense});});
+  // THE OTHER POINTS AS CONTEXT, see-through as NB01 draws them, so the moves drawn in full stand out from them.
+  before.forEach((b,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'input',point:b,...dense,faint:true});});
+  after.forEach((a,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'result',point:a,...dense,faint:true});});
   for(const i of shown){const b=before[i]!,a=after[i]!;
     out.push({kind:'look',arrow:{from:b,to:a},label:labelled==='bearing'?`${Math.round(bearingDegrees(b,a))}°`
       :`${Math.round(bearingDegrees(b,a))}°, ${Math.round(geodesicMetres(b,a))} m`,at:a});
