@@ -19,6 +19,7 @@ import {parseFasta,sequenceSummaryTable,type SequenceAlphabet,type SequenceSet} 
 import type {AmbiguousCodonPolicy,GeneRegion} from './pairwise-align-and-call.js';
 import type {AmbiguityMode,DistanceMetric} from './genetic-distance.js';
 import {parseAuspiceJson,parseNewick,phyloTreeSvg,type BranchUnit,type PhyloTree,type TreeFormat} from './phylo-tree.js';
+import {SUMMARY_ROWS,WHOLE_ROW_PX} from './phylo-tree-page.js';
 import {BUNDLED_REFERENCES,resolveReferencePanel} from './genomic-references.js';
 
 export interface GenomicStepKit extends StepKit {
@@ -558,7 +559,10 @@ function openTreeConfig(kit:GenomicStepKit,node:WorkflowNode<'tree_input'>):void
           if(nd.isTip&&nd.attrs[draft.colorBy]!==undefined)tipGroups[nd.name]=String(nd.attrs[draft.colorBy]);
         }
       }
+      // THE WHOLE TREE, 5 px a tip with its axis (0.236 item 2), where 560 px shared among its tips would not tell them
+      // apart; the preview scrolls.
       const svg=phyloTreeSvg(parsed,{
+        ...(parsed.summary.tipCount>SUMMARY_ROWS?{rowPx:WHOLE_ROW_PX,axis:true}:{}),
         title:node.params.label||parsed.title||'Phylogenetic tree',
         ...(draft.colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:draft.colorBy}:{}),
       });

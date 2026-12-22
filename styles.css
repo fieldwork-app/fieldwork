@@ -1636,7 +1636,7 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 .publication-page .pub-equation{break-inside:avoid;margin:14px 0}
 .publication-page .pub-references li,.publication-page .pub-sources li{margin-bottom:6px}
 .publication-page .muted{color:#3d3d3d}
-.publication-page .table-page-group,.publication-page .notes-figure button{display:none}
+.publication-page .table-page-group,.publication-page .notes-figure button:not([data-whole-tree]){display:none}
 .publication-page .pub-write{margin-top:8px;font-family:system-ui,sans-serif}
 .publication-page h1+.pub-write{margin:0 0 8px}
 :is(.publication-page,.story-map) .pub-editor{border:2px solid #176b59;padding:10px 14px;margin:12px 0;font:15px/1.45 system-ui,sans-serif;color:#111}
@@ -2382,3 +2382,10 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 }
 /* WHAT NEEDS A CONNECTION (2026-12-20): beside the run state, in the notice's colours, at the toolbar's 14 px. */
 .network-need{font-size:14px;color:var(--warning-5);background:var(--warning-wash-3);border:1px solid var(--warning-wash-4);border-radius:4px;padding:3px 8px;white-space:nowrap}
+/* THE WHOLE TREE (0.236 item 2): its button under the summary, not printed; its page scrolls in the full window. */
+.phylo-whole{margin:8px 0 0}
+@media print{.phylo-whole{display:none}}
+.phylo-whole-stage{overflow:auto}
+.phylo-whole-stage svg{display:block;max-width:none}
+.phylo-whole-stage [data-clade]{cursor:pointer}
+.phylo-whole-stage [data-clade]:focus-visible{outline:3px solid #1a5fb4}

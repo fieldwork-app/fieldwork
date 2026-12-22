@@ -94,6 +94,25 @@ test('every figure in the charts example\u2019s gallery reads: 14 px text or mor
   const draft=await measure('#publication-view .publication-page','gallery-readability-draft.json',true);
   const [first,second]=await page.locator('#publication-view .pub-gallery > .pub-figure').evaluateAll(f=>f.slice(1,3).map(e=>e.getBoundingClientRect().toJSON()));
   expect(Math.abs(first.y-second.y)<2,'two charts to a row in Draft').toBe(true);
+  // THE WHOLE TREE ON A PAGE OF ITS OWN (0.236 item 2): the gallery's tree is a summary, and its button opens every
+  // tip, 5 px apart, with an axis; a clade's square collapses it and its wedge opens it again.
+  const tree=page.locator('#publication-view .pub-gallery > .pub-figure').filter({has:page.locator('[data-figure="tree"]')}).first();
+  await expect(tree.locator('.phylo-wedge').first()).toBeVisible();
+  await tree.getByRole('button',{name:'Open the whole tree'}).click();
+  const whole=page.locator('#whole-tree-dialog');
+  await expect(whole).toBeVisible();
+  const tips=()=>whole.locator('svg circle:not([r="5"])').count();
+  const all=await tips();
+  expect(all,'every tip drawn').toBeGreaterThan(1500);
+  await expect(whole.getByText(/^(Distance from the root, |Date, from the tips)/)).toBeVisible();
+  await whole.locator('rect.phylo-node').nth(1).click();
+  await expect.poll(tips).toBeLessThan(all);
+  await whole.locator('g.phylo-wedge').first().click();
+  await expect.poll(tips).toBe(all);
+  await whole.getByRole('button',{name:'Collapse as the summary does'}).click();
+  await expect.poll(()=>whole.locator('g.phylo-wedge').count()).toBeGreaterThan(5);
+  await page.keyboard.press('Escape');
+  await expect(whole).toBeHidden();
   for(const [where,{figures,said}] of [['Notes',notes],['Draft',draft]]){
     expect(figures.length,`${where}: the gallery has its figures`).toBeGreaterThan(40);
     expect(said,`${where}: every figure reads`).toEqual([]);

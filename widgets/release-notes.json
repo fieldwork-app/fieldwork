@@ -1270,12 +1270,24 @@
    "migrationFrom": []
   },
   "tree_input": {
-   "version": "0.1.0",
-   "released": "2026-12-15",
+   "version": "0.2.0",
+   "released": "2026-12-22",
    "changes": [
     {
+     "kind": "changed",
+     "description": "A tree whose tips do not fit is summarised: clades are collapsed until each row has 16 px, each drawn as a wedge from the clade's root to its furthest tip, divided among the tips' groups in proportion and labelled with its tip count. The 1,610-tip Makona tree is 34 rows; it was 1,610 rows 0.45 px apart."
+    },
+    {
      "kind": "added",
-     "description": "Added (experiment 259, Phase B). Reads Newick and Nextstrain Auspice v2 JSON trees with hard stops for malformed syntax, missing semicolons, duplicate tip names, unnamed tips, and negative branch lengths; distinguishes rooted vs unrooted trees and phylograms vs cladograms; emits a tip DataTable for downstream molecular-clock regression and trait joins; renders an accessible Experiment-256 SVG phylogram with scale bar and SVG export."
+     "description": "Open the whole tree, under a summarised tree in the notes, the gallery and a draft: every tip 5 px apart in the full window, an axis above and below, a clade's square collapsing it and its wedge opening it. Not printed."
+    },
+    {
+     "kind": "added",
+     "description": "An axis in the tree's branch unit, or on the calendar for a tree in years whose dated tips (num_date) agree on the root's date to within a month."
+    },
+    {
+     "kind": "changed",
+     "description": "Configure… previews a large tree whole, 5 px a tip with its axis, in place of 560 px shared among its tips."
     }
    ],
    "breaking": false,

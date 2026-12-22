@@ -15,7 +15,8 @@
 import {notesOfPart,noteKey,objectivesOf,UNWRITTEN,type Note,type WriteUpPart} from './notes.js';
 import {toHTML} from './prose.js';
 import {namedLicence} from './map-image.js';
-import {phyloTreeSvg,type PhyloTree} from './phylo-tree.js';
+import {phyloTreeSvg,summaryCollapse,type PhyloTree} from './phylo-tree.js';
+import {wholeTreeButton,SUMMARY_ROWS,SUMMARY_ROW_PX} from './phylo-tree-page.js';
 import {workKey,type ReferenceEntry} from './references.js';
 import type {Escape} from './types.js';
 
@@ -152,7 +153,13 @@ export function phyloTreeVisual(node:{id:string;params:{label:string;data?:Phylo
         if(nd.isTip&&nd.attrs[colorBy]!==undefined)tipGroups[nd.name]=String(nd.attrs[colorBy]);
       }
     }
-    return phyloTreeSvg(tree,{title:label,...(colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:colorBy}:{}),...(width?{width}:{})});
+    const opts={title:label,...(colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:colorBy}:{})};
+    // SUMMARISED WHERE ITS TIPS DO NOT FIT (0.236 item 2): clades collapsed until each row has 16 px, and the whole
+    // tree one press away, on a page of its own.
+    const collapsed=summaryCollapse(tree,SUMMARY_ROWS);
+    if(!collapsed.size)return phyloTreeSvg(tree,{...opts,...(width?{width}:{})});
+    return phyloTreeSvg(tree,{...opts,...(width?{width}:{}),collapsed,rowPx:SUMMARY_ROW_PX,axis:true})
+      +wholeTreeButton(`input:${workflowKey}/${node.id}`,tree,opts);
   };
   const svg=renderedSvg??drawn();
   if(!svg)return undefined;

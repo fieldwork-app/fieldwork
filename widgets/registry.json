@@ -5695,12 +5695,17 @@
   {
    "id": "urn:fieldwork:widget:tree_input",
    "nodeType": "tree_input",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.2.0",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/tree_input/0.1.0.json",
      "sha256": "f9cd3be72b553448d1d29d1e8ceeabb985a35e1964500de5a3b5c5c5766844a2"
+    },
+    {
+     "version": "0.2.0",
+     "path": "widgets/releases/tree_input/0.2.0.json",
+     "sha256": "4f078df52cf7fcd33d560f4a6c8d4449bcfb54952d8fd52575e7b663968889a8"
     }
    ]
   },

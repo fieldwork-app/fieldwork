@@ -2932,8 +2932,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        and the three line charts' few hidden marks have not been looked at, so whether they are coincident data or a
        second layer drawn over the first is not known. The two scatterplots' overlaps are the cars data's own repeated
        values, so a floor of none would fail figures that draw their data correctly.
-       **Open before the renderer is changed:** `phyloTreeSvg` is experiment 259's, Phase B, which Gemini builds;
-       asked whether Gemini is still working on it.
+       **Built 2026-12-22, 1 of the two** (Phylogenetic tree 0.2.0; the practitioner, asked whether Gemini was still on
+       the renderer: *"Currently Gemini is not working on any widget"*). The summary collapses every clade of at most
+       `t` tips, for the least `t` that brings the rows within 35 (560 px at 16 px a row): the Makona tree is 34 rows,
+       22 clades, each a wedge from its root to its furthest tip, divided among its countries in proportion, its tip
+       count beside it at 14 px. **Open the whole tree** under it (the notes, the gallery and a draft; not printed)
+       opens the full window: every tip 5 px apart, a square at each clade's root to collapse it, a wedge to open it,
+       and the summary or every clade one press away. An axis above and below, in the branch unit, or on the calendar
+       where the tree is in years and the middle nine tenths of its dated tips put the root within a month of one
+       another; the Makona tips agree to within five hours, on December 2013. Configure… previews a large tree whole.
+       Measured: the tree's hidden marks 53% to 0% on the Notes tab, 43% to 0% in Draft. **Not done:** the floor for
+       3 (asked); a keyboard can open wedges but not reach the squares (1,609 of them as tab stops was not tried);
+       WebKit; the whole tree printed.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
