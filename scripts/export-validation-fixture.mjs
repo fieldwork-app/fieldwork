@@ -19,7 +19,7 @@
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
-//                   | appraised-works-shares-001 | donut-geomask-001
+//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -2204,6 +2204,62 @@ const builders={
       source:'Oswego, MERS-CoV and Salmonella worked examples at their pinned commits, and two tables written here.',
       input:Object.fromEntries(cases.map(([name,,table])=>[name,table.rows])),
       output:{cases:output}},files:{}};
+  },
+  async 'two-by-two-impact-001'(){
+    // WHAT A CONTRAST MEANS FOR THE CASES, AND THE TREND OVER SCORED LEVELS (fepi-2, Two-by-two 0.11.0; lab check 82).
+    // Oswego's foods under a declared cohort design, each with its share of cases exposed and its fractions;
+    // the endometrial study's oestrogen use under a declared case-control design, the fractions read from the odds
+    // ratio; a protective table written here. Then the trend: the endometrial study's two published dose variables,
+    // dur and cest, Sierra Leone's measles doses against the laboratory result, and the kernel's own reference rows.
+    // Each computed as the step computes it.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const {impactOf,trendOf}=await import('../build/two-by-two-impact.js');
+    const {computeExposures}=await import('../build/exposure-table.js');
+    const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
+    const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
+      const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+      const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+      const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
+      return {table:{kind:'data-table',keys:columns,valueField:'n',rowCount:rows.length,missingValueCount:0,rows},source:`${dir} at ${pin.commit}, ${path}`};};
+    const declared=design=>({design,licence:DESIGN_LICENCES[design],included:DESIGN_LICENCES[design].estimates,withheld:[]});
+    const FOODS=['Baked ham','Spinach','Mashed potato','Cabbage salad','Jello','Rolls','Brown bread','Milk','Coffee','Water','Cakes','Ice cream (vanilla)','Ice cream (chocolate)','Fruit salad'];
+    const oswego=lineList('urn:fieldwork:example:oswego-1940','example-1940-oswego-church-supper','data/oswego-line-list.csv',['Ill',...FOODS]);
+    const endo=lineList('urn:fieldwork:example:los-angeles-endometrial-1976','example-1976-los-angeles-endometrial','data/bdendo11.csv',['d','est','dur','cest']);
+    const measles=lineList('urn:fieldwork:example:sierra-leone-measles','example-2019-sierra-leone-measles','data/measles-sierra-leone-semisynthetic.csv',['MEA Routine measles doses','LRS Specimen test 01 - result']);
+    const lead=r=>{const e=r.estimates.find(x=>(x.name==='risk ratio'||x.name==='odds ratio')&&x.value!==null);return e?{name:e.reportedAs??e.name,value:e.value,lower:e.lower,upper:e.upper}:null;};
+    const impactCase=(name,table,request,design,source)=>{const r=readUnderDesign(computeTwoByTwo(table,request),declared(design));const i=impactOf(r);
+      return {name,kind:'impact',source,design,declared:request,
+        fieldwork:{cells:[r.cells.exposedCases,r.cells.exposedNonCases,r.cells.unexposedCases,r.cells.unexposedNonCases],ratio:lead(r),
+          casesExposed:i.casesExposed,measures:i.measures.map(({name,value,lower,upper})=>({name,value,lower,upper}))}};};
+    const oswegoRequest={exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level:95,rowsAreSubjects:true};
+    const screen=computeExposures(oswego.table,{...oswegoRequest,exposureColumn:FOODS[0]},FOODS,r=>readUnderDesign(r,declared('cohort')));
+    const protective=[['Y','ill',5],['Y','well',95],['N','ill',25],['N','well',75]].map(([e,o,value])=>({key:{e,o},value}));
+    const cases=[
+      ...screen.rows.filter(row=>row.result).map(row=>impactCase(`Oswego: ${row.column}`,oswego.table,{...oswegoRequest,exposureColumn:row.column},'cohort',oswego.source)),
+      impactCase('Endometrial: oestrogen use, unmatched',endo.table,{exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true},'case-control',endo.source),
+      impactCase('a protective exposure',{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows:protective},
+        {exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},'cohort','written here')];
+    const trendCase=(name,table,request,scores,source)=>{const t=trendOf(table,request,scores);
+      return {name,kind:'trend',source,declared:{...request,trendScores:scores},
+        fieldwork:{levels:t.levels.map(({value,score,cases,nonCases,oddsRatio})=>({value,score,cases,nonCases,oddsRatio})),chiSquare:t.chiSquare,p:t.p}};};
+    const scored=n=>Array.from({length:n},(_,k)=>({value:String(k),score:k}));
+    const reference=[['0',10,90],['1',20,80],['2',30,70],['3',40,60]].flatMap(([s,a,b])=>[{key:{s,o:'ill'},value:a},{key:{s,o:'well'},value:b}]);
+    const endoTrend=column=>({exposureColumn:column,exposed:'1',unexposed:'0',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true});
+    cases.push(
+      trendCase('Endometrial: duration of use, dur 0 to 4',endo.table,endoTrend('dur'),scored(5),endo.source),
+      trendCase('Endometrial: dose, cest 0 to 3',endo.table,endoTrend('cest'),scored(4),endo.source),
+      trendCase('Sierra Leone: routine measles doses 0 to 4, against the laboratory result',measles.table,
+        {exposureColumn:'MEA Routine measles doses',exposed:'4',unexposed:'0',outcomeColumn:'LRS Specimen test 01 - result',caseValue:'Positive',nonCaseValue:'Negative',level:95,rowsAreSubjects:true},scored(5),measles.source),
+      trendCase('the kernel\'s reference rows',{kind:'data-table',keys:['s','o'],valueField:'n',rowCount:8,missingValueCount:0,rows:reference},
+        {exposureColumn:'s',exposed:'3',unexposed:'0',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},scored(4),'kernel/src/lib.rs, chi_square_for_trend_matches_independent_reference_values'));
+    return {fixture:{
+      ...base('two-by-two-impact-001','two_by_two','Two-by-two table: impact measures and the chi-square for trend','src/two-by-two-impact.ts#impactOf; src/two-by-two-impact.ts#trendOf; kernel/src/lib.rs#trend_chi_square'),
+      declaredParameters:{semantics:'Impact: a/(a+c) the share of cases exposed; under a declared design, with R the risk ratio a cohort reports or the odds ratio a case-control study reports, (R-1)/R the attributable fraction among the exposed with the ratio\'s bounds carried through, and a/(a+c)(R-1)/R the population attributable fraction (Miettinen 1974) where R > 1; 1-R the prevented fraction among the exposed, its bounds 1-U and 1-L, where R < 1. Trend: levels sorted by score; each level\'s odds ratio against the lowest-scored; the extended Mantel-Haenszel chi-square for linear trend (Mantel 1963), variance with N - 1, and its p on one degree of freedom. A row with an empty value in either column is in no level.'},
+      source:'Oswego, Los Angeles endometrial and Sierra Leone measles worked examples at their pinned commits, a table written here, and the kernel\'s reference rows.',
+      input:{oswego:oswego.table.rows,endometrial:endo.table.rows,measles:measles.table.rows,'a protective exposure':protective,'the kernel\'s reference rows':reference},
+      output:{cases}},files:{}};
   },
   async 'two-by-two-endometrial-001'(){
     // THE MATCHED CANCER EXAMPLE'S PAIRS (experiment 239; lab check 59): the 63 pairs of the Los Angeles endometrial

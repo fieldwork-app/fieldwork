@@ -3063,7 +3063,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          and the kernel's chi-square for trend, now declared in `src/kernel.ts`. A screen of several exposures keeps
          **Stratify by**, each exposure's Mantel-Haenszel ratio beside its crude one. Oswego's vanilla ice cream gives
          93.5% and a PAF of 76.7%, the audit's figures, and the kernel's reference rows give 26.6 through the binding and
-         on the drawn figure. **Still open:** the lab check against an outside implementation; Farrington's screening
+         on the drawn figure. **Lab check 82** (validation-lab branch `lab-82-two-by-two-impact-trend`, commit 6cbc691, fixture
+         `two-by-two-impact-001` from `scripts/export-validation-fixture.mjs`) agrees in CPython, 20 cases, 128 of 128
+         figures: Oswego's 14 foods under a cohort design, the endometrial oestrogen use under case-control, a
+         protective table, and the trend over the endometrial `dur` (17.72) and `cest` (19.71), Sierra Leone's measles
+         doses (8.72) and the kernel's rows (26.6), against statsmodels' `Table2x2` and linear-by-linear test and
+         Mantel's formula. **Its PR is not yet open** and the parity entry waits for its merge, since the ledger pins one
+         lab commit. **Still open:** Farrington's screening
          method (it needs the population's coverage, a number the table does not hold); an interval for the PAF; the
          equation note in Notes does not yet write the fractions or the trend. WebKit not run.
        - **GIS:** 20 `gis-8` (two antimeridian defects). **Built 2026-12-22, Map 0.66.0, both limbs on the static
