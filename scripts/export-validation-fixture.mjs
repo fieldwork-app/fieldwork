@@ -2974,6 +2974,31 @@ const builders={
       note:'Recompute each case from its table and params. interaction and multiplicity cases read synthetic; each negbin case names its table in data. Only reported terms are listed; the intercept is not, except as no exposure\'s one estimate.'
     },files:{}};
   },
+  async 'rate-unresolved-001'(){
+    // THE CASES WHOSE OUTCOME IS NOT YET KNOWN (fepi-3, 0.236; lab check 83). SYNTHETIC, AND SAID SO: none of the worked
+    // examples carries resolved outcomes (the field epidemiology audit, section 8), so the counts are made to reach every
+    // rule -- a group of several records, one beside a blank, one where the unresolved leave no room for the deaths, one
+    // with no outcome known, one below the stated minimum, and known counts on both sides of 300, where the interval
+    // changes from exact to Wilson. Built by the step's own function, with and without the interval.
+    const {computeRate}=await import('../build/rate.js');
+    const rows=[['A',10,40,10],['A',20,60,30],['B',120,600,200],['B',30,150,50],['C',10,50,''],['D',30,50,25],['E',0,10,10],
+      ['F',2,8,1],['G',45,900,0],['H',0,30,5]];
+    const records=rows.map(([district,deaths,cases,held],i)=>({id:`r${i+1}`,properties:{district,deaths,cases,'in hospital':held}}));
+    const declared={numeratorField:'deaths',denominatorField:'cases',groupBy:'district',unresolvedField:'in hospital',
+      denominatorUnit:'people',rateKind:'proportion',multiplier:100,minimumDenominator:10,numeratorPeriod:'2025',denominatorVintage:'2025'};
+    const out=(interval,held=records)=>{const r=computeRate(held,{...declared,...(interval?{interval:true}:{})});
+      return {rows:r.rows.map(({group,numerator,denominator,rate,resolved})=>({group,numerator,denominator,rate,resolved:resolved??null})),
+        overall:r.overall,resolvedOverall:r.resolvedOverall??null};};
+    return {fixture:{
+      ...base('rate-unresolved-001','rate','Rate with a denominator: the proportion among the outcomes known, synthetic counts','src/rate.ts#computeRate'),
+      declaredParameters:{...declared,intervalLevel:95,exactBelow:300,
+        semantics:'Within each group, the summed numerator over the summed denominator, times the multiplier, as before. Where an unresolved count is named: the summed unresolved, blank in any record making the group\'s blank; the known count, the denominator less the unresolved; and the numerator over the known count, times the multiplier, unless the count is blank or negative, the numerator exceeds the known count, or the known count is 0. With the interval, the same 95% rule as the rate: exact (Clopper-Pearson) where the known count is below 300, Wilson score from 300. Over every group, the same from the sums, and none where any group\'s count is blank. A group below the minimum denominator has no rate and no such figure.'},
+      source:'Synthetic counts made for this check: none of the worked examples carries resolved outcomes.',
+      input:{records:records.map(r=>r.properties)},
+      // AND WITHOUT THE BLANK, so the figure over every group is reached as well as withheld.
+      output:{withoutInterval:out(false),withInterval:out(true),
+        withoutBlank:{districtLeftOut:'C',...out(true,records.filter(r=>r.properties.district!=='C'))}}},files:{}};
+  },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
     // table fetched as the example's build fetches it, and the step's records and result.

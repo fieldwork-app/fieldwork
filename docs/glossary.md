@@ -182,6 +182,11 @@ Added 2026-11-01. **Surveillance data** come from a standing system that monitor
 is a source of data and not a study design: a study of any design can use them. In `study_design` it
 is an answer to the source question asked after a design is selected.
 
+Added 2026-12-22. A case is **unresolved** while its outcome is not yet known: still in hospital, still under
+follow-up. A proportion over every case counts the unresolved as though none of them will be in the numerator.
+**Among the outcomes known** is the same proportion with the unresolved left out of the denominator. **Rate with a
+denominator** gives both, and neither is the final figure while outcomes are pending.
+
 ## The three things that get counted
 
 _For reading or writing about the project precisely. These three get counted separately, and mixing them produces numbers nobody can compare._

@@ -265,7 +265,7 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
   let value:unknown;
   const records=node.params.source==='table'
   ?node.params.tableForm==='wide'
-    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??''])
+    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??'',node.params.unresolvedField??''])
     :fromTable(inputs.records as unknown as import('./data-table.js').DataTable,node.params.measureKey||'measure')
   :fromPoints(inputs.records);
   const result=computeRate(records,node.params);value={...rateTable(result),chart:rateChart(result)} as unknown as DisplayValue;receipts.push(rateReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));

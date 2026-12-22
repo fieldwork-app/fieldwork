@@ -556,6 +556,19 @@ fw:vintagesAgree a owl:DatatypeProperty; rdfs:range xsd:boolean.
 fw:vintageGapYears a owl:DatatypeProperty; rdfs:range xsd:integer;
   rdfs:comment "How many whole years separate the numerator's period from the denominator's, where a year can be read from both. Written beside fw:vintagesAgree so a reader learns the size of a disagreement and not only that there was one: DR Congo's census is of 1984, and a denominator forty-one years from its numerator is a different finding from one a year off. Absent where either period was written as something no year can be read from. Experiment 230.".
 fw:suppressedGroupCount a owl:DatatypeProperty; rdfs:range xsd:integer.
+# THE OUTCOMES NOT YET KNOWN (fepi-3, 0.236): a proportion over every case counts the unresolved as though none will be
+# in the numerator; beside it, the proportion among the cases whose outcome is known. Neither is withheld.
+fw:unresolvedField a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string;
+  rdfs:comment "The column or measure counting the cases whose outcome is not yet known.".
+fw:unresolvedCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal.
+fw:outcomeKnownCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "The denominator less the unresolved.".
+fw:resolvedRateValue a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "The numerator over the cases whose outcome is known, on the rate's own scale.".
+fw:resolvedRateUnavailable a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:string;
+  rdfs:comment "Why there is no proportion among the outcomes known: a blank count, more unresolved than the numerator leaves room for, or no outcome known yet.".
+fw:resolvedIntervalLower a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal.
+fw:resolvedIntervalUpper a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal.
 fw:rateGroup a owl:ObjectProperty; rdfs:domain fw:RateResult; rdfs:range fw:RateGroup.
 fw:groupLabel a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:string.
 fw:numeratorCount a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal.

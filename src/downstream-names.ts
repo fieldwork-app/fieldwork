@@ -37,7 +37,7 @@ export function renameColumnIn(steps:readonly Node[],renamed:(name:unknown)=>unk
       const points=p.points as Record<string,unknown>|undefined;
       if(points)for(const [k,v] of Object.entries(points))if(typeof v==='string')points[k]=renamed(v);
     }
-    if(step.type==='rate'){p.numeratorField=renamed(p.numeratorField);p.denominatorField=renamed(p.denominatorField);}
+    if(step.type==='rate'){p.numeratorField=renamed(p.numeratorField);p.denominatorField=renamed(p.denominatorField);if(p.unresolvedField)p.unresolvedField=renamed(p.unresolvedField);}
     if(step.type==='select_rows'&&options.valuesOf!==undefined&&p.keyColumn===options.valuesOf&&Array.isArray(p.values))p.values=p.values.map(renamed);
   }
 }

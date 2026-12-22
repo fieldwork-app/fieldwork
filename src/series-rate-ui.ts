@@ -5,7 +5,7 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
-import {computeRate,fromTable,fromWideTable,exactQuantileWords} from './rate.js';
+import {computeRate,fromTable,fromWideTable,exactQuantileWords,resolvedSentence} from './rate.js';
 import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries,type Period} from './case-series.js';
 
 /** EVERY PERIOD THE DIALOG OFFERS, in the order the list reads: each with the words the practitioner chooses it by, which
@@ -37,6 +37,7 @@ export function rateSentence(p:import('./types.js').ParamsByType['rate'],wideFil
   if(!p.numeratorField||!p.denominatorField)return 'Not set up yet: choose what is counted and the population at risk, in Configure…';
   return `Divides ${p.numeratorField} by ${p.denominatorField} (${p.denominatorUnit}), per ${p.multiplier.toLocaleString()}`
     +`${p.groupBy?`, by ${p.groupBy}`:''}, as a ${p.rateKind}${p.interval&&p.rateKind==='proportion'?' with its 95% interval':''}`
+    +`${p.unresolvedField&&p.rateKind==='proportion'?`, and among the outcomes known, ${p.unresolvedField} counting those not yet known`:''}`
     +`${p.source==='table'?`, from a table with ${p.tableForm==='wide'||wideFile?'both numbers on each row':'one row per measure'}`:''}.`;
 }
 
@@ -235,6 +236,8 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         // A 95% INTERVAL, FOR A PROPORTION ONLY (0.220): offered where it applies, not shown and refused for a ratio.
         +(draft.rateKind==='proportion'?`<div class="field"><label class="check"><input type="checkbox" id="rate-interval"${draft.interval?' checked':''}> `
           +'Give each proportion its 95% interval (exact below a denominator of 300, Wilson from 300). The table then has one row for the proportion and one for each limit.</label></div>':'')
+        // THE CASES WHOSE OUTCOME IS NOT YET KNOWN (fepi-3): for a proportion only, as the interval is.
+        +(draft.rateKind==='proportion'?pick('rate-unresolved',wide?'Unresolved column (optional): cases whose outcome is not yet known':'Unresolved (optional): cases whose outcome is not yet known','unresolvedField',fields,'still in hospital',true):'')
         +`<div class="field"><label class="field-label" for="rate-multiplier">Per</label><select id="rate-multiplier" data-rate-number="multiplier">`
         +[1,100,1000,10000,100000].map(m=>`<option value="${m}" ${draft.multiplier===m?'selected':''}>${m.toLocaleString()}</option>`).join('')+'</select></div>'
         +pick('rate-group','Group by (optional)','groupBy',draft.source==='table'?columns:[],'distance_m',true)
@@ -247,17 +250,23 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
       if(!table)return {settings,preview:'<p class="muted">The rates are computed when the workflow runs'
         +(draft.source==='table'?', and shown here once the table can be read without a run.':'.')+'</p>'};
       try{
-        const records=wide?fromWideTable(table,[draft.numeratorField,draft.denominatorField,draft.groupBy??'']):fromTable(table,draft.measureKey||'measure');
-        const rates=computeRate(records,draft);
+        const records=wide?fromWideTable(table,[draft.numeratorField,draft.denominatorField,draft.groupBy??'',draft.unresolvedField??'']):fromTable(table,draft.measureKey||'measure');
+        const rates=computeRate(records,draft),unresolved=draft.rateKind==='proportion'&&!!draft.unresolvedField,said=resolvedSentence(rates);
+        const two=(v:number)=>v.toLocaleString(undefined,{maximumFractionDigits:2});
+        const resolvedCells=(r:typeof rates.rows[number])=>{const f=r.resolved;if(!f)return `<td></td><td></td>${draft.interval?'<td></td>':''}`;
+          return `<td>${f.unresolved===null?'':f.unresolved.toLocaleString()}</td>`
+            +`<td${f.rate===null?' class="profile-flag"':''}>${f.rate===null?esc(f.reason??''):two(f.rate)}</td>`
+            +(draft.interval?`<td>${f.lower!==undefined&&f.upper!==undefined?`${two(f.lower)} to ${two(f.upper)}, ${esc(f.intervalMethod??'')}`:''}</td>`:'');};
         const preview='<table class="relate-shares"><thead><tr><th>Group</th><th>Numerator</th><th>Denominator</th>'
-          +`<th>Per ${draft.multiplier.toLocaleString()}</th>${draft.interval?'<th>95% interval</th>':''}</tr></thead><tbody>`
+          +`<th>Per ${draft.multiplier.toLocaleString()}</th>${draft.interval?'<th>95% interval</th>':''}`
+          +(unresolved?`<th>Unresolved</th><th>Per ${draft.multiplier.toLocaleString()}, outcome known</th>${draft.interval?'<th>95% interval, outcome known</th>':''}`:'')+'</tr></thead><tbody>'
           +rates.rows.map(r=>`<tr><th scope="row">${esc(r.label)}</th><td>${r.numerator.toLocaleString()}</td><td>${r.denominator.toLocaleString()}</td>`
             +`<td${r.rate===null?' class="profile-flag"':''}>${r.rate===null?esc(r.reason??'no rate'):r.rate.toLocaleString(undefined,{maximumFractionDigits:2})}</td>`
             +(draft.interval?`<td>${r.lower!==undefined&&r.upper!==undefined
               ?`${r.lower.toLocaleString(undefined,{maximumFractionDigits:2})} to ${r.upper.toLocaleString(undefined,{maximumFractionDigits:2})}, ${esc(r.intervalMethod??'')}`
                 +(r.exactQuantile?` <span class="tbt-quantile" data-exact-quantile>(${esc(exactQuantileWords(r.exactQuantile,(v:number)=>v.toLocaleString(undefined,{maximumFractionDigits:2})))})</span>`:'')
-              :esc(r.intervalReason??'')}</td>`:'')+'</tr>').join('')
-          +'</tbody></table>';
+              :esc(r.intervalReason??'')}</td>`:'')+(unresolved?resolvedCells(r):'')+'</tr>').join('')
+          +'</tbody></table>'+(said?`<p class="select-preview-count" data-rate-resolved>${esc(said)}</p>`:'');
         return {settings,preview};
       }catch(error){return {settings,message:{tone:'refusal' as const,text:error instanceof Error?error.message:String(error)},blocked:true};}
     },
@@ -268,10 +277,10 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
       on('#rate-form',el=>{draft.tableForm=el.value==='wide'?'wide':'long';});
       on('#rate-interval',el=>{if(el.checked)draft.interval=true;else delete draft.interval;});
       on('[data-rate]',el=>{const key=el.dataset.rate!;const v=el.value.trim();
-        if(key==='groupBy'||key==='measureKey'){if(v)(draft as unknown as Record<string,string>)[key]=v;else delete (draft as unknown as Record<string,unknown>)[key];}
+        if(key==='groupBy'||key==='measureKey'||key==='unresolvedField'){if(v)(draft as unknown as Record<string,string>)[key]=v;else delete (draft as unknown as Record<string,unknown>)[key];}
         else (draft as unknown as Record<string,string>)[key]=v;
         // A RATIO HAS NO SUCH INTERVAL: switching to one drops it rather than leaving a setting Apply would refuse.
-        if(key==='rateKind'&&v!=='proportion')delete draft.interval;});
+        if(key==='rateKind'&&v!=='proportion'){delete draft.interval;delete draft.unresolvedField;}});
       on('[data-rate-number]',el=>{(draft as unknown as Record<string,number|undefined>)[el.dataset.rateNumber!]=el.value===''?undefined:Number(el.value);});
     },
     apply:draft=>{

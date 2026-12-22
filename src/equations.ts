@@ -297,6 +297,7 @@ export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|n
       +`times ${multiplier.toLocaleString()}, in the table this step produces. ${result.overallWithheld}`};
   if(result.overall===null)return null;
   const per=`per ${said(multiplier)} ${unitSaid(multiplier,denominatorUnit)}`;
+  const r=result.resolvedOverall;
   const text=`The ${rateKind==='proportion'?'proportion':'rate'} is `
     +`${numeratorField} divided by ${denominatorField}, times ${multiplier.toLocaleString()}:`
     +`\n\n$$\\text{rate} = \\frac{${name(numeratorField)}}{${name(denominatorField)}} `
@@ -319,6 +320,14 @@ export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|n
     // unit nobody wrote the branch for, including the next one added to DENOMINATOR_UNITS.
     +` The unit is what makes this comparable or not: a ${rateKind} per ${denominatorUnit} and`
     +` one per anything else are different quantities even where the division looks the same.`
+    // THE OUTCOMES NOT YET KNOWN (fepi-3), with its own equation: the denominator less the unresolved.
+    +(r?.rate!=null&&r.unresolved!==null&&r.known!==null?`\n\n${said(r.unresolved)} of the ${said(result.totalDenominator)} ${denominatorField} `
+      +`have no outcome yet (${result.options.unresolvedField}). Among the ${said(r.known)} whose outcome is known:`
+      +`\n\n$$\\frac{${figure(result.totalNumerator)}}{${figure(result.totalDenominator)} - ${figure(r.unresolved)}} `
+      +`\\times ${figure(multiplier)} = ${round(r.rate,3)}$$\n\n`
+      +`That is ${round(r.rate,3)} ${per}. The first figure counts the unresolved as though none will be in ${numeratorField}, `
+      +`the second leaves them out; while outcomes are pending, neither is the final figure.`
+      :r?`\n\n${r.reason}`:'')
     +`\n\nNo interval is computed here, so no method is cited: the division is arithmetic and the `
     +`multiplier is a scale rather than an estimator.`;
   return {kind:'machined',id:`${nodeId}:equation`,section:'Methods',fn:'method',text,nodeId};

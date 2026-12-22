@@ -3072,6 +3072,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          lab commit. **Still open:** Farrington's screening
          method (it needs the population's coverage, a number the table does not hold); an interval for the PAF; the
          equation note in Notes does not yet write the fractions or the trend. WebKit not run.
+         **`fepi-3`'s case fatality half built 2026-12-22, Rate with a denominator 0.10.0.** An optional **Unresolved**
+         count for a proportion, the cases whose outcome is not yet known. Each group, and every group together, gets the
+         numerator over the denominator less the unresolved, beside the figure over every case, with its interval by the
+         same rule. The unresolved count and both figures are said beside the table, in the chart's caption, the receipt
+         and the Methods note; neither figure is withheld, and the table is unchanged, so the steps after it read what they
+         did. A blank count is not read as zero; too many unresolved, or none known, gives the reason and keeps the rate.
+         Tests: `tests/a-rate-counts-the-unresolved.test.mjs` (8, failing before the change) and
+         `tests/a-rate-counts-the-unresolved.browser.mjs` (the dialog, Apply, and the sentence after a run), Chromium.
+         **Lab check 83** (branch `lab-83-rate-unresolved`, fixture `rate-unresolved-001`, synthetic counts because no
+         worked example carries resolved outcomes) agrees in CPython, 23 figures and 9 intervals, against pandas and
+         statsmodels; its interval criterion was changed after the first run, from the exact quantile on the per-100
+         scale to z = 1.96 within 1e-9 on the proportion's scale, and the notebook says why. Its PR is
+         [validation-lab #25](https://github.com/fieldwork-app/validation-lab/pull/25); the parity entry waits for it.
+         **Still open in `fepi-3`:** direct and indirect (SMR) age standardization, not scheduled in item 26; a worked
+         example with resolved outcomes (none of the examples carries one). WebKit not run.
        - **GIS:** 20 `gis-8` (two antimeridian defects). **Built 2026-12-22, Map 0.66.0, both limbs on the static
          side.** The tile import's extent is the narrowest run of the longitudes drawn, which may cross 180°, and
          `tilesIn` counts columns either side: a Fiji-shaped area gives columns 0 and 15 at zoom 4, where it gave all

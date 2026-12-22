@@ -853,12 +853,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.9.0",
-   "released": "2026-12-15",
+   "version": "0.10.0",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "added",
-     "description": "A Wilson score interval names its quantile. The method and the table say z = 1.96, as computed, and give the interval at the exact quantile, z = 1.959964, beside it, from a denominator of 300. The receipt records both (fw:intervalZ, fw:exactQuantileZ, fw:exactQuantileLower, fw:exactQuantileUpper). The interval shown is unchanged."
+     "description": "An optional Unresolved count for a proportion: the cases whose outcome is not yet known. Each group, and every group together, gets its proportion among the outcomes known, the denominator less the unresolved, beside the proportion over every case, with its interval by the same rule where one is asked. The unresolved count, both figures, and the reason where there is no second one (a blank count, more unresolved than the numerator leaves room for, no outcome known) are said beside the table, in the chart's caption, the receipt (fw:unresolvedField, fw:unresolvedCount, fw:outcomeKnownCount, fw:resolvedRateValue, fw:resolvedRateUnavailable, fw:resolvedIntervalLower, fw:resolvedIntervalUpper) and the Methods note. The table is unchanged (fepi-3)."
     }
    ],
    "breaking": false,

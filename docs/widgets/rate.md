@@ -47,7 +47,24 @@ once the table can be read.
 | **Band width** | For a numeric grouping, the width of each band |
 | **Smallest denominator that gets a rate** | Groups below it report their counts and no rate |
 | **Period the numerator covers**, **Vintage of the denominator** | Recorded and compared |
+| **Unresolved** | For a proportion only, and optional. The column or measure counting the cases whose outcome is not yet known, such as those still in hospital. See **Cases still unresolved** below |
 | **Give each proportion its 95% interval** | For a proportion only. Exact (Clopper-Pearson) where a group's denominator is below 300, the Wilson score from 300. The table then has three rows per group: the proportion and its lower and upper limits, which **Chart** draws as a point with whiskers |
+
+## Cases still unresolved
+
+During an outbreak, deaths divided by every notified case counts those still ill as survivors. The case fatality
+ratio then looks lower while the outbreak grows.
+
+Name the **Unresolved** count, and each group gets a second figure: the numerator over the cases whose outcome is
+known, which is the denominator less the unresolved. With the interval asked for, that figure has one too, by the same
+rule.
+
+- The table keeps the figure over every case, so the steps after it read what they read before.
+- Beside the table, one sentence gives the unresolved count, the figure over every case and the figure among the
+  outcomes known. The chart's caption, the receipt and the Methods note say the same.
+- While outcomes are pending, neither figure is the final one, and the sentence says so.
+- A group with a blank unresolved count has no second figure. A blank is not read as zero. A group whose unresolved
+  and numerator together exceed its denominator has none either, and the reason is given. Its rate is still reported.
 
 ## What it will not do
 
@@ -66,6 +83,12 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-22 · Cases still unresolved (0.10.0)
+
+**Added:** an optional **Unresolved** count for a proportion. Each group, and every group together, gets its figure
+among the cases whose outcome is known, beside the figure over every case. The unresolved count is said with both.
+The table is unchanged.
 
 ### 2026-12-15 · Both quantiles named (0.9.0)
 

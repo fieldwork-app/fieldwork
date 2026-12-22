@@ -34,6 +34,16 @@ export interface RateOptions {
   /** A 95% INTERVAL FOR EACH PROPORTION (0.220; experiment 245). Off unless asked: with it the table becomes one row per
    *  group and statistic, which a step reading one rate per group would not expect. */
   interval?:boolean;
+  /** THE CASES WHOSE OUTCOME IS NOT YET KNOWN (fepi-3, 0.236): a count per record, for a proportion only. Mid-outbreak,
+   *  deaths over every notified case counts the still-ill as survivors, so a case fatality ratio falls while a wave
+   *  grows (Ghani et al. 2005). With it, each group also gets its proportion among the cases whose outcome is known, and
+   *  the unresolved count is said beside both. The rate itself is unchanged: neither figure is withheld. */
+  unresolvedField?:string;
+}
+/** A GROUP'S PROPORTION AMONG THE OUTCOMES KNOWN, beside its rate over every case. */
+export interface ResolvedFigure {
+  unresolved:number|null; known:number|null; rate:number|null; reason?:string;
+  lower?:number; upper?:number; intervalMethod?:string;
 }
 export interface RateRow {
   group:string; label:string; numerator:number; denominator:number;
@@ -44,6 +54,8 @@ export interface RateRow {
   exactQuantile?:ExactQuantileInterval;
   /** Why a reported rate has no interval. */
   intervalReason?:string;
+  /** Where an unresolved count was named: the proportion among the outcomes known. */
+  resolved?:ResolvedFigure;
 }
 /** THE KERNEL'S INTERVAL FOR A FREQUENCY, at 95%: exact (Clopper-Pearson) for a denominator below 300 and the Wilson score
  *  from 300, the rule of the program its tables are checked against. Reused rather than written again for Rate. */
@@ -88,6 +100,9 @@ export interface RateResult {
    *  same year, and null where either was written as something no year can be read from. Said in the sentence, so a
    *  reader learns the size of the difference and not only that there is one. */
   vintageGap:number|null;
+  /** Where an unresolved count was named: the unresolved over every group, and the proportion among the outcomes known
+   *  over every group, or why there is none. */
+  resolvedOverall?:ResolvedFigure;
 }
 
 const text=(value:unknown)=>typeof value==='string'?value.trim():'';
@@ -107,17 +122,36 @@ export function validateRateOptions(options:RateOptions):void{
   if(!(options.multiplier>0))throw new Error('Choose a multiplier, such as per 100 or per 1,000.');
   if(!(options.minimumDenominator>=0))throw new Error('Set the smallest denominator for which a rate will be reported.');
   if(options.interval&&options.rateKind!=='proportion')throw new Error(INTERVAL_FOR_PROPORTION);
+  if(text(options.unresolvedField)&&options.rateKind!=='proportion')throw new Error(UNRESOLVED_FOR_PROPORTION);
   if(!text(options.numeratorPeriod))throw new Error('State the period the numerator covers; a rate joins two things measured at different times unless you say what they are.');
   if(!text(options.denominatorVintage))throw new Error('State the vintage of the denominator.');
 }
 
+const UNRESOLVED_FOR_PROPORTION='Cases whose outcome is not yet known are counted for a proportion only: they are part of the denominator and not yet of the numerator, which a ratio of events per unit has no place for.';
+/** THE PROPORTION AMONG THE OUTCOMES KNOWN, or why there is none: never a refusal, since the rate over every case stands
+ *  without it. A blank count is unknown, not zero. */
+function resolvedFigure(numerator:number,denominator:number,unresolved:number|null,o:RateOptions):ResolvedFigure{
+  const field=o.unresolvedField!;
+  if(unresolved===null)return {unresolved:null,known:null,rate:null,reason:`No "${field}" count, so no proportion among the outcomes known: a blank is not read as zero.`};
+  if(unresolved<0)return {unresolved,known:null,rate:null,reason:`"${field}" is negative, which is not a number of cases.`};
+  const known=denominator-unresolved;
+  if(numerator>known)return {unresolved,known:null,rate:null,
+    reason:`${numerator} in the numerator and ${unresolved} unresolved come to more than the ${denominator} in the denominator: a case still unresolved cannot also be counted in the numerator.`};
+  if(known===0)return {unresolved,known,rate:null,reason:'No case has a known outcome yet, so there is no proportion among them.'};
+  const figure:ResolvedFigure={unresolved,known,rate:numerator/known*o.multiplier};
+  if(!o.interval)return figure;
+  const lower=kernel.frequency_ci_lower(numerator,known),upper=kernel.frequency_ci_upper(numerator,known);
+  if(!Number.isFinite(lower)||!Number.isFinite(upper))return figure;
+  return {...figure,lower:lower*o.multiplier,upper:upper*o.multiplier,intervalMethod:intervalMethodFor(known,numerator)};
+}
 const INTERVAL_FOR_PROPORTION='An interval is given for a proportion only: a ratio of events per unit is not a share of the units, and this interval assumes one.';
 const bandLabel=(lower:number,width:number)=>`${lower}–${lower+width}`;
 
 export function computeRate(records:{id:string;properties:Record<string,Scalar>}[],options:RateOptions):RateResult{
   validateRateOptions(options);
   const {numeratorField,denominatorField,groupBy,bandWidth,minimumDenominator,multiplier,rateKind}=options;
-  const groups=new Map<string,{label:string;numerator:number;denominator:number;sort:number}>();
+  const unresolvedField=text(options.unresolvedField);
+  const groups=new Map<string,{label:string;numerator:number;denominator:number;sort:number;unresolved:number|null}>();
   for(const record of records){
     const numerator=number(record.properties[numeratorField]);
     const denominator=number(record.properties[denominatorField]);
@@ -136,8 +170,10 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
         key=String(raw??'');labelText=key||'(blank)';sort=0;
       }
     }
-    const bucket=groups.get(key)??{label:labelText,numerator:0,denominator:0,sort};
+    const bucket=groups.get(key)??{label:labelText,numerator:0,denominator:0,sort,unresolved:0};
     bucket.numerator+=numerator;bucket.denominator+=denominator;
+    // ONE BLANK MAKES THE GROUP'S COUNT UNKNOWN: a sum over the records that have one would be a number nobody measured.
+    if(unresolvedField){const u=number(record.properties[unresolvedField]);bucket.unresolved=u===null||bucket.unresolved===null?null:bucket.unresolved+u;}
     groups.set(key,bucket);
   }
   const rows:RateRow[]=[...groups.entries()]
@@ -153,7 +189,8 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
         throw new Error(`Group ${bucket.label} has ${numerator} in the numerator and ${denominator} in the denominator. A proportion cannot exceed one: either this is a ratio of events per unit, or the two columns do not describe the same thing.`);
       if(denominator<minimumDenominator)return {group,label:bucket.label,numerator,denominator,rate:null,
         reason:`Denominator ${denominator} is below the stated minimum of ${minimumDenominator}; a rate from so few units would be unstable, so none is reported.`};
-      const row:RateRow={group,label:bucket.label,numerator,denominator,rate:numerator/denominator*multiplier};
+      const row:RateRow={group,label:bucket.label,numerator,denominator,rate:numerator/denominator*multiplier,
+        ...(unresolvedField?{resolved:resolvedFigure(numerator,denominator,bucket.unresolved,options)}:{})};
       if(!options.interval)return row;
       const lower=kernel.frequency_ci_lower(numerator,denominator),upper=kernel.frequency_ci_upper(numerator,denominator);
       if(!Number.isFinite(lower)||!Number.isFinite(upper))return {...row,
@@ -167,7 +204,13 @@ export function computeRate(records:{id:string;properties:Record<string,Scalar>}
   const overallWithheld=unpopulated.length
     ?`No overall ${rateKind}: ${unpopulated.join(', ')} ${unpopulated.length===1?'has':'have'} events and no population, so the total would count events against a population that does not include them.`
     :undefined;
+  // OVER EVERY GROUP, where every group has a count: a group without one would leave its cases among the known.
+  const resolvedOverall=!unresolvedField?undefined:overallWithheld?{unresolved:null,known:null,rate:null,reason:overallWithheld}
+    :(()=>{const counts=[...groups.values()].map(g=>g.unresolved);
+      if(counts.some(u=>u===null))return {unresolved:null,known:null,rate:null,reason:`Some groups have no "${unresolvedField}" count, so there is no proportion among the outcomes known over every group.`};
+      return resolvedFigure(totalNumerator,totalDenominator,counts.reduce<number>((a,u)=>a+(u??0),0),options);})();
   return {kind:'rate',rows,options,totalNumerator,totalDenominator,
+    ...(resolvedOverall?{resolvedOverall}:{}),
     overall:totalDenominator&&!overallWithheld?totalNumerator/totalDenominator*multiplier:null,
     ...(overallWithheld?{overallWithheld}:{}),
     suppressed:rows.filter(row=>row.rate===null).length,
@@ -261,8 +304,27 @@ export const rateTableKeys=(o:{groupBy?:string;bandWidth?:number;interval?:boole
 /** THE NAME A RATE TABLE'S KEY COLUMN HAD BEFORE 2026-12-08, which a saved workflow's next step may still read. */
 export const OLD_RATE_KEY='group';
 
-export function rateTable(result:RateResult):DataTable&{rate:RateResult}{
+const shown=(v:number)=>v.toLocaleString('en-US',{maximumFractionDigits:2});
+/** WHAT THE UNRESOLVED DO TO THE FIGURE, in one sentence beside the table (fepi-3): the unresolved count, the rate over
+ *  every case, and the proportion among the outcomes known, each said, over every group. Neither figure is the final one
+ *  while outcomes are pending; the sentence names both and prefers neither. Undefined where no count was named. */
+export function resolvedSentence(result:RateResult):string|undefined{
+  const o=result.options,r=result.resolvedOverall;
+  if(!o.unresolvedField||!r)return undefined;
+  const per=perUnit(o.multiplier,o.denominatorUnit);
+  if(r.rate===null||r.unresolved===null||r.known===null)return `${r.reason??'No proportion among the outcomes known.'}`
+    +(result.overall===null?'':` Over every case, ${shown(result.overall)} ${per}.`);
+  const interval=(f:{lower?:number;upper?:number})=>f.lower!==undefined&&f.upper!==undefined?` (95% interval ${shown(f.lower)} to ${shown(f.upper)})`:'';
+  const overallInterval=result.rows.length===1?interval(result.rows[0]!):'';
+  return `${shown(r.unresolved)} of ${shown(result.totalDenominator)} ${o.denominatorField} have no outcome yet (${o.unresolvedField}). `
+    +`Counted as though none of them will be in ${o.numeratorField}, ${shown(result.overall??0)} ${per}${overallInterval}; `
+    +`among the ${shown(r.known)} whose outcome is known, ${shown(r.rate)} ${per}${interval(r)}. `
+    +'While outcomes are pending, neither is the final figure.';
+}
+
+export function rateTable(result:RateResult):DataTable&{rate:RateResult;sentence?:string}{
   const {multiplier,denominatorUnit}=result.options,key=rateKeyName(result.options);
+  const sentence=resolvedSentence(result),said=sentence?{sentence}:{};
   if(result.options.interval){
     // ONE ROW PER GROUP AND STATISTIC, THE INTERVAL DECLARED, as Regression's table is (experiment 181): Chart draws the
     // estimate with its limits from the declaration, and Table output shows the three beside each group.
@@ -271,7 +333,7 @@ export function rateTable(result:RateResult):DataTable&{rate:RateResult}{
       .map(([statistic,value])=>({key:{[key]:row.label,statistic:statistic as string},value:value as number|null})));
     return {kind:'data-table',keys:rateTableKeys(result.options),valueField:'value',unit:estimate,rows,rowCount:rows.length,
       missingValueCount:rows.filter(r=>r.value===null).length,
-      interval:{column:'statistic',estimate,lower,upper,level:RATE_INTERVAL_LEVEL,ratio:false},rate:result};
+      interval:{column:'statistic',estimate,lower,upper,level:RATE_INTERVAL_LEVEL,ratio:false},rate:result,...said};
   }
   return {kind:'data-table',keys:[key],valueField:perUnit(multiplier,denominatorUnit),
     // THE UNIT TRAVELS WITH THE NUMBER. It was set on `valueField` and nowhere else, so the table
@@ -279,7 +341,7 @@ export function rateTable(result:RateResult):DataTable&{rate:RateResult}{
     // chart of it had nothing to title an axis with.
     unit:perUnit(multiplier,denominatorUnit),
     rows:result.rows.map(row=>({key:{[key]:row.label},value:row.rate})),
-    rowCount:result.rows.length,missingValueCount:result.suppressed,rate:result};
+    rowCount:result.rows.length,missingValueCount:result.suppressed,rate:result,...said};
 }
 
 export function rateChart(result:RateResult):ChartSummary{
@@ -301,7 +363,11 @@ export function rateChart(result:RateResult):ChartSummary{
       +(result.vintagesAgree?''
         :result.vintageGap===null?' · numerator and denominator come from different vintages'
         :` · numerator and denominator come from vintages ${result.vintageGap} year${result.vintageGap===1?'':'s'} apart`)
-      +(result.suppressed?` · ${result.suppressed} group(s) without a reportable rate`:''),
+      +(result.suppressed?` · ${result.suppressed} group(s) without a reportable rate`:'')
+      // THE UNRESOLVED ON THE CHART TOO (fepi-3): the bars are over every case, so the caption says how many of those
+      // have no outcome yet and what the share is among the rest.
+      +(result.resolvedOverall?.unresolved!=null&&result.resolvedOverall.rate!==null
+        ?` · ${shown(result.resolvedOverall.unresolved)} of ${shown(result.totalDenominator)} unresolved; among outcomes known, ${shown(result.resolvedOverall.rate)} ${perUnit(multiplier,denominatorUnit)}`:''),
     // NO ESTIMATE, NO POINT on an interval chart (review of 0.220): drawn at zero it read as 0% and pulled the mean and the
     // median down. The caption counts the groups left out, as the interval table's chart does.
     bins:result.rows.filter(row=>!result.options.interval||row.rate!==null).map(row=>({key:row.group,label:row.label,count:row.rate??0,
@@ -309,6 +375,13 @@ export function rateChart(result:RateResult):ChartSummary{
     ...(result.options.interval?{interval:{estimate:perUnit(multiplier,denominatorUnit),level:RATE_INTERVAL_LEVEL,ratio:false}}:{})};
 }
 
+/** The unresolved count and the proportion among the outcomes known, as facts on a group or on the result. */
+function resolvedFacts(f:ResolvedFigure):string{
+  return (f.unresolved===null?'':`; fw:unresolvedCount "${f.unresolved}"^^xsd:decimal`)
+    +(f.known===null?'':`; fw:outcomeKnownCount "${f.known}"^^xsd:decimal`)
+    +(f.rate===null?`; fw:resolvedRateUnavailable ${JSON.stringify(f.reason??'')}`:`; fw:resolvedRateValue "${f.rate}"^^xsd:decimal`)
+    +(f.lower===undefined||f.upper===undefined?'':`; fw:resolvedIntervalLower "${f.lower}"^^xsd:decimal; fw:resolvedIntervalUpper "${f.upper}"^^xsd:decimal`);
+}
 export function rateReceipt(node:{id:string},result:RateResult,runId:string,source:string):Receipt{
   const base=`urn:fieldwork:run:${runId}:`,entity=`<${base}output:${node.id}>`,activity=`<${base}output:${node.id}:activity>`;
   const quote=(value:string)=>JSON.stringify(value);
@@ -320,11 +393,13 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
     +`fw:rateMultiplier "${o.multiplier}"^^xsd:decimal; fw:minimumDenominator "${o.minimumDenominator}"^^xsd:decimal; `
     +`fw:numeratorPeriod ${quote(o.numeratorPeriod)}; fw:denominatorVintage ${quote(o.denominatorVintage)}`
     // WHERE THE INTERVAL CHANGES METHOD, as the method sentence says it (0.229).
-    +(o.interval?`; fw:exactIntervalBelow "${RATE_EXACT_BELOW}"^^xsd:decimal`:'')+'.\n'
+    +(o.interval?`; fw:exactIntervalBelow "${RATE_EXACT_BELOW}"^^xsd:decimal`:'')
+    +(o.unresolvedField?`; fw:unresolvedField ${quote(o.unresolvedField)}`:'')+'.\n'
     +`${entity} a fw:RateResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
     +`fw:denominatorUnit ${quote(o.denominatorUnit)}; fw:rateKind ${quote(o.rateKind)}; `
     +`fw:suppressedGroupCount "${result.suppressed}"^^xsd:integer; fw:vintagesAgree ${result.vintagesAgree}`
-    +(result.vintageGap===null?'':`; fw:vintageGapYears "${result.vintageGap}"^^xsd:integer`)+'.\n';
+    +(result.vintageGap===null?'':`; fw:vintageGapYears "${result.vintageGap}"^^xsd:integer`)
+    +(result.resolvedOverall?resolvedFacts(result.resolvedOverall):'')+'.\n';
   for(const [index,row] of result.rows.entries())
     facts+=`${entity} fw:rateGroup <${base}output:${node.id}:group:${index}>.\n<${base}output:${node.id}:group:${index}> a fw:RateGroup; `
       +`fw:groupLabel ${quote(row.label)}; fw:numeratorCount "${row.numerator}"^^xsd:decimal; `
@@ -333,10 +408,12 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
       +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${row.lower}"^^xsd:decimal; fw:intervalUpper "${row.upper}"^^xsd:decimal; `
         +`fw:intervalLevel "${RATE_INTERVAL_LEVEL}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`
         +(row.exactQuantile?`; fw:intervalZ "${KERNEL_WILSON_Z}"^^xsd:decimal; fw:exactQuantileZ "${row.exactQuantile.z}"^^xsd:decimal; `
-          +`fw:exactQuantileLower "${row.exactQuantile.lower}"^^xsd:decimal; fw:exactQuantileUpper "${row.exactQuantile.upper}"^^xsd:decimal`:''))+'.\n';
+          +`fw:exactQuantileLower "${row.exactQuantile.lower}"^^xsd:decimal; fw:exactQuantileUpper "${row.exactQuantile.upper}"^^xsd:decimal`:''))
+      +(row.resolved?resolvedFacts(row.resolved):'')+'.\n';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
     method:`${o.rateKind==='proportion'?'Proportion':'Ratio'} of ${o.numeratorField} to ${o.denominatorField}, ${perUnit(o.multiplier,o.denominatorUnit)}. Numerator covers ${o.numeratorPeriod}; denominator vintage ${o.denominatorVintage}. Groups with a denominator below ${o.minimumDenominator} report no rate.`
-      +(o.interval?` Each proportion has a ${RATE_INTERVAL_LEVEL}% interval: exact (Clopper-Pearson) where its denominator is below ${RATE_EXACT_BELOW}, the Wilson score from ${RATE_EXACT_BELOW}.`:'')};
+      +(o.interval?` Each proportion has a ${RATE_INTERVAL_LEVEL}% interval: exact (Clopper-Pearson) where its denominator is below ${RATE_EXACT_BELOW}, the Wilson score from ${RATE_EXACT_BELOW}.`:'')
+      +(o.unresolvedField?` ${o.unresolvedField} counts the ${o.denominatorField} whose outcome is not yet known; each group also has its proportion among the rest, ${o.numeratorField} divided by ${o.denominatorField} less ${o.unresolvedField}${o.interval?', with its interval by the same rule':''}.`:'')};
 }
 
 /** WHAT A SAVED RATE MAY NOT HOLD: a kind, unit or number that is wrong. Not a field left empty: a node added from the
@@ -354,6 +431,8 @@ export function validateRateNode(node:WorkflowNode):void{
   if(o.minimumDenominator!==undefined&&!(o.minimumDenominator>=0))throw new Error('Set the smallest denominator for which a rate will be reported.');
   if(o.interval!==undefined&&typeof o.interval!=='boolean')throw new Error('An interval is asked for or not.');
   if(o.interval&&o.rateKind!=='proportion')throw new Error(INTERVAL_FOR_PROPORTION);
+  if(o.unresolvedField!==undefined&&typeof o.unresolvedField!=='string')throw new Error('Name the column counting the cases whose outcome is not yet known, or none.');
+  if(text(o.unresolvedField)&&o.rateKind!=='proportion')throw new Error(UNRESOLVED_FOR_PROPORTION);
 }
 
 /** A SAVED WORKFLOW READS RATE'S NEW COLUMN NAME (2026-12-08). A step after a Rate that read its key column as `group`
