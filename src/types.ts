@@ -329,7 +329,7 @@ export interface ParamsByType {
     /** A 95% interval for each proportion (0.220): the table becomes one row per group and statistic. */
     interval?:boolean;
     /** The cases whose outcome is not yet known, for a proportion (fepi-3, 0.236). */
-    unresolvedField?:string;numeratorField:string;denominatorField:string;groupBy?:string;bandWidth?:number;denominatorUnit:import('./rate.js').DenominatorUnit;rateKind:import('./rate.js').RateKind;multiplier:number;minimumDenominator:number;numeratorPeriod:string;denominatorVintage:string};
+    unresolvedField?:string;standardize?:import('./rate-standardize.js').StandardizeMethod;stratumField?:string;referenceStratumColumn?:string;referencePopulationColumn?:string;referenceEventsColumn?:string;numeratorField:string;denominatorField:string;groupBy?:string;bandWidth?:number;denominatorUnit:import('./rate.js').DenominatorUnit;rateKind:import('./rate.js').RateKind;multiplier:number;minimumDenominator:number;numeratorPeriod:string;denominatorVintage:string};
   /** RETIRED 2026-11-08 into Apply ruleset (experiment 188). Kept so a saved workflow holding one can be migrated. */
   derive_value:{label:string;keyColumn:string;left:string;operator:'minus'|'plus'|'times'|'dividedBy';right:string;name:string};
   /** `range`, when present, keeps the rows between two values instead of the ones named, both

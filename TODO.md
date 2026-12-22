@@ -3100,8 +3100,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          group held to be reported, its rate kept, a reason wherever there is no figure, no bounds without an interval,
          and two cases added (a blank beside a counted record; 350 cases with 250 known), so 26 figures and 11 intervals.
          [validation-lab #25](https://github.com/fieldwork-app/validation-lab/pull/25) merged 2026-12-22; parity entry
-         recorded. **Still open in `fepi-3`:** direct and indirect (SMR) age standardization, in this batch by item 26's
-         decision; a worked example with resolved outcomes (none of the examples carries one). WebKit not run.
+         recorded. **Age standardization built 2026-12-22, Rate with a denominator 0.11.0.** A stratum column and a
+         reference table on a new optional `reference` input (one row per stratum, its people and, indirectly, its
+         events; Fieldwork supplies no standard population). Direct, with Fay and Feuer's gamma interval; indirect, the
+         events observed over those expected, with the exact Poisson interval. Standardized, the table carries the
+         standardized figure, named as such; the crude rate is kept beside it. A missing stratum, a stratum the
+         reference lacks, or a record with no stratum gives the reason, never a zero. The arithmetic is the kernel's
+         (`kernel/src/standardize.rs`, with a chi-square and gamma quantile, summed as the strata are set so their number has
+         no limit; 9 Rust tests against scipy, two mutations seen to fail them); `tests/a-rate-is-standardized-by-age.test.mjs`
+         (14, every figure against scipy, and the edge cases: no events, one stratum, a reference equal to the study,
+         numbers, spaces and capitals as strata, below the minimum, no people, events not whole, a reference of no people,
+         a reference held one row per measure) and `.browser.mjs` (3), Chromium. **Still open in `fepi-3`:** a lab check of the standardization (no outside Fay and
+         Feuer in scipy or statsmodels, so the lab's reference is written from the paper); a worked example standardized
+         by age; a worked example with resolved outcomes (none of the examples carries one). WebKit not run.
          **`fepi-4`'s completeness built 2026-12-22, Cases by period 0.17.0.** An optional reporting-unit column and an
          optional connected **register** of the units expected to report. Each period's completeness is the units with at
          least one record over those expected (a 0 is a report), against IDSR's 80% unless the practitioner sets another;

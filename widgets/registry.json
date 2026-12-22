@@ -720,7 +720,7 @@
     {
      "version": "0.17.0",
      "path": "widgets/releases/case_series/0.17.0.json",
-     "sha256": "59b6a8dba0b7fd5071d87b5a984dda661454fd2347a11c61790b6c0c313afc77"
+     "sha256": "5fafe855c3905d8d6a7ee7939e3d9cfa172734f87af9f87d308249793f084d83"
     }
    ]
   },
@@ -3752,7 +3752,7 @@
   {
    "id": "urn:fieldwork:widget:rate",
    "nodeType": "rate",
-   "currentVersion": "0.10.0",
+   "currentVersion": "0.11.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3843,6 +3843,11 @@
      "version": "0.10.0",
      "path": "widgets/releases/rate/0.10.0.json",
      "sha256": "c03c53be99fdfbfa56be28fb1148f4ee4c4340e4e8b4edcfc5cf2506ecc51fca"
+    },
+    {
+     "version": "0.11.0",
+     "path": "widgets/releases/rate/0.11.0.json",
+     "sha256": "79e1064b44a108ee921460f65f91e1cd89c045a5504d0a653cf71c8626f90e1e"
     }
    ]
   },

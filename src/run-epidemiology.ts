@@ -6,7 +6,7 @@ import {detectSentence,detectTable} from './aberration.js';
 import {caseSeries,caseSeriesFromTable,isCyclicPeriod,latestPeriodReading,periodWord,seriesChart,seriesReceipt,seriesTable} from './case-series.js';
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
-import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable} from './rate.js';
+import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable,readReference} from './rate.js';
 import {dispersionFindings,exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResiduals,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
@@ -265,10 +265,13 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
   let value:unknown;
   const records=node.params.source==='table'
   ?node.params.tableForm==='wide'
-    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??'',node.params.unresolvedField??''])
+    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??'',node.params.unresolvedField??'',node.params.standardize?node.params.stratumField??'':''])
     :fromTable(inputs.records as unknown as import('./data-table.js').DataTable,node.params.measureKey||'measure')
   :fromPoints(inputs.records);
-  const result=computeRate(records,node.params);value={...rateTable(result),chart:rateChart(result)} as unknown as DisplayValue;receipts.push(rateReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
+  // A REFERENCE CONNECTED BUT NOT USED would leave a reader thinking the rates were standardized.
+  if(inputs.reference&&!node.params.standardize)throw new Error(`A reference table is connected to "${node.params.label}" but no standardization is chosen: choose direct or indirect in Configure…, or disconnect it.`);
+  const reference=node.params.standardize?readReference(inputs.reference,node.params):undefined;
+  const result=computeRate(records,node.params,reference);value={...rateTable(result),chart:rateChart(result)} as unknown as DisplayValue;receipts.push(rateReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
   const rateNote=rateEquationNote(result,node.id);
   if(rateNote){machined[node.id]=[rateNote];withNote(receipts,runId,node.id,[rateNote]);}
   return value;

@@ -287,6 +287,27 @@ const intervalLines=(estimate:EpiEstimate,symbolic:string):string=>{
  *  row per group -- 32 of them on Snow's sub-districts -- and a note that printed 32 equations
  *  would be a table, which this dialect does not carry and a Methods section does not want. The
  *  overall is the one figure the prose elsewhere quotes. */
+/** AGE STANDARDIZATION IN THE NOTE (fepi-3): the method's equation, the reference's strata, the figure over every group
+ *  beside the crude one, and the interval's method by name. */
+function standardizedLines(result:RateResult,per:string):string{
+  const o=result.options,f=result.standardizedOverall;
+  if(!o.standardize||!f)return '';
+  const by=o.stratumField??'';
+  const bounds=(digits:number)=>f.lower!==undefined&&f.upper!==undefined?` (95% interval ${round(f.lower,digits)} to ${round(f.upper,digits)})`:'';
+  if(o.standardize==='direct')return `\n\nStandardized directly by ${by}, against the reference's ${result.referenceStrata} strata: `
+    +`each stratum's rate $d_i/n_i$ weighted by the reference's share of people in it, $w_i = N_i/\\sum N$:`
+    +`\n\n$$\\text{DSR} = \\sum_i w_i \\frac{d_i}{n_i} \\times ${figure(o.multiplier)}$$\n\n`
+    +(f.value===null?`Over every group, none: ${f.reason}`
+      :`Over every group, ${round(f.value,3)} ${per}${bounds(3)}, against ${result.overall===null?'no crude rate':`${round(result.overall,3)} crude`}.`)
+    +(o.interval?' The interval is Fay and Feuer\'s gamma interval, each stratum\'s events taken as Poisson.':'');
+  return `\n\nStandardized indirectly by ${by}, against the reference's ${result.referenceStrata} strata: the reference's rate in each `
+    +`stratum, $D_i/N_i$, applied to the ${o.denominatorField} here gives the events expected, and the figure is those observed over them:`
+    +`\n\n$$\\frac{O}{E} = \\frac{\\sum_i d_i}{\\sum_i n_i D_i / N_i}$$\n\n`
+    +(f.value===null?`Over every group, none: ${f.reason}`
+      :`Over every group, ${round(f.observed??0,0)} observed and ${round(f.expected??0,3)} expected: ${round(f.value,3)}${bounds(3)}.`)
+    +(o.interval?' The interval is the exact Poisson interval on the events observed, divided by those expected.':'');
+}
+
 export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|null{
   const {numeratorField,denominatorField,multiplier,denominatorUnit,rateKind}=result.options;
   // Nothing to instantiate. A rate whose denominator is zero has no value to substitute, and a
@@ -328,8 +349,9 @@ export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|n
       +`That is ${round(r.rate,3)} ${per}. The first figure counts the unresolved as though none will be in ${numeratorField}, `
       +`the second leaves them out; while outcomes are pending, neither is the final figure.`
       :r?`\n\n${r.reason}`:'')
-    +`\n\nNo interval is computed here, so no method is cited: the division is arithmetic and the `
-    +`multiplier is a scale rather than an estimator.`;
+    +standardizedLines(result,per)
+    +(result.options.standardize?'':`\n\nNo interval is computed here, so no method is cited: the division is arithmetic and the `
+      +`multiplier is a scale rather than an estimator.`);
   return {kind:'machined',id:`${nodeId}:equation`,section:'Methods',fn:'method',text,nodeId};
 }
 

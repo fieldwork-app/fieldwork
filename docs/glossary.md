@@ -187,6 +187,13 @@ follow-up. A proportion over every case counts the unresolved as though none of 
 **Among the outcomes known** is the same proportion with the unresolved left out of the denominator. **Rate with a
 denominator** gives both, and neither is the final figure while outcomes are pending.
 
+Added 2026-12-22. A rate is **standardized** when it is computed as though its population had the age structure, or
+other strata, of a **reference** population the practitioner chooses. **Directly standardized**: each stratum's rate
+weighted by the reference's share of people in that stratum. **Indirectly standardized**: the events observed over the
+events the reference's stratum rates would give these people, the **standardized ratio**. It is the standardized
+mortality ratio (SMR) where the events are deaths and the standardized incidence ratio where they are new cases.
+**Rate with a denominator** names it *observed over expected*, since it does not know which the events are.
+
 ## The three things that get counted
 
 _For reading or writing about the project precisely. These three get counted separately, and mixing them produces numbers nobody can compare._

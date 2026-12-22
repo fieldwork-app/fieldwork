@@ -4991,6 +4991,7 @@ function seriesRateKit():SeriesRateKit{
     feedsAnything:id=>workflow.edges.some(e=>e.from===id),
     // THE REGISTER ON CASES BY PERIOD (fepi-4), where one is connected and can be read without a run.
     registerOn:id=>tableOnPort(workflow,id,'register')??undefined,
+    referenceOn:id=>tableOnPort(workflow,id,'reference')??undefined,
     // THE RECORDS CASES BY PERIOD WOULD COUNT (2026-11-25), so its Preview can run the step's own function instead of
     // restating the settings. A table comes through `tableOnPort`, which already reads a stored table, a point layer
     // as a table, and the last run's. Points are taken from the layer that holds them, because `pointChoices` keeps

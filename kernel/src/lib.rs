@@ -97,6 +97,7 @@ pub mod nearest;
 /// Banded Gotoh semi-global pairwise nucleotide aligner and Tamura-Nei 1993 / SNP / p-distance kernel (Experiment 259).
 pub mod sequence_align;
 pub mod genetic_distance;
+pub mod standardize;
 
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
@@ -2060,7 +2061,7 @@ pub extern "C" fn chi_square_p_value(value: f64) -> f64 {
     }
 }
 
-fn regularized_gamma_q(shape: f64, value: f64) -> f64 {
+pub(crate) fn regularized_gamma_q(shape: f64, value: f64) -> f64 {
     if !shape.is_finite() || shape <= 0.0 || !value.is_finite() || value < 0.0 {
         return f64::NAN;
     }

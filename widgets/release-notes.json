@@ -829,12 +829,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.10.0",
+   "version": "0.11.0",
    "released": "2026-12-22",
    "changes": [
     {
      "kind": "added",
-     "description": "An optional Unresolved count for a proportion: the cases whose outcome is not yet known. Each group, and every group together, gets its proportion among the outcomes known, the denominator less the unresolved, beside the proportion over every case, with its interval by the same rule where one is asked. The unresolved count, both figures, and the reason where there is no second one (a blank count, more unresolved than the numerator leaves room for, no outcome known) are said beside the table, in the chart's caption, the receipt (fw:unresolvedField, fw:unresolvedCount, fw:outcomeKnownCount, fw:resolvedRateValue, fw:resolvedRateUnavailable, fw:resolvedIntervalLower, fw:resolvedIntervalUpper) and the Methods note. The table is unchanged (fepi-3)."
+     "description": "Age standardization, direct and indirect (fepi-3). A stratum column of the records, such as an age band, and a reference table connected on the new optional reference input: one row per stratum, its people and, for the indirect method, its events. Direct: each group's stratum rates weighted by the reference's people, with Fay and Feuer's gamma interval. Indirect: the events observed over those the reference's stratum rates expect, with the exact Poisson interval on the events observed. Standardized, the table's value is the standardized figure, named as such; the crude rate stays in the result, the sentence, the receipt and the Methods note. A group with a stratum missing, a stratum the reference lacks, or a record with no stratum gets the reason and keeps its crude rate. The interval is offered for a standardized ratio too. The arithmetic is the kernel's, kernel/src/standardize.rs, with a chi-square and gamma quantile."
     }
    ],
    "breaking": false,

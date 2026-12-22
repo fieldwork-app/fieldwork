@@ -22,7 +22,9 @@
    }
   ],
   "output": "table",
-  "optionalInputs": [],
+  "optionalInputs": [
+   "register"
+  ],
   "note": "Points in, a keyed table of periods out, so a Table output can display the series and a Chart output can draw it as a curve. The time axis needs no new port type: the dates are already attributes of the input."
  },
  "ontology": {

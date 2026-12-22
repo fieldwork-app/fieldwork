@@ -36,6 +36,19 @@ export interface Kernel {
   stratified_mh_chi_square_uncorrected(count:number):number; stratified_mh_chi_square_corrected(count:number):number;
   stratified_breslow_day_odds_ratio(count:number):number; stratified_breslow_day_tarone_odds_ratio(count:number):number;
   chi_square_p_value_df(value:number,df:number):number;
+  /** The chi-square quantile (fepi-3): the value below which a share p lies, on df degrees of freedom. */
+  chi_square_quantile(p:number,df:number):number;
+  /** AGE STANDARDIZATION (fepi-3, kernel/src/standardize.rs): set each stratum in turn from 0, the study's events and
+   *  people beside the reference's (its events NaN where only direct standardization is read), then read across the
+   *  first `count`. Direct: the rate per person, its Poisson variance, and Fay and Feuer's gamma bounds. Indirect: the
+   *  events expected, observed over expected, and its exact Poisson bounds. `level` is a fraction. NaN where a figure
+   *  cannot be read. */
+  standardize_reset():void;
+  standardize_set_stratum(index:number,events:number,people:number,referenceEvents:number,referencePeople:number):number;
+  standardize_direct_rate(count:number):number; standardize_direct_variance(count:number):number;
+  standardize_direct_lower(count:number,level:number):number; standardize_direct_upper(count:number,level:number):number;
+  standardize_expected(count:number):number; standardize_ratio(count:number):number;
+  standardize_ratio_lower(count:number,level:number):number; standardize_ratio_upper(count:number,level:number):number;
   /** Matched pairs (experiment 237, step 3), from the two discordant counts: case only exposed, control only exposed. */
   /** A frequency's 95% interval as a proportion: exact below a total of 300, Wilson from 300. NaN for counts that are not
    *  whole. Rate's interval (0.220). */
