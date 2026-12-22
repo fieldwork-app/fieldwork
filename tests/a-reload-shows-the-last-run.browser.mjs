@@ -7,6 +7,12 @@ import {collectPageErrors} from './page-errors.mjs';
 test('opening runs nothing; an unchanged workflow shows its kept run on reload, a changed one waits for Run',async({page})=>{
   test.setTimeout(180_000);
   const errors=collectPageErrors(page);
+  // NONE OF THE APPLICATION'S FILES ABORTED (0.236 item 1, 2026-12-22): the page this test returns to after forgetting
+  // its datasets had a batch of its imports fail with ERR_ABORTED in 27 of 38 runs (Chromium commit bba627ef, crbug
+  // 587018903: a response carrying V8's cached metadata failed after its body arrived). index.html's one reload
+  // recovered the start, so the test passed; it now fails on the abort itself.
+  const aborted=[];
+  page.on('requestfailed',r=>{if(new URL(r.url()).pathname.startsWith('/build/')&&r.failure()?.errorText==='net::ERR_ABORTED')aborted.push(new URL(r.url()).pathname);});
   // Every state the run line passes through, from page start: a run shows "Running".
   await page.addInitScript(()=>{
     window.__states=[];
@@ -69,4 +75,5 @@ test('opening runs nothing; an unchanged workflow shows its kept run on reload, 
   // aside offline): only cross-origin tile requests in that wording; anything else still fails the test.
   const TILE_CANCELLED=/^\/(?:tile\.openstreetmap\.org|[a-z]\.tile\.openstreetmap\.org|basemaps\.cartocdn\.com)\/\d+\/\d+\/\d+\.png due to access control checks\.$/;
   expect(errors.filter(e=>!TILE_CANCELLED.test(e))).toEqual([]);
+  expect(aborted,'the application\u2019s files that were aborted').toEqual([]);
 });

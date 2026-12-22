@@ -36,7 +36,25 @@ self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE)
   .then(()=>self.skipWaiting())));
 // THIS WORKER'S CACHE ONLY (service-worker-7): `caches.match` searches every cache on the origin, a waiting worker's
 // among them, so another build could answer for this one.
-const cached=(request:Request|string,options?:CacheQueryOptions)=>caches.open(CACHE).then(cache=>cache.match(request,options));
+//
+// ANSWERED WITHOUT ITS CODE METADATA (0.236 item 1, 2026-12-22). A script the worker answered straight from Cache
+// Storage carries V8's cached metadata, and in Chromium before the fix a page's imports then failed in a batch with
+// ERR_ABORTED: the body can finish before the metadata is read, and a garbage collection on the worker thread then
+// closes the stream and fails the finished response (Chromium commit bba627ef, "Fixed: 587018903", 2026-12-10, in
+// service_worker_subresource_loader.cc; this project's trace shows it, "Body reading completed" with ERR_ABORTED).
+// Measured on the test that found it: Chromium 156, 27 of 38 runs aborted as before; Chrome 159, 9 of 10. A fresh
+// Response around the cached body carries no metadata, so it cannot be failed this way: 0 of 10 in each, and a warm
+// start in Chrome 159 the same (median 182 ms against 184, 16 starts each). Holding each cache open is kept for
+// fewer calls; it had seemed to be the repair in Chromium 156 (0 of 20) and was not one in Chrome 159 (10 of 10).
+const fresh=(response:Response|undefined):Response|undefined=>response&&
+  new Response(response.body,{status:response.status,statusText:response.statusText,headers:response.headers});
+const held=new Map<string,Promise<Cache>>();
+const opened=(name:string):Promise<Cache>=>{
+  let cache=held.get(name);
+  if(!cache){cache=caches.open(name);held.set(name,cache);cache.catch(()=>{if(held.get(name)===cache)held.delete(name);});}
+  return cache;
+};
+const cached=(request:Request|string,options?:CacheQueryOptions)=>opened(CACHE).then(cache=>cache.match(request,options)).then(fresh);
 // EARLIER BUILDS ONLY, by the prefix build.mjs gives every one: other caches on the origin, such as the street network's
 // downloads (`fieldwork-osm-v1`), are kept across releases (the independent review of 2026-12-02, service-worker-2).
 const BUILDS='fieldwork-ts-';
@@ -47,8 +65,8 @@ async function chunkFromAnyBuild(request:Request):Promise<Response|undefined>{
   if(!HASHED_CHUNK.test(new URL(request.url).pathname))return undefined;
   for(const name of await caches.keys()){
     if(!name.startsWith(BUILDS)||name===CACHE)continue;
-    const hit=await (await caches.open(name)).match(request);
-    if(hit)return hit;
+    const hit=await (await opened(name)).match(request);
+    if(hit)return fresh(hit);
   }
   return undefined;
 }
@@ -95,7 +113,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const open=await self.clients.matchAll({includeUncontrolled:true,type:'window'});
   const earlier=(await caches.keys()).filter(name=>name.startsWith(BUILDS)&&name!==CACHE);
   const keep=open.length?earlier.at(-1):undefined;
-  for(const name of earlier)if(name!==keep)await caches.delete(name);
+  for(const name of earlier)if(name!==keep){await caches.delete(name);held.delete(name);}
 })()));
 // The page asks which build is serving it. Answered by the controlling worker, so the answer is
 // the build actually in use rather than the build the page was compiled from — which is the whole

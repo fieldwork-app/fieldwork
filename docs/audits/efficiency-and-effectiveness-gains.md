@@ -1,6 +1,6 @@
 # Efficiency and effectiveness gains
 
-_Created 2026-12-03 · Updated 2026-12-21_
+_Created 2026-12-03 · Updated 2026-12-22_
 
 A running record of what each change made faster, lighter on the network or on memory, or more right. The
 practitioner, 2026-12-03, re-batching the TODO: *"Let's prioritize foundational updates, e.g. kernel, etc."*, then
@@ -142,6 +142,7 @@ on the machine and data stated in its source; a figure from a test's machine is 
 | 2026-12-21 | a start the browser cut off (the gate's red through 0.235) | effectiveness | a module script fails as a whole, so one chunk aborted left the static shell with nothing bound, no error and nothing to press: the page `?forget-datasets` returns to failed that way 3 of 8 runs, and Chromium's net log holds no request for any chunk at all | the page asks again once and starts; a second failure says so on the page: 10 of 10, with the recovery seen firing in 5 of 12 instrumented runs | Chromium on this Mac, the gate's own test repeated | `tests/a-start-the-browser-cut-off-is-tried-again.browser.mjs`, both cases seen failing; [gating audit](gating-audit.md) |
 | 2026-12-22 | the phylogenetic tree reads (0.236 item 2; the practitioner: "Yes to 1 and 3") | effectiveness | the Makona tree's 1,610 tips drawn 0.45 px apart at 2 px radius: 53% of its marks with their centre under another on the Notes tab, 43% in Draft, and no axis | summarised in 34 rows, 22 clades as wedges: 0% hidden in both, smallest text 14 px, no labels overlapping; every tip on a page of its own at 5 px, on the calendar from Dec 2013 | the charts example's gallery at its pin, Chromium, 1300 px screen | `tests/gallery-figures-are-readable.browser.mjs`, `tests/phylo-tree-summary.test.mjs` |
 | 2026-12-22 | the donut's other points drawn as context (0.236 item 2; the practitioner, of the geoprivacy notebook NB01: "highlight a few donuts and render the rest as subdued", then "Yes") | effectiveness | John Snow's 250 addresses moved: every dot at full strength, 240 of 500 marks with their centre under another, Notes and Draft alike | the dots outside the three moves in full drawn see-through: the 6 marks of the three counted, none hidden; the context not counted | the charts example's gallery at its pin, Chromium, 1300 px screen | `tests/a-donut-draws-its-context-faint.test.mjs`, `tests/gallery-figures-are-readable.browser.mjs` |
+| 2026-12-22 | the worker answers from its caches with fresh responses, and holds them open (0.236 item 1; Chromium crbug 587018903) | effectiveness, fewer calls | a page's imports aborted in a batch after the Snow example was run and its datasets forgotten: 27 of 38 runs of `a-reload-shows-the-last-run` in Chromium 156, 9 of 10 in Chrome 159, recovered only by `index.html`'s reload; one `caches.open` per request | 0 of 10 in each browser; warm start in Chrome 159 median 182 ms against 184; one `caches.open` per cache for the worker's life | Chromium 156.0.8078.4 and Chrome 159.0.8154.113, one Mac | `tests/a-worker-serves-its-own-build.test.mjs`, `tests/a-reload-shows-the-last-run.browser.mjs` |
 
 ## Baselines
 

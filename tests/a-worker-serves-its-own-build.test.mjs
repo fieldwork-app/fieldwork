@@ -15,6 +15,7 @@ import vm from 'node:vm';
 class WorkerRequest extends Request{constructor(input,init){super(typeof input==='string'?new URL(input,'https://fw.test/').href:input,init);}}
 async function worker({network,caches:named={},windows=[]}={}){
   const source=await readFile(new URL('../sw.js',import.meta.url),'utf8');
+  const served=new WeakSet();
   const listeners={},seen={addAll:[],fetch:[],opened:[],deleted:[],skipWaiting:false,claimed:false};
   // `skipWaiting`, `claim` and the open-page list are RECORDED, because the policy of 2026-12-18 is about when each
   // happens: a new build takes over at once, and the sweep waits for a moment when no page can ask for a chunk.
@@ -22,7 +23,8 @@ async function worker({network,caches:named={},windows=[]}={}){
     skipWaiting:async()=>{seen.skipWaiting=true;},
     clients:{claim:async()=>{seen.claimed=true;},matchAll:async()=>windows}};
   const store=name=>({addAll:async requests=>{seen.addAll.push(...requests);},put:async()=>{},
-    match:async request=>{const url=typeof request==='string'?request:request.url;const body=named[name]?.[new URL(url).pathname];return body===undefined?undefined:new Response(body);}});
+    match:async request=>{const url=typeof request==='string'?request:request.url;const body=named[name]?.[new URL(url).pathname];
+      if(body===undefined)return undefined;const r=new Response(body,{headers:{'content-type':'text/javascript'}});served.add(r);return r;}});
   const caches={keys:async()=>Object.keys(named),delete:async name=>{seen.deleted.push(name);return true;},
     open:async name=>{seen.opened.push(name);return store(name);},
     match:async request=>{for(const name of Object.keys(named)){const hit=await store(name).match(request);if(hit)return hit;}return undefined;}};
@@ -30,7 +32,7 @@ async function worker({network,caches:named={},windows=[]}={}){
   // The two-second race is the worker's own; here it is decided at once, so a pending network loses to the cache.
   const timer=(f,ms)=>setTimeout(f,ms===2000?0:ms);
   vm.runInNewContext(source,{self,caches,fetch,URL,Response,Request:WorkerRequest,console,setTimeout:timer,clearTimeout});
-  return {listeners,seen};
+  return {listeners,seen,served};
 }
 const ask=async(listeners,request)=>{let answer;listeners.fetch({request:{method:'GET',...request},respondWith:p=>{answer=p;},
   clientId:request.clientId??'',resultingClientId:request.resultingClientId??''});return (await answer).text();};
@@ -181,4 +183,31 @@ test('and a page the network answered falls back to this cache when the network 
   assert.equal(await ask(listeners,{url:'https://fw.test/',mode:'navigate',resultingClientId:'fresh'}),'new build');
   assert.equal(await ask(listeners,{url:'https://fw.test/styles.css',mode:'no-cors',clientId:'fresh'}),'old css',
     'a page that went offline mid-session was left with no stylesheet at all');
+});
+
+/** A CACHE IS OPENED ONCE AND HELD (0.236 item 1, 2026-12-22): one open per cache for the worker's life, where every
+ *  request opened it again. Fewer calls only: it seemed to stop the ERR_ABORTED imports in Chromium 156 and did not in
+ *  Chrome 159; the test below is the one that holds the repair. */
+test('a page\'s chunks are read from a cache opened once, its own and an earlier build\'s alike',async()=>{
+  const own=await ownCache();
+  const {listeners,seen}=await worker({caches:{'fieldwork-ts-earlier':{'/build/chunks/chunk-OLD.js':'old chunk'},
+    [own]:Object.fromEntries(Array.from({length:20},(_,i)=>[`/build/chunks/chunk-${i}.js`,`chunk ${i}`]))}});
+  for(let i=0;i<20;i++)assert.equal(await ask(listeners,{url:`https://fw.test/build/chunks/chunk-${i}.js`,mode:'cors'}),`chunk ${i}`);
+  for(let i=0;i<5;i++)assert.equal(await ask(listeners,{url:'https://fw.test/build/chunks/chunk-OLD.js',mode:'cors'}),'old chunk');
+  assert.equal(seen.opened.filter(name=>name===own).length,1,'its own cache opened once for 25 requests');
+  assert.equal(seen.opened.filter(name=>name==='fieldwork-ts-earlier').length,1,'an earlier build\'s cache opened once for 5');
+});
+
+/** NOT THE CACHE'S OWN RESPONSE (0.236 item 1, 2026-12-22). One answered straight from Cache Storage carries V8's
+ *  cached metadata, and Chromium before commit bba627ef (crbug 587018903) could fail it with ERR_ABORTED after its body
+ *  had arrived: 9 of 10 runs in Chrome 159. Each answer from a cache is a fresh Response around the cached body. */
+test('a file answered from a cache is a fresh response with the cached body, status and headers',async()=>{
+  const own=await ownCache();
+  const {listeners,served}=await worker({caches:{[own]:{'/build/chunks/chunk-A.js':'chunk A'},'fieldwork-ts-earlier':{'/build/chunks/chunk-OLD.js':'old chunk'}}});
+  for(const [url,body] of [['https://fw.test/build/chunks/chunk-A.js','chunk A'],['https://fw.test/build/chunks/chunk-OLD.js','old chunk']]){
+    let answer;listeners.fetch({request:{method:'GET',url,mode:'cors'},respondWith:p=>{answer=p;},clientId:'',resultingClientId:''});
+    const r=await answer;
+    assert.equal(served.has(r),false,`${url} answered with the cache's own response`);
+    assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'text/javascript');assert.equal(await r.text(),body);
+  }
 });

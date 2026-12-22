@@ -2917,6 +2917,57 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
            can say without the worker doing any work of its own.
          - **Then upstream**, on Chromium 156.0.8078.4: search its bug tracker before writing any more of our own
            explanation.
+       **Found, 2026-12-22: the body of a response breaks while it is read, and a cache held open ends it.** The
+       practitioner set these two steps as top priority. On the scratchpad copy of the repaired build, the real test:
+       - **The page's own network log** (CDP on the page, `Network` and `ServiceWorker`; 8 of 10 runs still aborted
+         with it attached). Every aborted request belongs to the page `?forget-datasets` returns to, none had a response,
+         and all were issued in one batch at about 16 ms and failed within 1 ms of each other at about 50 ms, while the
+         worker went on answering that page's other requests after them (161 and 194 answers after, in two runs). The
+         worker stayed one running version throughout. 42 different chunks failed across runs, none every time.
+       - **Chromium's own trace** (`browser.startTracing`, category `ServiceWorker`; 7 of 8 runs aborted with it on).
+         For a failed chunk the fetch event was dispatched unqueued, every fetch event finished `COMPLETED`, the worker
+         answered with a response stream, and 19 loads ended `CommitCompleted` with `net::ERR_ABORTED`, reason "Body
+         reading completed": the 19 the page saw fail in that run. So the events were dispatched and answered, and it
+         is the body, read from Cache Storage, that breaks part way.
+       - **Ruled out on the way:** the test's own read of `fieldwork-runs` at commit (7 of 10 without it); a read of
+         the previous page cut off (the `?forget-datasets` page finished all 352 of its requests in every run); any
+         cache deleted while the page loads (the worker's sweep runs only on activate, and `terrio.ts` deletes only
+         `terrio-` caches).
+       - **The repair, as an A/B on the same build** (the worker rebuilt byte-identical to the control): opening the
+         cache once and holding it, where every request had opened it afresh, gave **0 of 20 runs with aborts**,
+         against 27 of 38 across today's runs of the control (5 of 10 on the control rebuilt beside it). In the
+         repository: `src/sw.ts` holds each cache it opens, its own and an earlier build's, and drops one it sweeps;
+         `tests/a-worker-serves-its-own-build.test.mjs` fails on the worker before (25 opens for 25 requests) and
+         passes; `a-reload-shows-the-last-run` now also fails on any `/build/` file aborted, which it did in 1 of 6
+         runs on the worker before, and passed 10 of 10 after, with `a-start-the-browser-cut-off-is-tried-again`, Chromium.
+       **Corrected:** the net log's silence was read above as the fetch events aborting inside the worker. A request
+       the worker answers from its cache never reaches the network, so that silence holds for a good start too.
+       **Upstream, the same day: a Chromium defect, fixed.** Chromium commit `bba627ef8072e7a1ab29a448e147c8f38df4e650`
+       ("[ServiceWorker] Reset StreamWaiter before waiting on cached metadata", 2026-12-10, "Fixed: 587018903", in
+       `content/renderer/service_worker/service_worker_subresource_loader.cc`): when a worker serves a script with
+       cached metadata, the body can finish before the metadata is read, and "If GC on the service worker thread then
+       collects FetchLoaderClient and closes the ServiceWorkerStreamCallback pipe, the disconnect handler invokes
+       OnAborted() and fails the already completed response with net::ERR_ABORTED". Our trace is that: the side-data
+       reads, and `CommitCompleted` with `ERR_ABORTED`, "Body reading completed". **So the account above is corrected:**
+       it is a garbage collection in the worker, not a cache closed. Holding the cache makes less garbage per request,
+       so a collection falls in the window less often; it makes the race rarer and does not remove it, which is why
+       the three probes that gave the worker more work (and more garbage, or different timing) also changed it. The
+       bug itself (issues.chromium.org/issues/587018903) needs a sign-in and was not read. Another project's issue
+       says the fix first shipped in Chromium 161.0.8213.0; the commit page names no release, so that is not
+       confirmed. Two other projects met it and worked around it: one with a reload, as `index.html` does; one by
+       answering hashed build files with a response rebuilt from the cached bytes, which carries no metadata and so
+       cannot be failed this way, at the cost of V8's code cache for those files.
+       **The held cache was not the repair** (the practitioner updated Chrome, 2026-12-22: 159.0.8154.113). The same
+       test in that Chrome: the worker as it was, 9 of 10 runs aborted; the held cache, **10 of 10**, with more aborts
+       a run (24 to 108) and the test failing. So in Chromium 156 it only moved when a collection fell. **A fresh
+       Response around the cached body** (status and headers kept, no metadata): 0 of 10 in Chrome 159 and 0 of 10 in
+       Chromium 156, and with the held cache, 0 of 10 in Chrome 159. A warm start to `data-ready` in Chrome 159, 16
+       starts each: median 184 ms as it was, 182 ms fresh, so the lost code cache did not show. In the repository,
+       `src/sw.ts` answers every file it takes from a cache as a fresh response; the held cache stays, for fewer calls
+       only. `tests/a-worker-serves-its-own-build.test.mjs` fails on the held-only worker (the cache's own response
+       handed to the page) and passes. **Not established:** the code cache's cost on a slower device or a cold start;
+       WebKit, which was not run. The one reload in `index.html` stays, as decided; it can be weighed again once
+       Chrome has the fix, reported (not confirmed) as Chromium 161.
     2. **The phylogenetic tree reads, and the gallery test measures crowding** (the practitioner, 2026-12-21, on a
        screenshot of the Makona tree in the charts example's gallery: *"Yes to 1 and 3"*, of three offered). Item 43
        made the tree full width and its text 14 px, and its test passes, but the tree still does not read: 1,610 tips
