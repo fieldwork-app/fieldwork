@@ -81,3 +81,21 @@ test('two points of the same name, and points with no name at all, each key thei
   assert.deepEqual(p.order,['Health Post','Health Post (2)','Point 3','Point 4']);
   assert.deepEqual(p.xOrder,['Health Post','Health Post (2)','Point 3','Point 4']);
 });
+
+/** AND A LAYER THAT ALREADY CARRIES THE NUMBERED FORM (Gemini's review of PR #65, 2026-12-22). Counting how often a raw
+ *  name has been seen says nothing about what was emitted, so "Clinic", "Clinic", "Clinic (2)" numbered the second
+ *  Clinic into the name the third already had: the same key twice, which is the refusal the labels exist to prevent. */
+test('a name that is already the numbered form of another does not collide with it', () => {
+  const layer={type:'FeatureCollection',features:[
+    at(-0.1366,51.5133,{name:'Clinic'},'a'),
+    at(-0.1359,51.5133,{name:'Clinic'},'b'),
+    at(-0.1366,51.5138,{name:'Clinic (2)'},'c'),
+    at(-0.1359,51.5138,{name:'Clinic (3)'},'d')]};
+  const {table:t}=everyPair(layer,layer,'metres');
+  assert.equal(t.rows.length,16);
+  assert.equal(new Set(t.rows.map(r=>`${r.key.point}|${r.key.candidate}`)).size,16,'every key is its own');
+  const labels=[...new Set(t.rows.map(r=>r.key.point))];
+  assert.equal(new Set(labels).size,4,'four features, four labels');
+  // The first bearer keeps its name, the one already called "Clinic (2)" keeps that, and the repeat climbs past both.
+  assert.deepEqual(labels,['Clinic','Clinic (4)','Clinic (2)','Clinic (3)']);
+});

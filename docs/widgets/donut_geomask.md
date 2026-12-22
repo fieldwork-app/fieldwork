@@ -93,6 +93,17 @@ and measure between them, and from each to the places that matter, with **Measur
 
 ## History
 
+### 2026-12-22 · The grid across the antimeridian, and at the equator (0.11.5)
+
+Matching each moved point to its nearest original now counts the originals across 180 degrees. The grid added in
+0.11.4 compared longitudes as numbers on a line, so a cluster either side of the meridian was two clusters 360 degrees
+apart to it: a point moved from +179.999 to -179.999 had its window at the far end of the line and was reported with no
+nearer original at all, and where the originals themselves straddled the meridian the grid spread over the globe and
+dropped the same neighbours. Longitudes are read relative to one of the originals now, and each candidate's difference
+in longitude is measured as an angle. The window is also no longer narrower than the distance it stands for: it divided
+the reach by 111,320 metres a degree where WGS84 spans at least 111,319.4908 at the equator, which skipped originals
+strictly nearer than a point's own -- one 2 mm nearer, in the case that found it.
+
 ### 2026-12-21 · Every point counted, a measured number drawn (0.11.4)
 
 The Preview reads a layer an earlier step worked out whatever its size. Before this the run remembered such a layer only

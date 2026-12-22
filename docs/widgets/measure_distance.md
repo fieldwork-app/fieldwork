@@ -106,6 +106,14 @@ hospital across the border to Bunia's.
 
 ## History
 
+### 2026-12-22 · A name the layer already numbered keeps it (0.15.3)
+
+A repeated name is numbered after its first bearer, and the number was chosen by how often the raw name had been seen,
+which says nothing about what was already written out: a layer holding "Clinic", "Clinic" and "Clinic (2)" gave
+"Clinic (2)" to two of them, which is the same refusal the numbering was added to prevent. The names the layer gives
+are claimed first, all of them, and only the repeats are numbered into what is left, so the feature actually called
+"Clinic (2)" keeps that name.
+
 ### 2026-12-21 · Each pair on its own row (0.15.2)
 
 Every point to every candidate names each row for its point and each column for its candidate. Two points called the

@@ -407,20 +407,16 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.11.4",
-   "released": "2026-12-21",
+   "version": "0.11.5",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Preview reads a layer an upstream step computed whatever its size, where the run remembered such a layer only while it held fewer than 500 features and the Preview below a larger one said it was waiting for a run that had already happened."
+     "kind": "fixed",
+     "description": "Matching each moved point to its nearest original counts the originals across the antimeridian. The grid introduced in 0.11.4 compared longitudes as numbers on a line, so a cluster either side of 180 degrees was two clusters 360 degrees apart to it: a point moved from +179.999 to -179.999 had its window at the far end of the line and was reported with no nearer original at all, and where the originals themselves straddled the meridian the grid spread over the globe and dropped the same neighbours. Longitudes are now read relative to one of the originals, turned by whole circles into the half turn either side of it, and each candidate's difference in longitude is measured as an angle."
     },
     {
-     "kind": "changed",
-     "description": "Above 20,000 points the drawing draws the three in full and an evenly spaced sample of the other moves, and the key says how many of how many it drew. Every point is still moved, counted and measured: the count, the distances and the tables beside the drawing are the whole layer's. A move is five elements and the browser lays each one out, so 100,000 of them took 1.38 s to draw where 20,000 took 217 ms."
-    },
-    {
-     "kind": "changed",
-     "description": "The Preview's comparison of the two draws is worked out over a grid of the points near each one, where it measured every original against every moved point and pruned only by a window of latitude. The counts are the same counts; at 10,000 points spread over 10 km it takes 25 ms where it took 1,293, over 2 km 454 ms where it took 5,359, and packed into a 400 m square 7.9 s where it took 21."
+     "kind": "fixed",
+     "description": "The window in longitude is no longer narrower than the distance it stands for. It divided the reach by 111,320.0 metres a degree where WGS84 spans at least 111,319.4908 at the equator, so the window was 4.6 parts per million too narrow there and skipped originals strictly nearer than a point's own -- one 2 mm nearer, in the case that found it. The constant is now a strict lower bound, as the one for latitude already was."
     }
    ],
    "breaking": false,
@@ -658,12 +654,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.15.2",
-   "released": "2026-12-21",
+   "version": "0.15.3",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Every point to every candidate keys each pair on its own row: a repeated name is numbered after its first bearer (Health Post, Health Post (2)) and a point with no name at all is its position (Point 3). Two points of the same name, or two with none, keyed the same row twice, and Chart refused the table a displacement matrix exists to draw."
+     "description": "A layer that already carries the numbered form of a repeated name keeps it. Repeats were numbered by how often a raw name had been seen, which says nothing about what was emitted, so \"Clinic\", \"Clinic\", \"Clinic (2)\" gave \"Clinic (2)\" twice -- the same primary key twice, which is the refusal the labels were added in 0.15.2 to prevent. The names the layer gives are claimed first, all of them, and only the repeats are numbered into what is left, so the feature actually called \"Clinic (2)\" keeps that name and the repeat climbs past it."
     }
    ],
    "breaking": false,

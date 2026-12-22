@@ -1506,7 +1506,7 @@
   {
    "id": "urn:fieldwork:widget:donut_geomask",
    "nodeType": "donut_geomask",
-   "currentVersion": "0.11.4",
+   "currentVersion": "0.11.5",
    "releases": [
     {
      "version": "0.1.0",
@@ -1587,6 +1587,11 @@
      "version": "0.11.4",
      "path": "widgets/releases/donut_geomask/0.11.4.json",
      "sha256": "c8cf389830fc9ece30269f8913b899a7e4d834305addc7e2cb84689265b43367"
+    },
+    {
+     "version": "0.11.5",
+     "path": "widgets/releases/donut_geomask/0.11.5.json",
+     "sha256": "3422884ac8d8b1844f294337fe32e04882a9079dcaf4174e607b3d7533f2dd56"
     }
    ]
   },
@@ -2885,7 +2890,7 @@
   {
    "id": "urn:fieldwork:widget:measure_distance",
    "nodeType": "measure_distance",
-   "currentVersion": "0.15.2",
+   "currentVersion": "0.15.3",
    "releases": [
     {
      "version": "0.1.0",
@@ -2981,6 +2986,11 @@
      "version": "0.15.2",
      "path": "widgets/releases/measure_distance/0.15.2.json",
      "sha256": "d88c5abe3d63baadd97d212b052b31125375aaaa7c5f3bbd1a55c576bed6b0cd"
+    },
+    {
+     "version": "0.15.3",
+     "path": "widgets/releases/measure_distance/0.15.3.json",
+     "sha256": "a156a1485f7e6c923ad7dc2042f12e2cd3d469bc8d8ad3199bedaa94d9303ee1"
     }
    ],
    "previousNodeTypes": [

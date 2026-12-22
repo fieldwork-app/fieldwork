@@ -5,6 +5,19 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.235.0 — In development
 
+- **The donut's comparison counts across the antimeridian, and at the equator (Move points in a donut 0.11.5).** The
+  grid added in 0.11.4 compared longitudes as numbers on a line, so a cluster either side of 180 degrees — Taveuni,
+  Samoa, Tuvalu, Kiribati, Chukotka — was two clusters 360 degrees apart to it, and a point moved from +179.999 to
+  −179.999 was reported with no nearer original at all. Longitudes are read relative to one of the originals now, and
+  each candidate's difference in longitude is measured as an angle. The window in longitude was also 4.6 parts per
+  million too narrow at the equator, because it divided the reach by 111,320 metres a degree where WGS84 spans at
+  least 111,319.4908: enough to skip an original 2 mm nearer than a point's own.
+
+- **A name a layer already numbered keeps it (Measure distance 0.15.3).** Repeats were numbered by how often the raw
+  name had been seen, which says nothing about what was written out, so a layer holding "Clinic", "Clinic" and
+  "Clinic (2)" gave "Clinic (2)" to two of them — the same refusal the numbering was added to prevent. The names the
+  layer gives are claimed first, and only the repeats are numbered into what is left.
+
 - **Both worked examples name their author, by login.** Asked which name should appear on their own work, the
   practitioner chose their GitHub login. Measles in Hagelloch has carried it since its notes arrived, through the notes
   file; the 1854 cholera project carried no author at all, because authorship had only ever reached a project through a

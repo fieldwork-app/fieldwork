@@ -23,14 +23,32 @@ const nameOf=(f:PointFeature)=>{const n=(f.properties as {name?:unknown}|undefin
  *
  *  A repeated name keeps its first bearer and the others are numbered after it, which is what a reader can still match
  *  to the layer; a nameless feature is its position, so the matrix reads rather than showing a blank axis. The order is
- *  the layer's, so the diagonal still pairs each moved point with its own original. */
+ *  the layer's, so the diagonal still pairs each moved point with its own original.
+ *
+ *  AND THE NUMBER IT REACHES FOR MAY ALREADY BE TAKEN (Gemini's review of PR #65, 2026-12-22). Counting how often a raw
+ *  name has been seen says nothing about what was emitted, so a layer that already carries the numbered form collided
+ *  with it: "Clinic", "Clinic", "Clinic (2)" gave "Clinic", "Clinic (2)", "Clinic (2)" -- the same key twice, which is
+ *  the refusal this function exists to prevent, arrived at from the other direction.
+ *
+ *  So the names the layer gives are claimed first, all of them, and only then are the repeats numbered into what is
+ *  left. Checking each label as it is emitted would also make them unique, but it numbers the second "Clinic" into
+ *  "Clinic (2)" and pushes the feature actually called "Clinic (2)" out to "Clinic (2) (2)" -- unique, and unreadable,
+ *  and it renames the one feature whose name was never in question. A name the layer gives is kept by whoever gives
+ *  it; the repeat is the one that moves, and it climbs until it finds a number nobody holds. */
 function labelsFor(features:readonly PointFeature[]):string[]{
-  const seen=new Map<string,number>();
-  return features.map((f,i)=>{
-    const name=nameOf(f)||`Point ${i+1}`;
-    const before=seen.get(name)??0;
-    seen.set(name,before+1);
-    return before?`${name} (${before+1})`:name;
+  const raw=features.map((f,i)=>nameOf(f)||`Point ${i+1}`);
+  const taken=new Set<string>(raw);
+  const first=new Map<string,number>();
+  raw.forEach((name,i)=>{if(!first.has(name))first.set(name,i);});
+  const reached=new Map<string,number>();
+  return raw.map((name,i)=>{
+    if(first.get(name)===i)return name;
+    let at=(reached.get(name)??1)+1;
+    while(taken.has(`${name} (${at})`))at++;
+    reached.set(name,at);
+    const label=`${name} (${at})`;
+    taken.add(label);
+    return label;
   });
 }
 

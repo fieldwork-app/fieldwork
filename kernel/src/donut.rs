@@ -137,15 +137,33 @@ pub extern "C" fn donut_nearer() {
         let c = libm::cos(edge * core::f64::consts::PI / 180.0);
         if c < 1e-6 { 1e-6 } else { c }
     };
-    let metres_per_degree_east = 111_320.0 * cos;
+    // 111,319.0 AND NOT 111,320.0 (2026-12-22, the Gemini review of PR #65). WGS84 spans at least
+    // (pi/180) * a * cos(lat) = 111,319.4908 * cos(lat) metres in a degree of longitude, with equality at the equator.
+    // A window is this many metres wide divided into the reach, so a value ABOVE the true least width makes the window
+    // too narrow and drops originals that are strictly nearer -- 4.6 parts per million of it, which was enough to lose
+    // one 2 mm nearer than a point's own. A strict lower bound, as 110,574.0 already is for latitude.
+    let metres_per_degree_east = 111_319.0 * cos;
     let cell_lat = reach / metres_per_degree;
     let cell_lon = reach / metres_per_degree_east;
     // THE GROUND THE ORIGINALS COVER, and the grid over it: a cell a reach wide, so the rectangle around any moved point
     // spans at most three cells each way. Cells are held to 2n, because a grid with more cells than points costs more to
     // walk than it saves; where the ground needs more, the cells are widened until it fits.
+    // LONGITUDE IS AN ANGLE AND THE GRID IS A PLANE (2026-12-22, the Gemini review of PR #65). Longitudes arrive in
+    // [-180, 180], so a cluster either side of 180 degrees -- Taveuni, Samoa, Tuvalu, Kiribati, Chukotka -- is two
+    // clusters 360 degrees apart to any planar comparison. A point moved from +179.999 to -179.999 has moved a few
+    // metres and its window then sits at the far end of the number line: it held no candidate at all, so every one of
+    // those points was reported with no nearer original. Where the originals themselves straddle the meridian,
+    // east - west came to nearly 360 and spread the grid over the globe while still dropping the same neighbours.
+    //
+    // So every longitude is read relative to the first original's, turned by whole circles into the half turn either
+    // side of it. Within one cluster that is the identity; across the meridian it makes the cluster contiguous again.
+    // The reference is an original and not a mean, because it costs nothing and any point of the cluster will do.
+    let wrap180 = |d: f64| -> f64 { d - 360.0 * libm::floor(d / 360.0 + 0.5) };
+    let lon0 = original[0];
+    let unwrap = |lon: f64| -> f64 { lon0 + wrap180(lon - lon0) };
     let (mut west, mut east, mut south, mut north) = (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
     for i in 0..n {
-        let (lon, lat) = (original[2 * i], original[2 * i + 1]);
+        let (lon, lat) = (unwrap(original[2 * i]), original[2 * i + 1]);
         if lon < west { west = lon; }
         if lon > east { east = lon; }
         if lat < south { south = lat; }
@@ -174,7 +192,7 @@ pub extern "C" fn donut_nearer() {
         *s = 0;
     }
     for i in 0..n {
-        let (x, y) = at(original[2 * i], original[2 * i + 1]);
+        let (x, y) = at(unwrap(original[2 * i]), original[2 * i + 1]);
         starts[y * nx + x + 1] += 1;
     }
     for c in 0..cells {
@@ -182,7 +200,7 @@ pub extern "C" fn donut_nearer() {
     }
     // The running index each cell fills from, borrowed from the next cell's start and put back by the pass below.
     for i in 0..n {
-        let (x, y) = at(original[2 * i], original[2 * i + 1]);
+        let (x, y) = at(unwrap(original[2 * i]), original[2 * i + 1]);
         let c = y * nx + x;
         order[starts[c] as usize] = i as u32;
         starts[c] += 1;
@@ -198,10 +216,18 @@ pub extern "C" fn donut_nearer() {
             counts[j] = 0.0;
             continue;
         }
-        let (west_lon, east_lon) = (lon - own / metres_per_degree_east, lon + own / metres_per_degree_east);
+        let half_lon = own / metres_per_degree_east;
+        let here = unwrap(lon);
         let (south_lat, north_lat) = (lat - own / metres_per_degree, lat + own / metres_per_degree);
-        let (x0, y0) = at(west_lon, south_lat);
-        let (x1, y1) = at(east_lon, north_lat);
+        let (mut x0, y0) = at(here - half_lon, south_lat);
+        let (mut x1, y1) = at(here + half_lon, north_lat);
+        // ACROSS THE HALF TURN FROM THE REFERENCE the window runs off one end of the unwrapped range and resumes at the
+        // other, which is a seam only a layer spread over most of the globe can reach. Every column is walked there,
+        // and the test below still admits only what is within the window.
+        if here - half_lon < lon0 - 180.0 || here + half_lon > lon0 + 180.0 {
+            x0 = 0;
+            x1 = nx - 1;
+        }
         let mut nearer = 0u32;
         for y in y0..=y1 {
             for x in x0..=x1 {
@@ -216,7 +242,10 @@ pub extern "C" fn donut_nearer() {
                     // 0.7 us where two comparisons cost nothing. The rectangle is a superset of the disc, so this
                     // skips only points that cannot be nearer.
                     let (clon, clat) = (original[2 * i], original[2 * i + 1]);
-                    if clat < south_lat || clat > north_lat || clon < west_lon || clon > east_lon {
+                    // The difference in longitude as an ANGLE, turned into the half circle either side of zero, so a
+                    // candidate across the meridian is as near as it really is. Exact at a pole too, where a window
+                    // half a turn or wider admits everything, as it must.
+                    if clat < south_lat || clat > north_lat || libm::fabs(wrap180(clon - lon)) > half_lon {
                         continue;
                     }
                     if crate::geodesic::geodesic_inverse(clat, clon, lat, lon) < own {
@@ -746,6 +775,71 @@ mod tests {
                 assert!(highest > 50.0, "packed: the case has points with many nearer originals, not {highest}");
             }
         }
+    }
+
+    /// NEARER ORIGINALS ACROSS THE ANTIMERIDIAN AND AT THE EQUATOR (2026-12-22, the Gemini review of PR #65,
+    /// blocker 1). The grid of `a5ff9ee9` tested longitude with planar inequalities, so a cluster just east of
+    /// 180 degrees -- Taveuni, Samoa, Tuvalu, Kiribati, Chukotka -- lost every original the moment a point was moved
+    /// across to -179.99, where the window sits near -180 and no candidate at +179.99 falls inside it. Held to the
+    /// brute-force count, as the packed and polar cases above are: these two straddle the seam, and the third puts
+    /// the originals on both sides of it.
+    #[test]
+    fn nearer_counts_hold_across_the_antimeridian() {
+        for (label, lon0, lat0, spread, inner, outer) in [
+            ("just east of 180", 179.9985f64, -16.82f64, 0.0012f64, 150.0f64, 500.0f64),
+            ("just west of 180", -179.9985, -16.82, 0.0012, 150.0, 500.0),
+            ("straddling 180", 179.994, -16.82, 0.012, 150.0, 500.0),
+        ] {
+            let n = 20usize;
+            let mut state = 13u32;
+            let mut random = || { state = 1_664_525u32.wrapping_mul(state).wrapping_add(1_013_904_223); state as f64 / 4_294_967_296.0 };
+            let mut original = [0.0f64; 40];
+            for i in 0..n {
+                let lon = lon0 + spread * random();
+                original[2 * i] = if lon > 180.0 { lon - 360.0 } else { lon };
+                original[2 * i + 1] = lat0 + spread * random();
+            }
+            assert_eq!(donut_prepare(n as u32), 1);
+            let p = unsafe { core::slice::from_raw_parts_mut(donut_ptr() as *mut f64, 2 * n) };
+            p.copy_from_slice(&original);
+            donut_run(inner, outer, 11, 1);
+            let moved: [f64; 40] = core::array::from_fn(|k| p[k]);
+            assert_eq!(donut_pairs_prepare(n as u32), 1);
+            let q = unsafe { core::slice::from_raw_parts_mut(donut_pairs_ptr() as *mut f64, 7 * n) };
+            q[..2 * n].copy_from_slice(&original[..2 * n]);
+            q[2 * n..4 * n].copy_from_slice(&moved[..2 * n]);
+            donut_nearer();
+            let mut total = 0.0f64;
+            for j in 0..n {
+                let at = |i: usize| crate::geodesic::geodesic_inverse(original[2 * i + 1], original[2 * i], moved[2 * j + 1], moved[2 * j]);
+                let own = at(j);
+                let brute = (0..n).filter(|&i| i != j && at(i) < own).count() as f64;
+                assert_eq!(q[6 * n + j], brute, "{label}, moved point {j}");
+                total += brute;
+            }
+            assert!(total > 0.0, "{label}: the case has nearer originals to find, not {total}");
+        }
+    }
+
+    /// A WINDOW NARROWER THAN THE DISC DROPS AN ORIGINAL IT SHOULD HOLD (2026-12-22, the Gemini review of PR #65,
+    /// blocker 1, second part). The window's width in degrees is the reach divided by the metres a degree spans, so a
+    /// value above the true minimum makes it too narrow. WGS84 gives at least 111,319.4908 metres a degree of
+    /// longitude at the equator, and the grid divided by 111,320.0 -- 4.6 parts per million too many, which is enough
+    /// to skip an original 2 mm nearer than the point's own. Latitude was already a lower bound at 110,574.0.
+    #[test]
+    fn a_nearer_original_two_millimetres_east_is_counted_at_the_equator() {
+        let n = 2usize;
+        // Point 0 is moved 1000.0 m due north of the origin; point 1 sits due east of where it lands, 2 mm nearer.
+        let original = [0.0f64, 1000.0 / 110_574.2727, (1000.000_028_3 - 0.002) / 111_319.4908, 0.0];
+        let moved = [0.0f64, 0.0, 0.02, 0.0];
+        assert_eq!(donut_pairs_prepare(n as u32), 1);
+        let q = unsafe { core::slice::from_raw_parts_mut(donut_pairs_ptr() as *mut f64, 7 * n) };
+        q[..2 * n].copy_from_slice(&original);
+        q[2 * n..4 * n].copy_from_slice(&moved);
+        donut_nearer();
+        let at = |i: usize| crate::geodesic::geodesic_inverse(original[2 * i + 1], original[2 * i], moved[1], moved[0]);
+        assert!(at(1) < at(0), "the case holds: {} is nearer than {}", at(1), at(0));
+        assert_eq!(q[6 * n], 1.0, "the original 2 mm nearer is counted");
     }
 
     // ── MEASURING WHAT THE REJECTION LOOP COSTS (2026-12-21, the Gemini review of PR #65) ──
