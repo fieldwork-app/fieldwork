@@ -2965,6 +2965,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        and the tree reaches its notes and a draft only once its step's source is described; the test describes it
        itself. Workflow 6 is Phase B example content, so recording its source in the example's repository is asked,
        not done. The tree file's own origin is not in the example's `provenance.json` either.
+       **Recorded 2026-12-22** (the practitioner: *"Yes"*): workflow 6's tree step now carries its source in the
+       example's repository (`37397e7`, pushed; the catalogue pin moved to it). The source is
+       `Analyses/Phylogenetic/Makona_1610_cds_ig.MCC.tree` in ebov/space-time at the pinned commit, matched by SHA-256
+       to the `meta.source_sha256` the Auspice file records, and by git blob to upstream, from a copy already on disk
+       (nothing downloaded). Dudas et al. (2017) as a structured citation with its DOI, CC BY-SA 4.0. The citation
+       renders with no gaps, and the step's note in Methods comes out of it. The project was rebuilt against this
+       batch; only `exportedAt` and the provenance changed. The test no longer describes the source itself. It fails
+       on the old pin and file ("Where it came from: not stated") and passes on the new, Chromium. Still open: the
+       example's `provenance.json` lists neither the tree file nor its upstream, because `scripts/prepare.py` writes
+       that file and no script in the example made the Auspice JSON. The example's build script still assembles JSON
+       rather than driving the interface.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

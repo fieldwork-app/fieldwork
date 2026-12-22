@@ -1592,7 +1592,7 @@
       "id": "urn:fieldwork:example:west-africa-ebola-genomics-2014",
       "title": "West Africa Ebola genomic epidemiology, 2014\u20132015",
       "repository": "https://github.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
-      "commit": "59415901d1febe0469083c73585082d53220d185",
+      "commit": "37397e7fa380d279f1e4e49c7786ac3dcf3f9d7d",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2014-west-africa-ebola-genomics",
       "licence": {
         "data": "CC BY-SA 4.0 for data derived from ebov/space-time (Dudas et al., Nature 2017) and diagrams; CC BY 3.0 IGO for administrative boundaries from geoBoundaries gbOpen (GIN/ADM2, LBR/ADM1, SLE/ADM2); public domain (Natural Earth 1:50m) for the three country outlines drawn as context; Apache-2.0 for scripts.",
@@ -1628,8 +1628,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "4c54f9e4239839343939ad1d5a55629045df8efc269d9e9060019c75e50b76fb",
-          "bytes": 1778959
+          "sha256": "095a577a2cb14e74012ad903fada5114e765fc2d81fa01610c10dd8486c7ad52",
+          "bytes": 1779530
         },
         {
           "path": "manual.json",

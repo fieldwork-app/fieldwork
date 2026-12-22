@@ -7,7 +7,7 @@ import {collectPageErrors} from './page-errors.mjs';
  *  tree only in the Inspector's column: Results lists outputs and the tree step is a source, and the notes and a draft
  *  showed a source's picture only in a gallery. The tree is now a Results tab of its own, and its note's figure in the
  *  Notes tab and a publication draft, each as its summary with the whole tree a press away. On the example, checked out
- *  beside this repository at the commit the catalogue pins. */
+ *  beside this repository, which records the tree's source on its step (37397e7, the commit the catalogue pins). */
 test.use({serviceWorkers:'block'});
 const REPO=new URL('../../example-2014-west-africa-ebola-genomics/',import.meta.url);
 const skip=existsSync(REPO)?false:'example-2014-west-africa-ebola-genomics is not checked out beside this repository.';
@@ -38,22 +38,21 @@ test('the Ebola example\u2019s tree is drawn in Results, the notes and a draft',
   await expect(page.locator('#bars-panel .phylo-wedge').first()).toBeVisible();
   await expect(page.locator('#bars-panel').getByRole('button',{name:'Open the whole tree'})).toBeVisible();
 
-  // ITS SOURCE DESCRIBED, as a practitioner does in the Inspector: the example records none, so its tree step had no
-  // note in Methods (a Phase B example, left to be described where it is built).
+  // ITS SOURCE, as the example records it on the tree step (37397e7): the Inspector says where it came from, and the
+  // Describe source dialog opens on it.
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="tree_makona"]').click();
+  await expect(page.locator('[data-tree-source]')).toContainText('Makona_1610_cds_ig.MCC.tree, doi:10.1038/nature22040');
   await page.locator('#describe-source').click();
-  await page.locator('#source-what').fill('The 1,610-genome Makona BEAST MCC tree of Dudas et al. (2017)');
-  await page.locator('#config-apply').click();
-  await expect(page.locator('[data-tree-source]')).toContainText('1,610-genome Makona');
-  await page.locator('#run-button').click();
-  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120000});
+  await expect(page.locator('#source-what')).toHaveValue(/^The maximum clade credibility tree of 1,610/);
+  await page.keyboard.press('Escape');
 
-  // THE NOTES TAB: the tree step's note carries the tree, not its 1,610-row tip table.
+  // THE NOTES TAB: the tree step's note carries the tree, not its 1,610-row tip table, and cites Dudas et al.
   await page.locator('[data-view="notes"]').click();
   const tree=page.locator('#notes-view [data-figure="tree"]');
   await expect(tree).toHaveCount(1,{timeout:30000});
   await expect(tree.locator('.phylo-wedge').first()).toBeVisible();
+  await expect(page.locator('#notes-view')).toContainText('doi:10.1038/nature22040');
 
   // A PUBLICATION DRAFT: the same figure, its button kept on the page and not printed.
   await page.locator('#notes-view [data-publication]').first().click();
