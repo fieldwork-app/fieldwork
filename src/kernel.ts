@@ -22,6 +22,11 @@ export interface Kernel {
   fisher_exact_one_tailed:Cells; fisher_exact_two_tailed:Cells; mid_p_exact_one_tailed:Cells;
   /** The conditional maximum-likelihood odds ratio, and its exact intervals at a level given as a fraction. */
   conditional_odds_ratio:Cells;
+  /** Ordered levels of one exposure (fepi-2): set each level's score, cases and non-cases in turn from 0, then read the
+   *  extended Mantel-Haenszel chi-square for linear trend, its p on one degree of freedom, and each level's odds against
+   *  the first. `trend_set_row` returns 0 for a row out of turn, past 1,024, or not finite and non-negative. */
+  trend_reset():void; trend_set_row(index:number,score:number,cases:number,controls:number):number;
+  trend_chi_square(count:number):number; trend_p_value(count:number):number; trend_odds_ratio(index:number,count:number):number;
   /** Strata (experiment 237, step 2): set each table, then read the figures across the first `count`. */
   stratified_set_table(index:number,a:number,b:number,c:number,d:number):number;
   stratified_mh_odds_ratio(count:number):number; stratified_mh_odds_ratio_ci_lower(count:number,z:number):number;

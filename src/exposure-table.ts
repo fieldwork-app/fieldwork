@@ -13,6 +13,7 @@
  *  should be adjusted is not settled here; that they were not is said on the result. */
 import type {DataTable} from './data-table.js';
 import {computeTwoByTwo,type TwoByTwoRequest,type TwoByTwoResult} from './two-by-two.js';
+import {impactOf} from './two-by-two-impact.js';
 
 export interface ExposureRow {
   column:string;
@@ -35,7 +36,9 @@ export function computeExposures(table:DataTable,request:TwoByTwoRequest,columns
       reason:`This table has no "${column}" column.`};
     try{
       // THE FIRST ESTIMATE IS WHAT THIS TABLE SHOWS, so the exact enumeration is not run per exposure (Copilot's review of PR #16).
-      const result=read(computeTwoByTwo(table,{...request,exposureColumn:column},{exact:false}));
+      const found=read(computeTwoByTwo(table,{...request,exposureColumn:column},{exact:false}));
+      // THE SHARE OF CASES EACH EXPOSURE ACCOUNTS FOR (fepi-2), read after the design as a single table's is.
+      const result={...found,impact:impactOf(found)};
       return {column,result,reason:null,leftOut:table.rows.length-result.total};
     }catch(error){return {column,result:null,leftOut:0,
       reason:error instanceof Error?error.message:String(error)};}
@@ -49,6 +52,14 @@ export function computeExposures(table:DataTable,request:TwoByTwoRequest,columns
   // ONE LAYOUT FOR EVERY ROW, the readable rows': an exposure that could not be read took the cohort layout (a+b, %) in a
   // case-control table, so the rows did not line up and Salmonella's 34 foods could not be spread (2026-11-15).
   const layout=rows.find(row=>row.result)?.result;
+  // THE ADJUSTED RATIO BESIDE THE CRUDE, where a third column stratifies every exposure (fepi-2): the Mantel-Haenszel
+  // figure of the measure this table leads with, by the name the design reports it under.
+  const lead=layout?.estimates[0]?.name;
+  const adjustedName=request.stratumColumn&&lead?`${lead}, Mantel-Haenszel`:null;
+  const adjustedOf=(result:TwoByTwoResult|null)=>adjustedName?result?.estimates.find(e=>e.name===adjustedName):undefined;
+  const adjustedLabel=adjustedName?(adjustedOf(layout??null)?.reportedAs??adjustedName):null;
+  // THE FRACTION ONLY WHERE A DESIGN IS DECLARED, as for one table: undeclared, the ratio is not read as a cause.
+  const attributing=!!layout?.reading?.design&&layout.reading.design!=='diagnostic-accuracy';
   for(const {column,result,leftOut} of rows){
     const main=result?.estimates[0];
     // A ROW TOTAL MEANS SOMETHING ONLY WHERE THE DESIGN FIXED ROWS. A case-control study fixed the
@@ -64,10 +75,16 @@ export function computeExposures(table:DataTable,request:TwoByTwoRequest,columns
       put(column,'c+d',result?.unexposedTotal??null);
       put(column,'%, unexposed',result?percent(result.cells.unexposedCases,result.unexposedTotal):null);
     }else put(column,'d',result?.cells.unexposedNonCases??null);
+    const share=result?.impact?.casesExposed;
+    put(column,'% of cases exposed',share===null||share===undefined?null:Math.round(1000*share)/10);
     const named=main?.reportedAs??main?.name??'ratio';
     put(column,named,ratio(main?.value));
     put(column,'lower',ratio(main?.lower));
     put(column,'upper',ratio(main?.upper));
+    if(adjustedLabel){const adjusted=adjustedOf(result);
+      put(column,adjustedLabel,ratio(adjusted?.value));put(column,'adjusted lower',ratio(adjusted?.lower));put(column,'adjusted upper',ratio(adjusted?.upper));}
+    if(attributing){const paf=result?.impact?.measures.find(m=>m.name==='population attributable fraction');
+      put(column,'PAF, %',paf?Math.round(1000*paf.value)/10:null);}
     put(column,'left out',result?leftOut:null);
   }
   const unreadable=rows.filter(row=>!row.result);
@@ -75,6 +92,7 @@ export function computeExposures(table:DataTable,request:TwoByTwoRequest,columns
   const outcomes=rows.find(row=>row.result)?.result?.outcomesLeftOut??[];
   const sentence=`${rows.length} exposures compared on one outcome, ${rows.length} ${level}% intervals, `
     +'none adjusted for the number of comparisons.'
+    +(request.stratumColumn?` Each is also stratified by ${request.stratumColumn}, its Mantel-Haenszel ratio beside the crude one.`:'')
     +(outcomes.length?` Left out of every comparison: ${request.outcomeColumn} `
       +`${outcomes.map(v=>`"${v}"`).join(', ')}.`:'')
     +(unreadable.length?` Not read: ${unreadable.map(row=>`${row.column} (${row.reason})`).join('; ')}`:'');
@@ -83,7 +101,8 @@ export function computeExposures(table:DataTable,request:TwoByTwoRequest,columns
   const fixed=rows.some(row=>row.result&&row.result.reading?.rowProportion===null);
   const non=fixed?'controls':'non-cases';
   const headings:Record<string,string>={a:'exposed cases',b:`exposed ${non}`,c:'unexposed cases',d:`unexposed ${non}`,
-    'a+b':'all exposed','c+d':'all unexposed','left out':'rows in neither group'};
+    'a+b':'all exposed','c+d':'all unexposed','left out':'rows in neither group',
+    'PAF, %':'population attributable fraction, %'};
   return {rows,sentence,table:{kind:'data-table',keys:['exposure','measure'],valueField:'value',
     rows:out,rowCount:out.length,missingValueCount:out.filter(row=>row.value===null).length,headings}};
 }

@@ -526,7 +526,10 @@ export interface ParamsByType {
     /** A third column, one table per value (experiment 237, step 2). */
     stratumColumn?:string;
     /** Matched sets, one case and one control each (experiment 237, step 3). */
-    matchColumn?:string};
+    matchColumn?:string;
+    /** Ordered levels of the exposure column, each with its score, for the chi-square for trend (fepi-2). In the order the
+     *  practitioner gave them; the trend reads them by score. */
+    trendScores?:{value:string;score:number}[]};
   /** WHAT KIND OF STUDY THIS IS, declared and never inferred.
    *
    *  The practitioner, 2026-10-28: *"Case control, cohort, cross-sectional studies carry with

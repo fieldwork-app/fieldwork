@@ -166,6 +166,42 @@ export function twoByTwoPairsMarkup(result:TwoByTwoResult,esc:Escape):string{
     +`</tbody></table>`;
 }
 
+/** WHAT THE CONTRAST MEANS FOR THE CASES (fepi-2): the share of cases exposed, and the fractions the reported ratio
+ *  gives, each with its formula. Where no fraction is read, the reason is said in their place. */
+export function twoByTwoImpactMarkup(result:TwoByTwoResult,esc:Escape):string{
+  const i=result.impact;if(!i)return '';
+  const pct=(v:number|null)=>v===null?'—':`${(100*v).toFixed(1)}%`;
+  const rows=(i.casesExposed===null?'':`<tr><th scope="row">cases exposed</th><td class="tbt-value">${esc(pct(i.casesExposed))}</td>`
+      +`<td class="tbt-interval"></td><td class="tbt-method">a / (a + c)</td></tr>`)
+    +i.measures.map(m=>`<tr><th scope="row">${esc(m.name)}</th><td class="tbt-value">${esc(pct(m.value))}</td>`
+      +`<td class="tbt-interval">${m.lower!==null&&m.upper!==null?`${esc(pct(m.lower))} to ${esc(pct(m.upper))}`
+        :`<span class="tbt-absent">${esc(m.intervalUnavailable??'No interval.')}</span>`}</td>`
+      +`<td class="tbt-method">${esc(m.method)}</td></tr>`).join('');
+  return `<table class="two-by-two-impact" data-impact><caption>What it means for the cases</caption><thead><tr>`
+    +`<th scope="col">Measure</th><th scope="col">Value</th><th scope="col">Confidence interval</th><th scope="col">Formula</th></tr></thead>`
+    +`<tbody>${rows}</tbody></table>`
+    +(i.unavailable?`<p class="tbt-warning muted" data-impact-unavailable>${esc(i.unavailable)}</p>`:'');
+}
+
+/** THE LEVELS IN ORDER OF SCORE, AND THE CHI-SQUARE FOR TREND (fepi-2). */
+export function twoByTwoTrendMarkup(result:TwoByTwoResult,esc:Escape):string{
+  const t=result.trend;if(!t)return '';
+  const {caseValue,nonCaseValue}=result.request;
+  const ratioName=result.reading?.design===null?'cross-product ratio':'odds ratio';
+  const reference=t.levels[0]?.value??'';
+  return `<table class="two-by-two-trend" data-trend><caption>Dose-response over ${esc(t.column)}: ${t.levels.length} levels</caption>`
+    +`<thead><tr><th scope="col">${esc(t.column)}</th><th scope="col">score</th><th scope="col">${esc(caseValue)}</th>`
+    +`<th scope="col">${esc(nonCaseValue)}</th><th scope="col">${esc(ratioName)} against ${esc(reference)}</th></tr></thead><tbody>`
+    +t.levels.map(l=>`<tr><th scope="row">${esc(l.value)}</th><td class="tbt-value">${esc(String(l.score))}</td>`
+      +`<td class="tbt-value">${count(l.cases)}</td><td class="tbt-value">${count(l.nonCases)}</td>`
+      +`<td class="tbt-value">${l.oddsRatio===null?'<span class="tbt-absent" title="a cell it divides by is zero">—</span>':esc(estimateValue(l.oddsRatio))}</td></tr>`).join('')
+    +`</tbody></table>`
+    +(t.chiSquare!==null
+      ?`<p class="tbt-trend" data-trend-test>Chi-square for linear trend (extended Mantel-Haenszel): ${esc(statisticText(t.chiSquare))}, `
+        +`p ${esc(pValueText(t.p))} on 1 degree of freedom.</p>`
+      :`<p class="tbt-warning muted" data-trend-test>${esc(t.unavailable??'')}</p>`);
+}
+
 /** Said wherever the measures carry neutral names, so the names read as a state and not a style. */
 export const NO_DESIGN='No study design is connected, so these measures are named by their arithmetic.';
 /** What to do about it, which only the application needs: a draft does not print it (2026-11-19). */
@@ -201,6 +237,7 @@ export function twoByTwoMarkup(result:TwoByTwoResult|RateTwoByTwoResult,esc:Esca
     // THE RATE LAYOUT HAS ITS OWN TABLE: events, units at risk and the rate, in a1, n1, a0, n0. Experiment 161, step 6.
     +(isRateLayout(result)?rateTableMarkup(result,esc):twoByTwoTableMarkup(result,esc)+twoByTwoStrataMarkup(result as TwoByTwoResult,esc)+twoByTwoPairsMarkup(result as TwoByTwoResult,esc))
     +reported
+    +(isRateLayout(result)?'':twoByTwoImpactMarkup(result as TwoByTwoResult,esc)+twoByTwoTrendMarkup(result as TwoByTwoResult,esc))
     +(!isRateLayout(result)&&result.tests?.length?testsFold(result as TwoByTwoResult,esc):'')
     +(left.length?`<p class="tbt-warning muted">Not reported: ${esc(left.join(', '))}.</p>`:'')
     +(result.reading?.design===null&&!isRateLayout(result)?`<p class="tbt-warning muted" data-no-design>${esc(NO_DESIGN)} <span class="ui-only">${esc(NO_DESIGN_ACTION)}</span></p>`:'')

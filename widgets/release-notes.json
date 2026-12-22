@@ -1306,12 +1306,20 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.10.1",
-   "released": "2026-12-21",
+   "version": "0.11.0",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Under the rate layout the four-cell reason is replaced by the rate-ratio one wherever it sits in the declared sentence. It was cut only from the end, and a contradicting answer's limitation is printed after it since 2026-12-19, so a contradicted design carried both reasons at once -- one of them speaking of a/(a+b), which is false of events over units at risk."
+     "kind": "added",
+     "description": "What it means for the cases: the share of cases exposed, a/(a+c), always; under a declared design, the attributable fraction among the exposed, (R-1)/R, with the ratio's interval carried through, and the population attributable fraction by Miettinen's case-based formula where R is above 1, or the prevented fraction among the exposed, 1-R, named as vaccine effectiveness where the exposure is vaccination, where R is below 1. R is the ratio the design reports first. Undeclared, the share alone, and why the fractions are not given. fepi-2."
+    },
+    {
+     "kind": "added",
+     "description": "Dose-response: ordered levels of one exposure, each with a score, read by the cell rule; each level's cases, non-cases and odds against the lowest score, and the extended Mantel-Haenszel chi-square for linear trend with its p, from the kernel's trend_* functions, declared in the binding for the first time. In the figure, the receipt and Configure. fepi-2."
+    },
+    {
+     "kind": "added",
+     "description": "A screen of several exposures can be stratified: Stratify by was dropped whenever more than one exposure was ticked. Each exposure's Mantel-Haenszel ratio and interval sit beside its crude one, with % of cases exposed and, under a declared design, PAF, %. fepi-2."
     }
    ],
    "breaking": false,

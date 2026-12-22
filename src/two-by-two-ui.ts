@@ -19,13 +19,16 @@ export interface TwoByTwoDraft {
   stratumColumn:string;
   /** '' for none: a line list's matched sets. */
   matchColumn:string;
+  /** Each level of the exposure column scored for the trend, as typed; a blank leaves the level out (fepi-2). */
+  trendScores:Record<string,string>;
 }
 
 export function twoByTwoDraftOf(p:Params):TwoByTwoDraft{
   return {layout:p.unitsAtRiskValue!==undefined?'rates':'cases',rowsAreSubjects:!!p.rowsAreSubjects,
     exposureColumn:p.exposureColumn,exposures:[...(p.exposureColumns??(p.exposureColumn?[p.exposureColumn]:[]))],
     exposed:p.exposed,unexposed:p.unexposed,outcomeColumn:p.outcomeColumn,caseValue:p.caseValue,
-    nonCaseValue:p.nonCaseValue,unitsAtRiskValue:p.unitsAtRiskValue??'',level:p.level,stratumColumn:p.stratumColumn??'',matchColumn:p.matchColumn??''};
+    nonCaseValue:p.nonCaseValue,unitsAtRiskValue:p.unitsAtRiskValue??'',level:p.level,stratumColumn:p.stratumColumn??'',matchColumn:p.matchColumn??'',
+    trendScores:Object.fromEntries((p.trendScores??[]).map(t=>[t.value,String(t.score)]))};
 }
 
 export function applyTwoByTwoDraft(p:Params,d:TwoByTwoDraft):void{
@@ -35,10 +38,22 @@ export function applyTwoByTwoDraft(p:Params,d:TwoByTwoDraft):void{
   p.exposed=d.exposed;p.unexposed=d.unexposed;p.outcomeColumn=d.outcomeColumn;p.caseValue=d.caseValue;p.level=d.level;
   if(rates){p.unitsAtRiskValue=d.unitsAtRiskValue;delete p.rowsAreSubjects;}
   else{delete p.unitsAtRiskValue;p.nonCaseValue=d.nonCaseValue;if(d.rowsAreSubjects)p.rowsAreSubjects=true;else delete p.rowsAreSubjects;}
-  // ONE TABLE PER VALUE OF A THIRD COLUMN, for cases and non-cases; one exposure at a time (experiment 237, step 2).
+  // ONE TABLE PER VALUE OF A THIRD COLUMN, for cases and non-cases (experiment 237, step 2), and for every exposure of a
+  // screen (fepi-2): the other foods stratified by the vehicle is the screen's own second question.
   const matched=list&&d.exposures.length<=1&&!!d.matchColumn;
   if(matched)p.matchColumn=d.matchColumn;else delete p.matchColumn;
-  if(!rates&&!matched&&d.stratumColumn&&!(list&&d.exposures.length>1))p.stratumColumn=d.stratumColumn;else delete p.stratumColumn;
+  if(!rates&&!matched&&d.stratumColumn)p.stratumColumn=d.stratumColumn;else delete p.stratumColumn;
+  // ORDERED LEVELS OF ONE EXPOSURE, scored (fepi-2): two or more, or none at all.
+  const scores=trendScoresOf(d);
+  if(scores.length>=2)p.trendScores=scores;else delete p.trendScores;
+}
+
+/** The levels scored for a trend, in the order the draft holds them; only where one exposure is compared and its
+ *  table is cases and non-cases. A score that is not a number is not a score. */
+export function trendScoresOf(d:TwoByTwoDraft):{value:string;score:number}[]{
+  const rates=d.layout==='rates',list=!rates&&d.rowsAreSubjects;
+  if(rates||(list&&d.exposures.length>1)||(list&&d.matchColumn))return [];
+  return Object.entries(d.trendScores).filter(([,t])=>t.trim()!==''&&Number.isFinite(Number(t))).map(([value,t])=>({value,score:Number(t)}));
 }
 
 /** THE INSPECTOR'S ONE SENTENCE. */
@@ -52,7 +67,8 @@ export function twoByTwoSettingsSentence(p:Params):string{
     ?`${p.caseValue} per ${p.unitsAtRiskValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}; ${p.level}% intervals.`
     :`${p.caseValue} against ${p.nonCaseValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}, `
       +`${p.rowsAreSubjects?'each row one subject':'each row a count'}`
-      +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched in pairs by ${p.matchColumn}`:''}; ${p.level}% intervals.`;
+      +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched in pairs by ${p.matchColumn}`:''}`
+      +`${p.trendScores?.length?`, a trend over ${p.trendScores.length} scored levels`:''}; ${p.level}% intervals.`;
 }
 
 export interface TwoByTwoConfigView {
@@ -113,16 +129,22 @@ export function openTwoByTwoConfig(view:TwoByTwoConfigView,esc:Escape):void{
             +`<option value="">Not matched</option>`
             +columns.filter(c=>c!==exposureColumn&&c!==d.outcomeColumn).map(c=>`<option value="${esc(c)}"${d.matchColumn===c?' selected':''}>${esc(c)}</option>`).join('')
             +'</select></div>':'')
-        +(rates||(list&&d.exposures.length>1)||(list&&d.matchColumn)?''
+        +(rates||(list&&d.matchColumn&&d.exposures.length<=1)?''
           :`<div class="field"><label class="field-label" for="twobytwo-stratum">Stratify by (optional)</label><select id="twobytwo-stratum">`
             +`<option value="">No strata: one table</option>`
             +columns.filter(c=>c!==exposureColumn&&c!==d.outcomeColumn).map(c=>`<option value="${esc(c)}"${d.stratumColumn===c?' selected':''}>${esc(c)}</option>`).join('')
             +'</select></div>')
+        +(rates||(list&&d.exposures.length>1)||(list&&d.matchColumn)||!(view.values[exposureColumn]??[]).length?''
+          :`<fieldset class="field twobytwo-trend"><legend class="field-label">Dose-response (optional)</legend>`
+            +`<p class="muted">Give each ordered level of ${esc(exposureColumn)} a score, such as 0, 1, 2, 3 for servings, and the chi-square for trend is computed over them. Leave a level blank to leave it out.</p>`
+            +(view.values[exposureColumn]??[]).map((v,i)=>`<div class="field"><label class="field-label" for="twobytwo-score-${i}">${esc(v)}</label>`
+              +`<input id="twobytwo-score-${i}" type="number" step="any" data-twobytwo-score="${esc(v)}" value="${esc(d.trendScores[v]??'')}"></div>`).join('')
+            +'</fieldset>')
         +`<div class="field"><label class="field-label" for="twobytwo-level">Interval level</label><select id="twobytwo-level">`
         +[90,95,99].map(l=>`<option value="${l}"${d.level===l?' selected':''}>${l}%</option>`).join('')+'</select></div>';
       const request={label:'',exposureColumn,exposed:d.exposed,unexposed:d.unexposed,outcomeColumn:d.outcomeColumn,
         caseValue:d.caseValue,nonCaseValue:d.nonCaseValue,level:d.level,...(rates?{unitsAtRiskValue:d.unitsAtRiskValue}:{}),
-        ...(d.rowsAreSubjects&&!rates?{rowsAreSubjects:true}:{}),...(!rates&&d.stratumColumn&&!(list&&d.matchColumn)?{stratumColumn:d.stratumColumn}:{}),...(list&&d.matchColumn?{matchColumn:d.matchColumn}:{})} as Params;
+        ...(d.rowsAreSubjects&&!rates?{rowsAreSubjects:true}:{}),...(!rates&&d.stratumColumn&&!(list&&d.matchColumn&&d.exposures.length<=1)?{stratumColumn:d.stratumColumn}:{}),...(list&&d.matchColumn&&d.exposures.length<=1?{matchColumn:d.matchColumn}:{})} as Params;
       const preview=(view.table?'':'<p class="muted">Run the workflow once the table is connected, and the cells these settings make are counted here.</p>')
         +cellsMarkup(view.table,request,esc)
         +(list&&d.exposures.length>1?`<p class="muted">The cells of ${esc(d.exposures[0]!)}; each of the ${d.exposures.length} exposures is its own two-by-two.</p>`:'');
@@ -138,7 +160,7 @@ export function openTwoByTwoConfig(view:TwoByTwoConfigView,esc:Escape):void{
         const key=el.dataset.mapping as 'exposureColumn'|'outcomeColumn'|'exposed'|'unexposed'|'caseValue'|'nonCaseValue'|'unitsAtRiskValue';
         d[key]=el.value.trim();
         // A NEW COLUMN DROPS THE VALUES CHOSEN FROM THE OLD ONE: they name values it may not hold.
-        if(key==='exposureColumn'){d.exposed='';d.unexposed='';}
+        if(key==='exposureColumn'){d.exposed='';d.unexposed='';d.trendScores={};}
         if(key==='outcomeColumn'){d.caseValue='';d.nonCaseValue='';d.unitsAtRiskValue='';}
         redraw();}));
       // THE EXPOSURES IN THE ORDER TICKED: those already kept, then any newly ticked in the order shown.
@@ -149,6 +171,9 @@ export function openTwoByTwoConfig(view:TwoByTwoConfigView,esc:Escape):void{
         d.matchColumn=(e.target as HTMLSelectElement).value;if(d.matchColumn)d.stratumColumn='';redraw();});
       root.querySelector<HTMLSelectElement>('#twobytwo-stratum')?.addEventListener('change',e=>{
         d.stratumColumn=(e.target as HTMLSelectElement).value;redraw();});
+      // A SCORE IS KEPT AS TYPED and read as a number on Apply; the input keeps its focus, so no redraw.
+      root.querySelectorAll<HTMLInputElement>('[data-twobytwo-score]').forEach(el=>el.addEventListener('input',()=>{
+        d.trendScores={...d.trendScores,[el.dataset.twobytwoScore!]:el.value};}));
       root.querySelector<HTMLSelectElement>('#twobytwo-level')?.addEventListener('change',e=>{
         d.level=Number((e.target as HTMLSelectElement).value) as 90|95|99;redraw();});
     },

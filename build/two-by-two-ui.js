@@ -1,0 +1,2 @@
+import{a,b,c,d,e}from"./chunks/chunk-KBLRUPSW.js";import"./chunks/chunk-7RATXFG7.js";import"./chunks/chunk-NVDLYMZT.js";import"./chunks/chunk-LE73CKTY.js";import"./chunks/chunk-OSSJNBEV.js";import"./chunks/chunk-3X34ORK3.js";import"./chunks/chunk-OWRX4J3G.js";import"./chunks/chunk-ARRFDBPJ.js";import"./chunks/chunk-5MRT4A2P.js";import"./chunks/chunk-DW7YEB2H.js";import"./chunks/chunk-KVMUXFPB.js";export{b as applyTwoByTwoDraft,e as openTwoByTwoConfig,c as trendScoresOf,a as twoByTwoDraftOf,d as twoByTwoSettingsSentence};
+//# sourceMappingURL=two-by-two-ui.js.map

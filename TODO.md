@@ -3055,6 +3055,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          (check 33 reaches Zenodo at run time); 32 check 70's re-run.
        - **Field epidemiology:** 25 `fepi-2` (a dose-response test that cannot be reached); 26 `fepi-3` and `fepi-4`
          (two ways a surveillance number reads as the opposite of what happened).
+         **`fepi-2` built 2026-12-22, Two-by-two table 0.11.0, its three [have] pieces in one pass.** The share of
+         cases exposed, a/(a+c), always; under a declared design the attributable fraction among the exposed and
+         Miettinen's population fraction where the reported ratio is above 1, or the prevented fraction (vaccine
+         effectiveness where the exposure is vaccination) where it is below. Undeclared, the share alone, with the
+         reason. **Dose-response** in Configure: scored levels of one exposure, each level's odds against the lowest,
+         and the kernel's chi-square for trend, now declared in `src/kernel.ts`. A screen of several exposures keeps
+         **Stratify by**, each exposure's Mantel-Haenszel ratio beside its crude one. Oswego's vanilla ice cream gives
+         93.5% and a PAF of 76.7%, the audit's figures, and the kernel's reference rows give 26.6 through the binding and
+         on the drawn figure. **Still open:** the lab check against an outside implementation; Farrington's screening
+         method (it needs the population's coverage, a number the table does not hold); an interval for the PAF; the
+         equation note in Notes does not yet write the fractions or the trend. WebKit not run.
        - **GIS:** 20 `gis-8` (two antimeridian defects). **Built 2026-12-22, Map 0.66.0, both limbs on the static
          side.** The tile import's extent is the narrowest run of the longitudes drawn, which may cross 180°, and
          `tilesIn` counts columns either side: a Fiji-shaped area gives columns 0 and 15 at zoom 4, where it gave all

@@ -13,6 +13,7 @@ import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
 import {contradictionSentences,refinementLimitations,refinementSentences} from './study-design-questions.js';
 import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence,plannedSample} from './study-design.js';
+import {impactOf,trendOf} from './two-by-two-impact.js';
 import {computeRateTwoByTwo,readRatesUndeclared,readRatesUnderDesign} from './two-by-two-rates.js';
 import {computeTwoByTwo,rateTwoByTwoReceipt,rateTwoByTwoSentence,twoByTwoReceipt,type TwoByTwoResult,twoByTwoSentence} from './two-by-two.js';
 import type {WorkflowNode} from './types.js';
@@ -161,7 +162,11 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
     return value;
   }
   const computed=computeTwoByTwo(table,node.params);
-  const result=read(computed);
+  // THE SHARE OF CASES EXPOSED AND THE FRACTIONS (fepi-2), read after the design so they name the ratio it reports; and
+  // the trend over scored levels, where the practitioner scored them.
+  const readAs=read(computed);
+  const result={...readAs,impact:impactOf(readAs),
+    ...(node.params.trendScores?.length?{trend:trendOf(table,node.params,node.params.trendScores)}:{})};
   // THE COUNTS ARE THE VALUE AND THE ESTIMATES RIDE ON IT, the arrangement `rate_ratio`
   // settled on 2026-10-26 after one row holding 8.40 showed the summary and hid the thing
   // a reader checks it against. An epidemiologist reads the cells first.

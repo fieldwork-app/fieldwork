@@ -120,6 +120,11 @@ export interface TwoByTwoResult {
    *  neutral names. `rowProportion` null means a/(a+b) is no quantity under that design, so no
    *  surface may call it one. Absent only where `computeTwoByTwo` is called directly. */
   reading?:{design:string|null; rowProportion:string|null; withheld:string[]; notEstimable:string[]};
+  /** The share of cases exposed, and the fractions the reported ratio gives (fepi-2). Set by a run after the design is
+   *  read; absent on a result saved before 0.236. */
+  impact?:import('./two-by-two-impact.js').TwoByTwoImpact;
+  /** Ordered levels and the chi-square for trend, where scores are declared (fepi-2). */
+  trend?:import('./two-by-two-impact.js').TwoByTwoTrend;
 }
 
 /** ONE TEST, its statistic where it has one and each p value the method gives. A p value says how often counts this
@@ -500,6 +505,13 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     +(result.expected?`;\n  fw:smallestExpectedCount ${num(Math.min(...result.expected))}`:'')
     +(result.strata?`;\n  fw:stratumAttribute ${quote(result.strata.column)};\n  fw:stratumCount "${result.strata.strata.length}"^^xsd:integer;\n`
       +`  fw:informativeStratumCount "${result.strata.informative}"^^xsd:integer`:'')
+    +(result.impact?.casesExposed!=null?`;\n  fw:casesExposedProportion ${num(result.impact.casesExposed)}`:'')
+    +(result.impact?.measures??[]).map(m=>`;\n  fw:impactMeasure [ a fw:EpiEstimate; fw:estimateName ${quote(m.name)}; fw:estimateValue ${num(m.value)}; fw:formula ${quote(m.method)}`
+      +(m.lower!==null&&m.upper!==null?`; fw:intervalLower ${num(m.lower)}; fw:intervalUpper ${num(m.upper)}`:'')+' ]').join('')
+    +(result.trend?`;\n  fw:trendAttribute ${quote(result.trend.column)};\n  fw:trendLevelCount "${result.trend.levels.length}"^^xsd:integer`
+      +(result.trend.chiSquare!==null?`;\n  fw:trendChiSquare ${num(result.trend.chiSquare)};\n  fw:trendPValue ${num(result.trend.p!)}`
+        :`;\n  fw:trendUnavailable ${quote(result.trend.unavailable??'')}`)
+      +result.trend.levels.map(l=>`;\n  fw:trendLevel [ a fw:TrendLevel; fw:trendLevelValue ${quote(l.value)}; fw:trendScore ${num(l.score)}; fw:trendCaseCount "${l.cases}"^^xsd:integer; fw:trendNonCaseCount "${l.nonCases}"^^xsd:integer ]`).join(''):'')
     +(result.matched?`;\n  fw:matchedSetAttribute ${quote(result.matched.column)};\n  fw:matchedPairCount "${result.matched.included}"^^xsd:integer;\n`
       +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`:'')
     +`.\n`

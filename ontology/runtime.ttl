@@ -755,6 +755,26 @@ fw:discordantPairCount a owl:DatatypeProperty; rdfs:label "discordant pair count
   rdfs:comment "Pairs in which only the case or only the control was exposed: the ones a matched odds ratio rests on.".
 fw:smallestExpectedCount a owl:DatatypeProperty; rdfs:label "smallest expected count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
   rdfs:comment "The smallest cell count expected were exposure and outcome unrelated: below 5 the chi-squares rest on an approximation.".
+# WHAT A CONTRAST MEANS FOR THE CASES, AND THE TREND OVER SCORED LEVELS (fepi-2, 0.236).
+fw:casesExposedProportion a owl:DatatypeProperty; rdfs:label "proportion of cases exposed"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "a/(a+c): the share of the cases who were exposed. Arithmetic over the cases alone, so it stands under every design.".
+fw:impactMeasure a owl:ObjectProperty; rdfs:label "impact measure"; rdfs:domain fw:TwoByTwo; rdfs:range fw:EpiEstimate;
+  rdfs:comment "An attributable or prevented fraction read from the ratio the declared design reports. Absent where no design is declared.".
+fw:formula a owl:DatatypeProperty; rdfs:label "formula"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
+  rdfs:comment "The formula in the table's letters, and the ratio it read.".
+fw:TrendLevel a owl:Class; rdfs:label "trend level"; rdfs:comment "One ordered level of an exposure in a chi-square for trend: its value, score, cases and non-cases.".
+fw:trendLevel a owl:ObjectProperty; rdfs:label "trend level"; rdfs:domain fw:TwoByTwo; rdfs:range fw:TrendLevel.
+fw:trendLevelValue a owl:DatatypeProperty; rdfs:label "level"; rdfs:domain fw:TrendLevel; rdfs:range xsd:string.
+fw:trendScore a owl:DatatypeProperty; rdfs:label "score"; rdfs:domain fw:TrendLevel; rdfs:range xsd:double;
+  rdfs:comment "The score the practitioner gave the level, such as servings or doses.".
+fw:trendCaseCount a owl:DatatypeProperty; rdfs:label "cases at the level"; rdfs:domain fw:TrendLevel; rdfs:range xsd:integer.
+fw:trendNonCaseCount a owl:DatatypeProperty; rdfs:label "non-cases at the level"; rdfs:domain fw:TrendLevel; rdfs:range xsd:integer.
+fw:trendAttribute a owl:DatatypeProperty; rdfs:label "trend attribute"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string.
+fw:trendLevelCount a owl:DatatypeProperty; rdfs:label "levels in the trend"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
+fw:trendChiSquare a owl:DatatypeProperty; rdfs:label "chi-square for linear trend"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "The extended Mantel-Haenszel chi-square for linear trend, on one degree of freedom.".
+fw:trendPValue a owl:DatatypeProperty; rdfs:label "p of the trend"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double.
+fw:trendUnavailable a owl:DatatypeProperty; rdfs:label "why there is no trend test"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string.
 
 # WHO INFECTED WHOM, DRAWN AS CHAINS OVER TIME (experiment 200, step 5): a Chart's transmission tree.
 fw:TransmissionTree a owl:Class; rdfs:label "transmission tree"; rdfs:comment "A figure of who infected whom: each case at its date, joined to its infector. A presentation of the table's own rows; nothing inferred." .
