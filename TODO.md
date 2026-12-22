@@ -3068,7 +3068,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          figures: Oswego's 14 foods under a cohort design, the endometrial oestrogen use under case-control, a
          protective table, and the trend over the endometrial `dur` (17.72) and `cest` (19.71), Sierra Leone's measles
          doses (8.72) and the kernel's rows (26.6), against statsmodels' `Table2x2` and linear-by-linear test and
-         Mantel's formula. **Its PR is not yet open** and the parity entry waits for its merge, since the ledger pins one
+         Mantel's formula. Its PR is [validation-lab #24](https://github.com/fieldwork-app/validation-lab/pull/24), and the parity entry waits for its merge, since the ledger pins one
          lab commit. **Still open:** Farrington's screening
          method (it needs the population's coverage, a number the table does not hold); an interval for the PAF; the
          equation note in Notes does not yet write the fractions or the trend. WebKit not run.
