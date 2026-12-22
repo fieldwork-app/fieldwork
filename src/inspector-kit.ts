@@ -13,7 +13,8 @@ export interface InspectorKit {
   /** A standard section: Name, Inputs, Settings or Result. */
   section:(name:string,body:string)=>string;
   /** The Name field, its id given by the widget. */
-  name:(id:string,value:string)=>string;
+  /** The standard Label form and its Apply label button. `maxLength` where a widget allows a longer name than 60. */
+  name:(id:string,value:string,maxLength?:number)=>string;
   /** One input list per port, in the widget's own words where given. */
   inputs:(n:WorkflowNode,labels?:Record<string,string>)=>string;
   /** The workflow as it stands, to read; never written through this. */

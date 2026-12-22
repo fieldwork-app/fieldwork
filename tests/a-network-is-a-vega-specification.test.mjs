@@ -18,9 +18,13 @@ test('nodes and links: each node where the nodes table places it, sized by degre
   assert.deepEqual(spec.data[0].values.map(n=>[n.id,n.x,n.y]),star.nodes.map(n=>[n.id,n.x,n.y]));
   assert.equal(spec.scales.find(s=>s.name==='size').type,'sqrt');
   assert.equal(marks(spec,'symbol').find(m=>m.name==='dots').encode.update.size.field,'degree');
-  const names=marks(spec,'text')[0];
-  assert.equal(names.transform[0].type,'label');
-  assert.deepEqual(names.transform[0].sort,{field:'datum.degree',order:'descending'});
+  // Placed unseen 3 px larger, so names keep clear of each other (TODO item 43), and drawn at 14 px where placed.
+  const [placed,names]=marks(spec,'text');
+  assert.equal(placed.transform[0].type,'label');
+  assert.deepEqual(placed.transform[0].sort,{field:'datum.degree',order:'descending'});
+  assert.equal(placed.encode.update.fontSize.value,17);
+  assert.equal(placed.encode.update.fillOpacity.value,0);
+  assert.equal(names.from.data,placed.name);
   assert.equal(names.encode.update.fontSize.value,14);
   assert.equal(spec.title.text,'A star');
   assert.equal(marks(spec,'symbol').length,1,'no arrows on an undirected network');

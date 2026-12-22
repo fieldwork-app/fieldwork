@@ -377,8 +377,8 @@
       "value": 250000,
       "unit": "rows",
       "basis": "measured",
-      "evidence": "Measured 2026-11-04 in Chromium on a build with every row ceiling lifted: at 250,000 rows import, save, reload, a date range, panel charts, a Poisson regression with strata and HAC, and export all completed (slowest: the panel chart, 26-32 s). At 500,000 the page stopped answering clicks for over 15 s during the panel chart and the regression; at 1,000,000 the tab crashed. The regression kernel's buffers (kernel/src/glm.rs MAX_ROWS) are set to the same number. docs/experiments/175-how-large-a-table.md.",
-      "refuses": "A table of more rows, or a wide file whose melted values exceed it.",
+      "evidence": "Measured 2026-11-04 in Chromium on a build with every row ceiling lifted: at 250,000 rows import, save, reload, a date range, panel charts, a Poisson regression with strata and HAC, and export all completed (slowest: the panel chart, 26-32 s). At 500,000 the page stopped answering clicks for over 15 s during the panel chart and the regression; at 1,000,000 the tab crashed. The regression kernel's buffers (kernel/src/glm.rs MAX_ROWS) are set to the same number. Measured again 2026-12-20 on 0.235, with Playwright's trace recorder off (on, it had cost most of the slowest steps, November's included), the heap read and the CPU also slowed 4x: at 250,000 every step completed, the slowest the panel chart at 5.0 s (19.6 s slowed); the first to fail was the panel chart at 500,000 slowed, which froze the page; at full speed every step completed at 1,000,000. The heap at 250,000 was 518 MB at the most against a 3,760 MB ceiling. docs/experiments/175-how-large-a-table.md.",
+      "refuses": "A table of more rows, a wide file whose melted values exceed it, or Measure distance's every point to every candidate past it (since 0.15.0, 2026-12-20).",
       "liftTest": "Measure again past 250,000 with the steps that slowed first (the panel chart, the page holding every row) changed; the cap follows the first step that fails.",
       "kind": "discovery"
     },
@@ -401,7 +401,7 @@
       "value": 250000,
       "unit": "points",
       "basis": "measured",
-      "evidence": "Measured 2026-11-04 in Chromium: 250,000 points in seven panels drew in 26-32 s, 100,000 in 10 s, 25,571 in 2.7 s. At 500,000 the page stopped answering. Equal to the table limit, so a table that can be read can be drawn. docs/experiments/175-how-large-a-table.md.",
+      "evidence": "Measured 2026-11-04 in Chromium: 250,000 points in seven panels drew in 26-32 s, 100,000 in 10 s, 25,571 in 2.7 s. At 500,000 the page stopped answering. Equal to the table limit, so a table that can be read can be drawn. Measured again 2026-12-20 on 0.235 with Playwright's trace recorder off (on, it had cost most of the chart's time): 5.0 s at 250,000 (19.6 s with the CPU slowed 4x), 10.2 s at 500,000, 26 s at 1,000,000; with the CPU slowed, the page froze at 500,000. docs/experiments/175-how-large-a-table.md.",
       "refuses": "A panel chart of more points than that.",
       "liftTest": "Whether 30 s for a chart is read as the application failing or the data being large is the practitioner observation in the experiment; drawing fewer marks per pixel would change the measurement.",
       "kind": "discovery"

@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {latLngToCell} from 'h3-js';
 import {geoprivacyExample} from '../build/geoprivacy-example.js';
-import {moveDonut,aggregateHex,displacementBand} from '../build/geoprivacy.js';
+import {moveDonut,moveDonutBounded,aggregateHex,displacementBand} from '../build/geoprivacy.js';
 import {computeMeanCenter} from '../build/mean-center.js';
 import {distanceKm,executeWorkflow,validateWorkflow} from '../build/core.js';
+import {bearingDegrees as geodesicBearing} from '../build/earth.js';
 import {auditRuntimeRun} from '../scripts/audit-runtime-n3.mjs';
 
 const ready=async()=>[{subject:'urn:fieldwork:area:study',predicate:'urn:fieldwork:readyForSpatialAnalysis',object:'true',objectType:'Literal',datatype:'http://www.w3.org/2001/XMLSchema#boolean'}];
@@ -147,4 +148,107 @@ test('the donut receipt says the band is measured on the WGS84 ellipsoid, not a 
   const {method}=privacyReceipt(node,'r','p',1,moveDonut(input,node.params),input);
   assert.doesNotMatch(method,/sphere/);
   assert.match(method,/WGS84 ellipsoid/);
+});
+
+/** gis-7 (TODO item 21, 2026-12-20): the donut offers a distance drawn even over the ring's AREA beside the draw it has
+ *  always made, even over the distance. Unset is the old draw, so a saved workflow moves its points where it always did;
+ *  the area draw takes the same bearings from the same seed and only the distances differ. */
+/** The initial bearing between two points on the sphere, in degrees: enough to tell two draws took the same direction. */
+const bearingDegrees=([lon1,lat1],[lon2,lat2])=>{const r=Math.PI/180,f1=lat1*r,f2=lat2*r,dl=(lon2-lon1)*r;
+  return (Math.atan2(Math.sin(dl)*Math.cos(f2),Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl))/r+360)%360;};
+test('the donut draws over the ring\u2019s area when asked, and over the distance otherwise, as before',()=>{
+  const base={label:'Donut',innerM:50,outerM:500,seed:7};
+  const before=moveDonut(input,base),said=moveDonut(input,{...base,radialDraw:'distance'}),area=moveDonut(input,{...base,radialDraw:'area'});
+  assert.deepEqual(said,before,'distance, said or unset, is the same draw');
+  const at=(c,i)=>input.features[i].geometry.coordinates;
+  const far=area.features.map((f,i)=>distanceKm(at(f,i),f.geometry.coordinates)*1000);
+  assert.ok(far.every(m=>m>=50-0.01&&m<=500+0.01),'inside the band');
+  const half=Math.sqrt((50*50+500*500)/2),share=fs=>fs.filter((f,i)=>distanceKm(at(f,i),f.geometry.coordinates)*1000<half).length/fs.length;
+  assert.ok(Math.abs(share(area.features)-0.5)<0.1,`area: ${share(area.features)} inside the area-halving radius`);
+  assert.ok(share(before.features)>0.6,`distance: ${share(before.features)} inside it, the inner-ring crowding`);
+  for(let i=0;i<input.features.length;i++){
+    const b=bearingDegrees(at(null,i),before.features[i].geometry.coordinates),a=bearingDegrees(at(null,i),area.features[i].geometry.coordinates);
+    assert.ok(Math.abs(((a-b+540)%360)-180)<0.01,`point ${i}: the same bearing under both draws`);
+  }
+  assert.throws(()=>moveDonut(input,{...base,radialDraw:'gaussian'}),/area/);
+});
+test('the donut receipt states how its distance was drawn, distance when unset',()=>{
+  const one={type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{},geometry:{type:'Point',coordinates:[-0.1366,51.5133]}}]};
+  const at=params=>{const node={id:'d',type:'donut_geomask',x:0,y:0,params};return privacyReceipt(node,'r','p',1,moveDonut(one,params),one).facts;};
+  assert.match(at({label:'Move',innerM:50,outerM:500,seed:7}),/fw:radialDraw "distance"/);
+  assert.match(at({label:'Move',innerM:50,outerM:500,seed:7,radialDraw:'area'}),/fw:radialDraw "area"/);
+});
+test('the donut receipt states how many moved points have their own original nearest, and the median spatial k',()=>{
+  const node={id:'d',type:'donut_geomask',x:0,y:0,params:{label:'Move',innerM:50,outerM:125,seed:42}};
+  const moved=moveDonut(input,node.params),{facts,method}=privacyReceipt(node,'r','p',input.features.length,moved,input);
+  const own=Number(facts.match(/fw:ownOriginalNearestCount (\d+)/)?.[1]),median=Number(facts.match(/fw:spatialKMedian (\d+)/)?.[1]);
+  assert.ok(own>=0&&own<=input.features.length,`own nearest ${own}`);
+  assert.ok(median>=1,`median k ${median}`);
+  assert.match(method,new RegExp(`Nearest original its own: ${own} of ${input.features.length} moved points; originals at least as near, median ${median}`));
+});
+
+/** KEPT WITHIN A BOUNDARY AND OUT OF WATER (TODO item 41, 2026-12-20). The practitioner: "Polygons or study areas but not
+ *  to bodies of water within polygons or study areas", and a point that cannot be kept inside is "moved anyway, flagged". */
+const rect=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
+const inRect=([x,y],[w,s,e,n])=>x>w&&x<e&&y>s&&y<n;
+const BLOCK=[-0.1395,51.5122,-0.1335,51.5155],POND=[-0.1370,51.5130,-0.1360,51.5140];
+const bounded=(extra=[])=>{
+  const w=geoprivacyExample();
+  const layer=(id,label,box)=>({id,type:'polygon_input',x:0,y:0,params:{label,data:{features:[{type:'Feature',id,properties:{name:label},geometry:rect(...box)}]}}});
+  w.nodes.push(layer('block','Block',BLOCK),layer('pond','Pond',POND));
+  w.edges.push({id:'block-move',from:'block',to:'move',port:'polygons'},{id:'pond-move',from:'pond',to:'move',port:'water'},...extra);
+  return w;
+};
+test('a donut with a boundary and water keeps each point inside its polygon and out of the water, and names the rest',async()=>{
+  const run=await executeWorkflow(validateWorkflow(bounded()),ready);
+  const moved=run.outputs.find(o=>o.nodeId==='after-move-table').rows;
+  const outside=input.features.map((f,i)=>inRect(f.geometry.coordinates,BLOCK)?-1:i).filter(i=>i>=0);
+  assert.ok(outside.length>0&&outside.length<input.features.length,`${outside.length} originals outside the block`);
+  const receipt=run.receipts.find(r=>r.nodeId==='move');
+  input.features.forEach((f,i)=>{
+    const at=moved[i].coordinates;
+    if(outside.includes(i))assert.match(receipt.facts,new RegExp(`feature:moved-${i+1}> fw:notKeptReason "outside-every-polygon"`));
+    else{assert.ok(inRect(at,BLOCK),`moved-${i+1} at ${at} left the block`);assert.ok(!inRect(at,POND),`moved-${i+1} at ${at} is in the pond`);}
+    const band=distanceKm(f.geometry.coordinates,at)*1000;assert.ok(band>=49.9&&band<=125.1,`moved-${i+1} moved ${band} m`);
+  });
+  assert.match(receipt.facts,/fw:keptWithin <urn:fieldwork:run:[^>]+:output:block>/);
+  assert.match(receipt.facts,/fw:keptOutOfWater <urn:fieldwork:run:[^>]+:output:pond>/);
+  assert.match(receipt.facts,new RegExp(`fw:notKeptCount ${outside.length}\\b`));
+  assert.ok(Number(receipt.facts.match(/fw:redrawCount (\d+)/)[1])>0);
+  assert.match(receipt.method,new RegExp(`Kept inside: ${250-outside.length} of 250 points`));
+  // THE WIDGET IS FLAGGED, one row per point not kept inside, and the receipt states the same as data issues.
+  const flagged=run.alerts.find(x=>x.nodeId==='move')?.dataIssues??[];
+  assert.deepEqual(flagged.map(x=>x.field),outside.map(i=>`Moved location ${i+1}`));
+  assert.ok(flagged.every(x=>x.kind==='PointNotKeptInside'&&x.why==='boundary'));
+  assert.equal((receipt.facts.match(/<urn:fieldwork:issueKind> <urn:fieldwork:PointNotKeptInside>/g)??[]).length,outside.length);
+  const audit=await auditRuntimeRun(run);assert.equal(audit.summary.conforms,true,JSON.stringify(audit.summary));
+});
+test('a donut with no boundary or water connected moves its points where it always did',async()=>{
+  const plain=await executeWorkflow(validateWorkflow(geoprivacyExample()),ready);
+  const rows=plain.outputs.find(o=>o.nodeId==='after-move-table').rows;
+  const moved=moveDonut(input,{label:'Donut',innerM:50,outerM:125,seed:42});
+  assert.equal(rows.length,250);
+  assert.ok(!/fw:keptWithin|fw:redrawCount/.test(plain.receipts.find(r=>r.nodeId==='move').facts));
+  assert.deepEqual(moved.features.slice(0,3).map(f=>f.geometry.coordinates),moveDonut(input,{label:'Donut',innerM:50,outerM:125,seed:42}).features.slice(0,3).map(f=>f.geometry.coordinates));
+});
+test('a donut kept within a study area and a polygon layer at once is refused as ambiguous',async()=>{
+  await assert.rejects(executeWorkflow(validateWorkflow(bounded([{id:'study-move',from:'study',to:'move',port:'area'}])),ready),/not both/);
+});
+test('a point whose ring reaches no ground inside its polygon is moved anyway and named, in the built kernel',()=>{
+  const one={type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{},geometry:{type:'Point',coordinates:[-0.1366,51.5133]}}]};
+  // A polygon about 14 m across around the point, and a donut of 50 to 125 m: no part of the ring lies inside.
+  const r=moveDonutBounded(one,{label:'Move',innerM:50,outerM:125,seed:7},[rect(-0.1367,51.51325,-0.1365,51.51335)],[]);
+  assert.deepEqual(r.notKept,[{index:0,reason:'ring-cannot-reach'}]);assert.equal(r.redraws,0);
+  const band=distanceKm(one.features[0].geometry.coordinates,r.collection.features[0].geometry.coordinates)*1000;
+  assert.ok(band>=49.9&&band<=125.1,`moved ${band} m`);
+});
+test('the bearing drawn for a moved point is the one the seed drew, in degrees clockwise from north',()=>{
+  // THE GENERATOR AS THE KERNEL RUNS IT: the first draw is the bearing (kernel/src/donut.rs).
+  for(const seed of [7,42,4294967295]){
+    const state=(Math.imul(1664525,seed)+1013904223)>>>0,drawn=360*state/2**32;
+    const one={type:'FeatureCollection',features:[{type:'Feature',id:'a',properties:{},geometry:{type:'Point',coordinates:[-0.1366,51.5133]}}]};
+    const moved=moveDonut(one,{label:'Move',innerM:50,outerM:125,seed});
+    const b=geodesicBearing(one.features[0].geometry.coordinates,moved.features[0].geometry.coordinates);
+    assert.ok(Math.abs(b-drawn)<1e-6,`seed ${seed}: ${b} against ${drawn}`);
+  }
 });

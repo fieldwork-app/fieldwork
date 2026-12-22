@@ -25,6 +25,9 @@ pub(crate) fn fits(bytes: u128) -> bool {
 
 pub mod glm;
 
+/// Negative binomial regression (NB2), alpha by maximum likelihood, strata as fixed effects profiled out.
+pub mod negbin;
+
 /// The space-time permutation scan's test. TODO 17, step 3.
 pub mod scan;
 
@@ -68,6 +71,9 @@ pub mod surveillance;
 /// Pooling proportions across studies, on the logit scale. Experiment 245.
 pub mod pool;
 pub mod moran;
+
+/// Adjusted p-values for many tests at once, Holm and Benjamini-Hochberg (stat-3).
+pub mod multiplicity;
 pub mod neighbours;
 
 /// Travel time over a friction surface to the nearest of a set of places: travel time to care (2026-11-22).

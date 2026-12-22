@@ -341,17 +341,17 @@ function plotKey(p:Polygons,classed:ReturnType<typeof classifyValues>,esc:Escape
   const round=(v:number)=>{const a=Math.abs(v);return Number(a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2)).toLocaleString('en');};
   const swatches=classed.colours.map((colour,i)=>
     `<rect x="${left+i*width}" y="${top}" width="${width}" height="10" fill="${colour}" `
-    +`fill-opacity=".78" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".4"/>`).join('');
+    +`fill-opacity=".78" stroke="${FIGURE_ROLE.quietInk}" stroke-width=".4" data-plot-ramp="swatch"/>`).join('');
   // WHOLE NUMBERS ARE LABELLED BY CLASS, under each shade: a count's class above 1 and up to 5 holds 2 to 5, and an
   // edge "1" between two shades said neither (Salmonella's Länder, 2026-11-15).
   const edges=classed.at||values.every(v=>Number.isInteger(v))
     ?(layout?.lines??classRangesOf(values,classed).map(r=>[r])).map((said,i)=>said.map((line,j)=>
       `<text data-plot-key="range" x="${left+i*width+width/2}" y="${top+23+j*KEY_LINE}" font-size="14" text-anchor="middle" `
-      +`fill="${FIGURE_ROLE.quietInk}">${esc(line)}</text>`).join('')).join('')
+      +`fill="${FIGURE_ROLE.quietInk}" data-plot-ramp="value">${esc(line)}</text>`).join('')).join('')
     // A DIVERGING KEY STARTS AS FAR BELOW THE CENTRE AS IT ENDS ABOVE IT.
     :[classed.method==='diverging'&&classed.classes>1?2*classed.centre!-classed.breaks[classed.breaks.length-1]!:lowestValue,...classed.breaks].map((v,i)=>
     `<text x="${left+i*width}" y="${top+23}" font-size="14" text-anchor="middle" `
-    +`fill="${FIGURE_ROLE.quietInk}">${round(v)}</text>`).join('');
+    +`fill="${FIGURE_ROLE.quietInk}" data-plot-ramp="value">${round(v)}</text>`).join('');
   return swatches+edges+key;
 }
 

@@ -68,7 +68,8 @@ test('a design licenses a rate ratio where it licenses one from a Poisson regres
   assert.equal(rateRatioMeasure(undefined),null);
   // The two-by-two's own remedy, not the regression's.
   assert.throws(()=>rateRatioMeasure(declared('case-control')),/Read the table as cases and non-cases\.$/);
-  assert.doesNotThrow(()=>rateRatioMeasure({...declared('case-control'),stopped:true}));
+  // A contradicted design governs as declared (decision 3 revised, 2026-12-19): no stop to fall back on.
+  assert.throws(()=>rateRatioMeasure({...declared('case-control'),contradictedBy:['A1.1']}),/Read the table as cases and non-cases\.$/);
 });
 
 test('the receipt states the layout in RDF and conforms to the shapes',async()=>{

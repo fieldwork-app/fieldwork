@@ -110,10 +110,15 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   const dialog=element('#area-dialog'),$=<S extends string>(s:S)=>element(s,dialog);
   let geometry:Boundary|null=node.params.source==='drawn'&&node.params.geometry?structuredClone(node.params.geometry):null,selectionMode:DrawnParams['selectionMode']=node.params.source==='drawn'?node.params.selectionMode:'polygon';
   let tool:DrawTool='pan',centre:Position|null=null,vertices:Position[]=[],firstCorner:Position|null=null,down:L.LeafletMouseEvent|null=null,ignoreClickUntil=0,map:L.Map,loaded=0,failed=0;
-  const name=$('#area-name');name.value=node.params.label||DEFAULT_AREA_LABEL;
-  const nameLabel=dialog.querySelector('label[for="area-name"]')!,eyebrow=dialog.querySelector('.eyebrow')!,draftLabel=dialog.querySelector('.area-draft .inspector-section')!;
-  const originalLabels=[nameLabel.textContent,eyebrow.textContent,draftLabel.textContent];
-  if(context.clip){name.maxLength=60;nameLabel.textContent='Clipped raster label';eyebrow.textContent='CLIP RASTER · PROCESSING PARAMETERS';draftLabel.textContent='Cutline geometry · draft';$('#area-apply').textContent='Apply clip parameters';}
+  // THE STEP IS NAMED IN THE INSPECTOR, NOT HERE (the practitioner, 2026-12-21: *"Apply label should be standard on all
+  // widgets no exceptions"*). This dialog carried a second field for the same name, captioned for the area and
+  // recaptioned for the clipped raster, while both widgets already offer the standard Apply label form.
+  // The name is still read, because the map draws it on the area and the receipt carries it; it is no longer typed
+  // twice. It cannot change while the dialog is open, so nothing here refreshes on it.
+  let areaLabel=node.params.label||DEFAULT_AREA_LABEL;
+  const eyebrow=dialog.querySelector('.eyebrow')!,draftLabel=dialog.querySelector('.area-draft .inspector-section')!;
+  const originalLabels=[eyebrow.textContent,draftLabel.textContent];
+  if(context.clip){eyebrow.textContent='CLIP RASTER · PROCESSING PARAMETERS';draftLabel.textContent='Cutline geometry · draft';$('#area-apply').textContent='Apply clip parameters';}
   // EVERY SOURCE STARTS CLOSED. The dialog is built once and reused, so a section opened last time stayed open, and
   // the click that opens it closed it instead: found 2026-11-06 following the Brazil manual's second study area.
   dialog.querySelectorAll('details').forEach(d=>{d.open=false;});
@@ -236,7 +241,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   // measured against. Kept here as the units are, and written on Apply.
   let outline:DrawnParams['countryOutline']=node.params.source==='drawn'?node.params.countryOutline:undefined;
   const chosenUnitName=()=>acquired?.unitName||acquired?.unitID||'This published outline';
-  function currentParams():DrawnParams{return {source:'drawn',label:name.value.trim(),selectionMode,geometry,...(acquired?{boundary:acquired}:{}),...(outline?{countryOutline:outline}:{})};}
+  function currentParams():DrawnParams{return {source:'drawn',label:areaLabel.trim(),selectionMode,geometry,...(acquired?{boundary:acquired}:{}),...(outline?{countryOutline:outline}:{})};}
   let lastShape:Boundary|null=null,lastName='',lastSettings='',lastN3:ReturnType<typeof studyAreaN3>|null=null;
   // THE COUNTRIES AND WHAT THE UNITS ARE CALLED (the practitioner, 2026-12-04: one Configure… on Study area). On the
   // Inspector until then, each with its own control; here beside the shape, kept only on Apply. An area acquired as a
@@ -250,7 +255,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   const aboutState=()=>`${!!geometry}|${statedCountries().join(' ')}`;
   function drawAbout(){
     if(!aboutDraft)return;
-    if(!about){about=document.createElement('section');about.id='area-about';about.className='area-about';name.after(about);}
+    if(!about){about=document.createElement('section');about.id='area-about';about.className='area-about';$('#area-summary').after(about);}
     const stated=statedCountry(),own=levelName((acquired as {canonical?:string}|undefined)?.canonical);
     about.innerHTML=(stated
       ?`<div class="field"><span class="field-label">${statedCountries().length>1?'Countries':'Country'}</span><p class="muted">${statedCountries().map(c=>`${esc(countryName(c))} (${esc(c)})`).join(', ')}, from the boundar${statedCountries().length>1?'ies':'y'} this area was acquired as.</p></div>`
@@ -273,7 +278,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
     let valid=false;
     if(geometry){
       drawCountryOutline();
-      const label=document.createElement('span');label.textContent=name.value.trim();
+      const label=document.createElement('span');label.textContent=areaLabel.trim();
       drawParts(geometry,label);
       const b=geometryBounds(geometry);['west','south','east','north'].forEach((key,i)=>( $('#area-'+key) as HTMLInputElement).value=b[i].toFixed(7));
       // VALIDATION AND N3 ARE RECOMPUTED ONLY WHEN THE SHAPE OR ITS NAME CHANGES. refresh() runs
@@ -286,10 +291,10 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       // for an unchanged shape left Apply enabled on an invalid margin. Caught by the raster
       // test, 2026-10-20, which is the test that exists for that control.
       const settingsKey=JSON.stringify(clipOptions);
-      const shapeKey=geometry===lastShape&&name.value===lastName&&settingsKey===lastSettings;
+      const shapeKey=geometry===lastShape&&areaLabel===lastName&&settingsKey===lastSettings;
       try{if(!shapeKey){validateOutline(geometry);validateClip();}
         const n3=(shapeKey&&lastN3)?lastN3:studyAreaN3({id:node.id,params:currentParams()});
-        lastShape=geometry;lastName=name.value;lastSettings=settingsKey;lastN3=n3;$('#area-n3').textContent=preview(context.clip?'@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n<urn:fieldwork:cutline:'+node.id+'> a geo:Geometry; '+geometryByReference(geometry)+'.':n3.input,'facts and rules');{const c=shapeCounts(geometry);$('#area-summary').textContent=`${selectionMode==='bbox'?'Bounding box':c.parts>1?`${c.parts.toLocaleString('en')} polygons`:'Polygon'} · ${c.vertices.toLocaleString('en')} vertices${c.holes?` · ${c.holes.toLocaleString('en')} interior ring${c.holes===1?'':'s'}`:''} · ${Math.max(1,Math.round(JSON.stringify(geometry).length/1024)).toLocaleString('en')} KB · longitude, latitude`;}message(context.raster?`${previewStatus?.textContent} Apply the clip parameters, then rerun to update results.`:'Shape is valid. Apply it to the step, then run to evaluate the N3 rule.');valid=true;}
+        lastShape=geometry;lastName=areaLabel;lastSettings=settingsKey;lastN3=n3;$('#area-n3').textContent=preview(context.clip?'@prefix geo: <http://www.opengis.net/ont/geosparql#>.\n<urn:fieldwork:cutline:'+node.id+'> a geo:Geometry; '+geometryByReference(geometry)+'.':n3.input,'facts and rules');{const c=shapeCounts(geometry);$('#area-summary').textContent=`${selectionMode==='bbox'?'Bounding box':c.parts>1?`${c.parts.toLocaleString('en')} polygons`:'Polygon'} · ${c.vertices.toLocaleString('en')} vertices${c.holes?` · ${c.holes.toLocaleString('en')} interior ring${c.holes===1?'':'s'}`:''} · ${Math.max(1,Math.round(JSON.stringify(geometry).length/1024)).toLocaleString('en')} KB · longitude, latitude`;}message(context.raster?`${previewStatus?.textContent} Apply the clip parameters, then rerun to update results.`:'Shape is valid. Apply it to the step, then run to evaluate the N3 rule.');valid=true;}
       catch(e){message(errorMessage(e));$('#area-feedback').classList.add('clip-preview-error');$('#area-feedback').setAttribute('role','alert');if(previewStatus)previewStatus.textContent=errorMessage(e);$('#area-n3').textContent='The draft must be valid and named before N3 is generated.';$('#area-summary').textContent='Draft needs correction';}
       // VERTEX HANDLES ARE FOR A SINGLE-PART SHAPE. A study area may now hold several parts --
       // two jurisdictions, possibly in different countries -- and dragging a vertex of one of
@@ -443,7 +448,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   // Zooming changes which representation is honest, so the shapes are redrawn, and only the
   // shapes -- revalidating and re-serialising the N3 on every zoom would rebuild a 166 KB string
   // to move a camera.
-  map.on('zoomend',()=>{if(geometry){shapes.clearLayers();drawCountryOutline();const label=document.createElement('span');label.textContent=name.value.trim();drawParts(geometry,label);}});
+  map.on('zoomend',()=>{if(geometry){shapes.clearLayers();drawCountryOutline();const label=document.createElement('span');label.textContent=areaLabel.trim();drawParts(geometry,label);}});
   const radiusInput=()=>dialog.querySelector<HTMLInputElement>('#area-radius');
   function drawCircle(){
     if(!centre)return;
@@ -546,7 +551,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       // initialised to -- so it was true on every open and overwrote every name. Caught by
       // driving it on this project 2026-10-31: importing into "South London, the study extent"
       // silently renamed it "32 South London sub-districts".
-      if(name.value.trim()===DEFAULT_AREA_LABEL)name.value=area.label;
+      if(areaLabel.trim()===DEFAULT_AREA_LABEL)areaLabel=area.label;
       setTool('pan');refresh();fit();
       message(`Using \u201c${area.label}\u201d from \u201c${area.workflowName}\u201d. `
         +`It is this widget's own copy now; Apply study area keeps it.`);
@@ -1056,7 +1061,6 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       +`from ${nextLevels.map(l=>`${l.boundaryID} (${l.source}, ${l.licence})`).join(' and ')}`;
   };
   $('#area-fit').onclick=fit;
-  name.oninput=refresh;
   /** Applying a published boundary is SLOW and was silent.
    *
    *  "I tried to download North Kivu ADM1 study area and I think process hangs." It does not
@@ -1100,7 +1104,7 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
   $('#area-cancel').onclick=()=>dialog.close();$('#area-close').onclick=()=>dialog.close();
   window.addEventListener('offline',tileStatus);window.addEventListener('online',tileStatus);
   let layoutTimer:ReturnType<typeof setTimeout>;
-  dialog.addEventListener('close',()=>{about?.remove();about=null;clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;name.maxLength=100;nameLabel.textContent=originalLabels[0];eyebrow.textContent=originalLabels[1];draftLabel.textContent=originalLabels[2];$('#area-apply').textContent='Apply study area';},{once:true});
+  dialog.addEventListener('close',()=>{about?.remove();about=null;clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;eyebrow.textContent=originalLabels[0];draftLabel.textContent=originalLabels[1];$('#area-apply').textContent='Apply study area';},{once:true});
   drawAbout();setTool('pan');refresh();dialog.querySelector('.area-draft')!.scrollTop=0;layoutTimer=setTimeout(()=>{if(dialog.open){map.invalidateSize();fit();}},0);
 }
 

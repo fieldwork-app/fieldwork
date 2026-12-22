@@ -3,6 +3,7 @@
  *  the run's context rather than reaching into the executor. The text of each step is as it stood in the switch; a
  *  step that ended there now returns its value. */
 import {notSpeeds,roadSpeedsWords} from './road-speeds.js';
+import {everyPair} from './distance-matrix.js';
 import {networkFromLines} from './network-from-lines.js';
 import {knowNetworkKey,keptByNetwork,networkWork} from './network-measures.js';
 import facilityRegisters from '../widgets/facility-registers.json' with {type:'json'};
@@ -16,7 +17,7 @@ import {combineAreas,combinedArea} from './combined-area.js';
 import {convexHull} from './convex-hull.js';
 import {listFacilitiesValue,type RegisterEntry} from './facility-matching.js';
 import {fillInteriorGaps} from './fill-interior-gaps.js';
-import {aggregateHex,moveDonut,privacyReceipt} from './geoprivacy.js';
+import {aggregateHex,moveDonut,moveDonutBounded,notKeptSays,privacyReceipt,type BoundedDonut} from './geoprivacy.js';
 import {facilitiesValue} from './health-facilities.js';
 import {computeMeanCenter,type MeanCenter,meanCenterReceipt} from './mean-center.js';
 import {snapToNetwork} from './network-snap.js';
@@ -24,7 +25,7 @@ import {nearestAlongStreets} from './street-routes.js';
 import {GRID_METHOD,gridPoints} from './point-grid.js';
 import {reachableNodes} from './reachable-nodes.js';
 import type {DisplayValue,Receipt} from './results.js';
-import type {PointCollection,PointFeature,Scalar,NamedCandidate,StatedTime,DistanceUnit} from './types.js';
+import type {Boundary,PointCollection,PointFeature,Scalar,NamedCandidate,StatedTime,DistanceUnit} from './types.js';
 import type {StepContext} from './core.js';
 import {TYPES,nearestPlaces} from './core.js';
 
@@ -37,8 +38,21 @@ export async function runMeanCenter(ctx:StepContext<'mean_center'>):Promise<unkn
 export async function runGeomask(ctx:StepContext<'donut_geomask'|'aggregate_points_to_h3_cell'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
   let value:unknown;
-  value=node.type==='donut_geomask'?moveDonut(inputs.points,node.params):aggregateHex(inputs.points,node.params);
-  receipts.push(privacyReceipt(node,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='points')!.from,inputs.points.features.length,value as PointCollection|Polygons,inputs.points));return value;
+  const bounds=inputs as unknown as {area?:{boundary:Boundary};polygons?:{features?:{geometry?:Boundary|null}[]};water?:{features?:{geometry?:Boundary|null}[]}};
+  const shapes=(layer?:{features?:{geometry?:Boundary|null}[]})=>(layer?.features??[]).map(f=>f.geometry).filter((g):g is Boundary=>g?.type==='Polygon'||g?.type==='MultiPolygon');
+  let bounded:BoundedDonut|undefined;
+  if(node.type==='donut_geomask'&&(bounds.area||bounds.polygons||bounds.water)){
+    // ONE BOUNDARY, NOT TWO, as on Keep points inside the area: inside one and outside the other has no single answer.
+    if(bounds.area&&bounds.polygons)throw new Error('Keep the points within a study area or a polygon layer, not both: '
+      +'with two boundaries a point inside one and outside the other has no single answer. Disconnect one of them.');
+    const made=moveDonutBounded(inputs.points,node.params,bounds.area?[bounds.area.boundary]:shapes(bounds.polygons),shapes(bounds.water));bounded=made;
+    // NAMED, NEVER DROPPED: each point not kept inside flags the widget (`dataIssues`), as the receipt states it.
+    value=made.notKept.length?{...made.collection,issuedBy:node.id,dataIssues:made.notKept.map(x=>({field:`Moved location ${x.index+1}`,
+      why:'boundary' as const,kind:'PointNotKeptInside' as const,count:1,of:made.collection.features.length,records:[x.index],says:notKeptSays(x.reason)}))}:made.collection;
+  }else value=node.type==='donut_geomask'?moveDonut(inputs.points,node.params):aggregateHex(inputs.points,node.params);
+  const port=(name:string)=>workflow.edges.find(e=>e.to===node.id&&e.port===name)?.from;
+  receipts.push(privacyReceipt(node,runId,port('points')!,inputs.points.features.length,value as PointCollection|Polygons,inputs.points,
+    bounded&&{result:bounded,within:port('area')??port('polygons'),water:port('water')}));return value;
 }
 
 export async function runFillInteriorGaps(ctx:StepContext<'fill_interior_gaps'>):Promise<unknown>{
@@ -234,6 +248,12 @@ export async function runMeasureDistance(ctx:StepContext<'measure_distance'>):Pr
   const named=node.params.named;
   if(named&&(!named.pointColumn||!named.candidateColumn))
     throw new Error(`Choose the column ${!named.pointColumn?'the point names its candidate in':'holding the candidate\u2019s name'} in this step\u2019s Configure…`);
+  if(node.params.every){
+    if(inputs.network)throw new Error('Every candidate is measured in a straight line. Disconnect the street network, or choose the nearest candidate in this step\u2019s Configure…');
+    if(named)throw new Error('Choose every candidate or the one each point names in this step\u2019s Configure…, not both.');
+    const {table}=everyPair(inputs.points,inputs.candidates,node.params.unit,node.params.candidateFilter);
+    return table;
+  }
   // ALONG THE STREETS where a network is connected (0.215): src/street-routes.ts.
   if(inputs.network)return measureAlongStreets(ctx);
   const stated=node.params.statedTime;

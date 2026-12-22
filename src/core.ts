@@ -21,7 +21,7 @@ import {lengthKm as lineLengthKm} from './line-layer.js';
 import {validEdits} from './cell-edits.js';
 import {isRasterPort,rasterPort,rasterPortsOf,validRasterShading,MAX_RASTER_LAYERS,MAX_GROUND_LAYERS,groundPort,isGroundPort} from './raster-panels.js';
 import {validateFillNode} from './fill-interior-gaps.js';
-import {validatePrivacyNode} from './geoprivacy.js';
+import {validatePrivacyNode,donutMovesSentence} from './geoprivacy.js';
 import {validateMeanCenterNode} from './mean-center.js';
 import type {MeanCenter} from './mean-center.js';
 import {detectSettings} from './aberration.js';
@@ -49,7 +49,7 @@ import {workflowMetricCRS} from './metric-crs.js';
 export {RENAMED_NODE_TYPES};
 import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
-import {declarationGaps,dataIssuesOf} from './results.js';
+import {declarationGaps,contradictionsOf,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
 export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;studies:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign;sequences?:import('./sequence-set.js').SequenceSet;calls?:import('./data-table.js').DataTable&{projectedSequences?:import('./sequence-set.js').SequenceSet;projectionWindow?:{start1:number;end1:number;referenceAccession?:string}}}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
@@ -114,7 +114,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
   // layers, and a Table output of Compare point sets' distances (docs/audits/comparison-map-retired.md). Kept so a saved
   // workflow naming it is migrated.
   comparison_map:{title:'Comparison map',group:'Outputs',icon:'◈',color:'green',description:'Retired — connect the points to a Map; Mean center and Measure distance compare the two sets',inputs:[['comparison','point-comparison']],output:null},
-  donut_geomask:{title:'Move points in a donut',group:'Spatial operations',icon:'◎',color:'teal',description:'Shift points within a configured distance band; educational preview, not a privacy guarantee',inputs:[['points','points']],output:'points'},
+  donut_geomask:{title:'Move points in a donut',group:'Spatial operations',icon:'◎',color:'teal',description:'Shift points within a configured distance band, kept within a study area or polygon layer and out of water if connected; educational preview, not a privacy guarantee',inputs:[['points','points'],['area','area'],['polygons','polygons'],['water','polygons']],output:'points'},
   aggregate_points_to_h3_cell:{title:'Aggregate points to H3 cells',group:'Spatial operations',icon:'⬡',color:'teal',description:'Count points in hexagonal cells and omit sparse cells. Hexbinning, onto the fixed H3 index',inputs:[['points','points']],output:'polygons'},
   // RETIRED 2026-11-06 (0.37.0); its code removed 2026-11-21 (0.158.0). Kept so a saved workflow holding one is refused by name.
   buffer_area:{title:'Buffer study area',group:'Spatial operations',icon:'◎',color:'teal',description:'Expand an acquisition boundary without changing the reporting area',inputs:[['area','area']],output:'area'},
@@ -515,6 +515,8 @@ export function outputOf(node:WorkflowNode):PortType|null{
   // THE AREA BELOW EACH LEVEL (2026-12-10): Contour lines' polygons where it yields them.
   if(node.type==='contour_lines'&&node.params.yields==='below')return 'polygons';
   if(node.type==='apply_ruleset')return node.params.ruleset?.output??null;
+  // EVERY POINT TO EVERY CANDIDATE (2026-12-20) is one row a pair, a table, not one nearest per point.
+  if(node.type==='measure_distance'&&node.params.every)return 'table';
   if(node.type==='deduplicate_records'&&node.params.format==='table')return 'table';
   // THE OUTPUT FOLLOWS THE INPUT (experiment 205): satellite files give a table of places by period; a raster over areas
   // gives the areas, each with its total; a raster at points, the points with their values.
@@ -555,6 +557,8 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='raster_input')return node.params.source==='satellite-files'?all:all.filter(([port])=>port!=='files');
   // THE STREETS ARE OPTIONAL (0.215): without them the distance is a straight line, with them it follows the streets.
   if(node.type==='measure_distance')return all.filter(([port])=>port!=='network');
+  // THE BOUNDARY AND THE WATER ARE CHOICES (TODO item 41, 2026-12-20): without them the donut moves points as it always did.
+  if(node.type==='donut_geomask')return all.filter(([port])=>port==='points');
   // THE CLASS TABLE IS OPTIONAL (2026-12-04): works are appraised with or without classes.
   if(node.type==='appraise_works')return all.filter(([port])=>port!=='classes');
   // A STUDY AREA OR A POLYGON LAYER, never both and never neither (2026-11-24). The same shape as the sampler
@@ -1593,14 +1597,22 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // run, and a step's Result must not say "not run" of a step that ran (2026-11-22).
   const stepSummaries:Record<string,StepSummary>={},carriedBy:Record<string,string>={};
   const contourRasters:Record<string,import("./results.js").ContourRaster>={};
+  const donutMoves:Record<string,import("./results.js").DonutMoves>={};
   /** WHAT EACH STEP COMPUTED, named, for the dialogs downstream (2026-11-24). See `computed` in results.ts for why.
-   *  Only layers of named geometry, and only while they are small enough to be worth naming one by one. */
+   *  Every layer of named geometry, whatever its size, since 2026-12-21.
+   *
+   *  THE 500 IS GONE (the practitioner, 2026-12-21, having read the measurements). It was set when the only reader was
+   *  a picker's list of names, which 500 serves; a preview now computes what the next step would make of these
+   *  features, so above 500 every preview below a computed layer said it was waiting for a run that had already
+   *  happened. Measured before it was lifted, in Chromium on one Mac, 10,000 points through a clip into a donut:
+   *  holding the layer cost about 3 MB in the kept run (30.9 to 33.9 MB) and 2 MiB of heap (36.3 to 38.4 MiB), and the
+   *  numbers a preview reads from it cost 39 ms. A picker's list is still capped where it is read, by
+   *  POINT_CHOICE_LIMIT in app.ts, because a list of 10,000 names is not a choice. */
   const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
-  const NAMEABLE=500;
   const remember=(node:WorkflowNode,value:unknown):void=>{
     const layer=value as {features?:({id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}|null}&Record<string,unknown>)[]}|undefined;
     const all=layer?.features;
-    if(!Array.isArray(all)||!all.length||all.length>NAMEABLE)return;
+    if(!Array.isArray(all)||!all.length)return;
     // AND WHAT EACH CARRIES THAT A PREVIEW SHADES BY (2026-11-27): an isochrone band's minutes, a summary's value,
     // total, count, category. Kept as names and shapes alone, Clip polygons' Preview drew Snow's 1-, 5-, 10- and
     // 15-minute bands as one blob, with nothing to tell them apart.
@@ -1793,6 +1805,19 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         nodeId:node.id,text:`**${node.params.label||'PRISMA flow'}.** ${sentence}`};
         machined[node.id]=[note];withNote(receipts,runId,node.id,[note]);}
     }
+    // THE DONUT'S MOVES AS A FIGURE, ONLY WHERE THE STEP SAYS SO (TODO item 43, 2026-12-20): the drawing shows where every
+    // point really was, so it reaches the notes and a gallery only for points the practitioner chose to show, as John
+    // Snow's historical deaths are. The pairs are the step's own, kept in this run and in no layer it passes on.
+    if(node.type==='donut_geomask'&&node.params.drawMoves===true&&isRecord(value)){
+      const before=inputs.points?.features??[],after=(value as unknown as PointCollection).features??[];
+      if(before.length&&before.length===after.length&&before.every(f=>f.geometry)&&after.every(f=>f.geometry)){
+        donutMoves[node.id]={before:before.map(f=>f.geometry!.coordinates),after:after.map(f=>f.geometry!.coordinates),
+          innerM:node.params.innerM,outerM:node.params.outerM};
+        const note:MachinedNote={kind:'machined',id:`${node.id}:description`,section:'Results',nodeId:node.id,
+          text:`**${node.params.label||'Move points in a donut'}.** ${donutMovesSentence(before.length,node.params.innerM,node.params.outerM)}`};
+        machined[node.id]=[...(machined[node.id]??[]),note];withNote(receipts,runId,node.id,[note]);
+      }
+    }
     // A NETWORK SAYS WHAT IT DREW, in Results, as a transmission tree does (experiment 244, 2026-12-07: it wrote no note, so
     // its figure reached neither the Notes nor a gallery).
     if(node.type==='network_output'&&isRecord(value)&&(value as {kind?:string}).kind==='network'){
@@ -1976,10 +2001,10 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   // any value, so this does not need to know which widgets report omissions.
   const alerts:WorkflowRun['alerts']=plan.flatMap(node=>{
     const value=values.get(node.id),unconnected=unconnectedSites(value),offNetwork=offNetworkSites(value);
-    const gaps=declarationGaps(value,node.id),dataIssues=dataIssuesOf(value,node.id);
-    return unconnected.length||offNetwork.length||gaps.length||dataIssues.length
+    const gaps=declarationGaps(value,node.id),dataIssues=dataIssuesOf(value,node.id),contradictions=contradictionsOf(value,node.id);
+    return unconnected.length||offNetwork.length||gaps.length||dataIssues.length||contradictions.length
       ?[{nodeId:node.id,unconnected,offNetwork,...(gaps.length?{gaps}:{}),
-         ...(dataIssues.length?{dataIssues}:{})}]:[];
+         ...(dataIssues.length?{dataIssues}:{}),...(contradictions.length?{contradictions}:{})}]:[];
   });
   // THE TABLES THE RUN PASSED BETWEEN STEPS, kept so a practitioner can look at one.
   //
@@ -2041,14 +2066,16 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
         builtNetworks[n.id]=values.get(n.id) as import('./catchments.js').Network;
       return Object.keys(builtNetworks).length?{builtNetworks}:{};})(),
     ...(Object.keys(contourRasters).length?{contourRasters}:{}),
-    ...(()=>{const phyloSvgs:Record<string,string>={};
+    ...(Object.keys(donutMoves).length?{donutMoves}:{}),
+    ...(()=>{const phyloSvgs:Record<string,string>={},phyloTrees:Record<string,import('./phylo-tree.js').PhyloTree>={};
       for(const n of workflow.nodes){
         if(n.type==='tree_input'&&values.has(n.id)){
-          const svg=(values.get(n.id) as {treeSvg?:string}|undefined)?.treeSvg;
-          if(typeof svg==='string'&&svg)phyloSvgs[n.id]=svg;
+          const held=values.get(n.id) as {treeSvg?:string;phyloTree?:import('./phylo-tree.js').PhyloTree}|undefined;
+          if(typeof held?.treeSvg==='string'&&held.treeSvg)phyloSvgs[n.id]=held.treeSvg;
+          if(held?.phyloTree?.kind==='phylo-tree')phyloTrees[n.id]=held.phyloTree;
         }
       }
-      return Object.keys(phyloSvgs).length?{phyloSvgs}:{};})(),
+      return {...(Object.keys(phyloSvgs).length?{phyloSvgs}:{}),...(Object.keys(phyloTrees).length?{phyloTrees}:{})};})(),
     ...(()=>{const sequenceSummaries:Record<string,DataTable>={};
       for(const n of workflow.nodes){
         if(n.type==='sequence_input'&&values.has(n.id)){

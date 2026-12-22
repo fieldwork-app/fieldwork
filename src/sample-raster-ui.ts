@@ -152,7 +152,7 @@ export const sampleInspector:OwnInspector<'sample_raster'>={
     const several=/fw:rasterCount/.test(facts)?/\d+ rasters were read in order[^.]*\./.exec(k.method(n.id)??'')?.[0]:undefined;
     // Over areas (experiment 205) the receipt's method is the sentence: the areas, the cells, and what was left out.
     const areaSentence=/fw:RasterAreaTotal/.test(facts)?k.method(n.id):undefined;
-    return kit.section('Label',`<div class="field"><label class="field-label" for="sample-label">Label</label><input id="sample-label" data-sample="label" maxlength="60" value="${esc(p.label||k.title('sample_raster'))}"></div>`)
+    return kit.section('Label',kit.name('sample-label',p.label||k.title('sample_raster')))
       +kit.section('Inputs',kit.inputs(n))
       +kit.section('Settings',`<p class="standard-sentence">${esc(sampleSentence(n))}</p>`
         +'<div class="inspector-actions"><button id="configure-step" class="button primary">Configure…</button></div>')

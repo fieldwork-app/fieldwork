@@ -1,6 +1,6 @@
 # Geometry buffer
 
-_Created 2026-11-20 · Updated 2026-12-13_
+_Created 2026-11-20 · Updated 2026-12-20_
 
 **A study area drawn around one place.** Everything within a stated distance of a well, a clinic or a city centre.
 
@@ -40,9 +40,18 @@ you have set.
 
 ## Where it is used
 
-No worked example uses it today.
+**Ebola in DR Congo**, in *Which health facilities are within 50 km of the border between DR Congo and South Sudan?*
+It draws the 50 km band around the border the two countries share, and **Points inside the area** keeps the facilities
+inside it.
+
+It is also used in projects that are not worked examples: a band around a border, around a mine, or around anything
+else whose reach is the question.
 
 ## History
+
+### 2026-12-20 · Combined areas recorded in the receipt (0.8.4)
+
+When several features are buffered into one area, the sentence gives the parts' summed area, the combined area and the area covered more than once, and the span where the features are scattered. Those figures are now also in the step's receipt, so each can be checked.
 
 ### 2026-12-13 · Past a pole, and round the Earth
 

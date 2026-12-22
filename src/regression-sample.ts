@@ -37,7 +37,7 @@ export const strataOf=(strata:string|string[]|undefined):string[]=>
   (Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
 export interface SampleRule {
-  family:'logistic'|'poisson'|'linear';
+  family:'logistic'|'poisson'|'negbin'|'linear';
   outcome:string;
   cases?:string[];
   controls?:string[];
@@ -78,8 +78,11 @@ export function exclusionReason(row:Row,rule:SampleRule):string|null{
 export const exposureColumnsOf=(params:{exposure:Term;exposureColumns?:string[]}):string[]=>
   (params.exposureColumns?.length??0)>1?params.exposureColumns!.map(c=>c.trim()):[params.exposure.column];
 
-export function modelParams<T extends {exposure:Term;exposureColumns?:string[];adjust?:Term[]}>(params:T,k:number):T{
+export function modelParams<T extends {exposure:Term;exposureColumns?:string[];adjust?:Term[];interaction?:{modifier:string}}>(params:T,k:number):T{
   const column=exposureColumnsOf(params)[k]!;
+  // A MODIFIER THAT FOLLOWS THE SHIFT is model k's own column, as its main effect is.
+  const following=params.interaction?(params.adjust??[]).find(t=>t.perModel&&t.column===params.interaction!.modifier):undefined;
   return {...params,exposure:{...params.exposure,column},exposureColumns:[column],
-    adjust:(params.adjust??[]).map(({perModel,...t})=>perModel?{...t,column:perModel[k]!}:t)};
+    adjust:(params.adjust??[]).map(({perModel,...t})=>perModel?{...t,column:perModel[k]!}:t),
+    ...(following?{interaction:{modifier:following.perModel![k]!}}:{})};
 }

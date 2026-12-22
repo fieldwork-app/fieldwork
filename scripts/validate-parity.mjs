@@ -107,6 +107,20 @@ if(behind.length){
   if(unrecorded.length)console.log(`\nChecked at an older release, with no record of what it computed, so read by version: ${unrecorded.length} entries.`);
   for(const b of unrecorded)console.log(`  ${b.label}: now ${b.current}, ${b.releases} release${b.releases===1?'':'s'} since`);
 }else console.log('\nEvery live widget\'s parity entry covers its current release.');
+// THE TWO DRIFTS ARE TWO, AND EACH HAS ITS OWN COUNT (`lab-4`, Fieldwork's biostatistics audit of 2026-12-17, whose
+// first draft merged them into one figure). They are different conditions:
+//   - behind the current release: the lab checked an older version of the widget. It grows with every release, so it
+//     is not a backlog that gets worked off -- a widget released today joins it until the lab runs again.
+//   - no `computation` digest: the entry does not record WHICH FILES the lab compared against, so there is nothing to
+//     ask whether the code has changed since. Those entries are read by version alone, which is the weaker reading
+//     this digest was added to replace, and the count only falls as fixtures are refreshed.
+// An entry can be in both, in one, or in neither, and reporting one number for the pair says nothing about either.
+const noDigest=parity.entries.filter(e=>!e.computation?.sha256);
+const total=parity.entries.length;
+console.log(`\nThe two drifts, counted apart:`);
+console.log(`  ${behind.length} of ${total} entries sit behind the widget's current release.`);
+console.log(`  ${noDigest.length} of ${total} entries record no computation digest, so they are read by version alone`
+  +`${noDigest.length?` (${[...new Set(noDigest.map(e=>e.widget.split(':').pop()))].length} widgets)`:''}.`);
 console.log(`Verified ${parity.entries.length} entries against the lab${failed?', WITH PROBLEMS above':''}.`);
 const covered=new Set(parity.entries.map(e=>e.widget));
 const uncovered=registry.widgets.filter(w=>!covered.has(w.id));

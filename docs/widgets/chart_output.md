@@ -1,6 +1,6 @@
 # Chart
 
-_Created 2026-10-28 · Updated 2026-12-18_
+_Created 2026-10-28 · Updated 2026-12-21_
 
 **An output widget.** It draws bars: a set of labelled categories with a number each. It creates a
 named tab in Results and changes nothing about the data it is given.
@@ -224,7 +224,9 @@ A row with no value is not drawn and is counted in the caption; in the heat map 
 its range, the rows that agree on every column but the three values' make one point; a point missing its low, middle or
 high is not drawn, and is counted. Two lines at one place along the bottom are refused, naming the column they differ
 in: colour by it, or select rows first. The range and the
-heat map order their rows by each subject's median, the one number these forms compute, and the caption says so. A heat
+heat map order their rows by each subject's median, the one number these forms compute, and the caption says so. Tick
+**Rows and columns in the table's order** to draw a heat map as the table lists it instead, as a displacement matrix
+needs. A heat
 map with two rows in one cell is refused, naming them: choose a column to show one value at a time, or select rows first.
 Opened, each form fills the columns that suit it, and you can change them. These forms are drawn by the Vega-Lite
 renderer only.
@@ -338,6 +340,24 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-21 · A banded receipt, and a line, conform to the chart shape (0.40.2)
+
+A chart writes a receipt and a shape says what a receipt may hold. Two values it writes were missing from the shape:
+the unit status for a chart that differences its bands, and the `line` mark. Nothing a reader sees changes; a receipt
+that failed its own shape now passes it.
+
+### 2026-12-20 · A banded chart's receipt passes its check (0.40.1)
+
+A chart drawing the difference between neighbouring bands wrote a receipt its own check refused. It passes now.
+
+### 2026-12-20 · Charts read at their size on the page (0.40.0)
+
+Charts drawn for the gallery and the write-up are now drawn at the width they are shown at, panels included, so their text is 14 px on the page. Long names under vertical bars are set level, on lines under their bar, instead of turned on end.
+
+### 2026-12-20 · A heat map in the table's order (0.39.0)
+
+The heat map can keep its rows and columns in the order the table lists them.
 
 ### 2026-12-18 · A period still being reported (0.38.0)
 

@@ -1,0 +1,97 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:spatial_autocorrelation",
+ "version": "0.6.1",
+ "nodeType": "spatial_autocorrelation",
+ "title": "Spatial autocorrelation",
+ "released": "2026-12-20",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['spatial_autocorrelation']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "What is tested, a value or a rate; the value column, or the events and population columns; how an area with no shared border is read, given its nearest (the default) or left out; whether each area's p is adjusted for the number of areas, by Benjamini and Hochberg or Holm, or not (the default); the number of shuffles and their seed. None is inferred."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "polygons",
+    "type": "polygons"
+   }
+  ],
+  "output": "polygons",
+  "optionalInputs": [],
+  "note": "A polygon layer whose areas carry the value, or the events and population, to test; out comes the same layer, each area carrying its local Moran's I, its p-value and its label, the label as the category a map shades by. The layer's Moran's I, its z and two-tailed p by formula, and the shuffles' p are in the result sentence, the receipt and the layer a Map draws its curve from."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "GAP, meaning no mapping to an external vocabulary, not that the terms are undeclared: fw:AutocorrelationComputation and fw:AutocorrelationResult are declared in ontology/runtime.ttl with their properties. The receipt states the column or columns tested, the rate standardisation, the neighbour rule, the weights, the shuffles and seed, the areas tested, linked, joined as islands and left out, Moran's I, its expected value, its variance under randomization, its z and two-tailed p by formula, and the shuffles' p-value.",
+  "emits": {
+   "classes": [
+    "AutocorrelationComputation",
+    "AutocorrelationResult"
+   ],
+   "properties": [
+    "eventsField",
+    "excludedAreaCount",
+    "islandCount",
+    "moranExpected",
+    "moranI",
+    "moranVariance",
+    "moranZ",
+    "multipleComparisonAdjustment",
+    "neighbourLinkCount",
+    "neighbourRule",
+    "normalP",
+    "permutationP",
+    "populationField",
+    "randomSeed",
+    "rateStandardisation",
+    "replications",
+    "testedAreaCount",
+    "testedValueField",
+    "weightsStandardisation"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/moran.rs",
+   "kernel/src/neighbours.rs",
+   "src/app.ts",
+   "src/core.ts",
+   "src/kernel.ts",
+   "src/run-epidemiology.ts",
+   "src/spatial-autocorrelation-ui.ts",
+   "src/spatial-autocorrelation.ts",
+   "src/step-runners.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts",
+   "src/moran-curve.ts",
+   "src/normal-tail.ts",
+   "src/multiplicity.ts",
+   "kernel/src/multiplicity.rs"
+  ],
+  "definition": "src/spatial-autocorrelation.ts"
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "Each area's adjusted p is computed in the Rust kernel, with the same values as before."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "IN THE KERNEL (2026-12-20; the practitioner: \"The stats and epi improvements should likely be in the Rust kernel\"). Holm and Benjamini-Hochberg are computed by kernel/src/multiplicity.rs; its own tests hold statsmodels 0.15.0's multipletests values to 1e-12, and tests/multiplicity.test.mjs holds them through the module the widgets call.\n\nADJUSTED FOR THE NUMBER OF AREAS (2026-12-20; the practitioner, 2026-12-19, yes to the options for stat-3). tests/multiplicity.test.mjs: Holm and Benjamini-Hochberg against statsmodels 0.15.0's multipletests on four sets of p-values (mixed, ties, the shuffles' floor, one test) to 1e-12. tests/spatial-autocorrelation.test.mjs: q is the shuffled p adjusted by that function, each label is read from q, the layer carries local_q only when adjusted, the sentence and fw:multipleComparisonAdjustment name the method, an unknown method is refused, and Holm over 17 areas with 99 shuffles says no adjusted value can fall below 0.05. NOT established: WebKit; a lab check of the adjusted labels (owed); which method suits a layer, which is the practitioner's to judge.\n\nISLANDS LEFT OUT (2026-12-19; the practitioner, of stat-9: \"Add\"). tests/spatial-autocorrelation.test.mjs: with islands left out, Moran's I, E[I], V[I], z and the first area's local I against esda 2.10.0 on the 4 by 4 grid with its island left out (libpysal 4.15.1 queen, rows standardised), to 1e-12; the island listed as left out, not as joined; the sentence, the receipt's fw:neighbourRule and the method follow the rule; the island drawn as \"Left out: no shared border\", not \"no value\"; the default still the nearest; an unknown rule refused by code (all seen failing against the build before). NOT established: WebKit; the lab's check 63 for the rule left out (owed); whether an island is better left out or joined, which is the practitioner's to judge for each layer.\n\nEarlier releases' evidence stands in 0.4.1.json and 0.3.0.json."
+ }
+}

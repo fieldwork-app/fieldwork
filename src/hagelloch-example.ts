@@ -167,6 +167,15 @@ export function hagellochChainsExample():Workflow{
     // offspring is the count the two steps above make by hand.
     {id:'chains',type:'transmission_chains',x:400,y:1300,params:{label:'Transmission chains',id:'case_ID',parent:'infector',date:'date_of_prodrome'}},
     {id:'chains-table',type:'table_output',x:760,y:1300,params:{label:'Each child’s chain and generation',inputMode:'table'}},
+    // HOW UNEVENLY THE CHILDREN INFECTED OTHERS (the practitioner, 2026-12-19: "Let's do that for negative binomial -
+    // Hagelloch and Brazil as examples"; no exposure, as settled). Each child's offspring, the outcome alone: Poisson
+    // first, whose Pearson dispersion says the counts vary about seven times as much as it assumes, then negative
+    // binomial, whose k says how few children held most of the infections.
+    {id:'offspring-poisson',type:'regression',x:1120,y:1180,params:{label:'Secondary cases per child, if every child were alike',
+      family:'poisson' as const,outcome:'offspring',exposure:{column:'',as:'numeric' as const},adjust:[],errors:'wald' as const,noExposure:true}},
+    {id:'offspring-nb',type:'regression',x:1120,y:1420,params:{label:'How unevenly the children infected others',
+      family:'negbin' as const,outcome:'offspring',exposure:{column:'',as:'numeric' as const},adjust:[],errors:'wald' as const,noExposure:true}},
+    {id:'offspring-table',type:'table_output',x:1480,y:1420,params:{label:'Mean secondary cases and their spread',inputMode:'table'}},
     {id:'tree',type:'chart_output',x:400,y:560,params:{label:'Who infected whom',figure:'tree',
       tree:{id:'case_ID',parent:'infector',date:'date_of_prodrome'},chartTitle:'Who infected whom, Hagelloch, 1861'}},
     // THE SAME LINKS ON THE MAP (step 4): a line from each infector's house to the case's. 90 of the 184 join two
@@ -194,6 +203,8 @@ export function hagellochChainsExample():Workflow{
     {id:'c-net-nodes',from:'cases',to:'network-nodes',port:'records'},{id:'c-net-links',from:'cases',to:'network-links',port:'records'},
     {id:'net-nodes',from:'network-nodes',to:'network',port:'nodes'},{id:'net-links',from:'network-links',to:'network',port:'links'},
     {id:'c-chains',from:'cases',to:'chains',port:'records'},{id:'chains-out',from:'chains',to:'chains-table',port:'table'},
+    {id:'chains-poisson',from:'chains',to:'offspring-poisson',port:'records'},{id:'chains-nb',from:'chains',to:'offspring-nb',port:'records'},
+    {id:'nb-out',from:'offspring-nb',to:'offspring-table',port:'table'},
   ];
   return {schema:'fieldwork/workflow/1',name:'Who infected whom, Hagelloch, 1861',
     exampleId:'hagelloch-chains',nodes,edges} as unknown as Workflow;

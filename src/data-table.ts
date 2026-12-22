@@ -31,7 +31,9 @@ export interface TableFinding {
   kind:'repeated-key'|'missing-key'|'unreadable-value'|'undescribed-column'|'unconfirmed-description'|'dictionary-mismatch'|'trimmed-value'
     |'named-column'|'not-utf8'
     /** Pool estimates across studies (experiment 245): a study left out of a pool, and one appearing twice in one. */
-    |'excluded-study'|'repeated-study';
+    |'excluded-study'|'repeated-study'
+    /** Regression (audit finding stat-5, 2026-12-19): a Poisson model's dispersion, listed with no threshold. */
+    |'pearson-dispersion';
   rows:number[];
   column?:string;
   /** What the file holds there, as it was written. */

@@ -1,0 +1,102 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:donut_geomask",
+ "nodeType": "donut_geomask",
+ "version": "0.11.4",
+ "title": "Move points in a donut",
+ "released": "2026-12-21",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['donut_geomask']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "polygons",
+    "type": "polygons"
+   },
+   {
+    "name": "water",
+    "type": "polygons"
+   }
+  ],
+  "output": "points"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:DonutGeomasking",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "PROV computation activity with typed SHACL runtime receipt; configuration and privacy effectiveness require separate validation.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/donut.rs",
+   "kernel/src/overlap.rs",
+   "kernel/src/relation.rs",
+   "src/app.ts",
+   "src/area-steps-ui.ts",
+   "src/core.ts",
+   "src/data-issues.ts",
+   "src/earth.ts",
+   "src/geoprivacy-example.ts",
+   "src/geoprivacy-ui.ts",
+   "src/geoprivacy.ts",
+   "src/kernel-handle.ts",
+   "src/port-names.ts",
+   "src/project.ts",
+   "src/results.ts",
+   "src/run-spatial.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/table-walkthrough.ts",
+   "src/write-up-figures.ts",
+   "styles.css"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "The Preview reads a layer an upstream step computed whatever its size, where the run remembered such a layer only while it held fewer than 500 features and the Preview below a larger one said it was waiting for a run that had already happened."
+  },
+  {
+   "kind": "changed",
+   "description": "Above 20,000 points the drawing draws the three in full and an evenly spaced sample of the other moves, and the key says how many of how many it drew. Every point is still moved, counted and measured: the count, the distances and the tables beside the drawing are the whole layer's. A move is five elements and the browser lays each one out, so 100,000 of them took 1.38 s to draw where 20,000 took 217 ms."
+  },
+  {
+   "kind": "changed",
+   "description": "The Preview's comparison of the two draws is worked out over a grid of the points near each one, where it measured every original against every moved point and pruned only by a window of latitude. The counts are the same counts; at 10,000 points spread over 10 km it takes 25 ms where it took 1,293, over 2 km 454 ms where it took 5,359, and packed into a 400 m square 7.9 s where it took 21."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Structural and deterministic checks only. No privacy guarantee or independent scientific certification. 0.3.0: tests/spatial-walkthroughs.browser.mjs, Show me how stepped to its last sentence; Chromium, 2026-11-23.\n\nTHE PREVIEW (2026-11-25). Browser tested on Chromium through the dialogs that open it. NOT established: that the numbers it reports are checked against the run's own, which would need a test holding both.\n\nTHE PREVIEW DRAWS (2026-11-28). tests/transform-previews-draw.browser.mjs, on the John Snow geoprivacy example: 250 points where they were and 250 moved, redrawn for another seed; Chromium, 2026-11-28, failing on the code before. NOT established: WebKit, which CI runs.\n\nTHE BAND (2026-11-30). tests/geoprivacy.test.mjs: least, median and most agree with each point's own distance and lie inside 50 to 125 m; tests/compare-by-parts.test.mjs: the median within a metre of the 88.3 m Compare point sets measured in UTM. Node. NOT established: that a practitioner reads the band from the receipt as well as from a table. 0.6.1 (TODO item 4, 2026-12-11): kernel/src/donut.rs moves each point where the TypeScript did, to the bit, for three seeds (tests/small-ports-kernel.test.mjs); tests/geoprivacy.test.mjs passes unchanged, and its receipt test failed on \"on the sphere\" first. Not browser tested for this change.\n\n0.7.0 (gis-7, TODO item 21, 2026-12-20): kernel/src/donut.rs, a test that half the points drawn over area fall inside the area-halving radius, failing at 0.67 on the draw before; tests/geoprivacy.test.mjs, unset and \"distance\" the same draw, the same bearings under both, the receipt naming the draw, failing on the build before. NOT established: the lab's independent redraw (item 2's check) or a browser test of the new choice in Configure.\n\n0.8.0 (TODO item 21's plan (b), 2026-12-20): kernel/src/donut.rs, each count equal to a brute-force one on 300 points, failing with a latitude window too narrow; tests/geoprivacy.test.mjs, the receipt and the method stating both; tests/displacement-matrix.test.mjs, the counts read from Measure distance's every pair equal to the kernel's. Measured on Snow's 250 deaths at 50-125 m, seed 42: 4 of 250 with their own original nearest and median k 31 over the distance, 3 and 35 over the area. NOT established: the lab's independent count (item 2's check).\n\n0.9.0 (TODO item 41, 2026-12-20): kernel/src/donut.rs, 200 points kept inside a block and out of a lake, a point outside every polygon and one whose ring cannot reach both moved and flagged, and moves with no boundary identical to donut_run, two of the three failing on a stub that ignored the bounds; tests/geoprivacy.test.mjs, through the run on Snow's 250 deaths with a block and a pond, every point kept inside and out of the pond or named, the receipt conforming to its shapes, both boundaries refused, failing first on a wasm-only defect (the allocator reset after the boxes were measured) the native tests could not see. Longitude and latitude are taken as they are: a ring crossing the antimeridian is not handled (gis-8). NOT established: a browser test of the new ports and Preview, or the lab's independent check of the bounded draw.\n\n0.10.0 (TODO item 32 (c), 2026-12-20): tests/geoprivacy.test.mjs, the bearing drawn equal to the generator's first draw for three seeds, to 1e-6 degrees; tests/donut-drawing.browser.mjs, on Snow's 250 deaths, 3 full arrows and 247 faint in the Result's drawing and the Preview, Show me how's band, arrow and 91°, 57 m label; tests/transform-previews-draw.browser.mjs and tests/spatial-walkthroughs.browser.mjs updated for the drawing and six homes; Chromium. Written after the code, not seen failing. NOT established: WebKit, or that a practitioner reads a bearing off the drawing.\n\nTHE DRAWING IN THE NOTES (0.11.0, 2026-12-20). tests/donut-moves-figure.test.mjs: a run with the setting on keeps the moves, writes the note and draws three moves in full; off or unset, nothing is kept. tests/donut-drawing.browser.mjs: John Snow’s notes carry the drawing, 3 moves in full and 247 faint; Chromium. NOT established: that the drawing reads at every width it is shown at beyond the gallery readability test.\n\nDRAWN TO SCALE, AND DRAWN ONCE (0.11.3, 2026-12-21, Gemini's review of PR #65 note 4). tests/a-drawing-keeps-its-shape.test.mjs: a round band is drawn round at the equator, at London and at 60°N, and a move of the same distance east and north is drawn the same length in one drawing; seen failing on the code before (1.603:1 at London, and the eastward arrow 256 against the northward 158.8). tests/donut-moves-figure.test.mjs: the note's figure holds one <figure> and one <figcaption>; seen failing on the code before (two of each, nested). tests/a-preview-reads-the-whole-layer.browser.mjs: 600 points held on the source are all counted by the Preview, on Chromium. MEASURED, the drawing the Inspector built and discarded: 1.2 ms and 83 KiB at 250 points, 3.1 ms and 314 KiB at 1,000, 20.7 ms and 2,495 KiB at 8,000, each render; now none. NOT established: WebKit, which CI runs; that 14 px is legible to the practitioner in the drawn labels.\n\nCOUNTED WHOLE, DRAWN IN PART (0.11.4, 2026-12-21; the practitioner, having read the measurements: \"Agree with first choice\"). tests/a-computed-layer-is-remembered-whatever-its-size.test.mjs: a clip of 600 and of 5,000 is remembered whole, each feature named and placed; seen failing on the cap before. tests/a-drawing-counts-every-point-and-draws-a-measured-number.test.mjs: under the number every move is drawn and nothing is declared, over it the faint arrows are the sample, the key states exactly how many of how many, and the three in full keep their bands, bearings and distances; seen failing with the number lifted. MEASURED in Chromium on one Mac. Holding the layer: at 10,000 points, about 3 MB in the kept run (30.9 to 33.9 MB) and 2 MiB of heap (36.3 to 38.4 MiB); the numbers a preview reads from it, 39 ms. Drawing: 2,000 moves 33 ms and 10,014 elements, 8,000 119 ms, 20,000 217 ms and 100,014 elements, 50,000 583 ms, 100,000 1.38 s. NOT established: WebKit, which CI runs; that 20,000 is the right number on a slower device, which would need the drawing to time itself. STILL COSTLY, and not from the drawing: the k comparison in the Preview is quadratic in the points within a ring's reach -- 10,000 points cost 1.3 s at 100 points a square kilometre, 5.4 s at 2,500 and 21 s at 62,500, and it is computed once for each of the two draws.\n\nTHE COMPARISON OVER A GRID (0.11.4, 2026-12-21; the practitioner, of the kernel change: \"Let's build it now\"). kernel/src/donut.rs donut_nearer: the originals are counting-sorted into cells a reach wide, and each moved point measures only the cells its own displacement can reach, with the rectangle tested point by point before each geodesic. EXACT, not approximate: nearer_counts_are_the_brute_force_ones (300 points around Soho) and nearer_counts_hold_where_the_points_are_packed_and_far_north (400 points packed inside 0.0004 degrees, 400 at 71 degrees north, and 400 in one place) hold every count to the brute force's, with the same geodesic and the same strict comparison. MEASURED, Node on one Mac, the same layers before and after: 10,000 points over 10 km 1,293 to 25 ms, over 2 km 5,359 to 454 ms, packed into 400 m 21,022 to 7,946 ms; 2,000 over 2 km 225 to 20 ms; 500 over 2 km 16 to 2 ms. In Chromium, the dialog on the packed layer: 2,000 points 4,339 to 1,288 ms, 10,000 points 85,797 to 19,086 ms. What remains at 62,500 points a square kilometre is the answer's own size -- the median point has 924 originals nearer than its own, and each of those must be measured. NOT established: WebKit, which CI runs."
+ }
+}

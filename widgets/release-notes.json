@@ -152,16 +152,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.3",
-   "released": "2026-12-12",
+   "version": "0.8.4",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "changed",
-     "description": "the radius has no ceiling. It was 50,000 metres."
-    },
-    {
      "kind": "fixed",
-     "description": "a line or an area more than 100 km from its middle is widened in pieces of 200 km, each about its own centre. A 50 km buffer of a line from Cape Town to Cairo was 47.4 km wide in places; it is now 50 km all along, within 0.01%. Lisbon to Moscow was 1.8% narrow. Nothing smaller changes."
+     "description": "A combined buffer's receipt records the areas and span its sentence states: the parts' summed area, the combined area, the overlap and, where the features are scattered, their span in degrees."
     }
    ],
    "breaking": false,
@@ -205,12 +201,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.38.0",
-   "released": "2026-12-18",
+   "version": "0.40.2",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "A bin the series says is still being reported is drawn fainter, labelled '(so far)', and named in a sentence under the figure's title, so the fall at the end of an epidemic curve reads as reporting delay rather than as a fall in cases. Both renderers carry it."
+     "kind": "fixed",
+     "description": "Two more of a chart receipt's own values are admitted by its shape: the unit status a chart writes when it differences its bands, and the line mark. The fix of 2026-12-20 admitted the measure kind a banded chart writes and not the unit status beside it, so every banded receipt still failed its own shape; the line mark has been offered since the mark was a choice and was never in the shape. The test now validates a receipt against the shapes rather than reading one property out of the file."
     }
    ],
    "breaking": false,
@@ -251,20 +247,12 @@
    "migrationFrom": []
   },
   "clip_raster": {
-   "version": "1.4.1",
-   "released": "2026-12-10",
+   "version": "1.4.2",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Connecting a different study area copies that area's boundary as the cutline. The first one connected was kept, and a clip of Surigao's ground with Manila's box stopped: the study area and the raster do not overlap."
-    },
-    {
-     "kind": "fixed",
-     "description": "A key column the table declares numeric, such as a level the rules computed, is offered as the column holding the level."
-    },
-    {
-     "kind": "fixed",
-     "description": "A table connected to levels is read whether or not Configure… was applied, as its sentence says. One record holding two columns of numbers counts as one row, not two. A clip of a clip below a level no longer carries the first clip's level. The Inspector reads the level without the sentence's full stop (\"below 15 kept\", not \"below 15. kept\")."
+     "kind": "changed",
+     "description": "The clip dialog no longer asks for the step's name. It is the study area's dialog with its field relabelled “Clipped raster label”, which made a second control for a name this widget's Inspector already takes through the shared Apply label form."
     }
    ],
    "breaking": false,
@@ -419,16 +407,16 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.6.1",
-   "released": "2026-12-11",
+   "version": "0.11.5",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Points are moved in the kernel, one call for all of them: a hundred thousand in 58.5 ms, from 65.0. Each point lands where it did, to the bit, for the same seed."
+     "kind": "fixed",
+     "description": "Matching each moved point to its nearest original counts the originals across the antimeridian. The grid introduced in 0.11.4 compared longitudes as numbers on a line, so a cluster either side of 180 degrees was two clusters 360 degrees apart to it: a point moved from +179.999 to -179.999 had its window at the far end of the line and was reported with no nearer original at all, and where the originals themselves straddled the meridian the grid spread over the globe and dropped the same neighbours. Longitudes are now read relative to one of the originals, turned by whole circles into the half turn either side of it, and each candidate's difference in longitude is measured as an angle."
     },
     {
      "kind": "fixed",
-     "description": "The receipt says each point's distance is measured along the geodesic on the WGS84 ellipsoid; it still said \"on the sphere\", which it has not been since 2026-12-02."
+     "description": "The window in longitude is no longer narrower than the distance it stands for. It divided the reach by 111,320.0 metres a degree where WGS84 spans at least 111,319.4908 at the equator, so the window was 4.6 parts per million too narrow there and skipped originals strictly nearer than a point's own -- one 2 mm nearer, in the case that found it. The constant is now a strict lower bound, as the one for latitude already was."
     }
    ],
    "breaking": false,
@@ -486,12 +474,12 @@
    "migrationFrom": []
   },
   "find_health_facilities": {
-   "version": "0.6.1",
-   "released": "2026-12-12",
+   "version": "0.6.2",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "changed",
-     "description": "a source that returns more than 20,000 records is read whole. It was refused. A million records are read and placed in about 3 seconds; drawing that many points on a map is slower."
+     "kind": "fixed",
+     "description": "A retrieval from the HDX country export records the file's sha256 as well as its size, so the export read can be told from another of the same size."
     }
    ],
    "breaking": false,
@@ -612,12 +600,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.65.0",
-   "released": "2026-12-15",
+   "version": "0.65.3",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "changed",
-     "description": "A layer shaded in three to nine classes takes ColorBrewer's colours for that many (YlGnBu and Blues to nine, YlOrRd to eight, as colorbrewer2.org's file holds them, in src/colorbrewer.ts with its Apache 2.0 notice), not that many of the five. Five, the default, is unchanged; past the most a scheme has, the darkest is shared, as before; viridis is unchanged."
+     "description": "The Label field in the Inspector is the standard label form, with an Apply label button, as every other widget's is. It was a plain field that took the name when it lost focus and offered no button, so naming a Map was a different gesture from naming the steps around it. Typing and leaving the field still names the step, so nothing typed is lost; an empty name is now refused instead of replacing the name with the widget's title."
     }
    ],
    "breaking": false,
@@ -666,36 +654,12 @@
    "migrationFrom": []
   },
   "measure_distance": {
-   "version": "0.13.0",
-   "released": "2026-12-13",
+   "version": "0.15.3",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "added",
-     "description": "Along a street network built for driving from an extract, d2_minutes is the time along the streets: each segment's seconds at its road class's speed, or at the speed posted on it, summed over the same segments as d2. d2_at_posted_speed is the part of d2 timed at a posted speed. The Inspector names the speeds."
-    },
-    {
-     "kind": "added",
-     "description": "In a straight line, Time for each line takes a stated speed in km an hour or a stated time in minutes: a central figure, an optional low and high, and where the figure comes from. The run gives minutes, with minutes_low and minutes_high for a range, and its method names the figures and the source. A stated time with no central figure asks for one."
-    },
-    {
      "kind": "fixed",
-     "description": "D2's time now includes 2 s at each traffic signal entered, as the Inspector says. Before, no signal added any time."
-    },
-    {
-     "kind": "added",
-     "description": "Along a driving network, Configure… offers Speeds for D2's time: the street engine's speeds first, or a speed set for each road class. A road with a speed posted on it keeps that speed either way. The Result and the method name the speeds used, each one set marked, and say that private roads, rest areas and service areas are driven."
-    },
-    {
-     "kind": "fixed",
-     "description": "A point and its candidate joining the streets at one junction get no time for D2 on a network with no driving times, a walking one among them."
-    },
-    {
-     "kind": "fixed",
-     "description": "A stated time out of order (low above the central, high below it), at 0 or infinite, and a speed set that is not a speed above 0, are said before the step runs, rather than giving minutes out of order or the engine's speed under the set one's name."
-    },
-    {
-     "kind": "fixed",
-     "description": "A speed set for a road class is shown in Configure… only when it is a number."
+     "description": "A layer that already carries the numbered form of a repeated name keeps it. Repeats were numbered by how often a raw name had been seen, which says nothing about what was emitted, so \"Clinic\", \"Clinic\", \"Clinic (2)\" gave \"Clinic (2)\" twice -- the same primary key twice, which is the refusal the labels were added in 0.15.2 to prevent. The names the layer gives are claimed first, all of them, and only the repeats are numbered into what is left, so the feature actually called \"Clinic (2)\" keeps that name and the repeat climbs past it."
     }
    ],
    "breaking": false,
@@ -715,40 +679,28 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.19.0",
-   "released": "2026-12-13",
+   "version": "0.19.1",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "A network read from an extract for driving keeps each segment's driving seconds, at its road class's speed or the speed posted on it, the metres of it timed at a posted speed, and its road class. A network saved before has none of them; read it again from its extract."
-    },
-    {
      "kind": "fixed",
-     "description": "A traffic signal now delays a driver by 2 s on each segment entering it, in the direction traffic_signals:direction says. The street engine read a signal's position and dropped its tags, so no signal delayed anybody. The 2 s are not scaled as a segment's length is."
-    },
-    {
-     "kind": "changed",
-     "description": "Read for driving from an extract, a junction is kept wherever a road's class, its speed or whether a speed is posted changes, so each road between junctions has one speed and a class's speed can be set in Measure distance. Over central London this keeps 2.0% more junctions, over Rwanda 0.4%; building takes as long. Configure… says a driving network keeps private roads, rest areas and service areas."
-    },
-    {
-     "kind": "fixed",
-     "description": "Traffic signals in an extract reach the street engine: reading the extract in pieces kept each node and dropped its tags, so a signal delayed nobody in any file read."
-    },
-    {
-     "kind": "fixed",
-     "description": "Where junctions within 5 m of each other are merged, a segment's metres at a posted speed are rescaled with its length."
+     "description": "A step waiting for a street network is reported as needing a connection only where the network is fetched: downloaded from OpenStreetMap, or read from Overture Maps. A GraphML or JSON file, a published .osm.pbf extract and Microsoft's road detections are files chosen on this device, and each was reported as \"not downloaded yet\", naming a download that never happens. The reason now names the service the network comes from."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.2.2",
-   "released": "2026-12-12",
+   "version": "0.3.0",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "the network's picture, in **Configure…**, in Results and in a note, is one image, named by the step's label (*Network* in Results). Each of its marks had been an image without a name, which a screen reader announced one by one."
+     "kind": "changed",
+     "description": "Drawn for the width it is shown at, so its 14 px names are 14 px on the page; no wider than asked."
+    },
+    {
+     "kind": "changed",
+     "description": "Names keep clear of each other: each is placed as if 3 px larger and drawn at 14 px, so two names no longer sit one on the other and read as one."
     }
    ],
    "breaking": false,
@@ -953,16 +905,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.11.3",
-   "released": "2026-12-14",
+   "version": "0.17.5",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "a term in the table, and on its chart, names a level as its column and its value, *age_group7: 10-14* and *sex: Male*, not R's *age_group710-14* and *sexMale*. The estimate in the receipt keeps R's name."
-    },
-    {
-     "kind": "fixed",
-     "description": "the sentence above the table names a level as the table does, *for ate: Y*, not *for ateY*."
+     "kind": "changed",
+     "description": "A likelihood-ratio (profile) interval is offered again when the model is the outcome alone. Holding its one coefficient at a limit leaves the offset to fit by itself: the kernel now does that fit and gives its log-likelihood, where it had refused a design of no columns, which is why 0.17.4 withdrew the option. A negative binomial is the exception -- its refit would leave alpha to fit with no column -- so there the interval falls back to Wald, and the option returns with the family."
     }
    ],
    "breaking": false,
@@ -998,12 +946,12 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.12.1",
-   "released": "2026-12-10",
+   "version": "0.12.2",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "Add another raster, in the Inspector: a raster chosen there is read beside those held, as a drop on the canvas adds one. Choosing on the raster's own list still replaces it."
+     "kind": "changed",
+     "description": "The Label field in the Inspector is the shared label form with its Apply label button when the step reads a raster, as it already was when the step reads satellite files. The two sources of the same widget had offered two different naming controls: a plain field that took the name on change, and the shared form."
     }
    ],
    "breaking": false,
@@ -1152,20 +1100,12 @@
    "migrationFrom": []
   },
   "spatial_autocorrelation": {
-   "version": "0.4.1",
-   "released": "2026-12-11",
+   "version": "0.6.1",
+   "released": "2026-12-20",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A variance under randomization that is zero in exact arithmetic is held to be zero, so z and p by formula are not computed from a rounding residual: on a 2 by 2 grid of values 1 to 4 they had been stated, with p = 1.000."
-    },
-    {
-     "kind": "fixed",
-     "description": "Where z by formula is not computed over four areas or more, the reason given is a variance of zero, not \"it needs four areas or more\"."
-    },
-    {
-     "kind": "fixed",
-     "description": "A two-sided p by formula is never above one: at z = 0 it was 1.00000003."
+     "kind": "changed",
+     "description": "Each area's adjusted p is computed in the Rust kernel, with the same values as before."
     }
    ],
    "breaking": false,
@@ -1188,36 +1128,24 @@
    ]
   },
   "study_area": {
-   "version": "0.17.3",
-   "released": "2026-12-11",
+   "version": "0.17.5",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "changed",
-     "description": "Which countries the area reaches, and its share in each, are found by intersection in the kernel (i_overlay 9.3.0), where polyclip-ts did it."
-    },
-    {
-     "kind": "fixed",
-     "description": "A buffer that leaves nothing is no shape, where it was a polygon with an empty ring; a shape with no positions has no buffer, where it threw; and a line or area across 180° is widened about its own middle, where the middle of its least and greatest longitude put it on the far side of the Earth."
-    },
-    {
-     "kind": "fixed",
-     "description": "A polygon with a coordinate that is not a number is refused by name, where it stopped the kernel; and a hole whose outer ring is too small to be one is dropped with it, where it was cut from the polygon before."
+     "description": "Configure… no longer asks for the step's name. The dialog carried a second field for the same name -- “Study area label” -- beside the Inspector's Apply label form, so the name could be typed in two places and the two could disagree. The map inside the dialog still draws the name the step carries, and the receipt still records it; it is read, not asked for. (The practitioner, 2026-12-21: “Apply label should be standard on all widgets no exceptions”.)"
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.12.0",
-   "released": "2026-12-17",
+   "version": "0.13.2",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "What an answer carries is written into the write-up, as a limitation. Each question's options have named what choosing them costs since 0.6.0 -- \"Name why trends would have run parallel\", \"Measured variables only\", \"Coverage is uneven by language, discipline and region\" -- and that text went no further than the dialog. The run now writes a second machined note from the same declaration, holding the caveat of every chosen answer, as section Discussion and function limitation (Limitations is a function here, not a section: a note filed under a section of that name is dropped). Methods still says what was done. An unanswered question carries nothing, because an open question is not a caveat, and an answer to a question the design does not ask carries nothing either. Experiment 261's section 1b asked this of the bibliometric questions; it holds for all seven designs, since every design's questions carry caveats."
-    },
-    {
-     "kind": "changed",
-     "description": "What a report's Discussion prints is written for its reader, and is no longer the text shown beside the radio button. 0.11.0 carried each chosen answer's caveat into the write-up; a caveat is written to somebody mid-decision with the question and the other options in front of them, so an ordinary selection put dialog navigation (\"Brings the surveillance questions below\"), back-references to options the reader cannot see (\"As above\", \"None beyond CS2\"), imperative prompts to the author (\"State it\") and positive clearances that are the ABSENCE of a limitation (\"No alignment caveat\") into prose a reader meets as the study's limitations. Every one of the 235 options now carries a limitation of its own, drafted option by option and read by the practitioner before any of it was written (the practitioner, 2026-12-17: \"And agents tailor what they draft to the audience of the render targets.\"): 194 are written as sentences that stand without the question beside them, 41 print nothing because a clearance is not a limitation, and 6 caveats that mixed a clearance with a limitation print the limitation limb only. A second reading the same day, checked claim by claim against the code, moved five more to nothing (each a restatement of what Methods already prints), corrected two sentences that told a reader what the report contains, cut two instructions to the author, cut a note about a paper this project could not read, and cut three figures about how often OTHER studies left the question unclear, which suit the answerer and not a reader of this study. The caveats themselves are untouched, all 221 of them, because the dialog is their correct audience. Two points settled in the same pass: DA1.3 carried no caveat where the other 52 \"not sure / not stated\" options do, and now says what is not stated; and S9.2 and S10.2 cited \"(same source, p. 72)\", which resolves beside the question and nowhere else, so they name Groseclose and Buckeridge 2017."
+     "kind": "fixed",
+     "description": "An answer that contradicts the declared design and asks for something in words -- A1.2, on what basis the investigators assigned exposure -- says what was typed. Every drafted sentence of a contradicting answer is suppressed so the contradiction is not said twice, so the basis was asked for and printed nowhere. An answer whose sentence has no blank is unchanged, and an unfilled blank is still not printed."
     }
    ],
    "breaking": false,
@@ -1272,12 +1200,12 @@
    "migrationFrom": []
   },
   "table_output": {
-   "version": "0.16.1",
-   "released": "2026-12-04",
+   "version": "0.16.2",
+   "released": "2026-12-21",
    "changes": [
     {
      "kind": "changed",
-     "description": "Inputs holds only the table's own list of what is connected. The write-up section is chosen in Configure… and kept on Apply, as on Map, rather than under Name."
+     "description": "The Label field in the Inspector is the standard label form, with an Apply label button, as every other widget's is. It was a plain field that took the name when it lost focus and offered no button. Typing and leaving the field still names the step; an empty name is refused instead of replacing the name with the widget's title."
     }
    ],
    "breaking": false,
@@ -1354,16 +1282,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.10.0",
-   "released": "2026-12-15",
+   "version": "0.10.1",
+   "released": "2026-12-21",
    "changes": [
     {
-     "kind": "added",
-     "description": "Under a declared diagnostic accuracy design, the table reports sensitivity a/(a+c), specificity d/(b+d), and, where enrolment allows, the positive and negative predictive values a/(a+b) and d/(c+d), each with the interval Rate gives a proportion: exact (Clopper-Pearson) below a denominator of 300, the Wilson score from 300, at 95%. At 90% or 99% each value stands and its interval says it is computed at 95% only. The Methods note writes each formula with its numbers; the risk and odds ratios are listed as not reported."
-    },
-    {
-     "kind": "added",
-     "description": "A Wilson score interval names its quantile: the method says z = 1.96, as computed, and gives the interval at the exact quantile, z = 1.959964, beside it. The receipt records both (fw:intervalZ, fw:exactQuantileZ, fw:exactQuantileLower, fw:exactQuantileUpper). The interval shown is unchanged."
+     "kind": "fixed",
+     "description": "Under the rate layout the four-cell reason is replaced by the rate-ratio one wherever it sits in the declared sentence. It was cut only from the end, and a contradicting answer's limitation is printed after it since 2026-12-19, so a contradicted design carried both reasons at once -- one of them speaking of a/(a+b), which is false of events over units at risk."
     }
    ],
    "breaking": false,

@@ -1,6 +1,6 @@
 # Audit — the release gate
 
-_Created 2026-11-19 · Updated 2026-12-18_
+_Created 2026-11-19 · Updated 2026-12-21_
 
 Asked by the practitioner on 2026-11-19, while gate 219 ran: *"Why does gate 219 take that long?"*, then *"Maybe
 conditional gates, where things will likely fail given the updates?"*, and, on the proposal to write it up as an
@@ -383,8 +383,16 @@ defect for five days.
 | 12-16 06:06 | `manual-opens-once` | passed |
 | 12-16 06:27 | `pushpin-save` | passed |
 | 12-17 07:06 | `geotiff-sheet` | passed |
-| 12-17 10:16 | `a-reload-shows-the-last-run` | passed |
+| 12-17 10:16 | `a-reload-shows-the-last-run` | passed — **not a flake: see below** |
 | 12-17 12:10 | `geotiff-sheet` | passed |
+
+**And the second row of this table was a defect too (2026-12-21).** `a-reload-shows-the-last-run` was counted a flake
+here because it passed on re-run. It was the start that `?forget-datasets` returns to failing outright: `build/app.js`'s
+imports aborted inside the service worker, about two starts in five, leaving a page with nothing bound. It went red
+again in the gates of 0.235 and was repaired there. That is the second entry in this table to turn out to be a defect,
+against the same reasoning, so the rate is **5 flakes in 32 runs, not 7**, and the item's own lesson now has two
+instances rather than one: **a test that passes on re-run is not thereby a flake**, and re-running it is how both of
+these stayed hidden.
 
 **Five distinct tests flaked, six incidents, and only `geotiff-sheet` twice.** A defect would show as the same test failing
 repeatedly; a different test each time, each unreproducible, is the signature of timing under load, which
@@ -471,3 +479,32 @@ figures would support, each with its measured cost, for the practitioner to deci
 - That widget releases name all their files. A missing file would make a conditional rule skip silently.
 - Savings under other loads. Gate 214 took 45 minutes on a similar suite.
 - Whether the NYC and Nigeria published projects came from live runs. That was inferred from their contents.
+
+## Measured 2026-12-20: what `validate:fixtures` asks of the outside world
+
+Asked by the practitioner on 2026-12-20 (*"Yes 31"*), after three pushes that day were held by a red gate with
+nothing of ours at fault: `contours-001: fetch failed` twice, then `contours-001` and `rate-rio-001` together. The
+dry run was run with `fetch` replaced by one that refuses and records the host.
+
+| Builder | Host | Why |
+| --- | --- | --- |
+| `contours-001` | planetarycomputer.microsoft.com | Copernicus DEM, read live |
+| `rate-rio-001` | raw.githubusercontent.com | the Brazil example's table, fetched by its URL though the same bytes sit in the checkout beside this one |
+
+TODO item 31 had also named `population-districts-001` (GHSL on S3) and `regression-nyc-001` (Zenodo). Neither reached
+out: both stop first for want of a local copy and are named *not built here*.
+
+**Changed (0.235 item 31):**
+- `rate-rio-001` reads the table from the example's checkout, at the table's own commit or, where CI holds the example
+  one commit deep, at the commit it is at, either only if its SHA-256 is the one the table was read with.
+- `contours-001` is listed in `LIVE_BUILDERS` with its host. The gate does not build it and says so. The weekly live
+  check builds it with `--dry-run --live`, and a failure there joins the issue the check opens.
+- The gate's dry run refuses the network. A builder that reaches out fails, naming the host and the two ways out: a
+  recorded copy, or `LIVE_BUILDERS`. Seen failing with the list emptied: `contours-001: reaches
+  planetarycomputer.microsoft.com at gate time`.
+
+After the change, 70 of 73 builders build and seal in the gate with the network refused, and `--live` builds the one
+live builder.
+
+**Not established:** that the weekly run passes the live builder; it has not run with it yet. Whether any outside
+request is made by a means other than `fetch`; none is known, and the refusing `fetch` would not see one.

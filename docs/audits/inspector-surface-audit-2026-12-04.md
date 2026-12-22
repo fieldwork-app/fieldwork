@@ -1,6 +1,6 @@
 # Inspector panels against 186's standard
 
-_Created 2026-12-04 · Updated 2026-12-18_
+_Created 2026-12-04 · Updated 2026-12-21_
 
 The practitioner, 2026-12-03: *"The Inspector Panel standardization we conducted earlier did not seem to apply standards
 on all widgets. It put a Configure button but did not change the surface economy of the panel consistently across
@@ -136,6 +136,14 @@ It reads the same; a test or a keyboard path written for the shared one does not
 **inspector-12 · Two Names without "Apply label"**: Measure distance and Sample a raster. Their label is edited another
 way than every other widget's.
 
+**Closed 2026-12-21.** Four widgets, not two: `map_output` and `table_output` were found the same way while the Ebola
+example was rebuilt through the interface, and Study area had a form of its own. All of them name a step through
+`kit.name(...)` now -- `map_output` 0.65.3, `table_output` 0.16.2, `study_area` 0.17.4, `measure_distance` 0.15.1,
+`sample_raster` 0.12.2 -- and the second name field inside the study area and clip raster dialog is gone
+(`study_area` 0.17.5, `clip_raster` 1.4.2), on the practitioner's ruling that the form is standard with no exceptions.
+`tests/a-step-is-named-the-same-way.browser.mjs` walks **every widget the palette offers**, naming each step through
+the form it finds, so a sixth shape cannot arrive unnoticed.
+
 ## Each widget
 
 Ordered by use in example repositories, then by type. Panel and Settings are visible characters before a run.
@@ -261,7 +269,7 @@ The December 4 sweep measured only **unconnected, pre-run panels** across 55 wid
 | `inspector-9` (extra links in `Learn and record`) | **Still open on 6 widgets:** `isochrone`, `snap_to_network`, `summarize_hull`, and `voronoi` add `▤ UTM zone`; `network_input` adds `⚗ Dive deeper` plus an inline `Dive Deeper` disclosure; `mean_center` adds both `▤ UTM zone` and `⚗ Dive deeper` / `Dive Deeper`. |
 | `inspector-10` (>1 sentence in `Settings`) | **Widened from 14 to 21 widgets** as new steps arrived: 16 hold 2 sentences (`clip_points_to_area`, `clip_polygons`, `clip_raster`, `detect_unusual_counts`, `donut_geomask`, `find_literature_for_terms`, `find_satellite_products`, `map_terms_to_vocabulary`, `network_output`, `point_input`, `polygon_input`, `raster_input`, `sample_raster`, `study_area`, `travel_over_ground`, `voronoi`) and 5 hold 3 sentences (`aggregate_points_to_h3_cell`, `appraise_works`, `sequence_input`, `summarize_points_to_polygon`, `tree_input`). |
 | `inspector-11` (`raster_input` `#prepare-raster`) | **Still open** (`src/raster-ui.ts:627` uses `#prepare-raster` instead of `#configure-step`). |
-| `inspector-12` (`Label` without `Apply label`) | **Wider than reported (4 widgets, not 2):** `map_output` (`src/map-ui.ts:769`), `table_output` (`src/table-output-ui.ts:263`), `measure_distance` (`src/distance-ui.ts:223`), and `sample_raster` (`src/sample-raster-ui.ts:223`) all render bare `<input>` fields that bypass `kit.name(...)` and omit `Apply label`. |
+| `inspector-12` (`Label` without `Apply label`) | **Wider than reported (4 widgets, not 2):** `map_output` (`src/map-ui.ts:769`), `table_output` (`src/table-output-ui.ts:263`), `measure_distance` (`src/distance-ui.ts:223`), and `sample_raster` (`src/sample-raster-ui.ts:223`) all render bare `<input>` fields that bypass `kit.name(...)` and omit `Apply label`. **Closed 2026-12-21** for all four, with the dialog's duplicate field; see the finding above. |
 
 ### New findings on 0.233.0 (`inspector-13` to `inspector-18`)
 

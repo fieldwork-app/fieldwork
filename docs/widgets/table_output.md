@@ -1,6 +1,6 @@
 # Table
 
-_Created 2026-10-27 · Updated 2026-12-11_
+_Created 2026-10-27 · Updated 2026-12-21_
 
 ## What it does
 
@@ -117,6 +117,11 @@ contingency tables.
 **Street networks: three sources, and routes across a border**: each route's D1, D2, D3, distance and minutes.
 
 ## History
+
+### 2026-12-21 · Named by the same form as every other step (0.16.2)
+
+The step is named by the same form as every other step, with its **Apply label** button. It was a plain field with no button, which took the name when you left it. Leaving the field still names the step.
+An empty name is refused rather than quietly replaced by “Point table”.
 
 ### 2026-12-04 · Its own inputs, and the write-up section in Configure… (0.16.1)
 

@@ -1,15 +1,42 @@
 # Bats: references
 
-_Created 2026-11-23 · Updated 2026-11-23_
+_Created 2026-11-23 · Updated 2026-12-21_
 
 **Status: reference list.** Gathered 2026-11-23 for the bats-and-mines workflow, at the practitioner's request:
 *"Just list the references under docs/research/bats.md"*, and *"Agree with data and movement references only"*.
-Each entry says what it reports and whether an open copy was found. Nothing here is a conclusion; it is where to read.
+Each entry says what it reports and whether an open copy was found. It is where to read, rather than what to conclude —
+with one exception, the licence of the occurrence data, settled 2026-12-21 and set out under the first entry.
 
 ## The occurrence data
 
-- **African Bat Database, V2, 26 July 2026.** CC BY 4.0. 18,409 records, 19 columns, Windows-1252, `NA` for missing
-  values, first column unnamed (R row numbers). Open.
+- **African Bat Database, V2, 26 July 2026.** CC BY 4.0, as registered for the DOI. 18,409 records, 19 columns,
+  Windows-1252, `NA` for missing values, first column unnamed (R row numbers). Open.
+
+  **The licence, settled 2026-12-21.** Two of figshare's own records disagree, and the one that governs is the DOI
+  registration. figshare's REST API returns `license: {value: null, name: null, url: null}` for the item and for every
+  version 1 to 6; figshare's DataCite registration — made by figshare itself, client `figshare.ars`, and last updated
+  2026-08-13, after v6 was published on 2026-08-05 — states `cc-by-4.0`, "Creative Commons Attribution 4.0
+  International", on the concept DOI and on all six version DOIs. The API's blank field is a metadata gap and not a
+  withdrawal: a control query of six unrelated figshare datasets returned `CC BY 4.0` for five, so the API does report
+  a licence when one is set, and a licence already registered against a published version is not removed from it
+  afterwards. The reading of CC BY 4.0 recorded here on 2026-11-23 therefore stands; the observation of "no licence"
+  made while checking the Kibali workflow was reading the weaker of the two records. What this does **not** settle is
+  why the item page carries nothing — the person who looks there next will be confused in the same way, and only the
+  authors or figshare can fix it.
+
+  **The article is not the data.** Monadjem et al. (2024) is CC BY-**NC-ND** 4.0: *"You do not have permission under
+  this licence to share adapted material derived from this article or parts of it."* Quoting or redrawing anything from
+  the paper falls under those terms, which are stricter than the data's. The paper itself names no licence for the
+  data, saying only that they are *"released as open source"*. (*Scientific Data* publishes Data Descriptors CC BY and
+  has declined datasets with commercial-use restrictions since 2017, so the NC-ND on this article is anomalous; why was
+  not established, because Nature's policy pages refuse automated reading.)
+
+  **The upstream records keep their own terms.** 1,519 records came from GBIF and 12,034 carry museum accessions. The
+  database is not registered as a GBIF dataset — searched the GBIF registry 2026-12-21, it is not there — so there is
+  no second licence statement to reconcile, but CC BY on the aggregate does not relicense what sits behind each record.
+
+  The authors name <https://github.com/kanead/Bat_database> as the channel for updates. It has no `LICENSE` file and
+  the GitHub API reports none, so it adds no licence statement either way.
 
   The points are **occurrence records, not roosts**: where a bat was collected or recorded. Measured 2026-11-23 —
   `Roost` is filled on 90 records of 18,409, all with the value "Yes", and **all 90 are Algeria**; DR Congo has none.

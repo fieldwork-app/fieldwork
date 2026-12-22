@@ -1,6 +1,6 @@
 # Sample a raster at points or over areas
 
-_Created 2026-11-09 · Updated 2026-12-11_
+_Created 2026-11-09 · Updated 2026-12-21_
 
 **A grid's value at each point, or its total over each area.** The ground's height at each clinic; the people a
 population grid places in each district; the satellite's NO₂ over each monitor, day by day.
@@ -222,6 +222,12 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-21 · Named by the shared form, whichever source it reads (0.12.2)
+
+**Changed:** the panel's **Label** is the shared form with its **Apply label** button when the step reads a raster,
+as it already was when the step reads satellite files. One widget had offered two different naming controls
+depending on which source it was set to.
 
 ### 2026-12-10 · Another raster from the Inspector (0.12.1)
 

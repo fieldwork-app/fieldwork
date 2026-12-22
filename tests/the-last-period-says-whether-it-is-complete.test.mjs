@@ -63,9 +63,9 @@ test('an S4 answer left behind by a source that is no longer surveillance reache
   assert.equal(latestPeriodDeclaredFor(wired({S4:{option:'S4.2'}}),'series'),undefined);
 });
 
-test('a declaration the investigators allocated reaches nothing, as it governs no computation',()=>{
+test('a declaration whose answers contradict it still governs, the latest period included (decision 3 revised, 2026-12-19)',()=>{
   assert.equal(latestPeriodDeclaredFor(wired({SRC:SURVEILLANCE,S4:{option:'S4.2'},A1:{option:'A1.1'}},
-    {design:'cohort'}),'series'),undefined);
+    {design:'cohort'}),'series')?.latest,'incomplete');
 });
 
 const points=dates=>({type:'FeatureCollection',features:dates.map((d,i)=>({type:'Feature',id:`r${i+1}`,

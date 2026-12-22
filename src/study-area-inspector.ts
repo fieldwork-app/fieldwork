@@ -28,7 +28,9 @@ export const studyAreaInspector:OwnInspector<'study_area'>={
     // step's dialog; and what it holds -- the shape, what the boundary repair removed, and every extent it has had.
     const p=n.params,esc=kit.esc;
     let content='';
-    content+=kit.section('Label',`<form id="study-area-label-form" class="field"><label class="field-label" for="study-area-label">Label</label><input id="study-area-label" maxlength="100" required value="${esc(p.label||'My study area')}"><button type="submit" class="button small">Apply label</button></form>`);
+    // THE SAME FORM AS EVERY OTHER STEP (2026-12-21): this one was its own, with its own ids and its own submit
+    // handler, which is three shapes of naming across the widgets rather than the one the practitioner asked for.
+    content+=kit.section('Label',kit.name('study-area-label',p.label||'My study area',100));
     content+=kit.section('Inputs',kit.inputs(n));
     // THE COUNTRY, SAID ONCE, HERE (the practitioner, 2026-10-23: "pick country once. Not twice."). Every widget that needs
     // one reads it from the area. Stated from an acquired boundary, or listed in Configure… (experiment 204), where it and
@@ -75,11 +77,9 @@ export const studyAreaInspector:OwnInspector<'study_area'>={
     return content;
   },
   wire:(n,kit,root)=>{const k=kit as StudyAreaKit;
-    const field=root.querySelector<HTMLInputElement>('#study-area-label');
-    root.querySelector('#study-area-label-form')?.addEventListener('submit',e=>{e.preventDefault();if(!field)return;const label=field.value.trim();
-      if(!label){field.setCustomValidity('Enter a label for the study area.');field.reportValidity();return;}
-      kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t)t.params.label=label;});});
-    field?.addEventListener('input',()=>field.setCustomValidity(''));
+    // THE LABEL IS THE SHARED HANDLER'S (app.ts, `[data-label-form]`): one form, one refusal of an empty name, one
+    // place where a step is renamed. This widget had its own copy of all three.
+
     // A committed geometry is stamped, so the receipt can say WHEN the area was revised; restoring one records a new
     // extent carrying the old shape, appended, never truncated: the chain has to be able to say the area was once wider.
     root.querySelectorAll<HTMLButtonElement>('[data-restore-extent]').forEach(b=>b.addEventListener('click',()=>kit.change(w=>{

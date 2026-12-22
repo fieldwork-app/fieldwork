@@ -24,12 +24,12 @@ test('Map presentation is independent of geometry and emits a validated, source-
   // four records sit inside, on the boundary, outside, and one has no location -- so four entries
   // and not the five the vocabulary allows: nothing here was set aside by a clip.
   assert.deepEqual(spec.items.slice(1).map(i=>i.label),
-    ['Inside the study area (filled)','On the boundary (filled)','Outside the study area (hollow)',
+    ['Inside \u201cOld Naledi\u201d (filled)','On the boundary (filled)','Outside \u201cOld Naledi\u201d (hollow)',
       'Missing location (not plotted)']);
-  assert.equal(spec.items.find(i=>i.hollow)?.label,'Outside the study area (hollow)');
+  assert.equal(spec.items.find(i=>i.hollow)?.label,'Outside \u201cOld Naledi\u201d (hollow)');
   const svg=standaloneMapSvg('<rect width="850" height="295"/>','0 0 850 295',spec);
   assert.match(svg,/<title>Old Naledi &amp; observations<\/title>/);assert.match(svg,/Synthetic data &lt;local&gt;/);
-  assert.match(svg,/Inside the study area/);
+  assert.match(svg,/Inside \u201cOld Naledi\u201d/);
   // The export draws the marks, not a rectangle-or-circle choice: one path per legend entry.
   assert.equal([...svg.matchAll(/<path d="M/g)].length>=spec.items.length,true);
   assert.deepEqual(output,before);
@@ -85,4 +85,21 @@ test('A basemap in use is layer 0, named by the service it is fetched from',asyn
   const off=new Store(new Parser().parse(offReceipt.facts));
   assert.equal([...off.match(null,fw('layerCount'),null)][0].object.value,'1');
   assert.equal([...off.match(null,fw('layerKind'),fw('BasemapLayer'))].length,0);
+});
+
+/** THE KEY NAMES THE AREA THE MAP WAS GIVEN (2026-12-20). The Ebola example's border map takes a 50 km band from
+ *  Geometry buffer as its area, and its key said the facilities beyond it were "Outside the study area": the study areas
+ *  were the provinces, and the facilities were inside those. The key now names the area by its step's label. */
+test('a map\u2019s key names the area its points are inside or outside',()=>{
+  const workflow=clipExercise();workflow.nodes=workflow.nodes.slice(0,2);
+  const node={id:'map',type:'map_output',x:0,y:0,params:{label:'Facilities near the border',showLegend:true}};
+  workflow.nodes.push(node);workflow.edges=[{id:'a',from:'scope',to:'map',port:'area'},{id:'b',from:'observations',to:'map',port:'points'}];
+  const boundary=workflow.nodes[0].params.geometry,points=workflow.nodes[1].params.data;
+  const mapped=mapOutput(node,{area:{boundary,areaId:'urn:fieldwork:area:band',geometryId:'urn:fieldwork:geometry:band',label:'Within 50 km of the border'},
+    points:{sourceNodeId:'observations',label:'Facilities',features:points.features}},'run');
+  const spec=mapPresentation(node,{...mapped.value,nodeId:'map',label:'Facilities near the border',view:'map'},workflow);
+  const said=spec.items.slice(1).map(i=>i.label);
+  assert.ok(said.includes('Inside \u201cWithin 50 km of the border\u201d (filled)'),said.join(' | '));
+  assert.ok(said.includes('Outside \u201cWithin 50 km of the border\u201d (hollow)'),said.join(' | '));
+  assert.ok(!said.some(l=>l.includes('the study area')),said.join(' | '));
 });

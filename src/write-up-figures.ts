@@ -69,6 +69,7 @@ import {chartMarkup} from './chart-output.js';
 import {twoByTwoMarkup} from './two-by-two-view.js';
 import type {TwoByTwoResult} from './two-by-two.js';
 import type {NetworkFigure} from './network-figure.js';
+import {donutDrawing} from './spatial-walkthroughs.js';
 /** A Network step's figure, as the run holds it, and the step's own name for it. */
 const networkOf=(output:unknown):{graph:NetworkFigure;title:string}|undefined=>{
   const o=output as {kind?:string;graph?:NetworkFigure;label?:string}|undefined;
@@ -102,6 +103,8 @@ export interface RunArtifacts {
   /** THE NETWORK AS ITS VEGA SPECIFICATION DRAWS IT (network-vega.ts), composed by the caller from this run: the SVG, or
    *  a line saying it is still being drawn. */
   networkSvg?:(nodeId:string)=>string|null;
+  /** Each donut's moves, where its step puts their drawing in the notes (TODO item 43). */
+  donutMoves?:Record<string,import('./results.js').DonutMoves>;
 }
 
 
@@ -245,6 +248,13 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
   // figure in the write-up and the figure on the screen are now the same artifact by
   // construction rather than by a rule here that has to keep up.
   // A NETWORK, still (experiment 244, 2026-12-07): the canvas cannot be printed, so its nodes and links are drawn as an SVG.
+  // THE DONUT'S MOVES (TODO item 43, 2026-12-20): drawn as its step's Draw the moves draws them, only where the step put
+  // them in the notes.
+  const moves=run.donutMoves?.[nodeId];
+  // ONE FIGURE (Gemini's review of PR #65, note 4): the drawing is a <figure> with its own <figcaption> for the key,
+  // and wrapping it gave the note two nested figures, the outer one with no caption. It carries the note's attributes.
+  if(moves){const drawn=donutDrawing(moves.before,moves.after,moves,{className:'notes-figure',dataFigure:'moves'});
+    if(drawn)return drawn;}
   const network=networkOf(output);
   if(network)return `<figure class="notes-figure" data-figure="network">${run.networkSvg?.(nodeId)??'<p class="muted">Drawing the network\u2026</p>'}</figure>`;
   if(output?.view==='bars'){
@@ -270,11 +280,13 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
  *  alone, so a gallery's marks can be kept after every run without drawing each chart and map off the page.
  *  `chartDrawn` says whether the caller draws the step's chart as on screen, as `chartSvg` would; a drawing that then
  *  fails falls back as `figureFor` does. `tests/gallery-marks.test.mjs` holds the two to the same answer. */
-export type FigureKind='two-by-two'|'chart'|'map'|'network'|'table';
+export type FigureKind='two-by-two'|'chart'|'map'|'network'|'table'|'moves';
 export function figureKindFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape,chartDrawn?:(nodeId:string)=>boolean):FigureKind|null{
   if(!run)return null;
   const table=run.tables?.[nodeId],output=run.outputs?.find(o=>o.nodeId===nodeId);
   if((table as unknown as {twoByTwo?:{kind?:string}}|undefined)?.twoByTwo?.kind==='two-by-two')return 'two-by-two';
+  const moves=run.donutMoves?.[nodeId];
+  if(moves?.before.length&&moves.before.length===moves.after.length)return 'moves';
   if(networkOf(output))return 'network';
   if(output?.view==='bars'&&(chartDrawn?.(nodeId)||chartFigure(output.chart,esc)))return 'chart';
   if(output?.view==='map')return 'map';

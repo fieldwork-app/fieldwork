@@ -231,9 +231,10 @@ export function readValue(raw:Scalar|null|undefined,kind:FieldBinding['kind']):V
  *  that I can then read and close."* A run that quietly bands a third of its records Unrecorded
  *  has answered the question it was asked and hidden the thing worth knowing. */
 /** `absent`: no record carries the column at all (7-1-7's response date on MERS, 2026-11-12), not a value left out. */
-export interface DataIssue {field:string; why:'missing'|'unreadable'|'absent'|'contract'|'design'; count:number; of:number; says:string;
+export interface DataIssue {field:string; why:'missing'|'unreadable'|'absent'|'contract'|'design'|'boundary'; count:number; of:number; says:string;
   /** `contract` (experiment 254): what the table fails of its ruleset's contract, in the ontology's kind. `design` (0.231
-   *  item 3): how a figure is drawn from data that is right, such as a count shaded on areas. */
+   *  item 3): how a figure is drawn from data that is right, such as a count shaded on areas. `boundary` (TODO item 41):
+   *  a moved point the donut could not keep inside its boundary or out of water. */
   kind?:import('./data-issues.js').DataIssueKind;
   /** WHICH RECORDS, by position (experiment 207): a count across issues is the size of their union, never a sum. */
   records?:number[]}

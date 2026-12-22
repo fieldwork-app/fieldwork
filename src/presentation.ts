@@ -409,6 +409,18 @@ export const SPATIAL_RELATION_FILL:FillEncoding={
   ],
 };
 
+/** THE RELATION NAMED BY THE AREA THE MAP WAS GIVEN (2026-12-20). A map's area can be a band Geometry buffer drew, not
+ *  the study area a reader has in mind: the Ebola example's border map said facilities beyond its 50 km band were
+ *  "Outside the study area" when they were inside the provinces studied. Named by the area's own label, where it has one. */
+export function spatialRelationFill(areaLabel?:string):FillEncoding{
+  const name=areaLabel?.trim();
+  if(!name)return SPATIAL_RELATION_FILL;
+  const quoted=`\u201c${name}\u201d`;
+  return {...SPATIAL_RELATION_FILL,variable:`spatial relation to ${quoted}`,
+    categories:SPATIAL_RELATION_FILL.categories.map(c=>c.value==='Inside'?{...c,label:`Inside ${quoted} (filled)`}
+      :c.value==='Outside'?{...c,label:`Outside ${quoted} (hollow)`}:c)};
+}
+
 /** Which class a value falls in, by the encoding's own table. An unknown value is drawn hollow
  *  rather than filled: a point whose membership nobody established must not look established. */
 export function fillClass(encoding:FillEncoding,value:string|undefined):FillClass{

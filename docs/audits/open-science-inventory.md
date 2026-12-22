@@ -1,6 +1,6 @@
 # Open science inventory
 
-_Created 2026-11-16 · Updated 2026-12-17_
+_Created 2026-11-16 · Updated 2026-12-21_
 
 A running list of the open science features a Fieldwork project needs, and where each stands. The practitioner,
 2026-11-16: *"So by now we have begun to address a few Open Science items - ORCID, ROR. We can keep a running
@@ -41,7 +41,7 @@ output; **Not built**; **Policy** is a rule the project keeps rather than a feat
 | Item | Standard | Status | Where it stands | Evidence |
 | --- | --- | --- | --- | --- |
 | A licence for a project | SPDX identifier | **Not built** | The template carries none on purpose; Fieldwork asks for none. Until one is added, a repository is all rights reserved | template README |
-| Terms of third-party data | NOTICE file | **Partial** | Recorded per worked example; a user's project has the template's empty `NOTICE.txt` and no prompt | `widgets/examples.json` |
+| Terms of third-party data | NOTICE file | **Partial** (reviewed 2026-12-21) | Recorded per worked example; a user's project has the template's empty `NOTICE.txt` and no prompt. **Where a repository and its DOI disagree, the DOI registration governs** — settled 2026-12-21 on the African Bat Database, whose figshare API reports no licence for any version while figshare's own DataCite record states CC BY 4.0 on all six; read the licence from the DOI, and record which record it came from | `widgets/examples.json`, [bats.md](../research/bats.md) |
 | A project's persistent identifier | DOI through DataCite, by Zenodo deposit | **Not built** | The Zenodo community exists; a deposit is the practitioner's to approve. Use case recorded 2026-12-12, unbatched: a collaborative project's GitHub repository deposited at a release (TODO item 27). **A second use case, decided 2026-12-17**: the place-name table of our own lives on GitHub now and is deposited at each six-month benchmark, with the DOI carried in its `provenance.json` (the practitioner: *"GitHub for now, Zenodo deposit at the six-month benchmark"*). Neither is built | zenodo.org/communities/fieldwork |
 | How to cite a project | `CITATION.cff` | **Not built** | Neither a project repository nor Fieldwork itself carries one | — |
 | Fieldwork's own licence | Apache 2.0 | **Built** | `LICENSE` at the repository root | `LICENSE` |

@@ -11,7 +11,7 @@ test('geoprivacy canvas shows before/after maps and tables with editable paramet
   await page.goto('/?example=snow-geoprivacy');
   await runOpened(page,{timeout:45000});
   await page.locator('[data-view="results"]').click();
-  await expect(page.locator('#result-tabs [role="tab"]')).toHaveCount(8);
+  await expect(page.locator('#result-tabs [role="tab"]')).toHaveCount(9); // the displacement matrix since 2026-12-20
   await page.locator('[data-view="workflow"]').click();
   await expect(page.locator('.react-flow__node[data-id="original-center"]')).toHaveCount(1);
   await page.locator('[data-view="workflow"]').click();

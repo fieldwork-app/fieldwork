@@ -37,17 +37,25 @@ export interface TableStepKit extends StepKit {
 /** Regression's strata as a list, as `strataOf` in regression.ts reads them; kept here so the Inspector does not load the model's kernel. */
 const strataOf=(strata:string|string[]|undefined):string[]=>(Array.isArray(strata)?strata:strata?[strata]:[]).map(c=>c.trim()).filter(Boolean);
 
+/** Which kinds of variable an interaction is built for (ds-7): numeric and categorical. */
+const interactable=(as:string)=>as==='numeric'||as==='categorical';
+
 /** WHAT REGRESSION WILL FIT, in one sentence (experiment 186). */
 export function regressionPlan(p:import('./types.js').ParamsByType['regression']):string{
+  if(p.outcome&&p.noExposure&&(p.family==='poisson'||p.family==='negbin'))
+    return `${p.family==='poisson'?'Poisson regression':'Negative binomial regression'} of ${p.outcome}, with no exposure: its mean`
+      +(p.offset?` per unit of ${p.offset}`:'')+(p.family==='negbin'?' and its spread':'')+'.';
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
-  const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':'Linear regression',strata=strataOf(p.strata);
-  const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`:'';
+  const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':p.family==='negbin'?'Negative binomial regression':'Linear regression',strata=strataOf(p.strata);
+  const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`
+    +(p.multiplicity==='holm'?", each exposure's p adjusted over them by Holm's method":p.multiplicity==='fdr'?", each exposure's p adjusted over them by Benjamini and Hochberg's method":''):'';
   const intervals={profile:'likelihood-ratio',wald:'Wald',overdispersed:'Wald, scaled for overdispersion',hac:`HAC with ${p.hacLag??0} lags`}[p.errors];
   // EACH TERM AS IT ENTERS THE MODEL (2026-12-09): a spline with its degrees of freedom, groups with how many.
   const as=(t:{as:string;df?:number;groups?:number})=>t.as==='spline'?`spline, ${t.df??4} df`:t.as==='quantiles'?`${t.groups??10} groups of equal size`:t.as;
   const per=p.exposure.as==='numeric'&&p.exposure.per&&p.exposure.per!==1?`, per ${p.exposure.per}`:'';
   return `${model} of ${p.outcome} on ${p.exposure.column} (${as(p.exposure)}${per})${several}`
     +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.as==='spline'||t.as==='quantiles'?`${t.column} (${as(t)})`:t.column).join(', ')}`:', unadjusted')
+    +(p.interaction?.modifier?`, its effect allowed to differ by ${p.interaction.modifier} (an interaction)`:'')
     +(strata.length?`, within strata of ${strata.join(', ')}`:'')+(p.offset?`, offset by ${p.offset}`:'')
     +(p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
     +(p.gives==='rows'?', giving each row its fitted value and residual.':'.');
@@ -69,7 +77,7 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
   const plan=`<p class="description">${esc(regressionPlan(d))}</p>`;
   const table=kit.recordsTable(nodeId);
   if(!table)return plan+'<p class="muted">Connect the table, and the rows this model would be fitted on are counted here.</p>';
-  if(!d.outcome||!d.exposure.column)return plan;
+  if(!d.outcome||(!d.noExposure&&!d.exposure.column))return plan;
   // A WIDE FILE'S RECORDS, as the model reads them (PR #14's Copilot review): a melted row holds one of a record's
   // columns, so every row lacked the others and none was usable.
   type Row=Record<string,string|number|null>;
@@ -92,7 +100,7 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
   // enumeration, moved beside the rule so the two cannot drift.
   const sampleFor=(p:typeof d)=>{
     const rule={family:p.family,outcome:p.outcome,cases:p.cases,controls:p.controls,
-      terms:[p.exposure,...p.adjust],strata:p.strata,offset:p.offset};
+      terms:p.noExposure?[]:[p.exposure,...p.adjust],strata:p.strata,offset:p.offset};
     const out=new Map<string,number>();
     const kept=rows.filter(r=>{
       const why=exclusionReason(r,rule);
@@ -116,13 +124,15 @@ function regressionPreview(kit:TableStepKit,nodeId:string,d:import('./types.js')
   // THE SMALLEST LEVEL OF THE EXPOSURE, where it is entered as categories: a level with a handful of rows is where
   // an estimate runs out of information, and nothing else on this screen says how many rows each level has.
   const levels=new Map<string,number>();
-  if(d.exposure.as==='categorical')
+  if(!d.noExposure&&d.exposure.as==='categorical')
     for(const r of complete){const v=asText(valueOf(r,d.exposure.column));levels.set(v,(levels.get(v)??0)+1);}
   const smallest=[...levels.entries()].sort((a,b)=>a[1]-b[1])[0];
   return plan
     +`<p class="standard-result"><strong>${n(complete.length)}</strong> of ${n(rows.length)} rows `
     +`${complete.length===1?'is':'are'} usable by this model `
-    +`(${[d.outcome,d.exposure.column,...d.adjust.map(t=>t.column),...strataOf(d.strata),
+    // THE COLUMNS THE MODEL ACTUALLY READS (Gemini's review of PR #65, note 1): with no exposure it reads the outcome,
+    // and naming the exposure column here said the model used a column it had been told to leave out.
+    +`(${[d.outcome,...(d.noExposure?[]:[d.exposure.column,...d.adjust.map(t=>t.column)]),...strataOf(d.strata),
         ...(d.offset?[d.offset]:[])].filter(Boolean).map(esc).join(', ')}).</p>`
     +(caseRows===null
       ?(outcomes.size&&outcomes.size<=6
@@ -172,6 +182,7 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
       const columnSelect=(id:string,label:string,current:string|undefined,none?:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
         +`<select id="${id}"${columns.length?'':' disabled'}>${none!==undefined?option('',none,!current):option('','Choose a column…',!current)}`
         +columns.map(c=>option(c,c,current===c)).join('')+`</select></div>`;
+      const alone=!!p.noExposure&&(p.family==='poisson'||p.family==='negbin');
       const kinds=(current:string,df=4)=>[['numeric','Numeric'],['categorical','Categorical'],['spline',`Spline, ${df} df`],['quantiles','Groups of equal size']].map(([v,l])=>option(v!,l!,current===v)).join('');
       // A TERM'S OWN NUMBER (2026-12-09, London's ozone): a spline's degrees of freedom, how many groups, and a numeric
       // exposure's unit of comparison. Each beside the choice it belongs to.
@@ -185,6 +196,7 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
       const settings=''
         +`<div class="field"><label class="field-label" for="reg-family">Model</label><select id="reg-family">`
           +option('logistic','Logistic regression · odds ratios',p.family==='logistic')+option('poisson','Poisson regression · rate ratios',p.family==='poisson')
+          +option('negbin','Negative binomial regression · rate ratios, counts that vary more',p.family==='negbin')
           +option('linear','Linear regression · differences',p.family==='linear')+`</select></div>`
         +columnSelect('reg-outcome','Outcome',p.outcome)
         +(p.family==='logistic'&&p.outcome&&values(p.outcome).length
@@ -193,7 +205,10 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
               +`<label class="check"><input type="checkbox" data-reg-case="${esc(v)}" ${p.cases?.includes(v)?'checked':''}> case</label>`
               +`<label class="check"><input type="checkbox" data-reg-control="${esc(v)}" ${p.controls?.includes(v)?'checked':''}> control</label></div>`).join('')+`</div>`
           :'')
-        +columnSelect('reg-exposure','Exposure',p.exposure.column)
+        // THE OUTCOME ALONE (2026-12-20; the practitioner, of Hagelloch: k of the offspring distribution), for counts.
+        +(p.family==='poisson'||p.family==='negbin'
+          ?`<label class="check"><input type="checkbox" id="reg-no-exposure" ${p.noExposure?'checked':''}> No exposure: the outcome's mean and its spread alone</label>`:'')
+        +(alone?'':columnSelect('reg-exposure','Exposure',p.exposure.column)
         +(p.exposure.column
           ?`<div class="field"><label class="field-label" for="reg-exposure-as">Exposure is</label><select id="reg-exposure-as">${kinds(p.exposure.as,p.exposure.df)}</select></div>`
             +termNumbers(p.exposure,'exposure')
@@ -227,21 +242,37 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
               :'')).join('')
           :'<p class="muted">Nothing: the estimate is unadjusted.</p>')
         +`<div class="field"><label class="field-label" for="reg-adjust-add">Add a variable</label><select id="reg-adjust-add">${option('','Choose a column…',true)}`
-          +columns.filter(c=>c!==p.outcome&&c!==p.exposure.column&&!p.adjust.some(t=>t.column===c)).map(c=>option(c,c,false)).join('')+`</select></div>`
-        +(p.family==='poisson'
+          +columns.filter(c=>c!==p.outcome&&c!==p.exposure.column&&!p.adjust.some(t=>t.column===c)).map(c=>option(c,c,false)).join('')+`</select></div>`)
+        +(p.family==='poisson'||p.family==='negbin'
           // SEVERAL STRATA COLUMNS TOGETHER (experiment 182): each chosen column gets its own select, and one more is
           // offered empty, so municipality, year and month are three choices in a row. The first keeps its saved id.
-          ?(()=>{const chosen=strataOf(p.strata);
+          ?(alone?'':(()=>{const chosen=strataOf(p.strata);
             return [...chosen,''].map((c,i)=>columnSelect(i===0?'reg-strata':`reg-strata-${i+1}`,
               i===0?'Strata, as fixed effects':'Together with',c||undefined,i===0?'None':'Nothing more')).join('')
-              +(chosen.length>1?`<p class="description">One stratum for each combination of ${chosen.map(esc).join(', ')}: rows are compared only within it.</p>`:'');})()
+              +(chosen.length>1?`<p class="description">One stratum for each combination of ${chosen.map(esc).join(', ')}: rows are compared only within it.</p>`:'');})())
             +columnSelect('reg-offset','Offset (log of person-time or population)',p.offset,'None'):'')
         +(p.family==='linear'
           ?`<p class="description">Intervals are from the model, on Student\u2019s t.</p>`
           :`<div class="field"><label class="field-label" for="reg-errors">Intervals</label><select id="reg-errors">`
-          +option('profile','Likelihood-ratio (profile)',p.errors==='profile')+option('wald','Wald, from the model',p.errors==='wald')
+          // THE OUTCOME ALONE KEEPS ITS LIKELIHOOD-RATIO INTERVAL (0.17.5, the practitioner: "Let's solve the intercept
+          // only profile"): holding its one coefficient leaves the offset to fit by itself, which the kernel now does.
+          // A negative binomial fits alpha beside the columns and the kernel has no fit for alpha without one, so
+          // there the interval stays Wald.
+          +(alone&&p.family==='negbin'?'':option('profile','Likelihood-ratio (profile)',p.errors==='profile'))+option('wald','Wald, from the model',p.errors==='wald')
           +(p.family==='poisson'?option('overdispersed','Wald, scaled for overdispersion',p.errors==='overdispersed')+option('hac','Wald, HAC (Newey-West) for serial correlation',p.errors==='hac'):'')
           +`</select></div>`)
+        // ONE DECLARED INTERACTION (ds-7; the practitioner, 2026-12-19): offered among the variables already adjusted
+        // for, so the modifier's own effect is in the model. Nothing is proposed: none is the default.
+        +(!alone&&interactable(p.exposure.as)&&p.adjust.some(t=>interactable(t.as))
+          ?`<div class="field"><label class="field-label" for="reg-interaction">Let the effect of ${esc(p.exposure.column||'the exposure')} differ by</label><select id="reg-interaction">`
+            +option('','Nothing: one effect for every row',!p.interaction)
+            +p.adjust.filter(t=>interactable(t.as)).map(t=>option(t.column,`${t.column} (an interaction)`,p.interaction?.modifier===t.column)).join('')+`</select></div>`:'')
+        // MANY EXPOSURES AT ONCE (stat-3; the practitioner, 2026-12-19): one model per column tests as many exposures.
+        +((p.exposureColumns?.length??0)>1
+          ?`<div class="field"><label class="field-label" for="reg-multiplicity">Each exposure's p-value, with ${p.exposureColumns!.length} tested at once</label><select id="reg-multiplicity">`
+            +option('none','As it is: about one in twenty below 0.05 by chance',(p.multiplicity??'none')==='none')
+            +option('fdr','Adjusted by Benjamini and Hochberg: about one in twenty of those below 0.05 by chance',p.multiplicity==='fdr')
+            +option('holm','Adjusted by Holm: any below 0.05 by chance at most one time in twenty',p.multiplicity==='holm')+`</select></div>`:'')
         +`<div class="field"><label class="field-label" for="reg-gives">Gives</label><select id="reg-gives">`
           +option('estimates','The estimates, one row per term',(p.gives??'estimates')==='estimates')
           +option('rows','Each row with its fitted value and residual',p.gives==='rows')+`</select></div>`
@@ -253,10 +284,25 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         ...(columns.length?{}:{message:{tone:'warning' as const,text:'Connect a table first: its columns are the choices here.'}})};
     },
     wire:(root,d,redraw)=>{
-      const reg=(edit:(params:Draft)=>void)=>{edit(d);redraw();};
-    root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'linear';
-      if(p.family!=='poisson'){delete p.strata;delete p.offset;if(p.errors==='hac'||p.errors==='overdispersed')p.errors='profile';}
+      // AN INTERACTION NEEDS ITS MODIFIER IN THE MODEL, and both variables numeric or categorical: a change that
+      // takes either away takes the interaction with it, rather than leaving a setting the fit would refuse.
+      const tidy=(p:Draft)=>{
+        // A NEGATIVE BINOMIAL ON THE OUTCOME ALONE HAS NO LIKELIHOOD-RATIO INTERVAL: the refit would leave alpha to fit
+        // with no column, which the kernel refuses. Whichever setting is changed last, the interval falls back to Wald.
+        if(p.noExposure&&p.family==='negbin'&&p.errors==='profile')p.errors='wald';
+        const m=p.interaction?.modifier;if(!m)return;
+        const t=p.adjust.find(x=>x.column===m);
+        if(!t||!interactable(t.as)||!interactable(p.exposure.as))delete p.interaction;};
+      const reg=(edit:(params:Draft)=>void)=>{edit(d);tidy(d);redraw();};
+    root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'negbin'|'linear';
+      if(p.family!=='poisson'&&p.family!=='negbin'){delete p.strata;delete p.offset;delete p.noExposure;}
+      if(p.family!=='poisson'&&(p.errors==='hac'||p.errors==='overdispersed'))p.errors='profile';
       if(p.family==='linear')p.errors='wald';}));
+    root.querySelector<HTMLInputElement>('#reg-no-exposure')?.addEventListener('change',e=>reg(p=>{
+      if((e.target as HTMLInputElement).checked){p.noExposure=true;p.adjust=[];delete p.strata;delete p.interaction;delete p.exposureColumns;delete p.multiplicity;}
+      else delete p.noExposure;}));
+    root.querySelector<HTMLElement>('#reg-interaction')?.addEventListener('change',e=>reg(p=>{const v=control(e).value;if(v)p.interaction={modifier:v};else delete p.interaction;}));
+    root.querySelector<HTMLElement>('#reg-multiplicity')?.addEventListener('change',e=>reg(p=>{const v=control(e).value as 'none'|'holm'|'fdr';if(v==='none')delete p.multiplicity;else p.multiplicity=v;}));
     root.querySelector<HTMLElement>('#reg-gives')?.addEventListener('change',e=>reg(p=>{if(control(e).value==='rows')p.gives='rows';else delete p.gives;}));
     root.querySelector<HTMLElement>('#reg-outcome')?.addEventListener('change',e=>reg(p=>{p.outcome=control(e).value;delete p.cases;delete p.controls;}));
     root.querySelectorAll<HTMLInputElement>('[data-reg-case],[data-reg-control]').forEach(el=>el.addEventListener('change',()=>reg(p=>{

@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-18_
+_Created 2026-10-10 · Updated 2026-12-21_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -1772,11 +1772,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        05 for turf), and no lab re-run is asked for inside a batch that is still touching those files.
        **MOVED TO 0.235 on 2026-12-18**, asked as a timing question (*"Is it the right timing for the lab PR?"*) and
        answered with two reasons, the first of which was not known when this item was written.
-       **One: check 70's second opinion cannot run.** `content/checks/check_70_diagnostic_accuracy.py:95` returns
-       `{"status": "not available", "reason": "the browser kernel has no R"}` whenever R is absent, and `lab-3` records
-       that the lab's `pages.yml` installs no R at all. So a re-run today re-runs a check whose epiR limb is missing
-       and passes for that reason -- a green worth less than it looks. It follows `lab-3` (0.235 item 1), which is
-       already first in that batch for the same class of reason.
+       **One: check 70's second opinion cannot run.** `content/checks/check_70_diagnostic_accuracy.py:95` returned
+       `{"status": "not available", "reason": "the browser kernel has no R"}` whenever R was absent, and `lab-3`
+       recorded that the lab's `pages.yml` installed no R at all. So a re-run then re-ran a check whose epiR limb was
+       missing and passed for that reason -- a green worth less than it looked. **Settled 2026-12-19, the other way:**
+       `lab-3` retired the R arms rather than installing R, so check 70 now has no epiR limb to be missing. Its exact
+       intervals are compared against statsmodels and scipy, both of which run in the browser kernel, and a re-run is
+       no longer waiting on anything. This reason is spent; reason two below still stands on its own.
        **Two: the trap is still armed, and wider than when this item was written.** The digest covers
        `src/study-design.ts`, and 0.235 schedules at least two items that change Study design -- item 7's `A1.1`,
        `A1.2`, `CS3.1` behaviour decision, and item 28's prescribed-analyses decision. Exporting now re-opens the
@@ -2164,12 +2166,65 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     in [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md) for anything that claims one. A few items
     are cleanup, per `cleanup-items-every-batch`.
     **Tier 1 -- a wrong number, or a check that cannot find one.**
-    1. **`lab-3`: the lab's R oracles have never run in CI.** Seven R helpers exist in
-       `../validation-lab/content/checks/` and `pages.yml` installs no R, so checks 58, 70, 71, 72, 76, 77 and 65
-       record `not available` and pass. The lab's own README states the consequence outright. Since `pages.yml` now
-       gates lab pull requests, any regression that breaks agreement with `epiR`, `ape` or base R while agreeing with
-       a Python formula passes unseen. **This is the one that makes other "agrees" claims unfalsifiable**, which is
-       the same class as 0.234 item 6's parity limb, and it goes first for the same reason. By lab PR; I do not merge.
+    1. ~~**`lab-3`: the lab's R oracles have never run in CI.**~~ **DONE 2026-12-19, by retiring the oracles instead.**
+       The item was built first as written -- PR #18 installed R in `pages.yml` through `r-lib/actions`, added
+       `scripts/check_oracles.py` as a gate, and went green, R installing in about two minutes rather than the twenty
+       this item's source had guessed. Review of that PR then found a real silent-failure gap (checks `76`, `77` and
+       `78` passed `agrees: True` when a loaded R package failed at run time; measured, and fixed, before the PR was
+       closed). But the practitioner read the whole thing as drift: **the lab is Python in JupyterLite, and R was
+       never in that picture.** It is not: `README.md:3` says the lab recomputes "in Python", and
+       `check_65_metafor.py` already stated the rule that an R package's figures are held rather than run.
+       Three findings settled it. **No check needed R** -- all nine already computed the same quantities in Python,
+       and where no library offered one the check wrote it from the published source, which is a stronger independent
+       reading than a second package. **No reader ever saw an R answer** -- every arm opened with
+       `if sys.platform == "emscripten"` and returned "the browser kernel has no R", so the oracle existed for CI and
+       a maintainer's laptop and for nobody on the published site. **R in the browser is feasible and mispriced** --
+       r-wasm carries WASM builds of all five, but the five come to 226 MB of packages (`epiR` 94, `bibliometrix`
+       190) on an 11.6 MB runtime, and `bibliometrix` cannot be installed at all.
+       So the nine `.R` helpers, the held figures file and every `Rscript` call are gone; nine checks validate in
+       Python alone and all 76 notebooks pass; PR #18 was closed unmerged; seven notebooks were renamed. What each
+       package established is kept as a dated record in its notebook -- including the two findings that justified
+       asking (epiR caught check 71's rounding defect, metafor showed its own quadrature falling short in 65) -- and
+       **what was given up is written down too**: check 58 lost epiR's independent route to Greenland and Robins'
+       variance, and metafor's was the only reading of Breslow-Day's stratum rule that was not by construction.
+       Recorded in `docs/audits/r-oracles-retired-from-the-lab.md`.
+       *(This item also carried an inventory error, now moot: it said seven helpers over nine files, listed 65 --
+       which held figures and called no R at run time -- and omitted 73 and 78, which did.)*
+    1b. **`lab-5`: two lab fixtures are never verified, and five notebooks show a result before a tolerance.**
+       Found 2026-12-19 by writing `check_charter.py` (item 1), and listed there as dated gaps rather than hidden, so
+       the gate reports them every run without failing on them. Two are fixture work in **this** repository:
+       `ruleset-outreach-criteria-001`, `ruleset-access-review-001` and `ruleset-nb06-evidence-001` declare
+       `integrity.algorithm` `"sha-256"`, the name the lab superseded on 2026-10-11, so `load_fixture` rejects them and
+       `check_23_rulesets` reads all three with no digest at all; and `rate-ratio-snow-001` declares no `integrity`
+       field, so `check_27_rate_ratio` takes a digest over the file's bytes and never compares it -- a rule
+       `checks/fixtures.py` documents as unworkable, JupyterLite re-serialising a `.json` so the bytes are not the
+       file's. **Re-export all four from `scripts/export-validation-fixture.mjs` under `sha256-canonical-json`**, then
+       switch both checks to `load_fixture` and delete their entries from the gate's gap list. `check_34_points_from_xy`
+       was the same defect and is already fixed, with a tampered fixture proved rejected, so the shape is known.
+       The five notebooks (`70` to `74`) state their criteria in the check module's docstring but not in the notebook
+       before the comparison cell, which is what README's rule names: a reader of the published notebook is shown a
+       verdict before a tolerance. By lab PR; I do not merge.
+       **Two more, found the same day** when the gate gained three rules (lab PR #19, third commit). ~~The first, a
+       practitioner decision: check 53's held `surveillance` figures in `detect-unusual-counts-001`.~~ **DONE
+       2026-12-19**, retired on the practitioner's "no more R lingering", with every other trace of R in the lab, in
+       PR #19's fourth commit; see `docs/audits/r-oracles-retired-from-the-lab.md`, "The second pass". The second is mine: eight
+       results keep their tolerance as an inline literal, so the tuning rule cannot see it -- `check-02-clip`, which
+       records a disagreement now, then 23, 71, 72, 73, 75, 76 and 77. 73 and 76 were found by Gemini's review of PR
+       #19 (fifth commit): their constants are a reporting radius and gene coordinates, not tolerances. Give each a
+       `criterion` field or its tolerance a constant named as one; the gate names them every run. `rate-ratio-snow-001` is also listed under fixture sections (`id`
+       where every other says `fixtureId`), and the re-export above clears it.
+       **DONE 2026-12-19: PR #19 merged as `f48afe5`, and the pin moved there.** The eleven entries now state what the
+       lab's results at the pin record, with no R; 15 results refreshed, all agreeing; checks 53 and 64 carry their
+       `computation` digests with the files they name. `validate:parity`, `validate:lab-notebooks` and `check:fast`
+       pass. The plan as written:
+       **When PR #19 merges, move the lab pin and refresh `widgets/parity.json` in the same pass** (push, then pin,
+       then build). Eleven entries still name R in `external`, `criterion` or `measured` -- 33, 53, 58, 65, 70, 71, 72,
+       73, 76, 77, 78 -- and their `sha256` and `ranAt` describe the pinned results, which is why they cannot change
+       before the pin does. Check 53's entry moves `coversRelease` 0.3.0 to 0.5.1, and check 64's 0.11.0 to 0.11.3,
+       both fixtures re-exported with a `computation` digest.
+       The same pass renames seven `notebook` fields to PR #19's names -- 65, 70, 71, 72, 73, 76, 78 lose their R
+       package from the file name. Renamed before the pin once (834f3f3d) and the pre-push gate refused it:
+       `validate:lab-notebooks` reads the notebook at the PINNED commit, where only the old names exist.
     2. **`lab-4`: the parity ledger's two drifts, stated as two.** `51` of `78` entries sit behind `currentVersion`
        and `67` of `78` carry no `computation` digest -- different conditions with different counts, which the first
        draft of the audit merged. Backfill digests as fixtures are refreshed, and add the lab check `donut_geomask`
@@ -2180,19 +2235,113 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        i.i.d. interval. Already half-recorded: 0.234 item 7 cut `X4.4`'s claim that intervals ARE wider for exactly
        this reason. Decide whether a declared design effect reaches `two_by_two`, `rate` and `regression`, or whether
        the honest answer is that it does not and the surfaces say so.
+       **Decided 2026-12-19: C**, intervals computed from the weights, strata and clusters themselves (*"C"*, over
+       saying so (A) or one declared design effect (B)). The audit's remedy is the plan: survey-design roles (`weight`,
+       `stratum`, `cluster`), Taylor linearisation with clusters taken as drawn with replacement, t on clusters minus
+       strata degrees of freedom, and the design effect reported beside each estimate. In order: the roles in Describe
+       columns…, carried forward with the table; `rate` and `descriptive_statistics` (weighted proportion and mean);
+       `two_by_two` (risk ratio, odds ratio, risk difference); `regression` (the stratified cluster sandwich in the
+       kernel, beside HAC); then Study design X6.1, which until then adds the limitation that Fieldwork's intervals are
+       unadjusted. Data and the lab's reference are [`data-2`](docs/audits/data_types_audit.md)'s: NHANES (public
+       domain) or the MSF/LSHTM vaccination cluster survey on Zenodo (CC BY 4.0), against `samplics`. Ask before
+       downloading either. Four choices are the practitioner's, proposed 2026-12-19: a stratum with one cluster
+       (centre on the overall mean and flag it; or merge with a named stratum; or no interval); a proportion near 0 or
+       1 (Korn and Graubard; or the logit scale); finite population correction (left out at first); where the design is
+       declared (roles in Describe columns…; or a setting on each estimator). The method's standard references are not
+       open; open accounts are still to be found. A project of its own, not a 0.235 item. The dated record goes in each
+       widget's manual page History as it is built.
     4. **`stat-9`: islands are wired to their nearest neighbour in silence.** `kernel/src/moran.rs` connects every
        island to its nearest polygon with `w_ij = 1.0`, which is a modelling choice the result does not state.
+       **Checked 2026-12-19: it does state it**, in the sentence (each island named), the receipt, the method and the
+       manual page, since 0.1.0; the audit carries the correction. Experiment 247 set the rule for 0.219. Left: whether
+       to offer leaving islands out as well as giving them the nearest (the audit's remedy), the practitioner's call.
+       **Built 2026-12-19** (*"Add"*): Spatial autocorrelation 0.5.0, nearest by default, leave out in Configure…; lab
+       check 63 tests it in [lab PR #20](https://github.com/fieldwork-app/validation-lab/pull/20). **Merged
+       2026-12-19 as `1dbf651`; the pin moved there and check 63's entry covers 0.5.0**: eight cases, 696 figures,
+       all agreeing, three with islands left out.
+       The audit's other half, direct and indirect age standardisation in `rate`, is `data-2`'s and waits with it.
     5. **`stat-3` and `stat-5`: multiplicity and equidispersion.** LISA maps and `fitEachExposure` screening report
        unadjusted `p`; `Regression`'s Poisson default is `errors: 'model'`. Both are "right results" and both are
        reported rather than refused (`diagnose-never-refuse-data`).
+       **Checked 2026-12-19.** `stat-3`'s multiplicity is unadjusted but not silent: the LISA sentence says *"of N
+       areas tested one by one; about X would be labelled by chance alone"*, and the screening sentence ends *"none
+       adjusted for the number of comparisons"* -- experiment 161 recorded it as a limitation, stated. The audit
+       carries the correction. `stat-5`'s hazard was real: with Wald or likelihood-ratio intervals the Pearson
+       dispersion was computed and never shown. **Built 2026-12-19: Regression 0.12.0** states it in the sentence
+       (*"Pearson dispersion 3.186; these intervals take it as 1."*) and records `fw:pearsonDispersion` in the
+       receipt, with no threshold. Left, the practitioner's call: (a) Benjamini-Hochberg and Holm options for LISA,
+       with more shuffles, and q-values on the screens; (b) a flag at a dispersion cut-off (the audit's 1.5 is
+       nobody's decision, `no-limits-without-decision`); (c) a negative binomial family; (d) an `exposure × modifier`
+       interaction term.
+       **Decided 2026-12-19** (the practitioner, on the recommendations: *"Let's carry out the rest of the
+       recommendations"*, and of negative binomial: *"Let's do that for negative binomial - Hagelloch and Brazil as
+       examples"*). In this order, Regression's changes in one release:
+       - **(b) no dispersion flag.** Instead each Poisson sentence with Wald or likelihood-ratio intervals also gives the
+         interval that allows for the dispersion (the scaled one, beside the one that takes it as 1), and the data
+         quality tab lists every Poisson model's dispersion with that interval, uncoloured. A Pearson chi-square test is
+         held until watching trainees read the two intervals shows it is needed (write the expected reading first).
+       - **(a) multiplicity:** Benjamini-Hochberg and Holm options in Spatial autocorrelation (local) and on one model per
+         exposure, `none` the default so saved workflows run as before; adjusted p (q) beside p; the number of shuffles a
+         setting (999 floors p at 0.001). Lab: `statsmodels.stats.multitest`, `esda`.
+         **Built 2026-12-20: Spatial autocorrelation 0.6.0 and Regression 0.14.0**, `src/multiplicity.ts` checked
+         against statsmodels 0.15.0's `multipletests`. Adjusted, a LISA label is read from q (`local_q`); one model per
+         exposure adjusts every exposure term together and adds a `q` row; intervals are not adjusted. **Lab check 79**
+         (validation-lab PR #21, 2026-12-20) recomputes Regression's q with `multipletests`; **lab check 80** (PR #22, merged 2026-12-20) recomputes
+         Spatial autocorrelation's `local_q` with `multipletests`, the areas labelled against esda's `fdr` cutoff, and
+         each label from esda's quadrant: agrees, 37 of 37, recorded in `widgets/parity.json` for 0.6.1.
+       - **(d) one declared `exposure × modifier` interaction term** in Regression. Lab: `statsmodels`.
+         **Built 2026-12-20: Regression 0.15.0.** Numeric or categorical, x:m in R's order, within-level estimates from
+         the kernel's `glm_sum_variance`; checked against statsmodels 0.15.0 on three families. Not built: a spline or
+         groups in an interaction (refused, with the reason). **Lab check 79** recomputes it with statsmodels and patsy's
+         `x * m`, whose columns follow `model.matrix`'s order; R itself is retired from the lab, so item 38's check
+         against R is not run.
+       - **The kernel holds the statistics** (the practitioner, 2026-12-20: *"The stats and epi improvements should
+         likely be in the Rust kernel"*). Done for this batch: Holm and Benjamini-Hochberg (`kernel/src/multiplicity.rs`)
+         and the within-level variance; negative binomial is to be written there from the start.
+       - **(c) negative binomial (NB2, alpha by maximum likelihood)** as a Regression family. Measure first whether the
+         data are overdispersed. Examples: **Hagelloch** secondary cases per child, no exposure, k = 1/alpha as the
+         superspreading measure; **Brazil dengue** weekly cases against lagged temperature, Poisson, scaled and negative
+         binomial side by side. Lab: `statsmodels` NegativeBinomial. Open accounts of k and superspreading to be found
+         before the example text is written.
+         **Measured first, 2026-12-19** (statsmodels 0.15.0): **Hagelloch**, 188 children, mean 0.979 secondary cases,
+         variance 6.909, 126 with none and one with 30; Poisson's Pearson dispersion 7.06; NB2 alpha 3.926 (95% 2.421 to
+         5.430), so **k = 0.255**; log likelihood -235.6 against Poisson's -363.6; the 20% of children causing most cases
+         caused 84%. **Brazil 2024**, 4,876 municipality-weeks in 92 municipalities, cases against same-week mean
+         temperature with municipality strata and log population offset: dispersion 108.4; Poisson rate ratio 1.4524 per
+         degree, NB2 1.5470 (1.5131 to 1.5817), alpha 2.313 -- the estimate moves, not only the interval. The example's
+         own exposure is lagged ground temperature, not measured here.
+         **Built 2026-12-20: Regression 0.16.0**, the fit in `kernel/src/negbin.rs` (strata profiled out, alpha at 0
+         when the counts vary no more than Poisson). Next: the two examples. Hagelloch was settled as **no exposure**
+         (k of the offspring distribution); Regression needs an exposure today, so an intercept-only model comes first.
+         **Built 2026-12-20: Regression 0.17.0**, No exposure for a count. Found on the way and repaired in it: a spline
+         exposure had no estimate, and the shapes refused linear and groups-of-equal-size receipts.
+         **Examples built 2026-12-20:** Hagelloch's *Who infected whom* (Poisson then negative binomial on each child's
+         offspring) and Brazil's fourth workflow (scaled Poisson, unscaled Poisson and negative binomial side by side,
+         example 5fb45d3); Regression 0.17.1 puts alpha and k in the table. Sources and step text drafted for review:
+         docs/drafts/hagelloch-secondary-cases-2026-12-20.md. **Lab check 79** (PR #21) recomputes all of it with
+         statsmodels: 237 of 237 figures, recorded in widgets/parity.json with the lab pinned at its merge (PR #21).
     **Tier 2 -- the practitioner's decisions, which set what the rest costs.**
     6. **The FHIR note's three caps.** `_count=500..1000` as a default page size, the per-tier record ceilings, and the
        `25 MB` peak-RAM target. `no-limits-without-decision` and `limits-are-discovered` both apply: none may become
        code before it is discussed, and each wants a measurement on the tier it claims -- Tier A's `100,000 streamed
        records` was never measured on 4 GB hardware. The note's own figures are verified and reproduce; it is only the
        caps that are proposals.
+       **Researched and pushed 2026-12-19** (the practitioner: *"Any ceiling is researched and tested not assumed"*):
+       [experiment 264](docs/experiments/264-fhir-reading-ceilings-researched-and-pushed.md). None survives as written.
+       Servers lower `_count` silently and their largest pages run from 50 to 1,000 (AWS refuses above 100); holding
+       every page needed about 120 MB of heap for 98,139 Observations and crashed below it, while streaming read them
+       all under a 24 MB limit; the heap stayed near 20 MB, the page process grew about 190 MB in both engines. What it
+       suggests is a rule that adapts (page size from each page's time and bytes; rows kept from the heap limit where
+       Chromium states it), for the practitioner to decide. Still owed: a 4 GB laptop and a real iPad.
+       **Decided 2026-12-19: adaptive** (*"Yes adaptive"*), the direction `fhir-reading-adapts-to-server-and-browser`.
+       Nothing to build until the FHIR reader is: the rule is written into that item below.
     7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
        Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
+       **Decided 2026-12-19: print, with the contradiction stated** (*"Let's carry out the rest of the
+       recommendations"*, on the recommendation to print). All three answers alike: the report is written, the
+       drafted sentence saying the declared design does not fit comes first, and Study design is flagged on the
+       canvas and in the data quality tab. Decision 3 of experiment 159 changes from a stop to a statement; the
+       receipt says the design was contradicted rather than `fw:designStopped`.
     8. **`ped-5` and the `dd-*` spike: curriculum metadata and the three-notebook slice.** Admitted as recorded
        recommendations and **not scheduled as work here**: Dive Deeper is deferred until the widgets are mature enough
        to teach from (`dive-deeper-is-separate-and-deferred`), and `tier`/`track`/`competencies` on
@@ -2300,8 +2449,42 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         `1/r` and a `50`-`500 m` donut is `10x` denser at the inner edge than the outer. Offer
         `r = sqrt(a^2 + u(b^2 - a^2))` (Hampton et al. 2010) alongside what exists -- **alongside, not instead**:
         the present draw is what every masked export so far used, and a geoprivacy change that silently alters past
-        behaviour is worse than the bias. Its lab Check 79 is **item 2's check**, not a second one. The containing-
-        boundary constraint (points displaced into water or across a border) is the same item.
+        behaviour is worse than the bias. Its lab check is **item 2's check**, not a second one (it was written as
+        check 79 before that number went to Regression; it will be check 81). The containing-boundary constraint
+        (points displaced into water or across a border) is the same item.
+        **Built 2026-12-20: Move points in a donut 0.7.0.** Configure… offers **How the distance is drawn**: even over
+        the distance (unset, the draw every saved workflow used) or even over the ring's area, from the same draw, so the
+        bearings are the same under both. The receipt states `fw:radialDraw`, declared in the ontology and required by its
+        shape. A kernel test failed at 0.67 inside the area-halving radius on the old draw; Node and Chromium tests pass.
+        The containing-boundary constraint followed on 2026-12-20 (0.9.0: keep within a study area or polygon layer, and out
+        of water). Still open: the lab's redraw (item 2), and its independent check of the bounded draw.
+        **Planned 2026-12-20, and asked to be built (the practitioner: *"Can a donut geomask of a data set be presented
+        visually as a displacement matrix?"*, then *"Yes to build and add to gallery"*, and *"We also need a gallery
+        entry for a donut just to show what donut geomasking looks like for a few points"*):**
+        (a) Measure distance offers **every point to every candidate** beside the nearest and the named one, one row a
+        pair, so the original points against the moved ones are a displacement matrix Chart draws as a table heatmap;
+        (b) the donut states, for each moved point, how many originals lie nearer it than its own (one more than that is
+        its spatial k), as a distribution in its Result and receipt, both draws compared in the Configure… preview, and
+        the matrix for a few made-up homes in Show me how -- a teaching measure: it counts points, not the people around
+        them; (c) the gallery (example-charts) gains a few made-up points masked, drawn on a map with the rings, and
+        their displacement matrix as a Table Heatmap.
+        **Built 2026-12-20: (a), (b) and (c).** Measure distance 0.14.0 offers **Every point to every candidate**, one
+        row a pair; Chart 0.39.0 can keep a heatmap's rows and columns in the table's order; Move points in a donut 0.8.0
+        states how many moved points have their own original nearest and the median k, in its Result and receipt
+        (`fw:ownOriginalNearestCount`, `fw:spatialKMedian`), counted in the kernel, compares both draws in the preview,
+        and shows four homes' matrix in Show me how. On Snow's 250 death addresses, 50-125 m, seed 42: own original nearest for 4
+        of 250 moved points (median k 31) under the distance draw, 3 of 250 (median k 35) under the area draw. The
+        gallery's numbers 50 and 51 are the six made-up homes' map and matrix (example-charts `e975263`). A kernel test
+        against brute force failed with a planted fault; Node and Chromium tests pass. No row ceiling was added to
+        every-pair at first. **Then 2026-12-20, decided** (the practitioner: *"The decision should be how much can we safely
+        tolerate in a typical setting?"*, then, the table limit measured again on 0.235, experiment 175: *"If 250k is tested we
+        can use it"*): Measure distance 0.15.0 holds every-pair to the table limit, 250,000 rows, refused before measuring
+        and said in Configure; a unit test failed first. The slow panel chart, asked
+        to be investigated (*"For slow chart we have to investigate"*), was mostly Playwright's trace recorder: with it off,
+        5.0 s at 250,000 rows, 19.6 s with the CPU 4x slower (experiment 175, corrected 2026-12-20); where its remaining 4 s
+        goes is not yet profiled. Lab check 81 merged (PR #23) and pinned at `00ca14b`: agrees, 90 of 90 figures in eight
+        cases. Still open: the lab's check of the containing boundary -- the constraint itself shipped 2026-12-20 in
+        `donut_geomask` 0.9.0, and check 81 still covers the unbounded move, as item 32's own note says.
     22. **`gis-4` and `gis-3`: measure the hazard before building the remedy.** Centre-of-cell zonal attribution
         (`kernel/src/zonal.rs`) drops a ward smaller than a `1`-`10 km` cell, and planar `CRS84` clipping
         (`src/catchments.ts:547`) disagrees with geodesic area (`src/earth.ts:38`) on long sparsely-digitised edges.
@@ -2342,8 +2525,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `docs/directions.json` (`fetp-trainees-bring-line-lists`, `recognisable-not-identical-an-epi-kernel-of-our-own`,
     both 2026-10-27 and 2026-10-26), and `recognisable-not-identical` says an FETP reader needs to recognise *"which
     statistics appear, in what order, under what labels, with which warnings"*, which is most of `fepi-2`. **So items
-    25, 26 and 29 go ahead of items 1 to 24 in this batch**, except item 1 (`lab-3`), which stays first because it is
-    the one that makes every other "agrees" claim unfalsifiable. The rest of the 0.235 list keeps its order behind
+    25, 26 and 29 go ahead of items 1 to 24 in this batch**, except item 1 (`lab-3`), which stayed first because it was
+    read as the one that made every other "agrees" claim unfalsifiable -- and which, done on 2026-12-19, turned out to
+    be the other way round: the R arms were never deciding a check, so retiring them cost nothing those claims rested
+    on. See item 1. The rest of the 0.235 list keeps its order behind
     them. Recorded as the audit's section 7, with the thing that emphasis actually changes: **which findings a shipped
     example can already exercise.** Three can -- the impact measures and the stratified screen on Oswego's 46-case,
     14-food line list, serial intervals on Hagelloch and MERS -- and that is D10 satisfied on data in the repository.
@@ -2437,6 +2622,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         reads GHSL from S3 and `regression-nyc-001` reads Zenodo, each live, inside a gate check. This is `lab-6`'s
         shape exactly -- a check coupled to somebody else's uptime -- and its real cost is that it **teaches you to
         re-run a red without reading it**. `live-check-workflow-allowed` already settles where such a check belongs.
+        **Built 2026-12-20.** Measured with the network refused: two builders reached out, `contours-001` and
+        `rate-rio-001`; the other two named here stop first for want of a local copy. `rate-rio-001` now reads the
+        example's checkout, held to the table's SHA-256; `contours-001` is in `LIVE_BUILDERS` and built by the weekly live
+        check; the gate's dry run refuses the network, so a new builder that reaches out fails naming its host
+        ([gating audit](docs/audits/gating-audit.md), 2026-12-20).
     32. **Check 70's re-run, moved here from 0.234 item 8.** Two reasons, both recorded there: its epiR limb returns
         "not available" with no R installed, so it must follow item 1 (`lab-3`); and its digest covers
         `src/study-design.ts`, which items 7 and 28 both change, so it must follow those too. **Last of the lab work
@@ -2519,6 +2709,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
         front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then
         `ds-5`, `ds-8`, `ds-10`. A claim admitted on another claim's strength is not admitted.
+    40. **Done 2026-12-20: what a workflow needs a connection for, said beside its run state** (the practitioner:
+        *"if the workflow needs an online fetch can we add a small indicator about network required or something
+        similar?"*, then *"If the data for the workflow are fetched already then no need for network. If workflow
+        needs online basemap then network required."*). `src/network-needs.ts` lists, from an inventory of every step
+        type: a fetched table not on this device, a street network not downloaded, an offered map image not placed,
+        satellite files, a raster streamed from a URL that Sample a raster reads, and an online basemap. Steps that
+        reach a service only from Configure… keep what they found and are not listed. **Needs a connection** shows only
+        then, and pressed, says each step and why (tests/network-needs.test.mjs, tests/network-needs.browser.mjs,
+        Chromium). Not established: tiles a static figure has kept are counted as needing the network still, since the
+        tile store is asynchronous; the label errs toward saying so.
     **What the data science audit contributes and this batch does not hold:** `ds-1` (the columnar `DataTable` backing
     store), `ds-6` (histogram, boxplot and a correlation matrix), `ds-8` (`PCA`, clustering, penalized GLM), `ds-9`
     (graph centrality and forecasting), and `ds-10` (notebook export, which is
@@ -2526,13 +2726,169 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     both overlap the biostatistics audit's `stat-*` findings, and whichever is scheduled first should carry the other's
     citation rather than build twice.
 
+    41. **Move points in a donut keeps each point within its boundary and out of water** (TODO item 21's containing
+        boundary; gis-7's recommendation, *"accept an optional containing boundary (Study area or source polygon) via
+        deterministic seeded rejection sampling"*). **Decided 2026-12-20** (the practitioner: *"Polygons or study areas
+        but not to bodies of water within polygons or study areas"*, and, for a point that cannot be kept inside, *"Move
+        it anyway, flag it"*): an optional **Keep within** input, a polygon layer or a study area, each point kept in the
+        polygon its original is in; an optional **Keep out of water** input; a draw outside is redrawn from the same
+        seed, so the moves are reproducible and each draw's distribution is kept, conditioned on where a point may go.
+        Whether a point can be kept inside is decided before drawing, from the ring and the allowed ground; one that
+        cannot, or whose original is in no polygon, is moved without the boundary and named in the step and the data
+        quality tab. No cut-off on redraws: the overlay's own precision is where a sliver stops counting as ground, and
+        the redraws are reported. Without a boundary every saved workflow moves its points as before.
+        **Built 2026-12-20, donut_geomask 0.9.0:** `kernel/src/donut.rs` `donut_bounded_run` (the quick path where no
+        edge is near the ring; otherwise the ring met with its polygon and the water near it, and a point of what is
+        left confirmed by the tests a draw is held to); the ports `area`, `polygons` and `water` (Keep within, Keep out
+        of water), both boundaries at once refused; the Preview by the run's own function; the Result's "Kept inside";
+        the flag, one row per point (`PointNotKeptInside`, declared in the ontology), and the receipt's `fw:keptWithin`,
+        `fw:keptOutOfWater`, `fw:redrawCount`, `fw:redrawnPointCount`, `fw:notKeptCount` and `fw:notKeptReason`, shaped.
+        Tests: kernel (two of three failing on a stub), `tests/geoprivacy.test.mjs` (failing first on a wasm-only
+        allocator defect the native tests could not see), `tests/donut-kept-within.browser.mjs` (Chromium; written after
+        the code, not seen failing). **Still open:** the lab's independent check of the bounded draw (check 81 is
+        `computation-changed`: it still covers the unbounded move); a ring across the antimeridian (gis-8, item 20);
+        item 42's curated water.
+    42. **A curated list of boundaries with water inside them**, in the boundaries sibling repo (the practitioner,
+        2026-12-20: *"We can also probably keep a curated list of boundaries that have water polygons inside?"*, then
+        *"Yes"* to the plan). Beside each level: which units hold water, how much (count, km², share of the unit) and
+        from which source; the water polygons as their source published them, grouped by the unit they fall in. Lakes
+        and reservoirs from HydroLAKES (CC BY 4.0; its own 10 ha minimum, stated); river areas from OpenStreetMap
+        riverbanks (ODbL, share-alike, in folders of their own). Pinned, and reviewed six-monthly as the census tables
+        are; a unit with none listed says whether none was recorded or it was not curated. Then Move points in a donut
+        uses a curated unit's water without being asked, and the receipt names the source; the same list gives land
+        area for rates per km². HydroLAKES is several hundred MB: asked before it is downloaded.
+        **Lakes held 2026-12-20** (boundaries `3f10378`): HydroLAKES 1.0 for the BRA, COD, KOR, RWA and SLE levels,
+        21,209, 944, 630, 66 and 58 lakes, 47 MB in all. The USA's 104,488 lakes (about 196 MB) and the rest of North
+        America are left for now (the practitioner: *"Leave USA lakes / North America for now."*). Not done: the
+        OpenStreetMap riverbanks, and the donut using the held water without being asked.
+    43. **Every gallery figure reads** (the practitioner, 2026-12-20: *"Each gallery chart should pass a readability test so
+        we can adjust them"*, after *"the phylogenetic tree in the gallery probably warrants a whole page treatment because
+        it's hard to read"*; closes experiment 256's A1). `tests/gallery-figures-are-readable.browser.mjs` holds each
+        figure of the charts example's gallery, on a 1300 px screen, to two qualities: its smallest visible text at
+        14 px or more as shown, and no two visible labels overlapping. Measured 2026-12-20 (Chromium): **0 of 52 pass**.
+        Every figure is drawn for a 620 px column and shown at 314 px, two to a row on the print page, so 14 px text
+        shows at about 6.7 px; three also overlap (Lookup, and both DTP1 maps' keys). Tried: drawn at 314 px, text
+        rises to about 13 px and labels overlap on 32 figures. **Decided 2026-12-20, *"Wider on screen"*:** two to a
+        row on a wider page on screen, each figure drawn at the width it is shown, the dense ones full width; printing
+        keeps the page's width. **Built 2026-12-20, 52 of 52 pass, on the Notes tab and in Draft** (Chart 0.40.0, Map
+        0.65.1, Network 0.3.0): the Notes tab, between the palette and the Inspector, has about 800 px, so its gallery
+        shows one to a row where two would be under 490 px each; Draft, the whole window, two to a row at 549 px; a
+        width somebody sets is kept as set. Each figure is drawn for its shown width less its 18 px frame; panelled
+        charts and titles narrowed to it; long bar names set level on lines; a map's key spaced for its larger text; an
+        inset marks north once; network names placed with room between. The test is a browser test, so the full gate
+        runs it, skipped where example-charts is not beside the repository. Not done: WebKit, print. **The donut's drawing
+        built 2026-12-20** (Move points in a donut 0.11.0): a Configure… setting, off to start, puts the drawing of the
+        moves in the notes and the gallery, because it shows where every point was; John Snow's example turns it on.
+        example-charts `94ec22a` takes entries 50 and 51 from `snow-geoprivacy` in place of six made-up homes. Both pass
+        the test: 50 at 16 px smallest text, 51 at 14 px, no overlaps. The test counts label against label, not label
+        against point; the drawing's labels got a wider halo after a look at 50, where they sat over the dense deaths.
+        To build, as planned:
+        - the gallery's page wider on screen, and each chart, map, network and tree drawn at the width it is shown;
+        - a figure's default width in a gallery by what it is: the tree and the networks full width, and any other the
+          test finds crowded at half;
+        - Chart's smallest text 14 px (its axis labels drew at about 13 px at the width shown), and the panelled
+          charts, which ignore the width they are given (Trellis, the pyramids, Argmax, difference from average);
+        - Map's key not overlapping its title (both DTP1 maps), and the 2.7 px text on Lycoming's map;
+        - each figure the test still lists, adjusted one by one until it passes; the test then joins the gate;
+        - the donut's own drawing taken as a figure, as the tree's is, so John Snow's write-up and the gallery's
+          entries 50 and 51 show it from `snow-geoprivacy` (the practitioner, 2026-12-20: *"Yes to 50 and 51 and add
+          the same donut visual to John Snow"*).
     **What this batch does not hold:** `ped-1`, `ped-3`, `ped-4`, `ped-7`, `ped-8`, `cfg-3` to `cfg-6`, `id-2`,
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
     absence here is a judgement about order, not about whether they are real.
+  - **0.236, planned 2026-12-21** (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
+    the next batch first by digging into it."*). The red was dug into and repaired inside 0.235 instead (`ebec3202`,
+    gate green: 1,036 passed, 17 skipped), so what this batch opens on is the half of it the repair does not answer. In
+    order:
+    1. **Why Chromium aborts the load, which the repair does not explain.** The red itself is fixed in 0.235, so this is
+       the cause and not the symptom. `a-reload-shows-the-last-run.browser.mjs` used to time out at line 65 on
+       `html[data-ready]`: the page showed `index.html`'s static shell ("Ready to run" is literal
+       markup there) and `build/app.js` never evaluated. It was named in
+       [PR #65](https://github.com/fieldwork-app/fieldwork/pull/65#issuecomment-7919963068). **What is established:** it is a
+       regression, not starvation -- `main` `41ba7eee` passed 12 of 12 and `ec050e4e` 24 of 24, and the bisect ends at
+       `efaaf36c` (the displacement matrix); within that commit the trigger is the new `src/distance-matrix.ts`, imported by
+       `run-spatial.ts` and `distance-ui.ts`, and `core.ts`'s two lines, none of which runs at startup, so what changed is
+       the chunk graph. Run alone it fails about one run in four. It needs the service worker: with
+       `test.use({serviceWorkers:'block'})` the test passed 3 of 3 under three workers, where it failed 6 of 6 with the
+       worker live. On a stuck page every module is served from the service worker's cache, Chromium aborts 9 to 32 chunk
+       requests in one millisecond about 75 ms after navigation (`net::ERR_ABORTED`), the module script fires `error`, and
+       there is no page error or console message; a later `import('/build/app.js')` starts the app. **Ruled out:** requests
+       left in flight by the old page, the worker's takeover or a non-200 reply from it, the kernel bytes, the
+       `distance-matrix` build entry alone, new import cycles; holding startup on a recovery promise brought it to 1 of 16,
+       not 0. **What it does not establish:** why Chromium aborts the load. **Next:** Chromium's net log and a trace of a
+       stuck page, then the repair, with this test repeated as the failing test. A reload when the app script fails to load
+       was proposed and not chosen; it is to be weighed only once the cause is known.
+       **Repaired 2026-12-21, and the cause is narrowed but not settled.** Two things were added to what was established
+       above. First, Chromium's own net log of a stuck start (`--log-net-log`, capture mode Everything, which the earlier
+       work had not tried) holds **no request for any chunk at all**: the navigation, the four stylesheets and
+       `build/app.js` reach the network, and the imports that fail never become a network request. So the fetch events
+       are aborted inside the service worker, which is why no failure, no status and no page error is visible anywhere.
+       Second, anything that gives the worker more to do removes the failure: a `console.log` at the top of its fetch
+       handler, or a side-channel `fetch` per chunk event, each passed 8 of 8 where the same build failed 3 of 8. The
+       mechanism consistent with both is that the worker is torn down as the page that was its only client is replaced,
+       and the batch of fetch events dispatched to it next is failed rather than retried. **Still not established:** why
+       Chromium fails them instead of restarting the worker, so this is a narrowing and not a cause.
+       **The repair chosen is therefore the one that was deferred**, and it is deliberate: whatever aborts a chunk, a
+       module script fails as a whole, and the application's own behaviour -- a static shell with nothing bound, no
+       error and nothing to press -- is wrong independently of the abort. `index.html` now watches the module element
+       for `error` and, where the application never reached `data-ready`, reloads once (`fieldwork-start-retry` in
+       `sessionStorage`, cleared by `app.ts` when a start succeeds); a second failure puts `#start-failed` on the page
+       in words. `tests/a-start-the-browser-cut-off-is-tried-again.browser.mjs` holds both cases with the chunk refused
+       by the test rather than by a cache, and both were seen failing on the markup before. `a-reload-shows-the-last-run`
+       passed 10 of 10 where it had failed 3 of 8, and the recovery was seen to fire in 5 of 12 instrumented runs (6 to
+       35 requests aborted each time, and the extra start after them).
+       **Measured and not the cause, recorded so it is not tried twice:** `?forget-datasets` does not stop the rest of
+       `app.ts` from running, so the page registers the service worker, starts the reasoner and writes to storage while
+       its own databases are being deleted and it is about to replace itself. Holding the module on a promise that never
+       resolves, so none of that happens, still failed 3 of 10. It is a defect of its own and has no failing test, so it
+       is not repaired here.
+       **The repair stays and the cause is dug into here** (the practitioner, 2026-12-21: *"Keep the repair and dig
+       deeper in next batch"*). The repair is not a reason to stop: it recovers the start, it does not explain the
+       abort, and the same abort reaches any page the worker serves.
+       **The obstacle to look at first is that the measurement changes the thing measured.** A `console.log` in the
+       fetch handler and a side-channel `fetch` per event each made it pass, so worker-side evidence has to arrive
+       without giving the worker work. Not yet tried, in this order:
+         - **Keep a second client open.** The theory is that the worker loses its last client when the page is replaced.
+           Open a second tab on the origin before `?forget-datasets`, so it never does. If the aborts stop, the theory
+           is confirmed and the rest follows; if they do not, it is dead and a day is saved. This is the sharpest test
+           available and it was not run.
+         - **Ask the worker's own target.** `ServiceWorker.enable` is not on the session `browser.newBrowserCDPSession()`
+           gives (checked: "wasn't found"), so reach it through `Target.setDiscoverTargets` and attach to the
+           `service_worker` target, or read `chrome://serviceworker-internals`. Either says whether the worker was
+           stopped and restarted, which no evidence here does.
+         - **Log from the worker without a fetch or a console.** A `BroadcastChannel` message read by a second page
+           that stays open, or a Cache entry written per event, so the record survives the worker's death.
+         - **Ask whether the flow matters at all.** Two fast navigations in a row, with no forgetting and no storage
+           deleted, may be enough to raise it; if so, `?forget-datasets` is a coincidence and the repair's reach is
+           wider than one URL.
+         - **Then upstream.** Fix the Chromium version this is seen on and search its bug tracker before writing any
+           more of our own explanation.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
+    **Added 2026-12-21** (the practitioner: *"Can add that workflow to the Ebola example"*, then *"Yes add it"*): their
+    own workflow of health facilities within 50 km of the border with South Sudan, rebuilt through the interface by
+    `tests/ebola-border-facilities-from-scratch.browser.mjs` with Points inside the area added, is the Ebola example's
+    second workflow (`3121ee7`); South Sudan's states are held in boundaries (`b1ebf49`). 5 facilities in DR Congo and 1
+    in South Sudan inside the band. Found on the way: the Map's key calls the facilities outside the band "Outside the
+    study area"; a facility retrieval records the export's size and not its sha256.
+    **The Kibali workflow is paused** (the practitioner: *"Let's pause the bat example here and just go with facilities
+    at the border"*). Their own workflow has a 50 km Geometry buffer around the hand-pinned Kibali mine and the bats
+    from the African Bat Database. The practitioner's V2 file (26 July 2026) is byte-for-byte figshare's file 67270397
+    (doi:10.6084/m9.figshare.26363308.v6). Found while checking: figshare's record now states no licence, for v6 or
+    v5, where `docs/research/bats.md` read CC BY 4.0 from it on 2026-11-23.
+    **The licence is settled, 2026-12-21** (the practitioner: *"Let's research the license issue"*): **CC BY 4.0**, and
+    the file may go in the example with attribution. figshare says two things and the one that governs is the DOI
+    registration — figshare's own DataCite record, client `figshare.ars`, refreshed 2026-08-13 after v6 was published,
+    states `cc-by-4.0` on the concept DOI and all six version DOIs, while its REST API returns a null licence for all
+    of them. A control of six unrelated figshare datasets returned CC BY 4.0 for five, so the API reports a licence
+    when one is set; the blank field is a gap in the item's metadata, not a withdrawal from versions already registered
+    under the licence. The evidence is written up under the first entry of `docs/research/bats.md`, together with two
+    things it does not settle: the **article** is CC BY-NC-ND 4.0, so nothing may be quoted or redrawn from the paper
+    on the data's terms, and the 1,519 GBIF-sourced and 12,034 museum-accession records keep whatever terms sit behind
+    them. The item page's blank licence field is for the authors or figshare to correct, and saying so is the
+    practitioner's to send if they want it fixed.
     **What it holds:** the three genomic examples' manuals (Ebola, HIV drug resistance, Western Cape TB); item 2, the
     Ebola example on Upper Uele and Ituri, now unblocked by item 1; item 3, descriptive epidemiology in the outbreak
     examples, Oswego and MERS first, with item 0d before it; and item 4, laboratory timeliness in the Sierra Leone
@@ -2772,6 +3128,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        example and asserts it opens in its project with its Gallery tab -- the gap that let 51 past every gate, since
        `tests/charts-example-opens-as-a-gallery.test.mjs` checks the bundle's targets and never opens it; and a pass for
        the record already on a practitioner's device.
+       **Done 2026-12-19, in 0.235** (the practitioner again, of the same example: *"it shows up as workflows with No
+       project"*). (i) The cap is out. Measured in Node: reading a project record takes 0.005 ms at 51 workflows, 0.03 ms
+       at 500 and 0.33 ms at 5,000 (59 KB), so the record is not where a large project's cost lies; its workflows'
+       data is, which the storage meter already counts. (ii) The Projects view names a stored project this version
+       cannot read, and why. (iv) Every write keeps such a record instead of erasing it. Tests that failed before:
+       `validateProject` on 51 and 500 workflows; the charts example opened from its checkout into its own project, 51
+       workflows, Gallery tab (Chromium); an unreadable record said and kept when another project is made (Chromium).
+       The record already on a device reads again once this build loads, unless a later write erased it; then its
+       workflows sit under No project and **Fetch again and open** makes the project anew. **Left:** (iii) a record
+       that cannot be read still cannot be deleted from the interface; it is named and kept, which is safe, but
+       removing it needs a control of its own.
     14. **Out of memory running a project's workflows from Notes** (the practitioner, 2026-12-16, on the deployed site,
        South London: a browser "Out of Memory" page; then *"the second time the Notes workflow run finished"*). Not
        reproduced after a reload, so it is a cliff reached by accumulation rather than a fixed cost. **Two behaviours,
@@ -2859,6 +3226,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        ground is drawn for. **First step, before any building:** coverage at each example's extent and date. London 1861
        is mapped; Hagelloch in 1861 is a village in Wuerttemberg and probably is not, and a blank ground for the example
        that most needs period ground is worse than none.
+       **Coverage checked 2026-12-20** (the practitioner: *"Yes for coverage"*), through OHM's public Overpass API
+       (`overpass-api.openhistoricalmap.org`), counts only, nothing downloaded. A feature counts where its `start_date`
+       is on or before the year and it has no `end_date` before it:
+       | Example, year | Box | Features then | Roads | Buildings | Period boundaries at the point |
+       | --- | --- | --- | --- | --- | --- |
+       | Soho, Broad Street, 1854 | 51.509–51.516 N, 0.142–0.130 W | 398 | 277 | 42 | England and Wales; United Kingdom of Great Britain and Ireland |
+       | South London water districts, 1854 | 51.44–51.51 N, 0.20–0.02 W | 3,137 | 1,577 | 622 | (48 water features) |
+       | Hagelloch, 1861 | 48.53–48.55 N, 8.98–9.01 E | **0** | 0 | 0 | Württemberg (1810–1871); German Confederation (1850–1866) |
+       | Around Tübingen, 1861 | 48.40–48.65 N, 8.85–9.20 E | 927 | 303 | 562 | as above |
+       | Oswego and Lycoming, NY, 1940 | 43.45–43.55 N, 76.55–76.35 W | **7** | 0 | 0 | New York; Oswego County; Town of Scriba |
+       | Central Los Angeles, 1976 | 34.00–34.10 N, 118.30–118.20 W | 535 | 216 | 0 | California; Los Angeles County |
+       **What it says:** a period ground for London in 1854 exists, streets and some buildings, so Snow's two examples
+       could be drawn on it. For Hagelloch and for Oswego there is no ground: their period boundaries exist, nothing
+       else, so the georeferenced plate stays Hagelloch's only period ground. Los Angeles has 1976 streets and no
+       buildings. Both the style (`openhistoricalmap.org/map-styles/main/main.json`) and the vector tiles
+       (`vtiles.openhistoricalmap.org`) answer with `access-control-allow-origin: *`, so a browser can use them (the
+       question CHMv2 failed on). **Not established:** how accurate the London streets are against Snow's map; whether
+       the style draws one date without the date filter; the terms of use of OHM's tile service, as distinct from its
+       data's CC0. Its boundaries are community data and carry oddities: an "United States Empire" at level 1 for 1940
+       and 1976. **Next, if wanted:** London alone, as a vector ground on the interactive map, the plates keeping the
+       printed figures.
     21. **N3 drawn as a semantic graph, tested 2026-12-16 and doable** (the practitioner: *"can we explore the rendering
        of N3 as a semantic graph? Can you test whether this is doable?"*). Tested end to end on a real receipt --
        `seriesReceipt` of an actual `caseSeries`, parsed with the `n3` package already in the dependencies, triples
@@ -3257,7 +3645,11 @@ From reading Groendyke, Welch and Hunter (2012) in full; findings in
   receipt naming server, query, time and view. **Spike first**, as DHIS2's was: a local HAPI FHIR server in Docker
   loaded with Synthea's synthetic patients (each download named, with its source and size, and approved first), to
   measure CORS, paging and the time for 10,000 records from a page; whether the public HAPI test server answers a page,
-  read only. Synthetic patients only in tests and examples. **Open:** which resource first (Observation or Condition
+  read only. Synthetic patients only in tests and examples. **Reading adapts** (the practitioner, 2026-12-19, *"Yes
+  adaptive"*; [experiment 264](docs/experiments/264-fhir-reading-ceilings-researched-and-pushed.md)): stream each page
+  into the table and let it go; read the page size the server actually served and move it by each page's time and
+  bytes; bound the rows kept by the heap limit where the browser states one; no fixed page size, record ceiling or
+  memory target. **Open:** which resource first (Observation or Condition
   proposed, the case-count shape the epidemiology widgets read). Not scheduled.
   **Always encrypted** (the practitioner, 2026-12-12): records, responses and everything made from them, on the device
   and in every file that leaves it, keyed by the unlocked identity file; none unlocked, none fetched or kept; no plain
@@ -4591,6 +4983,46 @@ thesis citation type, Word; the basemap under the cluster map is the practitione
    far the centre shifts) and counting by H3 cell, one question each, then map encryption from the geoprivacy notebooks
    (git.cdc.gov/jupyterlite/2026-Map-Encryption-Library), which needs an experiment record and its admission review
    before any widget. Until then `snow-geoprivacy` stays in the John Snow project, last ([210](docs/experiments/210-proposing-a-chart-or-a-map-from-the-data.md)).
+   **Added 2026-12-20** (the practitioner, *"Yes to TODO entries"*, after asking whether the displacement matrix used
+   k-anonymity: it does not; its figure is a spatial k counted against the other cases, not against the people around
+   them):
+   (a) **Spatial k-anonymity against a population layer**: for each moved point, how many households or residents lie
+   nearer it than its true location, as the geomasking literature counts it. Needs an address or population layer for
+   the study area, which the John Snow example does not hold; the 1854 buildings are a candidate. The manual says
+   meanwhile that spatial k is not k-anonymity.
+   (b) **Re-identification by reverse geomask**, as the PHI-Case-Studies notebook NB01 tests it (cells 20 to 36): each
+   moved point masked again from where it lies, for a number of tries, and counted re-identified when a try lands within
+   a set distance of its original. Its rate and effort over band widths, as NB02 plots them.
+   (c) **Done 2026-12-20, donut_geomask 0.10.0**: the donut draws its moves as NB01's map does (the practitioner: *"The key
+   gap ... is showing the donut inner and outer band of donut and the directed line from original point to displaced
+   point. The displacement also carries the bearing in degrees."*; the lines drawn by the donut itself, chosen over a link
+   kept on the moved points): Preview, the Result's **Draw the moves**, and Show me how on six homes; and
+   `snow-geoprivacy` gains the displacement matrix on the 250 death addresses. **Done 2026-12-20:** gallery entries 50
+   and 51 are drawn from `snow-geoprivacy`'s own 250 death addresses, not from the six made-up homes they were drawn
+   from when this was written, which is what the practitioner's rule requires -- the gallery compiles the worked
+   examples' figures. example-charts' README says what they do not establish: they count addresses, not the people
+   living at them, and the seed is published.
+   **Found on the way, 2026-12-20:** every Chart over a table's own values wrote `fw:chartMeasureKind "value"`, which the
+   receipt's shape did not allow; the displacement matrix was the first such chart a test audited against the shapes
+   (`tests/geoprivacy.test.mjs`, failing). `"value"` is now declared and allowed. Not done: a banded chart writes
+   `band-difference-of-<kind>`, also outside the shape, and no test audits one.
+   (d) **Radii drawn per point, as the case-study notebooks do** (agreed 2026-12-20, for the next batch). The
+   PHI-Case-Studies geoprivacy notebooks (NB01 cell 24, NB02 cell 12) draw each point's inner radius from one range
+   (50–60 m) and its outer radius from another (200–350 m, or 250–350 m), and keep the radii each point got
+   (`gmBANDlo`, `gmBANDhi`) with its bearing and distance. Our donut uses one inner and one outer radius for every
+   point, so anyone who knows the band knows the ring each original point sits in. To build:
+   - an option to draw each point's inner and outer radius from a range, the seed still deciding every draw, written
+     in the receipt as the two ranges;
+   - a separate output marked PRIVATE with each point's radii, bearing and distance, never on the moved points
+     shared, since a moved point with its bearing and distance gives back the original exactly;
+   - a John Snow run with the notebooks' ranges beside the present 50–125 m band, and the example's reference to name
+     the notebook it follows;
+   - a lab check, by PR, on the spread of radii and distances against the notebooks' rule;
+   - the manual page rewritten where it describes the ring as one least and one most distance (What it does, How the
+     distance is drawn, Seeing the moves), the limit added 2026-12-20 under What it will not do removed, a History
+     entry, and Show me how to say the band is drawn per point when it is.
+   NB02's sweep of re-identification tries (10–19) and of the distance that counts as found again (3–29 m) belongs to
+   (b), not here.
 
 ### 33. Each worked example retold in Python notebooks
 

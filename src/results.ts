@@ -182,7 +182,16 @@ export interface RunAlert {nodeId:string;
   gaps?:DeclarationGap[];
   /** What the records could not tell a step that applied rules to them. Distinct from `gaps`:
    *  a gap is something nobody DECLARED, an issue is something the data itself could not say. */
-  dataIssues?:import('./authored-application.js').DataIssue[]}
+  dataIssues?:import('./authored-application.js').DataIssue[];
+  /** ANSWERS THAT CONTRADICT A DECLARED DESIGN (decision 3 revised, 2026-12-19): each in the report's words. The report
+   *  is written; the step is flagged so the contradiction is seen before what follows it. */
+  contradictions?:string[]}
+/** A study design's contradictions, raised only by the step that found them, as data issues are. */
+export function contradictionsOf(value:unknown,nodeId:string):string[]{
+  const held=value as {kind?:unknown;contradictions?:unknown;issuedBy?:unknown}|null|undefined;
+  return held?.kind==='study-design'&&held.issuedBy===nodeId&&Array.isArray(held.contradictions)
+    ?held.contradictions.filter((t):t is string=>typeof t==='string'):[];
+}
 /** Declaration gaps a value carries, read without knowing what the value is -- the same way
  *  `unconnectedSites` reads any value, so the run does not need to know which widgets declare. */
 export function declarationGaps(value:unknown,nodeId?:string):DeclarationGap[]{
@@ -278,11 +287,19 @@ export interface WorkflowRun {alerts:RunAlert[]; evidence:NodeEvidence[]; proven
   builtNetworks?:Record<string,import('./catchments.js').Network>;
   /** The rasters each Contour lines step traced, by node, for its Configure… to trace again as the settings change. */
   contourRasters?:Record<string,ContourRaster>;
+  /** EACH DONUT'S MOVES, by step, where the step puts its drawing in the notes (TODO item 43): every point where it was and
+   *  where it was moved, paired in order, and the band. Never in a layer the step passes on. */
+  donutMoves?:Record<string,DonutMoves>;
   /** The SVG phylogram each Phylogenetic tree step rendered in this run, by node (experiment 259). */
   phyloSvgs?:Record<string,string>;
+  /** Each Phylogenetic tree step's tree in this run, by node, so a gallery can draw it for the width it is shown at
+   *  (TODO item 43). */
+  phyloTrees?:Record<string,import('./phylo-tree.js').PhyloTree>;
   /** Each Sequence data step's loaded SequenceSet summary for Inspector preview (experiment 259). */
   sequenceSummaries?:Record<string,import('./data-table.js').DataTable>}
 
+/** One Move points in a donut step's moves: `before[i]` was moved to `after[i]`, between `innerM` and `outerM` metres. */
+export interface DonutMoves{before:import('./types.js').Position[];after:import('./types.js').Position[];innerM:number;outerM:number}
 /** THE RASTER A CONTOUR LINES STEP TRACED, held for its Configure… preview until the next run: the first raster
  *  connected, and the range of all of them, which sets the levels. Never kept on the device (src/kept-runs.ts). */
 export interface ContourRaster{grid:import('./raster.js').RasterGrid;range:{min:number;max:number}|null;count:number}

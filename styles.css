@@ -1692,6 +1692,13 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 :is(#table-walkthrough,.preview-drawing) .walk-shape-result{fill:var(--accent-soft,#cfe6df);fill-opacity:.85;stroke:var(--accent,#176b59);stroke-width:2}
 :is(#table-walkthrough,.preview-drawing) .walk-shape-gone{stroke:var(--text-faint,#888);stroke-dasharray:2 4}
 :is(#table-walkthrough,.preview-drawing) .walk-point{fill:var(--surface-raised,#fff)}
+/* A DIRECTED LINE (2026-12-20): from where a point was to where it was moved, the head at the moved point. */
+:is(#table-walkthrough,.preview-drawing) .walk-arrow line{stroke:var(--text,#222);stroke-width:2.5;vector-effect:non-scaling-stroke}
+:is(#table-walkthrough,.preview-drawing) .walk-arrow polygon{fill:var(--text,#222)}
+:is(#table-walkthrough,.preview-drawing) .walk-arrow-gone line{stroke:var(--text-muted,#555);stroke-width:1.2;stroke-opacity:.8}
+:is(#table-walkthrough,.preview-drawing) .walk-arrow-gone polygon{fill:var(--text-muted,#555);fill-opacity:.8}
+/* THE BAND A POINT MAY BE MOVED INTO: the ground between the inner and outer rings, lightly filled. */
+:is(#table-walkthrough,.preview-drawing) .walk-shape.walk-band{fill:var(--accent-soft,#cfe6df);fill-opacity:.45;stroke:var(--accent,#176b59);stroke-width:1.5}
 :is(#table-walkthrough,.preview-drawing) .walk-point.walk-shape-look,:is(#table-walkthrough,.preview-drawing) .walk-point.walk-shape-result{fill:var(--accent,#176b59)}
 :is(#table-walkthrough,.preview-drawing) .walk-key{margin:4px 0 0;padding-left:1.2em}
 :is(#table-walkthrough,.preview-drawing) .walk-scale{margin:8px 0 0}
@@ -1702,7 +1709,7 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 :is(#table-walkthrough,.preview-drawing) .walk-with-figure{align-items:center}
 :is(#table-walkthrough,.preview-drawing) .walk-with-figure .walk-figure{flex:2 1 22rem;margin:0}
 :is(#table-walkthrough,.preview-drawing) .walk-key li{font-size:16px;line-height:1.5;color:var(--text,#111)}
-:is(#table-walkthrough,.preview-drawing) .walk-shape-label{fill:var(--text,#111);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--surface-raised,#fff);stroke-width:3px;stroke-linejoin:round}
+:is(#table-walkthrough,.preview-drawing) .walk-shape-label{fill:var(--text,#111);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--surface-raised,#fff);stroke-width:6px;stroke-linejoin:round}
 #table-walkthrough tr.walk-fresh{animation:walk-in .4s ease-out}
 @keyframes walk-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 :is(#table-walkthrough,.preview-drawing) .walk-say{font-size:17px;line-height:1.5;margin:14px 0 8px;min-height:3em}
@@ -1727,6 +1734,11 @@ th .column-label{display:block;font-weight:400;color:var(--muted);font-size:14px
 .publication-page .pub-left-out p{margin:4px 0 0}
 /* A GALLERY (experiment 244): figures in rows, each with its caption and the workflow it came from. */
 .publication-page .pub-gallery{display:flex;flex-wrap:wrap;gap:24px 2%;align-items:flex-start;margin:20px 0}
+/* A GALLERY IS WIDER ON SCREEN (TODO item 43, the practitioner, 2026-12-20: "Wider on screen"): on the print page's 46rem
+ * two to a row were 314 px, and every figure's 14 px text read at about 6.7 px. 76rem less 48 px each side is the
+ * 1,120 px its figures are drawn for (GALLERY_PAGE_PX in publication.ts). Printed, the page keeps its own width. */
+@media screen{.publication-page.pub-kind-gallery{max-width:76rem}
+  .notes-view:has([data-notes-panel="gallery"]:not([hidden])){max-width:calc(76rem + 36px)}}
 .publication-page .pub-gallery>.pub-figure{margin:0}
 .publication-page .pub-gallery>.pub-left-out{width:100%;margin:0}
 .publication-page .pub-from{font:14px/1.4 system-ui,sans-serif;color:#3d3d3d;margin:4px 0 0}
@@ -2368,3 +2380,5 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 @media (prefers-reduced-motion:reduce){
   #opening-dialog,#opening-dialog *{animation:none!important;transition:none!important}
 }
+/* WHAT NEEDS A CONNECTION (2026-12-20): beside the run state, in the notice's colours, at the toolbar's 14 px. */
+.network-need{font-size:14px;color:var(--warning-5);background:var(--warning-wash-3);border:1px solid var(--warning-wash-4);border-radius:4px;padding:3px 8px;white-space:nowrap}

@@ -590,7 +590,12 @@ fw:withheldEstimate a owl:DatatypeProperty; rdfs:label "withheld estimate";
   rdfs:comment "A measure the declared design licenses and the practitioner chose not to report. Written so that a measure left out on purpose can be told from one nobody ran." .
 fw:designStopped a owl:DatatypeProperty; rdfs:label "design stopped";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:boolean;
-  rdfs:comment "Investigators allocated exposure, so no study design is declared: the five designs are observational." .
+  rdfs:comment "Investigators allocated exposure, so no study design is declared: the five designs are observational. DEPRECATED 2026-12-19: decision 3 now states the contradiction rather than stopping; see fw:designContradictedBy." ;
+  owl:deprecated true; dcterms:isReplacedBy fw:designContradictedBy; fw:implementationStatus "retired";
+  skos:changeNote "2026-12-19: decision 3 revised by the practitioner. Investigator allocation no longer stops the declaration; the contradiction is stated and recorded as fw:designContradictedBy." .
+fw:designContradictedBy a owl:DatatypeProperty; rdfs:label "design contradicted by";
+  rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
+  rdfs:comment "An answer that contradicts the declared design (A1.1 or A1.2, investigators allocated exposure; CS3.1, a case series with an internal comparator). The design is declared and governs as written; the report says first that it does not fit. Since 2026-12-19, in place of fw:designStopped." .
 fw:sampleSizeCalculation a owl:DatatypeProperty; rdfs:label "sample size calculation";
   rdfs:domain fw:StudyDesign; rdfs:range xsd:string;
   rdfs:comment "Which calculation of how many to study was kept: survey (a proportion within a margin), two-groups (a cohort's or a cross-sectional study's exposed and unexposed) or case-control. Added 2026-12-15." .
@@ -666,6 +671,26 @@ fw:usedStratumCount a owl:DatatypeProperty; rdfs:label "used stratum count"; rdf
 fw:droppedStratumCount a owl:DatatypeProperty; rdfs:label "dropped stratum count"; rdfs:domain fw:RegressionModel; rdfs:range xsd:integer;
   rdfs:comment "Strata with no events, which carry no information in a conditional Poisson model.".
 fw:iterationCount a owl:DatatypeProperty; rdfs:label "iteration count"; rdfs:domain fw:RegressionModel; rdfs:range xsd:integer.
+fw:dispersionScaledLower a owl:DatatypeProperty; rdfs:label "lower limit allowing for the dispersion"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:double;
+  rdfs:comment "Where a Poisson interval takes the dispersion as 1: the lower limit of the Wald interval scaled by the Pearson dispersion, as the scaled fit gives it (2026-12-19, audit finding stat-5)." .
+fw:dispersionScaledUpper a owl:DatatypeProperty; rdfs:label "upper limit allowing for the dispersion"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:double;
+  rdfs:comment "The upper limit of the same interval." .
+fw:interactionModifier a owl:DatatypeProperty; rdfs:label "Variable the exposure's effect is allowed to differ by"; rdfs:domain fw:RegressionModel; rdfs:range xsd:string;
+  rdfs:comment "One declared interaction, exposure times this variable, which the model is also adjusted for, as R's x * m gives it. Audit finding ds-7."; fw:implementationStatus "implemented".
+fw:interactionModifierLevel a owl:DatatypeProperty; rdfs:label "Level of the modifier an interaction term codes"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
+  rdfs:comment "On an x:m term, the ratio of ratios: the modifier's level, or \"per unit\" where the modifier is numeric."; fw:implementationStatus "implemented".
+fw:withinModifierLevel a owl:DatatypeProperty; rdfs:label "Level of the modifier an estimate is within"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
+  rdfs:comment "The exposure's estimate where the modifier is at this level: its own coefficient plus the interaction's, the variance of the sum from the kernel, Wald."; fw:implementationStatus "implemented".
+fw:interceptOnly a owl:DatatypeProperty; rdfs:label "Fitted with no exposure"; rdfs:domain fw:RegressionModel; rdfs:range xsd:boolean;
+  rdfs:comment "A count model of the outcome alone: an intercept and nothing else, giving its mean or its rate per unit of the offset, and for negative binomial its spread (Hagelloch's offspring distribution)."; fw:implementationStatus "implemented".
+fw:negativeBinomialAlpha a owl:DatatypeProperty; rdfs:label "Negative binomial alpha"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
+  rdfs:comment "NB2: the variance is the mean plus alpha times its square, alpha by maximum likelihood with the coefficients. k = 1 / alpha is the overdispersion parameter of the superspreading literature."; fw:implementationStatus "implemented".
+fw:negativeBinomialAlphaLower a owl:DatatypeProperty; rdfs:label "Negative binomial alpha, lower limit"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
+  rdfs:comment "Wald, on alpha's own scale, from the observed information, as statsmodels gives it."; fw:implementationStatus "implemented".
+fw:negativeBinomialAlphaUpper a owl:DatatypeProperty; rdfs:label "Negative binomial alpha, upper limit"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
+  rdfs:comment "Wald, on alpha's own scale, from the observed information, as statsmodels gives it."; fw:implementationStatus "implemented".
+fw:pearsonDispersion a owl:DatatypeProperty; rdfs:label "Pearson dispersion"; rdfs:domain fw:RegressionModel; rdfs:range xsd:double;
+  rdfs:comment "A Poisson model's Pearson chi-square over its residual degrees of freedom: 1 where the variance equals the mean, as Wald and likelihood-ratio intervals assume. Recorded whatever the intervals, since 2026-12-19 (audit finding stat-5)." .
 fw:modelTerm a owl:DatatypeProperty; rdfs:label "model term"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
   rdfs:comment "Which coefficient of a regression this estimate is, in R's naming: o3_lag02_10, or age_group7 70+ against the reference.".
 fw:EpiEstimate a owl:Class;
@@ -936,6 +961,12 @@ fw:populationField a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputa
 fw:rateStandardisation a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
   rdfs:label "How each area's rate was standardised before testing";
   rdfs:comment "Assunção and Reis: the rate less the overall rate, over the square root of its empirical Bayes variance."; fw:implementationStatus "implemented".
+fw:adjustedPValue a owl:DatatypeProperty; rdfs:domain fw:EpiEstimate; rdfs:range xsd:double;
+  rdfs:label "p-value adjusted for the number of comparisons";
+  rdfs:comment "q: the estimate's p adjusted over every exposure term of the models fitted together, by the method fw:multipleComparisonAdjustment names. Audit finding stat-3."; fw:implementationStatus "implemented".
+fw:multipleComparisonAdjustment a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:AutocorrelationComputation fw:RegressionModel ) ]; rdfs:range xsd:string;
+  rdfs:label "How p-values were adjusted for the number of tests";
+  rdfs:comment "none, Holm (step-down; the chance of any false label held at the level) or Benjamini-Hochberg (the false discovery rate held at the level), as statsmodels' multipletests computes them. Audit finding stat-3."; fw:implementationStatus "implemented".
 fw:neighbourRule a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;
   rdfs:label "Rule by which two areas are neighbours"; fw:implementationStatus "implemented".
 fw:weightsStandardisation a owl:DatatypeProperty; rdfs:domain fw:AutocorrelationComputation; rdfs:range xsd:string;

@@ -7,11 +7,11 @@ import {caseSeries,caseSeriesFromTable,isCyclicPeriod,latestPeriodReading,period
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
 import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable} from './rate.js';
-import {exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResiduals,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
+import {dispersionFindings,exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResiduals,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
-import {investigatorAllocated,refinementLimitations,refinementSentences} from './study-design-questions.js';
+import {contradictionSentences,refinementLimitations,refinementSentences} from './study-design-questions.js';
 import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence,plannedSample} from './study-design.js';
 import {computeRateTwoByTwo,readRatesUndeclared,readRatesUnderDesign} from './two-by-two-rates.js';
 import {computeTwoByTwo,rateTwoByTwoReceipt,rateTwoByTwoSentence,twoByTwoReceipt,type TwoByTwoResult,twoByTwoSentence} from './two-by-two.js';
@@ -68,7 +68,8 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
   const {machined,node,receipts,runId,withNote}=ctx;
   let value:unknown;
   const sentence=studyDesignSentence(node as WorkflowNode<'study_design'>);
-  value={kind:'study-design',...(investigatorAllocated(node.params)?{stopped:true}:{}),
+  const contradictions=contradictionSentences(node.params);
+  value={kind:'study-design',...(contradictions.length?{contradictions,issuedBy:node.id}:{}),
     design:node.params.design,period:node.params.period,
     unitOfAnalysis:node.params.unitOfAnalysis
       ||DESIGN_LICENCES[node.params.design].unitOfAnalysis,
@@ -79,9 +80,10 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
     ...(node.params.answers?{answers:node.params.answers}:{})} as unknown as DisplayValue;
   // STAGE 2 WRITES ITSELF INTO METHODS, one sentence per answer. No answers, no note.
   // HOW MANY TO STUDY (2026-12-15): its sentence, every input beside the answer, after the answers'.
-  const planned=investigatorAllocated(node.params)?null:plannedSample(node.params)?.sentence;
+  const planned=plannedSample(node.params)?.sentence;
   const refined=[...refinementSentences(node.params),...(planned?[planned]:[])];
-  if(refined.length){
+  // A CONTRADICTION ALONE WRITES THE NOTE TOO: the design's sentence carries it, and Methods says it first.
+  if(refined.length||contradictions.length){
     machined[node.id]=[{kind:'machined',id:`${node.id}:design`,section:'Methods',fn:'method',
       nodeId:node.id,text:[sentence,...refined].join(' ')}];
   }
@@ -91,7 +93,7 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
   // IN DISCUSSION, because Limitations is a FUNCTION here and not a section -- `notes.ts` records that in IMRAD it is
   // a subsection of Discussion, and that a note filed under a section named `Limitations` is DROPPED by `readNotes`
   // rather than coerced. 261's section 1b calls it "a Limitations entry", which is the function.
-  const limits=investigatorAllocated(node.params)?[]:refinementLimitations(node.params);
+  const limits=refinementLimitations(node.params);
   if(limits.length){
     (machined[node.id]??=[]).push({kind:'machined',id:`${node.id}:design-limits`,section:'Discussion',
       fn:'limitation',nodeId:node.id,text:limits.join(' ')});
@@ -110,7 +112,7 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
   // STEP 3: A DECLARED DESIGN DECIDES WHAT IS REPORTED. An absent one keeps every measure
   // under a neutral name, because an undeclared design is not a cohort.
   const connected=inputs.design as unknown as DeclaredDesign|undefined;
-  const declaredDesign=connected?.stopped?undefined:connected;
+  const declaredDesign=connected;
   const read=(found:TwoByTwoResult)=>
     declaredDesign?readUnderDesign(found,declaredDesign):readUndeclared(found);
   // THE RATE LAYOUT: events and units at risk per group, and the rate ratio. The design is read BEFORE the
@@ -201,9 +203,10 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   // ratio under cohort and ecological designs, an odds ratio wherever the two-by-two allows one. A run-time check,
   // before the fit, so a measure the design cannot support is never computed and then hidden.
   const declared=inputs.design as unknown as DeclaredDesign|undefined;
-  const licensed=regressionMeasure(declared,node.params.family);
+  // A model with no exposure gives a mean or a rate, which no design renames: there is no comparison to license.
+  const licensed=node.params.noExposure?null:regressionMeasure(declared,node.params.family);
   const source=workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from;
-  const designed=!!declared&&!declared.stopped;
+  const designed=!!declared;
   // ONE MODEL PER EXPOSURE COLUMN (experiment 185), each on its own rows, in one table.
   if(exposureColumnsOf(node.params).length>1&&node.params.gives==='rows')
     throw new Error('Rows with their residuals are given for one model: choose one exposure column, or give the estimates.');
@@ -213,7 +216,8 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
       runDetail({nodeId:node.id,label,done:k,of,what:'models',verb:'Fitting'});
       await new Promise(resolve=>setTimeout(resolve,0));markDrawn();});
     const sentence=regressionsSentence(models,node.params)+(designed?` ${declared!.sentence}`:'');
-    value={...regressionsTable(models,table.columns),sentence} as unknown as DisplayValue;
+    const found=dispersionFindings(models,node.params);
+    value={...regressionsTable(models,table.columns),sentence,...(found.length?{findings:found}:{})} as unknown as DisplayValue;
     receipts.push(regressionsReceipt(node,models,node.params,runId,source,designed,sentence) as unknown as Receipt);
     return value;
   }
@@ -224,16 +228,17 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   // was fitted.
   if(node.params.gives==='rows'){
     const sentence=regressionSentence(result,node.params)+' Each row is given its fitted value and residual.'
-      +(declared&&!declared.stopped?` ${declared.sentence}`:'');
+      +(declared?` ${declared.sentence}`:'');
     value={...rowsWithResiduals(table,rows,result,node.params.outcome,node.params.family,specFrom(node.params)),sentence} as unknown as DisplayValue;
     receipts.push({...regressionReceipt(node,result,node.params,runId,source,designed),method:sentence} as unknown as Receipt);
     return value;
   }
   const sentence=regressionSentence(result,node.params)
-    +(declared&&!declared.stopped?` ${declared.sentence}`:'');
-  value={...regressionTable(result,table.columns),sentence} as unknown as DisplayValue;
+    +(declared?` ${declared.sentence}`:'');
+  const found=dispersionFindings([{column:node.params.noExposure?node.params.outcome:node.params.exposure.column,result}],node.params);
+  value={...regressionTable(result,table.columns),sentence,...(found.length?{findings:found}:{})} as unknown as DisplayValue;
   receipts.push({...regressionReceipt(node,result,node.params,runId,
-    workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from,!!declared&&!declared.stopped),
+    workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from,!!declared),
     method:sentence} as unknown as Receipt);
   return value;
 }
@@ -316,7 +321,7 @@ export async function runSpatialAutocorrelation(ctx:StepContext<'spatial_autocor
   const p=node.params;
   const result=spatialAutocorrelation(layer,{measure:p.measure??'value',...(p.valueField?{valueField:p.valueField}:{}),
     ...(p.eventsField?{eventsField:p.eventsField}:{}),...(p.populationField?{populationField:p.populationField}:{}),
-    shuffles:p.shuffles??SHUFFLES,seed:p.seed??1});
+    shuffles:p.shuffles??SHUFFLES,seed:p.seed??1,...(p.islands?{islands:p.islands}:{}),...(p.multiplicity&&p.multiplicity!=='none'?{multiplicity:p.multiplicity}:{})});
   const receipt=autocorrelationReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='polygons')?.from??'');
   const {autocorrelationSentence}=await import('./spatial-autocorrelation.js');
   receipts.push({...receipt,method:`${autocorrelationSentence(result)} ${receipt.method}`} as Receipt);

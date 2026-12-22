@@ -226,7 +226,7 @@ export interface ParamsByType {
   mean_center:{label:string;zone:number;hemisphere:'north'|'south';weightField?:string};
   compare_point_sets:{label:string;zone:number;hemisphere:'north'|'south';centers?:boolean};
   comparison_map:{label:string};
-  donut_geomask:{label:string;innerM:number;outerM:number;seed:number};
+  donut_geomask:{label:string;innerM:number;outerM:number;seed:number;radialDraw?:'distance'|'area';drawMoves?:boolean};
   aggregate_points_to_h3_cell:{label:string;resolution:number;minOccupancy:number};
   buffer_area:{label:string;distanceM:number};
   table_input:{
@@ -342,7 +342,7 @@ export interface ParamsByType {
   /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): one numeric column, or events and a population standardised
    *  first, tested for Moran's I over the layer and local Moran per area; shuffles and their seed, stated in the receipt. */
   spatial_autocorrelation:{label:string;measure?:'value'|'rate';valueField?:string;eventsField?:string;populationField?:string;
-    shuffles?:number;seed?:number};
+    shuffles?:number;seed?:number;islands?:'nearest'|'leave-out';multiplicity?:'none'|'holm'|'fdr'};
   pool_estimates:{label:string;studyField?:string;eventsField?:string;totalField?:string;groupBy?:string;
     estimator?:import('./pool-estimates.js').PoolEstimator;hartungKnapp?:boolean;model?:import('./pool-estimates.js').PoolModel};
   select_rows:{label:string;keyColumn:string;values:string[];range?:{from:string;to:string};
@@ -354,7 +354,7 @@ export interface ParamsByType {
     first?:import('./select-rows.js').FirstRequest};
   /** Logistic or Poisson regression over a table's rows (experiment 167). Terms name columns of the table: the row's
    *  key columns and its value field alike. `order` is the column rows are sorted by for HAC errors. */
-  regression:{label:string;family:'logistic'|'poisson'|'linear';outcome:string;cases?:string[];controls?:string[];
+  regression:{label:string;family:'logistic'|'poisson'|'negbin'|'linear';outcome:string;cases?:string[];controls?:string[];
     exposure:{column:string;as:'numeric'|'categorical'|'spline'|'quantiles';reference?:string;df?:number;groups?:number;per?:number};
     /** ONE MODEL PER COLUMN (experiment 185): two or more exposure columns, the first being `exposure.column`, each
      *  entered as `exposure` says and fitted on its own rows. Absent or one column: the single model. */
@@ -365,7 +365,13 @@ export interface ParamsByType {
      *  adjusted for `perModel[k]` in its place; `column` is then `perModel[0]`. */
     adjust:{column:string;as:'numeric'|'categorical'|'spline'|'quantiles';reference?:string;df?:number;groups?:number;perModel?:string[]}[];
     /** One strata column, or several taken together (experiment 182). */
-    strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number};
+    strata?:string|string[];offset?:string;errors:'wald'|'profile'|'overdispersed'|'hac';hacLag?:number;order?:string;level?:number;
+    /** With one model per exposure column, each exposure's p adjusted over them all (stat-3); none when absent. */
+    multiplicity?:'none'|'holm'|'fdr';
+    /** One declared interaction: the exposure times this variable, which is one of `adjust` (ds-7). */
+    interaction?:{modifier:string};
+    /** The outcome alone, a count model with no exposure: its mean or rate, and for negative binomial its spread. */
+    noExposure?:boolean};
   /** DETECT UNUSUAL COUNTS (2026-11-21): a table of counts per period, one series or one per `groupField`, and a method
    *  with its settings; see aberration.ts. */
   detect_unusual_counts:{label:string;timeField:string;groupField?:string;method:import('./aberration.js').DetectMethod;
@@ -852,6 +858,9 @@ export interface ParamsByType {
   measure_distance:{unit:DistanceUnit; candidateFilter?:CandidateCondition[]; label?:string;
     /** Each point to the candidate it names rather than the nearest (0.217). */
     named?:NamedCandidate;
+    /** Each point to EVERY candidate, one row a pair, and the output is then a table (2026-12-20): a displacement matrix
+     *  where the candidates are the points a donut moved. In a straight line; not with `named` or a street network. */
+    every?:boolean;
     /** With a street network connected: the speed a route's minutes are at, metres a minute (0.215). */
     speedMPerMin?:number;
     /** In a straight line, a leg's time as stated (0.229): a speed in km an hour or a time in minutes, a central figure

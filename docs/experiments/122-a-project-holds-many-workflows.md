@@ -1,6 +1,6 @@
 # 122 · A project holds many workflows
 
-_Created 2026-10-19 · Updated 2026-10-22_
+_Created 2026-10-19 · Updated 2026-12-21_
 
 **Status:** tried — the project exists as an entity and groups the worked examples. What it does
 not yet do is share data between the workflows it holds, which is the half that pays for itself.
@@ -229,7 +229,7 @@ Then phase three, which is what makes the change legible to a reader rather than
    and the playback is project-level.
 
    What it shows, from the measurement above: `snow-isochrone` imports three inputs from
-   `snow-voronoi` — the 250 deaths, the eight pumps and Snow's 1855 table, 44,463 bytes — and
+   `snow-voronoi` — the 250 death locations, the eight pumps and Snow's 1855 table, 44,463 bytes — and
    pointedly does not import three more. It keeps its own 225,022-byte street network, its own
    single Broadwick Street pump, and **its own study area**. A playback in which everything is
    shared would teach that sharing is automatic, which is false; the study area staying separate is

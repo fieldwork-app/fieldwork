@@ -13,7 +13,7 @@ import {dataTableMarkup} from './data-table-ui.js';
 import {PREVIEW_ROWS} from './long-tables.js';
 import {checklistSummary} from './study-design-checklist.js';
 import {DESIGN_LICENCES,includedMeasures} from './study-design.js';
-import {investigatorAllocated} from './study-design-questions.js';
+import {contradictingAnswers} from './study-design-questions.js';
 import {openDesignDialog} from './study-design-dialog.js';
 
 export interface OutbreakKit extends StepKit {
@@ -203,9 +203,9 @@ export const scanInspector:OwnInspector<'space_time_scan'>={
 };
 /** STUDY DESIGN'S ONE SENTENCE: what it declares, what it reports, and when and of what (experiment 154). */
 export function designSentence(p:WorkflowNode<'study_design'>['params']):string{
-  if(investigatorAllocated(p))return 'No design declared: investigators allocated exposure.';
   const reported=includedMeasures(p).join(', ')||'no measure';
-  return `A ${p.design} study, reporting ${reported}`+(p.period?`, ${p.period}`:'')+(p.unitOfAnalysis?`; one row is one ${p.unitOfAnalysis}`:'')+'.';
+  return `A ${p.design} study, reporting ${reported}`+(p.period?`, ${p.period}`:'')+(p.unitOfAnalysis?`; one row is one ${p.unitOfAnalysis}`:'')+'.'
+    +(contradictingAnswers(p).length?' Its answers say this design does not fit.':'');
 }
 export const designInspector:OwnInspector<'study_design'>={
   // Declared and never inferred: nothing reads a design off a table. What each design licenses is shown in Configure…

@@ -99,3 +99,13 @@ test('every kind Draft as offers keeps its choice and its figures\' layout when 
     assert.deepEqual(read.targets,[kind],kind);
   }
 });
+
+/* A PROJECT OF MORE THAN 50 WORKFLOWS IS READ (TODO item 13; the practitioner, 2026-12-16 and 2026-12-19, of the charts
+ * example: it opened as workflows under "No project"). The 50 was chosen in ca3e4b73 and never measured or decided. */
+test('a project of 51 workflows, or of 500, is read rather than refused',()=>{
+  for(const n of [51,500]){
+    const p=validateProject({schema:'fieldwork/project/2',id:'big',name:'Big',subject:'s',
+      workflows:Array.from({length:n},(_,i)=>`big/w${i+1}`)});
+    assert.equal(p.workflows.length,n);
+  }
+});

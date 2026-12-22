@@ -108,7 +108,6 @@ export interface SelectorElements {
   '#area-file-status':HTMLElement;
   '#project-examples-list':HTMLElement;
   '#area-online':HTMLInputElement;
-  '#area-name':HTMLInputElement;
   '#area-west':HTMLInputElement;
   '#area-south':HTMLInputElement;
   '#area-east':HTMLInputElement;
@@ -134,7 +133,6 @@ export interface SelectorElements {
   '#area-dialog':HTMLDialogElement;
   '#help-dialog':HTMLDialogElement;
   '#input-dialog':HTMLDialogElement;
-  '#study-area-label-form':HTMLFormElement;
   '#coverage-exclude-form':HTMLFormElement;
   '#pin-field-values':HTMLTextAreaElement;
   '#pin-pair-values':HTMLTextAreaElement;

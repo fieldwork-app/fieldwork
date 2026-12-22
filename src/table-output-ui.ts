@@ -260,8 +260,7 @@ export const tableOutputInspector:OwnInspector<'table_output'>={
   markup:(n,k)=>{const kit=k as TableOutputKit;
     const esc=kit.esc,workflow=kit.workflow();let content='';
     const mode=shownMode(n,workflow.edges);
-    content+=kit.section('Label',`<div class="field"><label class="field-label" for="table-label">Label</label><input id="table-label" maxlength="60" value="${esc(n.params.label)}"></div>`
-      );
+    content+=kit.section('Label',kit.name('table-label',n.params.label));
     const portName=(port:string)=>({area:'Study area',decisions:'Reasoning result',table:'Tabular data',raster:'Or: Raster',network:'Street network',polygons:'Polygons'} as Record<string,string>)[port]
       ||'Point data '+(port==='points'?1:port.split('_')[1]);
     // WHAT IS CONNECTED, and one picker to connect more (2026-11-09, the practitioner: *"streamline its input ports like

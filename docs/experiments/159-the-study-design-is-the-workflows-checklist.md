@@ -1,6 +1,6 @@
 # 159 · The study design is the workflow's checklist
 
-_Created 2026-11-01 · Updated 2026-11-01_
+_Created 2026-11-01 · Updated 2026-12-19_
 
 **Status:** tried — stage 2 and a first checklist are built. Whether either helps a practitioner is
 not observed.
@@ -119,6 +119,12 @@ the investigators. A3 asks whether to print "natural experiment", with its defin
 is decision 4's recommendation. A2 is the first choose-all question, so an answer may hold several
 options. Investigator allocation stops the declaration, under decision 3: the receipt records
 `fw:designStopped`, computations run under neutral names, and later questions are not asked.
+
+*Superseded 2026-12-19: decision 3 no longer stops.* The practitioner, on printing rather than refusing: *"Let's carry
+out the rest of the recommendations"* (TODO 0.235 item 7). A1.1, A1.2 and CS3.1 now behave alike: the design is
+declared and governs, the report says first that it does not fit, the step is flagged, and the receipt records
+`fw:designContradictedBy`. What the stop cost, and why it went: every limitation was suppressed with it, so the
+sentences drafted for these answers could never be read. The paragraph above stands as the record of the first rule.
 
 ## Found on the way, 2026-11-01
 

@@ -1,6 +1,6 @@
 # Network
 
-_Created 2026-12-04 · Updated 2026-12-12_
+_Created 2026-12-04 · Updated 2026-12-20_
 
 ## What it does
 
@@ -53,6 +53,10 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 - Where a node sits, and how far apart two sit, mean nothing a reader can measure.
 
 ## History
+
+### 2026-12-20 · Names that read, at the width shown (0.3.0)
+
+A network is drawn for the width it is shown at, and its names keep a little space between them.
 
 ### 2026-12-12 · The preview named for a screen reader (0.2.2)
 

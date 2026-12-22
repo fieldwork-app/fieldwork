@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {Parser,Store} from 'n3';
 import {validateGraph} from '../scripts/validate-ontology.mjs';
 import {fitRegression,specFrom,rowsOf,exposureColumnsOf,fitEachExposure,fitEachExposureStepwise,regressionsTable,regressionsSentence,modelParams,
-  regressionsReceipt} from '../build/regression.js';
+  regressionsReceipt,dispersionFindings,adjustAcrossModels} from '../build/regression.js';
 import {relateAtShifts} from '../build/relate-table.js';
+import {adjustedP} from '../build/multiplicity.js';
 
 /** ONE MODEL PER EXPOSURE COLUMN, EACH ON ITS OWN ROWS. Experiment 185, stage 2. The Brazil lag workflows fitted one
  *  Regression per lag and stacked them with Append rows; one Regression now takes the list of Relate's shift columns.
@@ -119,4 +120,50 @@ test('fitted one at a time, the models are the same, and each is announced befor
   const stepwise=await fitEachExposureStepwise(rows,params,related.table.columnShifts,undefined,async(k,of)=>{heard.push(`${k} of ${of}`);});
   assert.deepEqual(heard,columns.map((_c,k)=>`${k} of ${columns.length}`));
   assert.deepEqual(stepwise,fitEachExposure(rows,params,related.table.columnShifts));
+});
+
+test('stat-5: one model per exposure states each model\'s Pearson dispersion when its intervals take it as 1',()=>{
+  const wald={...params,errors:'wald'};
+  const models=fitEachExposure(rows,wald,related.table.columnShifts);
+  const sentence=regressionsSentence(models,wald);
+  for(const m of models.filter(x=>x.result))assert.ok(sentence.includes(`dispersion ${m.result.dispersion.toFixed(3)}`),m.column);
+  assert.match(sentence,/none adjusted for the number of comparisons\. Each takes its Pearson dispersion as 1\.$/);
+  assert.doesNotMatch(regressionsSentence(fitEachExposure(rows,params,related.table.columnShifts),params),/as 1\./);
+  // EACH MODEL'S DISPERSION IS A FINDING, listed in the data quality tab with the interval allowing for it, uncoloured.
+  const found=dispersionFindings(models,wald);
+  assert.equal(found.length,models.filter(x=>x.result).length);
+  for(const f of found){assert.equal(f.kind,'pearson-dispersion');assert.match(f.text,/^[^:]+: Pearson dispersion \d+\.\d{3}\./);}
+  assert.deepEqual(dispersionFindings(fitEachExposure(rows,params,related.table.columnShifts),params),[]);
+});
+
+/** ADJUSTED FOR THE NUMBER OF COMPARISONS (audit finding stat-3; the practitioner, 2026-12-19, yes to the options).
+ *  Every exposure term's p across the models is one family, adjusted as tests/multiplicity.test.mjs checks against
+ *  statsmodels' multipletests; the intervals, and the terms each model is adjusted for, are left as they were. */
+test('stat-3: each exposure\'s p adjusted over the models by Holm or Benjamini-Hochberg, given as q, the intervals not adjusted',async()=>{
+  const none=fitEachExposure(rows,params,related.table.columnShifts);
+  const p=none.map(m=>m.result.estimates.find(e=>e.column===m.column).p);
+  assert.ok(none.every(m=>m.result.estimates.every(e=>e.q===undefined)),'nothing adjusted unless asked');
+  assert.match(regressionsSentence(none,params),/none adjusted for the number of comparisons/);
+  for(const method of ['holm','fdr']){
+    const asked={...params,multiplicity:method};
+    const models=fitEachExposure(rows,asked,related.table.columnShifts);
+    const exposures=models.map(m=>m.result.estimates.find(e=>e.column===m.column));
+    assert.deepEqual(exposures.map(e=>e.q),adjustedP(p,method));
+    assert.deepEqual(exposures.map(e=>e.p),p,'p itself unchanged');
+    for(const m of models)for(const e of m.result.estimates)if(e.column!==m.column)assert.equal(e.q,undefined,`${e.term} is adjusted for, not tested`);
+    const sentence=regressionsSentence(models,asked);
+    assert.match(sentence,method==='holm'?/by Holm's method/:/by Benjamini and Hochberg's method/);
+    assert.match(sentence,new RegExp(`over the ${columns.length} exposure terms`));
+    assert.match(sentence,/intervals are not adjusted/);
+    assert.doesNotMatch(sentence,/none adjusted/);
+    const table=regressionsTable(models);
+    assert.equal(table.rows.filter(r=>r.key.statistic==='q').length,columns.length,'one q row per exposure term');
+    assert.equal(table.rows.filter(r=>r.key.statistic==='q').every(r=>r.key.role==='exposure'),true);
+    const receipt=regressionsReceipt({id:'lags'},models,asked,'r1','related',false,'method');
+    assert.equal((receipt.facts.match(/fw:adjustedPValue/g)??[]).length,columns.length);
+    assert.match(receipt.facts,new RegExp(`fw:multipleComparisonAdjustment "${method==='holm'?'Holm':'Benjamini-Hochberg'}"`));
+    const report=await validateGraph(new Store(new Parser().parse(receipt.facts)));
+    assert.equal(report.conforms,true,report.results.map(r=>`${r.path?.value} ${r.message}`).join('\n'));
+  }
+  assert.equal(adjustAcrossModels(none,'none'),none);
 });

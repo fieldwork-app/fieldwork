@@ -49,8 +49,12 @@ const readBars=page=>page.evaluate(()=>{
     .map(g=>[...g.querySelectorAll('text')]);
   // The category axis is the one whose labels are not all numbers; the other is the value scale.
   const axis=groups.find(g=>g.some(t=>!/^-?[\d.]+$/.test(t.textContent.trim())))||[];
+  // A long label is broken onto lines (5a0bf6f5), one tspan each; textContent runs them together as
+  // "Jointlysupplied", so the lines are joined with a space, as a reader reads them.
+  const textOf=t=>{const lines=[...t.querySelectorAll('tspan')].map(s=>s.textContent.trim());
+    return (lines.length?lines.join(' '):t.textContent).trim();};
   const labels=axis.map(t=>{const r=t.getBoundingClientRect();
-    return {text:t.textContent.trim(),cx:r.x+r.width/2};});
+    return {text:textOf(t),cx:r.x+r.width/2};});
   return [...svg.querySelectorAll('g.mark-rect.role-mark path')].map(path=>{
     const r=path.getBoundingClientRect(),cx=r.x+r.width/2;
     const nearest=labels.slice().sort((a,b)=>Math.abs(a.cx-cx)-Math.abs(b.cx-cx))[0];

@@ -1,6 +1,6 @@
 # Find health facilities
 
-_Created 2026-11-08 · Updated 2026-12-12_
+_Created 2026-11-08 · Updated 2026-12-20_
 
 **A source of facility points**, two ways: every facility a source records inside a study area, or the facility each
 row of a list names.
@@ -67,6 +67,10 @@ points carrying the outcome, the register's name and identifier, and the score.
 - Show every facility that exists. A source records what it records: an absence is not evidence of absence.
 
 ## History
+
+### 2026-12-20 · Records the HDX export's digest (0.6.2)
+
+A retrieval from the HDX country export now records the file's checksum (sha256) beside its size.
 
 ### 2026-12-12 · Every record a source returns is read (0.6.1)
 

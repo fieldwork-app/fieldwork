@@ -374,11 +374,20 @@ fw:partCount a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw
 fw:combinedPieceCount a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Separate pieces in the result";
   rdfs:comment "Areas that do not touch stay separate, so this is not always one.".
-fw:partsAreaSquareMetres a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:decimal;
+fw:partsAreaSquareMetres a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:decimal;
   rdfs:label "Summed area of the parts, in square metres".
-fw:combinedAreaSquareMetres a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:decimal;
+fw:combinedAreaSquareMetres a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:decimal;
   rdfs:label "Area of the combination, in square metres";
   rdfs:comment "Emitted beside the summed parts so that overlap is a number rather than something a reader infers.".
+# Declared 2026-12-20 for a dissolved Geometry buffer, whose sentence states them (validate:sentence-numbers).
+fw:overlapAreaSquareMetres a owl:DatatypeProperty; rdfs:domain fw:PointBuffer; rdfs:range xsd:decimal;
+  rdfs:label "Area covered more than once before combining, in square metres";
+  rdfs:comment "The summed parts less the combination: ground two or more buffers reached, whose attribution combining discards.";
+  fw:implementationStatus "implemented".
+fw:spanDegrees a owl:DatatypeProperty; rdfs:domain fw:PointBuffer; rdfs:range xsd:decimal;
+  rdfs:label "Widest extent of the buffered features, in degrees";
+  rdfs:comment "Stated where the features are scattered, because a raster window over a scope that wide is coarse.";
+  fw:implementationStatus "implemented".
 fw:ConvexHull a owl:Class;
   rdfs:label "Convex hull computation"; fw:implementationStatus "implemented"; rdfs:subClassOf fw:SpatialOperation;
   rdfs:comment "The smallest convex outline containing located points, computed in a projected CRS. An outline of what was observed, not a service area, a catchment or an agreed boundary. Convex: a distribution that is not is filled in, so the hull covers ground nothing was observed on.".
@@ -460,6 +469,24 @@ fw:movedNearestPumpId a owl:DatatypeProperty.
 fw:innerRadius a owl:ObjectProperty.
 fw:outerRadius a owl:ObjectProperty.
 fw:randomSeed a owl:DatatypeProperty.
+fw:ownOriginalNearestCount a owl:DatatypeProperty;
+  rdfs:comment "How many moved points have their own original as the nearest original: a spatial k of 1, re-identified by matching each to its nearest. Counts points, not people.".
+fw:spatialKMedian a owl:DatatypeProperty;
+  rdfs:comment "The median, over the moved points, of one more than the number of originals strictly nearer a moved point than its own: its spatial k. The lower middle value at an even count. A teaching measure.".
+fw:radialDraw a owl:DatatypeProperty;
+  rdfs:comment "How a donut's distance was drawn: \"distance\", even over the distance between the radii, so points crowd the inner ring; or \"area\", even over the ring's area (Hampton and others 2010). Stated on every donut receipt from 2026-12-20; a receipt without it was drawn over the distance.".
+fw:keptWithin a owl:ObjectProperty;
+  rdfs:comment "The study area or polygon layer a donut's points were kept within: each was drawn again until it landed strictly inside the polygon it started in. From 2026-12-20.".
+fw:keptOutOfWater a owl:ObjectProperty;
+  rdfs:comment "The polygon layer of water a donut's points were kept out of: a draw on or inside any of its polygons was drawn again. From 2026-12-20.".
+fw:redrawCount a owl:DatatypeProperty;
+  rdfs:comment "How many draws a bounded donut made again, over all its points, because a draw landed outside the boundary or in water. No cut-off: every count is reported.".
+fw:redrawnPointCount a owl:DatatypeProperty;
+  rdfs:comment "How many of a bounded donut's points were drawn again at least once.".
+fw:notKeptCount a owl:DatatypeProperty;
+  rdfs:comment "How many of a bounded donut's points could not be kept inside, and were moved as an unbounded donut moves them; each is named with fw:notKeptReason.".
+fw:notKeptReason a owl:DatatypeProperty;
+  rdfs:comment "Why a moved point was not kept inside: \"outside-every-polygon\", its original lies in no polygon of the boundary; or \"ring-cannot-reach\", no part of its ring is inside its polygon and out of water.".
 fw:h3Resolution a owl:DatatypeProperty.
 fw:minimumOccupancy a owl:DatatypeProperty.
 fw:inputCount a owl:DatatypeProperty.
@@ -1214,6 +1241,8 @@ fw:ValueEmpty a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabe
   skos:definition "The record carries the field and it is blank: somebody wrote the column and left it empty.".
 fw:BeyondFence a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Beyond 1.5×IQR"; dqv:inDimension fw:plausibility;
   skos:definition "A number more than 1.5 times the interquartile range beyond the first or third quartile. A value to look at, not an error: no distribution is assumed.".
+fw:PointNotKeptInside a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Not kept inside"; dqv:inDimension fw:coverage;
+  skos:definition "A point a donut was asked to keep inside a boundary and out of water, moved without them: its original lies in no polygon of the boundary, or no part of its ring is inside its polygon and out of water.".
 fw:AreaBeyondRaster a fw:DataIssueKind; skos:inScheme fw:dataIssueKinds; skos:prefLabel "Area beyond the raster"; dqv:inDimension fw:coverage;
   skos:definition "Part of the study area lies past the raster's edge, as where two outlines of one country differ at the border; those parts have no values.".
 # A CASE SERIES SPLIT BY A COLUMN (experiment 210): the column, and each bin's value of it.
@@ -1431,7 +1460,8 @@ fw:chartRenderer a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs
 fw:chartMark a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs:range xsd:string.
 fw:chartOrientation a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs:range xsd:string.
 fw:chartField a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs:range xsd:string.
-fw:chartMeasureKind a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs:range xsd:string.
+fw:chartMeasureKind a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs:range xsd:string;
+  rdfs:comment "What a chart's number is: \"record-count\", \"location-membership-count\" or \"numeric-total\", counted by Chart; or \"value\", a table's own value drawn as it is, such as a rate, a model's estimate or a measured distance. \"value\" was written from the first chart of a table and allowed by the receipt's shape only from 2026-12-20, when the John Snow example's displacement matrix was the first such chart a test audited. A chart that differences neighbouring bands writes \"band-difference-of-\" before its kind; the shape admits those from 2026-12-20 too.".
 fw:chartUnitStatus a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs:range xsd:string;
   rdfs:comment "Record-count and location-membership-count have explicit counting units. Numeric totals whose source unit is unavailable are marked source-unit-not-specified; no physical unit is inferred.".
 fw:chartLegend a owl:DatatypeProperty; rdfs:domain fw:ChartSpecification; rdfs:range xsd:boolean;

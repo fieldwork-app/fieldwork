@@ -27,9 +27,9 @@ test('what each declared design licenses from a regression, as the practitioner 
   });
   assert.match(outcome('bibliometric','poisson'),/counts published works, not people/);
   assert.match(outcome('case-control','poisson'),/Choose logistic regression/);
-  // No design, or a stopped one, keeps the neutral name.
+  // No design keeps the neutral name. A contradicted one governs as declared (decision 3 revised, 2026-12-19).
   assert.equal(regressionMeasure(undefined,'poisson'),null);
-  assert.equal(regressionMeasure({...declared('case-control'),stopped:true},'poisson'),null);
+  assert.match(outcome('case-control','poisson'),/Choose logistic regression/);
   assert.deepEqual(Object.keys(REGRESSION_LICENCES).sort(),[...STUDY_DESIGNS].sort());
 });
 
@@ -64,7 +64,8 @@ test('a receipt that leaves out what the shapes require does not conform',async(
     ['an interval method',facts.replace(/fw:intervalMethod "[^"]*"; /g,'')],
     ['a model term',facts.replace(/fw:modelTerm "[^"]*"; /g,'')],
     ['the error method',facts.replace(/fw:errorMethod "[^"]*";\n {2}/,'')],
-    ['a family it does not have',facts.replace('fw:modelFamily "poisson"','fw:modelFamily "linear"')],
+    // "probit", not "linear": linear regression is a family since 2026-12-08, and the shapes say so since 2026-12-20.
+    ['a family it does not have',facts.replace('fw:modelFamily "poisson"','fw:modelFamily "probit"')],
     ['an upper bound',facts.replace(/; fw:intervalUpper "[^"]*"\^\^xsd:double/g,'')],
   ])assert.equal((await conforms(broken)).conforms,false,`a receipt without ${what} conformed`);
 });

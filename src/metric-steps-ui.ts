@@ -81,7 +81,9 @@ const zoneOf=(d:Zoned)=>({zone:Number(d.zone),hemisphere:d.hemisphere});
  *  would not do. Said where there is nothing to compute, never left blank: an empty Preview reads as a dialog that
  *  does not work, which is the objection `area-steps-ui.ts` records under "SAID, NOT SWALLOWED". */
 const pointsOn=(kit:InspectorKit,nodeId:string,port='points'):import('./types.js').PointCollection|null=>{
-  const {features}=(kit as AreaStepKit).pointChoices(nodeId,port);
+  // THE WHOLE LAYER (Gemini's review of PR #65, note 4): the picker's features stop at 500, and a hull, a Voronoi or a
+  // mean centre previewed from the first 500 of a larger layer is not what the step would make.
+  const features=(kit as AreaStepKit).pointFeaturesOn(nodeId,port);
   const placed=features.filter(f=>f.geometry&&Array.isArray(f.geometry.coordinates));
   if(!placed.length)return null;
   return {type:'FeatureCollection',features:placed.map((f,i)=>({type:'Feature',id:`p${i+1}`,

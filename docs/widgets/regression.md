@@ -1,10 +1,11 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-14_
+_Created 2026-11-04 · Updated 2026-12-21_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
-regression for counts over time or area, reporting rate ratios; linear regression for a measured outcome, reporting
-differences. Each estimate is adjusted for the variables you add.
+regression for counts over time or area, reporting rate ratios; negative binomial for counts that vary more than
+Poisson allows; linear regression for a measured outcome, reporting differences. Each estimate is adjusted for the
+variables you add.
 
 ## What it does
 
@@ -31,13 +32,16 @@ left out.
 
 | Setting | What it decides |
 | --- | --- |
-| **Model** | Logistic (odds ratios), Poisson (rate ratios) or linear (differences) |
+| **Model** | Logistic (odds ratios), Poisson (rate ratios), **negative binomial** (rate ratios, for counts that vary more than Poisson allows, with alpha and k) or linear (differences) |
 | **Outcome** | The column modelled. For logistic, tick which of its values are **cases** and which **controls**; rows with other values are left out |
 | **Exposure** | The column whose ratio you want, as **numeric** (a ratio per unit, or **per how many units**: 10 gives a ratio per 10 µg/m³), **categorical** (a ratio per value against a **reference value**), a **spline** with its **degrees of freedom**, or **groups of equal size** with **how many groups** |
 | **Add a variable** | Each adjustment variable, one at a time, as numeric, categorical, **Spline, 4 df** (R's `bs(x, df)`, for a curved relation such as season and trend; its **degrees of freedom** can be changed, and the choice then names them) or **Groups of equal size** (the column cut at its quantiles, as R's `cut(x, quantile(x, 0:10/10))` for tenths; the lowest group is the reference). A column of dates is read as days, so a spline of the date is a spline of time |
 | **Strata** (Poisson) | Fixed effects for each value of a column, or for each combination of several: choose a column, then **Together with** for each further one. Municipality, year and month together compare each week only with weeks of the same municipality, month and year. Absorbed, so thousands of strata cost little |
 | **Offset** (Poisson) | A column holding the log of person-time or population |
 | **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order. Linear regression's intervals are from the model, on Student's t |
+| **No exposure** (counts) | The outcome's mean alone, or its rate per unit of the offset, with no exposure column: for a count you want described rather than compared. A negative binomial then offers **Wald** and not **Likelihood-ratio**, because the refit would leave alpha to fit with no column |
+| **An interaction** | One numeric or categorical variable the exposure's effect may differ by. The result gives the exposure within each level of it, and the interaction's p-value |
+| **Adjust for many tests** | Holm or Benjamini–Hochberg across the estimates, reported as an adjusted *q* beside each *p*. Unadjusted is the default |
 | **Gives** | The **estimates**, one row per term, or **each row** of the input with its **fitted** value and **residual**. A residual is what the model leaves unexplained; connect the rows to **Spatial autocorrelation**, through a join to the areas, to see whether it clusters |
 
 **A row missing any variable the model uses is left out**, as R does by default, and the result says how many and why.
@@ -56,7 +60,9 @@ question, where **Relate a column from another table** has brought the temperatu
   role is *exposure* with **Select rows by value**, and choose **shift_days** as the chart's category column.
 - **A column that cannot be fitted is a row saying so**, with empty values, and the result says why. The step stops
   only when no column can be fitted.
-- **The result says how many intervals there are**, and that none is adjusted for the number of comparisons.
+- **The result says how many intervals there are**, and that the intervals themselves are not adjusted for the number
+  of comparisons. Holm and Benjamini–Hochberg adjust each *p*, reported as a *q* beside it; the interval around each
+  estimate is unchanged. Unadjusted is the default.
 
 **An adjusted variable can follow the shift.** With several models, each adjusted variable has a box, *follows the
 shift: each model is adjusted for its own column*. Tick it, and a column is chosen for each model, filled in Relate's
@@ -93,10 +99,92 @@ adjustment with how it entered the model, strata, an offset, how the intervals w
 coefficient is an `fw:EpiEstimate` naming its term, interval method and level, and two SHACL shapes check that it
 says so.
 
-**It does not do** model selection, interaction terms, random effects, conditional logistic regression for individually
+**It does not do** model selection, more than one interaction, random effects, conditional logistic regression for individually
 matched studies, or exact methods.
 
 ## History
+
+### 2026-12-21 · A likelihood-ratio interval for the outcome alone (0.17.5)
+
+With **no exposure** ticked, Intervals offers **Likelihood-ratio (profile)** again. Holding the one coefficient at a
+limit leaves the offset to fit by itself, which the kernel now does, so each limit is found the same way as for any
+other term. A negative binomial is the exception: its refit would leave alpha to fit with no column, so there the
+interval stays **Wald**, and the option comes back when the family does.
+
+### 2026-12-21 · The outcome alone, and the width a negative binomial holds (0.17.4)
+
+With **no exposure** ticked, Intervals no longer offers **Likelihood-ratio (profile)**: that interval refits the model
+with one column held, and the outcome alone has no other column to hold. A model already set to it moves to **Wald**.
+The usable-rows line names only the columns the model reads, where it used to name the exposure column it had been told
+to leave out. A negative binomial is refused above 63 columns rather than 64, and says that alpha is fitted beside
+them.
+
+### 2026-12-21 · A numeric exposure within a reference level with no cases (0.17.3)
+
+The exposure within each level of a categorical modifier is reported level by level. Where the modifier's reference
+level holds no cases, there is nothing to estimate within it; a numeric exposure said otherwise, because it belongs to
+no categorical term and so was never marked. It now gives the same reason the other levels give.
+
+### 2026-12-21 · A separated level is separated within the modifier too (0.17.2)
+
+An exposure level with no cases of its own, or no controls, has no finite estimate; the table has said so since
+0.11.0. The exposure within each level of a categorical modifier is the sum of the exposure's coefficient and the
+interaction's, and it was built from the fit whatever the table had found, so a level already refused showed a ratio
+near zero and an upper limit of Infinity. Those estimates now carry the same reason as the term they are built from,
+and so does the interaction itself.
+
+### 2026-12-20 · Alpha and k in the table (0.17.1)
+
+**Fixed:** a negative binomial model's alpha and k were in its sentence only. They are now rows of the table of
+estimates: alpha with its lower and upper limits, and k with its own. Where one model is fitted per exposure column, each
+model has its own alpha and k rows, with the role **dispersion**, and each model's line in the sentence gives them.
+
+### 2026-12-20 · No exposure, for a count (0.17.0)
+
+**Added:** **No exposure: the outcome's mean and its spread alone** in Configure…, for Poisson and negative binomial
+models. The result gives the outcome's mean, or its rate per unit of the offset, and for negative binomial alpha and k.
+Ticking it takes away the exposure, the variables adjusted for and the strata; the offset stays.
+
+**Fixed:** a spline exposure gave no result. Its numbers are now shown, one for each basis column, and the sentence says
+they are read together, as a curve.
+
+### 2026-12-20 · Negative binomial, for counts that vary more (0.16.0)
+
+**Added:** **Negative binomial regression** in Configure…, beside Poisson, for counts that vary more than a Poisson
+model allows. It gives rate ratios and takes strata and an offset, as Poisson does. The result adds **alpha**, how far
+the counts spread beyond Poisson, and **k = 1 / alpha**: the smaller k, the more the counts are held by a few rows.
+Where the counts vary no more than Poisson allows, the result says alpha is 0 and gives the Poisson estimates. Its
+intervals are Wald or likelihood-ratio; the scaled and HAC choices are not offered, since it allows for the spread
+itself.
+
+### 2026-12-20 · An effect that differs by another variable (0.15.0)
+
+**Added:** **Let the effect of the exposure differ by** in Configure…, offered once the model is adjusted for a
+numeric or categorical variable. Choosing one adds an interaction: the result gives the exposure's estimate within each
+level of that variable, and the interaction's p-value. The exposure's own estimate is then its effect where the
+variable is at its reference (or 0, if numeric), and the sentence says so. Removing the variable removes the
+interaction. Nothing is chosen by default.
+
+### 2026-12-20 · Many exposures adjusted together, if you choose (0.14.0)
+
+**Added:** with one model per exposure column, **Each exposure's p-value** in Configure…: as it is, adjusted by
+Benjamini and Hochberg, or adjusted by Holm, over every exposure term of the models. The sentence gives each model's
+**q** and says the intervals are not adjusted; the table adds a `q` row for each exposure term. Unadjusted stays the
+default.
+
+### 2026-12-19 · What the dispersion does to the interval (0.13.0)
+
+**Changed:** beside a Poisson model's Pearson dispersion, the sentence now says what it means, for example *the counts
+vary about 3.2 times as much as these intervals assume. Allowing for it, 95% 1.066 to 1.160.* The second interval is
+the one **Wald, scaled for overdispersion** gives. **Added:** each Poisson model's dispersion is listed in the data
+quality tab with both intervals.
+
+### 2026-12-19 · The Pearson dispersion stated (0.12.0)
+
+**Changed:** a Poisson model with Wald or likelihood-ratio intervals states its Pearson dispersion after the sentence,
+for example *Pearson dispersion 3.186; these intervals take it as 1.* Those intervals assume the variance equals the
+mean, which is a dispersion of 1. Choose **Wald, scaled for overdispersion** or **HAC** for intervals that allow for it.
+One model per exposure states each model's. The receipt records it as `fw:pearsonDispersion`. Audit finding `stat-5`.
 
 ### 2026-12-14 · A level named by its column and its value (0.11.3)
 

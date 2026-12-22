@@ -1,6 +1,6 @@
 # Biostatistical audit of Fieldwork and the Validation Lab: strengths, estimator vulnerabilities, and verification gaps
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-19_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every estimator,
 interval rule, parity count, and check script cited below was read directly from `src/`, `kernel/src/`, `widgets/parity.json`,
@@ -119,6 +119,10 @@ diagnose** and **what the variance, interval, and multiplicity formulas actually
 - **Remedy:** Add multiplicity options (`none` [exploratory], **Benjamini–Hochberg FDR**, **Holm–Bonferroni**) to `Spatial
   autocorrelation` (allowing `9,999` shuffles when `m` is large, since `999` shuffles floors pseudo-`p` at `0.001`), and
   report test counts and `q`-values on `fitEachExposure` screens.
+- *(Corrected 2026-12-19, when `stat-3` was taken up. The multiplicity is unadjusted but not uncontrolled in silence.
+  The LISA sentence says "of N areas tested one by one; about X would be labelled by chance alone", and the screening
+  sentence ends "none adjusted for the number of comparisons". Experiment 161 recorded it as a limitation, stated.
+  What stands: no adjustment is offered, in either place.)*
 
 ### `stat-4` — The "Table 2 Fallacy" in multivariable `Regression` presentation
 - **Evidence:** `regressionTable` (`src/regression.ts:342`) prints primary `exposure` ratios and all `adjust` confounder
@@ -134,6 +138,10 @@ diagnose** and **what the variance, interval, and multiplicity formulas actually
   omitting interaction terms blocks regression tests of effect modification.
 - **Remedy:** Warn loudly (or prompt `'overdispersed'`) whenever Poisson `dispersion > 1.5`, consider a **Negative Binomial
   (NB2)** option, and support a declared `exposure × modifier` interaction term.
+- *(Checked 2026-12-19, when `stat-5` was taken up. The hazard is as stated: with Wald or likelihood-ratio intervals
+  the Pearson dispersion was computed and shown nowhere. `Regression` 0.12.0 states it after the sentence and records
+  it in the receipt, with no threshold. The flag at 1.5, a negative binomial family and the interaction term wait on
+  the practitioner.)*
 
 ### `stat-6` — Thin regression diagnostics, collinearity checks, and spatial residual tests
 - **Evidence:** `src/regression.ts:66,571` outputs `loglik`, `dispersion`, `residualDf`, and row residuals without `VIF` /
@@ -164,6 +172,11 @@ diagnose** and **what the variance, interval, and multiplicity formulas actually
   standardization), and `src/rate.ts` lacks direct or indirect (`SMR`) age standardization.
 - **Remedy:** Expose an explicit island rule (`exclude` vs. `nearest`, named in the receipt) in `Spatial autocorrelation`,
   and add direct/indirect age standardization to `Rate with a denominator`.
+- *(Corrected 2026-12-19, when `stat-9` was taken up. The wiring is not silent, and was not when this was written. Since
+  `Spatial autocorrelation` 0.1.0 (2026-12-08), four places state it: the result sentence names each island and says
+  it was given the nearest by centroid; the receipt carries `fw:neighbourRule` and `fw:islandCount`; the method says it;
+  the manual page says it. Experiment 247 records the rule as set for 0.219, and lab check 63 tests it, two near islands
+  included. What stands is narrower: the rule is fixed, with no choice to leave islands out.)*
 
 ### `stat-10` — Meta-analysis (`Pool estimates`) restricted to single proportions
 - **Evidence:** `src/pool-estimates.ts` pools `events / total` only.

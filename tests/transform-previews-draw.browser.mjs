@@ -49,14 +49,31 @@ test('Mean center of the moved points draws from what the donut computed',async(
 test('Move points in a donut draws where each point was and where the seed moves it',async({page})=>{
   const d=await open(page,'snow-geoprivacy','move','#donut-dialog');
   const drawing=d.locator('.preview-drawing');
-  await expect(drawing.locator('.walk-point.walk-shape-gone')).toHaveCount(250);
+  // AS NB01 DRAWS IT SINCE 2026-12-20: where each was, where it went, an arrow between, three with rings and bearing.
+  await expect(drawing.locator('.walk-point.walk-shape-input')).toHaveCount(250);
   await expect(drawing.locator('.walk-point.walk-shape-result')).toHaveCount(250);
-  await expect(drawing.locator('.walk-key li')).toHaveText(['Faint: where each point was','Filled: where this seed moves it']);
+  await expect(drawing.locator('.walk-arrow')).toHaveCount(250);
+  await expect(drawing.locator('.walk-key li')).toHaveText(['Grey dot: where a point was','Faint arrow: each other point\u2019s move',
+    'Filled dot: where it was moved',/^Arrow: the move, labelled with its bearing in degrees clockwise from north/]);
   // THE SEED MOVES THEM: another seed, other places.
   const before=await drawing.locator('.walk-point.walk-shape-result').first().getAttribute('cx');
   await d.locator('#donut-seed').fill('7');
   await d.locator('#donut-seed').dispatchEvent('change');
   await expect.poll(()=>d.locator('.preview-drawing .walk-point.walk-shape-result').first().getAttribute('cx')).not.toBe(before);
+});
+
+// gis-7 (TODO item 21, 2026-12-20): how the distance is drawn is offered beside the seed, the draw the step had first,
+// and the other choice moves the points again: the same directions, other distances.
+test('Move points in a donut offers how the distance is drawn, and the preview follows the choice',async({page})=>{
+  const d=await open(page,'snow-geoprivacy','move','#donut-dialog');
+  const draw=d.locator('#donut-draw');
+  await expect(draw).toHaveValue('distance');
+  await expect(d.locator('label[for="donut-draw"]')).toHaveText('How the distance is drawn');
+  const before=await d.locator('.preview-drawing .walk-point.walk-shape-result').first().getAttribute('cx');
+  await draw.selectOption('area');
+  await expect.poll(()=>d.locator('.preview-drawing .walk-point.walk-shape-result').first().getAttribute('cx')).not.toBe(before);
+  await d.getByRole('button',{name:'Apply'}).click();
+  await expect(page.locator('#inspector-content')).toContainText('spread evenly over the ring');
 });
 
 test('Aggregate points to H3 cells draws the cells it keeps, shaded by count, and the points it leaves out',async({page})=>{

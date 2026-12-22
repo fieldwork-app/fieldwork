@@ -48,11 +48,11 @@
  "weakest": "exampleUseCount 0 and a lab check still owed. That is the bottom of the ladder and the population the pending exemption is about.",
  "note": "Derived by scripts/widget-evidence.mjs from the shipped example workflows, the node types declared for each pinned worked example in widgets/examples.json, and widgets/check-coverage.json. Never hand-edited. Use counts through a composition, because a micro_workflow node is its members. A pinned example in its own repository counts as one example use like any other, and is read from the catalogue declaration rather than from a clone, so this file does not depend on what any machine happens to have checked out. Field use is declared and empty: an empty top rung is a measurement, a missing one is a flattering omission.",
  "counts": {
-  "declared only": 3,
+  "declared only": 2,
   "example only": 6,
-  "parity only": 6,
+  "parity only": 5,
   "example, lab not applicable": 9,
-  "example+parity": 39,
+  "example+parity": 41,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -138,12 +138,14 @@
   },
   {
    "nodeType": "buffer_point",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "drc-ebola-2026"
+   ],
+   "exampleUseCount": 1,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "parity only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "call_mutations",
@@ -197,6 +199,7 @@
     "sea-level-rise-philippines",
     "sierra-leone-measles",
     "snow-curve",
+    "snow-geoprivacy",
     "snow-isochrone",
     "snow-voronoi",
     "south-london-1854",
@@ -204,7 +207,7 @@
     "west-africa-ebola-genomics-2014",
     "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 22,
+   "exampleUseCount": 23,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -212,12 +215,14 @@
   },
   {
    "nodeType": "clip_points_to_area",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "drc-ebola-2026"
+   ],
+   "exampleUseCount": 1,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
-   "rung": "declared only"
+   "rung": "example only"
   },
   {
    "nodeType": "clip_polygons",
@@ -295,13 +300,14 @@
   {
    "nodeType": "donut_geomask",
    "exampleUses": [
+    "charts-from-the-worked-examples",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 1,
-   "lab": "awaiting",
-   "labOwed": true,
+   "exampleUseCount": 2,
+   "lab": "parity",
+   "labOwed": false,
    "fieldUse": [],
-   "rung": "example only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "fill_interior_gaps",
@@ -315,9 +321,10 @@
   {
    "nodeType": "find_health_facilities",
    "exampleUses": [
+    "drc-ebola-2026",
     "sierra-leone-measles"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "blocked",
    "labOwed": true,
    "fieldUse": [],
@@ -428,10 +435,11 @@
    "nodeType": "line_input",
    "exampleUses": [
     "charts-from-the-worked-examples",
+    "drc-ebola-2026",
     "drc-street-networks",
     "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],
@@ -456,6 +464,7 @@
     "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
+    "drc-ebola-2026",
     "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
@@ -480,7 +489,7 @@
     "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 26,
+   "exampleUseCount": 27,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -687,12 +696,13 @@
    "exampleUses": [
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
+    "hagelloch-chains",
     "london-ozone-2002-2006",
     "nyc-asthma-ozone-2016-2025",
     "salmonella-germany-2021",
     "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 6,
+   "exampleUseCount": 7,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -838,6 +848,7 @@
     "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
+    "drc-ebola-2026",
     "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
@@ -859,7 +870,7 @@
     "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 23,
+   "exampleUseCount": 24,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

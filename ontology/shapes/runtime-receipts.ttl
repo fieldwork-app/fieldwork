@@ -231,11 +231,11 @@ fw:ChartSpecificationShape a sh:NodeShape; sh:targetClass fw:ChartSpecification;
   sh:property [ sh:path dcterms:title; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:minLength 1 ];
   sh:property [ sh:path prov:wasDerivedFrom; sh:minCount 1; sh:maxCount 1; sh:nodeKind sh:IRI ];
   sh:property [ sh:path fw:chartRenderer; sh:minCount 1; sh:maxCount 1; sh:in ("html" "vega-lite") ];
-  sh:property [ sh:path fw:chartMark; sh:minCount 1; sh:maxCount 1; sh:in ("bar" "point") ];
+  sh:property [ sh:path fw:chartMark; sh:minCount 1; sh:maxCount 1; sh:in ("bar" "point" "line") ];
   sh:property [ sh:path fw:chartOrientation; sh:minCount 1; sh:maxCount 1; sh:in ("horizontal" "vertical") ];
   sh:property [ sh:path fw:chartField; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:minLength 1 ];
-  sh:property [ sh:path fw:chartMeasureKind; sh:minCount 1; sh:maxCount 1; sh:in ("record-count" "location-membership-count" "numeric-total") ];
-  sh:property [ sh:path fw:chartUnitStatus; sh:minCount 1; sh:maxCount 1; sh:in ("records" "location-memberships" "source-unit-not-specified") ];
+  sh:property [ sh:path fw:chartMeasureKind; sh:minCount 1; sh:maxCount 1; sh:in ("record-count" "location-membership-count" "numeric-total" "value" "band-difference-of-record-count" "band-difference-of-location-membership-count" "band-difference-of-numeric-total" "band-difference-of-value") ];
+  sh:property [ sh:path fw:chartUnitStatus; sh:minCount 1; sh:maxCount 1; sh:in ("records" "location-memberships" "source-unit-not-specified" "location-memberships-differenced-between-bands") ];
   sh:property [ sh:path fw:chartLegend; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:boolean ];
   sh:property [ sh:path fw:chartSourceNote; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:minLength 1 ];
   sh:property [ sh:path fw:rendererSpecification; sh:maxCount 1; sh:datatype xsd:string ];
@@ -259,6 +259,14 @@ fw:DonutGeomaskingShape a sh:NodeShape; sh:targetClass fw:DonutGeomasking;
   sh:property [ sh:path fw:innerRadius; sh:minCount 1; sh:maxCount 1; sh:node fw:RuntimeMetresShape ];
   sh:property [ sh:path fw:outerRadius; sh:minCount 1; sh:maxCount 1; sh:node fw:RuntimeMetresShape ];
   sh:property [ sh:path fw:randomSeed; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 0 ];
+  sh:property [ sh:path fw:radialDraw; sh:minCount 1; sh:maxCount 1; sh:in ( "distance" "area" ) ];
+  sh:property [ sh:path fw:ownOriginalNearestCount; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 0 ];
+  sh:property [ sh:path fw:spatialKMedian; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 1 ];
+  sh:property [ sh:path fw:keptWithin; sh:maxCount 1; sh:nodeKind sh:IRI ];
+  sh:property [ sh:path fw:keptOutOfWater; sh:maxCount 1; sh:nodeKind sh:IRI ];
+  sh:property [ sh:path fw:redrawCount; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 0 ];
+  sh:property [ sh:path fw:redrawnPointCount; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 0 ];
+  sh:property [ sh:path fw:notKeptCount; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 0 ];
   sh:property [ sh:path fw:inputCount; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 1 ];
   sh:property [ sh:path fw:outputCount; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 1 ].
 fw:HexAggregationShape a sh:NodeShape; sh:targetClass fw:HexAggregation;
@@ -273,7 +281,8 @@ fw:MovedPointDatasetShape a sh:NodeShape; sh:targetClass fw:MovedPointDataset;
   sh:property [ sh:path fw:member; sh:minCount 1; sh:class fw:MovedPoint ];
   sh:property [ sh:path prov:wasGeneratedBy; sh:minCount 1; sh:maxCount 1; sh:class fw:DonutGeomasking ].
 fw:MovedPointShape a sh:NodeShape; sh:targetClass fw:MovedPoint;
-  sh:property [ sh:path geo:hasGeometry; sh:minCount 1; sh:maxCount 1; sh:node fw:RuntimeGeometryShape ].
+  sh:property [ sh:path geo:hasGeometry; sh:minCount 1; sh:maxCount 1; sh:node fw:RuntimeGeometryShape ];
+  sh:property [ sh:path fw:notKeptReason; sh:maxCount 1; sh:in ( "outside-every-polygon" "ring-cannot-reach" ) ].
 fw:HexCellDatasetShape a sh:NodeShape; sh:targetClass fw:HexCellDataset;
   sh:property [ sh:path fw:recordCount; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:integer; sh:minInclusive 0 ];
   sh:property [ sh:path fw:member; sh:class fw:HexCell ];

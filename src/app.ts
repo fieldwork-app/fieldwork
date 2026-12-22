@@ -95,6 +95,7 @@ import {MAX_BUNDLE_BYTES} from './evidence.js';
 import {readMaybeGzipped} from './bounded-expand.js';
 import type {Workflow,WorkflowNode,NodeType,Boundary,Position,SpatialRelation,ColumnRepair} from './types.js';
 import {waitsFor,waitingStep} from './run-waits.js';
+import {networkNeeds} from './network-needs.js';
 import {readKeptDocument} from './example-document.js';
 import type {WorkflowRun,Receipt,Output,MapRow,PointRow,CoverageValue,TableValue} from './results.js';
 import type {CanvasAPI,NodeDescription} from './canvas.js';
@@ -364,8 +365,24 @@ function readProjects():Project[]{
   catch{return [];}
 }
 const allProjects=():Project[]=>[...BUILT_IN_PROJECTS,...readProjects()];
+/** THE STORED PROJECTS THIS VERSION CANNOT READ, with why (TODO item 13). `readProjects` leaves them out, and they were
+ *  dropped without a word: the charts example's project vanished after an import that reported success. Said in the
+ *  Projects view, and kept by every write. */
+function unreadableProjects():{entry:unknown;name:string;why:string}[]{
+  try{const raw=JSON.parse(localStorage.getItem(PROJECTS)||'[]');
+    return Array.isArray(raw)?raw.flatMap(entry=>{try{validateProject(entry);return [];}
+      catch(error){const name=entry&&typeof entry==='object'&&typeof (entry as {name?:unknown}).name==='string'
+        ?(entry as {name:string}).name:'A project with no readable name';
+        return [{entry,name,why:error instanceof Error?error.message:String(error)}];}}):[];}
+  catch{return [];}
+}
 function writeProjects(projects:Project[]):boolean{
-  try{localStorage.setItem(PROJECTS,JSON.stringify(projects));return true;}
+  // A RECORD THIS VERSION CANNOT READ IS KEPT, not erased by the next write (TODO item 13). Every writer reads the
+  // projects it can, changes them and writes them back, so making or renaming any project dropped the rest.
+  const ids=new Set(projects.map(p=>p.id));
+  const kept=unreadableProjects().map(u=>u.entry)
+    .filter(entry=>!(entry&&typeof entry==='object'&&ids.has((entry as {id?:unknown}).id as string)));
+  try{localStorage.setItem(PROJECTS,JSON.stringify([...projects,...kept]));return true;}
   catch{$('#save-status').textContent='Storage unavailable — export to keep';return false;}
 }
 // Named workspaces first, then the fallback. The fallback treats any workflow holding a study
@@ -539,6 +556,15 @@ function showIncomplete(e:IncompleteWorkflow):void{
 }
 /** Every table in this workflow fetched from where it is published and not yet here, fetched in turn, then the run. A
  *  fetch that fails says which table and why, and offers the example manual's steps for it where there are any. */
+/** WHAT IN THIS WORKFLOW NEEDS A CONNECTION, beside its run state (the practitioner, 2026-12-20): shown only when
+ *  something does, and pressed, each step and why, so what to fetch can be fetched while there is a network. */
+function drawNetworkNeeds():void{
+  const button=$('#workflow-network') as HTMLButtonElement,needs=networkNeeds(workflow);
+  button.hidden=!needs.length;
+  const said=needs.map(n=>`${n.step}: ${n.why}.`).join(' ');
+  button.setAttribute('aria-label',needs.length?`Needs a connection. ${said}`:'Needs a connection');
+  button.onclick=()=>toast(`Needs a connection. ${said}${needs.some(n=>/fetched from|not downloaded|map image/.test(n.why))?' Fetch these while connected and the run needs no network for them.':''}`,{tone:'notice'});
+}
 async function fetchWaitingAndRun():Promise<void>{
   for(const node of workflow.nodes){
     if(node.type!=='table_input'||!node.params.remote||node.params.data.rows.length)continue;
@@ -846,11 +872,11 @@ function galleryMarksFor(key:string,ran:Workflow,run:WorkflowRun,entry:WriteUpEn
       if(mapImageVisual(node as WorkflowNode<'map_image_input'>,key,ran.name||key,esc))marks.push({node:node.id,figure:'image',...label});
       continue;}
     if(node.type==='tree_input'){
-      if(phyloTreeVisual(node as WorkflowNode<'tree_input'>,key,ran.name||key,esc,run.phyloSvgs?.[node.id]))marks.push({node:node.id,figure:'tree',...label});
+      if(phyloTreeVisual(node as WorkflowNode<'tree_input'>,key,ran.name||key,esc,run.phyloSvgs?.[node.id],run.phyloTrees?.[node.id]))marks.push({node:node.id,figure:'tree',...label});
       continue;}
     if(!noted.has(node.id))continue;
     const kind=figureKindFor(node.id,run,esc,id=>chartDrawable(held,id));
-    if(galleryTakes(kind))marks.push({node:node.id,figure:kind as 'chart'|'map'|'network',...label});
+    if(galleryTakes(kind))marks.push({node:node.id,figure:kind as 'chart'|'map'|'network'|'moves',...label});
   }
   return marks;
 }
@@ -1055,7 +1081,7 @@ function valueFieldOf(up:WorkflowNode|undefined,seen=new Set<string>()):string|u
   if(!up||seen.has(up.id))return undefined;
   seen.add(up.id);
   if(up.type==='table_input')return up.params.data.valueField||up.params.valueField||undefined;
-  if(up.type==='measure_distance')return 'distance';
+  if(up.type==='measure_distance')return up.params.every?up.params.unit:'distance';
   // A SATELLITE SAMPLE'S VALUE is named by its product's layer, which the run writes as the table's value (2026-12-09).
   if(up.type==='sample_raster'&&up.params.source==='satellite-files')return sampledColumnOf(samplerProduct(up),up.params.layer);
   if(up.type==='detect_unusual_counts')return 'value';
@@ -1432,7 +1458,7 @@ function upstreamKeyValues(node:WorkflowNode,seen=new Set<string>(),
     const span=search?.type==='search_satellite_catalog'&&search.params.from?sampleDays(search.params.from,search.params.until||search.params.from):[];
     return Object.fromEntries(SAMPLE_KEYS.map(k=>k==='point_id'?[idColumn,ids]:[k,k==='date'?span:[]]));
   }
-  if(up.type==='measure_distance')return distancesColumns(up);
+  if(up.type==='measure_distance')return up.params.every?{point:[],candidate:[]}:distancesColumns(up);
   // Totalling DROPS the columns not kept, so offering them downstream would offer a column that
   // is no longer there.
   if(up.type==='group_table'){
@@ -1705,14 +1731,21 @@ function dataIssueNotice(run:WorkflowRun){
 
 /** HOW A FIGURE IS DRAWN (0.231 item 3) apart from what the rules could not read: the first is about the drawing, the
  *  second about the records. */
-const readIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why!=='design');
+const readIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why!=='design'&&i.why!=='boundary');
+const boundaryIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why==='boundary');
 const designIssues=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>(alert.dataIssues??[]).filter(i=>i.why==='design');
 /** The heading of a finding about the drawing alone: its kind's label, or the labels of several. */
 const designHeading=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>
   [...new Set(designIssues(alert).map(i=>ISSUE_LABEL[i.kind??'CountOnAreas']))].join(' · ');
 function alertText(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const said=[];
+  // A CONTRADICTED DESIGN, said first: everything this step governs is read under it (decision 3 revised, 2026-12-19).
+  if(alert.contradictions?.length)said.push(`The answers say the declared design does not fit. The report is written as `
+    +`declared and says so first: ${alert.contradictions.join(' ')}`);
   if(designIssues(alert).length)said.push('The figure is drawn as asked. What it shows, and what it may be read as showing, is below.');
+  // A POINT NOT KEPT INSIDE (TODO item 41): moved anyway, never dropped, and named so it can be looked at.
+  if(boundaryIssues(alert).length){const n=boundaryIssues(alert).length;
+    said.push(`${n} point${n===1?' was':'s were'} moved without the boundary or the water, listed below. Check where ${n===1?'its original lies':'their originals lie'} against the boundary, or change the donut's distances.`);}
   // Said first, because it changes how every number below it should be read: these records were
   // classified on the basis that a value was not there.
   if(readIssues(alert).length)said.push(
@@ -1782,8 +1815,8 @@ const offersFor=(alert:NonNullable<ReturnType<typeof nodeAlert>>)=>{const n=work
 function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean){
   const sitesOnly=!alert.dataIssues?.length&&!alert.gaps?.length;
   const offers=repairsOffered(n,alert);
-  const [first,third]=issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
-  const heading=issuesOnly?(readIssues(alert).length?'Read as not recorded':designHeading(alert)):gapsOnly?'Not declared':'Out of bounds';
+  const [first,third]=issuesOnly&&boundaryIssues(alert).length===alert.dataIssues!.length?['Point','Why']:issuesOnly?['Column','What it means']:gapsOnly?['Field','What is missing']:sitesOnly?['Site','Distance']:['Column, field or site','Detail'];
+  const heading=alertHeading(alert,issuesOnly,gapsOnly);
   openConfigDialog<Record<string,never>>({id:'alert-dialog',widget:heading,step:n.params.label||TYPES[n.type].title,draft:{},readOnly:true,wide:true,report:true,
     sections:()=>({settings:`<p><strong>${esc(alertHeadline(alert))}</strong></p><p>${esc(alertText(alert))}</p>`
       +`<table class="alert-table"><thead><tr><th>${first}</th><th>What happened</th><th>${third}</th></tr></thead><tbody>`
@@ -1796,6 +1829,10 @@ function openAlertDialog(n:WorkflowNode,alert:NonNullable<ReturnType<typeof node
       root.closest('dialog')?.querySelector<HTMLButtonElement>('#config-cancel')?.click();
       repairColumn(source!,repair!,to as 'number'|'boolean'|'term');};});},apply:()=>{}},esc);
 }
+/** The alert's heading: what kind of thing was found. */
+const alertHeading=(alert:NonNullable<ReturnType<typeof nodeAlert>>,issuesOnly:boolean,gapsOnly:boolean)=>
+  issuesOnly?(readIssues(alert).length?'Read as not recorded':designIssues(alert).length?designHeading(alert):ISSUE_LABEL.PointNotKeptInside)
+    :gapsOnly?'Not declared':'Out of bounds';
 function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const parts=[];
   // ONE COLUMN IN RECORDS, SEVERAL IN COLUMNS. Summing records across columns counted a record once per column it
@@ -1803,6 +1840,7 @@ function alertHeadline(alert:NonNullable<ReturnType<typeof nodeAlert>>){
   const unread=unreadHeadline(readIssues(alert));
   if(unread)parts.push(unread);
   for(const issue of designIssues(alert))parts.push(`${issue.field}, on ${issue.count} of ${issue.of} areas`);
+  if(boundaryIssues(alert).length)parts.push(`${boundaryIssues(alert).length} of ${boundaryIssues(alert)[0]!.of} points moved without the boundary`);
   if(alert.gaps?.length)parts.push(`${alert.gaps.length} undeclared`);
   if(alert.unconnected.length)parts.push(`${alert.unconnected.length} with no result`);
   if(alert.offNetwork.length)parts.push(`${alert.offNetwork.length} routed off-network`);
@@ -1963,6 +2001,7 @@ function render(){
   for(const id of ['#new-project','#project-new','#blank-project','#backup-button'])
     ($(id) as HTMLButtonElement).disabled=busy;
   if(!workflow.nodes.length)$('#workflow-state').textContent='Add Study area to begin';
+  drawNetworkNeeds();
   renderN3();
 }
 /** A TABULAR DATA NODE, SAID AS ITS FILE IS (2026-11-29): "1 key columns -> value" and the melted table's rows were the
@@ -1985,7 +2024,7 @@ function tableNodeColumns(p:WorkflowNode<'table_input'>['params']):string|undefi
 }
 function describeNode(n:WorkflowNode,status?:string):NodeDescription{const d=describe(n,status);if(n.type==='isochrone'){d.subtitle=(n.params.thresholds?.length?n.params.thresholds.join(', '):n.params.minutes)+' min / '+n.params.speedMPerMin+' m per min';d.detail=n.params.direction+' / '+n.params.bufferM+' m corridor';}if(n.type==='mean_center'){d.subtitle='Unweighted center of point locations';d.detail='UTM zone '+n.params.zone+(n.params.hemisphere==='north'?'N':'S')+' → CRS84';}if(n.type==='comparison_map'){d.subtitle='Side-by-side maps · shared extent';d.detail='Private evaluation view';}if(['map_output','table_output','chart_output'].includes(n.type)&&'inputMode' in n.params&&n.params.inputMode==='polygons'){d.subtitle='Display polygon geometry and existing summaries';d.detail='Creates a Results tab';}if(n.type==='map_output'&&n.params.inputMode==='raster'){d.subtitle='Native raster cells and clipping boundary';d.detail='GeoTIFF download';}if(n.type==='table_input'){d.subtitle=tableNodeSubtitle(n.params);const every=tableNodeColumns(n.params);if(every)d.more=every;d.detail=n.params.data.rows.length?recordsSaid(declaredWide(n.params.data,n.params.wide)):'Choose a file in Configure\u2026';}if(n.type==='raster_input')d.detail=n.params.asset?`${n.params.asset.metadata.width} x ${n.params.asset.metadata.height} retained cells`:'Choose a GeoTIFF in Configure\u2026';if(n.type==='study_area'&&n.params.source==='drawn'){d.subtitle=n.params.geometry?`${n.params.selectionMode==='bbox'?'Bounding box':'Polygon'} · ${geometryVertices(n.params.geometry)} vertices`:'Choose a boundary on the map';d.detail=n.params.geometry?'CRS84':'Not configured';}if(n.type==='measure_area'){d.subtitle='Study area → study area + area';d.detail=`${AREA_UNITS[n.params.unit].symbol} · on the WGS84 ellipsoid`;}if(n.type==='appraised_works_table'){d.subtitle=MART_NAMES[n.params.mart]??'Choose which summary in Configure\u2026';}const mark=galleryMarkOf(n.id);if(mark)d.gallery=`In the gallery: its ${GALLERY_WORDS[mark.figure]}`;const told=storyMarksOf(n.id).length;if(told)d.story=`In the story map: ${told===1?'one chapter':`${told} chapters`}`;return d;}
 /** WHAT A GALLERY MARK SAYS, in a reader's words. */
-const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture',tree:'phylogenetic tree'};
+const GALLERY_WORDS:Record<GalleryMark['figure'],string>={chart:'chart',map:'map',network:'network',image:'picture',tree:'phylogenetic tree',moves:'drawing of the moves'};
 /** THE MARK ON A STEP, while the project is writing towards a gallery (the practitioner, 2026-12-06): shown on the canvas
  *  and in the Inspector, never while the gallery is not chosen. */
 const writingTowardsGallery=()=>!!projectNow()?.targets?.includes('gallery');
@@ -2790,7 +2829,7 @@ function renderInspector(){
     &&!alert.unconnected.length&&!alert.offNetwork.length;
   // THE WARNING IS READ WHOLE, in a dialog (the practitioner, 2026-11-12: its rightmost columns fell off the Inspector).
   // The Inspector keeps what was found and the way in.
-  if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${issuesOnly?(readIssues(alert).length?'Read as not recorded':designHeading(alert)):gapsOnly?'Not declared':'Out of bounds'} · ${esc(alertHeadline(alert))}</strong>`
+  if(alert)content+=`<div class="inspector-alert" role="alert"><strong>${alertHeading(alert,issuesOnly,gapsOnly)} · ${esc(alertHeadline(alert))}</strong>`
     +`<p><button type="button" class="button" id="alert-details">See what was found</button></p>${dirty?'<p class="muted">From the previous run — rerun after changes.</p>':''}</div>`;
   if(!standard)content+=diveDeeperPanel(n.type,esc);
   if(Object.hasOwn(AREA_STEP_INSPECTORS,n.type)){
@@ -3132,7 +3171,7 @@ function renderInspector(){
   optionalElement('#manage-references')?.addEventListener('click',()=>{let baseline=JSON.stringify(n.references||[]);openEvidenceEditor(n,refs=>{const current=workflow.nodes.find(x=>x.id===n.id);if(!current||JSON.stringify(current.references||[])!==baseline)throw new Error('The step changed while editing. Close and reopen its references.');const saved=change(w=>{required(w.nodes.find(x=>x.id===n.id)).references=structuredClone(refs);},{requirePersistence:true});if(saved)baseline=JSON.stringify(refs);return saved;});});
   optionalElement('#add-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>;node.params.pointInputCount=(node.params.pointInputCount??1)+1;}));
   optionalElement('#remove-point-input')?.addEventListener('click',()=>change(w=>{const node=required(w.nodes.find(x=>x.id===n.id)) as WorkflowNode<'map_output'|'table_output'>,count=node.params.pointInputCount??1;if(count>1){w.edges=w.edges.filter(e=>!(e.to===n.id&&e.port===pointPort(count-1)));node.params.pointInputCount=count-1;}}));
-  document.querySelectorAll<HTMLInputElement>('#map-label,#table-label').forEach(el=>el.addEventListener('change',e=>change(w=>required(w.nodes.find(x=>x.id===n.id)).params.label=control(e).value.trim()||TYPES[n.type].title)));
+
   optionalElement('#polygon-label')?.addEventListener('change',event=>change(w=>{
     getNode(w,n.id,'polygon_input').params.label=(event.target as HTMLInputElement).value;}));
   // WHICH PROPERTY NAMES A LAYER'S MARKS. Stored per source node, beside the pin class.
@@ -3179,7 +3218,7 @@ function renderInspector(){
   document.querySelectorAll<HTMLInputElement>('#output-totals').forEach(el=>
     el.addEventListener('change',()=>change(w=>{
       getNode(w,n.id,'table_output').params.totalsAsserted=el.checked||undefined;})));
-  document.querySelectorAll<HTMLInputElement>('#chart-label').forEach(el=>el.addEventListener('change',()=>change(w=>{required(w.nodes.find(x=>x.id===n.id)).params.label=el.value.trim()||'Chart';})));
+
   // Reading, not editing: it opens a dialog and touches nothing that is saved.
   optionalElement('#table-convert-on-run')?.addEventListener('change',e=>{
     const on=(e.currentTarget as HTMLInputElement).checked;
@@ -3346,7 +3385,7 @@ function renderInspector(){
     }));
   if(n.type==='apply_ruleset')rulesetInspector.wire(n,rulesetKit(),document);
   if(n.type==='measure_distance')distanceInspector.wire(n,distanceKit(),document);
-  optionalElement('#source-label')?.addEventListener('change',e=>change(w=>required(w.nodes.find(x=>x.id===n.id)).params.label=control(e).value.trim()||TYPES[n.type].title));
+
   optionalElement('#replace-data')?.addEventListener('click',()=>{importNode=n.id;$('#geojson-file').click();});
   // Every label form, one handler. Saving on change stays -- nothing typed is lost by not
   // pressing the button -- and an empty label is refused rather than written onto the canvas.
@@ -4142,8 +4181,9 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
       const locator=inset.arrange==='locator';
       // As wide as it is drawn: a focus circle may be held under the width chosen by the limit.
       const shrink=850/(locator?insetWidth(inset):focusDiameter(inset,wholeFrame.height).diameter);
-      const composed=composeInset(drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,undefined,locator?shrink:1,mapNode?.params.lineArrows),wholeFrame),
-        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,partBox,locator?1:shrink,mapNode?.params.lineArrows),partFrame),inset,
+      // NORTH MARKED ONCE, on the large frame: the small one is the whole map for a locator, the part for a focus.
+      const composed=composeInset(drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,undefined,locator?shrink:1,mapNode?.params.lineArrows,!locator),wholeFrame),
+        drawing(staticBoundaryMap(result,o.selected??null,esc,statusLabel,labels,partBox,locator?1:shrink,mapNode?.params.lineArrows,locator),partFrame),inset,
         result.rows.filter(r=>r.coordinates).map(r=>r.coordinates as [number,number]),
         insetNames(own.nodes.find(x=>x.id===own.edges.find(e=>e.to===mapNode?.id&&e.port==='area')?.from)?.params as AreaParams|undefined,inset.box,
           result.boundary as Boundary|undefined),
@@ -4789,42 +4829,50 @@ function areaStepKit():AreaStepKit{
     // THE NAMED LAYER A STEP COMPUTED (2026-11-25), for the dialogs downstream of one. `result.computed` is keyed
     // by every step that made a small enough named layer, which is where a Voronoi's catchments live between runs.
     computedLayer:(id:string)=>result?.computed?.[id],
+    pointFeaturesOn:(id,port)=>gatherPointFeatures(id,port).filter(f=>Array.isArray(f.geometry.coordinates)),
     pointChoices:(id,port)=>{
-      // THE PORTS THIS STEP SHOWS AS ONE, and only those. Geometry buffer buffers points, lines or a polygon
-      // layer through a single group, so a feature from any of them can be the one named. Expanding that to every
-      // step counted Summarize points to polygons' OWN polygon layer as points -- 5 where 3 were connected
-      // (2026-11-23). The group a port belongs to is the right answer; a port in no group stands alone.
-      const type=workflow.nodes.find(x=>x.id===id)?.type;
-      const group=type?Object.values(PORT_GROUPS[type]??{}).find(ports=>ports.includes(port)):undefined;
-      const ports=group?[...group]:[port];
-      const features:{name:string;geometry:{type:string;coordinates:unknown}}[]=[];
-      for(const wanted of ports){
-        const e=workflow.edges.find(x=>x.to===id&&x.port===wanted);
-        if(!e)continue;
-        const source=workflow.nodes.find(n=>n.id===e.from);
-        const held=(source?.params as {data?:{features?:{id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}}[]}}|undefined)?.data?.features;
-        // WHAT THE STEP COMPUTED, where it computed one (2026-11-24). `outputs` holds the workflow's OUTPUT nodes
-        // only, so looking a source up in it never matched an intermediate step: a border, a buffer or a clip had
-        // its features nowhere a dialog could reach, and the picker stayed on its placeholder however often the
-        // workflow was run. `result.computed` is keyed by every step that made a small enough named layer.
-        const ran=result?.outputs.find(o=>o.nodeId===e.from) as
-          {rows?:{name?:unknown;recordId?:unknown;coordinates?:[number,number]}[];features?:{name?:unknown;id?:unknown;geometry?:{type:string;coordinates:unknown}}[]}|undefined;
-        const made=result?.computed?.[e.from];
-        const from=held?.length?held:(made?.features??ran?.features??[]);
-        for(const f of from)if(f.geometry)
-          features.push({name:String((f as {properties?:{name?:unknown}}).properties?.name
-            ??(f as {name?:unknown}).name??(f as {id?:unknown}).id??'').trim(),
-            geometry:f.geometry});
-        if(!from.length)for(const row of ran?.rows??[])if(row.coordinates)
-          features.push({name:String(row.name??row.recordId??'').trim(),
-            geometry:{type:'Point',coordinates:row.coordinates}});
-      }
+      const features=gatherPointFeatures(id,port);
       const seen=new Set<string>();
       for(const f of features)if(f.name)seen.add(f.name);
-      // CAPPED, because a layer may carry a quarter of a million records and a list that long is not a choice.
+      // CAPPED, because a layer may carry a quarter of a million records and a list that long is not a choice. A
+      // PREVIEW IS NOT A LIST (Gemini's review of PR #65, note 4): a preview that counts or draws what a step would
+      // make of the points must see all of them, and reads `pointFeaturesOn` instead.
       const names=[...seen].slice(0,POINT_CHOICE_LIMIT);
       return {names,total:seen.size,features:features.slice(0,POINT_CHOICE_LIMIT)};},
     zoneAdvice};
+}
+/** EVERY PLACED POINT ON A PORT, name and geometry, with nothing cut off: the ports a step shows as one, read from the
+ *  source's own records where it holds them, from a layer an upstream step COMPUTED where it does not, and from the
+ *  last run's rows where neither has them. `pointChoices` caps this for a picker's list; a preview that counts or draws
+ *  what the step would make of the points reads it whole (Gemini's review of PR #65, note 4: a donut preview below a
+ *  computed layer counted and would have drawn its first 500 points). */
+function gatherPointFeatures(id:string,port:string):{name:string;geometry:{type:string;coordinates:unknown}}[]{
+      const type=workflow.nodes.find(x=>x.id===id)?.type;
+  const group=type?Object.values(PORT_GROUPS[type]??{}).find(ports=>ports.includes(port)):undefined;
+  const ports=group?[...group]:[port];
+  const features:{name:string;geometry:{type:string;coordinates:unknown}}[]=[];
+  for(const wanted of ports){
+    const e=workflow.edges.find(x=>x.to===id&&x.port===wanted);
+    if(!e)continue;
+    const source=workflow.nodes.find(n=>n.id===e.from);
+    const held=(source?.params as {data?:{features?:{id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}}[]}}|undefined)?.data?.features;
+    // WHAT THE STEP COMPUTED, where it computed one (2026-11-24). `outputs` holds the workflow's OUTPUT nodes
+    // only, so looking a source up in it never matched an intermediate step: a border, a buffer or a clip had
+    // its features nowhere a dialog could reach, and the picker stayed on its placeholder however often the
+    // workflow was run. `result.computed` is keyed by every step that made a small enough named layer.
+    const ran=result?.outputs.find(o=>o.nodeId===e.from) as
+      {rows?:{name?:unknown;recordId?:unknown;coordinates?:[number,number]}[];features?:{name?:unknown;id?:unknown;geometry?:{type:string;coordinates:unknown}}[]}|undefined;
+    const made=result?.computed?.[e.from];
+    const from=held?.length?held:(made?.features??ran?.features??[]);
+    for(const f of from)if(f.geometry)
+      features.push({name:String((f as {properties?:{name?:unknown}}).properties?.name
+        ??(f as {name?:unknown}).name??(f as {id?:unknown}).id??'').trim(),
+        geometry:f.geometry});
+    if(!from.length)for(const row of ran?.rows??[])if(row.coordinates)
+      features.push({name:String(row.name??row.recordId??'').trim(),
+        geometry:{type:'Point',coordinates:row.coordinates}});
+  }
+  return features;
 }
 /** How many point names one step will list. Above it the list is cut and the dialog says by how much. */
 const POINT_CHOICE_LIMIT=500;
@@ -5218,7 +5266,7 @@ function studyAreaKit():StudyAreaKit{
   return {...stepKit(),edit:id=>editStudyArea(id)};
 }
 function inspectorKit():InspectorKit{
-  return {esc,section:standardSection,name:(id,value)=>labelForm(id,'Label',value),inputs:standardInputs,
+  return {esc,section:standardSection,name:(id,value,maxLength)=>labelForm(id,'Label',value,maxLength),inputs:standardInputs,
     workflow:()=>workflow,change:edit=>change(edit)};
 }
 /** MAP'S KIT (map-ui.ts): the standard one, with the last run and what its figure and dialog need of the application. */
@@ -6037,7 +6085,7 @@ function renderNotesView(){
     const held=heldFor(e.workflowKey);
     return (held?.workflow.nodes??[]).flatMap(n=>{
       const v=n.type==='map_image_input'?mapImageVisual(n as WorkflowNode<'map_image_input'>,e.workflowKey,e.workflowName,esc)
-        :n.type==='tree_input'?phyloTreeVisual(n as WorkflowNode<'tree_input'>,e.workflowKey,e.workflowName,esc,held?.run.phyloSvgs?.[n.id])
+        :n.type==='tree_input'?phyloTreeVisual(n as WorkflowNode<'tree_input'>,e.workflowKey,e.workflowName,esc,held?.run.phyloSvgs?.[n.id],held?.run.phyloTrees?.[n.id])
         :undefined;
       return v?[v]:[];});});
   // WHICH WORKFLOWS CANNOT BE DRAWN, by name. Asked of MEMORY rather than of the store, which is
@@ -6126,14 +6174,14 @@ function renderNotesView(){
     return notesChartSvg.get(key)!;
   };
   // A NETWORK FROM ITS VEGA SPECIFICATION (network-vega.ts), drawn off the page and kept, as a chart's is.
-  const networkSvgOf=(held:{run:WorkflowRun; workflow:Workflow})=>(nodeId:string):string|null=>{
+  const networkSvgOf=(held:{run:WorkflowRun; workflow:Workflow},width?:number)=>(nodeId:string):string|null=>{
     const output=held.run.outputs?.find(o=>o.nodeId===nodeId) as unknown as {kind?:string;graph?:import('./network-figure.js').NetworkFigure}|undefined;
     const node=held.workflow.nodes.find((n):n is WorkflowNode<'network_output'>=>n.id===nodeId&&n.type==='network_output');
     if(output?.kind!=='network'||!output.graph||!node)return null;
-    const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}`,drawn=notesNetworkSvg.get(key);
+    const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}:${width??''}`,drawn=notesNetworkSvg.get(key);
     if(drawn!==undefined)return drawn||null;
     notesNetworkSvg.set(key,'<p class="muted">Drawing the network\u2026</p>');
-    void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form}))
+    void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form,...(width?{width}:{})}))
       .then(svg=>{notesNetworkSvg.set(key,svg);refreshNotesIfOpen();},
         error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesNetworkSvg.get(key)!;
@@ -6201,9 +6249,17 @@ function renderNotesView(){
     if(note.kind!=='machined'&&note.kind!=='derived')return undefined;
     const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
     const held=heldFor(key);
-    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
+    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held,width),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
   const figureOf=figureAt();
+  /** WHAT A NOTE'S FIGURE IS, without drawing it: `figureFor`'s own order, as the gallery's marks ask it (TODO item 43). */
+  const figureKindOf=(note:Note):string|null=>{
+    if(note.kind==='authored')return null;
+    const id='nodeId' in note&&note.nodeId?note.nodeId:undefined;
+    if(!id||(note.kind==='machined'&&!describedNode(note.id))||(note.kind!=='machined'&&note.kind!=='derived'))return null;
+    const held=heldFor('workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow));
+    return held?figureKindFor(id,held.run,esc,nodeId=>chartDrawable(held,nodeId)):null;
+  };
   // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
   // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.
   const figureNameOf=(note:Note):{name:string;type:string}|undefined=>{
@@ -6390,19 +6446,20 @@ function renderNotesView(){
           useView:(note,view)=>keepExplore({...exploreOf(),views:{...exploreOf().views,[note]:view}})}}}:{})};
   };
   // THE DRAFT'S INPUT, as stored now: for Draft, and for the gallery the Notes tab shows.
-  const draftInput=(kind:ProductKind|undefined):PublicationInput=>({
-    ...(kind?{kind}:{}),
+  const draftInput=(kind:ProductKind|undefined,galleryAvailablePx?:number):PublicationInput=>({
+    ...(kind?{kind}:{}),...(galleryAvailablePx?{galleryAvailablePx}:{}),
     targets:(project&&readProjects().find(p=>p.id===project.id)?.targets)??project?.targets??[],
     title:project?.name||workflow.name,
     authors:(project?.authors||[]).map(a=>a.name||a.login),
     date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf:figureAt(WRITE_UP_FIGURE_WIDTH),figureNameOf,references,tableOf,
+    notes:[...(project?.notes||[]),...derived,...machined],sourceOf,workflowOf,visualInputs:visualInputs(),figureOf:(note,width)=>figureAt(width??WRITE_UP_FIGURE_WIDTH)(note),figureKindOf,figureNameOf,references,tableOf,
     // READ AS STORED NOW, not as when Notes was drawn: a kind or a layout set since then is kept, and must be what opens.
     written:(project&&readProjects().find(p=>p.id===project.id)?.publication)||project?.publication,writable:!!project&&!keptHere(project),storyOf});
   // EVERY "Write" that opens the draft, the outline's among them.
   for(const opener of document.querySelectorAll<HTMLElement>('#notes-view [data-publication]'))opener.addEventListener('click',()=>openPublication(
     // A TARGET'S DRAFT OPENS AS THAT TARGET; a plain Draft as the kind last chosen.
-    draftInput(isProductKind(opener.dataset.publicationOpen)?opener.dataset.publicationOpen as ProductKind:undefined),
+    // DRAFT IS THE WHOLE WINDOW, less its 16 px each side (TODO item 43).
+    draftInput(isProductKind(opener.dataset.publicationOpen)?opener.dataset.publicationOpen as ProductKind:undefined,window.innerWidth-32),
     // KEPT WITH THE PROJECT, as its notes are; a shipped example has nowhere to keep it, and is offered no Write.
     (key,text)=>{if(!project)return null;const stored=readProjects(),at=stored.findIndex(p=>p.id===project.id);
       if(at<0)return null;const publication={...(stored[at]!.publication||{})};
@@ -6419,7 +6476,9 @@ function renderNotesView(){
   {const panel=document.querySelector<HTMLElement>('#notes-view [data-notes-panel="gallery"]');
    if(panel){panel.querySelector('.muted')?.remove();
      panel.insertAdjacentHTML('beforeend',
-       `<section class="notes-gallery">${withObjectUrls(publicationParts({...draftInput(GALLERY),writable:false},esc).html,'notes')}</section>`);}}
+       `<section class="notes-gallery">${withObjectUrls(publicationParts({...draftInput(GALLERY,
+         // THE SPACE THE NOTES TAB GIVES IT (TODO item 43): the work area, less the view's 18 px each side.
+         Math.min(1216,($('#notes-view').parentElement?.clientWidth??0)-36)),writable:false},esc).html,'notes')}</section>`);}}
   // WHAT NOTES NO LONGER SHOWS IS LET GO, a picture the draft still shows kept for it.
   releaseObjectUrls('notes',objectUrlsIn($('#notes-view').innerHTML));
   // THE FORMULAE, ONCE THE PANEL IS IN THE DOCUMENT. `notesPanel` returns the LaTeX on the
@@ -6525,7 +6584,7 @@ function openPublication(input:PublicationInput,keep:(key:string,text:string)=>R
     if(tools){
       const width=tools.querySelector<HTMLSelectElement>('[data-pub-width]')!.value,include=tools.querySelector<HTMLInputElement>('[data-pub-include]');
       const place=include?(include.checked?'line':'out'):tools.querySelector<HTMLSelectElement>('[data-pub-place]')!.value;
-      const fallback=defaultLayout(kind);
+      const fallback=defaultLayout(kind,tools.dataset.pubFigure);
       const kept=keep(layoutKey(kind,tools.dataset.pubLayout!),width===fallback.width&&place===fallback.place?'':`${width}|${place}`);
       if(!kept){toast('That could not be kept on this device.',{tone:'failure'});return;}
       input={...input,written:kept};draw();
@@ -7665,6 +7724,12 @@ function renderManualFloat(resume=false):void{
 }
 function renderProjectView():void{
   renderUnfiled();
+  {const unread=unreadableProjects(),at=$('#project-unreadable');
+    at.hidden=!unread.length;
+    at.textContent=unread.length?`${unread.length===1?'One project':`${unread.length} projects`} on this device could not be read, `
+      +`so ${unread.length===1?'it is':'they are'} not in the Project list: `
+      +unread.map(u=>`\u201c${u.name}\u201d (${u.why})`).join('; ')
+      +`. ${unread.length===1?'Its record is':'Their records are'} kept on this device, and any of ${unread.length===1?'its':'their'} workflows here are under No project.`:'';}
   renderExampleCatalog();
   // The storage figures moved here from the dialog behind the pill: this is where a practitioner
   // asks what a project holds, so it is where the answer belongs.
@@ -9532,6 +9597,9 @@ if(($('#workflow-file') as HTMLInputElement).files?.length)$('#workflow-file').d
 // A card fitted before the canvas's font arrived is fitted again in it (card-text.ts).
 refitWhenFontsLoad(render);
 document.documentElement.dataset.ready='true';
+// THE START SUCCEEDED, so the one retry index.html keeps for an aborted module is spent on the next failure and not on
+// this tab's history. Cleared here rather than on `load`, which fires for a failed start too.
+try{sessionStorage.removeItem('fieldwork-start-retry');}catch{/* storage refused; the retry flag simply stays */}
 void maybeOpenOpeningDialog({
   version:appPackage.version,esc,
   onOpenExamples:()=>{switchView('project');showProjectTab('examples');},

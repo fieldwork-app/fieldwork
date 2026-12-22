@@ -3,6 +3,229 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
+## 0.235.0 — In development
+
+- **The donut's comparison counts across the antimeridian, and at the equator (Move points in a donut 0.11.5).** The
+  grid added in 0.11.4 compared longitudes as numbers on a line, so a cluster either side of 180 degrees — Taveuni,
+  Samoa, Tuvalu, Kiribati, Chukotka — was two clusters 360 degrees apart to it, and a point moved from +179.999 to
+  −179.999 was reported with no nearer original at all. Longitudes are read relative to one of the originals now, and
+  each candidate's difference in longitude is measured as an angle. The window in longitude was also 4.6 parts per
+  million too narrow at the equator, because it divided the reach by 111,320 metres a degree where WGS84 spans at
+  least 111,319.4908: enough to skip an original 2 mm nearer than a point's own.
+
+- **A name a layer already numbered keeps it (Measure distance 0.15.3).** Repeats were numbered by how often the raw
+  name had been seen, which says nothing about what was written out, so a layer holding "Clinic", "Clinic" and
+  "Clinic (2)" gave "Clinic (2)" to two of them — the same refusal the numbering was added to prevent. The names the
+  layer gives are claimed first, and only the repeats are numbered into what is left.
+
+- **Both worked examples name their author, by login.** Asked which name should appear on their own work, the
+  practitioner chose their GitHub login. Measles in Hagelloch has carried it since its notes arrived, through the notes
+  file; the 1854 cholera project carried no author at all, because authorship had only ever reached a project through a
+  notes file and it has none — so six workflows were published with nobody named. Both are named from one place now. No
+  display name is recorded, which is how the login reaches the author line: every surface prints the name if there is
+  one and the login otherwise. The basis stays **declared** — nothing here has presented a credential to GitHub, so the
+  strongest claim the application makes is that a name was entered.
+
+- **A start the browser cut off is tried again, and a second failure is said in words.** `build/app.js` imports its
+  chunks, and a module script fails as a whole: one chunk failing to arrive meant none of the application ran, and the
+  page then sat there showing the static markup with nothing bound, no error and nothing to press. The page now asks
+  again, once; a second failure puts a notice on the page saying what happened and what to do. Met in the gate, where
+  the page `?forget-datasets` returns to had every one of its imports failed at once with `ERR_ABORTED` — about two
+  starts in five, and none of those requests reached the network.
+
+- **A likelihood-ratio interval for the outcome alone (Regression 0.17.5).** With **No exposure** ticked, Intervals
+  offers **Likelihood-ratio (profile)** again. The interval holds one coefficient at a limit and refits the rest; with
+  the outcome alone there is no other column, and the kernel refused a fit of no columns, so 0.17.4 withdrew the option.
+  The kernel now fits the offset by itself and gives that fit's log-likelihood, which is the number each limit is found
+  by. A negative binomial is the exception: its refit would leave alpha to fit with no column, so there the interval
+  stays **Wald**, and the option returns when the family does.
+
+- **The donut's comparison of its two draws, over a grid (Move points in a donut 0.11.4).** Matching each moved point to
+  its nearest original measured every original against every moved point, pruned only by a window of latitude, which
+  prunes nothing where points sit closer together than the ring is wide. The kernel now sorts the originals into cells a
+  ring's reach across and measures only the cells a point's own move can reach. The counts are the same counts, held to
+  a brute-force count in the kernel's own tests on packed, polar and single-place layers. At 10,000 points it takes
+  25 ms over 10 km of ground where it took 1,293 ms, 454 ms over 2 km where it took 5,359, and 7.9 s where they are
+  packed into a 400 m square and it took 21 s. What is left there is the answer's own size: the median point has 924
+  originals nearer than its own, and each has to be measured.
+
+- **A preview below a step that works out a layer (Move points in a donut 0.11.4).** A run remembered the layer a step
+  computed only while it held fewer than 500 features, so every preview below a larger one said it was waiting for a run
+  that had already happened. The layer is remembered whatever its size now: measured at 10,000 points, holding it costs
+  about 3 MB in a kept run and 2 MiB of memory, and the numbers a preview reads from it cost 39 ms. Where a drawing
+  would otherwise lay out five elements for each of tens of thousands of points, it draws the three in full and an
+  evenly spaced sample of the rest and says how many of how many it drew -- every number beside it is still the whole
+  layer's. A picker's list of names is still capped at 500, because a list of 10,000 names is not a choice.
+
+- **Drawings are drawn to scale (Move points in a donut 0.11.3).** Every step's preview and every **Show me how**
+  drawing laid longitude and latitude on one scale, so a round band came out 1.6 times as wide as it is tall at
+  London's latitude, and an arrow pointing north-east was drawn pointing further east than the move goes. A degree of
+  longitude is now shortened by the cosine of the latitude, as a map does; at the equator nothing changes. The donut's
+  drawing in the notes is also one figure with one caption, where it was a figure inside a figure, and the Inspector no
+  longer builds the whole drawing and throws it away on every render -- 20.7 ms and 2.5 MiB of markup for 8,000 points,
+  each time the panel was drawn.
+
+- **Only a network that is fetched needs a connection (Street network 0.19.1).** The connection indicator reported
+  every street network waiting for its data as "not downloaded yet", naming a download that never happens: a GraphML or
+  JSON file, a published `.osm.pbf` extract and Microsoft's road detections are all files chosen on this device. It
+  reports **Download from OpenStreetMap** and **Overture Maps**, and names which of the two.
+
+- **What you type about a contradicting answer is printed (Study design 0.13.2, Two-by-two 0.10.1).** An answer that
+  says the investigators assigned exposure but not by randomisation asks on what basis; the report says the declared
+  design does not fit and suppressed the sentence that carried the answer, so the basis reached no page at all. It is
+  printed now, once. Under the rate layout, a contradicted design also carried two reasons for what may be estimated,
+  one of them the four-cell `a/(a+b)` reason that is false of events over units at risk; the rate-ratio reason replaces
+  it wherever it sits.
+
+- **A model of the outcome alone, and the width a negative binomial holds (Regression 0.17.4).** Ticking **No
+  exposure** left **Likelihood-ratio (profile)** on offer under Intervals, and choosing it stopped the run: that
+  interval refits the model with one column held, and the outcome alone has no other column to hold. The option is
+  gone in that case now, and a model already set to it moves to Wald. The usable-rows line beneath the settings also
+  named the exposure column and its adjustments, which the model had been told to leave out; it names only what the
+  model reads. A negative binomial is refused above 63 columns rather than 64, in words that say why: alpha is fitted
+  beside the coefficients, so the sixty-fourth column had no room.
+
+- **A displacement matrix with two points of the same name (Measure distance 0.15.2).** Every point to every candidate
+  keyed each row on the point's name, so two points called `Health Post`, or two carrying no name at all, keyed the
+  same row twice and Chart refused the table the matrix exists to draw. A repeated name is numbered after the first --
+  `Health Post`, `Health Post (2)` -- and a point with no name is its position, `Point 3`, so the axis reads rather
+  than showing a blank.
+
+- **Many points kept out of water no longer exhaust the kernel (Move points in a donut 0.11.2).** Meeting each ring
+  against the water near it needs memory, and the kernel took it from the browser for every point and never used it
+  twice: 500 points against a 2,000-vertex water polygon grew it by 768 MiB in one call, and 8,000 points reached 4 GiB
+  and stopped the kernel outright. The same 500 points now cost 1.7 MiB, and the 8,000 complete in 26 seconds. Where
+  each point lands is unchanged.
+
+- **Every step is named the same way (Study area 0.17.4, Map 0.65.3, Point table 0.16.2).** Naming a step was three
+  gestures: the standard **Apply label** form on most widgets, a form of its own on Study area, and on Map and Point
+  table a plain field with no button that took the name when you left it. The practitioner asked for one gesture on
+  2026-10-20; this finishes it. Typing and leaving the field still names the step, so nothing typed is lost, and an
+  empty name is refused rather than quietly replaced by the widget's title. A study area can still be named in
+  Configure… as well, which is a second control for the same name and a question of its own.
+
+- **Now on every widget, with no exceptions (Measure distance 0.15.1, Sample a raster 0.12.2, Study area 0.17.5, Clip
+  raster 1.4.2).** Two more widgets were found naming a step their own way -- Measure distance, and Sample a raster
+  when it reads a raster rather than satellite files -- and the study area's dialog asked for the name a second time,
+  under a caption of its own, which the clip dialog reused for the clipped raster. All of them use the one form now,
+  and the dialog reads the name instead of asking for it: the map inside it still draws what the step is called.
+  Checked by walking **every widget the palette offers** and naming each one, so a widget that arrives later is covered
+  without anybody remembering to add it to a list.
+
+- **Ground too narrow to land in is ground a donut's ring cannot reach (Move points in a donut 0.11.1).** A move that
+  lands outside the boundary, or in water, is drawn again. The draws are spread over the whole ring, so landing on a
+  strip of allowed land a millionth of a metre wide took more draws than the generator can make, and the tab froze
+  waiting. Measured in Chromium at 2.1 million draws a second: a strip of a centimetre costs 96,216 draws, a tenth of a
+  millimetre 1.6 seconds, ten micrometres 22 seconds, a micrometre never ended. Land narrower than half a metre, which
+  costs about 1,500 draws, is now land the ring is not said to reach: the point is moved anyway and flagged, as a point
+  whose ring reaches nothing always has been.
+
+- **A separated level is separated within the modifier too (Regression 0.17.2).** An exposure level with no cases of
+  its own has no estimate, and the table has said so for some time; the exposure within each level of a categorical
+  modifier was built from the fit regardless, so a refused level reached the table with a ratio near zero and an upper
+  limit of Infinity. Those estimates now give the same reason as the term they are built from.
+
+- **A contradicted design writes a receipt that parses (Study design 0.13.1), and a banded chart conforms to its own
+  shape (Chart 0.40.2).** Two receipts could not pass the checks they are held to: a design contradicted by an answer
+  wrote two separators in a row, and a chart that differences its bands wrote a unit status its shape did not admit, as
+  did the line mark. What the receipts say is unchanged.
+
+- **A drawing's label keeps its quotation marks.** Every *Show me how* step and dialog preview names its drawing for a
+  screen reader. A step whose words open with a quotation mark closed that name where it began, so the reader was given
+  nothing; a column name typed by a practitioner could carry markup of its own into the page. The name is now escaped
+  where it is written, once, for every drawing.
+
+- **Move points in a donut draws each move, keeps points inside, and shows the displacement as a matrix (0.7.0 to
+  0.11.0).** Configure… offers how the distance is drawn, over the ring's length or its area; **Keep within** a study
+  area or polygon layer and **Keep out of water** hold each point to the land it started on, naming any point whose ring
+  cannot reach such land; each move can be drawn with its band and its bearing, in the notes and the gallery; and the
+  displacements read as a matrix with the spatial k each ring gives. John Snow's geoprivacy example shows all of it.
+
+- **Measure distance holds every point to every candidate within the table limit (0.15.0).** Every pair of a large
+  layer is a large table, and the limit it is held to was measured on this release rather than assumed.
+
+- **The Ebola example answers a second question: which health facilities are within 50 km of the border with South
+  Sudan.** The two countries' areas, the border they share as a line, a 50 km band around it from **Geometry buffer**,
+  each country's hospitals and clinics from the HOT export on HDX, and **Points inside the area** keeping those within
+  the band: 5 facilities of 84 in DR Congo, 1 of 241 in South Sudan. Built through the interface from an empty canvas.
+
+- **A workflow says what needs a connection before it is run.** Each step that fetches from a service is marked, and a
+  step whose data is already held is not: a run that needs the network says so first.
+
+- **Every figure in the gallery reads at the width it is shown.** Each is now checked for text no smaller than 14 px
+  and for labels that do not overlap their axis, at the size a reader sees.
+
+- **The Validation Lab is Python alone.** Nine R helpers, the figures held for them and every Rscript call are gone;
+  the nine checks that used them recompute in Python, and what each R package established is kept as a dated record,
+  including what was given up. The lab's own gate now refuses a notebook that reaches for R.
+
+- **A project of more than 50 workflows opens as a project again.** The charts example has 51, and a limit of 50 that
+  nobody had decided made the app refuse its project every time it was read, without a word: the import said it had
+  worked, and the 51 workflows appeared under No project with no Gallery tab. The limit is gone. A stored project the
+  app cannot read is now named in the Projects view with the reason, and creating or changing another project no
+  longer erases it. Checked in Chromium; a record that cannot be read still cannot be deleted from the interface.
+
+- **Brazil's lag models are set beside two others.** In *Did warmer ground weeks earlier go with more cases?*, the
+  seven Poisson models with scaled intervals now sit beside the same models with unscaled intervals, and as negative
+  binomial, each in its own table. They agree with statsmodels 0.15.0 on the same weeks. Built by the example's manual,
+  played back in Chromium.
+
+- **Negative binomial's alpha and k are in the table (Regression 0.17.1).** They were in the sentence only, and a
+  model fitted once per exposure column gave neither. Each model's alpha, k and their limits are now rows of the table
+  of estimates. Checked in Chromium.
+
+- **Hagelloch's *Who infected whom* shows how unevenly the children infected others.** Two new steps read each
+  child's secondary cases: Poisson gives the mean, 0.979, with a Pearson dispersion of 7.0; negative binomial gives the
+  same mean with k = 0.255. A seventh tab shows the negative binomial result. Checked in Chromium.
+
+- **Regression can describe a count alone (0.17.0).** With **No exposure** ticked, a Poisson or negative binomial
+  model gives the outcome's mean and, for negative binomial, alpha and k: how unevenly the counts fall, as for
+  Hagelloch's secondary cases per child. Two repairs come with it: a spline exposure gave no result, and the receipts
+  of linear models and of groups of equal size did not pass the checks they are held to. Checked against statsmodels
+  0.15.0 in Chromium.
+
+- **Regression fits negative binomial models (0.16.0).** For counts that vary more than a Poisson model allows, such
+  as Hagelloch's secondary cases per child or Brazil's weekly dengue counts. It gives rate ratios with strata and an
+  offset, and states **alpha** and **k = 1 / alpha**, the measure of how unevenly the counts fall. The fit runs in the
+  Fieldwork kernel and agrees with statsmodels 0.15.0. Where the counts vary no more than Poisson allows, it says
+  alpha is 0 and gives the Poisson estimates. Checked in Chromium, and in lab check 79, which recomputes the fit
+  against statsmodels.
+
+- **Regression can let an effect differ by another variable (0.15.0).** Once a model is adjusted for a variable, the
+  exposure's effect can be allowed to differ by it: an interaction, declared in **Configure…**, never proposed. The
+  result gives the exposure's estimate within each level of that variable and the interaction's p-value, and says that
+  the exposure's own estimate is now its effect at the variable's reference. Checked against statsmodels 0.15.0 for
+  Poisson, logistic and linear models in Chromium, and in lab check 79. The adjustment for many tests
+  now runs in the Fieldwork kernel, with the same results.
+
+- **Many tests at once can be adjusted for (Spatial autocorrelation 0.6.0, Regression 0.14.0).** Labelling each of 92
+  municipalities at p < 0.05 labels about five by chance alone, and so does testing seven lags of one exposure. Both
+  widgets can now adjust each p-value for the number tested, by Benjamini and Hochberg or by Holm, chosen in
+  **Configure…**. The adjusted value, q, is in the layer or the table, and the sentence says which method and what it
+  holds. Unadjusted stays the default. Checked against statsmodels 0.15.0 in Chromium, and in lab checks 79 and 80.
+
+- **Spatial autocorrelation can leave islands out (0.5.0).** An area that shares no border with another was always
+  given its nearest area as a neighbour. In **Configure…** it can now be left out of the test instead: it is named in
+  the result with the reason, drawn white as **Left out: no shared border**, and the receipt says which rule was used.
+  Giving it the nearest stays the default, so a saved workflow runs as before. Checked against esda 2.10.0; the lab's
+  check of the new rule is now in: lab check 63, eight cases, all agreeing.
+
+- **Regression states a Poisson model's Pearson dispersion (0.12.0).** Wald and likelihood-ratio intervals take the
+  variance to equal the mean. The dispersion says how far the counts are from that, and was computed but never shown.
+  It now follows the sentence, *Pearson dispersion 3.186; these intervals take it as 1.*, and the receipt records it.
+  Nothing is refused and no threshold is applied. Scaled and HAC intervals are unchanged.
+
+- **Regression says what the dispersion does to the interval (0.13.0).** Beside a Poisson model's Pearson dispersion
+  the sentence now reads, for example, *the counts vary about 3.2 times as much as these intervals assume. Allowing for
+  it, 95% 1.066 to 1.160.* The second interval is the one the scaled option gives. Each Poisson model's dispersion is
+  also listed in the data quality tab with both intervals. No threshold and no flag.
+
+- **Study design states a contradicted design instead of stopping (0.13.0).** Answering that the investigators
+  allocated exposure, or that a case series has an internal comparator, used to stop the declaration for the first two
+  and print nothing about it. All three now behave alike: the design is declared and governs, the report says first
+  that it does not fit, and the step is flagged on the canvas. A saved workflow with one of these answers now reads its
+  tables under the declared design rather than under neutral names.
+
 ## 0.234.0 — 2026-12-18
 
 - **A refresh no longer shows new styling over old behaviour.** The stylesheet was fetched fresh while the

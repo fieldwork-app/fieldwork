@@ -26,7 +26,7 @@ pub const MAX_ROWS: usize = 250_000;
 pub const MAX_CELLS: usize = MAX_ROWS * 32;
 /// The widest model: the information matrix and the solver's working arrays are this square, on the stack.
 pub const MAX_COLS: usize = 64;
-const NO_STRATUM: u32 = u32::MAX;
+pub(crate) const NO_STRATUM: u32 = u32::MAX;
 
 static mut X: [f64; MAX_CELLS] = [0.0; MAX_CELLS];
 static mut Y: [f64; MAX_ROWS] = [0.0; MAX_ROWS];
@@ -38,20 +38,20 @@ static mut MU: [f64; MAX_ROWS] = [0.0; MAX_ROWS];
 static mut BETA: [f64; MAX_COLS] = [0.0; MAX_COLS];
 static mut INFO_INVERSE: [f64; MAX_COLS * MAX_COLS] = [0.0; MAX_COLS * MAX_COLS];
 static mut SHAPE: (usize, usize) = (0, 0);
-static mut STATS: Stats = Stats::empty();
+pub(crate) static mut STATS: Stats = Stats::empty();
 
 #[derive(Clone, Copy)]
-struct Stats {
-    iterations: u32,
-    loglik: f64,
-    pearson: f64,
-    used_rows: u32,
-    used_strata: u32,
-    dropped_strata: u32,
-    fitted: bool,
+pub(crate) struct Stats {
+    pub(crate) iterations: u32,
+    pub(crate) loglik: f64,
+    pub(crate) pearson: f64,
+    pub(crate) used_rows: u32,
+    pub(crate) used_strata: u32,
+    pub(crate) dropped_strata: u32,
+    pub(crate) fitted: bool,
 }
 impl Stats {
-    const fn empty() -> Self {
+    pub(crate) const fn empty() -> Self {
         Stats { iterations: 0, loglik: f64::NAN, pearson: f64::NAN, used_rows: 0, used_strata: 0, dropped_strata: 0, fitted: false }
     }
 }
@@ -65,6 +65,9 @@ pub const POISSON: u32 = 1;
 /// ordinary least squares in one step. The inverse information is (X'X)^-1; the caller scales it by the residual
 /// variance, the Pearson statistic (the residual sum of squares) over the residual degrees of freedom.
 pub const GAUSSIAN: u32 = 2;
+/// Negative binomial (NB2: variance mu + alpha mu^2), log link, alpha by maximum likelihood with the coefficients
+/// (the practitioner, 2026-12-19: Hagelloch and Brazil as examples). The fit is kernel/src/negbin.rs.
+pub const NEGBIN: u32 = 3;
 
 // What a fit can answer, as numbers a caller reads without strings crossing the boundary.
 pub const ERR_SHAPE: i32 = -1;
@@ -74,21 +77,25 @@ pub const ERR_NOT_CONVERGED: i32 = -4;
 pub const ERR_FAMILY: i32 = -5;
 pub const ERR_NO_INFORMATION: i32 = -6;
 
-fn x_ptr() -> *mut f64 { core::ptr::addr_of_mut!(X) as *mut f64 }
-fn at(row: usize, col: usize) -> f64 { unsafe { *x_ptr().add(row * shape().1 + col) } }
-fn y(row: usize) -> f64 { unsafe { *(core::ptr::addr_of!(Y) as *const f64).add(row) } }
-fn offset(row: usize) -> f64 { unsafe { *(core::ptr::addr_of!(OFFSET) as *const f64).add(row) } }
-fn stratum(row: usize) -> u32 { unsafe { *(core::ptr::addr_of!(STRATUM) as *const u32).add(row) } }
-fn mu_ptr() -> *mut f64 { core::ptr::addr_of_mut!(MU) as *mut f64 }
-fn beta_ptr() -> *mut f64 { core::ptr::addr_of_mut!(BETA) as *mut f64 }
-fn inv_ptr() -> *mut f64 { core::ptr::addr_of_mut!(INFO_INVERSE) as *mut f64 }
-fn shape() -> (usize, usize) { unsafe { SHAPE } }
+pub(crate) fn x_ptr() -> *mut f64 { core::ptr::addr_of_mut!(X) as *mut f64 }
+pub(crate) fn at(row: usize, col: usize) -> f64 { unsafe { *x_ptr().add(row * shape().1 + col) } }
+pub(crate) fn y(row: usize) -> f64 { unsafe { *(core::ptr::addr_of!(Y) as *const f64).add(row) } }
+pub(crate) fn offset(row: usize) -> f64 { unsafe { *(core::ptr::addr_of!(OFFSET) as *const f64).add(row) } }
+pub(crate) fn stratum(row: usize) -> u32 { unsafe { *(core::ptr::addr_of!(STRATUM) as *const u32).add(row) } }
+pub(crate) fn mu_ptr() -> *mut f64 { core::ptr::addr_of_mut!(MU) as *mut f64 }
+pub(crate) fn beta_ptr() -> *mut f64 { core::ptr::addr_of_mut!(BETA) as *mut f64 }
+pub(crate) fn inv_ptr() -> *mut f64 { core::ptr::addr_of_mut!(INFO_INVERSE) as *mut f64 }
+pub(crate) fn shape() -> (usize, usize) { unsafe { SHAPE } }
 
 /// Starts a design of `rows` rows and `cols` columns; every value, offset and stratum is cleared.
 #[unsafe(no_mangle)]
 pub extern "C" fn glm_reset(rows: u32, cols: u32) -> u32 {
     let (rows, cols) = (rows as usize, cols as usize);
-    if rows == 0 || rows > MAX_ROWS || cols == 0 || cols > MAX_COLS || rows * cols > MAX_CELLS {
+    // NO COLUMNS IS A MODEL (2026-12-21, the practitioner: "Let's solve the intercept only profile"). A profile
+    // interval holds one coefficient at a trial value and refits over the others; for the outcome alone there are no
+    // others, so the refit is the offset by itself and there is nothing to estimate. `glm_fit` computes its
+    // log-likelihood without iterating, which is the number a profile interval asks for.
+    if rows == 0 || rows > MAX_ROWS || cols > MAX_COLS || rows * cols > MAX_CELLS {
         unsafe { SHAPE = (0, 0) };
         return 0;
     }
@@ -135,7 +142,7 @@ pub extern "C" fn glm_set_row(row: u32, outcome: f64, row_offset: f64, row_strat
 /// Cholesky, writing the inverse of `a` into `inverse` when asked. False when `a` is not positive
 /// definite: the columns are collinear, or a level never occurs.
 /// Solves with the Cholesky factor of `a`, a matrix `N` values a row, and writes its inverse at the same stride if asked.
-fn cholesky_solve<const N: usize, const NN: usize>(a: &[f64], p: usize, b: &mut [f64], inverse: Option<&mut [f64]>) -> bool {
+pub(crate) fn cholesky_solve<const N: usize, const NN: usize>(a: &[f64], p: usize, b: &mut [f64], inverse: Option<&mut [f64]>) -> bool {
     const { assert!(NN == N * N) };
     let mut l = [0.0f64; NN];
     for i in 0..p {
@@ -270,7 +277,7 @@ pub(crate) fn irls<const N: usize, const NN: usize>(family: u32, d: &Design, max
 }
 
 /// Unstratified IRLS for the regression widget, through the shared one.
-fn fit_unstratified(family: u32, max_iter: u32, tol: f64) -> i32 {
+pub(crate) fn fit_unstratified(family: u32, max_iter: u32, tol: f64) -> i32 {
     let (n, p) = shape();
     let x = unsafe { core::slice::from_raw_parts(x_ptr() as *const f64, n * p) };
     let ys = unsafe { core::slice::from_raw_parts(core::ptr::addr_of!(Y) as *const f64, n) };
@@ -312,15 +319,41 @@ fn finish_unstratified(family: u32, beta: &[f64; MAX_COLS]) -> i32 {
 }
 const STATS_ITER_OK: i32 = 0;
 
+/// THE FIT WITH NOTHING TO ESTIMATE (2026-12-21): every row's linear predictor is its offset, so there is no system to
+/// solve and no iteration to do. The log-likelihood is the same sum `finish_unstratified` takes, so a profile interval
+/// on the one coefficient compares like with like; the Gaussian's is at its maximum-likelihood variance, as there.
+/// There is no coefficient and no information matrix, so `glm_coefficient` and `glm_covariance` answer for no column.
+fn fit_offset_only(family: u32) -> i32 {
+    let (n, _) = shape();
+    let (mut loglik, mut pearson) = (0.0, 0.0);
+    for i in 0..n {
+        let e = offset(i);
+        let m = if family == POISSON { exp(e) } else if family == GAUSSIAN { e } else { 1.0 / (1.0 + exp(-e)) };
+        if !m.is_finite() { return ERR_DATA; }
+        let m = if family == GAUSSIAN { m } else { m.clamp(1e-300, if family == POISSON { f64::MAX } else { 1.0 - 1e-15 }) };
+        unsafe { *mu_ptr().add(i) = m };
+        let yi = y(i);
+        let w = if family == POISSON { m } else if family == GAUSSIAN { 1.0 } else { m * (1.0 - m) };
+        loglik += if family == POISSON { yi * log(m) - m - lgamma1p(yi) } else if family == GAUSSIAN { 0.0 } else { yi * log(m) + (1.0 - yi) * log(1.0 - m) };
+        pearson += (yi - m) * (yi - m) / w;
+    }
+    if family == GAUSSIAN { loglik = -(n as f64) / 2.0 * (log(2.0 * core::f64::consts::PI * pearson / n as f64) + 1.0); }
+    unsafe {
+        STATS.loglik = loglik; STATS.pearson = pearson; STATS.iterations = 0;
+        STATS.used_rows = n as u32; STATS.used_strata = 0; STATS.dropped_strata = 0; STATS.fitted = true;
+    }
+    STATS_ITER_OK
+}
+
 /// log(y!) for the Poisson log-likelihood, as log Γ(y + 1), so an outcome that is not whole has its own (kernel-8: a
 /// sum over whole numbers had counted 2.5 as 2 and anything under 2 as 0).
-fn lgamma1p(y: f64) -> f64 {
+pub(crate) fn lgamma1p(y: f64) -> f64 {
     libm::lgamma(y + 1.0)
 }
 
 /// Stratified Poisson: Newton on the conditional likelihood within strata, which has the same
 /// coefficients as the model with one indicator per stratum.
-fn fit_stratified(max_iter: u32, tol: f64) -> i32 {
+pub(crate) fn fit_stratified(max_iter: u32, tol: f64) -> i32 {
     let (n, p) = shape();
     let mut strata = 0usize;
     for i in 0..n { let s = stratum(i); if s == NO_STRATUM { return ERR_DATA; } strata = strata.max(s as usize + 1); }
@@ -397,7 +430,7 @@ fn conditional_pass(beta: &[f64; MAX_COLS], strata: usize) -> ([f64; MAX_COLS], 
     (score, info, loglik)
 }
 
-fn linear(i: usize, beta: &[f64; MAX_COLS]) -> f64 {
+pub(crate) fn linear(i: usize, beta: &[f64; MAX_COLS]) -> f64 {
     let (_, p) = shape();
     let mut e = offset(i);
     for j in 0..p { e += at(i, j) * beta[j]; }
@@ -406,9 +439,9 @@ fn linear(i: usize, beta: &[f64; MAX_COLS]) -> f64 {
 
 static mut ORDER: [u32; MAX_ROWS] = [0; MAX_ROWS];
 static mut COUNTS: [u32; MAX_ROWS + 1] = [0; MAX_ROWS + 1];
-fn order_at(_grouped: (), k: usize) -> usize { unsafe { *(core::ptr::addr_of!(ORDER) as *const u32).add(k) as usize } }
+pub(crate) fn order_at(_grouped: (), k: usize) -> usize { unsafe { *(core::ptr::addr_of!(ORDER) as *const u32).add(k) as usize } }
 /// Rows grouped by stratum, stably, by counting sort into ORDER.
-fn stratum_order(strata: usize) {
+pub(crate) fn stratum_order(strata: usize) {
     let (n, _) = shape();
     let counts = core::ptr::addr_of_mut!(COUNTS) as *mut u32;
     let order = core::ptr::addr_of_mut!(ORDER) as *mut u32;
@@ -462,14 +495,22 @@ fn finish_stratified(beta: &[f64; MAX_COLS], strata: usize) -> i32 {
 pub extern "C" fn glm_fit(family: u32, stratified: u32, max_iter: u32, tol: f64) -> i32 {
     let (n, p) = shape();
     unsafe { STATS = Stats::empty() };
-    if n == 0 || p == 0 { return ERR_SHAPE; }
-    if family != BINOMIAL && family != POISSON && family != GAUSSIAN { return ERR_FAMILY; }
+    if n == 0 { return ERR_SHAPE; }
+    if family != BINOMIAL && family != POISSON && family != GAUSSIAN && family != NEGBIN { return ERR_FAMILY; }
     for i in 0..n {
         if family == BINOMIAL && y(i) != 0.0 && y(i) != 1.0 { return ERR_DATA; }
-        if family == POISSON && y(i) < 0.0 { return ERR_DATA; }
+        if (family == POISSON || family == NEGBIN) && y(i) < 0.0 { return ERR_DATA; }
     }
     let tol = if tol > 0.0 && tol.is_finite() { tol } else { 1e-10 };
     let max_iter = if max_iter == 0 { 100 } else { max_iter };
+    // NOTHING TO ESTIMATE: the linear predictor is the offset, so the fit is one pass over the rows. A stratified fit
+    // has no intercept to hold in the first place, and a negative binomial fits alpha beside the coefficients, so
+    // neither takes this route.
+    if p == 0 {
+        if stratified != 0 || family == NEGBIN { return ERR_SHAPE; }
+        return fit_offset_only(family);
+    }
+    if family == NEGBIN { return crate::negbin::fit(stratified != 0, max_iter, tol); }
     if stratified != 0 {
         if family != POISSON { return ERR_FAMILY; }
         fit_stratified(max_iter, tol)
@@ -492,6 +533,16 @@ pub extern "C" fn glm_covariance(row: u32, col: u32) -> f64 {
     let (_, p) = shape();
     if !unsafe { STATS.fitted } || row as usize >= p || col as usize >= p { return f64::NAN; }
     unsafe { *inv_ptr().add(row as usize * MAX_COLS + col as usize) }
+}
+
+/// THE VARIANCE OF A SUM OF TWO COEFFICIENTS, b_a + b_b: v_aa + v_bb + 2 v_ab, from the inverse information, or from the
+/// HAC covariance with `lag` lags where `hac` is 1 (ds-7: an exposure's estimate within one level of its modifier is
+/// its own coefficient plus the interaction's). Before any dispersion scaling, as `glm_covariance` is. `a` equal to `b`
+/// is the variance of twice the coefficient, as the formula says.
+#[unsafe(no_mangle)]
+pub extern "C" fn glm_sum_variance(a: u32, b: u32, hac: u32, lag: u32, stratified: u32) -> f64 {
+    let c = |r: u32, k: u32| if hac != 0 { glm_hac_covariance(r, k, lag, stratified) } else { glm_covariance(r, k) };
+    c(a, a) + c(b, b) + 2.0 * c(a, b)
 }
 
 /// Student's t: the two-sided p of `t` on `df` degrees of freedom, and the value whose two-sided tail is `alpha`. For
@@ -652,6 +703,29 @@ mod tests {
         let woolf = sqrt(1.0 / a as f64 + 1.0 / b as f64 + 1.0 / c as f64 + 1.0 / d as f64);
         assert!((or - (20.0 * 90.0) / (80.0 * 10.0)).abs() < 1e-9, "odds ratio {or}");
         assert!((sqrt(glm_covariance(1, 1)) - woolf).abs() < 1e-9);
+    }
+
+    /// AN INTERACTION, SATURATED (ds-7): exposure, modifier and their product, two strata of a two-by-two. The exposure's
+    /// estimate within the second stratum, b_x + b_x:m, is that stratum's own odds ratio, and the variance of the sum
+    /// is that stratum's Woolf variance, sqrt(1/a + 1/b + 1/c + 1/d) squared.
+    #[test]
+    fn an_exposure_within_a_stratum_is_the_stratums_own_odds_ratio() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        let mut rows = vec![];
+        // Columns: intercept, exposure, modifier, exposure × modifier.
+        let cells: [(f64, f64, usize, usize); 4] = [(0.0, 0.0, 30, 70), (1.0, 0.0, 20, 80), (0.0, 1.0, 12, 88), (1.0, 1.0, 40, 60)];
+        let xs: Vec<[f64; 4]> = cells.iter().map(|&(x, m, _, _)| [1.0, x, m, x * m]).collect();
+        for (k, &(_, _, cases, controls)) in cells.iter().enumerate() {
+            for _ in 0..cases { rows.push((1.0, &xs[k][..], 0.0, NO_STRATUM)); }
+            for _ in 0..controls { rows.push((0.0, &xs[k][..], 0.0, NO_STRATUM)); }
+        }
+        load(&rows);
+        assert_eq!(glm_fit(BINOMIAL, 0, 0, 0.0), 0);
+        let within = glm_coefficient(1) + glm_coefficient(3);
+        assert!((exp(within) - (40.0 * 88.0) / (60.0 * 12.0)).abs() < 1e-8, "within {}", exp(within));
+        let woolf = 1.0 / 40.0 + 1.0 / 60.0 + 1.0 / 12.0 + 1.0 / 88.0;
+        assert!((glm_sum_variance(1, 3, 0, 0, 0) - woolf).abs() < 1e-9, "variance {}", glm_sum_variance(1, 3, 0, 0, 0));
+        assert!((glm_sum_variance(1, 1, 0, 0, 0) - 4.0 * glm_covariance(1, 1)).abs() < 1e-12);
     }
 
     /// Poisson with an offset of log person-time: the exposure's rate ratio is the ratio of rates.

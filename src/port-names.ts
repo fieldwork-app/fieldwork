@@ -15,6 +15,8 @@ export const PORT_NAMES:Partial<Record<NodeType,Record<string,string>>>={
   // Experiment 259 (Genomic Epidemiology Phase B): sequences or reference-projected mutation calls.
   call_mutations:{sequences:'Sequences'},
   genetic_distance:{from:'Sequences or mutation calls',sequences:'Aligned sequences',calls:'Mutation calls'},
+  // TODO item 41, 2026-12-20: the donut kept within a study area or a polygon layer, and out of water.
+  donut_geomask:{points:'Points',within:'Keep within',area:'Study area',polygons:'Polygon layer',water:'Keep out of water'},
 };
 /** PORTS SHOWN AS ONE (2026-11-13, the practitioner: "Raster still shows multiple input ports"). Sample a raster reads one
  *  raster or set of satellite files at one kind of place, so the canvas and the Inspector show two: what it reads, and
@@ -27,6 +29,7 @@ export const PORT_GROUPS:Partial<Record<NodeType,Record<string,readonly string[]
   join_table_to_area:{records:['records'],parts:['area','polygons']},
   buffer_point:{around:['points','lines','polygons']},
   genetic_distance:{from:['sequences','calls']},
+  donut_geomask:{points:['points'],within:['area','polygons'],water:['water']},
 };
 /** A DROP ON THE WRONG ONE OF A NODE'S GROUPS is bound to the group that takes it, where exactly one does: a table dropped
  *  on Join's "Study area or polygon layer" goes to its Table. */

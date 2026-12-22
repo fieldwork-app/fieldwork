@@ -1,6 +1,6 @@
 # Measure distance
 
-_Created 2026-11-09 · Updated 2026-12-14_
+_Created 2026-11-09 · Updated 2026-12-21_
 
 **For each point, the nearest of a set of candidates, and how far it is**: in a straight line, or along the streets of
 a connected street network. Each facility's nearest tide gauge; each sampled location's nearest clinic; the route from a
@@ -10,6 +10,12 @@ point in Juba to a point in Bunia.
 
 It measures the straight-line distance from every point to every candidate and keeps the nearest, as a geodesic on the
 WGS84 ellipsoid. It gives one row per point: the point, its nearest candidate, and the distance.
+
+With **Every candidate** chosen in **Which candidate**, it keeps them all: one row for each point and candidate, in the
+order the layers list them, with columns **point**, **candidate** and the distance. The result is then a table, and
+grows as points times candidates; the Preview says how many rows before it runs. A table holds at most 250,000 rows, so
+past that the step stops and says how many pairs there would be. Connect the original points and the
+points **Move points in a donut** moved, and a **Chart** heat map of it is a displacement matrix.
 
 With a street network connected, the distance follows the streets in three legs, the
 [route distance legs](../glossary.md#route-distance-legs):
@@ -99,6 +105,35 @@ The sea-level example (each facility's nearest tide gauge).
 hospital across the border to Bunia's.
 
 ## History
+
+### 2026-12-22 · A name the layer already numbered keeps it (0.15.3)
+
+A repeated name is numbered after its first bearer, and the number was chosen by how often the raw name had been seen,
+which says nothing about what was already written out: a layer holding "Clinic", "Clinic" and "Clinic (2)" gave
+"Clinic (2)" to two of them, which is the same refusal the numbering was added to prevent. The names the layer gives
+are claimed first, all of them, and only the repeats are numbered into what is left, so the feature actually called
+"Clinic (2)" keeps that name.
+
+### 2026-12-21 · Each pair on its own row (0.15.2)
+
+Every point to every candidate names each row for its point and each column for its candidate. Two points called the
+same thing are numbered after the first -- `Health Post`, `Health Post (2)` -- and a point with no name is its position,
+`Point 3`. Before this, two points of the same name, or two with no name at all, keyed the same row twice and Chart
+refused the table.
+
+### 2026-12-21 · Named by the shared form (0.15.1)
+
+**Changed:** the panel's **Label** is the shared form with its **Apply label** button. It had been a plain field of
+this widget's own that took the name when the field lost focus and had no button at all. An empty name is now
+refused in the same words as everywhere else, and typing a name still saves it without pressing the button.
+
+### 2026-12-20 · Every candidate holds at most 250,000 rows (0.15.0)
+
+Past the table limit, **Every candidate** stops before measuring and says how many pairs there would be.
+
+### 2026-12-20 · Every candidate, one row a pair (0.14.0)
+
+**Which candidate** offers **Every candidate**: each point measured to all of them, in a straight line, as a table.
 
 ### 2026-12-14 · Stated times and speeds are checked (0.13.0)
 

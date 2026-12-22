@@ -1154,6 +1154,60 @@
      "found": "Stated on reading 108's narrowed closing condition, which had set the two views against each other. Nothing built: the receipt is still a <pre>, `n3` still does not ship, and no practitioner has yet seen a receipt drawn. The engine, however, is now in the dependency tree, so what remains is the parse and the view."
     }
    ]
+  },
+  {
+   "id": "the-lab-validates-in-python",
+   "stated": "2026-12-19",
+   "statedBy": "the practitioner",
+   "inTheirWords": "I think the concept of validation lab here has drifted. We refer to Python in JupyterLite as the validation lab. R was never initially in that picture. ... If Python is sufficient for all validations we should stick to it.",
+   "requiresInCode": "No check in validation-lab calls another language's runtime, and no foreign source file sits in content/checks/. Enforced by validation-lab/scripts/check_charter.py, which runs first in that repository's CI, before anything is installed: a .R helper reappearing, or a call spawning Rscript, fails the build. An R package's figures are not held either -- where one was consulted, what it established is a dated record in the notebook, not a figure recomputed each run.",
+   "recordedIn": [
+    "../validation-lab/README.md",
+    "../validation-lab/scripts/check_charter.py",
+    "../validation-lab/.github/workflows/pages.yml",
+    "docs/audits/r-oracles-retired-from-the-lab.md"
+   ],
+   "workItem": "TODO 0.235 item `lab-3`, and validation-lab PR #19 (PR #18 closed unmerged)",
+   "status": "built",
+   "lastChecked": "2026-12-19",
+   "checks": [
+    {
+     "date": "2026-12-19",
+     "found": "Stated while the opposite was being built. PR #18 had just added an R install and an oracle gate to the lab's CI and gone green, which deepened a drift rather than finding it: nine checks (58, 70, 71, 72, 73, 76, 77, 78, and 65 holding metafor's figures) had been calling R against a rule README.md:3 states in its third line and check_65_metafor.py stated outright. Nothing had noticed because nothing was looking -- every arm returned the same \"not available\" that a correctly skipped check returns, so the violation looked exactly like conformance, on every run, for weeks. Three findings settled it: no check needed R, all nine already computing the same quantities in Python and writing from the published source where no library offered one, which is a stronger independent reading than a second package; no reader ever saw an R answer, the lab publishing to a browser kernel that cannot spawn a subprocess; and R in the browser is feasible but mispriced, r-wasm carrying all five packages but the five coming to 226 MB (epiR 94, bibliometrix 190) on an 11.6 MB runtime, with bibliometrix uninstallable for want of an XML build. Acted on the same day: the nine .R helpers, the held figures file and every Rscript call removed, all 76 notebooks passing, seven notebooks renamed, PR #18 closed unmerged. What each package established is kept as a dated record, including the two findings that justified asking -- epiR caught check 71 rounding a survey's sample size down, metafor showed its own quadrature stopping short in 65 -- and what was given up is written down too: check 58 loses epiR's independent route to Greenland and Robins' variance, and metafor's was the only reading of Breslow-Day's stratum rule that was not by construction."
+    },
+    {
+     "date": "2026-12-19",
+     "found": "The practitioner then asked how to stop the drift recurring, which is the part that mattered. The cause was not R: it was that the lab's charter was eight prose rules and not one of them failed a build, where Fieldwork enforces its own with about ten validators. scripts/check_charter.py now decides five of the eight and runs before anything is installed. Writing it found four more things -- two real (check_34_points_from_xy recorded a byte digest it never compared, fixed and proved; check_23_rulesets and check_27_rate_ratio read fixtures nothing verifies, listed as dated gaps needing re-exported fixtures) and two artefacts of crude detection, which were fixed in the gate rather than allowlisted. A gap on its list is reported every run and does not fail; anything not on the list fails."
+    },
+    {
+     "date": "2026-12-19",
+     "found": "The practitioner asked which of the three rules left to review could be mechanised. Two could: a library both sides compute with is now declared with what it costs the check or fails the build (h3lib and libhdf5 are declared, so the README's 'neither side shares a numerical module' now also says so), and a disagreement turning to agreement in the same change that moved its tolerance fails, while a genuine fix with nothing else moved passes. The third, recomputing from declaredParameters and input only, cannot be read from the code: input often sits inside a fixture's output, and handing Fieldwork's output to an oracle is right when the oracle measures it and wrong only when it produces the expected value, the same dataflow either way. A taint pass flagged 37 of 75 modules at 265 sites. Only its door is checked: a fixture carries declared sections only. That rule found the one held R figure the retirement missed, surveillance 1.25.0 in the fixture check 53 reads. Every planted fault was caught; six results keep their tolerance where the tuning rule cannot see it, check 02's among them, and the gate names them on every run."
+    },
+    {
+     "date": "2026-12-19",
+     "found": "The practitioner: \"There should be no more R lingering for cleaner validation set up.\" Check 53's held surveillance figures were retired, its fixture re-exported from the current exporter without them (release 0.3.0 to 0.5.1, all 24 runs agree), and every dated R history was moved from the lab's checks, notebooks and README into the retirement audit. The sweep read fixtures and results too and found three statements that were false rather than historical: notebook 76 still listing ape among its comparisons, check 76 still recording an ape version, and check 77 saying ape answered rootedness. Kept on purpose: data provenance from R packages, check 33's comparison with a paper's archived result, and Fieldwork's own unit-test fixture. The lab's gate now also fails on a listed gap that no longer occurs."
+    }
+   ]
+  },
+  {
+   "id": "fhir-reading-adapts-to-server-and-browser",
+   "stated": "2026-12-19",
+   "statedBy": "the practitioner",
+   "inTheirWords": "We should research those targets and how the ceiling adapts to a browser based setting. Any ceiling is researched and tested not assumed. ... Yes adaptive",
+   "requiresInCode": "READING A FHIR SERVER ADAPTS; IT CARRIES NO FIXED PAGE SIZE, RECORD CEILING OR MEMORY TARGET. When Fieldwork reads a FHIR server (TODO, Read data from a FHIR server): (1) it streams, flattening each page into the table as it arrives and letting the page go, never holding the pages; (2) it asks for a page size and reads how many records the page actually holds, since a server may lower `_count` without a word, and it moves the size from what each page measures (its time and bytes): larger while a page stays quick, smaller when one is slow or refused, a refusal of the size being read as that and not as a failure of the read; (3) it finds the memory ceiling at run time where the browser states one (Chromium's heap limit) to bound the rows a step keeps, and where it states none (WebKit, every iPad) the brink is measured on the devices, not assumed. Withdrawn: the research note's `_count=500..1000` default, its per-tier record ceilings and its 25 MB target. Any constant the rule needs (how quick is quick, how far a size moves) is measured, not chosen.",
+   "recordedIn": [
+    "docs/experiments/264-fhir-reading-ceilings-researched-and-pushed.md",
+    "docs/research/fhir-field-collection-and-resource-optimization-2026-12-17.md"
+   ],
+   "workItem": "TODO 0.235 item 6, and the unscheduled Read data from a FHIR server",
+   "status": "open",
+   "lastChecked": "2026-12-19",
+   "checks": [
+    {
+     "date": "2026-12-19",
+     "found": "Decided on experiment 264's measurements: holding every page needed about 120 MB of heap for 98,139 Observations and crashed below it, streaming read them all under a 24 MB limit, and servers serve 50 to 1,000 a page. Nothing to change in code yet: Fieldwork has no FHIR reader. The rule binds the reader when it is built; still owed, the brink on a 4 GB laptop and a real iPad."
+    }
+   ]
   }
  ]
 }

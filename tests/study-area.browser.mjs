@@ -24,13 +24,15 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   console.log('Online OpenStreetMap tiles loaded:',onlineTiles);
   await page.locator('#draw-bbox').click();await points([[.3,.3],[.65,.7]]);
   await expect(page.locator('#area-apply')).toBeEnabled();await expect(page.locator('#area-n3')).toContainText('a geo:Feature');
-  await page.locator('#area-name').fill('Old Naledi exploration');
-  await expect(page.locator('.area-map-label')).toHaveText('Old Naledi exploration');
+  // THE DIALOG READS THE STEP'S NAME AND NO LONGER ASKS FOR IT (2026-12-21): a study area is named by the standard
+  // Apply label form, below, and the map draws whatever the step is called -- here still its default.
+  await expect(page.locator('.area-map-label')).toHaveText('My study area');
   await page.screenshot({path:'test-results/study-area-editor.png',fullPage:true});
   await page.locator('#area-apply').click();
   const box=(await saved()).nodes[0].params.geometry;assert.equal(box.coordinates[0].length,5);
   const areaId=(await saved()).nodes[0].id,label='Old Naledi <pilot> & study';
-  await page.locator('#study-area-label').fill(label);await page.locator('#study-area-label-form button').click();
+  await page.locator('#study-area-label').fill(label);
+  await page.locator('form[data-label-form="study-area-label"] button[type="submit"]').click();
   assert.equal((await saved()).nodes[0].id,areaId);assert.deepEqual((await saved()).nodes[0].params.geometry,box);
   await page.locator('[data-view="workflow"]').click();
   await expect(page.locator('.react-flow__node')).toContainText(label);
@@ -67,7 +69,7 @@ const points=async(list)=>{const b=await page.locator('#area-map').boundingBox()
   await run();await expect(page.locator('#offline-status')).toHaveAttribute('data-state','ready');
   await context.setOffline(true);await page.reload();await runOpened(page,{timeout:45000});
   assert.deepEqual((await saved()).nodes[0].params.geometry,polygon);await open();
-  await expect(page.locator('#area-name')).toHaveValue(label);await expect(page.locator('.area-map-label')).toHaveText(label);
+  await expect(page.locator('.area-map-label')).toHaveText(label);
   // navigator.onLine is advisory and can remain true after a cached navigation.
   assert.equal(await page.locator('#area-online').isChecked(),await page.evaluate(()=>navigator.onLine));
   await page.locator('#area-online').uncheck();await expect(page.locator('#area-tile-status')).toContainText('Basemap off');await expect(page.locator('#area-apply')).toBeEnabled();

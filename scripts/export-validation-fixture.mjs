@@ -14,12 +14,12 @@
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
 //                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
-//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | regression-linear-001 | query-tables-001
+//                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
-//                   | appraised-works-shares-001
+//                   | appraised-works-shares-001 | donut-geomask-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {computationOf} from './computation-digest.mjs';
@@ -36,7 +36,7 @@ import {combinedArea} from '../build/combined-area.js';
 import {voronoi,clipPolygons,summarizePolygons,isochrone} from '../build/catchments.js';
 import {collectPolygonLayers} from '../build/polygon-layers.js';
 import {bufferPoint,BUFFER_POINT_STEPS} from '../build/buffer-point.js';
-import {aggregateHex} from '../build/geoprivacy.js';
+import {aggregateHex,moveDonut,displacementBand,nearerOriginals,spatialK} from '../build/geoprivacy.js';
 import {parseFasta} from '../build/sequence-set.js';
 import {HXB2_POL_GENES,buildReferenceIndex,alignQueryToReference,callMutationsFromAlignment,reverseComplement} from '../build/pairwise-align-and-call.js';
 import {buildHxb2SdrmMask,projectAlignmentsToWindow,computeGeneticDistances} from '../build/genetic-distance.js';
@@ -80,6 +80,7 @@ import {gunzipSync} from 'node:zlib';
 import {deduplicatePoints,jaroWinkler,normaliseName} from '../build/deduplicate-points.js';
 import {runInThisContext} from 'node:vm';
 import {readFileSync,existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {resolveRuleset} from '../build/rulesets.js';
 import {readAtPoints,OFF_SWATH_FACTOR,OFF_SWATH_FLOOR} from '../build/satellite-read.js';
 import {sampleTable,readerFor} from '../build/satellite-sample.js';
@@ -106,6 +107,23 @@ const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.
 const registry=JSON.parse(await readFile(new URL('../widgets/registry.json',import.meta.url),'utf8'));
 const widgetOf=nodeType=>registry.widgets.find(w=>w.nodeType===nodeType);
 const sha256=data=>createHash('sha256').update(data).digest('hex');
+
+/** A TABLE AN EXAMPLE FETCHES FROM ITS OWN REPOSITORY, read from the checkout beside this one (item 31, 2026-12-20):
+ *  no builder reaches the network at gate time. The spec names a raw.githubusercontent.com address at a commit and the
+ *  file's SHA-256. The bytes come from that commit if the checkout has it, or else from the commit it is at -- CI clones
+ *  each example at its catalogue pin, one commit deep -- and either is used only if its digest is the spec's. */
+const pinnedRemoteFile=spec=>{
+  const m=/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/([^/]+)\/([0-9a-f]{40})\/(.+)$/.exec(spec.url);
+  if(!m||spec.entry||spec.archiveSha256)throw new Error(`${spec.url} is not a file at a commit of an example repository, so it cannot be read without the network.`);
+  const [,repo,commit,path]=m,dir=new URL(`../../${repo}/`,import.meta.url).pathname;
+  if(!existsSync(dir))throw new Error(`${repo} is not on this machine beside this repository.`);
+  for(const at of [commit,'HEAD']){
+    let bytes;
+    try{bytes=execFileSync('git',['-C',dir,'show',`${at}:${decodeURIComponent(path)}`],{maxBuffer:1<<30,env:OWN_REPO_ENV,stdio:['ignore','pipe','ignore']});}catch{continue;}
+    if(sha256(bytes)===spec.sha256)return new File([bytes],path.split('/').pop());
+  }
+  throw new Error(`No copy of ${path} in ${repo} beside this repository has the digest the table was read with (${spec.sha256.slice(0,12)}…).`);
+};
 const MAX_ROWS_SALMONELLA=20000,MAX_ROWS_NYC=20000;
 
 /** JSON with every object's keys sorted and no whitespace.
@@ -297,6 +315,58 @@ const hivPol=async()=>{
   return hivPolRead;
 };
 const builders={
+  'donut-geomask-001'(){
+    // THE DONUT'S SEEDED DRAW, AND EACH MOVED POINT'S SPATIAL k (lab check 81; TODO items 2 and 21, 2026-12-20), on
+    // Snow's 250 death locations -- the only widget in the ledger whose output is deliberately wrong, so what the lab
+    // checks is a procedure: every figure is reproducible from the declared parameters alone. The generator is a 32-bit
+    // linear congruential one with Numerical Recipes' constants, drawn bearing first and distance second, once per point
+    // in input order, and each point is carried that far along the WGS84 geodesic (kernel/src/donut.rs).
+    //
+    // Cases, because one would not reach the conditions that matter:
+    //   50-500 m at seed 7, the band the geoprivacy literature uses and the kernel's own test, under both draws;
+    //   the same band at another seed, so the lab can confirm the seed drives the draw rather than decorating it;
+    //   0-100 m under both draws, where the inner radius is zero and a move can be of almost no length;
+    //   50-125 m at seed 42 under both draws, the band whose k the donut's release record states for these deaths.
+    //
+    // The radial distribution is measured, not judged: even over the distance (unset, what every masked export before
+    // 0.7.0 used, areal density falling as 1/r) or even over the ring's area (Hampton and others 2010, Int J Health Geogr
+    // 9:56). k counts the originals strictly nearer a moved point than its own, plus one: a teaching measure of points,
+    // not of the people living around them.
+    const deaths=johnSnowExample('snow-voronoi').nodes.find(n=>n.id==='locations').params.data;
+    // The last case leaves the draw unset, as every workflow saved before 0.7.0 does (Gemini's review of PR #23), so the
+    // lab can see that unset is even over the distance; and each moved point carries its properties as the widget writes
+    // them, so the lab can see that none points back to the original it came from.
+    const cases=[[50,500,7,'distance'],[50,500,7,'area'],[50,500,20261218,'distance'],[0,100,7,'distance'],[0,100,7,'area'],
+      [50,125,42,'distance'],[50,125,42,'area'],[50,500,7,undefined]].map(([innerM,outerM,seed,radialDraw])=>{
+        const params={label:'Move points in a donut',innerM,outerM,seed,...(radialDraw?{radialDraw}:{})};
+        const moved=moveDonut(deaths,params);
+        return {name:`${innerM}-${outerM} m, seed ${seed}, ${radialDraw===undefined?'the draw unset':`even over the ${radialDraw==='area'?'ring\u2019s area':'distance'}`}`,
+          options:{innerM,outerM,seed,...(radialDraw?{radialDraw}:{})},
+          moved:moved.features.map(f=>({id:String(f.id),properties:f.properties,coordinates:f.geometry.coordinates})),
+          displacement:displacementBand(deaths,moved),
+          nearerOriginals:nearerOriginals(deaths,moved),
+          spatialK:spatialK(deaths,moved)};
+      });
+    return {fixture:{
+      ...base('donut-geomask-001','donut_geomask','Move points in a donut: the seeded draw, and each moved point\u2019s spatial k','src/geoprivacy.ts#moveDonut; src/geoprivacy.ts#spatialK; kernel/src/donut.rs'),
+      declaredParameters:{
+        computationCRS:'OGC:CRS84',ellipsoid:'WGS84',
+        generator:'A 32-bit linear congruential generator, state <- (1664525 state + 1013904223) mod 2^32, started at the seed, each draw the new state divided by 2^32. Numerical Recipes\u2019 constants.',
+        drawRule:'For each point in input order, two draws: the first is a bearing, 360 degrees times the draw, clockwise from north; the second, u, gives the distance in metres: inner + (outer - inner) u even over the distance, or sqrt(inner^2 + u (outer^2 - inner^2)) even over the ring\u2019s area. The bearings are the same under both.',
+        moveRule:'The point is carried that bearing and that distance along the WGS84 geodesic, by the direct geodesic problem.',
+        radialDistribution:'Even over the distance: distance uniform on [inner, outer], so areal density over the ring falls as 1/r. Even over the ring\u2019s area: P(distance <= r) = (r^2 - inner^2) / (outer^2 - inner^2).',
+        orderRule:'One moved point per input point, in input order. The moved layer carries no field pointing back to the point it came from.',
+        unsetDrawRule:'A step with no radialDraw draws even over the distance, so a workflow saved before 0.7.0 moves its points where it always did.',
+        displacementRule:'The band reported is the least, median and greatest geodesic distance from each original point to its own moved point, in metres, the median being the lower of the two middle values at an even count. Only the step that moved the points can pair them.',
+        spatialKRule:'For each moved point, nearerOriginals is the count of original points strictly nearer it, along the WGS84 geodesic, than its own original; its spatial k is that count plus one. ownNearest is the count of moved points with k = 1; median is the lower middle k at an even count.',
+        semantics:'A demonstration of geomasking, not a privacy guarantee, and the widget says so. The seed is published with the output, so the draw is reproducible by anyone holding it; a masked dataset released with its seed is not masked.'
+      },
+      input:{points:deaths.features.map(f=>({id:String(f.id),properties:f.properties??{},
+        coordinates:f.geometry?f.geometry.coordinates:null}))},
+      output:{cases},
+      note:'For each case, redraw the generator in Python, take bearing then distance per point in input order, move each point with pyproj\u2019s WGS84 geodesic, and compare coordinates. Then recompute every geodesic distance, check it lies in the band, recompute the reported displacement band, test the radial distribution against both models, and recount every moved point\u2019s nearer originals by brute force. Check that the case with the draw unset moves the points where the distance draw at the same seed does, and that no moved point\u2019s id or properties carry its original\u2019s id or any of its original\u2019s property values.'
+    },files:{}};
+  },
   'hex-soho-001'(){
     // The 250 death locations grouped into H3 cells, which is what the geoprivacy example does.
     // Two things are checked and only one is arithmetic: the cell each point lands in, which is
@@ -1559,10 +1629,11 @@ const builders={
     },files:{}};
   },
   async 'detect-unusual-counts-001'(){
-    // DETECT UNUSUAL COUNTS (experiment 228), its methods run through Fieldwork's own `detect` on four series: the 40 days
-    // the unit test holds to R, the syndromic example's gastrointestinal days, three seasonal years, and a sparse series.
+    // DETECT UNUSUAL COUNTS (experiment 228), its methods run through Fieldwork's own `detect` on four series: the 40
+    // made-up days, the syndromic example's gastrointestinal days, three seasonal years, and a sparse series.
     const {detect,DETECT_DEFAULTS}=await import('../build/aberration.js');
-    const r=JSON.parse(await readFile(new URL('../tests/fixtures/aberration-r-surveillance.json',import.meta.url),'utf8'));
+    // The 40 made-up days are read from the unit test's fixture; only their counts cross to the lab.
+    const fortyDays=JSON.parse(await readFile(new URL('../tests/fixtures/aberration-r-surveillance.json',import.meta.url),'utf8'));
     const day=(start,i)=>new Date(Date.parse(start)+i*864e5).toISOString().slice(0,10);
     // The syndromic example at the commit Fieldwork pins, beside this repository: each visit's date and generated syndrome.
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
@@ -1587,7 +1658,7 @@ const builders={
     const methods=['ears-c1','ears-c2','ears-c3','cusum','ewma'].map(method=>[{method}]);
     const series=[
       {id:'made-up-40',description:'40 made-up days, five of excess (days 25 to 29): the series Fieldwork\'s unit test holds to R.',
-        periods:Array.from({length:40},(_,i)=>day('2026-10-01',i)),counts:r.series,runs:runs(r.series,methods)},
+        periods:Array.from({length:40},(_,i)=>day('2026-10-01',i)),counts:fortyDays.series,runs:runs(fortyDays.series,methods)},
       {id:'syndromic-gi-2026',description:'Gastrointestinal visits per day in the syndromic worked example, by the syndrome each visit was generated as; a seeded outbreak 13 to 22 April.',
         source:{repository:pin.repository,commit:pin.commit,files:['data/visits.csv','data/truth.csv'].map(path=>({path,sha256:sha256(at(path))}))},
         periods:giDays,counts:giDays.map(d=>gi.get(d)??0),
@@ -1610,9 +1681,8 @@ const builders={
         c3:'Over the period and the 2 before, the sum of max(0, C2 statistic - 1), the current period counted (Hutwagner 2003); signals above z(1 - 0.025). Threshold: the count that brings C3 to z, 0 when the 2 before already pass z. No value where any of the three has no statistic.',
         cusum:'m the mean of the first baselinePeriods; S = max(0, S + (x - m)/sqrt(m) - k) from the first period after; signals where S >= h; threshold the least whole count reaching h from the S before; with reset, S starts again at 0 after a signal. Refused where m is 0.',
         ewma:'m and sigma (n - 1) of the first baselinePeriods; Z from m, Z = lambda x + (1 - lambda) Z; limit m + L sigma sqrt(lambda/(2 - lambda) (1 - (1 - lambda)^(2i))), i from 1 at the first period watched; signals above the limit. Refused where sigma is 0.',
-        normalQuantile:'Wichura\'s AS 241, as R\'s qnorm, in the Rust kernel (kernel/src/surveillance.rs) since 2026-12-02; before, an approximation refined against erfc, good to about 1e-7.'},
+        normalQuantile:'Wichura\'s AS 241 (Applied Statistics, 1988), in the Rust kernel (kernel/src/surveillance.rs) since 2026-12-02; before, an approximation refined against erfc, good to about 1e-7.'},
       series,
-      rReference:{source:r.source,C1:r.C1,C2:r.C2,C3:r.C3,cusum:r.cusum},
     },files:{}};
   },
   async 'scan-hagelloch-001'(){
@@ -2449,6 +2519,13 @@ const builders={
       ['An area in two parts, one with no value, a corner, a gap and a far square',shapes,{measure:'value',valueField:'y'}],
       ['A 6 by 6 grid of 1 to 36 in a fixed shuffled order',loose,{measure:'value',valueField:'y'}],
       ['Two islands, the first nearest the second, and a mainland of two',islands,{measure:'value',valueField:'y'}],
+      // ISLANDS LEFT OUT (Spatial autocorrelation 0.5.0; stat-9, the practitioner 2026-12-19: "Add"): the island taken out
+      // before the neighbours are built, so no area is joined to it.
+      ['The grid and its island, the island left out',grid,{measure:'value',valueField:'y',islands:'leave-out'}],
+      ['An area in two parts, one with no value, a corner, and the gap and far square left out',shapes,{measure:'value',valueField:'y',islands:'leave-out'}],
+      // A LAYER WITH NO ISLAND, islands left out (Gemini, lab PR #20): the rule changes nothing, and the reference had
+      // refused it as a rule it did not know.
+      ['The 6 by 6 grid, islands left out, where there are none',loose,{measure:'value',valueField:'y',islands:'leave-out'}],
     ].map(([name,features,o])=>({name,features,options:{...o,shuffles,seed}}));
     const out=cases.map(c=>{
       const r=spatialAutocorrelation({features:c.features,sites:[]},c.options);
@@ -2461,9 +2538,34 @@ const builders={
     return {fixture:{
       ...base('spatial-autocorrelation-001','spatial_autocorrelation','Spatial autocorrelation: Moran\'s I and local Moran over areas','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/neighbours.rs; kernel/src/moran.rs'),
       declaredParameters:{shuffles,seed,significance:0.05,neighbours:'queen',weights:'row-standardised',
-        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands). Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). The layer\'s z = (I - E[I]) / sqrt(V[I]) with V[I] under randomization (Cliff and Ord, esda VI_rand), and p two-tailed from the normal curve, as ArcGIS states them (global.variance, global.z, global.p; since Spatial autocorrelation 0.4.0). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). Shuffled p-values (global.pShuffled, each area\'s p): the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
+        semantics:'Parts with one id are one area; an area with no value is left out. Neighbours share a vertex, coordinates compared exactly (libpysal Queen); an area sharing none is joined to its nearest by centroid, both ways (libpysal KNN k=1 and attach_islands), or, where a case\'s options.islands is leave-out (since Spatial autocorrelation 0.5.0), left out before the neighbours are built and listed in excluded, so no area is joined. Weights rows standardised. Global I = n/S0 sum z Wz / sum z^2, E[I] = -1/(n-1). The layer\'s z = (I - E[I]) / sqrt(V[I]) with V[I] under randomization (Cliff and Ord, esda VI_rand), and p two-tailed from the normal curve, as ArcGIS states them (global.variance, global.z, global.p; since Spatial autocorrelation 0.4.0). Local I_i = (n-1) z_i lag_i / sum z^2 with z standardised by the population sd; quadrant 1 HH, 2 LH, 3 LL, 4 HL. By rate, each area\'s rate standardised first as Assuncao and Reis (esda assuncao_rate). Shuffled p-values (global.pShuffled, each area\'s p): the smaller tail count plus 1 over shuffles plus 1, a shuffle tied with the observed value counted in either tail; global by permuting all values, local by conditional randomisation, drawn from mulberry32 with the seed, so a different stream from any reference.'},
       source:'Layers made up for this check, written in this builder.',
       input:{cases},output:{cases:out}},files:{}};
+  },
+  async 'spatial-autocorrelation-q-001'(){
+    // EACH AREA'S p ADJUSTED, AND THE LABEL READ FROM q (2026-12-20, Spatial autocorrelation 0.6.0; stat-3, lab check
+    // 80): a made-up 8 by 8 grid, written here, high in one corner with a fixed noise, so that adjusting changes which
+    // areas are labelled. Unadjusted, Holm's and Benjamini-Hochberg's, at 999 shuffles and at 9,999: with 999, no p is
+    // below 0.001, so Holm's smallest q is 64 / 1,000 and no area can be labelled.
+    const {spatialAutocorrelation,CLUSTER_WORDS,NOT_DISTINGUISHABLE,SIGNIFICANCE}=await import('../build/spatial-autocorrelation.js');
+    const square=(x,y)=>({type:'Polygon',coordinates:[[[x,y],[x+1,y],[x+1,y+1],[x,y+1],[x,y]]]});
+    const noise=[0.3,-1.1,0.8,-0.2,1.5,-0.7,0.1,-1.6,0.9,0.4,-0.5,1.2,-0.9,0.0,0.6,-1.3,1.1,-0.4,0.2,-0.8,1.4,-0.1,0.7,-1.5,0.5,-0.6,1.0,-1.0,0.3,-0.3,1.3,-1.2];
+    const N=8,features=Array.from({length:N*N},(_,i)=>{const x=i%N,y=Math.floor(i/N);
+      return {id:`s${i}`,name:`s${i}`,geometry:square(x,y),
+        properties:{y:Math.round((10*Math.exp(-((x-1)**2+(y-1)**2)/6)+2*noise[(i*7)%noise.length])*100)/100}};});
+    const seed=20261220;
+    const cases=[['none',999],['holm',999],['holm',9999],['fdr',999],['fdr',9999]].map(([multiplicity,shuffles])=>{
+      const options={measure:'value',valueField:'y',shuffles,seed,multiplicity};
+      const r=spatialAutocorrelation({features,sites:[]},options);
+      return {name:`${multiplicity==='none'?'Unadjusted':multiplicity==='holm'?'Holm':'Benjamini-Hochberg'}, ${shuffles.toLocaleString('en')} shuffles`,
+        options,areas:r.areas,local:r.local.map(({id,localI,p,q,quadrant,cluster})=>({id,localI,p,q,quadrant,cluster}))};});
+    return {fixture:{
+      ...base('spatial-autocorrelation-q-001','spatial_autocorrelation','Spatial autocorrelation: each area\'s p adjusted, and the label read from q','src/spatial-autocorrelation.ts#spatialAutocorrelation; kernel/src/moran.rs; kernel/src/multiplicity.rs'),
+      declaredParameters:{significance:SIGNIFICANCE,labels:[1,2,3,4].map(quadrant=>({quadrant,label:CLUSTER_WORDS[quadrant]})),unlabelled:NOT_DISTINGUISHABLE,
+        semantics:'Each area\'s local p is its permutation p over the shuffles, never below 1 / (shuffles + 1). Adjusted over the areas tested: Holm\'s step-down (the running maximum of (m - k + 1) p_(k), at most 1) or Benjamini and Hochberg\'s step-up (the running minimum of m p_(k) / k from the largest, at most 1); with none, q is p. An area is labelled by its quadrant (1 High among high, 2 Low among high, 3 Low among low, 4 High among low) where q < significance, and Not distinguishable from chance otherwise.',
+        equivalentTo:"statsmodels: multipletests(p, method='holm' | 'fdr_bh')[1]; esda: fdr(p, 0.05) is Benjamini and Hochberg's step-up threshold k alpha / m at the largest rank k with p_(k) < k alpha / m (alpha / m where there is none), and an area is rejected where its p is strictly below it"},
+      source:'A layer made up for this check, written in this builder.',
+      input:{features,seed},output:{cases}},files:{}};
   },
   async 'road-times-001'(){
     // TRAVEL TIME ALONG THE STREETS (0.229 item 1, Measure distance 0.13.0): a made-up town of 25 junctions, written here,
@@ -2750,10 +2852,70 @@ const builders={
     return {fixture:{
       ...base('regression-linear-001','regression','Regression: linear','src/regression.ts#fitRegression; kernel/src/glm.rs'),
       source:'Rows made up for this check, written in this builder.',
-      declaredParameters:{level:95,semantics:'Linear regression (Gaussian, identity link) by IRLS, which is ordinary least squares. The residual variance is RSS/(n-p); each coefficient plus or minus t on n-p degrees of freedom times its standard error; p two-sided on the same t. Log-likelihood -n/2 (log(2 pi RSS/n) + 1). A categorical term against its first value in sorted order; a spline as R\'s bs(z, df = 4). A row missing any column the model reads is left out and has no fitted value.',
+      declaredParameters:{level:95,semantics:'Linear regression (Gaussian, identity link) by IRLS, which is ordinary least squares. The residual variance is RSS/(n-p); each coefficient plus or minus t on n-p degrees of freedom times its standard error; p two-sided on the same t. Log-likelihood -n/2 (log(2 pi RSS/n) + 1). A categorical term against its first value in sorted order; a spline as a cubic B-spline basis, bs(z, df = 4). A row missing any column the model reads is left out and has no fitted value.',
         equivalentTo:"statsmodels: smf.ols('y ~ x + C(g) + bs(z, df=4)', data).fit()"},
       input:{columns:COLUMNS,rows},output:{cases},
       note:'Recompute each case from the rows and its params. Only reported terms are listed; the intercept is not. fitted is one entry per input row, null where the row was left out.'
+    },files:{}};
+  },
+  async 'regression-counts-001'(){
+    // INTERACTION, NEGATIVE BINOMIAL AND ADJUSTED P (2026-12-20, Regression 0.14.0 to 0.17.1; each owed to the lab
+    // since it was built). Three kinds of case, each recomputed by the lab from the rows and its params:
+    //   - one declared interaction, Poisson with an offset, logistic and linear, on the made-up rows of
+    //     tests/fixtures/interaction-reference.json: every term, and the exposure's estimate within each modifier level;
+    //   - negative binomial: Hagelloch's secondary cases per child by gender and alone, and Brazil 2024's weekly cases
+    //     on air temperature within each municipality with a log population offset, alpha and its interval with them;
+    //   - one Poisson model per exposure column, each exposure's p adjusted over the models by Holm and by
+    //     Benjamini-Hochberg, given as q.
+    const {fitRegression,specFrom,fitEachExposure}=await import('../build/regression.js');
+    const estimates=r=>r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,lower:e.lower,upper:e.upper,p:e.p,
+      ...(e.level!==undefined?{level:e.level}:{}),...(e.interaction?{interaction:e.interaction}:{}),...(e.within?{within:e.within}:{}),
+      ...(e.q!==undefined?{q:e.q}:{})}));
+    const model=r=>({columns:r.columns,rows:r.rows,loglik:r.loglik,level:r.level,...(r.strata?{strata:r.strata}:{}),
+      ...(r.alpha?{alpha:r.alpha}:{}),estimates:estimates(r)});
+    const synthetic=JSON.parse(await readFile(new URL('../tests/fixtures/interaction-reference.json',import.meta.url),'utf8')).rows
+      .map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,String(v)])));
+    const interaction=[
+      {note:'Poisson: temp by zone, with a log population offset',params:{family:'poisson',outcome:'cases',exposure:{column:'temp',as:'numeric'},
+        adjust:[{column:'zone',as:'categorical'}],offset:'logpop',errors:'wald',interaction:{modifier:'zone'}}},
+      {note:'Logistic: sex by age group',params:{family:'logistic',outcome:'ill',cases:['yes'],controls:['no'],exposure:{column:'sex',as:'categorical'},
+        adjust:[{column:'age',as:'categorical'}],errors:'wald',interaction:{modifier:'age'}}},
+      {note:'Linear: dose by weight',params:{family:'linear',outcome:'bp',exposure:{column:'dose',as:'numeric'},
+        adjust:[{column:'weight',as:'numeric'}],errors:'wald',interaction:{modifier:'weight'}}},
+    ].map(c=>({...c,...model(fitRegression(synthetic,specFrom(c.params)))}));
+    // HAGELLOCH: each child's secondary cases, counted from the infector column as Transmission chains counts them.
+    const hagelloch=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8')).features.map(f=>f.properties);
+    const infected=new Map();for(const c of hagelloch)if(c.infector!==null&&c.infector!==undefined)infected.set(c.infector,(infected.get(c.infector)??0)+1);
+    const children=hagelloch.map(c=>({case_ID:String(c.case_ID),infector:c.infector===null||c.infector===undefined?'':String(c.infector),
+      secondary:String(infected.get(c.case_ID)??0),gender:c.gender??''}));
+    // BRAZIL 2024: the example's weekly table, with the log of the population as the offset.
+    const csv=new URL('../../example-2024-brazil-dengue/data/dengue-rj-2024.csv',import.meta.url);
+    let text;
+    try{text=readFileSync(csv,'utf8');}
+    catch{throw new Error('example-2024-brazil-dengue is not on this machine beside this repository, so this fixture cannot be rebuilt here.');}
+    const t=parseCSV(text,250_000,40_000_000);const h=t.headers.map(x=>x.trim());
+    const brazil=t.rows.map(v=>Object.fromEntries(h.map((x,i)=>[x,v[i]??''])))
+      .map(r=>({municipio:r.municipio,casos:r.casos,tempmed:r.tempmed,pop:r.pop,lpop:r.pop===''?'':String(Math.log(Number(r.pop)))}));
+    const negbin=[
+      {note:'Hagelloch: secondary cases per child by gender',data:'hagelloch',params:{family:'negbin',outcome:'secondary',exposure:{column:'gender',as:'categorical'},adjust:[],errors:'wald'}},
+      {note:'Hagelloch: secondary cases per child, no exposure',data:'hagelloch',params:{family:'negbin',outcome:'secondary',exposure:{column:'',as:'numeric'},adjust:[],errors:'wald',noExposure:true}},
+      {note:'Brazil 2024: weekly cases on air temperature, within each municipality, per head',data:'brazil',params:{family:'negbin',outcome:'casos',exposure:{column:'tempmed',as:'numeric'},
+        adjust:[],strata:['municipio'],offset:'lpop',errors:'wald'}},
+    ].map(c=>({...c,...model(fitRegression(c.data==='hagelloch'?children:brazil,specFrom(c.params)))}));
+    const each={family:'poisson',outcome:'cases',exposure:{column:'temp',as:'numeric'},exposureColumns:['temp','dose','weight','bp'],
+      adjust:[{column:'zone',as:'categorical'}],offset:'logpop',errors:'wald'};
+    const multiplicity=['holm','fdr'].map(method=>({note:`One Poisson model per exposure column, adjusted by ${method==='holm'?'Holm':'Benjamini-Hochberg'}`,
+      params:{...each,multiplicity:method},models:fitEachExposure(synthetic,{...each,multiplicity:method}).map(m=>({column:m.column,...model(m.result)}))}));
+    return {fixture:{
+      ...base('regression-counts-001','regression','Regression: interaction, negative binomial, adjusted p','src/regression.ts#fitRegression; src/regression.ts#fitEachExposure; kernel/src/glm.rs; kernel/src/negbin.rs; kernel/src/multiplicity.rs'),
+      source:'Three tables. synthetic: rows made up for Fieldwork\'s tests (tests/fixtures/interaction-reference.json). hagelloch: the 188 cases of Pfeilsticker\'s 1861 measles outbreak as the outbreaks R package (1.9.0) gives them, each child\'s secondary cases counted from infector. brazil: Sánchez-Marqués and Sánchez, DATASET_MULTIMODAL_V8, Zenodo doi:10.5281/zenodo.22029053, CC BY 4.0, as extracted to example-2024-brazil-dengue/data/dengue-rj-2024.csv; tempmed is InfoDengue\'s weekly mean air temperature.',
+      declaredParameters:{level:95,
+        semantics:'INTERACTION: the columns are R\'s model.matrix for x * m, every main effect before x:m, a categorical term against its first value in sorted order. Within each level l of a categorical modifier, the exposure\'s estimate is b_x + b_x:m[l], with variance v_xx + v_ll + 2 v_xl from the model covariance; at the reference level it is b_x. Logistic: the outcome is 1 for cases, 0 for controls. NEGATIVE BINOMIAL (NB2): Var(y) = mu + alpha mu^2, k = 1 / alpha, alpha and the coefficients by maximum likelihood, standard errors from the observed information; strata absorbed by maximum likelihood over the stratum intercepts, a stratum with no events dropped; no exposure is the intercept alone. Wald intervals on the coefficient scale; alpha\'s on its own scale. ADJUSTED P: over the exposure term of each model, Holm\'s step-down or Benjamini-Hochberg\'s step-up, q never above 1; the intervals are not adjusted. A row missing any column the model reads is left out.',
+        equivalentTo:"statsmodels: smf.glm('cases ~ temp * C(zone)', family=Poisson(), offset=logpop); smf.glm('ill01 ~ C(sex) * C(age)', family=Binomial()); smf.ols('bp ~ dose * weight'); smf.negativebinomial('y ~ x [+ C(stratum)]', offset=...).fit(method='newton'); statsmodels.stats.multitest.multipletests(p, method='holm' | 'fdr_bh')"},
+      input:{tables:{synthetic:{columns:Object.keys(synthetic[0]),rows:synthetic},hagelloch:{columns:Object.keys(children[0]),rows:children},
+        brazil:{csvSha256:sha256(readFileSync(csv)),columns:Object.keys(brazil[0]),rowCount:brazil.length,rows:brazil}}},
+      output:{interaction,negbin,multiplicity},
+      note:'Recompute each case from its table and params. interaction and multiplicity cases read synthetic; each negbin case names its table in data. Only reported terms are listed; the intercept is not, except as no exposure\'s one estimate.'
     },files:{}};
   },
   async 'rate-rio-001'(){
@@ -2765,9 +2927,9 @@ const builders={
     const {execFileSync}=await import('node:child_process');
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const w=validateWorkflow(doc.workflows.find(x=>x.document.name==='Where was incidence highest?').document);
-    const {fetchRemoteTable}=await import('../build/remote-table.js');const {tableFromFetched}=await import('../build/data-table-ui.js');
+    const {tableFromFetched}=await import('../build/data-table-ui.js');
     for(const n of w.nodes){if(n.type!=='table_input'||!n.params.remote||n.params.data?.rows?.length)continue;const q=n.params;
-      const read=await tableFromFetched(await fetchRemoteTable(q.remote),{keys:q.keys,valueField:q.valueField,unit:q.unit,...(q.wide?{wide:q.wide}:{}),
+      const read=await tableFromFetched(pinnedRemoteFile(q.remote),{keys:q.keys,valueField:q.valueField,unit:q.unit,...(q.wide?{wide:q.wide}:{}),
         primaryKey:q.data.primaryKey,secondaryKeys:q.data.secondaryKeys});
       n.params.data={...read.data,...(q.data.source?{source:q.data.source}:{})};}
     const {computeRate,fromTable,fromWideTable}=await import('../build/rate.js');
@@ -3279,16 +3441,28 @@ function seal(fixture,files){
     .replace(/\[\s+(\[-?[\d.eE+-]+,-?[\d.eE+-]+\](?:,\s+\[-?[\d.eE+-]+,-?[\d.eE+-]+\])*)\s+\]/g,(_m,ring)=>`[${ring.replace(/,\s+/g,',')}]`)+'\n';
 }
 
+/** BUILDERS THAT READ AN OUTSIDE SERVICE, by name and host (item 31, 2026-12-20). A gate check coupled to somebody
+ *  else's uptime goes red with no change of ours and teaches the reader to re-run a red without reading it. These are
+ *  not built in the gate; the weekly live check (.github/workflows/live-check.yml) builds them with `--dry-run --live`,
+ *  and a failure there opens an issue. Every other builder is built with the network refused, so a new one that reaches
+ *  out fails in the gate, naming the host, until it reads a recorded copy or is listed here. */
+const LIVE_BUILDERS={'contours-001':'Copernicus DEM from planetarycomputer.microsoft.com'};
+
 if(process.argv.includes('--dry-run')){
+  const live=process.argv.includes('--live');
+  // THE NETWORK REFUSED, outside --live: a builder that reaches out is named with the host it asked for.
+  if(!live)globalThis.fetch=async request=>{const url=String(request?.url??request);
+    throw new Error(`reaches ${new URL(url).host} at gate time (${url}). Read a recorded copy, or list the builder in LIVE_BUILDERS so the weekly live check builds it.`);};
   const missing=/is not checked out beside this repository/;
   // DATA NOBODY MAY REDISTRIBUTE: a builder that needs a local copy of a package whose terms keep it out of every
   // repository (NYC's counts) cannot build where that copy is absent. Named, per builder, rather than counted broken.
   const external=/Set NYC_PKG to a local copy|Set FIELDWORK_HIV_POL_FASTA to a local copy/;
   // AN EXAMPLE THIS MACHINE DOES NOT HOLD: CI checks out some examples and not others. Named, and the rest still built.
   const elsewhere=/is not on this machine beside this repository/;
-  const broken=[],notHere=[];
+  const broken=[],notHere=[],elsewhereLive=[];
   let skipped=null;
   for(const [fixtureId,build] of Object.entries(builders)){
+    if(Object.hasOwn(LIVE_BUILDERS,fixtureId)!==live){if(!live)elsewhereLive.push(fixtureId);continue;}
     // Sealed as an export seals it, and nothing written: a value the canonical form refuses fails here, in the gate.
     try{const {fixture,files}=await build();seal(fixture,files);}
     catch(error){
@@ -3299,11 +3473,14 @@ if(process.argv.includes('--dry-run')){
     }
   }
   if(notHere.length)console.log(`Validation fixtures: ${notHere.join(', ')} not built here: needs a local copy of data that is not redistributed, or an example not checked out here.`);
+  if(elsewhereLive.length)console.log(`Validation fixtures: ${elsewhereLive.map(id=>`${id} (${LIVE_BUILDERS[id]})`).join(', ')} ${elsewhereLive.length===1?'reads an outside service, so the weekly live check builds it':'read outside services, so the weekly live check builds them'}, not the gate.`);
   if(skipped){
     console.log('Validation fixtures: not built. '+skipped);
     process.exit(0);
   }
-  const total=Object.keys(builders).length;
+  const total=live?Object.keys(LIVE_BUILDERS).length:Object.keys(builders).length-elsewhereLive.length;
+  const unknown=Object.keys(LIVE_BUILDERS).filter(id=>!builders[id]);
+  if(unknown.length){console.error(`Validation fixtures: LIVE_BUILDERS names ${unknown.join(', ')}, which no builder is.`);process.exit(1);}
   if(broken.length){
     console.error(`Validation fixtures: ${broken.length} of ${total} builder(s) cannot build.`);
     for(const {fixtureId,message} of broken)console.error(`  \u2022 ${fixtureId}: ${message}`);
@@ -3311,7 +3488,7 @@ if(process.argv.includes('--dry-run')){
     console.error('  parity check is pinned to a release the application no longer behaves like.');
     process.exit(1);
   }
-  console.log(`Validation fixtures: ${total-notHere.length} of ${total} builders build and seal, nothing written.`);
+  console.log(`Validation fixtures: ${total-notHere.length} of ${total} ${live?'live ':''}builders build and seal, nothing written${live?'':', the network refused'}.`);
   process.exit(0);
 }
 

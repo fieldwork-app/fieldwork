@@ -3,7 +3,7 @@
  *  standardization."* The table walkthroughs' player (table-walkthrough.ts) draws each step; here the shapes are fixed in
  *  the code, near the equator so a degree is close to a degree each way, and never read from a port. Each walkthrough's
  *  last step is the result the step's own function makes from these shapes, so it cannot show what the step does not do. */
-import {geodesicMetres,metresEast,metresNorth} from './earth.js';
+import {geodesicMetres,metresEast,metresNorth,bearingDegrees,geodesicCircle} from './earth.js';
 import {escapeHtml} from './html-escape.js';
 import type {Boundary,Position,WorkflowNode,PointCollection} from './types.js';
 import {costsWithin} from './reachable-nodes.js';
@@ -27,10 +27,17 @@ import {latLngToCell,cellToLatLng,cellToBoundary,gridDisk,getHexagonEdgeLengthAv
 
 type Kind='input'|'area'|'look'|'result'|'gone';
 interface Shape {kind:Kind;rings?:Position[][][];point?:Position;label?:string;at?:Position;
+  /** A DIRECTED LINE, drawn with its head at `to` (2026-12-20, the practitioner: "the directed line from original point
+   *  to displaced point"): where a point was moved from, and to. */
+  arrow?:{from:Position;to:Position};
   /** A made shape's colour on the scale `classedScale` gives, as Map would shade it. */
   fill?:string;
   /** Its fill's opacity, where it is not the walkthroughs' .78: a see-through band (2026-11-27). */
-  fillOpacity?:number}
+  fillOpacity?:number;
+  /** The ground a donut may move a point into, between its two rings: lightly filled. */
+  band?:true;
+  /** A point drawn small, where a layer is dense enough that full-size dots would hide what lies between them. */
+  small?:true}
 /** THE SCALE A RESULT IS SHADED ON (the practitioner, 2026-11-26, on Summarize's last step: "shouldn't the goal be in
  *  summarization to render a shading corresponding to the resulting scale?"). Read off the step's own output by the
  *  functions Map shades and keys a polygon layer with (`polygonShading`, `classRanges` over `shadedValues`), so the
@@ -46,28 +53,48 @@ const KEY_SCALED='Filled: what the step makes, coloured by the scale below, as M
 const KEY:Record<Kind,string>={input:'Grey outline: what the step is given',area:'Dashed outline: the area it works within',
   look:'Thick outline: what this step looks at',result:'Filled: what the step makes',gone:'Faint: left out'};
 
-/** The shapes drawn in a 360 by 240 box, longitude across and latitude up, at the scale of the widest shape. */
+/** A line and its head, the head a filled triangle drawn here rather than an SVG marker, so it takes the line's colour in
+ *  every browser. A faint line has a smaller head. */
+function arrowSvg(kind:Kind,x1:number,y1:number,x2:number,y2:number):string{
+  const len=Math.hypot(x2-x1,y2-y1);if(len<1e-6)return '';
+  const head=kind==='gone'?4:9,ux=(x2-x1)/len,uy=(y2-y1)/len,bx=x2-ux*head,by=y2-uy*head,wx=-uy*head*0.5,wy=ux*head*0.5;
+  const f=(v:number)=>v.toFixed(1);
+  return `<g class="walk-arrow walk-arrow-${kind}"><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(bx)}" y2="${f(by)}"/>`
+    +`<polygon points="${f(x2)},${f(y2)} ${f(bx+wx)},${f(by+wy)} ${f(bx-wx)},${f(by-wy)}"/></g>`;
+}
+/** The shapes drawn in a 360 by 240 box, longitude across and latitude up, at the scale of the widest shape, with a
+ *  degree of longitude shortened by the cosine of the latitude so a round shape is drawn round. */
 function draw(shapes:Shape[],label:string,shading?:Scale,said?:Partial<Record<Kind,string>>):{svg:string;key:string[];scale?:Scale}{
   // THE BOUNDS IN ONE PASS (review of #5, 2026-11-27): every coordinate spread into Math.min and Math.max threw RangeError
   // on an 80,000-vertex ring, well inside the input budget.
   let w=Infinity,e=-Infinity,south=Infinity,n=-Infinity;
   const take=(p:Position)=>{if(p[0]<w)w=p[0];if(p[0]>e)e=p[0];if(p[1]<south)south=p[1];if(p[1]>n)n=p[1];};
-  for(const s of shapes){for(const poly of s.rings??[])for(const r of poly)for(const p of r)take(p);if(s.point)take(s.point);}
+  for(const s of shapes){for(const poly of s.rings??[])for(const r of poly)for(const p of r)take(p);if(s.point)take(s.point);if(s.arrow){take(s.arrow.from);take(s.arrow.to);}}
   // ROOM FOR A LABEL on the right and above: a label is drawn up and to the right of its shape, and one on the widest
   // shape's edge was cut off (Summarize's "H6", 2026-11-22). The shapes take 260 by 180 of the 360 by 240 box.
-  const scale=Math.min(260/((e-w)||1e-3),180/((n-south)||1e-3));
-  const x=(lon:number)=>20+(lon-w)*scale+(260-(e-w)*scale)/2,y=(lat:number)=>40+(n-lat)*scale+(180-(n-south)*scale)/2;
+  // A DEGREE EAST IS SHORTER THAN A DEGREE NORTH (Gemini's review of PR #65, note 4): longitude and latitude were laid
+  // on one scale, so a round band came out 1.603 times as wide as it is tall at London's latitude, and an arrow was
+  // drawn pointing further east than the move goes. Longitude is shortened by the cosine of the latitude drawn at, as a
+  // map in plate carree does; at the equator nothing changes. Clamped so a drawing at a pole still has a width.
+  const k=Math.max(Math.cos((n+south)/2*Math.PI/180),1e-6);
+  const across=(e-w)*k;
+  const scale=Math.min(260/(across||1e-3),180/((n-south)||1e-3));
+  const x=(lon:number)=>20+(lon-w)*k*scale+(260-across*scale)/2,y=(lat:number)=>40+(n-lat)*scale+(180-(n-south)*scale)/2;
   const path=(rings:Position[][][])=>rings.map(poly=>poly.map(r=>'M'+r.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('L')+'Z').join(' ')).join(' ');
   const body=shapes.map(s=>s.rings
-    ?`<path class="walk-shape walk-shape-${s.kind}" d="${path(s.rings)}" fill-rule="evenodd"${s.fill?` style="fill:${s.fill};fill-opacity:${s.fillOpacity??.78}"`:''}/>`
-    :s.point?`<circle class="walk-shape walk-shape-${s.kind} walk-point" cx="${x(s.point[0]).toFixed(1)}" cy="${y(s.point[1]).toFixed(1)}" r="5"/>`:'').join('')
+    ?`<path class="walk-shape walk-shape-${s.kind}${s.band?' walk-band':''}" d="${path(s.rings)}" fill-rule="evenodd"${s.fill?` style="fill:${s.fill};fill-opacity:${s.fillOpacity??.78}"`:''}/>`
+    :s.point?`<circle class="walk-shape walk-shape-${s.kind} walk-point" cx="${x(s.point[0]).toFixed(1)}" cy="${y(s.point[1]).toFixed(1)}" r="${s.small?2.5:5}"/>`
+    :s.arrow?arrowSvg(s.kind,x(s.arrow.from[0]),y(s.arrow.from[1]),x(s.arrow.to[0]),y(s.arrow.to[1])):'').join('')
     +shapes.filter(s=>s.label).map(s=>{const at=s.at??s.point??s.rings![0]![0]![0]!;
       // A LABEL STAYS IN THE DRAWING (2026-11-26): drawn to the right of its point, and kept inside by the player, which
       // measures it once drawn (fitLabels in table-walkthrough.ts). An estimate of its width flipped labels that fit.
       const lx=x(at[0]);
-      return `<text class="walk-shape-label" data-at="${lx.toFixed(1)}" x="${(lx+8).toFixed(1)}" y="${(y(at[1])-8).toFixed(1)}">${escapeHtml(s.label!)}</text>`;}).join('');
+      // AN ARROW'S LABEL BELOW ITS HEAD (2026-12-20): the point it starts from carries its own label up and to the right.
+      return `<text class="walk-shape-label" data-at="${lx.toFixed(1)}" x="${(lx+8).toFixed(1)}" y="${(y(at[1])+(s.arrow?20:-8)).toFixed(1)}">${escapeHtml(s.label!)}</text>`;}).join('');
   const kinds=[...new Set(shapes.map(s=>s.kind))];
-  return {svg:`<svg class="walk-drawing" viewBox="0 0 360 240" role="img" aria-label="${label}">${body}</svg>`,
+  // ESCAPED HERE, where the attribute is written, so every caller is covered by one rule: a step's own words
+  // carry quotation marks, and a column name a practitioner typed carries whatever they typed (PR #65, 2026-12-21).
+  return {svg:`<svg class="walk-drawing" viewBox="0 0 360 240" role="img" aria-label="${escapeHtml(label)}">${body}</svg>`,
     key:kinds.map(k=>said?.[k]??(k==='result'&&shading?KEY_SCALED:KEY[k])),...(shading?{scale:shading}:{})};
 }
 /** A DIALOG'S PREVIEW, DRAWN AS SHOW ME HOW DRAWS (2026-11-27): the practitioner, of Clip polygons' Preview, which gave
@@ -80,7 +107,13 @@ export type PreviewScale=Scale;
  *  preview"*). The scale is keyed as the walkthrough player keys it (table-walkthrough.ts), so the two read alike. */
 /** WITH ITS OWN WORDS FOR A KIND (2026-11-28), where the walkthroughs' key would misname what is drawn: a faint point in
  *  Move points in a donut is where a point WAS, not one left out, and a line in Measure distance is not filled. */
-export function previewDrawing(shapes:PreviewShape[],label:string,scale?:PreviewScale,said?:Partial<Record<Kind,string>>):string{
+/** THE FIGURE'S OWN ATTRIBUTES (Gemini's review of PR #65, note 4), for a caller that puts the drawing where a figure
+ *  belongs: a note's figure wrapped this one in a second <figure>, and the outer one carried the note's class and
+ *  `data-figure` while the caption stayed inside the inner one. The drawing takes them instead, and there is one
+ *  figure with one caption. */
+export type DrawingFigure={className?:string;dataFigure?:string};
+export function previewDrawing(shapes:PreviewShape[],label:string,scale?:PreviewScale,said?:Partial<Record<Kind,string>>,
+  as?:DrawingFigure):string{
   // LARGEST FILLED SHAPE FIRST (2026-11-27). The practitioner, of Summarize's Preview on Snow's isochrone: *"The larger
   // polygon (longer travel) should not be at the top surface, it covers the other smaller isochrone band polygons."*
   // Nested bands arrive shortest first, so the 15-minute band was drawn last over the 1, 5 and 10. Shapes that do not
@@ -89,15 +122,16 @@ export function previewDrawing(shapes:PreviewShape[],label:string,scale?:Preview
     for(let i=0;i<r.length-1;i++)a+=r[i]![0]*r[i+1]![1]-r[i+1]![0]*r[i]![1];return t+Math.abs(a)/2;},0);
   const filled=shapes.filter(s=>s.kind==='result'&&s.rings).sort((a,b)=>extent(b)-extent(a));
   let next=0;shapes=shapes.map(s=>s.kind==='result'&&s.rings?filled[next++]!:s);
-  const {svg,key}=draw(shapes,escapeHtml(label),scale,said);
+  const {svg,key}=draw(shapes,label,scale,said);
   const scaleKey=scale?`<div class="walk-scale"><p class="walk-scale-title">${escapeHtml(scale.title)}</p><ul>`
     +scale.entries.map(e=>`<li><span class="walk-swatch" style="background:${escapeHtml(e.color)}" aria-hidden="true"></span>${escapeHtml(e.label)}</li>`).join('')
     +'</ul></div>':'';
-  return `<figure class="walk-figure preview-drawing">${svg}<figcaption><ul class="walk-key">${key.map(k=>`<li>${escapeHtml(k)}</li>`).join('')}</ul>${scaleKey}</figcaption></figure>`;
+  return `<figure class="walk-figure preview-drawing${as?.className?` ${as.className}`:''}"${
+    as?.dataFigure?` data-figure="${escapeHtml(as.dataFigure)}"`:''}>${svg}<figcaption><ul class="walk-key">${key.map(k=>`<li>${escapeHtml(k)}</li>`).join('')}</ul>${scaleKey}</figcaption></figure>`;
 }
 const ring=(points:Position[]):Position[][][]=>[[[...points,points[0]!]]];
 const partsOf=(g:Boundary):Position[][][]=>g.type==='MultiPolygon'?g.coordinates as Position[][][]:[g.coordinates as Position[][]];
-const step=(text:string,shapes:Shape[],final=false,marks:WalkStep['marks']=[],scale?:Scale):WalkStep=>({text,marks,figure:draw(shapes,text,scale),...(final?{final:true}:{})});
+const step=(text:string,shapes:Shape[],final=false,marks:WalkStep['marks']=[],scale?:Scale,said?:Partial<Record<Kind,string>>):WalkStep=>({text,marks,figure:draw(shapes,text,scale,said),...(final?{final:true}:{})});
 const metres=(m:number)=>`${m.toLocaleString('en')} m`;
 /** The dialog's distance, or 500 m where it is not one a step accepts, said in the walkthrough. */
 const usable=(m:number,max:number)=>Number.isFinite(m)&&m>0&&m<=max?m:500;
@@ -474,20 +508,96 @@ export function meanCenterWalkthrough(weightField:string):Walkthrough{
 /** A circle of a radius in metres, in 48 steps, near enough round at the equator. */
 const circle=(c:Position,r:number):Position[]=>Array.from({length:48},(_,i)=>{const a=2*Math.PI*i/48;
   return [c[0]+r*Math.cos(a)/metresEast(c[1]),c[1]+r*Math.sin(a)/metresNorth(c[1])] as Position;});
-export function donutWalkthrough(innerM:number,outerM:number,seed:number):Walkthrough{
+/** WHAT A DONUT DID, DRAWN (2026-12-20, the practitioner: "The key gap ... is showing the donut inner and outer band of
+ *  donut and the directed line from original point to displaced point. The displacement also carries the bearing in
+ *  degrees."; the map of the PHI-Case-Studies geoprivacy notebook NB01, made from Fieldwork's own drawing). Every
+ *  original, faint, with a faint line to where it was moved; the points in `shown` drawn in full: their band between the
+ *  two rings, a directed line to the moved point, and its bearing and distance. The pairs are the step's own: only the
+ *  step that moved the points can draw them, so nothing it passes on links a moved point to its original. */
+export function donutShapes(before:readonly Position[],after:readonly Position[],innerM:number,outerM:number,shown:readonly number[],
+  names?:readonly string[],labelled:'bearing'|'bearing-and-distance'='bearing-and-distance'):PreviewShape[]{
+  const full=new Set(shown),out:PreviewShape[]=[],dense=before.length>12?{small:true as const}:{};
+  // EVERY POINT COUNTED, A MEASURED NUMBER OF THEM DRAWN (the practitioner, 2026-12-21: "Agree with first choice", of
+  // counting all and drawing some). A move is five elements -- a faint arrow of two, and two dots -- and the browser
+  // lays each one out: measured in Chromium on one Mac, 2,000 moves took 33 ms and 10,014 elements, 20,000 took 217 ms
+  // and 100,014, 50,000 took 583 ms and 100,000 took 1.38 s. Above DRAWN_MOVES the other moves are drawn evenly spaced
+  // through the layer, in the layer's own order, and the key says how many of how many are drawn. The count, the
+  // distances and every number beside the drawing are the whole layer's, and the three drawn in full are always drawn.
+  const step=Math.max(1,Math.ceil(before.length/DRAWN_MOVES));
+  const drawn=(i:number)=>step===1||i%step===0;
+  const roundRing=(c:Position,r:number)=>{const ring=geodesicCircle(c,r,64);return ring;};
+  // ONE BAND FILLED, SEVERAL OUTLINED, as NB01 draws its rings: filled bands laid over each other hide one another.
+  for(const i of shown){const c=before[i]!,rings=[roundRing(c,outerM),...(innerM>0?[roundRing(c,innerM).slice().reverse()]:[])];
+    out.push(shown.length===1?{kind:'look',band:true,rings:[rings]}:{kind:'input',rings:rings.map(r=>[r])});}
+  before.forEach((b,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'gone',arrow:{from:b,to:after[i]!}});});
+  before.forEach((b,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'input',point:b,...dense});});
+  after.forEach((a,i)=>{if(!full.has(i)&&drawn(i))out.push({kind:'result',point:a,...dense});});
+  for(const i of shown){const b=before[i]!,a=after[i]!;
+    out.push({kind:'look',arrow:{from:b,to:a},label:labelled==='bearing'?`${Math.round(bearingDegrees(b,a))}°`
+      :`${Math.round(bearingDegrees(b,a))}°, ${Math.round(geodesicMetres(b,a))} m`,at:a});
+    out.push({kind:'input',point:b,...(names?.[i]?{label:names[i]}:{})},{kind:'result',point:a});}
+  return out;
+}
+/** HOW MANY MOVES ARE DRAWN (2026-12-21), measured in Chromium on one Mac: 20,000 moves are 100,014 elements and
+ *  217 ms to lay out, where 50,000 are 583 ms and 100,000 are 1.38 s. Every point is still counted and measured. */
+export const DRAWN_MOVES=20_000;
+/** The key for the donut's drawing, in its own words. */
+export const DONUT_KEY:Partial<Record<Kind,string>>={input:'Grey dot: where a point was',result:'Filled dot: where it was moved',
+  look:'Arrow: the move, labelled with its bearing in degrees clockwise from north; shaded band, or a pair of rings: the ground between the inner and outer distance',
+  gone:'Faint arrow: each other point\u2019s move'};
+/** THREE POINTS DRAWN IN FULL, FAR APART: the first, then the farthest from it, then the farthest from both, so their
+ *  bands do not lie over each other. The same three for the same points. */
+export const shownOf=(at:readonly Position[])=>{
+  if(!at.length)return [];const picked=[0];
+  const gap=(i:number)=>Math.min(...picked.map(j=>Math.hypot(at[i]![0]-at[j]![0],(at[i]![1]-at[j]![1]))));
+  while(picked.length<Math.min(3,at.length)){let best=-1,far=-1;at.forEach((_,i)=>{if(picked.includes(i))return;const g=gap(i);if(g>far){far=g;best=i;}});picked.push(best);}
+  return picked;};
+export function donutDrawing(before:readonly Position[],after:readonly Position[],params:{innerM:number;outerM:number},
+  as?:DrawingFigure):string{
+  if(!before.length||before.length!==after.length)return '';
+  // WHAT WAS DRAWN, SAID, where not every move is drawn: a reader counting arrows must not read the count off them.
+  const step=Math.max(1,Math.ceil(before.length/DRAWN_MOVES));
+  const shown=shownOf(before);
+  // THE FAINT ARROWS ACTUALLY DRAWN: the sample, less any of the three drawn in full that falls inside it.
+  const faint=Math.ceil(before.length/step)-shown.filter(i=>i%step===0).length;
+  const said=step>1
+    ?{...DONUT_KEY,gone:`Faint arrow: ${faint.toLocaleString('en')} of the ${before.length.toLocaleString('en')} points’ moves, `
+      +'evenly spaced through the layer, with the three in full drawn as well. Every point was moved, and every number '
+      +'here is of them all'}
+    :DONUT_KEY;
+  return previewDrawing(donutShapes(before,after,params.innerM,params.outerM,shown),
+    'Where each point was, the band it may be moved into, and the arrow to where it was moved',undefined,said,as);
+}
+export function donutWalkthrough(innerM:number,outerM:number,seed:number,radialDraw:'distance'|'area'='distance'):Walkthrough{
   const ok=Number.isFinite(innerM)&&Number.isFinite(outerM)&&innerM>=0&&outerM>innerM&&outerM<=5000&&Number.isSafeInteger(seed)&&seed>=0&&seed<=4294967295;
   const inner=ok?innerM:50,outer=ok?outerM:125,s=ok?seed:42;
   const home:Position=[30.02,-1.015];
-  const moved=moveDonut(pointsOf([{name:'Home',at:home}]),{label:'Walk',innerM:inner,outerM:outer,seed:s}).features[0]!;
-  const to=moved.geometry!.coordinates as Position;
+  // SIX HOMES, Home 1 first (2026-12-20, as the gallery's six): the seed's first two draws move Home 1 as they moved the
+  // one home before, and the last step's table is the displacement matrix, each moved point against every home.
+  const d=outer*0.6,east=d/metresEast(home[1]),north=d/metresNorth(home[1]);
+  const homes:{name:string;at:Position}[]=[0,1,2].flatMap(row=>[0,1].map(col=>({name:`Home ${row*2+col+1}`,
+    at:[home[0]+col*east,home[1]+row*north] as Position})));
+  const moved=moveDonut(pointsOf(homes),{label:'Walk',innerM:inner,outerM:outer,seed:s,radialDraw}).features;
+  const to=moved.map(f=>f.geometry!.coordinates as Position),from=homes.map(h=>h.at);
   const close=ring(circle(home,inner)),donut:Position[][][]=[[[...circle(home,outer),circle(home,outer)[0]!],[...circle(home,inner),circle(home,inner)[0]!]]];
-  return {title:'Move points in a donut, step by step',tables:[],resultColumns:[],steps:[
-    step(`A made-up home where a case lives${ok?'':' (shown with 50 to 125 m and seed 42, as the settings are not ones the step accepts)'}.`,[{kind:'look',point:home,label:'Home'},{kind:'area',rings:ring(circle(home,outer))}]),
-    step(`It will not stay within ${metres(inner)} of where it was: so close would give the home away.`,[{kind:'gone',rings:close},{kind:'input',point:home,label:'Home'}]),
-    step(`Nor go beyond ${metres(outer)}: so far would put it where it says nothing about the case.`,[{kind:'look',rings:donut},{kind:'input',point:home,label:'Home'}]),
-    step(`What the step passes on: the point moved ${metres(Math.round(apart(home,to)))}, in the direction and by the distance seed ${s} picks inside the ring, `
-      +`named "${String(moved.properties.name)}"; nothing else of the record is carried. The same seed moves it the same way again, so this teaches the method and protects nobody.`,
-      [{kind:'gone',rings:donut},{kind:'gone',point:home},{kind:'result',point:to,label:String(moved.properties.name)}],true)]};
+  const far=to.map(t=>homes.map(h=>Math.round(apart(h.at,t))));
+  const nearer=far.map((row,j)=>row.filter((m,i)=>i!==j&&m<row[j]!).length);
+  const found=nearer.filter(c=>c===0).length;
+  const bearing=Math.round(bearingDegrees(home,to[0]!));
+  const matrix={label:'How far each moved point is from each home, in metres, and the bearing it was moved on',columns:['',...homes.map(h=>h.name),'Bearing'],
+    rows:far.map((row,j)=>[`Moved ${j+1}`,...row.map(String),`${Math.round(bearingDegrees(from[j]!,to[j]!))}\u00b0`])};
+  return {title:'Move points in a donut, step by step',tables:[matrix],resultColumns:[],steps:[
+    step(`A made-up home where a case lives${ok?'':' (shown with 50 to 125 m and seed 42, as the settings are not ones the step accepts)'}.`,[{kind:'look',point:home,label:'Home 1'},{kind:'area',rings:ring(circle(home,outer))}]),
+    step(`It will not stay within ${metres(inner)} of where it was: so close would give the home away.`,[{kind:'gone',rings:close},{kind:'input',point:home,label:'Home 1'}]),
+    step(`Nor go beyond ${metres(outer)}: so far would put it where it says nothing about the case. It is moved somewhere in the band between.`,[{kind:'look',band:true,rings:donut},{kind:'input',point:home,label:'Home 1'}]),
+    step(`Seed ${s} picks a bearing, ${bearing}\u00b0 clockwise from north, and a distance in the band, ${metres(far[0]![0]!)}: the arrow goes from where Home 1 was to where it is moved.`,
+      donutShapes([home],[to[0]!],inner,outer,[0],['Home 1']),false,[],undefined,DONUT_KEY),
+    step(`What the step passes on: six made-up homes moved, each in the direction and by the distance seed ${s} picks inside its own band, `
+      +`${radialDraw==='area'?'the distance spread evenly over the band\u2019s area':'the distance drawn evenly between the two radii, which puts more points near the inner edge'}. `
+      +`The table gives each moved point's distance from every home. Matched to the nearest home, ${found} of the 6 would be found again. `
+      +`Nothing else of the record is carried. The same seed moves them the same way again, so this teaches the method and protects nobody.`,
+      donutShapes(from,to,inner,outer,from.map((_,i)=>i),homes.map((_,i)=>String(i+1)),'bearing'),true,
+      nearer.map((c,j)=>({table:0,row:j,state:(c===0?'matched':'several') as 'matched'|'several',word:c===0?'own home nearest':`${c} ${c===1?'home':'homes'} nearer`})),undefined,DONUT_KEY)]};
 }
 
 export function h3Walkthrough(resolution:number,minOccupancy:number):Walkthrough{

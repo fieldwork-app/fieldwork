@@ -123,7 +123,7 @@ const weekAxis=(labels:string[],own:string|undefined,fallback:string|null|undefi
   ?{title:own||weekTitle(fallback),labelExpr:`replace(datum.label,${JSON.stringify(WEEK_PREFIX)},'')`}
   :{title:own||fallback||null};
 
-export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sourceId?:string;runId?:string;sourceLabel?:string}={}){
+export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sourceId?:string;runId?:string;sourceLabel?:string;width?:number}={}){
   const params=filledParams(given,figureWords());
   if(chartRenderer(params)!=='vega-lite')throw new Error('Vega-Lite rendering is not selected.');
   if(chart.points)return pointVegaSpec(chart,params,{sourceNote:chartSourceNote(params,context.sourceId,context.sourceLabel)});
@@ -194,7 +194,8 @@ export function chartVegaSpec(chart:ChartSummary,given:ChartParams,context:{sour
   // IN ORDER BY THE SCALE'S DOMAIN, not a sort list (2026-12-07): Vega-Lite turns a sort list into one expression as long
   // as the list, and past about 1,000 bars that expression overflowed the stack and nothing was drawn.
   const weeks=weekly(values.map(b=>b.displayLabel)),weekLabels=weeks?{labelExpr:`replace(datum.label,${JSON.stringify(WEEK_PREFIX)},'')`}:{};
-  const category={field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:values.map(b=>b.displayLabel)},axis:{...categoryAxis,...weekLabels}};
+  const category={field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:values.map(b=>b.displayLabel)},
+    axis:{...categoryAxis,...weekLabels,...(weeks?{}:levelCategoryLabels(values.map(v=>v.displayLabel),orientation,context.width))}};
   const categoryName=weeks?weekTitle(chart.categoryTitle):chart.categoryTitle||'Category';
   // FROM ZERO, AND BELOW IT WHERE A VALUE IS (the chart gallery audit, 2026-12-06): held at zero, a negative bar was drawn
   // outside the plot, below it or over the labels. Vega's scale includes zero by default, so it is only not held there.
@@ -959,4 +960,21 @@ export async function renderVegaTree(host:HTMLElement,tree:import('./transmissio
   if(ticket!==generation||!host.isConnected){result.finalize();return;}
   nameActions(host);
   current=result;
+}
+/** NAMES UNDER THEIR BARS, LEVEL, ON LINES (TODO item 43; the practitioner, 2026-12-20, of Snow's water companies:
+ *  "That lambeth water supply chart has its bar labels too long. Overlaps with axis label."). A name longer than its
+ *  bar is wide was turned on end, hard to read, and the axis title was drawn across the longest. Where every word of
+ *  every name fits the bar's width, each name is broken onto at most four lines under its bar and read level. The
+ *  width is the one the chart is drawn at, less room for the other axis; 7.3 px a character is `wrapToWidth`'s
+ *  measure of 14 px text. Otherwise the axis is as it was. */
+function levelCategoryLabels(labels:readonly string[],orientation:string,width?:number):{labelExpr?:string;labelAngle?:number}{
+  if(orientation!=='vertical'||!labels.length||labels.length>40)return {};
+  const drawn=width&&width>0?Math.max(200,width-90):Math.min(560,Math.max(300,labels.length*72));
+  const room=drawn/labels.length-10,perLine=Math.floor(room/7.3);
+  if(labels.every(l=>l.length*7.3<=room)||perLine<6)return {};
+  const broken=labels.map(label=>{const lines:string[]=[];let line='';
+    for(const word of label.split(/\s+/)){if(!line)line=word;else if((line+' '+word).length<=perLine)line+=' '+word;else{lines.push(line);line=word;}}
+    if(line)lines.push(line);return lines;});
+  if(broken.some(lines=>lines.length>4||lines.some(l=>l.length>perLine)))return {};
+  return {labelAngle:0,labelExpr:`${JSON.stringify(Object.fromEntries(labels.map((l,i)=>[l,broken[i]])))}[datum.label]||datum.label`};
 }

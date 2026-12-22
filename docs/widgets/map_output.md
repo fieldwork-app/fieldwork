@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-18_
+_Created 2026-10-14 · Updated 2026-12-21_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -409,6 +409,19 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-21 · Named by the same form as every other step (0.65.3)
+
+The step is named by the same form as every other step, with its **Apply label** button. It was a plain field with no button, which took the name when you left it. Leaving the field still names the step.
+An empty name is refused rather than quietly replaced by “Map”.
+
+### 2026-12-20 · The key names the area it was given (0.65.2)
+
+Inside and outside are said of the area connected to the map, by its name. A map given a 50 km band says a point is outside that band, not outside the study area.
+
+### 2026-12-20 · A key and a north mark that read (0.65.1)
+
+A shaded map drawn smaller than its full width keeps the values in its key clear of the line under them. A map with an inset or a locator marks north once.
 
 ### 2026-12-15 · ColorBrewer's colours for the number of classes (0.65.0)
 

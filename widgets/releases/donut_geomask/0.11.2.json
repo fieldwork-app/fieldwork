@@ -1,0 +1,94 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:donut_geomask",
+ "nodeType": "donut_geomask",
+ "version": "0.11.2",
+ "title": "Move points in a donut",
+ "released": "2026-12-21",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['donut_geomask']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": []
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "points",
+    "type": "points"
+   },
+   {
+    "name": "area",
+    "type": "area"
+   },
+   {
+    "name": "polygons",
+    "type": "polygons"
+   },
+   {
+    "name": "water",
+    "type": "polygons"
+   }
+  ],
+  "output": "points"
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:DonutGeomasking",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "PROV computation activity with typed SHACL runtime receipt; configuration and privacy effectiveness require separate validation.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/donut.rs",
+   "kernel/src/overlap.rs",
+   "kernel/src/relation.rs",
+   "src/app.ts",
+   "src/area-steps-ui.ts",
+   "src/core.ts",
+   "src/data-issues.ts",
+   "src/earth.ts",
+   "src/geoprivacy-example.ts",
+   "src/geoprivacy-ui.ts",
+   "src/geoprivacy.ts",
+   "src/kernel-handle.ts",
+   "src/port-names.ts",
+   "src/project.ts",
+   "src/results.ts",
+   "src/run-spatial.ts",
+   "src/spatial-walkthroughs.ts",
+   "src/table-walkthrough.ts",
+   "src/write-up-figures.ts",
+   "styles.css"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "Keeping many points out of a detailed water polygon no longer grows the kernel's memory point by point. Meeting each ring against the water near it allocates, and the allocator gave back the pages it had just taken from the browser as though they had never been taken: the next point grew the memory again and abandoned the chunk before it. Measured in Chromium: 500 points against a 2,000-vertex water polygon grew the kernel by 768 MiB in one call, and 8,000 points reached 4 GiB and stopped the kernel outright. The same 500 points now cost 1.7 MiB, and the 8,000 complete in 26 seconds at 1.8 MiB. Nothing about where a point lands has changed."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Structural and deterministic checks only. No privacy guarantee or independent scientific certification. 0.3.0: tests/spatial-walkthroughs.browser.mjs, Show me how stepped to its last sentence; Chromium, 2026-11-23.\n\nTHE PREVIEW (2026-11-25). Browser tested on Chromium through the dialogs that open it. NOT established: that the numbers it reports are checked against the run's own, which would need a test holding both.\n\nTHE PREVIEW DRAWS (2026-11-28). tests/transform-previews-draw.browser.mjs, on the John Snow geoprivacy example: 250 points where they were and 250 moved, redrawn for another seed; Chromium, 2026-11-28, failing on the code before. NOT established: WebKit, which CI runs.\n\nTHE BAND (2026-11-30). tests/geoprivacy.test.mjs: least, median and most agree with each point's own distance and lie inside 50 to 125 m; tests/compare-by-parts.test.mjs: the median within a metre of the 88.3 m Compare point sets measured in UTM. Node. NOT established: that a practitioner reads the band from the receipt as well as from a table. 0.6.1 (TODO item 4, 2026-12-11): kernel/src/donut.rs moves each point where the TypeScript did, to the bit, for three seeds (tests/small-ports-kernel.test.mjs); tests/geoprivacy.test.mjs passes unchanged, and its receipt test failed on \"on the sphere\" first. Not browser tested for this change.\n\n0.7.0 (gis-7, TODO item 21, 2026-12-20): kernel/src/donut.rs, a test that half the points drawn over area fall inside the area-halving radius, failing at 0.67 on the draw before; tests/geoprivacy.test.mjs, unset and \"distance\" the same draw, the same bearings under both, the receipt naming the draw, failing on the build before. NOT established: the lab's independent redraw (item 2's check) or a browser test of the new choice in Configure.\n\n0.8.0 (TODO item 21's plan (b), 2026-12-20): kernel/src/donut.rs, each count equal to a brute-force one on 300 points, failing with a latitude window too narrow; tests/geoprivacy.test.mjs, the receipt and the method stating both; tests/displacement-matrix.test.mjs, the counts read from Measure distance's every pair equal to the kernel's. Measured on Snow's 250 deaths at 50-125 m, seed 42: 4 of 250 with their own original nearest and median k 31 over the distance, 3 and 35 over the area. NOT established: the lab's independent count (item 2's check).\n\n0.9.0 (TODO item 41, 2026-12-20): kernel/src/donut.rs, 200 points kept inside a block and out of a lake, a point outside every polygon and one whose ring cannot reach both moved and flagged, and moves with no boundary identical to donut_run, two of the three failing on a stub that ignored the bounds; tests/geoprivacy.test.mjs, through the run on Snow's 250 deaths with a block and a pond, every point kept inside and out of the pond or named, the receipt conforming to its shapes, both boundaries refused, failing first on a wasm-only defect (the allocator reset after the boxes were measured) the native tests could not see. Longitude and latitude are taken as they are: a ring crossing the antimeridian is not handled (gis-8). NOT established: a browser test of the new ports and Preview, or the lab's independent check of the bounded draw.\n\n0.10.0 (TODO item 32 (c), 2026-12-20): tests/geoprivacy.test.mjs, the bearing drawn equal to the generator's first draw for three seeds, to 1e-6 degrees; tests/donut-drawing.browser.mjs, on Snow's 250 deaths, 3 full arrows and 247 faint in the Result's drawing and the Preview, Show me how's band, arrow and 91°, 57 m label; tests/transform-previews-draw.browser.mjs and tests/spatial-walkthroughs.browser.mjs updated for the drawing and six homes; Chromium. Written after the code, not seen failing. NOT established: WebKit, or that a practitioner reads a bearing off the drawing.\n\nTHE DRAWING IN THE NOTES (0.11.0, 2026-12-20). tests/donut-moves-figure.test.mjs: a run with the setting on keeps the moves, writes the note and draws three moves in full; off or unset, nothing is kept. tests/donut-drawing.browser.mjs: John Snow’s notes carry the drawing, 3 moves in full and 247 faint; Chromium. NOT established: that the drawing reads at every width it is shown at beyond the gallery readability test."
+ }
+}

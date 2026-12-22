@@ -136,7 +136,7 @@ pub extern "C" fn relation_run(points: u32) -> u32 {
 
 /// One polygon, its rings given by their first vertices (and the end of the last): Some(inside), or None on its boundary.
 /// point-in-polygon-hao's loop, line for line.
-fn point_in_polygon(x: f64, y: f64, rings: &[u32], coords: &[f64]) -> Option<bool> {
+pub(crate) fn point_in_polygon(x: f64, y: f64, rings: &[u32], coords: &[f64]) -> Option<bool> {
     let mut k = 0u32;
     for r in 0..rings.len() - 1 {
         let (first, end) = (rings[r] as usize, rings[r + 1] as usize);

@@ -8,7 +8,9 @@ import {writeFileSync,mkdirSync,statSync} from 'node:fs';
  *  Data shaped like the NYC remote-sensing plan: a long table of seven measures by day (3,653 days, 25,571 rows), with
  *  sites added past that; and a wide table of the same length for the regression. Each step is timed on its own and its
  *  outcome is recorded as the page states it, failure included. Results go to test-results/measure-<rows>.json. */
-test.use({serviceWorkers:'block'});
+// NO TRACE RECORDER (2026-12-20): the configuration records every test, keeping the trace on failure, and its page copies
+// cost most of what the panel chart was measured to take (experiment 175, corrected the same day).
+test.use({serviceWorkers:'block',trace:'off'});
 
 const N=Number(process.env.MEASURE_ROWS||0);
 const LIMIT=Number(process.env.MEASURE_LIMIT_MS||300_000);
@@ -28,14 +30,20 @@ function wideCsv(n){const out=['date,site,o3,tmean,stratum,holiday,count'];
   return out.join('\n')+'\n';}
 
 const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
-const heap=page=>page.evaluate(()=>performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):null);
+// THE HEAP, through the DevTools protocol (2026-12-20): performance.memory is coarsened without a flag, which is why 175
+// could not read it. MEASURE_SLOW slows the CPU by that factor, to stand in for an ordinary laptop's speed; MEASURE_GC collects garbage before each reading.
+let cdp=null;
+const heap=async page=>{if(!cdp)return null;if(process.env.MEASURE_GC)await cdp.send('HeapProfiler.collectGarbage');if(process.env.MEASURE_GC)await cdp.send('HeapProfiler.collectGarbage');const m=(await cdp.send('Performance.getMetrics')).metrics;return Math.round(m.find(x=>x.name==='JSHeapUsedSize').value/1e6);};
 const state=page=>page.locator('#workflow-state').innerText().catch(()=>'');
 
 test.skip(!N,'Set MEASURE_ROWS to measure; this is experiment 175, not a gate test.');
 
 test(`measure a table of ${N} rows`,async({page,browserName})=>{
   test.setTimeout(3_600_000);
-  const results={rows:N,browser:browserName,steps:[]};
+  const results={rows:N,browser:browserName,slow:Number(process.env.MEASURE_SLOW||1),steps:[]};
+  if(browserName==='chromium'){cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
+    if(process.env.MEASURE_SLOW)await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.MEASURE_SLOW)});}
+  let crashed=false;page.on('crash',()=>{crashed=true;console.log(`${N} THE TAB CRASHED`);});
   const record=(step,ms,outcome,extra={})=>{results.steps.push({step,ms:Math.round(ms),outcome,...extra});
     console.log(`${N} ${step}: ${Math.round(ms)} ms · ${outcome}`);};
   const timed=async(step,fn,extra)=>{const t=performance.now();
@@ -141,5 +149,5 @@ test(`measure a table of ${N} rows`,async({page,browserName})=>{
     return `${(results.exportBytes/1e6).toFixed(1)} MB`;});
 
   mkdirSync('test-results',{recursive:true});
-  writeFileSync(`test-results/measure-${N}.json`,JSON.stringify(results,null,2));
+  writeFileSync(`test-results/measure-${N}${process.env.MEASURE_SLOW?'-slow'+process.env.MEASURE_SLOW:''}.json`,JSON.stringify(results,null,2));
 });
