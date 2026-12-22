@@ -168,7 +168,8 @@ test('Gallery harvests Phylogenetic tree SVG phylogram when project writes towar
 
   // Notes tab opens in Gallery view and renders the SVG phylogram figure
   await page.locator('[data-view="notes"]').click();
-  await expect(page.locator('figure[data-figure="tree"] svg')).toHaveCount(1,{timeout:15000});
+  // In the Notes tab: Results draws the tree too, in a tab of its own (0.236 item 2), and its panel is on the page.
+  await expect(page.locator('#notes-view figure[data-figure="tree"] svg')).toHaveCount(1,{timeout:15000});
 });
 
 /** WHAT THE CANVAS OFFERS BEFORE THE FIRST RUN IS WHAT THE TREE GIVES (PR #60 review, 2026-12-16). A Chart wired to a

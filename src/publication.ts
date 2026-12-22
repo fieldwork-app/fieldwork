@@ -349,10 +349,12 @@ export function publicationParts(input:PublicationInput,esc:Escape):PublicationP
   const rendered=(kept:{note:Note;from:string[]}[])=>inRows(withComponents(kept).map(({note,from})=>{
     const label=from.join('; ');
     let figure=input.figureOf(note);
-    // A SOURCE'S TABLE IS NOT THE BODY'S: the sentence stays, and Data availability names it.
+    // A SOURCE'S TABLE IS NOT THE BODY'S: the sentence stays, and Data availability names it. A SOURCE'S PICTURE IS (the
+    // practitioner, 2026-12-22, "Yes correct all"): a phylogenetic tree or a placed map image is a figure, numbered as one.
     if(note.kind==='derived'&&fnOf(note)==='source'){
       if(!sources.includes(note.text))sources.push(note.text);
-      return `<div class="pub-note">${prose(note)}</div>`;
+      const kind=figure?/data-figure="([a-z-]+)"/.exec(figure)?.[1]:undefined;
+      if(!figure||(kind!=='tree'&&kind!=='image'))return `<div class="pub-note">${prose(note)}</div>`;
     }
     if(figure){
       const kind=/data-figure="([a-z-]+)"/.exec(figure)?.[1];

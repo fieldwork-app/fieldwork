@@ -2951,8 +2951,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        in a gallery, which this example does not make. Repaired: the Inspector's Result opens the whole tree on its
        page, as the donut's moves open, and Download tree (SVG) saves the whole tree with its axis
        (`tests/genomic-widgets.browser.mjs` asserts no tree drawn in the column, and the page opening with every tip).
-       **Not done, asked:** the tree in the Notes tab, a publication draft or Results, where a source's picture has no
-       place today; the same holds for a georeferenced map image.
+       **The source's picture in Results, the notes and a draft, 2026-12-22** (the practitioner, of those three and
+       the stale catalogue note: *"Yes correct all"*, taken as both places, for every source picture, the tree and a
+       georeferenced map image alike). Results: a tab of its own after the outputs, `<step>-picture`, so selecting the
+       step opens it; composed in the view from the workflow that ran, the run itself unchanged and its outputs counted
+       as before. The notes: a source's note takes its picture as its figure, ahead of the table the source also gives
+       (the tree's note had shown its 1,610-row tip table). A draft: a source's table still stays out of the body, and
+       a source's picture is a numbered figure. Phylogenetic tree gains **Describe source…**, as Tabular data has it,
+       because a source's note is written only from the source a person describes. Georeferenced map image 0.9.0.
+       `tests/a-source-picture-is-drawn.browser.mjs` failed on the build before (no Results tab) and passes. The
+       catalogue's `notYet` for the Ebola example, which still called tree viewing a future pack, is corrected.
+       **What it does not settle:** the Ebola example's steps describe no source at all, so it has no source notes,
+       and the tree reaches its notes and a draft only once its step's source is described; the test describes it
+       itself. Workflow 6 is Phase B example content, so recording its source in the example's repository is asked,
+       not done. The tree file's own origin is not in the example's `provenance.json` either.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

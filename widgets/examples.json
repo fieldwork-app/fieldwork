@@ -1605,7 +1605,7 @@
         "data": true,
         "geography": true
       },
-      "notYet": "Phase A uses existing tabular, spatial, statistical, and meta-analysis widgets only: nucleotide FASTA alignment, phylogenetic tree viewing, and phylogeographic import/export inference belong to a future genomic epidemiology pack (experiment 215); Workflow 4\u2019s district introductions come from Dudas et al.\u2019s upstream BEAST analysis and are labelled as upstream.",
+      "notYet": "Workflow 6 reads the 1,610-genome Makona tree through Phylogenetic tree and draws it in Results, the notes and the gallery, with the whole tree on a page of its own. Not yet: no sequences are aligned and no phylogeography is inferred in Fieldwork; Workflow 4\u2019s district introductions come from Dudas et al.\u2019s upstream BEAST analysis and are labelled as upstream.",
       "uses": [
         "apply_ruleset",
         "case_series",

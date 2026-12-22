@@ -19,11 +19,12 @@ It is a source step that **takes no inputs** and **gives a table** (`table`). It
 2. Choose a Newick (`.nwk`, `.tree`) or Nextstrain Auspice v2 JSON (`.json`) file, or paste tree text.
 3. Declare the branch-length unit (`Substitutions per site`, `Mutations`, or `Years`) and tick **Require a rooted tree** if root-to-tip distances will feed a molecular-clock regression.
 4. Optionally choose a tip trait under **Color tips by trait** to color the SVG phylogram.
-5. Press **Apply** and run the workflow.
-6. A large tree is shown summarised in the notes, the gallery and a draft. Each wedge is a clade: its colours are its tips' groups, in proportion, and the number beside it is its tips.
-7. Press **Open the whole tree**, under the summary or in the Inspector's **Result**, to see every tip. Press a small square to collapse its clade, and a wedge to open it.
-8. Read a branch's length off the axis above and below the tree. A tree in years whose tips carry dates (`num_date`) is drawn against the calendar.
-9. Use **Download tree (SVG)** in the Inspector to save the vector figure, or connect the output table to **Relate a column from another table**, **Regression** (root-to-tip molecular clock), **Chart**, or **Table**.
+5. Press **Apply**. Press **Describe source…** to say where the tree came from: its note in the notes and a draft is written from it.
+6. Run the workflow.
+7. A large tree is shown summarised in its own tab in Results, the notes, the gallery and a draft. Each wedge is a clade: its colours are its tips' groups, in proportion, and the number beside it is its tips.
+8. Press **Open the whole tree**, under the summary or in the Inspector's **Result**, to see every tip. Press a small square to collapse its clade, and a wedge to open it.
+9. Read a branch's length off the axis above and below the tree. A tree in years whose tips carry dates (`num_date`) is drawn against the calendar.
+10. Use **Download tree (SVG)** in the Inspector to save the vector figure, or connect the output table to **Relate a column from another table**, **Regression** (root-to-tip molecular clock), **Chart**, or **Table**.
 
 ## What it will not do
 
@@ -35,7 +36,7 @@ It is a source step that **takes no inputs** and **gives a table** (`table`). It
 
 ### 2026-12-22 · The summary, and the whole tree on a page of its own (0.2.0)
 
-A large tree is summarised in the notes, the gallery and a draft, its clades collapsed into wedges, and **Open the whole tree** shows every tip in the full window, where clades can be collapsed and opened. An axis gives a branch's length, on the calendar where the tips are dated. The Inspector opens the whole tree instead of drawing it in its column, and **Download tree (SVG)** saves the whole tree. **Configure…** previews a large tree whole.
+A large tree is summarised in the notes, the gallery and a draft, its clades collapsed into wedges, and **Open the whole tree** shows every tip in the full window, where clades can be collapsed and opened. An axis gives a branch's length, on the calendar where the tips are dated. The Inspector opens the whole tree instead of drawing it in its column, and **Download tree (SVG)** saves the whole tree. **Configure…** previews a large tree whole. The tree has a tab of its own in **Results**, and, once its source is described, its figure in the notes and a draft; **Describe source…** is new.
 
 ### 2026-12-15 · Added (0.1.0)
 

@@ -588,12 +588,12 @@
    "migrationFrom": []
   },
   "map_image_input": {
-   "version": "0.8.2",
-   "released": "2026-12-04",
+   "version": "0.9.0",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "kind": "changed",
+     "description": "Its placed image is a result of its own and its note's figure: a tab in Results after the outputs, and, where its source is described, a numbered figure in the Notes tab and a publication draft, which printed only its source's sentence. Before, the image reached a gallery alone."
     }
    ],
    "breaking": false,
@@ -1292,6 +1292,14 @@
     {
      "kind": "changed",
      "description": "The Inspector's Result opens the whole tree on a page of its own instead of drawing it in its column, where the Makona tree's 1,610 tips were 560 px of overlapping rows in a 360 px box, cut off at the side. Download tree (SVG) saves the whole tree, 5 px a tip with its axis."
+    },
+    {
+     "kind": "changed",
+     "description": "The tree is a result of its own and its note's figure: a tab in Results after the outputs, and, where its source is described, its summary in the Notes tab and a publication draft as a numbered figure. Its Methods note showed the 1,610-row tip table, and a draft printed only the source's sentence."
+    },
+    {
+     "kind": "added",
+     "description": "Describe source…, as Tabular data has it, and the line saying where the tree came from: a tree with no source described has no note in Methods."
     }
    ],
    "breaking": false,

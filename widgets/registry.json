@@ -2175,7 +2175,7 @@
   {
    "id": "urn:fieldwork:widget:map_image_input",
    "nodeType": "map_image_input",
-   "currentVersion": "0.8.2",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2236,6 +2236,11 @@
      "version": "0.8.2",
      "path": "widgets/releases/map_image_input/0.8.2.json",
      "sha256": "a49246d446db0b735bf476b4618a0937b4b8723cf42ce158801918174dc0cb0c"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/map_image_input/0.9.0.json",
+     "sha256": "bc048e4aa58b9595dfa93832ee3f7743ef171f58c8b51c283dbc5425349cf083"
     }
    ]
   },
@@ -5705,7 +5710,7 @@
     {
      "version": "0.2.0",
      "path": "widgets/releases/tree_input/0.2.0.json",
-     "sha256": "086825ebd722de879e1c92eb73912d21eae2aedde1079e0f9781bd5d9de938d9"
+     "sha256": "032b3c34a41688e4294fa60cc2fc34b4d1783ae95174507d42b23e311170a4cf"
     }
    ]
   },

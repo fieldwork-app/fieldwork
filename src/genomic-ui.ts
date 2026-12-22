@@ -20,6 +20,7 @@ import type {AmbiguousCodonPolicy,GeneRegion} from './pairwise-align-and-call.js
 import type {AmbiguityMode,DistanceMetric} from './genetic-distance.js';
 import {parseAuspiceJson,parseNewick,phyloTreeSvg,tipGroupsBy,type BranchUnit,type PhyloTree,type TreeFormat} from './phylo-tree.js';
 import {SUMMARY_ROWS,WHOLE_ROW_PX,wholeTreeButton} from './phylo-tree-page.js';
+import {openSourceDialog,sourceSaid} from './source-dialog.js';
 import {BUNDLED_REFERENCES,resolveReferencePanel} from './genomic-references.js';
 
 export interface GenomicStepKit extends StepKit {
@@ -632,7 +633,11 @@ export const treeInspector:OwnInspector<'tree_input'>={
         +`<button id="download-phylo-svg" type="button" class="button">Download tree (SVG)</button></div>`
       :'';
     return kit.section('Label',kit.name('tree-label',p.label||'Phylogenetic tree'))
-      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(treeSentence(p))}</p>`+configure)
+      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(treeSentence(p))}</p>`
+        // WHERE IT CAME FROM, as Tabular data says it (0.236 item 2): a tree with no source described has no note in
+        // Methods, so its picture had nowhere to go in the notes or a draft.
+        +`<p class="standard-state" data-tree-source>Where it came from: ${kit.esc(sourceSaid(p.provenance))}</p>`+configure
+        +'<div class="inspector-actions"><button id="describe-source" class="button">Describe source…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
         +`${kit.esc(why?`The last run could not compute this step: ${why}`:ran??'Not run yet.')}</p>${svgBlock}<div data-standard-result></div>`);
   },
@@ -642,6 +647,8 @@ export const treeInspector:OwnInspector<'tree_input'>={
       const node=kit.workflow().nodes.find(x=>x.id===n.id);
       if(node?.type==='tree_input')openTreeConfig(k,node as WorkflowNode<'tree_input'>);
     });
+    root.querySelector('#describe-source')?.addEventListener('click',()=>openSourceDialog(n.params.label||'Phylogenetic tree',n.params.provenance,
+      provenance=>k.keep(w=>{const x=w.nodes.find(m=>m.id===n.id);if(x?.type==='tree_input')(x as WorkflowNode<'tree_input'>).params.provenance=provenance;}),kit.esc));
     root.querySelector('#download-phylo-svg')?.addEventListener('click',()=>{
       const svg=k.phyloSvg(n.id);
       if(!svg)return;

@@ -24,6 +24,7 @@ Its output goes to a **Map**, on the `ground` port.
 2. Give it the georeference, either as a world file (`.jgw`, `.pgw`, `.wld`) or as four corners
    in degrees: west, south, east, north.
 3. Connect it to a Map, and set the opacity so you can read what is drawn on top.
+4. Run the workflow. The image has a tab of its own in **Results**.
 
 ## Reading what you get
 
@@ -132,6 +133,10 @@ one, with the pairs.
 file's extent to 7½′, 15′ or 30′, so its margin covers no neighbouring sheet.
 
 ## History
+
+### 2026-12-22 · The image in Results, the notes and a draft (0.9.0)
+
+The placed image has a tab of its own in **Results**, and, where its source is described, it is its note's figure in the notes and a publication draft. Before, only a gallery showed it.
 
 ### 2026-12-04 · No empty Inputs heading (0.8.2)
 
