@@ -3055,7 +3055,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          (check 33 reaches Zenodo at run time); 32 check 70's re-run.
        - **Field epidemiology:** 25 `fepi-2` (a dose-response test that cannot be reached); 26 `fepi-3` and `fepi-4`
          (two ways a surveillance number reads as the opposite of what happened).
-       - **GIS:** 20 `gis-8` (two antimeridian defects).
+       - **GIS:** 20 `gis-8` (two antimeridian defects). **Built 2026-12-22, Map 0.66.0, both limbs on the static
+         side.** The tile import's extent is the narrowest run of the longitudes drawn, which may cross 180°, and
+         `tilesIn` counts columns either side: a Fiji-shaped area gives columns 0 and 15 at zoom 4, where it gave all
+         sixteen (`tests/tile-extract.test.mjs`, failing before). The static map frames a study area across 180° on its
+         own extent and carries the longitudes west of it a turn on: 3° of longitude where it framed 358.6°
+         (`tests/an-area-across-180-is-drawn-in-one-piece.test.mjs`, failing before); judged on the study area alone,
+         so world maps are drawn as before; the coastline layer meets the frame's eastern part too. **Still open:** the
+         interactive maps are Leaflet, and every layer they add would need the same turn, so they still draw the two
+         sides at the two edges of the world; no test fetches a basemap across 180°. WebKit not run.
        - **Data science:** 35 `ds-4`'s live half (a numeric column that travels undeclared); 39 the four findings to
          re-read before anything is built on them.
        - **Three decisions to ask, not build:** 6 the FHIR note's three caps; 34 the two undeclared caps

@@ -3,6 +3,7 @@
  *  inside one example's code, and moved out when Old Naledi retired (docs/audits/old-naledi-audit.md, 2026-11-11);
  *  its overlay caption, "OLD NALEDI · SOURCE BOUNDARY" and later "STUDY AREA · SPATIAL COVERAGE", went with it. */
 import {plotFrame} from './catchment-output.js';
+import {geometryExtent} from './study-area.js';
 import {proportionalRadius,sizedLargest,layerRanks,colouredClasses} from './point-layers.js';
 import {linkLinesSvg} from './map-links.js';
 import type {Escape,Position} from './types.js';
@@ -29,11 +30,19 @@ export function staticMapFrame(output:DisplayValue,box?:readonly [number,number,
   // the map swallowed. study-area.ts has warned of exactly this since 2026-10-18; this frame had not heeded it.
   let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
   for(const p of points){const x=p![0]!,y=p![1]!;if(x<xmin)xmin=x;if(x>xmax)xmax=x;if(y<ymin)ymin=y;if(y>ymax)ymax=y;}
+  // A STUDY AREA ACROSS 180° (gis-8, the GIS audit; the antimeridian audit's "drawn at the two edges of the world"):
+  // the frame runs east past 180° and every longitude west of the area's extent is carried a whole turn on, so Fiji's
+  // two sides are drawn side by side. Judged on the study area alone, the same rule `geometryExtent` keeps for a study
+  // area's parts, so a world map or a spread of points is drawn as before.
+  const extent=!box&&boundary?geometryExtent(boundary):undefined;
+  const turn=extent&&extent[0]>extent[2]?extent[0]:undefined;
+  if(turn!==undefined){xmin=Infinity;xmax=-Infinity;for(const p of points){const x=p![0]!<turn?p![0]!+360:p![0]!;if(x<xmin)xmin=x;if(x>xmax)xmax=x;}}
   const cos=Math.cos((ymin+ymax)/2*Math.PI/180);
   const frame=plotFrame([xmin,ymin,xmax,ymax],{width:720,margin:70}),scale=frame.scale;
+  const project=turn===undefined?frame.project:(c:Position)=>frame.project([c[0]<turn?c[0]+360:c[0],c[1]] as Position);
   return {polygons,xmin,xmax,ymin,ymax,cos,scale,height:frame.height,
     bounds:[xmin,ymin,xmax,ymax] as [number,number,number,number],
-    project:frame.project};
+    project};
 }
 /** `labelField` names each layer's marks, keyed by source node, exactly as it does for the
  *  polygon plot. Passed in rather than read here so BOTH static renderers name marks the same

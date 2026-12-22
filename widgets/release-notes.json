@@ -596,12 +596,16 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.65.3",
-   "released": "2026-12-21",
+   "version": "0.66.0",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Label field in the Inspector is the standard label form, with an Apply label button, as every other widget's is. It was a plain field that took the name when it lost focus and offered no button, so naming a Map was a different gesture from naming the steps around it. Typing and leaving the field still names the step, so nothing typed is lost; an empty name is now refused instead of replacing the name with the widget's title."
+     "kind": "fixed",
+     "description": "Importing tiles for a map whose study area crosses 180° asks for the tiles either side of 180°, not a band round the whole planet. The extent of what the map drew took the least and greatest longitude, so islands either side of 180° became an extent from -180° to 180°; it is now the narrowest run of the longitudes drawn, which may cross 180°, and the tiles are counted on both sides of it (gis-8). Longitude 180° also stays inside the tile grid."
+    },
+    {
+     "kind": "fixed",
+     "description": "The static map of a study area that crosses 180°, in the notes, the gallery and a draft, draws its two sides side by side on its own extent. They were drawn at the two edges of a world-wide frame, each a few pixels wide. Judged on the study area alone, so a world map or a spread of points is drawn as before. The interactive map does not do this yet."
     }
    ],
    "breaking": false,

@@ -55,7 +55,9 @@ const intersects=(coords:unknown,bounds:[number,number,number,number]):boolean=>
     if(Array.isArray(c))for(const inner of c)walk(inner);
   };
   walk(coords);
-  return maxX>=west&&minX<=east&&maxY>=south&&minY<=north;
+  // A frame carried east past 180° (gis-8) also meets what lies in its eastern part's own longitudes, a turn back.
+  const across=(w:number,e:number)=>maxX>=w&&minX<=e;
+  return (across(west,east)||(east>180&&across(west-360,east-360)))&&maxY>=south&&minY<=north;
 };
 
 /** The SVG for the context layer, in the caller's projection, or '' when nothing falls inside. */

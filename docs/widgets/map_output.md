@@ -410,6 +410,10 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-22 · A study area across 180° (0.66.0)
+
+A study area that crosses 180°, such as Fiji's, is drawn in one piece on the static map, in the notes, the gallery and a draft: its two sides side by side on its own extent, where they were drawn at the two edges of the world. Importing tiles for it asks for the tiles either side of 180°, not for a band round the whole planet. The interactive map still draws the two sides at the two edges.
+
 ### 2026-12-21 · Named by the same form as every other step (0.65.3)
 
 The step is named by the same form as every other step, with its **Apply label** button. It was a plain field with no button, which took the name when you left it. Leaving the field still names the step.
