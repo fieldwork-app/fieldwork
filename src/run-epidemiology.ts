@@ -277,7 +277,17 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
 export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unknown>{
   const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
   let value:unknown;
-  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,weightField:node.params.weightField,splitBy:node.params.splitBy});
+  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null,unitField:node.params.unitField??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,weightField:node.params.weightField,splitBy:node.params.splitBy,unitField:node.params.unitField??null});
+  // REPORTING COMPLETENESS (fepi-4), against the register where one is connected, before the table is made, so the
+  // table, the chart and the receipt all carry it.
+  if(series.reporting){
+    const {reportingCompleteness,registerUnits}=await import('./reporting-completeness.js');
+    const register=(inputs as {register?:import('./data-table.js').DataTable}).register;
+    if(register&&!node.params.registerColumn?.trim())throw new Error(`Choose, in Configure…, the register's column naming the units that should report, for "${node.params.label}".`);
+    series.completeness=reportingCompleteness(series.reporting.periods,{unitField:series.reporting.unitField,unitlessRecords:series.reporting.unitlessRecords,
+      ...(node.params.completenessTarget!==undefined?{target:node.params.completenessTarget}:{}),
+      ...(register?{register:{column:node.params.registerColumn!.trim(),units:registerUnits(register,node.params.registerColumn!.trim())}}:{})});
+  }
   // A RECORD COUNTED ONCE IS COUNTED AS WHAT IT IS (0.231 item 7), where the records are said; a weighted count is in its unit.
   const record=node.params.source==='table'?(node.params.rowAsCase?(inputs.cases as {record?:{one:string;many:string}}|undefined)?.record:undefined)
     :series.weightField?undefined:(inputs.points as {record?:{one:string;many:string}}|undefined)?.record;
@@ -300,10 +310,17 @@ export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unkn
   // ACROSS EVERY GROUP, AND ONLY A FALL IT MEASURED: see `latestPeriodReading` (Gemini's review of PR #64).
   const last=latestPeriodReading(series);
   const fell=!!last?.fell;
+  // A PERIOD BELOW THE COMPLETENESS TARGET IS A LIMITATION OF THE CURVE (fepi-4), written as the latest period's is.
+  if(series.completeness?.periods.some(p=>p.belowTarget)){
+    const {completenessSentence}=await import('./reporting-completeness.js');
+    const note={kind:'machined',id:`${node.id}:reporting-completeness`,section:'Methods',fn:'limitation',nodeId:node.id,
+      text:`In "${node.params.label||'Cases by period'}": ${completenessSentence(series.completeness,periodWord(series))}`};
+    machined[node.id]=[...(machined[node.id]??[]),note as never];withNote(receipts,runId,node.id,[note as never]);
+  }
   if(declared&&chronological&&declared.latest!=='complete'&&last){
     const label=node.params.label||'Cases by period';
     const word=periodWord(node.params);
-    machined[node.id]=[{kind:'machined',id:`${node.id}:the-latest-period`,section:'Methods',fn:'limitation',nodeId:node.id,
+    machined[node.id]=[...(machined[node.id]??[]),{kind:'machined',id:`${node.id}:the-latest-period`,section:'Methods',fn:'limitation',nodeId:node.id,
       text:declared.latest==='incomplete'
         ?`In "${label}", the last ${word}, ${last.label}, is still being reported. Its count of ${last.count} is a count `
           +`so far and not a total, so `+(fell
@@ -311,7 +328,7 @@ export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unkn
             :`it will only rise as reports arrive, and the shape at the end of this series is not yet its shape.`)
         :`In "${label}", whether the last ${word}, ${last.label}, is completely reported is not stated, so no decline `
           +`at the end of this series is claimed from it.`} as never];
-    withNote(receipts,runId,node.id,machined[node.id]!);
+    withNote(receipts,runId,node.id,machined[node.id]!.filter(n=>(n as {id:string}).id.endsWith(':the-latest-period')));
   }
   return value;
 }

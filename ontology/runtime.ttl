@@ -493,7 +493,25 @@ fw:datedRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer.
 fw:undatedRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer;
   rdfs:comment "Records excluded for want of a usable date. Reported rather than silently dropped: a curve computed from fewer records than were supplied is a different curve.".
 fw:seriesBin a owl:ObjectProperty; rdfs:domain fw:CaseSeries; rdfs:range fw:SeriesBin.
-fw:periodKey a owl:DatatypeProperty; rdfs:domain fw:SeriesBin; rdfs:range xsd:string.
+fw:periodKey a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:SeriesBin fw:PeriodCompleteness ) ]; rdfs:range xsd:string.
+# REPORTING COMPLETENESS (fepi-4, 0.236): in each period, how many of the units expected to report have a record in it,
+# against a connected register or the units seen in the series. A count is never withheld for it.
+fw:PeriodCompleteness a owl:Class; rdfs:label "Reporting completeness of one period";
+  rdfs:comment "The units expected, the units with a record in the period, their share and the silent units.".
+fw:periodCompleteness a owl:ObjectProperty; rdfs:domain fw:CaseSeries; rdfs:range fw:PeriodCompleteness.
+fw:reportingUnitField a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:string;
+  rdfs:comment "The column naming each record's reporting unit, such as its facility.".
+fw:expectedUnitsFrom a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:string;
+  rdfs:comment "register: a connected register of the units that should report; series: the units seen anywhere in the series, an upper bound on completeness.".
+fw:registerColumn a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:string.
+fw:completenessTarget a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:decimal;
+  rdfs:comment "A percentage; 80, WHO's IDSR target, unless the practitioner set another.".
+fw:expectedUnitCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:CaseSeriesComputation fw:PeriodCompleteness ) ]; rdfs:range xsd:integer.
+fw:reportedUnitCount a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:integer.
+fw:completenessPercent a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:decimal.
+fw:belowCompletenessTarget a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:boolean.
+fw:silentUnits a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:string;
+  rdfs:comment "The expected units with no record in the period, comma-separated.".
 fw:caseCount a owl:DatatypeProperty; rdfs:domain fw:SeriesBin; rdfs:range xsd:decimal.
 fw:RateComputation a owl:Class;
   rdfs:label "Rate computation"; rdfs:subClassOf prov:Activity;

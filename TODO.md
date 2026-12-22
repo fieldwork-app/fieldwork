@@ -2593,6 +2593,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         as control. Both are `diagnose-never-refuse-data`: report the unresolved count and the completeness
         alongside the figure, never withhold the figure. Completeness needs an expected-units denominator the
         DHIS2 tab does not currently carry, so this item starts by establishing where that number comes from.
+        **Decided by the practitioner, 2026-12-22:** the expected units come from a **connected register** of the units
+        that should report, on Cases by period, with an optional reporting-unit column; without a register, the units
+        seen anywhere in the series, said as such and as an upper bound on completeness. A dropped facility-week is
+        seeded in `example-2026-syndromic-surveillance` to test against. **Also in this batch, by the same decision:**
+        `fepi-3`'s direct and indirect (SMR) age standardization; an interval for the PAF; Farrington's screening
+        method; and `fepi-4`'s onset-to-report lag quantiles (no nowcast: no method has been decided).
     **Tier 2 -- the practitioner's decisions.**
     27. **[have+new] `fepi-1`: which epidemiological week, and whether Fieldwork converts a date at all.** Adding
         `'week-saturday'` is small and uncontroversial. The declared-format date reader is not: `parseDate`'s

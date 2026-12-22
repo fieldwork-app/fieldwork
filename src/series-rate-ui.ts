@@ -7,6 +7,7 @@ import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
 import {computeRate,fromTable,fromWideTable,exactQuantileWords,resolvedSentence} from './rate.js';
 import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries,type Period} from './case-series.js';
+import {IDSR_COMPLETENESS_TARGET,completenessSentence,registerUnits,reportingCompleteness} from './reporting-completeness.js';
 
 /** EVERY PERIOD THE DIALOG OFFERS, in the order the list reads: each with the words the practitioner chooses it by, which
  *  say more than the period's bare name (which Monday, which Sunday). A test holds it to PERIODS, because the list was
@@ -22,6 +23,8 @@ export interface SeriesRateKit extends StepKit {
   rateColumns:(nodeId:string)=>{table?:DataTable;columns:string[]};
   /** Whether anything is connected after the step. */
   feedsAnything:(nodeId:string)=>boolean;
+  /** The register of units that should report, on Cases by period's `register` port (fepi-4), where it can be read. */
+  registerOn:(nodeId:string)=>DataTable|undefined;
   /** Adds an epidemic curve after Cases by period, connected, and selects it. */
   addCurve:(n:WorkflowNode<'case_series'>)=>void;
   /** THE CASES ARRIVING ON THIS STEP'S INPUT (2026-11-25), as its own function takes them: the table where records
@@ -50,6 +53,8 @@ export function seriesSentence(p:import('./types.js').ParamsByType['case_series'
     +(p.caseId?`, each ${p.caseId} once.`:'.');
   return `Counts cases by ${periodWord(p)} of ${p.dateField}, a date of ${p.dateKind}`
     +(p.splitBy?`, for each value of ${p.splitBy}`:'')
+    +(p.unitField?`, with the reporting completeness of each ${periodWord(p)} by ${p.unitField}${p.registerColumn?` against the register's ${p.registerColumn}`:''}`
+      +` (target ${p.completenessTarget??IDSR_COMPLETENESS_TARGET}%)`:'')
     +(p.source==='table'?(p.rowAsCase?(p.caseId?`, each ${p.caseId} once.`:', one case per row.'):', each row as many cases as its value.'):p.weightField?`, each record as many cases as its ${p.weightField}.`:', one case per record.');
 }
 /** WHAT CASES BY PERIOD WOULD COUNT, from the records actually connected (2026-11-25).
@@ -98,9 +103,14 @@ function seriesPreview(kit:SeriesRateKit,nodeId:string,d:import('./types.js').Pa
   try{
     series=table
       ?caseSeriesFromTable(table,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,days:d.days,
-        splitBy:d.splitBy??null,rowAsCase:!!d.rowAsCase,caseId:d.caseId??null,endField:d.rowAsCase?d.endField??null:null,openUntil:d.openUntil??null})
+        splitBy:d.splitBy??null,rowAsCase:!!d.rowAsCase,caseId:d.caseId??null,endField:d.rowAsCase?d.endField??null:null,openUntil:d.openUntil??null,unitField:d.unitField??null})
       :caseSeries(points!,{dateField:d.dateField,dateKind:d.dateKind,period:d.period,days:d.days,
-        weightField:d.weightField,splitBy:d.splitBy});
+        weightField:d.weightField,splitBy:d.splitBy,unitField:d.unitField??null});
+    // THE COMPLETENESS THE RUN WOULD GIVE (fepi-4), by the same functions, against the register where it can be read.
+    if(series.reporting){const register=kit.registerOn(nodeId);
+      series.completeness=reportingCompleteness(series.reporting.periods,{unitField:series.reporting.unitField,unitlessRecords:series.reporting.unitlessRecords,
+        ...(d.completenessTarget!==undefined?{target:d.completenessTarget}:{}),
+        ...(register&&d.registerColumn?{register:{column:d.registerColumn,units:registerUnits(register,d.registerColumn)}}:{})});}
   }catch(error){
     return `<p class="muted">This cannot be counted yet: ${esc(error instanceof Error?error.message:String(error))}</p>`;
   }
@@ -115,6 +125,8 @@ function seriesPreview(kit:SeriesRateKit,nodeId:string,d:import('./types.js').Pa
     +'.'+(peak?` The most in one ${esc(word)} is <strong>${n(peak.count)}</strong>, ${esc(peak.label)}.`:'')
     +(series.groups?.length?` Counted for each of ${n(series.groups.length)} values of ${esc(series.splitBy??'')}.`:'')
     +'</p>'
+    +(series.completeness?`<p class="${series.completeness.periods.some(p=>p.belowTarget)?'profile-flag':'select-preview-count'}" data-series-completeness>`
+      +`${esc(completenessSentence(series.completeness,periodWord(series)))}</p>`:'')
     // SAID WHENEVER THERE ARE ANY, and not as a warning: an unreadable date is a fact about the records, for the
     // reader to decide about, not a refusal. Named where few enough to name.
     +(series.undatedRecords
@@ -135,10 +147,10 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
   openConfigDialog<Draft>({
     id:'series-config',widget:'Cases by period',step:node.params.label||kit.title('case_series'),draft:structuredClone(node.params),
     sections:d=>{
-      const pick=(id:string,label:string,key:'dateField'|'weightField'|'splitBy'|'caseId'|'endField',placeholder:string,optional=false)=>{
+      const pick=(id:string,label:string,key:'dateField'|'weightField'|'splitBy'|'caseId'|'endField'|'unitField',placeholder:string,optional=false)=>{
         const held=String(d[key]??'');
         return `<div class="field"><label class="field-label" for="${id}">${label}</label>`+(columns.length
-          ?`<select id="${id}" data-series="${key}"><option value="">${optional?(key==='splitBy'?'Not split: one count per period':key==='caseId'?'Not named: every row a case':key==='endField'?'Not used: each record counts on its date only':'Not used: one case per record'):'Choose…'}</option>`
+          ?`<select id="${id}" data-series="${key}"><option value="">${optional?(key==='splitBy'?'Not split: one count per period':key==='caseId'?'Not named: every row a case':key==='endField'?'Not used: each record counts on its date only':key==='unitField'?'Not used: no completeness':'Not used: one case per record'):'Choose…'}</option>`
             +columns.map(c=>`<option value="${esc(c)}" ${c===held?'selected':''}>${esc(c)}</option>`).join('')+'</select>'
           :`<input id="${id}" data-series="${key}" maxlength="60" value="${esc(held)}" placeholder="${esc(placeholder)}">`)+'</div>';};
       const settings=`<div class="field"><label class="field-label" for="series-input">Records arrive as</label><select id="series-input">`
@@ -162,7 +174,17 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
         // SPLIT BY A COLUMN (experiment 210): each period counted for each of its values, for a curve stacked by them.
         // A CASE IN SEVERAL ROWS, one per recorded source, counted once (MERS, 2026-11-15).
         +(d.rowAsCase?pick('series-case','Each case is named in (optional)','caseId','',true):'')
-        +(d.source==='table'&&!d.rowAsCase?'':pick('series-split','Count each value of (optional)','splitBy','',true));
+        +(d.source==='table'&&!d.rowAsCase?'':pick('series-split','Count each value of (optional)','splitBy','',true))
+        // REPORTING COMPLETENESS (fepi-4): the unit each record was reported by; the register's column, where one is
+        // connected; and the target. Not for a cycle, where every week falls into the same day.
+        +(['weekday','month-of-year'].includes(d.period)?'':pick('series-unit','Reporting unit, for completeness (optional)','unitField','facility',true)
+          +(d.unitField?(()=>{const register=kit.registerOn(nodeId),cols=register?[...register.keys,register.valueField]:[];
+            return (cols.length?`<div class="field"><label class="field-label" for="series-register">Register column naming the units that should report</label>`
+                +`<select id="series-register" data-series-register><option value="">Choose…</option>`
+                +cols.map(c=>`<option value="${esc(c)}" ${c===d.registerColumn?'selected':''}>${esc(c)}</option>`).join('')+'</select></div>'
+              :'<p class="muted">No register is connected, so the units expected are those seen anywhere in the series.</p>')
+              +`<div class="field"><label class="field-label" for="series-target">Completeness target, %</label>`
+              +`<input id="series-target" type="number" min="0" max="100" step="1" data-series-target value="${esc(String(d.completenessTarget??IDSR_COMPLETENESS_TARGET))}"></div>`;})():''));
       return {settings,preview:seriesPreview(kit,nodeId,d,esc),
         // SAID, NOT BLOCKED: the input is chosen before it is connected, and the columns come with the connection; the
         // run refuses a missing date, as it did before (the Sierra Leone manual, 2026-11-12).
@@ -175,12 +197,18 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
         else{delete d.source;delete d.rowAsCase;delete d.caseId;}
         if(v!=='table-case'){delete d.endField;delete d.openUntil;}redraw();});
       root.querySelectorAll<HTMLInputElement&HTMLSelectElement>('[data-series]').forEach(el=>el.addEventListener('change',()=>{
-        const key=el.dataset.series as 'dateField'|'weightField'|'dateKind'|'period'|'splitBy'|'caseId'|'endField'|'openUntil',value=el.value.trim();
-        if(key==='weightField'||key==='splitBy'||key==='caseId'||key==='endField'||key==='openUntil'){if(value)d[key]=value;else delete d[key];
-          if(key==='endField'&&!value)delete d.openUntil;}
+        const key=el.dataset.series as 'dateField'|'weightField'|'dateKind'|'period'|'splitBy'|'caseId'|'endField'|'openUntil'|'unitField',value=el.value.trim();
+        if(key==='weightField'||key==='splitBy'||key==='caseId'||key==='endField'||key==='openUntil'||key==='unitField'){if(value)d[key]=value;else delete d[key];
+          if(key==='endField'&&!value)delete d.openUntil;
+          if(key==='unitField'&&!value){delete d.registerColumn;delete d.completenessTarget;}}
         else (d as unknown as Record<string,string>)[key]=value;
-        if(key==='period'){if(value==='days')d.days??=SEVERAL_DAYS;else delete d.days;}
+        if(key==='period'){if(value==='days')d.days??=SEVERAL_DAYS;else delete d.days;
+          if(value==='weekday'||value==='month-of-year'){delete d.unitField;delete d.registerColumn;delete d.completenessTarget;}}
         redraw();}));
+      root.querySelector<HTMLSelectElement>('[data-series-register]')?.addEventListener('change',e=>{
+        const v=(e.target as HTMLSelectElement).value;if(v)d.registerColumn=v;else delete d.registerColumn;redraw();});
+      root.querySelector<HTMLInputElement>('[data-series-target]')?.addEventListener('change',e=>{
+        const v=(e.target as HTMLInputElement).value.trim();if(v==='')delete d.completenessTarget;else d.completenessTarget=Number(v);redraw();});
       root.querySelector<HTMLInputElement>('[data-series-days]')?.addEventListener('change',e=>{
         const v=(e.target as HTMLInputElement).value.trim();d.days=v===''?SEVERAL_DAYS:Number(v);redraw();});
     },

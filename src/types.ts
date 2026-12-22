@@ -565,7 +565,10 @@ export interface ParamsByType {
     /** From a table, each row one case rather than as many as its value (2026-11-15). */ rowAsCase?:boolean;
     /** With rowAsCase: the column naming each case, so a case in several rows counts once. */ caseId?:string;
     /** With rowAsCase: the column each record ends at, so it counts in every period it spans, and the date a blank end
-     *  runs to (2026-12-08, staff in post). */ endField?:string; openUntil?:string};
+     *  runs to (2026-12-08, staff in post). */ endField?:string; openUntil?:string;
+    /** REPORTING COMPLETENESS (fepi-4, 0.236): the column naming each record's reporting unit; the register's column naming
+     *  the units that should report, where a register is connected; and the target, a percentage (80, IDSR's, if unset). */
+    unitField?:string; registerColumn?:string; completenessTarget?:number};
   summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area'};
   snap_to_network:{label:string;zone:number;hemisphere:'north'|'south';maxSnapM:number};
   /** `zone`, `hemisphere` and `maxSnapM` are OPTIONAL: they are needed only for origins this

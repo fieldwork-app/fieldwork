@@ -724,7 +724,12 @@
               "table"
             ]
           ],
-          "optional": []
+          "optional": [
+            [
+              "register",
+              "table"
+            ]
+          ]
         },
         {
           "when": "source=points",
@@ -734,7 +739,12 @@
               "points"
             ]
           ],
-          "optional": []
+          "optional": [
+            [
+              "register",
+              "table"
+            ]
+          ]
         }
       ]
     },

@@ -176,12 +176,12 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.16.0",
-   "released": "2026-12-18",
+   "version": "0.17.0",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "added",
-     "description": "Reads the study design upstream of it and marks a latest period that reporting has not caught up with. Where surveillance is the source and 'Is the latest period complete, given reporting delay?' is answered Incomplete, the final bin is flagged, the figure says which period is still being reported, and Methods records that its count is a count so far rather than a total. Not sure withholds any decline claim without marking a bin; Complete marks nothing, so a mark always means something. With the question unanswered, or no design, nothing is marked."
+     "description": "Reporting completeness (fepi-4): an optional Reporting unit column, an optional register input listing the units that should report, and a completeness target (80%, WHO's IDSR target, unless set). Each chronological period gets the units with a record in it out of the units expected -- the register's, or without one the units seen in the series, said as an upper bound -- with the silent units named; a count of 0 is a report. Said beside the table, in the chart's caption, the receipt (fw:reportingUnitField, fw:expectedUnitsFrom, fw:completenessTarget, fw:PeriodCompleteness) and, where a period is below the target, as a Methods limitation. The counts are unchanged."
     }
    ],
    "breaking": false,

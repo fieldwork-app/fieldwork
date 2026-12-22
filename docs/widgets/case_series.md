@@ -27,6 +27,9 @@ Changing it disconnects the input, because points and a table are not the same s
 
 It gives back a table of periods and counts. **＋ Add epidemic curve** draws it as a Chart.
 
+**A register** is optional: a table listing the units that should report, such as every facility in the district.
+Connected, reporting completeness is counted against it. See **Reporting completeness** below.
+
 ## How to use it
 
 The step's panel holds its **Label**, its input, one sentence saying what it counts, and **Configure…**, where these are
@@ -89,6 +92,27 @@ October. **A blank … runs to** states the date a blank end is taken as, such a
 the step stops and names the records with no end. An end before its date stops the step and names the record. Day of
 the week and month of the year are cycles, not periods in order, so a span is not counted over them.
 
+### Reporting completeness
+
+A weekly count can drop because facilities stopped reporting, not because there were fewer cases. **Reporting unit**
+names the column saying which unit each record came from, such as `facility`. Each period then gets the number of
+units with at least one record in it, out of the units expected, and the silent units are named.
+
+- **The units expected** are those a connected register lists, in the column chosen under **Register column**. With
+  no register, they are the units seen anywhere in the series. A unit that never reported is then not counted, so
+  each figure is an upper bound, and the sentence says so.
+- **A count of 0 is a report.** In a table of counts per unit and period, a row with 0 counts the unit as reporting,
+  and a missing row counts it as silent.
+- **In a list of cases alone, a unit with no case has no record either**, so it reads as silent. Completeness means
+  what it says for a table of counts per unit, or for a feed of every visit, where a working facility has records
+  every week.
+- **Completeness target, %** is 80, WHO's target for IDSR, unless you set another. The periods below it are named
+  beside the table and in the chart's caption, and written as a limitation in Methods.
+- Units with records that the register does not list are named. Records with no unit are counted as cases, and as no
+  unit's report.
+- No count is withheld or changed. Not for day of the week or month of the year, where every week falls on the same
+  day.
+
 ## What it will not do
 
 **It will not treat one kind of date as another.** A curve by date of death is not a curve by date of onset, so the
@@ -126,6 +150,12 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-22 · Reporting completeness (0.17.0)
+
+**Added:** **Reporting unit**, an optional **register** input, and **Completeness target, %**. Each period gets the
+units that reported in it out of the units expected, with the silent units named, beside the table, in the chart's
+caption, the receipt and the Methods limitations. The counts are unchanged.
 
 ### 2026-12-18 · Whether the latest period is complete (0.16.0)
 
