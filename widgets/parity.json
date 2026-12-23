@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "da824e9505a97448cfdfbaaca7a28b59aeaa35b7",
+  "commit": "358279b869c67d337310e2a5f2e4e18ce9e2b8af",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1747,6 +1747,38 @@
     "Pyodide: this run is CPython unless the result says otherwise."
    ],
    "notebook": "83-rate-unresolved-vs-pandas-and-statsmodels.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:rate",
+   "coversRelease": "0.11.0",
+   "check": "84-rate-standardized",
+   "result": "content/results/check-84-rate-standardized.json",
+   "sha256": "3250107821b9316bed04630fc471ef08b97eaa8ec0fc368fe712377e9df6ab82",
+   "computation": {
+    "files": [
+     "kernel/src/lib.rs",
+     "kernel/src/standardize.rs",
+     "src/rate-standardize.ts",
+     "src/rate.ts"
+    ],
+    "sha256": "30c5a0117efceccef051ea44525949ac6515f34a4636a0d742113348b824f14e"
+   },
+   "external": [
+    "pandas",
+    "scipy gamma and chi-square quantiles (the direct and indirect methods written from Fay and Feuer 1997 and the exact Poisson interval)"
+   ],
+   "criterion": "every group pandas finds reported once, its crude rate within 1e-12 relative, none and no standardized figure below the minimum denominator; each standardized figure, observed and expected within 1e-12 relative, none exactly where the rules give none, with a reason; each interval within 1e-9 relative of Fay and Feuer's gamma bounds (direct) and the exact Poisson bounds (indirect), none where the events are not whole, none at all without the interval",
+   "outcome": "agrees",
+   "measured": "9 scenarios, 55 figures, 33 intervals",
+   "ranAt": "2026-12-23T04:16:48.693860+00:00",
+   "note": "Western Cape DR-TB records tested by age group and sex (CC0) and synthetic counts made to reach every rule. The first run found the kernel's incomplete gamma cut short at large shapes (lower bounds up to 6e-7 off at shape 10,318); the kernel was fixed and the criterion kept. Fay and Feuer's interval is checked against the one written in the lab from the paper: neither scipy nor statsmodels has one.",
+   "notEstablished": [
+    "That the reference suits the question: the practitioner chooses it.",
+    "That the strata are fine enough to remove the confounding by age.",
+    "Fay and Feuer's interval against an implementation other than the one written here from the paper: neither scipy nor statsmodels has one.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "84-rate-standardized-vs-pandas-and-scipy.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

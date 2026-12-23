@@ -3112,9 +3112,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          numbers, spaces and capitals as strata, below the minimum, no people, events not whole, a reference of no people,
          a reference held one row per measure) and `.browser.mjs` (3), Chromium. **Still open in `fepi-3`:** a lab check of the standardization (no outside Fay and
          Feuer in scipy or statsmodels, so the lab's reference is written from the paper; **written 2026-12-22 as check 84,
-         [validation-lab #26](https://github.com/fieldwork-app/validation-lab/pull/26), agrees after a kernel fix: 7
-         scenarios, 45 figures, 31 intervals; the first run found the incomplete gamma stopping at 256 terms, 6e-7 off at
-         a shape of 10,318; parity entry once merged**); a worked example standardized
+         [validation-lab #26](https://github.com/fieldwork-app/validation-lab/pull/26), merged 2026-12-23, agrees after a
+         kernel fix: 9 scenarios, 55 figures, 33 intervals (two added on review: below the minimum with the interval off,
+         and a null stratum); the first run found the incomplete gamma stopping at 256 terms, 6e-7 off at a shape of
+         10,318; parity entry written, lab pinned at 358279b**); a worked example standardized
          directly (done the same day, below); a worked example with resolved outcomes (none of the examples carries
          one). WebKit not run. **Indirect, in a worked example 2026-12-22:** MERS Korea's 11th workflow, *Were some
          hospitals deadlier, once age is allowed for?*, each hospital's deaths over those its cases' age classes give at
