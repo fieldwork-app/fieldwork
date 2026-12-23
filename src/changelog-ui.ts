@@ -44,7 +44,8 @@ export async function openChangelog(version:string,esc:(v:string)=>string):Promi
         +`${name===mine?` · you are running v${esc(version)}`:''}</p>`
       +inSeries.map(r=>`<section class="changelog-release" data-version="${esc(r.version)}"><h3>v${esc(r.version)}`
         +`${r.version===version?' · the version you are running':''}</h3>`
-        +`<article class="manual-body">${toHTML(r.markdown,{links:true})}</article></section>`).join('')
+        // Never a blank body: a version just opened has no notes yet, and says so.
+        +`<article class="manual-body">${r.markdown.trim()?toHTML(r.markdown,{links:true}):'<div class="muted">No release notes are written for this version yet.</div>'}</article></section>`).join('')
       +`<div class="changelog-nav">`
         +(older?`<button class="button" id="changelog-older">← v${esc(older)}</button>`:'')
         +(newer?`<button class="button" id="changelog-newer">v${esc(newer)} →</button>`:'')
