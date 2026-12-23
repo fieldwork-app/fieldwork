@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "358279b869c67d337310e2a5f2e4e18ce9e2b8af",
+  "commit": "cc5584788fe94efd774a7396415ec6ad1fff28af",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1753,7 +1753,7 @@
    "coversRelease": "0.11.0",
    "check": "84-rate-standardized",
    "result": "content/results/check-84-rate-standardized.json",
-   "sha256": "3250107821b9316bed04630fc471ef08b97eaa8ec0fc368fe712377e9df6ab82",
+   "sha256": "5fa56c080595c21b8294079ad9e222b41593261a15b50071c708fbc38cb1002d",
    "computation": {
     "files": [
      "kernel/src/lib.rs",
@@ -1761,7 +1761,7 @@
      "src/rate-standardize.ts",
      "src/rate.ts"
     ],
-    "sha256": "30c5a0117efceccef051ea44525949ac6515f34a4636a0d742113348b824f14e"
+    "sha256": "a033c4af2bdb071c4af9de1d96a0445013e2d4173194a8858bd589571bc6ab7c"
    },
    "external": [
     "pandas",
@@ -1770,8 +1770,8 @@
    "criterion": "every group pandas finds reported once, its crude rate within 1e-12 relative, none and no standardized figure below the minimum denominator; each standardized figure, observed and expected within 1e-12 relative, none exactly where the rules give none, with a reason; each interval within 1e-9 relative of Fay and Feuer's gamma bounds (direct) and the exact Poisson bounds (indirect), none where the events are not whole, none at all without the interval",
    "outcome": "agrees",
    "measured": "9 scenarios, 55 figures, 33 intervals",
-   "ranAt": "2026-12-23T04:16:48.693860+00:00",
-   "note": "Western Cape DR-TB records tested by age group and sex (CC0) and synthetic counts made to reach every rule. The first run found the kernel's incomplete gamma cut short at large shapes (lower bounds up to 6e-7 off at shape 10,318); the kernel was fixed and the criterion kept. Fay and Feuer's interval is checked against the one written in the lab from the paper: neither scipy nor statsmodels has one.",
+   "ranAt": "2026-12-23T06:56:55.525509+00:00",
+   "note": "Western Cape DR-TB records tested by age group and sex (CC0) and synthetic counts made to reach every rule. The first run found the kernel's incomplete gamma cut short at large shapes (lower bounds up to 6e-7 off at shape 10,318); the kernel was fixed and the criterion kept. Re-run 2026-12-23 on the kernel whose large-shape form starts at 50, not 10 (validation-lab #28): ten numbers moved, by at most 6e-14 relative. Fay and Feuer's interval is checked against the one written in the lab from the paper: neither scipy nor statsmodels has one.",
    "notEstablished": [
     "That the reference suits the question: the practitioner chooses it.",
     "That the strata are fine enough to remove the confounding by age.",
@@ -1779,6 +1779,96 @@
     "Pyodide: this run is CPython unless the result says otherwise."
    ],
    "notebook": "84-rate-standardized-vs-pandas-and-scipy.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:two_by_two",
+   "coversRelease": "0.11.0",
+   "check": "85-two-by-two-paf-screening",
+   "result": "content/results/check-85-two-by-two-paf-screening.json",
+   "sha256": "cb3e2d75d3afdd9d5d92724b634b2c44e14b4cdcf5e8aceb5936bd334b670d57",
+   "computation": {
+    "files": [
+     "src/two-by-two-impact.ts"
+    ],
+    "sha256": "6a04a402adca32f68d36af5e35ac7106c1f348580af044174a168f730e8d97cc"
+   },
+   "external": [
+    "statsmodels Table2x2 (shift_zeros=False)",
+    "statsmodels binomial GLMs: log link for each design's sampling model, logit with logit(coverage) as offset for the screening method"
+   ],
+   "criterion": "each table's cells as counted; the population attributable fraction within 1e-12 relative (absolute below 1) of Miettinen's formula on statsmodels' ratio, present exactly where a declared design gives a ratio above 1; its bounds within 1e-9 relative (absolute below 1) of the GLM's, with no statement that none is available; each measure once; the screening estimate within 1e-12 and its bounds within 1e-9 of the offset GLM, present exactly where the rules give one, 100% with no bounds and a reason where no case is vaccinated, otherwise none with a reason",
+   "outcome": "agrees",
+   "measured": "37 cases, 15 fractions, 13 screening estimates, 21 intervals",
+   "ranAt": "2026-12-23T06:43:02.872918+00:00",
+   "note": "Oswego 1940 under a cohort design, the Los Angeles endometrial study under case-control, and tables written to reach every rule. The first run's disagreements were both the reference's: Table2x2's 0.5 zero shift and the GLM's 1e-8 tolerance. No Python library gives the PAF's interval, so each design's sampling model is fitted rather than Fieldwork's formulas copied. Revised after review (validation-lab #27): repeated measures and bounds beside a statement of none are reported; 14 planted faults each caught.",
+   "notEstablished": [
+    "That the exposure caused the cases: the fraction reads the ratio as a cause, which the design licenses and the data do not prove.",
+    "The cohort interval's sampling: it holds the exposed and unexposed group sizes fixed, two independent binomials; a cross-sectional study, where the share exposed is itself sampled, has a different variance (Walter 1975; Greenland and Drescher 1993).",
+    "The interval's coverage: both the delta method and Wald's interval are approximate, and neither is checked here against simulation.",
+    "That the typed coverage is right: the screening interval takes it as known, so a coverage measured with error makes the true interval wider.",
+    "Fieldwork's branch for a cell divided by being 0: a finite ratio above 1 already needs every such cell to be non-zero, so no table reaches it.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "85-two-by-two-paf-and-screening-vs-statsmodels.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:case_series",
+   "coversRelease": "0.17.0",
+   "check": "86-case-series-completeness",
+   "result": "content/results/check-86-case-series-completeness.json",
+   "sha256": "6f8ae60608ab8de8548319e4553fd2884d85b1851f741e20e9113516ce4c6dea",
+   "computation": {
+    "files": [
+     "src/case-series.ts",
+     "src/reporting-completeness.ts"
+    ],
+    "sha256": "878cce1135669ca7896c0d900575bc8fcaf8b7987d79c9442ef646e8885ef1ef"
+   },
+   "external": [
+    "pandas period keys and spans"
+   ],
+   "criterion": "the periods, their keys, labels and order as pandas makes them from the dates; each period's expected and reporting counts and its silent units in order; completeness within 1e-12 relative and below the target exactly where pandas' is; the expected units, the units the register lacks and the records with no unit as pandas finds them",
+   "outcome": "agrees",
+   "measured": "6 cases, 64 periods",
+   "ranAt": "2026-12-23T06:43:07.202455+00:00",
+   "note": "The syndromic example's visits by week and facility at Fieldwork's pin (East Urgent Care silent 9 to 15 March 2026), against its register and against none, and tables written to reach every rule. Revised after review (validation-lab #27): a register unit with no record at all, E, added; 12 planted faults each caught.",
+   "notEstablished": [
+    "That a record means a report: in a list of cases alone, a unit with no case in a period has no record either, and reads as silent.",
+    "That the register is right: the practitioner supplies it.",
+    "The order of the units where it would differ between JavaScript's localeCompare and Python's sort: these names sort the same in both.",
+    "Cases by period's counts themselves: check 22 holds the series to pandas.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "86-case-series-completeness-vs-pandas.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:descriptive_statistics",
+   "coversRelease": "0.3.0",
+   "check": "87-descriptive-percentiles",
+   "result": "content/results/check-87-descriptive-percentiles.json",
+   "sha256": "349c2b310b303530509b0c4e488a503037d4d9d3dd5ffd5383474d11d14caf05",
+   "computation": {
+    "files": [
+     "src/descriptive-statistics.ts"
+    ],
+    "sha256": "9e6e731301d642f40d1ffa63df109683d745022f64587fdb178199ea5be15850"
+   },
+   "external": [
+    "numpy percentile (linear)",
+    "pandas quantile (linear)"
+   ],
+   "criterion": "each record's lag equal to the days between its two dates; the groups given those the records hold, and All, each with n and not recorded as pandas counts; each percentile within 1e-12 relative (absolute below 1) of numpy and pandas, exactly those asked, in order, once, by name; each refusal with a reason in words, across 0, 100, below 0, above 100 and not a number",
+   "outcome": "agrees",
+   "measured": "24,136 lags, 40 percentiles, 5 refusals",
+   "ranAt": "2026-12-23T06:43:08.066578+00:00",
+   "note": "The syndromic example's onset-to-report lags by facility at Fieldwork's pin, and values written for the edges, a group with none recorded among them. The first probe found a repeated percentile missed (rows read into a dictionary); the check now reads the rows. Revised after review (validation-lab #27): the empty group reached, the groups and refusals held; 12 planted faults each caught.",
+   "notEstablished": [
+    "That a lag's percentiles say when reports will be in: they describe the reports already in, and a lag still running is not among them.",
+    "Apply ruleset's own date difference: the lag here is the builder's, held to the dates by this check, not the ruleset step's.",
+    "Type 7 against the other eight definitions: it is the one Fieldwork states, and it is not the only defensible one.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "87-descriptive-percentiles-vs-numpy-and-pandas.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."
