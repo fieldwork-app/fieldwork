@@ -1171,14 +1171,14 @@
       "id": "urn:fieldwork:example:syndromic-surveillance-2026",
       "title": "Syndromic surveillance, 2026: a made-up district's emergency departments",
       "repository": "https://github.com/digital-twin-ph/example-2026-syndromic-surveillance",
-      "commit": "1a5aa3a4ec7a295d1e4ce3b82563f9b824644bfc",
+      "commit": "36ab70ed63281cc8ca75f1c390607f3e0b6d94f4",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-syndromic-surveillance",
       "licence": {
         "data": "CC-BY-4.0",
         "source": "Made up for this example by scripts/make_visits.py",
         "note": "No record describes a person; the district, its facilities and the outbreaks are invented. NSSP's definitions (credited, no licence stated), SNOMED CT identifiers (GPS, CC BY-ND 4.0) and ICD-11 codes (WHO, CC BY-ND 3.0 IGO) keep their owners' terms."
       },
-      "description": "24,328 made-up emergency department visits over 25 weeks, each with its chief complaint and, for most, a discharge diagnosis in ICD-10, ICD-11 and SNOMED CT; a seeded norovirus outbreak among school-age children at one facility and a measles cluster. Visits sorted into syndromes by declared words and by four NSSP syndrome definitions, counted by day, and each day held to a threshold from its own past by CUSUM.",
+      "description": "24,136 made-up emergency department visits over 25 weeks, each with its chief complaint and, for most, a discharge diagnosis in ICD-10, ICD-11 and SNOMED CT; a seeded norovirus outbreak among school-age children at one facility and a measles cluster. Visits sorted into syndromes by declared words and by four NSSP syndrome definitions, counted by day, and each day held to a threshold from its own past by CUSUM; and each week's reporting completeness by facility against a register of the facilities expected to report, one of which was silent for a week.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1197,18 +1197,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "7e96b01e61bfea9aec303b2065fd2684507dc7ee76f3eb7c7cfb31f5d7165537",
-          "bytes": 2314389
+          "sha256": "e7c8e143b2ba066f1a88c34593beb4d3412e5bd8d89f377f8d84bf85e5fb19c2",
+          "bytes": 615126
         },
         {
           "path": "data/visits.csv",
-          "sha256": "d29e5da14c6c933cebf479e7cae80b2bc230e61db655d82a9171e43cce0297b2",
-          "bytes": 2171564
+          "sha256": "51a5630d37a63feddff68d94e2765788410862f4d1b1022df1a96d2b8ab05573",
+          "bytes": 2154215
         },
         {
           "path": "data/truth.csv",
-          "sha256": "88a01cf3403b8f30f8de4bc662468fff969f1b6eef69c8e613a8c5a9ff031a7b",
-          "bytes": 525109
+          "sha256": "281e1636ea50f6daceae39cf5bc1df98a48de1f45ca9bcafcd2822a9c788fdee",
+          "bytes": 573782
         },
         {
           "path": "data/visits-columns.csv",
@@ -1239,9 +1239,14 @@
           "path": "data/nssp/icd11-translation.csv",
           "sha256": "6905680f47a89c9bb24bd25fec5d9da27d3854434ac98ea349292b4c86c484a4",
           "bytes": 8199
+        },
+        {
+          "path": "data/facilities.csv",
+          "sha256": "d6d43d98861a4a877f8e9d9c39c4b4d53a603408156678ed3862484421150157",
+          "bytes": 148
         }
       ],
-      "workflowCount": 5
+      "workflowCount": 6
     },
     {
       "id": "urn:fieldwork:example:open-access-epi-journals-2026",

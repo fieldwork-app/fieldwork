@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | network-hagelloch-001 | network-literature-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | two-by-two-paf-screening-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
@@ -1932,8 +1932,11 @@ const builders={
     const {execFileSync}=await import('node:child_process');
     const at=path=>execFileSync('git',['-C',repo,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV});
     const doc=JSON.parse(gunzipSync(at('fieldwork-project.json.gz')));
-    const w=doc.workflows.map(x=>x.document).find(d=>d.name==='Which NSSP syndromes does each visit match?');
-    if(!w)throw new Error('The syndromic example at its pin has no workflow "Which NSSP syndromes does each visit match?".');
+    const found=doc.workflows.map(x=>x.document).find(d=>d.name==='Which NSSP syndromes does each visit match?');
+    if(!found)throw new Error('The syndromic example at its pin has no workflow "Which NSSP syndromes does each visit match?".');
+    // THE TABLES UNDER payloads BY dataRef, as Fieldwork exports a project since the example was pinned at ec9bc1c.
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const w=hydrateWorkflow(found,doc.payloads??{},true);
     const {validateWorkflow}=await import('../build/core.js');
     const run=await executeWorkflow(validateWorkflow(structuredClone(w)),async()=>[]);
     const steps=w.nodes.filter(n=>n.type==='apply_ruleset');
@@ -2278,6 +2281,62 @@ const builders={
       input:{oswego:oswego.table.rows,endometrial:endo.table.rows,measles:measles.table.rows,'a protective exposure':protective,
         'a protective exposure, case-control':protectiveControls,'the kernel\'s reference rows':reference,
         'scores unevenly spaced, out of order, one level with no cases':uneven},
+      output:{cases}},files:{}};
+  },
+  async 'two-by-two-paf-screening-001'(){
+    // THE POPULATION FRACTION'S INTERVAL AND FARRINGTON'S SCREENING METHOD (fepi-3, Two-by-two 0.11.0; lab check 85),
+    // built after check 82's fixture and so not covered by it. Oswego's foods under a declared cohort design and the
+    // endometrial study's oestrogen use under case-control, at each interval level; tables written here for the edges: a
+    // cohort with no exposed non-case, a larger case-control table, an unexposed case of 0 under each design. Then the
+    // screening method on tables written here, the coverage typed as a practitioner types it, reaching every rule: no
+    // vaccinated case, no unvaccinated case, no cases, a coverage of 0, 100 and outside them, each level, no design
+    // declared, and a diagnostic-accuracy design, under which it is not computed. Each computed as the step computes it.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const {impactOf}=await import('../build/two-by-two-impact.js');
+    const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
+    const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
+      const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+      const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+      const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
+      return {table:{kind:'data-table',keys:columns,valueField:'n',rowCount:rows.length,missingValueCount:0,rows},source:`${dir} at ${pin.commit}, ${path}`};};
+    const declared=design=>({design,licence:DESIGN_LICENCES[design],included:DESIGN_LICENCES[design].estimates,withheld:[]});
+    const FOODS=['Baked ham','Spinach','Mashed potato','Cabbage salad','Jello','Rolls','Brown bread','Milk','Coffee','Water','Cakes','Ice cream (vanilla)','Ice cream (chocolate)','Fruit salad'];
+    const oswego={...lineList('urn:fieldwork:example:oswego-1940','example-1940-oswego-church-supper','data/oswego-line-list.csv',['Ill',...FOODS]),input:'oswego'};
+    const endo={...lineList('urn:fieldwork:example:los-angeles-endometrial-1976','example-1976-los-angeles-endometrial','data/bdendo11.csv',['d','est','dur','cest']),input:'endometrial'};
+    const written=cells=>{const rows=[['Y','case',cells[0]],['Y','non-case',cells[1]],['N','case',cells[2]],['N','non-case',cells[3]]].map(([e,o,value])=>({key:{e,o},value}));
+      return {table:{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows},source:'written here',input:cells};};
+    const writtenRequest={exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'case',nonCaseValue:'non-case'};
+    const lead=r=>{const e=r.estimates.find(x=>(x.name==='risk ratio'||x.name==='odds ratio')&&x.value!==null);return e?{name:e.name,value:e.value}:null;};
+    const one=(name,data,request,design)=>{const computed=computeTwoByTwo(data.table,request);
+      const r=design?readUnderDesign(computed,declared(design)):computed,i=impactOf(r);
+      return {name,source:data.source,input:data.input,design,declared:request,
+        fieldwork:{cells:[r.cells.exposedCases,r.cells.exposedNonCases,r.cells.unexposedCases,r.cells.unexposedNonCases],ratio:lead(r),
+          measures:i.measures.map(({name,value,lower,upper,intervalUnavailable})=>({name,value,lower,upper,...(intervalUnavailable?{intervalUnavailable}:{})})),
+          ...(i.unavailable?{unavailable:i.unavailable}:{}),...(i.screeningUnavailable?{screeningUnavailable:i.screeningUnavailable}:{})}};};
+    const oswegoRequest=(food,level)=>({exposureColumn:food,exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level,rowsAreSubjects:true});
+    const endoRequest=level=>({exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level,rowsAreSubjects:true});
+    const cases=[
+      ...FOODS.map(food=>one(`Oswego: ${food}, cohort, 95%`,oswego,oswegoRequest(food,95),'cohort')),
+      ...[90,99].map(level=>one(`Oswego: Ice cream (vanilla), cohort, ${level}%`,oswego,oswegoRequest('Ice cream (vanilla)',level),'cohort')),
+      ...[90,95,99].map(level=>one(`Endometrial: oestrogen use, case-control, ${level}%`,endo,endoRequest(level),'case-control')),
+      one('no exposed non-case, cohort',written([10,0,5,45]),{...writtenRequest,level:95},'cohort'),
+      one('a larger case-control table',written([300,100,200,400]),{...writtenRequest,level:95},'case-control'),
+      one('no unexposed case, cohort',written([12,8,0,30]),{...writtenRequest,level:95},'cohort'),
+      one('no unexposed case, case-control',written([12,8,0,30]),{...writtenRequest,level:95},'case-control'),
+      ...[[20,30,80,70,60,95],[20,30,80,70,60,90],[20,30,80,70,60,99],[45,10,5,40,85,95],[3,0,97,0,40,95],[0,10,40,10,50,95],
+          [40,10,0,10,50,95],[0,10,0,10,50,95],[20,30,80,70,0,95],[20,30,80,70,100,95],[20,30,80,70,-5,95],[20,30,80,70,120,95]]
+        .map(([a,b,c,d,coverage,level])=>one(`screening: a ${a}, c ${c}, coverage ${coverage}%, ${level}%`,written([a,b,c,d]),
+          {...writtenRequest,level,populationCoverage:coverage},'cohort')),
+      one('screening, no design declared',written([20,30,80,70]),{...writtenRequest,level:95,populationCoverage:60},null),
+      one('screening, a diagnostic-accuracy design',written([20,30,80,70]),{...writtenRequest,level:95,populationCoverage:60},'diagnostic-accuracy')];
+    return {fixture:{
+      ...base('two-by-two-paf-screening-001','two_by_two','Two-by-two table: the population fraction\'s interval and the screening method','src/two-by-two-impact.ts#impactOf; src/two-by-two-impact.ts#pafInterval; src/two-by-two-impact.ts#screeningMethod'),
+      declaredParameters:{intervalLevels:[90,95,99],
+        semantics:'The population attributable fraction, a/(a+c)(R-1)/R where R > 1, R the risk ratio a cohort reports or the odds ratio a case-control study reports, with its interval by the delta method on ln(1 - PAF): case-control, 1 - PAF = (c/m1)/(d/m0), the unexposed shares of cases and non-cases, each binomial; cohort, 1 - PAF = (c/m1)(N/n0), the exposed and unexposed groups binomial with their sizes fixed. Bounds 1 - exp(ln(1 - PAF) +/- z SE), none where a cell divided by is 0. The screening method (Farrington 1993), where a coverage is typed and the design is not diagnostic accuracy: VE = 1 - [PCV/(1 - PCV)][(1 - PPV)/PPV], PCV = a/(a+c), PPV the coverage, Wald\'s interval on logit PCV with PPV known; 100% with no interval where no case is vaccinated; none, with the reason, where no case is unvaccinated, there are no cases, or the coverage is not above 0 and below 100.'},
+      source:'Oswego and Los Angeles endometrial worked examples at their pinned commits, and tables written here.',
+      input:{oswego:oswego.table.rows,endometrial:endo.table.rows},
       output:{cases}},files:{}};
   },
   async 'two-by-two-endometrial-001'(){

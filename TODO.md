@@ -3080,8 +3080,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          case-control and cohort forms; and, where the practitioner types the population's vaccine coverage, VE by the
          screening method with Wald's interval on the logit of the proportion of cases vaccinated, the coverage taken as
          known. Unavailable, with the reason, for no unvaccinated case, a coverage outside 0 to 100, or no cases.
-         `tests/a-two-by-two-says-what-it-means-for-the-cases.test.mjs` (13, the new ones failing before). **Still open:**
-         a lab check for both; check 82's parity entry covers the code before them, and says so. WebKit not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
+         `tests/a-two-by-two-says-what-it-means-for-the-cases.test.mjs` (13, the new ones failing before). **Lab check 85**
+         written 2026-12-23 for both (fixture `two-by-two-paf-screening-001`), against statsmodels' GLMs, agrees: 37
+         cases, 21 intervals; its first run's two faults were the reference's (`Table2x2`'s zero shift, the GLM's 1e-8
+         tolerance). PR pending with checks 86 and 87. WebKit not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
          (folded into 0.11.0, unpublished). **Lab check 82 revised after review**: 23 cases, 145 of 145, three reference
          faults fixed (a level of no cases; statsmodels' half added to a zero cell, which moved the trend 44.25 to 43.66;
          the declared level), none in Fieldwork.
@@ -3133,8 +3135,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          least one record over those expected (a 0 is a report), against IDSR's 80% unless the practitioner sets another;
          without a register, the units seen anywhere in the series, said as an upper bound. Said beside the table, in the
          chart's caption (the periods below target), the receipt and the Methods note; never withheld.
-         `tests/a-silent-unit-is-not-a-zero.test.mjs` (7) and `.browser.mjs`, Chromium. **Still open:** the dropped
-         facility-week in `example-2026-syndromic-surveillance`; a lab check. **The onset-to-report lag, built the same
+         `tests/a-silent-unit-is-not-a-zero.test.mjs` (7) and `.browser.mjs`, Chromium. **The dropped facility-week, done
+         2026-12-23:** East Urgent Care silent 9 to 15 March in `example-2026-syndromic-surveillance` (its
+         `scripts/silence.py`, 192 visits kept in `truth.csv` as not received), every README figure recomputed (detection
+         unchanged; ILI 2,157, Broad 2,961, Norovirus 222, 1,332 double-assigned), and its 6th workflow, *Did every
+         facility report every week?*, against `data/facilities.csv`, built through the UI by
+         `tests/syndromic-completeness.browser.mjs` (Chromium): one week of 25 below 80%, 66.7%. Pinned at `36ab70e`.
+         **Still open:** a lab check (86). **The onset-to-report lag, built the same
          day, Describe 0.3.0:** percentiles to name (90th, 95th) after the maximum, R's type 7, and the manual's section
          on computing the delay in Apply ruleset first (`tests/a-lag-is-read-by-its-percentiles.test.mjs`, 3). No nowcast:
          no method has been decided.

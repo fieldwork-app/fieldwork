@@ -117,8 +117,9 @@ function impactFromRatio(result:TwoByTwoResult):TwoByTwoImpact{
  *  so Var ln(1 − PAF) = a/(c·m₁) + b/(d·m₀), with m₁ = a + c and m₀ = b + d.
  *  From the risk ratio (each group binomial, its size fixed), 1 − PAF = c/m₁ · N/n₀, so only a and c vary:
  *  Var ln(1 − PAF) = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀), with n₁ = a + b and n₀ = c + d.
- *  The bounds are 1 − exp(ln(1 − PAF) ± z·√Var). Derived here, not read from a primary source; lab check 82 holds it to
- *  an outside implementation. None where a cell it divides by is 0. */
+ *  The bounds are 1 − exp(ln(1 − PAF) ± z·√Var). Derived here, not read from a primary source; lab check 85 holds it to
+ *  statsmodels' fit of each design's sampling model. None where a cell it divides by is 0, which a ratio above 1 already
+ *  rules out: kept as a guard. */
 function pafInterval(result:TwoByTwoResult,ratio:string):{lower:number|null;upper:number|null;intervalUnavailable?:string;intervalMethod?:string}{
   const {exposedCases:a,exposedNonCases:b,unexposedCases:c,unexposedNonCases:d}=result.cells;
   const m1=a+c,m0=b+d,n1=a+b,n0=c+d;

@@ -123,7 +123,7 @@ test('syndromic surveillance: syndromes from complaints, counted by day, each da
     await show(page,rules,'Each visit and its syndrome');
     await run(page);
     await open(page,rules);
-    await expect(page.locator('#inspector-content')).toContainText('24,328');
+    await expect(page.locator('#inspector-content')).toContainText('24,136');
   }
 
   // 2. WAS THERE AN UNUSUAL RISE IN ANY SYNDROME? Counted by day and syndrome, then CUSUM over the first four weeks.
