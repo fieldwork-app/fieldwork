@@ -3083,7 +3083,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          `tests/a-two-by-two-says-what-it-means-for-the-cases.test.mjs` (13, the new ones failing before). **Lab check 85**
          written 2026-12-23 for both (fixture `two-by-two-paf-screening-001`), against statsmodels' GLMs, agrees: 37
          cases, 21 intervals; its first run's two faults were the reference's (`Table2x2`'s zero shift, the GLM's 1e-8
-         tolerance). PR pending with checks 86 and 87. WebKit not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
+         tolerance). In [validation-lab #27](https://github.com/fieldwork-app/validation-lab/pull/27) with checks 86 and 87. WebKit not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
          (folded into 0.11.0, unpublished). **Lab check 82 revised after review**: 23 cases, 145 of 145, three reference
          faults fixed (a level of no cases; statsmodels' half added to a zero cell, which moved the trend 44.25 to 43.66;
          the declared level), none in Fieldwork.
@@ -3141,9 +3141,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          unchanged; ILI 2,157, Broad 2,961, Norovirus 222, 1,332 double-assigned), and its 6th workflow, *Did every
          facility report every week?*, against `data/facilities.csv`, built through the UI by
          `tests/syndromic-completeness.browser.mjs` (Chromium): one week of 25 below 80%, 66.7%. Pinned at `36ab70e`.
-         **Still open:** a lab check (86). **The onset-to-report lag, built the same
+         **Lab check 86** written 2026-12-23 (fixture `case-series-completeness-001`), against pandas, agrees: 6 cases, 64
+         periods. **The onset-to-report lag, built the same
          day, Describe 0.3.0:** percentiles to name (90th, 95th) after the maximum, R's type 7, and the manual's section
-         on computing the delay in Apply ruleset first (`tests/a-lag-is-read-by-its-percentiles.test.mjs`, 3). No nowcast:
+         on computing the delay in Apply ruleset first (`tests/a-lag-is-read-by-its-percentiles.test.mjs`, 3). **Lab check 87**
+         written 2026-12-23 (fixture `descriptive-percentiles-001`), against numpy and pandas, agrees: the syndromic
+         visit-to-diagnosis lag (90th 3 days, 95th 4), 36 percentiles, 5 refusals. Checks 85 to 87 are
+         [validation-lab #27](https://github.com/fieldwork-app/validation-lab/pull/27); parity entries once merged. No nowcast:
          no method has been decided.
        - **GIS:** 20 `gis-8` (two antimeridian defects). **Built 2026-12-22, Map 0.66.0, both limbs on the static
          side.** The tile import's extent is the narrowest run of the longitudes drawn, which may cross 180°, and

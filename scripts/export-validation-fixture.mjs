@@ -13,11 +13,11 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | two-by-two-paf-screening-001 | network-hagelloch-001 | network-literature-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | two-by-two-paf-screening-001 | case-series-completeness-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
-//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | web-mercator-001
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
 import {createHash} from 'node:crypto';
@@ -2042,6 +2042,42 @@ const builders={
         steps:steps.map(s=>({id:s.id,settings:s.settings}))},
       output:{steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
   },
+  async 'descriptive-percentiles-001'(){
+    // PERCENTILES BEYOND THE QUARTILES (fepi-4, Descriptive statistics 0.3.0; lab check 87): an onset-to-report lag read
+    // by its 90th and 95th percentiles. The syndromic example's visits at the commit Fieldwork pins, each visit's days
+    // from the visit to its discharge diagnosis reaching the feed (blank where none arrived), by facility; and columns
+    // written here for the edges: one value, two, a blank, negative and decimal values, ties, and percentiles of 2.5,
+    // 50 (the median again), 99.9, and asked out of order with a repeat. And the percentiles refused, with the reason.
+    const {describeTable,percentilesOf}=await import('../build/descriptive-statistics.js');
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+      .find(e=>e.id==='urn:fieldwork:example:syndromic-surveillance-2026');
+    const repo=new URL('../../example-2026-syndromic-surveillance/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2026-syndromic-surveillance is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const [head,...lines]=execFileSync('git',['-C',repo,'show',`${pin.commit}:data/visits.csv`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString().trim().split(/\r?\n/);
+    const at=Object.fromEntries(head.split(',').map((c,i)=>[c,i]));
+    // Comma-free columns only are read here: visit_id, date, facility and diagnosis_received hold none.
+    const visits=lines.map(l=>{const c=l.split(','),date=c[at.date],got=c[c.length-1];
+      return {visit_id:c[at.visit_id],facility:c[at.facility],date,received:got,lag:got?(Date.parse(got)-Date.parse(date))/86400000:null};});
+    const table=(keys,valueField,rows)=>({kind:'data-table',keys,valueField,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,rows});
+    const step=(name,records,settings,source)=>{
+      const t=table(['id','group'],'value',records.map((r,i)=>({key:{id:String(i+1),group:r.group},value:r.value})));
+      const out=describeTable(t,settings);
+      return {name,source,settings,records,fieldwork:out.table.rows.filter(r=>r.key.kind==='numbers').map(r=>({group:r.key.group,statistic:r.key.statistic,value:r.value}))};};
+    const written=groups=>Object.entries(groups).flatMap(([group,values])=>values.map(value=>({group,value})));
+    const cases=[
+      step('syndromic: days from visit to diagnosis, by facility',visits.map(v=>({group:v.facility,value:v.lag,date:v.date,received:v.received})),
+        {columns:['value'],by:'group',percentiles:[90,95]},`example-2026-syndromic-surveillance at ${pin.commit}, data/visits.csv`),
+      step('edges: one value, two, a blank, negative, decimal and tied values',written({one:[4],two:[1,8],blank:[3,null,9,1],
+        negative:[-2,-7,0,5,-1],decimal:[0.25,1.5,1.5,2.75,10.125,0.5],tied:[2,2,2,2,3,3,7]}),
+        {columns:['value'],by:'group',percentiles:[99.9,2.5,50,95,95]},'written here')];
+    const refused=[0,100,-5,101,Number.NaN].map(p=>{try{percentilesOf([p]);return {asked:String(p),refused:null};}catch(error){return {asked:String(p),refused:error.message};}});
+    return {fixture:{
+      ...base('descriptive-percentiles-001','descriptive_statistics','Descriptive statistics: percentiles beyond the quartiles','src/descriptive-statistics.ts#describeTable; src/descriptive-statistics.ts#quantile7; src/descriptive-statistics.ts#percentilesOf'),
+      declaredParameters:{semantics:'For a column of numbers, in each group and in All, with the statistics checked by checks 72 and 73: each percentile asked, Hyndman and Fan type 7 (R quantile type 7, numpy linear), interpolated between the order statistics at (n - 1)p over the recorded values; null where there are none. The percentiles are put in order and a repeat kept once, each named "<p>th percentile" (1st, 2nd, 3rd, 11th to 13th as English writes them); a percentile is above 0 and below 100, and one outside is refused with the reason. A blank is not recorded and not a value.'},
+      source:'The syndromic example at its pinned commit, and values written here.',
+      output:{cases,refused}},files:{}};
+  },
   async 'descriptive-snow-001'(){
     // DEATHS AT EACH ADDRESS, OVERALL AND BY THE NEAREST PUMP ON FOOT (Descriptive statistics 0.2.0 and Measure distance
     // along the streets, in Snow's "Where were the deaths?", 2026-12-16). The addresses, the pumps and the street network
@@ -2337,6 +2373,59 @@ const builders={
         semantics:'The population attributable fraction, a/(a+c)(R-1)/R where R > 1, R the risk ratio a cohort reports or the odds ratio a case-control study reports, with its interval by the delta method on ln(1 - PAF): case-control, 1 - PAF = (c/m1)/(d/m0), the unexposed shares of cases and non-cases, each binomial; cohort, 1 - PAF = (c/m1)(N/n0), the exposed and unexposed groups binomial with their sizes fixed. Bounds 1 - exp(ln(1 - PAF) +/- z SE), none where a cell divided by is 0. The screening method (Farrington 1993), where a coverage is typed and the design is not diagnostic accuracy: VE = 1 - [PCV/(1 - PCV)][(1 - PPV)/PPV], PCV = a/(a+c), PPV the coverage, Wald\'s interval on logit PCV with PPV known; 100% with no interval where no case is vaccinated; none, with the reason, where no case is unvaccinated, there are no cases, or the coverage is not above 0 and below 100.'},
       source:'Oswego and Los Angeles endometrial worked examples at their pinned commits, and tables written here.',
       input:{oswego:oswego.table.rows,endometrial:endo.table.rows},
+      output:{cases}},files:{}};
+  },
+  async 'case-series-completeness-001'(){
+    // REPORTING COMPLETENESS BY PERIOD (fepi-4, Cases by period 0.17.0; lab check 86). The syndromic example's visits at
+    // the commit Fieldwork pins, by week and facility, against its register of three facilities, as its 6th workflow
+    // runs them, and against no register; then tables written here to reach every rule: a count of 0 is a report, a
+    // week with no record at all, a register unit that never reports, a unit the register lacks, a record with no unit,
+    // blanks in the register, an undated record, weeks from Sunday, months, and a record spanning several weeks, which
+    // reports for its unit in each. Computed as the step computes it: caseSeriesFromTable, then reportingCompleteness.
+    const {caseSeriesFromTable}=await import('../build/case-series.js');
+    const {reportingCompleteness,registerUnits}=await import('../build/reporting-completeness.js');
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+      .find(e=>e.id==='urn:fieldwork:example:syndromic-surveillance-2026');
+    const repo=new URL('../../example-2026-syndromic-surveillance/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2026-syndromic-surveillance is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const at=path=>execFileSync('git',['-C',repo,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+    const lines=text=>{const [head,...rest]=text.trim().split(/\r?\n/),cols=head.split(',');
+      return rest.map(l=>Object.fromEntries(l.split(',').map((v,i)=>[cols[i],v])));};
+    const visits=lines(at('data/visits.csv')).map(v=>({visit_id:v.visit_id,date:v.date,facility:v.facility}));
+    const facilities=lines(at('data/facilities.csv'));
+    const table=(keys,valueField,rows)=>({kind:'data-table',keys,valueField,rowCount:rows.length,missingValueCount:0,rows});
+    const scenario=(name,records,source,options,register)=>{
+      const keys=Object.keys(records[0]).filter(k=>k!=='n');
+      const data=table(keys,options.rowAsCase?'n':'n',records.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]])),value:options.rowAsCase?1:r.n})));
+      const series=caseSeriesFromTable(data,options);
+      const reg=register?{column:register.column,units:registerUnits(table([register.column],'note',register.rows.map(u=>({key:{[register.column]:u},value:''}))),register.column)}:undefined;
+      const c=reportingCompleteness(series.reporting.periods,{unitField:series.reporting.unitField,unitlessRecords:series.reporting.unitlessRecords,
+        ...(options.target!==undefined?{target:options.target}:{}),...(reg?{register:reg}:{})});
+      return {name,source,declared:{...options,...(register?{register:register.rows,registerColumn:register.column}:{})},records,
+        fieldwork:{expectedFrom:c.expectedFrom,expectedUnits:c.expectedUnits,target:c.target,notInRegister:c.notInRegister,
+          unitlessRecords:c.unitlessRecords,periods:c.periods}};};
+    const weekly={dateField:'date',dateKind:'other',period:'week',source:'table',rowAsCase:true,caseId:'visit_id',unitField:'facility'};
+    const counts=[['2026-03-04','A',3],['2026-03-04','B',0],['2026-03-04','C',2],['2026-03-12','A',1],['2026-03-12','X',4],
+      ['2026-03-12','',2],['2026-03-25','B',5],['2026-03-25','C',1],['2026-03-25','D',0],['','D',1]].map(([date,unit,n])=>({date,unit,n}));
+    const countsOptions=period=>({dateField:'date',dateKind:'report',period,source:'table',unitField:'unit'});
+    const spans=[['s1','2026-01-05','2026-01-20','Z'],['s2','2026-01-13','','Y'],['s3','2026-02-02','2026-02-03','Y']]
+      .map(([id,date,end,unit])=>({id,date,end,unit}));
+    const cases=[
+      scenario('syndromic visits by week, against the register',visits,`example-2026-syndromic-surveillance at ${pin.commit}`,weekly,{column:'facility',rows:facilities.map(f=>f.facility)}),
+      scenario('syndromic visits by week, no register',visits,`example-2026-syndromic-surveillance at ${pin.commit}`,weekly),
+      scenario('counts by week from Sunday, against a register with blanks and a unit that never reports',counts,'written here',
+        {...countsOptions('week-sunday'),target:50},{column:'unit',rows:['A','B','C','D','',' ']}),
+      scenario('counts by week from Monday, no register, target 100',counts,'written here',{...countsOptions('week'),target:100}),
+      scenario('counts by month, against the register',counts,'written here',countsOptions('month'),{column:'unit',rows:['A','B','C','D']}),
+      scenario('a record spanning weeks reports in each',spans,'written here',
+        {dateField:'date',dateKind:'other',period:'week',source:'table',rowAsCase:true,caseId:'id',endField:'end',openUntil:'2026-01-25',unitField:'unit'},
+        {column:'unit',rows:['Y','Z']})];
+    return {fixture:{
+      ...base('case-series-completeness-001','case_series','Cases by period: reporting completeness by period','src/case-series.ts#caseSeriesFromTable; src/reporting-completeness.ts#reportingCompleteness; src/reporting-completeness.ts#registerUnits'),
+      declaredParameters:{defaultTarget:80,
+        semantics:'Each record is in the period of its date (a week keyed by the Monday before, or the Sunday before for week-sunday; a month as YYYY-MM), and a record with an end in every period from its date to its end. A unit reports in a period where at least one of its records is there, a count of 0 included. Periods run from the first to the last with any record, an empty one kept. The expected units are the register\'s, its column\'s values trimmed, blanks left out, or, with no register, every unit seen in the series. Each period: expected, the expected units reporting, completeness = reporting / expected x 100 (null where none expected), the expected units silent in order, and below the target where completeness < target (80 unless stated). Units with records that the register lacks are named and counted in no period; a dated record with no unit counts as no unit\'s report; an undated record is in no period and is not counted as unitless.'},
+      source:'The syndromic example at its pinned commit, and tables written here.',
       output:{cases}},files:{}};
   },
   async 'two-by-two-endometrial-001'(){
