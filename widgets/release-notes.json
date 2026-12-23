@@ -789,12 +789,12 @@
    "migrationFrom": []
   },
   "pool_estimates": {
-   "version": "0.2.1",
-   "released": "2026-12-14",
+   "version": "0.2.2",
+   "released": "2026-12-23",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The receipt states how many studies had 0.5 added to events and non-events (fw:continuityCorrectedStudyCount), as the method sentence says it."
+     "description": "The p of Cochran's Q (and of the likelihood ratio, for the binomial-normal model), within groups and between them, is the chi-square's to rounding at any number of studies. The kernel's incomplete gamma summed a fixed 256 terms, too few near Q = df at many degrees of freedom: with 20,001 studies the p was 0.7327 where it is 0.7320, and at 2,000,000 degrees of freedom 80% off. Below about 2,000 studies it was within 1e-11, so a result from fewer studies does not change in any digit it shows."
     }
    ],
    "breaking": false,
@@ -1300,6 +1300,10 @@
     {
      "kind": "added",
      "description": "The population attributable fraction's interval, by the delta method on ln(1 − PAF): from the odds ratio, Var = a/(c·m₁) + b/(d·m₀); from the risk ratio, each group binomial, Var = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀); none where a cell it divides by is 0. And Farrington's screening method where the practitioner types the population's vaccine coverage: VE = 1 − [PCV/(1 − PCV)]·[(1 − PPV)/PPV], PCV = a/(a+c), its interval Wald's on the logit of PCV with the coverage taken as known; fw:populationCoverage and fw:screeningUnavailable in the receipt."
+    },
+    {
+     "kind": "fixed",
+     "description": "The homogeneity tests across strata (Breslow-Day, Breslow-Day-Tarone) take their p from the kernel's incomplete gamma, now summed to convergence (found by lab check 84). The table holds at most 1,024 strata, and there the p was already within 3e-13, so no p shown changes."
     }
    ],
    "breaking": false,

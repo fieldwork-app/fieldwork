@@ -85,6 +85,6 @@
   "urn:fieldwork:widget:appraised_works_table 78-fractional-shares": "current",
   "urn:fieldwork:widget:two_by_two 82-two-by-two-impact-trend": "computation-changed",
   "urn:fieldwork:widget:rate 83-rate-unresolved": "computation-changed",
-  "urn:fieldwork:widget:rate 84-rate-standardized": "current"
+  "urn:fieldwork:widget:rate 84-rate-standardized": "computation-changed"
  }
 }

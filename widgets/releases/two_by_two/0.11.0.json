@@ -119,6 +119,7 @@
  },
  "implementation": {
   "files": [
+   "kernel/src/lib.rs",
    "src/app.ts",
    "src/config-dialog.ts",
    "src/core.ts",
@@ -164,6 +165,10 @@
   {
    "kind": "added",
    "description": "The population attributable fraction's interval, by the delta method on ln(1 − PAF): from the odds ratio, Var = a/(c·m₁) + b/(d·m₀); from the risk ratio, each group binomial, Var = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀); none where a cell it divides by is 0. And Farrington's screening method where the practitioner types the population's vaccine coverage: VE = 1 − [PCV/(1 − PCV)]·[(1 − PPV)/PPV], PCV = a/(a+c), its interval Wald's on the logit of PCV with the coverage taken as known; fw:populationCoverage and fw:screeningUnavailable in the receipt."
+  },
+  {
+   "kind": "fixed",
+   "description": "The homogeneity tests across strata (Breslow-Day, Breslow-Day-Tarone) take their p from the kernel's incomplete gamma, now summed to convergence (found by lab check 84). The table holds at most 1,024 strata, and there the p was already within 3e-13, so no p shown changes."
   }
  ],
  "evidence": {

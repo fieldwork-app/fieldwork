@@ -2070,8 +2070,10 @@ pub(crate) fn regularized_gamma_q(shape: f64, value: f64) -> f64 {
     }
     // THE SCALE WITHOUT CANCELLATION, for a large shape (lab check 84): -x + a ln x - lnGamma(a) subtracts numbers near
     // a ln a from each other, and at a = 10^6 lost 2e-9 of the result. Written as a (ln(1 + t) - t) with t = (x - a)/a,
-    // plus Stirling's series for lnGamma(a) - (a - 1/2) ln a + a, every term is small.
-    let log_scale = if shape >= 10.0 {
+    // plus Stirling's series for lnGamma(a) - (a - 1/2) ln a + a, every term is small. FROM A SHAPE OF 50 (2026-12-23):
+    // the series cut after its 1/a^7 term leaves about 1/(1188 a^9), 8e-13 at a shape of 10 and below rounding from
+    // about 27, while the direct form is still exact to 1e-14 at 100.
+    let log_scale = if shape >= 50.0 {
         let t = (value - shape) / shape;
         let inverse = 1.0 / shape;
         let squared = inverse * inverse;

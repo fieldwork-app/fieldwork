@@ -3556,7 +3556,7 @@
   {
    "id": "urn:fieldwork:widget:pool_estimates",
    "nodeType": "pool_estimates",
-   "currentVersion": "0.2.1",
+   "currentVersion": "0.2.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -3572,6 +3572,11 @@
      "version": "0.2.1",
      "path": "widgets/releases/pool_estimates/0.2.1.json",
      "sha256": "00e3c75a47570a24837f759b21389c1396600b81b85ad9f23ef6f760ff16aede"
+    },
+    {
+     "version": "0.2.2",
+     "path": "widgets/releases/pool_estimates/0.2.2.json",
+     "sha256": "77e3f4f1e5f35a53037ed0b62b72a37f58f687576284c294a10bab230d343188"
     }
    ]
   },
@@ -3852,7 +3857,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/rate/0.11.0.json",
-     "sha256": "cf35359078c0410d88ab1bc4cb468c582386691f051fc64ddca80f41321ec116"
+     "sha256": "f4c934167af097695e7221c6ecadd151c8007e8d5a8ffe42ccb269fe5e5c641d"
     }
    ]
   },
@@ -5852,7 +5857,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/two_by_two/0.11.0.json",
-     "sha256": "e34b6fbdcf3569a21596312d88ce6e793cef208f557942a21be80afcbff1394a"
+     "sha256": "9e7231906d5c7d7ea755d2904c2a15ef7effed63fa1cb6281ef042625477c783"
     }
    ]
   },

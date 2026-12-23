@@ -49,6 +49,7 @@
  },
  "implementation": {
   "files": [
+   "kernel/src/lib.rs",
    "kernel/src/standardize.rs",
    "src/app.ts",
    "src/core.ts",

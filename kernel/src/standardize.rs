@@ -287,6 +287,19 @@ mod tests {
         }
     }
 
+    // A MODERATE SHAPE KEEPS ITS PRECISION (2026-12-23). The large-shape scale switched on at a shape of 10, where Stirling's
+    // series cut after its 1/a^7 term leaves about 1/(1188 a^9), 8e-13 at 10: Pool estimates' Cochran's Q p at 20
+    // degrees of freedom was 8e-13 off where it had been exact. References from scipy 1.18.1, scipy.special.gammaincc.
+    #[test]
+    fn a_moderate_shape_keeps_its_precision() {
+        for (a, x, q) in [(10_f64, 15_f64, 0.06985366069940986), (10.0, 5.0, 0.9681719426937951), (12.0, 6.0, 0.9799080364605552),
+            (12.0, 12.5, 0.4057606888114825), (20.0, 25.0, 0.13357483408565038), (30.0, 30.0, 0.4757169861063199),
+            (45.0, 50.0, 0.22104023262544467), (49.5, 40.0, 0.9191878735980902)] {
+            let got = crate::regularized_gamma_q(a, x);
+            assert!(near(got, q, 2.0e-14), "Q({a}, {x}) = {got}, scipy {q}");
+        }
+    }
+
     // Reference values from scipy 1.18.1: scipy.stats.chi2.ppf and scipy.stats.gamma.ppf.
     #[test]
     fn chi_square_quantiles_match_scipy() {
