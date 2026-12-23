@@ -2817,7 +2817,7 @@
     {
      "version": "0.66.0",
      "path": "widgets/releases/map_output/0.66.0.json",
-     "sha256": "e1f2777175024773d56186458cf3c99b41e169936771ca22cdaba90bc265bb91"
+     "sha256": "a344b960e974f36bc758579da4b72b0115dcffdcdae620dd3d1637cf1fe2794e"
     }
    ]
   },
@@ -5867,7 +5867,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/two_by_two/0.11.0.json",
-     "sha256": "5408bee439a76006c3d6493c4525d717e630c584130961ee073f4e93bc81cdd0"
+     "sha256": "579aade9c07aa135c7cc4f6197aa95e0dbdeac218d388a64a827402c4ec22c50"
     }
    ]
   },

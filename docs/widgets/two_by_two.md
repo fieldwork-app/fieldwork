@@ -308,6 +308,8 @@ one, with **% of cases exposed** and **PAF, %**.
 The Methods note in Notes writes the share of cases exposed, each fraction with its formula and the ratio it was
 read from, and the chi-square for trend with each level's odds.
 
+**Fixed:** the receipt of each fraction states how its interval is made and at what level, and why where there is none.
+
 ### 2026-12-21 · One reason under the rate layout (0.10.1)
 
 Under the rate layout the declaration's four-cell reason, which speaks of `a/(a+b)`, is replaced by the rate-ratio one.

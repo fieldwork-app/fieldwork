@@ -60,7 +60,12 @@ const intersects=(coords:unknown,bounds:[number,number,number,number]):boolean=>
   return (across(west,east)||(east>180&&across(west-360,east-360)))&&maxY>=south&&minY<=north;
 };
 
-/** The SVG for the context layer, in the caller's projection, or '' when nothing falls inside. */
+/** The SVG for the context layer, in the caller's projection, or '' when nothing falls inside.
+ *
+ *  A FRAME CARRIED EAST PAST 180° (gis-8; review of PR #68): `project` must take longitudes as they are, without a turn
+ *  of its own (`staticMapFrame`'s `ground`). Each ring is drawn where it meets the frame, as it is, and again a whole
+ *  turn on where its own longitudes meet the frame's eastern part. A ring is never carried vertex by vertex, which tore
+ *  Eurasia's outline across a Bering Strait figure, and `drawn` counts a ring met a turn on, which it did not. */
 export function naturalEarthMarkup(bounds:[number,number,number,number],
   project:(c:Position)=>[number,number]):{markup:string; drawn:number}{
   let markup='',drawn=0;
@@ -97,11 +102,16 @@ export function naturalEarthMarkup(bounds:[number,number,number,number],
       // has no ground rather than claiming one shape nobody can see.
       const [west,south,east,north]=bounds;
       for(const part of parts){
-        if(!intersects(part,bounds))continue;
-        const d=ringPath(part,project);
+        let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+        for(const [lon,lat] of part){if(lon<minX)minX=lon;if(lon>maxX)maxX=lon;if(lat<minY)minY=lat;if(lat>maxY)maxY=lat;}
+        if(maxY<south||minY>north)continue;
+        for(const turn of east>180?[0,360]:[0]){
+        if(maxX+turn<west||minX+turn>east)continue;
+        const d=ringPath(turn?part.map(([lon,lat])=>[lon+turn,lat] as Position):part,project);
         if(!d)continue;
         paths+=d+(paint.fill?'Z':'');
-        if(part.some(([lon,lat])=>lon>=west&&lon<=east&&lat>=south&&lat<=north))drawn++;
+        if(part.some(([lon,lat])=>lon+turn>=west&&lon+turn<=east&&lat>=south&&lat<=north))drawn++;
+        }
       }
     }
     if(!paths)continue;

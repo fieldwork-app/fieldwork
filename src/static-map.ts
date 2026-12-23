@@ -42,7 +42,11 @@ export function staticMapFrame(output:DisplayValue,box?:readonly [number,number,
   const project=turn===undefined?frame.project:(c:Position)=>frame.project([c[0]<turn?c[0]+360:c[0],c[1]] as Position);
   return {polygons,xmin,xmax,ymin,ymax,cos,scale,height:frame.height,
     bounds:[xmin,ymin,xmax,ymax] as [number,number,number,number],
-    project};
+    project,
+    // FOR CONTEXT DRAWN UNDER IT (review of PR #68): the projection without the turn, for layers that move each ring
+    // whole. A coastline carried a turn on vertex by vertex tears where the turn falls inside it, as Eurasia's did
+    // across a Bering Strait figure; naturalEarthMarkup moves each ring by a whole turn instead.
+    ground:frame.project};
 }
 /** `labelField` names each layer's marks, keyed by source node, exactly as it does for the
  *  polygon plot. Passed in rather than read here so BOTH static renderers name marks the same

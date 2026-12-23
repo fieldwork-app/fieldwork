@@ -3810,7 +3810,7 @@ function groundImageFor(mapNodeId:string|undefined,
 }
 
 async function drawStaticBasemap(result:Output,svg:SVGSVGElement,
-  frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number]},
+  frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number];ground?:(c:Position)=>[number,number]},
   /** OFF THE PAGE, for the write-up (2026-11-14): the figure is drawn into an element that is never shown, so its tiles
    *  are kept when they arrive, the page's map note is left alone, and the workflow is the one the run came from. */
   offPage?:{workflow:Workflow;hidden?:Set<string>}):Promise<boolean>{
@@ -3854,7 +3854,7 @@ async function drawStaticBasemap(result:Output,svg:SVGSVGElement,
   // projection: a coastline is lon/lat points and goes through `project` like every other layer,
   // which is why it sidesteps the Mercator mismatch a raster tile forces.
   if(choice==='natural-earth-110m'){
-    const {markup,drawn}=naturalEarthMarkup(frame.bounds,frame.project);
+    const {markup,drawn}=naturalEarthMarkup(frame.bounds,frame.ground??frame.project);
     const background=[...svg.children].find(child=>child.tagName.toLowerCase()==='rect');
     if(markup){
       if(background)background.insertAdjacentHTML('afterend',markup);
@@ -4040,7 +4040,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   // says the basemap is not shown. A FEW MARKS ARE NAMED EITHER WAY (the practitioner, the same day, of Oswego over its
   // basemap: "Why doesn't the point have a label - church where supper was held?"): the tiles show the village, not which
   // building is the church.
-  const ground=async(frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number]})=>{
+  const ground=async(frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number];ground?:(c:Position)=>[number,number]})=>{
     const grounded=await drawStaticBasemap(result,svg,frame,o.offPage?{workflow:o.offPage.workflow,hidden}:undefined);
     const project=frame.project as (c:[number,number])=>[number,number];
     svg.insertAdjacentHTML('beforeend',fewMarkNames(result.rows??[],project,esc,mapNode?.params.labelField)+(grounded?'':bareMapCues(project,frame.bounds)));

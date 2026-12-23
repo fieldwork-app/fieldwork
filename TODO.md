@@ -3272,10 +3272,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
     - **Notes:** 33 the notes-audience read.
-    - **A stale comment, found 2026-12-23 writing 0.236's release notes:** `src/two-by-two-impact.ts`'s header says the
-      population fraction has no interval, which 0.11.0 gives by the delta method (`pafInterval`). Left as it is in 0.236,
-      because the file is in checks 70, 82 and 85's digests, and a comment edit would put all three behind the day they
-      were re-run; corrected with the next change to that file.
+    - **A very small rate in a receipt, pre-existing, found in the review of PR #68 (2026-12-23):** `rateReceipt` writes
+      numbers into `xsd:decimal` with `String(n)`, so a rate below 1e-6, such as 5e-8, is written in scientific notation,
+      which `xsd:decimal`'s lexical form refuses. Fixed with a failing SHACL test, in 0.237: `src/rate.ts` is in checks 83
+      and 84's digests, so it goes with the lab re-run that change needs.
     - **Limits, moved from 0.236 on 2026-12-23** (*"Let's explore the limits in the next batch."*): 6 the FHIR note's
       three caps; 34 the two undeclared caps. Explored as `limits-are-discovered` asks, what governs each, pushed in the
       browser, then put to the practitioner; never set without their decision (`no-limits-without-decision`). The

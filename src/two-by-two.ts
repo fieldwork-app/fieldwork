@@ -512,9 +512,12 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
     // THE COVERAGE STATED FOR THE SCREENING METHOD, and why it gave no estimate where it gave none (0.236).
     +(result.request.populationCoverage!==undefined?`;\n  fw:populationCoverage ${num(result.request.populationCoverage)}`:'')
     +(result.impact?.screeningUnavailable?`;\n  fw:screeningUnavailable ${quote(result.impact.screeningUnavailable)}`:'')
+    // EACH MEASURE AS AN ESTIMATE: its interval's method and level always, and both bounds or why it has none (review of
+    // PR #68: the shape held every fw:EpiEstimate to them, and these gave the level nowhere).
     +(result.impact?.measures??[]).map(m=>`;\n  fw:impactMeasure [ a fw:EpiEstimate; fw:estimateName ${quote(m.name)}; fw:estimateValue ${num(m.value)}; fw:formula ${quote(m.method)}`
+      +`; fw:intervalMethod ${quote(m.intervalMethod)}; fw:intervalLevel "${request.level}"^^xsd:integer`
       +(m.lower!==null&&m.upper!==null?`; fw:intervalLower ${num(m.lower)}; fw:intervalUpper ${num(m.upper)}`
-        +(m.intervalMethod?`; fw:intervalMethod ${quote(m.intervalMethod)}`:''):'')+' ]').join('')
+        :`; fw:intervalUnavailable ${quote(m.intervalUnavailable??'No interval is computed for this measure.')}`)+' ]').join('')
     +(result.trend?`;\n  fw:trendAttribute ${quote(result.trend.column)};\n  fw:trendLevelCount "${result.trend.levels.length}"^^xsd:integer`
       +(result.trend.chiSquare!==null?`;\n  fw:trendChiSquare ${num(result.trend.chiSquare)};\n  fw:trendPValue ${num(result.trend.p!)}`
         :`;\n  fw:trendUnavailable ${quote(result.trend.unavailable??'')}`)

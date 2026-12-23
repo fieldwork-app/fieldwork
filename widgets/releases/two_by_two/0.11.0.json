@@ -169,6 +169,10 @@
   {
    "kind": "fixed",
    "description": "The homogeneity tests across strata (Breslow-Day, Breslow-Day-Tarone) take their p from the kernel's incomplete gamma, now summed to convergence (found by lab check 84). The table holds at most 1,024 strata, and there the p was already within 3e-13, so no p shown changes."
+  },
+  {
+   "kind": "fixed",
+   "description": "Its receipt conforms to the estimate shape (review of PR #68): each fraction and screening estimate states its interval's method and level, and, where it has no interval, why. The fractions carried through from the ratio name that as their method; the level was given nowhere, so every receipt under a declared design failed SHACL."
   }
  ],
  "evidence": {

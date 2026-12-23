@@ -207,3 +207,33 @@ test('the dialog keeps the coverage as a number, and drops it for several exposu
   const screen=twoByTwoDraftOf(p);screen.rowsAreSubjects=true;screen.exposures=['a','b'];screen.coverage='50';applyTwoByTwoDraft(p,screen);
   assert.equal(p.populationCoverage,undefined);
 });
+
+// THE RECEIPT CONFORMS (review of PR #68, 2026-12-23). Each fw:impactMeasure is a fw:EpiEstimate, which the shapes hold
+// to an interval method, an interval level, and either both bounds or the reason it has none. The receipt gave the
+// level nowhere, the method only where the interval was not carried through from the ratio, and no reason where there
+// was no interval, so every receipt under a declared design failed SHACL.
+import {Store,Parser} from 'n3';
+import {twoByTwoReceipt} from '../build/two-by-two.js';
+import {validateGraph} from '../scripts/validate-ontology.mjs';
+
+test('the receipt of every fraction and screening estimate conforms to the estimate shape',async()=>{
+  const vaccine=counts([['Y','ill',5],['Y','well',95],['N','ill',25],['N','well',75]]);
+  const noneVaccinated=counts([['Y','ill',0],['N','ill',9],['Y','well',1],['N','well',1]]);
+  const runs=[
+    ['cohort',VANILLA,REQUEST],['case-control',VANILLA,REQUEST],['protective',vaccine,REQUEST],
+    ['screening',VANILLA,{...REQUEST,populationCoverage:80}],['no vaccinated case',noneVaccinated,{...REQUEST,populationCoverage:80}],
+  ];
+  for(const [label,table,request] of runs){
+    const design=label==='case-control'?'case-control':'cohort';
+    const read=readUnderDesign(computeTwoByTwo(table,request),declared(design));
+    const result={...read,impact:impactOf(read)};
+    assert.ok(result.impact.measures.length>0,`${label}: no measure to check`);
+    const facts=twoByTwoReceipt({id:'t'},result,'r1','source').facts;
+    const report=await validateGraph(new Store(new Parser().parse(facts)));
+    assert.equal(report.conforms,true,`${label}:\n`+report.results.map(r=>`${r.path?.value} ${r.message}`).join('\n'));
+    for(const m of result.impact.measures){
+      assert.ok(m.intervalMethod,`${label}: ${m.name} names no interval method`);
+      assert.ok((m.lower!==null&&m.upper!==null)||m.intervalUnavailable,`${label}: ${m.name} has no interval and no reason`);
+    }
+  }
+});

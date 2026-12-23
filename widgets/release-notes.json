@@ -578,6 +578,10 @@
     {
      "kind": "fixed",
      "description": "The static map of a study area that crosses 180°, in the notes, the gallery and a draft, draws its two sides side by side on its own extent. They were drawn at the two edges of a world-wide frame, each a few pixels wide. Judged on the study area alone, so a world map or a spread of points is drawn as before. The interactive map does not do this yet."
+    },
+    {
+     "kind": "fixed",
+     "description": "The bundled coastline under a study area across 180° (review of PR #68): each ring is drawn as it is and again a whole turn on, never carried vertex by vertex, which tore Eurasia's outline across a Bering Strait figure (6,694 px across a 429 px frame); and land east of 180° is counted as drawn, so the figure no longer says it has no ground under land it shows (Tonga to Samoa: 2 shapes, counted 1)."
     }
    ],
    "breaking": false,
@@ -1304,6 +1308,10 @@
     {
      "kind": "fixed",
      "description": "The homogeneity tests across strata (Breslow-Day, Breslow-Day-Tarone) take their p from the kernel's incomplete gamma, now summed to convergence (found by lab check 84). The table holds at most 1,024 strata, and there the p was already within 3e-13, so no p shown changes."
+    },
+    {
+     "kind": "fixed",
+     "description": "Its receipt conforms to the estimate shape (review of PR #68): each fraction and screening estimate states its interval's method and level, and, where it has no interval, why. The fractions carried through from the ratio name that as their method; the level was given nowhere, so every receipt under a declared design failed SHACL."
     }
    ],
    "breaking": false,
