@@ -3229,7 +3229,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          open items are closed: a lab pull request now runs CI, and `validate:parity` reads the pinned commit.
        - **One lab re-run at the batch's end, after its last code change (`order-1`).** Eleven parity entries read
          `computation-changed` against code this batch moved: checks 63, 64, 70, 72, 73, 77, 78, 79, 81, 82 and 83.
-         Check 70's re-run (item 32) is one of them. Re-exported and re-run together in one lab PR, then pinned.
+         Check 70's re-run (item 32) is one of them. Re-exported and re-run together in one lab PR, then pinned. **Done 2026-12-23**
+         ([validation-lab #31](https://github.com/fieldwork-app/validation-lab/pull/31), merged; lab pinned at cbdcb14):
+         the eleven fixtures re-exported from 0.236.0, each now carrying `reaches`; ten agree with no figure moved. Check 82
+         disagreed on eight figures, the population attributable fraction's bounds, which Two-by-two 0.11.0 gives and its
+         reference lacked; it now borrows check 85's ln(1 - PAF) fit, 145 of 145 agree, and three planted faults are each
+         caught. Revised after review: check 85's fits are quieted where they are made, so check 82 prints no warnings.
+         `validate:parity`: no entry computation-changed (eleven before), 48 of 88 behind the current release (58 before).
   - **0.237, planned 2026-12-22**, the multi-perspective audits' second half (the same words as 0.236's priorities).
     0.235's numbering, each entry under 0.235 above:
     - **UI/UX and low vision:** 11 `ui-1`, `ui-5`, `ui-6` (contrast, hover-only descriptions, small targets); 9 `id-1`
