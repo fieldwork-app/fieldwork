@@ -3191,8 +3191,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          ([data science audit](docs/audits/data_science_audit.md), section 6). `ds-2`'s cost is not measured: boot
          time and memory against the projects on the device, and a tail edit's re-run of the steps above it, come first
          when it is built.
-       - **One decision to ask, not build:** 7 `A1.1`, `A1.2` and `CS3.1`, refuse a report or print it with a sentence,
-         asked in 0.234 and left undecided. Items 6 (the FHIR note's three caps) and 34 (the two undeclared caps,
+       - **7 `A1.1`, `A1.2` and `CS3.1`: not open; this line was stale (corrected 2026-12-23).** Decided 2026-12-19,
+         print with the contradiction stated (0.235 item 7), and built: `CONTRADICTING` in
+         `src/study-design-questions.ts:238`, said first in the report and flagged in the checklist. Items 6 (the FHIR note's three caps) and 34 (the two undeclared caps,
          `no-limits-without-decision`) moved to 0.237 on 2026-12-23 (the practitioner: *"Let's explore the limits in
          the next batch."*), to be explored there, not only asked.
        Then the dependency group for this batch: `n3`, `rdf-validate-shacl` 0.6.5 to 0.7.0, `cytoscape`, `temml`,
