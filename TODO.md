@@ -3246,8 +3246,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).
     - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
-      intervals where `designEffect` reaches nothing that estimates. Four method choices are the practitioner's
-      before it is built, and its reference data needs a download, asked first.
+      intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
+      practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the
+      overall mean and flagged, as R's `survey` (`lonely.psu = "adjust"`) and Stata (`singleunit(centered)`) do; a
+      proportion near 0 or 1 takes Korn and Graubard's interval; no finite population correction at first; the design is
+      declared as roles in Describe columns… (weight, stratum, cluster) and carried with the table. Before building:
+      confirm `samplics` gives the centred single-cluster rule, which the lab must check against, and find open accounts of
+      the method (Binder 1983 and Korn and Graubard 1998 are closed). **Downloaded 2026-12-23**, each with a SOURCE.md:
+      `~/Downloads/Fieldwork/msf-goma-ocv-2022/`, Epicentre's oral cholera vaccine coverage survey, Goma, August 2022
+      (doi:10.5281/zenodo.12651252, CC BY 4.0): 3,258 people, 189 clusters, 8 strata, a population column and no weight;
+      its `geopoint` holds household positions and never reaches a fixture or an example. And
+      `~/Downloads/Fieldwork/nhanes-2021-2023/`, NHANES cycle L's demographics and blood metals (public domain): 15
+      strata of 2 PSUs. Neither reaches the single-cluster rule (Goma's strata hold 13 to 30 clusters), so the lab
+      reaches it with a stratum cut to one cluster, declared in the fixture. Goma's population column gives each
+      stratum's weight; it is the first reference, NHANES the second.
     - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
       they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
       `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
