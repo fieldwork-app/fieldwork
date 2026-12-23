@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "cc5584788fe94efd774a7396415ec6ad1fff28af",
+  "commit": "35d86450c9c3349e68b3cecd78eda6b7f3df9b2b",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1390,38 +1390,6 @@
    "notebook": "68-raster-tiles-vs-rasterio-merge.ipynb"
   },
   {
-   "widget": "urn:fieldwork:widget:measure_distance",
-   "coversRelease": "0.13.0",
-   "check": "69-road-times-osmnx",
-   "result": "content/results/check-69-road-times-osmnx.json",
-   "sha256": "91890828653c2a19b4b2c6d486aa0864172921b7cf5a1808e5a68179c544fcfb",
-   "computation": {
-    "files": [
-     "src/street-engine.ts",
-     "src/street-routes.ts"
-    ],
-    "sha256": "0a67f16ae5ed3529d864dfe5055622cf5aa338a1b63c479c4cbaeda076c5bc5d"
-   },
-   "external": [
-    "osmnx 2.2.0",
-    "networkx 3.6",
-    "pyproj (WGS84 geodesic)"
-   ],
-   "criterion": "for each probe road whose rule is the same on both sides: the same segments in the same directions and each speed within 1e-9 km/h; every segment's length within 1e-9 relative of the WGS84 geodesic and its time within 1e-6 s of its length at OSMnx's speed plus the wait; 2 s within 0.01 s on exactly the segments entering a signal in its direction; each journey the same path, D2 and its minutes within 1e-9 relative of the path's sums. Probes whose rules differ are recorded, not counted",
-   "outcome": "agrees",
-   "measured": "a made-up town of 25 junctions and 23 probe roads: 15 whose rules are the same agree; 76 segments, the worst length 2.0e-12 relative, the worst time 1.4e-14 s; 2 s at the 4 segments entering a signal and none elsewhere; 3 journeys on the same paths. 8 probes differ as their rules do: maxspeed '50;70' (50 against 45), '60|80' (60 against 70), 'RU:urban' (45 against 60), '40,5' (40 against 40.5), '0' (30 against 0), and access=private, rest_area and services, driven by the engine and left out by OSMnx's drive filter",
-   "ranAt": "2026-12-18T15:28:00.479334+00:00",
-   "notEstablished": [
-    "That a class speed is right for a road: it is a default, not a measurement.",
-    "That a real extract's tags are read as these are: the town is made up.",
-    "Congestion, turns, road surface or time of day, which neither side models.",
-    "That 2 s is the right wait at a signal: OSMnx has none to compare.",
-    "The street engine itself is not in the computation digest: it is vendor/street-engine.wasm, rebuilt from docs/spikes/129-graphways-wasm."
-   ],
-   "note": "Writing the check found two defects, repaired in 0.229 with failing tests first: no traffic signal delayed anybody (the engine's second pass dropped node tags), and a signal's 2 s were scaled as a length. The fixture's figures are Fieldwork's own buildWith, networkFromBuffers and nearestAlongStreets in Node (scripts/export-validation-fixture.mjs, road-times-001). CPython only: OSMnx is not in the browser kernel.",
-   "notebook": "69-road-times-vs-osmnx.ipynb"
-  },
-  {
    "widget": "urn:fieldwork:widget:two_by_two",
    "coversRelease": "0.10.0",
    "check": "70-diagnostic-accuracy",
@@ -1869,6 +1837,72 @@
     "Pyodide: this run is CPython unless the result says otherwise."
    ],
    "notebook": "87-descriptive-percentiles-vs-numpy-and-pandas.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:measure_distance",
+   "coversRelease": "0.15.3",
+   "check": "69-road-times-osmnx",
+   "result": "content/results/check-69-road-times-osmnx.json",
+   "sha256": "1d6c299c987577b5cd47c7c819a54169d18dc7a813fedf58a7604e0b73ffbaca",
+   "computation": {
+    "files": [
+     "src/street-engine.ts",
+     "src/street-routes.ts",
+     "vendor/street-engine.wasm"
+    ],
+    "sha256": "2daa3ec55e0139be61d0c9809e57c4a0fda44d5582ee095bbb3c27d51f93fd93"
+   },
+   "external": [
+    "osmnx 2.2.0",
+    "networkx 3.6",
+    "pyproj (WGS84 geodesic)"
+   ],
+   "criterion": "for each probe road whose rule is the same on both sides: the same segments in the same directions and each speed within 1e-9 km/h; every segment's length within 1e-9 relative of the WGS84 geodesic and its time within 1e-6 s of its length at OSMnx's speed plus the wait; 2 s within 0.01 s on exactly the segments entering a signal in its direction; each journey the same path, D2 and its minutes within 1e-9 relative of the path's sums. Probes whose rules differ are recorded, not counted",
+   "outcome": "agrees",
+   "measured": "a made-up town of 25 junctions and 23 probe roads: 15 whose rules are the same agree; 76 segments, the worst length 2.0e-12 relative, the worst time 1.4e-14 s; 2 s at the 4 segments entering a signal and none elsewhere; 3 journeys on the same paths. 8 probes differ as their rules do: maxspeed '50;70' (50 against 45), '60|80' (60 against 70), 'RU:urban' (45 against 60), '40,5' (40 against 40.5), '0' (30 against 0), and access=private, rest_area and services, driven by the engine and left out by OSMnx's drive filter",
+   "ranAt": "2026-12-23T15:41:45.635350+00:00",
+   "note": "Writing the check found two defects, repaired in 0.229 with failing tests first: no traffic signal delayed anybody (the engine's second pass dropped node tags), and a signal's 2 s were scaled as a length. The fixture's figures are Fieldwork's own buildWith, networkFromBuffers and nearestAlongStreets in Node (scripts/export-validation-fixture.mjs, road-times-001). CPython only: OSMnx is not in the browser kernel. Re-run 2026-12-23 against 0.236.0 (validation-lab #29), with vendor/street-engine.wasm, the routing engine, in its digest for the first time (digest-1); no figure moved.",
+   "notEstablished": [
+    "That a speed is right for a road: a class speed is a default, not a measurement.",
+    "That a real extract's tags are read as these are: this town is made up, and real maxspeed values are more varied.",
+    "Congestion, turns, road surface or time of day: neither side models them.",
+    "That 2 s is the right delay at a signal: it is Fieldwork's stated rule, and OSMnx has none to compare.",
+    "The route on OSMnx's own network, where the two keep different roads, is recorded, not compared."
+   ],
+   "notebook": "69-road-times-vs-osmnx.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:regression",
+   "coversRelease": "0.17.5",
+   "check": "88-regression-hac-offline",
+   "result": "content/results/check-88-regression-hac-offline.json",
+   "sha256": "83eee728a002c332679a1e0b2b3e73cb8265a1c9051878420e51dffeebbd0150",
+   "computation": {
+    "files": [
+     "kernel/src/glm.rs",
+     "src/regression.ts"
+    ],
+    "sha256": "ab9c4fb3af2b6a4411d4ceb972b04b7c381372a666e35c64c57f8b37e49b252b"
+   },
+   "external": [
+    "statsmodels Poisson GLM with one indicator per stratum",
+    "statsmodels.stats.sandwich_covariance.S_hac_simple",
+    "patsy bs"
+   ],
+   "criterion": "the same rows used and left out and the same strata used and dropped; each coefficient within 1e-6 relative of statsmodels'; each standard error within 1e-6, model-based against the inverse information, HAC against statsmodels' Newey-West at the case's lags without correction, the dropped stratum's rows in place at 0; each ratio and its bounds within 1e-6 of exp(b) and exp(b -/+ z se); the exposure and holiday reported, each once",
+   "outcome": "agrees",
+   "measured": "3 cases, 6 coefficients, 6 standard errors, 6 intervals",
+   "ranAt": "2026-12-23T17:12:11.179518+00:00",
+   "note": "2,000 synthetic autocorrelated days seeded 20261223, carried in the fixture, so check 33's New York estimator runs offline and in the browser kernel (lab-6). The first run disagreed on every HAC error (5e-5 to 4e-4): Fieldwork keeps a dropped stratum's rows in place with a score of 0, as a fit with indicators does, where statsmodels' HAC fit removes them; New York drops none, so check 33 never reached it. Fieldwork's declaration now states the rule; a control holds the reference's sandwich, gaps closed, to statsmodels' own HAC fit within 1e-15. Agrees in CPython and Pyodide.",
+   "notEstablished": [
+    "That HAC errors at any lag are right for these data: the lag is the analyst's choice, and 14 is New York's.",
+    "Check 33's figures on the New York data: this check holds the estimator, not that dataset.",
+    "The spline's own coefficients and the strata's: they are not reported, so not compared.",
+    "Which rule for a dropped stratum is right: both are defensible, and this check holds Fieldwork to the rule it states.",
+    "That synthetic rows reach every condition real counts would: they were made to reach the rules stated.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "88-regression-hac-offline-vs-statsmodels.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

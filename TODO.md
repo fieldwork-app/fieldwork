@@ -3065,7 +3065,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          the fixture with no digest (`declaredComputation`). That had happened: two select-rows declarations still named
          `src/derive-value.ts`, retired in 0.55.0, now `src/select-rows.ts`. `tests/parity-follows-the-computation.test.mjs`
          (3 new, failing first). road-times-001 re-exported with the wasm in its digest; check 69 agrees, no figure
-         moved ([validation-lab #29](https://github.com/fieldwork-app/validation-lab/pull/29)).
+         moved ([validation-lab #29](https://github.com/fieldwork-app/validation-lab/pull/29), merged 2026-12-23; parity entry rewritten, lab pinned at 35d8645).
          **Second limb measured, not decided:** helpers a declaration does not name and the library versions it calls.
          Over the last 200 commits, check 53 names `src/aberration.ts` alone and never moved, while the kernel it calls
          (through `src/kernel-bytes.ts`) changed in 13; digesting every imported file instead would flip checks 69 and 73
@@ -3078,7 +3078,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          fixture; agrees with statsmodels, 6 coefficients and 6 standard errors, largest 6e-10, and in Pyodide (38 s).
          Its first run found a rule Fieldwork kept and did not state: a dropped stratum's rows keep their place in the HAC
          sum at a score of 0, where statsmodels removes them; New York drops none, so check 33 never reached it. Now
-         declared ([validation-lab #30](https://github.com/fieldwork-app/validation-lab/pull/30)). Left, the practitioner's:
+         declared ([validation-lab #30](https://github.com/fieldwork-app/validation-lab/pull/30), revised after review: the ratios and bounds held too, 6 intervals; merged 2026-12-23, parity entry recorded). Left, the practitioner's:
          whether CI may cache New York's counts, all rights reserved.
          **`ds-4`, live half, built 2026-12-23 (item 35).** A sweep of every step that adds a key column, by
          `keys:[...keys, ...]` and by numbers written into keys with `String(...)`: Transmission chains, Group table,
