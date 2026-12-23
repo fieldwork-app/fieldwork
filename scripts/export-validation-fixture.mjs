@@ -3025,7 +3025,8 @@ const builders={
     // AGE STANDARDIZATION (fepi-3, 0.236; lab check 84). Western Cape DR-TB's records tested by age group and sex, CC0, as
     // the example's 6th workflow standardizes them directly, rifampicin resistance and MDR; and synthetic counts made to
     // reach every rule, by both methods: a missing stratum, no events, a stratum the reference lacks, a record with no
-    // stratum, events that are not whole, and groups the reference expects no events in. Built by the step's own function.
+    // stratum, events that are not whole, groups the reference expects no events in, a group below the minimum denominator
+    // with the interval off, and a stratum that is null. Built by the step's own function.
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:western-cape-dr-tb-2018');
     const repo=new URL('../../example-2018-western-cape-dr-tb/',import.meta.url).pathname;
     if(!existsSync(repo))throw new Error('example-2018-western-cape-dr-tb is not on this machine beside this repository.');
@@ -3059,10 +3060,12 @@ const builders={
       referenceStratumColumn:'age',referencePopulationColumn:'people',...(events?{referenceEventsColumn:'deaths'}:{})});
     const none=made([['I','infant',1,50],['J','infant',0,80],['K','infant',0,20],['K','young',3,100]]);
     const withInfant=made([['','young',30,6000],['','old',120,4000],['','infant',0,1000]]);
+    // A NULL STRATUM IS BLANK, as `String(value ?? '')` reads it: L's second record has none, so L gets no figure.
+    const withNull=[...complete(['A','B']),{area:'L',age:'young',deaths:1,people:200},{area:'L',age:null,deaths:0,people:10}];
     return {fixture:{
       ...base('rate-standardized-001','rate','Rate with a denominator: age standardization, direct and indirect','src/rate.ts#computeRate; src/rate-standardize.ts#standardizedFigure; kernel/src/standardize.rs; kernel/src/lib.rs#regularized_gamma_q'),
       declaredParameters:{intervalLevel:95,
-        semantics:'Direct: within each group, each stratum\'s rate (events over people) weighted by the reference\'s share of people in that stratum, times the multiplier, with Fay and Feuer\'s (1997) gamma interval: lower Gamma^-1(alpha/2; y^2/v, scale v/y), 0 where y is 0, upper Gamma^-1(1-alpha/2; (y+wM)^2/(v+wM^2), scale (v+wM^2)/(y+wM)), v the sum of w^2 events/people^2 and wM the largest w/people. No figure where a reference stratum has no people here, where a stratum here is not in the reference, or where a record has no stratum. Indirect: the events observed over those expected, the sum of people here times the reference\'s rate in each stratum, with the exact Poisson interval on the events observed (chi-square, 0 below where none is observed), and no interval where the events are not whole. No figure where nothing is expected, nor for the reasons above. Over every group, the same from the strata summed across groups, and none where any group lacks a stratum or a record has none. The crude rate is kept in every group.'},
+        semantics:'Direct: within each group, each stratum\'s rate (events over people) weighted by the reference\'s share of people in that stratum, times the multiplier, with Fay and Feuer\'s (1997) gamma interval: lower Gamma^-1(alpha/2; y^2/v, scale v/y), 0 where y is 0, upper Gamma^-1(1-alpha/2; (y+wM)^2/(v+wM^2), scale (v+wM^2)/(y+wM)), v the sum of w^2 events/people^2 and wM the largest w/people. No figure where a reference stratum has no people here, where a stratum here is not in the reference, or where a record has no stratum. Indirect: the events observed over those expected, the sum of people here times the reference\'s rate in each stratum, with the exact Poisson interval on the events observed (chi-square, 0 below where none is observed), and no interval where the events are not whole. No figure where nothing is expected, nor for the reasons above. Over every group, the same from the strata summed across groups, so a stratum one group lacks can be filled by another: none where the pooled strata miss a reference stratum or a record has none, nor where a group has events and no population. A group below the minimum denominator has no rate and so no standardized figure, but its strata still count over every group. Without the interval, no bounds. A stratum that is null is blank. The crude rate is kept in every group.'},
       source:`Western Cape DR-TB, 2008 to 2013, data/western-cape-demographics.csv at ${pin.commit} (McIntosh et al. 2018, Dryad, CC0-1.0); and synthetic counts made for this check.`,
       output:{scenarios:[
         scenario('Western Cape rifampicin resistance by sex, direct by age group',tested,tb('rif_resistant'),referenceOf(tested,'age_group','total_tested')),
@@ -3071,7 +3074,10 @@ const builders={
         scenario('synthetic, direct, every group complete',complete(['A','B','D','F','H']),syn('direct'),referenceOf(reference,'age','people')),
         scenario('synthetic, indirect, every rule',synthetic,syn('indirect',true),referenceOf(reference,'age','people','deaths')),
         scenario('synthetic, indirect, every group complete',complete(['A','B','C','D','F','H']),syn('indirect',true),referenceOf(reference,'age','people','deaths')),
-        scenario('synthetic, indirect, nothing expected',none,syn('indirect',true),referenceOf(withInfant,'age','people','deaths'))]}},files:{}};
+        scenario('synthetic, indirect, nothing expected',none,syn('indirect',true),referenceOf(withInfant,'age','people','deaths')),
+        scenario('synthetic, direct, a group below the minimum and no interval',complete(['A','B','D','F','H']),
+          {...syn('direct'),minimumDenominator:100,interval:false},referenceOf(reference,'age','people')),
+        scenario('synthetic, indirect, a stratum that is null',withNull,syn('indirect',true),referenceOf(reference,'age','people','deaths'))]}},files:{}};
   },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
