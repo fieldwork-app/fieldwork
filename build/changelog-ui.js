@@ -1,2 +1,2 @@
-import{a}from"./chunks/chunk-K2QCLRG2.js";import"./chunks/chunk-DROZE7GQ.js";import"./chunks/chunk-SBLWET4O.js";import"./chunks/chunk-CBVDJOT6.js";import"./chunks/chunk-WWKXR2II.js";import"./chunks/chunk-KVMUXFPB.js";export{a as openChangelog};
+import{a}from"./chunks/chunk-M3PUJRVC.js";import"./chunks/chunk-Z4U5FAOT.js";import"./chunks/chunk-A62HLBAO.js";import"./chunks/chunk-2FMXUJEQ.js";import"./chunks/chunk-WWKXR2II.js";import"./chunks/chunk-KVMUXFPB.js";export{a as openChangelog};
 //# sourceMappingURL=changelog-ui.js.map

@@ -99,7 +99,7 @@ test('every figure in the charts example\u2019s gallery reads: 14 px text or mor
     await panel.locator('.pub-gallery > .pub-figure').nth(n-1).screenshot({path:`${process.env.GALLERY_SHOTS_DIR}/${file.replace('.json','')}-${n}.png`});
   const said=figures.flatMap(f=>[
     ...(f.canvas?[`${f.n} ${f.name}: drawn on a canvas, its text cannot be measured`]:[]),
-    ...(f.smallestPx!==null&&f.smallestPx<FLOOR?[`${f.n} ${f.name}: smallest text ${f.smallestPx} px as shown, at ${f.shownWidth} px wide`]:[]),
+    ...(f.smallestPx!==null&&f.smallestPx<FLOOR?[`${f.n} ${f.name}: smallest text ${f.smallestPx} px as shown ("${f.smallestText}"), at ${f.shownWidth} px wide, drawn ${f.drawnPx} px wide`]:[]),
     ...(f.overlaps?[`${f.n} ${f.name}: ${f.overlaps} pairs of labels overlap, such as ${f.overlapping.map(p=>`"${p[0]}" and "${p[1]}"`).slice(0,2).join(', ')}`]:[])]);
   return {figures,said};};
   // ON THE NOTES TAB, between the palette and the Inspector: one to a row where two do not fit.

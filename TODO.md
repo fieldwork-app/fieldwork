@@ -3197,6 +3197,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          the next batch."*), to be explored there, not only asked.
        Then the dependency group for this batch: `n3`, `rdf-validate-shacl` 0.6.5 to 0.7.0, `cytoscape`, `temml`,
        `vega` 6.4.3.
+       **Done 2026-12-23, four of five:** `n3` 2.13.8 → 2.13.12, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape` 3.35.0 →
+       3.35.1, `temml` 0.14.0 → 0.14.1. The ontology's SHACL report is byte-identical before and after, and the 26
+       test files that validate shapes pass, 212 of 212; the gallery, equation and network-figure tests pass (Chromium).
+       **`vega` 6.4.3 held at 6.4.2, a measured finding:** it alone fails `gallery-figures-are-readable`. Figure 48,
+       *Who writes together in Eurosurveillance*, is drawn 681 px wide for 671, so its names read at 13.4 px. Its
+       release notes say labels are now measured after rotation (vega-label 2.1.5), and the network's names, placed
+       anew at each width, overran again after the one narrowing `networkVegaSvg` makes. Narrowing until it fit was
+       tried and is worse: the plot shrank until 98% of its marks were hidden, against a ceiling of 85%. Left for a
+       batch that can study the label placement itself; Chart output keeps its 6.4.2 pin. The test's message now names
+       the smallest text and the width drawn.
        **Not yet named:** this batch's cleanup items (`cleanup-items-every-batch`).
   - **0.237, planned 2026-12-22**, the multi-perspective audits' second half (the same words as 0.236's priorities).
     0.235's numbering, each entry under 0.235 above:
@@ -3837,7 +3847,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     | 0.233 | `@xyflow/react` 13, and the six that landed with it | Done. |
     | **0.234** | `maplibre-gl` 6.14.0 → 6.22.0, `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1 | Every map the examples draw, the full browser gate. The two `@turf` packages are one monorepo and are now on different versions, 7.5.1 and 7.3.5, because only `@turf/area` was bumped; they should not drift. Lab checks that use point-in-polygon re-run, and 69, carried from 0.233 with checks 01, 06, 19, 24 for proj4 and 05 for turf. |
     | 0.235 | the file readers: `hyparquet` 1.31.3 → 1.35.1, `sql.js`, `h5wasm` 0.10.3 → 0.11.1, `@zip.js/zip.js` 2.23.0 → 2.27.0, `terrio-js` 0.11.0 → 0.14.2 | The census tables, the boundary files, the raster examples. `terrio-js` reads the rasters item 1 is about, so it goes after item 1 lands, not before. |
-    | 0.236 | the semantic and drawing group: `n3`, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape`, `temml`, `vega` 6.4.3 | Evidence, the receipts, the ontology validators, the charts example. `rdf-validate-shacl` is a minor on a 0.x, so breaking by convention. |
+    | 0.236 | the semantic and drawing group: `n3`, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape`, `temml`, `vega` 6.4.3 (held: it fails the gallery's readability test, 0.236 item 3) | Evidence, the receipts, the ontology validators, the charts example. `rdf-validate-shacl` is a minor on a 0.x, so breaking by convention. |
     | 0.237 | the tooling and the types: `@playwright/test` 1.64.0 → 1.66.0, `@axe-core/playwright`, `@types/*`, `fflate` | The gate itself is the exercise. Lowest risk, so it waits rather than crowding a batch that has results to check. |
     **Each group is still not a rubber stamp** (item 0b): the question for each is what it would change in a result.
 
