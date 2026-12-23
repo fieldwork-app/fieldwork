@@ -3056,7 +3056,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        that 0.4 reads as context, and not as missing, to a reader with low vision.
     3. **The multi-perspective audits, first half** (0.235's numbering, each entry under 0.235 above). Right results,
        and checks that cannot find a wrong one, first (`efficiency-and-effectiveness-first`):
-       - **Statistics and the lab:** 3 `stat-1` (`designEffect` reaches nothing that estimates); 19 `digest-1` (the
+       - **Statistics and the lab:** 3 `stat-1` (`designEffect` reaches nothing that estimates; **moved to 0.237 on
+         2026-12-23**, the practitioner: *"Move stat-1 and gis-8 to 0.237"*); 19 `digest-1` (the
          computation digest drops part of the declaration); 2 `lab-4` (the parity ledger's two drifts); 17 `lab-6`
          (check 33 reaches Zenodo at run time); 32 check 70's re-run.
          **`digest-1`, first limb built 2026-12-23.** `computingFiles` keeps every path a declaration names, `vendor/`
@@ -3184,7 +3185,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          (`tests/an-area-across-180-is-drawn-in-one-piece.test.mjs`, failing before); judged on the study area alone,
          so world maps are drawn as before; the coastline layer meets the frame's eastern part too. **Still open:** the
          interactive maps are Leaflet, and every layer they add would need the same turn, so they still draw the two
-         sides at the two edges of the world; no test fetches a basemap across 180°. WebKit not run.
+         sides at the two edges of the world; no test fetches a basemap across 180°. WebKit not run. **The interactive
+         half moved to 0.237 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*).
        - **Data science:** 35 `ds-4`'s live half (a numeric column that travels undeclared); 39 the four findings to
          re-read before anything is built on them.
          **39 done 2026-12-23:** `ds-2`, `ds-5`, `ds-8` and `ds-10` re-read at their cited locations, all four confirmed
@@ -3227,7 +3229,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).
-    - **GIS:** 22 `gis-4` and `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
+    - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
+      intervals where `designEffect` reaches nothing that estimates. Four method choices are the practitioner's
+      before it is built, and its reference data needs a download, asked first.
+    - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
+      they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
+      `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
       24 `gis-1` and `gis-5` (the formats and operations a ministry hands over); 42 a curated list of boundaries with
       water inside them.
     - **Pedagogy:** 14 `ped-2` (no Show me how on the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16
