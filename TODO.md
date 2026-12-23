@@ -3059,6 +3059,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        - **Statistics and the lab:** 3 `stat-1` (`designEffect` reaches nothing that estimates); 19 `digest-1` (the
          computation digest drops part of the declaration); 2 `lab-4` (the parity ledger's two drifts); 17 `lab-6`
          (check 33 reaches Zenodo at run time); 32 check 70's re-run.
+         **`digest-1`, first limb built 2026-12-23.** `computingFiles` keeps every path a declaration names, `vendor/`
+         as much as `src/` and `kernel/` (`build/` left out, generated), and no longer splits a parenthetical at its
+         commas; the exporter refuses a declaration naming a file the repository lacks, by name, where it used to write
+         the fixture with no digest (`declaredComputation`). That had happened: two select-rows declarations still named
+         `src/derive-value.ts`, retired in 0.55.0, now `src/select-rows.ts`. `tests/parity-follows-the-computation.test.mjs`
+         (3 new, failing first). road-times-001 re-exported with the wasm in its digest; check 69 agrees, no figure
+         moved ([validation-lab #29](https://github.com/fieldwork-app/validation-lab/pull/29)).
+         **Second limb measured, not decided:** helpers a declaration does not name and the library versions it calls.
+         Over the last 200 commits, check 53 names `src/aberration.ts` alone and never moved, while the kernel it calls
+         (through `src/kernel-bytes.ts`) changed in 13; digesting every imported file instead would flip checks 69 and 73
+         on 43 of the 200 (140 files each, `types.ts` the most). The practitioner's to choose between, with the numbers.
+         **`lab-4` closed 2026-12-23:** both halves were already built, the two drifts counted apart by `validate:parity`
+         (58 behind, 64 without a digest, of 87) and `donut_geomask` checked by lab check 81; the backfill goes on as
+         fixtures are refreshed, which is the remedy as written.
+         **`lab-6`, offline half built 2026-12-23: lab check 88** (fixture `regression-hac-synthetic-001`), the New York
+         estimator -- Poisson, absorbed strata, Newey-West -- on 2,000 synthetic autocorrelated days that travel in the
+         fixture; agrees with statsmodels, 6 coefficients and 6 standard errors, largest 6e-10, and in Pyodide (38 s).
+         Its first run found a rule Fieldwork kept and did not state: a dropped stratum's rows keep their place in the HAC
+         sum at a score of 0, where statsmodels removes them; New York drops none, so check 33 never reached it. Now
+         declared ([validation-lab #30](https://github.com/fieldwork-app/validation-lab/pull/30)). Left, the practitioner's:
+         whether CI may cache New York's counts, all rights reserved.
        - **Field epidemiology:** 25 `fepi-2` (a dose-response test that cannot be reached); 26 `fepi-3` and `fepi-4`
          (two ways a surveillance number reads as the opposite of what happened).
          **`fepi-2` built 2026-12-22, Two-by-two table 0.11.0, its three [have] pieces in one pass.** The share of
@@ -3160,9 +3181,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          sides at the two edges of the world; no test fetches a basemap across 180°. WebKit not run.
        - **Data science:** 35 `ds-4`'s live half (a numeric column that travels undeclared); 39 the four findings to
          re-read before anything is built on them.
-       - **Three decisions to ask, not build:** 6 the FHIR note's three caps; 34 the two undeclared caps
-         (`no-limits-without-decision`); 7 `A1.1`, `A1.2` and `CS3.1`, refuse a report or print it with a sentence,
-         asked in 0.234 and left undecided.
+       - **One decision to ask, not build:** 7 `A1.1`, `A1.2` and `CS3.1`, refuse a report or print it with a sentence,
+         asked in 0.234 and left undecided. Items 6 (the FHIR note's three caps) and 34 (the two undeclared caps,
+         `no-limits-without-decision`) moved to 0.237 on 2026-12-23 (the practitioner: *"Let's explore the limits in
+         the next batch."*), to be explored there, not only asked.
        Then the dependency group for this batch: `n3`, `rdf-validate-shacl` 0.6.5 to 0.7.0, `cytoscape`, `temml`,
        `vega` 6.4.3.
        **Not yet named:** this batch's cleanup items (`cleanup-items-every-batch`).
@@ -3183,6 +3205,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
     - **Notes:** 33 the notes-audience read.
+    - **Limits, moved from 0.236 on 2026-12-23** (*"Let's explore the limits in the next batch."*): 6 the FHIR note's
+      three caps; 34 the two undeclared caps. Explored as `limits-are-discovered` asks, what governs each, pushed in the
+      browser, then put to the practitioner; never set without their decision (`no-limits-without-decision`). The
+      two-by-two's `MAX_STRATA` (1,024) to be checked against item 34 there.
     Then its dependency group, the tooling and the types. Some of these are larger than one batch (`data-1` to `data-7`,
     `gis-1` and `gis-5`): what 0.237 does not finish is named at its close, not dropped. Built in 0.235 and not listed:
     `lab-3`, `lab-5`, `stat-9`, `stat-3` and `stat-5`, `gis-7`, item 31, item 40, item 41, item 43.

@@ -272,6 +272,10 @@ pinned commit `c3c0684691f7` surfaces six gaps in the verification layer itself:
   `content/fixtures/` would verify the exact same estimator offline in both CPython and Pyodide.
 - **Remedy:** Keep the published NYC Zenodo reproduction for CPython (with local/CI cache fallback) and add a committed
   synthetic multi-stratum Poisson + HAC fixture that runs offline in both CPython and Pyodide.
+- **Built 2026-12-23 (offline half):** lab check 88, 2,000 synthetic days, 200 strata, HAC at 14 and 3 lags, agrees in
+  CPython and Pyodide (validation-lab #30). It found that a dropped stratum's rows keep their place in Fieldwork's HAC
+  sum, which statsmodels' fit removes; now declared. The CI cache of the New York counts is not built: they are all
+  rights reserved, and caching them is the practitioner's call.
 
 ---
 

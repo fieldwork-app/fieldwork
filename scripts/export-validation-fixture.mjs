@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | two-by-two-paf-screening-001 | case-series-completeness-001 | network-hagelloch-001 | network-literature-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | two-by-two-paf-screening-001 | case-series-completeness-001 | regression-hac-synthetic-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
@@ -22,7 +22,7 @@
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
-import {computationOf} from './computation-digest.mjs';
+import {declaredComputation} from './computation-digest.mjs';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
 import {clipRaster,encodeRaster} from '../build/raster.js';
 import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
@@ -1831,7 +1831,7 @@ const builders={
     return {fixture:{
       ...base('lag-response-brazil-001','chart_output','Chart','src/chart-output.ts#tableChart; src/chart-vega.ts#chartVegaSpec'),
       alsoExercises:[{widget:widgetOf('append_rows').id,release:widgetOf('append_rows').currentVersion,implementation:'src/append-rows.ts#appendTables'},
-        {widget:widgetOf('select_rows').id,release:widgetOf('select_rows').currentVersion,implementation:'src/derive-value.ts#selectRows'}],
+        {widget:widgetOf('select_rows').id,release:widgetOf('select_rows').currentVersion,implementation:'src/select-rows.ts#selectRows'}],
       source:'The five Brazil lag models of Fieldwork experiment 180, as Regression reported them in the live playback of 2026-11-06, each with one month term added.',
       declaredParameters:{append:appendParams,select:{keyColumn:'term',values:['LST_Day_1km']},chart:{keyColumn:'lag',...chartParams},
         semantics:'Stack the tables in port order, each row labelled with its table\'s label in `lag`, declared a number in weeks. Keep the exposure term. At each lag draw the row whose statistic is the interval\'s estimate as a point, from its lower to its upper as a whisker. A ratio is drawn on a log scale whose domain holds every limit and 1, with a line at 1.',
@@ -1871,7 +1871,7 @@ const builders={
       return {...request,kept:result.kept,dropped:result.dropped,dates:result.table.rows.map(row=>row.key.date)};
     });
     return {fixture:{
-      ...base('select-range-london-001','select_rows','Select rows by value','src/derive-value.ts#selectRange'),
+      ...base('select-range-london-001','select_rows','Select rows by value','src/select-rows.ts#selectRange'),
       source:'Armstrong, Gasparrini and Tobias, London daily ozone, temperature and deaths 2002 to 2006, as published in londondataset2002_2006.dta; read by src/stata.ts.',
       declaredParameters:{semantics:'Keep the rows whose key column lies from `from` to `to`, both included. An empty end is open. Dates (ISO, year-month-day) compare as dates, numbers as numbers. A row with no value in the column is outside every range. Rows keep the table\'s order.',
         equivalentTo:"pandas: df[df[column].between(from, to, inclusive='both')] with the column parsed as dates or numbers; an open end is a one-sided comparison. NaN is outside, as here."},
@@ -3335,6 +3335,46 @@ const builders={
     },files:{}};
   },
 
+  async 'regression-hac-synthetic-001'(){
+    // THE NYC ESTIMATOR, OFFLINE (`lab-6`, 2026-12-23; lab check 88). Check 33 fetches the New York counts from Zenodo,
+    // which skips in the browser kernel and ties CI to an outside service. These rows are made here, so they travel in
+    // the fixture: 2,000 days, a pollutant-like exposure and the counts both autocorrelated (AR(1) on the log rate), a
+    // temperature-like spline term, a holiday-like 0/1, 200 strata of 10 consecutive days absorbed as NYC's are, one
+    // stratum with no events (dropped), and three rows missing a value (left out). The same model as NYC's, by the same
+    // function, with HAC errors at 14 and at 3 lags and with model-based errors.
+    const {fitRegression,specFrom}=await import('../build/regression.js');
+    let seed=20261223;const uniform=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+0.5)/4294967296;};
+    const normal=()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform());
+    const poisson=mean=>{let k=0,p=Math.exp(-mean),c=p;const u=uniform();while(u>c&&k<1000){k++;p*=mean/k;c+=p;}return k;};
+    const rows=[];let exposure=0,noise=0;
+    for(let day=0;day<2000;day++){
+      exposure=0.7*exposure+normal();noise=0.6*noise+0.25*normal();
+      const temp=15+10*Math.sin(2*Math.PI*day/365.25)+2*normal(),holiday=day%37===0?1:0,stratum=`s${String(Math.floor(day/10)).padStart(3,'0')}`;
+      const level=Math.log(4)+0.3*Math.sin(2*Math.PI*Math.floor(day/10)/20);
+      const mean=Math.exp(level+0.08*exposure+0.002*(temp-15)**2-0.2*holiday+noise);
+      const count=stratum==='s117'?0:poisson(mean);
+      const date=new Date(Date.UTC(2020,0,1)+day*86400000).toISOString().slice(0,10);
+      rows.push({date,count:String(count),exposure:String(exposure),temp:String(temp),holiday:String(holiday),stratum});
+    }
+    rows[500].exposure='';rows[1234].temp='';rows[1999].count='';
+    const params={family:'poisson',outcome:'count',exposure:{column:'exposure',as:'numeric'},
+      adjust:[{column:'temp',as:'spline'},{column:'holiday',as:'numeric'}],strata:'stratum',order:'date'};
+    const fitted=(errors,hacLag)=>{const r=fitRegression(rows,specFrom({...params,errors,...(hacLag?{hacLag}:{})}));
+      return {hacLag:hacLag??null,columns:r.columns,rows:r.rows,strata:r.strata,iterations:r.iterations,loglik:r.loglik,errors:r.errors,level:r.level,
+        estimates:r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,ratio:e.ratio,lower:e.lower,upper:e.upper}))};};
+    return {fixture:{
+      ...base('regression-hac-synthetic-001','regression','Regression: Poisson with absorbed strata and HAC errors, synthetic rows','src/regression.ts#fitRegression; kernel/src/glm.rs'),
+      source:'Synthetic daily counts made for this check, seeded 20261223, so that check 33\'s New York estimator can be checked with no fetch and in the browser kernel.',
+      declaredParameters:{semantics:'Poisson regression of count on exposure, adjusted for a cubic B-spline of temp with 4 degrees of freedom (R splines::bs, interior knots at the type-7 quantiles of the used rows, boundary at their range) and holiday, with one stratum per value of `stratum` absorbed by the conditional Poisson likelihood; a stratum with no events is dropped from the fit, and its rows keep their place in the date order with a score of 0, as in the fit with one indicator per stratum, where its fitted values go to zero. Rows in date order; a row missing any model column is left out and takes no place. Model-based errors from the inverse information; HAC errors Newey-West with Bartlett weights and the stated lags over the date-ordered rows so placed, without small-sample correction.',
+        equivalentTo:"statsmodels: sm.GLM(count, [exposure, bs(temp, df=4), holiday, stratum indicators], family=Poisson()).fit(cov_type='HAC', cov_kwds={'maxlags': lags, 'use_correction': False}), as check 33 fits New York, with the Newey-West sum (statsmodels.stats.sandwich_covariance.S_hac_simple) taken over the scores with the dropped stratum's rows in place at 0.",
+        params},
+      input:{columns:Object.keys(rows[0]),rows},
+      output:{cases:[{note:'HAC errors, 14 lags, as New York',errors:'hac',...fitted('hac',14)},
+        {note:'HAC errors, 3 lags',errors:'hac',...fitted('hac',3)},
+        {note:'Model-based errors',errors:'wald',...fitted('wald')}]},
+      note:'Recompute each case from input.rows and params, with the case\'s hacLag.'
+    },files:{}};
+  },
   'regression-nyc-001'(){
     // THE NYC MODEL, fetched rather than carried. The daily counts are the New York City health department's, whose
     // terms reserve all rights, so neither Fieldwork's example nor this fixture redistributes them: the fixture names
@@ -3728,8 +3768,8 @@ function seal(fixture,files){
     if(!value||typeof value!=='object')return;
     if(Array.isArray(value)){if(value.length&&typeof value[0]!=='object')return;value.forEach(stamp);return;}
     if(typeof value.implementation==='string'&&(value.widget||value.component)&&!value.computation){
-      const computation=computationOf(value.implementation);
-      if(computation?.sha256)value.computation=computation;
+      const computation=declaredComputation(value.implementation);
+      if(computation)value.computation=computation;
     }
     for(const inner of Object.values(value))stamp(inner);
   };

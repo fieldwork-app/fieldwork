@@ -284,7 +284,10 @@ the whole reason it asks for a re-run rather than deciding for itself.
 ### Still open
 
 - **`order-1`.** Check 70 is re-run once more after 0.234 lands, with the proj4 and turf re-runs 0.233 carried.
-- **`digest-1`.** The implementation field's contract, above.
+- **`digest-1`.** First limb built 2026-12-23: every path a declaration names is digested, and a missing one stops the
+  export by name (validation-lab #29 re-ran check 69). The second limb, helpers and library versions, is measured and
+  waits on a decision: the kernel changed in 13 of 200 commits under a check that names none of it, and digesting
+  every import would flip checks 69 and 73 on 43.
 - **Item 6.** The notebook prose waits for the practitioner's review.
 - **Item 7.** 12 widgets owe a check, and one is blocked.
 - **Checks that no longer rerun.** 23 and 25 record retired rulesets, and 50 needs its rasters laid out for the

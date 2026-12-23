@@ -7,9 +7,33 @@ import {computingFiles,computationOf,parityCurrency} from '../scripts/computatio
 const files={'src/rate.ts':Buffer.from('rate v1'),'kernel/src/moran.rs':Buffer.from('moran v1')};
 const read=path=>files[path]??null;
 
-test('an implementation names its computing files, without the function or anything outside src and kernel',()=>{
+test('an implementation names its computing files, without the function or the generated build',()=>{
   assert.deepEqual(computingFiles('src/rate.ts#rateTable; kernel/src/moran.rs; build/rate.js'),['kernel/src/moran.rs','src/rate.ts']);
   assert.deepEqual(computingFiles(undefined),[]);
+});
+
+// EVERY FILE THE AUTHOR NAMED (`digest-1`, 2026-12-23). The declaration is prose with paths in it. A path it names is
+// part of the computation wherever it sits -- road-times-001 names vendor/street-engine.wasm, 1 MB of its routing, and
+// the digest used to keep only src/ and kernel/ -- and a parenthetical's commas are not part boundaries. A path that is
+// not in the repository is an error at export, never a fixture quietly left without a digest.
+test('every path an implementation names is digested, wherever it sits, and its prose is not split into parts',()=>{
+  const road='vendor/street-engine.wasm (Graphways bf2184f as patched: graph.rs way_speed, clean_maxspeed and signal_direction, filters.rs way_passes_road_filter); src/street-engine.ts#networkFromBuffers; src/street-routes.ts#nearestAlongStreets';
+  assert.deepEqual(computingFiles(road),['src/street-engine.ts','src/street-routes.ts','vendor/street-engine.wasm']);
+  assert.deepEqual(computingFiles('twoByTwoTests; src/two-by-two.ts#twoByTwo; example-2015-mers-korea at its pinned commit'),['src/two-by-two.ts']);
+});
+
+test('an implementation naming a file that is not there is refused at export, by name',async()=>{
+  const {declaredComputation}=await import('../scripts/computation-digest.mjs');
+  assert.throws(()=>declaredComputation('src/rate.ts; src/gone.ts#f',read),/src\/gone\.ts/);
+  assert.equal(declaredComputation('src/rate.ts#rateTable',read).files.length,1);
+});
+
+test('every implementation the exporter declares names files that are in this repository',()=>{
+  const text=readFileSync(new URL('../scripts/export-validation-fixture.mjs',import.meta.url),'utf8');
+  const declared=[...text.matchAll(/implementation:'([^']+)'/g)].map(m=>m[1])
+    .concat([...text.matchAll(/base\('[^']+','[^']+','[^']+','([^']+)'/g)].map(m=>m[1]));
+  const missing=[...new Set(declared.flatMap(computingFiles))].filter(path=>!existsSync(new URL('../'+path,import.meta.url)));
+  assert.deepEqual(missing,[],'named in a fixture builder and not in this repository');
 });
 
 test('the evidence stands while its computing files are unchanged, whatever the version',()=>{
@@ -47,7 +71,7 @@ test('the catalogue keeps a check whose computation is unchanged, and marks one 
 // An entry can be in one, both or neither, so a single number says nothing about either. `validate:parity` states
 // each with its own count; this holds the arithmetic those two lines are made of.
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 
 test('validate:parity states each drift with its own count, and the counts are of the ledger it read',()=>{
   const out=execFileSync(process.execPath,['scripts/validate-parity.mjs'],{encoding:'utf8',cwd:new URL('../',import.meta.url)});
