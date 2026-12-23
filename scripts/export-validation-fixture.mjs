@@ -2046,7 +2046,8 @@ const builders={
     // PERCENTILES BEYOND THE QUARTILES (fepi-4, Descriptive statistics 0.3.0; lab check 87): an onset-to-report lag read
     // by its 90th and 95th percentiles. The syndromic example's visits at the commit Fieldwork pins, each visit's days
     // from the visit to its discharge diagnosis reaching the feed (blank where none arrived), by facility; and columns
-    // written here for the edges: one value, two, a blank, negative and decimal values, ties, and percentiles of 2.5,
+    // written here for the edges: one value, two, a blank, negative and decimal values, ties, a group with no value
+    // recorded, and percentiles of 2.5,
     // 50 (the median again), 99.9, and asked out of order with a repeat. And the percentiles refused, with the reason.
     const {describeTable,percentilesOf}=await import('../build/descriptive-statistics.js');
     const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
@@ -2068,8 +2069,8 @@ const builders={
     const cases=[
       step('syndromic: days from visit to diagnosis, by facility',visits.map(v=>({group:v.facility,value:v.lag,date:v.date,received:v.received})),
         {columns:['value'],by:'group',percentiles:[90,95]},`example-2026-syndromic-surveillance at ${pin.commit}, data/visits.csv`),
-      step('edges: one value, two, a blank, negative, decimal and tied values',written({one:[4],two:[1,8],blank:[3,null,9,1],
-        negative:[-2,-7,0,5,-1],decimal:[0.25,1.5,1.5,2.75,10.125,0.5],tied:[2,2,2,2,3,3,7]}),
+      step('edges: one value, two, a blank, negative, decimal and tied values, and a group with none recorded',written({one:[4],two:[1,8],blank:[3,null,9,1],
+        negative:[-2,-7,0,5,-1],decimal:[0.25,1.5,1.5,2.75,10.125,0.5],tied:[2,2,2,2,3,3,7],empty:[null,null]}),
         {columns:['value'],by:'group',percentiles:[99.9,2.5,50,95,95]},'written here')];
     const refused=[0,100,-5,101,Number.NaN].map(p=>{try{percentilesOf([p]);return {asked:String(p),refused:null};}catch(error){return {asked:String(p),refused:error.message};}});
     return {fixture:{
@@ -2415,7 +2416,7 @@ const builders={
       scenario('syndromic visits by week, against the register',visits,`example-2026-syndromic-surveillance at ${pin.commit}`,weekly,{column:'facility',rows:facilities.map(f=>f.facility)}),
       scenario('syndromic visits by week, no register',visits,`example-2026-syndromic-surveillance at ${pin.commit}`,weekly),
       scenario('counts by week from Sunday, against a register with blanks and a unit that never reports',counts,'written here',
-        {...countsOptions('week-sunday'),target:50},{column:'unit',rows:['A','B','C','D','',' ']}),
+        {...countsOptions('week-sunday'),target:50},{column:'unit',rows:['A','B','C','D','E','',' ']}),
       scenario('counts by week from Monday, no register, target 100',counts,'written here',{...countsOptions('week'),target:100}),
       scenario('counts by month, against the register',counts,'written here',countsOptions('month'),{column:'unit',rows:['A','B','C','D']}),
       scenario('a record spanning weeks reports in each',spans,'written here',
