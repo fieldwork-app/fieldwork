@@ -3070,7 +3070,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          **Second limb measured, not decided:** helpers a declaration does not name and the library versions it calls.
          Over the last 200 commits, check 53 names `src/aberration.ts` alone and never moved, while the kernel it calls
          (through `src/kernel-bytes.ts`) changed in 13; digesting every imported file instead would flip checks 69 and 73
-         on 43 of the 200 (140 files each, `types.ts` the most). The practitioner's to choose between, with the numbers.
+         on 43 of the 200 (140 files each, `types.ts` the most). **Second limb decided and built 2026-12-23** (the
+         practitioner: *"Kernel and library versions only"*): the exporter follows the named files' imports through
+         `src/` and digests, with them, the built kernel (`kernel/fieldwork-kernel.wasm`) where it is reached and the
+         version `package-lock.json` resolves for each library imported, a type-only import left out; the helpers met on
+         the way are not digested. Recorded as `reaches`; an entry without it is read as recorded, so no current entry
+         moved (`tests/parity-follows-the-computation.test.mjs`, 3 new, 2 failing first). Measured on the ledger: 17 of
+         the 24 digested entries reach the kernel, 5 reach a library; 69 and 73 reach six each, vega-lite among them,
+         through the interface, which over-reaches. Over the last 200 commits the wasm was rebuilt 13 times and no
+         reached library moved, so a rebuild puts every kernel check behind, whichever module changed. The end-of-batch
+         re-export carries `reaches` into the eleven fixtures.
          **`lab-4` closed 2026-12-23:** both halves were already built, the two drifts counted apart by `validate:parity`
          (58 behind, 64 without a digest, of 87) and `donut_geomask` checked by lab check 81; the backfill goes on as
          fixtures are refreshed, which is the remedy as written.
@@ -3079,8 +3088,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          fixture; agrees with statsmodels, 6 coefficients and 6 standard errors, largest 6e-10, and in Pyodide (38 s).
          Its first run found a rule Fieldwork kept and did not state: a dropped stratum's rows keep their place in the HAC
          sum at a score of 0, where statsmodels removes them; New York drops none, so check 33 never reached it. Now
-         declared ([validation-lab #30](https://github.com/fieldwork-app/validation-lab/pull/30), revised after review: the ratios and bounds held too, 6 intervals; merged 2026-12-23, parity entry recorded). Left, the practitioner's:
-         whether CI may cache New York's counts, all rights reserved.
+         declared ([validation-lab #30](https://github.com/fieldwork-app/validation-lab/pull/30), revised after review: the ratios and bounds held too, 6 intervals; merged 2026-12-23, parity entry recorded). **No CI cache
+         of New York's counts** (the practitioner, 2026-12-23: *"no CI cache for New York"*): check 33 keeps reading
+         them from Zenodo at run time, and check 88 is what runs without the network. `lab-6` is closed.
          **`ds-4`, live half, built 2026-12-23 (item 35).** A sweep of every step that adds a key column, by
          `keys:[...keys, ...]` and by numbers written into keys with `String(...)`: Transmission chains, Group table,
          Relate tables, Apply ruleset and the table readers already declare theirs; two did not. One row per value's share

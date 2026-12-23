@@ -89,3 +89,58 @@ test('validate:parity states each drift with its own count, and the counts are o
   // And the two are reported under one heading, so a reader meets them as a pair rather than finding one of them.
   assert.match(out,/The two drifts, counted apart:/);
 });
+
+// ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// WHAT A DECLARATION REACHES BUT DOES NOT NAME: THE KERNEL AND THE LIBRARIES (`digest-1`'s second limb, the practitioner
+// 2026-12-23: "Kernel and library versions only"). Measured first: check 53 names src/aberration.ts alone and never
+// moved while the kernel it calls changed in 13 of 200 commits. The imports are followed to find what is reached; only
+// the built kernel and the library versions are digested, never the helper files met on the way (that was the other
+// choice, and it flipped checks 69 and 73 on 43 of the 200).
+const reachFiles={
+  'src/count.ts':Buffer.from("import {kernel} from './kernel.js';\nimport {helper} from './helper.js';\nimport type {T} from 'vega';"),
+  'src/helper.ts':Buffer.from("import proj4 from 'proj4';\nconst x=await import('@turf/jsts/sub');"),
+  'src/kernel.ts':Buffer.from("import {KERNEL_BASE64} from './kernel-bytes.js';"),
+  'src/plain.ts':Buffer.from('export const plain=1;'),
+  'kernel/fieldwork-kernel.wasm':Buffer.from('kernel v1'),
+  'package-lock.json':Buffer.from(JSON.stringify({packages:{'node_modules/proj4':{version:'2.23.0'},'node_modules/@turf/jsts':{version:'2.7.2'},'node_modules/vega':{version:'6.4.2'}}})),
+};
+const reachRead=path=>reachFiles[path]??null;
+const lockWith=(name,version)=>{const lock=JSON.parse(reachFiles['package-lock.json']);lock.packages['node_modules/'+name].version=version;return Buffer.from(JSON.stringify(lock));};
+
+test('a declaration records the kernel and the library versions its imports reach, not the helpers on the way',async()=>{
+  const {declaredComputation}=await import('../scripts/computation-digest.mjs');
+  const c=declaredComputation('src/count.ts#count',reachRead);
+  assert.deepEqual(c.files,['src/count.ts']);
+  assert.deepEqual(c.reaches,{kernel:'kernel/fieldwork-kernel.wasm',libraries:['@turf/jsts@2.7.2','proj4@2.23.0']},
+    'a type-only import runs nothing and is left out; a dynamic import and a subpath count as their package');
+  assert.deepEqual(declaredComputation('src/plain.ts',reachRead).reaches,{kernel:null,libraries:[]});
+  assert.equal(declaredComputation('kernel/src/moran.rs',path=>path==='kernel/src/moran.rs'?Buffer.from('m'):reachRead(path)).reaches.kernel,
+    'kernel/fieldwork-kernel.wasm','a named Rust module runs as the built kernel');
+});
+
+test('a rebuilt kernel or a library upgrade puts the evidence behind; a library it does not reach does not',async()=>{
+  const {declaredComputation}=await import('../scripts/computation-digest.mjs');
+  const entry={computation:declaredComputation('src/count.ts#count',reachRead)};
+  assert.equal(parityCurrency(entry,reachRead),'current');
+  const kept={...reachFiles};
+  reachFiles['kernel/fieldwork-kernel.wasm']=Buffer.from('kernel v2');
+  assert.equal(parityCurrency(entry,reachRead),'computation-changed','the kernel was rebuilt');
+  Object.assign(reachFiles,kept);
+  reachFiles['package-lock.json']=lockWith('proj4','2.24.0');
+  assert.equal(parityCurrency(entry,reachRead),'computation-changed','a library it reaches moved');
+  Object.assign(reachFiles,kept);
+  reachFiles['package-lock.json']=lockWith('vega','6.4.3');
+  assert.equal(parityCurrency(entry,reachRead),'current','vega is imported for its types only');
+  Object.assign(reachFiles,kept);
+  reachFiles['src/helper.ts']=Buffer.from("import proj4 from 'proj4';\nconst x=await import('@turf/jsts/sub');\n// reworded");
+  assert.equal(parityCurrency(entry,reachRead),'current','a helper is not digested, only what it reaches');
+  Object.assign(reachFiles,kept);
+});
+
+test('an entry recorded before the reach was digested is read as it was recorded',()=>{
+  const entry={computation:computationOf('src/count.ts#count',reachRead)};
+  assert.equal(entry.computation.reaches,undefined);
+  reachFiles['kernel/fieldwork-kernel.wasm']=Buffer.from('kernel v3');
+  assert.equal(parityCurrency(entry,reachRead),'current','its digest never covered the kernel, so a rebuild cannot move it');
+  reachFiles['kernel/fieldwork-kernel.wasm']=Buffer.from('kernel v1');
+});
