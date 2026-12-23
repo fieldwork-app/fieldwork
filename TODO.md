@@ -3248,10 +3248,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
       intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
       practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the
-      overall mean and flagged, as R's `survey` (`lonely.psu = "adjust"`) and Stata (`singleunit(centered)`) do; a
+      overall mean and flagged (its cluster's deviation taken from the overall mean, not its stratum's); a
       proportion near 0 or 1 takes Korn and Graubard's interval; no finite population correction at first; the design is
       declared as roles in Describe columns… (weight, stratum, cluster) and carried with the table. Before building:
-      confirm `samplics` gives the centred single-cluster rule, which the lab must check against, and find open accounts of
+      confirm `samplics` gives the centred single-cluster rule; where it does not, the lab writes that rule from its
+      formula in Python. **No R** (`the-lab-validates-in-python`, 2026-12-19): the lab's references are Python, so the
+      statistics audit's roadmap naming R's `survey` and `sandwich` is superseded on that point. And find open accounts of
       the method (Binder 1983 and Korn and Graubard 1998 are closed). **Downloaded 2026-12-23**, each with a SOURCE.md:
       `~/Downloads/Fieldwork/msf-goma-ocv-2022/`, Epicentre's oral cholera vaccine coverage survey, Goma, August 2022
       (doi:10.5281/zenodo.12651252, CC BY 4.0): 3,258 people, 189 clusters, 8 strata, a population column and no weight;
