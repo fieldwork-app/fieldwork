@@ -90,8 +90,9 @@ as though they had the same age structure: the reference's.
   note.
 - **Give each standardized figure its 95% interval** is offered for a ratio as well as a proportion.
 - An area missing one of the reference's strata has no direct figure: a missing stratum is not a rate of zero. A
-  stratum the reference does not have, or a record with no stratum, also gives no figure. Each time the reason is
-  given and the crude rate is kept.
+  stratum the reference does not have, or a record with no stratum, also gives no figure. Each time the crude rate is
+  kept, and the sentence above the table names the group and the reason. A group whose crude rate is held back, below
+  **Smallest denominator that gets a rate**, has no standardized figure either.
 - Repeated rows of one stratum in the reference are added together.
 
 ## What it will not do

@@ -353,7 +353,7 @@ export function rateStandardizedSentence(result:RateResult):string|undefined{
   const o=result.options;
   if(!o.standardize||!result.standardizedOverall)return undefined;
   return standardizedSentence(o,result.standardizedOverall,result.overall,perUnit(o.multiplier,o.denominatorUnit),
-    result.rows.filter(r=>r.standardized?.value===null).length,o.interval?RATE_INTERVAL_LEVEL:undefined);
+    result.rows.flatMap(r=>r.standardized?.value===null?[{label:r.label,reason:r.standardized.reason??''}]:[]),o.interval?RATE_INTERVAL_LEVEL:undefined);
 }
 
 export function rateTable(result:RateResult):DataTable&{rate:RateResult;sentence?:string}{

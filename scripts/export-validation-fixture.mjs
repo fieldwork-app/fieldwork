@@ -1455,7 +1455,9 @@ const builders={
     const {validateWorkflow}=await import('../build/core.js');
     // The two workflows lab check 49 recomputes. The third, Where were the cases in hospital? (2026-11-12), maps the
     // hospitals over a study area, which needs the reasoner, and the hospitals carry no count the check reads.
-    const ran=[];for(const x of doc.workflows.slice(0,2)){const w=x.document.workflow??x.document;ran.push({w,run:await executeWorkflow(validateWorkflow(w),async()=>[])});}
+    // READ AS IMPORT READS IT (2026-12-22): since 0.229 a table travels under payloads, named by dataRef.
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const ran=[];for(const x of doc.workflows.slice(0,2)){const w=hydrateWorkflow(x.document.workflow??x.document,doc.payloads??{},true);ran.push({w,run:await executeWorkflow(validateWorkflow(w),async()=>[])});}
     const [timely,links]=ran;
     const nodeOf=(r,type,label)=>r.w.nodes.find(n=>n.type===type&&(!label||n.params.label===label));
     const rows=(r,node)=>r.run.tables[node.id].rows;
@@ -1513,7 +1515,8 @@ const builders={
     const at=path=>execFileSync('git',['-C',repo,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV});
     const doc=JSON.parse(gunzipSync(at('fieldwork-project.json.gz')));
     const {validateWorkflow}=await import('../build/core.js');
-    const named=name=>{const x=doc.workflows.find(x=>(x.document.workflow??x.document).name===name);if(!x)throw new Error(`The example has no workflow "${name}".`);return x.document.workflow??x.document;};
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const named=name=>{const x=doc.workflows.find(x=>(x.document.workflow??x.document).name===name);if(!x)throw new Error(`The example has no workflow "${name}".`);return hydrateWorkflow(x.document.workflow??x.document,doc.payloads??{},true);};
     const runOf=async name=>{const w=named(name);return {w,run:await executeWorkflow(validateWorkflow(w),async()=>[])};};
     const [deadly,long,spread]=[await runOf('How deadly was it, and for whom?'),
       await runOf('How long from exposure to onset, and from onset to death?'),await runOf('Who spread it, and how fast?')];
@@ -2309,7 +2312,8 @@ const builders={
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const {validateWorkflow}=await import('../build/core.js');
     const {transmissionChains}=await import('../build/transmission-chains.js');
-    const found=doc.workflows.map(x=>x.document.workflow??x.document).find(w=>w.nodes.some(n=>n.type==='transmission_chains'));
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const found=doc.workflows.map(x=>hydrateWorkflow(x.document.workflow??x.document,doc.payloads??{},true)).find(w=>w.nodes.some(n=>n.type==='transmission_chains'));
     if(!found)throw new Error('The MERS example has no Transmission chains step.');
     const node=found.nodes.find(n=>n.type==='transmission_chains'),from=found.edges.find(e=>e.to===node.id&&e.port==='records').from;
     const run=await executeWorkflow(validateWorkflow(found),async()=>[]);

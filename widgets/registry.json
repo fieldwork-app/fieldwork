@@ -228,7 +228,7 @@
   {
    "id": "urn:fieldwork:widget:apply_ruleset",
    "nodeType": "apply_ruleset",
-   "currentVersion": "0.27.1",
+   "currentVersion": "0.27.2",
    "releases": [
     {
      "version": "0.1.0",
@@ -414,6 +414,11 @@
      "version": "0.27.1",
      "path": "widgets/releases/apply_ruleset/0.27.1.json",
      "sha256": "8d0384ef4c35a20eec604f8b287c54f8e9a0b07a0236d450734b9794a5e9d1b3"
+    },
+    {
+     "version": "0.27.2",
+     "path": "widgets/releases/apply_ruleset/0.27.2.json",
+     "sha256": "4c9962b109bc92ba53e91a01a8cd95579ec34fdb381ea1c18bdb990c51282ed5"
     }
    ]
   },
@@ -3847,7 +3852,7 @@
     {
      "version": "0.11.0",
      "path": "widgets/releases/rate/0.11.0.json",
-     "sha256": "79e1064b44a108ee921460f65f91e1cd89c045a5504d0a653cf71c8626f90e1e"
+     "sha256": "cf35359078c0410d88ab1bc4cb468c582386691f051fc64ddca80f41321ec116"
     }
    ]
   },

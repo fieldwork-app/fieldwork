@@ -80,16 +80,12 @@
    "migrationFrom": []
   },
   "apply_ruleset": {
-   "version": "0.27.1",
-   "released": "2026-12-18",
+   "version": "0.27.2",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Run it is not drawn where the step refuses to apply the rules. A column the rules name that the table has not got, a setting with no number, or JSON the editor cannot read: each blocks Apply and said so, while the As SQL tab went on offering to run the query and compare it with a table the step would never make. The tab now says what has to be set before Run it appears. The query itself is unchanged and still shown, because reading it is how somebody sees what the rules would do, and seeing it name a column the table has not got is part of understanding the refusal."
-    },
-    {
-     "kind": "fixed",
-     "description": "A rule that counts words writes an empty cell, not an empty piece of text, where no rule matched or where the text it counts is empty. `evaluatedTable` declares a counted column numeric exactly as it declares a computed one, so the step leaves nothing there; the query wrote '', which a later average or total over the query's output reads as zero. The same defect as 0.27.0's computed columns, in the rule beside them in the same file, and found by a second reader rather than by the agreement suite."
+     "description": "A column of additive points, or a count of tokens, is announced to the next step as a number under its own name. It was announced as a category under the rules' internal name: a rule adding points to \"died\" reached Rate's numerator list as \"c_died\", a category, and could not be chosen. Found building the MERS Korea hospitals' age-standardized workflow."
     }
    ],
    "breaking": false,
@@ -834,7 +830,7 @@
    "changes": [
     {
      "kind": "added",
-     "description": "Age standardization, direct and indirect (fepi-3). A stratum column of the records, such as an age band, and a reference table connected on the new optional reference input: one row per stratum, its people and, for the indirect method, its events. Direct: each group's stratum rates weighted by the reference's people, with Fay and Feuer's gamma interval. Indirect: the events observed over those the reference's stratum rates expect, with the exact Poisson interval on the events observed. Standardized, the table's value is the standardized figure, named as such; the crude rate stays in the result, the sentence, the receipt and the Methods note. A group with a stratum missing, a stratum the reference lacks, or a record with no stratum gets the reason and keeps its crude rate. The interval is offered for a standardized ratio too. The arithmetic is the kernel's, kernel/src/standardize.rs, with a chi-square and gamma quantile."
+     "description": "Age standardization, direct and indirect (fepi-3). A stratum column of the records, such as an age band, and a reference table connected on the new optional reference input: one row per stratum, its people and, for the indirect method, its events. Direct: each group's stratum rates weighted by the reference's people, with Fay and Feuer's gamma interval. Indirect: the events observed over those the reference's stratum rates expect, with the exact Poisson interval on the events observed. Standardized, the table's value is the standardized figure, named as such; the crude rate stays in the result, the sentence, the receipt and the Methods note. A group with a stratum missing, a stratum the reference lacks, or a record with no stratum keeps its crude rate, and the sentence names it with the reason. The interval is offered for a standardized ratio too. The arithmetic is the kernel's, kernel/src/standardize.rs, with a chi-square and gamma quantile."
     }
    ],
    "breaking": false,

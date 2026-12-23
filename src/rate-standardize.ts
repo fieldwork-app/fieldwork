@@ -123,8 +123,9 @@ export function standardizedUnit(o:StandardizeOptions,per:string):string{
 
 const shown=(v:number,digits=2)=>v.toLocaleString('en-US',{maximumFractionDigits:digits});
 /** ONE SENTENCE beside the table: the method, the reference's strata, and the figure over every group beside the crude
- *  one, with the groups that have none counted. */
-export function standardizedSentence(o:StandardizeOptions,overall:StandardizedFigure,crude:number|null,per:string,without:number,level?:number):string{
+ *  one, with the groups that have none counted, each named with its reason. The reason was in the receipt's N3 alone
+ *  until 2026-12-22, while the table showed a dash: groups that share a reason are named together. */
+export function standardizedSentence(o:StandardizeOptions,overall:StandardizedFigure,crude:number|null,per:string,without:{label:string;reason:string}[],level?:number):string{
   const strata=`by ${o.stratumField}`;
   const interval=(f:StandardizedFigure,digits:number)=>f.lower!==undefined&&f.upper!==undefined?` (${level}% interval ${shown(f.lower,digits)} to ${shown(f.upper,digits)})`:'';
   const head=o.standardize==='direct'
@@ -134,7 +135,11 @@ export function standardizedSentence(o:StandardizeOptions,overall:StandardizedFi
     :o.standardize==='direct'
       ?` Over every group, ${shown(overall.value)} ${per}${interval(overall,2)}, against ${crude===null?'no crude rate':`${shown(crude)} crude`}.`
       :` Over every group, ${shown(overall.observed??0)} observed and ${shown(overall.expected??0)} expected: ${shown(overall.value,3)}${interval(overall,3)}.`;
-  return head+body+(without?` ${without} group${without===1?' has':'s have'} no standardized figure; the result says why.`:'');
+  const byReason=new Map<string,string[]>();
+  for(const w of without)byReason.set(w.reason,[...byReason.get(w.reason)??[],w.label]);
+  const and=(names:string[])=>names.length<2?names.join(''):`${names.slice(0,-1).join(', ')} and ${names.at(-1)}`;
+  const why=[...byReason].map(([reason,names])=>` ${and(names)}: ${reason}`).join('');
+  return head+body+(without.length?` ${without.length} group${without.length===1?' has':'s have'} no standardized figure.${why}`:'');
 }
 
 /** The facts a standardized figure adds to a group or to the result. */

@@ -68,6 +68,18 @@ test('a stratum missing from an area gives that area no direct figure, and says 
   assert.match(rateTable(r).sentence,/1 group has no standardized figure/);
 });
 
+test('the sentence names each group with no standardized figure and why, groups sharing a reason together',()=>{
+  // The figure's reason was in the receipt's N3 alone, while the sentence said "the result says why" (found building the
+  // MERS hospitals' workflow, 2026-12-22): the table shows only a dash.
+  const r=computeRate([...records,record('c1','C','old',1,5),record('d1','D','old',2,6)],options({minimumDenominator:10}),reference());
+  const s=rateTable(r).sentence;
+  assert.match(s,/2 groups have no standardized figure\. C: Denominator 5 is below the stated minimum of 10.*\. D: Denominator 6 is below/);
+  assert.doesNotMatch(s,/the result says why/);
+  const two=computeRate([...records,record('c1','C','old',1,5),record('d1','D','old',2,5)],options({standardize:'indirect',referenceEventsColumn:'deaths'}),
+    ref([['young',30,6000],['old',0,4000]],{standardize:'indirect',referenceEventsColumn:'deaths'}));
+  assert.match(rateTable(two).sentence,/C and D: The reference/);
+});
+
 test('a stratum the reference lacks, and a record with no stratum, each give the reason',()=>{
   const odd=computeRate([...records,record('a3','A','very old',3,100)],options(),reference());
   assert.equal(odd.rows[0].standardized.value,null);assert.match(odd.rows[0].standardized.reason,/reference has no "very old" stratum/);
