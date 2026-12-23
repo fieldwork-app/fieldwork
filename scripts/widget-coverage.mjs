@@ -17,29 +17,15 @@ const load=async name=>{
 const registry=JSON.parse(await readFile(new URL('../widgets/registry.json',import.meta.url),'utf8'));
 const widgets=registry.widgets.map(w=>w.nodeType);
 
-const [core,snow,geo,raster,naledi,study,coverage]=await Promise.all(
-  ['core.js','john-snow.js','geoprivacy-example.js','raster-example.js','old-naledi.js','study-area.js','spatial-coverage.js'].map(load));
-
+// THE BUILT-IN EXAMPLES FROM THEIR ONE LIST (0.236 cleanup, 2026-12-23). This script kept a hand list of its own, and it
+// had drifted the way `src/example-templates.ts` says the evidence ledger's copy once did: four of its seven sources no
+// longer existed (Old Naledi's and the raster example's modules were removed, and two functions renamed), so it said
+// NOT MEASURED on every run while missing the five Hagelloch examples and three of Snow's. It now reads the list the app
+// builds its examples from.
 const examples=[];
 const add=(name,build)=>{try{const w=build();if(w?.nodes)examples.push([name,w]);}catch(error){skipped.push(`${name} (${error.message})`);}};
-if(core)add('heat (demo 01)',()=>core.exampleWorkflow());
-if(naledi)add('old-naledi',()=>naledi.oldNalediWorkflow());
-if(study)add('blank / study area',()=>study.blankWorkflow());
-if(coverage)add('spatial coverage',()=>coverage.coverageExercise());
-if(raster)add('raster clipping',()=>raster.rasterExample());
-else{
-  // Not every example module is a build entry point; raster-example is bundled into app.
-  // Scan its source for node-type literals rather than report a gap we can resolve.
-  // The module went with Old Naledi's (419d43e8); this read crashed the script until 2026-12-12 rather than skip it.
-  const src=await readFile(new URL('../src/raster-example.ts',import.meta.url),'utf8').catch(()=>'');
-  const nodes=[...src.matchAll(/type:'([a-z_]+)'/g)].map(m=>({type:m[1]}));
-  if(nodes.length){
-    examples.push(['raster clipping (source-scanned)',{nodes}]);
-    skipped.splice(skipped.findIndex(s=>s.startsWith('raster-example.js')),1);
-  }
-}
-if(snow){add('snow-voronoi',()=>snow.johnSnowExample('snow-voronoi'));add('snow-isochrone',()=>snow.johnSnowExample('snow-isochrone'));}
-if(geo)add('snow-geoprivacy',()=>geo.geoprivacyExample());
+const templates=await load('example-templates.js');
+for(const [key,build] of Object.entries(templates?.EXAMPLE_TEMPLATES??{}))add(`built in: ${key}`,build);
 
 // CURATED EXAMPLES THAT LIVE IN THEIR OWN REPOSITORIES COUNT TOO, and until 2026-10-26 they did
 // not. `widgets/examples.json` pins them by commit and digest, and this script read only the
@@ -97,12 +83,19 @@ console.log('example                            nodes  distinct widgets');
 for(const [name,n,local] of perExample)
   console.log(`  ${name.padEnd(32)}${String(n).padStart(5)}${String(local.size).padStart(18)}`);
 
+// A RETIRED WIDGET IS NOT A GAP: no example should instantiate it, so it is counted apart (widgets/classification.json).
+const classification=JSON.parse(await readFile(new URL('../widgets/classification.json',import.meta.url),'utf8'));
+const retired=new Set(classification.widgets.filter(w=>w.retired).map(w=>w.nodeType));
 const used=[...counts].filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]);
-const unused=[...counts].filter(([,c])=>c===0).map(([w])=>w).sort();
+const unused=[...counts].filter(([w,c])=>c===0&&!retired.has(w)).map(([w])=>w).sort();
+const retiredUnused=[...counts].filter(([w,c])=>c===0&&retired.has(w)).map(([w])=>w).sort();
+const retiredUsed=[...counts].filter(([w,c])=>c>0&&retired.has(w)).map(([w,c])=>`${w} ${c}`);
 console.log(`\nexercised: ${used.length} of ${widgets.length} widgets`);
 console.log('most instantiated: '+used.slice(0,8).map(([w,c])=>`${w} ${c}`).join(', '));
-console.log(`\nnever instantiated by any example (${unused.length}):`);
+console.log(`\nnever instantiated by any example (${unused.length} live widgets):`);
 for(const w of unused)console.log('  -',w);
+console.log(`\nretired, and in no example (${retiredUnused.length}): ${retiredUnused.join(', ')}`);
+if(retiredUsed.length)console.log(`retired, and still in an example or fixture: ${retiredUsed.join(', ')}`);
 if(skipped.length){
   console.log(`\nNOT MEASURED — these sources did not load, so the counts above are a floor, not a total:`);
   for(const s of skipped)console.log('  -',s);

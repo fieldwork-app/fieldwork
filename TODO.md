@@ -3207,7 +3207,16 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        tried and is worse: the plot shrank until 98% of its marks were hidden, against a ceiling of 85%. Left for a
        batch that can study the label placement itself; Chart output keeps its 6.4.2 pin. The test's message now names
        the smallest text and the width drawn.
-       **Not yet named:** this batch's cleanup items (`cleanup-items-every-batch`).
+       **This batch's cleanup items** (`cleanup-items-every-batch`, named 2026-12-23):
+       - **`usage:widgets` reads the built-in examples from their one list. Done 2026-12-23.** The 2026-12-16 sweep's
+         "Cleanup 0d", still open: `scripts/widget-coverage.mjs` hand-listed seven built-in sources, four of which no
+         longer existed, so it said NOT MEASURED on every run and missed the five Hagelloch examples and three of
+         Snow's. It now reads `EXAMPLE_TEMPLATES` and reports retired widgets apart from live ones: 66 of 91 widgets
+         exercised, 8 live widgets in no example where 27 were listed, 17 retired ones in none. The sweep's other two
+         open items are closed: a lab pull request now runs CI, and `validate:parity` reads the pinned commit.
+       - **One lab re-run at the batch's end, after its last code change (`order-1`).** Eleven parity entries read
+         `computation-changed` against code this batch moved: checks 63, 64, 70, 72, 73, 77, 78, 79, 81, 82 and 83.
+         Check 70's re-run (item 32) is one of them. Re-exported and re-run together in one lab PR, then pinned.
   - **0.237, planned 2026-12-22**, the multi-perspective audits' second half (the same words as 0.236's priorities).
     0.235's numbering, each entry under 0.235 above:
     - **UI/UX and low vision:** 11 `ui-1`, `ui-5`, `ui-6` (contrast, hover-only descriptions, small targets); 9 `id-1`
