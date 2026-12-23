@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-22_
+_Created 2026-10-10 · Updated 2026-12-23_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -3080,6 +3080,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          sum at a score of 0, where statsmodels removes them; New York drops none, so check 33 never reached it. Now
          declared ([validation-lab #30](https://github.com/fieldwork-app/validation-lab/pull/30)). Left, the practitioner's:
          whether CI may cache New York's counts, all rights reserved.
+         **`ds-4`, live half, built 2026-12-23 (item 35).** A sweep of every step that adds a key column, by
+         `keys:[...keys, ...]` and by numbers written into keys with `String(...)`: Transmission chains, Group table,
+         Relate tables, Apply ruleset and the table readers already declare theirs; two did not. One row per value's share
+         (0.1.2) and the authors mart's `author_position` (Appraised works table 0.5.1), each with a failing test first;
+         `share > 0.5` through Query tables now gives the tasks worked alone. Not established: a number minted by a route
+         the two patterns miss.
        - **Field epidemiology:** 25 `fepi-2` (a dose-response test that cannot be reached); 26 `fepi-3` and `fepi-4`
          (two ways a surveillance number reads as the opposite of what happened).
          **`fepi-2` built 2026-12-22, Two-by-two table 0.11.0, its three [have] pieces in one pass.** The share of
@@ -3181,6 +3187,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          sides at the two edges of the world; no test fetches a basemap across 180°. WebKit not run.
        - **Data science:** 35 `ds-4`'s live half (a numeric column that travels undeclared); 39 the four findings to
          re-read before anything is built on them.
+         **39 done 2026-12-23:** `ds-2`, `ds-5`, `ds-8` and `ds-10` re-read at their cited locations, all four confirmed
+         ([data science audit](docs/audits/data_science_audit.md), section 6). `ds-2`'s cost is not measured: boot
+         time and memory against the projects on the device, and a tail edit's re-run of the steps above it, come first
+         when it is built.
        - **One decision to ask, not build:** 7 `A1.1`, `A1.2` and `CS3.1`, refuse a report or print it with a sentence,
          asked in 0.234 and left undecided. Items 6 (the FHIR note's three caps) and 34 (the two undeclared caps,
          `no-limits-without-decision`) moved to 0.237 on 2026-12-23 (the practitioner: *"Let's explore the limits in

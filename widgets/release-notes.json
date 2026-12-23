@@ -124,12 +124,12 @@
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.5.0",
-   "released": "2026-12-17",
+   "version": "0.5.1",
+   "released": "2026-12-23",
    "changes": [
     {
-     "kind": "added",
-     "description": "The authors and countries marts carry the work's fractional share, so one table gives both counts: count the rows for the full count, where every author and every country is credited with a whole work, and add the Share of the work column for the fractional count, which adds back to the number of works. A country's share is of the WORK and not of the authors in it -- a work naming three countries gives each a third however many of its authors are in each (Perianes-Rodriguez 2016's straight fractional count). Experiment 261's counting question, which full counting is the usual way of getting wrong: an entity total that exceeds the number of works, with large consortia dominating."
+     "kind": "fixed",
+     "description": "The authors mart declares author_position a number (ds-4). Undeclared, As SQL and Query tables held it as text, so the tenth author sorted before the second and position < 3 compared text."
     }
    ],
    "breaking": false,
@@ -679,12 +679,12 @@
    "migrationFrom": []
   },
   "one_row_per_value": {
-   "version": "0.1.1",
-   "released": "2026-12-11",
+   "version": "0.1.2",
+   "released": "2026-12-23",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The note on what each copy of a row carries is now evidence a reasoner can read. It was appended to evidence with no facts of its own, and began with the word undefined."
+     "description": "The share column is declared a number (ds-4). Since 0.234 a key column holds numbers in SQL only where the table declares it, and the share was written undeclared, so As SQL and Query tables read it as text: share > 0.5 found nothing and AVG(share) read text. A table's numbers declared before the step stay declared."
     }
    ],
    "breaking": false,

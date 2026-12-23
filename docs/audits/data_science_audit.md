@@ -516,3 +516,20 @@ every `table → table` step"* — which this pass confirms is the right scope a
 fix made nothing worse and left this incomplete. The work is a sweep of every step that adds a key column, with a
 failing test first (`a-repair-needs-a-failing-test`) — a `One row per value` output queried for `share > 0.5`, or
 averaged, which a declared column answers and an undeclared one does not.
+
+### The four not re-read, re-read 2026-12-23 (0.236, TODO item 39)
+
+Each was read at its cited location before anything is built on it. **All four are confirmed.** No finding is
+withdrawn.
+
+| Finding | Claim re-read | Verdict |
+| --- | --- | --- |
+| `ds-2` | Every payload loaded at boot; the run kept whole; no step's output reused | **Confirmed.** `loadPayloads` (`src/payload-store.ts:81`) reads `getAllKeys()` and `getAll()` into `memory` and is awaited at start (`src/app.ts:645`). `keepRun` is keyed by `runFingerprint`, the whole workflow (`src/kept-runs.ts:38, 116`). `executeWorkflow` (`src/core.ts:1589`) has no per-step reuse. No worker runs table parsing, SQL or a GLM fit: the eight files that start a worker are routing, catchments, NetCDF, OSM areas, satellite samples, SHA-256, space-time scan and the app's reasoner. |
+| `ds-5` | Two operands, four operators, no unary transform outside SQL | **Confirmed.** `COMPUTE_OPERATORS` is `minus`, `plus`, `times`, `dividedBy` (`src/authored-rules.ts:104`); no log, square root or absolute value is offered. |
+| `ds-8` | No PCA, clustering or penalized regression | **Confirmed.** No such method in `src/` or `kernel/src/`: the clustering there is spatial (LISA, the space-time scan). One count is stale: the kernel has 31 modules, not 27. |
+| `ds-10` | No workflow compiled to a notebook; no schema-drift diff on refresh | **Confirmed.** Dive Deeper links fixed lesson notebooks by step type (`src/dive-deeper.ts:16`); nothing diffs a refreshed table's columns against the last. |
+
+**What this does not establish:** `ds-2`'s cost. Nothing here is measured, and `gains-audit-is-running` asks for a
+before and after: the boot time and memory held against the number of projects on the device, and the time a tail
+edit spends re-running the steps above it. Those come first when `ds-2` is built.
+

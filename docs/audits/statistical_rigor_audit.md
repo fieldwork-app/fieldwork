@@ -1,6 +1,6 @@
 # Biostatistical audit of Fieldwork and the Validation Lab: strengths, estimator vulnerabilities, and verification gaps
 
-_Created 2026-12-18 · Updated 2026-12-19_
+_Created 2026-12-18 · Updated 2026-12-23_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every estimator,
 interval rule, parity count, and check script cited below was read directly from `src/`, `kernel/src/`, `widgets/parity.json`,

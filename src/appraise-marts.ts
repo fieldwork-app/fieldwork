@@ -58,6 +58,8 @@ export function martTable(node:WorkflowNode<'appraised_works_table'>,input:DataT
     table={kind:'data-table',keys:['work','doi','author_position','author','orcid','openalex_author','role','corresponding','institutions','ror','openalex_institutions',
       'countries','affiliations'],
       valueField:'share',rows,rowCount:rows.length,missingValueCount:0,record:{one:'author of a work',many:'authors of works'},
+      // A POSITION IS A NUMBER, DECLARED SO (`ds-4`, 2026-12-23), or SQL sorts the tenth author before the second.
+      numericKeys:{author_position:''},
       columns:{share:SHARE_COLUMN('authors')}};
   }else if(mart==='countries'){
     const rows=order.flatMap(k=>{const w=works.get(k);if(!w)return [];

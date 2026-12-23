@@ -58,6 +58,11 @@ countries** in a study area, it maps them.
 
 ## History
 
+### 2026-12-23 · An author's position is a number in a query (0.5.1)
+
+**Fixed:** in the authors table, `author_position` is a number when you query it, in **As SQL** and **Query tables**.
+Before, it was read as text, so the tenth author sorted before the second.
+
 ### 2026-12-17 · Counting a work whole, or sharing it out (0.5.0)
 
 **Added:** the author and country tables carry **the share of the work**, so one table gives both counts — count the

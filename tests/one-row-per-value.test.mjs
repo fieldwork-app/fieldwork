@@ -86,3 +86,21 @@ test('a table of one record a row stays one record a row, and the view does not 
   assert.deepEqual(out.record,{one:'row for one value of Assigned to',many:'rows, one for each value of Assigned to'});
   assert.equal(wideFrame(out),null);
 });
+
+// THE SHARE IS A NUMBER, DECLARED SO (`ds-4`'s live half, 2026-12-23). Since 0.234 a key column holds numbers in SQL only
+// if the table declares it (`numericKeys`), and this step wrote the share without saying so: queried for the tasks
+// worked alone, `share > 0.5` compared text with a number and answered nothing, and `AVG(share)` read text.
+test('the share column is declared a number, so a query reads it as one',async()=>{
+  const {createRequire}=await import('node:module');
+  const SQL=await createRequire(import.meta.url)('sql.js')();
+  const {queryTables}=await import('../build/query-tables.js');
+  const {sqlRowsOf}=await import('../build/sql-equivalent.js');
+  const {table:out}=oneRowPerValue(TASKS,{column:'Assigned to',separator:','});
+  assert.ok(out.numericKeys&&'share' in out.numericKeys,'the share column is not declared a number');
+  assert.ok(sqlRowsOf(out).numbers.includes('share'));
+  const alone=queryTables(SQL,[{table:out,name:'Tasks'}],{label:'Q',query:'SELECT "Task" FROM "Tasks" WHERE share > 0.5 ORDER BY "Task"'});
+  assert.deepEqual(alone.table.rows.map(r=>r.key.Task),['2','3'],'the tasks done by one person alone');
+  // A share computed for a table that already declared numbers keeps them declared.
+  const {table:hours}=oneRowPerValue({...TASKS,numericKeys:{Task:''}},{column:'Assigned to',separator:','});
+  assert.deepEqual(Object.keys(hours.numericKeys).sort(),['Task','share']);
+});

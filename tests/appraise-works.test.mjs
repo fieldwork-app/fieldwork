@@ -139,6 +139,15 @@ test('a work is shared equally among its authors and its countries, and the shar
   assert.match(r.tables.countries.columns.share.description,/shared equally/);
 });
 
+// AN AUTHOR'S POSITION IS A NUMBER, DECLARED SO (`ds-4`'s live half, 2026-12-23): undeclared, SQL held it as text,
+// and the tenth author sorted before the second.
+test('the authors mart declares the author position a number, so a query reads it as one',async()=>{
+  const {sqlRowsOf}=await import('../build/sql-equivalent.js');
+  const r=await run(appraised(),[mart('authors','authors')]);
+  assert.ok(r.tables.authors.numericKeys&&'author_position' in r.tables.authors.numericKeys,'author_position is not declared a number');
+  assert.ok(sqlRowsOf(r.tables.authors).numbers.includes('author_position'));
+});
+
 test('the authors mart keeps every author as the source described them; journal by year counts works by ISSN',async()=>{
   const r=await run(appraised(),[mart('authors','authors'),mart('journals','journal-year')]);
   const authors=r.tables.authors.rows;
