@@ -1858,14 +1858,14 @@
       "id": "urn:fieldwork:example:western-cape-dr-tb-2018",
       "title": "Western Cape drug-resistant tuberculosis, 2008–2013 and Cape Town genomes",
       "repository": "https://github.com/digital-twin-ph/example-2018-western-cape-dr-tb",
-      "commit": "8a58980200f868f2607e33e956a43ee78171c2dd",
+      "commit": "5bdfb4c57bd3a2c4945fa782007560aed493026c",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2018-western-cape-dr-tb",
       "licence": {
         "data": "CC0 1.0 for the Western Cape laboratory surveillance tables (McIntosh et al., PLoS Medicine 2018, Dryad doi:10.5061/dryad.34hp52d); CC BY 4.0 for the CRyPTIC Site 20 genotype and phenotype data (PLoS Biology 2022, doi:10.1371/journal.pbio.3001721), the narrative and the diagrams; public domain (NCBI RefSeq) for the H37Rv reference NC_000962.3; CC BY 3.0 IGO for the South Africa ADM3 local municipality boundaries from geoBoundaries gbOpen; Apache-2.0 for scripts.",
         "source": "Dryad doi:10.5061/dryad.34hp52d (McIntosh et al. 2018, doi:10.1371/journal.pmed.1002638); CRyPTIC reuse table of 2024-09-17 and its genomes from EMBL-EBI; geoBoundaries gbOpen snapshot 1c423398 (OCHA ROSEA and the South African Municipal Demarcation Board); NCBI RefSeq H37Rv NC_000962.3.",
         "note": "No patient-identifying record is carried: the McIntosh rows are aggregated without loss and the CRyPTIC isolates are keyed only by their public ENA accessions. No non-commercial or share-alike file is redistributed. Full digests in provenance.json and NOTICE.txt."
       },
-      "description": "Five workflows and a ten-chapter Story Map over 222,748 confirmed tuberculosis laboratory records from 397 clinics across the 25 local municipalities of the Western Cape, 2008 to 2013, and 448 whole-genome-sequenced Mycobacterium tuberculosis isolates from Cape Town: resistant rates by municipality with exact and Wilson intervals and queen-contiguity Moran’s I, the 4,069 isoniazid-monoresistant records a rifampicin-only screen does not see, a denominator falling fourfold beside an apparently rising percentage, resistance unrecorded in the records with the highest resistance of all, WHO catalogue mutations across four loci read against microdilution testing as a diagnostic-accuracy study, and resistance-masked core-SNP distances giving 17 links among 20 clustered isolates at the five-SNP threshold.",
+      "description": "Six workflows and a ten-chapter Story Map over 222,748 confirmed tuberculosis laboratory records from 397 clinics across the 25 local municipalities of the Western Cape, 2008 to 2013, and 448 whole-genome-sequenced Mycobacterium tuberculosis isolates from Cape Town: resistant rates by municipality with exact and Wilson intervals and queen-contiguity Moran’s I, the 4,069 isoniazid-monoresistant records a rifampicin-only screen does not see, a denominator falling fourfold beside an apparently rising percentage, resistance unrecorded in the records with the highest resistance of all, WHO catalogue mutations across four loci read against microdilution testing as a diagnostic-accuracy study, and resistance-masked core-SNP distances giving 17 links among 20 clustered isolates at the five-SNP threshold; and rifampicin resistance by sex standardized directly by age group.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1896,8 +1896,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "a8191dc69eb23dcbb4e4f19dbf2fdf8e934927a8a2d4aef72e3eea5b7e93f864",
-          "bytes": 783699
+          "sha256": "d749961b1e25c36a03791422c1b9bc2cc1ad81bf4e900ab085760556701e9db6",
+          "bytes": 795808
         },
         {
           "path": "manual.json",
@@ -1906,8 +1906,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "04cb86af875c4c70a231ff2e43f3cdb1e93888ec333e8990d986360d1e9b9448",
-          "bytes": 5363
+          "sha256": "4d7ba2d2e4088621ddd5487572ec29fd2a51b31de841cc544e707b9e16bdf565",
+          "bytes": 6627
         },
         {
           "path": "NOTICE.txt",
@@ -1990,7 +1990,7 @@
           "bytes": 326855
         }
       ],
-      "workflowCount": 5
+      "workflowCount": 6
     }
   ]
 }

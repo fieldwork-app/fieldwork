@@ -3112,13 +3112,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          numbers, spaces and capitals as strata, below the minimum, no people, events not whole, a reference of no people,
          a reference held one row per measure) and `.browser.mjs` (3), Chromium. **Still open in `fepi-3`:** a lab check of the standardization (no outside Fay and
          Feuer in scipy or statsmodels, so the lab's reference is written from the paper); a worked example standardized
-         directly (Western Cape DR-TB by sex, next); a worked example with resolved outcomes (none of the examples carries
+         directly (done the same day, below); a worked example with resolved outcomes (none of the examples carries
          one). WebKit not run. **Indirect, in a worked example 2026-12-22:** MERS Korea's 11th workflow, *Were some
          hospitals deadlier, once age is allowed for?*, each hospital's deaths over those its cases' age classes give at
          the case fatality of all 162 cases, built through the UI by `tests/mers-age-standardized.browser.mjs` and every
          figure checked against scipy (Chromium); example pinned at `daacaef`. Building it found two defects, each with a
          failing test first: Apply ruleset announced a points column `died` as the category `c_died` (0.27.2), and Rate's
          sentence said "the result says why" while the reason was only in the N3 (now named in the sentence, in 0.11.0).
+         **Direct, in a worked example 2026-12-22:** Western Cape DR-TB's 6th workflow, *Does rifampicin resistance
+         differ by sex, once age is allowed for?*, each sex's rate weighted by everyone tested in each age group, built
+         by `tests/western-cape-tb-age-standardized.browser.mjs`, every figure against scipy (Chromium); pinned at
+         `5bdfb4c`. Female 4.68% crude, 4.67% standardized; Male 4.64%, 4.64%; sex not recorded 4.13%, 3.77%. The
+         example's own `scripts/build-project.mjs` assembles the project as JSON and does not build the 6th workflow.
          **`fepi-4`'s completeness built 2026-12-22, Cases by period 0.17.0.** An optional reporting-unit column and an
          optional connected **register** of the units expected to report. Each period's completeness is the units with at
          least one record over those expected (a 0 is a report), against IDSR's 80% unless the practitioner sets another;
