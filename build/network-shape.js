@@ -1,2 +1,2 @@
-import{a,b,c,d,e}from"./chunks/chunk-IZXJZK2D.js";import"./chunks/chunk-WHNCCBZ5.js";import"./chunks/chunk-KVMUXFPB.js";export{b as LAYOUT_ITERATIONS,a as NETWORK_DEFAULTS,e as networkFacts,d as networkSentence,c as shapeAsNetwork};
+import{a,b,c,d,e}from"./chunks/chunk-NGGAL5UP.js";import"./chunks/chunk-ADNU2GHK.js";import"./chunks/chunk-KVMUXFPB.js";export{b as LAYOUT_ITERATIONS,a as NETWORK_DEFAULTS,e as networkFacts,d as networkSentence,c as shapeAsNetwork};
 //# sourceMappingURL=network-shape.js.map

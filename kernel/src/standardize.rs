@@ -272,6 +272,21 @@ mod tests {
         rows.len() as u32
     }
 
+    // A LARGE SHAPE (lab check 84, 2026-12-22): Western Cape's 10,318 rifampicin-resistant records over every sex give a
+    // gamma of shape 10,318, and the lower bound was 6e-7 too high. The incomplete gamma's series and continued fraction
+    // stopped at 256 terms, and near x = shape they need some multiple of the square root of the shape. scipy 1.18.1:
+    // scipy.stats.gamma.ppf and scipy.special.gammaincc.
+    #[test]
+    fn a_large_shape_is_summed_to_convergence() {
+        assert!(near(gamma_quantile(0.025, 10318.0), 10119.860486692005, 1.0e-12), "{}", gamma_quantile(0.025, 10318.0));
+        assert!(near(gamma_quantile(0.975, 10318.0), 10518.033805987856, 1.0e-12), "{}", gamma_quantile(0.975, 10318.0));
+        for (a, x, q) in [(1.0e4, 9800.0, 0.9777924561860303), (1.0e4, 10200.0, 0.023287322133598794),
+            (1.0e5, 99400.0, 0.9712913161806412), (1.0e6, 998000.0, 0.9773038859932632), (1.0e6, 1002000.0, 0.02280409589876984)] {
+            let got = crate::regularized_gamma_q(a, x);
+            assert!(near(got, q, 1.0e-10), "Q({a}, {x}) = {got}, scipy {q}");
+        }
+    }
+
     // Reference values from scipy 1.18.1: scipy.stats.chi2.ppf and scipy.stats.gamma.ppf.
     #[test]
     fn chi_square_quantiles_match_scipy() {

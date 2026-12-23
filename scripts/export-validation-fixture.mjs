@@ -13,7 +13,7 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
@@ -3020,6 +3020,58 @@ const builders={
       // AND WITHOUT THE BLANK, so the figure over every group is reached as well as withheld.
       output:{withoutInterval:out(false),withInterval:out(true),
         withoutBlank:{districtLeftOut:'C',...out(true,records.filter(r=>r.properties.district!=='C'))}}},files:{}};
+  },
+  async 'rate-standardized-001'(){
+    // AGE STANDARDIZATION (fepi-3, 0.236; lab check 84). Western Cape DR-TB's records tested by age group and sex, CC0, as
+    // the example's 6th workflow standardizes them directly, rifampicin resistance and MDR; and synthetic counts made to
+    // reach every rule, by both methods: a missing stratum, no events, a stratum the reference lacks, a record with no
+    // stratum, events that are not whole, and groups the reference expects no events in. Built by the step's own function.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:western-cape-dr-tb-2018');
+    const repo=new URL('../../example-2018-western-cape-dr-tb/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2018-western-cape-dr-tb is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const csv=execFileSync('git',['-C',repo,'show',`${pin.commit}:data/western-cape-demographics.csv`],{env:OWN_REPO_ENV}).toString().trim().split(/\r?\n/);
+    const head=csv[0].split(',');
+    const tested=csv.slice(1).map(line=>Object.fromEntries(line.split(',').map((v,i)=>[head[i],/^\d+$/.test(v)?Number(v):v])));
+    const {computeRate,readReference}=await import('../build/rate.js');
+    // THE REFERENCE AS A TABLE, the stratum a key and the people its value, as Total within groups leaves it.
+    const referenceOf=(rows,stratum,people,events)=>{const sums=new Map();
+      for(const r of rows){const t=sums.get(r[stratum])??{p:0,e:0};t.p+=r[people];if(events)t.e+=r[events];sums.set(r[stratum],t);}
+      return {kind:'data-table',keys:[stratum,...(events?[events]:[])],valueField:people,rowCount:sums.size,missingValueCount:0,
+        rows:[...sums].map(([k,t])=>({key:{[stratum]:k,...(events?{[events]:t.e}:{})},value:t.p}))};};
+    const scenario=(name,records,declared,reference)=>{
+      const r=computeRate(records.map((p,i)=>({id:`r${i+1}`,properties:p})),declared,readReference(reference,declared));
+      return {name,declared,records,reference:reference.rows.map(x=>({stratum:x.key[declared.referenceStratumColumn],
+          people:x.value,...(declared.referenceEventsColumn?{events:x.key[declared.referenceEventsColumn]}:{})})),
+        output:{rows:r.rows.map(({group,numerator,denominator,rate,standardized})=>({group,numerator,denominator,rate,standardized:standardized??null})),
+          overall:r.overall,standardizedOverall:r.standardizedOverall??null,referenceStrata:r.referenceStrata}};};
+    const tb=numerator=>({numeratorField:numerator,denominatorField:'total_tested',groupBy:'sex',denominatorUnit:'people',rateKind:'proportion',
+      multiplier:100,minimumDenominator:1,numeratorPeriod:'2008 to 2013',denominatorVintage:'2008 to 2013',interval:true,
+      standardize:'direct',stratumField:'age_group',referenceStratumColumn:'age_group',referencePopulationColumn:'total_tested'});
+    const made=(rows)=>rows.map(([area,age,deaths,people])=>({area,age,deaths,people}));
+    const synthetic=made([['A','young',10,1000],['A','old',40,1000],['B','young',5,500],['B','old',90,1500],['C','old',12,400],
+      ['D','young',0,300],['D','old',0,200],['E','young',3,100],['E','middle',2,100],['F','young',2.5,400],['F','old',7,300],
+      ['G','young',4,200],['G','',1,50],['H','young',1,40],['H','old',2,30]]);
+    const complete=keep=>synthetic.filter(r=>keep.includes(r.area));
+    const reference=made([['','young',30,6000],['','old',120,4000]]);
+    const syn=(standardize,events)=>({numeratorField:'deaths',denominatorField:'people',groupBy:'area',denominatorUnit:'people',rateKind:'ratio',
+      multiplier:1000,minimumDenominator:0,numeratorPeriod:'2025',denominatorVintage:'2025',interval:true,standardize,stratumField:'age',
+      referenceStratumColumn:'age',referencePopulationColumn:'people',...(events?{referenceEventsColumn:'deaths'}:{})});
+    const none=made([['I','infant',1,50],['J','infant',0,80],['K','infant',0,20],['K','young',3,100]]);
+    const withInfant=made([['','young',30,6000],['','old',120,4000],['','infant',0,1000]]);
+    return {fixture:{
+      ...base('rate-standardized-001','rate','Rate with a denominator: age standardization, direct and indirect','src/rate.ts#computeRate; src/rate-standardize.ts#standardizedFigure; kernel/src/standardize.rs; kernel/src/lib.rs#regularized_gamma_q'),
+      declaredParameters:{intervalLevel:95,
+        semantics:'Direct: within each group, each stratum\'s rate (events over people) weighted by the reference\'s share of people in that stratum, times the multiplier, with Fay and Feuer\'s (1997) gamma interval: lower Gamma^-1(alpha/2; y^2/v, scale v/y), 0 where y is 0, upper Gamma^-1(1-alpha/2; (y+wM)^2/(v+wM^2), scale (v+wM^2)/(y+wM)), v the sum of w^2 events/people^2 and wM the largest w/people. No figure where a reference stratum has no people here, where a stratum here is not in the reference, or where a record has no stratum. Indirect: the events observed over those expected, the sum of people here times the reference\'s rate in each stratum, with the exact Poisson interval on the events observed (chi-square, 0 below where none is observed), and no interval where the events are not whole. No figure where nothing is expected, nor for the reasons above. Over every group, the same from the strata summed across groups, and none where any group lacks a stratum or a record has none. The crude rate is kept in every group.'},
+      source:`Western Cape DR-TB, 2008 to 2013, data/western-cape-demographics.csv at ${pin.commit} (McIntosh et al. 2018, Dryad, CC0-1.0); and synthetic counts made for this check.`,
+      output:{scenarios:[
+        scenario('Western Cape rifampicin resistance by sex, direct by age group',tested,tb('rif_resistant'),referenceOf(tested,'age_group','total_tested')),
+        scenario('Western Cape MDR by sex, direct by age group',tested,tb('mdr'),referenceOf(tested,'age_group','total_tested')),
+        scenario('synthetic, direct, every rule',synthetic,syn('direct'),referenceOf(reference,'age','people')),
+        scenario('synthetic, direct, every group complete',complete(['A','B','D','F','H']),syn('direct'),referenceOf(reference,'age','people')),
+        scenario('synthetic, indirect, every rule',synthetic,syn('indirect',true),referenceOf(reference,'age','people','deaths')),
+        scenario('synthetic, indirect, every group complete',complete(['A','B','C','D','F','H']),syn('indirect',true),referenceOf(reference,'age','people','deaths')),
+        scenario('synthetic, indirect, nothing expected',none,syn('indirect',true),referenceOf(withInfant,'age','people','deaths'))]}},files:{}};
   },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
