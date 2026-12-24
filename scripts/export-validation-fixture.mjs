@@ -18,6 +18,7 @@
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | web-mercator-001
+//                   | survey-design-goma-001 (reads the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
 import {createHash} from 'node:crypto';
@@ -2041,6 +2042,61 @@ const builders={
       input:{records:cases.features.map(f=>({age:f.properties.age,gender:f.properties.gender,class:f.properties.class,complications:f.properties.complications})),
         steps:steps.map(s=>({id:s.id,settings:s.settings}))},
       output:{steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
+  },
+  async 'survey-design-goma-001'(){
+    // DESCRIPTIVE STATISTICS UNDER A SURVEY'S DESIGN (stat-1, Descriptive statistics 0.4.0; lab check 89). Epicentre's oral
+    // cholera vaccine coverage survey, Goma, August 2022 (doi:10.5281/zenodo.12651252, CC BY 4.0): 3,258 people in 189
+    // clusters (grappe) of 8 strata (strate). The file has each stratum's population and no weight: each person's weight
+    // is their stratum's population over the people kept in it. ONLY the columns named below are read and carried;
+    // geopoint, household positions, never reaches the fixture, and the builder refuses to write one that holds it.
+    // Three cases: the whole survey by sex; stratum S1 cut to its first cluster, so a stratum has one, by age group; and
+    // that cut with weights and ages blanked on a few records, so records are left out and a column's recorded values
+    // are a domain of their own.
+    const {describeTable}=await import('../build/descriptive-statistics.js');
+    const {readXlsx}=await import('../build/xlsx.js');
+    const {homedir}=await import('node:os');
+    const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
+    let bytes;
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}; set GOMA_XLSX to where it is.`);}
+    const md5=createHash('md5').update(bytes).digest('hex');
+    if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
+    const [sheet]=readXlsx(new Uint8Array(bytes));
+    const col=name=>{const i=sheet.headers.indexOf(name);if(i<0)throw new Error(`The Goma workbook has no ${name} column.`);return i;};
+    const KEPT=['strate','grappe','population','sexe','agegroups','anydose','doses','age'];
+    const at=Object.fromEntries(KEPT.map(c=>[c,col(c)]));
+    const people=sheet.rows.map((r,i)=>Object.fromEntries([['id',String(i+1)],...KEPT.map(c=>[c,r[at[c]]===undefined||r[at[c]]===null?'':String(r[at[c]]).trim()])]));
+    // EACH PERSON'S WEIGHT: the stratum's population over the people kept in it.
+    const weighted=list=>{const n=new Map();for(const p of list)n.set(p.strate,(n.get(p.strate)??0)+1);
+      return list.map(({population,...p})=>({...p,weight:Number(population)/n.get(p.strate)}));};
+    const full=weighted(people);
+    const firstS1=people.find(p=>p.strate==='S1').grappe;
+    const cut=weighted(people.filter(p=>p.strate!=='S1'||p.grappe===firstS1));
+    // GAPS, at fixed records: every 97th record's weight blanked, every 41st record's age.
+    const gapped=cut.map((p,i)=>({...p,...(i%97===5?{weight:''}:{}),...(i%41===3?{age:''}:{})}));
+    const scales={weight:{role:'weight'},strate:{role:'stratum'},grappe:{role:'cluster'},sexe:{scale:'nominal'},agegroups:{scale:'nominal'},
+      anydose:{scale:'nominal'},doses:{scale:'nominal'},id:{scale:'nominal'}};
+    const keys=['id','strate','grappe','weight','sexe','agegroups','anydose','doses'];
+    const SURVEY=new Set(['n','not recorded','survey mean','survey percent','survey standard error','survey lower 95% limit','survey upper 95% limit','survey degrees of freedom','design effect']);
+    const step=(name,records,settings)=>{
+      const t={kind:'data-table',keys,valueField:'age',primaryKey:['id'],rowCount:records.length,
+        missingValueCount:records.filter(r=>r.age==='').length,
+        rows:records.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]])),value:r.age===''?null:Number(r.age)}))};
+      const out=describeTable(t,settings,scales);
+      return {name,settings,records:records.map(({id,...r})=>r),design:out.design,sentence:out.sentence,
+        fieldwork:out.table.rows.filter(r=>SURVEY.has(r.key.statistic)).map(r=>({column:r.key.column,value:r.key.value,
+          group:settings.by?r.key[settings.by]:'All',statistic:r.key.statistic,number:r.value}))};};
+    const cases=[
+      step('the whole survey, by sex',full,{columns:['anydose','doses','age'],by:'sexe'}),
+      step(`stratum S1 cut to one cluster (${firstS1}), by age group`,cut,{columns:['anydose','age'],by:'agegroups'}),
+      step('the cut, with weights and ages blanked on a few records',gapped,{columns:['anydose','age'],by:'sexe'})];
+    const text=JSON.stringify(cases);
+    if(/geopoint/.test(text)||cases.some(c=>c.records.some(r=>Object.keys(r).some(k=>!['strate','grappe','weight','sexe','agegroups','anydose','doses','age'].includes(k)))))
+      throw new Error('The Goma fixture would carry a column it must not: only the design, the weight and the five described columns are kept.');
+    return {fixture:{
+      ...base('survey-design-goma-001','descriptive_statistics','Descriptive statistics under a survey design','src/descriptive-statistics.ts#describeTable; src/survey-design.ts#surveyEstimate; kernel/src/survey.rs#estimate'),
+      declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), for each column and each group: a number\'s weighted mean, a category value\'s weighted percent of the group\'s recorded values; the standard error by Taylor linearization with clusters drawn with replacement and no finite population correction; a stratum of one cluster centred on the grand mean of all cluster score totals, with no n/(n - 1); a group estimated within the whole design, its rows keeping their weights and every other usable record weighing 0; the degrees of freedom the clusters less the strata holding a record of the group with weight above 0; the 95% interval estimate +- t(df) se for a mean, and for a percent Korn and Graubard\'s, with n the group\'s records, n* = min(n, n_e (t(n - 1)/t(df))^2), n_e = p(1 - p)/se^2, or n where p is 0 or 1, Clopper-Pearson at p n* of n*, and p to p where se is 0 and p is between; the design effect the variance over sum w (y - ybar)^2 / sum w / (n - 1). A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
+      source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups, anydose, doses and age are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
+      output:{cases}},files:{}};
   },
   async 'descriptive-percentiles-001'(){
     // PERCENTILES BEYOND THE QUARTILES (fepi-4, Descriptive statistics 0.3.0; lab check 87): an onset-to-report lag read

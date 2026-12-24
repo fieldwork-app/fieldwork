@@ -24,7 +24,9 @@
 //! - A PROPORTION NEAR 0 OR 1 TAKES KORN AND GRAUBARD'S INTERVAL (Survey Methodology 1998), as NCHS applies it: the
 //!   effective size n_e = p (1 - p) / se^2, the sample size over the design effect; adjusted to
 //!   n* = min(n, n_e (t(n - 1) / t(df))^2); then Clopper-Pearson at x = p n* out of n*, by the beta quantile. Where p is
-//!   0 or 1, or se is 0, n* = n. Lower 0 at x = 0, upper 1 at x = n*.
+//!   0 or 1, n_e = n (a design effect of 1) and is adjusted the same way, as NCHS's macro does and svy follows (lab check
+//!   89, 2026-12-24: n* = n here had given an upper bound of 14.25% where svy gives 15.43%). Where se is 0 and p is
+//!   between, the interval is p to p, as svy gives. Lower 0 at x = 0, upper 1 at x = n*.
 //!
 //! NaN where a figure cannot be read: no rows, a weight negative or not finite, a value not finite, the weights summing
 //! to 0, a code outside its count, or no degrees of freedom for an interval.
@@ -295,18 +297,18 @@ pub fn korn_graubard(p: f64, se: f64, n: f64, df: f64, alpha: f64) -> (f64, f64,
     if !(p >= 0.0 && p <= 1.0) || !(n >= 1.0) || !(df > 0.0) {
         return (f64::NAN, f64::NAN, f64::NAN);
     }
-    let effective = if p > 0.0 && p < 1.0 && se > 0.0 {
-        let raw = p * (1.0 - p) / (se * se);
-        let ratio = if n > 1.0 {
-            crate::pool::t_quantile_two_sided(alpha, n - 1.0) / crate::pool::t_quantile_two_sided(alpha, df)
-        } else {
-            1.0
-        };
-        let adjusted = raw * ratio * ratio;
-        if adjusted < n { adjusted } else { n }
+    let boundary = p == 0.0 || p == 1.0;
+    if !boundary && !(se > 0.0) {
+        return (n, p, p);
+    }
+    let raw = if boundary { n } else { p * (1.0 - p) / (se * se) };
+    let ratio = if n > 1.0 {
+        crate::pool::t_quantile_two_sided(alpha, n - 1.0) / crate::pool::t_quantile_two_sided(alpha, df)
     } else {
-        n
+        1.0
     };
+    let adjusted = raw * ratio * ratio;
+    let effective = if adjusted < n { adjusted } else { n };
     let x = p * effective;
     let lower = if x <= 0.0 { 0.0 } else { beta_quantile(alpha / 2.0, x, effective - x + 1.0) };
     let upper = if x >= effective { 1.0 } else { beta_quantile(1.0 - alpha / 2.0, x + 1.0, effective - x) };
@@ -395,19 +397,30 @@ mod tests {
     }
 
     #[test]
-    fn a_proportion_of_none_or_all_keeps_its_rows_and_a_one_sided_bound() {
+    fn a_proportion_of_none_or_all_takes_its_rows_adjusted_for_the_degrees_of_freedom() {
+        // svy 2026.1.1, ci_method "korn-graubard", which follows NCHS's macro: n_e = n at p = 0 or 1, then
+        // n* = min(n, n (t(n - 1) / t(df))^2). Found by lab check 89, where n* = n had narrowed a bound.
         let mut none = TWO;
         none.iter_mut().for_each(|r| r[0] = 0.0);
         let r = run(&none, 2, 6);
         assert_eq!(r[Out::ProportionLower as usize], 0.0);
-        assert_eq!(r[Out::EffectiveSize as usize], 12.0);
-        // Clopper-Pearson's upper bound for 0 of 12: 1 - (alpha/2)^(1/12).
-        close(r[Out::ProportionUpper as usize], 1.0 - libm::pow(0.025, 1.0 / 12.0), 1e-12, "upper for none");
+        assert!(r[Out::EffectiveSize as usize] < 12.0, "effective {}", r[Out::EffectiveSize as usize]);
+        close(r[Out::ProportionUpper as usize], 1.0 - 0.613136910808538, 1e-9, "upper for none");
         let mut all = TWO;
         all.iter_mut().for_each(|r| r[0] = 1.0);
         let r = run(&all, 2, 6);
         assert_eq!(r[Out::ProportionUpper as usize], 1.0);
-        close(r[Out::ProportionLower as usize], libm::pow(0.025, 1.0 / 12.0), 1e-12, "lower for all");
+        close(r[Out::ProportionLower as usize], 0.613136910808538, 1e-9, "lower for all");
+    }
+
+    #[test]
+    fn a_proportion_with_no_variance_is_its_own_interval() {
+        // Every cluster one 1 and one 0 of equal weight: p = 0.5, se 0, and svy's interval 0.5 to 0.5.
+        let rows = [[1., 1., 0., 0.], [0., 1., 0., 0.], [1., 1., 0., 1.], [0., 1., 0., 1.],
+                    [1., 1., 1., 2.], [0., 1., 1., 2.], [1., 1., 1., 3.], [0., 1., 1., 3.]];
+        let r = run(&rows, 2, 4);
+        assert_eq!(r[Out::MeanSe as usize], 0.0);
+        assert_eq!((r[Out::ProportionLower as usize], r[Out::ProportionUpper as usize]), (0.5, 0.5));
     }
 
     #[test]

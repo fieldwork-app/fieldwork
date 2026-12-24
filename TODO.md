@@ -3279,8 +3279,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       design's (a group missing a cluster had 2 where svy has 1); and the design effect divides by simple random
       sampling's variance from the same rows with n − 1, as svy's deff "wr" does, not by p(1 − p)/n, which fits only a
       proportion. Not done: a total under the design, and a level other than 95%.
-      Next: check 89 (Goma, one stratum cut to one cluster, against svy in CPython and a pure-Python
-      reference from the formulas, run in Pyodide too), with svy added to the lab's `requirements-checks.txt`.
+      **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
+      design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
+      cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten
+      planted faults reported. It found a percent of 0 or 100 skipping NCHS's degrees-of-freedom adjustment of its
+      effective size (14.25% where svy gives 15.43%), fixed in the kernel with two tests that fail on the old rule.
+      The same PR re-runs checks 63, 64, 70, 72, 73, 79, 81, 82, 83, 84, 85 and 87 on re-exported fixtures (no figure
+      moved) and pins svy and polars. **After it merges:** the parity entries for 89 and the twelve, and the lab pin.
     - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
       they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
       `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
