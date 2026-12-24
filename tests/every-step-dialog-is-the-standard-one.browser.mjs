@@ -67,3 +67,33 @@ test('Edit records: the standard dialog, and edits reach the step only on Apply,
   await page.locator('#undo-button').click();
   await expect.poll(async()=>(await edits()).length).toBe(0);
 });
+
+const mapLayers=async page=>{
+  await page.goto('/?example=snow-isochrone');await expect(page.locator('html[data-ready="true"]')).toHaveCount(1,{timeout:30000});
+  await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node[data-id="map"]').click();
+  return async()=>(await saved(page)).nodes.find(n=>n.id==='map').params.layers??{};
+};
+test('Manage layers: the standard dialog, and a layer switched off is kept only on Apply',async({page})=>{
+  const layers=await mapLayers(page);const before=await layers();
+  await page.locator('#inspector-content [data-manage-layers]').click();
+  const dialog=page.locator('#layer-dialog');await isStandard(dialog);
+  const first=dialog.locator('[data-layer-visible]').first(),id=await first.getAttribute('data-layer-visible');
+  await first.uncheck();await expect(dialog.locator('#layer-dialog-note')).toContainText('switched off');
+  assert.deepEqual(await layers(),before,'switched off in the draft, not yet on the step');
+  await page.keyboard.press('Escape');await expect(dialog.locator('#config-discard')).toBeVisible();
+  await dialog.locator('#config-keep-editing').click();
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+  assert.equal((await layers())[id]?.drawn,false);
+});
+test('a layer switched off from inside Map\'s Configure is not undone by that dialog\'s Apply',async({page})=>{
+  const layers=await mapLayers(page);
+  await page.locator('#inspector-content #configure-step').click();
+  const map=page.locator('#map-config');await expect(map).toBeVisible();
+  await map.locator('[data-manage-layers]').click();
+  const dialog=page.locator('#layer-dialog');
+  const first=dialog.locator('[data-layer-visible]').first(),id=await first.getAttribute('data-layer-visible');
+  await first.uncheck();
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+  await map.locator('#config-apply').click();await expect(map).toHaveCount(0);
+  assert.equal((await layers())[id]?.drawn,false,'the layer stays switched off');
+});

@@ -917,8 +917,6 @@ pre.sql-equivalent{font-size:14px;line-height:1.5;overflow-x:auto;white-space:pr
 .layer-row-move .icon-button{padding:0 .3rem;line-height:1.1}
 .layer-row-kind{font-size:0.875rem;white-space:nowrap}
 .layer-row input[type=text],.layer-row-label,.layer-row-group{min-width:0;width:100%}
-#layer-dialog{max-width:46rem;width:92vw}
-#layer-dialog-rows{max-height:50vh;overflow-y:auto}
 .layer-group-declare{display:flex;gap:.4rem;align-items:center;margin-right:auto}
 .layer-group-declare input{min-width:12rem}
 

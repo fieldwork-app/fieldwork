@@ -52,8 +52,9 @@ You connect what you want drawn. There is no setting that says what kind of map 
    dark styles, or Esri's satellite imagery, streets and outdoor maps, while your credentials are unlocked. See
    *Credentials* for how to get a key. A static plot draws OpenStreetMap in their place.
 7. **Title it**, and write the source note. Both appear on the map and in its export.
-8. **Run the workflow.** The map appears as a Results tab. **Manage layers…** orders, names and groups the
-   layers it draws. On an interactive map a group is one entry in the layer list: its box switches every layer in it.
+8. **Run the workflow.** The map appears as a Results tab. **Manage layers…** orders, groups and switches off the
+   layers it draws; **Apply** keeps the changes, and Cancel asks before discarding them. On an interactive map a group
+   is one entry in the layer list: its box switches every layer in it.
 
 ### Reading what you get
 
@@ -409,6 +410,15 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-24 · Manage layers… keeps its changes on Apply (0.67.0)
+
+**Changed:** Manage layers… is the standard step dialog. Each move, group and switch was kept on the step the moment it
+was made; now they are a draft until **Apply**, and Cancel, × and Escape ask before discarding, as in every step dialog.
+
+**Fixed:** a layer switched off in Manage layers…, opened from inside Map's Configure…, came back on when that dialog's
+Apply was pressed: it wrote every setting from its own draft, taken before. It now keeps the layers as the step holds
+them.
 
 ### 2026-12-22 · A study area across 180° (0.66.0)
 

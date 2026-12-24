@@ -116,7 +116,8 @@ test('the stack can be reordered, and the order is the workflow’s not the view
   const after=await values(page.locator('[data-layer-label]'));
   expect(after[0]).toBe(before[1]);
   expect(after[1]).toBe(before[0]);
-  await page.locator('#layer-dialog-done').click();
+  // KEPT ON APPLY (cfg-2, 0.237).
+  await page.locator('#layer-dialog #config-apply').click();await expect(page.locator('#layer-dialog')).toHaveCount(0);
   await openDialog(page);
   expect(await values(page.locator('[data-layer-label]'))).toEqual(after);
 });

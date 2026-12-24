@@ -68,7 +68,7 @@ import {tableHandedOn} from './table-handed-on.js';
 
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
-import {mapInspector,type MapKit} from './map-ui.js';
+import {mapInspector,openLayerManager,type MapKit} from './map-ui.js';
 import {SAMPLE_KEYS,days as sampleDays,sampledColumnOf} from './satellite-sample.js';
 import {productFor} from './satellite-products.js';
 import {rowsOf} from './regression.js';
@@ -122,7 +122,7 @@ import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
 import {staticBoundaryMap,staticMapFrame} from './static-map.js';
 import {lineLayersOf,lineLayersSvg} from './map-lines.js';
-import {mapLayerList,membersOfPolygons,LAYER_LABEL_LIMIT,type MapLayer} from './map-layer-list.js';
+import {mapLayerList,type MapLayer} from './map-layer-list.js';
 import {applyFeatureEdits,applyTableEdits,editsAt,valueText,type CellEdit,type EditEntry} from './cell-edits.js';
 import {openEditRecords,type RecordsView} from './edit-records-ui.js';
 import {freedByDeleting,occupiedAcross,unreferencedDigests,workflowOccupies} from './workflow-storage.js';
@@ -9277,118 +9277,10 @@ document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(b=>b.onclick
  *  static map, whose state lives in `hiddenMapLayers` -- a Map in memory, lost on reload and
  *  absent from the saved workflow. Two visibility controls for one map is one too many, and the
  *  one that persists should win; that is the next step and is recorded rather than half-done. */
-let layerDialogNode:string|null=null;
-const layersFor=(node:WorkflowNode<'map_output'>):MapLayer[]=>{
-  const out=result?.outputs.find(o=>o.nodeId===node.id);
-  return mapLayerList(node,workflow.edges,
-    id=>workflow.nodes.find(n=>n.id===id)?.params.label,
-    out?.polygons?[{port:'polygons',members:membersOfPolygons(out.polygons)}]:[],
-    layerOrigins(out?.pointLayers));
-};
-const KIND_WORD:Record<string,string>={AreaLayer:'study area',PointsLayer:'points',
-  PolygonsLayer:'polygons',RasterLayer:'raster',NetworkLayer:'street network',LinesLayer:'lines',BasemapLayer:'basemap'};
-function renderLayerDialog(){
-  if(!layerDialogNode)return;
-  const node=getNode(workflow,layerDialogNode,'map_output'),list=layersFor(node);
-  $('#layer-dialog-rows').innerHTML=list.length?list.map((layer,index)=>
-    `<div class="layer-row" role="listitem" data-layer-row="${esc(layer.id)}">`
-    +`<span class="layer-row-move">`
-    +`<button class="icon-button" data-layer-move="${esc(layer.id)}" data-direction="up" aria-label="Draw ${esc(layer.label)} lower" ${index===0?'disabled':''}>↑</button>`
-    +`<button class="icon-button" data-layer-move="${esc(layer.id)}" data-direction="down" aria-label="Draw ${esc(layer.label)} higher" ${index===list.length-1?'disabled':''}>↓</button>`
-    +`</span>`
-    +`<label class="layer-row-visible"><input type="checkbox" data-layer-visible="${esc(layer.id)}" ${layer.drawn?'checked':''}><span class="visually-hidden">Draw ${esc(layer.label)}</span></label>`
-    // A LAYER'S NAME IS NOT EDITED HERE. The practitioner, 2026-10-29: *"this form allow me to
-    // edit the inherited label of the polygon layer. It should not be editable."* It inherits
-    // from the thing that owns it -- the widget's own label, a collected layer's name, a pin
-    // class's value -- and a second place to type it is a second name for one thing, free to
-    // disagree with the first. Shown, with where it came from, and changed at the source.
-    +`<span class="layer-row-label" data-layer-label="${esc(layer.id)}">${esc(layer.label)}</span>`
-    +`<select class="layer-row-group" data-layer-group="${esc(layer.id)}" aria-label="Group for ${esc(layer.label)}">`
-      +`<option value="">No group</option>`
-      +(node.params.layerGroups||[]).map(group=>
-        `<option value="${esc(group.id)}" ${layer.group?.id===group.id?'selected':''}>${esc(group.label)}</option>`).join('')
-      +`</select>`
-    +`<span class="muted layer-row-kind">${esc(KIND_WORD[layer.kind]||layer.kind)}${layer.parts?` · ${layer.parts.toLocaleString('en-US')}${layer.origin==='within'?' parts':''}`:''}<br><span class="layer-row-origin">${layer.origin==='within'?'named by the data':'named by the widget'}</span></span>`
-    +`</div>`).join('')
-    :'<p class="muted">Nothing is connected to this map yet, so it has no layers to manage.</p>';
-  // WHAT IS REFUSED IS SAID HERE, and it is never a combination of kinds. A kind decides how a
-  // layer is drawn, not whether it may be there.
-  const drawn=list.filter(l=>l.drawn);
-  $('#layer-dialog-note').textContent=!list.length
-    ?'Connect a study area, points, polygons, lines, a raster or a street network.'
-    :!drawn.length?'Every layer is switched off, so this map has nothing to draw. Switch one back on.'
-    :`Drawn bottom to top: ${drawn.map(l=>l.label).join(' → ')}.`
-      +(drawn.length<list.length?` ${list.length-drawn.length} switched off, still connected.`:'');
-}
-function editLayer(id:string,patch:{label?:string;group?:string;drawn?:boolean}){
-  if(!layerDialogNode)return;
-  change(w=>{
-    const node=getNode(w,layerDialogNode!,'map_output');
-    const held={...(node.params.layers||{})},next:Record<string,unknown>={...held[id],...patch};
-    // A setting that says nothing is removed rather than stored empty, so a layer the
-    // practitioner cleared behaves exactly like one they never touched -- including taking a new
-    // default when the node it comes from is renamed.
-    for(const key of ['label','group'])if(typeof next[key]==='string'&&!(next[key] as string).trim())delete next[key];
-    if(next.drawn===true)delete next.drawn;
-    if(Object.keys(next).length)held[id]=next as typeof held[string];else delete held[id];
-    node.params.layers=held;
-  });
-  renderLayerDialog();
-}
-$('#layer-dialog-rows').addEventListener('change',event=>{
-  const target=event.target as HTMLInputElement,id=target.getAttribute('data-layer-visible');
-  if(id){editLayer(id,{drawn:target.checked});return;}
-  const grouped=target.getAttribute('data-layer-group');
-  if(grouped)editLayer(grouped,{group:target.value});
-});
-$('#layer-dialog-rows').addEventListener('click',event=>{
-  const button=(event.target as HTMLElement).closest('[data-layer-move]') as HTMLElement|null;
-  if(!button||!layerDialogNode)return;
-  const id=button.getAttribute('data-layer-move')!,up=button.getAttribute('data-direction')==='up';
-  const list=layersFor(getNode(workflow,layerDialogNode,'map_output'));
-  const at=list.findIndex(l=>l.id===id),swap=up?at-1:at+1;
-  if(at<0||swap<0||swap>=list.length)return;
-  // THE WHOLE STACK IS WRITTEN, not the two that moved. A position is relative, so recording
-  // only the pair would leave the rest at defaults that no longer sit either side of them.
-  const next=[...list];[next[at],next[swap]]=[next[swap],next[at]];
-  change(w=>{
-    const node=getNode(w,layerDialogNode!,'map_output'),held={...(node.params.layers||{})};
-    next.forEach((layer,index)=>{held[layer.id]={...held[layer.id],index};});
-    node.params.layers=held;
-  });
-  renderLayerDialog();
-  ($('#layer-dialog-rows').querySelector(`[data-layer-row="${CSS.escape(id)}"] [data-direction="${up?'up':'down'}"]`) as HTMLElement|null)?.focus();
-});
-$('#layer-dialog-declare').onclick=()=>{
-  if(!layerDialogNode)return;
-  // DECLARED FIRST, JOINED AFTER. The group exists with a name and a position before any layer is
-  // in it, which is what makes it one thing to rename and one block to move.
-  const node=getNode(workflow,layerDialogNode,'map_output');
-  const held=node.params.layerGroups||[];
-  const field=$('#layer-group-name') as HTMLInputElement;
-  const label=field.value.trim();
-  if(!label){$('#layer-dialog-note').textContent='A group needs a name before layers can be added to it.';field.focus();return;}
-  change(w=>{
-    const target=getNode(w,layerDialogNode!,'map_output');
-    target.params.layerGroups=[...held,
-      {id:`group-${Date.now().toString(36)}-${held.length}`,label:label.slice(0,LAYER_LABEL_LIMIT),index:held.length}];
-  });
-  field.value='';
-  renderLayerDialog();
-};
-$('#layer-dialog-reset').onclick=()=>{
-  if(!layerDialogNode)return;
-  change(w=>{const node=getNode(w,layerDialogNode!,'map_output');
-    delete node.params.layers;delete node.params.layerGroups;});
-  renderLayerDialog();
-};
-for(const id of ['#layer-dialog-close','#layer-dialog-done'] as const)
-  $(id).onclick=()=>{($('#layer-dialog') as HTMLDialogElement).close();layerDialogNode=null;};
+// MANAGE LAYERS… lives with the Map widget, in the standard dialog (cfg-2, 0.237): src/map-ui.ts, openLayerManager.
 document.addEventListener('click',event=>{
   const open=(event.target as HTMLElement).closest('[data-manage-layers]') as HTMLElement|null;
-  if(!open)return;
-  layerDialogNode=open.getAttribute('data-manage-layers');renderLayerDialog();
-  ($('#layer-dialog') as HTMLDialogElement).showModal();
+  if(open)openLayerManager(open.getAttribute('data-manage-layers')!);
 });
 // THE NOTES TAB'S OWN CONTROLS: open one, add one, move one.
 document.addEventListener('click',event=>{

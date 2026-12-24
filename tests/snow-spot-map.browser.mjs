@@ -97,8 +97,9 @@ test('moving a layer in Manage layers redraws the marks in that order, at once',
   const topLayer=()=>page.locator('#map g.location').last().getAttribute('data-layer');
   const open=async()=>{await page.locator('[data-view="workflow"]').click();await page.locator('.react-flow__node[data-id="spot-map"]').click();
     await page.locator('[data-manage-layers]').first().click();await expect(page.locator('#layer-dialog')).toBeVisible();};
-  const show=async()=>{await page.locator('#layer-dialog-close, #layer-dialog [data-close]').first().click().catch(()=>{});
-    await page.keyboard.press('Escape').catch(()=>{});await page.locator('[data-view="results"]').click();await page.locator('[data-output="spot-map"]').click();};
+  // KEPT ON APPLY (cfg-2, 0.237): the standard dialog writes the stack when Apply is pressed.
+  const show=async()=>{await page.locator('#layer-dialog #config-apply').click();await expect(page.locator('#layer-dialog')).toHaveCount(0);
+    await page.locator('[data-view="results"]').click();await page.locator('[data-output="spot-map"]').click();};
   await page.locator('[data-view="results"]').click();await page.locator('[data-output="spot-map"]').click();
   await expect.poll(topLayer).toBe('pumps');
   await open();
@@ -156,7 +157,7 @@ test('each point layer draws in its own pane, and Manage layers moves the pane',
   await page.locator('.react-flow__node[data-id="spot-map"]').click();
   await page.locator('[data-manage-layers]').first().click();
   await page.locator('[data-layer-move="points_2"][data-direction="up"]').click();
-  await page.keyboard.press('Escape').catch(()=>{});
+  await page.locator('#layer-dialog #config-apply').click();await expect(page.locator('#layer-dialog')).toHaveCount(0);
   await page.locator('[data-view="results"]').click();await page.locator('[data-output="spot-map"]').click();
   await expect(page.locator('.catchment-leaflet')).toBeVisible({timeout:30000});
   await expect.poll(async()=>{const now=await depthOf();return !!now.deaths&&!!now.pumps&&now.deaths.z>now.pumps.z;}).toBe(true);

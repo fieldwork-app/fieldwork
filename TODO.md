@@ -3281,6 +3281,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       every writer appends there, every view reads it), written by Apply as one change; Tabular data 0.34.0, Point data
       0.24.0. The cfg-2 test failed first; `table-edit` and `records-added-and-removed` now assert nothing reaches the
       step before Apply. Point data's own Edit records path ran in no browser test here.
+      **Manage layers done:** moved from `app.ts` into `map-ui.ts` (`openLayerManager`) on the standard dialog, Map 0.67.0.
+      Found on the way and fixed with a failing test: Map's Configure Apply wrote every setting from its own draft, so a
+      layer switched off in Manage layers opened from inside it came back on; it now keeps the layers the step holds.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).
