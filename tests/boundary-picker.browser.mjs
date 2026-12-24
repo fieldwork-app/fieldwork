@@ -124,8 +124,8 @@ test('a study area can be chosen from administrative boundaries',async({page})=>
   await expect(page.locator('#area-boundary-terms')).toContainText('COD-ADM3-77481523');
 
   // The chosen units became the study area, and it can be applied like any other.
-  await expect(page.locator('#area-apply')).toBeEnabled();
-  await page.locator('#area-apply').click();
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();
+  await page.locator('#area-dialog #config-apply').click();
   const saved=await storedArea(page);
   // AN ACQUIRED OUTLINE IS KEPT IN THE PAYLOAD STORE, not in the saved workflow (2026-11-05).
   expect(saved.fromStore).toBe(true);
@@ -215,7 +215,7 @@ test('several units are several parts, each as published, and never a bounding b
   for(let i=0;i<6;i++)await page.locator('.leaflet-control-zoom-in').click();
   await expect(map).toHaveAttribute('data-drawn-pins','0');
 
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   const geometry=(await storedArea(page)).geometry;
   expect(geometry.type).toBe('MultiPolygon');
   expect(geometry.coordinates.length).toBe(2);
@@ -243,7 +243,7 @@ test('an acquired jurisdiction carries no drag handles, and says why',async({pag
   await expect(page.locator('.area-vertex')).toHaveCount(0);
   // The outline is still drawn, and still applies.
   await expect(page.locator('#area-map')).toHaveAttribute('data-drawn-parts','1');
-  await expect(page.locator('#area-apply')).toBeEnabled();
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();
 });
 
 test('a shape you drew yourself is still editable by its vertices',async({page})=>{
@@ -282,7 +282,7 @@ test('a whole country of several parts, past the old 1 MB budget, is applied wit
   await expect(page.locator('#area-boundary-terms')).toContainText('3 separate parts, all carried',{timeout:30000});
   await expect(page.locator('#area-boundary-terms')).not.toContainText('budget');
   await expect(page.locator('#area-map')).toHaveAttribute('data-drawn-parts','3');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect(page.locator('#area-dialog')).toBeHidden({timeout:60000});
   const saved=await storedArea(page);
   expect(saved.fromStore).toBe(true);
@@ -345,7 +345,7 @@ test('a held level is read from the boundaries Fieldwork holds, and geoBoundarie
   expect(asked).toEqual([]);
   await page.locator('#area-boundary-pick').selectOption([{index:0}]);
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect.poll(async()=>(await storedArea(page)).boundary?.retrievedFrom,{timeout:30000}).toBe(`${held.raw}COD/ADM1/parts/`);
   expect(errors).toEqual([]);
 });
@@ -362,8 +362,8 @@ test('a second study area opens with an empty picker, and its own units apply',a
   await page.locator('#area-boundary-check').click();
   await page.locator('#area-boundary-pick').selectOption([{index:0}]);
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-apply').click();
-  await expect(page.locator('#area-dialog')).not.toHaveAttribute('open','');
+  await page.locator('#area-dialog #config-apply').click();
+  await expect(page.locator('#area-dialog')).toHaveCount(0);
   // The second area, added and opened.
   const before=await page.locator('.react-flow__node').count();
   await page.locator('#node-library [data-add="study_area"]').click();
@@ -381,8 +381,8 @@ test('a second study area opens with an empty picker, and its own units apply',a
   await page.locator('#area-boundary-pick').selectOption([{index:1}]);
   await page.locator('#area-boundary-use').click();
   await expect(page.locator('#area-boundary-terms')).toContainText('Nyiragongo');
-  await expect(page.locator('#area-apply')).toBeEnabled();
-  await page.locator('#area-apply').click();
+  await expect(page.locator('#area-dialog #config-apply')).toBeEnabled();
+  await page.locator('#area-dialog #config-apply').click();
   await expect(page.locator('.react-flow__node').nth(before)).not.toContainText('Not configured');
   expect(errors).toEqual([]);
 });
@@ -402,7 +402,7 @@ test('the world\'s countries are one choice, read from the boundaries Fieldwork 
   expect(asked).toEqual([]);
   await page.locator('#area-boundary-pick').selectOption([{label:'Republic of Kenya'}]);
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   // Every part of Kenya, its islands too, carries Kenya's code.
   await expect.poll(async()=>[...new Set((await storedArea(page)).boundary?.units?.map(u=>u.code)??[])],{timeout:30000}).toEqual(['KEN']);
   expect(errors).toEqual([]);
@@ -421,7 +421,7 @@ test('the world\'s countries for a world map are Natural Earth\'s, read from the
   expect(asked).toEqual([]);
   await page.locator('#area-boundary-pick').selectOption([{label:'Kenya'},{label:'Singapore'}]);
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect.poll(async()=>[...new Set((await storedArea(page)).boundary?.units?.map(u=>u.code)??[])].sort(),{timeout:30000}).toEqual(['KEN','SGP']);
   expect((await storedArea(page)).boundary.cartographic).toEqual({scale:'1:50m'});
   expect(errors).toEqual([]);
@@ -441,7 +441,7 @@ test('countries published across the antimeridian, or with crossing edges, are t
   await page.locator('#area-boundary-pick').selectOption([us,id]);
   await page.locator('#area-boundary-use').click();
   await expect(page.locator('#area-feedback')).not.toContainText('antimeridian');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect.poll(async()=>[...new Set((await storedArea(page)).boundary?.units?.map(u=>u.code)??[])].sort(),{timeout:60000}).toEqual(['IDN','USA']);
   expect(errors).toEqual([]);
 });

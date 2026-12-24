@@ -52,7 +52,6 @@ export interface SelectorElements {
   '#result-count':HTMLSpanElement;
   '#result-quality':HTMLButtonElement;
   '#workflow-template':HTMLSelectElement;
-  '#area-close':HTMLButtonElement;
   '#draw-bbox':HTMLButtonElement;
   '#draw-polygon':HTMLButtonElement;
   '#area-finish':HTMLButtonElement;
@@ -60,8 +59,6 @@ export interface SelectorElements {
   '#area-clear':HTMLButtonElement;
   '#area-fit':HTMLButtonElement;
   '#area-use-bounds':HTMLButtonElement;
-  '#area-cancel':HTMLButtonElement;
-  '#area-apply':HTMLButtonElement;
   '#close-help':HTMLButtonElement;
   '#replace-data':HTMLButtonElement;
   '#add-point-input':HTMLButtonElement;
@@ -130,7 +127,6 @@ export interface SelectorElements {
   '#pin-latitude':HTMLInputElement;
   '#pin-pair-key':HTMLInputElement;
   '#map':SVGSVGElement;
-  '#area-dialog':HTMLDialogElement;
   '#help-dialog':HTMLDialogElement;
   '#input-dialog':HTMLDialogElement;
   '#coverage-exclude-form':HTMLFormElement;

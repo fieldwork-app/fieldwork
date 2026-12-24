@@ -247,12 +247,12 @@
    "migrationFrom": []
   },
   "clip_raster": {
-   "version": "1.4.2",
-   "released": "2026-12-21",
+   "version": "1.5.0",
+   "released": "2026-12-24",
    "changes": [
     {
      "kind": "changed",
-     "description": "The clip dialog no longer asks for the step's name. It is the study area's dialog with its field relabelled “Clipped raster label”, which made a second control for a name this widget's Inspector already takes through the shared Apply label form."
+     "description": "The map editor is the standard step dialog: standard heading and 44 px close, Cancel and Apply at its foot; Apply is disabled until the shape is valid, and Cancel, × and Escape ask before discarding a changed shape (cfg-2). Its markup moved from index.html into study-area-map.ts."
     }
    ],
    "breaking": false,
@@ -1092,12 +1092,12 @@
    ]
   },
   "study_area": {
-   "version": "0.17.5",
-   "released": "2026-12-21",
+   "version": "0.18.0",
+   "released": "2026-12-24",
    "changes": [
     {
      "kind": "changed",
-     "description": "Configure… no longer asks for the step's name. The dialog carried a second field for the same name -- “Study area label” -- beside the Inspector's Apply label form, so the name could be typed in two places and the two could disagree. The map inside the dialog still draws the name the step carries, and the receipt still records it; it is read, not asked for. (The practitioner, 2026-12-21: “Apply label should be standard on all widgets no exceptions”.)"
+     "description": "The map editor is the standard step dialog: standard heading and 44 px close, Cancel and Apply at its foot; Apply is disabled until the shape is valid, and Cancel, × and Escape ask before discarding a changed shape (cfg-2). Its markup moved from index.html into study-area-map.ts."
     }
    ],
    "breaking": false,

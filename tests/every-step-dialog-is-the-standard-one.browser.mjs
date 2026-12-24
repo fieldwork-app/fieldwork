@@ -97,3 +97,20 @@ test('a layer switched off from inside Map\'s Configure is not undone by that di
   await map.locator('#config-apply').click();await expect(map).toHaveCount(0);
   assert.equal((await layers())[id]?.drawn,false,'the layer stays switched off');
 });
+
+test('Study area: the standard dialog, and a drawn area is discarded only after asking',async({page})=>{
+  await page.goto('/?example=blank');await page.locator('[data-view="workflow"]').click();
+  await page.locator('#node-library [data-add="study_area"]').click();
+  const id=(await saved(page)).nodes.find(n=>n.type==='study_area').id;
+  await page.locator(`.react-flow__node[data-id="${id}"]`).click();await page.locator('#inspector-content #configure-step').click();
+  const dialog=page.locator('#area-dialog');await isStandard(dialog);
+  await expect(dialog.locator('#config-apply')).toBeDisabled();
+  const before=JSON.stringify((await saved(page)).nodes.find(n=>n.id===id).params);
+  await dialog.getByText('Enter bounding coordinates',{exact:true}).click();
+  await dialog.locator('#area-west').fill('-0.15');await dialog.locator('#area-south').fill('51.50');
+  await dialog.locator('#area-east').fill('-0.12');await dialog.locator('#area-north').fill('51.52');
+  await dialog.locator('#area-use-bounds').click();await expect(dialog.locator('#config-apply')).toBeEnabled();
+  await page.keyboard.press('Escape');await expect(dialog.locator('#config-discard')).toBeVisible();
+  await dialog.locator('#config-discard').click();await expect(dialog).toHaveCount(0);
+  assert.equal(JSON.stringify((await saved(page)).nodes.find(n=>n.id===id).params),before,'discarded: the step is as it was');
+});

@@ -52,6 +52,12 @@ No worked example uses it today. The Old Naledi example did, until it was retire
 
 ## History
 
+### 2026-12-24 · The map editor in the standard dialog (1.5.0)
+
+**Changed:** the map editor for the clip boundary is the standard step dialog: its heading, a 44 px ×, and **Cancel** and
+**Apply** at its foot. **Apply** stays disabled until the shape is valid, and Cancel, × and Escape now ask before
+discarding a changed clip boundary; before, Cancel discarded a drawn shape without asking.
+
 ### 2026-12-21 · The clip dialog no longer asks for a name (1.4.2)
 
 **Changed:** the dialog that draws the cutline is the study area's dialog, and its name field was relabelled

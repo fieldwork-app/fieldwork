@@ -29,7 +29,7 @@ test('Study area: one Configure…, whose dialog holds the countries and what th
   await expect(dialog.locator('#area-countries-list')).toContainText('Botswana (BWA)');
   await dialog.locator('#area-unit-name').fill('districts');
   expect((await saved(page)).countries).toBeUndefined();
-  await dialog.locator('#area-apply').click();
+  await dialog.locator('#config-apply').click();
   await expect(dialog).toBeHidden();
   await expect.poll(async()=>(await saved(page)).countries).toEqual(['BWA']);
   expect((await saved(page)).unitName).toBe('districts');
@@ -38,7 +38,7 @@ test('Study area: one Configure…, whose dialog holds the countries and what th
   // Cancel keeps what the step held.
   await settings.locator('#configure-step').click();
   await dialog.locator('[data-remove-country="BWA"]').click();
-  await dialog.locator('#area-cancel').click();
+  await dialog.locator('#config-cancel').click();
   await expect(dialog).toBeHidden();
   expect((await saved(page)).countries).toEqual(['BWA']);
   expect(errors).toEqual([]);

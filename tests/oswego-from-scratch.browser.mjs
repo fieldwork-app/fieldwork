@@ -120,7 +120,7 @@ test('Oswego is two short workflows: which food, and where',async({page})=>{test
   await page.locator('#area-box-width').fill('2000');
   await page.locator('#area-box-height').fill('2000');
   await page.locator('#area-box-create').click();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await add(page,'point_input');
   const church=await idOf(page,'point_input');
   await page.locator(`.react-flow__node[data-id="${church}"]`).click();

@@ -64,7 +64,7 @@ country reads the list.
    **Too big?** Each unit in the area is listed under **In the area**. Tick the ones to take out and press **Remove the
    ticked units**. A unit's every part goes with it. A boundary no unit is left from goes too, with its source and
    licence. At least one unit stays; to start again, use the units you want.
-4. Press **Apply study area**.
+4. Press **Apply**. Cancel, × and Escape ask before discarding a changed area.
 5. Name it in the panel's **Label** field and press **Apply label**. The name says what the area is, and it travels
    into the receipts and onto the map inside **Configure…**.
 
@@ -162,6 +162,12 @@ London** workflows each use their own Soho extent, which is why three of them di
 **Street networks: three sources, and routes across a border** uses Bunia and Goma, Ituri with North Kivu, and Central Equatoria with Ituri across the border.
 
 ## History
+
+### 2026-12-24 · The map editor in the standard dialog (0.18.0)
+
+**Changed:** the map editor for the study area is the standard step dialog: its heading, a 44 px ×, and **Cancel** and
+**Apply** at its foot. **Apply** stays disabled until the shape is valid, and Cancel, × and Escape now ask before
+discarding a changed study area; before, Cancel discarded a drawn shape without asking.
 
 ### 2026-12-21 · One place to name a study area (0.17.5)
 

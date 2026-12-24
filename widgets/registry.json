@@ -1185,7 +1185,7 @@
   {
    "id": "urn:fieldwork:widget:clip_raster",
    "nodeType": "clip_raster",
-   "currentVersion": "1.4.2",
+   "currentVersion": "1.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1256,6 +1256,11 @@
      "version": "1.4.2",
      "path": "widgets/releases/clip_raster/1.4.2.json",
      "sha256": "c782c44f88bc45a023f67966109fac55369d9164398651166639a0fee742fb14"
+    },
+    {
+     "version": "1.5.0",
+     "path": "widgets/releases/clip_raster/1.5.0.json",
+     "sha256": "815d0b6dd0e6ce1644374553a8b8e23eca00ee689e4a585ce2cbefb1fa02261c"
     }
    ]
   },
@@ -4952,7 +4957,7 @@
   {
    "id": "urn:fieldwork:widget:study_area",
    "nodeType": "study_area",
-   "currentVersion": "0.17.5",
+   "currentVersion": "0.18.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5113,6 +5118,11 @@
      "version": "0.17.5",
      "path": "widgets/releases/study_area/0.17.5.json",
      "sha256": "dccdcce9c3b92d2facd1064b70cfe712830849504662039a00b3c68fa4afb624"
+    },
+    {
+     "version": "0.18.0",
+     "path": "widgets/releases/study_area/0.18.0.json",
+     "sha256": "ea5ac466b5676cd44241a2f282ada3d2ab72f09605d59db9fc599afcdb748bfe"
     }
    ],
    "previousNodeTypes": [

@@ -14,7 +14,7 @@ const bounds=async(page,east)=>{
   await page.locator('#area-east').fill(east);
   await page.locator('#area-north').fill('-24.60');
   await page.locator('#area-use-bounds').click();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
 };
 const history=page=>page.evaluate(()=>{
   const w=JSON.parse(localStorage.getItem('fieldwork-workflow-v1'));

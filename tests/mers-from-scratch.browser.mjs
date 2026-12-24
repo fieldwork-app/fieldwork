@@ -356,8 +356,8 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   const provinces=await page.locator('#area-boundary-pick option').evaluateAll(os=>os.map(o=>o.value));
   await page.locator('#area-boundary-pick').selectOption(provinces);
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-apply').click();
-  await expect.poll(()=>page.locator('#area-dialog').evaluate(d=>d.open),{timeout:120_000}).toBe(false);
+  await page.locator('#area-dialog #config-apply').click();
+  await expect(page.locator('#area-dialog')).toHaveCount(0,{timeout:120_000});
   await label(page,korea,'South Korea, its 17 provinces');
   await tidy(page);await wire(page,korea,map,'area');
   await run(page);

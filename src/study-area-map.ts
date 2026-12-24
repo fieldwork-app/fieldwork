@@ -1,6 +1,6 @@
 import {metresEast,metresNorth,nearbyMetres} from './earth.js';
 import type {WorkflowNode,AreaParams,Boundary,BoundaryProvenance,Position} from './types.js';
-import {SPATIAL_REFERENCE} from './config-dialog.js';
+import {SPATIAL_REFERENCE,openConfigDialog} from './config-dialog.js';
 import {element} from './dom.js';
 import {errorMessage} from './guards.js';
 import {escapeProse as esc} from './prose.js';
@@ -93,6 +93,33 @@ function shapeCounts(g:Boundary):{parts:number;vertices:number;holes:number}{
 /** WHAT A STUDY AREA STATES BESIDE ITS SHAPE: the countries it lies in and what its units are called. Set in this dialog
  *  since 2026-12-04 (the practitioner: one Configure… on Study area); a clip boundary has neither. */
 export interface AreaStated {countries:string[]; unitName?:string}
+/** THE EDITOR'S BODY: the map and its tools beside the draft (moved out of index.html with cfg-2, 0.237). */
+const AREA_BODY=`<div class="area-editor-layout"><section class="area-map-column">
+      <div class="area-tools" aria-label="Drawing tools"><button class="button small" data-draw="pan" aria-pressed="true">Move map</button><button id="draw-bbox" class="button small" data-draw="bbox" aria-pressed="false">▭ Bounding box</button><button id="draw-polygon" class="button small" data-draw="polygon" aria-pressed="false">⬡ Polygon</button><button type="button" class="button small" data-draw="circle" aria-pressed="false">◍ Point and radius</button><label id="area-radius-control" class="area-radius" hidden>Radius <input id="area-radius" type="range" min="250" max="20000" step="250" value="5000"><output id="area-radius-value">5,000 m</output></label><button id="area-finish" class="button small" disabled>Finish polygon</button><button id="area-undo-point" class="button small" disabled>Undo point</button><button id="area-clear" class="button small">Clear draft</button></div>
+      <div id="area-map" aria-label="Online map for selecting a study area"></div>
+      <div class="area-map-footer"><label><input id="area-online" type="checkbox" checked> Online basemap</label><span id="area-tile-status" role="status"></span><button id="area-fit" class="text-button">Fit selection</button></div>
+      <p id="area-feedback" class="area-feedback" role="status"></p>
+    </section><aside class="area-draft">
+      <p id="area-summary" class="muted">No area selected</p>
+      <details id="area-boundary-source"><summary>Use an administrative boundary</summary>
+      <p class="muted">Boundaries from geoBoundaries, chosen by name. The level is checked before anything is downloaded, so you can see how large it is first. Licence and year come from the source and differ by country and level.</p>
+      <div class="area-bounds"><label>Country<input id="area-iso" list="area-iso-options" placeholder="Start typing a country" autocomplete="off"></label><datalist id="area-iso-options"></datalist><label>Level<select id="area-adm"><option>ADM0</option><option>ADM1</option><option selected>ADM2</option><option>ADM3</option><option>ADM4</option><option>ADM5</option></select></label></div>
+      <button type="button" class="button small" id="area-boundary-check">Check this level</button>
+      <p id="area-boundary-status" role="status" class="muted"></p>
+      
+    </details><details id="area-file-source"><summary>Use a boundary file you already have</summary>
+      <p class="muted">A GeoJSON FeatureCollection of polygons from this device. Each feature becomes a unit you can select, exactly as a downloaded level does, and the names are kept so a figure can later be matched to the boundary it belongs to. Nothing is uploaded. Fieldwork cannot know this file&rsquo;s terms, so its provenance names the file and records the licence as not stated.</p>
+      <label class="field-label" for="area-file-name-key">Property holding each boundary&rsquo;s name</label><input id="area-file-name-key" value="name" maxlength="60" placeholder="name">
+      <input id="area-file-input" type="file" accept=".json,.geojson,application/json,application/geo+json" aria-label="Choose a GeoJSON file…" hidden>
+      <button type="button" class="button small" id="area-file-pick">Choose a GeoJSON file…</button>
+      <p id="area-file-status" role="status" class="muted"></p>
+    </details><div id="area-boundary-units" hidden><label class="field-label" for="area-boundary-pick">Units</label><select id="area-boundary-pick" multiple size="6" aria-label="Boundary units"></select><p class="muted" id="area-boundary-terms"></p><label class="check" id="area-country-row" hidden><input type="checkbox" id="area-country-outline"> Include the country outline, for context</label><button type="button" class="button small" id="area-boundary-use">Use the selected units</button> <button type="button" class="button small" id="area-boundary-add" hidden>Add to the area</button></div><div id="area-held" hidden><span class="field-label">In the area</span><div id="area-held-list" class="area-held-list"></div><button type="button" class="button small" id="area-boundary-remove">Remove the ticked units</button></div><details><summary>Enter bounding coordinates</summary><div class="area-bounds"><label>West<input id="area-west" type="number" step="any" aria-label="West longitude"></label><label>South<input id="area-south" type="number" step="any" aria-label="South latitude"></label><label>East<input id="area-east" type="number" step="any" aria-label="East longitude"></label><label>North<input id="area-north" type="number" step="any" aria-label="North latitude"></label></div><button id="area-use-bounds" class="button small">Use these bounds</button></details>
+      <span class="inspector-section">Coordinate reference system</span><div id="area-crs"></div>
+      <span class="inspector-section">N3 draft · not yet evaluated</span><pre id="area-n3"></pre>
+      <details><summary>GeoJSON coordinates</summary><pre id="area-geojson"></pre></details>
+      <p class="muted">The widget validates the shape. The rule derives readiness from those facts. A valid shape does not establish an appropriate study design.</p>
+    </aside></div>`;
+
 export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(params:DrawnParams,options?:RasterClipOptions,stated?:AreaStated)=>void|boolean,context:{boundary?:Boundary;point?:{coordinates:Position|null;name:string};raster?:RasterGrid;clip?:boolean;clipOptions?:RasterClipOptions;
   /** THE STUDY AREAS OF THE OTHER WORKFLOWS OF THIS PROJECT, handed in rather than looked up.
    *
@@ -107,7 +134,26 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
    *  what to do about it. */
   refusal?:(fallback:string)=>string}={}){
   const clipOptions:RasterClipOptions={method:context.clipOptions?.method||'cell-center',marginPixels:context.clipOptions?.marginPixels||0};
-  const dialog=element('#area-dialog'),$=<S extends string>(s:S)=>element(s,dialog);
+  // IN THE STANDARD DIALOG (cfg-2, 0.237): its own frame until then, a 32 px close, Cancel that discarded a drawn area
+  // without asking, and its own Apply. The practitioner, 2026-12-24: "Full move so behaviors are consistent". The body is
+  // built once (a Leaflet map lives in it) and set up once the dialog is on screen, so the map has a size to draw at.
+  // Apply is disabled until the area is valid; Cancel, × and Escape ask before discarding a changed area.
+  let ready=false,teardown:(()=>void)|null=null,applying:(()=>Promise<boolean>)|null=null;
+  let tell:{draft:{changed:boolean};redraw:()=>void}|null=null;
+  const setReady=(v:boolean)=>{if(ready===v)return;ready=v;tell?.redraw();};
+  openConfigDialog<{changed:boolean}>({id:'area-dialog',widget:context.clip?'Clip raster':'Study area',
+    step:node.params.label||'',bodyOnce:true,draft:{changed:false},
+    sections:()=>({settings:AREA_BODY,blocked:!ready}),
+    wire:(root,draft,redraw)=>{tell={draft,redraw};const dialog=root.closest('dialog') as HTMLDialogElement;queueMicrotask(()=>editor(dialog));},
+    beforeRedraw:()=>{teardown?.();teardown=null;},
+    apply:()=>{},applyAsync:async()=>applying?applying():false,
+  },value=>esc(String(value??"")));
+  function editor(dialog:HTMLDialogElement){
+  const $=<S extends string>(s:S)=>element(s,dialog);
+  // CHANGED SINCE IT OPENED: the area as it would be applied, what it states, and how a raster is clipped.
+  let held='';
+  const snapshot=()=>JSON.stringify({area:currentParams(),about:aboutDraft,clip:clipOptions});
+  const changed=()=>{if(!held||!tell)return;const now=snapshot()!==held;if(tell.draft.changed!==now){tell.draft.changed=now;tell.redraw();}};
   let geometry:Boundary|null=node.params.source==='drawn'&&node.params.geometry?structuredClone(node.params.geometry):null,selectionMode:DrawnParams['selectionMode']=node.params.source==='drawn'?node.params.selectionMode:'polygon';
   let tool:DrawTool='pan',centre:Position|null=null,vertices:Position[]=[],firstCorner:Position|null=null,down:L.LeafletMouseEvent|null=null,ignoreClickUntil=0,map:L.Map,loaded=0,failed=0;
   // THE STEP IS NAMED IN THE INSPECTOR, NOT HERE (the practitioner, 2026-12-21: *"Apply label should be standard on all
@@ -116,18 +162,15 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
   // The name is still read, because the map draws it on the area and the receipt carries it; it is no longer typed
   // twice. It cannot change while the dialog is open, so nothing here refreshes on it.
   let areaLabel=node.params.label||DEFAULT_AREA_LABEL;
-  const eyebrow=dialog.querySelector('.eyebrow')!,draftLabel=dialog.querySelector('.area-draft .inspector-section')!;
-  const originalLabels=[eyebrow.textContent,draftLabel.textContent];
-  if(context.clip){eyebrow.textContent='CLIP RASTER · PROCESSING PARAMETERS';draftLabel.textContent='Cutline geometry · draft';$('#area-apply').textContent='Apply clip parameters';}
+  const draftLabel=dialog.querySelector('.area-draft .inspector-section')!;
+  if(context.clip)draftLabel.textContent='Cutline geometry · draft';
   // EVERY SOURCE STARTS CLOSED. The dialog is built once and reused, so a section opened last time stayed open, and
   // the click that opens it closed it instead: found 2026-11-06 following the Brazil manual's second study area.
   dialog.querySelectorAll('details').forEach(d=>{d.open=false;});
-  const boundsDetails=$('#area-west').closest('details')!,boundsWereOpen=boundsDetails.open;
+  const boundsDetails=$('#area-west').closest('details')!;
   if(context.raster)boundsDetails.open=true;
   $('#area-online').checked=!context.raster&&navigator.onLine;
-  $('#area-dialog-title').textContent=context.raster?'Draw the clip boundary':'Choose your study area';
   $('#area-crs').innerHTML=SPATIAL_REFERENCE;
-  dialog.showModal();
   map=L.map($('#area-map'),{center:[-24.685,25.901],zoom:14,minZoom:2,maxZoom:19,worldCopyJump:false,doubleClickZoom:false,boxZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false});
   L.control.scale({imperial:false}).addTo(map);
   const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,noWrap:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'});
@@ -360,7 +403,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       $('#area-n3').textContent='Draw a bounding box or finish a polygon to preview the N3 facts and rule.';
       message(tool==='bbox'?'Click two opposite corners, or drag a rectangle.':tool==='polygon'?'Click each vertex, then choose Finish polygon.':tool==='circle'?(centre?'Adjust the radius, then apply. Click again to move the centre.':'Click the centre of your study area.'):'Pan and zoom to your study area, then choose Bounding box or Polygon.');
     }
-    $('#area-apply').disabled=!valid;
+    setReady(valid);changed();
   }
   /** Below this many pixels across, a part is drawn as a pin instead of an outline.
    *
@@ -554,11 +597,11 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       if(areaLabel.trim()===DEFAULT_AREA_LABEL)areaLabel=area.label;
       setTool('pan');refresh();fit();
       message(`Using \u201c${area.label}\u201d from \u201c${area.workflowName}\u201d. `
-        +`It is this widget's own copy now; Apply study area keeps it.`);
+        +`It is this widget's own copy now; Apply keeps it.`);
     };
   }
   $('#area-use-bounds').onclick=()=>{try{const values=['west','south','east','north'].map(k=>( $('#area-'+k) as HTMLInputElement).value.trim()===''?NaN:Number(( $('#area-'+k) as HTMLInputElement).value));geometry=bboxPolygon(values[0],values[1],values[2],values[3]);selectionMode='bbox';setTool('pan');refresh();fit();}catch(e){message(errorMessage(e));}};
-  for(const key of ['west','south','east','north'])($('#area-'+key) as HTMLInputElement).oninput=()=>{$('#area-apply').disabled=true;message('Choose Use these bounds to replace the polygon with this rectangle before applying.');};
+  for(const key of ['west','south','east','north'])($('#area-'+key) as HTMLInputElement).oninput=()=>{setReady(false);message('Choose Use these bounds to replace the polygon with this rectangle before applying.');};
   function fit(){const scope=geometry||context.boundary;if(scope){const b=geometryBounds(scope),bounds:L.LatLngTuple[]=[[b[1],b[0]],[b[3],b[2]]];if(context.point?.coordinates)bounds.push([context.point.coordinates[1],context.point.coordinates[0]]);map.fitBounds(bounds,{padding:[35,35],maxZoom:17});}}
   // AN ADMINISTRATIVE BOUNDARY, CHOSEN BY NAME. Experiment 14 specified this on 2026-10-06 and
   // recorded that jurisdiction selection was "not yet implemented"; A54 asks to select members
@@ -1073,15 +1116,11 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
    *  Each phase says what it is doing and yields to the browser so the words appear. That does
    *  not make it faster: it makes it legible, and it tells a practitioner where the time went. */
   const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
-  $('#area-apply').onclick=async()=>{
-    const button=$('#area-apply') as HTMLButtonElement;
-    if(button.disabled)return;
-    const label=button.textContent||'Apply';
+  applying=async()=>{
     const vertices=!geometry?0:(geometry.type==='Polygon'
       ?(geometry.coordinates as Position[][]).reduce((n,ring)=>n+ring.length,0)
       :(geometry.coordinates as Position[][][]).reduce((n,part)=>n+part.reduce((m,ring)=>m+ring.length,0),0));
     const heavy=vertices>2000;
-    button.disabled=true;button.textContent='Applying\u2026';
     try{
       await outlineReading.catch(()=>{});
       if(heavy){message(`Checking the outline \u2014 ${vertices.toLocaleString()} vertices\u2026`);await paint();}
@@ -1097,15 +1136,16 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
           :'Study area could not be saved. Retry Apply.'));
       // No "applied in N s" here: this panel closes in the same breath, so the confirmation is
       // raised on the canvas instead, where the practitioner is afterwards.
-      dialog.close();
-    }catch(e){message(errorMessage(e));}
-    finally{button.disabled=false;button.textContent=label;}
+      return true;
+    }catch(e){message(errorMessage(e));throw e;}
   };
-  $('#area-cancel').onclick=()=>dialog.close();$('#area-close').onclick=()=>dialog.close();
   window.addEventListener('offline',tileStatus);window.addEventListener('online',tileStatus);
   let layoutTimer:ReturnType<typeof setTimeout>;
-  dialog.addEventListener('close',()=>{about?.remove();about=null;clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();boundsDetails.open=boundsWereOpen;eyebrow.textContent=originalLabels[0];draftLabel.textContent=originalLabels[1];$('#area-apply').textContent='Apply study area';},{once:true});
+  teardown=()=>{about?.remove();about=null;clearTimeout(layoutTimer);window.removeEventListener('offline',tileStatus);window.removeEventListener('online',tileStatus);map.stop();map.remove();rasterControls?.remove();boxControls.remove();projectAreas?.remove();};
   drawAbout();setTool('pan');refresh();dialog.querySelector('.area-draft')!.scrollTop=0;layoutTimer=setTimeout(()=>{if(dialog.open){map.invalidateSize();fit();}},0);
+  // WHAT IS HELD WHEN THE DIALOG OPENS, so Cancel asks only when the area or what it states has changed since.
+  held=snapshot();dialog.addEventListener('input',changed);dialog.addEventListener('change',changed);
+  }
 }
 
 /** The level an area acquired from one level was taken from. */

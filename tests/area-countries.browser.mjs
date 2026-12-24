@@ -45,7 +45,7 @@ test('a study area across a border: its countries found with their shares, confi
   await dialog.locator('#area-countries-use').click();
   await expect(dialog.locator('#area-countries-list')).toContainText('Botswana (BWA)');
   await expect(dialog.locator('#area-countries-list')).toContainText('South Africa (ZAF)');
-  await dialog.locator('#area-apply').click();
+  await dialog.locator('#config-apply').click();
   // Largest share first; these two are half each to within rounding, so either order is right.
   await expect(page.locator('#area-countries-sentence')).toContainText('Botswana (BWA)');
   await expect(page.locator('#area-countries-sentence')).toContainText('South Africa (ZAF)');
@@ -79,14 +79,14 @@ test('countries are named by hand, one removed, and a saved single country opens
   await expect(dialog.locator('#area-countries-list li')).toHaveCount(2);
   await dialog.locator('[data-remove-country="BWA"]').click();
   await expect(dialog.locator('#area-countries-list li')).toHaveCount(1);
-  await dialog.locator('#area-apply').click();
+  await dialog.locator('#config-apply').click();
   await expect(page.locator('#area-countries-sentence')).toContainText('South Africa (ZAF).');
   await expect.poll(()=>page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='area').params;
     return `${JSON.stringify(p.countries)}/${p.country??'none'}`;})).toBe('["ZAF"]/none');
   // WHAT ITS UNITS ARE CALLED, stated beside the countries (2026-11-20) in the same dialog, and both kept on Apply.
   await page.locator('#configure-step').click();
   await page.locator('#area-dialog #area-unit-name').fill('districts');
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   await expect.poll(()=>page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.id==='area').params;
     return `${JSON.stringify(p.countries)}/${p.unitName}`;})).toBe('["ZAF"]/districts');
   expect(errors).toEqual([]);

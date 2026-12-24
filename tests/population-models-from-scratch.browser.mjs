@@ -83,8 +83,8 @@ async function districts(page,code){
   const units=await page.locator('#area-boundary-pick option').evaluateAll(os=>os.map(o=>o.value));
   await page.locator('#area-boundary-pick').selectOption(units);
   await page.locator('#area-boundary-use').click();
-  await page.locator('#area-apply').click();
-  await expect.poll(()=>page.locator('#area-dialog').evaluate(d=>d.open),{timeout:180000}).toBe(false);
+  await page.locator('#area-dialog #config-apply').click();
+  await expect(page.locator('#area-dialog')).toHaveCount(0,{timeout:180000});
 }
 async function raster(page,id,from){
   await node(page,id).click();

@@ -83,10 +83,10 @@ test('the largest published DRC province can be acquired, and every phase is tim
   await expect(page.locator('#area-boundary-status')).toContainText('26 units ready');
 
   const applied=Date.now();
-  await page.locator('#area-apply').click();
+  await page.locator('#area-dialog #config-apply').click();
   // The phases SAY what they are, instead of a frozen dialog. This is the half that was missing.
 
-  await expect.poll(()=>page.locator('#area-dialog').evaluate(d=>d.open),{timeout:120000}).toBe(false);
+  await expect(page.locator('#area-dialog')).toHaveCount(0,{timeout:120000});
   console.log(`MEASURED apply: ${((Date.now()-applied)/1000).toFixed(1)} s`);
 
   const ran=Date.now();
