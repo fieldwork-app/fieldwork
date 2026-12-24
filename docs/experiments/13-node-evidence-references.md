@@ -4,6 +4,12 @@ _Created 2026-10-06 · Updated 2026-10-14_
 
 Date: October 6, 2026. Status: implemented locally; validation record below. This experiment extends Fieldwork's audit trail with PDF and URL references attached to individual workflow nodes. The motivating example is an annual census cited as the source of input data, alongside publications or notebook sections supporting processing methods and assumptions.
 
+> **Superseded in part, 2026-12-24 (`cfg-2`, 0.237).** The editor below saved each reference to the workflow the
+> moment **Save reference** was pressed. It is now the standard step dialog: **Add the reference** puts one in a draft
+> list, **Apply** writes the list as one change, and Cancel asks before discarding. A persistence failure now shows on
+> Apply, with the dialog kept open. The practitioner: *"Full move so behaviors are consistent"*. The record below is
+> kept as it was.
+
 ## Practitioner exercise
 
 1. Select an Input data node, then choose **Manage references** in its Inspector.

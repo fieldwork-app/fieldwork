@@ -3271,6 +3271,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       retired. Measured before in 75 steps of seven worked examples: 50 had a preview, two dialog kinds drew it beside,
       the rest 360 to 1,775 px down a 900 px window. `tests/a-preview-sits-beside-its-settings.browser.mjs` (hagelloch,
       snow-geoprivacy, snow-isochrone; beside at 1280 px, stacked at 820) failed first. Chromium only.
+      **`cfg-2`, decided 2026-12-24** (offered the standard frame only, keeping each dialog's way of saving, or a full move;
+      the practitioner: *"Full move so behaviors are consistent"*): all five into `openConfigDialog`, draft then Apply,
+      in this order: Evidence, Edit records, Manage layers, Study area, Tabular data. Point data (`#input-dialog`) was
+      already standard. **Evidence done:** `tests/every-step-dialog-is-the-standard-one.browser.mjs` failed first;
+      `tests/evidence.browser.mjs` rewritten to Apply (5 pass). A cancelled PDF's bytes stay stored, unreferenced, as a
+      removed one's always did. Chromium only.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).

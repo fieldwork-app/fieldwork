@@ -1,0 +1,41 @@
+import {test,expect} from './fixtures.mjs';
+import assert from 'node:assert/strict';
+import {clipExercise} from './fixtures/workflows.mjs';
+
+// cfg-2 (0.237): THE STEP DIALOGS THAT WERE NOT THE STANDARD ONE, MOVED INTO IT. Five dialogs each had a frame of their
+// own: a 32 px close beside the standard 44, their own footer, and two of them (Evidence, Edit records) wrote each item
+// to the workflow the moment it was saved. The practitioner, 2026-12-24: "Full move so behaviors are consistent". So in
+// each: the standard heading and close, Cancel and Apply, nothing written until Apply, and Escape asks before it
+// discards. Apply during a run waits for it, as in every standard dialog (tests/config-apply-during-run.browser.mjs).
+test.use({serviceWorkers:'block'});
+const saved=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')));
+
+async function isStandard(dialog){
+  await expect(dialog).toHaveClass(/config-dialog/);
+  await expect(dialog.locator('.config-head #config-close')).toHaveText('×');
+  const close=await dialog.locator('#config-close').boundingBox();
+  assert.ok(close.width>=44&&close.height>=44,`the close is ${close.width}×${close.height}`);
+  expect(await dialog.locator('.config-foot .button').allTextContents()).toEqual(['Cancel','Apply']);
+}
+
+test('Evidence references: the standard dialog, and a reference is kept only on Apply',async({page})=>{
+  await page.goto('/?example=blank');const w=clipExercise();w.exampleId='blank';
+  await page.locator('#workflow-file').setInputFiles({name:'w.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(w))});
+  await page.locator('[data-view="workflow"]').click();
+  const refs=async()=>(await saved(page)).nodes.find(n=>n.id==='observations').references||[];
+  const open=async()=>{await page.locator('.react-flow__node[data-id="observations"]').click();await page.locator('#manage-references').click();};
+  await open();const dialog=page.locator('#evidence-dialog');await isStandard(dialog);
+  await dialog.locator('#reference-title').fill('Census 2022');await dialog.locator('#reference-url').fill('https://example.org/census');
+  await dialog.locator('#reference-save').click();
+  await expect(dialog.locator('#evidence-list')).toContainText('Census 2022');
+  assert.deepEqual(await refs(),[],'added to the draft, not yet to the step');
+  // ESCAPE ASKS FIRST, and keeping on editing keeps the draft.
+  await page.keyboard.press('Escape');await expect(dialog.locator('#config-discard')).toBeVisible();
+  await dialog.locator('#config-keep-editing').click();await expect(dialog.locator('#evidence-list')).toContainText('Census 2022');
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+  assert.deepEqual((await refs()).map(r=>r.title),['Census 2022']);
+  // REMOVED IN THE DRAFT, AND CANCELLED: the step keeps it.
+  await open();await dialog.locator('[data-remove-reference]').click();await expect(dialog.locator('#evidence-list')).toContainText('No references');
+  await dialog.locator('#config-cancel').click();await dialog.locator('#config-discard').click();await expect(dialog).toHaveCount(0);
+  assert.deepEqual((await refs()).map(r=>r.title),['Census 2022']);
+});
