@@ -3277,6 +3277,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       already standard. **Evidence done:** `tests/every-step-dialog-is-the-standard-one.browser.mjs` failed first;
       `tests/evidence.browser.mjs` rewritten to Apply (5 pass). A cancelled PDF's bytes stay stored, unreferenced, as a
       removed one's always did. Chromium only.
+      **Edit records done:** the step's edit log is a draft while the dialog is open (`recordsDraft` in `src/app.ts`;
+      every writer appends there, every view reads it), written by Apply as one change; Tabular data 0.34.0, Point data
+      0.24.0. The cfg-2 test failed first; `table-edit` and `records-added-and-removed` now assert nothing reaches the
+      step before Apply. Point data's own Edit records path ran in no browser test here.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).

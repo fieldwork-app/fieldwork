@@ -737,20 +737,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.23.0",
-   "released": "2026-12-14",
+   "version": "0.24.0",
+   "released": "2026-12-24",
    "changes": [
     {
-     "kind": "added",
-     "description": "What one record is, in Describe columns…, as on Tabular data: Cases by period counting the records names its count in it."
-    },
-    {
-     "kind": "fixed",
-     "description": "Saving what one row is in Describe columns… renames the count named for it in the steps after it, so a Rate or Chart reading it still finds it."
-    },
-    {
-     "kind": "fixed",
-     "description": "What one record is travels with the records when they are read as a table, so a count of them in Total within groups is named for it."
+     "kind": "changed",
+     "description": "Edit records… is the standard step dialog: edits, added and removed records are a draft until Apply, which keeps them as one change; Cancel, × and Escape ask before discarding (cfg-2)."
     }
    ],
    "breaking": false,
@@ -1164,16 +1156,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.33.0",
+   "version": "0.34.0",
    "released": "2026-12-24",
    "changes": [
     {
-     "kind": "added",
-     "description": "Declared date forms (fepi-1, second half): Describe columns… says how a column's dates are written, day/month/year, month/day/year, day month-name year, an Excel serial number (1900 system) or a DHIS2 week id, and counts under the choice how many cells it reads. Declared and confirmed, the column's dates are handed on as year-month-day (DataTable.dateForms names the form); a cell already year-month-day is read as it is; a cell that does not fit is an unreadable-value finding, listed in Data quality beside Edit records…, and handed on as written. Never guessed, and the rows held are not changed (src/date-forms.ts, declaredDates)."
-    },
-    {
      "kind": "changed",
-     "description": "A step's preview reads the table as the run hands it on (src/table-handed-on.ts): edits, confirmed units and declared date forms. It read the stored file, so a preview did not see values edited by hand. Data quality's Findings list values in another unit than a confirmed one, said before only in the Inspector's line; the Inspector's line reads them after the edits, as the run does."
+     "description": "Edit records… is the standard step dialog: edits, added and removed records are a draft until Apply, which keeps them as one change; Cancel, × and Escape ask before discarding (cfg-2)."
     }
    ],
    "breaking": false,

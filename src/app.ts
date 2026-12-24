@@ -2360,7 +2360,7 @@ function qualityViewFor(n:WorkflowNode):import('./data-quality-ui.js').QualityVi
     declared:declaredKinds(workflow,n.id),scales:scalesOf((n.params as {columns?:import('./column-metadata.js').ColumnDeclarations}).columns),repairs,
     onRepair:(column:string,to:'number'|'boolean'|'term')=>repairColumn(n.id,column,to),
     onRemoveRepair:(index:number)=>removeRepair(n.id,index),
-    ...(n.type==='point_input'?{onEditRecords:()=>openEditRecords(recordsViewOf(n.id)!,esc)}:{})};
+    ...(n.type==='point_input'?{onEditRecords:()=>openRecordsEditor(n.id)}:{})};
 }
 /** POINT DATA'S RECORDS, TO EDIT (experiment 214): values only; a point is not added or removed here, as it needs a place. */
 function pointRecordsView(n:WorkflowNode):RecordsView{
@@ -2372,17 +2372,36 @@ function pointRecordsView(n:WorkflowNode):RecordsView{
     recordIds:features.map(f=>String(f.id)),edits,staleEdits:edited.stale.length,
     onEdit:edit=>editCell(n.id,edit),onRemoveEdit:version=>removeEdit(n.id,version),onRestore:version=>restoreEdits(n.id,version)};
 }
+/** THE EDIT LOG WHILE EDIT RECORDS… IS OPEN (cfg-2, 0.237): a draft, written to the step only on Apply. Every writer
+ *  below appends to it rather than to the workflow, and every records view reads it. */
+let recordsDraft:{nodeId:string;edits:EditEntry[]}|null=null;
+/** SAID WHEN IT IS KEPT: while the draft is open nothing is kept yet, and a toast sits behind the dialog anyway. */
+const editSaid=(text:string)=>{if(!recordsDraft)toast(text);};
+function openRecordsEditor(nodeId:string):void{
+  const n=workflow.nodes.find(x=>x.id===nodeId);if(!n)return;
+  recordsDraft={nodeId,edits:structuredClone((n.params as {edits?:EditEntry[]}).edits??[])};
+  const held=JSON.stringify(recordsDraft.edits);
+  openEditRecords(recordsViewOf(nodeId)!,esc,{
+    apply:()=>{const d=recordsDraft;if(!d)return true;
+      if(JSON.stringify(d.edits)===held){recordsDraft=null;return true;}
+      const added=d.edits.length-JSON.parse(held).length;
+      const ok=change(w=>{const p=w.nodes.find(x=>x.id===nodeId)?.params as {edits?:EditEntry[]}|undefined;if(p)p.edits=d.edits;});
+      if(!ok)return false;
+      recordsDraft=null;toast(`${added} change${added===1?'':'s'} to the records kept on the step. Rerun to use ${added===1?'it':'them'}.`);return true;},
+    discard:()=>{recordsDraft=null;}});
+}
 /** AN EDIT MADE IN EDIT RECORDS…, added to the step's log as its next version (experiment 214); nothing is deleted. */
-const appendEdit=(nodeId:string,entry:(v:number)=>EditEntry)=>change(w=>{const p=w.nodes.find(x=>x.id===nodeId)!.params as {edits?:EditEntry[]};
-  const log=p.edits??[];p.edits=[...log,entry(log.length+1)];});
+const appendEdit=(nodeId:string,entry:(v:number)=>EditEntry)=>appendEdits(nodeId,first=>[entry(first)]);
 /** SEVERAL ENTRIES, ONE CHANGE (2026-11-24). Correcting a subject's name in the wide view corrects every melted row
  *  that subject has, and those must land together: appended one at a time they would be several undo steps for one
  *  correction, and a run between them would read a table half renamed. */
-const appendEdits=(nodeId:string,entries:(first:number)=>EditEntry[])=>change(w=>{const p=w.nodes.find(x=>x.id===nodeId)!.params as {edits?:EditEntry[]};
-  const log=p.edits??[];p.edits=[...log,...entries(log.length+1)];});
+function appendEdits(nodeId:string,entries:(first:number)=>EditEntry[]):boolean{
+  if(recordsDraft?.nodeId===nodeId){const log=recordsDraft.edits;recordsDraft.edits=[...log,...entries(log.length+1)];return true;}
+  return change(w=>{const p=w.nodes.find(x=>x.id===nodeId)!.params as {edits?:EditEntry[]};
+    const log=p.edits??[];p.edits=[...log,...entries(log.length+1)];});}
 function editCell(nodeId:string,edit:CellEdit):RecordsView|undefined{
   if(!appendEdit(nodeId,version=>({...edit,version})))return undefined;
-  toast(`${edit.column} of ${edit.record} edited by hand. Rerun to use it.`);
+  editSaid(`${edit.column} of ${edit.record} edited by hand. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 /** TAKEN BACK, as a new version that revokes the one that made it. */
@@ -2393,10 +2412,12 @@ function removeEdit(nodeId:string,made:number):RecordsView|undefined{
 /** RESTORED, as a new version whose values are those of an earlier one; 0 is the records as imported. */
 function restoreEdits(nodeId:string,to:number):RecordsView|undefined{
   if(!appendEdit(nodeId,version=>({version,restore:to,at:new Date().toISOString()})))return undefined;
-  toast(to?`Version ${to} restored, as a new version. Rerun to use it.`:'The records as imported restored, as a new version. Rerun to use it.');
+  editSaid(to?`Version ${to} restored, as a new version. Rerun to use it.`:'The records as imported restored, as a new version. Rerun to use it.');
   return recordsViewOf(nodeId);
 }
-const recordsViewOf=(nodeId:string):RecordsView|undefined=>{const n=workflow.nodes.find(x=>x.id===nodeId);
+const recordsViewOf=(nodeId:string):RecordsView|undefined=>{const found=workflow.nodes.find(x=>x.id===nodeId);
+  // THE DRAFT'S LOG IN PLACE OF THE STEP'S, while Edit records… is open on it.
+  const n=found&&recordsDraft?.nodeId===nodeId?{...found,params:{...found.params,edits:recordsDraft.edits}} as WorkflowNode:found;
   return !n?undefined:n.type==='table_input'?tableRecordsView(n as WorkflowNode<'table_input'>):pointRecordsView(n);};
 function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-ui.js').QualityView{
   const table=n.params,edits=table.edits??[];
@@ -2440,7 +2461,7 @@ function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-
     // A tabular import casts its value column at import, and a cell it cannot read is a finding
     // kept as unknown. No repair is offered here yet. 117, 164.
     onRepair:()=>{},onRemoveRepair:()=>{},
-    onEditRecords:()=>openEditRecords(tableRecordsView(n),esc)};
+    onEditRecords:()=>openRecordsEditor(n.id)};
 }
 
 /** TABULAR DATA'S RECORDS, TO EDIT (experiment 214; out of Data quality in 0.218): the file's shape, as Data quality and
@@ -2478,7 +2499,7 @@ function addTableRecord(nodeId:string,values:Record<string,string|null>,frame:Re
       ...(data.valueField?{[data.valueField]:values[column]??null}:{})}))
     :[values];
   if(!appendEdits(nodeId,first=>stored.map((added,i)=>({record:`added ${first+i}`,added,at,version:first+i}))))return undefined;
-  toast(`A record added by hand${stored.length>1?`, as ${stored.length} stored rows`:''}. Rerun to use it.`);
+  editSaid(`A record added by hand${stored.length>1?`, as ${stored.length} stored rows`:''}. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 /** A RECORD REMOVED: each stored row behind it, with the values it held, so it is removed only while it still holds them. */
@@ -2489,7 +2510,7 @@ function removeTableRecord(nodeId:string,record:string,frame:ReturnType<typeof w
   const held=(i:number)=>{const row=data.rows[i]!;
     return {...Object.fromEntries(data.keys.map(k=>[k,valueText(row.key[k])])),...(data.valueField?{[data.valueField]:valueText(row.value)}:{})};};
   if(!appendEdits(nodeId,first=>indexes.map((i,k)=>({record:ids[i]!,removed:held(i),at,version:first+k}))))return undefined;
-  toast(`${record} removed by hand${indexes.length>1?`, ${indexes.length} stored rows`:''}. Rerun to use it.`);
+  editSaid(`${record} removed by hand${indexes.length>1?`, ${indexes.length} stored rows`:''}. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 
@@ -2517,7 +2538,7 @@ function editWideCell(nodeId:string,edit:CellEdit,frame:ReturnType<typeof wideFr
     :row.from.rows.map(r=>({record:ids[r]!,column:edit.column,from:edit.from,to:edit.to,at:edit.at}));
   if(!made.length)return undefined;
   if(!appendEdits(nodeId,first=>made.map((m,i)=>({...m,version:first+i}))))return undefined;
-  toast(`${edit.column} of ${edit.record} edited by hand${made.length>1?`, on ${made.length} records`:''}. Rerun to use it.`);
+  editSaid(`${edit.column} of ${edit.record} edited by hand${made.length>1?`, on ${made.length} records`:''}. Rerun to use it.`);
   return recordsViewOf(nodeId);
 }
 
@@ -3299,7 +3320,7 @@ function renderInspector(){
       await readFetchedInto(n.id,file);
     }catch(error){button.disabled=false;say.textContent=` ${error instanceof Error?error.message:'The table could not be fetched.'}`;}
   });
-  optionalElement('#table-edit-records')?.addEventListener('click',()=>openEditRecords(tableRecordsView(getNode(workflow,n.id,'table_input')),esc));
+  optionalElement('#table-edit-records')?.addEventListener('click',()=>openRecordsEditor(n.id));
   optionalElement('#table-quality')?.addEventListener('click',()=>{
     openDataQuality(tableQualityView(getNode(workflow,n.id,'table_input')),esc);
   });
@@ -3413,7 +3434,7 @@ function renderInspector(){
             +`The records this step holds are unchanged — removing the declaration restores them.`:'')},esc);
     }));
   $('#inspector-content').querySelectorAll<HTMLButtonElement>('[data-edit-records]').forEach(el=>
-    el.addEventListener('click',()=>openEditRecords(pointRecordsView(n),esc)));
+    el.addEventListener('click',()=>openRecordsEditor(n.id)));
   $('#inspector-content').querySelectorAll<HTMLButtonElement>('[data-records-quality]').forEach(el=>
     el.addEventListener('click',()=>openDataQuality(qualityViewFor(n),esc)));
   $('#inspector-content').querySelectorAll<HTMLSelectElement>('[data-records-rows]').forEach(el=>

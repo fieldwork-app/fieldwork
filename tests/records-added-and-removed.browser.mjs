@@ -39,16 +39,12 @@ test('a record added and one removed in Edit records: versioned, handed on, and 
   for(const [c,v] of [['total','80'],['male','39'],['female','41']])await records.locator(`[data-add-column="${c}"]`).fill(v);
   await records.locator('#edit-records-add').click();
   await expect(records.locator('[data-edit-record="row 4"][data-edit-column="county"]')).toHaveValue('Delta');
-  let log=(await saved()).nodes.find(n=>n.id===id).params.edits;
-  expect(log.map(e=>[e.version,e.record])).toEqual([[1,'added 1'],[2,'added 2'],[3,'added 3']]);
-  expect(log.map((e,i)=>Object.values(e.added).includes(['total','male','female'][i])&&Object.values(e.added).includes('Delta'))).toEqual([true,true,true]);
+  // IN THE DRAFT UNTIL APPLY (cfg-2, 0.237): nothing reaches the step yet.
+  expect((await saved()).nodes.find(n=>n.id===id).params.edits).toBeUndefined();
 
   // REMOVED: Beta, each stored row behind it with the values it held.
   await records.locator('[data-remove-record="row 2"]').click();
   await expect(records.locator('[data-edit-record][data-edit-column="county"]')).toHaveCount(3);
-  log=(await saved()).nodes.find(n=>n.id===id).params.edits;
-  expect(log.slice(3).map(e=>e.record)).toEqual(['row 4','row 5','row 6']);
-  expect(log.slice(3).every(e=>e.removed&&Object.values(e.removed).includes('Beta'))).toBe(true);
   await records.getByRole('tab',{name:'Edits (6)'}).click();
   await expect(records.locator('[data-quality-edits]')).toContainText('added 1');
   await expect(records.locator('[data-quality-edits]')).toContainText('row 4');
@@ -59,7 +55,11 @@ test('a record added and one removed in Edit records: versioned, handed on, and 
   const file=await download;
   expect(file.suggestedFilename()).toMatch(/-edited\.csv$/);
   expect(readFileSync(await file.path(),'utf8')).toBe('county,total,male,female\r\nAlpha,100,48,52\r\nGamma,50,24,26\r\nDelta,80,39,41\r\n');
-  await records.locator('#edit-records-close').click();
+  await records.locator('#config-apply').click();await expect(records).toHaveCount(0);
+  const log=(await saved()).nodes.find(n=>n.id===id).params.edits;
+  expect(log.map(e=>[e.version,e.record])).toEqual([[1,'added 1'],[2,'added 2'],[3,'added 3'],[4,'row 4'],[5,'row 5'],[6,'row 6']]);
+  expect(log.slice(0,3).map((e,i)=>Object.values(e.added).includes(['total','male','female'][i])&&Object.values(e.added).includes('Delta'))).toEqual([true,true,true]);
+  expect(log.slice(3).every(e=>e.removed&&Object.values(e.removed).includes('Beta'))).toBe(true);
 
   // HANDED ON, AND SAID.
   await page.locator('#node-library [data-add="table_output"]').click();

@@ -293,8 +293,8 @@ long and offers to read it so. Read as wide anyway, every row is kept and each r
 ## Editing records by hand
 
 **Edit records…**, in the Inspector or in **Data quality**, shows the records with their edits, a page at a time, each
-value in a box. Dates are shown as the file wrote them, before their declared form is read. Change a value and leave the box: it is kept as an **edit** on this step, with the
-value it replaced and when, and the run applies it to a copy of the records. The file is not changed. An empty value can
+value in a box. Dates are shown as the file wrote them, before their declared form is read. Change a value and leave the box: it becomes an **edit**, with the
+value it replaced and when, and the run applies it to a copy of the records. Nothing is kept until **Apply**, which keeps every edit and every record added or removed as one change on the step (one Undo takes it back); Cancel asks before discarding them. The file is not changed. An empty value can
 be filled the same way; such edits are counted apart, because a supplied value is not a reading.
 
 **Add a record** takes a value for each column and adds the record at the end. In a wide table, the column that names
@@ -314,6 +314,12 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-24 · Edit records… keeps its edits on Apply (0.34.0)
+
+**Changed:** Edit records… is the standard step dialog. Each edit, added record and removed record was kept on the step
+the moment it was made; now they are a draft until **Apply**, which keeps them as one change, and Cancel, × and Escape
+ask before discarding, as in every step dialog.
 
 ### 2026-12-24 · Dates written as the file writes them (0.33.0)
 

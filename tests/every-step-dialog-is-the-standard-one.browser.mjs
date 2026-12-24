@@ -39,3 +39,31 @@ test('Evidence references: the standard dialog, and a reference is kept only on 
   await dialog.locator('#config-cancel').click();await dialog.locator('#config-discard').click();await expect(dialog).toHaveCount(0);
   assert.deepEqual((await refs()).map(r=>r.title),['Census 2022']);
 });
+
+test('Edit records: the standard dialog, and edits reach the step only on Apply, as one change',async({page})=>{
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.locator('[data-view="workflow"]').click();
+  await page.locator('#node-library [data-add="table_input"]').click();
+  const id=(await saved(page)).nodes.find(n=>n.type==='table_input').id;
+  const edits=async()=>(await saved(page)).nodes.find(n=>n.id===id).params.edits??[];
+  await page.locator(`.react-flow__node[data-id="${id}"]`).click();await page.locator('#configure-step').click();
+  await page.locator('#table-file').setInputFiles({name:'d.csv',mimeType:'text/csv',buffer:Buffer.from('district,cases\nBo Distrct,12\nKenema,\n')});
+  await page.locator('#table-shape').selectOption('long');await page.locator('#table-value').selectOption('cases');
+  await page.locator('#table-keys input[value="district"]').check();await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog')).toHaveCount(0);
+  await page.locator('#table-edit-records').click();
+  const dialog=page.locator('#edit-records');await isStandard(dialog);
+  const cell=(record,column)=>dialog.locator(`[data-edit-record="${record}"][data-edit-column="${column}"]`);
+  await cell('row 1','district').fill('Bo District');await cell('row 1','district').press('Enter');
+  await cell('row 2','cases').fill('9');await cell('row 2','cases').press('Enter');
+  await expect(cell('row 1','district')).toHaveValue('Bo District');
+  await expect(dialog.getByRole('tab',{name:'Edits (2)'})).toBeVisible();
+  assert.deepEqual(await edits(),[],'edited in the draft, not yet on the step');
+  await page.keyboard.press('Escape');await expect(dialog.locator('#config-discard')).toBeVisible();
+  await dialog.locator('#config-keep-editing').click();
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+  assert.deepEqual((await edits()).map(e=>[e.version,e.record,e.column,e.to]),[[1,'row 1','district','Bo District'],[2,'row 2','cases','9']]);
+  // ONE CHANGE, SO ONE UNDO TAKES BOTH BACK.
+  await page.locator('#undo-button').click();
+  await expect.poll(async()=>(await edits()).length).toBe(0);
+});

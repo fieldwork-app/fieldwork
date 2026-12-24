@@ -36,9 +36,10 @@ test('a value corrected and an empty one filled in Edit records: recorded, appli
   await quality.getByRole('tab',{name:'Edits (2)'}).click();
   await expect(quality.locator('[data-quality-edits]')).toContainText('“Bo Distrct” → “Bo District”');
   await expect(quality).toContainText('2 values edited by hand on this step, 1 of them filling an empty cell');
+  // KEPT ON APPLY (cfg-2, 0.237).
+  await quality.locator('#config-apply').click();await expect(quality).toHaveCount(0);
   const node=(await saved()).nodes.find(n=>n.id===id);
   expect(node.params.edits.map(e=>[e.version,e.record,e.column,e.from,e.to])).toEqual([[1,'row 1','district','Bo Distrct','Bo District'],[2,'row 2','cases',null,'9']]);
-  await quality.locator('#edit-records-close').click();
 
   // HANDED ON EDITED, AND SAID.
   await page.locator('#node-library [data-add="table_output"]').click();
@@ -86,6 +87,7 @@ test('a value corrected and an empty one filled in Edit records: recorded, appli
   await quality.getByRole('tab',{name:'Records'}).click();
   await expect(cell('row 1','district')).toHaveValue('Bo Distrct');
   await expect(cell('row 2','cases')).toHaveValue('');
+  await quality.locator('#config-apply').click();await expect(quality).toHaveCount(0);
   expect((await saved()).nodes.find(n=>n.id===id).params.edits.length).toBe(5);
   expect(errors).toEqual([]);
 });

@@ -125,8 +125,8 @@ because Point data holds points.
 ## Editing a value by hand
 
 **Edit records…**, under the records in the Inspector or in **Data quality**, shows the records as the steps after this
-one read them, a page at a time, each value in a box. Change a value and leave the box: it is kept as an **edit** on this
-step, with the value it replaced and when, and the run applies it to a copy of the records. The file is not changed. An
+one read them, a page at a time, each value in a box. Change a value and leave the box: it becomes an **edit**, with
+the value it replaced and when, and the run applies it to a copy of the records. Nothing is kept until **Apply**, which keeps every edit as one change on the step (one Undo takes it back); Cancel asks before discarding them. The file is not changed. An
 empty value can be filled the same way; such edits are counted apart, because a supplied value is not a reading.
 **Edits (n)** lists every edit, newest first, each with **Take back**. **History** keeps every version, and any of them
 can be restored. A point cannot be added or removed here, because a point needs a place.
@@ -153,6 +153,12 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-24 · Edit records… keeps its edits on Apply (0.24.0)
+
+**Changed:** Edit records… is the standard step dialog. Each edit, added record and removed record was kept on the step
+the moment it was made; now they are a draft until **Apply**, which keeps them as one change, and Cancel, × and Escape
+ask before discarding, as in every step dialog.
 
 ### 2026-12-15 · A count renamed where it is read (0.23.0)
 
