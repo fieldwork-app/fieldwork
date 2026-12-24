@@ -2408,3 +2408,8 @@ details.two-by-two-tests-fold{margin-top:12px}details.two-by-two-tests-fold>summ
 #result-tabs button{min-height:32px}
 @media (pointer:coarse){.react-flow__handle::before{width:36px;height:36px}.panel-divider::before{left:-14px;right:-14px}
   .icon-button,.zoom-controls button{width:40px;height:40px}#result-tabs button{min-height:40px}}
+/* id-4, 0.237: a passphrase field and its Show button, side by side, the field taking the room. */
+.passphrase-pair{display:flex;gap:.5rem;align-items:stretch;width:100%}
+.passphrase-pair>input{flex:1 1 auto;min-width:0}
+.passphrase-show{flex:0 0 auto;min-height:32px;min-width:4.5rem;font-size:15px}
+@media (pointer:coarse){.passphrase-show{min-height:40px}}

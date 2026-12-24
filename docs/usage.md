@@ -1,6 +1,6 @@
 # Using Fieldwork
 
-_Created 2026-10-08 · Updated 2026-12-20_
+_Created 2026-10-08 · Updated 2026-12-24_
 
 The practitioner detail that used to live in the README. The
 [README](../README.md) keeps the overview, the published links and the current
@@ -17,7 +17,7 @@ write a sealed file (`.fwsealed`) that only the people you choose can open: you,
 members who gave their key with **This is me**; anyone whose key you paste under **Also for** (they find it under
 Identity → *Your key for encrypted files*; it is public, so email is fine); and, for someone with no identity, a
 passphrase you tell them another way. **Import** opens a sealed file with your open identity, or asks for the
-passphrase. If you lose your identity file or its passphrase, a file sealed only for you cannot be opened. **Plain
+passphrase. If you lose your identity file or its passphrase, a file sealed only for you cannot be opened. Every passphrase or key box has a **Show** button beside it, to check what you typed; closing the dialog hides it again. **Plain
 copies** follow, readable by anyone who has the file: for a worked example to publish. **Export as repository** is
 encrypted the same way, with a plain ZIP as its other button. Browser storage stays unencrypted. See
 [the export encryption audit](audits/export-encryption-audit.md).

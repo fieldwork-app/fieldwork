@@ -3260,6 +3260,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       page once none is open; seen and pressed over the catalog, by mouse and Enter, and the credentials stay open
       after it. `tests/lock-warning-over-a-dialog.browser.mjs` failed first (the button was covered). Chromium only.
       Not tested: a non-modal dialog (`show()`, which does not make the page inert) and two modals stacked.
+      **`id-4` done 2026-12-24:** a **Show** button beside each of the twelve passphrase and key fields
+      (`src/passphrase-show.ts`), 32 px tall (40 on touch), 15 px text; shown, `spellcheck`, autocorrect and
+      autocapitalize are off; closing the dialog hides them all. `tests/a-passphrase-can-be-seen-as-it-is-typed.browser.mjs`
+      failed first and exercises ten fields by name; not reached: changing an open identity's passphrase, and opening a
+      sealed backup (same call). The two ask-twice fields are kept: whether to drop the second box is the
+      practitioner's call, not raised yet. Chromium only.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).

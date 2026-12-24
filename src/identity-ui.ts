@@ -4,6 +4,7 @@
  *  of unlocking a GitHub token there, under a label that did not say so. The open identity is held here, in memory,
  *  and, encrypted, in this browser's storage so a reload keeps it (`session-keep.ts`); locked after ten idle minutes or
  *  at Lock. */
+import {passphraseShowButtons} from './passphrase-show.js';
 import {affiliationEditor,readAffiliationEditor} from './affiliations-ui.js';
 import {createIdentityFile,openIdentityFile,updateIdentityFile,addSealingKey,validOrcid,validRor,sshPublicKey,keyPublished,type OpenIdentity} from './identity-file.js';
 import {AVATAR_COLOURS,AVATAR_ICONS,avatarSvg,iconSvg,keyPatternSvg,type AvatarChoice} from './avatars.js';
@@ -205,7 +206,7 @@ export function installIdentity(button:HTMLButtonElement,esc:Escape){
     lastActivity=kept.expiresAt-IDLE_MS;set({...value,privateKey,...(sealingPublicKey&&sealingKey?{sealing:{publicKey:sealingPublicKey,privateKey:sealingKey}}:{})},true);});
   button.onclick=()=>{
     if(!document.querySelector('#identity-dialog'))document.body.insertAdjacentHTML('beforeend',DIALOG);
-    const d=document.querySelector<HTMLDialogElement>('#identity-dialog')!;
+    const d=document.querySelector<HTMLDialogElement>('#identity-dialog')!;passphraseShowButtons(d);
     const $=<T extends HTMLElement>(s:string)=>d.querySelector<T>(s)!;
     const error=$('#identity-error');
     // SAID WHERE THE PERSON IS LOOKING: a problem with making the file beside its button, not at the foot of the dialog.
