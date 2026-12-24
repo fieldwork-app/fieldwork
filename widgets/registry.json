@@ -3772,7 +3772,7 @@
   {
    "id": "urn:fieldwork:widget:rate",
    "nodeType": "rate",
-   "currentVersion": "0.11.0",
+   "currentVersion": "0.11.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3868,6 +3868,11 @@
      "version": "0.11.0",
      "path": "widgets/releases/rate/0.11.0.json",
      "sha256": "f4c934167af097695e7221c6ecadd151c8007e8d5a8ffe42ccb269fe5e5c641d"
+    },
+    {
+     "version": "0.11.1",
+     "path": "widgets/releases/rate/0.11.1.json",
+     "sha256": "2f84972d6bbc6e940e6e55087094a781ff117eb72b9a39a81880a15ded540466"
     }
    ]
   },

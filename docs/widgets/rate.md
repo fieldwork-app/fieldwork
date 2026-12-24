@@ -113,6 +113,12 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-12-23 · A very small rate written as a decimal (0.11.1)
+
+**Fixed:** a rate below one in a million, such as 1 death among 20 million per person, was written in the receipt as
+5e-8, which the receipt's number type does not accept. Every number in the receipt is now written out in full,
+0.00000005. The figures in the table, the chart and the notes are unchanged.
+
 ### 2026-12-22 · Standardizing by age (0.11.0)
 
 **Added:** direct and indirect standardization against a reference table connected on the new **reference** input,

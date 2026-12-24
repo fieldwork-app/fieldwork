@@ -13,6 +13,7 @@
  *  The arithmetic is the kernel's (kernel/src/standardize.rs); this module reads the reference, builds the strata and says
  *  what was done. A figure that cannot be read is never refused: its group gets the reason and keeps its crude rate. */
 import {kernel} from './kernel.js';
+import {xsdDecimal} from './xsd-decimal.js';
 import {type DataTable,wideRecords} from './data-table.js';
 
 export const STANDARDIZE_METHODS=['direct','indirect'] as const;
@@ -144,9 +145,9 @@ export function standardizedSentence(o:StandardizeOptions,overall:StandardizedFi
 
 /** The facts a standardized figure adds to a group or to the result. */
 export function standardizedFacts(f:StandardizedFigure):string{
-  return (f.value===null?`; fw:standardizedUnavailable ${JSON.stringify(f.reason??'')}`:`; fw:standardizedValue "${f.value}"^^xsd:decimal`)
-    +(f.lower===undefined||f.upper===undefined?'':`; fw:standardizedLower "${f.lower}"^^xsd:decimal; fw:standardizedUpper "${f.upper}"^^xsd:decimal`)
-    +(f.observed===undefined?'':`; fw:observedCount "${f.observed}"^^xsd:decimal`)
-    +(f.expected===undefined?'':`; fw:expectedCount "${f.expected}"^^xsd:decimal`)
+  return (f.value===null?`; fw:standardizedUnavailable ${JSON.stringify(f.reason??'')}`:`; fw:standardizedValue "${xsdDecimal(f.value)}"^^xsd:decimal`)
+    +(f.lower===undefined||f.upper===undefined?'':`; fw:standardizedLower "${xsdDecimal(f.lower)}"^^xsd:decimal; fw:standardizedUpper "${xsdDecimal(f.upper)}"^^xsd:decimal`)
+    +(f.observed===undefined?'':`; fw:observedCount "${xsdDecimal(f.observed)}"^^xsd:decimal`)
+    +(f.expected===undefined?'':`; fw:expectedCount "${xsdDecimal(f.expected)}"^^xsd:decimal`)
     +(f.intervalReason===undefined?'':`; fw:standardizedIntervalUnavailable ${JSON.stringify(f.intervalReason)}`);
 }

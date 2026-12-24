@@ -829,12 +829,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.11.0",
-   "released": "2026-12-22",
+   "version": "0.11.1",
+   "released": "2026-12-23",
    "changes": [
     {
-     "kind": "added",
-     "description": "Age standardization, direct and indirect (fepi-3). A stratum column of the records, such as an age band, and a reference table connected on the new optional reference input: one row per stratum, its people and, for the indirect method, its events. Direct: each group's stratum rates weighted by the reference's people, with Fay and Feuer's gamma interval. Indirect: the events observed over those the reference's stratum rates expect, with the exact Poisson interval on the events observed. Standardized, the table's value is the standardized figure, named as such; the crude rate stays in the result, the sentence, the receipt and the Methods note. A group with a stratum missing, a stratum the reference lacks, or a record with no stratum keeps its crude rate, and the sentence names it with the reason. The interval is offered for a standardized ratio too. The arithmetic is the kernel's, kernel/src/standardize.rs, with a chi-square and gamma quantile."
+     "kind": "fixed",
+     "description": "Every number in the receipt is written in xsd:decimal's form (found in the review of PR #68). A rate below one in a million, such as 1 death among 20 million per person, was written as 5e-8, which xsd:decimal refuses, so the receipt did not conform to its shape. Each number now keeps the digits it had, with the point moved: 0.00000005. The figures themselves are unchanged."
     }
    ],
    "breaking": false,

@@ -3,6 +3,7 @@ import {wideRecords,type DataTable} from './data-table.js';
 import type {ChartSummary,Receipt} from './results.js';
 import {sameYear,yearGap} from './reference-period.js';
 import {kernel} from './kernel.js';
+import {xsdDecimal} from './xsd-decimal.js';
 import {type ReferenceStratum,type StandardizeOptions,type StandardizedFigure,type StratumCounts,readReference,standardizedFacts,standardizedFigure,standardizedSentence,standardizedUnit,validateStandardizeOptions} from './rate-standardize.js';
 export {readReference};
 import {normalQuantile} from './sample-size.js';
@@ -437,10 +438,10 @@ export function rateChart(result:RateResult):ChartSummary{
 
 /** The unresolved count and the proportion among the outcomes known, as facts on a group or on the result. */
 function resolvedFacts(f:ResolvedFigure):string{
-  return (f.unresolved===null?'':`; fw:unresolvedCount "${f.unresolved}"^^xsd:decimal`)
-    +(f.known===null?'':`; fw:outcomeKnownCount "${f.known}"^^xsd:decimal`)
-    +(f.rate===null?`; fw:resolvedRateUnavailable ${JSON.stringify(f.reason??'')}`:`; fw:resolvedRateValue "${f.rate}"^^xsd:decimal`)
-    +(f.lower===undefined||f.upper===undefined?'':`; fw:resolvedIntervalLower "${f.lower}"^^xsd:decimal; fw:resolvedIntervalUpper "${f.upper}"^^xsd:decimal`);
+  return (f.unresolved===null?'':`; fw:unresolvedCount "${xsdDecimal(f.unresolved)}"^^xsd:decimal`)
+    +(f.known===null?'':`; fw:outcomeKnownCount "${xsdDecimal(f.known)}"^^xsd:decimal`)
+    +(f.rate===null?`; fw:resolvedRateUnavailable ${JSON.stringify(f.reason??'')}`:`; fw:resolvedRateValue "${xsdDecimal(f.rate)}"^^xsd:decimal`)
+    +(f.lower===undefined||f.upper===undefined?'':`; fw:resolvedIntervalLower "${xsdDecimal(f.lower)}"^^xsd:decimal; fw:resolvedIntervalUpper "${xsdDecimal(f.upper)}"^^xsd:decimal`);
 }
 export function rateReceipt(node:{id:string},result:RateResult,runId:string,source:string):Receipt{
   const base=`urn:fieldwork:run:${runId}:`,entity=`<${base}output:${node.id}>`,activity=`<${base}output:${node.id}:activity>`;
@@ -450,10 +451,10 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
     +`${activity} a fw:RateComputation, prov:Activity; prov:used <${base}output:${source}>; `
     +`fw:numeratorField ${quote(o.numeratorField)}; fw:denominatorField ${quote(o.denominatorField)}; `
     +`fw:denominatorUnit ${quote(o.denominatorUnit)}; fw:rateKind ${quote(o.rateKind)}; `
-    +`fw:rateMultiplier "${o.multiplier}"^^xsd:decimal; fw:minimumDenominator "${o.minimumDenominator}"^^xsd:decimal; `
+    +`fw:rateMultiplier "${xsdDecimal(o.multiplier)}"^^xsd:decimal; fw:minimumDenominator "${xsdDecimal(o.minimumDenominator)}"^^xsd:decimal; `
     +`fw:numeratorPeriod ${quote(o.numeratorPeriod)}; fw:denominatorVintage ${quote(o.denominatorVintage)}`
     // WHERE THE INTERVAL CHANGES METHOD, as the method sentence says it (0.229).
-    +(o.interval?`; fw:exactIntervalBelow "${RATE_EXACT_BELOW}"^^xsd:decimal`:'')
+    +(o.interval?`; fw:exactIntervalBelow "${xsdDecimal(RATE_EXACT_BELOW)}"^^xsd:decimal`:'')
     +(o.unresolvedField?`; fw:unresolvedField ${quote(o.unresolvedField)}`:'')
     +(o.standardize?`; fw:standardizationMethod ${quote(o.standardize)}; fw:stratumField ${quote(o.stratumField??'')}; fw:referenceStratumCount "${result.referenceStrata??0}"^^xsd:integer`:'')+'.\n'
     +`${entity} a fw:RateResult, prov:Entity; prov:wasGeneratedBy ${activity}; `
@@ -464,13 +465,13 @@ export function rateReceipt(node:{id:string},result:RateResult,runId:string,sour
     +(result.standardizedOverall?standardizedFacts(result.standardizedOverall):'')+'.\n';
   for(const [index,row] of result.rows.entries())
     facts+=`${entity} fw:rateGroup <${base}output:${node.id}:group:${index}>.\n<${base}output:${node.id}:group:${index}> a fw:RateGroup; `
-      +`fw:groupLabel ${quote(row.label)}; fw:numeratorCount "${row.numerator}"^^xsd:decimal; `
-      +`fw:denominatorCount "${row.denominator}"^^xsd:decimal`
-      +(row.rate===null?'':`; fw:rateValue "${row.rate}"^^xsd:decimal`)
-      +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${row.lower}"^^xsd:decimal; fw:intervalUpper "${row.upper}"^^xsd:decimal; `
-        +`fw:intervalLevel "${RATE_INTERVAL_LEVEL}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`
-        +(row.exactQuantile?`; fw:intervalZ "${KERNEL_WILSON_Z}"^^xsd:decimal; fw:exactQuantileZ "${row.exactQuantile.z}"^^xsd:decimal; `
-          +`fw:exactQuantileLower "${row.exactQuantile.lower}"^^xsd:decimal; fw:exactQuantileUpper "${row.exactQuantile.upper}"^^xsd:decimal`:''))
+      +`fw:groupLabel ${quote(row.label)}; fw:numeratorCount "${xsdDecimal(row.numerator)}"^^xsd:decimal; `
+      +`fw:denominatorCount "${xsdDecimal(row.denominator)}"^^xsd:decimal`
+      +(row.rate===null?'':`; fw:rateValue "${xsdDecimal(row.rate)}"^^xsd:decimal`)
+      +(row.lower===undefined||row.upper===undefined?'':`; fw:intervalLower "${xsdDecimal(row.lower)}"^^xsd:decimal; fw:intervalUpper "${xsdDecimal(row.upper)}"^^xsd:decimal; `
+        +`fw:intervalLevel "${xsdDecimal(RATE_INTERVAL_LEVEL)}"^^xsd:decimal; fw:intervalMethod ${quote(row.intervalMethod??'')}`
+        +(row.exactQuantile?`; fw:intervalZ "${xsdDecimal(KERNEL_WILSON_Z)}"^^xsd:decimal; fw:exactQuantileZ "${xsdDecimal(row.exactQuantile.z)}"^^xsd:decimal; `
+          +`fw:exactQuantileLower "${xsdDecimal(row.exactQuantile.lower)}"^^xsd:decimal; fw:exactQuantileUpper "${xsdDecimal(row.exactQuantile.upper)}"^^xsd:decimal`:''))
       +(row.resolved?resolvedFacts(row.resolved):'')
       +(row.standardized?standardizedFacts(row.standardized):'')+'.\n';
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],

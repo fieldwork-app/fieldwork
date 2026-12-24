@@ -3273,7 +3273,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
     - **Notes:** 33 the notes-audience read.
-    - **A very small rate in a receipt, pre-existing, found in the review of PR #68 (2026-12-23):** `rateReceipt` writes
+    - **Done 2026-12-23 in code, the lab re-run to follow (the practitioner: *"Agree with the order, start with the rate
+      receipt fix"*), Rate 0.11.1:** every number in Rate's receipt, `src/rate.ts` and `src/rate-standardize.ts`, 23 in
+      all, is written through `xsdDecimal` (`src/xsd-decimal.ts`), the digits JavaScript writes with the point moved.
+      `tests/a-rate-receipt-writes-decimals.test.mjs` failed on 0.11.0 (5e-8 written; SHACL found `rateValue`
+      ill-typed) and passes. Nine other files write decimals the same way (`sea-level.ts` 5, `contour-receipt.ts` 4,
+      `case-series.ts` 4, `relate-table.ts` 3, `map-image.ts` 3, one each in `satellite-sample.ts`, `sample-raster.ts`,
+      `raster-workflow.ts`, `buffer-point.ts`), each a widget's receipt: moved over when each is next touched, or
+      together if the practitioner asks, since each moves its widget's release and any lab digest it is in.
+      The item as found: `rateReceipt` writes
       numbers into `xsd:decimal` with `String(n)`, so a rate below 1e-6, such as 5e-8, is written in scientific notation,
       which `xsd:decimal`'s lexical form refuses. Fixed with a failing SHACL test, in 0.237: `src/rate.ts` is in checks 83
       and 84's digests, so it goes with the lab re-run that change needs.
