@@ -355,12 +355,12 @@
    ]
   },
   "descriptive_statistics": {
-   "version": "0.3.0",
-   "released": "2026-12-22",
+   "version": "0.4.0",
+   "released": "2026-12-24",
    "changes": [
     {
      "kind": "added",
-     "description": "Percentiles beyond the quartiles, for columns of numbers (fepi-4's onset-to-report lag): each asked between 0 and 100, R's type 7 as the quartiles, rows after the maximum named '90th percentile' and so on. Without them the table is unchanged."
+     "description": "Where the table declares a sampling weight, stratum or cluster in Describe columns…, each column is also estimated under the survey's design: a number's survey mean, a category's survey percent, each with its standard error by Taylor linearization (clusters with replacement, no finite population correction), 95% limits (Korn and Graubard's for a percent), degrees of freedom and design effect. Each group is estimated within the whole design. The design's columns are not described unless ticked; a record with no usable weight, stratum or cluster is in no survey figure, and counted."
     }
    ],
    "breaking": false,

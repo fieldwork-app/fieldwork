@@ -62,15 +62,43 @@ delay. The 95th percentile is about how many days it takes for nearly all of a p
 that many of the latest days of an epidemic curve are still filling. A negative minimum is a report dated before its
 onset: look at those records.
 
+## Under a survey's design
+
+Where **Describe columns…** on the table says which column is the sampling weight, the stratum or the cluster, every
+column is also estimated under that design, beside its plain figures:
+
+| For | The survey figures |
+| --- | --- |
+| A column of numbers | survey mean, its standard error, its 95% limits, its degrees of freedom, the design effect |
+| Each value of a category | survey percent, its standard error, its 95% limits, its degrees of freedom, the design effect |
+
+- The mean and percent are weighted. Their standard errors are worked by Taylor linearization, with the clusters taken
+  as drawn with replacement and no finite population correction.
+- A percent's limits are Korn and Graubard's, which stay between 0 and 100 when the percent is near either end.
+- **Each group is estimated within the whole survey**, not as a survey of its own. Its degrees of freedom are its
+  clusters less its strata, so a small group can have few.
+- A stratum with one cluster is compared with the overall mean, and named in the step's sentence.
+- The design's own columns are not described, unless you tick them in Configure….
+- A record with no usable weight, stratum or cluster is left out of the survey figures only, and the sentence says how
+  many. The plain figures keep it.
+- The design effect compares the design's variance with that of a simple random sample of the same records.
+- A survey percent is always of each group's recorded values, even where the plain percent is of each value across
+  the groups.
+
 ## What it will not do
 
 - It does not test a difference between groups. For two values a side, use **Two by two**, which gives chi-squares,
   exact tests and Mantel-Haenszel across strata. A test for more than two values, or for numbers by group, is not built
   yet.
 - It does not give a correlation between two columns of numbers.
-- It does not weight records, as a survey's design would.
+- It does not estimate a total under the design, or at a level other than 95%.
 
 ## History
+
+### 2026-12-24 · Under a survey's design (0.4.0)
+
+**Added:** where the table declares a sampling weight, stratum or cluster, each column is also estimated under the
+design: the survey mean or percent, its standard error, 95% limits, degrees of freedom and design effect.
 
 ### 2026-12-22 · Percentiles beyond the quartiles (0.3.0)
 

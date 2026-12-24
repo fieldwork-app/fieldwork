@@ -1,2 +1,2 @@
-import{a,b,c,d,e}from"./chunks/chunk-DRNZCKJH.js";import"./chunks/chunk-XKIQU7IT.js";import"./chunks/chunk-KV4NJWNB.js";import"./chunks/chunk-BH2YZG3U.js";import"./chunks/chunk-PQALZ2YW.js";import"./chunks/chunk-NJPW7DCM.js";import"./chunks/chunk-KVMUXFPB.js";export{a as AREA_KINDS,b as areasFromExtract,d as areasInWorker,e as readBox,c as retrievalProvenance};
+import{a,b,c,d,e}from"./chunks/chunk-UCA7K6T2.js";import"./chunks/chunk-XKIQU7IT.js";import"./chunks/chunk-ECAWFNTL.js";import"./chunks/chunk-EVYJV5BO.js";import"./chunks/chunk-6HSSXH3D.js";import"./chunks/chunk-CX6R3R53.js";import"./chunks/chunk-KVMUXFPB.js";export{a as AREA_KINDS,b as areasFromExtract,d as areasInWorker,e as readBox,c as retrievalProvenance};
 //# sourceMappingURL=osm-areas.js.map

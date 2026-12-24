@@ -1447,7 +1447,7 @@
   {
    "id": "urn:fieldwork:widget:descriptive_statistics",
    "nodeType": "descriptive_statistics",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1463,6 +1463,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/descriptive_statistics/0.3.0.json",
      "sha256": "d3378d819c00a11efe66e14ef7775fae0483ad6bc11f19726f953d69b385606e"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/descriptive_statistics/0.4.0.json",
+     "sha256": "52e62136f6204269f8b363cb959db022708457acbf20ecb13521fccfb1714d8c"
     }
    ]
   },

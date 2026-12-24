@@ -17,7 +17,7 @@ const entries=['aberration','xsd-decimal','survey-design','descriptive-statistic
 // ENTRIES ONLY TESTS IMPORT (2026-12-08, Gemini's duplicate-code review, docs/audits/code-review-2026-12-08.md): spikes
 // and test helpers, built so tests can import them and not precached, since the application never loads them.
 // tests/build-entries-are-used.test.mjs keeps this list true both ways.
-const TEST_ONLY=['survey-design','contributions','density','disease-model','figure-check','game-model'];
+const TEST_ONLY=['contributions','density','disease-model','figure-check','game-model'];
 // Chunk names carry a content hash, so a rebuild emits new ones and leaves the old ones behind.
 // Nothing read them, but 859 had accumulated across about a dozen builds, 67 MB of them, and the
 // orphans still held strings the source no longer has: grepping for `summarise_hull` after that

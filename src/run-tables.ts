@@ -276,7 +276,10 @@ export async function runDescriptiveStatistics(ctx:StepContext<'descriptive_stat
   const kinds=(k:string)=>result.described.filter(d=>d.kind===k).length;
   receipts.push({nodeId:node.id,kind:'computation',method:result.sentence,records:result.records,
     numberColumns:kinds('numbers'),categoryColumns:kinds('categories'),noBy:result.noBy,noWithin:result.noWithin,quartileType:7,
-    described:result.described.map(d=>`${d.column}: ${d.kind}, ${d.read==='declared'?'as declared':'read from its values'}`)} as unknown as Receipt);
+    described:result.described.map(d=>`${d.column}: ${d.kind}, ${d.read==='declared'?'as declared':'read from its values'}`),
+    ...(result.design?{surveyDesign:{weight:result.design.weight??null,stratum:result.design.stratum??null,cluster:result.design.cluster??null,
+      variance:'Taylor linearization, clusters with replacement, no finite population correction',lonelyStratum:'centred on the overall mean',
+      proportionInterval:'Korn and Graubard',level:result.design.level,recordsLeftOut:result.design.leftOut,lonelyStrata:result.design.lonely}}:{})} as unknown as Receipt);
   return result.table as unknown as DisplayValue;
 }
 

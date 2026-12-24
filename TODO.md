@@ -3271,8 +3271,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       Describe columns…, one column each, shown in Quick look and Data quality;
       `tests/a-survey-design-is-declared-in-describe-columns.browser.mjs` failed first, Chromium. The rebuilt kernel
       marks ten parity entries computation-changed (checks 63, 64, 70, 73, 79, 81, 82, 83, 84, 85), to be re-run in
-      the lab PR with check 89. Next: Descriptive statistics estimates under the declared design and says which design
-      gave its interval; then check 89 (Goma, one stratum cut to one cluster, against svy in CPython and a pure-Python
+      the lab PR with check 89. **Done 2026-12-24** (the practitioner: *"Next"*), Descriptive statistics 0.4.0: each
+      column estimated under the declared design, a group within the whole design (its rows keep their weights, the
+      rest weigh 0), the design's columns not described by default, records with no usable weight, stratum or cluster
+      left out of the survey figures and counted. Two findings against svy on the way, both now in the kernel and pinned
+      by tests that fail without them: a group's degrees of freedom are the clusters and strata holding it, not the
+      design's (a group missing a cluster had 2 where svy has 1); and the design effect divides by simple random
+      sampling's variance from the same rows with n − 1, as svy's deff "wr" does, not by p(1 − p)/n, which fits only a
+      proportion. Not done: a total under the design, and a level other than 95%.
+      Next: check 89 (Goma, one stratum cut to one cluster, against svy in CPython and a pure-Python
       reference from the formulas, run in Pyodide too), with svy added to the lab's `requirements-checks.txt`.
     - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
       they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and

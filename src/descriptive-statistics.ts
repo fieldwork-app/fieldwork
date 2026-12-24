@@ -13,10 +13,19 @@
  *  by or within column forms its own group, so nothing is dropped.
  *
  *  DESCRIBING IS NOT TESTING. No test is computed here: a difference between two groups in this table is not a finding.
+ *
+ *  UNDER A SURVEY'S DESIGN (stat-1, 0.237): where Describe columns… names a column the sampling weight, the stratum or
+ *  the cluster, each column is also estimated under that design, in the kernel (kernel/src/survey.rs): a number's
+ *  mean and a category's percent, weighted, each with its standard error by Taylor linearization (clusters drawn with
+ *  replacement, no finite population correction), its 95% interval, its degrees of freedom and its design effect; a
+ *  percent's interval is Korn and Graubard's. A GROUP IS ESTIMATED WITHIN THE WHOLE DESIGN: its rows keep their
+ *  weights and the rest weigh 0, so every cluster is counted, as svy estimates a `by` group. The same holds for a
+ *  column's recorded values. A record with no usable weight, stratum or cluster is in no survey figure, and counted.
  */
 import type {DataTable} from './data-table.js';
 import {fileKeyColumns,wideRecords} from './data-table.js';
-import type {Scale,Code} from './column-metadata.js';
+import type {Scale,Code,DesignRole} from './column-metadata.js';
+import {surveyEstimate,type SurveyRow} from './survey-design.js';
 
 export interface DescribeSettings {
   /** The columns to describe, in this order. Absent: every column but by and within, as the table has them. */
@@ -40,12 +49,16 @@ export function percentilesOf(asked:readonly number[]|undefined):number[]{
   for(const p of list)if(!(Number.isFinite(p)&&p>0&&p<100))throw new Error(`A percentile is between 0 and 100, not ${p}. The median and quartiles are given already.`);
   return list;
 }
-export type Scales=Record<string,{scale?:Scale;codes?:readonly Code[]}>;
+export type Scales=Record<string,{scale?:Scale;codes?:readonly Code[];role?:DesignRole}>;
 export interface Described {column:string; kind:'numbers'|'categories'; read:'declared'|'values'}
 export interface DescribeResult {
   table:DataTable; described:Described[]; records:number;
   /** Records with no value in the by and the within column. */
   noBy:number; noWithin:number;
+  /** The design the survey figures were estimated under, where one was declared. */
+  design?:{weight?:string;stratum?:string;cluster?:string;level:number;
+    /** Records in no survey figure: no usable weight, stratum or cluster. */ leftOut:number;
+    /** Strata of the design with one cluster, centred on the overall mean. */ lonely:string[]};
   sentence:string;
 }
 
@@ -55,6 +68,12 @@ export const TIED_AS_MODE='values tied as mode';
 export const NUMBER_STATISTICS=['n',NOT_RECORDED,'mean','standard deviation','median','mode',TIED_AS_MODE,
   'lower quartile','upper quartile','minimum','maximum'] as const;
 export const CATEGORY_STATISTICS=['n','percent'] as const;
+/** WHERE A DESIGN IS DECLARED, after the statistics above. The level is 95%. */
+export const SURVEY_LEVEL=95;
+export const SURVEY_NUMBER_STATISTICS=['survey mean','survey standard error','survey lower 95% limit','survey upper 95% limit',
+  'survey degrees of freedom','design effect'] as const;
+export const SURVEY_CATEGORY_STATISTICS=['survey percent','survey standard error','survey lower 95% limit','survey upper 95% limit',
+  'survey degrees of freedom','design effect'] as const;
 
 const absent=(v:unknown)=>v===undefined||v===null||(typeof v==='string'&&!v.trim());
 /** Numeric text is a number; an empty string is not 0. As the column profile reads it. */
@@ -90,6 +109,19 @@ function meanAndSd(values:readonly number[]):{mean:number;sd:number|null}{
 }
 const plural=(n:number,one:string,many=`${one}s`)=>`${n.toLocaleString('en')} ${n===1?one:many}`;
 const list=(items:readonly string[])=>items.length<=1?items.join(''):`${items.slice(0,-1).join(', ')} and ${items.at(-1)}`;
+
+/** WHAT THE SURVEY FIGURES ARE, said once: the design, the method, and what was left out or centred. */
+function designSentence(design:{weight?:string;stratum?:string;cluster?:string},leftOut:number,lonely:readonly string[],acrossToo:boolean):string{
+  const parts=[design.weight?`weight ${design.weight}`:'every record weighing 1',design.stratum?`stratum ${design.stratum}`:'one stratum',
+    design.cluster?`cluster ${design.cluster}`:'each record its own cluster'];
+  return `The survey figures are estimated under the declared design (${list(parts)}): weighted, with standard errors by Taylor `
+    +'linearization, clusters taken as drawn with replacement and no finite population correction, and 95% intervals on '
+    +'the degrees of freedom of the clusters and strata holding each group; a percent’s interval is Korn and Graubard’s. '
+    +'Each group is estimated within the whole design. '
+    +(acrossToo?'A survey percent is of each group’s recorded values. ':'')
+    +(lonely.length?`${list(lonely.map(s=>`${design.stratum} ${s}`))} ${lonely.length===1?'has':'have'} one cluster, centred on the overall mean. `:'')
+    +(leftOut?`${plural(leftOut,'record')} with no usable weight, stratum or cluster ${leftOut===1?'is':'are'} in no survey figure. `:'');
+}
 
 /** The table's records, each with its columns by name, as the file had them: a table read wide put back together. */
 export function recordsOf(table:DataTable):{columns:string[];records:Record<string,unknown>[]}{
@@ -128,14 +160,36 @@ function groupsOf(records:readonly Record<string,unknown>[],column:string|undefi
   return {groups,all:allName,none:noneName};
 }
 
+/** THE DESIGN THE SCALES DECLARE: each role's column, the first named where the table has it. */
+function designIn(scales:Scales,columns:readonly string[]):{weight?:string;stratum?:string;cluster?:string}{
+  const design:{weight?:string;stratum?:string;cluster?:string}={};
+  for(const c of columns){const role=scales[c]?.role;if(role&&!design[role])design[role]=c;}
+  return design;
+}
+/** EACH RECORD'S PLACE IN THE DESIGN, or null where it has none: a weight that is not a number at or above 0, or no
+ *  stratum or cluster where one is declared. No weight declared, each weighs 1; no cluster, each is its own. */
+function placesOf(records:readonly Record<string,unknown>[],design:{weight?:string;stratum?:string;cluster?:string})
+    :({weight:number;stratum:string;cluster:string}|null)[]{
+  return records.map((r,i)=>{
+    const weight=design.weight?asNumber(r[design.weight]):1;
+    if(weight===undefined||weight<0)return null;
+    if(design.stratum&&absent(r[design.stratum]))return null;
+    if(design.cluster&&absent(r[design.cluster]))return null;
+    return {weight,stratum:design.stratum?String(r[design.stratum]).trim():'',cluster:design.cluster?String(r[design.cluster]).trim():`row ${i}`};
+  });
+}
+
 export function describeTable(table:DataTable,settings:DescribeSettings={},scales:Scales={}):DescribeResult{
   const {columns:all,records}=recordsOf(table);
+  const design=designIn(scales,all),designed=!!(design.weight||design.stratum||design.cluster);
+  const designColumns=new Set([design.weight,design.stratum,design.cluster].filter(Boolean) as string[]);
   const by=settings.by?.trim()||undefined,within=settings.within?.trim()||undefined;
   for(const [what,column] of [['by',by],['within',within]] as const)
     if(column&&!all.includes(column))throw new Error(`This table has no "${column}" column to describe ${what}. Its columns are ${all.join(', ')}.`);
   if(by&&by===within)throw new Error('Describe by one column and within another: the two are the same column.');
   // NO COLUMNS NAMED IS EVERY COLUMN; AN EMPTY LIST IS NONE CHOSEN, and refused below (PR #59's review, 2026-12-15).
-  const asked=settings.columns?settings.columns:all.filter(c=>c!==by&&c!==within);
+  // The design's own columns are not described unless named: a cluster's codes are not a finding.
+  const asked=settings.columns?settings.columns:all.filter(c=>c!==by&&c!==within&&!designColumns.has(c));
   const missing=asked.filter(c=>!all.includes(c));
   if(missing.length)throw new Error(`This table has no ${missing.map(c=>`"${c}"`).join(', ')} column. Its columns are ${all.join(', ')}.`);
   const chosen=asked.filter(c=>c!==by&&c!==within);
@@ -154,6 +208,22 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
   const strataOf=groupsOf(records,within,scales),groupsBy=groupsOf(records,by,scales);
   const strata=strataOf.groups,groups=groupsBy.groups,everyGroup=groups[0]!;
   const subset=(stratum:Group,group:Group)=>records.filter(r=>stratum.holds(r)&&group.holds(r));
+
+  // THE SURVEY FIGURES: every usable record given, those outside the group and value asked weighing 0.
+  const places=designed?placesOf(records,design):[];
+  const usable=places.filter(Boolean).length;
+  let lonely:string[]=[];
+  const survey=(inGroup:(r:Record<string,unknown>)=>boolean,valueOf:(r:Record<string,unknown>)=>number|undefined)=>{
+    const given:SurveyRow[]=[];let any=false;
+    records.forEach((r,i)=>{const at=places[i];if(!at)return;
+      const v=inGroup(r)?valueOf(r):undefined,held=v!==undefined&&at.weight>0;
+      if(held)any=true;
+      given.push({value:held?v!:0,weight:held?at.weight:0,stratum:at.stratum,cluster:at.cluster});});
+    if(!any)return null;
+    const e=surveyEstimate(given,SURVEY_LEVEL);lonely=e.lonely;
+    return e;
+  };
+  const read=(v:number)=>Number.isFinite(v)?v:null;
 
   const rows:DataTable['rows']=[];
   const push=(d:Described,value:string,stratum:Group,group:Group,statistic:string,v:number|null)=>rows.push({key:{
@@ -191,12 +261,23 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
             minimum:n?numbers[0]!:null,maximum:n?numbers[n-1]!:null};
           for(const s of NUMBER_STATISTICS)push(d,'',stratum,group,s,stat[s]!);
           for(const p of percentiles)push(d,'',stratum,group,percentileName(p),n?quantile7(numbers,p/100):null);
+          if(designed){
+            const e=survey(r=>stratum.holds(r)&&group.holds(r),r=>absent(r[d.column])?undefined:asNumber(r[d.column]));
+            const said=[e?.mean,e?.meanSe,e?.meanLower,e?.meanUpper,e?.degreesOfFreedom,e?.designEffect];
+            SURVEY_NUMBER_STATISTICS.forEach((s,k)=>push(d,'',stratum,group,s,said[k]===undefined?null:read(said[k]!)));
+          }
         }else{
           const count=new Map<string,number>();
           for(const r of present){const s=String(r[d.column]).trim();count.set(s,(count.get(s)??0)+1);}
           for(const level of levels){
             const n=count.get(level)??0,of=percentOf==='value'?across.get(level)??0:present.length;
             push(d,level,stratum,group,'n',n);push(d,level,stratum,group,'percent',of?100*n/of:null);
+            if(designed){
+              // A PERCENT UNDER THE DESIGN is of the group's recorded values, whatever the plain percent is of.
+              const e=survey(r=>stratum.holds(r)&&group.holds(r),r=>absent(r[d.column])?undefined:String(r[d.column]).trim()===level?1:0);
+              const said=e?[100*e.mean,100*e.meanSe,100*e.proportionLower,100*e.proportionUpper,e.degreesOfFreedom,e.designEffect]:[];
+              SURVEY_CATEGORY_STATISTICS.forEach((s,k)=>push(d,level,stratum,group,s,e?read(said[k]!):null));
+            }
           }
           const none=held.length-present.length;
           if(records.some(r=>absent(r[d.column]))){push(d,noneLevel,stratum,group,'n',none);push(d,noneLevel,stratum,group,'percent',null);}
@@ -225,6 +306,8 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
     +(noBy?`${plural(noBy,'record')} with no ${by} ${noBy===1?'is':'are'} a group of ${noBy===1?'its':'their'} own, ${groupsBy.none}. `:'')
     +(noWithin?`${plural(noWithin,'record')} with no ${within} ${noWithin===1?'is':'are'} a stratum of ${noWithin===1?'its':'their'} own, ${strataOf.none}. `:'')
     +(unnamed.length?`${unnamed.map(u=>u[0]!.toUpperCase()+u.slice(1)).join('. ')}. `:'')
+    +(designed?designSentence(design,records.length-usable,lonely,!!categories.length&&percentOf==='value'):'')
     +'Nothing here tests a difference.';
-  return {table:out,described,records:records.length,noBy,noWithin,sentence:sentence.trim()};
+  return {table:out,described,records:records.length,noBy,noWithin,
+    ...(designed?{design:{...design,level:SURVEY_LEVEL,leftOut:records.length-usable,lonely}}:{}),sentence:sentence.trim()};
 }

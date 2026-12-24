@@ -75,7 +75,7 @@
   "urn:fieldwork:widget:raster_input 68-raster-tiles": "current",
   "urn:fieldwork:widget:two_by_two 70-diagnostic-accuracy": "computation-changed",
   "urn:fieldwork:widget:study_design 71-sample-size": "current",
-  "urn:fieldwork:widget:descriptive_statistics 72-descriptive-hagelloch": "current",
+  "urn:fieldwork:widget:descriptive_statistics 72-descriptive-hagelloch": "computation-changed",
   "urn:fieldwork:widget:descriptive_statistics 73-descriptive-snow": "computation-changed",
   "urn:fieldwork:widget:raster_input 74-web-mercator": "current",
   "urn:fieldwork:widget:call_mutations 75-call-mutations": "current",
@@ -87,7 +87,7 @@
   "urn:fieldwork:widget:rate 84-rate-standardized": "computation-changed",
   "urn:fieldwork:widget:two_by_two 85-two-by-two-paf-screening": "computation-changed",
   "urn:fieldwork:widget:case_series 86-case-series-completeness": "current",
-  "urn:fieldwork:widget:descriptive_statistics 87-descriptive-percentiles": "current",
+  "urn:fieldwork:widget:descriptive_statistics 87-descriptive-percentiles": "computation-changed",
   "urn:fieldwork:widget:measure_distance 69-road-times-osmnx": "current",
   "urn:fieldwork:widget:regression 88-regression-hac-offline": "current"
  }

@@ -1,0 +1,75 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:descriptive_statistics",
+ "version": "0.4.0",
+ "nodeType": "descriptive_statistics",
+ "title": "Descriptive statistics",
+ "released": "2026-12-24",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['descriptive_statistics']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The columns to describe (absent: every column), a by column whose groups each is described within, a within column whose strata repeat that, and what a category's percent is of. A column's kind is its declared scale; a column with none is read from its values, and said so."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "Any table in; one row for each numeric column, and for each value of a categorical column, in each group and stratum, with its statistics shown as columns."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No ontology mapping yet. The receipt states the columns described, each one's kind and whether it was declared or read from its values, the by and within columns, what a percent is of, the quartile definition and that nothing is tested.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/survey.rs",
+   "src/app.ts",
+   "src/column-metadata.ts",
+   "src/core.ts",
+   "src/descriptive-statistics-ui.ts",
+   "src/descriptive-statistics.ts",
+   "src/run-tables.ts",
+   "src/step-runners.ts",
+   "src/survey-design.ts",
+   "src/table-steps-ui.ts",
+   "src/types.ts",
+   "tests/a-survey-is-described-under-its-design.browser.mjs",
+   "tests/a-survey-is-described-under-its-design.test.mjs",
+   "tests/descriptive-statistics-preview-pages.browser.mjs",
+   "tests/descriptive-statistics-sentence-numbers.test.mjs",
+   "tests/descriptive-statistics.browser.mjs"
+  ],
+  "definition": "src/descriptive-statistics.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Where the table declares a sampling weight, stratum or cluster in Describe columns…, each column is also estimated under the survey's design: a number's survey mean, a category's survey percent, each with its standard error by Taylor linearization (clusters with replacement, no finite population correction), 95% limits (Korn and Graubard's for a percent), degrees of freedom and design effect. Each group is estimated within the whole design. The design's columns are not described unless ticked; a record with no usable weight, stratum or cluster is in no survey figure, and counted."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "PR #59’s re-review (2026-12-15): tests/descriptive-statistics-sentence-numbers.test.mjs and tests/descriptive-statistics-preview-pages.browser.mjs (Chromium), each failing before its repair.\n\nPR #59’s review (2026-12-15): tests/descriptive-statistics.test.mjs (three tests, each failing before the repair) and tests/descriptive-statistics.browser.mjs (unticking every column), Chromium.\n\ntests/descriptive-statistics.test.mjs: a made-up line list of six people, the numbers worked by hand and the quartiles against R's type 7 printed in the test; a code column declared nominal described as categories; not recorded counted apart; by, within, and percent of a group and of a value. tests/descriptive-statistics.browser.mjs (Chromium): Configure… previews and applies on a made-up line list. A lab check against R's summary, sd, quantile and table is owed.\n\n0.3.0: tests/a-lag-is-read-by-its-percentiles.test.mjs (3 tests, failing before the change), 2026-12-22. NOT established: a lab check of the percentiles against an outside implementation.\n\n0.4.0 (stat-1, 2026-12-24): tests/a-survey-is-described-under-its-design.test.mjs pins the survey figures to svy 2026.1.1 (by=\"g\", Singleton \"center\", deff \"wr\", ci_method \"korn-graubard\") on eight records in two strata, one of a single cluster: overall and group means, standard errors, limits, degrees of freedom (a group missing a cluster has one, where the design has two), design effects, a percent's Korn and Graubard limits; a group's standard error also worked from the formulas by hand. kernel/src/survey.rs's tests pin the same figures, and fail with the degrees of freedom counted over every cluster (2 tests) or the design effect taken from p(1 - p)/n (3 tests). tests/a-survey-is-described-under-its-design.browser.mjs: the Inspector's sentence, the dialog (design columns unticked, the design said, the lonely stratum named in the preview), the run's sentence and the result's headings; Chromium. NOT established: WebKit; the Validation Lab's check 89 (Goma, one stratum cut to one cluster), which is to follow; that a practitioner reads the survey figures beside the plain ones without taking one for the other."
+ }
+}
