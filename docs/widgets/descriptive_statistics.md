@@ -1,6 +1,6 @@
 # Descriptive statistics
 
-_Created 2026-12-14 · Updated 2026-12-22_
+_Created 2026-12-14 · Updated 2026-12-24_
 
 ## What it does
 

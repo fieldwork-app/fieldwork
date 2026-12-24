@@ -13,7 +13,8 @@ import {completenessSentence} from './reporting-completeness.js';
 export const DATE_KINDS=['onset','report','death','specimen-collection','other'] as const;
 export type DateKind=typeof DATE_KINDS[number];
 /** `week` begins on a Monday (ISO 8601). `week-sunday` begins on a Sunday: the epidemiological week of Brazil's
- *  notification system and of the United States, as Brazil's `data_iniSE` records it (experiment 187). */
+ *  notification system and of the United States, as Brazil's `data_iniSE` records it (experiment 187).
+ *  `week-saturday` begins on a Saturday and ends on a Friday, as DHIS2's WeeklySaturday period type does (fepi-1, 0.237). */
 /** `weekday` is the day of the week, Monday to Sunday as ISO 8601 numbers them (the practitioner, 2026-11-12, asking
  *  whether Hagelloch's onsets fall on some days more than others): a cycle, not a time axis, so all seven are kept. */
 /** `month-of-year` likewise: January to December, all twelve kept, for a season across years of data (the practitioner,
@@ -22,11 +23,11 @@ export type DateKind=typeof DATE_KINDS[number];
  *  of quarters against an axis that showed none). A time axis like `month`, not a cycle: 2014-Q4 and 2015-Q4 are apart. */
 /** `days`: periods of several days, how many stated (the practitioner, 2026-12-15: "can we add a 3-day Epi curve?"), the
  *  first beginning on the earliest dated record, so no period is cut short at the start of the outbreak. */
-export const PERIODS=['hour','day','days','week','week-sunday','month','quarter','weekday','month-of-year'] as const;
+export const PERIODS=['hour','day','days','week','week-sunday','week-saturday','month','quarter','weekday','month-of-year'] as const;
 export type Period=typeof PERIODS[number];
 /** Each period in words, for the axis, the caption and the method. */
-const SPAN_PLURAL:Partial<Record<Period,string>>={hour:'hours',day:'days',days:'periods of several days',week:'weeks','week-sunday':'weeks starting Sunday',month:'months',quarter:'quarters'};
-export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',days:'period of several days',week:'week','week-sunday':'week starting Sunday',month:'month',quarter:'quarter',weekday:'day of the week','month-of-year':'month of the year'};
+const SPAN_PLURAL:Partial<Record<Period,string>>={hour:'hours',day:'days',days:'periods of several days',week:'weeks','week-sunday':'weeks starting Sunday','week-saturday':'weeks starting Saturday',month:'months',quarter:'quarters'};
+export const PERIOD_WORDS:Record<Period,string>={hour:'hour',day:'day',days:'period of several days',week:'week','week-sunday':'week starting Sunday','week-saturday':'week starting Saturday',month:'month',quarter:'quarter',weekday:'day of the week','month-of-year':'month of the year'};
 export const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'] as const;
 /** The cycles: a period that repeats, counted by its place in the cycle and not along time. */
@@ -109,10 +110,25 @@ function periodKey(parts:{year:number;month:number;day:number;hour?:number},peri
   // 1 for Monday to 7 for Sunday, so the key's order is the week's.
   if(period==='weekday')return String((new Date(utc(parts)).getUTCDay()+6)%7+1);
   if(period==='month-of-year')return String(parts.month);
-  // A week keyed by its first day, so order is the key's order: the Monday before (ISO 8601), or the Sunday before.
+  // A week keyed by its first day, so order is the key's order: the Monday before (ISO 8601), the Sunday before, or the
+  // Saturday before.
   const date=new Date(utc(parts));
-  date.setUTCDate(date.getUTCDate()-(period==='week-sunday'?date.getUTCDay():(date.getUTCDay()+6)%7));
+  date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+7-WEEK_START[period as WeekPeriod])%7);
   return date.toISOString().slice(0,10);
+}
+type WeekPeriod='week'|'week-sunday'|'week-saturday';
+const isWeek=(period:Period):period is WeekPeriod=>period==='week'||period==='week-sunday'||period==='week-saturday';
+/** Each week's first day, as Date.getUTCDay counts them: Sunday 0. */
+const WEEK_START:Record<WeekPeriod,number>={week:1,'week-sunday':0,'week-saturday':6};
+/** DHIS2'S PERIOD ID FOR A WEEK (fepi-1, 0.237): 2024W12, 2024SunW12, 2024SatW12. Week 1 of a year is the first week
+ *  holding four or more of that year's days, so a week belongs to the year of its fourth day and is numbered from
+ *  there. DHIS2 applies the one rule to all three (WeeklyAbstractPeriodType, WeekFields.of(firstDay, 4)); it is ISO
+ *  8601's for Monday weeks and the MMWR's for Sunday weeks. */
+const WEEK_ID:Record<WeekPeriod,string>={week:'W','week-sunday':'SunW','week-saturday':'SatW'};
+export function weekId(key:string,period:WeekPeriod):string{
+  const fourth=new Date(key+'T00:00:00Z');fourth.setUTCDate(fourth.getUTCDate()+3);
+  const year=fourth.getUTCFullYear(),dayOfYear=(fourth.getTime()-Date.UTC(year,0,1))/86_400_000;
+  return `${year}${WEEK_ID[period]}${Math.floor(dayOfYear/7)+1}`;
 }
 const nextKey=(key:string,period:Period,days=1):string=>{
   if(period==='hour'){const date=new Date(key+':00:00Z');date.setUTCHours(date.getUTCHours()+1);return date.toISOString().slice(0,13);}
@@ -124,7 +140,7 @@ const nextKey=(key:string,period:Period,days=1):string=>{
 };
 const label=(key:string,period:Period,days=1)=>period==='hour'?`${key.slice(0,10)} ${key.slice(11)}:00`
   :period==='days'?`${days} day${days===1?'':'s'} beginning ${key}`
-  :period==='week'||period==='week-sunday'?`Week beginning ${key}`
+  :isWeek(period)?`Week beginning ${key}`
   :CYCLES[period]?CYCLES[period]![Number(key)-1]!:key;
 
 export interface SeriesOptions {dateField:string; dateKind:DateKind; period:Period; /** With `days`: how many. */ days?:number|null; weightField?:string|null; splitBy?:string|null;
@@ -328,12 +344,16 @@ export function latestPeriodReading(series:CaseSeries):{label:string;count:numbe
 
 /** The key column a case-series table carries. Named so an Inspector can offer it without a run. */
 export const SERIES_TABLE_KEYS=['period'] as const;
+/** The key columns for a period: a series by week also carries each week's number, as DHIS2 names it (fepi-1). */
+export const seriesTableKeys=(period:Period):string[]=>[...SERIES_TABLE_KEYS,...(isWeek(period)?['week']:[])];
 
 export function seriesTable(series:CaseSeries):SeriesTable&{sentence?:string}{
   // KEPT CLEAR OF THE KEYS (PR #59's review, 2026-12-15): records said to be "periods" are not counted under the period's own name.
-  const counted=clearOf(series.record?.many??'cases',[...SERIES_TABLE_KEYS,series.splitBy]);
-  return {kind:'data-table',keys:[...SERIES_TABLE_KEYS,...(series.splitBy?[series.splitBy]:[])],valueField:counted,
-    rows:series.bins.map(bin=>({key:{period:bin.key,...(series.splitBy?{[series.splitBy]:bin.group??''}:{})},value:bin.count})),
+  const keys=seriesTableKeys(series.period),period=series.period;
+  const counted=clearOf(series.record?.many??'cases',[...keys,series.splitBy]);
+  return {kind:'data-table',keys:[...keys,...(series.splitBy?[series.splitBy]:[])],valueField:counted,
+    rows:series.bins.map(bin=>({key:{period:bin.key,...(isWeek(period)?{week:weekId(bin.key,period)}:{}),
+      ...(series.splitBy?{[series.splitBy]:bin.group??''}:{})},value:bin.count})),
     rowCount:series.bins.length,missingValueCount:0,...(series.unit?{unit:series.unit}:{}),counts:[counted],series,
     // COMPLETENESS BESIDE THE COUNTS (fepi-4): the result screen shows a table's sentence beside it.
     ...(series.completeness?{sentence:completenessSentence(series.completeness,periodWord(series))}:{})};

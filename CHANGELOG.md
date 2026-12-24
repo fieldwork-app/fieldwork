@@ -5,6 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.237.0 — In development
 
+- **Weeks starting Saturday, and week numbers (Cases by period 0.18.0).** Cases can now be counted by weeks running Saturday to Friday, beside weeks starting Monday and Sunday. A series by week has a new **week** column numbering each week as DHIS2 does: *2024W12*, *2024SunW12*, *2024SatW12*, week 1 being the first with four or more days in the year. A series by quarter now writes a receipt that passes the receipt checks; before, it did not.
+
 - **Descriptive statistics under a survey's design (Descriptive statistics 0.4.0).** Where the table says which column is the sampling weight, the stratum or the cluster, each column is also estimated under that design: a survey mean or percent, its standard error, its 95% limits, its degrees of freedom and its design effect, beside the plain figures. Each group is estimated within the whole survey. A record with no usable weight, stratum or cluster is left out of the survey figures only, and counted. The figures agree with svy, a Python survey package; the Validation Lab's check is to follow.
 
 - **The 0 kept clear of the first date (Chart 0.40.3).** Series drawn together over many periods put the vertical axis's 0 into the first period's upright label, where the two axes meet, as four line charts did in the charts example's Draft gallery on Safari's engine. The 0 now sits just above the corner.

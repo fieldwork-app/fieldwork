@@ -14,7 +14,7 @@ import {IDSR_COMPLETENESS_TARGET,completenessSentence,registerUnits,reportingCom
  *  say more than the period's bare name (which Monday, which Sunday). A test holds it to PERIODS, because the list was
  *  written by hand and a period added to the run was not offered in the dialog (quarter, 2026-12-16). */
 export const PERIOD_CHOICES:readonly (readonly [Period,string])[]=[['hour','hour, for dates and times'],['day','day'],
-  ['days','several days'],['week','week, starting Monday (ISO 8601)'],['week-sunday','week, starting Sunday (epidemiological week)'],
+  ['days','several days'],['week','week, starting Monday (ISO 8601)'],['week-sunday','week, starting Sunday (epidemiological week)'],['week-saturday','week, starting Saturday'],
   ['month','month'],['quarter','quarter of the year'],['weekday','day of the week'],['month-of-year','month of the year']];
 
 export interface SeriesRateKit extends StepKit {

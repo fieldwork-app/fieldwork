@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-23_
+_Created 2026-10-10 · Updated 2026-12-24_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -3246,6 +3246,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).
+      **`fepi-1`, decided 2026-12-24** (the practitioner: *"Agree with plan"*): Saturday weeks and week numbers first;
+      then a date format declared per column in Describe columns…, never guessed, a cell that does not fit it flagged
+      in Data quality and offered to Edit records, the file never changed, tested on a small file written in the test.
+      **Done 2026-12-24, the first half, Cases by period 0.18.0:** `week-saturday`, Saturday to Friday, and a `week`
+      key column holding DHIS2's period id for each week (`2024W12`, `2024SunW12`, `2024SatW12`), week 1 the first
+      holding four days of the year: the rule DHIS2's `WeeklyAbstractPeriodType` applies to all three
+      (`WeekFields.of(firstDay, 4)`), ISO 8601's for Monday weeks and the MMWR's for Sunday weeks. The labels stay
+      *Week beginning …*, so the chart and check 86 are untouched. `tests/a-week-is-numbered-as-dhis2-numbers-it.test.mjs`
+      failed first. A one-off cross-check over 18,628 days (1990 to 2040) agreed with Python's `isocalendar()` for
+      Monday weeks and with `src/date-parts.ts`'s MMWR rule for Sunday weeks; Saturday weeks have no independent
+      reference run. Found on the way: `fw:CaseSeriesShape` did not list `quarter`, so a quarterly series' receipt did
+      not conform (confirmed at 5d670a61); it lists it now. No ministry source found for Saturday weeks beyond DHIS2's
+      period type (searched 2026-12-24); the audit's "WHO EMRO" attribution stays unsourced. Not done: a lab check of
+      the week ids; the declared date formats.
     - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
       intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
       practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the

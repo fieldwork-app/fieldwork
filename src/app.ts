@@ -44,7 +44,7 @@ import {rasterPanelsSvg,rasterOneMapSvg,overlapWords,densityImage,rampFor,scaleW
 import {mapPresentation,standaloneMapSvg} from './map-communication.js';
 import {withMapShading,metresPerPixel} from './presentation.js';
 import {rateTableKeys} from './rate.js';
-import {SERIES_TABLE_KEYS} from './case-series.js';
+import {seriesTableKeys} from './case-series.js';
 import {installCredentials} from './credentials-ui.js';
 import {saveToRepository} from './repository-save.js';
 import {PROJECT_ROLES,PROJECT_ROLE_LABEL,REPOSITORY_ROLES,proposedProjectRole,roleShortfall,readMembers,memberStatement,type ProjectRole,type RepositoryRole} from './project-roles.js';
@@ -1129,7 +1129,7 @@ function tableKeyColumns(node:WorkflowNode|undefined,seen=new Set<string>()):rea
     case 'rate':return rateTableKeys(node.params);
     // A POOL'S TABLE (experiment 245): the group it pooled within, the study, and the statistic.
     case 'pool_estimates':{const p=node.params;return [...(p.groupBy?[p.groupBy]:[]),p.studyField||'study','statistic'];}
-    case 'case_series':return SERIES_TABLE_KEYS;
+    case 'case_series':return seriesTableKeys(node.params.period);
     case 'measure_distance':return Object.keys(distancesColumns(node));
     // PASS-THROUGHS, which keep the columns of the table they read. Found 2026-11-02 joining Nigeria's
     // change in coverage: the same "Connect a table first", past a select, over a connected table.
