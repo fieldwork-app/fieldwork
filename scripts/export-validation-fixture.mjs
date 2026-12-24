@@ -2057,7 +2057,7 @@ const builders={
     const {homedir}=await import('node:os');
     const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
     let bytes;
-    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}; set GOMA_XLSX to where it is.`);}
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}. Set GOMA_XLSX to a local copy of it.`);}
     const md5=createHash('md5').update(bytes).digest('hex');
     if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
     const [sheet]=readXlsx(new Uint8Array(bytes));
@@ -3862,12 +3862,16 @@ if(process.argv.includes('--dry-run')){
   const missing=/is not checked out beside this repository/;
   // DATA NOBODY MAY REDISTRIBUTE: a builder that needs a local copy of a package whose terms keep it out of every
   // repository (NYC's counts) cannot build where that copy is absent. Named, per builder, rather than counted broken.
-  const external=/Set NYC_PKG to a local copy|Set FIELDWORK_HIV_POL_FASTA to a local copy/;
+  // Goma's survey workbook likewise: its licence allows it, but its geopoint holds household positions.
+  const external=/Set NYC_PKG to a local copy|Set FIELDWORK_HIV_POL_FASTA to a local copy|Set GOMA_XLSX to a local copy/;
   // AN EXAMPLE THIS MACHINE DOES NOT HOLD: CI checks out some examples and not others. Named, and the rest still built.
   const elsewhere=/is not on this machine beside this repository/;
   const broken=[],notHere=[],elsewhereLive=[];
   let skipped=null;
-  for(const [fixtureId,build] of Object.entries(builders)){
+  // ONE BUILDER, for a test of how the gate treats it: --only=<fixture id>.
+  const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7);
+  if(only&&!builders[only]){console.error(`Validation fixtures: no builder is ${only}.`);process.exit(1);}
+  for(const [fixtureId,build] of Object.entries(builders).filter(([id])=>!only||id===only)){
     if(Object.hasOwn(LIVE_BUILDERS,fixtureId)!==live){if(!live)elsewhereLive.push(fixtureId);continue;}
     // Sealed as an export seals it, and nothing written: a value the canonical form refuses fails here, in the gate.
     try{const {fixture,files}=await build();seal(fixture,files);}
@@ -3884,7 +3888,7 @@ if(process.argv.includes('--dry-run')){
     console.log('Validation fixtures: not built. '+skipped);
     process.exit(0);
   }
-  const total=live?Object.keys(LIVE_BUILDERS).length:Object.keys(builders).length-elsewhereLive.length;
+  const total=only?1:live?Object.keys(LIVE_BUILDERS).length:Object.keys(builders).length-elsewhereLive.length;
   const unknown=Object.keys(LIVE_BUILDERS).filter(id=>!builders[id]);
   if(unknown.length){console.error(`Validation fixtures: LIVE_BUILDERS names ${unknown.join(', ')}, which no builder is.`);process.exit(1);}
   if(broken.length){

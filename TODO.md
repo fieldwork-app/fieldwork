@@ -3300,6 +3300,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       effective size (14.25% where svy gives 15.43%), fixed in the kernel with two tests that fail on the old rule.
       The same PR re-runs checks 63, 64, 70, 72, 73, 79, 81, 82, 83, 84, 85 and 87 on re-exported fixtures (no figure
       moved) and pins svy and polars. **After it merges:** the parity entries for 89 and the twelve, and the lab pin.
+      **Found by verify on WebKit, 2026-12-24 (run 51620544626, on 5d670a61):** the gate stopped at `validate:fixtures`
+      before any browser test, because the Goma builder needs the workbook from `~/Downloads/Fieldwork` and CI has none.
+      It is now named "not built here" like the NYC package's builders, and `--dry-run --only=<id>` builds one builder;
+      `tests/a-builder-needing-a-local-copy-is-not-built-here.test.mjs` failed first. The browser tests on WebKit are
+      for the next verify run.
     - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
       they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
       `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
