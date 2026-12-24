@@ -605,7 +605,10 @@ export function seriesVegaSpec(chart:ChartSummary,given:ChartParams,context:{sou
   const {title:xTitle,labelExpr:xLabels}=weekAxis(labels,params.xAxisTitle?.trim(),chart.categoryTitle);
   const x={field:'displayLabel',type:'nominal' as const,sort:null,scale:{domain:labels},title:xTitle,
     axis:{labelOverlap:'parity' as const,labelSeparation:4,...(xLabels?{labelExpr:xLabels}:{})}};
-  const y={field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||chart.caption.split(' by ')[0]||'value'};
+  // THE 0 HELD ABOVE THE CORNER (0.237, WebKit verify run 51503511071): over many periods the first one's label stands
+  // upright at the axis's left edge, and a 0 centred on the line where the axes meet reached into it, as four line
+  // charts in the Draft gallery did on Safari's engine. Flush, the end labels sit inside their axis's ends.
+  const y={field:'count',type:'quantitative' as const,title:params.yAxisTitle?.trim()||chart.caption.split(' by ')[0]||'value',axis:{labelFlush:true}};
   // FILLED SQUARES IN THE LEGEND, each in its series' colour, as the bar charts' (2026-11-22, the practitioner, of six
   // syndromes: "the legend colors would be easier to perceive if they were circles instead of lines", then "Or squares like
   // the GI graph"). A line's swatch was a short stroke.

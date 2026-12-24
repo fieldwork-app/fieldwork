@@ -197,12 +197,12 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.40.2",
-   "released": "2026-12-21",
+   "version": "0.40.3",
+   "released": "2026-12-24",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Two more of a chart receipt's own values are admitted by its shape: the unit status a chart writes when it differences its bands, and the line mark. The fix of 2026-12-20 admitted the measure kind a banded chart writes and not the unit status beside it, so every banded receipt still failed its own shape; the line mark has been offered since the mark was a choice and was never in the shape. The test now validates a receipt against the shapes rather than reading one property out of the file."
+     "description": "Series drawn together over many periods: the vertical axis's 0 no longer reaches into the first period's upright label at the corner. The axis's end labels sit inside its ends."
     }
    ],
    "breaking": false,

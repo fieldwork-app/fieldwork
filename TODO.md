@@ -3284,6 +3284,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
     - **Notes:** 33 the notes-audience read.
+    - **Done 2026-12-24, found by the next WebKit verify run on batch-0.237 (run 51503511071; the practitioner: *"Yes,
+      fix the Draft line-chart overlap and dispatch verify"*), Chart 0.40.3:** with figure 52 fixed, the gallery test
+      reached Draft and found four line charts (19, 22, 23, 29) where the vertical axis's 0 met the first date, upright
+      at the corner. In Chromium the boxes overlapped by 1 px, inside the test's 1 px of slack. The series' vertical axis
+      now takes `labelFlush` (`src/chart-vega.ts`), so the 0 sits 6 px clear;
+      `tests/a-series-chart-corner-labels-apart.browser.mjs` failed first, Chromium. The same run failed
+      `tests/storage-and-projects.browser.mjs:116` on WebKit, as main's nightly did on 2026-12-20 and no other recent
+      run: intermittent, untouched by 0.237, to be looked at for a startup race.
     - **Done 2026-12-23, found by the WebKit verify run on batch-0.237 (run 51483863001; the practitioner: *"Yes to
       downloading the WebKit artifact"*), Network figure 0.3.1:** with the Notes fix in, the gallery readability test
       reached its measures and found figure 52, the HIV-1 pol cluster network, drawn 731 px wide in a 653 px place, its

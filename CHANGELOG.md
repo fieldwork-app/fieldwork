@@ -5,6 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.237.0 — In development
 
+- **The 0 kept clear of the first date (Chart 0.40.3).** Series drawn together over many periods put the vertical axis's 0 into the first period's upright label, where the two axes meet, as four line charts did in the charts example's Draft gallery on Safari's engine. The 0 now sits just above the corner.
+
 - **A survey's design, declared (Tabular data 0.32.0).** Describe columns… now says which column is a sample survey's sampling weight, which its stratum and which its cluster (primary sampling unit), one column each. Quick look and Data quality show it beside the column's scale, and the table carries it to the steps after it. No step uses it yet; Descriptive statistics is to estimate under it next.
 
 - **A long network title wraps (Network figure 0.3.1).** A title wider than its figure made the whole figure wider than its place, so it was shown smaller and its names read at 12.5 px, as the HIV-1 cluster network did in the gallery on Safari's engine. The title now wraps, every word kept.

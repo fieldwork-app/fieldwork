@@ -341,6 +341,12 @@ it.
 
 ## History
 
+### 2026-12-24 · The 0 kept clear of the first date (0.40.3)
+
+**Fixed:** in series drawn together over many periods, the vertical axis's 0 reached into the first period's label,
+which stands upright at the corner. The axis's end labels now sit inside its ends, so the 0 is drawn just above the
+corner.
+
 ### 2026-12-21 · A banded receipt, and a line, conform to the chart shape (0.40.2)
 
 A chart writes a receipt and a shape says what a receipt may hold. Two values it writes were missing from the shape:
