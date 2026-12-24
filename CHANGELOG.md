@@ -5,6 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.237.0 — In development
 
+- **Notes keeps its place while its figures are drawn.** Each map, chart and network drawn for Notes drew the whole view again as it arrived, its tab bar too, so a click on Gallery could be lost while the figures came in, and the page jumped. Each figure now goes into its own place, and nothing else moves. On the charts example, opening Gallery after its run took 7.7 s in Chromium; now under a second.
+
 ## 0.236.0 — 2026-12-24
 
 - **A start Chromium cut off, fixed at its cause.** After the Snow example was run and its datasets forgotten, the page's

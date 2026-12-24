@@ -133,6 +133,7 @@ import {chartFormName} from './chart-proposals.js';
 import {networkFormName} from './network-forms.js';
 import {planView,planMarkup,openPlanDialog,withPart,markedComplete,unmarked,type Plan} from './plan.js';
 import {auditTarget,auditableTargets,openAuditDialog,auditMarkup} from './notes-audit.js';
+import {drawingPlaceholder,fillDrawn} from './notes-figures-in-place.js';
 import {publicationParts,citedList,GALLERY,mapImageVisual,phyloTreeVisual,galleryTakes,promptFor,PRODUCT_KINDS,isProductKind,layoutKey,defaultLayout,type ProductKind,type PublicationInput,type AttachableTable} from './publication.js';
 import {CHAIN_COLUMNS} from './transmission-chains.js';
 import {boxMeets,composeInset,insetWidth,focusDiameter,insetBoxOf,focusBox,drawnBounds} from './map-inset.js';
@@ -774,6 +775,14 @@ function refreshNotesIfOpen(){
   refreshQueued=setTimeout(()=>{refreshQueued=undefined;
     if(redrawDraft){redrawDraft();return;}
     if(currentView==='notes')renderNotesView();},50);
+}
+/** A FIGURE DRAWN FOR NOTES GOES INTO ITS PLACE (0.237): Notes is not drawn again for it, so its tab bar, the reader's
+ *  scroll and focus stay. An open draft is still drawn again, as before, and Notes behind it is drawn when it closes. A
+ *  figure that could not be drawn changes more than its place, a chart becoming its table, so that still draws Notes. */
+function figureArrived(tag:string,svg:string){
+  if(redrawDraft){refreshNotesIfOpen();return;}
+  if(currentView!=='notes')return;
+  fillDrawn($('#notes-view'),tag,svg,html=>withObjectUrls(html,'notes'));
 }
 /** AN OPEN DRAFT REDRAWN when a figure it shows arrives (experiment 244, 2026-12-06): a map drawn after the draft opened
  *  stayed "Drawing the map…" until the kind was changed. Not while a part is being written, whose words would go. */
@@ -6186,13 +6195,13 @@ function renderNotesView(){
     if(!chartDrawable(held,nodeId)||!output?.chart||!node)return null;
     const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesChartSvg.get(key);
     if(drawn!==undefined)return drawn||null;
-    notesChartSvg.set(key,'<p class="muted">Drawing the chart\u2026</p>');
+    notesChartSvg.set(key,drawingPlaceholder(`chart|${key}`,'chart',esc));
     standaloneChartSvg(output.chart,node.params,(()=>{
       // THE STEP'S NAME, not its id, as the Results tab says it (2026-11-14: the write-up read "Source: group_table-17946…").
       const from=held.workflow.edges.find(e=>e.to===nodeId)?.from;
       return {sourceId:from,runId:held.run.runId,sourceLabel:held.workflow.nodes.find(n=>n.id===from)?.params.label};})(),
       width?{width}:{})
-      .then(svg=>{notesChartSvg.set(key,svg);refreshNotesIfOpen();},
+      .then(svg=>{notesChartSvg.set(key,svg);figureArrived(`chart|${key}`,svg);},
         error=>{notesChartSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesChartSvg.get(key)!;
   };
@@ -6203,9 +6212,9 @@ function renderNotesView(){
     if(output?.kind!=='network'||!output.graph||!node)return null;
     const form=node.params.form??'node-link',key=`${held.run.runId}:${nodeId}:${form}:${width??''}`,drawn=notesNetworkSvg.get(key);
     if(drawn!==undefined)return drawn||null;
-    notesNetworkSvg.set(key,'<p class="muted">Drawing the network\u2026</p>');
+    notesNetworkSvg.set(key,drawingPlaceholder(`network|${key}`,'network',esc));
     void import('./network-vega.js').then(({networkVegaSvg})=>networkVegaSvg(output.graph!,{title:node.params.label||'Network',form,...(width?{width}:{})}))
-      .then(svg=>{notesNetworkSvg.set(key,svg);refreshNotesIfOpen();},
+      .then(svg=>{notesNetworkSvg.set(key,svg);figureArrived(`network|${key}`,svg);},
         error=>{notesNetworkSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesNetworkSvg.get(key)!;
   };
@@ -6220,7 +6229,7 @@ function renderNotesView(){
     // Its layers as the workflow keeps them, never as the page's checkboxes happen to be.
     const key=`${held.run.runId}:${nodeId}:${width??''}`,drawn=notesMapSvg.get(key);
     if(drawn!==undefined)return drawn||null;
-    notesMapSvg.set(key,'<p class="muted">Drawing the map\u2026</p>');
+    notesMapSvg.set(key,drawingPlaceholder(`map|${key}`,'map',esc));
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg') as SVGSVGElement;
     svg.setAttribute('viewBox','0 0 850 295');
     const kept=new Set<string>(mapLayerList(node,held.workflow.edges,id=>held.workflow.nodes.find(n=>n.id===id)?.params.label,
@@ -6233,7 +6242,7 @@ function renderNotesView(){
       notesMapSvg.set(key,standaloneMapSvg(svg.innerHTML,svg.getAttribute('viewBox')||frameBoxOf(svg.innerHTML),
         mapPresentation(node,output,held.workflow),
         {...width?{width}:{},...plotted?{metresPerPixel:metresPerPixel(plotted.pixelsPerDegreeLatitude)}:{}}));
-      refreshNotesIfOpen();
+      figureArrived(`map|${key}`,notesMapSvg.get(key)!);
     },error=>{notesMapSvg.set(key,'');console.error(error);refreshNotesIfOpen();});
     return notesMapSvg.get(key)!;
   };
