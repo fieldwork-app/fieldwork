@@ -3292,6 +3292,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       `tests/a-series-chart-corner-labels-apart.browser.mjs` failed first, Chromium. The same run failed
       `tests/storage-and-projects.browser.mjs:116` on WebKit, as main's nightly did on 2026-12-20 and no other recent
       run: intermittent, untouched by 0.237, to be looked at for a startup race.
+      The verify run after it (51517800277, on f69a8b9d) passed the gallery test and failed one other:
+      `tests/genomic-widgets.browser.mjs:134`, which read the stored workflow before the blank page had written it
+      (`null is not an object (evaluating 'w.nodes = nodes')`), having passed on the two runs before. Every blank load
+      in that file now waits for `html[data-ready]`; 4 passed, Chromium. WebKit is for the next verify run.
     - **Done 2026-12-23, found by the WebKit verify run on batch-0.237 (run 51483863001; the practitioner: *"Yes to
       downloading the WebKit artifact"*), Network figure 0.3.1:** with the Notes fix in, the gallery readability test
       reached its measures and found figure 52, the HIV-1 pol cluster network, drawn 731 px wide in a 653 px place, its
