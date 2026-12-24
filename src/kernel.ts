@@ -173,6 +173,9 @@ export interface Kernel {
   // 2 Benjamini-Hochberg, returns how many were counted as tests or a negative code.
   multiplicity_prepare(tests:number):number; multiplicity_ptr(which:number):number; multiplicity_run(method:number):number;
   pool_prepare(studies:number):number; pool_ptr(which:number):number;
+  // Design-based estimates (kernel/src/survey.rs, stat-1): value, weight, stratum code and cluster code a row at
+  // survey_ptr(0); eighteen figures at survey_ptr(1) in survey.rs's Out order. survey_run returns the rows or a negative code.
+  survey_prepare(rows:number,strata:number,clusters:number):number; survey_ptr(which:number):number; survey_run(level:number):number;
   pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
   // Moran's I and local Moran over areas (kernel/src/moran.rs, experiment 247): values (0), populations (1), where each
   // area's neighbours start (2) and the neighbours (3), as f64; eight figures of the layer then four an area at (4).

@@ -1,0 +1,449 @@
+//! Design-based estimates for a survey (stat-1, 0.237): a weighted mean or proportion and a total, with Taylor-linearized
+//! standard errors under a stratified cluster design, clusters taken as drawn with replacement, no finite population
+//! correction (the practitioner, 2026-12-23).
+//!
+//! Each row carries its value, its weight, its stratum and its cluster, the stratum and cluster as codes 0, 1, 2, ... A
+//! cluster is one stratum's: the caller codes (stratum, cluster) pairs, so a cluster label used in two strata is two
+//! clusters. No cluster declared, each row is its own; no stratum declared, the rows are one stratum.
+//!
+//! - Mean: ybar = sum w y / sum w; each row's score z = w (y - ybar) / sum w. Total: Y = sum w y; z = w y.
+//! - Each cluster's score total t_c = sum of its rows' z. A stratum h of n_h >= 2 clusters adds
+//!   n_h / (n_h - 1) * sum_c (t_c - tbar_h)^2.
+//! - A STRATUM OF ONE CLUSTER IS CENTRED ON THE GRAND MEAN and flagged (the practitioner, 2026-12-23): it adds
+//!   (t_c - tbar)^2 with tbar the sum of every cluster's t over the number of clusters in all strata, and no n/(n-1).
+//!   This is R survey's options(survey.lonely.psu = "adjust") and svy's Singleton "center"; the rule centres a cluster
+//!   whose own stratum gives no mean to centre on, where skipping it would narrow the interval.
+//! - Degrees of freedom: clusters less strata. The interval: estimate +- t(df) se.
+//! - A PROPORTION NEAR 0 OR 1 TAKES KORN AND GRAUBARD'S INTERVAL (Survey Methodology 1998), as NCHS applies it: the
+//!   effective size n_e = p (1 - p) / se^2, the sample size over the design effect; adjusted to
+//!   n* = min(n, n_e (t(n - 1) / t(df))^2); then Clopper-Pearson at x = p n* out of n*, by the beta quantile. Where p is
+//!   0 or 1, or se is 0, n* = n. Lower 0 at x = 0, upper 1 at x = n*.
+//!
+//! NaN where a figure cannot be read: no rows, a weight negative or not finite, a value not finite, the weights summing
+//! to 0, a code outside its count, or no degrees of freedom for an interval.
+
+#[cfg(target_arch = "wasm32")]
+const PAGE: usize = 65_536;
+/// Values a row carries at `survey_ptr(0)`: value, weight, stratum code, cluster code.
+pub const PER_ROW: usize = 4;
+/// Values the result carries at `survey_ptr(1)`, in the order of `Out`.
+pub const RESULT: usize = 18;
+
+pub const ERR_NOT_PREPARED: i32 = -1;
+pub const ERR_ROW: i32 = -2;
+pub const ERR_CODE: i32 = -3;
+pub const ERR_NO_WEIGHT: i32 = -4;
+pub const ERR_SETTINGS: i32 = -5;
+
+/// Where each figure sits in the result.
+pub enum Out {
+    Mean = 0,
+    MeanSe = 1,
+    MeanLower = 2,
+    MeanUpper = 3,
+    Total = 4,
+    TotalSe = 5,
+    TotalLower = 6,
+    TotalUpper = 7,
+    DegreesOfFreedom = 8,
+    Strata = 9,
+    Clusters = 10,
+    LonelyStrata = 11,
+    Rows = 12,
+    WeightSum = 13,
+    DesignEffect = 14,
+    EffectiveSize = 15,
+    ProportionLower = 16,
+    ProportionUpper = 17,
+}
+
+static mut BASE: usize = 0;
+static mut CAPACITY: usize = 0;
+static mut ROWS: usize = 0;
+static mut STRATA: usize = 0;
+static mut CLUSTERS: usize = 0;
+
+#[cfg(test)]
+pub static SURVEY_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(target_arch = "wasm32")]
+fn grow(bytes: usize) -> bool {
+    unsafe {
+        if bytes <= CAPACITY {
+            return true;
+        }
+        let Some(pages) = bytes.checked_add(PAGE - 1).map(|b| b / PAGE) else { return false };
+        let old = core::arch::wasm32::memory_grow(0, pages);
+        if old == usize::MAX {
+            return false;
+        }
+        BASE = old * PAGE;
+        CAPACITY = pages * PAGE;
+        true
+    }
+}
+#[cfg(not(target_arch = "wasm32"))]
+fn grow(bytes: usize) -> bool {
+    unsafe {
+        if bytes <= CAPACITY {
+            return true;
+        }
+        extern crate std;
+        let buffer = std::vec![0u64; bytes / 8 + 1].leak();
+        BASE = buffer.as_mut_ptr() as usize;
+        CAPACITY = bytes;
+        true
+    }
+}
+
+/// Room for `rows` rows in `strata` strata and `clusters` clusters: the rows at `survey_ptr(0)`, the result at
+/// `survey_ptr(1)`, and the clusters' and strata's working sums after it. 1, or 0 where there are none or memory could
+/// not be had.
+#[unsafe(no_mangle)]
+pub extern "C" fn survey_prepare(rows: u32, strata: u32, clusters: u32) -> u32 {
+    let (r, s, c) = (rows as u128, strata as u128, clusters as u128);
+    // Rows; the result; per cluster its stratum and two score totals; per stratum its cluster count and two sums each.
+    if !crate::fits((r * PER_ROW as u128 + RESULT as u128 + c * 3 + s * 5) * 8) {
+        return 0;
+    }
+    unsafe {
+        ROWS = 0;
+        STRATA = 0;
+        CLUSTERS = 0;
+    }
+    let (r, s, c) = (rows as usize, strata as usize, clusters as usize);
+    if r == 0 || s == 0 || c == 0 || !grow((r * PER_ROW + RESULT + c * 3 + s * 5) * 8) {
+        return 0;
+    }
+    unsafe {
+        ROWS = r;
+        STRATA = s;
+        CLUSTERS = c;
+    }
+    1
+}
+
+/// Where the rows (0) or the result (1) are.
+#[unsafe(no_mangle)]
+pub extern "C" fn survey_ptr(which: u32) -> usize {
+    unsafe { BASE + if which == 0 { 0 } else { ROWS * PER_ROW * 8 } }
+}
+
+/// The estimates at `level` per cent (e.g. 95), from the rows set at `survey_ptr(0)`. The number of rows read, or a
+/// negative code.
+#[unsafe(no_mangle)]
+pub extern "C" fn survey_run(level: f64) -> i32 {
+    let (rows, strata, clusters) = unsafe { (ROWS, STRATA, CLUSTERS) };
+    if rows == 0 {
+        return ERR_NOT_PREPARED;
+    }
+    if !(level > 0.0 && level < 100.0) {
+        return ERR_SETTINGS;
+    }
+    let input = unsafe { core::slice::from_raw_parts(BASE as *const f64, rows * PER_ROW) };
+    let rest = unsafe {
+        core::slice::from_raw_parts_mut((BASE + rows * PER_ROW * 8) as *mut f64, RESULT + clusters * 3 + strata * 5)
+    };
+    let (result, work) = rest.split_at_mut(RESULT);
+    match estimate(input, strata, clusters, level, result, work) {
+        Ok(()) => rows as i32,
+        Err(code) => {
+            result.iter_mut().for_each(|v| *v = f64::NAN);
+            code
+        }
+    }
+}
+
+fn code_of(v: f64, count: usize) -> Option<usize> {
+    if v.is_finite() && v >= 0.0 && v == libm::floor(v) && (v as usize) < count { Some(v as usize) } else { None }
+}
+
+/// The estimates into `result`; `work` holds per cluster its stratum and its mean and total score sums, per stratum its
+/// cluster count and the sums of its clusters' two scores and their squares.
+pub fn estimate(input: &[f64], strata: usize, clusters: usize, level: f64, result: &mut [f64], work: &mut [f64]) -> Result<(), i32> {
+    let rows = input.len() / PER_ROW;
+    let (cluster_work, stratum_work) = work.split_at_mut(clusters * 3);
+    cluster_work.iter_mut().for_each(|v| *v = 0.0);
+    stratum_work.iter_mut().for_each(|v| *v = 0.0);
+    for c in 0..clusters {
+        cluster_work[c * 3] = f64::NAN;
+    }
+    // FIRST PASS: the sums the estimates need, and each cluster's stratum, which must be one.
+    let (mut weight_sum, mut weighted, mut positive) = (0.0_f64, 0.0_f64, 0usize);
+    for i in 0..rows {
+        let row = &input[i * PER_ROW..(i + 1) * PER_ROW];
+        let (y, w) = (row[0], row[1]);
+        if !y.is_finite() || !w.is_finite() || w < 0.0 {
+            return Err(ERR_ROW);
+        }
+        let (Some(h), Some(c)) = (code_of(row[2], strata), code_of(row[3], clusters)) else { return Err(ERR_CODE) };
+        let held = cluster_work[c * 3];
+        if held.is_nan() {
+            cluster_work[c * 3] = h as f64;
+        } else if held as usize != h {
+            return Err(ERR_CODE);
+        }
+        weight_sum += w;
+        weighted += w * y;
+        if w > 0.0 {
+            positive += 1;
+        }
+    }
+    if !(weight_sum > 0.0) {
+        return Err(ERR_NO_WEIGHT);
+    }
+    let mean = weighted / weight_sum;
+    // SECOND PASS: each cluster's score totals, for the mean and for the total.
+    for i in 0..rows {
+        let row = &input[i * PER_ROW..(i + 1) * PER_ROW];
+        let (y, w, c) = (row[0], row[1], row[3] as usize);
+        cluster_work[c * 3 + 1] += w * (y - mean) / weight_sum;
+        cluster_work[c * 3 + 2] += w * y;
+    }
+    // EACH STRATUM'S CLUSTERS: their count, and the sums of their two scores; a cluster no row named is not counted.
+    let (mut used, mut grand_mean_score, mut grand_total_score) = (0usize, 0.0_f64, 0.0_f64);
+    for c in 0..clusters {
+        let h = cluster_work[c * 3];
+        if h.is_nan() {
+            continue;
+        }
+        let h = h as usize;
+        used += 1;
+        stratum_work[h * 5] += 1.0;
+        stratum_work[h * 5 + 1] += cluster_work[c * 3 + 1];
+        stratum_work[h * 5 + 2] += cluster_work[c * 3 + 2];
+        grand_mean_score += cluster_work[c * 3 + 1];
+        grand_total_score += cluster_work[c * 3 + 2];
+    }
+    let used_strata = (0..strata).filter(|&h| stratum_work[h * 5] > 0.0).count();
+    let (grand_mean_score, grand_total_score) = (grand_mean_score / used as f64, grand_total_score / used as f64);
+    // THE VARIANCE: the deviations of each cluster from its stratum's mean, or from the grand mean where it is alone.
+    let (mut mean_variance, mut total_variance, mut lonely) = (0.0_f64, 0.0_f64, 0usize);
+    for c in 0..clusters {
+        let h = cluster_work[c * 3];
+        if h.is_nan() {
+            continue;
+        }
+        let h = h as usize;
+        let n_h = stratum_work[h * 5];
+        let (t_mean, t_total) = (cluster_work[c * 3 + 1], cluster_work[c * 3 + 2]);
+        if n_h == 1.0 {
+            mean_variance += (t_mean - grand_mean_score) * (t_mean - grand_mean_score);
+            total_variance += (t_total - grand_total_score) * (t_total - grand_total_score);
+        } else {
+            let scale = n_h / (n_h - 1.0);
+            let (m, t) = (stratum_work[h * 5 + 1] / n_h, stratum_work[h * 5 + 2] / n_h);
+            mean_variance += scale * (t_mean - m) * (t_mean - m);
+            total_variance += scale * (t_total - t) * (t_total - t);
+        }
+    }
+    for h in 0..strata {
+        if stratum_work[h * 5] == 1.0 {
+            lonely += 1;
+        }
+    }
+    let df = used as f64 - used_strata as f64;
+    let alpha = 1.0 - level / 100.0;
+    let t = if df > 0.0 { crate::pool::t_quantile_two_sided(alpha, df) } else { f64::NAN };
+    let (mean_se, total_se) = (libm::sqrt(mean_variance), libm::sqrt(total_variance));
+    result[Out::Mean as usize] = mean;
+    result[Out::MeanSe as usize] = mean_se;
+    result[Out::MeanLower as usize] = mean - t * mean_se;
+    result[Out::MeanUpper as usize] = mean + t * mean_se;
+    result[Out::Total as usize] = weighted;
+    result[Out::TotalSe as usize] = total_se;
+    result[Out::TotalLower as usize] = weighted - t * total_se;
+    result[Out::TotalUpper as usize] = weighted + t * total_se;
+    result[Out::DegreesOfFreedom as usize] = df;
+    result[Out::Strata as usize] = used_strata as f64;
+    result[Out::Clusters as usize] = used as f64;
+    result[Out::LonelyStrata as usize] = lonely as f64;
+    result[Out::Rows as usize] = positive as f64;
+    result[Out::WeightSum as usize] = weight_sum;
+    let n = positive as f64;
+    let srs = mean * (1.0 - mean) / n;
+    result[Out::DesignEffect as usize] = if srs > 0.0 { mean_variance / srs } else { f64::NAN };
+    let (effective, lower, upper) = korn_graubard(mean, mean_se, n, df, alpha);
+    result[Out::EffectiveSize as usize] = effective;
+    result[Out::ProportionLower as usize] = lower;
+    result[Out::ProportionUpper as usize] = upper;
+    Ok(())
+}
+
+/// Korn and Graubard's interval for a proportion `p` with design-based `se`, from `n` rows and `df` degrees of
+/// freedom, as NCHS applies it. Its adjusted effective size, lower and upper bounds; NaN where `p` is not a proportion
+/// or there are no degrees of freedom.
+pub fn korn_graubard(p: f64, se: f64, n: f64, df: f64, alpha: f64) -> (f64, f64, f64) {
+    if !(p >= 0.0 && p <= 1.0) || !(n >= 1.0) || !(df > 0.0) {
+        return (f64::NAN, f64::NAN, f64::NAN);
+    }
+    let effective = if p > 0.0 && p < 1.0 && se > 0.0 {
+        let raw = p * (1.0 - p) / (se * se);
+        let ratio = if n > 1.0 {
+            crate::pool::t_quantile_two_sided(alpha, n - 1.0) / crate::pool::t_quantile_two_sided(alpha, df)
+        } else {
+            1.0
+        };
+        let adjusted = raw * ratio * ratio;
+        if adjusted < n { adjusted } else { n }
+    } else {
+        n
+    };
+    let x = p * effective;
+    let lower = if x <= 0.0 { 0.0 } else { beta_quantile(alpha / 2.0, x, effective - x + 1.0) };
+    let upper = if x >= effective { 1.0 } else { beta_quantile(1.0 - alpha / 2.0, x + 1.0, effective - x) };
+    (effective, lower, upper)
+}
+
+/// The `q` quantile of a beta(a, b), by bisection on the kernel's regularized incomplete beta.
+pub fn beta_quantile(q: f64, a: f64, b: f64) -> f64 {
+    if !(q > 0.0 && q < 1.0) || !(a > 0.0) || !(b > 0.0) {
+        return f64::NAN;
+    }
+    let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if crate::surveillance::incomplete_beta(mid, a, b) < q { lo = mid } else { hi = mid }
+        if hi - lo <= 1e-16 {
+            break;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn run(rows: &[[f64; 4]], strata: usize, clusters: usize) -> std::vec::Vec<f64> {
+        let input: std::vec::Vec<f64> = rows.iter().flatten().copied().collect();
+        let mut result = std::vec![0.0; RESULT];
+        let mut work = std::vec![0.0; clusters * 3 + strata * 5];
+        estimate(&input, strata, clusters, 95.0, &mut result, &mut work).expect("estimates");
+        result
+    }
+    fn close(a: f64, b: f64, tol: f64, what: &str) {
+        assert!((a - b).abs() <= tol * b.abs().max(1.0), "{what}: {a} against {b}");
+    }
+    // Stratum A: clusters a1, a2, a3; stratum B: one cluster, b1. Columns: value, weight, stratum, cluster.
+    const LONELY: [[f64; 4]; 8] = [
+        [1., 1., 0., 0.], [0., 2., 0., 0.], [1., 1., 0., 1.], [1., 1., 0., 1.],
+        [0., 2., 0., 2.], [0., 1., 0., 2.], [1., 3., 1., 3.], [0., 1., 1., 3.],
+    ];
+    // Two strata of three clusters each.
+    const TWO: [[f64; 4]; 12] = [
+        [1., 1., 0., 0.], [0., 2., 0., 0.], [1., 1., 0., 1.], [1., 1., 0., 1.], [0., 2., 0., 2.], [0., 1., 0., 2.],
+        [1., 3., 1., 3.], [0., 1., 1., 3.], [0., 2., 1., 4.], [0., 2., 1., 4.], [0., 1., 1., 5.], [1., 1., 1., 5.],
+    ];
+
+    #[test]
+    fn a_stratum_of_one_cluster_is_centred_on_the_grand_mean_and_counted() {
+        // svy 2026.1.1, Singleton "center", and R survey's "adjust" worked by hand: the same figures.
+        let r = run(&LONELY, 2, 4);
+        close(r[Out::Mean as usize], 0.5, 1e-15, "mean");
+        close(r[Out::MeanSe as usize], 0.19982631347136331, 1e-12, "se of the mean");
+        close(r[Out::MeanLower as usize], -0.35978323313333305, 1e-10, "lower");
+        close(r[Out::MeanUpper as usize], 1.359783233133333, 1e-10, "upper");
+        close(r[Out::Total as usize], 6.0, 1e-15, "total");
+        close(r[Out::TotalSe as usize], 2.29128784747792, 1e-12, "se of the total");
+        close(r[Out::TotalLower as usize], -3.85861591159264, 1e-10, "total lower");
+        assert_eq!(r[Out::DegreesOfFreedom as usize], 2.0);
+        assert_eq!(r[Out::LonelyStrata as usize], 1.0);
+        assert_eq!(r[Out::Clusters as usize], 4.0);
+        assert_eq!(r[Out::Strata as usize], 2.0);
+    }
+
+    #[test]
+    fn two_strata_of_three_clusters() {
+        let r = run(&TWO, 2, 6);
+        close(r[Out::Mean as usize], 0.3888888888888889, 1e-15, "mean");
+        close(r[Out::MeanSe as usize], 0.18546789120461254, 1e-12, "se of the mean");
+        close(r[Out::MeanLower as usize], -0.12605252981751452, 1e-10, "lower");
+        close(r[Out::TotalSe as usize], 3.1622776601683795, 1e-12, "se of the total");
+        close(r[Out::TotalLower as usize], -1.7798903308508294, 1e-10, "total lower");
+        assert_eq!(r[Out::DegreesOfFreedom as usize], 4.0);
+        assert_eq!(r[Out::LonelyStrata as usize], 0.0);
+    }
+
+    #[test]
+    fn a_proportion_takes_korn_and_graubards_interval() {
+        // svy 2026.1.1, ci_method "korn-graubard", which follows NCHS's SAS macro.
+        let r = run(&TWO, 2, 6);
+        close(r[Out::ProportionLower as usize], 0.03778326640682512, 1e-9, "KG lower");
+        close(r[Out::ProportionUpper as usize], 0.8707566594098226, 1e-9, "KG upper");
+        let r = run(&LONELY, 2, 4);
+        close(r[Out::ProportionLower as usize], 0.010332636319791932, 1e-9, "KG lower, lonely");
+        close(r[Out::ProportionUpper as usize], 0.989667363680208, 1e-9, "KG upper, lonely");
+    }
+
+    #[test]
+    fn a_proportion_of_none_or_all_keeps_its_rows_and_a_one_sided_bound() {
+        let mut none = TWO;
+        none.iter_mut().for_each(|r| r[0] = 0.0);
+        let r = run(&none, 2, 6);
+        assert_eq!(r[Out::ProportionLower as usize], 0.0);
+        assert_eq!(r[Out::EffectiveSize as usize], 12.0);
+        // Clopper-Pearson's upper bound for 0 of 12: 1 - (alpha/2)^(1/12).
+        close(r[Out::ProportionUpper as usize], 1.0 - libm::pow(0.025, 1.0 / 12.0), 1e-12, "upper for none");
+        let mut all = TWO;
+        all.iter_mut().for_each(|r| r[0] = 1.0);
+        let r = run(&all, 2, 6);
+        assert_eq!(r[Out::ProportionUpper as usize], 1.0);
+        close(r[Out::ProportionLower as usize], libm::pow(0.025, 1.0 / 12.0), 1e-12, "lower for all");
+    }
+
+    #[test]
+    fn the_effective_size_never_exceeds_the_rows() {
+        // Weights that make the design more precise than simple random sampling: the effective size is capped at n.
+        let rows: std::vec::Vec<[f64; 4]> = (0..40).map(|i| [((i % 2) as f64), 1.0, (i / 20) as f64, (i / 2) as f64]).collect();
+        let r = run(&rows, 2, 20);
+        assert!(r[Out::EffectiveSize as usize] <= 40.0 + 1e-12, "effective {}", r[Out::EffectiveSize as usize]);
+    }
+
+    #[test]
+    fn the_beta_quantile_inverts_the_incomplete_beta() {
+        for &(q, a, b) in &[(0.025, 2.5, 7.25), (0.975, 0.5, 0.5), (0.5, 30.0, 3.0)] {
+            let x = beta_quantile(q, a, b);
+            close(crate::surveillance::incomplete_beta(x, a, b), q, 1e-12, "I_x(a,b) = q");
+        }
+    }
+
+    #[test]
+    fn what_cannot_be_read_is_refused() {
+        let mut result = std::vec![0.0; RESULT];
+        let mut work = std::vec![0.0; 4 * 3 + 2 * 5];
+        let mut bad = LONELY;
+        bad[0][1] = -1.0;
+        let input: std::vec::Vec<f64> = bad.iter().flatten().copied().collect();
+        assert_eq!(estimate(&input, 2, 4, 95.0, &mut result, &mut work), Err(ERR_ROW));
+        let mut bad = LONELY;
+        bad[0][2] = 1.0; // cluster 0 now in two strata
+        let input: std::vec::Vec<f64> = bad.iter().flatten().copied().collect();
+        assert_eq!(estimate(&input, 2, 4, 95.0, &mut result, &mut work), Err(ERR_CODE));
+        let mut zero = LONELY;
+        zero.iter_mut().for_each(|r| r[1] = 0.0);
+        let input: std::vec::Vec<f64> = zero.iter().flatten().copied().collect();
+        assert_eq!(estimate(&input, 2, 4, 95.0, &mut result, &mut work), Err(ERR_NO_WEIGHT));
+    }
+
+    #[test]
+    fn no_degrees_of_freedom_gives_no_interval() {
+        // One stratum of one cluster: an estimate, and no interval.
+        let rows = [[1., 1., 0., 0.], [0., 1., 0., 0.]];
+        let r = run(&rows, 1, 1);
+        assert_eq!(r[Out::Mean as usize], 0.5);
+        assert!(r[Out::MeanLower as usize].is_nan() && r[Out::ProportionLower as usize].is_nan());
+    }
+
+    #[test]
+    fn the_wasm_entry_reads_its_rows_and_writes_its_result() {
+        let _guard = SURVEY_TEST_LOCK.lock().unwrap();
+        assert_eq!(survey_prepare(8, 2, 4), 1);
+        let input = unsafe { core::slice::from_raw_parts_mut(survey_ptr(0) as *mut f64, 8 * PER_ROW) };
+        input.copy_from_slice(&LONELY.iter().flatten().copied().collect::<std::vec::Vec<f64>>());
+        assert_eq!(survey_run(95.0), 8);
+        let result = unsafe { core::slice::from_raw_parts(survey_ptr(1) as *const f64, RESULT) };
+        close(result[Out::MeanSe as usize], 0.19982631347136331, 1e-12, "se through the entry");
+        assert_eq!(survey_run(0.0), ERR_SETTINGS);
+    }
+}

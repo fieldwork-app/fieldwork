@@ -740,7 +740,7 @@ pub fn normal_quantile(p: f64) -> f64 {
 }
 
 /// The regularized incomplete beta I_x(a, b), by Lentz's continued fraction (Numerical Recipes 6.4).
-fn incomplete_beta(x: f64, a: f64, b: f64) -> f64 {
+pub(crate) fn incomplete_beta(x: f64, a: f64, b: f64) -> f64 {
     if x <= 0.0 {
         return 0.0;
     }

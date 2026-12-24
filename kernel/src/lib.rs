@@ -99,6 +99,9 @@ pub mod sequence_align;
 pub mod genetic_distance;
 pub mod standardize;
 
+/// Design-based means, proportions and totals with Taylor-linearized errors (stat-1, 0.237).
+pub mod survey;
+
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
         numerator / denominator
