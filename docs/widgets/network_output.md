@@ -54,6 +54,11 @@ It is an output: it **takes two tables** (`nodes` and `links`) and draws them in
 
 ## History
 
+### 2026-12-23 · A long title wraps (0.3.1)
+
+**Fixed:** a title wider than the figure is broken onto as many lines as it needs, every word kept. It was kept on one
+line, which made the whole figure wider than its place, so it was shown smaller and its names were too small to read.
+
 ### 2026-12-20 · Names that read, at the width shown (0.3.0)
 
 A network is drawn for the width it is shown at, and its names keep a little space between them.

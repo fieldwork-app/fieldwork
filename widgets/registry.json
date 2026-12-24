@@ -3184,7 +3184,7 @@
   {
    "id": "urn:fieldwork:widget:network_output",
    "nodeType": "network_output",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.3.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3210,6 +3210,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/network_output/0.3.0.json",
      "sha256": "5738d74fd7cd751dee66fea2d24c340a976f366c33cdfce164c53d1f2882718f"
+    },
+    {
+     "version": "0.3.1",
+     "path": "widgets/releases/network_output/0.3.1.json",
+     "sha256": "c10354a6297442a53492e795c6ae2b908f1a85fdd11ace00ac80425a401dec3b"
     }
    ]
   },

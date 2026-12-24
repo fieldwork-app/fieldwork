@@ -5,6 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.237.0 — In development
 
+- **A long network title wraps (Network figure 0.3.1).** A title wider than its figure made the whole figure wider than its place, so it was shown smaller and its names read at 12.5 px, as the HIV-1 cluster network did in the gallery on Safari's engine. The title now wraps, every word kept.
+
 - **A very small rate written as a decimal (Rate with a denominator 0.11.1).** A rate below one in a million, such as 1 death among 20 million per person, was written in the receipt as 5e-8, which its number type does not accept. Every number in the receipt is now written out in full; the figures are unchanged.
 
 - **Notes keeps its place while its figures are drawn.** Each map, chart and network drawn for Notes drew the whole view again as it arrived, its tab bar too, so a click on Gallery could be lost while the figures came in, and the page jumped. Each figure now goes into its own place, and nothing else moves. On the charts example, opening Gallery after its run took 7.7 s in Chromium; now under a second.

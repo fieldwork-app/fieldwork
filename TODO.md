@@ -3273,6 +3273,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
     - **Notes:** 33 the notes-audience read.
+    - **Done 2026-12-23, found by the WebKit verify run on batch-0.237 (run 51483863001; the practitioner: *"Yes to
+      downloading the WebKit artifact"*), Network figure 0.3.1:** with the Notes fix in, the gallery readability test
+      reached its measures and found figure 52, the HIV-1 pol cluster network, drawn 731 px wide in a 653 px place, its
+      names shown at 12.5 px. The run's trace showed the plot at 543 px in the gallery and 640 in Notes, both drawings
+      731 wide: the one-line title, which Vega widens the drawing to hold, in WebKit's fonts. The title and subtitle now
+      wrap where Vega measures them (`src/network-vega.ts`); `tests/a-network-title-wraps-to-its-width.browser.mjs`
+      failed on 0.3.0 in Chromium (a longer title asked 653 drew 1,081) and passes. WebKit is for the next verify run
+      to say. The same run's Snow Map 2 test passed.
     - **Done 2026-12-23 in code, the lab re-run to follow (the practitioner: *"Agree with the order, start with the rate
       receipt fix"*), Rate 0.11.1:** every number in Rate's receipt, `src/rate.ts` and `src/rate-standardize.ts`, 23 in
       all, is written through `xsdDecimal` (`src/xsd-decimal.ts`), the digits JavaScript writes with the point moved.

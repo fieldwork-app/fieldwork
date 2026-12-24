@@ -667,16 +667,12 @@
    "migrationFrom": []
   },
   "network_output": {
-   "version": "0.3.0",
-   "released": "2026-12-20",
+   "version": "0.3.1",
+   "released": "2026-12-23",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Drawn for the width it is shown at, so its 14 px names are 14 px on the page; no wider than asked."
-    },
-    {
-     "kind": "changed",
-     "description": "Names keep clear of each other: each is placed as if 3 px larger and drawn at 14 px, so two names no longer sit one on the other and read as one."
+     "kind": "fixed",
+     "description": "A title wider than the figure wraps onto as many lines as its width needs (found by Verify on WebKit, 2026-12-24). Vega kept the title on one line and widened the drawing to hold it, so the HIV-1 pol cluster network asked for 653 px in the gallery was drawn 731 px wide whatever its plot, shown smaller than drawn, and its names read at 12.5 px. The title and its subtitle are now broken at spaces where Vega measures them past the figure's width, every word kept."
     }
    ],
    "breaking": false,
