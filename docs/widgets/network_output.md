@@ -1,6 +1,6 @@
 # Network
 
-_Created 2026-12-04 · Updated 2026-12-20_
+_Created 2026-12-04 · Updated 2026-12-23_
 
 ## What it does
 

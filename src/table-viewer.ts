@@ -14,7 +14,7 @@ import type {DataTable} from './data-table.js';
 import {wideFrame} from './data-table-ui.js';
 import type {Escape} from './types.js';
 import {profileColumn,type ColumnKind,type ColumnProfile,type ColumnScale} from './column-profile.js';
-import {SCALE_WORDS} from './column-metadata.js';
+import {SCALE_WORDS,DESIGN_ROLE_WORDS} from './column-metadata.js';
 
 export interface TableView {
   title:string;
@@ -122,6 +122,7 @@ export function openTableViewer(view:TableView,esc:Escape):void{
     const parts:string[]=[];
     if(p.declared)parts.push(`declared ${p.declared}`);
     if(p.scale)parts.push(SCALE_WORDS[p.scale].toLowerCase());
+    if(p.role)parts.push(DESIGN_ROLE_WORDS[p.role].toLowerCase());
     if(p.absent)parts.push(`<b class="profile-flag">${p.absent} absent</b>`);
     if(p.mismatched)parts.push(`<b class="profile-flag">${p.mismatched} not ${p.declared}s</b>`);
     if(p.numeric)parts.push(`min ${esc(trim(p.numeric.min))} · median ${esc(trim(p.numeric.median))} · max ${esc(trim(p.numeric.max))}`);

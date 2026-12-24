@@ -3263,6 +3263,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       strata of 2 PSUs. Neither reaches the single-cluster rule (Goma's strata hold 13 to 30 clusters), so the lab
       reaches it with a stratum cut to one cluster, declared in the fixture. Goma's population column gives each
       stratum's weight; it is the first reference, NHANES the second.
+      **In progress, 2026-12-23** (the practitioner: *"Proceed with stat-1 in the kernel"*, then *"Proceed with the
+      design roles in Describe columns"*). Done: the estimator, `kernel/src/survey.rs` (mean and total by Taylor
+      linearization, the lonely stratum centred on the overall mean, df = clusters − strata, Korn and Graubard for a
+      proportion), with nine Rust tests pinning svy 2026.1.1's figures; `src/survey-design.ts` calls it (a build entry
+      only tests use until a step does). The roles, Table input 0.32.0: `role` in `src/column-metadata.ts`, chosen in
+      Describe columns…, one column each, shown in Quick look and Data quality;
+      `tests/a-survey-design-is-declared-in-describe-columns.browser.mjs` failed first, Chromium. The rebuilt kernel
+      marks ten parity entries computation-changed (checks 63, 64, 70, 73, 79, 81, 82, 83, 84, 85), to be re-run in
+      the lab PR with check 89. Next: Descriptive statistics estimates under the declared design and says which design
+      gave its interval; then check 89 (Goma, one stratum cut to one cluster, against svy in CPython and a pure-Python
+      reference from the formulas, run in Pyodide too), with svy added to the lab's `requirements-checks.txt`.
     - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
       they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
       `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);

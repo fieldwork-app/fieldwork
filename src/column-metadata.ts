@@ -20,11 +20,21 @@ export const SCALES:readonly Scale[]=['nominal','ordinal','interval','ratio'];
 /** Each scale in the words the Columns dialog and the profile use. */
 export const SCALE_WORDS:Record<Scale,string>={nominal:'Categories, in no order',ordinal:'Categories in an order',
   interval:'Numbers with no true zero',ratio:'Amounts counted from zero'};
+/** A COLUMN'S PART IN A SURVEY'S DESIGN (stat-1, 0.237; the practitioner, 2026-12-23: the design declared as roles, weight,
+ *  stratum and cluster, and carried with the table). Declared, never inferred: a column named `poids` or `grappe` is
+ *  not taken for one. Each role is one column's. */
+export type DesignRole='weight'|'stratum'|'cluster';
+export const DESIGN_ROLES:readonly DesignRole[]=['weight','stratum','cluster'];
+/** Each role in the words the Columns dialog and the profile use. */
+export const DESIGN_ROLE_WORDS:Record<DesignRole,string>={weight:'The sampling weight',stratum:'The stratum',
+  cluster:'The cluster (primary sampling unit)'};
 /** A value as the file writes it and what it means. For an ordinal column the list is the order. */
 export interface Code {value:string; label:string}
 export interface ColumnMeta {
   label?:string; unit?:string; description?:string;
   scale?:Scale; codes?:Code[];
+  /** Its part in a survey's design, where it has one: said by the practitioner, never proposed by a dictionary. */
+  role?:DesignRole;
   /** Who said it: typed here, read from a data dictionary, or carried in the data file itself (Stata's labels). */
   origin:Origin;
   /** A proposal from a dictionary or file is unconfirmed until the practitioner accepts it. */
@@ -216,9 +226,9 @@ export function fileRows(table:Pick<DataTable,'keys'|'valueField'|'rows'>,wide?:
 
 /** The scales and codes the practitioner has accepted, for the profile to follow (experiment 211). A proposal is not
  *  followed until accepted. */
-export function scalesOf(declared?:ColumnDeclarations):Record<string,{scale?:Scale;codes?:Code[]}>{
-  return Object.fromEntries(Object.entries(declared??{}).filter(([,m])=>m.confirmed&&(m.scale||m.codes?.length))
-    .map(([c,m])=>[c,{...(m.scale?{scale:m.scale}:{}),...(m.codes?.length?{codes:m.codes}:{})}]));
+export function scalesOf(declared?:ColumnDeclarations):Record<string,{scale?:Scale;codes?:Code[];role?:DesignRole}>{
+  return Object.fromEntries(Object.entries(declared??{}).filter(([,m])=>m.confirmed&&(m.scale||m.codes?.length||m.role))
+    .map(([c,m])=>[c,{...(m.scale?{scale:m.scale}:{}),...(m.codes?.length?{codes:m.codes}:{}),...(m.role?{role:m.role}:{})}]));
 }
 
 /** WHAT THE SOURCES SAID, FOLLOWED DOWNSTREAM (experiment 211). A step's table keeps a source's column under the same
@@ -303,4 +313,19 @@ export function unitProposals(table:Pick<DataTable,'keys'|'rows'>,kept:readonly 
     if(found)out[column]={unit:found.unit,origin:'file',confirmed:false,from};
   }
   return out;
+}
+
+/** THE SURVEY'S DESIGN, from the roles the practitioner has accepted: the column of each, where one is declared. */
+export function designOf(declared?:ColumnDeclarations):{weight?:string;stratum?:string;cluster?:string}{
+  const design:{weight?:string;stratum?:string;cluster?:string}={};
+  for(const [column,m] of Object.entries(declared??{}))if(m.confirmed&&m.role&&!design[m.role])design[m.role]=column;
+  return design;
+}
+/** A ROLE GIVEN TO TWO COLUMNS, said as the dialog refuses it; undefined where each role is one column's at most. */
+export function designConflict(declared:ColumnDeclarations):string|undefined{
+  for(const role of DESIGN_ROLES){
+    const holders=Object.entries(declared).filter(([,m])=>m.role===role).map(([c])=>c);
+    if(holders.length>1)return `Only one column can be the ${role}: ${holders.slice(0,-1).join(', ')} and ${holders.at(-1)} are ${holders.length===2?'both':'all'}.`;
+  }
+  return undefined;
 }

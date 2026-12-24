@@ -246,6 +246,11 @@ class)*, proposes the codes and **no order**, because a factor is R's word for c
 one is yours to say. Data quality then counts a column of categories, in its order, with what each code means, and
 gives it no median.
 
+**Its part in the survey's design.** For a sample survey, say which column is **the sampling weight**, which is
+**the stratum** and which is **the cluster (primary sampling unit)**. Each part is one column's: give two columns the
+same part and nothing is saved until one is changed. Quick look and Data quality show the part beside the column's
+scale, and the steps after the table receive it with the table.
+
 ## Where it came from
 
 **Describe source…** on the step says where the table came from: what it is, who published it, its **DOI or web
@@ -296,6 +301,11 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-23 · A survey's design, declared (0.32.0)
+
+**Added:** **Its part in the survey's design**, in Describe columns…: the sampling weight, the stratum or the cluster,
+one column each.
 
 ### 2026-12-15 · A wide table's records named (0.31.1)
 

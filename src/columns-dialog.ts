@@ -6,7 +6,7 @@
 import {parseCSV} from './input-data.js';
 import {readXlsx,type Sheet} from './xlsx.js';
 import {readStata} from './stata.js';
-import {guessMapping,readDictionary,checkDictionary,proposeFrom,isDescribed,suggestConnections,dictionaryCsv,SCALES,SCALE_WORDS,readCodes,writeCodes,type Scale,
+import {guessMapping,readDictionary,checkDictionary,proposeFrom,isDescribed,suggestConnections,dictionaryCsv,SCALES,SCALE_WORDS,DESIGN_ROLES,DESIGN_ROLE_WORDS,designConflict,readCodes,writeCodes,type Scale,type DesignRole,
   type ColumnDeclarations,type DictionaryCheck,type DictionaryMapping,type DictionaryEntry,type Connections,type Suggestion} from './column-metadata.js';
 
 type Escape=(text:string)=>string;
@@ -79,6 +79,9 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
       // WHAT KIND OF VALUES (experiment 211): said by the practitioner or proposed by the dictionary, never read from the values.
       +`<label class="field-label" for="${id('scale')}">Its values are</label><select id="${id('scale')}" data-meaning="scale">`
         +`<option value="">Not said</option>`+SCALES.map(s=>`<option value="${s}" ${meta?.scale===s?'selected':''}>${SCALE_WORDS[s]}</option>`).join('')+`</select>`
+      // ITS PART IN A SURVEY'S DESIGN (stat-1): the weight, the stratum or the cluster, said here and only here.
+      +`<label class="field-label" for="${id('role')}">Its part in the survey's design</label><select id="${id('role')}" data-meaning="role">`
+        +`<option value="">None</option>`+DESIGN_ROLES.map(r=>`<option value="${r}" ${meta?.role===r?'selected':''}>${DESIGN_ROLE_WORDS[r]}</option>`).join('')+`</select>`
       +`<label class="field-label" for="${id('codes')}">Codes and what they mean, in order where there is one</label>`
         +`<input id="${id('codes')}" data-meaning="codes" maxlength="600" placeholder="0 = pre-school; 1 = first class" value="${esc(writeCodes(meta?.codes))}">`
       +(meta&&!meta.confirmed?`<label class="check"><input type="checkbox" data-accept> Accept this description</label>`:'')
@@ -199,10 +202,11 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
       const column=set.dataset.column!;
       // TYPING IS DECLARING: an edited description is the practitioner's, and accepted.
       set.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('[data-meaning]').forEach(field=>field.addEventListener('change',()=>{
-        const key=field.dataset.meaning as 'label'|'unit'|'description'|'scale'|'codes';
+        const key=field.dataset.meaning as 'label'|'unit'|'description'|'scale'|'codes'|'role';
         const meta={...(declared[column]??{origin:'practitioner' as const,confirmed:true})};
         const value=field.value.trim();
         if(key==='scale'){if(value)meta.scale=value as Scale;else delete meta.scale;}
+        else if(key==='role'){if(value)meta.role=value as DesignRole;else delete meta.role;}
         else if(key==='codes'){const codes=readCodes(value);if(codes.length)meta.codes=codes;else delete meta.codes;}
         else if(value)meta[key]=value;else delete meta[key];
         declared[column]={...meta,origin:'practitioner',confirmed:true};delete declared[column]!.from;
@@ -215,7 +219,9 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
     q<HTMLButtonElement>('#columns-cancel')?.addEventListener('click',()=>dialog.close());
     q<HTMLButtonElement>('#columns-save')?.addEventListener('click',async()=>{
       // An emptied declaration is no declaration.
-      for(const [c,m] of Object.entries(declared))if(!m.label&&!m.unit&&!m.description&&!m.scale&&!m.codes?.length)delete declared[c];
+      for(const [c,m] of Object.entries(declared))if(!m.label&&!m.unit&&!m.description&&!m.scale&&!m.codes?.length&&!m.role)delete declared[c];
+      const conflict=designConflict(declared);
+      if(conflict){showError(new Error(conflict));return;}
       const one=record.one.trim(),many=record.many.trim();
       if(!one!==!many){showError(new Error(`Say both what one ${rowWord} is and what many are, or neither.`));return;}
       // A file read here and proposed from is kept with the table, as one imported with it is.

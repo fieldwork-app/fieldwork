@@ -13,9 +13,9 @@
  *  make and does not claim to.
  */
 export type ColumnKind='number'|'boolean'|'term';
-import type {Scale,Code} from './column-metadata.js';
+import type {Scale,Code,DesignRole} from './column-metadata.js';
 /** What the practitioner said the column is (experiment 211): its measurement scale and its codes. */
-export interface ColumnScale {scale?:Scale; codes?:readonly Code[]}
+export interface ColumnScale {scale?:Scale; codes?:readonly Code[]; role?:DesignRole}
 
 export interface ColumnProfile {
   column:string;
@@ -49,6 +49,8 @@ export interface ColumnProfile {
   frequencies?:{value:string;count:number;label?:string}[];
   /** The measurement scale declared for the column, when one was. */
   scale?:Scale;
+  /** Its part in a survey's design, when one was declared (stat-1). */
+  role?:DesignRole;
   /** Values that are none of the column's declared codes, where codes are declared (experiment 211). */
   uncoded?:{count:number; examples:string[]};
   distinct?:number;
@@ -103,7 +105,7 @@ export function profileColumn(column:string,values:unknown[],declared?:ColumnKin
   const outside=coded?present.map(v=>String(v).trim()).filter(v=>!coded.has(v)):[];
   // A CODE IS NOT A QUANTITY (211): a column declared to hold categories has no median, whatever its values look like.
   const categories=said?.scale==='nominal'||said?.scale==='ordinal';
-  const profile:ColumnProfile={column,declared,...(said?.scale?{scale:said.scale}:{}),
+  const profile:ColumnProfile={column,declared,...(said?.scale?{scale:said.scale}:{}),...(said?.role?{role:said.role}:{}),
     ...(outside.length?{uncoded:{count:outside.length,examples:[...new Set(outside)].slice(0,EXAMPLES_SHOWN)}}:{}),total,absent,missing,empty,
     mismatched:mismatchedValues.length,
     examples:[...new Set(mismatchedValues.map(v=>String(v)))].slice(0,EXAMPLES_SHOWN),

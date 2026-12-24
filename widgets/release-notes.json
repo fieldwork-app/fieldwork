@@ -1160,12 +1160,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.31.1",
-   "released": "2026-12-15",
+   "version": "0.32.0",
+   "released": "2026-12-23",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A table read wide counts its records in what one record is, \"3 districts\", where Describe columns… says it. It said \"3 records\"."
+     "kind": "added",
+     "description": "Describe columns… says each column's part in a sample survey's design: the sampling weight, the stratum or the cluster (primary sampling unit), one column each. Quick look and Data quality show it, and the table carries it to the steps after it."
     }
    ],
    "breaking": false,
