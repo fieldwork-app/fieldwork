@@ -1393,9 +1393,7 @@ select.rule-op.rule-op-compare,select.rule-op.rule-op-equal,select.rule-op.rule-
 .map-config-preview .catchment-map-canvas,.map-config-preview .leaflet-container{min-height:340px}
 /* Side by side, so the map stays in view while its marks and basemap change (the practitioner, 2026-11-10). On a
    narrow screen the preview falls below, as in every other dialog. */
-@media (min-width:1000px){#map-config .config-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-#map-config [data-config-section="preview"]{position:sticky;top:0;grid-column:2;grid-row:1/span 2}
-#map-config [data-config-section="settings"],#map-config [data-config-section="decisions"]{grid-column:1}}
+/* Map's own two columns retired (cfg-1, 0.237): every dialog with a preview takes .config-beside. */
 
 /* Where a worked example lives online: two QR codes at the foot of References (experiment 203). */
 .example-links{margin-top:18px}.example-links h4{font-size:15px;margin:0 0 6px}

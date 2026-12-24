@@ -67,7 +67,8 @@ export interface ConfigDialog<D> {
    *  page not a window dialog"). */
   fullScreen?:boolean;
   /** THE PREVIEW BESIDE THE SETTINGS, not below them (Raster input, 2026-12-13): two columns, each scrolled on its own;
-   *  one column again where the window is narrow, so the dialog still reflows at 320 px. */
+   *  one column again where the window is narrow, so the dialog still reflows at 320 px. THE DEFAULT WHEREVER THERE IS A
+   *  PREVIEW (cfg-1, 0.237): below the settings it began 360 to 1,775 px down a 900 px window. `false` keeps one column. */
   previewBeside?:boolean;
   /** A REPORT, NOT SETTINGS: the body is shown without the Settings, Preview and Decisions headings (what a run found
    *  on a step, 2026-11-12). Used with `readOnly`. */
@@ -103,13 +104,13 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
   document.getElementById(spec.id)?.remove();
   const dialog=document.createElement('dialog');
   dialog.id=spec.id;
-  dialog.className=`config-dialog${spec.wide?' config-dialog-wide':''}${spec.fullScreen?' config-dialog-full':''}${spec.previewBeside?' config-dialog-beside':''}`;
+  dialog.className=`config-dialog${spec.wide?' config-dialog-wide':''}${spec.fullScreen?' config-dialog-full':''}`;
   dialog.setAttribute('aria-labelledby',`${spec.id}-title`);
   const draft:D=structuredClone(spec.draft);
   const held=JSON.stringify(spec.draft);
   let confirming=false;
   const changed=()=>JSON.stringify(draft)!==held;
-  let applied=false,waiting=false;
+  let applied=false,waiting=false,beside=false;
   // ON RESUME, THE DRAFT AS IT NOW STANDS, AND ONLY IF IT CAN BE APPLIED (review of #7, 2026-11-28). A press made by code
   // does not take the focus from a text box as a press of the mouse does, so a caption typed while waiting and not yet
   // left was not in the draft: the focus is taken first, and the field commits as it would on leaving it. Then the form
@@ -192,6 +193,10 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
     const scroll=body.scrollTop;
 
     const parts=spec.sections(draft);
+    // ONCE BESIDE, BESIDE UNTIL CLOSED: a preview that empties while a setting is changed does not fold the dialog back
+    // into one column under the person's pointer.
+    beside||=spec.previewBeside??!!parts.preview?.trim();
+    dialog.classList.toggle('config-dialog-beside',beside);
     const rebuild=!(spec.bodyOnce&&built);built=true;
     if(rebuild)spec.beforeRedraw?.();
     // THE TABS, where a widget offers any: the settings first, then each of its own. A tab that is no longer offered
@@ -211,7 +216,7 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
     // `wire` reaches into the body for its own controls, and a settings control that is absent because another tab is
     // open would be a crash in every widget that does not guard each lookup.
     if(rebuild)body.innerHTML=tabList+tabs.map(t=>panel(t.id,t.body)).join('')+panel('settings',spec.report?`<section class="config-section" data-config-section="report">${parts.settings}</section>`
-      :spec.previewBeside
+      :beside
         ?'<div class="config-beside"><div class="config-beside-settings">'+section('Settings',parts.settings)+section('Presentation',parts.presentation)
           +section('Decisions',parts.decisions)+(parts.act?section(parts.act.heading,parts.act.body):'')
           +(spec.spatialReference?section('Coordinate reference system',SPATIAL_REFERENCE):'')

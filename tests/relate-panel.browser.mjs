@@ -189,8 +189,9 @@ test('the dialog shows the shape, the effect on each variable, the note and the 
   await expect(dialog).toBeVisible();
   // THE STANDARD DIALOG: × at the top, Settings then Preview then Decisions, Cancel left of Apply.
   await expect(dialog.locator('.config-head #config-close')).toHaveText('×');
+  // DECISIONS WITH THE SETTINGS, the preview in its own column beside them (cfg-1, 0.237).
   expect(await dialog.locator('[data-config-section]').evaluateAll(els=>els.map(e=>e.dataset.configSection)))
-    .toEqual(['settings','preview','decisions']);
+    .toEqual(['settings','decisions','preview']);
   expect(await dialog.locator('.config-foot .button').allTextContents()).toEqual(['Cancel','Apply']);
   await expect(dialog.locator('#relate-on')).toBeFocused();
 

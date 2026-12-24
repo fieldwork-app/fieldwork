@@ -3266,6 +3266,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       failed first and exercises ten fields by name; not reached: changing an open identity's passphrase, and opening a
       sealed backup (same call). The two ask-twice fields are kept: whether to drop the second box is the
       practitioner's call, not raised yet. Chromium only.
+      **`cfg-1` done 2026-12-24:** the split is the standard dialog's default wherever a preview is offered
+      (`previewBeside:false` keeps one column; nothing uses it), and stays split until the dialog closes; Map's own grid
+      retired. Measured before in 75 steps of seven worked examples: 50 had a preview, two dialog kinds drew it beside,
+      the rest 360 to 1,775 px down a 900 px window. `tests/a-preview-sits-beside-its-settings.browser.mjs` (hagelloch,
+      snow-geoprivacy, snow-isochrone; beside at 1280 px, stacked at 820) failed first. Chromium only.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).
