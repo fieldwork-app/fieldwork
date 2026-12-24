@@ -1164,12 +1164,16 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.32.0",
-   "released": "2026-12-23",
+   "version": "0.33.0",
+   "released": "2026-12-24",
    "changes": [
     {
      "kind": "added",
-     "description": "Describe columns… says each column's part in a sample survey's design: the sampling weight, the stratum or the cluster (primary sampling unit), one column each. Quick look and Data quality show it, and the table carries it to the steps after it."
+     "description": "Declared date forms (fepi-1, second half): Describe columns… says how a column's dates are written, day/month/year, month/day/year, day month-name year, an Excel serial number (1900 system) or a DHIS2 week id, and counts under the choice how many cells it reads. Declared and confirmed, the column's dates are handed on as year-month-day (DataTable.dateForms names the form); a cell already year-month-day is read as it is; a cell that does not fit is an unreadable-value finding, listed in Data quality beside Edit records…, and handed on as written. Never guessed, and the rows held are not changed (src/date-forms.ts, declaredDates)."
+    },
+    {
+     "kind": "changed",
+     "description": "A step's preview reads the table as the run hands it on (src/table-handed-on.ts): edits, confirmed units and declared date forms. It read the stored file, so a preview did not see values edited by hand. Data quality's Findings list values in another unit than a confirmed one, said before only in the Inspector's line; the Inspector's line reads them after the edits, as the run does."
     }
    ],
    "breaking": false,

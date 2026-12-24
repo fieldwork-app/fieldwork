@@ -1,6 +1,7 @@
 /** Long-format tabular input: rows identified by declared key fields, carrying one declared
  *  value field. A table has no geometry and no CRS; see docs/experiments/48-tabular-input.md. */
 import type {Scalar} from './types.js';
+import {readDateIn,type ColumnDateForm} from './date-forms.js';
 
 /** The parsed-CSV shape this module needs, declared locally rather than imported: the type
  *  graph reaches this file from the worker type-check, which has no DOM, and the CSV reader
@@ -41,6 +42,8 @@ export interface TableFinding {
   /** THE UNIT A VALUE IS WRITTEN IN, where it is not the column's declared unit (2026-12-08): read as unreadable, and
    *  said as a value in another unit rather than as one that is not a number. */
   unit?:string;
+  /** THE DATE FORM A VALUE DOES NOT FIT (fepi-1, 0.237): said as a date not in its column's form, not as a non-number. */
+  dateForm?:string;
   text:string;
 }
 export interface DataTable {
@@ -94,6 +97,9 @@ export interface DataTable {
   /** KEY COLUMNS DECLARED TO HOLD NUMBERS, with each one's unit (experiment 181). A key column is text unless a
    *  person said otherwise; this is where they said it. */
   numericKeys?:Record<string,string>;
+  /** KEY COLUMNS WHOSE DATES WERE READ IN A DECLARED FORM (fepi-1, 0.237), each with its form: the cells handed on are
+   *  year-month-day, the file's as written. */
+  dateForms?:Record<string,ColumnDateForm>;
   /** COLUMNS BROUGHT AT A SHIFT, and the shift in days (experiment 185): `LST_Day_1km_-14d` → −14. Written by Relate
    *  over several shifts, read by Regression to state each model's shift as a number the lag chart can place. */
   columnShifts?:Record<string,number>;
@@ -184,6 +190,35 @@ export function declaredUnits(table:DataTable,columns?:Record<string,{unit?:stri
   return {table:Object.keys(numericKeys).length?{...table,numericKeys}:table,findings};
 }
 
+/** A DATE FORM THE PRACTITIONER CONFIRMED, READ FOR THE STEPS AFTER (fepi-1, 0.237): each kept key column whose declared
+ *  form is confirmed hands on its dates as year-month-day, so every step that reads dates reads them. A cell that does
+ *  not fit the form is a finding and is handed on as written, so a step after it counts it as undated, as before; a
+ *  blank stays blank. The rows the step holds are not changed: Quick look and Edit records show the file's cells. */
+export function declaredDates(table:DataTable,columns?:Record<string,{dateForm?:ColumnDateForm;confirmed:boolean}>):{table:DataTable;findings:TableFinding[]}{
+  const declared=Object.entries(columns??{}).filter(([column,meta])=>meta.dateForm&&meta.confirmed&&table.keys.includes(column))
+    .map(([column,meta])=>[column,meta.dateForm!] as const);
+  if(!declared.length)return {table,findings:[]};
+  const findings:TableFinding[]=[],unread=new Map<string,{column:string;value:string;why:string;rows:number[]}>();
+  const rows=table.rows.map((row,i)=>{
+    const key={...row.key};
+    for(const [column,form] of declared){
+      const raw=key[column],read=readDateIn(raw,form);
+      if('iso' in read)key[column]=read.iso;
+      else if('unreadable' in read){
+        // ONE FINDING A VALUE, its rows gathered, as every unreadable value is.
+        const value=String(raw),at=`${column}\u0000${value}`,held=unread.get(at);
+        if(held)held.rows.push(i+1);else unread.set(at,{column,value,why:read.unreadable,rows:[i+1]});
+      }
+    }
+    return {...row,key};
+  });
+  for(const {column,value,rows:at,why} of unread.values())
+    findings.push({kind:'unreadable-value',column,rows:at,value,dateForm:declared.find(([c])=>c===column)![1],
+      // The reason as the reader says it, without the value it begins with.
+      text:`${JSON.stringify(value)} in ${column} ${why.replace(/^"[^"]*"\s*/,'')}: handed on as written, not read as a date.`});
+  return {table:{...table,rows,dateForms:Object.fromEntries(declared)},findings};
+}
+
 /** Rows sharing the columns that should identify one, gathered into one finding per value. */
 export function repeatedKeys(rows:readonly Record<string,string>[],columns:readonly string[]):TableFinding[]{
   const groups=new Map<string,number[]>();
@@ -214,7 +249,8 @@ export function findingsSummary(table:Pick<DataTable,'findings'>):string{
   const count=(kind:TableFinding['kind'])=>held.filter(f=>f.kind===kind).length;
   // EACH PHRASE WITH ITS OWN PLURAL: "4 column whose values were read…" was the string replacements' miss (2026-11-23).
   const parts:[number,string,string][]=[[count('repeated-key'),'repeated key value','repeated key values'],
-    [held.filter(f=>f.kind==='unreadable-value'&&!f.unit).length,'value that is not a number','values that are not a number'],
+    [held.filter(f=>f.kind==='unreadable-value'&&!f.unit&&!f.dateForm).length,'value that is not a number','values that are not a number'],
+    [held.filter(f=>f.kind==='unreadable-value'&&f.dateForm).length,'date not in its column\u2019s declared form','dates not in their column\u2019s declared form'],
     [held.filter(f=>f.kind==='unreadable-value'&&f.unit).length,'value in another unit than its column\u2019s','values in another unit than their column\u2019s'],
     [count('trimmed-value'),'column whose values were read without spaces around them','columns whose values were read without spaces around them'],
     [count('named-column'),'column named here','columns named here'],[count('not-utf8'),'file read as Windows-1252','files read as Windows-1252']];

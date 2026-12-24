@@ -5,6 +5,8 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.237.0 — In development
 
+- **Dates written as the file writes them (Tabular data 0.33.0).** Describe columns… now asks how a column's dates are written: day/month/year, month/day/year, day month-name year, an Excel serial number or a DHIS2 week. Once said, the steps after the table read those dates. A cell that does not fit, such as 31/02/2026, is listed in Data quality, where Edit records… can correct it. Nothing is guessed and the file is not changed. A step's preview now also reads the table with its edits and confirmed units, as the run does.
+
 - **Weeks starting Saturday, and week numbers (Cases by period 0.18.0).** Cases can now be counted by weeks running Saturday to Friday, beside weeks starting Monday and Sunday. A series by week has a new **week** column numbering each week as DHIS2 does: *2024W12*, *2024SunW12*, *2024SatW12*, week 1 being the first with four or more days in the year. A series by quarter now writes a receipt that passes the receipt checks; before, it did not.
 
 - **Descriptive statistics under a survey's design (Descriptive statistics 0.4.0).** Where the table says which column is the sampling weight, the stratum or the cluster, each column is also estimated under that design: a survey mean or percent, its standard error, its 95% limits, its degrees of freedom and its design effect, beside the plain figures. Each group is estimated within the whole survey. A record with no usable weight, stratum or cluster is left out of the survey figures only, and counted. The figures agree with svy, a Python survey package; the Validation Lab's check is to follow.

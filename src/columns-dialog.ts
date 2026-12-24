@@ -6,6 +6,7 @@
 import {parseCSV} from './input-data.js';
 import {readXlsx,type Sheet} from './xlsx.js';
 import {readStata} from './stata.js';
+import {COLUMN_DATE_FORMS,COLUMN_DATE_FORM_WORDS,readDateIn,type ColumnDateForm} from './date-forms.js';
 import {guessMapping,readDictionary,checkDictionary,proposeFrom,isDescribed,suggestConnections,dictionaryCsv,SCALES,SCALE_WORDS,DESIGN_ROLES,DESIGN_ROLE_WORDS,designConflict,readCodes,writeCodes,type Scale,type DesignRole,
   type ColumnDeclarations,type DictionaryCheck,type DictionaryMapping,type DictionaryEntry,type Connections,type Suggestion} from './column-metadata.js';
 
@@ -25,6 +26,8 @@ export interface ColumnsDialogOptions {
   imported?:{name:string; sheets:Sheet[]};
   /** WHAT ONE ROW IS (0.231 item 7), as said before; `row` is what the step calls one: a row of a table, a record of points. */
   record?:{one:string;many:string}; row?:'row'|'record';
+  /** HOW EACH COLUMN'S DATES ARE WRITTEN is asked (fepi-1, 0.237): Tabular data reads them; Point data does not yet. */
+  dates?:boolean;
   /** `loaded` is a dictionary file read here, for the table to keep as its own. `record`: what one row is, or nothing said. */
   onSave:(declared:ColumnDeclarations,check?:DictionaryCheck,loaded?:{name:string;bytes:Uint8Array;sheets:Sheet[]},
     record?:{one:string;many:string})=>boolean|Promise<boolean>;
@@ -43,6 +46,14 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
   const dialog=document.createElement('dialog');dialog.id='columns-dialog';dialog.className='wide-dialog columns-dialog';
   document.body.append(dialog);
   let declared:ColumnDeclarations=structuredClone(options.held);
+  // WHAT A DATE FORM READS IN THIS COLUMN, counted over its cells, so a wrong form shows before it is saved.
+  const dateReadSaid=(column:string,form?:ColumnDateForm):string=>{
+    if(!form)return 'Dates are read only where they are written year-month-day.';
+    const at=options.columns.indexOf(column);let read=0,unread=0,first='';
+    for(const row of options.rows){const r=readDateIn(row[at],form);
+      if('iso' in r)read++;else if('unreadable' in r){unread++;first||=String(row[at]);}}
+    return `${read.toLocaleString('en-US')} read as dates`+(unread?`; ${unread.toLocaleString('en-US')} do not fit, such as "${first}", and are listed in Data quality`:'')+'. The file is not changed.';
+  };
   // WHAT ONE ROW IS (0.231 item 7): kept as typed while the dialog redraws, saved only when both are given.
   const record={one:options.record?.one??'',many:options.record?.many??''};
   const rowWord=options.row??'row';
@@ -82,6 +93,10 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
       // ITS PART IN A SURVEY'S DESIGN (stat-1): the weight, the stratum or the cluster, said here and only here.
       +`<label class="field-label" for="${id('role')}">Its part in the survey's design</label><select id="${id('role')}" data-meaning="role">`
         +`<option value="">None</option>`+DESIGN_ROLES.map(r=>`<option value="${r}" ${meta?.role===r?'selected':''}>${DESIGN_ROLE_WORDS[r]}</option>`).join('')+`</select>`
+      // HOW ITS DATES ARE WRITTEN (fepi-1): declared, never guessed, and what the form reads in this column shown under it.
+      +(options.dates?`<label class="field-label" for="${id('date-form')}">Its dates are written</label><select id="${id('date-form')}" data-meaning="dateForm">`
+        +`<option value="">Year-month-day, or not dates</option>`+COLUMN_DATE_FORMS.map(f=>`<option value="${esc(f)}" ${meta?.dateForm===f?'selected':''}>${esc(COLUMN_DATE_FORM_WORDS[f])}</option>`).join('')+`</select>`
+        +`<p class="description" data-date-read>${esc(dateReadSaid(column,meta?.dateForm))}</p>`:'')
       +`<label class="field-label" for="${id('codes')}">Codes and what they mean, in order where there is one</label>`
         +`<input id="${id('codes')}" data-meaning="codes" maxlength="600" placeholder="0 = pre-school; 1 = first class" value="${esc(writeCodes(meta?.codes))}">`
       +(meta&&!meta.confirmed?`<label class="check"><input type="checkbox" data-accept> Accept this description</label>`:'')
@@ -202,11 +217,13 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
       const column=set.dataset.column!;
       // TYPING IS DECLARING: an edited description is the practitioner's, and accepted.
       set.querySelectorAll<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>('[data-meaning]').forEach(field=>field.addEventListener('change',()=>{
-        const key=field.dataset.meaning as 'label'|'unit'|'description'|'scale'|'codes'|'role';
+        const key=field.dataset.meaning as 'label'|'unit'|'description'|'scale'|'codes'|'role'|'dateForm';
         const meta={...(declared[column]??{origin:'practitioner' as const,confirmed:true})};
         const value=field.value.trim();
         if(key==='scale'){if(value)meta.scale=value as Scale;else delete meta.scale;}
         else if(key==='role'){if(value)meta.role=value as DesignRole;else delete meta.role;}
+        else if(key==='dateForm'){if(value)meta.dateForm=value as ColumnDateForm;else delete meta.dateForm;
+          const said=set.querySelector('[data-date-read]');if(said)said.textContent=dateReadSaid(column,meta.dateForm);}
         else if(key==='codes'){const codes=readCodes(value);if(codes.length)meta.codes=codes;else delete meta.codes;}
         else if(value)meta[key]=value;else delete meta[key];
         declared[column]={...meta,origin:'practitioner',confirmed:true};delete declared[column]!.from;
@@ -219,7 +236,7 @@ export function openColumnsDialog(options:ColumnsDialogOptions,esc:Escape):void{
     q<HTMLButtonElement>('#columns-cancel')?.addEventListener('click',()=>dialog.close());
     q<HTMLButtonElement>('#columns-save')?.addEventListener('click',async()=>{
       // An emptied declaration is no declaration.
-      for(const [c,m] of Object.entries(declared))if(!m.label&&!m.unit&&!m.description&&!m.scale&&!m.codes?.length&&!m.role)delete declared[c];
+      for(const [c,m] of Object.entries(declared))if(!m.label&&!m.unit&&!m.description&&!m.scale&&!m.codes?.length&&!m.role&&!m.dateForm)delete declared[c];
       const conflict=designConflict(declared);
       if(conflict){showError(new Error(conflict));return;}
       const one=record.one.trim(),many=record.many.trim();

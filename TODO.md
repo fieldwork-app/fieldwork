@@ -3259,7 +3259,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       reference run. Found on the way: `fw:CaseSeriesShape` did not list `quarter`, so a quarterly series' receipt did
       not conform (confirmed at 5d670a61); it lists it now. No ministry source found for Saturday weeks beyond DHIS2's
       period type (searched 2026-12-24); the audit's "WHO EMRO" attribution stays unsourced. Not done: a lab check of
-      the week ids; the declared date formats.
+      the week ids.
+      **Done 2026-12-24, the second half, Tabular data 0.33.0** (the practitioner: *"Proceed with the declared date
+      formats"*): **Its dates are written** in Describe columns…, day/month/year, month/day/year, day month-name year, an
+      Excel serial number or a DHIS2 week (`src/date-forms.ts`), with what it reads counted under the choice. Declared,
+      the steps after read the column's dates as year-month-day; a cell already so is read as it is; one that does not
+      fit is a Data quality finding beside Edit records…, handed on as written, so a step after counts it undated. The
+      rows held are not changed. Found on the way, and repaired in the same release: a step's preview read the stored
+      file, so it did not see edits or confirmed units the run applies; one reading now feeds both
+      (`src/table-handed-on.ts`). And Data quality's Findings did not list values in another unit. Tests failing first:
+      `tests/a-date-is-read-in-its-declared-form.test.mjs` and `.browser.mjs` (Chromium). Not done: Point data's
+      columns; non-English month names; a worked example with dates written this way; a lab check.
     - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
       intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
       practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the
@@ -3299,7 +3309,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       planted faults reported. It found a percent of 0 or 100 skipping NCHS's degrees-of-freedom adjustment of its
       effective size (14.25% where svy gives 15.43%), fixed in the kernel with two tests that fail on the old rule.
       The same PR re-runs checks 63, 64, 70, 72, 73, 79, 81, 82, 83, 84, 85 and 87 on re-exported fixtures (no figure
-      moved) and pins svy and polars. **After it merges:** the parity entries for 89 and the twelve, and the lab pin.
+      moved) and pins svy and polars. **Merged 2026-12-24** (the practitioner: *"PR 34 is merged"*): the parity entries for
+      the twelve refreshed, 89's added with its notebook, the lab pinned at afe0843.
       **Found by verify on WebKit, 2026-12-24 (run 51620544626, on 5d670a61):** the gate stopped at `validate:fixtures`
       before any browser test, because the Goma builder needs the workbook from `~/Downloads/Fieldwork` and CI has none.
       It is now named "not built here" like the NYC package's builders, and `--dry-run --only=<id>` builds one builder;

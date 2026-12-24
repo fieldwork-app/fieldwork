@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f,g,h,i,j}from"./chunks/chunk-P7DWXSB4.js";import"./chunks/chunk-MFWY7GVX.js";import"./chunks/chunk-DDK2N7F7.js";import"./chunks/chunk-KVMUXFPB.js";export{g as appendRowsSql,j as applyRulesetSql,i as contractSql,f as groupTableSql,b as ident,c as literal,h as relateTableSql,e as selectRowsSql,d as sqlRowsOf,a as sqlSectionBody};
+import{a,b,c,d,e,f,g,h,i,j}from"./chunks/chunk-34VBLYWT.js";import"./chunks/chunk-MFWY7GVX.js";import"./chunks/chunk-ZNTYQR65.js";import"./chunks/chunk-BPJ46IL7.js";import"./chunks/chunk-KVMUXFPB.js";export{g as appendRowsSql,j as applyRulesetSql,i as contractSql,f as groupTableSql,b as ident,c as literal,h as relateTableSql,e as selectRowsSql,d as sqlRowsOf,a as sqlSectionBody};
 //# sourceMappingURL=sql-equivalent.js.map

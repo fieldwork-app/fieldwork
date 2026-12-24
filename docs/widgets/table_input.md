@@ -251,6 +251,17 @@ gives it no median.
 same part and nothing is saved until one is changed. Quick look and Data quality show the part beside the column's
 scale, and the steps after the table receive it with the table.
 
+**Its dates are written.** Where a column's dates are not written year-month-day, say how they are: *day/month/year*
+(18/03/2026), *month/day/year* (03/18/2026), *day, month name, year* (18-Mar-2026), *Excel serial number* (46099), or
+*DHIS2 week* (2026W12, 2026SunW12, 2026SatW12, read as the week's first day). Under the choice, the dialog counts how
+many of the column's cells it reads as dates and how many do not fit. Once saved, the steps after the table read
+each date that fits as year-month-day. A cell already written year-month-day is read as it is. A time after the date,
+such as 18/03/2026 14:05, is kept. A two-digit year is not read.
+
+Nothing is guessed: 03/04/2026 is 3 April or 4 March, and only the form you choose says which. A cell that does not
+fit, such as 31/02/2026, is listed in Data quality and passed on as written, so a step after counts it as undated.
+Correct it in **Edit records…**. Quick look and Edit records show the cells as the file wrote them.
+
 ## Where it came from
 
 **Describe source…** on the step says where the table came from: what it is, who published it, its **DOI or web
@@ -269,6 +280,8 @@ A file is not refused for a quality problem. Every row is kept, the step's Resul
 - rows repeating a key value
 - rows with no value in a key column
 - values that are not numbers, kept as unknown and never as zero
+- values in another unit than the column's confirmed unit
+- dates that do not fit the column's declared form
 
 A finding left unresolved goes into the write-up as a machined limitation.
 
@@ -279,8 +292,8 @@ long and offers to read it so. Read as wide anyway, every row is kept and each r
 
 ## Editing records by hand
 
-**Edit records…**, in the Inspector or in **Data quality**, shows the records as the steps after this one read them, a
-page at a time, each value in a box. Change a value and leave the box: it is kept as an **edit** on this step, with the
+**Edit records…**, in the Inspector or in **Data quality**, shows the records with their edits, a page at a time, each
+value in a box. Dates are shown as the file wrote them, before their declared form is read. Change a value and leave the box: it is kept as an **edit** on this step, with the
 value it replaced and when, and the run applies it to a copy of the records. The file is not changed. An empty value can
 be filled the same way; such edits are counted apart, because a supplied value is not a reading.
 
@@ -301,6 +314,15 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-24 · Dates written as the file writes them (0.33.0)
+
+**Added:** **Its dates are written**, in Describe columns…: day/month/year, month/day/year, day month-name year, an
+Excel serial number or a DHIS2 week. The steps after the table read those dates. A cell that does not fit is listed in
+Data quality. The file is not changed.
+
+**Changed:** a step's preview reads the table with its edits and its confirmed units, as the run does. Data quality's
+Findings now list values in another unit.
 
 ### 2026-12-23 · A survey's design, declared (0.32.0)
 

@@ -35,6 +35,8 @@ export interface ColumnMeta {
   scale?:Scale; codes?:Code[];
   /** Its part in a survey's design, where it has one: said by the practitioner, never proposed by a dictionary. */
   role?:DesignRole;
+  /** HOW ITS DATES ARE WRITTEN, where they are not year-month-day (fepi-1, 0.237): said by the practitioner, never guessed. */
+  dateForm?:import('./date-forms.js').ColumnDateForm;
   /** Who said it: typed here, read from a data dictionary, or carried in the data file itself (Stata's labels). */
   origin:Origin;
   /** A proposal from a dictionary or file is unconfirmed until the practitioner accepts it. */

@@ -63,7 +63,8 @@ import type {RegisterEntry} from './facility-matching.js';
 import facilityRegistersJson from '../widgets/facility-registers.json';
 const FACILITY_REGISTERS=facilityRegistersJson.registers as RegisterEntry[];
 import {shiftColumnName} from './relate-table.js';
-import {wideDataTable,declaredWide,recordsSaid,fileKeyColumns,type DataTable} from './data-table.js';
+import {declaredWide,recordsSaid,fileKeyColumns,type DataTable} from './data-table.js';
+import {tableHandedOn} from './table-handed-on.js';
 
 import {authoredSubjects} from './authored-application.js';
 import {searchCatalogInspector} from './satellite-catalog-ui.js';
@@ -2430,7 +2431,9 @@ function tableQualityView(n:WorkflowNode<'table_input'>):import('./data-quality-
       ...Object.fromEntries(frame.columns.map((name,i)=>[name,r.cells[i]??null]))}))
     :data.rows.map(row=>data.valueField?{...row.key,[data.valueField]:row.value}:{...row.key});
   return {title:`${n.params.label||'Tabular data'} · data quality`,
-    findings:[...(table.data.findings??[]),...metadataFindings(table.data,table.columns,table.dictionaryCheck,table.wide)],
+    // VALUES IN ANOTHER UNIT, AND DATES NOT IN THEIR DECLARED FORM, listed with the rest (fepi-1, 0.237): they were said
+    // only in the Inspector's line, and Data quality, where the rows are corrected, did not list them.
+    findings:[...(table.data.findings??[]),...tableHandedOn(table).findings,...metadataFindings(table.data,table.columns,table.dictionaryCheck,table.wide)],
     columns,
     rows,
     declared:declaredKinds(workflow,n.id),scales:scalesOf(table.columns),repairs:[],
@@ -2768,12 +2771,12 @@ function tableOnPort(w:Workflow,nodeId:string,port:string):import('./data-table.
   const edge=w.edges.find(e=>e.to===nodeId&&e.port===port);
   const from=edge&&w.nodes.find(x=>x.id===edge.from);
   if(!from)return null;
+  // THE TABLE AS THE RUN HANDS IT ON (fepi-1, 0.237): edits, confirmed units and declared date forms, so a preview
+  // describes the table the run will read.
   if(from.type==='table_input'){
     const p=from.params;
-    if(p.convertOnRun&&p.sourceTable&&p.wide)
-      return declaredWide(wideDataTable(p.sourceTable,
-        {...p.wide,valueField:p.valueField,...(p.unit?{unit:p.unit}:{})}),p.wide);
-    return p.data.rows.length?declaredWide(p.data,p.wide):null;
+    if(!(p.convertOnRun&&p.sourceTable&&p.wide)&&!p.data.rows.length)return null;
+    return tableHandedOn(p).table;
   }
   // A point layer that holds its points is a table already, before a run (experiment 200).
   if(from.type==='point_input')return pointsAsTable(from.params.data);
@@ -3318,7 +3321,7 @@ function renderInspector(){
     const archive=table.remote?await archiveOnDevice(table.remote):undefined;
     const key=dictionaryKey(table),own=key?ownDictionaries()[key]:undefined;
     openColumnsDialog({title:n.params.label||'Tabular data',columns,held:table.columns??{},...(table.record?{record:table.record}:{}),
-      rows:fileRows(table.data,table.wide),
+      rows:fileRows(applyTableEdits(table.data,editsAt(table.edits??[])).table,table.wide),dates:true,
       ...(archive?{archive:{entries:archive.entries,read:async entry=>archive.read(entry)}}:{}),
       ...(own?{own:{name:own.name,entries:new Map(Object.entries(own.entries)),savedAt:own.savedAt}}:{}),
       ...(table.dictionary?{imported:{name:table.dictionary.name,sheets:table.dictionary.sheets}}:{}),

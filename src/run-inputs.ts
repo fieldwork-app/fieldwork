@@ -4,11 +4,12 @@
  *  that ended there now returns its value. */
 import {areaParts} from './area-parts-layer.js';
 import {countriesOfArea,iso3Of} from './boundary-source.js';
-import {applyFeatureEdits,applyTableEdits,editsAt,editsFacts,editsSentence} from './cell-edits.js';
+import {applyFeatureEdits,editsAt,editsFacts,editsSentence} from './cell-edits.js';
 import {metadataFindings,scalesOf} from './column-metadata.js';
 import {applyRepairs,profileColumn} from './column-profile.js';
 import {issueFacts,tableIssues} from './data-issues.js';
-import {declaredWide,tableReceipt,wideDataTable,declaredUnits,unitNumber,rowsNotKeptFrom,rowsNotKeptSaid} from './data-table.js';
+import {tableReceipt,unitNumber,rowsNotKeptFrom,rowsNotKeptSaid} from './data-table.js';
+import {tableHandedOn} from './table-handed-on.js';
 import {shareAlike} from './input-provenance.js';
 import {BORDER_TOLERANCE_M,sharedBorder} from './line-layer.js';
 import {mapImage,mapImageReceipt} from './map-image.js';
@@ -226,11 +227,9 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   const {node,receipts,runId}=ctx;
   let value:unknown;
   const p=node.params;
-  const unedited=p.convertOnRun&&p.sourceTable&&p.wide
-    ?wideDataTable(p.sourceTable,{...p.wide,valueField:p.valueField,primaryKey:p.data.primaryKey,secondaryKeys:p.data.secondaryKeys,...(p.unit?{unit:p.unit}:{})})
-    :p.data;
-  // VALUES EDITED BY HAND, on a copy (experiment 214).
-  const tableLog=p.edits??[],editedTable=applyTableEdits(unedited,editsAt(tableLog)),table=editedTable.table;
+  // VALUES EDITED BY HAND, on a copy (experiment 214); then the units confirmed and the date forms declared, read as every
+  // preview below this step reads them (`table-handed-on.ts`).
+  const tableLog=p.edits??[],handed=tableHandedOn(p),editedTable=handed.edited,table=editedTable.table;
   if(!table.rows.length&&p.remote)throw new Error(`This table is fetched from ${p.remote.url} and its rows are not kept `
     +'in the project. Select the step and choose Fetch the table.');
   // A TABLE WHOSE ROWS ARE NOT KEPT, only where it was read from (2026-12-11): a worked example whose source's terms allow
@@ -243,11 +242,9 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
   // WHAT THE COLUMNS MEAN TRAVELS WITH THE TABLE, so every step after it can say it; and the receipt records the
   // declarations this run used (experiment 172).
   // A WIDE IMPORT SAYS SO on the table it makes, so rules can read its subjects as the file had them (188).
-  const declared=declaredWide(table,p.wide);
   // A UNIT CONFIRMED FOR A COLUMN OF "4 hours" makes it numeric in that unit; a value in another unit is a finding
-  // (2026-12-08).
-  const united=declaredUnits(declared,p.columns);
-  const columned=p.columns&&Object.keys(p.columns).length?{...united.table,columns:p.columns}:united.table;
+  // (2026-12-08). A DATE FORM DECLARED hands its dates on as year-month-day; a cell that does not fit is a finding (fepi-1).
+  const columned=p.columns&&Object.keys(p.columns).length?{...handed.table,columns:p.columns}:handed.table;
   // WHAT ONE ROW IS, where the practitioner said it (0.231 item 7): a count of the rows is named in it.
   const described=p.record?{...columned,record:p.record}:columned;
   const imported=tableReceipt(node,described,runId);
@@ -260,7 +257,7 @@ export async function runTableInput(ctx:StepContext<'table_input'>):Promise<unkn
     for(const [c,u] of Object.entries(units))if(u&&typeof key[c]==='string'){const read=unitNumber(key[c] as string,u);if(read.value!==null)key[c]=read.value;}
     return {...key,[described.valueField]:r.value};});
   const kinds=Object.fromEntries([...Object.keys(described.numericKeys??{}),described.valueField].map(c=>[c,'number' as const]));
-  const issues=tableIssues([...(described.findings??[]),...united.findings,...metadataFindings(described,p.columns,p.dictionaryCheck,p.wide)],
+  const issues=tableIssues([...(described.findings??[]),...handed.findings,...metadataFindings(described,p.columns,p.dictionaryCheck,p.wide)],
     [...described.keys,described.valueField],rowsRead,(column,values)=>profileColumn(column,values,kinds[column],scalesOf(p.columns)[column]));
   // About the table this step brought in: its output, which every step after it names, and which is its table.
   const output=`<urn:fieldwork:run:${runId}:output:${node.id}>`;

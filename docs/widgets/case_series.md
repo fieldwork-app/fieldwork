@@ -1,6 +1,6 @@
 # Cases by period
 
-_Created 2026-11-07 · Updated 2026-12-22_
+_Created 2026-11-07 · Updated 2026-12-24_
 
 **An epidemic curve's counts.** Cases per day, week, month or quarter, or by day of the week or month of the year, by a date whose kind you state: onset, report, death,
 specimen collection, or a date of unstated kind.
@@ -38,7 +38,7 @@ set and applied with **Apply**:
 | Setting | What it decides |
 | --- | --- |
 | **Records arrive as** | Points, one per record; a table, each row a count; or a table, each row one case |
-| **Date column** | The column holding the date, written as an ISO 8601 date (2024-01-07) |
+| **Date column** | The column holding the date, written as an ISO 8601 date (2024-01-07), or in the form its table declares |
 | **Which date is it?** | Onset, report, death, specimen collection, or other. It is written on the chart's axis and caption |
 | **Period** | Hour, for dates and times; day; several days; week, starting Monday (ISO 8601); week, starting Sunday (the epidemiological week); week, starting Saturday; month; quarter of the year; day of the week; or month of the year |
 | **Days in each period** | With several days: how many, 3 to begin |
@@ -124,7 +124,8 @@ units with at least one record in it, out of the units expected, and the silent 
 kind of date is required and is written on the chart.
 
 **It will not guess a date.** A value that is not an ISO 8601 date is left out and counted, never read as day-first
-or month-first.
+or month-first. Dates written another way, such as 18/03/2026, are read where Tabular data's **Describe columns…** says
+how the column writes them.
 
 **It will not restrict the curve to a period.** Use **Select rows by value**, a range of dates, before it.
 

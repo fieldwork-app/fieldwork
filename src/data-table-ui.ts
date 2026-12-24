@@ -7,7 +7,8 @@ import {presentValue,pairedValue,pairedColumns,headingMarks,noteNumbers,anySuppr
 import {type OwnInspector,type StepKit} from './inspector-kit.js';
 import {describableColumns,isDescribed,dictionaryKeyOf} from './column-metadata.js';
 import type {DataTable,DataTableSource,TableSelection} from './data-table.js';
-import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,declaredUnits,rowsNotKeptFrom,rowsNotKeptSaid,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
+import {tableHandedOn} from './table-handed-on.js';
+import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,rowsNotKeptFrom,rowsNotKeptSaid,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
 import {parseCSV,readTextFile,isCoordinateColumn} from './input-data.js';
 import {readStata,type StataTable} from './stata.js';
 import {readXlsx,type Sheet} from './xlsx.js';
@@ -1689,7 +1690,8 @@ export const tableInspector:OwnInspector<'table_input'>={
       const columns=describableColumns(p.data,p.wide),described=columns.filter(c=>isDescribed(p.columns?.[c])).length;
       const proposed=columns.filter(c=>p.columns?.[c]&&!p.columns[c]!.confirmed).length;
       // VALUES IN ANOTHER UNIT THAN A CONFIRMED ONE, said here as soon as the unit is accepted, not only after a run.
-      const unitFindings=declaredUnits(p.data,p.columns).findings;
+      // And dates not in their declared form (fepi-1), as the run reads them: after the edits.
+      const unitFindings=tableHandedOn(p).findings;
       const findings=[...(p.data.findings?.filter(f=>f.kind!=='undescribed-column'&&f.kind!=='unconfirmed-description')??[]),...unitFindings];
       html+=kit.section('Result',`<p class="standard-result${findings.length?' standard-result-warning':''}">`
         +`${esc(`${recordsSaid(declaredWide(p.data,p.wide))}, ${p.data.missingValueCount.toLocaleString('en-US')} values absent and kept as unknown.`)}</p>`
