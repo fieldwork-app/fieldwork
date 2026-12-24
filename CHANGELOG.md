@@ -3,7 +3,9 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.236.0 — In development
+## 0.237.0 — In development
+
+## 0.236.0 — 2026-12-24
 
 - **A start Chromium cut off, fixed at its cause.** After the Snow example was run and its datasets forgotten, the page's
   imports could fail together with `ERR_ABORTED`, and nothing of the application ran. The cause is in Chromium: a script

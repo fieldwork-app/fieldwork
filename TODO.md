@@ -2804,7 +2804,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
     absence here is a judgement about order, not about whether they are real.
-  - **0.236, open from 2026-12-22**, the batch in hand. Planned 2026-12-21 (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
+  - **0.236, merged 2026-12-24** as [PR #68](https://github.com/fieldwork-app/fieldwork/pull/68) (`b29f20be`), after its review was answered in `ea8e2a2a` and checks 82 and 85 re-run (validation-lab #32, parity in `2b097201`); the gate on `ea8e2a2a` passed 1,046 with one environmental failure (the Brazil dengue scan, which passed alone), check:fast green on `2b097201`. Opened 2026-12-22. Planned 2026-12-21 (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
     the next batch first by digging into it."*). The red was dug into and repaired inside 0.235 instead (`ebec3202`,
     gate green: 1,036 passed, 17 skipped), so what this batch opens on is the half of it the repair does not answer. In
     order:
@@ -3236,7 +3236,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
          reference lacked; it now borrows check 85's ln(1 - PAF) fit, 145 of 145 agree, and three planted faults are each
          caught. Revised after review: check 85's fits are quieted where they are made, so check 82 prints no warnings.
          `validate:parity`: no entry computation-changed (eleven before), 48 of 88 behind the current release (58 before).
-  - **0.237, planned 2026-12-22**, the multi-perspective audits' second half (the same words as 0.236's priorities).
+  - **0.237, open from 2026-12-24**, the batch in hand. Planned 2026-12-22, the multi-perspective audits' second half (the same words as 0.236's priorities).
     0.235's numbering, each entry under 0.235 above:
     - **UI/UX and low vision:** 11 `ui-1`, `ui-5`, `ui-6` (contrast, hover-only descriptions, small targets); 9 `id-1`
       (the lock warning hidden behind an open dialog); 10 `id-4` (no way to see a passphrase as it is typed); 12
