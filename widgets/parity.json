@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "cbdcb1488c476abd1fc30583cc759a4bfc762b43",
+  "commit": "bce6a1766f52981912fda5f651b1e59a7cbfe78d",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1734,7 +1734,7 @@
    "coversRelease": "0.11.0",
    "check": "82-two-by-two-impact-trend",
    "result": "content/results/check-82-two-by-two-impact-trend.json",
-   "sha256": "374352752fa9eedc884ce820f4338292dc3f7b5a28e54739981256a939b4edf0",
+   "sha256": "1d979305c1c9ac7bc46c5191a5d8322f261e2e31b2ecbb72e80394711708fb48",
    "computation": {
     "files": [
      "kernel/src/lib.rs",
@@ -1744,7 +1744,7 @@
      "kernel": "kernel/fieldwork-kernel.wasm",
      "libraries": []
     },
-    "sha256": "fccd127222307563498051a2e3c04ce73fe8b10f3b7e1af5b5c4c29f6269540c"
+    "sha256": "c62b9c834e896e3d3a7d297363ce3e3f1a152dd658cbbd29b92d1246a9058cca"
    },
    "external": [
     "statsmodels Table2x2",
@@ -1754,8 +1754,8 @@
    "criterion": "every cell and level count equal, counted again from the fixture's rows; every ratio, bound, fraction, chi-square and p within 1e-9 relative (absolute below 1); the attributable pair where R > 1, the prevented fraction where R < 1, none at 1; the population attributable fraction's bounds within 1e-9 of check 85's ln(1 - PAF) fit",
    "outcome": "agrees",
    "measured": "23 cases, 145 of 145 figures",
-   "ranAt": "2026-12-23T19:15:07.118122+00:00",
-   "note": "The fixture was exported before the population attributable fraction's interval and the screening method were added to src/two-by-two-impact.ts, so the computation digest recorded is the earlier one: neither of those is covered by this check. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31): the fixture, first exported before Two-by-two 0.11.0 gave the population attributable fraction an interval, now carries its bounds, and the re-run disagreed on those eight; the reference now takes them from ln(1 - PAF) as check 85 fits them, 145 of 145 agree, and a bound moved by 1e-6 or removed is caught. The fixture records the kernel and library versions its code reaches.",
+   "ranAt": "2026-12-23T22:46:52.386286+00:00",
+   "note": "The fixture was exported before the population attributable fraction's interval and the screening method were added to src/two-by-two-impact.ts, so the computation digest recorded is the earlier one: neither of those is covered by this check. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31): the fixture, first exported before Two-by-two 0.11.0 gave the population attributable fraction an interval, now carries its bounds, and the re-run disagreed on those eight; the reference now takes them from ln(1 - PAF) as check 85 fits them, 145 of 145 agree, and a bound moved by 1e-6 or removed is caught. The fixture records the kernel and library versions its code reaches. Re-run 2026-12-23 after Fieldwork PR #68's review (validation-lab #32): the interval method and level now written for every impact measure in the receipt moved the computation; no figure moved.",
    "notEstablished": [
     "That a fraction means anything causal: it rests on the design and on confounding no table shows.",
     "A misreading of Miettinen (1974) shared by both sides, which take the formula from the same paper.",
@@ -1837,12 +1837,16 @@
    "coversRelease": "0.11.0",
    "check": "85-two-by-two-paf-screening",
    "result": "content/results/check-85-two-by-two-paf-screening.json",
-   "sha256": "cb3e2d75d3afdd9d5d92724b634b2c44e14b4cdcf5e8aceb5936bd334b670d57",
+   "sha256": "a1de172a80f027d9e7baf373fc20b6469936bd1548a4beb747935cad4e5435f7",
    "computation": {
     "files": [
      "src/two-by-two-impact.ts"
     ],
-    "sha256": "6a04a402adca32f68d36af5e35ac7106c1f348580af044174a168f730e8d97cc"
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "ccf23d0482bee3f92f8cd4fdfe303cf8b8deec04bda05ef9cebc1057e81112a8"
    },
    "external": [
     "statsmodels Table2x2 (shift_zeros=False)",
@@ -1851,8 +1855,8 @@
    "criterion": "each table's cells as counted; the population attributable fraction within 1e-12 relative (absolute below 1) of Miettinen's formula on statsmodels' ratio, present exactly where a declared design gives a ratio above 1; its bounds within 1e-9 relative (absolute below 1) of the GLM's, with no statement that none is available; each measure once; the screening estimate within 1e-12 and its bounds within 1e-9 of the offset GLM, present exactly where the rules give one, 100% with no bounds and a reason where no case is vaccinated, otherwise none with a reason",
    "outcome": "agrees",
    "measured": "37 cases, 15 fractions, 13 screening estimates, 21 intervals",
-   "ranAt": "2026-12-23T06:43:02.872918+00:00",
-   "note": "Oswego 1940 under a cohort design, the Los Angeles endometrial study under case-control, and tables written to reach every rule. The first run's disagreements were both the reference's: Table2x2's 0.5 zero shift and the GLM's 1e-8 tolerance. No Python library gives the PAF's interval, so each design's sampling model is fitted rather than Fieldwork's formulas copied. Revised after review (validation-lab #27): repeated measures and bounds beside a statement of none are reported; 14 planted faults each caught.",
+   "ranAt": "2026-12-23T22:46:53.450964+00:00",
+   "note": "Oswego 1940 under a cohort design, the Los Angeles endometrial study under case-control, and tables written to reach every rule. The first run's disagreements were both the reference's: Table2x2's 0.5 zero shift and the GLM's 1e-8 tolerance. No Python library gives the PAF's interval, so each design's sampling model is fitted rather than Fieldwork's formulas copied. Revised after review (validation-lab #27): repeated measures and bounds beside a statement of none are reported; 14 planted faults each caught. Re-run 2026-12-23 after Fieldwork PR #68's review (validation-lab #32): the interval method and level now written for every impact measure in the receipt moved the computation; no figure moved.",
    "notEstablished": [
     "That the exposure caused the cases: the fraction reads the ratio as a cause, which the design licenses and the data do not prove.",
     "The cohort interval's sampling: it holds the exposed and unexposed group sizes fixed, two independent binomials; a cross-sectional study, where the share exposed is itself sampled, has a different variance (Walter 1975; Greenland and Drescher 1993).",
