@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "bce6a1766f52981912fda5f651b1e59a7cbfe78d",
+  "commit": "70946393704749cda75b42623a0286e839c7a9c3",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1769,10 +1769,10 @@
   },
   {
    "widget": "urn:fieldwork:widget:rate",
-   "coversRelease": "0.11.0",
+   "coversRelease": "0.11.1",
    "check": "83-rate-unresolved",
    "result": "content/results/check-83-rate-unresolved.json",
-   "sha256": "52e1e362cfeef5ff2a2e21c6fe9e619c68fc8b1d364b608cc3072a4e331e7864",
+   "sha256": "a98bb2bf7fd990e0d14e3e8433ad018c5781dee0424347a8b0adfffb6fd49392",
    "computation": {
     "files": [
      "src/rate.ts"
@@ -1781,7 +1781,7 @@
      "kernel": "kernel/fieldwork-kernel.wasm",
      "libraries": []
     },
-    "sha256": "3449c11365f1d2e3cb6fabfa1dc0409be219d1a8d5c860d9e8a4c9fd43ae58e5"
+    "sha256": "f215aadf969aade2a91921fe2d948db97206485997f2f5b7f6ae0669751327ee"
    },
    "external": [
     "pandas",
@@ -1790,8 +1790,8 @@
    "criterion": "each group's unresolved and known counts equal pandas' sums, blank where pandas' is; each figure among the outcomes known within 1e-12 relative, none exactly where the rules give none; each interval within 1e-9 on the proportion's scale (beta at 95% below 300 known, wilson at z = 1.96 from 300); every group reported, its rate over every case kept, a reason wherever there is no figure, no bounds without an interval",
    "outcome": "agrees",
    "measured": "26 figures and 11 intervals over three runs",
-   "ranAt": "2026-12-23T19:14:13.861001+00:00",
-   "note": "The counts are synthetic, made to reach every rule, including a blank beside a counted record and a group whose denominator is above 300 while its known count is below. Each assertion added after review was seen to fail against a mutated copy of the output before the result was recorded. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.10.0 to 0.11.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
+   "ranAt": "2026-12-24T01:54:43.022165+00:00",
+   "note": "The counts are synthetic, made to reach every rule, including a blank beside a counted record and a group whose denominator is above 300 while its known count is below. Each assertion added after review was seen to fail against a mutated copy of the output before the result was recorded. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.10.0 to 0.11.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches. Re-run 2026-12-23 for Rate 0.11.1 (validation-lab #33): every number in the receipt now written in xsd:decimal's form moved the computation; no figure moved.",
    "notEstablished": [
     "That the unresolved column counts what it says: the practitioner declares it.",
     "Which of the two figures is nearer the final one: no count can say while outcomes are pending.",
@@ -1802,10 +1802,10 @@
   },
   {
    "widget": "urn:fieldwork:widget:rate",
-   "coversRelease": "0.11.0",
+   "coversRelease": "0.11.1",
    "check": "84-rate-standardized",
    "result": "content/results/check-84-rate-standardized.json",
-   "sha256": "5fa56c080595c21b8294079ad9e222b41593261a15b50071c708fbc38cb1002d",
+   "sha256": "ce91913114418a1014ed7b11762b127006829ba0ee3ece4b3162840e625b770c",
    "computation": {
     "files": [
      "kernel/src/lib.rs",
@@ -1813,7 +1813,11 @@
      "src/rate-standardize.ts",
      "src/rate.ts"
     ],
-    "sha256": "a033c4af2bdb071c4af9de1d96a0445013e2d4173194a8858bd589571bc6ab7c"
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "9cdb93b46acd0db2f8e1973e5b48b05b48faba3f7d400104f449879b043bb0f2"
    },
    "external": [
     "pandas",
@@ -1822,8 +1826,8 @@
    "criterion": "every group pandas finds reported once, its crude rate within 1e-12 relative, none and no standardized figure below the minimum denominator; each standardized figure, observed and expected within 1e-12 relative, none exactly where the rules give none, with a reason; each interval within 1e-9 relative of Fay and Feuer's gamma bounds (direct) and the exact Poisson bounds (indirect), none where the events are not whole, none at all without the interval",
    "outcome": "agrees",
    "measured": "9 scenarios, 55 figures, 33 intervals",
-   "ranAt": "2026-12-23T06:56:55.525509+00:00",
-   "note": "Western Cape DR-TB records tested by age group and sex (CC0) and synthetic counts made to reach every rule. The first run found the kernel's incomplete gamma cut short at large shapes (lower bounds up to 6e-7 off at shape 10,318); the kernel was fixed and the criterion kept. Re-run 2026-12-23 on the kernel whose large-shape form starts at 50, not 10 (validation-lab #28): ten numbers moved, by at most 6e-14 relative. Fay and Feuer's interval is checked against the one written in the lab from the paper: neither scipy nor statsmodels has one.",
+   "ranAt": "2026-12-24T01:54:43.735533+00:00",
+   "note": "Western Cape DR-TB records tested by age group and sex (CC0) and synthetic counts made to reach every rule. The first run found the kernel's incomplete gamma cut short at large shapes (lower bounds up to 6e-7 off at shape 10,318); the kernel was fixed and the criterion kept. Re-run 2026-12-23 on the kernel whose large-shape form starts at 50, not 10 (validation-lab #28): ten numbers moved, by at most 6e-14 relative. Fay and Feuer's interval is checked against the one written in the lab from the paper: neither scipy nor statsmodels has one. Re-run 2026-12-23 for Rate 0.11.1 (validation-lab #33): every number in the receipt now written in xsd:decimal's form moved the computation; no figure moved.",
    "notEstablished": [
     "That the reference suits the question: the practitioner chooses it.",
     "That the strata are fine enough to remove the confounding by age.",
