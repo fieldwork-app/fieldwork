@@ -116,7 +116,7 @@ function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assig
 let workflowGeneration=0;
 function replaceWorkflow(w:Workflow,next:Workflow){for(const key of Object.keys(w))Reflect.deleteProperty(w,key);Object.assign(w,next);workflowGeneration++;}
 import {PORT_NAMES,PORT_GROUPS,PORT_ROLES,groupFor,shownPort,portBase,GROUP_HANDLE} from './port-names.js';
-import {symbolOf,SYMBOL_WORDS,iconMarkup} from './port-symbols.js';
+import {symbolOf,SYMBOL_WORDS,iconMarkup,symbolMarkup} from './port-symbols.js';
 import {TYPES,validateWorkflow,validateGeoJSON,executionPlan,executionPlanOf,executeWorkflow,nodeInputs,outputOf,portSourceId,portAccepts,pointsAsTable,polygonsAsTable,portSourceName,IncompleteWorkflow,MAX_AREA_INPUTS} from './core.js';
 import {suggestUTM,utmScaleFactor,workflowPositions} from './utm.js';
 import {mountCanvas} from './canvas.js';
@@ -2937,6 +2937,19 @@ function renderInspector(){
   // NO COORDINATE REFERENCE SYSTEM IN THE INSPECTOR (the practitioner, 2026-11-28): WGS84 is the default every step
   // stores, a step using another names it, and it is shown in Configure (config-dialog.ts, SPATIAL_REFERENCE).
   // A map can always take another point layer: there is no mode in which it cannot draw points.
+  // WHAT THE HOVER TIPS SAY, SAID HERE TOO (ui-5, 0.237): the kind of output, shown on the canvas only while a mouse
+  // hovers an 11 px connector, and a table's every column, shown only in the description's hover box. IN THE RESULT
+  // SECTION, not a section of its own: 186 fixes the sections and their order, and what a step gives is its result.
+  // A step with no Result section has the lines just above Learn and record, under no heading.
+  const gives=TYPES[n.type].output;
+  if(gives){const tp=n.type==='table_input'?(n as WorkflowNode<'table_input'>).params:undefined;
+    // EVERY COLUMN, whether or not the node's own line had room for them all.
+    const columns=tp?(tableNodeColumns(tp)??(tp.keys.length?`Columns: ${tp.keys.join(', ')}${tp.valueField?` \u2192 ${tp.valueField}`:''}`:undefined)):undefined;
+    const lines=`<p class="standard-state" data-step-gives>${symbolMarkup(symbolOf(gives))}${esc(SYMBOL_WORDS[symbolOf(gives)])}</p>`
+      +(columns?`<p class="standard-state" data-step-columns>${esc(columns)}</p>`:'');
+    const result=content.indexOf('data-standard-section="result"');
+    const close=result<0?-1:content.indexOf('</section>',result);
+    content=close<0?content+`<div class="step-gives">${lines}</div>`:content.slice(0,close)+lines+content.slice(close);}
   const galleryLine=galleryInspectorLine(n);
   if(galleryLine)content+=standardSection('Gallery',galleryLine);
   content+=standardSection('Story map',storyInspectorSection(n));

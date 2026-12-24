@@ -26,7 +26,9 @@ encrypted the same way, with a plain ZIP as its other button. Browser storage st
 
 Projects now keep a manifest alongside their workflow. Edits update its inventory of nodes, connections, embedded records, fields and references. Export/import validate this inventory and required PDF/raster contents; incomplete packages are rejected. Older workflows acquire a manifest when saved. Reference-only JSON imports require their PDF/raster assets to be available locally—use a complete bundle to move projects between devices.
 
-On desktop, drag the dividers beside the Widget library and Inspector, or between Workflow/N3 and Results, to resize the panels. Sizes are saved on this device. Focus a divider and use arrow keys for keyboard resizing; double-click it or choose **Reset layout** to restore defaults. Narrow screens keep the stacked layout. See the [panel-layout design record](experiments/23-resizable-panels.md).
+On desktop, drag the dividers beside the Widget library and Inspector, or between Workflow/N3 and Results, to resize the panels. Sizes are saved on this device. Focus a divider and use arrow keys for keyboard resizing; double-click it or choose **Reset layout** to restore defaults. Narrow screens keep the stacked layout.
+
+A step's description shows when you point at it or move to it with Tab, and stays while you point at the description itself. **Escape** hides it. Each step's Inspector says in its **Result** section what comes out of it; a table's Inspector lists every column. See the [panel-layout design record](experiments/23-resizable-panels.md).
 
 Use **Hide widget library**, at the left end of the bar of tabs, to collapse the widget library on the left. The workbench and Results each have a **Full screen** control; press Escape or the same control to return to the normal layout.
 

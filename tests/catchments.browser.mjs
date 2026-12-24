@@ -50,7 +50,7 @@ test('canvas selection reveals and highlights its library primitive without addi
   await page.locator('[data-view="workflow"]').click();
   await page.locator('.react-flow__node[data-id="locations"]').click();await expect(page.locator('[data-add="point_input"]')).toHaveClass(/primitive-selected/);
   assert.equal((await saved(page)).nodes.length,before.nodes.length);
-  await page.locator('.react-flow__pane').click({position:{x:10,y:10}});await expect(page.locator('.primitive-selected')).toHaveCount(0);
+  await page.locator('.react-flow__pane').click({position:{x:40,y:40}});await expect(page.locator('.primitive-selected')).toHaveCount(0);
 });
 test('John Snow examples use shared primitives, persist parameters and replay offline',async({page,context,browserName})=>{
   const errors=collectPageErrors(page);

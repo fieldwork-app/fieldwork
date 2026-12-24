@@ -8,3 +8,10 @@
 .react-flow .react-flow__handle{background:var(--port-color);box-shadow:0 0 0 1px var(--port-color)}
 .react-flow .react-flow__handle:hover,.react-flow .react-flow__handle.valid{background:var(--port-color);box-shadow:0 0 0 3px var(--port-color)}
 .node-port-row .port-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.port-role{color:var(--muted)}
+:root{--edge-stroke:#5b7063;--edge-selected:#0f4a3d;--edge-drawing:#176b59;--canvas-dots:#c8d3c1}
+.react-flow{--xy-background-pattern-color:var(--canvas-dots)}
+:root[data-theme="dark"]{--edge-stroke:#88a899;--edge-selected:#c4f2e3;--edge-drawing:#5fbfa3;--canvas-dots:#2a352f}
+:root[data-theme="dark"] .react-flow .node[data-node-role="input"]{--tone:#8fb8cc;--tint:#1b2a31}:root[data-theme="dark"] .react-flow .node[data-node-role="processing"]{--tone:#e0a970;--tint:#2e2418}:root[data-theme="dark"] .react-flow .node[data-node-role="output"]{--tone:#9ec98c;--tint:#1e2a1a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]){--edge-stroke:#88a899;--edge-selected:#c4f2e3;--edge-drawing:#5fbfa3;--canvas-dots:#2a352f}:root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]) .react-flow .node[data-node-role="input"]{--tone:#8fb8cc;--tint:#1b2a31}:root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]) .react-flow .node[data-node-role="processing"]{--tone:#e0a970;--tint:#2e2418}:root:not([data-theme="light"]):not([data-theme="contrast"]):not([data-theme="dark"]) .react-flow .node[data-node-role="output"]{--tone:#9ec98c;--tint:#1e2a1a}}
+:root[data-theme="contrast"]{--edge-stroke:#000000;--edge-selected:#000000;--edge-drawing:#000000;--canvas-dots:#8a8a8a}
+:root[data-theme="contrast"] .react-flow .node[data-node-role="input"]{--tone:#16202b;--tint:#e8eef2}:root[data-theme="contrast"] .react-flow .node[data-node-role="processing"]{--tone:#5c3a00;--tint:#fff0dd}:root[data-theme="contrast"] .react-flow .node[data-node-role="output"]{--tone:#0b4a1a;--tint:#e5f3e5}

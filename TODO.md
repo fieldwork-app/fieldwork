@@ -3243,6 +3243,19 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       (the lock warning hidden behind an open dialog); 10 `id-4` (no way to see a passphrase as it is typed); 12
       `cfg-1` (the preview beside by default); 13 `cfg-2` (six bespoke dialogs join `openConfigDialog`); 18 `ui-9`
       (about 150 numbered CSS tokens).
+      **Order agreed 2026-12-24** (the practitioner: *"Agree with 1-6 next"*): `ui-1`, `ui-5`, `ui-6`; `id-1`; `id-4`;
+      `cfg-1`; `cfg-2`; `ui-9`. **Done 2026-12-24, the first three:** `ui-1`, the canvas's connections, the connection
+      being drawn and its dots from theme variables (`flow.css`), and each step role's icon colours themed for Dark and
+      High contrast; measured before as the audit gave them (2.06:1 Light, 2.18:1 High contrast, a selected connection
+      1.62:1 in Dark), after 5.0:1 or more, a selected one never fainter, every icon 4.65:1 or more,
+      `tests/the-canvas-reads-in-every-theme.browser.mjs` (light, dark, contrast, and device in dark; failed first).
+      `ui-5`, a step's description shown on keyboard focus, hoverable across its gap, dismissed by Escape (which then
+      does nothing else), and what a step gives, and a table's every column, in the Inspector's Result section (not a section of its own: 186 fixes the sections);
+      `tests/a-step-description-is-reachable-without-a-mouse.browser.mjs` failed first. `ui-6`, ports and panel dividers
+      hit within 12 px of their centre (18 on touch), zoom and icon buttons 32 px (40 on touch), output tabs 32 tall;
+      `tests/small-controls-are-easy-to-hit.browser.mjs` failed first. All Chromium. Not done: the port's halo on touch
+      and the 40 px sizes are not measured (no coarse-pointer run); the description box's own text colour was not
+      re-measured, being `--ink` on `--surface-raised-1` in every theme.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).
