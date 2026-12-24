@@ -3255,7 +3255,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       hit within 12 px of their centre (18 on touch), zoom and icon buttons 32 px (40 on touch), output tabs 32 tall;
       `tests/small-controls-are-easy-to-hit.browser.mjs` failed first. All Chromium. Not done: the port's halo on touch
       and the 40 px sizes are not measured (no coarse-pointer run); the description box's own text colour was not
-      re-measured, being `--ink` on `--surface-raised-1` in every theme.
+      re-measured, being `--ink` on `--surface-raised-1` in every theme. Committed 877e276a.
+      **`id-1` done 2026-12-24:** the warning, while it shows, is moved each second into the topmost open modal dialog, and back to the
+      page once none is open; seen and pressed over the catalog, by mouse and Enter, and the credentials stay open
+      after it. `tests/lock-warning-over-a-dialog.browser.mjs` failed first (the button was covered). Chromium only.
+      Not tested: a non-modal dialog (`show()`, which does not make the page inert) and two modals stacked.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).

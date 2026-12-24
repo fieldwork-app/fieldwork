@@ -9104,12 +9104,20 @@ function renderSharedProject(project:Project|undefined,builtIn:boolean){
 // lock; opening the files again is the cost.
 {const warning=document.createElement('div');warning.id='lock-warning';warning.className='lock-warning';warning.setAttribute('role','alert');warning.hidden=true;
  document.body.append(warning);let shown='';
- const tick=()=>{
+ // ABOVE AN OPEN DIALOG TOO (id-1, 0.237). A modal dialog makes everything outside it inert and draws over it, so a
+ // warning on the page could be neither seen nor pressed while the catalog, Configure or any other dialog was open:
+ // the lock came with no usable warning. It is kept inside the topmost open modal, and back on the page once none is.
+ const place=()=>{const modals=document.querySelectorAll('dialog:modal');
+   // ONLY WHILE IT SHOWS: hidden, it stays on the page, so no dialog holds a stray alert.
+   const home=(!warning.hidden&&modals[modals.length-1] as HTMLElement|undefined)||document.body;
+   if(warning.parentElement!==home)home.append(warning);};
+ setInterval(place,1_000);
+ const tick=()=>{place();
    const left=[['Your credentials',credentials?.untilLock??null],['Your identity',identityUntilLock()]] as [string,number|null][];
    const soon=left.filter(([,ms])=>ms!==null&&ms<=60_000);
    const text=soon.length?`${soon.map(([who])=>who).join(' and ')} will lock in under a minute without use.`:'';
    if(text===shown)return;shown=text;
-   warning.hidden=!text;
+   warning.hidden=!text;place();
    if(text){warning.innerHTML=`<span>${esc(text)}</span><button type="button" class="button" id="lock-keep">Keep them open</button>`;
      ($('#lock-keep') as HTMLButtonElement).onclick=()=>{credentials?.keepOpen();identityKeepOpen();warning.hidden=true;shown='';};}};
  setInterval(tick,5_000);}
