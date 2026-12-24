@@ -101,8 +101,9 @@
   <!-- A MODULE THE BROWSER ABORTED LEFT A BLANK PAGE AND SAID NOTHING. A module script fails as a whole: one of the
        chunks it imports failing to arrive means none of the application runs, and the page then sits there with the
        markup below and no behaviour at all -- no error, no notice, nothing to press. Seen under the service worker
-       when the page that asked for the files was replaced a moment earlier: Chromium failed every one of that page's
-       imports at once with ERR_ABORTED, none of them reaching the network. A load cut off that way is recovered by
+       (0.236 item 1): Chromium broke the body of a batch of that page's imports while they were read from a cache the
+       worker had let go, each failing with ERR_ABORTED. The worker now holds its caches open; this stays for any other
+       way a file is cut off. A load cut off that way is recovered by
        asking again, so the page reloads itself once; a second failure is reported in words, because the third thing a
        page can do -- stay blank -- is the one that tells the practitioner nothing. Classic script, not a module, so it
        runs whatever happens to the module beside it, and it is attached after the element exists and before a deferred

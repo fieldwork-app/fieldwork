@@ -154,7 +154,8 @@ test('under a case-control design the table has cells and odds, and no attack ra
     included:DESIGN_LICENCES['case-control'].estimates,withheld:[]};
   const out=computeExposures(table,request,['e','e'],found=>readUnderDesign(found,declared));
   const measures=[...new Set(out.table.rows.map(r=>r.key.measure))];
-  assert.deepEqual(measures,['a','b','c','d','odds ratio','lower','upper','left out']);
+  // THE SHARE OF CASES EXPOSED AND THE POPULATION FRACTION (fepi-2), which a case-control study supports as a cohort does.
+  assert.deepEqual(measures,['a','b','c','d','% of cases exposed','odds ratio','lower','upper','PAF, %','left out']);
   const cell=measure=>out.table.rows.find(r=>r.key.measure===measure).value;
   assert.equal(cell('odds ratio'),9);
   assert.equal(cell('left out'),8,'the second control group is counted as left out');

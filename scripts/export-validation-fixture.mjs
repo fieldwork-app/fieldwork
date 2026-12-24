@@ -13,16 +13,16 @@
 //                   | sample-satellite-s5p-001 | lag-response-brazil-001 | regression-strata-brazil-001
 //                   | lag-models-brazil-001 | sea-level-heights-manila-001 | chains-hagelloch-001 | tree-hagelloch-001 | links-hagelloch-001 | scan-hagelloch-001 | detect-unusual-counts-001 | qr-links-001 | qr-mark-001 | georef-001 | mers-korea-001 | mers-epi-001
 //                   | population-districts-001 (needs POP_FILES)
-//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | network-hagelloch-001 | network-literature-001
+//                   | two-by-two-tests-001 | two-by-two-strata-001 | two-by-two-endometrial-001 | chains-mers-001 | rate-rio-001 | rate-standardized-001 | two-by-two-paf-screening-001 | case-series-completeness-001 | regression-hac-synthetic-001 | network-hagelloch-001 | network-literature-001
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
-//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | web-mercator-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | web-mercator-001
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
-//                   | appraised-works-shares-001 | donut-geomask-001
+//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
-import {computationOf} from './computation-digest.mjs';
+import {declaredComputation} from './computation-digest.mjs';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
 import {clipRaster,encodeRaster} from '../build/raster.js';
 import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
@@ -1455,7 +1455,9 @@ const builders={
     const {validateWorkflow}=await import('../build/core.js');
     // The two workflows lab check 49 recomputes. The third, Where were the cases in hospital? (2026-11-12), maps the
     // hospitals over a study area, which needs the reasoner, and the hospitals carry no count the check reads.
-    const ran=[];for(const x of doc.workflows.slice(0,2)){const w=x.document.workflow??x.document;ran.push({w,run:await executeWorkflow(validateWorkflow(w),async()=>[])});}
+    // READ AS IMPORT READS IT (2026-12-22): since 0.229 a table travels under payloads, named by dataRef.
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const ran=[];for(const x of doc.workflows.slice(0,2)){const w=hydrateWorkflow(x.document.workflow??x.document,doc.payloads??{},true);ran.push({w,run:await executeWorkflow(validateWorkflow(w),async()=>[])});}
     const [timely,links]=ran;
     const nodeOf=(r,type,label)=>r.w.nodes.find(n=>n.type===type&&(!label||n.params.label===label));
     const rows=(r,node)=>r.run.tables[node.id].rows;
@@ -1513,7 +1515,8 @@ const builders={
     const at=path=>execFileSync('git',['-C',repo,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV});
     const doc=JSON.parse(gunzipSync(at('fieldwork-project.json.gz')));
     const {validateWorkflow}=await import('../build/core.js');
-    const named=name=>{const x=doc.workflows.find(x=>(x.document.workflow??x.document).name===name);if(!x)throw new Error(`The example has no workflow "${name}".`);return x.document.workflow??x.document;};
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const named=name=>{const x=doc.workflows.find(x=>(x.document.workflow??x.document).name===name);if(!x)throw new Error(`The example has no workflow "${name}".`);return hydrateWorkflow(x.document.workflow??x.document,doc.payloads??{},true);};
     const runOf=async name=>{const w=named(name);return {w,run:await executeWorkflow(validateWorkflow(w),async()=>[])};};
     const [deadly,long,spread]=[await runOf('How deadly was it, and for whom?'),
       await runOf('How long from exposure to onset, and from onset to death?'),await runOf('Who spread it, and how fast?')];
@@ -1828,7 +1831,7 @@ const builders={
     return {fixture:{
       ...base('lag-response-brazil-001','chart_output','Chart','src/chart-output.ts#tableChart; src/chart-vega.ts#chartVegaSpec'),
       alsoExercises:[{widget:widgetOf('append_rows').id,release:widgetOf('append_rows').currentVersion,implementation:'src/append-rows.ts#appendTables'},
-        {widget:widgetOf('select_rows').id,release:widgetOf('select_rows').currentVersion,implementation:'src/derive-value.ts#selectRows'}],
+        {widget:widgetOf('select_rows').id,release:widgetOf('select_rows').currentVersion,implementation:'src/select-rows.ts#selectRows'}],
       source:'The five Brazil lag models of Fieldwork experiment 180, as Regression reported them in the live playback of 2026-11-06, each with one month term added.',
       declaredParameters:{append:appendParams,select:{keyColumn:'term',values:['LST_Day_1km']},chart:{keyColumn:'lag',...chartParams},
         semantics:'Stack the tables in port order, each row labelled with its table\'s label in `lag`, declared a number in weeks. Keep the exposure term. At each lag draw the row whose statistic is the interval\'s estimate as a point, from its lower to its upper as a whisker. A ratio is drawn on a log scale whose domain holds every limit and 1, with a line at 1.',
@@ -1868,7 +1871,7 @@ const builders={
       return {...request,kept:result.kept,dropped:result.dropped,dates:result.table.rows.map(row=>row.key.date)};
     });
     return {fixture:{
-      ...base('select-range-london-001','select_rows','Select rows by value','src/derive-value.ts#selectRange'),
+      ...base('select-range-london-001','select_rows','Select rows by value','src/select-rows.ts#selectRange'),
       source:'Armstrong, Gasparrini and Tobias, London daily ozone, temperature and deaths 2002 to 2006, as published in londondataset2002_2006.dta; read by src/stata.ts.',
       declaredParameters:{semantics:'Keep the rows whose key column lies from `from` to `to`, both included. An empty end is open. Dates (ISO, year-month-day) compare as dates, numbers as numbers. A row with no value in the column is outside every range. Rows keep the table\'s order.',
         equivalentTo:"pandas: df[df[column].between(from, to, inclusive='both')] with the column parsed as dates or numbers; an open end is a one-sided comparison. NaN is outside, as here."},
@@ -1929,8 +1932,11 @@ const builders={
     const {execFileSync}=await import('node:child_process');
     const at=path=>execFileSync('git',['-C',repo,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV});
     const doc=JSON.parse(gunzipSync(at('fieldwork-project.json.gz')));
-    const w=doc.workflows.map(x=>x.document).find(d=>d.name==='Which NSSP syndromes does each visit match?');
-    if(!w)throw new Error('The syndromic example at its pin has no workflow "Which NSSP syndromes does each visit match?".');
+    const found=doc.workflows.map(x=>x.document).find(d=>d.name==='Which NSSP syndromes does each visit match?');
+    if(!found)throw new Error('The syndromic example at its pin has no workflow "Which NSSP syndromes does each visit match?".');
+    // THE TABLES UNDER payloads BY dataRef, as Fieldwork exports a project since the example was pinned at ec9bc1c.
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const w=hydrateWorkflow(found,doc.payloads??{},true);
     const {validateWorkflow}=await import('../build/core.js');
     const run=await executeWorkflow(validateWorkflow(structuredClone(w)),async()=>[]);
     const steps=w.nodes.filter(n=>n.type==='apply_ruleset');
@@ -2035,6 +2041,43 @@ const builders={
       input:{records:cases.features.map(f=>({age:f.properties.age,gender:f.properties.gender,class:f.properties.class,complications:f.properties.complications})),
         steps:steps.map(s=>({id:s.id,settings:s.settings}))},
       output:{steps:steps.map(s=>({id:s.id,table:s.table}))}},files:{}};
+  },
+  async 'descriptive-percentiles-001'(){
+    // PERCENTILES BEYOND THE QUARTILES (fepi-4, Descriptive statistics 0.3.0; lab check 87): an onset-to-report lag read
+    // by its 90th and 95th percentiles. The syndromic example's visits at the commit Fieldwork pins, each visit's days
+    // from the visit to its discharge diagnosis reaching the feed (blank where none arrived), by facility; and columns
+    // written here for the edges: one value, two, a blank, negative and decimal values, ties, a group with no value
+    // recorded, and percentiles of 2.5,
+    // 50 (the median again), 99.9, and asked out of order with a repeat. And the percentiles refused, with the reason.
+    const {describeTable,percentilesOf}=await import('../build/descriptive-statistics.js');
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+      .find(e=>e.id==='urn:fieldwork:example:syndromic-surveillance-2026');
+    const repo=new URL('../../example-2026-syndromic-surveillance/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2026-syndromic-surveillance is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const [head,...lines]=execFileSync('git',['-C',repo,'show',`${pin.commit}:data/visits.csv`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString().trim().split(/\r?\n/);
+    const at=Object.fromEntries(head.split(',').map((c,i)=>[c,i]));
+    // Comma-free columns only are read here: visit_id, date, facility and diagnosis_received hold none.
+    const visits=lines.map(l=>{const c=l.split(','),date=c[at.date],got=c[c.length-1];
+      return {visit_id:c[at.visit_id],facility:c[at.facility],date,received:got,lag:got?(Date.parse(got)-Date.parse(date))/86400000:null};});
+    const table=(keys,valueField,rows)=>({kind:'data-table',keys,valueField,rowCount:rows.length,missingValueCount:rows.filter(r=>r.value===null).length,rows});
+    const step=(name,records,settings,source)=>{
+      const t=table(['id','group'],'value',records.map((r,i)=>({key:{id:String(i+1),group:r.group},value:r.value})));
+      const out=describeTable(t,settings);
+      return {name,source,settings,records,fieldwork:out.table.rows.filter(r=>r.key.kind==='numbers').map(r=>({group:r.key.group,statistic:r.key.statistic,value:r.value}))};};
+    const written=groups=>Object.entries(groups).flatMap(([group,values])=>values.map(value=>({group,value})));
+    const cases=[
+      step('syndromic: days from visit to diagnosis, by facility',visits.map(v=>({group:v.facility,value:v.lag,date:v.date,received:v.received})),
+        {columns:['value'],by:'group',percentiles:[90,95]},`example-2026-syndromic-surveillance at ${pin.commit}, data/visits.csv`),
+      step('edges: one value, two, a blank, negative, decimal and tied values, and a group with none recorded',written({one:[4],two:[1,8],blank:[3,null,9,1],
+        negative:[-2,-7,0,5,-1],decimal:[0.25,1.5,1.5,2.75,10.125,0.5],tied:[2,2,2,2,3,3,7],empty:[null,null]}),
+        {columns:['value'],by:'group',percentiles:[99.9,2.5,50,95,95]},'written here')];
+    const refused=[0,100,-5,101,Number.NaN].map(p=>{try{percentilesOf([p]);return {asked:String(p),refused:null};}catch(error){return {asked:String(p),refused:error.message};}});
+    return {fixture:{
+      ...base('descriptive-percentiles-001','descriptive_statistics','Descriptive statistics: percentiles beyond the quartiles','src/descriptive-statistics.ts#describeTable; src/descriptive-statistics.ts#quantile7; src/descriptive-statistics.ts#percentilesOf'),
+      declaredParameters:{semantics:'For a column of numbers, in each group and in All, with the statistics checked by checks 72 and 73: each percentile asked, Hyndman and Fan type 7 (R quantile type 7, numpy linear), interpolated between the order statistics at (n - 1)p over the recorded values; null where there are none. The percentiles are put in order and a repeat kept once, each named "<p>th percentile" (1st, 2nd, 3rd, 11th to 13th as English writes them); a percentile is above 0 and below 100, and one outside is refused with the reason. A blank is not recorded and not a value.'},
+      source:'The syndromic example at its pinned commit, and values written here.',
+      output:{cases,refused}},files:{}};
   },
   async 'descriptive-snow-001'(){
     // DEATHS AT EACH ADDRESS, OVERALL AND BY THE NEAREST PUMP ON FOOT (Descriptive statistics 0.2.0 and Measure distance
@@ -2205,6 +2248,187 @@ const builders={
       input:Object.fromEntries(cases.map(([name,,table])=>[name,table.rows])),
       output:{cases:output}},files:{}};
   },
+  async 'two-by-two-impact-001'(){
+    // WHAT A CONTRAST MEANS FOR THE CASES, AND THE TREND OVER SCORED LEVELS (fepi-2, Two-by-two 0.11.0; lab check 82).
+    // Oswego's foods under a declared cohort design, each with its share of cases exposed and its fractions;
+    // the endometrial study's oestrogen use under a declared case-control design, the fractions read from the odds
+    // ratio; a protective table written here. Then the trend: the endometrial study's two published dose variables,
+    // dur and cest, Sierra Leone's measles doses against the laboratory result, and the kernel's own reference rows.
+    // Each computed as the step computes it.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const {impactOf,trendOf}=await import('../build/two-by-two-impact.js');
+    const {computeExposures}=await import('../build/exposure-table.js');
+    const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
+    const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
+      const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+      const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+      const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
+      return {table:{kind:'data-table',keys:columns,valueField:'n',rowCount:rows.length,missingValueCount:0,rows},source:`${dir} at ${pin.commit}, ${path}`};};
+    const declared=design=>({design,licence:DESIGN_LICENCES[design],included:DESIGN_LICENCES[design].estimates,withheld:[]});
+    const FOODS=['Baked ham','Spinach','Mashed potato','Cabbage salad','Jello','Rolls','Brown bread','Milk','Coffee','Water','Cakes','Ice cream (vanilla)','Ice cream (chocolate)','Fruit salad'];
+    const oswego=lineList('urn:fieldwork:example:oswego-1940','example-1940-oswego-church-supper','data/oswego-line-list.csv',['Ill',...FOODS]);
+    const endo=lineList('urn:fieldwork:example:los-angeles-endometrial-1976','example-1976-los-angeles-endometrial','data/bdendo11.csv',['d','est','dur','cest']);
+    const measles=lineList('urn:fieldwork:example:sierra-leone-measles','example-2019-sierra-leone-measles','data/measles-sierra-leone-semisynthetic.csv',['MEA Routine measles doses','LRS Specimen test 01 - result']);
+    const lead=r=>{const e=r.estimates.find(x=>(x.name==='risk ratio'||x.name==='odds ratio')&&x.value!==null);return e?{name:e.reportedAs??e.name,value:e.value,lower:e.lower,upper:e.upper}:null;};
+    // NO DESIGN DECLARED (PR #24's review): the table as computed, read under nothing, so only the share of cases exposed.
+    const impactCase=(name,table,request,design,source)=>{const computed=computeTwoByTwo(table,request);
+      const r=design?readUnderDesign(computed,declared(design)):computed;const i=impactOf(r);
+      return {name,kind:'impact',source,design,declared:request,
+        fieldwork:{cells:[r.cells.exposedCases,r.cells.exposedNonCases,r.cells.unexposedCases,r.cells.unexposedNonCases],ratio:lead(r),
+          casesExposed:i.casesExposed,measures:i.measures.map(({name,value,lower,upper})=>({name,value,lower,upper})),
+          ...(i.unavailable?{unavailable:i.unavailable}:{})}};};
+    const oswegoRequest={exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level:95,rowsAreSubjects:true};
+    const screen=computeExposures(oswego.table,{...oswegoRequest,exposureColumn:FOODS[0]},FOODS,r=>readUnderDesign(r,declared('cohort')));
+    const protective=[['Y','ill',5],['Y','well',95],['N','ill',25],['N','well',75]].map(([e,o,value])=>({key:{e,o},value}));
+    // A PROTECTIVE CASE-CONTROL TABLE (PR #24's review): the prevented fraction read from an odds ratio below 1.
+    const protectiveControls=[['Y','case',20],['Y','control',60],['N','case',80],['N','control',40]].map(([e,o,value])=>({key:{e,o},value}));
+    const cases=[
+      ...screen.rows.filter(row=>row.result).map(row=>impactCase(`Oswego: ${row.column}`,oswego.table,{...oswegoRequest,exposureColumn:row.column},'cohort',oswego.source)),
+      impactCase('Endometrial: oestrogen use, unmatched',endo.table,{exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true},'case-control',endo.source),
+      impactCase('a protective exposure',{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows:protective},
+        {exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},'cohort','written here'),
+      impactCase('a protective exposure, case-control',{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows:protectiveControls},
+        {exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95},'case-control','written here'),
+      impactCase('Oswego: Ice cream (vanilla), no design declared',oswego.table,{...oswegoRequest,exposureColumn:'Ice cream (vanilla)'},null,oswego.source)];
+    const trendCase=(name,table,request,scores,source)=>{const t=trendOf(table,request,scores);
+      return {name,kind:'trend',source,declared:{...request,trendScores:scores},
+        fieldwork:{levels:t.levels.map(({value,score,cases,nonCases,oddsRatio})=>({value,score,cases,nonCases,oddsRatio})),chiSquare:t.chiSquare,p:t.p}};};
+    const scored=n=>Array.from({length:n},(_,k)=>({value:String(k),score:k}));
+    const reference=[['0',10,90],['1',20,80],['2',30,70],['3',40,60]].flatMap(([s,a,b])=>[{key:{s,o:'ill'},value:a},{key:{s,o:'well'},value:b}]);
+    // SCORES UNEVENLY SPACED AND WRITTEN OUT OF ORDER, AND A LEVEL WITH NO CASES (PR #24's review): the weighting beyond
+    // 0..k-1, the sort, and an odds ratio of 0 against the lowest level.
+    const uneven=[['0',10,90],['1',0,50],['2',30,70],['3',45,55]].flatMap(([s,a,b])=>[{key:{s,o:'ill'},value:a},{key:{s,o:'well'},value:b}]);
+    const unevenScores=[{value:'3',score:10},{value:'0',score:0},{value:'2',score:4},{value:'1',score:1.5}];
+    const endoTrend=column=>({exposureColumn:column,exposed:'1',unexposed:'0',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true});
+    cases.push(
+      trendCase('Endometrial: duration of use, dur 0 to 4',endo.table,endoTrend('dur'),scored(5),endo.source),
+      trendCase('Endometrial: dose, cest 0 to 3',endo.table,endoTrend('cest'),scored(4),endo.source),
+      trendCase('Sierra Leone: routine measles doses 0 to 4, against the laboratory result',measles.table,
+        {exposureColumn:'MEA Routine measles doses',exposed:'4',unexposed:'0',outcomeColumn:'LRS Specimen test 01 - result',caseValue:'Positive',nonCaseValue:'Negative',level:95,rowsAreSubjects:true},scored(5),measles.source),
+      trendCase('the kernel\'s reference rows',{kind:'data-table',keys:['s','o'],valueField:'n',rowCount:8,missingValueCount:0,rows:reference},
+        {exposureColumn:'s',exposed:'3',unexposed:'0',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},scored(4),'kernel/src/lib.rs, chi_square_for_trend_matches_independent_reference_values'),
+      trendCase('scores unevenly spaced, out of order, one level with no cases',{kind:'data-table',keys:['s','o'],valueField:'n',rowCount:8,missingValueCount:0,rows:uneven},
+        {exposureColumn:'s',exposed:'3',unexposed:'0',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95},unevenScores,'written here'));
+    return {fixture:{
+      ...base('two-by-two-impact-001','two_by_two','Two-by-two table: impact measures and the chi-square for trend','src/two-by-two-impact.ts#impactOf; src/two-by-two-impact.ts#trendOf; kernel/src/lib.rs#trend_chi_square'),
+      declaredParameters:{semantics:'Impact: a/(a+c) the share of cases exposed; under a declared design, with R the risk ratio a cohort reports or the odds ratio a case-control study reports, (R-1)/R the attributable fraction among the exposed with the ratio\'s bounds carried through, and a/(a+c)(R-1)/R the population attributable fraction (Miettinen 1974) where R > 1; 1-R the prevented fraction among the exposed, its bounds 1-U and 1-L, where R < 1. Trend: levels sorted by score; each level\'s odds ratio against the lowest-scored; the extended Mantel-Haenszel chi-square for linear trend (Mantel 1963), variance with N - 1, and its p on one degree of freedom. A row with an empty value in either column is in no level.'},
+      source:'Oswego, Los Angeles endometrial and Sierra Leone measles worked examples at their pinned commits, a table written here, and the kernel\'s reference rows.',
+      input:{oswego:oswego.table.rows,endometrial:endo.table.rows,measles:measles.table.rows,'a protective exposure':protective,
+        'a protective exposure, case-control':protectiveControls,'the kernel\'s reference rows':reference,
+        'scores unevenly spaced, out of order, one level with no cases':uneven},
+      output:{cases}},files:{}};
+  },
+  async 'two-by-two-paf-screening-001'(){
+    // THE POPULATION FRACTION'S INTERVAL AND FARRINGTON'S SCREENING METHOD (fepi-3, Two-by-two 0.11.0; lab check 85),
+    // built after check 82's fixture and so not covered by it. Oswego's foods under a declared cohort design and the
+    // endometrial study's oestrogen use under case-control, at each interval level; tables written here for the edges: a
+    // cohort with no exposed non-case, a larger case-control table, an unexposed case of 0 under each design. Then the
+    // screening method on tables written here, the coverage typed as a practitioner types it, reaching every rule: no
+    // vaccinated case, no unvaccinated case, no cases, a coverage of 0, 100 and outside them, each level, no design
+    // declared, and a diagnostic-accuracy design, under which it is not computed. Each computed as the step computes it.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const {impactOf}=await import('../build/two-by-two-impact.js');
+    const pins=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples;
+    const lineList=(id,dir,path,columns)=>{const pin=pins.find(e=>e.id===id);
+      if(!existsSync(new URL(`../../${dir}/`,import.meta.url)))throw new Error(`${dir} is not on this machine beside this repository.`);
+      const text=execFileSync('git',['-C',new URL(`../../${dir}/`,import.meta.url).pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+      const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+      const rows=csv.rows.map(r=>({key:Object.fromEntries(columns.map(c=>[c,(r[at[c]]??'').trim()])),value:1}));
+      return {table:{kind:'data-table',keys:columns,valueField:'n',rowCount:rows.length,missingValueCount:0,rows},source:`${dir} at ${pin.commit}, ${path}`};};
+    const declared=design=>({design,licence:DESIGN_LICENCES[design],included:DESIGN_LICENCES[design].estimates,withheld:[]});
+    const FOODS=['Baked ham','Spinach','Mashed potato','Cabbage salad','Jello','Rolls','Brown bread','Milk','Coffee','Water','Cakes','Ice cream (vanilla)','Ice cream (chocolate)','Fruit salad'];
+    const oswego={...lineList('urn:fieldwork:example:oswego-1940','example-1940-oswego-church-supper','data/oswego-line-list.csv',['Ill',...FOODS]),input:'oswego'};
+    const endo={...lineList('urn:fieldwork:example:los-angeles-endometrial-1976','example-1976-los-angeles-endometrial','data/bdendo11.csv',['d','est','dur','cest']),input:'endometrial'};
+    const written=cells=>{const rows=[['Y','case',cells[0]],['Y','non-case',cells[1]],['N','case',cells[2]],['N','non-case',cells[3]]].map(([e,o,value])=>({key:{e,o},value}));
+      return {table:{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,rows},source:'written here',input:cells};};
+    const writtenRequest={exposureColumn:'e',exposed:'Y',unexposed:'N',outcomeColumn:'o',caseValue:'case',nonCaseValue:'non-case'};
+    const lead=r=>{const e=r.estimates.find(x=>(x.name==='risk ratio'||x.name==='odds ratio')&&x.value!==null);return e?{name:e.name,value:e.value}:null;};
+    const one=(name,data,request,design)=>{const computed=computeTwoByTwo(data.table,request);
+      const r=design?readUnderDesign(computed,declared(design)):computed,i=impactOf(r);
+      return {name,source:data.source,input:data.input,design,declared:request,
+        fieldwork:{cells:[r.cells.exposedCases,r.cells.exposedNonCases,r.cells.unexposedCases,r.cells.unexposedNonCases],ratio:lead(r),
+          measures:i.measures.map(({name,value,lower,upper,intervalUnavailable})=>({name,value,lower,upper,...(intervalUnavailable?{intervalUnavailable}:{})})),
+          ...(i.unavailable?{unavailable:i.unavailable}:{}),...(i.screeningUnavailable?{screeningUnavailable:i.screeningUnavailable}:{})}};};
+    const oswegoRequest=(food,level)=>({exposureColumn:food,exposed:'Y',unexposed:'N',outcomeColumn:'Ill',caseValue:'Y',nonCaseValue:'N',level,rowsAreSubjects:true});
+    const endoRequest=level=>({exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level,rowsAreSubjects:true});
+    const cases=[
+      ...FOODS.map(food=>one(`Oswego: ${food}, cohort, 95%`,oswego,oswegoRequest(food,95),'cohort')),
+      ...[90,99].map(level=>one(`Oswego: Ice cream (vanilla), cohort, ${level}%`,oswego,oswegoRequest('Ice cream (vanilla)',level),'cohort')),
+      ...[90,95,99].map(level=>one(`Endometrial: oestrogen use, case-control, ${level}%`,endo,endoRequest(level),'case-control')),
+      one('no exposed non-case, cohort',written([10,0,5,45]),{...writtenRequest,level:95},'cohort'),
+      one('a larger case-control table',written([300,100,200,400]),{...writtenRequest,level:95},'case-control'),
+      one('no unexposed case, cohort',written([12,8,0,30]),{...writtenRequest,level:95},'cohort'),
+      one('no unexposed case, case-control',written([12,8,0,30]),{...writtenRequest,level:95},'case-control'),
+      ...[[20,30,80,70,60,95],[20,30,80,70,60,90],[20,30,80,70,60,99],[45,10,5,40,85,95],[3,0,97,0,40,95],[0,10,40,10,50,95],
+          [40,10,0,10,50,95],[0,10,0,10,50,95],[20,30,80,70,0,95],[20,30,80,70,100,95],[20,30,80,70,-5,95],[20,30,80,70,120,95]]
+        .map(([a,b,c,d,coverage,level])=>one(`screening: a ${a}, c ${c}, coverage ${coverage}%, ${level}%`,written([a,b,c,d]),
+          {...writtenRequest,level,populationCoverage:coverage},'cohort')),
+      one('screening, no design declared',written([20,30,80,70]),{...writtenRequest,level:95,populationCoverage:60},null),
+      one('screening, a diagnostic-accuracy design',written([20,30,80,70]),{...writtenRequest,level:95,populationCoverage:60},'diagnostic-accuracy')];
+    return {fixture:{
+      ...base('two-by-two-paf-screening-001','two_by_two','Two-by-two table: the population fraction\'s interval and the screening method','src/two-by-two-impact.ts#impactOf; src/two-by-two-impact.ts#pafInterval; src/two-by-two-impact.ts#screeningMethod'),
+      declaredParameters:{intervalLevels:[90,95,99],
+        semantics:'The population attributable fraction, a/(a+c)(R-1)/R where R > 1, R the risk ratio a cohort reports or the odds ratio a case-control study reports, with its interval by the delta method on ln(1 - PAF): case-control, 1 - PAF = (c/m1)/(d/m0), the unexposed shares of cases and non-cases, each binomial; cohort, 1 - PAF = (c/m1)(N/n0), the exposed and unexposed groups binomial with their sizes fixed. Bounds 1 - exp(ln(1 - PAF) +/- z SE), none where a cell divided by is 0. The screening method (Farrington 1993), where a coverage is typed and the design is not diagnostic accuracy: VE = 1 - [PCV/(1 - PCV)][(1 - PPV)/PPV], PCV = a/(a+c), PPV the coverage, Wald\'s interval on logit PCV with PPV known; 100% with no interval where no case is vaccinated; none, with the reason, where no case is unvaccinated, there are no cases, or the coverage is not above 0 and below 100.'},
+      source:'Oswego and Los Angeles endometrial worked examples at their pinned commits, and tables written here.',
+      input:{oswego:oswego.table.rows,endometrial:endo.table.rows},
+      output:{cases}},files:{}};
+  },
+  async 'case-series-completeness-001'(){
+    // REPORTING COMPLETENESS BY PERIOD (fepi-4, Cases by period 0.17.0; lab check 86). The syndromic example's visits at
+    // the commit Fieldwork pins, by week and facility, against its register of three facilities, as its 6th workflow
+    // runs them, and against no register; then tables written here to reach every rule: a count of 0 is a report, a
+    // week with no record at all, a register unit that never reports, a unit the register lacks, a record with no unit,
+    // blanks in the register, an undated record, weeks from Sunday, months, and a record spanning several weeks, which
+    // reports for its unit in each. Computed as the step computes it: caseSeriesFromTable, then reportingCompleteness.
+    const {caseSeriesFromTable}=await import('../build/case-series.js');
+    const {reportingCompleteness,registerUnits}=await import('../build/reporting-completeness.js');
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+      .find(e=>e.id==='urn:fieldwork:example:syndromic-surveillance-2026');
+    const repo=new URL('../../example-2026-syndromic-surveillance/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2026-syndromic-surveillance is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const at=path=>execFileSync('git',['-C',repo,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+    const lines=text=>{const [head,...rest]=text.trim().split(/\r?\n/),cols=head.split(',');
+      return rest.map(l=>Object.fromEntries(l.split(',').map((v,i)=>[cols[i],v])));};
+    const visits=lines(at('data/visits.csv')).map(v=>({visit_id:v.visit_id,date:v.date,facility:v.facility}));
+    const facilities=lines(at('data/facilities.csv'));
+    const table=(keys,valueField,rows)=>({kind:'data-table',keys,valueField,rowCount:rows.length,missingValueCount:0,rows});
+    const scenario=(name,records,source,options,register)=>{
+      const keys=Object.keys(records[0]).filter(k=>k!=='n');
+      const data=table(keys,options.rowAsCase?'n':'n',records.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]])),value:options.rowAsCase?1:r.n})));
+      const series=caseSeriesFromTable(data,options);
+      const reg=register?{column:register.column,units:registerUnits(table([register.column],'note',register.rows.map(u=>({key:{[register.column]:u},value:''}))),register.column)}:undefined;
+      const c=reportingCompleteness(series.reporting.periods,{unitField:series.reporting.unitField,unitlessRecords:series.reporting.unitlessRecords,
+        ...(options.target!==undefined?{target:options.target}:{}),...(reg?{register:reg}:{})});
+      return {name,source,declared:{...options,...(register?{register:register.rows,registerColumn:register.column}:{})},records,
+        fieldwork:{expectedFrom:c.expectedFrom,expectedUnits:c.expectedUnits,target:c.target,notInRegister:c.notInRegister,
+          unitlessRecords:c.unitlessRecords,periods:c.periods}};};
+    const weekly={dateField:'date',dateKind:'other',period:'week',source:'table',rowAsCase:true,caseId:'visit_id',unitField:'facility'};
+    const counts=[['2026-03-04','A',3],['2026-03-04','B',0],['2026-03-04','C',2],['2026-03-12','A',1],['2026-03-12','X',4],
+      ['2026-03-12','',2],['2026-03-25','B',5],['2026-03-25','C',1],['2026-03-25','D',0],['','D',1]].map(([date,unit,n])=>({date,unit,n}));
+    const countsOptions=period=>({dateField:'date',dateKind:'report',period,source:'table',unitField:'unit'});
+    const spans=[['s1','2026-01-05','2026-01-20','Z'],['s2','2026-01-13','','Y'],['s3','2026-02-02','2026-02-03','Y']]
+      .map(([id,date,end,unit])=>({id,date,end,unit}));
+    const cases=[
+      scenario('syndromic visits by week, against the register',visits,`example-2026-syndromic-surveillance at ${pin.commit}`,weekly,{column:'facility',rows:facilities.map(f=>f.facility)}),
+      scenario('syndromic visits by week, no register',visits,`example-2026-syndromic-surveillance at ${pin.commit}`,weekly),
+      scenario('counts by week from Sunday, against a register with blanks and a unit that never reports',counts,'written here',
+        {...countsOptions('week-sunday'),target:50},{column:'unit',rows:['A','B','C','D','E','',' ']}),
+      scenario('counts by week from Monday, no register, target 100',counts,'written here',{...countsOptions('week'),target:100}),
+      scenario('counts by month, against the register',counts,'written here',countsOptions('month'),{column:'unit',rows:['A','B','C','D']}),
+      scenario('a record spanning weeks reports in each',spans,'written here',
+        {dateField:'date',dateKind:'other',period:'week',source:'table',rowAsCase:true,caseId:'id',endField:'end',openUntil:'2026-01-25',unitField:'unit'},
+        {column:'unit',rows:['Y','Z']})];
+    return {fixture:{
+      ...base('case-series-completeness-001','case_series','Cases by period: reporting completeness by period','src/case-series.ts#caseSeriesFromTable; src/reporting-completeness.ts#reportingCompleteness; src/reporting-completeness.ts#registerUnits'),
+      declaredParameters:{defaultTarget:80,
+        semantics:'Each record is in the period of its date (a week keyed by the Monday before, or the Sunday before for week-sunday; a month as YYYY-MM), and a record with an end in every period from its date to its end. A unit reports in a period where at least one of its records is there, a count of 0 included. Periods run from the first to the last with any record, an empty one kept. The expected units are the register\'s, its column\'s values trimmed, blanks left out, or, with no register, every unit seen in the series. Each period: expected, the expected units reporting, completeness = reporting / expected x 100 (null where none expected), the expected units silent in order, and below the target where completeness < target (80 unless stated). Units with records that the register lacks are named and counted in no period; a dated record with no unit counts as no unit\'s report; an undated record is in no period and is not counted as unitless.'},
+      source:'The syndromic example at its pinned commit, and tables written here.',
+      output:{cases}},files:{}};
+  },
   async 'two-by-two-endometrial-001'(){
     // THE MATCHED CANCER EXAMPLE'S PAIRS (experiment 239; lab check 59): the 63 pairs of the Los Angeles endometrial
     // cancer example at its pinned commit, read with Fieldwork's CSV reader, computed as its Two-by-two step computes them.
@@ -2237,7 +2461,8 @@ const builders={
     const doc=JSON.parse(gunzipSync(execFileSync('git',['-C',repo,'show',`${pin.commit}:fieldwork-project.json.gz`],{maxBuffer:1<<30,env:OWN_REPO_ENV})));
     const {validateWorkflow}=await import('../build/core.js');
     const {transmissionChains}=await import('../build/transmission-chains.js');
-    const found=doc.workflows.map(x=>x.document.workflow??x.document).find(w=>w.nodes.some(n=>n.type==='transmission_chains'));
+    const {hydrateWorkflow}=await import('../build/project.js');
+    const found=doc.workflows.map(x=>hydrateWorkflow(x.document.workflow??x.document,doc.payloads??{},true)).find(w=>w.nodes.some(n=>n.type==='transmission_chains'));
     if(!found)throw new Error('The MERS example has no Transmission chains step.');
     const node=found.nodes.find(n=>n.type==='transmission_chains'),from=found.edges.find(e=>e.to===node.id&&e.port==='records').from;
     const run=await executeWorkflow(validateWorkflow(found),async()=>[]);
@@ -2918,6 +3143,91 @@ const builders={
       note:'Recompute each case from its table and params. interaction and multiplicity cases read synthetic; each negbin case names its table in data. Only reported terms are listed; the intercept is not, except as no exposure\'s one estimate.'
     },files:{}};
   },
+  async 'rate-unresolved-001'(){
+    // THE CASES WHOSE OUTCOME IS NOT YET KNOWN (fepi-3, 0.236; lab check 83). SYNTHETIC, AND SAID SO: none of the worked
+    // examples carries resolved outcomes (the field epidemiology audit, section 8), so the counts are made to reach every
+    // rule -- a group of several records, one beside a blank, one where the unresolved leave no room for the deaths, one
+    // with no outcome known, one below the stated minimum, and known counts on both sides of 300, where the interval
+    // changes from exact to Wilson. Built by the step's own function, with and without the interval. C has a counted record
+    // beside the blank, so a partial blank is not read as zero; I has 350 cases but 250 known, so the switch to Wilson is
+    // read from the known count, not the denominator (both from the PR 25 review).
+    const {computeRate}=await import('../build/rate.js');
+    const rows=[['A',10,40,10],['A',20,60,30],['B',120,600,200],['B',30,150,50],['C',5,20,4],['C',5,30,''],['D',30,50,25],
+      ['E',0,10,10],['F',2,8,1],['G',45,900,0],['H',0,30,5],['I',40,350,100]];
+    const records=rows.map(([district,deaths,cases,held],i)=>({id:`r${i+1}`,properties:{district,deaths,cases,'in hospital':held}}));
+    const declared={numeratorField:'deaths',denominatorField:'cases',groupBy:'district',unresolvedField:'in hospital',
+      denominatorUnit:'people',rateKind:'proportion',multiplier:100,minimumDenominator:10,numeratorPeriod:'2025',denominatorVintage:'2025'};
+    const out=(interval,held=records)=>{const r=computeRate(held,{...declared,...(interval?{interval:true}:{})});
+      return {rows:r.rows.map(({group,numerator,denominator,rate,resolved})=>({group,numerator,denominator,rate,resolved:resolved??null})),
+        overall:r.overall,resolvedOverall:r.resolvedOverall??null};};
+    return {fixture:{
+      ...base('rate-unresolved-001','rate','Rate with a denominator: the proportion among the outcomes known, synthetic counts','src/rate.ts#computeRate'),
+      declaredParameters:{...declared,intervalLevel:95,exactBelow:300,
+        semantics:'Within each group, the summed numerator over the summed denominator, times the multiplier, as before. Where an unresolved count is named: the summed unresolved, blank in any record making the group\'s blank; the known count, the denominator less the unresolved; and the numerator over the known count, times the multiplier, unless the count is blank or negative, the numerator exceeds the known count, or the known count is 0. With the interval, the same 95% rule as the rate: exact (Clopper-Pearson) where the known count is below 300, Wilson score from 300. Over every group, the same from the sums, and none where any group\'s count is blank. A group below the minimum denominator has no rate and no such figure.'},
+      source:'Synthetic counts made for this check: none of the worked examples carries resolved outcomes.',
+      input:{records:records.map(r=>r.properties)},
+      // AND WITHOUT THE BLANK, so the figure over every group is reached as well as withheld.
+      output:{withoutInterval:out(false),withInterval:out(true),
+        withoutBlank:{districtLeftOut:'C',...out(true,records.filter(r=>r.properties.district!=='C'))}}},files:{}};
+  },
+  async 'rate-standardized-001'(){
+    // AGE STANDARDIZATION (fepi-3, 0.236; lab check 84). Western Cape DR-TB's records tested by age group and sex, CC0, as
+    // the example's 6th workflow standardizes them directly, rifampicin resistance and MDR; and synthetic counts made to
+    // reach every rule, by both methods: a missing stratum, no events, a stratum the reference lacks, a record with no
+    // stratum, events that are not whole, groups the reference expects no events in, a group below the minimum denominator
+    // with the interval off, and a stratum that is null. Built by the step's own function.
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:western-cape-dr-tb-2018');
+    const repo=new URL('../../example-2018-western-cape-dr-tb/',import.meta.url).pathname;
+    if(!existsSync(repo))throw new Error('example-2018-western-cape-dr-tb is not on this machine beside this repository.');
+    const {execFileSync}=await import('node:child_process');
+    const csv=execFileSync('git',['-C',repo,'show',`${pin.commit}:data/western-cape-demographics.csv`],{env:OWN_REPO_ENV}).toString().trim().split(/\r?\n/);
+    const head=csv[0].split(',');
+    const tested=csv.slice(1).map(line=>Object.fromEntries(line.split(',').map((v,i)=>[head[i],/^\d+$/.test(v)?Number(v):v])));
+    const {computeRate,readReference}=await import('../build/rate.js');
+    // THE REFERENCE AS A TABLE, the stratum a key and the people its value, as Total within groups leaves it.
+    const referenceOf=(rows,stratum,people,events)=>{const sums=new Map();
+      for(const r of rows){const t=sums.get(r[stratum])??{p:0,e:0};t.p+=r[people];if(events)t.e+=r[events];sums.set(r[stratum],t);}
+      return {kind:'data-table',keys:[stratum,...(events?[events]:[])],valueField:people,rowCount:sums.size,missingValueCount:0,
+        rows:[...sums].map(([k,t])=>({key:{[stratum]:k,...(events?{[events]:t.e}:{})},value:t.p}))};};
+    const scenario=(name,records,declared,reference)=>{
+      const r=computeRate(records.map((p,i)=>({id:`r${i+1}`,properties:p})),declared,readReference(reference,declared));
+      return {name,declared,records,reference:reference.rows.map(x=>({stratum:x.key[declared.referenceStratumColumn],
+          people:x.value,...(declared.referenceEventsColumn?{events:x.key[declared.referenceEventsColumn]}:{})})),
+        output:{rows:r.rows.map(({group,numerator,denominator,rate,standardized})=>({group,numerator,denominator,rate,standardized:standardized??null})),
+          overall:r.overall,standardizedOverall:r.standardizedOverall??null,referenceStrata:r.referenceStrata}};};
+    const tb=numerator=>({numeratorField:numerator,denominatorField:'total_tested',groupBy:'sex',denominatorUnit:'people',rateKind:'proportion',
+      multiplier:100,minimumDenominator:1,numeratorPeriod:'2008 to 2013',denominatorVintage:'2008 to 2013',interval:true,
+      standardize:'direct',stratumField:'age_group',referenceStratumColumn:'age_group',referencePopulationColumn:'total_tested'});
+    const made=(rows)=>rows.map(([area,age,deaths,people])=>({area,age,deaths,people}));
+    const synthetic=made([['A','young',10,1000],['A','old',40,1000],['B','young',5,500],['B','old',90,1500],['C','old',12,400],
+      ['D','young',0,300],['D','old',0,200],['E','young',3,100],['E','middle',2,100],['F','young',2.5,400],['F','old',7,300],
+      ['G','young',4,200],['G','',1,50],['H','young',1,40],['H','old',2,30]]);
+    const complete=keep=>synthetic.filter(r=>keep.includes(r.area));
+    const reference=made([['','young',30,6000],['','old',120,4000]]);
+    const syn=(standardize,events)=>({numeratorField:'deaths',denominatorField:'people',groupBy:'area',denominatorUnit:'people',rateKind:'ratio',
+      multiplier:1000,minimumDenominator:0,numeratorPeriod:'2025',denominatorVintage:'2025',interval:true,standardize,stratumField:'age',
+      referenceStratumColumn:'age',referencePopulationColumn:'people',...(events?{referenceEventsColumn:'deaths'}:{})});
+    const none=made([['I','infant',1,50],['J','infant',0,80],['K','infant',0,20],['K','young',3,100]]);
+    const withInfant=made([['','young',30,6000],['','old',120,4000],['','infant',0,1000]]);
+    // A NULL STRATUM IS BLANK, as `String(value ?? '')` reads it: L's second record has none, so L gets no figure.
+    const withNull=[...complete(['A','B']),{area:'L',age:'young',deaths:1,people:200},{area:'L',age:null,deaths:0,people:10}];
+    return {fixture:{
+      ...base('rate-standardized-001','rate','Rate with a denominator: age standardization, direct and indirect','src/rate.ts#computeRate; src/rate-standardize.ts#standardizedFigure; kernel/src/standardize.rs; kernel/src/lib.rs#regularized_gamma_q'),
+      declaredParameters:{intervalLevel:95,
+        semantics:'Direct: within each group, each stratum\'s rate (events over people) weighted by the reference\'s share of people in that stratum, times the multiplier, with Fay and Feuer\'s (1997) gamma interval: lower Gamma^-1(alpha/2; y^2/v, scale v/y), 0 where y is 0, upper Gamma^-1(1-alpha/2; (y+wM)^2/(v+wM^2), scale (v+wM^2)/(y+wM)), v the sum of w^2 events/people^2 and wM the largest w/people. No figure where a reference stratum has no people here, where a stratum here is not in the reference, or where a record has no stratum. Indirect: the events observed over those expected, the sum of people here times the reference\'s rate in each stratum, with the exact Poisson interval on the events observed (chi-square, 0 below where none is observed), and no interval where the events are not whole. No figure where nothing is expected, nor for the reasons above. Over every group, the same from the strata summed across groups, so a stratum one group lacks can be filled by another: none where the pooled strata miss a reference stratum or a record has none, nor where a group has events and no population. A group below the minimum denominator has no rate and so no standardized figure, but its strata still count over every group. Without the interval, no bounds. A stratum that is null is blank. The crude rate is kept in every group.'},
+      source:`Western Cape DR-TB, 2008 to 2013, data/western-cape-demographics.csv at ${pin.commit} (McIntosh et al. 2018, Dryad, CC0-1.0); and synthetic counts made for this check.`,
+      output:{scenarios:[
+        scenario('Western Cape rifampicin resistance by sex, direct by age group',tested,tb('rif_resistant'),referenceOf(tested,'age_group','total_tested')),
+        scenario('Western Cape MDR by sex, direct by age group',tested,tb('mdr'),referenceOf(tested,'age_group','total_tested')),
+        scenario('synthetic, direct, every rule',synthetic,syn('direct'),referenceOf(reference,'age','people')),
+        scenario('synthetic, direct, every group complete',complete(['A','B','D','F','H']),syn('direct'),referenceOf(reference,'age','people')),
+        scenario('synthetic, indirect, every rule',synthetic,syn('indirect',true),referenceOf(reference,'age','people','deaths')),
+        scenario('synthetic, indirect, every group complete',complete(['A','B','C','D','F','H']),syn('indirect',true),referenceOf(reference,'age','people','deaths')),
+        scenario('synthetic, indirect, nothing expected',none,syn('indirect',true),referenceOf(withInfant,'age','people','deaths')),
+        scenario('synthetic, direct, a group below the minimum and no interval',complete(['A','B','D','F','H']),
+          {...syn('direct'),minimumDenominator:100,interval:false},referenceOf(reference,'age','people')),
+        scenario('synthetic, indirect, a stratum that is null',withNull,syn('indirect',true),referenceOf(reference,'age','people','deaths'))]}},files:{}};
+  },
   async 'rate-rio-001'(){
     // RATE ON RIO DE JANEIRO'S 2024 DENGUE (2026-12-01, lab check 57): the example's "Where was incidence highest?", its
     // table fetched as the example's build fetches it, and the step's records and result.
@@ -3025,6 +3335,46 @@ const builders={
     },files:{}};
   },
 
+  async 'regression-hac-synthetic-001'(){
+    // THE NYC ESTIMATOR, OFFLINE (`lab-6`, 2026-12-23; lab check 88). Check 33 fetches the New York counts from Zenodo,
+    // which skips in the browser kernel and ties CI to an outside service. These rows are made here, so they travel in
+    // the fixture: 2,000 days, a pollutant-like exposure and the counts both autocorrelated (AR(1) on the log rate), a
+    // temperature-like spline term, a holiday-like 0/1, 200 strata of 10 consecutive days absorbed as NYC's are, one
+    // stratum with no events (dropped), and three rows missing a value (left out). The same model as NYC's, by the same
+    // function, with HAC errors at 14 and at 3 lags and with model-based errors.
+    const {fitRegression,specFrom}=await import('../build/regression.js');
+    let seed=20261223;const uniform=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+0.5)/4294967296;};
+    const normal=()=>Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform());
+    const poisson=mean=>{let k=0,p=Math.exp(-mean),c=p;const u=uniform();while(u>c&&k<1000){k++;p*=mean/k;c+=p;}return k;};
+    const rows=[];let exposure=0,noise=0;
+    for(let day=0;day<2000;day++){
+      exposure=0.7*exposure+normal();noise=0.6*noise+0.25*normal();
+      const temp=15+10*Math.sin(2*Math.PI*day/365.25)+2*normal(),holiday=day%37===0?1:0,stratum=`s${String(Math.floor(day/10)).padStart(3,'0')}`;
+      const level=Math.log(4)+0.3*Math.sin(2*Math.PI*Math.floor(day/10)/20);
+      const mean=Math.exp(level+0.08*exposure+0.002*(temp-15)**2-0.2*holiday+noise);
+      const count=stratum==='s117'?0:poisson(mean);
+      const date=new Date(Date.UTC(2020,0,1)+day*86400000).toISOString().slice(0,10);
+      rows.push({date,count:String(count),exposure:String(exposure),temp:String(temp),holiday:String(holiday),stratum});
+    }
+    rows[500].exposure='';rows[1234].temp='';rows[1999].count='';
+    const params={family:'poisson',outcome:'count',exposure:{column:'exposure',as:'numeric'},
+      adjust:[{column:'temp',as:'spline'},{column:'holiday',as:'numeric'}],strata:'stratum',order:'date'};
+    const fitted=(errors,hacLag)=>{const r=fitRegression(rows,specFrom({...params,errors,...(hacLag?{hacLag}:{})}));
+      return {hacLag:hacLag??null,columns:r.columns,rows:r.rows,strata:r.strata,iterations:r.iterations,loglik:r.loglik,errors:r.errors,level:r.level,
+        estimates:r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,ratio:e.ratio,lower:e.lower,upper:e.upper}))};};
+    return {fixture:{
+      ...base('regression-hac-synthetic-001','regression','Regression: Poisson with absorbed strata and HAC errors, synthetic rows','src/regression.ts#fitRegression; kernel/src/glm.rs'),
+      source:'Synthetic daily counts made for this check, seeded 20261223, so that check 33\'s New York estimator can be checked with no fetch and in the browser kernel.',
+      declaredParameters:{semantics:'Poisson regression of count on exposure, adjusted for a cubic B-spline of temp with 4 degrees of freedom (R splines::bs, interior knots at the type-7 quantiles of the used rows, boundary at their range) and holiday, with one stratum per value of `stratum` absorbed by the conditional Poisson likelihood; a stratum with no events is dropped from the fit, and its rows keep their place in the date order with a score of 0, as in the fit with one indicator per stratum, where its fitted values go to zero. Rows in date order; a row missing any model column is left out and takes no place. Model-based errors from the inverse information; HAC errors Newey-West with Bartlett weights and the stated lags over the date-ordered rows so placed, without small-sample correction.',
+        equivalentTo:"statsmodels: sm.GLM(count, [exposure, bs(temp, df=4), holiday, stratum indicators], family=Poisson()).fit(cov_type='HAC', cov_kwds={'maxlags': lags, 'use_correction': False}), as check 33 fits New York, with the Newey-West sum (statsmodels.stats.sandwich_covariance.S_hac_simple) taken over the scores with the dropped stratum's rows in place at 0.",
+        params},
+      input:{columns:Object.keys(rows[0]),rows},
+      output:{cases:[{note:'HAC errors, 14 lags, as New York',errors:'hac',...fitted('hac',14)},
+        {note:'HAC errors, 3 lags',errors:'hac',...fitted('hac',3)},
+        {note:'Model-based errors',errors:'wald',...fitted('wald')}]},
+      note:'Recompute each case from input.rows and params, with the case\'s hacLag.'
+    },files:{}};
+  },
   'regression-nyc-001'(){
     // THE NYC MODEL, fetched rather than carried. The daily counts are the New York City health department's, whose
     // terms reserve all rights, so neither Fieldwork's example nor this fixture redistributes them: the fixture names
@@ -3418,8 +3768,8 @@ function seal(fixture,files){
     if(!value||typeof value!=='object')return;
     if(Array.isArray(value)){if(value.length&&typeof value[0]!=='object')return;value.forEach(stamp);return;}
     if(typeof value.implementation==='string'&&(value.widget||value.component)&&!value.computation){
-      const computation=computationOf(value.implementation);
-      if(computation?.sha256)value.computation=computation;
+      const computation=declaredComputation(value.implementation);
+      if(computation)value.computation=computation;
     }
     for(const inner of Object.values(value))stamp(inner);
   };

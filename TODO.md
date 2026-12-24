@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-21_
+_Created 2026-10-10 · Updated 2026-12-23_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -2153,7 +2153,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        carries its Inspector, dialog, manual page and the code out of `app.ts` in the same pass, and
        `examine-widgets-before-proposing` applies to any replacement. Note *deeper dive* here is the practitioner's
        plain words and **not** the Dive Deeper notebooks, which are separate and deferred.
-  - **0.235, opened 2026-12-18** (the practitioner, on the five documents admitted that day: *"We will schedule the
+  - **0.235, merged 2026-12-22** as [PR #65](https://github.com/fieldwork-app/fieldwork/pull/65), 65 commits, the gate on
+    `f19509ee` green (1,036 passed, 17 skipped) and the Pages deploy succeeded. Opened 2026-12-18 (the practitioner, on the five documents admitted that day: *"We will schedule the
     research and audit actions for 0.235"*). **This batch is where the four audits and the FHIR research note become
     work.** The documents are
     [data types](docs/audits/data_types_audit.md), [UI/UX and low vision](docs/audits/ui_ux_audit.md),
@@ -2592,6 +2593,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         as control. Both are `diagnose-never-refuse-data`: report the unresolved count and the completeness
         alongside the figure, never withhold the figure. Completeness needs an expected-units denominator the
         DHIS2 tab does not currently carry, so this item starts by establishing where that number comes from.
+        **Decided by the practitioner, 2026-12-22:** the expected units come from a **connected register** of the units
+        that should report, on Cases by period, with an optional reporting-unit column; without a register, the units
+        seen anywhere in the series, said as such and as an upper bound on completeness. A dropped facility-week is
+        seeded in `example-2026-syndromic-surveillance` to test against. **Also in this batch, by the same decision:**
+        `fepi-3`'s direct and indirect (SMR) age standardization; an interval for the PAF; Farrington's screening
+        method; and `fepi-4`'s onset-to-report lag quantiles (no nowcast: no method has been decided).
     **Tier 2 -- the practitioner's decisions.**
     27. **[have+new] `fepi-1`: which epidemiological week, and whether Fieldwork converts a date at all.** Adding
         `'week-saturday'` is small and uncontroversial. The declared-format date reader is not: `parseDate`'s
@@ -2797,10 +2804,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     `id-3`, `ui-2`, `ui-3`, `ui-4`, `ui-7`, `ui-8`, `stat-2`, `stat-4`, `stat-6`, `stat-8`, `stat-10`, `lab-1`,
     `lab-2` and `lab-5`. They are admitted findings and stay in their audits; they are not scheduled, and their
     absence here is a judgement about order, not about whether they are real.
-  - **0.236, planned 2026-12-21** (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
+  - **0.236, open from 2026-12-22**, the batch in hand. Planned 2026-12-21 (the practitioner, on 0.235's red gate: *"Yes let's do the PR and solve the red in
     the next batch first by digging into it."*). The red was dug into and repaired inside 0.235 instead (`ebec3202`,
     gate green: 1,036 passed, 17 skipped), so what this batch opens on is the half of it the repair does not answer. In
     order:
+    **Priorities, set 2026-12-22** (the practitioner: *"Yes add them to as batches to 0.236 and 0.237. We also decided
+    the dependency TODO's are spread across batches. The TODO from multiple audits are our priority to finish. Before
+    that the two open items (Chromium abort) as top priority."*). First, item 1's two open steps: the worker's own
+    target, then Chromium 156's tracker. Then the audit findings 0.235 opened and merged without finishing, item 3
+    below. This batch takes the first half, and 0.237 the second. 0.235's entries stay the record of each finding;
+    the lists below are the schedule. The dependency group stays one a batch, as the table under "Dependencies, one
+    group a batch" spreads it, after the audit items. Item 2 is built but for what it names as still open.
     1. **Why Chromium aborts the load, which the repair does not explain.** The red itself is fixed in 0.235, so this is
        the cause and not the symptom. `a-reload-shows-the-last-run.browser.mjs` used to time out at line 65 on
        `html[data-ready]`: the page showed `index.html`'s static shell ("Ready to run" is literal
@@ -2848,22 +2862,427 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        abort, and the same abort reaches any page the worker serves.
        **The obstacle to look at first is that the measurement changes the thing measured.** A `console.log` in the
        fetch handler and a side-channel `fetch` per event each made it pass, so worker-side evidence has to arrive
-       without giving the worker work. Not yet tried, in this order:
-         - **Keep a second client open.** The theory is that the worker loses its last client when the page is replaced.
-           Open a second tab on the origin before `?forget-datasets`, so it never does. If the aborts stop, the theory
-           is confirmed and the rest follows; if they do not, it is dead and a day is saved. This is the sharpest test
-           available and it was not run.
+       without giving the worker work.
+       **Six of those experiments were run, 2026-12-21** (the practitioner: *"Let's dig"*), each on the repaired build,
+       counting `net::ERR_ABORTED` on the page and the main frame's navigations from just before the navigation under
+       test. The abort count and the navigation count agree in every single run: a run with no abort takes one
+       navigation fewer than a run with aborts, which is the repair's recovery reload firing exactly when something was
+       aborted and never otherwise. Measured:
+       | Arm | Runs with aborts |
+       |---|---|
+       | The whole sequence through `?forget-datasets` (the control) | 2 of 10 |
+       | An inert same-origin client (`key.html`, controller confirmed) held open across it | 6 of 10 |
+       | A plain start in place of the forget flow, the sequence otherwise whole | 0 of 12 |
+       | The workflow run, then a start cut short at 150 ms, nothing forgotten | 3 of 12 |
+       | The workflow run, the kept runs emptied, then a start cut short | 5 of 14 |
+       | A warm start, then a start cut short, and nothing else | 0 of 16 |
+       | The example opened and not run, then a start cut short | 0 of 16 |
+       | The same, idling 7 s so the elapsed time matches an arm that reproduces | 0 of 14 |
+       **Three theories are dead.** The worker does *not* lose its last client: a controlled second client held open
+       across the navigation did not stop the aborts, and coincided with more of them. `?forget-datasets` is *not* the
+       cause: the same sequence with a plain start in its place gave 0 of 12, while cutting a start short with nothing
+       forgotten at all reproduces at the control's own rate. Neither is the kept run: emptying the runs store first
+       (`kept=0` confirmed each run) reproduced 5 of 14. And it is not the clock -- idling for the run's duration at
+       the same 11.4 s wall time gave 0 of 14.
+       **What two conditions are now established as necessary.** The workflow must have been run, and a navigation must
+       land while the module graph is still being fetched. Neither alone does it: a warm start cut short is 0 of 16, and
+       the example opened but never run is 0 of 16. With the earlier result that blocking the service worker makes the
+       whole thing pass 10 of 10, the account consistent with every arm is that a run leaves the worker serving a much
+       larger set of cached chunks, and a navigation arriving mid-load leaves the next document's chunk events failed
+       inside the worker rather than retried -- which is why the net log holds no chunk request at all.
+       **What this does not establish:** why the events are failed rather than retried, which is still the open question
+       and still needs evidence from inside the worker. The reach is wider than first thought: any page the worker
+       serves, after any run, that is navigated away from mid-load.
+       **Found on the way, and a defect of its own:** with a second Fieldwork tab open, forgetting datasets never
+       finishes. The second tab holds an open connection to `fieldwork-runs`, so the flow's `deleteDatabase` is blocked
+       and waits for it; every later `open` queues behind the blocked delete and the page hangs. It has no failing test
+       and is not repaired here.
+       **The worker logged from inside, 2026-12-21**, on a copy of the repaired build served apart (Chromium
+       156.0.8078.4), with a `BroadcastChannel` read by a second page held open for the whole test. Three builds of the
+       worker, the real test run 10 times on each, aborts counted per run:
+       | Worker | Runs with aborts |
+       |---|---|
+       | No probe | 6 of 10 (6 to 35 requests) |
+       | A message at script start, install and activate only | 6 of 10 (6 to 39) |
+       | The same, and a message as every fetch event arrives and as its answer settles | 0 of 10 |
+       **The worker is not torn down.** In every run, aborted or clean, the worker's script started exactly once, about
+       9.7 s before the aborts, and never again: the same instance served the page before the aborts and the recovery
+       reload after them, so a worker stopped and restarted, the account this item carried until now, is ruled out
+       directly as well as by the held-open client. In every aborted run the aborts fall 85 to 108 ms after the
+       navigation to `/` that `?forget-datasets` returns to, and the recovery reload follows 25 to 50 ms after that.
+       **A message per fetch event hides it**, the third kind of per-event work to do so after the `console.log` and
+       the side-channel `fetch`, so whether the failed events were ever dispatched to the worker is still not seen.
+       **Not reproduced outside the test:** a script of its own that runs the example and cuts a start short at 150 ms
+       gave 0 of 12 under each worker, and 0 of 12 with a page route added as the fixture's are; what the test does that
+       the script does not is not yet named. The short reproduction recorded above was not kept and was not rebuilt.
+       **Next, in this order:**
          - **Ask the worker's own target.** `ServiceWorker.enable` is not on the session `browser.newBrowserCDPSession()`
            gives (checked: "wasn't found"), so reach it through `Target.setDiscoverTargets` and attach to the
-           `service_worker` target, or read `chrome://serviceworker-internals`. Either says whether the worker was
-           stopped and restarted, which no evidence here does.
-         - **Log from the worker without a fetch or a console.** A `BroadcastChannel` message read by a second page
-           that stays open, or a Cache entry written per event, so the record survives the worker's death.
-         - **Ask whether the flow matters at all.** Two fast navigations in a row, with no forgetting and no storage
-           deleted, may be enough to raise it; if so, `?forget-datasets` is a coincidence and the repair's reach is
-           wider than one URL.
-         - **Then upstream.** Fix the Chromium version this is seen on and search its bug tracker before writing any
-           more of our own explanation.
+           `service_worker` target, or read `chrome://serviceworker-internals`. Restarting is answered (above); what is
+           left is whether the failed events were dispatched to the worker at all, which the target's Network domain
+           can say without the worker doing any work of its own.
+         - **Then upstream**, on Chromium 156.0.8078.4: search its bug tracker before writing any more of our own
+           explanation.
+       **Found, 2026-12-22: the body of a response breaks while it is read, and a cache held open ends it.** The
+       practitioner set these two steps as top priority. On the scratchpad copy of the repaired build, the real test:
+       - **The page's own network log** (CDP on the page, `Network` and `ServiceWorker`; 8 of 10 runs still aborted
+         with it attached). Every aborted request belongs to the page `?forget-datasets` returns to, none had a response,
+         and all were issued in one batch at about 16 ms and failed within 1 ms of each other at about 50 ms, while the
+         worker went on answering that page's other requests after them (161 and 194 answers after, in two runs). The
+         worker stayed one running version throughout. 42 different chunks failed across runs, none every time.
+       - **Chromium's own trace** (`browser.startTracing`, category `ServiceWorker`; 7 of 8 runs aborted with it on).
+         For a failed chunk the fetch event was dispatched unqueued, every fetch event finished `COMPLETED`, the worker
+         answered with a response stream, and 19 loads ended `CommitCompleted` with `net::ERR_ABORTED`, reason "Body
+         reading completed": the 19 the page saw fail in that run. So the events were dispatched and answered, and it
+         is the body, read from Cache Storage, that breaks part way.
+       - **Ruled out on the way:** the test's own read of `fieldwork-runs` at commit (7 of 10 without it); a read of
+         the previous page cut off (the `?forget-datasets` page finished all 352 of its requests in every run); any
+         cache deleted while the page loads (the worker's sweep runs only on activate, and `terrio.ts` deletes only
+         `terrio-` caches).
+       - **The repair, as an A/B on the same build** (the worker rebuilt byte-identical to the control): opening the
+         cache once and holding it, where every request had opened it afresh, gave **0 of 20 runs with aborts**,
+         against 27 of 38 across today's runs of the control (5 of 10 on the control rebuilt beside it). In the
+         repository: `src/sw.ts` holds each cache it opens, its own and an earlier build's, and drops one it sweeps;
+         `tests/a-worker-serves-its-own-build.test.mjs` fails on the worker before (25 opens for 25 requests) and
+         passes; `a-reload-shows-the-last-run` now also fails on any `/build/` file aborted, which it did in 1 of 6
+         runs on the worker before, and passed 10 of 10 after, with `a-start-the-browser-cut-off-is-tried-again`, Chromium.
+       **Corrected:** the net log's silence was read above as the fetch events aborting inside the worker. A request
+       the worker answers from its cache never reaches the network, so that silence holds for a good start too.
+       **Upstream, the same day: a Chromium defect, fixed.** Chromium commit `bba627ef8072e7a1ab29a448e147c8f38df4e650`
+       ("[ServiceWorker] Reset StreamWaiter before waiting on cached metadata", 2026-12-10, "Fixed: 587018903", in
+       `content/renderer/service_worker/service_worker_subresource_loader.cc`): when a worker serves a script with
+       cached metadata, the body can finish before the metadata is read, and "If GC on the service worker thread then
+       collects FetchLoaderClient and closes the ServiceWorkerStreamCallback pipe, the disconnect handler invokes
+       OnAborted() and fails the already completed response with net::ERR_ABORTED". Our trace is that: the side-data
+       reads, and `CommitCompleted` with `ERR_ABORTED`, "Body reading completed". **So the account above is corrected:**
+       it is a garbage collection in the worker, not a cache closed. Holding the cache makes less garbage per request,
+       so a collection falls in the window less often; it makes the race rarer and does not remove it, which is why
+       the three probes that gave the worker more work (and more garbage, or different timing) also changed it. The
+       bug itself (issues.chromium.org/issues/587018903) needs a sign-in and was not read. Another project's issue
+       says the fix first shipped in Chromium 161.0.8213.0; the commit page names no release, so that is not
+       confirmed. Two other projects met it and worked around it: one with a reload, as `index.html` does; one by
+       answering hashed build files with a response rebuilt from the cached bytes, which carries no metadata and so
+       cannot be failed this way, at the cost of V8's code cache for those files.
+       **The held cache was not the repair** (the practitioner updated Chrome, 2026-12-22: 159.0.8154.113). The same
+       test in that Chrome: the worker as it was, 9 of 10 runs aborted; the held cache, **10 of 10**, with more aborts
+       a run (24 to 108) and the test failing. So in Chromium 156 it only moved when a collection fell. **A fresh
+       Response around the cached body** (status and headers kept, no metadata): 0 of 10 in Chrome 159 and 0 of 10 in
+       Chromium 156, and with the held cache, 0 of 10 in Chrome 159. A warm start to `data-ready` in Chrome 159, 16
+       starts each: median 184 ms as it was, 182 ms fresh, so the lost code cache did not show. In the repository,
+       `src/sw.ts` answers every file it takes from a cache as a fresh response; the held cache stays, for fewer calls
+       only. `tests/a-worker-serves-its-own-build.test.mjs` fails on the held-only worker (the cache's own response
+       handed to the page) and passes. **Not established:** the code cache's cost on a slower device or a cold start;
+       WebKit, which was not run. The one reload in `index.html` stays, as decided; it can be weighed again once
+       Chrome has the fix, reported (not confirmed) as Chromium 161.
+    2. **The phylogenetic tree reads, and the gallery test measures crowding** (the practitioner, 2026-12-21, on a
+       screenshot of the Makona tree in the charts example's gallery: *"Yes to 1 and 3"*, of three offered). Item 43
+       made the tree full width and its text 14 px, and its test passes, but the tree still does not read: 1,610 tips
+       are drawn 0.45 px apart (`rowStep` in `phyloTreeSvg`, 560 px shared among the tips, floor 0.45) with 2 px tip
+       dots, so whole clades merge, no lineage can be followed, and no axis gives a branch's length. The test passes
+       because it measures text and labels, never marks.
+       - **1, a whole-page view.** The gallery keeps a summary of the tree, and the whole tree gets a page of its own,
+         full height at about 4 to 6 px a tip, with an axis in the tree's own branch unit and clades that can be
+         collapsed.
+       - **3, a crowding test in item 43's test.** Beside the 14 px text and the labels, each figure's point marks
+         hidden by other marks, as shown. Measured on every figure before a floor is proposed: the floor is a decision.
+       Not chosen: the gallery figure alone made tall enough to read (about 6,400 px).
+       **3 measured, 2026-12-22** (Chromium, the charts example at its pin; recorded in the test's JSON as `marks`,
+       `marksHidden`, `hiddenShare`, failing nothing until a floor is decided). 18 of the 52 figures draw point marks;
+       9 have some hidden, on the Notes tab (Draft in brackets where it differs): Eurosurveillance co-authors 85%
+       (42%), the Makona tree 53% (43%), countries publishing together 51% (30%), donut geomasking 48%, the line with a
+       confidence band 34%, filled circles 31% (36%), varying stroke dash 2 of 7, markers with invalid values 3 of 12,
+       the scatterplot 18% (23%); the other 9 none. **What it does not establish:** the 34 figures without point marks
+       are not measured at all (bars, areas, lines, and a map's points where they are drawn as paths: map 41 counts 2),
+       and the three line charts' few hidden marks have not been looked at, so whether they are coincident data or a
+       second layer drawn over the first is not known. The two scatterplots' overlaps are the cars data's own repeated
+       values, so a floor of none would fail figures that draw their data correctly.
+       **Built 2026-12-22, 1 of the two** (Phylogenetic tree 0.2.0; the practitioner, asked whether Gemini was still on
+       the renderer: *"Currently Gemini is not working on any widget"*). The summary collapses every clade of at most
+       `t` tips, for the least `t` that brings the rows within 35 (560 px at 16 px a row): the Makona tree is 34 rows,
+       22 clades, each a wedge from its root to its furthest tip, divided among its countries in proportion, its tip
+       count beside it at 14 px. **Open the whole tree** under it (the notes, the gallery and a draft; not printed)
+       opens the full window: every tip 5 px apart, a square at each clade's root to collapse it, a wedge to open it,
+       and the summary or every clade one press away. An axis above and below, in the branch unit, or on the calendar
+       where the tree is in years and the middle nine tenths of its dated tips put the root within a month of one
+       another; the Makona tips agree to within five hours, on December 2013. Configure… previews a large tree whole.
+       Measured: the tree's hidden marks 53% to 0% on the Notes tab, 43% to 0% in Draft. **Not done:** the floor for
+       3 (asked); a keyboard can open wedges but not reach the squares (1,609 of them as tab stops was not tried);
+       WebKit; the whole tree printed.
+       **The worked example itself, 2026-12-22** (the practitioner: *"The phylogeny tree is still not drawn in the West
+       Africa Ebola worked example 2014-2015"*). Run in the browser, its workflow 6 drew the tree in one place only, the
+       Inspector's column: the old drawing, 1,610 tips in 560 px inside a 360 px box, cut off at the side. Results
+       lists outputs only, and the tree is a source; the Notes tab and a publication draft show an input's picture only
+       in a gallery, which this example does not make. Repaired: the Inspector's Result opens the whole tree on its
+       page, as the donut's moves open, and Download tree (SVG) saves the whole tree with its axis
+       (`tests/genomic-widgets.browser.mjs` asserts no tree drawn in the column, and the page opening with every tip).
+       **The source's picture in Results, the notes and a draft, 2026-12-22** (the practitioner, of those three and
+       the stale catalogue note: *"Yes correct all"*, taken as both places, for every source picture, the tree and a
+       georeferenced map image alike). Results: a tab of its own after the outputs, `<step>-picture`, so selecting the
+       step opens it; composed in the view from the workflow that ran, the run itself unchanged and its outputs counted
+       as before. The notes: a source's note takes its picture as its figure, ahead of the table the source also gives
+       (the tree's note had shown its 1,610-row tip table). A draft: a source's table still stays out of the body, and
+       a source's picture is a numbered figure. Phylogenetic tree gains **Describe source…**, as Tabular data has it,
+       because a source's note is written only from the source a person describes. Georeferenced map image 0.9.0.
+       `tests/a-source-picture-is-drawn.browser.mjs` failed on the build before (no Results tab) and passes. The
+       catalogue's `notYet` for the Ebola example, which still called tree viewing a future pack, is corrected.
+       **What it does not settle:** the Ebola example's steps describe no source at all, so it has no source notes,
+       and the tree reaches its notes and a draft only once its step's source is described; the test describes it
+       itself. Workflow 6 is Phase B example content, so recording its source in the example's repository is asked,
+       not done. The tree file's own origin is not in the example's `provenance.json` either.
+       **Recorded 2026-12-22** (the practitioner: *"Yes"*): workflow 6's tree step now carries its source in the
+       example's repository (`37397e7`, pushed; the catalogue pin moved to it). The source is
+       `Analyses/Phylogenetic/Makona_1610_cds_ig.MCC.tree` in ebov/space-time at the pinned commit, matched by SHA-256
+       to the `meta.source_sha256` the Auspice file records, and by git blob to upstream, from a copy already on disk
+       (nothing downloaded). Dudas et al. (2017) as a structured citation with its DOI, CC BY-SA 4.0. The citation
+       renders with no gaps, and the step's note in Methods comes out of it. The project was rebuilt against this
+       batch; only `exportedAt` and the provenance changed. The test no longer describes the source itself. It fails
+       on the old pin and file ("Where it came from: not stated") and passes on the new, Chromium. Still open: the
+       example's `provenance.json` lists neither the tree file nor its upstream, because `scripts/prepare.py` writes
+       that file and no script in the example made the Auspice JSON. The example's build script still assembles JSON
+       rather than driving the interface.
+       **The pass mark, set 2026-12-22** (the practitioner, asked what was recommended: *"Agree set per figure ceiling for
+       pass mark"*). Each figure's hidden share as measured that day, rounded up to the whole per cent, is its ceiling on
+       the Notes tab and in Draft, and a figure not listed is held at none. The test fails only on a figure more crowded
+       than its ceiling. Two runs measured the same. A ceiling records the crowding, it does not call it right. **The
+       donut was the design, not a defect** (the practitioner: *"The donut visualization is aesthetic in nature"*, drawn
+       as the geoprivacy notebook NB01 draws it, a few donuts highlighted and the rest subdued, then *"Yes"* to doing the
+       same). Fieldwork drew only the other moves' arrows faint, not their dots. Move points in a donut 0.12.0 draws them
+       see-through (0.4, NB01's 0.3 to 0.4), and the test leaves a mark under half strength uncounted as context: 240 of
+       500 hidden before, now 0 of the 6 marks in full, with no ceiling. Every other figure measured the same as before.
+       **Still crowded, each to be looked at on its own** (Notes / Draft): Who writes together in Eurosurveillance 85% /
+       42%; Countries whose authors publish together 51% / 30%; Line Chart with Confidence Interval Band 34%; Filled
+       Circles 31% / 36%; Line Chart with Varying Stroke Dash 2 of 7; Line Chart with Markers and Invalid Values 3 of
+       12; Scatterplot 18% / 23%. Overlap may be the data in some of them, the scatter's especially. Not established:
+       that 0.4 reads as context, and not as missing, to a reader with low vision.
+    3. **The multi-perspective audits, first half** (0.235's numbering, each entry under 0.235 above). Right results,
+       and checks that cannot find a wrong one, first (`efficiency-and-effectiveness-first`):
+       - **Statistics and the lab:** 3 `stat-1` (`designEffect` reaches nothing that estimates; **moved to 0.237 on
+         2026-12-23**, the practitioner: *"Move stat-1 and gis-8 to 0.237"*); 19 `digest-1` (the
+         computation digest drops part of the declaration); 2 `lab-4` (the parity ledger's two drifts); 17 `lab-6`
+         (check 33 reaches Zenodo at run time); 32 check 70's re-run.
+         **`digest-1`, first limb built 2026-12-23.** `computingFiles` keeps every path a declaration names, `vendor/`
+         as much as `src/` and `kernel/` (`build/` left out, generated), and no longer splits a parenthetical at its
+         commas; the exporter refuses a declaration naming a file the repository lacks, by name, where it used to write
+         the fixture with no digest (`declaredComputation`). That had happened: two select-rows declarations still named
+         `src/derive-value.ts`, retired in 0.55.0, now `src/select-rows.ts`. `tests/parity-follows-the-computation.test.mjs`
+         (3 new, failing first). road-times-001 re-exported with the wasm in its digest; check 69 agrees, no figure
+         moved ([validation-lab #29](https://github.com/fieldwork-app/validation-lab/pull/29), merged 2026-12-23; parity entry rewritten, lab pinned at 35d8645).
+         **Second limb measured, not decided:** helpers a declaration does not name and the library versions it calls.
+         Over the last 200 commits, check 53 names `src/aberration.ts` alone and never moved, while the kernel it calls
+         (through `src/kernel-bytes.ts`) changed in 13; digesting every imported file instead would flip checks 69 and 73
+         on 43 of the 200 (140 files each, `types.ts` the most). **Second limb decided and built 2026-12-23** (the
+         practitioner: *"Kernel and library versions only"*): the exporter follows the named files' imports through
+         `src/` and digests, with them, the built kernel (`kernel/fieldwork-kernel.wasm`) where it is reached and the
+         version `package-lock.json` resolves for each library imported, a type-only import left out; the helpers met on
+         the way are not digested. Recorded as `reaches`; an entry without it is read as recorded, so no current entry
+         moved (`tests/parity-follows-the-computation.test.mjs`, 3 new, 2 failing first). Measured on the ledger: 17 of
+         the 24 digested entries reach the kernel, 5 reach a library; 69 and 73 reach six each, vega-lite among them,
+         through the interface, which over-reaches. Over the last 200 commits the wasm was rebuilt 13 times and no
+         reached library moved, so a rebuild puts every kernel check behind, whichever module changed. The end-of-batch
+         re-export carries `reaches` into the eleven fixtures.
+         **`lab-4` closed 2026-12-23:** both halves were already built, the two drifts counted apart by `validate:parity`
+         (58 behind, 64 without a digest, of 87) and `donut_geomask` checked by lab check 81; the backfill goes on as
+         fixtures are refreshed, which is the remedy as written.
+         **`lab-6`, offline half built 2026-12-23: lab check 88** (fixture `regression-hac-synthetic-001`), the New York
+         estimator -- Poisson, absorbed strata, Newey-West -- on 2,000 synthetic autocorrelated days that travel in the
+         fixture; agrees with statsmodels, 6 coefficients and 6 standard errors, largest 6e-10, and in Pyodide (38 s).
+         Its first run found a rule Fieldwork kept and did not state: a dropped stratum's rows keep their place in the HAC
+         sum at a score of 0, where statsmodels removes them; New York drops none, so check 33 never reached it. Now
+         declared ([validation-lab #30](https://github.com/fieldwork-app/validation-lab/pull/30), revised after review: the ratios and bounds held too, 6 intervals; merged 2026-12-23, parity entry recorded). **No CI cache
+         of New York's counts** (the practitioner, 2026-12-23: *"no CI cache for New York"*): check 33 keeps reading
+         them from Zenodo at run time, and check 88 is what runs without the network. `lab-6` is closed.
+         **`ds-4`, live half, built 2026-12-23 (item 35).** A sweep of every step that adds a key column, by
+         `keys:[...keys, ...]` and by numbers written into keys with `String(...)`: Transmission chains, Group table,
+         Relate tables, Apply ruleset and the table readers already declare theirs; two did not. One row per value's share
+         (0.1.2) and the authors mart's `author_position` (Appraised works table 0.5.1), each with a failing test first;
+         `share > 0.5` through Query tables now gives the tasks worked alone. Not established: a number minted by a route
+         the two patterns miss.
+       - **Field epidemiology:** 25 `fepi-2` (a dose-response test that cannot be reached); 26 `fepi-3` and `fepi-4`
+         (two ways a surveillance number reads as the opposite of what happened).
+         **`fepi-2` built 2026-12-22, Two-by-two table 0.11.0, its three [have] pieces in one pass.** The share of
+         cases exposed, a/(a+c), always; under a declared design the attributable fraction among the exposed and
+         Miettinen's population fraction where the reported ratio is above 1, or the prevented fraction (vaccine
+         effectiveness where the exposure is vaccination) where it is below. Undeclared, the share alone, with the
+         reason. **Dose-response** in Configure: scored levels of one exposure, each level's odds against the lowest,
+         and the kernel's chi-square for trend, now declared in `src/kernel.ts`. A screen of several exposures keeps
+         **Stratify by**, each exposure's Mantel-Haenszel ratio beside its crude one. Oswego's vanilla ice cream gives
+         93.5% and a PAF of 76.7%, the audit's figures, and the kernel's reference rows give 26.6 through the binding and
+         on the drawn figure. **Lab check 82** (validation-lab branch `lab-82-two-by-two-impact-trend`, commit 6cbc691, fixture
+         `two-by-two-impact-001` from `scripts/export-validation-fixture.mjs`) agrees in CPython, 20 cases, 128 of 128
+         figures: Oswego's 14 foods under a cohort design, the endometrial oestrogen use under case-control, a
+         protective table, and the trend over the endometrial `dur` (17.72) and `cest` (19.71), Sierra Leone's measles
+         doses (8.72) and the kernel's rows (26.6), against statsmodels' `Table2x2` and linear-by-linear test and
+         Mantel's formula. Its PR, [validation-lab #24](https://github.com/fieldwork-app/validation-lab/pull/24), merged 2026-12-22, and the
+         parity entry is recorded with the lab pinned at da824e9. **The PAF's interval and Farrington's screening method,
+         built 2026-12-22, folded into 0.11.0 (unpublished):** the PAF's interval by the delta method on ln(1 − PAF), the
+         case-control and cohort forms; and, where the practitioner types the population's vaccine coverage, VE by the
+         screening method with Wald's interval on the logit of the proportion of cases vaccinated, the coverage taken as
+         known. Unavailable, with the reason, for no unvaccinated case, a coverage outside 0 to 100, or no cases.
+         `tests/a-two-by-two-says-what-it-means-for-the-cases.test.mjs` (13, the new ones failing before). **Lab check 85**
+         written 2026-12-23 for both (fixture `two-by-two-paf-screening-001`), against statsmodels' GLMs, agrees: 37
+         cases, 21 intervals; its first run's two faults were the reference's (`Table2x2`'s zero shift, the GLM's 1e-8
+         tolerance). In [validation-lab #27](https://github.com/fieldwork-app/validation-lab/pull/27) with checks 86 and 87, revised after review (a measure repeated, bounds beside a statement of none; 14 faults planted, each caught), merged 2026-12-23; parity entry recorded. WebKit not run. **The Methods note** writes the share, the fractions and the trend since the same day, in the letters
+         (folded into 0.11.0, unpublished). **Lab check 82 revised after review**: 23 cases, 145 of 145, three reference
+         faults fixed (a level of no cases; statsmodels' half added to a zero cell, which moved the trend 44.25 to 43.66;
+         the declared level), none in Fieldwork.
+         **`fepi-3`'s case fatality half built 2026-12-22, Rate with a denominator 0.10.0.** An optional **Unresolved**
+         count for a proportion, the cases whose outcome is not yet known. Each group, and every group together, gets the
+         numerator over the denominator less the unresolved, beside the figure over every case, with its interval by the
+         same rule. The unresolved count and both figures are said beside the table, in the chart's caption, the receipt
+         and the Methods note; neither figure is withheld, and the table is unchanged, so the steps after it read what they
+         did. A blank count is not read as zero; too many unresolved, or none known, gives the reason and keeps the rate.
+         Tests: `tests/a-rate-counts-the-unresolved.test.mjs` (8, failing before the change) and
+         `tests/a-rate-counts-the-unresolved.browser.mjs` (the dialog, Apply, and the sentence after a run), Chromium.
+         **Lab check 83** (branch `lab-83-rate-unresolved`, fixture `rate-unresolved-001`, synthetic counts because no
+         worked example carries resolved outcomes) agrees in CPython, 23 figures and 9 intervals, against pandas and
+         statsmodels; its interval criterion was changed after the first run, from the exact quantile on the per-100
+         scale to z = 1.96 within 1e-9 on the proportion's scale, and the notebook says why. Revised after review: every
+         group held to be reported, its rate kept, a reason wherever there is no figure, no bounds without an interval,
+         and two cases added (a blank beside a counted record; 350 cases with 250 known), so 26 figures and 11 intervals.
+         [validation-lab #25](https://github.com/fieldwork-app/validation-lab/pull/25) merged 2026-12-22; parity entry
+         recorded. **Age standardization built 2026-12-22, Rate with a denominator 0.11.0.** A stratum column and a
+         reference table on a new optional `reference` input (one row per stratum, its people and, indirectly, its
+         events; Fieldwork supplies no standard population). Direct, with Fay and Feuer's gamma interval; indirect, the
+         events observed over those expected, with the exact Poisson interval. Standardized, the table carries the
+         standardized figure, named as such; the crude rate is kept beside it. A missing stratum, a stratum the
+         reference lacks, or a record with no stratum gives the reason, never a zero. The arithmetic is the kernel's
+         (`kernel/src/standardize.rs`, with a chi-square and gamma quantile, summed as the strata are set so their number has
+         no limit; 9 Rust tests against scipy, two mutations seen to fail them); `tests/a-rate-is-standardized-by-age.test.mjs`
+         (14, every figure against scipy, and the edge cases: no events, one stratum, a reference equal to the study,
+         numbers, spaces and capitals as strata, below the minimum, no people, events not whole, a reference of no people,
+         a reference held one row per measure) and `.browser.mjs` (3), Chromium. **Still open in `fepi-3`:** a lab check of the standardization (no outside Fay and
+         Feuer in scipy or statsmodels, so the lab's reference is written from the paper; **written 2026-12-22 as check 84,
+         [validation-lab #26](https://github.com/fieldwork-app/validation-lab/pull/26), merged 2026-12-23, agrees after a
+         kernel fix: 9 scenarios, 55 figures, 33 intervals (two added on review: below the minimum with the interval off,
+         and a null stratum); the first run found the incomplete gamma stopping at 256 terms, 6e-7 off at a shape of
+         10,318; parity entry written, lab pinned at 358279b**) **Patch release 2026-12-23** (the practitioner: "Yes to patch release"): the fix reached the published Pool estimates, whose Cochran's Q p was 1e-2 off at 20,000 studies, so Pool estimates 0.2.2 (`tests/pool-estimates.test.mjs`, 20,000 studies within 1e-11 of scipy, failing on the published kernel); the large-shape branch moved from a shape of 10 to 50, which had cost shapes 10 to 49 their precision (1.1e-12; `a_moderate_shape_keeps_its_precision` fails at 10); the two-by-two's homogeneity p unchanged within 3e-13 (at most 1,024 strata), noted in 0.11.0; Rate 0.11.0 lists the kernel file. Check 84 re-run on the new kernel agrees, its bounds moved by about 6e-14; its fixture and result refreshed in [validation-lab #28](https://github.com/fieldwork-app/validation-lab/pull/28), merged 2026-12-23; parity entry rewritten.); a worked example standardized
+         directly (done the same day, below); a worked example with resolved outcomes (none of the examples carries
+         one). WebKit not run. **Indirect, in a worked example 2026-12-22:** MERS Korea's 11th workflow, *Were some
+         hospitals deadlier, once age is allowed for?*, each hospital's deaths over those its cases' age classes give at
+         the case fatality of all 162 cases, built through the UI by `tests/mers-age-standardized.browser.mjs` and every
+         figure checked against scipy (Chromium); example pinned at `daacaef`. Building it found two defects, each with a
+         failing test first: Apply ruleset announced a points column `died` as the category `c_died` (0.27.2), and Rate's
+         sentence said "the result says why" while the reason was only in the N3 (now named in the sentence, in 0.11.0).
+         **Direct, in a worked example 2026-12-22:** Western Cape DR-TB's 6th workflow, *Does rifampicin resistance
+         differ by sex, once age is allowed for?*, each sex's rate weighted by everyone tested in each age group, built
+         by `tests/western-cape-tb-age-standardized.browser.mjs`, every figure against scipy (Chromium); pinned at
+         `5bdfb4c`. Female 4.68% crude, 4.67% standardized; Male 4.64%, 4.64%; sex not recorded 4.13%, 3.77%. The
+         example's own `scripts/build-project.mjs` assembles the project as JSON and does not build the 6th workflow.
+         **`fepi-4`'s completeness built 2026-12-22, Cases by period 0.17.0.** An optional reporting-unit column and an
+         optional connected **register** of the units expected to report. Each period's completeness is the units with at
+         least one record over those expected (a 0 is a report), against IDSR's 80% unless the practitioner sets another;
+         without a register, the units seen anywhere in the series, said as an upper bound. Said beside the table, in the
+         chart's caption (the periods below target), the receipt and the Methods note; never withheld.
+         `tests/a-silent-unit-is-not-a-zero.test.mjs` (7) and `.browser.mjs`, Chromium. **The dropped facility-week, done
+         2026-12-23:** East Urgent Care silent 9 to 15 March in `example-2026-syndromic-surveillance` (its
+         `scripts/silence.py`, 192 visits kept in `truth.csv` as not received), every README figure recomputed (detection
+         unchanged; ILI 2,157, Broad 2,961, Norovirus 222, 1,332 double-assigned), and its 6th workflow, *Did every
+         facility report every week?*, against `data/facilities.csv`, built through the UI by
+         `tests/syndromic-completeness.browser.mjs` (Chromium): one week of 25 below 80%, 66.7%. Pinned at `36ab70e`.
+         **Lab check 86** written 2026-12-23 (fixture `case-series-completeness-001`), against pandas, agrees: 6 cases, 64
+         periods; revised after review, a register unit with no record at all (E) added. **The onset-to-report lag, built the same
+         day, Describe 0.3.0:** percentiles to name (90th, 95th) after the maximum, R's type 7, and the manual's section
+         on computing the delay in Apply ruleset first (`tests/a-lag-is-read-by-its-percentiles.test.mjs`, 3). **Lab check 87**
+         written 2026-12-23 (fixture `descriptive-percentiles-001`), against numpy and pandas, agrees: the syndromic
+         visit-to-diagnosis lag (90th 3 days, 95th 4), 40 percentiles, 5 refusals; revised after review, a group with none recorded added. Checks 85 to 87 are
+         [validation-lab #27](https://github.com/fieldwork-app/validation-lab/pull/27), merged 2026-12-23; parity entries recorded, lab pinned at cc55847. No nowcast:
+         no method has been decided.
+       - **GIS:** 20 `gis-8` (two antimeridian defects). **Built 2026-12-22, Map 0.66.0, both limbs on the static
+         side.** The tile import's extent is the narrowest run of the longitudes drawn, which may cross 180°, and
+         `tilesIn` counts columns either side: a Fiji-shaped area gives columns 0 and 15 at zoom 4, where it gave all
+         sixteen (`tests/tile-extract.test.mjs`, failing before). The static map frames a study area across 180° on its
+         own extent and carries the longitudes west of it a turn on: 3° of longitude where it framed 358.6°
+         (`tests/an-area-across-180-is-drawn-in-one-piece.test.mjs`, failing before); judged on the study area alone,
+         so world maps are drawn as before; the coastline layer meets the frame's eastern part too. **Still open:** the
+         interactive maps are Leaflet, and every layer they add would need the same turn, so they still draw the two
+         sides at the two edges of the world; no test fetches a basemap across 180°. WebKit not run. **The interactive
+         half moved to 0.237 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*).
+       - **Data science:** 35 `ds-4`'s live half (a numeric column that travels undeclared); 39 the four findings to
+         re-read before anything is built on them.
+         **39 done 2026-12-23:** `ds-2`, `ds-5`, `ds-8` and `ds-10` re-read at their cited locations, all four confirmed
+         ([data science audit](docs/audits/data_science_audit.md), section 6). `ds-2`'s cost is not measured: boot
+         time and memory against the projects on the device, and a tail edit's re-run of the steps above it, come first
+         when it is built.
+       - **7 `A1.1`, `A1.2` and `CS3.1`: not open; this line was stale (corrected 2026-12-23).** Decided 2026-12-19,
+         print with the contradiction stated (0.235 item 7), and built: `CONTRADICTING` in
+         `src/study-design-questions.ts:238`, said first in the report and flagged in the checklist. Items 6 (the FHIR note's three caps) and 34 (the two undeclared caps,
+         `no-limits-without-decision`) moved to 0.237 on 2026-12-23 (the practitioner: *"Let's explore the limits in
+         the next batch."*), to be explored there, not only asked.
+       Then the dependency group for this batch: `n3`, `rdf-validate-shacl` 0.6.5 to 0.7.0, `cytoscape`, `temml`,
+       `vega` 6.4.3.
+       **Done 2026-12-23, four of five:** `n3` 2.13.8 → 2.13.12, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape` 3.35.0 →
+       3.35.1, `temml` 0.14.0 → 0.14.1. The ontology's SHACL report is byte-identical before and after, and the 26
+       test files that validate shapes pass, 212 of 212; the gallery, equation and network-figure tests pass (Chromium).
+       **`vega` 6.4.3 held at 6.4.2, a measured finding:** it alone fails `gallery-figures-are-readable`. Figure 48,
+       *Who writes together in Eurosurveillance*, is drawn 681 px wide for 671, so its names read at 13.4 px. Its
+       release notes say labels are now measured after rotation (vega-label 2.1.5), and the network's names, placed
+       anew at each width, overran again after the one narrowing `networkVegaSvg` makes. Narrowing until it fit was
+       tried and is worse: the plot shrank until 98% of its marks were hidden, against a ceiling of 85%. Left for a
+       batch that can study the label placement itself; Chart output keeps its 6.4.2 pin. The test's message now names
+       the smallest text and the width drawn.
+       **This batch's cleanup items** (`cleanup-items-every-batch`, named 2026-12-23):
+       - **`usage:widgets` reads the built-in examples from their one list. Done 2026-12-23.** The 2026-12-16 sweep's
+         "Cleanup 0d", still open: `scripts/widget-coverage.mjs` hand-listed seven built-in sources, four of which no
+         longer existed, so it said NOT MEASURED on every run and missed the five Hagelloch examples and three of
+         Snow's. It now reads `EXAMPLE_TEMPLATES` and reports retired widgets apart from live ones: 66 of 91 widgets
+         exercised, 8 live widgets in no example where 27 were listed, 17 retired ones in none. The sweep's other two
+         open items are closed: a lab pull request now runs CI, and `validate:parity` reads the pinned commit.
+       - **One lab re-run at the batch's end, after its last code change (`order-1`).** Eleven parity entries read
+         `computation-changed` against code this batch moved: checks 63, 64, 70, 72, 73, 77, 78, 79, 81, 82 and 83.
+         Check 70's re-run (item 32) is one of them. Re-exported and re-run together in one lab PR, then pinned. **Done 2026-12-23**
+         ([validation-lab #31](https://github.com/fieldwork-app/validation-lab/pull/31), merged; lab pinned at cbdcb14):
+         the eleven fixtures re-exported from 0.236.0, each now carrying `reaches`; ten agree with no figure moved. Check 82
+         disagreed on eight figures, the population attributable fraction's bounds, which Two-by-two 0.11.0 gives and its
+         reference lacked; it now borrows check 85's ln(1 - PAF) fit, 145 of 145 agree, and three planted faults are each
+         caught. Revised after review: check 85's fits are quieted where they are made, so check 82 prints no warnings.
+         `validate:parity`: no entry computation-changed (eleven before), 48 of 88 behind the current release (58 before).
+  - **0.237, planned 2026-12-22**, the multi-perspective audits' second half (the same words as 0.236's priorities).
+    0.235's numbering, each entry under 0.235 above:
+    - **UI/UX and low vision:** 11 `ui-1`, `ui-5`, `ui-6` (contrast, hover-only descriptions, small targets); 9 `id-1`
+      (the lock warning hidden behind an open dialog); 10 `id-4` (no way to see a passphrase as it is typed); 12
+      `cfg-1` (the preview beside by default); 13 `cfg-2` (six bespoke dialogs join `openConfigDialog`); 18 `ui-9`
+      (about 150 numbered CSS tokens).
+    - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
+      design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
+      `fepi-5` and `fepi-9` (what the transmission tree already holds).
+    - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
+      intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
+      practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the
+      overall mean and flagged (its cluster's deviation taken from the overall mean, not its stratum's); a
+      proportion near 0 or 1 takes Korn and Graubard's interval; no finite population correction at first; the design is
+      declared as roles in Describe columns… (weight, stratum, cluster) and carried with the table. Before building:
+      confirm `samplics` gives the centred single-cluster rule; where it does not, the lab writes that rule from its
+      formula in Python. **No R** (`the-lab-validates-in-python`, 2026-12-19): the lab's references are Python, so the
+      statistics audit's roadmap naming R's `survey` and `sandwich` is superseded on that point. And find open accounts of
+      the method (Binder 1983 and Korn and Graubard 1998 are closed). **Downloaded 2026-12-23**, each with a SOURCE.md:
+      `~/Downloads/Fieldwork/msf-goma-ocv-2022/`, Epicentre's oral cholera vaccine coverage survey, Goma, August 2022
+      (doi:10.5281/zenodo.12651252, CC BY 4.0): 3,258 people, 189 clusters, 8 strata, a population column and no weight;
+      its `geopoint` holds household positions and never reaches a fixture or an example. And
+      `~/Downloads/Fieldwork/nhanes-2021-2023/`, NHANES cycle L's demographics and blood metals (public domain): 15
+      strata of 2 PSUs. Neither reaches the single-cluster rule (Goma's strata hold 13 to 30 clusters), so the lab
+      reaches it with a stratum cut to one cluster, declared in the fixture. Goma's population column gives each
+      stratum's weight; it is the first reference, NHANES the second.
+    - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
+      they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
+      `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
+      24 `gis-1` and `gis-5` (the formats and operations a ministry hands over); 42 a curated list of boundaries with
+      water inside them.
+    - **Pedagogy:** 14 `ped-2` (no Show me how on the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16
+      `ped-6`'s three debts.
+    - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
+      `ds-7`'s interaction terms.
+    - **Notes:** 33 the notes-audience read.
+    - **A very small rate in a receipt, pre-existing, found in the review of PR #68 (2026-12-23):** `rateReceipt` writes
+      numbers into `xsd:decimal` with `String(n)`, so a rate below 1e-6, such as 5e-8, is written in scientific notation,
+      which `xsd:decimal`'s lexical form refuses. Fixed with a failing SHACL test, in 0.237: `src/rate.ts` is in checks 83
+      and 84's digests, so it goes with the lab re-run that change needs.
+    - **Limits, moved from 0.236 on 2026-12-23** (*"Let's explore the limits in the next batch."*): 6 the FHIR note's
+      three caps; 34 the two undeclared caps. Explored as `limits-are-discovered` asks, what governs each, pushed in the
+      browser, then put to the practitioner; never set without their decision (`no-limits-without-decision`). The
+      two-by-two's `MAX_STRATA` (1,024) to be checked against item 34 there.
+    Then its dependency group, the tooling and the types. Some of these are larger than one batch (`data-1` to `data-7`,
+    `gis-1` and `gis-5`): what 0.237 does not finish is named at its close, not dropped. Built in 0.235 and not listed:
+    `lab-3`, `lab-5`, `stat-9`, `stat-3` and `stat-5`, `gis-7`, item 31, item 40, item 41, item 43.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
@@ -3479,7 +3898,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     | 0.233 | `@xyflow/react` 13, and the six that landed with it | Done. |
     | **0.234** | `maplibre-gl` 6.14.0 → 6.22.0, `@turf/boolean-point-in-polygon` 7.3.5 → 7.5.1 | Every map the examples draw, the full browser gate. The two `@turf` packages are one monorepo and are now on different versions, 7.5.1 and 7.3.5, because only `@turf/area` was bumped; they should not drift. Lab checks that use point-in-polygon re-run, and 69, carried from 0.233 with checks 01, 06, 19, 24 for proj4 and 05 for turf. |
     | 0.235 | the file readers: `hyparquet` 1.31.3 → 1.35.1, `sql.js`, `h5wasm` 0.10.3 → 0.11.1, `@zip.js/zip.js` 2.23.0 → 2.27.0, `terrio-js` 0.11.0 → 0.14.2 | The census tables, the boundary files, the raster examples. `terrio-js` reads the rasters item 1 is about, so it goes after item 1 lands, not before. |
-    | 0.236 | the semantic and drawing group: `n3`, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape`, `temml`, `vega` 6.4.3 | Evidence, the receipts, the ontology validators, the charts example. `rdf-validate-shacl` is a minor on a 0.x, so breaking by convention. |
+    | 0.236 | the semantic and drawing group: `n3`, `rdf-validate-shacl` 0.6.5 → 0.7.0, `cytoscape`, `temml`, `vega` 6.4.3 (held: it fails the gallery's readability test, 0.236 item 3) | Evidence, the receipts, the ontology validators, the charts example. `rdf-validate-shacl` is a minor on a 0.x, so breaking by convention. |
     | 0.237 | the tooling and the types: `@playwright/test` 1.64.0 → 1.66.0, `@axe-core/playwright`, `@types/*`, `fflate` | The gate itself is the exercise. Lowest risk, so it waits rather than crowding a batch that has results to check. |
     **Each group is still not a rubber stamp** (item 0b): the question for each is what it would change in a result.
 

@@ -493,7 +493,25 @@ fw:datedRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer.
 fw:undatedRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer;
   rdfs:comment "Records excluded for want of a usable date. Reported rather than silently dropped: a curve computed from fewer records than were supplied is a different curve.".
 fw:seriesBin a owl:ObjectProperty; rdfs:domain fw:CaseSeries; rdfs:range fw:SeriesBin.
-fw:periodKey a owl:DatatypeProperty; rdfs:domain fw:SeriesBin; rdfs:range xsd:string.
+fw:periodKey a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:SeriesBin fw:PeriodCompleteness ) ]; rdfs:range xsd:string.
+# REPORTING COMPLETENESS (fepi-4, 0.236): in each period, how many of the units expected to report have a record in it,
+# against a connected register or the units seen in the series. A count is never withheld for it.
+fw:PeriodCompleteness a owl:Class; rdfs:label "Reporting completeness of one period";
+  rdfs:comment "The units expected, the units with a record in the period, their share and the silent units.".
+fw:periodCompleteness a owl:ObjectProperty; rdfs:domain fw:CaseSeries; rdfs:range fw:PeriodCompleteness.
+fw:reportingUnitField a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:string;
+  rdfs:comment "The column naming each record's reporting unit, such as its facility.".
+fw:expectedUnitsFrom a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:string;
+  rdfs:comment "register: a connected register of the units that should report; series: the units seen anywhere in the series, an upper bound on completeness.".
+fw:registerColumn a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:string.
+fw:completenessTarget a owl:DatatypeProperty; rdfs:domain fw:CaseSeriesComputation; rdfs:range xsd:decimal;
+  rdfs:comment "A percentage; 80, WHO's IDSR target, unless the practitioner set another.".
+fw:expectedUnitCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:CaseSeriesComputation fw:PeriodCompleteness ) ]; rdfs:range xsd:integer.
+fw:reportedUnitCount a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:integer.
+fw:completenessPercent a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:decimal.
+fw:belowCompletenessTarget a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:boolean.
+fw:silentUnits a owl:DatatypeProperty; rdfs:domain fw:PeriodCompleteness; rdfs:range xsd:string;
+  rdfs:comment "The expected units with no record in the period, comma-separated.".
 fw:caseCount a owl:DatatypeProperty; rdfs:domain fw:SeriesBin; rdfs:range xsd:decimal.
 fw:RateComputation a owl:Class;
   rdfs:label "Rate computation"; rdfs:subClassOf prov:Activity;
@@ -556,6 +574,40 @@ fw:vintagesAgree a owl:DatatypeProperty; rdfs:range xsd:boolean.
 fw:vintageGapYears a owl:DatatypeProperty; rdfs:range xsd:integer;
   rdfs:comment "How many whole years separate the numerator's period from the denominator's, where a year can be read from both. Written beside fw:vintagesAgree so a reader learns the size of a disagreement and not only that there was one: DR Congo's census is of 1984, and a denominator forty-one years from its numerator is a different finding from one a year off. Absent where either period was written as something no year can be read from. Experiment 230.".
 fw:suppressedGroupCount a owl:DatatypeProperty; rdfs:range xsd:integer.
+# THE OUTCOMES NOT YET KNOWN (fepi-3, 0.236): a proportion over every case counts the unresolved as though none will be
+# in the numerator; beside it, the proportion among the cases whose outcome is known. Neither is withheld.
+fw:unresolvedField a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string;
+  rdfs:comment "The column or measure counting the cases whose outcome is not yet known.".
+fw:unresolvedCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal.
+fw:outcomeKnownCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "The denominator less the unresolved.".
+fw:resolvedRateValue a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "The numerator over the cases whose outcome is known, on the rate's own scale.".
+fw:resolvedRateUnavailable a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:string;
+  rdfs:comment "Why there is no proportion among the outcomes known: a blank count, more unresolved than the numerator leaves room for, or no outcome known yet.".
+fw:resolvedIntervalLower a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal.
+fw:resolvedIntervalUpper a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal.
+# AGE STANDARDIZATION (fepi-3, 0.236): direct, each stratum's rate weighted by the reference's people; indirect, the events
+# observed over those the reference's stratum rates expect. The reference is the practitioner's, connected on `reference`.
+fw:standardizationMethod a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string;
+  rdfs:comment "direct or indirect.".
+fw:stratumField a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string;
+  rdfs:comment "The column of the records naming each record's stratum, such as its age band.".
+fw:referenceStratumCount a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:integer;
+  rdfs:comment "How many strata the reference table holds.".
+fw:standardizedValue a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "Direct: the standardized rate, on the rate's own scale. Indirect: the events observed over those expected.".
+fw:standardizedUnavailable a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:string;
+  rdfs:comment "Why there is no standardized figure: a stratum missing here or from the reference, a record with no stratum, or no rate.".
+fw:standardizedLower a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "Direct: Fay and Feuer's gamma bound. Indirect: the exact Poisson bound.".
+fw:standardizedUpper a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal.
+fw:standardizedIntervalUnavailable a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:string;
+  rdfs:comment "Why a standardized figure has no interval: events not whole, for the exact Poisson interval.".
+fw:observedCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "The events observed, where standardized indirectly.".
+fw:expectedCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
+  rdfs:comment "The events the reference's stratum rates expect among these people.".
 fw:rateGroup a owl:ObjectProperty; rdfs:domain fw:RateResult; rdfs:range fw:RateGroup.
 fw:groupLabel a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:string.
 fw:numeratorCount a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal.
@@ -755,6 +807,30 @@ fw:discordantPairCount a owl:DatatypeProperty; rdfs:label "discordant pair count
   rdfs:comment "Pairs in which only the case or only the control was exposed: the ones a matched odds ratio rests on.".
 fw:smallestExpectedCount a owl:DatatypeProperty; rdfs:label "smallest expected count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
   rdfs:comment "The smallest cell count expected were exposure and outcome unrelated: below 5 the chi-squares rest on an approximation.".
+# WHAT A CONTRAST MEANS FOR THE CASES, AND THE TREND OVER SCORED LEVELS (fepi-2, 0.236).
+fw:populationCoverage a owl:DatatypeProperty; rdfs:label "the population's vaccine coverage, %"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "Stated by the practitioner for Farrington's screening method: no table of cases holds it (0.236).".
+fw:screeningUnavailable a owl:DatatypeProperty; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string;
+  rdfs:comment "Why the screening method gave no estimate where a coverage was stated.".
+fw:casesExposedProportion a owl:DatatypeProperty; rdfs:label "proportion of cases exposed"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "a/(a+c): the share of the cases who were exposed. Arithmetic over the cases alone, so it stands under every design.".
+fw:impactMeasure a owl:ObjectProperty; rdfs:label "impact measure"; rdfs:domain fw:TwoByTwo; rdfs:range fw:EpiEstimate;
+  rdfs:comment "An attributable or prevented fraction read from the ratio the declared design reports. Absent where no design is declared.".
+fw:formula a owl:DatatypeProperty; rdfs:label "formula"; rdfs:domain fw:EpiEstimate; rdfs:range xsd:string;
+  rdfs:comment "The formula in the table's letters, and the ratio it read.".
+fw:TrendLevel a owl:Class; rdfs:label "trend level"; rdfs:comment "One ordered level of an exposure in a chi-square for trend: its value, score, cases and non-cases.".
+fw:trendLevel a owl:ObjectProperty; rdfs:label "trend level"; rdfs:domain fw:TwoByTwo; rdfs:range fw:TrendLevel.
+fw:trendLevelValue a owl:DatatypeProperty; rdfs:label "level"; rdfs:domain fw:TrendLevel; rdfs:range xsd:string.
+fw:trendScore a owl:DatatypeProperty; rdfs:label "score"; rdfs:domain fw:TrendLevel; rdfs:range xsd:double;
+  rdfs:comment "The score the practitioner gave the level, such as servings or doses.".
+fw:trendCaseCount a owl:DatatypeProperty; rdfs:label "cases at the level"; rdfs:domain fw:TrendLevel; rdfs:range xsd:integer.
+fw:trendNonCaseCount a owl:DatatypeProperty; rdfs:label "non-cases at the level"; rdfs:domain fw:TrendLevel; rdfs:range xsd:integer.
+fw:trendAttribute a owl:DatatypeProperty; rdfs:label "trend attribute"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string.
+fw:trendLevelCount a owl:DatatypeProperty; rdfs:label "levels in the trend"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
+fw:trendChiSquare a owl:DatatypeProperty; rdfs:label "chi-square for linear trend"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
+  rdfs:comment "The extended Mantel-Haenszel chi-square for linear trend, on one degree of freedom.".
+fw:trendPValue a owl:DatatypeProperty; rdfs:label "p of the trend"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double.
+fw:trendUnavailable a owl:DatatypeProperty; rdfs:label "why there is no trend test"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string.
 
 # WHO INFECTED WHOM, DRAWN AS CHAINS OVER TIME (experiment 200, step 5): a Chart's transmission tree.
 fw:TransmissionTree a owl:Class; rdfs:label "transmission tree"; rdfs:comment "A figure of who infected whom: each case at its date, joined to its infector. A presentation of the table's own rows; nothing inferred." .

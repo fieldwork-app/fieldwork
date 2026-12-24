@@ -394,8 +394,63 @@ export interface PhyloSvgOptions {
   maxLabeledTips?:number;
   /** Optional source attribution line for the figure footer. */
   source?:string;
+  /** THE DISTANCE BETWEEN ROWS, in px, where it is fixed (0.236 item 2): the whole tree at a size its rows can be told
+   *  apart at. Unset, a tree shares 560 px among its rows, as before. */
+  rowPx?:number;
+  /** CLADES DRAWN AS ONE ROW EACH, by node index: a wedge from the clade's root to its furthest tip, divided by the
+   *  tips' groups in proportion. */
+  collapsed?:ReadonlySet<number>;
+  /** An axis along the top and the bottom in the tree's branch unit, in place of the scale bar. */
+  axis?:boolean;
+  /** Every internal node and every wedge carries `data-clade`, so a page can collapse or open it when pressed. */
+  pressable?:boolean;
 }
 
+/** EACH TIP'S VALUE OF ONE TRAIT, for colouring by it: empty where no tip has it. */
+export function tipGroupsBy(tree:PhyloTree,colorBy:string|undefined):Record<string,string>{
+  const groups:Record<string,string>={},key=colorBy?.trim();
+  if(key)for(const n of tree.nodes)if(n.isTip&&n.attrs[key]!==undefined)groups[n.name]=String(n.attrs[key]);
+  return groups;
+}
+/** A TREE TOO DENSE TO READ, SUMMARISED IN AT MOST `maxRows` ROWS (the practitioner, 2026-12-21, "Yes to 1 and 3", on
+ *  the Makona tree drawn 0.45 px a tip in the gallery). Every clade of at most `t` tips that is not inside a larger
+ *  such clade becomes one row, for the least `t` that brings the rows within `maxRows`; a tip alone is a row of its own.
+ *  Nothing is collapsed where the tips already fit. */
+export function summaryCollapse(tree:PhyloTree,maxRows:number):Set<number>{
+  if(tree.summary.tipCount<=maxRows)return new Set();
+  const sub=subtreeTips(tree);
+  const rowsAt=(t:number)=>{const out:number[]=[];
+    const walk=(i:number)=>{if(sub[i]!<=t){out.push(i);return;}for(const c of tree.nodes[i]!.children)walk(c);};
+    walk(tree.rootIndex);return out;};
+  let lo=1,hi=tree.summary.tipCount;
+  while(lo<hi){const mid=(lo+hi)>>1;if(rowsAt(mid).length<=maxRows)hi=mid;else lo=mid+1;}
+  return new Set(rowsAt(lo).filter(i=>!tree.nodes[i]!.isTip));
+}
+function subtreeTips(tree:PhyloTree):Int32Array{
+  const sub=new Int32Array(tree.nodes.length);
+  const walk=(i:number):number=>{const n=tree.nodes[i]!;if(n.isTip)return sub[i]=1;let t=0;for(const c of n.children)t+=walk(c);return sub[i]=t;};
+  walk(tree.rootIndex);return sub;
+}
+
+/** THE ROOT'S DATE, in decimal years, where the tips are dated: the median over dated tips of date less distance.
+ *  ONLY WHERE THE TIPS AGREE: a tree declared in years whose branch lengths are really divergence gives each tip a
+ *  different root date, and the calendar would then be a claim the tree does not make. The middle nine tenths of the
+ *  tips must put the root within a month of one another; the Makona tree's 1,610 put it within five hours. */
+function calendarRoot(tree:PhyloTree):number|null{
+  const at:number[]=[];
+  for(const n of tree.nodes)if(n.isTip&&typeof n.attrs.num_date==='number'&&n.rootDistance!==null)at.push(n.attrs.num_date-n.rootDistance);
+  if(!at.length)return null;
+  at.sort((a,b)=>a-b);
+  const low=at[Math.floor(at.length*0.05)]!,high=at[Math.min(at.length-1,Math.ceil(at.length*0.95)-1)]!;
+  if(high-low>1/12)return null;
+  return at[at.length>>1]!;
+}
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/** A decimal year as the axis shows it: the year where the ticks are a year or more apart, else month and year. */
+function calendarLabel(year:number,step:number):string{
+  const y=Math.floor(year+1e-9),m=Math.min(11,Math.round((year-y)*12));
+  return step>=1?String(Math.round(year)):`${MONTHS[m]} ${y}`;
+}
 function niceScaleStep(maxVal:number):number{
   if(maxVal<=0)return 1;
   const raw=maxVal/4;
@@ -411,23 +466,15 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
   const width=opts.width??760;
   const ladderize=opts.ladderize??'descending';
   const maxLabeled=opts.maxLabeledTips??60;
-  const showLabels=tree.summary.tipCount<=maxLabeled;
   const groups=opts.tipGroups??{};
   const hasGroups=Object.keys(groups).length>0;
 
-  // 1. Compute subtree tip counts for ladderization
-  const subTips=new Int32Array(tree.nodes.length);
-  for(let i=tree.nodes.length-1;i>=0;i--){
-    const n=tree.nodes[i]!;
-    if(n.isTip)subTips[i]=1;
-    else{
-      let sum=0;
-      for(const c of n.children)sum+=subTips[c]!;
-      subTips[i]=sum;
-    }
-  }
+  const collapsed=opts.collapsed??new Set<number>();
+  // 1. Subtree tip counts, for ladderizing and for a wedge's size. Walked from the root: nothing assumes the order
+  // the parser numbered the nodes in.
+  const subTips=subtreeTips(tree);
 
-  // 2. Assign Y coordinates (tips evenly spaced; internal nodes centered between first & last child)
+  // 2. Assign Y coordinates (rows evenly spaced, a collapsed clade one row; internal nodes centred on their children)
   const orderedChildren=(n:PhyloNode):number[]=>{
     if(ladderize==='none'||n.children.length<=1)return n.children;
     const copy=[...n.children];
@@ -437,11 +484,14 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
 
   const yPos=new Float64Array(tree.nodes.length);
   const tipOrder:number[]=[];
+  const wedges:number[]=[];
+  const hidden=new Uint8Array(tree.nodes.length);
+  const hide=(idx:number)=>{for(const c of tree.nodes[idx]!.children){hidden[c]=1;hide(c);}};
   const assignY=(idx:number)=>{
     const n=tree.nodes[idx]!;
-    if(n.isTip){
-      yPos[idx]=tipOrder.length;
-      tipOrder.push(idx);
+    if(n.isTip||collapsed.has(idx)){
+      yPos[idx]=tipOrder.length+wedges.length;
+      if(n.isTip)tipOrder.push(idx);else{wedges.push(idx);hide(idx);}
       return;
     }
     const ch=orderedChildren(n);
@@ -449,6 +499,8 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
     yPos[idx]=0.5*(yPos[ch[0]!]!+yPos[ch[ch.length-1]!]!);
   };
   assignY(tree.rootIndex);
+  const rows=tipOrder.length+wedges.length;
+  const showLabels=rows<=maxLabeled&&!wedges.length;
 
   // 3. Assign X coordinates (rootDistance for phylogram, or cladogram depth when branch lengths absent)
   const xRaw=new Float64Array(tree.nodes.length);
@@ -468,16 +520,19 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
     }
   }
   if(maxX===0)maxX=1;
+  // A wedge reaches its clade's furthest tip.
+  const reach=(idx:number):number=>{const n=tree.nodes[idx]!;let m=xRaw[idx]!;for(const c of n.children)m=Math.max(m,reach(c));return m;};
 
   // 4. Layout dimensions honoring >= 14 px minimum font size (Experiment 256)
   const title=opts.title??tree.title??'Phylogenetic tree';
-  const topMargin=hasGroups?78:48;
-  const bottomMargin=68;
+  const axisH=opts.axis&&tree.summary.hasBranchLengths?30:0;
+  const topMargin=(hasGroups?78:48)+axisH;
+  const bottomMargin=68+axisH;
   const leftMargin=24;
-  const labelSpace=showLabels?200:28;
+  const labelSpace=showLabels?200:wedges.length?64:28;
   const plotW=Math.max(200,width-leftMargin-labelSpace);
-  const rowStep=showLabels?22:Math.max(0.45,Math.min(10,560/Math.max(1,tree.summary.tipCount)));
-  const plotH=Math.max(120,Math.ceil(Math.max(1,tree.summary.tipCount-1)*rowStep));
+  const rowStep=opts.rowPx??(showLabels?22:Math.max(0.45,Math.min(10,560/Math.max(1,rows))));
+  const plotH=Math.max(120,Math.ceil(Math.max(1,rows-1)*rowStep));
   const height=topMargin+plotH+bottomMargin;
 
   const sx=(v:number)=>leftMargin+(v/maxX)*plotW;
@@ -486,8 +541,9 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
   // 5. Group color assignment (Okabe-Ito; > 6 categories fall back to "Other" in quiet grey or cycle cleanly)
   const groupCounts=new Map<string,number>();
   if(hasGroups){
-    for(const idx of tipOrder){
-      const g=groups[tree.nodes[idx]!.name]?.trim()||'';
+    for(const n of tree.nodes){
+      if(!n.isTip)continue;
+      const g=groups[n.name]?.trim()||'';
       if(g)groupCounts.set(g,(groupCounts.get(g)??0)+1);
     }
   }
@@ -498,14 +554,14 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
   // 6. Build orthogonal elbow paths (single compact <path> for performance even at 1,610 tips!)
   const pathParts:string[]=[];
   for(const n of tree.nodes){
-    if(n.parent===null)continue;
+    if(n.parent===null||hidden[n.index])continue;
     const p=tree.nodes[n.parent]!;
     const x1=sx(xRaw[p.index]!).toFixed(1),y1=sy(yPos[p.index]!).toFixed(1);
     const x2=sx(xRaw[n.index]!).toFixed(1),y2=sy(yPos[n.index]!).toFixed(1);
     pathParts.push(`M${x1} ${y1}V${y2}H${x2}`);
   }
 
-  const tipRadius=showLabels?4.2:tree.summary.tipCount>400?2.0:3.0;
+  const tipRadius=showLabels?4.2:opts.rowPx?Math.min(3,Math.max(1,opts.rowPx*0.4)):rows>400?2.0:3.0;
   const tipMarks:string[]=[];
   const tipLabels:string[]=[];
   for(const idx of tipOrder){
@@ -519,6 +575,32 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
       const ly=(sy(yPos[idx]!)+5).toFixed(1);
       tipLabels.push(`<text x="${lx}" y="${ly}" font-size="14" fill="#1f2a24">${esc(tip.name)}</text>`);
     }
+  }
+
+  // 6b. WEDGES: a collapsed clade from its root to its furthest tip, its open end divided among the tips' groups in
+  // proportion, so a mixed clade is drawn mixed and not in the colour of its largest part.
+  const groupOf=(name:string)=>groups[name]?.trim()||'';
+  const colourOf=(g:string)=>hasGroups?(g?(groupColor.get(g)??UNRECORDED_COLOR):UNRECORDED_COLOR):'#1f2a24';
+  const wedgeMarks:string[]=[];
+  for(const idx of wedges){
+    const counts=new Map<string,number>();
+    const count=(i:number)=>{const n=tree.nodes[i]!;if(n.isTip){const g=groupOf(n.name);counts.set(g,(counts.get(g)??0)+1);}else for(const c of n.children)count(c);};
+    count(idx);
+    const x0=sx(xRaw[idx]!),x1=Math.max(x0+6,sx(reach(idx))),y=sy(yPos[idx]!),h=Math.max(2,rowStep*0.8);
+    const order=[...counts.entries()].sort((a,b)=>(sortedGroups.indexOf(a[0])+1||99)-(sortedGroups.indexOf(b[0])+1||99));
+    const total=subTips[idx]!;
+    const said=`${total.toLocaleString('en')} tips`+(hasGroups?': '+order.map(([g,c])=>`${g||'not recorded'} ${c.toLocaleString('en')}`).join(', '):'');
+    let top=y-h/2;const slices:string[]=[];
+    for(const [g,c] of order){const bottom=top+h*c/total;
+      slices.push(`<polygon points="${x0.toFixed(1)},${y.toFixed(1)} ${x1.toFixed(1)},${top.toFixed(1)} ${x1.toFixed(1)},${bottom.toFixed(1)}" fill="${colourOf(g)}"/>`);top=bottom;}
+    wedgeMarks.push(`<g class="phylo-wedge"${opts.pressable?` data-clade="${idx}" role="button" tabindex="0" aria-label="Open this clade: ${esc(said)}"`:''}><title>${esc(said)}</title>${slices.join('')}</g>`);
+    if(rowStep>=15)wedgeMarks.push(`<text x="${(x1+6).toFixed(1)}" y="${(y+5).toFixed(1)}" font-size="14" fill="#1f2a24">${total.toLocaleString('en')}</text>`);
+  }
+  // 6c. PRESSABLE NODES: each open clade's root, to collapse it.
+  const nodeMarks:string[]=[];
+  if(opts.pressable)for(const n of tree.nodes){
+    if(n.isTip||hidden[n.index]||collapsed.has(n.index)||n.parent===null)continue;
+    nodeMarks.push(`<rect class="phylo-node" data-clade="${n.index}" x="${(sx(xRaw[n.index]!)-3).toFixed(1)}" y="${(sy(yPos[n.index]!)-3).toFixed(1)}" width="6" height="6" fill="#ffffff" stroke="#4b5563"><title>Collapse this clade: ${subTips[n.index]!.toLocaleString('en')} tips</title></rect>`);
   }
 
   // 7. Legend (at 14 px)
@@ -541,20 +623,35 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
   // 8. Scale bar (only when branch lengths exist; explicitly labels branch unit!)
   const scaleY=topMargin+plotH+28;
   let scaleMarkup='';
-  if(tree.summary.hasBranchLengths){
+  const unitName=tree.branchUnit==='unknown'?'branch length (unit not declared)':tree.branchUnit;
+  if(axisH){
+    // THE AXIS, top and bottom, so a branch's length is read off where it ends however far down the tree it is.
+    // ON THE CALENDAR where the tree is in years and its tips are dated (`num_date`, as Nextstrain writes it): the
+    // root's date is the median of each dated tip's date less its distance from the root, and ticks fall on dates.
+    const rootDate=tree.branchUnit==='years'?calendarRoot(tree):null;
+    const step=niceScaleStep(maxX),ticks:number[]=[];
+    const first=rootDate===null?0:Math.ceil(rootDate/step-1e-9)*step-rootDate;
+    for(let v=first;v<=maxX+step*1e-9;v+=step)ticks.push(+v.toPrecision(12));
+    const yTop=topMargin-axisH+8,yBottom=topMargin+plotH+14;
+    const tickLabel=(v:number)=>rootDate===null?String(v):calendarLabel(rootDate+v,step);
+    const tickText=(v:number,y:number)=>`<text x="${sx(v).toFixed(1)}" y="${y}" font-size="14" fill="#1f2a24" text-anchor="middle">${esc(tickLabel(v))}</text>`;
+    scaleMarkup=ticks.map(v=>`<line x1="${sx(v).toFixed(1)}" y1="${yTop+6}" x2="${sx(v).toFixed(1)}" y2="${yBottom-14}" stroke="#d8dcd9" stroke-width="1"/>`
+      +tickText(v,yTop)+tickText(v,yBottom+6)).join('')
+      +`<text x="${leftMargin}" y="${yBottom+28}" font-size="14" fill="#1f2a24">${rootDate===null?`Distance from the root, ${esc(unitName)}`
+        :`Date, from the tips' dates (num_date); the root at ${esc(calendarLabel(rootDate,1/12))}`}</text>`;
+  }else if(tree.summary.hasBranchLengths){
     const step=niceScaleStep(maxX);
     const barPx=(step/maxX)*plotW;
-    const unitLabel=tree.branchUnit==='unknown'?'branch length (unit not declared)':tree.branchUnit;
     scaleMarkup=
       `<line x1="${leftMargin}" y1="${scaleY}" x2="${(leftMargin+barPx).toFixed(1)}" y2="${scaleY}" stroke="#1f2a24" stroke-width="2"/>`+
-      `<text x="${(leftMargin+barPx+10).toFixed(1)}" y="${scaleY+5}" font-size="14" fill="#1f2a24">${step} ${esc(unitLabel)}</text>`;
+      `<text x="${(leftMargin+barPx+10).toFixed(1)}" y="${scaleY+5}" font-size="14" fill="#1f2a24">${step} ${esc(unitName)}</text>`;
   }else{
     scaleMarkup=`<text x="${leftMargin}" y="${scaleY+5}" font-size="14" fill="#4b5563">Cladogram (no branch lengths in file)</text>`;
   }
 
   const footerY=height-12;
   const sourceText=opts.source?`Source: ${opts.source} · `:'';
-  const note=`${sourceText}${tree.summary.tipCount.toLocaleString('en')} tips · Branch lengths reflect sequence divergence, not direct transmission.`;
+  const note=`${sourceText}${tree.summary.tipCount.toLocaleString('en')} tips${wedges.length?` in ${rows.toLocaleString('en')} rows, ${wedges.length.toLocaleString('en')} clades collapsed`:''} · Branch lengths reflect sequence divergence, not direct transmission.`;
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(title)} (${tree.summary.tipCount} tips)" font-family="system-ui, -apple-system, sans-serif">`,
@@ -562,10 +659,13 @@ export function phyloTreeSvg(tree:PhyloTree,opts:PhyloSvgOptions={}):string{
     `<rect width="${width}" height="${height}" fill="#ffffff"/>`,
     `<text x="${leftMargin}" y="28" font-size="17" font-weight="600" fill="#1f2a24">${esc(title)}</text>`,
     ...legendParts,
-    `<path d="${pathParts.join('')}" fill="none" stroke="#4b5563" stroke-width="${showLabels?1.4:0.8}" stroke-linejoin="miter"/>`,
+    ...(axisH?[scaleMarkup]:[]),
+    `<path d="${pathParts.join('')}" fill="none" stroke="#4b5563" stroke-width="${showLabels?1.4:rowStep>=4?1.1:0.8}" stroke-linejoin="miter"/>`,
+    ...wedgeMarks,
     ...tipMarks,
+    ...nodeMarks,
     ...tipLabels,
-    scaleMarkup,
+    ...(axisH?[]:[scaleMarkup]),
     `<text x="${leftMargin}" y="${footerY}" font-size="14" fill="#4b5563">${esc(note)}</text>`,
     `</svg>`,
   ].join('\n');

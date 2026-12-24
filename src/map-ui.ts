@@ -331,7 +331,8 @@ export function openMapConfig(nodeId:string){
         const drawn=drawnBounds(ctx.result()?.outputs.find(o=>o.nodeId===nodeId));
         if(!drawn){say.textContent='Run the workflow first: the boundary is what this map draws, and nothing has been drawn yet.';return;}
         const pad=(low:number,high:number)=>high-low<0.02?[(low+high)/2-0.01,(low+high)/2+0.01]:[low,high];
-        const [west,east]=pad(drawn[0],drawn[2]),[south,north]=pad(drawn[1],drawn[3]);
+        // An extent across 180° (west greater than east, gis-8) is wide by construction and is not padded.
+        const [west,east]=drawn[0]>drawn[2]?[drawn[0],drawn[2]]:pad(drawn[0],drawn[2]),[south,north]=pad(drawn[1],drawn[3]);
         say.textContent='Reading the archive\u2026';button.disabled=true;
         try{
           const spec=await importTiles({source:TILE_SOURCE,bounds:[west!,south!,east!,north!],minZoom:0,

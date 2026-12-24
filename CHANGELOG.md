@@ -3,7 +3,73 @@
 The application version follows the policy in [AGENTS.md](AGENTS.md). A version
 shown in a local build is not a claim that it has been published.
 
-## 0.235.0 — In development
+## 0.236.0 — In development
+
+- **A start Chromium cut off, fixed at its cause.** After the Snow example was run and its datasets forgotten, the page's
+  imports could fail together with `ERR_ABORTED`, and nothing of the application ran. The cause is in Chromium: a script
+  answered from the browser's cache carries compiled data that a garbage collection could fail after the file had
+  arrived. Each file the application's worker takes from its cache is now handed to the page fresh, without that data.
+  On the test that found it, 27 of 38 starts failed in Chromium 156 and 9 of 10 in Chrome 159; now none of 10 in each.
+  A warm start takes the same time (median 182 ms, against 184).
+
+- **What a contrast means for the cases (Two-by-two table 0.11.0).** The share of cases exposed, always. Under a
+  declared design, the attributable fraction among the exposed and the population attributable fraction where the ratio
+  is above 1, or the prevented fraction, named as vaccine effectiveness where the exposure is vaccination, where it is
+  below 1. The population fraction has an interval, by the delta method. With the population's vaccine coverage typed,
+  vaccine effectiveness by the screening method, with its interval. Undeclared, the share alone, and why no fraction is
+  given. The Methods note writes each formula with its values.
+
+- **Dose-response, and a stratified screen (Two-by-two table 0.11.0).** Ordered levels of one exposure, each with a
+  score: each level's cases, non-cases and odds against the lowest, and the chi-square for linear trend with its p. A
+  screen of several exposures can now be stratified: each exposure's Mantel-Haenszel ratio sits beside its crude one.
+
+- **Rates standardized by age (Rate with a denominator 0.11.0).** Connect a reference table, one row per age band with
+  its people, and choose the band column. Direct standardization gives each group's rate as the reference population
+  would have it, with Fay and Feuer's interval; indirect gives the events observed over those expected, with the exact
+  Poisson interval. The crude rate is kept beside it. A group missing a band keeps its crude rate, and the sentence says
+  why. Two worked examples use it: MERS in Korea, each hospital's deaths against those its cases' ages would give, and
+  Western Cape drug-resistant TB, rifampicin resistance by sex.
+
+- **Cases whose outcome is not yet known (Rate with a denominator 0.10.0).** An optional Unresolved count: each group's
+  proportion among the outcomes known is given beside the proportion over every case.
+
+- **Did every unit report? (Cases by period 0.17.0).** An optional reporting unit column, and a register of the units
+  that should report. Each period shows the share of units that reported, against a target of 80% unless set, and names
+  the silent ones. A count of 0 is a report. The syndromic surveillance example uses it: East Urgent Care sent nothing
+  from 9 to 15 March 2026, and that week was 66.7% complete.
+
+- **Percentiles beyond the quartiles (Descriptive statistics 0.3.0).** Ask for the 90th or 95th percentile, or any
+  between 0 and 100. Useful for a delay such as onset to report, where the tail matters more than the middle.
+
+- **A large phylogenetic tree is readable (Phylogenetic tree 0.2.0).** A tree too big for its space is summarised:
+  clades are collapsed into wedges, labelled with their tip counts. The 1,610-tip Makona tree is 34 rows, where it was
+  1,610 rows less than half a pixel apart. **Open the whole tree** shows every tip on a page of its own, with an axis
+  in years where the tips are dated, and **Download tree** saves it whole. The tree is now a figure in the notes and a
+  draft, and says where it came from: the West Africa Ebola example names its source, Dudas et al. (2017).
+
+- **A georeferenced map image is a figure (Georeferenced map image 0.9.0).** Its placed image is a tab in Results, and
+  a numbered figure in the notes and a draft, where only its source's sentence was printed.
+
+- **A study area across 180° (Map 0.66.0).** Fiji, Tuvalu or Chukotka on the static map, in the notes, the gallery and
+  a draft, are drawn in one piece, where the two sides sat at the two edges of the world. Importing tiles for such an
+  area asks for the tiles either side of 180°, not a band round the planet. The interactive map does not do this yet.
+
+- **The donut's other moves drawn faint (Move points in a donut 0.12.0).** The points outside the three moves drawn in
+  full are now see-through, as the geoprivacy notebooks draw them, so the three stand out.
+
+- **Numbers made by a step stay numbers (Apply ruleset 0.27.2, One row per value 0.1.2, Appraisal summaries 0.5.1).**
+  A points column made by a ruleset reached the next step as a category, so Rate could not choose it. One row per
+  value's share and the authors' position were read as text in As SQL and Query tables, so `share > 0.5` found nothing
+  and the tenth author sorted before the second. Each is a number now.
+
+- **Cochran's Q with very many studies (Pool estimates across studies 0.2.2).** Its p was off at tens of thousands of
+  studies: 0.7327 where it is 0.7320 at 20,001. It is right to rounding now at any number. Below about 2,000 studies no
+  digit shown changes.
+
+- **The release notes say when a version has none yet.** A version just opened showed a blank space; it now says no
+  release notes are written for it yet.
+
+## 0.235.0 — 2026-12-22
 
 - **The donut's comparison counts across the antimeridian, and at the equator (Move points in a donut 0.11.5).** The
   grid added in 0.11.4 compared longitudes as numbers on a line, so a cluster either side of 180 degrees — Taveuni,

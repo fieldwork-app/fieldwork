@@ -1,6 +1,6 @@
 # Rate with a denominator
 
-_Created 2026-11-08 · Updated 2026-12-15_
+_Created 2026-11-08 · Updated 2026-12-22_
 
 **Counts divided by a population at risk, with what the population counts said.** Cases per 100,000 people,
 deaths per 1,000 houses.
@@ -27,6 +27,9 @@ it first, apply, then connect.
 
 It gives back a table of groups and rates, which **Join a table to the study area** can map and **Chart** can draw.
 
+To standardize, also connect a **reference** table to the **reference** input: one row per stratum, such as an age
+band, with its people and, for the indirect method, its events. See **Standardizing by age** below.
+
 The table's first column is named after the column you grouped by: grouped by `month`, it is `month`. Banded by
 `age`, it is `age band`. With no grouping, it is `all`.
 
@@ -47,7 +50,50 @@ once the table can be read.
 | **Band width** | For a numeric grouping, the width of each band |
 | **Smallest denominator that gets a rate** | Groups below it report their counts and no rate |
 | **Period the numerator covers**, **Vintage of the denominator** | Recorded and compared |
+| **Unresolved** | For a proportion only, and optional. The column or measure counting the cases whose outcome is not yet known, such as those still in hospital. See **Cases still unresolved** below |
 | **Give each proportion its 95% interval** | For a proportion only. Exact (Clopper-Pearson) where a group's denominator is below 300, the Wilson score from 300. The table then has three rows per group: the proportion and its lower and upper limits, which **Chart** draws as a point with whiskers |
+
+## Cases still unresolved
+
+During an outbreak, deaths divided by every notified case counts those still ill as survivors. The case fatality
+ratio then looks lower while the outbreak grows.
+
+Name the **Unresolved** count, and each group gets a second figure: the numerator over the cases whose outcome is
+known, which is the denominator less the unresolved. With the interval asked for, that figure has one too, by the same
+rule.
+
+- The table keeps the figure over every case, so the steps after it read what they read before.
+- Beside the table, one sentence gives the unresolved count, the figure over every case and the figure among the
+  outcomes known. The chart's caption, the receipt and the Methods note say the same.
+- While outcomes are pending, neither figure is the final one, and the sentence says so.
+- A group with a blank unresolved count has no second figure. A blank is not read as zero. A group whose unresolved
+  and numerator together exceed its denominator has none either, and the reason is given. Its rate is still reported.
+
+## Standardizing by age
+
+Two areas whose people differ in age have crude rates that differ for that reason alone. Standardizing compares them
+as though they had the same age structure: the reference's.
+
+1. Connect the reference table to the **reference** input. It can be any population you choose, such as a national
+   census by age band or a standard population. Fieldwork does not supply one.
+2. In **Configure…**, set **Standardize** to directly or indirectly.
+3. Choose the **Stratum column** of your records, such as `age band`. Its values must match the reference's.
+4. Choose the reference's columns: the stratum, its people and, for the indirect method, its events.
+
+| Method | What it gives | Its interval |
+|---|---|---|
+| **Directly** | Each stratum's rate weighted by the reference's share of people in it | Fay and Feuer's gamma interval |
+| **Indirectly** | The events observed over those the reference's stratum rates expect among your people | The exact Poisson interval on the events observed |
+
+- The table then carries the standardized figure, and its column says so, for example `per 100,000 people,
+  standardized by age band`. The crude rate is still in the sentence beside the table, the receipt and the Methods
+  note.
+- **Give each standardized figure its 95% interval** is offered for a ratio as well as a proportion.
+- An area missing one of the reference's strata has no direct figure: a missing stratum is not a rate of zero. A
+  stratum the reference does not have, or a record with no stratum, also gives no figure. Each time the crude rate is
+  kept, and the sentence above the table names the group and the reason. A group whose crude rate is held back, below
+  **Smallest denominator that gets a rate**, has no standardized figure either.
+- Repeated rows of one stratum in the reference are added together.
 
 ## What it will not do
 
@@ -66,6 +112,17 @@ South London (deaths per 1,000 people, by sub-district), Brazil (notified cases 
 municipality), and Sierra Leone (cases per 100,000 people by district, over the 2021 census).
 
 ## History
+
+### 2026-12-22 · Standardizing by age (0.11.0)
+
+**Added:** direct and indirect standardization against a reference table connected on the new **reference** input,
+each with its 95% interval. Standardized, the table carries the standardized figure; the crude rate is kept beside it.
+
+### 2026-12-22 · Cases still unresolved (0.10.0)
+
+**Added:** an optional **Unresolved** count for a proportion. Each group, and every group together, gets its figure
+among the cases whose outcome is known, beside the figure over every case. The unresolved count is said with both.
+The table is unchanged.
 
 ### 2026-12-15 · Both quantiles named (0.9.0)
 

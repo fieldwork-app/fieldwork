@@ -1,6 +1,6 @@
 # Fieldwork's glossary of terms
 
-_Created 2026-10-10 · Updated 2026-12-17_
+_Created 2026-10-10 · Updated 2026-12-22_
 
 ## Start here
 
@@ -181,6 +181,18 @@ _For reading the project's records. Start here if you are catching up on why som
 Added 2026-11-01. **Surveillance data** come from a standing system that monitors occurrence. This
 is a source of data and not a study design: a study of any design can use them. In `study_design` it
 is an answer to the source question asked after a design is selected.
+
+Added 2026-12-22. A case is **unresolved** while its outcome is not yet known: still in hospital, still under
+follow-up. A proportion over every case counts the unresolved as though none of them will be in the numerator.
+**Among the outcomes known** is the same proportion with the unresolved left out of the denominator. **Rate with a
+denominator** gives both, and neither is the final figure while outcomes are pending.
+
+Added 2026-12-22. A rate is **standardized** when it is computed as though its population had the age structure, or
+other strata, of a **reference** population the practitioner chooses. **Directly standardized**: each stratum's rate
+weighted by the reference's share of people in that stratum. **Indirectly standardized**: the events observed over the
+events the reference's stratum rates would give these people, the **standardized ratio**. It is the standardized
+mortality ratio (SMR) where the events are deaths and the standardized incidence ratio where they are new cases.
+**Rate with a denominator** names it *observed over expected*, since it does not know which the events are.
 
 ## The three things that get counted
 

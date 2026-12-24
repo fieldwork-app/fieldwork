@@ -17,22 +17,28 @@ type Params=WorkflowNode<'descriptive_statistics'>['params'];
 export function describeSentence(p:Params):string{
   const what=!p.columns?'every column':p.columns.length?p.columns.join(', '):'no column';
   return `Describes ${what}`+(p.by?`, by ${p.by}`:'')+(p.within?`, within ${p.within}`:'')
-    +(p.by&&p.percentOf==='value'?', each value’s percent across the groups':'')+'.';
+    +(p.by&&p.percentOf==='value'?', each value’s percent across the groups':'')
+    +(p.percentiles?.length?`, with the ${p.percentiles.join(', ')} percentiles`:'')+'.';
 }
+
+/** The percentiles typed, as numbers: "90, 95" is [90, 95]. A word that is not a number is kept as NaN, so the preview
+ *  says what is wrong with it rather than dropping it. */
+export const parsePercentiles=(typed:string):number[]=>typed.split(/[,;\s]+/).map(t=>t.trim()).filter(Boolean).map(Number);
 
 function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_statistics'>){
   const esc=kit.esc,table=kit.tableOn(node.id,'records');
   const columns=table?recordsOf(table).columns:Object.keys(kit.shape(node.id));
   const w=kit.workflow(),scales=scalesOf(declaredUpstream(w.nodes,w.edges,node.id));
   // COLUMNS UNSET IS EVERY COLUMN; AN EMPTY LIST IS NONE TICKED, and blocks Apply (PR #59's review, 2026-12-15).
-  type Draft={columns?:string[];by:string;within:string;percentOf:'group'|'value'};
+  type Draft={columns?:string[];by:string;within:string;percentOf:'group'|'value';percentiles:string};
   // THE TABLE PREVIEWED, so its page buttons turn its pages (PR #59's re-review, 2026-12-15: they did nothing).
   let shown:DataTable|undefined;
   const choose=(id:string,label:string,value:string,hint:string)=>`<div class="field"><label class="field-label" for="${id}">${label}</label>`
     +`<select id="${id}"><option value="">None</option>`+columns.map(c=>`<option value="${esc(c)}" ${c===value?'selected':''}>${esc(c)}</option>`).join('')
     +`</select><small>${hint}</small></div>`;
   openConfigDialog<Draft>({id:'describe-dialog',fullScreen:true,previewBeside:true,widget:kit.title('descriptive_statistics'),step:node.params.label||kit.title('descriptive_statistics'),
-    draft:{...(node.params.columns?{columns:[...node.params.columns]}:{}),by:node.params.by??'',within:node.params.within??'',percentOf:node.params.percentOf??'group'},
+    draft:{...(node.params.columns?{columns:[...node.params.columns]}:{}),by:node.params.by??'',within:node.params.within??'',percentOf:node.params.percentOf??'group',
+      percentiles:(node.params.percentiles??[]).join(', ')},
     sections:draft=>{
       const ticked=(c:string)=>!draft.columns||draft.columns.includes(c);
       const settings=`<fieldset class="field"><legend class="field-label">The columns to describe</legend>`
@@ -43,12 +49,16 @@ function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_stat
         +choose('describe-within','Within: and within each stratum of',draft.within,'Three columns: the comparison repeated for each value of this one.')
         +(draft.by?`<fieldset class="field"><legend class="field-label">A category’s percent is of</legend>`
           +`<label class="check-row"><input type="radio" name="describe-percent" value="group" ${draft.percentOf==='group'?'checked':''}> Each group’s recorded values</label>`
-          +`<label class="check-row"><input type="radio" name="describe-percent" value="value" ${draft.percentOf==='value'?'checked':''}> Each value’s recorded values across the groups</label></fieldset>`:'');
+          +`<label class="check-row"><input type="radio" name="describe-percent" value="value" ${draft.percentOf==='value'?'checked':''}> Each value’s recorded values across the groups</label></fieldset>`:'')
+        // PERCENTILES BEYOND THE QUARTILES (fepi-4): such as 90, 95 for how long until most reports of a lag are in.
+        +`<div class="field"><label class="field-label" for="describe-percentiles">Percentiles too, for numbers (optional)</label>`
+        +`<input id="describe-percentiles" value="${esc(draft.percentiles)}" placeholder="90, 95" inputmode="decimal">`
+        +'<small>Beyond the median and quartiles, separated by commas.</small></div>';
       shown=undefined;
       if(!table)return {settings,preview:'<p>Run the workflow once to see the table this makes.</p>'};
       try{
         const made=describeTable(table,{...(draft.columns?{columns:draft.columns}:{}),...(draft.by?{by:draft.by}:{}),
-          ...(draft.within?{within:draft.within}:{}),percentOf:draft.percentOf},scales);
+          ...(draft.within?{within:draft.within}:{}),percentOf:draft.percentOf,percentiles:parsePercentiles(draft.percentiles)},scales);
         shown=made.table;
         return {settings,preview:`<p class="select-preview-count">${esc(made.sentence)}</p><div class="describe-preview">`+dataTableMarkup(made.table,esc,{pageSize:PREVIEW_ROWS})+'</div>'};
       }catch(error){return {settings,message:{tone:'refusal',text:error instanceof Error?error.message:String(error)},blocked:true};}
@@ -63,6 +73,7 @@ function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_stat
         if(draft.columns)draft.columns=draft.columns.filter(c=>c!==draft.by);redraw();});
       root.querySelector<HTMLSelectElement>('#describe-within')?.addEventListener('change',e=>{draft.within=(e.target as HTMLSelectElement).value;
         if(draft.columns)draft.columns=draft.columns.filter(c=>c!==draft.within);redraw();});
+      root.querySelector<HTMLInputElement>('#describe-percentiles')?.addEventListener('change',e=>{draft.percentiles=(e.target as HTMLInputElement).value;redraw();});
       root.querySelectorAll<HTMLInputElement>('input[name="describe-percent"]').forEach(r=>r.addEventListener('change',()=>{
         draft.percentOf=r.value==='value'?'value':'group';redraw();}));
     },
@@ -70,7 +81,8 @@ function openDescribeConfig(kit:TableStepKit,node:WorkflowNode<'descriptive_stat
       if(draft.columns)t.params.columns=draft.columns;else delete t.params.columns;
       if(draft.by)t.params.by=draft.by;else delete t.params.by;
       if(draft.within)t.params.within=draft.within;else delete t.params.within;
-      if(draft.by&&draft.percentOf==='value')t.params.percentOf='value';else delete t.params.percentOf;});},
+      if(draft.by&&draft.percentOf==='value')t.params.percentOf='value';else delete t.params.percentOf;
+      const percentiles=parsePercentiles(draft.percentiles);if(percentiles.length)t.params.percentiles=percentiles;else delete t.params.percentiles;});},
   },esc);
 }
 

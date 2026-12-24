@@ -18,12 +18,16 @@ import {PREVIEW_ROWS} from './long-tables.js';
 import {parseFasta,sequenceSummaryTable,type SequenceAlphabet,type SequenceSet} from './sequence-set.js';
 import type {AmbiguousCodonPolicy,GeneRegion} from './pairwise-align-and-call.js';
 import type {AmbiguityMode,DistanceMetric} from './genetic-distance.js';
-import {parseAuspiceJson,parseNewick,phyloTreeSvg,type BranchUnit,type PhyloTree,type TreeFormat} from './phylo-tree.js';
+import {parseAuspiceJson,parseNewick,phyloTreeSvg,tipGroupsBy,type BranchUnit,type PhyloTree,type TreeFormat} from './phylo-tree.js';
+import {SUMMARY_ROWS,WHOLE_ROW_PX,wholeTreeButton} from './phylo-tree-page.js';
+import {openSourceDialog,sourceSaid} from './source-dialog.js';
 import {BUNDLED_REFERENCES,resolveReferencePanel} from './genomic-references.js';
 
 export interface GenomicStepKit extends StepKit {
   receipt:(nodeId:string)=>Receipt|undefined;
   phyloSvg:(nodeId:string)=>string|undefined;
+  /** The tree the last run read, for the page of its own. */
+  phyloTree:(nodeId:string)=>PhyloTree|undefined;
   sequenceSummary:(nodeId:string)=>DataTable|undefined;
   keepPayload:(data:unknown)=>Promise<string>;
 }
@@ -558,7 +562,10 @@ function openTreeConfig(kit:GenomicStepKit,node:WorkflowNode<'tree_input'>):void
           if(nd.isTip&&nd.attrs[draft.colorBy]!==undefined)tipGroups[nd.name]=String(nd.attrs[draft.colorBy]);
         }
       }
+      // THE WHOLE TREE, 5 px a tip with its axis (0.236 item 2), where 560 px shared among its tips would not tell them
+      // apart; the preview scrolls.
       const svg=phyloTreeSvg(parsed,{
+        ...(parsed.summary.tipCount>SUMMARY_ROWS?{rowPx:WHOLE_ROW_PX,axis:true}:{}),
         title:node.params.label||parsed.title||'Phylogenetic tree',
         ...(draft.colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:draft.colorBy}:{}),
       });
@@ -617,13 +624,20 @@ function openTreeConfig(kit:GenomicStepKit,node:WorkflowNode<'tree_input'>):void
 export const treeInspector:OwnInspector<'tree_input'>={
   markup:(n,kit)=>{
     const k=kit as GenomicStepKit,p=n.params,why=k.unfinished(n.id),ran=k.receipt(n.id)?.method;
-    const svg=k.phyloSvg(n.id);
-    const svgBlock=svg
-      ?`<div class="phylo-inspector-figure" style="margin:0.5rem 0;overflow:auto;max-height:360px;border:1px solid var(--border,#ddd);border-radius:6px;background:#fff">${svg}</div>`
-        +`<div class="inspector-actions"><button id="download-phylo-svg" type="button" class="button">Download tree (SVG)</button></div>`
+    // THE TREE OPENS ON A PAGE OF ITS OWN (0.236 item 2), as the donut's moves do: drawn in the Inspector's column, the
+    // Makona tree's 1,610 tips were 560 px of overlapping rows in a 360 px box, cut off at the side. Not drawn here.
+    const tree=k.phyloTree(n.id);
+    const svgBlock=tree
+      ?`<div class="inspector-actions">${wholeTreeButton(`inspector:${n.id}`,tree,{title:p.label||tree.title||'Phylogenetic tree',
+          ...(p.colorBy&&Object.keys(tipGroupsBy(tree,p.colorBy)).length?{tipGroups:tipGroupsBy(tree,p.colorBy),groupTitle:p.colorBy}:{})},'button')}`
+        +`<button id="download-phylo-svg" type="button" class="button">Download tree (SVG)</button></div>`
       :'';
     return kit.section('Label',kit.name('tree-label',p.label||'Phylogenetic tree'))
-      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(treeSentence(p))}</p>`+configure)
+      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(treeSentence(p))}</p>`
+        // WHERE IT CAME FROM, as Tabular data says it (0.236 item 2): a tree with no source described has no note in
+        // Methods, so its picture had nowhere to go in the notes or a draft.
+        +`<p class="standard-state" data-tree-source>Where it came from: ${kit.esc(sourceSaid(p.provenance))}</p>`+configure
+        +'<div class="inspector-actions"><button id="describe-source" class="button">Describe source…</button></div>')
       +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">`
         +`${kit.esc(why?`The last run could not compute this step: ${why}`:ran??'Not run yet.')}</p>${svgBlock}<div data-standard-result></div>`);
   },
@@ -633,6 +647,8 @@ export const treeInspector:OwnInspector<'tree_input'>={
       const node=kit.workflow().nodes.find(x=>x.id===n.id);
       if(node?.type==='tree_input')openTreeConfig(k,node as WorkflowNode<'tree_input'>);
     });
+    root.querySelector('#describe-source')?.addEventListener('click',()=>openSourceDialog(n.params.label||'Phylogenetic tree',n.params.provenance,
+      provenance=>k.keep(w=>{const x=w.nodes.find(m=>m.id===n.id);if(x?.type==='tree_input')(x as WorkflowNode<'tree_input'>).params.provenance=provenance;}),kit.esc));
     root.querySelector('#download-phylo-svg')?.addEventListener('click',()=>{
       const svg=k.phyloSvg(n.id);
       if(!svg)return;

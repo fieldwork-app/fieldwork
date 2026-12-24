@@ -62,7 +62,9 @@ export function oneRowPerValue(table:DataTable,settings:SplitSettings):SplitResu
   const recordRows=!made&&(!!table.record||(pk?.length===1&&new Set(table.rows.map(r=>String(r.key[pk[0]!]??''))).size===table.rows.length));
   const {findings:_findings,alternateKeys,record,...rest}=table;
   const recordOut=recordRows?{one:`${record?.one??'row'} for one value of ${column}`,many:`${record?.many??'rows'}, one for each value of ${column}`}:undefined;
+  // THE SHARE IS A NUMBER, DECLARED SO (`ds-4`, 2026-12-23): SQL holds a key column as numbers only where it is declared.
   const out:DataTable={...rest,keys:[...table.keys,shareColumn],rows,rowCount:rows.length,
+    numericKeys:{...(table.numericKeys??{}),[shareColumn]:''},
     missingValueCount:rows.filter(r=>r.value===null).length,
     ...(table.primaryKey?{primaryKey:table.primaryKey.includes(column)?table.primaryKey:[...table.primaryKey,column]}:{}),
     ...(alternateKeys?{alternateKeys:alternateKeys.map(k=>k.includes(column)?k:[...k,column])}:{}),

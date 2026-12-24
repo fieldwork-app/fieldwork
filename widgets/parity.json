@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "00ca14b4951dafa35a02cdcf2eb47fd16519cc6c",
+  "commit": "bce6a1766f52981912fda5f651b1e59a7cbfe78d",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -1187,10 +1187,10 @@
   },
   {
    "widget": "urn:fieldwork:widget:spatial_autocorrelation",
-   "coversRelease": "0.5.0",
+   "coversRelease": "0.6.1",
    "check": "63-spatial-autocorrelation",
    "result": "content/results/check-63-spatial-autocorrelation.json",
-   "sha256": "afe09e16166dbf13a3c9f665fb94854a783d5c87098710bee11c3b07ba665422",
+   "sha256": "2fc77943e52aa363f8b22a6a9365b76b1842b660cda0d1c98dcf709e6a411d87",
    "external": [
     "esda 2.10.0",
     "libpysal 4.15.1",
@@ -1199,8 +1199,8 @@
    "criterion": "the same areas left out, each for the same reason, islands and neighbour lists, exactly; I, E[I], V[I] and each local I within 1e-12 relative; z by formula within 1e-11; the layer's p by formula within 2e-07 relative of esda's p_rand; each quadrant exactly; each shuffled p within 4 sqrt(p(1-p)/999) + 0.002 of the exact p, a tie counted in either tail, where at most 200,000 draws or orderings, else esda with 99,999 permutations",
    "outcome": "agrees",
    "measured": "eight made-up layers, 696 figures: a 4 by 4 grid and an island by value; the same grid by rate; an area in two parts, one with no value; a 6 by 6 grid in a fixed shuffled order; two islands; and three with islands left out: the grid's island, the gap and far square, and the 6 by 6 grid, which has none",
-   "ranAt": "2026-12-19T15:31:13.060897+00:00",
-   "note": "Agreement with PySAL on made-up squares, not a proof the method is right. p-values agree within what 999 shuffles allow, not exactly, since the random streams differ. A real boundary file, whose areas may not share vertices, is not tested. Two Fieldwork defects were found and fixed while the check was written (ties on either tail; every area tested). Run again on 2026-12-11 against Spatial autocorrelation 0.4.0, which adds V[I], z and p by formula under randomization (the ArcGIS convention): they agree with esda's. Run again on 2026-12-19 against Spatial autocorrelation 0.5.0, which can leave an area with no shared border out of the test instead of giving it its nearest (audit finding stat-9): three cases leave islands out, and the areas left out, each with its reason, are the same on both sides. The normal curve's fit to a small layer is not established; six of the eight layers have fewer than 30 areas.",
+   "ranAt": "2026-12-23T19:14:02.666744+00:00",
+   "note": "Agreement with PySAL on made-up squares, not a proof the method is right. p-values agree within what 999 shuffles allow, not exactly, since the random streams differ. A real boundary file, whose areas may not share vertices, is not tested. Two Fieldwork defects were found and fixed while the check was written (ties on either tail; every area tested). Run again on 2026-12-11 against Spatial autocorrelation 0.4.0, which adds V[I], z and p by formula under randomization (the ArcGIS convention): they agree with esda's. Run again on 2026-12-19 against Spatial autocorrelation 0.5.0, which can leave an area with no shared border out of the test instead of giving it its nearest (audit finding stat-9): three cases leave islands out, and the areas left out, each with its reason, are the same on both sides. The normal curve's fit to a small layer is not established; six of the eight layers have fewer than 30 areas. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.5.0 to 0.6.1: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
    "notebook": "63-spatial-autocorrelation-vs-pysal.ipynb",
    "computation": {
     "files": [
@@ -1208,15 +1208,27 @@
      "kernel/src/neighbours.rs",
      "src/spatial-autocorrelation.ts"
     ],
-    "sha256": "2536654c4abe5afb2bbdd34d7c7e8ce04d7e84e64ba448080f84c98568ff75f9"
-   }
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "b2273a5b092fd694f485ece576b1629a12f32d7de19c502c4101c6b0db67f4ee"
+   },
+   "notEstablished": [
+    "That the method is right. Agreement means Fieldwork and PySAL give the same figures on these layers; where both share a definition's weakness, they agree on it.",
+    "Each p-value exactly: the two use different random streams, so agreement is within what the shuffles allow, and with this many comparisons one may fall outside by chance alone.",
+    "A real layer. These are made-up squares; a published boundary file, simplified, may not share vertices where areas meet, and queen contiguity would then find islands that are not.",
+    "Islands joined by centroid on shapes other than squares: libpysal's centroid is the area-weighted one.",
+    "That queen contiguity, row standardisation or rate adjustment suit any particular layer, or that a labelled cluster means anything.",
+    "That the normal curve suits a small layer: the z and p by formula agree with esda's, but ArcGIS asks for 30 or more features, and six of these eight cases have fewer (17, 17, 13, 4, 16 and 11 areas)."
+   ]
   },
   {
    "widget": "urn:fieldwork:widget:regression",
-   "coversRelease": "0.11.3",
+   "coversRelease": "0.17.5",
    "check": "64-regression-linear",
    "result": "content/results/check-64-regression-linear.json",
-   "sha256": "15b011756410d45860ea41e841522b53c72f5b855c9214b558dced7dfa013d32",
+   "sha256": "e741d66bc7c3735d327d18c9da43b8cf44bf0889039e76c42689c56c378f120e",
    "external": [
     "statsmodels 0.15.0",
     "patsy 1.0.3"
@@ -1224,23 +1236,33 @@
    "criterion": "within 1e-9 relative (1e-12 absolute near 0) of statsmodels OLS; the same rows used and left out; no fitted value where a row was left out",
    "outcome": "agrees",
    "measured": "four made-up models, 67 figures: y on x; adjusted for a categorical g; adjusted for a spline of z with 4 df; y on g alone",
-   "ranAt": "2026-12-19T05:36:45.773024+00:00",
-   "note": "Agreement with statsmodels on made-up rows. That a straight line suits the data, and that the residuals are independent and equally spread, is not established. Linear regression with strata or an offset is refused by Fieldwork and not here.",
+   "ranAt": "2026-12-23T19:14:03.536436+00:00",
+   "note": "Agreement with statsmodels on made-up rows. That a straight line suits the data, and that the residuals are independent and equally spread, is not established. Linear regression with strata or an offset is refused by Fieldwork and not here. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.11.3 to 0.17.5: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
    "notebook": "64-regression-linear-vs-statsmodels.ipynb",
    "computation": {
     "files": [
      "kernel/src/glm.rs",
      "src/regression.ts"
     ],
-    "sha256": "4c96ef7afd865830d5b994a6740ab009d05c0972fdea8a01841fa53a56156fae"
-   }
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "dd9652c4a33aa4b286acac7adf9edc559994edbdb917971dd35036c150abde04"
+   },
+   "notEstablished": [
+    "That the method is right for any data. Agreement means Fieldwork and statsmodels give the same numbers on these made-up rows.",
+    "That a straight line, or any of these models, suits the data, or that the residuals are independent and of equal variance, which the t intervals assume.",
+    "Residuals with strata or an offset: Fieldwork refuses linear regression with either, so they are not here.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ]
   },
   {
    "widget": "urn:fieldwork:widget:regression",
-   "coversRelease": "0.17.1",
+   "coversRelease": "0.17.5",
    "check": "79-regression-counts",
    "result": "content/results/check-79-regression-counts.json",
-   "sha256": "f01cef40ccf050aa652ec234f88c944c77d21c1cbdf740cfbcf9296cb6f54d4b",
+   "sha256": "681caeef68663aa81a42f6590c69691239646efd520bd56665aefdd5ad1fd978",
    "external": [
     "statsmodels 0.15.0",
     "patsy 1.0.3"
@@ -1248,8 +1270,8 @@
    "criterion": "coefficients, interval limits, alpha and its limits within 1e-6 relative; standard errors and p within 1e-5 relative; the log-likelihood within 1e-8; the same rows and strata; q within 1e-12 of multipletests on Fieldwork's p and 1e-5 on statsmodels' p",
    "outcome": "agrees",
    "measured": "eight cases, 237 figures: one interaction in Poisson with an offset, logistic and linear models on made-up rows, with the exposure within each level; negative binomial on Hagelloch's secondary cases by gender and alone, and on Brazil 2024's weekly cases within 92 municipalities with a log population offset, alpha included; Holm and Benjamini-Hochberg q over four Poisson models, one per exposure column",
-   "ranAt": "2026-12-20T17:23:18.066153+00:00",
-   "note": "Agreement with statsmodels on these rows. That any model suits its data is not established; nor alpha at its boundary of 0, separation, likelihood-ratio intervals or an interaction with strata, none of which is in the fixture; nor whether the models adjusted over belong together.",
+   "ranAt": "2026-12-23T19:14:11.662991+00:00",
+   "note": "Agreement with statsmodels on these rows. That any model suits its data is not established; nor alpha at its boundary of 0, separation, likelihood-ratio intervals or an interaction with strata, none of which is in the fixture; nor whether the models adjusted over belong together. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.17.1 to 0.17.5: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
    "notebook": "79-regression-interaction-negbin-multiplicity-vs-statsmodels.ipynb",
    "computation": {
     "files": [
@@ -1258,8 +1280,19 @@
      "kernel/src/negbin.rs",
      "src/regression.ts"
     ],
-    "sha256": "a1ab7089cbb4cc7307371827f43d4babefd1faabc84f5ff0b009888ebfda86d4"
-   }
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "5c40eca9a133af16ae9ce800f8063701aadad3847f2a45b37a50b2b7604bcebb"
+   },
+   "notEstablished": [
+    "That the method is right for any data. Agreement means Fieldwork and statsmodels give the same numbers on these rows.",
+    "That any of these models suits its data: that one interaction is the right one, that negative binomial's variance describes the counts, or that the weeks of one municipality are independent.",
+    "A boundary alpha of 0, where Fieldwork gives the Poisson fit; separation; likelihood-ratio intervals; an interaction with strata. None is in the fixture.",
+    "Whether the models adjusted over are a family it makes sense to adjust over, which is the analyst's to judge.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ]
   },
   {
    "widget": "urn:fieldwork:widget:spatial_autocorrelation",
@@ -1289,10 +1322,10 @@
   },
   {
    "widget": "urn:fieldwork:widget:donut_geomask",
-   "coversRelease": "0.8.0",
+   "coversRelease": "0.12.0",
    "check": "81-donut-geomask",
    "result": "content/results/check-81-donut-geomask.json",
-   "sha256": "a05ef18b59d0d1d42d7d08b3290455ca9a78a9a04a8b912ed7776eb3366670c6",
+   "sha256": "a4c1d111bd0169abdfc1ad2ece0c618418abff6036298538a9d6ce23d3b7922e",
    "external": [
     "pyproj 3.8.0",
     "scipy 1.18.1"
@@ -1300,16 +1333,29 @@
    "criterion": "each moved point within 1e-6 m of pyproj's WGS84 move of the declared generator's bearing and distance; every own distance inside the ring and within 1e-6 m of the distance drawn; the displacement band within 1e-6 m; the declared radial model not rejected by Kolmogorov-Smirnov at 0.01; a second seed moving every point; the draw unset moving every point where the distance draw does; no moved point carrying its original's id or property values; each count of strictly nearer originals, the count with k = 1 and the median k equal to brute force over every pair, with no near tie",
    "outcome": "agrees",
    "measured": "eight cases, 90 figures, on Snow's 250 death locations: 50-500 m and 0-100 m under both draws, 50-500 m at a second seed and with the draw unset, and 50-125 m at seed 42 under both draws; own original nearest for 1 to 29 moved points, median k 12 to 92",
-   "ranAt": "2026-12-20T23:27:44.959884+00:00",
-   "note": "Agreement on the procedure: the seeded draw, the geodesic move, the band, the radial distribution and each moved point's spatial k. That the masking protects anyone is not established (the seed is published, and k counts points, not people), nor that the area draw suits a study, nor anything about points moved into water or across a border.",
+   "ranAt": "2026-12-23T19:14:12.438889+00:00",
+   "note": "Agreement on the procedure: the seeded draw, the geodesic move, the band, the radial distribution and each moved point's spatial k. That the masking protects anyone is not established (the seed is published, and k counts points, not people), nor that the area draw suits a study, nor anything about points moved into water or across a border. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.8.0 to 0.12.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
    "notebook": "81-donut-geomask-vs-pyproj.ipynb",
    "computation": {
     "files": [
      "kernel/src/donut.rs",
      "src/geoprivacy.ts"
     ],
-    "sha256": "909ee284b4d56782b4605fa7aaa883df4261efcae7df25a54abbd0807c455cc5"
-   }
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": [
+      "h3-js@4.5.0"
+     ]
+    },
+    "sha256": "ac2472e0af8ca46fd8d04a7556b015c0012bdc6ab292c76f25848406a467d2c6"
+   },
+   "notEstablished": [
+    "That the masking protects anyone: the seed is published with the output, which undoes it, and k counts points, not the people living around them.",
+    "That the area draw is the right choice for a study, which is the analyst's to judge.",
+    "Anything about points moved into water or across a border, which the widget does not yet prevent.",
+    "A Kolmogorov-Smirnov p above 0.01 fails to reject a model; it does not prove the draw follows it. The redraw is the proof; the test only shows the two agree in shape.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ]
   },
   {
    "widget": "urn:fieldwork:widget:pool_estimates",
@@ -1390,49 +1436,21 @@
    "notebook": "68-raster-tiles-vs-rasterio-merge.ipynb"
   },
   {
-   "widget": "urn:fieldwork:widget:measure_distance",
-   "coversRelease": "0.13.0",
-   "check": "69-road-times-osmnx",
-   "result": "content/results/check-69-road-times-osmnx.json",
-   "sha256": "91890828653c2a19b4b2c6d486aa0864172921b7cf5a1808e5a68179c544fcfb",
-   "computation": {
-    "files": [
-     "src/street-engine.ts",
-     "src/street-routes.ts"
-    ],
-    "sha256": "0a67f16ae5ed3529d864dfe5055622cf5aa338a1b63c479c4cbaeda076c5bc5d"
-   },
-   "external": [
-    "osmnx 2.2.0",
-    "networkx 3.6",
-    "pyproj (WGS84 geodesic)"
-   ],
-   "criterion": "for each probe road whose rule is the same on both sides: the same segments in the same directions and each speed within 1e-9 km/h; every segment's length within 1e-9 relative of the WGS84 geodesic and its time within 1e-6 s of its length at OSMnx's speed plus the wait; 2 s within 0.01 s on exactly the segments entering a signal in its direction; each journey the same path, D2 and its minutes within 1e-9 relative of the path's sums. Probes whose rules differ are recorded, not counted",
-   "outcome": "agrees",
-   "measured": "a made-up town of 25 junctions and 23 probe roads: 15 whose rules are the same agree; 76 segments, the worst length 2.0e-12 relative, the worst time 1.4e-14 s; 2 s at the 4 segments entering a signal and none elsewhere; 3 journeys on the same paths. 8 probes differ as their rules do: maxspeed '50;70' (50 against 45), '60|80' (60 against 70), 'RU:urban' (45 against 60), '40,5' (40 against 40.5), '0' (30 against 0), and access=private, rest_area and services, driven by the engine and left out by OSMnx's drive filter",
-   "ranAt": "2026-12-18T15:28:00.479334+00:00",
-   "notEstablished": [
-    "That a class speed is right for a road: it is a default, not a measurement.",
-    "That a real extract's tags are read as these are: the town is made up.",
-    "Congestion, turns, road surface or time of day, which neither side models.",
-    "That 2 s is the right wait at a signal: OSMnx has none to compare.",
-    "The street engine itself is not in the computation digest: it is vendor/street-engine.wasm, rebuilt from docs/spikes/129-graphways-wasm."
-   ],
-   "note": "Writing the check found two defects, repaired in 0.229 with failing tests first: no traffic signal delayed anybody (the engine's second pass dropped node tags), and a signal's 2 s were scaled as a length. The fixture's figures are Fieldwork's own buildWith, networkFromBuffers and nearestAlongStreets in Node (scripts/export-validation-fixture.mjs, road-times-001). CPython only: OSMnx is not in the browser kernel.",
-   "notebook": "69-road-times-vs-osmnx.ipynb"
-  },
-  {
    "widget": "urn:fieldwork:widget:two_by_two",
-   "coversRelease": "0.10.0",
+   "coversRelease": "0.11.0",
    "check": "70-diagnostic-accuracy",
    "result": "content/results/check-70-diagnostic-accuracy.json",
-   "sha256": "da7bd9ebb90f89fe057a4fac9b8e13ed207c9243b2c3b7876e25f899ceaf0d4a",
+   "sha256": "b47076664ace96ab5bf3a03f8f40c5f1c56f61843fe7e81eaa00caae8ac53745",
    "computation": {
     "files": [
      "src/diagnostic-accuracy.ts",
      "src/study-design.ts"
     ],
-    "sha256": "faa01fca8857b4cabb0dce3d172c08fb1273e02f4fae82e33765ae98734e8436"
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "a0d4e718065625fcc7c8f3aed7bf98f225efcd56d9651de25a4fdc6d688228fc"
    },
    "external": [
     "scipy (beta distribution)",
@@ -1441,14 +1459,15 @@
    "criterion": "each of sensitivity, specificity and the two predictive values within 1e-12 of its formula; each exact bound within 1e-9 relative of scipy's and statsmodels'; each Wilson bound within 1e-9 of the 1927 formula at z = 1.96 and 1e-6 absolute of statsmodels' at the exact quantile; the interval's method the one the denominator's rule names, the 100% convention included",
    "outcome": "agrees",
    "measured": "eight tables, 32 figures: every value, bound and method agrees. Where a numerator is its whole denominator at 300, four figures take the reference program's 100% convention; what that gives up against Wilson's interval, 0.0126 of the lower bound, is recorded beside each",
-   "ranAt": "2026-12-19T05:40:25+00:00",
+   "ranAt": "2026-12-23T19:16:22+00:00",
    "notEstablished": [
     "That the rows and columns were named the right way round: the practitioner's declaration.",
     "Whether the predictive values should be reported: it follows how people were enrolled, the practitioner's answer.",
     "A table with an empty group, which the two-by-two refuses before any measure is computed.",
-    "Whether 100% to 100% is the right interval where every observation is in the numerator: it is the reference program's convention, and what it gives up is measured, not judged."
+    "Whether 100% to 100% is the right interval where every observation is in the numerator: it is a convention taken from the reference program, and what it gives up against Wilson's interval is measured here (conventionInsteadOfWilson), not judged."
    ],
-   "notebook": "70-diagnostic-accuracy-vs-scipy-and-statsmodels.ipynb"
+   "notebook": "70-diagnostic-accuracy-vs-scipy-and-statsmodels.ipynb",
+   "note": " Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.10.0 to 0.11.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches."
   },
   {
    "widget": "urn:fieldwork:widget:study_design",
@@ -1479,15 +1498,19 @@
   },
   {
    "widget": "urn:fieldwork:widget:descriptive_statistics",
-   "coversRelease": "0.2.0",
+   "coversRelease": "0.3.0",
    "check": "72-descriptive-hagelloch",
    "result": "content/results/check-72-descriptive-hagelloch.json",
-   "sha256": "138343928967ff248835af076ee620c0fafdd8b25f20e1e17b0e03e947f7708b",
+   "sha256": "58b81442069a363e4a93d73a96cb64e676bc8e34f21356c2f8efdd99edc24fc8",
    "computation": {
     "files": [
      "src/descriptive-statistics.ts"
     ],
-    "sha256": "3f4c815a78db8b2b018ad0a2354935bbb1c158c208be4d6e4e9bf17a85f13b78"
+    "reaches": {
+     "kernel": null,
+     "libraries": []
+    },
+    "sha256": "9e6e731301d642f40d1ffa63df109683d745022f64587fdb178199ea5be15850"
    },
    "external": [
     "numpy"
@@ -1495,27 +1518,39 @@
    "criterion": "every row of each table, n, not recorded, mean, sample standard deviation, median, mode, values tied as mode, quartiles by Hyndman and Fan type 7, minimum and maximum, in each group and All, within 1e-9 of numpy; no row missing or extra",
    "outcome": "agrees",
    "measured": "two tables of 52 rows each, by gender and by class: every row agrees with numpy, the mode and the tie count included. numpy has no mode function, so the mode is written out in the check from the same definition",
-   "ranAt": "2026-12-19T05:40:27+00:00",
+   "ranAt": "2026-12-23T19:16:24+00:00",
    "notEstablished": [
-    "A tie for the mode: every group of Hagelloch's ages has one value ahead of the rest, so the smallest-of-the-tied rule rests on Fieldwork's own unit tests here.",
     "That age is the column to describe, or gender and class the groups: the workflow's choices.",
+    "A tie for the mode: every group of Hagelloch's ages has one value ahead of the rest, so the smallest-of-the-tied rule is unexercised by this fixture. Check 73's distance column does exercise no mode at all.",
     "Any quartile type but 7, which Fieldwork does not offer.",
     "A column with values not recorded: Hagelloch's age and complications have none."
    ],
-   "notebook": "72-descriptive-statistics-vs-numpy.ipynb"
+   "notebook": "72-descriptive-statistics-vs-numpy.ipynb",
+   "note": " Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.2.0 to 0.3.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches."
   },
   {
    "widget": "urn:fieldwork:widget:descriptive_statistics",
-   "coversRelease": "0.2.0",
+   "coversRelease": "0.3.0",
    "check": "73-descriptive-snow",
    "result": "content/results/check-73-descriptive-snow.json",
-   "sha256": "eb4b5d4a4ed2772584963c294b085238121bb8cac701727f095aeeee269aa592",
+   "sha256": "7a886c45a2b8b82c6b3ce7e57ebe7ee8347ae86b4ce360c871d0f76eb7fb24dc",
    "computation": {
     "files": [
      "src/descriptive-statistics.ts",
      "src/street-routes.ts"
     ],
-    "sha256": "ef7fcfe1d362da0a05ae4bcba182c42ae775f78403db48b6c927d743c418e74c"
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": [
+      "@turf/jsts@2.7.2",
+      "fflate@0.8.3",
+      "pmtiles@4.5.0",
+      "proj4@2.23.0",
+      "terrio-js@0.11.0",
+      "vega-lite@6.5.0"
+     ]
+    },
+    "sha256": "4e34cac6f48c5fef1ebc1b7dc8308926aa7be254ede3185bf716b0e665143e8d"
    },
    "external": [
     "networkx (Dijkstra)",
@@ -1525,15 +1560,16 @@
    "criterion": "each of the 250 addresses assigned the same nearest pump on foot as Fieldwork, every leg within 1e-6 m; then every row of both tables, the mode and the values tied as mode included, within 1e-9 of numpy, over records made from this check's own assignment",
    "outcome": "agrees",
    "measured": "all 250 addresses take the same pump, every leg within 2e-9 m; 11 rows overall and 110 by pump, every one agreeing with numpy. The deaths at an address have a mode of 1; the walk to the pump has none at all, no two addresses being the same distance, so the rule that leaves both empty is exercised",
-   "ranAt": "2026-12-19T05:40:27+00:00",
+   "ranAt": "2026-12-23T19:16:25+00:00",
    "notEstablished": [
     "That the streets are Soho's in 1854: the network is a present-day OpenStreetMap graph.",
+    "A tie for the mode: neither column here has two values level at the top.",
     "That an address's nearest pump is the one anyone there drank from.",
     "A house's risk: every address in the file has at least one death.",
-    "A tie for the mode: neither column here has two values level at the top.",
     "Fieldwork's sinusoidal junction search on a network larger than Soho's."
    ],
-   "notebook": "73-snow-deaths-by-pump-on-foot-vs-networkx-and-numpy.ipynb"
+   "notebook": "73-snow-deaths-by-pump-on-foot-vs-networkx-and-numpy.ipynb",
+   "note": " Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.2.0 to 0.3.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches."
   },
   {
    "widget": "urn:fieldwork:widget:raster_input",
@@ -1627,15 +1663,19 @@
   },
   {
    "widget": "urn:fieldwork:widget:tree_input",
-   "coversRelease": "0.1.0",
+   "coversRelease": "0.2.0",
    "check": "77-phylo-tree",
    "result": "content/results/check-77-phylo-tree.json",
-   "sha256": "c359ea991d85eee14ea287dd7ba1806534acf25dd137081c554cc2f42486abfa",
+   "sha256": "db37795396524e2bd8721c43c9bf3c3550f3e5a203aa9e273eb41ae9ac62ad49",
    "computation": {
     "files": [
      "src/phylo-tree.ts"
     ],
-    "sha256": "675f156934d222cd7503cb721110cf8c3f56b4cf334656c9bc6f556dd13f121c"
+    "reaches": {
+     "kernel": null,
+     "libraries": []
+    },
+    "sha256": "7b2b48f88d4a739fb9ab5788393c7a09144bc713cc0234bc82b84e19e04f4b17"
    },
    "external": [
     "networkx 3.6",
@@ -1645,8 +1685,8 @@
    "criterion": "every tip root-to-tip distance within 1e-7 of NetworkX weighted shortest path and every depth equal to the unweighted one, in Newick and in Auspice v2 JSON; a positive molecular-clock slope from SciPy linregress; and the cladogram and the unrooted tree read from their own Newick with the lab parser rather than from the summary",
    "outcome": "agrees",
    "measured": "four trees, none differing. The dated Newick tree agrees on all 8 tips to 8.67e-19; the Auspice tree on all 4 exactly, with a clock of 0.00686 per year and an R-squared of 0.7029; the cladogram reads as 4 tips, 7 nodes, no branch lengths and 6 branches missing one; the unrooted tree has 3 children at its root and a greatest root-to-tip distance of 0.3",
-   "ranAt": "2026-12-19T05:40:33+00:00",
-   "note": "Bio.Phylo reads all three Newick trees and agree on tip counts, node totals, branch lengths, every root-to-tip distance and the farthest tip. Rootedness is read from the root’s own degree, as Bio.Phylo has no call that answers it: three children at the root is what unrooted means in Newick. One difference is recorded as itself under labelConvention: Newick has an unquoted underscore stand for a blank, so Fieldwork reports EBOV_02 as EBOV 02 while Bio.Phylo keeps the underscore; tips are matched on the converted label. The clock slope is a property of four synthetic sampling dates, not a published substitution rate; the criterion is only that it is positive.",
+   "ranAt": "2026-12-23T19:16:27+00:00",
+   "note": "Bio.Phylo reads all three Newick trees and agree on tip counts, node totals, branch lengths, every root-to-tip distance and the farthest tip. Rootedness is read from the root’s own degree, as Bio.Phylo has no call that answers it: three children at the root is what unrooted means in Newick. One difference is recorded as itself under labelConvention: Newick has an unquoted underscore stand for a blank, so Fieldwork reports EBOV_02 as EBOV 02 while Bio.Phylo keeps the underscore; tips are matched on the converted label. The clock slope is a property of four synthetic sampling dates, not a published substitution rate; the criterion is only that it is positive. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.1.0 to 0.2.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
    "notEstablished": [
     "A second reading of the Auspice v2 JSON. Bio.Phylo reads Newick; the Auspice tree is checked against NetworkX and SciPy only.",
     "Anything from Bio.Phylo where it is not installed: the result's environment says whether it answered.",
@@ -1656,15 +1696,19 @@
   },
   {
    "widget": "urn:fieldwork:widget:appraised_works_table",
-   "coversRelease": "0.5.0",
+   "coversRelease": "0.5.1",
    "check": "78-fractional-shares",
    "result": "content/results/check-78-fractional-shares.json",
-   "sha256": "ecfecad91599014bbf46b550ca96b993e834e17f80ccdee2c98a3334dc91cbbb",
+   "sha256": "de406b4dc20bb5c4f524d5f75f731984b3d269e3e94098d0478937b486dd43a6",
    "computation": {
     "files": [
      "src/appraise-marts.ts"
     ],
-    "sha256": "35f295c958be02d15575d4312dba1e2d11cd1eec9f44f6aed0cd9f3bdd2337b4"
+    "reaches": {
+     "kernel": null,
+     "libraries": []
+    },
+    "sha256": "f36ab0671d98da8511a45025acf4641449c54b614b968d6d9eb9d73b62a9d719"
    },
    "external": [
     "pandas 2.3.3"
@@ -1672,8 +1716,8 @@
    "criterion": "each mart's number of rows equal and the digest of its share lines equal, a share to nine decimals; every country's and every author's full count exactly and fractional total to 1e-9; and the shares adding back to the number of works naming at least one author, and at least one country",
    "outcome": "agrees",
    "measured": "192,210 author rows and 29,549 country rows by digest; all 195 countries and all 130,010 authors counted whole and shared out; the author shares adding to 25,293.000000000 against the 25,293 works naming an author, and the country shares to 18,326.000000000 against the 18,326 naming a country",
-   "ranAt": "2026-12-19T05:36:56.037361+00:00",
-   "note": "Fieldwork's own table is what pandas is compared with, so neither rests on the other. That the comparison is live was checked before the result was recorded: full counting in place of 1/k fails both the digest and the invariant, and one country's share moved by 1e-6 fails that country's total alone.",
+   "ranAt": "2026-12-23T19:14:10.054357+00:00",
+   "note": "Fieldwork's own table is what pandas is compared with, so neither rests on the other. That the comparison is live was checked before the result was recorded: full counting in place of 1/k fails both the digest and the invariant, and one country's share moved by 1e-6 fails that country's total alone. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.5.0 to 0.5.1: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
    "notEstablished": [
     "That the source named the authors or the countries correctly: the source's question, not the arithmetic's.",
     "Which line differs, where a digest does not match: a digest says whether all agree.",
@@ -1684,6 +1728,269 @@
     "That an authorship's position is Fieldwork's: it is the row's place in the source's own order, which both sides read from the same list. A reordering of the source would move both the same way."
    ],
    "notebook": "78-fractional-shares-vs-pandas.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:two_by_two",
+   "coversRelease": "0.11.0",
+   "check": "82-two-by-two-impact-trend",
+   "result": "content/results/check-82-two-by-two-impact-trend.json",
+   "sha256": "1d979305c1c9ac7bc46c5191a5d8322f261e2e31b2ecbb72e80394711708fb48",
+   "computation": {
+    "files": [
+     "kernel/src/lib.rs",
+     "src/two-by-two-impact.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "c62b9c834e896e3d3a7d297363ce3e3f1a152dd658cbbd29b92d1246a9058cca"
+   },
+   "external": [
+    "statsmodels Table2x2",
+    "statsmodels Table (linear-by-linear trend)",
+    "scipy"
+   ],
+   "criterion": "every cell and level count equal, counted again from the fixture's rows; every ratio, bound, fraction, chi-square and p within 1e-9 relative (absolute below 1); the attributable pair where R > 1, the prevented fraction where R < 1, none at 1; the population attributable fraction's bounds within 1e-9 of check 85's ln(1 - PAF) fit",
+   "outcome": "agrees",
+   "measured": "23 cases, 145 of 145 figures",
+   "ranAt": "2026-12-23T22:46:52.386286+00:00",
+   "note": "The fixture was exported before the population attributable fraction's interval and the screening method were added to src/two-by-two-impact.ts, so the computation digest recorded is the earlier one: neither of those is covered by this check. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31): the fixture, first exported before Two-by-two 0.11.0 gave the population attributable fraction an interval, now carries its bounds, and the re-run disagreed on those eight; the reference now takes them from ln(1 - PAF) as check 85 fits them, 145 of 145 agree, and a bound moved by 1e-6 or removed is caught. The fixture records the kernel and library versions its code reaches. Re-run 2026-12-23 after Fieldwork PR #68's review (validation-lab #32): the interval method and level now written for every impact measure in the receipt moved the computation; no figure moved.",
+   "notEstablished": [
+    "That a fraction means anything causal: it rests on the design and on confounding no table shows.",
+    "A misreading of Miettinen (1974) shared by both sides, which take the formula from the same paper.",
+    "The population attributable fraction's interval independently of check 85, whose reference this check borrows.",
+    "That a level's score is the right one, which is the practitioner's.",
+    "Anything about matched data: the endometrial trend here reads the 126 subjects unmatched.",
+    "A level whose reference has a zero cell. No case here has one.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "82-two-by-two-impact-trend-vs-statsmodels.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:rate",
+   "coversRelease": "0.11.0",
+   "check": "83-rate-unresolved",
+   "result": "content/results/check-83-rate-unresolved.json",
+   "sha256": "52e1e362cfeef5ff2a2e21c6fe9e619c68fc8b1d364b608cc3072a4e331e7864",
+   "computation": {
+    "files": [
+     "src/rate.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "3449c11365f1d2e3cb6fabfa1dc0409be219d1a8d5c860d9e8a4c9fd43ae58e5"
+   },
+   "external": [
+    "pandas",
+    "statsmodels proportion_confint"
+   ],
+   "criterion": "each group's unresolved and known counts equal pandas' sums, blank where pandas' is; each figure among the outcomes known within 1e-12 relative, none exactly where the rules give none; each interval within 1e-9 on the proportion's scale (beta at 95% below 300 known, wilson at z = 1.96 from 300); every group reported, its rate over every case kept, a reason wherever there is no figure, no bounds without an interval",
+   "outcome": "agrees",
+   "measured": "26 figures and 11 intervals over three runs",
+   "ranAt": "2026-12-23T19:14:13.861001+00:00",
+   "note": "The counts are synthetic, made to reach every rule, including a blank beside a counted record and a group whose denominator is above 300 while its known count is below. Each assertion added after review was seen to fail against a mutated copy of the output before the result was recorded. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.10.0 to 0.11.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches.",
+   "notEstablished": [
+    "That the unresolved column counts what it says: the practitioner declares it.",
+    "Which of the two figures is nearer the final one: no count can say while outcomes are pending.",
+    "Anything on real outbreak data: the counts are synthetic.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "83-rate-unresolved-vs-pandas-and-statsmodels.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:rate",
+   "coversRelease": "0.11.0",
+   "check": "84-rate-standardized",
+   "result": "content/results/check-84-rate-standardized.json",
+   "sha256": "5fa56c080595c21b8294079ad9e222b41593261a15b50071c708fbc38cb1002d",
+   "computation": {
+    "files": [
+     "kernel/src/lib.rs",
+     "kernel/src/standardize.rs",
+     "src/rate-standardize.ts",
+     "src/rate.ts"
+    ],
+    "sha256": "a033c4af2bdb071c4af9de1d96a0445013e2d4173194a8858bd589571bc6ab7c"
+   },
+   "external": [
+    "pandas",
+    "scipy gamma and chi-square quantiles (the direct and indirect methods written from Fay and Feuer 1997 and the exact Poisson interval)"
+   ],
+   "criterion": "every group pandas finds reported once, its crude rate within 1e-12 relative, none and no standardized figure below the minimum denominator; each standardized figure, observed and expected within 1e-12 relative, none exactly where the rules give none, with a reason; each interval within 1e-9 relative of Fay and Feuer's gamma bounds (direct) and the exact Poisson bounds (indirect), none where the events are not whole, none at all without the interval",
+   "outcome": "agrees",
+   "measured": "9 scenarios, 55 figures, 33 intervals",
+   "ranAt": "2026-12-23T06:56:55.525509+00:00",
+   "note": "Western Cape DR-TB records tested by age group and sex (CC0) and synthetic counts made to reach every rule. The first run found the kernel's incomplete gamma cut short at large shapes (lower bounds up to 6e-7 off at shape 10,318); the kernel was fixed and the criterion kept. Re-run 2026-12-23 on the kernel whose large-shape form starts at 50, not 10 (validation-lab #28): ten numbers moved, by at most 6e-14 relative. Fay and Feuer's interval is checked against the one written in the lab from the paper: neither scipy nor statsmodels has one.",
+   "notEstablished": [
+    "That the reference suits the question: the practitioner chooses it.",
+    "That the strata are fine enough to remove the confounding by age.",
+    "Fay and Feuer's interval against an implementation other than the one written here from the paper: neither scipy nor statsmodels has one.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "84-rate-standardized-vs-pandas-and-scipy.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:two_by_two",
+   "coversRelease": "0.11.0",
+   "check": "85-two-by-two-paf-screening",
+   "result": "content/results/check-85-two-by-two-paf-screening.json",
+   "sha256": "a1de172a80f027d9e7baf373fc20b6469936bd1548a4beb747935cad4e5435f7",
+   "computation": {
+    "files": [
+     "src/two-by-two-impact.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "ccf23d0482bee3f92f8cd4fdfe303cf8b8deec04bda05ef9cebc1057e81112a8"
+   },
+   "external": [
+    "statsmodels Table2x2 (shift_zeros=False)",
+    "statsmodels binomial GLMs: log link for each design's sampling model, logit with logit(coverage) as offset for the screening method"
+   ],
+   "criterion": "each table's cells as counted; the population attributable fraction within 1e-12 relative (absolute below 1) of Miettinen's formula on statsmodels' ratio, present exactly where a declared design gives a ratio above 1; its bounds within 1e-9 relative (absolute below 1) of the GLM's, with no statement that none is available; each measure once; the screening estimate within 1e-12 and its bounds within 1e-9 of the offset GLM, present exactly where the rules give one, 100% with no bounds and a reason where no case is vaccinated, otherwise none with a reason",
+   "outcome": "agrees",
+   "measured": "37 cases, 15 fractions, 13 screening estimates, 21 intervals",
+   "ranAt": "2026-12-23T22:46:53.450964+00:00",
+   "note": "Oswego 1940 under a cohort design, the Los Angeles endometrial study under case-control, and tables written to reach every rule. The first run's disagreements were both the reference's: Table2x2's 0.5 zero shift and the GLM's 1e-8 tolerance. No Python library gives the PAF's interval, so each design's sampling model is fitted rather than Fieldwork's formulas copied. Revised after review (validation-lab #27): repeated measures and bounds beside a statement of none are reported; 14 planted faults each caught. Re-run 2026-12-23 after Fieldwork PR #68's review (validation-lab #32): the interval method and level now written for every impact measure in the receipt moved the computation; no figure moved.",
+   "notEstablished": [
+    "That the exposure caused the cases: the fraction reads the ratio as a cause, which the design licenses and the data do not prove.",
+    "The cohort interval's sampling: it holds the exposed and unexposed group sizes fixed, two independent binomials; a cross-sectional study, where the share exposed is itself sampled, has a different variance (Walter 1975; Greenland and Drescher 1993).",
+    "The interval's coverage: both the delta method and Wald's interval are approximate, and neither is checked here against simulation.",
+    "That the typed coverage is right: the screening interval takes it as known, so a coverage measured with error makes the true interval wider.",
+    "Fieldwork's branch for a cell divided by being 0: a finite ratio above 1 already needs every such cell to be non-zero, so no table reaches it.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "85-two-by-two-paf-and-screening-vs-statsmodels.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:case_series",
+   "coversRelease": "0.17.0",
+   "check": "86-case-series-completeness",
+   "result": "content/results/check-86-case-series-completeness.json",
+   "sha256": "6f8ae60608ab8de8548319e4553fd2884d85b1851f741e20e9113516ce4c6dea",
+   "computation": {
+    "files": [
+     "src/case-series.ts",
+     "src/reporting-completeness.ts"
+    ],
+    "sha256": "878cce1135669ca7896c0d900575bc8fcaf8b7987d79c9442ef646e8885ef1ef"
+   },
+   "external": [
+    "pandas period keys and spans"
+   ],
+   "criterion": "the periods, their keys, labels and order as pandas makes them from the dates; each period's expected and reporting counts and its silent units in order; completeness within 1e-12 relative and below the target exactly where pandas' is; the expected units, the units the register lacks and the records with no unit as pandas finds them",
+   "outcome": "agrees",
+   "measured": "6 cases, 64 periods",
+   "ranAt": "2026-12-23T06:43:07.202455+00:00",
+   "note": "The syndromic example's visits by week and facility at Fieldwork's pin (East Urgent Care silent 9 to 15 March 2026), against its register and against none, and tables written to reach every rule. Revised after review (validation-lab #27): a register unit with no record at all, E, added; 12 planted faults each caught.",
+   "notEstablished": [
+    "That a record means a report: in a list of cases alone, a unit with no case in a period has no record either, and reads as silent.",
+    "That the register is right: the practitioner supplies it.",
+    "The order of the units where it would differ between JavaScript's localeCompare and Python's sort: these names sort the same in both.",
+    "Cases by period's counts themselves: check 22 holds the series to pandas.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "86-case-series-completeness-vs-pandas.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:descriptive_statistics",
+   "coversRelease": "0.3.0",
+   "check": "87-descriptive-percentiles",
+   "result": "content/results/check-87-descriptive-percentiles.json",
+   "sha256": "349c2b310b303530509b0c4e488a503037d4d9d3dd5ffd5383474d11d14caf05",
+   "computation": {
+    "files": [
+     "src/descriptive-statistics.ts"
+    ],
+    "sha256": "9e6e731301d642f40d1ffa63df109683d745022f64587fdb178199ea5be15850"
+   },
+   "external": [
+    "numpy percentile (linear)",
+    "pandas quantile (linear)"
+   ],
+   "criterion": "each record's lag equal to the days between its two dates; the groups given those the records hold, and All, each with n and not recorded as pandas counts; each percentile within 1e-12 relative (absolute below 1) of numpy and pandas, exactly those asked, in order, once, by name; each refusal with a reason in words, across 0, 100, below 0, above 100 and not a number",
+   "outcome": "agrees",
+   "measured": "24,136 lags, 40 percentiles, 5 refusals",
+   "ranAt": "2026-12-23T06:43:08.066578+00:00",
+   "note": "The syndromic example's onset-to-report lags by facility at Fieldwork's pin, and values written for the edges, a group with none recorded among them. The first probe found a repeated percentile missed (rows read into a dictionary); the check now reads the rows. Revised after review (validation-lab #27): the empty group reached, the groups and refusals held; 12 planted faults each caught.",
+   "notEstablished": [
+    "That a lag's percentiles say when reports will be in: they describe the reports already in, and a lag still running is not among them.",
+    "Apply ruleset's own date difference: the lag here is the builder's, held to the dates by this check, not the ruleset step's.",
+    "Type 7 against the other eight definitions: it is the one Fieldwork states, and it is not the only defensible one.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "87-descriptive-percentiles-vs-numpy-and-pandas.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:measure_distance",
+   "coversRelease": "0.15.3",
+   "check": "69-road-times-osmnx",
+   "result": "content/results/check-69-road-times-osmnx.json",
+   "sha256": "1d6c299c987577b5cd47c7c819a54169d18dc7a813fedf58a7604e0b73ffbaca",
+   "computation": {
+    "files": [
+     "src/street-engine.ts",
+     "src/street-routes.ts",
+     "vendor/street-engine.wasm"
+    ],
+    "sha256": "2daa3ec55e0139be61d0c9809e57c4a0fda44d5582ee095bbb3c27d51f93fd93"
+   },
+   "external": [
+    "osmnx 2.2.0",
+    "networkx 3.6",
+    "pyproj (WGS84 geodesic)"
+   ],
+   "criterion": "for each probe road whose rule is the same on both sides: the same segments in the same directions and each speed within 1e-9 km/h; every segment's length within 1e-9 relative of the WGS84 geodesic and its time within 1e-6 s of its length at OSMnx's speed plus the wait; 2 s within 0.01 s on exactly the segments entering a signal in its direction; each journey the same path, D2 and its minutes within 1e-9 relative of the path's sums. Probes whose rules differ are recorded, not counted",
+   "outcome": "agrees",
+   "measured": "a made-up town of 25 junctions and 23 probe roads: 15 whose rules are the same agree; 76 segments, the worst length 2.0e-12 relative, the worst time 1.4e-14 s; 2 s at the 4 segments entering a signal and none elsewhere; 3 journeys on the same paths. 8 probes differ as their rules do: maxspeed '50;70' (50 against 45), '60|80' (60 against 70), 'RU:urban' (45 against 60), '40,5' (40 against 40.5), '0' (30 against 0), and access=private, rest_area and services, driven by the engine and left out by OSMnx's drive filter",
+   "ranAt": "2026-12-23T15:41:45.635350+00:00",
+   "note": "Writing the check found two defects, repaired in 0.229 with failing tests first: no traffic signal delayed anybody (the engine's second pass dropped node tags), and a signal's 2 s were scaled as a length. The fixture's figures are Fieldwork's own buildWith, networkFromBuffers and nearestAlongStreets in Node (scripts/export-validation-fixture.mjs, road-times-001). CPython only: OSMnx is not in the browser kernel. Re-run 2026-12-23 against 0.236.0 (validation-lab #29), with vendor/street-engine.wasm, the routing engine, in its digest for the first time (digest-1); no figure moved.",
+   "notEstablished": [
+    "That a speed is right for a road: a class speed is a default, not a measurement.",
+    "That a real extract's tags are read as these are: this town is made up, and real maxspeed values are more varied.",
+    "Congestion, turns, road surface or time of day: neither side models them.",
+    "That 2 s is the right delay at a signal: it is Fieldwork's stated rule, and OSMnx has none to compare.",
+    "The route on OSMnx's own network, where the two keep different roads, is recorded, not compared."
+   ],
+   "notebook": "69-road-times-vs-osmnx.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:regression",
+   "coversRelease": "0.17.5",
+   "check": "88-regression-hac-offline",
+   "result": "content/results/check-88-regression-hac-offline.json",
+   "sha256": "83eee728a002c332679a1e0b2b3e73cb8265a1c9051878420e51dffeebbd0150",
+   "computation": {
+    "files": [
+     "kernel/src/glm.rs",
+     "src/regression.ts"
+    ],
+    "sha256": "ab9c4fb3af2b6a4411d4ceb972b04b7c381372a666e35c64c57f8b37e49b252b"
+   },
+   "external": [
+    "statsmodels Poisson GLM with one indicator per stratum",
+    "statsmodels.stats.sandwich_covariance.S_hac_simple",
+    "patsy bs"
+   ],
+   "criterion": "the same rows used and left out and the same strata used and dropped; each coefficient within 1e-6 relative of statsmodels'; each standard error within 1e-6, model-based against the inverse information, HAC against statsmodels' Newey-West at the case's lags without correction, the dropped stratum's rows in place at 0; each ratio and its bounds within 1e-6 of exp(b) and exp(b -/+ z se); the exposure and holiday reported, each once",
+   "outcome": "agrees",
+   "measured": "3 cases, 6 coefficients, 6 standard errors, 6 intervals",
+   "ranAt": "2026-12-23T17:12:11.179518+00:00",
+   "note": "2,000 synthetic autocorrelated days seeded 20261223, carried in the fixture, so check 33's New York estimator runs offline and in the browser kernel (lab-6). The first run disagreed on every HAC error (5e-5 to 4e-4): Fieldwork keeps a dropped stratum's rows in place with a score of 0, as a fit with indicators does, where statsmodels' HAC fit removes them; New York drops none, so check 33 never reached it. Fieldwork's declaration now states the rule; a control holds the reference's sandwich, gaps closed, to statsmodels' own HAC fit within 1e-15. Agrees in CPython and Pyodide.",
+   "notEstablished": [
+    "That HAC errors at any lag are right for these data: the lag is the analyst's choice, and 14 is New York's.",
+    "Check 33's figures on the New York data: this check holds the estimator, not that dataset.",
+    "The spline's own coefficients and the strata's: they are not reported, so not compared.",
+    "Which rule for a dropped stratum is right: both are defensible, and this check holds Fieldwork to the rule it states.",
+    "That synthetic rows reach every condition real counts would: they were made to reach the rules stated.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "88-regression-hac-offline-vs-statsmodels.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

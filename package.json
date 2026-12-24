@@ -1,6 +1,6 @@
 {
   "name": "fieldwork-semantic-gis",
-  "version": "0.235.0",
+  "version": "0.236.0",
   "homepage": "https://fieldwork-app.github.io/fieldwork/",
   "repository": {
     "type": "git",
@@ -96,7 +96,7 @@
     "@turf/jsts": "2.7.2",
     "@xyflow/react": "^13.1.0",
     "@zip.js/zip.js": "2.23.0",
-    "cytoscape": "3.35.0",
+    "cytoscape": "3.35.1",
     "fflate": "^0.8.3",
     "h3-js": "4.5.0",
     "h5wasm": "^0.10.3",
@@ -110,7 +110,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sql.js": "1.14.1",
-    "temml": "0.14.0",
+    "temml": "0.14.1",
     "terrio-js": "0.11.0",
     "vega": "6.4.2",
     "vega-embed": "7.5.0",
@@ -128,9 +128,9 @@
     "axe-core": "4.14.1",
     "esbuild": "^0.28.2",
     "geotiff": "3.0.5",
-    "n3": "2.13.8",
+    "n3": "2.13.12",
     "polyclip-ts": "0.16.8",
-    "rdf-validate-shacl": "0.6.5",
+    "rdf-validate-shacl": "0.7.0",
     "typescript": "7.0.2"
   }
 }

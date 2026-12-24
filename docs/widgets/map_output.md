@@ -1,6 +1,6 @@
 # Map
 
-_Created 2026-10-14 · Updated 2026-12-21_
+_Created 2026-10-14 · Updated 2026-12-23_
 
 **An output widget.** It draws what your workflow produced. It computes nothing, changes
 nothing and decides nothing — if a number looks wrong on the map, the step that produced it is
@@ -409,6 +409,12 @@ being served, so another machine may show different ground. A map over an online
 Methods as a limitation, by itself. Natural Earth is bundled and writes no such note.
 
 ## History
+
+### 2026-12-22 · A study area across 180° (0.66.0)
+
+A study area that crosses 180°, such as Fiji's, is drawn in one piece on the static map, in the notes, the gallery and a draft: its two sides side by side on its own extent, where they were drawn at the two edges of the world. Importing tiles for it asks for the tiles either side of 180°, not for a band round the whole planet. The interactive map still draws the two sides at the two edges.
+
+**Fixed:** under such an area, the bundled Natural Earth coastline no longer tears across the figure where it meets the turn, and land east of 180° is counted, so the note no longer says the figure has no ground under land it shows.
 
 ### 2026-12-21 · Named by the same form as every other step (0.65.3)
 

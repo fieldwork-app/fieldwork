@@ -1,6 +1,6 @@
 # Two-by-two table
 
-_Created 2026-10-26 · Updated 2026-12-21_
+_Created 2026-10-26 · Updated 2026-12-23_
 
 **The analysis under the table.** It takes four counts — two groups by two outcomes — and reports
 the risk in each group, the risk ratio, the odds ratio and the risk difference, each naming the
@@ -54,6 +54,11 @@ interval, and how many rows are **left out**, in neither group, whether nobody r
 the mapping did not name it. Oswego's 14 foods take one step. Under a declared case-control design the
 table shows the four cells and the odds ratio, and no attack rate, because the study fixed the columns.
 Choose a control group by choosing the non-case value; the others are named as left out.
+
+Each row also has **% of cases exposed**, and, where a study design is connected, **PAF, %**: the population
+attributable fraction. **Stratify by** works here too: every exposure is stratified by that column, and its
+Mantel-Haenszel ratio and interval sit beside the crude one. Oswego's other foods stratified by vanilla ice cream is
+one step.
 
 Each cell's column says what it holds beside its letter: **a: exposed cases**, **b: exposed controls**, **c: unexposed
 cases**, **d: unexposed controls** under a case-control design, and *non-cases* in place of *controls* otherwise. The
@@ -111,6 +116,8 @@ changes until **Apply**.
 | **The outcome column holds** | cases and non-cases, or events and units at risk |
 | **Case** / **Non-case** | which value is the case |
 | **Events** / **Units at risk** | in the rate layout, which value holds each |
+| **Stratify by** | a third column, one table per value; with several exposures, each of them |
+| **Dose-response** | one exposure only: a score for each ordered level, such as 0, 1, 2, 3 servings; blank leaves a level out |
 | **Interval level** | 90%, 95% or 99% |
 
 ### Why you name the two groups
@@ -162,6 +169,39 @@ mid-P exact tests do not rest on it. Below 5 the folded section's own label says
 expected count is under 5, so Fisher's exact test applies*. Where nobody is a case, or nobody is not, a margin is zero
 and each test says it has no value. The rate layout has no tests. With strata, the Mantel-Haenszel chi-square and Breslow-Day join the table; with matched pairs, McNemar's and the
 exact tests ([experiment 237](../experiments/237-tests-inside-two-by-two.md)).
+
+### What it means for the cases
+
+Under the estimates, a table headed **What it means for the cases**:
+
+| measure | formula | reported |
+| --- | --- | --- |
+| **cases exposed** | a / (a + c) | always |
+| **attributable fraction among the exposed** | (R − 1) / R | a design is connected and R is above 1 |
+| **population attributable fraction** | a/(a+c) × (R − 1) / R (Miettinen 1974) | the same |
+| **prevented fraction among the exposed** | 1 − R | a design is connected and R is below 1 |
+| **vaccine effectiveness, screening method** | 1 − [PCV/(1 − PCV)] · [(1 − PPV)/PPV] (Farrington 1993) | a coverage is typed |
+
+R is the risk ratio a cohort reports, or the odds ratio of a case-control study. The table says which. Where the
+exposure is a vaccine, the prevented fraction is the vaccine effectiveness. The fractions among the exposed have the
+ratio's interval carried through the same formula. The population fraction's interval is worked out by the delta
+method on ln(1 − PAF), and the table names that method. On Oswego's vanilla ice cream, 93.5% of cases were exposed and
+the population attributable fraction is 76.7%.
+
+**The screening method.** Where the exposure is vaccination, type **Vaccine coverage in the population, %**. PCV is
+the share of cases vaccinated, a / (a + c), and PPV is the coverage you typed. The non-cases are not used. The interval
+is Wald's on the logit of PCV, with the coverage taken as known. A coverage that was itself estimated makes the true
+interval wider. With every case vaccinated there is no finite estimate, and the table says so.
+
+With no study design connected, only the share of cases is reported. The table says why the fractions are not.
+
+### Dose-response
+
+Under **Dose-response** in Configure, give each ordered level of the exposure column a score. The figure lists the
+levels in order of their score, each with its cases and non-cases and its odds ratio against the lowest. Below that it
+gives the **chi-square for linear trend** (extended Mantel-Haenszel) with its p on one degree of freedom. Two levels
+or more are needed. Levels with the same score give no trend, and the figure says so. In a table of counts, a level
+with no row stops the step: a missing row is not a zero. Not with several exposures, the rate layout or matched pairs.
 
 ### A test against its reference
 
@@ -251,6 +291,24 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-12-22 · What it means for the cases, and dose-response (0.11.0)
+
+**Added:** an interval for the population attributable fraction, and vaccine effectiveness by the screening method
+where the population's coverage is typed.
+
+**Added:** the share of cases exposed, and, under a declared design, the attributable fractions or the prevented
+fraction, each with its formula.
+
+**Added:** **Dose-response**: scored levels of one exposure, each level's odds ratio, and the chi-square for trend.
+
+**Added:** a screen of several exposures can be stratified. Each exposure's Mantel-Haenszel ratio sits beside the crude
+one, with **% of cases exposed** and **PAF, %**.
+
+The Methods note in Notes writes the share of cases exposed, each fraction with its formula and the ratio it was
+read from, and the chi-square for trend with each level's odds.
+
+**Fixed:** the receipt of each fraction states how its interval is made and at what level, and why where there is none.
 
 ### 2026-12-21 · One reason under the rate layout (0.10.1)
 

@@ -24,6 +24,21 @@ export interface DescribeSettings {
   by?:string; within?:string;
   /** What a category's percent is of: each group's recorded values (the default), or each value's across the groups. */
   percentOf?:'group'|'value';
+  /** PERCENTILES BEYOND THE QUARTILES (fepi-4, 0.236), for a column of numbers: the 90th and 95th of an onset-to-report
+   *  lag say how long until most reports are in. Each between 0 and 100, R's type 7 as the quartiles are. */
+  percentiles?:number[];
+}
+/** A percentile's statistic name: "90th percentile", "2.5th percentile". */
+export const percentileName=(p:number)=>{
+  if(!Number.isInteger(p))return `${p}th percentile`;
+  const teen=p%100>=11&&p%100<=13;
+  return `${p}${teen?'th':['th','st','nd','rd'][p%10]??'th'} percentile`;
+};
+/** The percentiles asked, checked and in order. */
+export function percentilesOf(asked:readonly number[]|undefined):number[]{
+  const list=[...new Set(asked??[])].sort((a,b)=>a-b);
+  for(const p of list)if(!(Number.isFinite(p)&&p>0&&p<100))throw new Error(`A percentile is between 0 and 100, not ${p}. The median and quartiles are given already.`);
+  return list;
 }
 export type Scales=Record<string,{scale?:Scale;codes?:readonly Code[]}>;
 export interface Described {column:string; kind:'numbers'|'categories'; read:'declared'|'values'}
@@ -127,6 +142,7 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
   if(!chosen.length)throw new Error('Choose at least one column to describe, other than the by and within columns.');
   const described=chosen.map(c=>kindOf(c,records.map(r=>r[c]),scales,table.numericKeys));
   const percentOf=settings.percentOf??'group';
+  const percentiles=percentilesOf(settings.percentiles);
 
   // THE TABLE'S HEADINGS: the file's own names for by and within; ours kept clear of them.
   // The value column is named with the keys, so it is never also one of them (PR #59's review, 2026-12-15).
@@ -174,6 +190,7 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
             'lower quartile':n?quantile7(numbers,0.25):null,'upper quartile':n?quantile7(numbers,0.75):null,
             minimum:n?numbers[0]!:null,maximum:n?numbers[n-1]!:null};
           for(const s of NUMBER_STATISTICS)push(d,'',stratum,group,s,stat[s]!);
+          for(const p of percentiles)push(d,'',stratum,group,percentileName(p),n?quantile7(numbers,p/100):null);
         }else{
           const count=new Map<string,number>();
           for(const r of present){const s=String(r[d.column]).trim();count.set(s,(count.get(s)??0)+1);}
@@ -202,7 +219,7 @@ export function describeTable(table:DataTable,settings:DescribeSettings={},scale
     +(by?`, by ${by}`:'')+(within?`, within ${within}`:'')+'. '
     +(fromValues.length?`${list(fromValues)} ${fromValues.length===1?'has':'have'} no declared scale and ${fromValues.length===1?'was':'were'} read from ${fromValues.length===1?'its':'their'} values: say the scale in Describe columns… to be sure. `:'')
     +(categories.length?`A percent is of the recorded values ${percentOf==='value'?'of each value across the groups':'in each group'}. `:'')
-    +(numbers.length?'Quartiles are R’s type 7; the standard deviation divides by n − 1. '
+    +(numbers.length?`${percentiles.length?'Quartiles and percentiles':'Quartiles'} are R’s type 7; the standard deviation divides by n − 1. `
       +'The mode is the smallest of the values that occur most often, and “values tied as mode” says how many did; '
       +'where no value repeats there is no mode. ':'')
     +(noBy?`${plural(noBy,'record')} with no ${by} ${noBy===1?'is':'are'} a group of ${noBy===1?'its':'their'} own, ${groupsBy.none}. `:'')

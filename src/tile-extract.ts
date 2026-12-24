@@ -30,16 +30,22 @@ export interface TileExtractSpec {
   bytes?:number;
 }
 
-const tileX=(lon:number,z:number)=>Math.floor((lon+180)/360*2**z);
+// 180° IS THE GRID'S EAST EDGE, so it falls in the last column rather than one past it.
+const tileX=(lon:number,z:number)=>Math.min(2**z-1,Math.floor((lon+180)/360*2**z));
 const tileY=(lat:number,z:number)=>{const r=lat*Math.PI/180;
   return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);};
 
 /** Every tile touching the boundary, lowest zoom first. */
 export function tilesIn(bounds:TileExtractSpec['bounds'],minZoom:number,maxZoom:number):[number,number,number][]{
   const [west,south,east,north]=bounds,found:[number,number,number][]=[];
-  for(let z=minZoom;z<=maxZoom;z++)
-    for(let x=tileX(west,z);x<=tileX(east,z);x++)
-      for(let y=tileY(north,z);y<=tileY(south,z);y++)found.push([z,x,y]);
+  for(let z=minZoom;z<=maxZoom;z++){
+    // ACROSS 180° (gis-8): west greater than east is an extent that crosses the antimeridian, so the columns run from
+    // west to the grid's east edge and on from its west edge to east, not back across the whole planet.
+    const columns=west>east?[[tileX(west,z),2**z-1],[0,tileX(east,z)]]:[[tileX(west,z),tileX(east,z)]];
+    for(const [from,to] of columns)
+      for(let x=from!;x<=to!;x++)
+        for(let y=tileY(north,z);y<=tileY(south,z);y++)found.push([z,x,y]);
+  }
   return found;
 }
 
@@ -48,12 +54,16 @@ export function tilesIn(bounds:TileExtractSpec['bounds'],minZoom:number,maxZoom:
  *  imported nothing; the practitioner, 2026-11-02: *"import tiles does not work"*. */
 export function drawnBounds(value:unknown):TileExtractSpec['bounds']|null{
   let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity;
+  // THE LONGITUDES DRAWN, so the extent can be the narrowest run of them (gis-8): the least and greatest longitude of
+  // islands either side of 180° is a band round the whole planet.
+  const longitudes=new Set<number>();
   const visit=(node:unknown,inCoordinates:boolean)=>{
     if(Array.isArray(node)){
       if(inCoordinates&&node.length>=2&&typeof node[0]==='number'&&typeof node[1]==='number'){
         const [lon,lat]=node as number[];
         if(Number.isFinite(lon)&&Number.isFinite(lat)&&Math.abs(lon!)<=180&&Math.abs(lat!)<=90){
-          west=Math.min(west,lon!);east=Math.max(east,lon!);south=Math.min(south,lat!);north=Math.max(north,lat!);}
+          west=Math.min(west,lon!);east=Math.max(east,lon!);south=Math.min(south,lat!);north=Math.max(north,lat!);
+          longitudes.add(lon===-180?180:lon!);}
         return;
       }
       for(const item of node)visit(item,inCoordinates);return;
@@ -62,7 +72,16 @@ export function drawnBounds(value:unknown):TileExtractSpec['bounds']|null{
       for(const [key,item] of Object.entries(node))visit(item,inCoordinates||key==='coordinates');
   };
   visit(value,false);
-  return west<=east&&south<=north?[west,south,east,north]:null;
+  if(!(west<=east&&south<=north))return null;
+  // The widest gap between longitudes drawn is where the extent is open. Across 180° it is the gap from the greatest
+  // round to the least; where another gap is wider, the extent runs from that gap's east side round to its west side
+  // and crosses 180°, which is the same rule `geometryExtent` keeps for a study area's parts.
+  const sorted=[...longitudes].sort((a,b)=>a-b);
+  let widest=sorted[0]!+360-sorted.at(-1)!,at=-1;
+  for(let i=1;i<sorted.length;i++){const gap=sorted[i]!-sorted[i-1]!;if(gap>widest){widest=gap;at=i;}}
+  if(at<0)return [west,south,east,north];
+  const eastSide=sorted[at-1]!;
+  return [sorted[at]!,south,eastSide===180?-180:eastSide,north];
 }
 
 /** A four-byte index length, the index as JSON, then the tiles end to end. */

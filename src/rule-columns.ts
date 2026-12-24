@@ -19,7 +19,9 @@ export function rulesAddColumns(node:WorkflowNode):{computed:string[]; categorie
   if(!held)return {computed:[],categories:[]};
   const then=held.rules.flatMap(r=>r.then);
   const named=(c:AuthoredConclusion)=>c.column?.trim()||local(c.predicate);
-  const isNumber=(c:AuthoredConclusion)=>!!c.compute||(!!c.datePart&&!isNamePart(c.datePart.part));
+  // ADDITIVE POINTS AND A TOKEN COUNT ARE NUMBERS TOO (2026-12-22): announced as categories under the rules' internal
+  // name, a column "died" reached the next step as "c_died", a category.
+  const isNumber=(c:AuthoredConclusion)=>!!c.compute||c.addPoints!==undefined||!!c.countTokens||(!!c.datePart&&!isNamePart(c.datePart.part));
   const computed=[...new Set(then.filter(isNumber).map(named))];
   const categories=[...new Set([...then.filter(c=>!isNumber(c)).map(c=>c.datePart||c.datetime?named(c):local(c.predicate)),
     ...(held.otherwise??[]).map(o=>local(o.predicate))])];

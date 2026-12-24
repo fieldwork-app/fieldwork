@@ -287,6 +287,27 @@ const intervalLines=(estimate:EpiEstimate,symbolic:string):string=>{
  *  row per group -- 32 of them on Snow's sub-districts -- and a note that printed 32 equations
  *  would be a table, which this dialect does not carry and a Methods section does not want. The
  *  overall is the one figure the prose elsewhere quotes. */
+/** AGE STANDARDIZATION IN THE NOTE (fepi-3): the method's equation, the reference's strata, the figure over every group
+ *  beside the crude one, and the interval's method by name. */
+function standardizedLines(result:RateResult,per:string):string{
+  const o=result.options,f=result.standardizedOverall;
+  if(!o.standardize||!f)return '';
+  const by=o.stratumField??'';
+  const bounds=(digits:number)=>f.lower!==undefined&&f.upper!==undefined?` (95% interval ${round(f.lower,digits)} to ${round(f.upper,digits)})`:'';
+  if(o.standardize==='direct')return `\n\nStandardized directly by ${by}, against the reference's ${result.referenceStrata} strata: `
+    +`each stratum's rate $d_i/n_i$ weighted by the reference's share of people in it, $w_i = N_i/\\sum N$:`
+    +`\n\n$$\\text{DSR} = \\sum_i w_i \\frac{d_i}{n_i} \\times ${figure(o.multiplier)}$$\n\n`
+    +(f.value===null?`Over every group, none: ${f.reason}`
+      :`Over every group, ${round(f.value,3)} ${per}${bounds(3)}, against ${result.overall===null?'no crude rate':`${round(result.overall,3)} crude`}.`)
+    +(o.interval?' The interval is Fay and Feuer\'s gamma interval, each stratum\'s events taken as Poisson.':'');
+  return `\n\nStandardized indirectly by ${by}, against the reference's ${result.referenceStrata} strata: the reference's rate in each `
+    +`stratum, $D_i/N_i$, applied to the ${o.denominatorField} here gives the events expected, and the figure is those observed over them:`
+    +`\n\n$$\\frac{O}{E} = \\frac{\\sum_i d_i}{\\sum_i n_i D_i / N_i}$$\n\n`
+    +(f.value===null?`Over every group, none: ${f.reason}`
+      :`Over every group, ${round(f.observed??0,0)} observed and ${round(f.expected??0,3)} expected: ${round(f.value,3)}${bounds(3)}.`)
+    +(o.interval?' The interval is the exact Poisson interval on the events observed, divided by those expected.':'');
+}
+
 export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|null{
   const {numeratorField,denominatorField,multiplier,denominatorUnit,rateKind}=result.options;
   // Nothing to instantiate. A rate whose denominator is zero has no value to substitute, and a
@@ -297,6 +318,7 @@ export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|n
       +`times ${multiplier.toLocaleString()}, in the table this step produces. ${result.overallWithheld}`};
   if(result.overall===null)return null;
   const per=`per ${said(multiplier)} ${unitSaid(multiplier,denominatorUnit)}`;
+  const r=result.resolvedOverall;
   const text=`The ${rateKind==='proportion'?'proportion':'rate'} is `
     +`${numeratorField} divided by ${denominatorField}, times ${multiplier.toLocaleString()}:`
     +`\n\n$$\\text{rate} = \\frac{${name(numeratorField)}}{${name(denominatorField)}} `
@@ -319,8 +341,17 @@ export function rateEquationNote(result:RateResult,nodeId:string):MachinedNote|n
     // unit nobody wrote the branch for, including the next one added to DENOMINATOR_UNITS.
     +` The unit is what makes this comparable or not: a ${rateKind} per ${denominatorUnit} and`
     +` one per anything else are different quantities even where the division looks the same.`
-    +`\n\nNo interval is computed here, so no method is cited: the division is arithmetic and the `
-    +`multiplier is a scale rather than an estimator.`;
+    // THE OUTCOMES NOT YET KNOWN (fepi-3), with its own equation: the denominator less the unresolved.
+    +(r?.rate!=null&&r.unresolved!==null&&r.known!==null?`\n\n${said(r.unresolved)} of the ${said(result.totalDenominator)} ${denominatorField} `
+      +`have no outcome yet (${result.options.unresolvedField}). Among the ${said(r.known)} whose outcome is known:`
+      +`\n\n$$\\frac{${figure(result.totalNumerator)}}{${figure(result.totalDenominator)} - ${figure(r.unresolved)}} `
+      +`\\times ${figure(multiplier)} = ${round(r.rate,3)}$$\n\n`
+      +`That is ${round(r.rate,3)} ${per}. The first figure counts the unresolved as though none will be in ${numeratorField}, `
+      +`the second leaves them out; while outcomes are pending, neither is the final figure.`
+      :r?`\n\n${r.reason}`:'')
+    +standardizedLines(result,per)
+    +(result.options.standardize?'':`\n\nNo interval is computed here, so no method is cited: the division is arithmetic and the `
+      +`multiplier is a scale rather than an estimator.`);
   return {kind:'machined',id:`${nodeId}:equation`,section:'Methods',fn:'method',text,nodeId};
 }
 
@@ -391,6 +422,56 @@ const estimateLines=(estimate:EpiEstimate,symbolic:string,instantiated:string):s
     // reader can tell "not computed" from "computed differently".
     ?`\n\n$$${symbolic}$$\n\nNot computed: ${estimate.unavailable}`
     :`\n\n$$${symbolic}$$\n\n$$${instantiated}$$`);
+
+/** WHAT THE CONTRAST MEANS FOR THE CASES, AND THE TREND, IN THE SAME LETTERS (fepi-2's remainder, 0.236): the share of
+ *  cases exposed always, the fractions the design licenses with the ratio they were read from, and the chi-square for
+ *  trend over the scored levels. Only what the result holds: an older result without them adds nothing. */
+function impactLines(result:TwoByTwoResult):string{
+  let text='';
+  const i=result.impact;
+  if(i&&i.casesExposed!==null){
+    const {exposedCases:a,unexposedCases:c}=result.cells;
+    text+=`\n\n**Cases exposed**, the share of the cases in the exposed group:`
+      +`\n\n$$\\frac{a}{a+c} = \\frac{${figure(a)}}{${figure(a+c)}} = ${round(i.casesExposed,4)}$$`;
+    const pct=(v:number)=>`${round(v*100,1)}\\%`;
+    const bounds=(m:{lower:number|null;upper:number|null})=>m.lower!==null&&m.upper!==null
+      ?`, \\quad ${pct(Math.min(m.lower,m.upper))} \\text{ to } ${pct(Math.max(m.lower,m.upper))}`:'';
+    for(const m of i.measures){
+      const population=m.name.startsWith('population');
+      if(m.name==='vaccine effectiveness, screening method'){
+        // FARRINGTON'S SCREENING METHOD: from the cases and the population's coverage, not from a ratio.
+        text+=`\n\n**${m.name}**, with PCV $= a/(a+c)$ the cases vaccinated and PPV the population's coverage (Farrington 1993):`
+          +`\n\n$$\\mathrm{VE} = 1 - \\frac{\\mathrm{PCV}}{1-\\mathrm{PCV}} \\cdot \\frac{1-\\mathrm{PPV}}{\\mathrm{PPV}}`
+          +` = ${pct(m.value)}${bounds(m)}$$`
+          +(m.lower!==null&&m.upper!==null?`\n\nIts interval is ${m.intervalMethod}: $\\mathrm{logit}(\\mathrm{PCV}) \\pm z\\sqrt{1/a + 1/c}$.`:'')
+          +(m.intervalUnavailable?`\n\n${m.intervalUnavailable}`:'');
+        continue;
+      }
+      const formula=m.name.startsWith('attributable')?'\\mathrm{AF_e} = \\frac{R-1}{R}'
+        :population?'\\mathrm{PAF} = \\frac{a}{a+c} \\cdot \\frac{R-1}{R}'
+        :'\\mathrm{PF_e} = 1 - R';
+      text+=`\n\n**${m.name}**, with $R$ the ${i.from}${population?' (Miettinen 1974)':''}`
+        +`${m.lower!==null&&m.upper!==null?(!m.carriedFromRatio?`, its interval by the ${m.intervalMethod}, $1 - \\exp\\left(\\ln(1-\\mathrm{PAF}) \\pm z\\sqrt{V}\\right)$`:', its bounds carried through from the ratio\'s'):''}:`
+        +`\n\n$$${formula} = ${pct(m.value)}${bounds(m)}$$`
+        +(m.intervalUnavailable?`\n\n${m.intervalUnavailable}`:'');
+    }
+    if(i.unavailable)text+=`\n\nNo fraction is attributed: ${i.unavailable.charAt(0).toLowerCase()}${i.unavailable.slice(1)}`;
+    if(i.screeningUnavailable)text+=`\n\n${i.screeningUnavailable}`;
+  }
+  const t=result.trend;
+  if(t){
+    text+=`\n\n**Dose-response** over ${t.levels.length} scored levels of ${t.column}, each level $k$ with its score $s_k$, `
+      +`its cases $a_k$ and non-cases $b_k$, and $n_k = a_k + b_k$; $N$ every subject and $m_1$ every case. `
+      +`Each level's odds against the lowest-scored, $(a_k b_0)/(b_k a_0)$: `
+      +t.levels.map(l=>`${l.value} (score ${said(l.score)}) ${l.oddsRatio===null?'none':round(l.oddsRatio,2)}`).join('; ')+'.'
+      +`\n\nThe chi-square for linear trend, the extended Mantel-Haenszel test (Mantel 1963), on 1 degree of freedom:`
+      +`\n\n$$\\chi^2_{\\mathrm{trend}} = \\frac{\\left(\\sum_k a_k s_k - \\frac{m_1}{N}\\sum_k n_k s_k\\right)^2}`
+      +`{\\frac{m_1 (N - m_1)}{N^2 (N-1)}\\left(N \\sum_k n_k s_k^2 - \\left(\\sum_k n_k s_k\\right)^2\\right)}`
+      +(t.chiSquare===null?`$$\n\nNot computed: ${t.unavailable??''}`
+        :` = ${round(t.chiSquare,2)}$$\n\n$p ${t.p===null?'not computed':t.p<0.0001?'< 0.0001':`= ${t.p.toFixed(4)}`}$.`);
+  }
+  return text;
+}
 
 /** THE NOTE A TWO-BY-TWO MACHINES.
  *
@@ -588,6 +669,7 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
   if(left.length)text+=`\n\nNot reported under this design: ${left.join(', ')}.`;
   if(result.reading?.design===null)text+=`\n\nNo study design was connected, so these measures `
     +`are named by their arithmetic and not by what they measure.`;
+  text+=impactLines(result);
   if(result.strataLeftOut.length)
     text+=`\n\nThis table also holds `
       +`${result.strataLeftOut.map(v=>`"${v}"`).join(', ')} in ${exposureColumn}, which is in `

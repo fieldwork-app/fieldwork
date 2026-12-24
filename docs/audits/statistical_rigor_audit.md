@@ -1,6 +1,6 @@
 # Biostatistical audit of Fieldwork and the Validation Lab: strengths, estimator vulnerabilities, and verification gaps
 
-_Created 2026-12-18 · Updated 2026-12-19_
+_Created 2026-12-18 · Updated 2026-12-23_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every estimator,
 interval rule, parity count, and check script cited below was read directly from `src/`, `kernel/src/`, `widgets/parity.json`,
@@ -272,6 +272,11 @@ pinned commit `c3c0684691f7` surfaces six gaps in the verification layer itself:
   `content/fixtures/` would verify the exact same estimator offline in both CPython and Pyodide.
 - **Remedy:** Keep the published NYC Zenodo reproduction for CPython (with local/CI cache fallback) and add a committed
   synthetic multi-stratum Poisson + HAC fixture that runs offline in both CPython and Pyodide.
+- **Built 2026-12-23 (offline half):** lab check 88, 2,000 synthetic days, 200 strata, HAC at 14 and 3 lags, agrees in
+  CPython and Pyodide (validation-lab #30). It found that a dropped stratum's rows keep their place in Fieldwork's HAC
+  sum, which statsmodels' fit removes; now declared. The CI cache of the New York counts is declined (the
+  practitioner, 2026-12-23: *"no CI cache for New York"*): they are all rights reserved, so check 33 keeps fetching them
+  at run time and check 88 is the offline check. Closed.
 
 ---
 

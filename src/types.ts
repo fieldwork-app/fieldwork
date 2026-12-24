@@ -327,7 +327,9 @@ export interface ParamsByType {
     /** How a table holds the two numbers: one row per measure (`long`, the default), or both on one row (`wide`). */
     tableForm?:'long'|'wide';measureKey?:string;
     /** A 95% interval for each proportion (0.220): the table becomes one row per group and statistic. */
-    interval?:boolean;numeratorField:string;denominatorField:string;groupBy?:string;bandWidth?:number;denominatorUnit:import('./rate.js').DenominatorUnit;rateKind:import('./rate.js').RateKind;multiplier:number;minimumDenominator:number;numeratorPeriod:string;denominatorVintage:string};
+    interval?:boolean;
+    /** The cases whose outcome is not yet known, for a proportion (fepi-3, 0.236). */
+    unresolvedField?:string;standardize?:import('./rate-standardize.js').StandardizeMethod;stratumField?:string;referenceStratumColumn?:string;referencePopulationColumn?:string;referenceEventsColumn?:string;numeratorField:string;denominatorField:string;groupBy?:string;bandWidth?:number;denominatorUnit:import('./rate.js').DenominatorUnit;rateKind:import('./rate.js').RateKind;multiplier:number;minimumDenominator:number;numeratorPeriod:string;denominatorVintage:string};
   /** RETIRED 2026-11-08 into Apply ruleset (experiment 188). Kept so a saved workflow holding one can be migrated. */
   derive_value:{label:string;keyColumn:string;left:string;operator:'minus'|'plus'|'times'|'dividedBy';right:string;name:string};
   /** `range`, when present, keeps the rows between two values instead of the ones named, both
@@ -336,7 +338,8 @@ export interface ParamsByType {
   one_row_per_value:{label:string;column?:string;separator?:string};
   /** DESCRIPTIVE STATISTICS (experiment 257): the columns to describe (absent: every column), the column whose groups
    *  each is described within, the column whose strata repeat that, and what a category's percent is of. */
-  descriptive_statistics:{label:string;columns?:string[];by?:string;within?:string;percentOf?:'group'|'value'};
+  descriptive_statistics:{label:string;columns?:string[];by?:string;within?:string;percentOf?:'group'|'value';
+    /** Percentiles beyond the quartiles, for columns of numbers (fepi-4, 0.236). */ percentiles?:number[]};
   /** POOL ESTIMATES ACROSS STUDIES (experiment 245): the columns naming each study and holding its events and total, an
    *  optional column to pool within, and the between-study variance estimator and interval, each stated in the receipt. */
   /** CLUSTERED BEYOND CHANCE, OVER AREAS (experiment 247): one numeric column, or events and a population standardised
@@ -526,7 +529,11 @@ export interface ParamsByType {
     /** A third column, one table per value (experiment 237, step 2). */
     stratumColumn?:string;
     /** Matched sets, one case and one control each (experiment 237, step 3). */
-    matchColumn?:string};
+    matchColumn?:string;
+    /** Ordered levels of the exposure column, each with its score, for the chi-square for trend (fepi-2). In the order the
+     *  practitioner gave them; the trend reads them by score. */
+    trendScores?:{value:string;score:number}[];
+    /** The population's vaccine coverage, a percentage, for the screening method (0.236). */ populationCoverage?:number};
   /** WHAT KIND OF STUDY THIS IS, declared and never inferred.
    *
    *  The practitioner, 2026-10-28: *"Case control, cohort, cross-sectional studies carry with
@@ -560,7 +567,10 @@ export interface ParamsByType {
     /** From a table, each row one case rather than as many as its value (2026-11-15). */ rowAsCase?:boolean;
     /** With rowAsCase: the column naming each case, so a case in several rows counts once. */ caseId?:string;
     /** With rowAsCase: the column each record ends at, so it counts in every period it spans, and the date a blank end
-     *  runs to (2026-12-08, staff in post). */ endField?:string; openUntil?:string};
+     *  runs to (2026-12-08, staff in post). */ endField?:string; openUntil?:string;
+    /** REPORTING COMPLETENESS (fepi-4, 0.236): the column naming each record's reporting unit; the register's column naming
+     *  the units that should report, where a register is connected; and the target, a percentage (80, IDSR's, if unset). */
+    unitField?:string; registerColumn?:string; completenessTarget?:number};
   summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area'};
   snap_to_network:{label:string;zone:number;hemisphere:'north'|'south';maxSnapM:number};
   /** `zone`, `hemisphere` and `maxSnapM` are OPTIONAL: they are needed only for origins this

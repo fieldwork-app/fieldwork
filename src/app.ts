@@ -505,11 +505,25 @@ const FINISH_GLOW_MS=900;
 /** Durations as a practitioner reads them, not as a profiler does. */
 const elapsedText=(ms:number)=>ms<1000?`${Math.round(ms)} ms`:`${(ms/1000).toFixed(ms<10000?1:0)} s`;
 
-const activeOutput=()=>result?.outputs.find(o=>o.nodeId===activeOutputId)||result?.outputs[0];
+/** THE PICTURES SOURCES BRING IN, AS RESULTS OF THEIR OWN (the practitioner, 2026-12-22, "Yes correct all", of the
+ *  Makona tree drawn nowhere in its own example): a phylogenetic tree and a placed map image, each a tab after the
+ *  outputs, named `<step>-picture` so selecting the step opens it, as a step's own result opens. Composed here from the
+ *  workflow that ran; the run itself carries nothing new, and its outputs are counted as before. */
+const sourcePictures=()=>{
+  if(!result||!runWorkflow||dirty)return [];
+  const key=storageKey(runWorkflow),name=runWorkflow.name||key;
+  return runWorkflow.nodes.flatMap(n=>{
+    const v=n.type==='tree_input'?phyloTreeVisual(n as WorkflowNode<'tree_input'>,key,name,esc,result!.phyloSvgs?.[n.id],result!.phyloTrees?.[n.id])
+      :n.type==='map_image_input'?mapImageVisual(n as WorkflowNode<'map_image_input'>,key,name,esc):undefined;
+    return v?[{nodeId:`${n.id}-picture`,label:String(n.params.label||TYPES[n.type].title),view:'bars' as const,rows:[],picture:v,icon:TYPES[n.type].icon}]:[];
+  }) as unknown as typeof result.outputs;
+};
+const resultTabs=()=>[...(result?.outputs??[]),...sourcePictures()];
+const activeOutput=()=>resultTabs().find(o=>o.nodeId===activeOutputId)||resultTabs()[0];
 /** The result tabs a node produced. Coverage checks make two, suffixed -table and -map, so a node
  *  can own more than one tab. */
 const outputsOf=(nodeId:string|null|undefined)=>nodeId
-  ?(result?.outputs??[]).filter(o=>o.nodeId===nodeId||o.nodeId.startsWith(nodeId+'-')):[];
+  ?resultTabs().filter(o=>o.nodeId===nodeId||o.nodeId.startsWith(nodeId+'-')):[];
 /** Selecting an output node shows its result, so the canvas and the Results panel agree about what
  *  is being looked at. A node owning the tab already open keeps that tab rather than jumping. */
 /** Marks the tabs the selected node produced. Separate from rendering the results, because
@@ -3490,12 +3504,12 @@ function renderResults(){
   // exception: the whole panel is the result when the practitioner asks for it, and nothing else
   // is competing for the height.
   // What the Results tab says it holds, derived rather than announced.
-  const outputs=result?.outputs.length||0;
+  const outputs=resultTabs().length;
   $('#result-count').textContent=outputs?String(outputs):'';
   $('#release-download').hidden=!(exampleKey(workflow)==='snow-geoprivacy'&&!!output&&output.nodeId.startsWith('after-'));
   $('.results-panel').classList.toggle('spatial-results',['spatial-map','spatial-coverage'].includes(output?.kind||''));
   const ownedTabs=new Set(outputsOf(selected).map(o=>o.nodeId));
-  $('#result-tabs').innerHTML=(result?.outputs||[]).map(o=>`<button id="result-tab-${esc(o.nodeId)}" role="tab" aria-selected="${o.nodeId===activeOutputId}" tabindex="${o.nodeId===activeOutputId?0:-1}" aria-controls="${o.view}-panel" class="${o.nodeId===activeOutputId?'active':''}${ownedTabs.has(o.nodeId)?' linked-to-selection':''}" ${ownedTabs.has(o.nodeId)?'data-linked="true" title="This result comes from the selected step"':''} data-output="${esc(o.nodeId)}">${o.view==='table'?'☷':(o as {graph?:unknown}).graph?TYPES.network_output.icon:o.view==='bars'?'▥':'◈'} ${esc(o.label)}</button>`).join('');
+  $('#result-tabs').innerHTML=resultTabs().map(o=>`<button id="result-tab-${esc(o.nodeId)}" role="tab" aria-selected="${o.nodeId===activeOutputId}" tabindex="${o.nodeId===activeOutputId?0:-1}" aria-controls="${o.view}-panel" class="${o.nodeId===activeOutputId?'active':''}${ownedTabs.has(o.nodeId)?' linked-to-selection':''}" ${ownedTabs.has(o.nodeId)?'data-linked="true" title="This result comes from the selected step"':''} data-output="${esc(o.nodeId)}">${(o as {icon?:string}).icon??(o.view==='table'?'☷':(o as {graph?:unknown}).graph?TYPES.network_output.icon:o.view==='bars'?'▥':'◈')} ${esc(o.label)}</button>`).join('');
   const tabs=[...$('#result-tabs').querySelectorAll<HTMLButtonElement>('[data-output]')];
   tabs.forEach((b,i)=>{b.onclick=()=>{activeOutputId=b.dataset.output!;if(selected?.startsWith('result:'))selected=null;renderResults();render();$(`#result-tab-${activeOutputId}`).focus();};b.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=(i+1)%tabs.length;if(e.key==='ArrowLeft')next=(i+tabs.length-1)%tabs.length;if(e.key==='Home')next=0;if(e.key==='End')next=tabs.length-1;if(next!==undefined){e.preventDefault();tabs[next].click();}};});
   $('#map-panel').hidden=!output||output.view!=='map';$('#table-panel').hidden=!output||output.view!=='table';$('#bars-panel').hidden=!output||output.view!=='bars';
@@ -3545,6 +3559,11 @@ function renderResults(){
     const spec=chartVegaSpec(output.chart,chartNode.params,chartContext);
     $('#bars-panel').innerHTML=`<p class="muted">${esc(output.chart.caption)} · ${output.chart.records!==undefined?`${output.chart.total.toLocaleString('en')} cases from ${output.chart.records.toLocaleString('en')} records`:`${output.chart.total.toLocaleString('en')} records`}</p>${output.chart.field==='total'?'<p class="notice">The chart source does not declare a physical unit for this numeric total. Check the source and method before interpreting it.</p>':''}<div id="vega-chart" role="figure" aria-label="${esc(output.chart.caption)}"></div><details><summary>Underlying chart values</summary><table><thead><tr><th>Category</th><th>Value</th></tr></thead><tbody>${output.chart.bins.map(b=>`<tr><td>${esc(b.label)}</td><td>${b.count}</td></tr>`).join('')}</tbody></table></details><details><summary>Vega-Lite specification</summary><pre>${esc(JSON.stringify(spec,null,2))}</pre></details>`;
     const host=$('#vega-chart');void renderVegaChart(host,output.chart,chartNode.params,chartContext).catch(e=>{if(host.isConnected)host.textContent=`Chart could not render: ${errorMessage(e)}. Underlying values remain available below.`;});
+  }else if((output as {picture?:unknown}|undefined)?.picture){
+    // A SOURCE'S PICTURE (sourcePictures above): drawn for the panel's width where it can be, its caption under it.
+    const v=(output as unknown as {picture:import('./publication.js').VisualInput}).picture;
+    const px=Math.max(480,($('#bars-panel').clientWidth||900)-24);
+    $('#bars-panel').innerHTML=withObjectUrls((v.drawAt?v.drawAt(px):v.figure)+`<p class="muted">${v.caption}</p>`);
   }else if((output as {kind?:string}|undefined)?.kind==='prisma-flow'){
     // THE PRISMA 2020 FLOW DIAGRAM (0.225): its sentence above, in the result statement; the diagram here.
     const carried=output as unknown as {flow:import('./prisma-flow.js').Flow};
@@ -3791,7 +3810,7 @@ function groundImageFor(mapNodeId:string|undefined,
 }
 
 async function drawStaticBasemap(result:Output,svg:SVGSVGElement,
-  frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number]},
+  frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number];ground?:(c:Position)=>[number,number]},
   /** OFF THE PAGE, for the write-up (2026-11-14): the figure is drawn into an element that is never shown, so its tiles
    *  are kept when they arrive, the page's map note is left alone, and the workflow is the one the run came from. */
   offPage?:{workflow:Workflow;hidden?:Set<string>}):Promise<boolean>{
@@ -3835,7 +3854,7 @@ async function drawStaticBasemap(result:Output,svg:SVGSVGElement,
   // projection: a coastline is lon/lat points and goes through `project` like every other layer,
   // which is why it sidesteps the Mercator mismatch a raster tile forces.
   if(choice==='natural-earth-110m'){
-    const {markup,drawn}=naturalEarthMarkup(frame.bounds,frame.project);
+    const {markup,drawn}=naturalEarthMarkup(frame.bounds,frame.ground??frame.project);
     const background=[...svg.children].find(child=>child.tagName.toLowerCase()==='rect');
     if(markup){
       if(background)background.insertAdjacentHTML('afterend',markup);
@@ -4021,7 +4040,7 @@ async function drawStaticFigure(svg:SVGSVGElement,result:Output,mapNode:Workflow
   // says the basemap is not shown. A FEW MARKS ARE NAMED EITHER WAY (the practitioner, the same day, of Oswego over its
   // basemap: "Why doesn't the point have a label - church where supper was held?"): the tiles show the village, not which
   // building is the church.
-  const ground=async(frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number]})=>{
+  const ground=async(frame:{bounds:[number,number,number,number];project:(c:Position)=>[number,number];ground?:(c:Position)=>[number,number]})=>{
     const grounded=await drawStaticBasemap(result,svg,frame,o.offPage?{workflow:o.offPage.workflow,hidden}:undefined);
     const project=frame.project as (c:[number,number])=>[number,number];
     svg.insertAdjacentHTML('beforeend',fewMarkNames(result.rows??[],project,esc,mapNode?.params.labelField)+(grounded?'':bareMapCues(project,frame.bounds)));
@@ -4957,6 +4976,7 @@ function tableStepKit():TableStepKit{
 function genomicKit():GenomicStepKit{
   return {...stepKit(),receipt:id=>result?.receipts.find(r=>r.nodeId===id),
     phyloSvg:id=>dirty?undefined:result?.phyloSvgs?.[id],
+    phyloTree:id=>dirty?undefined:result?.phyloTrees?.[id],
     sequenceSummary:id=>dirty?undefined:result?.sequenceSummaries?.[id],
     keepPayload:async data=>{const digest=await payloadDigest(data);await keepDataset(digest,data);return digest;}};
 }
@@ -4969,6 +4989,9 @@ function seriesRateKit():SeriesRateKit{
       return {table:table??undefined,columns:table?[...table.keys,table.valueField]
         :node.params.source==='table'&&up?[...Object.keys(upstreamKeyValues(node)??{}),...(upstreamValueField(up)?[upstreamValueField(up)!]:[])]:[]};},
     feedsAnything:id=>workflow.edges.some(e=>e.from===id),
+    // THE REGISTER ON CASES BY PERIOD (fepi-4), where one is connected and can be read without a run.
+    registerOn:id=>tableOnPort(workflow,id,'register')??undefined,
+    referenceOn:id=>tableOnPort(workflow,id,'reference')??undefined,
     // THE RECORDS CASES BY PERIOD WOULD COUNT (2026-11-25), so its Preview can run the step's own function instead of
     // restating the settings. A table comes through `tableOnPort`, which already reads a stored table, a point layer
     // as a table, and the last run's. Points are taken from the layer that holds them, because `pointChoices` keeps
@@ -6238,6 +6261,17 @@ function renderNotesView(){
     if(own?.type==='table_output')return (own as WorkflowNode<'table_output'>).params.presentation;
     const shown=w.edges.filter(e=>e.from===nodeId).map(e=>w.nodes.find(n=>n.id===e.to)).find(n=>n?.type==='table_output');
     return (shown as WorkflowNode<'table_output'>|undefined)?.params.presentation;};
+  // THE PICTURES SOURCES BRING IN, for their notes (the practitioner, 2026-12-22, "Yes correct all"): a tree drawn as its
+  // summary, a map image as placed. Asked of the workflow the run came from, as the gallery's visual inputs are.
+  const inputPictureIn=(key:string,held:{run:WorkflowRun;workflow:Workflow},width?:number)=>(nodeId:string)=>{
+    const n=held.workflow.nodes.find(x=>x.id===nodeId),name=held.workflow.name||key;
+    if(n?.type==='tree_input'){
+      const v=phyloTreeVisual(n as WorkflowNode<'tree_input'>,key,name,esc,held.run.phyloSvgs?.[n.id],held.run.phyloTrees?.[n.id]);
+      return v?{kind:'tree' as const,draw:()=>v.drawAt?v.drawAt(width??WRITE_UP_FIGURE_WIDTH):v.figure}:undefined;}
+    if(n?.type==='map_image_input'){
+      const v=mapImageVisual(n as WorkflowNode<'map_image_input'>,key,name,esc);
+      return v?{kind:'image' as const,draw:()=>v.figure}:undefined;}
+    return undefined;};
   // The Notes tab shows a figure at its own size; a draft's page draws it at its column's width.
   const figureAt=(width?:number)=>(note:Note)=>{
     // A PICTURE SOMEBODY PUT IN THEIR NOTE (experiment 196), shown from the bytes kept by its digest.
@@ -6249,7 +6283,7 @@ function renderNotesView(){
     if(note.kind!=='machined'&&note.kind!=='derived')return undefined;
     const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
     const held=heldFor(key);
-    return figureFor(id,held?{...held.run,mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held,width),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
+    return figureFor(id,held?{...held.run,inputPicture:inputPictureIn(key,held,width),mapSvg:mapSvgOf(held,width),chartSvg:chartSvgOf(held,width),networkSvg:networkSvgOf(held,width),presentationOf:presentationIn(appliedWorkflow(key,held))}:undefined,esc)||undefined;
   };
   const figureOf=figureAt();
   /** WHAT A NOTE'S FIGURE IS, without drawing it: `figureFor`'s own order, as the gallery's marks ask it (TODO item 43). */
@@ -6257,8 +6291,9 @@ function renderNotesView(){
     if(note.kind==='authored')return null;
     const id='nodeId' in note&&note.nodeId?note.nodeId:undefined;
     if(!id||(note.kind==='machined'&&!describedNode(note.id))||(note.kind!=='machined'&&note.kind!=='derived'))return null;
-    const held=heldFor('workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow));
-    return held?figureKindFor(id,held.run,esc,nodeId=>chartDrawable(held,nodeId)):null;
+    const key='workflowKey' in note&&note.workflowKey?note.workflowKey:storageKey(workflow);
+    const held=heldFor(key);
+    return held?figureKindFor(id,{...held.run,inputPicture:inputPictureIn(key,held)},esc,nodeId=>chartDrawable(held,nodeId)):null;
   };
   // WHAT A FIGURE IS, for the gallery (the practitioner, 2026-12-06: "It lacks the name and type of chart"): a chart's
   // label and the form Draw names; a map's label and Map. As the step that drew it says, from the workflow it ran.

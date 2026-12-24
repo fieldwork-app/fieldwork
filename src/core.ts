@@ -51,7 +51,7 @@ import type {Reasoner} from './worker-types.js';
 import type {AreaValue,CoverageValue,DisplayValue,WorkflowRun,Output,Receipt,NearestRow,StepSummary} from './results.js';
 import {declarationGaps,contradictionsOf,dataIssuesOf} from './results.js';
 import {isRecord,required} from './guards.js';
-export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;studies:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign;sequences?:import('./sequence-set.js').SequenceSet;calls?:import('./data-table.js').DataTable&{projectedSequences?:import('./sequence-set.js').SequenceSet;projectionWindow?:{start1:number;end1:number;referenceAccession?:string}}}
+export interface ExecutionInputs {samples:PointCollection&{sourceNodeId?:string;sourceKind?:string};area:import('./results.js').AreaValue;area2:AreaValue;polygons:Polygons;subjects:PointCollection;network:Network;sites:PointCollection;reached:PointCollection;points:PointCollection&{spatialReference?:import('./types.js').AnySpatialReference};original:PointCollection;moved:PointCollection;pumps:PointCollection;originalCenter:MeanCenter;movedCenter:MeanCenter;comparison:unknown;raster:RasterGrid;friction:RasterGrid;origins:PointCollection;places:PointCollection;table:import('./data-table.js').DataTable;projections:import('./sea-level.js').ProjectionTable;series:import('./case-series.js').SeriesTable;records:PointCollection;cases:import('./data-table.js').DataTable;terms:import('./data-table.js').DataTable;works:import('./data-table.js').DataTable;studies:import('./data-table.js').DataTable;classes?:import('./data-table.js').DataTable;related:import('./data-table.js').DataTable;register?:import('./data-table.js').DataTable;reference?:import('./data-table.js').DataTable;nodes:import('./data-table.js').DataTable;links:import('./data-table.js').DataTable;list:import('./data-table.js').DataTable;rates:import('./data-table.js').DataTable&{rate?:import('./rate.js').RateResult};assignments:import('./sea-level.js').AssignmentTable;coverage?:CoverageValue;candidates:PointCollection;distances:{rows:NearestRow[];centers:PointFeature[];method:string};alert:ParamsByType['alert'];decisions:DisplayValue;design:import('./study-design.js').DeclaredDesign;sequences?:import('./sequence-set.js').SequenceSet;calls?:import('./data-table.js').DataTable&{projectedSequences?:import('./sequence-set.js').SequenceSet;projectionWindow?:{start1:number;end1:number;referenceAccession?:string}}}
 /** WHAT A STEP IS GIVEN TO RUN (code review, 2026-11-25): its node, the values on its inputs, and the run's shared
  *  records. Each step type's function in a run-*.ts module takes this rather than closing over the executor, so what a
  *  step can reach is written down. `markDrawn` tells the executor a step has just let the page draw. */
@@ -561,6 +561,10 @@ export function requiredInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='donut_geomask')return all.filter(([port])=>port==='points');
   // THE CLASS TABLE IS OPTIONAL (2026-12-04): works are appraised with or without classes.
   if(node.type==='appraise_works')return all.filter(([port])=>port!=='classes');
+  // THE REGISTER IS OPTIONAL (fepi-4): without it, the units seen in the series are the ones expected.
+  if(node.type==='case_series')return all.filter(([port])=>port!=='register');
+  // THE REFERENCE IS OPTIONAL (fepi-3): connected, Rate standardizes against it.
+  if(node.type==='rate')return all.filter(([port])=>port!=='reference');
   // A STUDY AREA OR A POLYGON LAYER, never both and never neither (2026-11-24). The same shape as the sampler
   // below: neither mask is required ON ITS OWN, because requiring both would refuse every workflow and requiring
   // the area would refuse the layer. The run says which is missing, and refuses two masks, where a point inside
@@ -693,7 +697,8 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
     (_,i)=>[queryPort(i),'table'] as [string,PortType]);
   if(node.type==='append_rows')return Array.from({length:appendTableCount(node.params)},
     (_,i)=>[appendPort(i),'table'] as [string,PortType]);
-  if(node.type==='case_series')return node.params.source==='table'?[['cases','table']]:[['points','points']];
+  // A REGISTER OF THE UNITS THAT SHOULD REPORT, optional (fepi-4): connected, completeness is counted against it.
+  if(node.type==='case_series')return node.params.source==='table'?[['cases','table'],['register','table']]:[['points','points'],['register','table']];
   // ONE SAMPLER, two sources (experiment 205): every port, always, as Chart's are; what is connected sets the source and
   // whether it reads at points or over areas, so nothing has to be chosen before the shape arrives.
   // SEVERAL RASTERS (2026-12-09), each its own port after the first, read in order.
@@ -703,7 +708,8 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   if(node.type==='contour_lines')return [...rasterPortsOf(node.params).map(port=>[port,'raster'] as [string,PortType]),['levels','table']];
   // The same shape, for the same reason: a rate's denominator usually arrives as a table.
   // The port keeps its name either way, because what it carries is the records to divide.
-  if(node.type==='rate')return node.params.source==='table'?[['records','table']]:[['records','points']];
+  // A REFERENCE TABLE, optional (fepi-3): one row per stratum, to standardize against.
+  if(node.type==='rate')return node.params.source==='table'?[['records','table'],['reference','table']]:[['records','points'],['reference','table']];
   // A map takes every layer it can draw, always. Its ports used to change with its mode, so the
   // port a connection needed might not exist on the node -- the blocker
   // `output-mode-set-before-the-shape-arrives`, and the reason a practitioner had to answer a

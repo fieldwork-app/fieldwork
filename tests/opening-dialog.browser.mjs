@@ -44,7 +44,22 @@ test('launches Welcome on first visit, persists dismissal, and opens What change
   await expect(dialog.locator('#opening-dialog-title')).toHaveText('What changed in Fieldwork');
   await expect(dialog.locator('.od-pill-accent')).toContainText('v0.230.0 →');
   await expect(dialog.locator('.od-pill-accent')).toContainText('PROTOTYPE');
-  await expect(dialog.locator('.od-update-item').first()).toBeVisible();
+  // WHAT CHANGED SAYS WHAT THE RELEASE HAS, and is never blank. A section with bullets gives the highlights; the
+  // version a batch has just opened has none yet, and then the fallback sentence stands in its place. Asserting a
+  // highlight outright failed on every version bump, where the new section is empty by definition and the dialog was
+  // behaving correctly (found on opening 0.236, 2026-12-22). `extractUpdateHighlights` holds the parsing itself,
+  // including the empty section, in tests/opening-dialog.test.mjs.
+  const highlights=dialog.locator('.od-update-item');
+  const fallback=dialog.locator('.od-fallback');
+  await expect(highlights.or(fallback).first()).toBeVisible();
+  if(await highlights.count()){
+    await expect(highlights.first()).toBeVisible();
+    await expect(dialog.locator('.od-lead')).toContainText('Highlights in this release:');
+    await expect(fallback).toHaveCount(0);
+  }else{
+    await expect(fallback).toContainText('is ready in this browser');
+    await expect(dialog.locator('.od-lead')).not.toContainText('Highlights in this release:');
+  }
 
   // Full release notes hands off cleanly to #changelog-dialog
   await dialog.locator('#od-changelog').click();

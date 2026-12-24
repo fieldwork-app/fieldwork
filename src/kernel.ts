@@ -22,6 +22,11 @@ export interface Kernel {
   fisher_exact_one_tailed:Cells; fisher_exact_two_tailed:Cells; mid_p_exact_one_tailed:Cells;
   /** The conditional maximum-likelihood odds ratio, and its exact intervals at a level given as a fraction. */
   conditional_odds_ratio:Cells;
+  /** Ordered levels of one exposure (fepi-2): set each level's score, cases and non-cases in turn from 0, then read the
+   *  extended Mantel-Haenszel chi-square for linear trend, its p on one degree of freedom, and each level's odds against
+   *  the first. `trend_set_row` returns 0 for a row out of turn, past 1,024, or not finite and non-negative. */
+  trend_reset():void; trend_set_row(index:number,score:number,cases:number,controls:number):number;
+  trend_chi_square(count:number):number; trend_p_value(count:number):number; trend_odds_ratio(index:number,count:number):number;
   /** Strata (experiment 237, step 2): set each table, then read the figures across the first `count`. */
   stratified_set_table(index:number,a:number,b:number,c:number,d:number):number;
   stratified_mh_odds_ratio(count:number):number; stratified_mh_odds_ratio_ci_lower(count:number,z:number):number;
@@ -31,6 +36,19 @@ export interface Kernel {
   stratified_mh_chi_square_uncorrected(count:number):number; stratified_mh_chi_square_corrected(count:number):number;
   stratified_breslow_day_odds_ratio(count:number):number; stratified_breslow_day_tarone_odds_ratio(count:number):number;
   chi_square_p_value_df(value:number,df:number):number;
+  /** The chi-square quantile (fepi-3): the value below which a share p lies, on df degrees of freedom. */
+  chi_square_quantile(p:number,df:number):number;
+  /** AGE STANDARDIZATION (fepi-3, kernel/src/standardize.rs): set each stratum in turn from 0, the study's events and
+   *  people beside the reference's (its events NaN where only direct standardization is read), then read across the
+   *  first `count`. Direct: the rate per person, its Poisson variance, and Fay and Feuer's gamma bounds. Indirect: the
+   *  events expected, observed over expected, and its exact Poisson bounds. `level` is a fraction. NaN where a figure
+   *  cannot be read. */
+  standardize_reset():void;
+  standardize_set_stratum(index:number,events:number,people:number,referenceEvents:number,referencePeople:number):number;
+  standardize_direct_rate(count:number):number; standardize_direct_variance(count:number):number;
+  standardize_direct_lower(count:number,level:number):number; standardize_direct_upper(count:number,level:number):number;
+  standardize_expected(count:number):number; standardize_ratio(count:number):number;
+  standardize_ratio_lower(count:number,level:number):number; standardize_ratio_upper(count:number,level:number):number;
   /** Matched pairs (experiment 237, step 3), from the two discordant counts: case only exposed, control only exposed. */
   /** A frequency's 95% interval as a proportion: exact below a total of 300, Wilson from 300. NaN for counts that are not
    *  whole. Rate's interval (0.220). */

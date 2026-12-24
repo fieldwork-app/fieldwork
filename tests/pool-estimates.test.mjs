@@ -115,3 +115,16 @@ test('a study left out and a study twice in one pool are findings on the table',
     ['repeated-study','S1 appears more than once in one pool: its estimates are not independent.']]);
   assert.equal(poolTable(poolEstimates(studies,options())).findings,undefined);
 });
+
+// COCHRAN'S Q's p AT 20,000 DEGREES OF FREEDOM (Pool estimates 0.2.2, 2026-12-23). The kernel's incomplete gamma summed a
+// fixed 256 terms, too few near Q = df at a large df: here the p was 0.73273 where scipy gives 0.731994, 1e-3 off, and
+// at 2,000,000 df 80% off. 20,001 made-up studies, binomial at 0.3 of 1,000, so Q falls near its df; scipy 1.18.1's
+// chi2.sf(Q, 20000) on the Q Fieldwork computes, which this test also holds.
+test('Cochran\'s Q\'s p at 20,000 degrees of freedom is scipy\'s',()=>{
+  let s=20261223>>>0;const u=()=>(s=(Math.imul(1664525,s)+1013904223)>>>0)/2**32;
+  const many=Array.from({length:20001},(_,i)=>{let e=0;for(let j=0;j<1000;j++)if(u()<0.3)e++;return {study:`S${i+1}`,events:e,total:1000};});
+  const [g]=poolEstimates(many,options()).groups;
+  assert.equal(g.df,20000);
+  near(g.q,19875.819692684578,1e-12);
+  near(g.qp,0.731994453829183,1e-11);
+});

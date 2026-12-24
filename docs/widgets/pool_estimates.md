@@ -1,6 +1,6 @@
 # Pool estimates across studies
 
-_Created 2026-12-08 · Updated 2026-12-09_
+_Created 2026-12-08 · Updated 2026-12-22_
 
 ## What it does
 
@@ -58,6 +58,12 @@ It is a step that **takes a table** (`studies`) and **gives a table**. It sits u
 - With the binomial-normal model, it stops if every study in a pool has no events, or every one has all events.
 
 ## History
+
+### 2026-12-23 · Cochran's Q's p with very many studies (0.2.2)
+
+The p of Cochran's Q, and of the binomial-normal model's likelihood ratio, is now right with any number of studies. With
+about 20,000 studies it was off by about 0.1%, and further beyond. With fewer than about 2,000 studies, no p shown
+changes.
 
 ### 2026-12-09 · The binomial-normal model (0.2.0)
 

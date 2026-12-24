@@ -95,6 +95,10 @@ export interface RunArtifacts {
    *  the output carries nothing a map can be drawn from -- a map step that ran before its
    *  boundary arrived, which is an ordinary state and not a failure. */
   mapSvg?:(nodeId:string)=>string|null;
+  /** THE PICTURE A SOURCE BRINGS IN, composed by the caller from the workflow (the practitioner, 2026-12-22, "Yes correct
+   *  all", of the Makona tree drawn nowhere in its own example): a phylogenetic tree, summarised with its button to the
+   *  whole tree, or a placed map image. Its note shows the picture, not the table the source also gives. */
+  inputPicture?:(nodeId:string)=>{kind:'tree'|'image';draw:()=>string}|undefined;
   /** THE CHART AS THE STEP DRAWS IT ON SCREEN, composed by the caller from this run: the SVG its download gives, or a
    *  line saying it is still being drawn. Null where the step draws classic bars, which `chartFigure` draws here too.
    *  The practitioner, 2026-11-12: Brazil's chart of estimates with their intervals did not show in the notes, which
@@ -218,6 +222,8 @@ export const mapFigurePlaceholder=(nodeId:string,esc:Escape):string=>
  *  something that is not a published artifact. */
 export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):string|null{
   if(!run)return null;
+  const picture=run.inputPicture?.(nodeId);
+  if(picture)return picture.draw();
   const table=run.tables?.[nodeId];
   const output=run.outputs?.find(o=>o.nodeId===nodeId);
   // A TWO-BY-TWO IS DRAWN AS ONE, BEFORE ANY OF THE TABLE PATHS BELOW.
@@ -280,9 +286,11 @@ export function figureFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape):s
  *  alone, so a gallery's marks can be kept after every run without drawing each chart and map off the page.
  *  `chartDrawn` says whether the caller draws the step's chart as on screen, as `chartSvg` would; a drawing that then
  *  fails falls back as `figureFor` does. `tests/gallery-marks.test.mjs` holds the two to the same answer. */
-export type FigureKind='two-by-two'|'chart'|'map'|'network'|'table'|'moves';
+export type FigureKind='two-by-two'|'chart'|'map'|'network'|'table'|'moves'|'tree'|'image';
 export function figureKindFor(nodeId:string,run:RunArtifacts|undefined,esc:Escape,chartDrawn?:(nodeId:string)=>boolean):FigureKind|null{
   if(!run)return null;
+  const picture=run.inputPicture?.(nodeId);
+  if(picture)return picture.kind;
   const table=run.tables?.[nodeId],output=run.outputs?.find(o=>o.nodeId===nodeId);
   if((table as unknown as {twoByTwo?:{kind?:string}}|undefined)?.twoByTwo?.kind==='two-by-two')return 'two-by-two';
   const moves=run.donutMoves?.[nodeId];

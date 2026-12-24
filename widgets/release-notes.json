@@ -80,16 +80,12 @@
    "migrationFrom": []
   },
   "apply_ruleset": {
-   "version": "0.27.1",
-   "released": "2026-12-18",
+   "version": "0.27.2",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Run it is not drawn where the step refuses to apply the rules. A column the rules name that the table has not got, a setting with no number, or JSON the editor cannot read: each blocks Apply and said so, while the As SQL tab went on offering to run the query and compare it with a table the step would never make. The tab now says what has to be set before Run it appears. The query itself is unchanged and still shown, because reading it is how somebody sees what the rules would do, and seeing it name a column the table has not got is part of understanding the refusal."
-    },
-    {
-     "kind": "fixed",
-     "description": "A rule that counts words writes an empty cell, not an empty piece of text, where no rule matched or where the text it counts is empty. `evaluatedTable` declares a counted column numeric exactly as it declares a computed one, so the step leaves nothing there; the query wrote '', which a later average or total over the query's output reads as zero. The same defect as 0.27.0's computed columns, in the rule beside them in the same file, and found by a second reader rather than by the agreement suite."
+     "description": "A column of additive points, or a count of tokens, is announced to the next step as a number under its own name. It was announced as a category under the rules' internal name: a rule adding points to \"died\" reached Rate's numerator list as \"c_died\", a category, and could not be chosen. Found building the MERS Korea hospitals' age-standardized workflow."
     }
    ],
    "breaking": false,
@@ -128,12 +124,12 @@
    "migrationFrom": []
   },
   "appraised_works_table": {
-   "version": "0.5.0",
-   "released": "2026-12-17",
+   "version": "0.5.1",
+   "released": "2026-12-23",
    "changes": [
     {
-     "kind": "added",
-     "description": "The authors and countries marts carry the work's fractional share, so one table gives both counts: count the rows for the full count, where every author and every country is credited with a whole work, and add the Share of the work column for the fractional count, which adds back to the number of works. A country's share is of the WORK and not of the authors in it -- a work naming three countries gives each a third however many of its authors are in each (Perianes-Rodriguez 2016's straight fractional count). Experiment 261's counting question, which full counting is the usual way of getting wrong: an entity total that exceeds the number of works, with large consortia dominating."
+     "kind": "fixed",
+     "description": "The authors mart declares author_position a number (ds-4). Undeclared, As SQL and Query tables held it as text, so the tenth author sorted before the second and position < 3 compared text."
     }
    ],
    "breaking": false,
@@ -176,12 +172,12 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.16.0",
-   "released": "2026-12-18",
+   "version": "0.17.0",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "added",
-     "description": "Reads the study design upstream of it and marks a latest period that reporting has not caught up with. Where surveillance is the source and 'Is the latest period complete, given reporting delay?' is answered Incomplete, the final bin is flagged, the figure says which period is still being reported, and Methods records that its count is a count so far rather than a total. Not sure withholds any decline claim without marking a bin; Complete marks nothing, so a mark always means something. With the question unanswered, or no design, nothing is marked."
+     "description": "Reporting completeness (fepi-4): an optional Reporting unit column, an optional register input listing the units that should report, and a completeness target (80%, WHO's IDSR target, unless set). Each chronological period gets the units with a record in it out of the units expected -- the register's, or without one the units seen in the series, said as an upper bound -- with the silent units named; a count of 0 is a report. Said beside the table, in the chart's caption, the receipt (fw:reportingUnitField, fw:expectedUnitsFrom, fw:completenessTarget, fw:PeriodCompleteness) and, where a period is below the target, as a Methods limitation. The counts are unchanged."
     }
    ],
    "breaking": false,
@@ -359,36 +355,12 @@
    ]
   },
   "descriptive_statistics": {
-   "version": "0.2.0",
-   "released": "2026-12-16",
+   "version": "0.3.0",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "added",
-     "description": "The mode of a column of numbers, and how many values tied for it (the practitioner, 2026-12-16: \"descriptive stats has no mode\"). A wide row holds one cell for each statistic, so a tie cannot be a list: the mode is the smallest of the values that occur most often, and \"values tied as mode\" says how many did, so a column with two modes never reads as a column with one. Where no value repeats there is no mode, and both cells are empty rather than naming the smallest value of a column that has no most frequent one."
-    },
-    {
-     "kind": "added",
-     "description": "Added (experiment 257). Describes each column of a table by its kind: numbers by n, not recorded, mean, standard deviation (n − 1), median, quartiles (R's type 7) and range; categories by each value's n and percent of the recorded values, with not recorded counted apart. A column declared nominal or ordinal is categories whatever its values; one with no declared scale is read from its values and said so. By a column, each is described within its groups beside All; within another, that is repeated for each stratum. A category's percent is of each group, or of each value across the groups. Nothing is tested."
-    },
-    {
-     "kind": "fixed",
-     "description": "The number column is named number, kept clear of the key columns: it was named value beside a key column value, and a table described again had each category written over by its number."
-    },
-    {
-     "kind": "fixed",
-     "description": "A group whose value is All or not recorded keeps its records: the step’s own All, for every record, and its not recorded, for blank cells, take a number after them where the file has the name, and the sentence says so."
-    },
-    {
-     "kind": "fixed",
-     "description": "No column ticked is refused and blocks Apply; it was read as every column, and every box came back ticked."
-    },
-    {
-     "kind": "fixed",
-     "description": "Every number the step’s sentence states is in its receipt: the quartile type, the columns of numbers and of categories, and the records with no by or within value."
-    },
-    {
-     "kind": "fixed",
-     "description": "The preview’s Next rows and Previous rows turn its pages."
+     "description": "Percentiles beyond the quartiles, for columns of numbers (fepi-4's onset-to-report lag): each asked between 0 and 100, R's type 7 as the quartiles, rows after the maximum named '90th percentile' and so on. Without them the table is unchanged."
     }
    ],
    "breaking": false,
@@ -407,16 +379,12 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.11.5",
+   "version": "0.12.0",
    "released": "2026-12-22",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Matching each moved point to its nearest original counts the originals across the antimeridian. The grid introduced in 0.11.4 compared longitudes as numbers on a line, so a cluster either side of 180 degrees was two clusters 360 degrees apart to it: a point moved from +179.999 to -179.999 had its window at the far end of the line and was reported with no nearer original at all, and where the originals themselves straddled the meridian the grid spread over the globe and dropped the same neighbours. Longitudes are now read relative to one of the originals, turned by whole circles into the half turn either side of it, and each candidate's difference in longitude is measured as an angle."
-    },
-    {
-     "kind": "fixed",
-     "description": "The window in longitude is no longer narrower than the distance it stands for. It divided the reach by 111,320.0 metres a degree where WGS84 spans at least 111,319.4908 at the equator, so the window was 4.6 parts per million too narrow there and skipped originals strictly nearer than a point's own -- one 2 mm nearer, in the case that found it. The constant is now a strict lower bound, as the one for latitude already was."
+     "kind": "changed",
+     "description": "The drawing of the moves draws every point outside the three moves drawn in full see-through, where it was and where it was moved, as the geoprivacy notebook NB01 draws the points outside its few donuts. Only their arrows were faint before, and their dots were drawn at full strength, so in John Snow's 250 addresses the context dots stacked along the streets as strongly as the three moves drawn in full. The three keep their band, arrow, bearing and full strength."
     }
    ],
    "breaking": false,
@@ -588,24 +556,32 @@
    "migrationFrom": []
   },
   "map_image_input": {
-   "version": "0.8.2",
-   "released": "2026-12-04",
+   "version": "0.9.0",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "kind": "changed",
+     "description": "Its placed image is a result of its own and its note's figure: a tab in Results after the outputs, and, where its source is described, a numbered figure in the Notes tab and a publication draft, which printed only its source's sentence. Before, the image reached a gallery alone."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.65.3",
-   "released": "2026-12-21",
+   "version": "0.66.0",
+   "released": "2026-12-22",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The Label field in the Inspector is the standard label form, with an Apply label button, as every other widget's is. It was a plain field that took the name when it lost focus and offered no button, so naming a Map was a different gesture from naming the steps around it. Typing and leaving the field still names the step, so nothing typed is lost; an empty name is now refused instead of replacing the name with the widget's title."
+     "kind": "fixed",
+     "description": "Importing tiles for a map whose study area crosses 180° asks for the tiles either side of 180°, not a band round the whole planet. The extent of what the map drew took the least and greatest longitude, so islands either side of 180° became an extent from -180° to 180°; it is now the narrowest run of the longitudes drawn, which may cross 180°, and the tiles are counted on both sides of it (gis-8). Longitude 180° also stays inside the tile grid."
+    },
+    {
+     "kind": "fixed",
+     "description": "The static map of a study area that crosses 180°, in the notes, the gallery and a draft, draws its two sides side by side on its own extent. They were drawn at the two edges of a world-wide frame, each a few pixels wide. Judged on the study area alone, so a world map or a spread of points is drawn as before. The interactive map does not do this yet."
+    },
+    {
+     "kind": "fixed",
+     "description": "The bundled coastline under a study area across 180° (review of PR #68): each ring is drawn as it is and again a whole turn on, never carried vertex by vertex, which tore Eurasia's outline across a Bering Strait figure (6,694 px across a 429 px frame); and land east of 180° is counted as drawn, so the figure no longer says it has no ground under land it shows (Tonga to Samoa: 2 shapes, counted 1)."
     }
    ],
    "breaking": false,
@@ -707,12 +683,12 @@
    "migrationFrom": []
   },
   "one_row_per_value": {
-   "version": "0.1.1",
-   "released": "2026-12-11",
+   "version": "0.1.2",
+   "released": "2026-12-23",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The note on what each copy of a row carries is now evidence a reasoner can read. It was appended to evidence with no facts of its own, and began with the word undefined."
+     "description": "The share column is declared a number (ds-4). Since 0.234 a key column holds numbers in SQL only where the table declares it, and the share was written undeclared, so As SQL and Query tables read it as text: share > 0.5 found nothing and AVG(share) read text. A table's numbers declared before the step stay declared."
     }
    ],
    "breaking": false,
@@ -817,12 +793,12 @@
    "migrationFrom": []
   },
   "pool_estimates": {
-   "version": "0.2.1",
-   "released": "2026-12-14",
+   "version": "0.2.2",
+   "released": "2026-12-23",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The receipt states how many studies had 0.5 added to events and non-events (fw:continuityCorrectedStudyCount), as the method sentence says it."
+     "description": "The p of Cochran's Q (and of the likelihood ratio, for the binomial-normal model), within groups and between them, is the chi-square's to rounding at any number of studies. The kernel's incomplete gamma summed a fixed 256 terms, too few near Q = df at many degrees of freedom: with 20,001 studies the p was 0.7327 where it is 0.7320, and at 2,000,000 degrees of freedom 80% off. Below about 2,000 studies it was within 1e-11, so a result from fewer studies does not change in any digit it shows."
     }
    ],
    "breaking": false,
@@ -853,12 +829,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.9.0",
-   "released": "2026-12-15",
+   "version": "0.11.0",
+   "released": "2026-12-22",
    "changes": [
     {
      "kind": "added",
-     "description": "A Wilson score interval names its quantile. The method and the table say z = 1.96, as computed, and give the interval at the exact quantile, z = 1.959964, beside it, from a denominator of 300. The receipt records both (fw:intervalZ, fw:exactQuantileZ, fw:exactQuantileLower, fw:exactQuantileUpper). The interval shown is unchanged."
+     "description": "Age standardization, direct and indirect (fepi-3). A stratum column of the records, such as an age band, and a reference table connected on the new optional reference input: one row per stratum, its people and, for the indirect method, its events. Direct: each group's stratum rates weighted by the reference's people, with Fay and Feuer's gamma interval. Indirect: the events observed over those the reference's stratum rates expect, with the exact Poisson interval on the events observed. Standardized, the table's value is the standardized figure, named as such; the crude rate stays in the result, the sentence, the receipt and the Methods note. A group with a stratum missing, a stratum the reference lacks, or a record with no stratum keeps its crude rate, and the sentence names it with the reason. The interval is offered for a standardized ratio too. The arithmetic is the kernel's, kernel/src/standardize.rs, with a chi-square and gamma quantile."
     }
    ],
    "breaking": false,
@@ -1270,24 +1246,72 @@
    "migrationFrom": []
   },
   "tree_input": {
-   "version": "0.1.0",
-   "released": "2026-12-15",
+   "version": "0.2.0",
+   "released": "2026-12-22",
    "changes": [
     {
+     "kind": "changed",
+     "description": "A tree whose tips do not fit is summarised: clades are collapsed until each row has 16 px, each drawn as a wedge from the clade's root to its furthest tip, divided among the tips' groups in proportion and labelled with its tip count. The 1,610-tip Makona tree is 34 rows; it was 1,610 rows 0.45 px apart."
+    },
+    {
      "kind": "added",
-     "description": "Added (experiment 259, Phase B). Reads Newick and Nextstrain Auspice v2 JSON trees with hard stops for malformed syntax, missing semicolons, duplicate tip names, unnamed tips, and negative branch lengths; distinguishes rooted vs unrooted trees and phylograms vs cladograms; emits a tip DataTable for downstream molecular-clock regression and trait joins; renders an accessible Experiment-256 SVG phylogram with scale bar and SVG export."
+     "description": "Open the whole tree, under a summarised tree in the notes, the gallery and a draft: every tip 5 px apart in the full window, an axis above and below, a clade's square collapsing it and its wedge opening it. Not printed."
+    },
+    {
+     "kind": "added",
+     "description": "An axis in the tree's branch unit, or on the calendar for a tree in years whose dated tips (num_date) agree on the root's date to within a month."
+    },
+    {
+     "kind": "changed",
+     "description": "Configure… previews a large tree whole, 5 px a tip with its axis, in place of 560 px shared among its tips."
+    },
+    {
+     "kind": "changed",
+     "description": "The Inspector's Result opens the whole tree on a page of its own instead of drawing it in its column, where the Makona tree's 1,610 tips were 560 px of overlapping rows in a 360 px box, cut off at the side. Download tree (SVG) saves the whole tree, 5 px a tip with its axis."
+    },
+    {
+     "kind": "changed",
+     "description": "The tree is a result of its own and its note's figure: a tab in Results after the outputs, and, where its source is described, its summary in the Notes tab and a publication draft as a numbered figure. Its Methods note showed the 1,610-row tip table, and a draft printed only the source's sentence."
+    },
+    {
+     "kind": "added",
+     "description": "Describe source…, as Tabular data has it, and the line saying where the tree came from: a tree with no source described has no note in Methods."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.10.1",
-   "released": "2026-12-21",
+   "version": "0.11.0",
+   "released": "2026-12-22",
    "changes": [
     {
+     "kind": "added",
+     "description": "What it means for the cases: the share of cases exposed, a/(a+c), always; under a declared design, the attributable fraction among the exposed, (R-1)/R, with the ratio's interval carried through, and the population attributable fraction by Miettinen's case-based formula where R is above 1, or the prevented fraction among the exposed, 1-R, named as vaccine effectiveness where the exposure is vaccination, where R is below 1. R is the ratio the design reports first. Undeclared, the share alone, and why the fractions are not given. fepi-2."
+    },
+    {
+     "kind": "added",
+     "description": "Dose-response: ordered levels of one exposure, each with a score, read by the cell rule; each level's cases, non-cases and odds against the lowest score, and the extended Mantel-Haenszel chi-square for linear trend with its p, from the kernel's trend_* functions, declared in the binding for the first time. In the figure, the receipt and Configure. fepi-2."
+    },
+    {
+     "kind": "added",
+     "description": "A screen of several exposures can be stratified: Stratify by was dropped whenever more than one exposure was ticked. Each exposure's Mantel-Haenszel ratio and interval sit beside its crude one, with % of cases exposed and, under a declared design, PAF, %. fepi-2."
+    },
+    {
+     "kind": "added",
+     "description": "The Methods note writes them too, in the letters: a/(a+c) with its counts; each fraction's formula with R the ratio it was read from, its value and the bounds carried through, and the population fraction's bounds by the delta method or why it has none; or, with no design declared, why no fraction is attributed. With dose-response, each level's odds against the lowest-scored and the chi-square for linear trend, its formula, value and p (fepi-2's remainder)."
+    },
+    {
+     "kind": "added",
+     "description": "The population attributable fraction's interval, by the delta method on ln(1 − PAF): from the odds ratio, Var = a/(c·m₁) + b/(d·m₀); from the risk ratio, each group binomial, Var = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀); none where a cell it divides by is 0. And Farrington's screening method where the practitioner types the population's vaccine coverage: VE = 1 − [PCV/(1 − PCV)]·[(1 − PPV)/PPV], PCV = a/(a+c), its interval Wald's on the logit of PCV with the coverage taken as known; fw:populationCoverage and fw:screeningUnavailable in the receipt."
+    },
+    {
      "kind": "fixed",
-     "description": "Under the rate layout the four-cell reason is replaced by the rate-ratio one wherever it sits in the declared sentence. It was cut only from the end, and a contradicting answer's limitation is printed after it since 2026-12-19, so a contradicted design carried both reasons at once -- one of them speaking of a/(a+b), which is false of events over units at risk."
+     "description": "The homogeneity tests across strata (Breslow-Day, Breslow-Day-Tarone) take their p from the kernel's incomplete gamma, now summed to convergence (found by lab check 84). The table holds at most 1,024 strata, and there the p was already within 3e-13, so no p shown changes."
+    },
+    {
+     "kind": "fixed",
+     "description": "Its receipt conforms to the estimate shape (review of PR #68): each fraction and screening estimate states its interval's method and level, and, where it has no interval, why. The fractions carried through from the ratio name that as their method; the level was given nowhere, so every receipt under a declared design failed SHACL."
     }
    ],
    "breaking": false,

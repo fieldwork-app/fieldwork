@@ -97,6 +97,7 @@ pub mod nearest;
 /// Banded Gotoh semi-global pairwise nucleotide aligner and Tamura-Nei 1993 / SNP / p-distance kernel (Experiment 259).
 pub mod sequence_align;
 pub mod genetic_distance;
+pub mod standardize;
 
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
@@ -2060,19 +2061,36 @@ pub extern "C" fn chi_square_p_value(value: f64) -> f64 {
     }
 }
 
-fn regularized_gamma_q(shape: f64, value: f64) -> f64 {
+pub(crate) fn regularized_gamma_q(shape: f64, value: f64) -> f64 {
     if !shape.is_finite() || shape <= 0.0 || !value.is_finite() || value < 0.0 {
         return f64::NAN;
     }
     if value == 0.0 {
         return 1.0;
     }
-    let log_scale = -value + shape * libm::log(value) - libm::lgamma(shape);
+    // THE SCALE WITHOUT CANCELLATION, for a large shape (lab check 84): -x + a ln x - lnGamma(a) subtracts numbers near
+    // a ln a from each other, and at a = 10^6 lost 2e-9 of the result. Written as a (ln(1 + t) - t) with t = (x - a)/a,
+    // plus Stirling's series for lnGamma(a) - (a - 1/2) ln a + a, every term is small. FROM A SHAPE OF 50 (2026-12-23):
+    // the series cut after its 1/a^7 term leaves about 1/(1188 a^9), 8e-13 at a shape of 10 and below rounding from
+    // about 27, while the direct form is still exact to 1e-14 at 100.
+    let log_scale = if shape >= 50.0 {
+        let t = (value - shape) / shape;
+        let inverse = 1.0 / shape;
+        let squared = inverse * inverse;
+        let stirling = inverse * (1.0 / 12.0 - squared * (1.0 / 360.0 - squared * (1.0 / 1260.0 - squared / 1680.0)));
+        shape * (libm::log1p(t) - t) + 0.5 * libm::log(shape) - 0.5 * libm::log(2.0 * core::f64::consts::PI) - stirling
+    } else {
+        -value + shape * libm::log(value) - libm::lgamma(shape)
+    };
+    // TERMS TO CONVERGENCE, not a fixed 256 (lab check 84, 2026-12-22): near value = shape both the series and the
+    // continued fraction need a multiple of the shape's square root, and at a shape of 10,318 the 256 terms left a
+    // gamma quantile 6e-7 off. The loops stop on their tolerance; this bound only guarantees that they stop.
+    let terms = 256 + (20.0 * libm::sqrt(shape)) as usize;
     if value < shape + 1.0 {
         let mut term = 1.0 / shape;
         let mut sum = term;
         let mut denominator = shape;
-        for _ in 0..256 {
+        for _ in 0..terms {
             denominator += 1.0;
             term *= value / denominator;
             sum += term;
@@ -2087,7 +2105,7 @@ fn regularized_gamma_q(shape: f64, value: f64) -> f64 {
         let mut c = 1.0 / tiny;
         let mut d = 1.0 / b.max(tiny);
         let mut fraction = d;
-        for iteration in 1..=256 {
+        for iteration in 1..=terms {
             let i = iteration as f64;
             let coefficient = -i * (i - shape);
             b += 2.0;

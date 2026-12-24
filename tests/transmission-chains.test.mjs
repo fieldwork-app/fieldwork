@@ -49,7 +49,10 @@ test('the receipt states every count',()=>{
 const MERS=new URL('../../example-2015-mers-korea/fieldwork-project.json.gz',import.meta.url);
 test('MERS: 162 cases in 67 chains, SK_1’s of 94 over 4 generations, SK_76’s of 3, 65 of one',{skip:!existsSync(MERS)&&'Needs example-2015-mers-korea beside this repository.'},async()=>{
   const core=await import('../build/core.js');
-  const w=JSON.parse(gunzipSync(readFileSync(MERS))).workflows.map(x=>x.document).find(d=>d.nodes.some(n=>n.params?.figure==='tree'));
+  // READ AS IMPORT READS IT: since 0.229 a table travels under payloads, named by dataRef.
+  const bundle=JSON.parse(gunzipSync(readFileSync(MERS)));
+  const {hydrateWorkflow}=await import('../build/project.js');
+  const w=bundle.workflows.map(x=>hydrateWorkflow(x.document,bundle.payloads??{},true)).find(d=>d.nodes.some(n=>n.params?.figure==='tree'));
   const tree=w.nodes.find(n=>n.params?.figure==='tree');
   const run=await core.executeWorkflow(w);
   const r=transmissionChains(run.tables[w.edges.find(e=>e.to===tree.id).from],tree.params.tree);

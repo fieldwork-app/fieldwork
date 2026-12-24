@@ -1,6 +1,6 @@
 # Apply ruleset
 
-_Created 2026-11-08 · Updated 2026-12-18_
+_Created 2026-11-08 · Updated 2026-12-22_
 
 **Rules over records.** Each rule says *if* some conditions hold *then* a record gets a category, such as a band, or a
 new value computed from its columns. The rules are written in the step's dialog, or read from a published ruleset.
@@ -431,6 +431,12 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 
 ## History
+
+### 2026-12-22 · A column of points is a number, under its own name (0.27.2)
+
+**Fixed:** a column a rule adds points to, or one that counts words, reaches the next step as a column of numbers
+named as you named it. It reached it as a category under an internal name: points added to `died` showed in Rate's
+numerator list as `c_died`, and could not be chosen. Found building the MERS Korea age-standardized workflow.
 
 ### 2026-12-18 · Run it waits for the step, and a counted column is empty rather than zero (0.27.1)
 

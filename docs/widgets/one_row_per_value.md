@@ -1,6 +1,6 @@
 # One row per value
 
-_Created 2026-12-08 · Updated 2026-12-11_
+_Created 2026-12-08 · Updated 2026-12-23_
 
 ## What it does
 
@@ -45,6 +45,11 @@ one row.
   them.
 
 ## History
+
+### 2026-12-23 · The share is a number in a query (0.1.2)
+
+**Fixed:** the share column is a number when you query the table, in **As SQL** and **Query tables**. Before, it was
+read as text, so `share > 0.5` found nothing.
 
 ### 2026-12-11 · The note reads as evidence (0.1.1)
 

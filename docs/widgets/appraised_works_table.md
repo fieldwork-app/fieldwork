@@ -1,6 +1,6 @@
 # Appraisal summaries
 
-_Created 2026-11-30 · Updated 2026-12-17_
+_Created 2026-11-30 · Updated 2026-12-23_
 
 ## What it does
 
@@ -57,6 +57,11 @@ countries** in a study area, it maps them.
   row of the author or country tables.
 
 ## History
+
+### 2026-12-23 · An author's position is a number in a query (0.5.1)
+
+**Fixed:** in the authors table, `author_position` is a number when you query it, in **As SQL** and **Query tables**.
+Before, it was read as text, so the tenth author sorted before the second.
 
 ### 2026-12-17 · Counting a work whole, or sharing it out (0.5.0)
 

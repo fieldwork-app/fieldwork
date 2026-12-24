@@ -22,7 +22,16 @@ test('the version opens its release notes, steps to the one before and back, and
   await expect(dialog.locator(`.changelog-release[data-version="${pkg.version}"] h3`)).toContainText('the version you are running');
   // A bullet's wrapped lines are one item, not a bullet and a paragraph.
   await expect(dialog.locator('.manual-body p')).toHaveCount(0);
-  await expect(dialog.locator('.manual-body li').first()).toBeVisible();
+  // NEVER A BLANK BODY (2026-12-23, the gate on 0.236): a version a batch has just opened has an empty CHANGELOG
+  // section by definition, and this line asserted a bullet outright, so it failed at every bump until the notes were
+  // written -- the same defect 0.235 fixed in the opening dialog's test. Each release in the series shows its bullets
+  // where it has any, and the sentence saying none are written where it has none.
+  const sections=log.split(/^## /m).slice(1).map(part=>({version:part.split(' ')[0],bullets:/^- /m.test(part)}));
+  for(const {version,bullets} of sections.filter(s=>series(s.version)===mine)){
+    const body=dialog.locator(`.changelog-release[data-version="${version}"] .manual-body`);
+    if(bullets)await expect(body.locator('li').first()).toBeVisible();
+    else await expect(body).toHaveText('No release notes are written for this version yet.');
+  }
   // CLOSE STAYS IN REACH (2026-11-13): scrolled to the end of a long series, Close is still in view at the top.
   await dialog.evaluate(d=>{d.scrollTop=d.scrollHeight;});
   await expect(dialog.locator('#changelog-close')).toBeInViewport();

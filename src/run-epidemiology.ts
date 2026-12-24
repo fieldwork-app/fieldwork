@@ -6,13 +6,14 @@ import {detectSentence,detectTable} from './aberration.js';
 import {caseSeries,caseSeriesFromTable,isCyclicPeriod,latestPeriodReading,periodWord,seriesChart,seriesReceipt,seriesTable} from './case-series.js';
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
-import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable} from './rate.js';
+import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable,readReference} from './rate.js';
 import {dispersionFindings,exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResiduals,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
 import {contradictionSentences,refinementLimitations,refinementSentences} from './study-design-questions.js';
 import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence,plannedSample} from './study-design.js';
+import {impactOf,trendOf} from './two-by-two-impact.js';
 import {computeRateTwoByTwo,readRatesUndeclared,readRatesUnderDesign} from './two-by-two-rates.js';
 import {computeTwoByTwo,rateTwoByTwoReceipt,rateTwoByTwoSentence,twoByTwoReceipt,type TwoByTwoResult,twoByTwoSentence} from './two-by-two.js';
 import type {WorkflowNode} from './types.js';
@@ -161,7 +162,11 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
     return value;
   }
   const computed=computeTwoByTwo(table,node.params);
-  const result=read(computed);
+  // THE SHARE OF CASES EXPOSED AND THE FRACTIONS (fepi-2), read after the design so they name the ratio it reports; and
+  // the trend over scored levels, where the practitioner scored them.
+  const readAs=read(computed);
+  const result={...readAs,impact:impactOf(readAs),
+    ...(node.params.trendScores?.length?{trend:trendOf(table,node.params,node.params.trendScores)}:{})};
   // THE COUNTS ARE THE VALUE AND THE ESTIMATES RIDE ON IT, the arrangement `rate_ratio`
   // settled on 2026-10-26 after one row holding 8.40 showed the summary and hid the thing
   // a reader checks it against. An epidemiologist reads the cells first.
@@ -260,10 +265,13 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
   let value:unknown;
   const records=node.params.source==='table'
   ?node.params.tableForm==='wide'
-    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??''])
+    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??'',node.params.unresolvedField??'',node.params.standardize?node.params.stratumField??'':''])
     :fromTable(inputs.records as unknown as import('./data-table.js').DataTable,node.params.measureKey||'measure')
   :fromPoints(inputs.records);
-  const result=computeRate(records,node.params);value={...rateTable(result),chart:rateChart(result)} as unknown as DisplayValue;receipts.push(rateReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
+  // A REFERENCE CONNECTED BUT NOT USED would leave a reader thinking the rates were standardized.
+  if(inputs.reference&&!node.params.standardize)throw new Error(`A reference table is connected to "${node.params.label}" but no standardization is chosen: choose direct or indirect in Configure…, or disconnect it.`);
+  const reference=node.params.standardize?readReference(inputs.reference,node.params):undefined;
+  const result=computeRate(records,node.params,reference);value={...rateTable(result),chart:rateChart(result)} as unknown as DisplayValue;receipts.push(rateReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
   const rateNote=rateEquationNote(result,node.id);
   if(rateNote){machined[node.id]=[rateNote];withNote(receipts,runId,node.id,[rateNote]);}
   return value;
@@ -272,7 +280,17 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
 export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unknown>{
   const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
   let value:unknown;
-  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,weightField:node.params.weightField,splitBy:node.params.splitBy});
+  const series=node.params.source==='table'?caseSeriesFromTable(inputs.cases,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,splitBy:node.params.splitBy??null,rowAsCase:!!node.params.rowAsCase,caseId:node.params.caseId??null,endField:node.params.rowAsCase?node.params.endField??null:null,openUntil:node.params.openUntil??null,unitField:node.params.unitField??null}):caseSeries(inputs.points,{dateField:node.params.dateField,dateKind:node.params.dateKind,period:node.params.period,days:node.params.days,weightField:node.params.weightField,splitBy:node.params.splitBy,unitField:node.params.unitField??null});
+  // REPORTING COMPLETENESS (fepi-4), against the register where one is connected, before the table is made, so the
+  // table, the chart and the receipt all carry it.
+  if(series.reporting){
+    const {reportingCompleteness,registerUnits}=await import('./reporting-completeness.js');
+    const register=(inputs as {register?:import('./data-table.js').DataTable}).register;
+    if(register&&!node.params.registerColumn?.trim())throw new Error(`Choose, in Configure…, the register's column naming the units that should report, for "${node.params.label}".`);
+    series.completeness=reportingCompleteness(series.reporting.periods,{unitField:series.reporting.unitField,unitlessRecords:series.reporting.unitlessRecords,
+      ...(node.params.completenessTarget!==undefined?{target:node.params.completenessTarget}:{}),
+      ...(register?{register:{column:node.params.registerColumn!.trim(),units:registerUnits(register,node.params.registerColumn!.trim())}}:{})});
+  }
   // A RECORD COUNTED ONCE IS COUNTED AS WHAT IT IS (0.231 item 7), where the records are said; a weighted count is in its unit.
   const record=node.params.source==='table'?(node.params.rowAsCase?(inputs.cases as {record?:{one:string;many:string}}|undefined)?.record:undefined)
     :series.weightField?undefined:(inputs.points as {record?:{one:string;many:string}}|undefined)?.record;
@@ -295,10 +313,17 @@ export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unkn
   // ACROSS EVERY GROUP, AND ONLY A FALL IT MEASURED: see `latestPeriodReading` (Gemini's review of PR #64).
   const last=latestPeriodReading(series);
   const fell=!!last?.fell;
+  // A PERIOD BELOW THE COMPLETENESS TARGET IS A LIMITATION OF THE CURVE (fepi-4), written as the latest period's is.
+  if(series.completeness?.periods.some(p=>p.belowTarget)){
+    const {completenessSentence}=await import('./reporting-completeness.js');
+    const note={kind:'machined',id:`${node.id}:reporting-completeness`,section:'Methods',fn:'limitation',nodeId:node.id,
+      text:`In "${node.params.label||'Cases by period'}": ${completenessSentence(series.completeness,periodWord(series))}`};
+    machined[node.id]=[...(machined[node.id]??[]),note as never];withNote(receipts,runId,node.id,[note as never]);
+  }
   if(declared&&chronological&&declared.latest!=='complete'&&last){
     const label=node.params.label||'Cases by period';
     const word=periodWord(node.params);
-    machined[node.id]=[{kind:'machined',id:`${node.id}:the-latest-period`,section:'Methods',fn:'limitation',nodeId:node.id,
+    machined[node.id]=[...(machined[node.id]??[]),{kind:'machined',id:`${node.id}:the-latest-period`,section:'Methods',fn:'limitation',nodeId:node.id,
       text:declared.latest==='incomplete'
         ?`In "${label}", the last ${word}, ${last.label}, is still being reported. Its count of ${last.count} is a count `
           +`so far and not a total, so `+(fell
@@ -306,7 +331,7 @@ export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unkn
             :`it will only rise as reports arrive, and the shape at the end of this series is not yet its shape.`)
         :`In "${label}", whether the last ${word}, ${last.label}, is completely reported is not stated, so no decline `
           +`at the end of this series is claimed from it.`} as never];
-    withNote(receipts,runId,node.id,machined[node.id]!);
+    withNote(receipts,runId,node.id,machined[node.id]!.filter(n=>(n as {id:string}).id.endsWith(':the-latest-period')));
   }
   return value;
 }

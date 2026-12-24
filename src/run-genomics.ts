@@ -20,7 +20,8 @@ import {
   geneticLinksTable,
   projectAlignmentsToWindow,
 } from './genetic-distance.js';
-import {parseAuspiceJson,parseNewick,phyloTipTable,phyloTreeSvg,type PhyloTree} from './phylo-tree.js';
+import {parseAuspiceJson,parseNewick,phyloTipTable,phyloTreeSvg,tipGroupsBy,type PhyloTree} from './phylo-tree.js';
+import {SUMMARY_ROWS,WHOLE_ROW_PX} from './phylo-tree-page.js';
 import {BUNDLED_REFERENCES,resolveReferencePanel} from './genomic-references.js';
 
 const fmt=(n:number)=>n.toLocaleString('en-US');
@@ -259,16 +260,12 @@ export async function runTreeInput(ctx:StepContext<'tree_input'>):Promise<PhyloT
   }
 
   const tipTable=phyloTipTable(tree,{requireRooted:p.requireRooted});
-  const tipGroups:Record<string,string>={};
   const colorBy=p.colorBy?.trim();
-  if(colorBy){
-    for(const n of tree.nodes){
-      if(n.isTip&&n.attrs[colorBy]!==undefined){
-        tipGroups[n.name]=String(n.attrs[colorBy]);
-      }
-    }
-  }
+  const tipGroups=tipGroupsBy(tree,colorBy);
+  // THE WHOLE TREE, 5 px a tip with its axis, where 560 px shared among its tips would not tell them apart (0.236 item
+  // 2): this is the drawing Download tree (SVG) saves.
   const treeSvg=phyloTreeSvg(tree,{
+    ...(tree.summary.tipCount>SUMMARY_ROWS?{rowPx:WHOLE_ROW_PX,axis:true}:{}),
     title:p.label||tree.title||'Phylogenetic tree',
     ...(colorBy&&Object.keys(tipGroups).length?{tipGroups,groupTitle:colorBy}:{}),
   });
