@@ -1,6 +1,6 @@
 # GIS, geodesy, spatial-analysis, and cartography audit of Fieldwork
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-25_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every coordinate
 reference rule, ellipsoidal algorithm, vector/raster reader, routing model, geoprivacy kernel, and cartographic rule cited

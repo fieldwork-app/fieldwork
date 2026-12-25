@@ -96,7 +96,7 @@ export interface Kernel {
   // f64 at geodesic_ptr(0), ring starts u32 at 1 (rings + 1), signed areas f64 out at 2, perimeters at 3.
   geodesic_inverse(lat1:number,lon1:number,lat2:number,lon2:number):number;
   geodesic_direct(lat1:number,lon1:number,azi1:number,s12:number):number; geodesic_last(which:number):number;
-  geodesic_prepare(vertices:number,rings:number):number; geodesic_ptr(which:number):number; geodesic_ring_areas():number;
+  geodesic_prepare(vertices:number,rings:number):number; geodesic_ptr(which:number):number; geodesic_ring_areas():number; straight_ring_areas():number;
   // The cheapest way over a street network (kernel/src/network.rs, 2026-12-02): lengths f64 at network_ptr(0), costs f64
   // at 1 (+∞ unreached), a target's arrival leg f64 at 2 (NaN for none), arcs' from and to u32 at 4 and 5, the node each
   // was reached from u32 at 8 (4294967295 for the origin and the unreached, 0.215). network_within
@@ -129,6 +129,10 @@ export interface Kernel {
   // Which cells an area holds, centre inside or on it (kernel/src/cells.rs, 2026-12-02): edges in cells at cells_ptr(0);
   // cells_runs gives each row's count of runs at cells_ptr(1) and the runs [first, last] at cells_ptr(2), or -1.
   cells_prepare(edges:number):number; cells_ptr(which:number):number; cells_runs(first:number,rows:number):number;
+  // How much of each cell an area covers, for the cells its edges cross (kernel/src/coverage.rs, gis-4, 2026-12-25): edges
+  // in cells at coverage_ptr(0); coverage_cells writes [row, column, share] at coverage_ptr(1) and gives how many, or -1
+  // (more cells than the room given) or -2 (one column's rows did not fit), for the caller to give more room.
+  coverage_prepare(edges:number,limit:number,rows:number):number; coverage_ptr(which:number):number; coverage_cells():number;
   // A raster totalled over areas, one strip of rows at a time (src/raster-stream.ts, 2026-11-19).
   zonal_prepare(areas:number,edges:number,width:number,strip:number,bins:number,collect:number):number;
   zonal_ptr(which:number):number; zonal_begin(mode:number):number;

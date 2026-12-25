@@ -63,6 +63,10 @@ interval.
 
 ## History
 
+### 2026-12-25 · Area follows the outline’s straight edges (0.6.0)
+
+**Changed:** The area below each level is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
+
 ### 2026-12-14 · A drawing in Configure… (0.5.0)
 
 **Added:** Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and

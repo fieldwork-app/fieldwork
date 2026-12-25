@@ -41,8 +41,10 @@ export function geodesicCircle(centre:Readonly<Position>|readonly number[],radiu
   ring.push(ring[0]!);
   return ring;
 }
-/** The area in m² of a polygon or multipolygon on the ellipsoid: each part's outer ring less its holes, by GeographicLib's
- *  PolygonArea, the edges geodesics. */
+/** The area in m² of a polygon or multipolygon on the ellipsoid: each part's outer ring less its holes, each edge straight
+ *  in longitude and latitude as GeoJSON draws it (RFC 7946 §3.1.1) and as clipping and counting read it
+ *  (kernel/src/earth.rs `straight_ring_area`). Until 2026-12-25 the edges were geodesics, by GeographicLib's PolygonArea,
+ *  which moved a drawn box's side by kilometres from the box the other steps used (gis-3). */
 export function polygonAreaM2(geometry:{type:string;coordinates:unknown}):number{
   const parts=(geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[]) as number[][][][];
   const rings=parts.flat();
@@ -51,7 +53,7 @@ export function polygonAreaM2(geometry:{type:string;coordinates:unknown}):number
   if(!k.geodesic_prepare(vertices,rings.length))throw new Error('There is not enough memory to measure this area.');
   const at=new Float64Array(k.memory.buffer,k.geodesic_ptr(0),vertices*2),starts=new Uint32Array(k.memory.buffer,k.geodesic_ptr(1),rings.length+1);
   let v=0;rings.forEach((ring,i)=>{starts[i]=v;for(const p of ring){at[v*2]=p[0]!;at[v*2+1]=p[1]!;v++;}});starts[rings.length]=v;
-  if(!k.geodesic_ring_areas())throw new Error('This area\'s rings could not be read.');
+  if(!k.straight_ring_areas())throw new Error('This area\'s rings could not be read.');
   const areas=new Float64Array(k.memory.buffer,k.geodesic_ptr(2),rings.length);
   let total=0,r=0;
   for(const part of parts){part.forEach((_,j)=>{total+=j===0?Math.abs(areas[r]!):-Math.abs(areas[r]!);r++;});}

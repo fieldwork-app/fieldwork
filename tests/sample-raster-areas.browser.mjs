@@ -88,3 +88,45 @@ test('asked for in Configure, each area also carries its zonal statistics: the c
   expect(Math.abs(density-968/km2)).toBeLessThan(0.01);
   expect(errors).toEqual([]);
 });
+
+test('chosen in Configure, each cell counts by the share of it the area covers (gis-4)',async({page})=>{
+  const errors=collectPageErrors(page);
+  // The square moved half a cell south-east and widened: 120.935 to 120.975 E, 14.625 to 14.665 N. Its edge rows and
+  // columns are half covered, so the weights by row and by column are 0.5, 1, 1, 1, 0.5 over rows and columns 3 to 7, and
+  // the total of 10r + c + 1 weighed by them is 10 x 4 x 20 + 4 x 20 + 16 = 896 by hand, over 16 cells' worth.
+  await seedWorkflow(page,{nodes:[
+    {id:'area',type:'study_area',x:20,y:20,params:{label:'A square',source:'drawn',selectionMode:'polygon',
+      geometry:{type:'Polygon',coordinates:[[[120.935,14.625],[120.975,14.625],[120.975,14.665],[120.935,14.665],[120.935,14.625]]]}}},
+    {id:'grid',type:'raster_input',x:320,y:20,params:{label:'People per cell'}},
+    {id:'sample',type:'sample_raster',x:620,y:20,params:{label:'People in the area',attribute:'people',valueUnit:'people',over:'areas'}},
+    {id:'shown',type:'table_output',x:920,y:20,params:{label:'People by area'}}],
+    edges:[{id:'e1',from:'area',to:'grid',port:'area'},{id:'e2',from:'grid',to:'sample',port:'raster'},
+      {id:'e3',from:'area',to:'sample',port:'area'},{id:'e4',from:'sample',to:'shown',port:'polygons'}]});
+  await page.locator('[data-view="workflow"]').click();
+  await page.locator('.react-flow__node[data-id="grid"]').click();
+  await page.locator('#prepare-raster').click();
+  await page.locator('#raster-file').setInputFiles({name:'people.tif',mimeType:'image/tiff',buffer:grid()});
+  await expect(page.locator('#raster-dialog #config-apply')).toBeEnabled({timeout:30000});
+  await page.locator('#raster-source-sourceURL').fill('https://example.org/people');
+  await page.locator('#raster-source-citation').fill('Synthetic grid made by tests/sample-raster-areas.browser.mjs');
+  await page.locator('#raster-source-units').fill('people');
+  await page.locator('#raster-dialog #config-apply').click();
+  await expect(page.locator('#raster-dialog')).toHaveCount(0,{timeout:30000});
+  await page.locator('.react-flow__node[data-id="sample"]').click();
+  await page.locator('#configure-step').click();
+  const weight=page.locator('#sample-config #sample-cell-weight');
+  await expect(weight).toHaveValue('centre');
+  await weight.selectOption('covered');
+  await expect(page.locator('#sample-config')).toContainText('by the share of the cell it covers');
+  await page.locator('#sample-config #config-apply').click();
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('.react-flow__node[data-id="sample"]').click();
+  await expect(page.locator('#inspector-content')).toContainText('each by the share of it the area covers');
+  await page.locator('[data-view="results"]').click();
+  const row=await firstRow(page);
+  expect(Math.abs(Number(row.people.replace(/,/g,''))-896)).toBeLessThan(1e-6);
+  expect(Math.abs(Number(row.cells_covered)-16)).toBeLessThan(1e-6);
+  expect(row.cells).toBe('25');
+  expect(errors).toEqual([]);
+});

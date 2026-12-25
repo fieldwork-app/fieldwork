@@ -65,6 +65,7 @@ population grid, such as WorldPop, GRID3 or GHS-POP, that total is the grid's es
 | --- | --- |
 | the attribute you name, `total` by default | the sum of the cells with a value; empty where no cell had one |
 | `cells` | how many cells were added |
+| `cells_covered` | only when each cell counts by its share: the cells with a value, in whole cells’ worth |
 | `cells_no_data` | cells inside the area the raster marks as no data: they add nothing, and are not zero |
 | `cells_outside_raster` | cells of the area beyond the raster's window: the window does not cover that part of the area |
 | `cell_mean`, `cell_min`, `cell_max` | only when asked for: the mean, smallest and largest of the cells with a value |
@@ -79,8 +80,14 @@ has none of the three.
 itself; widen the Raster input's window to cover it. Areas come from a **Polygon layer**, or from a **Study area**:
 its units, such as districts picked from an administrative boundary, or the whole boundary as one area.
 
-**A cell counts whole, or not at all.** It is not split by the area's edge. A 100 m cell matters little to a
-district and more to a ward of a few hectares.
+**A cell counts whole, or by its share.** By default a cell counts whole where its centre is inside or on the area,
+and not at all otherwise. A 100 m cell matters little to a district. On a coarse grid it matters a great deal: at
+0.25°, a small area can hold no cell centre at all and get no total.
+
+In **Configure…**, set **Each cell counts** to *by the share of it the area covers*. A cell the area's outline crosses
+then counts by how much of it lies inside, measured in longitude and latitude. Every area that covers part of a cell
+gets a total. With the zonal statistics, the mean and standard deviation weigh each cell by its share, and no median
+is given.
 
 ## From satellite files
 
@@ -222,6 +229,12 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-25 · Each cell by the share an area covers (0.13.0)
+
+**Added:** over areas, **Each cell counts** in Configure…: whole where its centre is inside or on the area, as before, or by the share of it the area covers. By share, a small area on a coarse grid gets the cells it covers instead of no total, and each area carries `cells_covered`. Saved workflows keep counting whole.
+
+**Changed:** `area_km2`, and so `density_km2`, are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
 
 ### 2026-12-21 · Named by the shared form, whichever source it reads (0.12.2)
 

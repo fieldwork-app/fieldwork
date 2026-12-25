@@ -62,6 +62,9 @@ pub mod geodesic;
 /// A raster totalled over areas, one strip of rows at a time. Streaming, 2026-11-19.
 pub mod zonal;
 
+/// How much of each cell an area covers, exactly, for the cells its edges cross (gis-4, 2026-12-25).
+pub mod coverage;
+
 /// A kernel density surface, points onto a grid: the reference for experiment 225's WebGPU spike.
 pub mod density;
 

@@ -1,7 +1,7 @@
 import {polygonAreaM2} from './earth.js';
 import type {Boundary, AreaUnit, Measurement} from './types.js';
 
-export const AREA_METHOD='Geodesic polygon area on the WGS84 ellipsoid (Karney, GeographicLib 2.2.0, in the Rust kernel)';
+export const AREA_METHOD='Area on the WGS84 ellipsoid of the polygon its coordinates draw, each edge straight in longitude and latitude as GeoJSON (RFC 7946) defines, in the Rust kernel';
 export const AREA_UNITS={
   m2:{label:'Square metres (m²)',symbol:'m²',system:'Metric',squareMetres:1},
   km2:{label:'Square kilometres (km²)',symbol:'km²',system:'Metric',squareMetres:1000000},

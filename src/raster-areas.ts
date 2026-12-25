@@ -4,13 +4,15 @@
  *  (`rasterCellPredicate`, cell centre), which lab check 02 holds against rasterio. Their values are summed, never
  *  averaged first. A cell the raster marks as no data is counted apart and adds nothing: no data is not zero. A cell of
  *  the area beyond the raster's window is counted as outside, so an area the window does not cover says so instead of
- *  reading as a small total. A cell is counted whole or not at all: not area-weighted, which is said in the receipt. */
+ *  reading as a small total. A cell is counted whole or not at all: not area-weighted, which is said in the receipt;
+ *  unless Configure asks for each cell by the share of it the area covers (gis-4, 2026-12-25; src/raster-coverage.ts). */
 import type {Boundary,WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
 import type {RasterGrid} from './raster.js';
 import {calculateArea} from './area-computation.js';
 import {kernel} from './kernel.js';
 import {heldSums,heldReader,streamedTotals,type StreamedTotal} from './raster-stream.js';
+import {coveredTotals} from './raster-coverage.js';
 
 export interface AreaTotalCounts {areas:number; cells:number; noData:number; outside:number; empty:number}
 interface AreaFeature {id:string|number; name?:string; geometry?:Boundary|null}
@@ -49,13 +51,15 @@ export function totalOver(geometry:Boundary,grid:Pick<RasterGrid,'metadata'|'val
  *  equal in area. */
 type AreaSums=StreamedTotal;
 function zonalStatistics(geometry:Boundary,t:AreaSums){
-  const n=t.cells,mean=n?t.total/n:null;
+  // BY SHARE (gis-4): each cell weighs the share of it the area covers, so the mean, the standard deviation and the
+  // share above zero are weighted; the count of cells above zero is still of cells. No weighted median is given.
+  const n=t.share??t.cells,mean=n?t.total/n:null;
   // THE MEDIAN comes found by the kernel's passes (src/raster-stream.ts), the values never sorted here.
   const median=t.median??null;
   const sd=n&&mean!==null?Math.sqrt(Math.max(0,t.squares/n-mean*mean)):null;
   const km2=calculateArea(geometry,'km2').value;
   return {cell_mean:mean,cell_median:median,cell_sd:sd,cell_min:t.min,cell_max:t.max,
-    cells_populated:t.populated,share_populated:n?t.populated/n:null,area_km2:km2,density_km2:n&&km2>0?t.total/km2:null};
+    cells_populated:t.populated,share_populated:n?(t.populatedShare??t.populated)/n:null,area_km2:km2,density_km2:n&&km2>0?t.total/km2:null};
 }
 
 /** Every area's total, as polygons carrying it, so they can be mapped and related like any other polygon layer. */
@@ -63,11 +67,14 @@ export async function areaTotals(features:readonly AreaFeature[],grid:RasterGrid
   if(grid.metadata.crs!=='EPSG:4326')throw new Error('Sample a raster needs an EPSG:4326 raster; this prototype implements no datum shift.');
   const placed=features.filter(f=>f.geometry),geometries=placed.map(f=>f.geometry!);
   // THE KERNEL'S PASSES, as a streamed raster's: the sums, and where asked the exact median by reading again.
-  const totals=params.cellStatistics
+  const totals=params.cellStatistics&&params.cellWeight!=='covered'
     ?await streamedTotals(geometries,grid.metadata,[0,0,grid.metadata.width,grid.metadata.height],
       heldReader(grid.metadata.width,grid.values as ArrayLike<number|null>),{median:true})
     :heldSums(geometries,grid.metadata,grid.values as ArrayLike<number|null>);
-  return areaTotalsFrom(placed,totals,params);
+  return areaTotalsFrom(placed,params.cellWeight==='covered'
+    ?await coveredTotals(geometries,grid.metadata,[0,0,grid.metadata.width,grid.metadata.height],
+      heldReader(grid.metadata.width,grid.values as ArrayLike<number|null>),totals,centreRuns)
+    :totals,params);
 }
 /** A STREAMED RASTER TOTALLED OVER AREAS (2026-11-19): its full cells read from the source in strips, by the same rule. */
 export async function streamedAreaTotals(features:readonly AreaFeature[],grid:RasterGrid,params:WorkflowNode<'sample_raster'>['params'],
@@ -81,8 +88,9 @@ export async function streamedAreaTotals(features:readonly AreaFeature[],grid:Ra
   const reader=await openStripReader(await streamedSource(asset),undefined,asset.source.metadata);
   try{
     const totals=await streamedTotals(placed.map(f=>f.geometry!),asset.source.metadata,asset.window,reader.read,
-      {median:!!params.cellStatistics,...(progress?{progress}:{})});
-    return areaTotalsFrom(placed,totals,params);
+      {median:!!params.cellStatistics&&params.cellWeight!=='covered',...(progress?{progress}:{})});
+    return areaTotalsFrom(placed,params.cellWeight==='covered'
+      ?await coveredTotals(placed.map(f=>f.geometry!),asset.source.metadata,asset.window,reader.read,totals,centreRuns):totals,params);
   }finally{reader.free();}
 }
 function areaTotalsFrom(features:readonly AreaFeature[],totals:readonly AreaSums[],params:WorkflowNode<'sample_raster'>['params']){
@@ -94,22 +102,27 @@ function areaTotalsFrom(features:readonly AreaFeature[],totals:readonly AreaSums
     const total=t.cells?t.total:null;
     return {id:String(f.id),name:f.name??String(f.id),geometry:f.geometry!,
       ...(total!==null?{value:total}:{}),
-      properties:{[column]:total,cells:t.cells,cells_no_data:t.noData,cells_outside_raster:t.outside,
+      properties:{[column]:total,cells:t.cells,...(t.share!==undefined?{cells_covered:t.share}:{}),
+        cells_no_data:t.noData,cells_outside_raster:t.outside,
         // THE CELLS' OWN STATISTICS, when asked: of the cells with a value, each counted whole. A mean of cells is not a
         // density per square kilometre unless the cells are equal in area, which a latitude-longitude grid's are not.
         ...(params.cellStatistics?zonalStatistics(f.geometry!,t):{})}};
   });
-  const sentence=areaTotalsSentence(counts,column,params.valueUnit,params.cellStatistics);
+  const sentence=areaTotalsSentence(counts,column,params.valueUnit,params.cellStatistics,params.cellWeight);
   return {value:{features:out,sites:[],crs:'EPSG:4326',layerName:params.label||'Raster totals',featuresNamed:true,
     valueName:params.valueUnit?.trim()?`${column}, ${params.valueUnit.trim()}`:column,valueColumn:column,
     ...(params.valueUnit?.trim()?{valueUnit:params.valueUnit.trim()}:{}),
     method:sentence,notes:[sentence]},counts,sentence};
 }
 
-export function areaTotalsSentence(c:AreaTotalCounts,column:string,unit?:string,cellStatistics?:boolean):string{
-  return `${column} totalled over ${c.areas} area${c.areas===1?'':'s'}: ${c.cells.toLocaleString('en-US')} cells whose centre is inside `
-    +`or on an area${unit?.trim()?`, in ${unit.trim()}`:''}, each counted whole, not area-weighted.`
-    +(cellStatistics?' With each area\u2019s cell mean, median, standard deviation (of the cells as the whole population), smallest and largest, of the cells with a value; how many are above zero and their share; its size on the sphere in km\u00b2 and the total per km\u00b2.':'')
+export function areaTotalsSentence(c:AreaTotalCounts,column:string,unit?:string,cellStatistics?:boolean,cellWeight?:'centre'|'covered'):string{
+  const covered=cellWeight==='covered';
+  return `${column} totalled over ${c.areas} area${c.areas===1?'':'s'}: ${c.cells.toLocaleString('en-US')} cells `
+    +(covered?`the areas cover${unit?.trim()?`, in ${unit.trim()}`:''}, each by the share of it the area covers, in longitude and latitude.`
+      :`whose centre is inside or on an area${unit?.trim()?`, in ${unit.trim()}`:''}, each counted whole, not area-weighted.`)
+    +(cellStatistics?(covered
+      ?' With each area\u2019s cell mean, standard deviation (of the cells as the whole population), smallest and largest, of the cells with a value, each weighed by its share; no median, which is not given by share; how many cells are above zero and the share they cover; its size on the sphere in km\u00b2 and the total per km\u00b2.'
+      :' With each area\u2019s cell mean, median, standard deviation (of the cells as the whole population), smallest and largest, of the cells with a value; how many are above zero and their share; its size on the sphere in km\u00b2 and the total per km\u00b2.'):'')
     +(c.noData?` ${c.noData.toLocaleString('en-US')} cells with no data added nothing; no data is not zero.`:'')
     +(c.outside?` ${c.outside.toLocaleString('en-US')} cells of the areas lie beyond the raster's window and are not in any total.`:'')
     +(c.empty?` ${c.empty} area${c.empty===1?' has':'s have'} no cell with a value, and no total.`:'');
@@ -119,11 +132,14 @@ export function areaTotalsReceipt(node:WorkflowNode<'sample_raster'>,counts:Area
   const base=`urn:fieldwork:run:${runId}:`,activity=`<${base}output:${node.id}:activity>`;
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
     +`${activity} a fw:RasterAreaTotal, prov:Activity; prov:used <${base}output:${raster}>; `
-    +`fw:cellRule "cell centre inside or on the area; counted whole, not area-weighted"; `
-    +(node.params.cellStatistics?`fw:cellStatisticsGiven "mean, median, population standard deviation, minimum, maximum, cells above zero and their share, of the cells with a value; and the total over the area's size on the sphere"; `:'')
+    +(node.params.cellWeight==='covered'
+      ?`fw:cellRule "share of the cell the area covers, in longitude and latitude; cells no edge crosses by their centre"; `
+      :`fw:cellRule "cell centre inside or on the area; counted whole, not area-weighted"; `)
+    +(node.params.cellStatistics&&node.params.cellWeight==='covered'?`fw:cellStatisticsGiven "mean, population standard deviation, minimum, maximum, of the cells with a value, weighed by share; cells above zero and the share they cover; and the total over the area's size on the sphere"; `
+      :node.params.cellStatistics?`fw:cellStatisticsGiven "mean, median, population standard deviation, minimum, maximum, cells above zero and their share, of the cells with a value; and the total over the area's size on the sphere"; `:'')
     +`fw:areaCount "${counts.areas}"^^xsd:nonNegativeInteger; fw:totalledCellCount "${counts.cells}"^^xsd:nonNegativeInteger; `
     +`fw:noDataCellCount "${counts.noData}"^^xsd:nonNegativeInteger; fw:outsideRasterCellCount "${counts.outside}"^^xsd:nonNegativeInteger; `
     +`fw:areasWithoutValueCount "${counts.empty}"^^xsd:nonNegativeInteger.\n`;
   return {nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
-    method:areaTotalsSentence(counts,node.params.attribute?.trim()||'total',node.params.valueUnit,node.params.cellStatistics)};
+    method:areaTotalsSentence(counts,node.params.attribute?.trim()||'total',node.params.valueUnit,node.params.cellStatistics,node.params.cellWeight)};
 }

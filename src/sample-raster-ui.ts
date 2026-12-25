@@ -34,9 +34,12 @@ export interface SampleKit extends StepKit {
 export function sampleSentence(n:WorkflowNode<'sample_raster'>):string{
   const p=n.params,name=p.attribute?.trim();
   // OVER AREAS (experiment 205): each area's cells totalled.
-  if(p.over==='areas')return `Totals ${name||'total'}${p.valueUnit?.trim()?`, ${p.valueUnit.trim()},`:''} over each area: the cells whose `
-    +'centre is inside or on it, each counted whole; cells with no data add nothing and are counted apart.'
-    +(p.cellStatistics?' Also each area\u2019s cell mean, median, standard deviation, smallest and largest, cells populated, and the total per km\u00b2.':'');
+  if(p.over==='areas')return `Totals ${name||'total'}${p.valueUnit?.trim()?`, ${p.valueUnit.trim()},`:''} over each area: `
+    +(p.cellWeight==='covered'?'each cell it covers, by the share of the cell it covers'
+      :'the cells whose centre is inside or on it, each counted whole')+'; cells with no data add nothing and are counted apart.'
+    +(p.cellStatistics?(p.cellWeight==='covered'
+      ?' Also each area\u2019s cell mean, standard deviation, smallest and largest, weighed by share, cells populated, and the total per km\u00b2.'
+      :' Also each area\u2019s cell mean, median, standard deviation, smallest and largest, cells populated, and the total per km\u00b2.'):'');
   if(!name)return 'Writes a raster\u2019s value onto each point. Name the attribute in Configure\u2026';
   return `Writes ${name}${p.valueUnit?.trim()?`, ${p.valueUnit.trim()},`:''} onto each point: `
     +(p.method==='bilinear'?'interpolated between the four nearest cells.':'the value of the cell containing it.');
@@ -101,7 +104,12 @@ function openSampleConfig(kit:SampleKit,nodeId:string){
       +`<div class="field"><label class="field-label" for="sample-attribute">${draft.over==='areas'?'Name of the total':'Attribute to write'}</label><input id="sample-attribute" maxlength="60" value="${esc(draft.attribute)}" ></div>`
       +`<div class="field"><label class="field-label" for="sample-unit">What those values measure</label><input id="sample-unit" maxlength="60" value="${esc(draft.valueUnit)}">`
       +(stated&&draft.valueUnit===stated.units?`<small data-sample-unit-from>As ${esc(stated.from)} states. Change it if it says otherwise.</small>`:'')+'</div>'
-      +(draft.over==='areas'?`<div class="field"><label class="check"><input type="checkbox" id="sample-cell-statistics"${draft.cellStatistics?' checked':''}> Also give each area\u2019s zonal statistics: its cells\u2019 mean, median, standard deviation, smallest and largest, how many are populated, and people per km\u00b2</label></div>`:'')
+      // HOW A CELL COUNTS (gis-4, 2026-12-25): whole by its centre, or by the share of it the area covers. Small areas
+      // on a coarse grid hold no centre at all, and by share they still get the cells they cover.
+      +(draft.over==='areas'?`<div class="field"><label class="field-label" for="sample-cell-weight">Each cell counts</label><select id="sample-cell-weight">`
+        +`<option value="centre"${draft.cellWeight!=='covered'?' selected':''}>whole, where its centre is inside or on the area</option>`
+        +`<option value="covered"${draft.cellWeight==='covered'?' selected':''}>by the share of it the area covers</option></select></div>`:'')
+      +(draft.over==='areas'?`<div class="field"><label class="check"><input type="checkbox" id="sample-cell-statistics"${draft.cellStatistics?' checked':''}> Also give each area\u2019s zonal statistics: its cells\u2019 mean, ${draft.cellWeight==='covered'?'':'median, '}standard deviation, smallest and largest${draft.cellWeight==='covered'?', each cell weighed by its share (no median by share)':''}, how many are populated, and people per km\u00b2</label></div>`:'')
       +(draft.over==='areas'?'':`<div class="field"><label class="field-label" for="sample-method">Read each value as</label><select id="sample-method">`
       +`<option value="cell"${draft.method!=='bilinear'?' selected':''}>the cell containing the point</option>`
       +`<option value="bilinear"${draft.method==='bilinear'?' selected':''}>between the four nearest cells (bilinear)</option></select></div>`
@@ -122,6 +130,8 @@ function openSampleConfig(kit:SampleKit,nodeId:string){
         kit.change(w=>{kit.connect(w,area,nodeId,'at');
           for(const e of w.edges)if(e.from===nodeId&&e.port==='points'&&['map_output','table_output'].includes(w.nodes.find(n=>n.id===e.to)?.type??''))e.port='polygons';});
         draft.over='areas';redraw();}));
+      root.querySelector<HTMLSelectElement>('#sample-cell-weight')?.addEventListener('change',e=>{
+        if((e.target as HTMLSelectElement).value==='covered')draft.cellWeight='covered';else delete draft.cellWeight;redraw();});
       root.querySelector<HTMLInputElement>('#sample-cell-statistics')?.addEventListener('change',e=>{
         if((e.target as HTMLInputElement).checked)draft.cellStatistics=true;else delete draft.cellStatistics;redraw();});
     },

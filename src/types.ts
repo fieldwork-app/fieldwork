@@ -717,6 +717,9 @@ export interface ParamsByType {
     over?:'points'|'areas';
     /** Over areas, also each area's mean, smallest and largest cell value (2026-11-11). Off by default. */
     cellStatistics?:boolean;
+    /** Over areas, how a cell counts (gis-4, 2026-12-25): whole where its centre is inside or on the area (the default,
+     *  and every workflow saved before), or by the share of it the area covers. */
+    cellWeight?:'centre'|'covered';
     /** For satellite files (experiment 180): the quality rule at points, the layer, the rule over areas, the place column
      *  and the temperature unit, as the satellite sampler held them. */
     qaOperator?:'>='|'>'; layer?:string; qualityRule?:import('./satellite-areas.js').ModisQualityRule; placeColumn?:string;

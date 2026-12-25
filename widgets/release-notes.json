@@ -148,12 +148,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.8.4",
-   "released": "2026-12-20",
+   "version": "0.9.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A combined buffer's receipt records the areas and span its sentence states: the parts' summed area, the combined area, the overlap and, where the features are scattered, their span in degrees."
+     "kind": "changed",
+     "description": "The summed, combined and overlapping areas in the sentence and the receipt are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
@@ -284,32 +284,12 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.5.0",
-   "released": "2026-12-14",
+   "version": "0.6.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "added",
-     "description": "Configure… draws the lines its settings give over the raster the last run traced, beside the settings, and draws them again as they change: the levels, the major lines and their labels, how each line is drawn, or the area below each level. It says how many levels and lines that gives."
-    },
-    {
-     "kind": "fixed",
-     "description": "the preview draws the area below in bands where a band step is set, as the run makes them; the band step changed nothing drawn."
-    },
-    {
-     "kind": "fixed",
-     "description": "the preview draws the raster the last run traced only while a raster is still connected; disconnected, it asks for a run."
-    },
-    {
      "kind": "changed",
-     "description": "the preview holds the first raster and the range of the others, not each raster whole, and the raster it holds is not kept on the device with the run, where its cells were written a second time beside the Map's. It is let go as the next run starts."
-    },
-    {
-     "kind": "fixed",
-     "description": "an interval finer than ten decimals gives distinct levels; each was rounded to ten decimals, so 1e-11 gave every level ten times. A list of levels that stops moving, past 2^53, ends instead of looping."
-    },
-    {
-     "kind": "changed",
-     "description": "where tracing would take more than three seconds, Configure… says how many more levels over how many cells and about how long, timed on the first level traced on this device, and draws them only on Draw anyway; a run asks the same and, declined, stops the step saying why. The levels are counted without being made, so an interval far too small for the raster is a question, not Invalid array length."
+     "description": "The area below each level is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
@@ -434,12 +414,12 @@
    ]
   },
   "fill_interior_gaps": {
-   "version": "0.2.0",
-   "released": "2026-12-18",
+   "version": "0.3.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "added",
-     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md. A manual page as well, where there was none."
+     "kind": "changed",
+     "description": "The area the gaps added is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
@@ -614,12 +594,12 @@
    "migrationFrom": []
   },
   "measure_area": {
-   "version": "0.4.2",
-   "released": "2026-12-11",
+   "version": "0.5.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "changed",
-     "description": "The check that an outline can be measured by adding its parts runs in the kernel, twice as fast over the world's countries (2.52 s against 5.13 s; Canada 754 ms against 1,261 ms). Its answers are the same."
+     "description": "The area is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
@@ -910,12 +890,16 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.12.2",
-   "released": "2026-12-21",
+   "version": "0.13.0",
+   "released": "2026-12-25",
    "changes": [
     {
+     "kind": "added",
+     "description": "Over areas, Each cell counts in Configure: whole where its centre is inside or on the area, as before, or by the share of it the area covers, computed exactly in the kernel for the cells the outline crosses. Each area then carries cells_covered; the mean and standard deviation are weighted by share and no median is given. Saved workflows keep counting whole."
+    },
+    {
      "kind": "changed",
-     "description": "The Label field in the Inspector is the shared label form with its Apply label button when the step reads a raster, as it already was when the step reads satellite files. The two sources of the same widget had offered two different naming controls: a plain field that took the name on change, and the shared form."
+     "description": "area_km2, and so density_km2, are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
@@ -1092,12 +1076,12 @@
    ]
   },
   "study_area": {
-   "version": "0.18.0",
-   "released": "2026-12-24",
+   "version": "0.18.1",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "changed",
-     "description": "The map editor is the standard step dialog: standard heading and 44 px close, Cancel and Apply at its foot; Apply is disabled until the shape is valid, and Cancel, × and Escape ask before discarding a changed shape (cfg-2). Its markup moved from index.html into study-area-map.ts."
+     "description": "The share of the area each candidate country holds is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
@@ -1116,24 +1100,24 @@
    "migrationFrom": []
   },
   "summarize_combined_area": {
-   "version": "0.3.0",
-   "released": "2026-12-18",
+   "version": "0.4.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "added",
-     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md."
+     "kind": "changed",
+     "description": "The parts’ area and the combined area are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "summarize_hull": {
-   "version": "0.5.1",
-   "released": "2026-12-11",
+   "version": "0.6.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "changed",
-     "description": "The hull is found in the kernel: a million points in 80 ms, from 602; a hundred thousand in 7.2 ms, from 32.9. The ring is the same to the bit."
+     "description": "The hull’s area is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
     }
    ],
    "breaking": false,

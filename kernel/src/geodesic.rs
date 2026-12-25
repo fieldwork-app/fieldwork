@@ -175,6 +175,28 @@ pub extern "C" fn geodesic_ring_areas() -> u32 {
     1
 }
 
+/// Each ring's signed area (m², counter-clockwise positive) with its edges straight in longitude and latitude, as GeoJSON
+/// draws them (gis-3, 2026-12-25): `earth::straight_ring_area`. Written where `geodesic_ring_areas` writes its areas;
+/// the perimeters are left as they were. Returns 1, or 0 where the ring starts do not rise or run past the vertices.
+#[unsafe(no_mangle)]
+pub extern "C" fn straight_ring_areas() -> u32 {
+    let [vertices, rings] = unsafe { SHAPE };
+    let [c, s, a, _] = offsets();
+    let base = unsafe { BASE };
+    let coords = unsafe { core::slice::from_raw_parts((base + c) as *const f64, vertices * 2) };
+    let starts = unsafe { core::slice::from_raw_parts((base + s) as *const u32, rings + 1) };
+    let areas = unsafe { core::slice::from_raw_parts_mut((base + a) as *mut f64, rings) };
+    for r in 0..rings {
+        if starts[r] > starts[r + 1] || starts[r + 1] as usize > vertices {
+            return 0;
+        }
+    }
+    for r in 0..rings {
+        areas[r] = crate::earth::straight_ring_area(&coords[starts[r] as usize * 2..starts[r + 1] as usize * 2]);
+    }
+    1
+}
+
 // ---- Math.js ----
 
 const DEGREE: f64 = PI / 180.0;

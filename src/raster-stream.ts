@@ -13,7 +13,10 @@ import type {Boundary} from './types.js';
 
 /** One area's sums, with its median where asked. */
 export interface StreamedTotal {total:number; cells:number; noData:number; outside:number; min:number|null; max:number|null;
-  squares:number; populated:number; median?:number|null}
+  squares:number; populated:number; median?:number|null;
+  /** Where cells count by the share an area covers (src/raster-coverage.ts): the cells with a value, and those above
+   *  zero, in whole-cell equivalents. */
+  share?:number; populatedShare?:number}
 /** Reads the cells of a window [x0, y0, x1, y1] of the raster, row by row, as the file holds them. */
 export type StripReader=(window:[number,number,number,number])=>Promise<ArrayLike<number>>;
 export interface StreamOptions {

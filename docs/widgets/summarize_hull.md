@@ -58,6 +58,10 @@ recomputes the outline and the area with Shapely and compares them to this widge
 
 ## History
 
+### 2026-12-25 · Area follows the outline’s straight edges (0.6.0)
+
+**Changed:** The hull’s area is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
+
 ### 2026-12-11 · The hull is found in the kernel (0.5.1)
 
 The hull is found by the kernel, several times faster for large layers: a million points in under a tenth of a second. The outline is the same.

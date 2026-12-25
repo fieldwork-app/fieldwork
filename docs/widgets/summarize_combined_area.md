@@ -72,6 +72,10 @@ overlap a reader cares about is the difference between two recorded numbers rath
 
 ## History
 
+### 2026-12-25 · Area follows the outline’s straight edges (0.4.0)
+
+**Changed:** The parts’ area and the combined area are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
+
 ### 2026-12-18 · On the standard Inspector (0.3.0)
 
 **Added:** the standard Inspector — Name, Inputs, Settings, Result, Learn and record — with a

@@ -163,6 +163,10 @@ London** workflows each use their own Soho extent, which is why three of them di
 
 ## History
 
+### 2026-12-25 · Area follows the outline’s straight edges (0.18.1)
+
+**Changed:** The share of the area each candidate country holds is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
+
 ### 2026-12-24 · The map editor in the standard dialog (0.18.0)
 
 **Changed:** the map editor for the study area is the standard step dialog: its heading, a 44 px ×, and **Cancel** and

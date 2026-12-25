@@ -7,8 +7,8 @@ _Created 2026-11-20 · Updated 2026-12-11_
 ## What it does
 
 It measures the study area on the curved Earth, not on the flat map: its area on the WGS84 ellipsoid, the shape GPS
-uses for the Earth, with each edge the shortest path over it (Karney's method, from GeographicLib). It passes the same study area on, with its size attached, so a later step or a map
-can state it.
+uses for the Earth, with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map
+draws it. It passes the same study area on, with its size attached, so a later step or a map can state it.
 
 ## What you connect
 
@@ -35,6 +35,10 @@ dialog, measures a made-up district step by step in the unit you have chosen.
 No worked example uses it today.
 
 ## History
+
+### 2026-12-25 · Area follows the outline’s straight edges (0.5.0)
+
+**Changed:** The area is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
 
 ### 2026-12-11 · The outline check runs in the kernel (0.4.2)
 

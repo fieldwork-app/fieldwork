@@ -93,7 +93,7 @@
   "urn:fieldwork:widget:descriptive_statistics 89-survey-design": "computation-changed",
   "urn:fieldwork:widget:table_input 90-date-forms": "current",
   "urn:fieldwork:widget:case_series 91-week-ids": "current",
-  "urn:fieldwork:widget:two_by_two 92-matched-sets": "current",
-  "urn:fieldwork:widget:regression 92-matched-sets": "current"
+  "urn:fieldwork:widget:two_by_two 92-matched-sets": "computation-changed",
+  "urn:fieldwork:widget:regression 92-matched-sets": "computation-changed"
  }
 }
