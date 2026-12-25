@@ -411,6 +411,13 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-25 · The interactive map across 180° (0.67.1)
+
+**Fixed:** the interactive map of a study area that crosses 180°, such as Fiji's, draws its two sides side by side and
+fits to the area, as the static map has since 0.66.0. Both were drawn at the two edges of the world, and **Fit all
+layers** showed the whole world. Every layer turns with the area, in the Results map, Configure's preview and story maps,
+and the basemap's tiles are fetched either side of 180°. A map of an area that does not cross 180° is drawn as before.
+
 ### 2026-12-24 · Manage layers… keeps its changes on Apply (0.67.0)
 
 **Changed:** Manage layers… is the standard step dialog. Each move, group and switch was kept on the step the moment it

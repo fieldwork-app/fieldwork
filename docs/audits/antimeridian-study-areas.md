@@ -50,4 +50,7 @@ Tests are in `tests/a-study-area-across-180.test.mjs`, on Taveuni and New Zealan
 - **Maps.** The study-area map, the static map and the map outputs draw each part where its longitudes are. The two
   sides of an area across 180° are drawn at the two edges of the world, and a fit shows the whole world. Drawing them
   together needs each map's layers carried a turn on, which `unwrapped` provides and no map uses yet.
+  **Since 2026-12-22 and 2026-12-25:** the static map (Map 0.66.0) and the interactive map (Map 0.67.1) draw the two
+  sides together; the interactive map turns its coordinate system (`src/map-turn.ts`). Still not: the maps a geometry
+  is drawn or edited on (Study area, Point data, Line layer, polygon review, georeferencing) and the raster map.
 - **The Inspector's west and east.** These still show the least and greatest longitude.

@@ -3451,7 +3451,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       `tests/a-builder-needing-a-local-copy-is-not-built-here.test.mjs` failed first. The browser tests on WebKit are
       for the next verify run.
     - **GIS:** 20 `gis-8`'s interactive half, moved from 0.236 on 2026-12-23: the Leaflet maps across 180°, every layer
-      they add given the same turn the static map has, with a test that fetches a basemap across it; 22 `gis-4` and
+      they add given the same turn the static map has, with a test that fetches a basemap across it. **Built
+      2026-12-25, Map 0.67.1:** the interactive map turns its coordinate system, so every layer moves with the area,
+      and a tile layer's columns are wrapped from the world's pixel bounds (a first attempt asked for every tile at
+      column NaN). `tests/an-interactive-map-across-180-is-one-piece.browser.mjs` (Chromium; failing before: the clinic
+      east of 180° drawn 508 px west of the other). Not covered: the drawing and editing maps, and the raster map.
+      WebKit not run; 22 `gis-4` and
       `gis-3` (measure the hazard first); 23 `gis-2` (Raster input refuses the projection);
       24 `gis-1` and `gis-5` (the formats and operations a ministry hands over); 42 a curated list of boundaries with
       water inside them.

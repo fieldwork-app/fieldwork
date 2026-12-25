@@ -572,16 +572,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.67.0",
-   "released": "2026-12-24",
+   "version": "0.67.1",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Manage layers… is the standard step dialog: moves, groups and switches are a draft until Apply, which keeps them as one change; Cancel, × and Escape ask before discarding (cfg-2). Its code moved from app.ts into map-ui.ts."
-    },
-    {
      "kind": "fixed",
-     "description": "A layer switched off in Manage layers…, opened from inside Map's Configure…, came back on when that dialog's Apply was pressed; Configure's Apply now keeps the layers and groups the step holds."
+     "description": "The interactive map of a study area that crosses 180°, such as Fiji's, draws its two sides side by side and fits the view to the area, as the static map has since 0.66.0. They were drawn at the two edges of the world, and Fit all layers showed the whole world. Every layer is turned with the area: its parts, points, lines and images, in the Results map, Configure's preview and story maps. Basemap tiles are fetched either side of 180°. Judged on the study area alone, so a map of an area that does not cross 180° is drawn as before (gis-8)."
     }
    ],
    "breaking": false,
