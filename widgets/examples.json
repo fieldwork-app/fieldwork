@@ -1480,6 +1480,88 @@
       "workflowCount": 2
     },
     {
+      "id": "urn:fieldwork:example:sri-lanka-leptospirosis-2016",
+      "title": "Leptospirosis in Sri Lanka: which febrile patients had it?",
+      "repository": "https://github.com/digital-twin-ph/example-2016-sri-lanka-leptospirosis",
+      "commit": "db55af9036aff77a973415ec443d9f0f3c534ed0",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2016-sri-lanka-leptospirosis",
+      "licence": {
+        "data": "CC-BY-4.0, as the study published the data. The repository’s own files are CC0-1.0.",
+        "source": "Agampodi S, Demographic, exposure, clinical, biochemical and diagnostic data of febrile patients recruited for the largest field study on leptospirosis in Sri Lanka, Mendeley Data v4 (doi:10.17632/zmxmp42g9p.4); the case definition from Warnasekara and others, PLoS Neglected Tropical Diseases 2022 (doi:10.1371/journal.pntd.0010331).",
+        "note": "Created 2026-12-25 on the practitioner’s agreement, for fepi-6: a lab register with a patient’s tests side by side."
+      },
+      "description": "1,734 febrile patients in eight hospitals in Sri Lanka, 2016 to 2019, each tested by qPCR on up to five specimens, culture and the microscopic agglutination test on paired samples. Query tables applies the study’s definition of a confirmed case across each patient’s test columns, counts it against the study’s own final diagnosis, and counts the cases by the first test that confirms them.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": false
+      },
+      "notYet": "The same register with one row per specimen, which needs a rollup within each patient.",
+      "uses": [
+        "query_tables",
+        "table_input",
+        "table_output"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "a65f9359f1afe901f4beae95a1bf6a55b4b2c044376ff704cff607cb695ae847",
+          "bytes": 903534
+        },
+        {
+          "path": "manual.json",
+          "sha256": "b258dc7fa7c2c839362ec4d8e4e5254f5d60371d567fd61bfb9c711e5f4f6428",
+          "bytes": 22986
+        },
+        {
+          "path": "data/leptospirosis_clinical_data.csv",
+          "sha256": "8f15e42cf808f6c342b868995633eedac86a7648cc73f553c852191424e7e880",
+          "bytes": 3841240
+        },
+        {
+          "path": "data/leptospirosis_dictionary.csv",
+          "sha256": "316a6e40b7eeb6c6e992465e1b7252f84fd4a70384b5fd7fb95043d4d670e14c",
+          "bytes": 91185
+        },
+        {
+          "path": "source/Leptospirosis clinical data.sav",
+          "sha256": "49e9a15efc197e8ac9de108c9ba3509d5917976f3b392063b7409eabad38b3a1",
+          "bytes": 2367362
+        },
+        {
+          "path": "source/Code book for csv data.xls",
+          "sha256": "996c7edc02ebfb0ecc22112c3d7d84c1c6a1e05adb81faa7f4006d0454c30c1a",
+          "bytes": 134656
+        },
+        {
+          "path": "scripts/dictionary.py",
+          "sha256": "2ff6ec906a26f4740ec24f7da200aa4aa03992a5be4f22fb7e2fbd92e18879d6",
+          "bytes": 5112
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "117d18f34f985dab75230568a0c1183f6270c3a58e54d9e7b37189d051f506e0",
+          "bytes": 3186
+        },
+        {
+          "path": "README.md",
+          "sha256": "6b550382f4ffe7c59542175c315465354c87298be66ae857c3d555d1ebd6a152",
+          "bytes": 4394
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "d510fe3087d646ce3fbb69e7a3aa2a8dc2290e84cd3dbd828f323d7b18ed81a2",
+          "bytes": 2021
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "bytes": 7048
+        }
+      ],
+      "workflowCount": 1
+    },
+    {
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",
