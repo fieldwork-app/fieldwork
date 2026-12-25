@@ -3292,7 +3292,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       once; its Apply is the standard Apply (ready when a table is read); its refusal is the standard message, which
       gained an optional id so it is still `#table-error`. Tabular data 0.35.0. The cfg-2 test failed first on
       cc268229; 40 test files moved to the standard ids. Not established: Escape during a slow Apply is not held off as
-      the old dialog's was (true of every standard dialog with `applyAsync`).
+      the old dialog's was (true of every standard dialog with `applyAsync`). Committed af0bc9d7, with the seven
+      worked-example manuals re-pinned and a detached manual no longer lost with the dialog it was over.
+      **`ui-9`, decided and done 2026-12-24** (offered merging only the invisible, merging within a colour difference
+      of 5, or one value per family; the practitioner chose one per family): `styles.css` held 217 numbered colour
+      tokens, 1,085 definitions over five theme blocks, where Dark and High contrast already used one value per family.
+      Now every theme states one value per family (21, the stronger line renamed `--line-strong` because `--line` already
+      meant the soft one), plus `--node-input-bg`, `--node-processing-bg`, `--node-output-bg`, `--port-source`,
+      `--port-target` and `--halo`, which carry meaning on the canvas and keep their exact values. Light takes each
+      family's main value; a text family short of 4.5:1 on any Light background is darkened in its own hue (accent-muted,
+      info, semantic, warning), and danger takes `#a52b23`, the red most errors already used (6.14:1), where its main
+      value darkened would have been brown. Dark and High contrast are unchanged. 500 uses rewritten; `styles.css`
+      254,452 to 231,373 bytes, colour literals 1,703 to 753. The two Inspector rules in `study-area.css` styled
+      elements that no longer exist and are removed. `validate:theme-tokens` (in `check` and `check:fast`) fails on a
+      numbered colour token anywhere and on a colour literal outside a custom property in `flow.css`, `study-area.css`
+      and `src/*.tsx`; it failed on both when one of each was added. Light screenshots against af0bc9d7 differ by 1.2
+      to 4.2% of pixels on the canvas, Inspector, Results and Project, 17% on Study area's Configure (its panel fill is
+      now white). The 42 contrast, theme and accessibility tests pass. Not done: the 753 literals left in `styles.css`
+      outside its theme blocks; text in `--line-strong` (a separator, a palette chevron, a record-list span), about
+      2.3:1, was already that faint and is not text the change made.
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).

@@ -38,6 +38,8 @@ An earlier comparison reported 5.4% and was wrong: `flow.css` is bundled into
 left the page using tokenised CSS with no token definitions. A measurement
 method needs checking before its result is believed.
 
+**Superseded 2026-12-24 (ui-9, 0.237).** The numbered layer is gone: every theme now states one value per colour family, Light taking each family's main value, darkened in its own hue where a text family fell short of 4.5:1. The canvas role colours, the port colours and the halos keep their exact values as named tokens. See the UI/UX audit, `ui-9`, and `validate:theme-tokens`.
+
 ## A114: the attribute states the choice, not the outcome
 
 `data-theme` carries `light`, `dark` or `device`. The stylesheet resolves

@@ -177,7 +177,9 @@ test('a failing widget glows red, and is told apart from one that merely found s
   // WHILE ITS PULSE RUNS, an alerting step is amber, not red: the keyframes once carried one colour for both states, so
   // an alerting node rendered red for four seconds. Measured now, on the run that completed, while it pulses.
   const ring=id=>node(id).evaluate(e=>getComputedStyle(e).boxShadow);
-  expect(await ring('text-building')).toMatch(/rgb\(177, 118, 55\)/);
+  // The warning colour is read from the theme, not pinned: ui-9 (0.237) gave each family one value.
+  const warning=await page.evaluate(n=>(name=>{const p=document.createElement('i');p.style.color=`var(${name})`;document.body.append(p);const c=getComputedStyle(p).color;p.remove();return c;})(n),'--warning');
+  expect(await ring('text-building')).toContain(warning);
   const amber=await node('text-building').evaluate(e=>getComputedStyle(e).borderColor);
 
   // Break one step: take the unit off the field its rules compare. The rules dialog refuses to apply that (experiment

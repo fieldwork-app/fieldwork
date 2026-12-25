@@ -154,7 +154,7 @@ function bufferPreview(kit:AreaStepKit,nodeId:string,d:{pointId:string;distanceM
   // because a tile server was slow is not.
   return `<svg viewBox="0 0 ${box} 180" width="100%" height="180" role="img" aria-label="The areas this step draws"`
     +` data-buffer-frame="${[xmin,ymin,xmax,ymax].join(',')}">`
-    +`<rect width="${box}" height="180" fill="var(--surface-raised-1)"/>`
+    +`<rect width="${box}" height="180" fill="var(--surface-raised)"/>`
     +'<g data-buffer-ground></g>'
     +`${drawn}${marks}</svg>`
     +`<p class="description">${kit.esc(said)} Drawn to scale<span data-buffer-ground-said>; the ground beneath is not shown</span>.</p>`;
