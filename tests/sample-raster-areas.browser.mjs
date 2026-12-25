@@ -117,12 +117,12 @@ test('chosen in Configure, each cell counts by the share of it the area covers (
   const weight=page.locator('#sample-config #sample-cell-weight');
   await expect(weight).toHaveValue('centre');
   await weight.selectOption('covered');
-  await expect(page.locator('#sample-config')).toContainText('by the share of the cell it covers');
+  await expect(page.locator('#sample-config').getByText('by the share of the cell it covers')).toBeVisible();
   await page.locator('#sample-config #config-apply').click();
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
   await page.locator('.react-flow__node[data-id="sample"]').click();
-  await expect(page.locator('#inspector-content')).toContainText('each by the share of it the area covers');
+  await expect(page.locator('#inspector-content').getByText('each by the share of it the area covers')).toBeVisible();
   await page.locator('[data-view="results"]').click();
   const row=await firstRow(page);
   expect(Math.abs(Number(row.people.replace(/,/g,''))-896)).toBeLessThan(1e-6);
