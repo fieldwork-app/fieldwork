@@ -20,6 +20,7 @@
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | date-forms-001 | week-ids-001 | web-mercator-001
 //                   | survey-design-goma-001 (reads the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
+//                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -154,6 +155,19 @@ const canonicalDigest=value=>sha256(Buffer.from(canonical(value),'utf8'));
 /** MATCHED SETS MADE UP FOR LAB CHECK 92 (item 28): 240 sets of one case and 1 to 4 controls, from a fixed linear
  *  congruential sequence, with exposure more likely in cases, a numeric age and a three-valued site for each person; then one set of
  *  each kind the steps leave out: two cases, no case, no control, a missing value, a value not named. */
+// THE 1:4 ENDOMETRIAL SETS (item 28): bdendo at the commit widgets/examples.json pins, the columns the example's second
+// workflow and lab check 92 read, every value as the file writes it.
+function endometrialSets(){
+  const pin=JSON.parse(readFileSync(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+    .find(e=>e.id==='urn:fieldwork:example:los-angeles-endometrial-1976');
+  const dir=new URL('../../example-1976-los-angeles-endometrial/',import.meta.url);
+  if(!existsSync(dir))throw new Error('example-1976-los-angeles-endometrial is not on this machine beside this repository.');
+  const text=execFileSync('git',['-C',dir.pathname,'show',`${pin.commit}:data/bdendo.csv`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString();
+  const csv=parseCSV(text,1e6,1e9),at=Object.fromEntries(csv.headers.map((h,i)=>[h,i]));
+  const rows=csv.rows.map(r=>Object.fromEntries(['set','d','est','gall'].map(c=>[c,(r[at[c]]??'').trim()])));
+  return {rows,source:`example-1976-los-angeles-endometrial at ${pin.commit}, data/bdendo.csv: Epi 2.66's bdendo (GPL-2), from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.`};
+}
+
 function matchedSetRows(){
   let seed=20261225;const next=()=>(seed=(Math.imul(seed,1103515245)+12345)>>>0)/4294967296;
   const rows=[],sites=['north','river','town'];
@@ -3225,6 +3239,51 @@ const builders={
         equivalentTo:"statsmodels: ConditionalLogit(y, X, groups=set).fit(method='newton'), on the sets this step keeps"},
       input:{columns:['set','case','e','age','site'],rows},output:{cases},
       note:'Recompute each case from the rows and its params. statsmodels ConditionalLogit takes every group; drop the sets the step drops and leaves out first. Its default optimiser stops short of convergence: use method newton.'
+    },files:{}};
+  },
+  async 'matched-sets-002'(){
+    // THE LOS ANGELES ENDOMETRIAL STUDY, 1:4 (item 28; lab check 92): Epi's bdendo at the example's pinned commit, 63
+    // sets of one case and four controls, read as the example's second workflow reads them.
+    const {rows,source}=endometrialSets();
+    const keys=['set','d','est','gall'];
+    const request={exposureColumn:'est',exposed:'Yes',unexposed:'No',outcomeColumn:'d',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true,matchColumn:'set'};
+    const table={kind:'data-table',keys,valueField:'n',rowCount:rows.length,missingValueCount:0,
+      rows:rows.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]])),value:1}))};
+    const r=computeTwoByTwo(table,request);
+    return {fixture:{
+      ...base('matched-sets-002','two_by_two','Two-by-two table: the Los Angeles endometrial study, one case and four controls','src/two-by-two.ts#computeTwoByTwo; src/two-by-two-matched.ts; kernel/src/matched_sets.rs'),
+      source,
+      declaredParameters:{request,semantics:'As matched-sets-001: each set one stratum, the Mantel-Haenszel odds ratio over the sets with its Robins-Breslow-Greenland interval, and the Mantel-Haenszel chi-square.',
+        equivalentTo:'statsmodels: StratifiedTable(tables).oddsratio_pooled, oddsratio_pooled_confint(), test_null_odds(correction=False/True)'},
+      input:{columns:keys,rows},
+      output:{matched:{shape:r.matched.shape,setsByControls:Object.entries(r.matched.byControls).map(([k,v])=>({controls:Number(k),sets:v})),included:r.matched.included,sets:r.matched.sets,excluded:r.matched.excluded,unmatchedRows:r.matched.unmatchedRows},
+        estimates:r.estimates.filter(e=>/matched sets/.test(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method})),
+        tests:r.tests.filter(t=>/matched sets/.test(t.name)).map(({name,statistic,twoTailed,method})=>({name,statistic,twoTailed,method}))}},files:{}};
+  },
+  async 'conditional-logistic-002'(){
+    // THE SAME 315 WOMEN BY CONDITIONAL LOGISTIC REGRESSION (item 28; lab check 92): as the example's two Regression
+    // steps fit them, oestrogen use unadjusted and adjusted for gall bladder disease, with Wald and likelihood-ratio
+    // intervals.
+    const {fitRegression,specFrom}=await import('../build/regression.js');
+    const {rows,source}=endometrialSets();
+    const fitted=(note,adjust,errors)=>{const params={family:'logistic',outcome:'d',cases:['1'],controls:['0'],
+        exposure:{column:'est',as:'categorical',reference:'No'},adjust,strata:'set',errors,level:95};
+      const r=fitRegression(rows,specFrom(params));
+      return {note,params,columns:r.columns,rows:r.rows,strata:r.strata,loglik:r.loglik,errors:r.errors,
+        estimates:r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,lower:e.lower,upper:e.upper,p:e.p}))};};
+    const gall=[{column:'gall',as:'categorical'}];
+    const cases=[
+      fitted('d on est, within sets, Wald',[],'wald'),
+      fitted('d on est, within sets, likelihood-ratio',[],'profile'),
+      fitted('d on est adjusted for gall (categorical), within sets, Wald',gall,'wald'),
+      fitted('the same, likelihood-ratio',gall,'profile')];
+    return {fixture:{
+      ...base('conditional-logistic-002','regression','Regression: conditional logistic, the Los Angeles endometrial study, one case and four controls','src/regression.ts#fitRegression; kernel/src/glm.rs'),
+      source,
+      declaredParameters:{level:95,semantics:'As conditional-logistic-001.',
+        equivalentTo:"statsmodels: ConditionalLogit(y, X, groups=set).fit(method='newton'), on the sets this step keeps"},
+      input:{columns:['set','d','est','gall'],rows},output:{cases},
+      note:'Recompute each case from the rows and its params, as for conditional-logistic-001.'
     },files:{}};
   },
   async 'regression-linear-001'(){
