@@ -482,26 +482,25 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
    *  Every column carries its ROLE, because the one failure nobody notices is a column quietly
    *  left behind: value columns are named rather than inferred, so a column the file has and the
    *  selection does not is dropped by decision and said so here. */
-  const SHOWN_ROWS=PREVIEW_ROWS;
+  // THE PAGE OF THE FILE SHOWN, kept across a change of the reading and set back to the first by a new file.
+  let beforeRowPage=0,beforeColumnPage=0,beforeFile:File|undefined;
+  beforePane.addEventListener('click',event=>{
+    const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-before-rows],[data-before-columns]');
+    if(!button||button.disabled)return;
+    event.preventDefault();
+    if(button.dataset.beforeRows!==undefined)beforeRowPage=Number(button.dataset.beforeRows);
+    else beforeColumnPage=Number(button.dataset.beforeColumns);
+    renderBefore(chosenKeys(),shape()==='wide'?chosenValues():[valueSelect.value].filter(Boolean));
+  });
   function renderBefore(keys:string[],valueFields:string[]):string[]{
     if(!parsed||!file)return [];
+    if(beforeFile!==file){beforeFile=file;beforeRowPage=0;beforeColumnPage=0;}
     const headers=parsed.headers.map(h=>h.trim());
     const role=(name:string)=>keys.includes(name)?'key':valueFields.includes(name)?'value':'untaken';
-    const label={key:'subject',value:'variable',untaken:'not taken'} as const;
-    const shown=parsed.rows.slice(0,SHOWN_ROWS);
     beforePane.innerHTML=
       `<div class="table-meta muted">${esc(file.name)} \u00b7 ${parsed.rows.length.toLocaleString()} `
       +`row${parsed.rows.length===1?'':'s'} \u00b7 ${headers.length} columns</div>`
-      +'<div class="table-scroll"><table><thead><tr>'
-      +headers.map(h=>`<th scope="col" class="role-${role(h)}">${esc(h)}`
-        +`<span class="muted role-note">${label[role(h)]}</span></th>`).join('')
-      +'</tr></thead><tbody>'
-      +shown.map(row=>'<tr>'+headers.map((h,i)=>
-        `<td class="role-${role(h)}">${esc((row[i]??'').trim())}</td>`).join('')+'</tr>').join('')
-      +'</tbody></table></div>'
-      +(parsed.rows.length>shown.length
-        ?`<p class="muted">${shown.length} of ${parsed.rows.length.toLocaleString()} rows shown.</p>`
-        :'');
+      +beforeMarkup(headers,parsed.rows,role,esc,{rowPage:beforeRowPage,columnPage:beforeColumnPage});
     scrollLongTables(beforePane);
     return headers.filter(h=>role(h)==='untaken');
   }
@@ -1440,6 +1439,41 @@ export function wireTablePages(container:HTMLElement|null|undefined,table:DataTa
     container.innerHTML=dataTableMarkup(table,esc,{...options,page:Number(button.dataset.tablePage)});
     scrollLongTables(container);
   };
+}
+
+/** THE FILE AS PUBLISHED, A PAGE AT A TIME (the practitioner, 2026-12-25: 40 rows by 40 columns). Before drew 1,000 rows of
+ *  every column, PREVIEW_ROWS, chosen for long files: the Sri Lanka leptospirosis file's 230 columns were 808,619 elements,
+ *  and each Keep these redrew them, over 15 s on WebKit. */
+export const BEFORE_PAGE_ROWS=40;
+/** Columns a page of Before holds beside the key columns, which stand on every page so a row is known by what identifies it. */
+export const BEFORE_PAGE_COLUMNS=40;
+type BeforeRole='key'|'value'|'untaken';
+const BEFORE_ROLE_LABEL={key:'subject',value:'variable',untaken:'not taken'} as const;
+/** One page of the file as published: its header and cells as the file spells them, each column marked by its role, and a
+ *  pager for rows and one for columns where there is more than a page. A page past the end is the last. */
+export function beforeMarkup(headers:string[],rows:string[][],role:(name:string)=>BeforeRole,esc:Escape,
+    {rowPage,columnPage}:{rowPage:number;columnPage:number}):string{
+  const keyAt=headers.flatMap((h,i)=>role(h)==='key'?[i]:[]),restAt=headers.flatMap((h,i)=>role(h)==='key'?[]:[i]);
+  const rowPages=Math.max(1,Math.ceil(rows.length/BEFORE_PAGE_ROWS)),columnPages=Math.max(1,Math.ceil(restAt.length/BEFORE_PAGE_COLUMNS));
+  const r=Math.min(Math.max(0,rowPage),rowPages-1),c=Math.min(Math.max(0,columnPage),columnPages-1);
+  const at=[...keyAt,...restAt.slice(c*BEFORE_PAGE_COLUMNS,(c+1)*BEFORE_PAGE_COLUMNS)];
+  const shown=rows.slice(r*BEFORE_PAGE_ROWS,(r+1)*BEFORE_PAGE_ROWS);
+  const button=(kind:'rows'|'columns',to:number,label:string,off:boolean)=>
+    `<button type="button" class="button small" data-before-${kind}="${to}"${off?' disabled':''}>${label}</button>`;
+  const span=(from:number,size:number,total:number)=>`${(from*size+1).toLocaleString('en')} to ${Math.min(total,(from+1)*size).toLocaleString('en')} of ${total.toLocaleString('en')}`;
+  const keysSaid=keyAt.length===0?'':keyAt.length===1?', beside the key column':`, beside the ${keyAt.length} key columns`;
+  const pagers=(rowPages>1
+      ?`<div class="table-page-group">${button('rows',r-1,'Previous rows',r===0)}<span role="status">Rows ${span(r,BEFORE_PAGE_ROWS,rows.length)}</span>`
+        +`${button('rows',r+1,'Next rows',r+1>=rowPages)}</div>`:'')
+    +(columnPages>1
+      ?`<div class="table-page-group">${button('columns',c-1,'Previous columns',c===0)}<span role="status">Columns ${span(c,BEFORE_PAGE_COLUMNS,restAt.length)}${keysSaid}</span>`
+        +`${button('columns',c+1,'Next columns',c+1>=columnPages)}</div>`:'');
+  return '<div class="table-scroll"><table><thead><tr>'
+    +at.map(i=>`<th scope="col" class="role-${role(headers[i]!)}">${esc(headers[i]!)}`
+      +`<span class="muted role-note">${BEFORE_ROLE_LABEL[role(headers[i]!)]}</span></th>`).join('')
+    +'</tr></thead><tbody>'
+    +shown.map(row=>'<tr>'+at.map(i=>`<td class="role-${role(headers[i]!)}">${esc((row[i]??'').trim())}</td>`).join('')+'</tr>').join('')
+    +'</tbody></table></div>'+pagers;
 }
 
 /** PREVIOUS AND NEXT, under any view of a table longer than a page. */

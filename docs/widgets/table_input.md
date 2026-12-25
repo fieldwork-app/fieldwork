@@ -26,6 +26,9 @@ After it, the Inspector's **Result** says how many rows were read and how many v
 found, and how many columns are described, with **Quick look at the table**, **Data quality** and **Describe
 columns…**. If it names a Data quality finding, open it before relying on the table.
 
+In the dialog, **Before** shows the file as published 40 rows and 40 columns at a time, with the key columns on every
+page. **Previous rows**, **Next rows**, **Previous columns** and **Next columns** move through the rest.
+
 **Quick look** shows 2,000 rows at a time. Beside the row count, **Previous** and **Next** move through the rest.
 
 **Convert the source table on each run**, in the dialog, keeps the file as published and melts it when the workflow
@@ -317,6 +320,13 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-25 · Before shows the file a page at a time (0.37.0)
+
+**Changed:** in the dialog, **Before** shows 40 rows and 40 columns of the file at a time, with the key columns on every
+page, and buttons for the next and previous rows and columns. It showed the first 1,000 rows of every column, which for a
+file of 230 columns, such as the Sri Lanka leptospirosis study, made every choice in the dialog take seconds. Keep these
+and Done on that file went from 14 seconds to under one.
 
 ### 2026-12-24 · Month names in French, Spanish and Portuguese (0.36.0)
 

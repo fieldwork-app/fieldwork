@@ -1136,16 +1136,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.36.0",
-   "released": "2026-12-24",
+   "version": "0.37.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "added",
-     "description": "A column whose dates are written day, month name, year reads its months in French, Spanish and Portuguese as well as English, full or short, with or without accents. A month in another language is not read."
-    },
-    {
-     "kind": "fixed",
-     "description": "In a column whose date form is declared, a cell written year-month-day is read as it is only where it is a day and its time is hh:mm. 2026-02-30 and 25:99 were handed on as dates; they are now listed in Data quality, as every date that does not fit is."
+     "kind": "changed",
+     "description": "Before, the file as published in the dialog, shows 40 rows and 40 columns at a time (the practitioner, 2026-12-25), the key columns on every page, with Previous and Next for rows and for columns. It drew the first 1,000 rows of every column: the Sri Lanka leptospirosis file's 230 columns were 808,619 elements, and Keep these with Done took 14.2 s in Chromium and timed out at 15 s on WebKit."
     }
    ],
    "breaking": false,

@@ -5388,7 +5388,7 @@
   {
    "id": "urn:fieldwork:widget:table_input",
    "nodeType": "table_input",
-   "currentVersion": "0.36.0",
+   "currentVersion": "0.37.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5649,6 +5649,11 @@
      "version": "0.36.0",
      "path": "widgets/releases/table_input/0.36.0.json",
      "sha256": "f9a34f0f10c23519947e83f417deff0235a547a535b4b19fca55a4f3b9345184"
+    },
+    {
+     "version": "0.37.0",
+     "path": "widgets/releases/table_input/0.37.0.json",
+     "sha256": "6810a2a5a0653bc450a40a32daa1219848b3704a59bd7413291b916805e75d6b"
     }
    ]
   },
