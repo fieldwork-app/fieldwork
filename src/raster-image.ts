@@ -1,4 +1,5 @@
 import {cellAreaM2} from './earth.js';
+import {drawableGrid} from './raster-drawable.js';
 import {RAMPS,RASTER_POINT_COLOURS,classOfDensity,rasterClassesSaid,overlappingCells,type DrawnDensity,type PanelScale,type RampName,type RasterPoints,type RasterMapLayer} from './raster-panels.js';
 import type {RasterGrid} from './raster.js';
 import {shadeColour,type DrawnRelief,type Relief} from './relief.js';
@@ -15,6 +16,8 @@ export {MAX_IMAGE_SIDE,rasterImageFactor} from './raster-panels.js';
 import {MAX_IMAGE_SIDE,rasterImageFactor} from './raster-panels.js';
 export function rasterImage(grid:Pick<RasterGrid,'metadata'|'values'>,maxSide=MAX_IMAGE_SIDE,
     scale?:Pick<PanelScale,'mode'|'breaks'|'ramp'>,relief?:DrawnRelief&{relief:Relief}):string{
+  // A UTM RASTER IS DRAWN FROM A COPY ON LONGITUDE AND LATITUDE (gis-2; src/raster-drawable.ts); EPSG:4326 as it is.
+  grid=drawableGrid(grid,maxSide,scale?.mode==='density'?'count':'value');
   if(scale)return shadedRasterImage(grid,maxSide,scale,relief);
   const {metadata:m,values}=grid,factor=rasterImageFactor(m,maxSide),width=Math.ceil(m.width/factor),height=Math.ceil(m.height/factor);
   let min=Infinity,max=-Infinity;

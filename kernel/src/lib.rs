@@ -64,6 +64,8 @@ pub mod zonal;
 
 /// How much of each cell an area covers, exactly, for the cells its edges cross (gis-4, 2026-12-25).
 pub mod coverage;
+/// WGS84 UTM each way, an outline's edges cut into it, and a UTM raster's drawn copy (gis-2, 2026-12-25).
+pub mod utm;
 
 /// A kernel density surface, points onto a grid: the reference for experiment 225's WebGPU spike.
 pub mod density;

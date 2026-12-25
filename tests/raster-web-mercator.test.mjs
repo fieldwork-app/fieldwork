@@ -75,8 +75,9 @@ test('two Mercator tiles one above the other lie side by side, and read as the o
   assert.deepEqual([...values],[...expected]);
 });
 
-test('another projected coordinate system is still refused, and the message names the two it reads',async()=>{
-  await assert.rejects(inspectRaster(mercator({keys:{ProjectedCSTypeGeoKey:32651}})),/WGS84 \(EPSG:4326\) or Web Mercator \(EPSG:3857\)/);
+// WGS84 UTM is read since gis-2 (2026-12-25), so the projection refused here is ETRS89 LAEA, which needs a datum shift.
+test('another projected coordinate system is still refused, and the message names the ones it reads',async()=>{
+  await assert.rejects(inspectRaster(mercator({keys:{ProjectedCSTypeGeoKey:3035}})),/WGS84 \(EPSG:4326\), WGS84 UTM \(EPSG:32601 to 32660 and 32701 to 32760\) or Web Mercator \(EPSG:3857\)/);
 });
 
 /** A FILE THAT DOES NOT SAY HOW ITS TIE POINT IS REGISTERED SAYS SO (PR #60 review, 2026-12-16). The refusal for a

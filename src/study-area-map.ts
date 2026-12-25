@@ -1,4 +1,7 @@
 import {metresEast,metresNorth,nearbyMetres} from './earth.js';
+import {drawableGrid} from './raster-drawable.js';
+import {MAX_IMAGE_SIDE} from './raster-panels.js';
+import {cellSizeSaid} from './raster-crs.js';
 import type {WorkflowNode,AreaParams,Boundary,BoundaryProvenance,Position} from './types.js';
 import {SPATIAL_REFERENCE,openConfigDialog} from './config-dialog.js';
 import {element} from './dom.js';
@@ -246,7 +249,8 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
     // PAST THE KEPT WINDOW, said rather than refused (2026-11-12), in the same words Raster input uses.
     +(overhangSentence(rasterOverhang(context.raster.metadata,geometry))?` ${overhangSentence(rasterOverhang(context.raster.metadata,geometry))}`:'');}};
   if(context.raster){
-    const grid=context.raster,[west,south,east,north]=grid.metadata.bounds,bounds:L.LatLngBoundsExpression=[[south,west],[north,east]];
+    // PLACED BY THE BOX OF THE COPY IT IS DRAWN FROM: a UTM raster's is on longitude and latitude (gis-2).
+    const grid=context.raster,[west,south,east,north]=drawableGrid(grid,MAX_IMAGE_SIDE,'value').metadata.bounds,bounds:L.LatLngBoundsExpression=[[south,west],[north,east]];
     map.createPane('raster-preview').style.zIndex='350';
     L.rectangle(bounds,{interactive:false,color:'#546577',weight:1,dashArray:'5 5',fill:false}).addTo(map);
     const overlay=L.imageOverlay(rasterImage(grid),bounds,{pane:'raster-preview',opacity:.8,interactive:false,className:'raster-preview-image'}).addTo(map);
@@ -260,7 +264,7 @@ export function openStudyAreaEditor(node:WorkflowNode<'study_area'>,onApply:(par
       const method=fields.querySelector<HTMLSelectElement>('#clip-preview-method')!,margin=fields.querySelector<HTMLInputElement>('#clip-preview-margin')!;method.value=clipOptions.method!;margin.value=String(clipOptions.marginPixels);
       method.onchange=()=>{clipOptions.method=method.value as RasterMaskMethod;refresh();};margin.oninput=()=>{clipOptions.marginPixels=margin.value===''?NaN:Number(margin.value);refresh();};
     }
-    rasterControls.querySelector('#raster-preview-grid')!.textContent=`${grid.metadata.width} × ${grid.metadata.height} retained cells · EPSG:4326 · pixel size ${grid.metadata.resolution.map(Math.abs).join(' × ')} degrees.`;
+    rasterControls.querySelector('#raster-preview-grid')!.textContent=`${grid.metadata.width} × ${grid.metadata.height} retained cells · ${grid.metadata.crs} · pixel size ${cellSizeSaid(grid.metadata).replace(' x ',' × ')}.`;
     previewStatus=rasterControls.querySelector<HTMLElement>('#raster-preview-status')!;
     const opacity=rasterControls.querySelector<HTMLInputElement>('#raster-preview-opacity')!;opacity.oninput=()=>overlay.setOpacity(Number(opacity.value)/100);
     rasterControls.querySelector<HTMLButtonElement>('#raster-preview-fit')!.onclick=()=>{const b=L.latLngBounds(bounds);if(geometry){const g=geometryBounds(geometry);b.extend([[g[1],g[0]],[g[3],g[2]]]);}map.fitBounds(b,{padding:[25,25],maxZoom:19});};

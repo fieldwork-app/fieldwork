@@ -133,6 +133,15 @@ export interface Kernel {
   // in cells at coverage_ptr(0); coverage_cells writes [row, column, share] at coverage_ptr(1) and gives how many, or -1
   // (more cells than the room given) or -2 (one column's rows did not fit), for the caller to give more room.
   coverage_prepare(edges:number,limit:number,rows:number):number; coverage_ptr(which:number):number; coverage_cells():number;
+  // WGS84 UTM each way and what a raster in it needs (kernel/src/utm.rs, gis-2, 2026-12-25): pairs at utm_ptr(), in place;
+  // a ring of degrees cut into the grid, written at utm_cut_ptr(); a UTM raster's drawn copy, gathered then taken onto
+  // longitude and latitude, written at utm_drawn_ptr().
+  utm_prepare(pairs:number):number; utm_ptr():number; utm_points(pairs:number,zone:number,south:number,back:number):void;
+  utm_cut_ring(vertices:number,zone:number,south:number,toleranceM:number):number; utm_cut_ptr():number;
+  utm_gather_prepare(gw:number,gh:number,room:number):number; utm_gather_ptr(which:number):number;
+  utm_gather_rows(width:number,row0:number,rows:number,factor:number,ox:number,rx:number,ry:number,count:number,noData:number,hasNoData:number):void;
+  utm_drawn(zone:number,south:number,ox:number,oy:number,gx:number,gy:number,west:number,north:number,dlon:number,dlat:number,
+    width:number,height:number,count:number):number; utm_drawn_ptr():number;
   // A raster totalled over areas, one strip of rows at a time (src/raster-stream.ts, 2026-11-19).
   zonal_prepare(areas:number,edges:number,width:number,strip:number,bins:number,collect:number):number;
   zonal_ptr(which:number):number; zonal_begin(mode:number):number;

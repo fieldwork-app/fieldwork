@@ -2512,6 +2512,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         the family Sentinel-2 L2A, Landsat Collection 2 and most drone and flood rasters ship in. Projecting the
         query geometry into the raster's own grid avoids resampling the pixels. Highest-value of the reader gaps,
         and it needs an example (`widgets-not-configured-for-examples` before any file-shaped default).
+        **Decided 2026-12-25 (the practitioner): every raster step reads a UTM raster in this pass** -- Raster input,
+        Sample a raster, Map, Clip raster, Contour lines and Travel over ground -- and the worked example is one band
+        of a Sentinel-2 L2A tile from Earth Search's open STAC (the exact file and its size asked before downloading).
     24. **`gis-1` and `gis-5`: the formats and operations a ministry hands over.** A `.prj`-mandatory zipped
         Shapefile reader, and the asymmetry between the four vector inputs (`Study area` takes GeoJSON only though
         `src/geopackage-polygons.ts` exists; `Line layer` takes no `.gpkg`; `Polygon layer` takes no `.kml`) -- the

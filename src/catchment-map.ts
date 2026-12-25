@@ -1,4 +1,6 @@
 import {escapeHtml} from './html-escape.js';
+import {drawableGrid} from './raster-drawable.js';
+import {MAX_IMAGE_SIDE} from './raster-panels.js';
 import {outlineDrawing,areaBorderWidth} from './outline-style.js';
 import {CONTOUR_COLOUR,LINE_COLOURS,arrowIconSvg,endBearing,labelPlace,labelSpace,contourLabeller,inViewRuns,marksDirection} from './map-lines.js';
 import {proportionalRadius,layerRanks,colouredClasses,MERGED_MARKS_FROM,recordAttributesHtml,observationRadius} from './point-layers.js';
@@ -331,8 +333,10 @@ export function mountCatchmentMap(host:HTMLElement,source:Polygons|MapLayers,con
     if(!hiddenPort(key)){plate.addTo(map);(plate as L.ImageOverlay).bringToBack?.();all.addLayer(plate);}
     place(key,sheet.label,plate);});
   if(layers.raster?.metadata){
-    const [west,south,east,north]=layers.raster.metadata.bounds;
-    const overlay=L.imageOverlay(rasterImage(layers.raster,undefined,layers.rasterScale,layers.rasterRelief),[[south,west],[north,east]],
+    // PLACED BY THE BOX OF THE COPY IT IS DRAWN FROM: a UTM raster's is on longitude and latitude (gis-2).
+    const drawnGrid=drawableGrid(layers.raster,MAX_IMAGE_SIDE,layers.rasterScale?.mode==='density'?'count':'value');
+    const [west,south,east,north]=drawnGrid.metadata.bounds;
+    const overlay=L.imageOverlay(rasterImage(drawnGrid,undefined,layers.rasterScale,layers.rasterRelief),[[south,west],[north,east]],
       {opacity:.75,interactive:false,className:'raster-result-image'});
     if(!hiddenPort('raster')){overlay.addTo(map);all.addLayer(overlay);}
     // Named for its source and what it shows, not "Population raster" whatever it holds (2026-11-17).

@@ -1,4 +1,6 @@
 import {fileDigest} from './sha256-stream.js';
+import {drawableGrid} from './raster-drawable.js';
+import {MAX_IMAGE_SIDE} from './raster-panels.js';
 import {RASTER_SOURCE_FIELDS,validateRasterProvenance,WORLDPOP_BOTSWANA,WORLDPOP_BOTSWANA_FILENAME} from './raster-provenance.js';
 import type {RasterProvenance} from './raster-provenance.js';
 import type {Boundary,Position,Workflow,WorkflowNode} from './types.js';
@@ -90,7 +92,9 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
       if(request!==serial)return undefined;}
     const breaks=pooledBreaks(shown.filter(t=>t.values).map(t=>({density:t.values!})) as never,6,'quantile','value');
     const scale:PanelScale={mode:'value',label:shown.length===1?'the file\u2019s values, as it holds them':'the files\u2019 values, as they hold them',ramp:'viridis',classes:'quantile',breaks,layers:[],noun:''};
-    for(const t of shown)if(t.values)t.picture=rasterImage({metadata:{...t.metadata!,width:t.ow!,height:t.oh!},values:t.values},MAX_PICTURE_SIDE,scale);
+    // A FILE'S SMALL COPY, its cells as large as the copy is small, so a UTM file's is placed on the ground (gis-2).
+    for(const t of shown)if(t.values){const m=t.metadata!,fx=m.width/t.ow!,fy=m.height/t.oh!;
+      t.picture=rasterImage({metadata:{...m,width:t.ow!,height:t.oh!,resolution:[m.resolution[0]*fx,m.resolution[1]*fy]},values:t.values},MAX_PICTURE_SIDE,scale);}
     reading='';
     return scale;
   };
@@ -492,7 +496,8 @@ function tilesMapSvg(layout:ReturnType<typeof tilesLayout>,chosen:ReadonlySet<nu
  *  getting a slightly different answer. The raster is GROUND, and ground is drawn under the
  *  layers that were wired beside it -- it is not a mode that replaces them. */
 export function rasterFrame(grid:RasterGrid){
-  const m=grid.metadata;
+  // THE BOX OF THE COPY IT IS DRAWN FROM: a UTM raster's is on longitude and latitude (gis-2).
+  const m=drawableGrid(grid,MAX_IMAGE_SIDE,'value').metadata;
   const [west,south,east,north]=m.bounds,cos=Math.cos((north+south)/2*Math.PI/180),scale=Math.min(800/((east-west)*cos),245/(north-south)),width=(east-west)*cos*scale,height=(north-south)*scale,x=(850-width)/2,y=(295-height)/2;
   return {west,south,east,north,cos,scale,width,height,x,y,
     project:(p:Position):[number,number]=>[x+(p[0]-west)*cos*scale,y+(north-p[1])*scale]};
@@ -502,6 +507,7 @@ export function rasterFrame(grid:RasterGrid){
  *  honestly a picture of a raster alone. */
 export function rasterSvg(grid:RasterGrid,overlay='',shade?:import('./raster-panels.js').PanelScale,
     relief?:import('./relief.js').DrawnRelief&{relief:import('./relief.js').Relief}):string{
+  grid=drawableGrid(grid,MAX_IMAGE_SIDE,shade?.mode==='density'?'count':'value');
   const m=grid.metadata;
   const {west,north,cos,scale,width,height,x,y}=rasterFrame(grid);
   const path=grid.boundary?(grid.boundary.type==='Polygon'?[grid.boundary.coordinates]:grid.boundary.coordinates).flatMap(poly=>poly.map(ring=>ring.map((p,i)=>`${i?'L':'M'}${x+(p[0]-west)*cos*scale},${y+(north-p[1])*scale}`).join(' ')+'Z')).join(' '):'';

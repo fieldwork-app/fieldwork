@@ -62,9 +62,10 @@ test('an unusable attribute name is refused, but an empty one is only unfinished
   assert.throws(()=>requireRunnableSample(draft('')),/Name the attribute/,'but it cannot run');
 });
 
+// WGS84 UTM is read in its own grid since gis-2 (2026-12-25); ETRS89 LAEA would need a datum shift.
 test('a raster on another CRS is refused, since no datum shift exists',()=>{
-  const other={...grid,metadata:{...metadata,crs:'EPSG:32735'}};
-  assert.throws(()=>sampleRaster(layer([at(10.5,19.5)]),other,params),/EPSG:4326/);
+  const other={...grid,metadata:{...metadata,crs:'EPSG:3035'}};
+  assert.throws(()=>sampleRaster(layer([at(10.5,19.5)]),other,params),/EPSG:4326 and WGS84 UTM/);
 });
 
 test('sampling leaves the layer usable as ordinary point input',()=>{

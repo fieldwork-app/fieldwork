@@ -4,8 +4,9 @@
  *  computed exactly in the kernel (kernel/src/coverage.rs); a cell no edge crosses is wholly inside or wholly outside,
  *  which the centre rule already decided, so the centre rule's sums are corrected over the crossed cells only.
  *
- *  The share is of the cell's extent in longitude and latitude, the plane the raster's cells are drawn in, as
- *  exactextract and rasterstats' all-touched weights take it; a cell's own size on the Earth is not in the weight. */
+ *  The share is of the cell's extent in the raster's own plane -- longitude and latitude, or a UTM grid's eastings and
+ *  northings (gis-2), the outline taken into it first -- as exactextract and rasterstats' all-touched weights take it; a
+ *  cell's own size on the Earth is not in the weight. */
 import {kernel} from './kernel.js';
 import type {Boundary} from './types.js';
 import type {StreamedTotal,StripReader} from './raster-stream.js';

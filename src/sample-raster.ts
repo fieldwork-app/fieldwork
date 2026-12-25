@@ -15,6 +15,7 @@ import type {PointCollection,PointFeature,WorkflowNode} from './types.js';
 import type {Receipt} from './results.js';
 import type {RasterGrid} from './raster.js';
 import {validAttributeKey} from './attribute-schema.js';
+import {cellSizeSaid,gridProjection,pointsInGrid} from './raster-crs.js';
 
 export interface SampleCounts {sampled:number; noData:number; outside:number; unlocated:number;
   /** With several rasters: how many points each gave a value, in port order. */
@@ -90,17 +91,24 @@ function readingAt(grid:RasterGrid,coordinates:[number,number],params:WorkflowNo
 export function sampleRasters(points:PointCollection,grids:readonly RasterGrid[],params:WorkflowNode<'sample_raster'>['params']):SampleResult{
   requireRunnableSample({id:'check',type:'sample_raster',x:0,y:0,params});
   const name=text(params.attribute);
-  if(grids.some(grid=>grid.metadata.crs!=='EPSG:4326'))throw new Error('Sample raster needs an EPSG:4326 raster; this prototype implements no datum shift.');
+  // A UTM RASTER (gis-2): each point is taken into its grid; EPSG:4326 is read as it stands. Any other is refused by name.
+  for(const grid of grids)gridProjection(grid.metadata);
   // An existing attribute is never overwritten: a sample must not silently replace survey data.
   const existing=points.features.find(f=>f.properties&&Object.hasOwn(f.properties,name));
   if(existing)throw new Error(`The layer already has an attribute called "${name}". Choose another name; Sample raster does not overwrite an existing attribute.`);
   const counts:SampleCounts={sampled:0,noData:0,outside:0,unlocated:0,...(grids.length>1?{byRaster:grids.map(()=>0)}:{})};
-  const features=points.features.map((f):PointFeature=>{
-    const coordinates=f.geometry?.coordinates as [number,number]|undefined;
+  // EACH GRID'S OWN COORDINATES FOR EVERY POINT, taken in one call to the kernel per grid.
+  const placed=points.features.map(f=>f.geometry?.coordinates as [number,number]|undefined);
+  const located=placed.filter((c):c is [number,number]=>!!c);
+  const inGrids=grids.map(grid=>pointsInGrid(located,grid.metadata));
+  let next=0;
+  const features=points.features.map((f,index):PointFeature=>{
+    const coordinates=placed[index];
     if(!coordinates){counts.unlocated++;return structuredClone(f);}
+    const k=next++;
     let covered=false;
     for(const [i,grid] of grids.entries()){
-      const read=readingAt(grid,coordinates,params);
+      const read=readingAt(grid,inGrids[i]![k] as [number,number],params);
       if(read==='outside')continue;
       covered=true;
       if(read===null)continue;
@@ -119,7 +127,7 @@ export function sampleReceipt(node:WorkflowNode<'sample_raster'>,given:RasterGri
   const base=`urn:fieldwork:run:${runId}:`,activity=`<${base}output:${node.id}:activity>`;
   const unit=text(node.params.valueUnit);
   const [rx,ry]=grids[0]!.metadata.resolution;
-  const size=(g:RasterGrid)=>`${Math.abs(g.metadata.resolution[0])} x ${Math.abs(g.metadata.resolution[1])} degrees`;
+  const size=(g:RasterGrid)=>cellSizeSaid(g.metadata);
   const sizes=[...new Set(grids.map(size))];
   const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#>.\n`
     +`${activity} a fw:RasterPointSample, prov:Activity; `

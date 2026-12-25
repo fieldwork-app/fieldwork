@@ -1,4 +1,5 @@
 import {cellAreaM2,metresEast} from './earth.js';
+import {drawableGrid} from './raster-drawable.js';
 import type {RasterGrid} from './raster.js';
 import type {Boundary} from './types.js';
 import {centreRuns} from './raster-areas.js';
@@ -137,8 +138,9 @@ const cellAreaKm2=(latNorth:number,latSouth:number,lonSpan:number)=>cellAreaM2(l
 
 export function drawnDensity(grid:Pick<RasterGrid,'metadata'|'values'>&{boundary?:Boundary|null},layer:string,maxSide=MAX_DRAWN_SIDE,
     mode:'density'|'value'='density',scale=0):DrawnDensity{
+  // A UTM RASTER IS DRAWN FROM A COPY ON LONGITUDE AND LATITUDE (gis-2; src/raster-drawable.ts); EPSG:4326 as it is.
+  grid=drawableGrid(grid,maxSide,mode==='density'?'count':'value');
   const m=grid.metadata;
-  if(m.crs!=='EPSG:4326')throw new Error(`${layer}: a raster is drawn in panels in EPSG:4326 only; this one is ${m.crs}.`);
   const [ox,oy]=m.origin as [number,number],[rx,ry]=m.resolution as [number,number];
   const factor=Math.max(1,Math.ceil(Math.max(m.width,m.height)/maxSide));
   const width=Math.ceil(m.width/factor),height=Math.ceil(m.height/factor);
