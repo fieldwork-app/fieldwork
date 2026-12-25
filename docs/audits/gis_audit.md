@@ -309,3 +309,61 @@ geodesic deviation, the `gis-4` dropped-small-polygon case and the `gis-8` `360�
 they are read from the code, and `a-repair-needs-a-failing-test` means each needs a test that fails before it can be
 called a defect rather than a hazard. The eight strengths in section 2 were not re-verified; only the ten findings
 were.
+
+## 6. `gis-3` and `gis-4` measured, 2026-12-25
+
+TODO item 22 asked for both hazards to be measured before any remedy is built. Measured on the boundaries sibling repo
+at `b1ebf49`: Rwanda, DR Congo, the United States and Brazil at ADM2, 9,022 units. Python in the validation lab's
+environment (shapely 2.2.0, pyproj 3.8.0). The scripts and their full output are in
+[gis-3-and-gis-4-measured/](gis-3-and-gis-4-measured/).
+
+### `gis-4`: the units that get no cell
+
+Grids aligned to the global origin, as the products are. A unit's cells are those whose centre is inside it or on its
+edge, the kernel's rule (`kernel/src/zonal.rs:5`). "Area error" sets the cells' total area against the unit's own.
+
+| Grid | Units with no cell | Median area error | Units off by more than 10% |
+| --- | --- | --- | --- |
+| 1 km | none, in all four | 0.3% to 0.5% | 7 of 9,022 |
+| CHIRPS 0.05° | 0 of 30 RWA; 10 of 189 COD; 10 of 3,233 USA; 14 of 5,570 BRA | 0.8% to 5.0% | 1,855 |
+| 0.1° | 1 RWA; 17 COD; 42 USA; 263 BRA | 1.7% to 12.7% | 4,280 |
+| ERA5 0.25° | 6 RWA (20%); 38 COD (20%); 188 USA (5.8%); 2,333 BRA (42%) | 4.4% to 32.8% | 4,750 |
+
+The largest unit left with no cell is 58 km² at 0.05° and 1,688 km² at 0.25°, both Brazilian. A unit with no cell has
+no value at all, not a poor one.
+
+### `gis-3`: straight edges against geodesics
+
+Fieldwork clips and counts with each edge straight in longitude and latitude, as GeoJSON defines it (RFC 7946
+§3.1.1), and measures area with each edge a geodesic (`src/earth.ts`). The two disagree only where an edge is long.
+
+| Boundaries | Edges | Longest edge | Largest gap at an edge's middle | Edges more than 10 m apart | Largest area difference |
+| --- | --- | --- | --- | --- | --- |
+| RWA ADM2 | 149,308 | 15 km | 0.16 m | 0 | 0.0001% |
+| COD ADM2 | 145,950 | 104 km | 31 m | 1 | 0.007% |
+| USA ADM2 | 214,644 | 183 km | 117 m | 2,776 | 0.20% |
+| BRA ADM2 | 1,637,854 | 76 km | 25 m | 4 | 0.02% |
+
+A drawn box is different, because each side is one edge. Its north side, a parallel, lies this far from the geodesic
+between its corners at its middle, and its area differs by this much:
+
+| Box, 1° tall | 1° wide | 5° wide | 10° wide | 20° wide |
+| --- | --- | --- | --- | --- |
+| at the equator | 2 m, 0.003% | 53 m, 0.06% | 213 m, 0.26% | 859 m, 1.0% |
+| from 30°N | 106 m, 0.001% | 2.7 km, 0.02% | 10.7 km, 0.06% | 42.9 km, 0.23% |
+| from 45°N | 122 m, 0.001% | 3.0 km, 0.03% | 12.2 km, 0.13% | 48.9 km, 0.54% |
+| from 60°N | 104 m, 0.003% | 2.6 km, 0.08% | 10.4 km, 0.32% | 41.8 km, 1.3% |
+
+### What the measurements say about the remedies
+
+- **`gis-4`:** the hazard is real at 0.1° and coarser and present at 0.05°: a ward-level analysis over ERA5 or a
+  0.1° product loses whole units. Area-weighted fractional coverage, as recommended, would give every unit a value.
+- **`gis-3`:** the hazard is small on administrative boundaries, 117 m at most, and large only on drawn boxes a few
+  degrees wide. The recommended remedy, bending the overlay's edges to geodesics, would move clipping away from
+  GeoJSON and from what a drawn box means: its sides are parallels and meridians. The measurement points the other
+  way: area following the straight edges, by densifying them before the geodesic area. Either is the practitioner's
+  decision; nothing is built.
+
+**Not established:** grids aligned elsewhere (ERA5's points sit on multiples of 0.25°, not cell edges, which shifts
+which units are missed but not how many by much, unmeasured); a value's error, as distinct from area's, which depends on
+the field; how many points of a real data set lie in the gap of a drawn box's edge.

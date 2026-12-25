@@ -2492,6 +2492,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         Both are arithmetic that can be measured today against `exactextract` and `pyproj.Geod` on a fixture, and
         `limits-are-discovered` says the densification spacing and the coverage threshold are measurements rather
         than chosen numbers. **Measure first; the `Area-weighted fractional coverage` option follows the number.**
+        **Measured 2026-12-25** ([the GIS audit, section 6](docs/audits/gis_audit.md)), 9,022 ADM2 units in four
+        countries. `gis-4`: at 1 km no unit loses its cells; at ERA5's 0.25°, 2,333 of Brazil's 5,570 municipalities
+        (42%) and 38 of DR Congo's 189 territories get none, and at 0.05° 34 units of the four countries. `gis-3`: on
+        real boundaries the straight and geodesic readings differ by at most 117 m at an edge and 0.20% in area; on a
+        drawn box 5° wide away from the equator, by 2.6 to 3.0 km at the middle of a side. So the audit's remedy for
+        `gis-3`, geodesic overlays, would move clipping away from GeoJSON and from what a box means; area following the
+        straight edges is the other way. **To decide:** whether to build fractional coverage, and which way `gis-3`
+        goes, if at all.
     **Tier 4 -- new data shapes, each needing a worked example to earn it.**
     23. **`gis-2`: `Raster input` refuses the projection Fieldwork's vector steps already speak.** `src/raster.ts:110`
         accepts `EPSG:4326` and `EPSG:3857` only, while `src/metric-crs.ts` already works in `EPSG:326xx`/`327xx` --

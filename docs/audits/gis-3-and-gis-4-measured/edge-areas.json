@@ -1,0 +1,148 @@
+{
+ "RWA/ADM2": {
+  "units": 30,
+  "median": 0.0,
+  "p95": 8.274225613053492e-07,
+  "max": 1.380792435723919e-06,
+  "over1pc": 0,
+  "over0.1pc": 0
+ },
+ "COD/ADM2": {
+  "units": 189,
+  "median": 6.018618045171068e-08,
+  "p95": 2.2497596013931155e-06,
+  "max": 7.297149910849324e-05,
+  "over1pc": 0,
+  "over0.1pc": 0
+ },
+ "USA/ADM2": {
+  "units": 3233,
+  "median": 5.117619078138792e-05,
+  "p95": 0.000536554271463691,
+  "max": 0.001993071399053791,
+  "over1pc": 0,
+  "over0.1pc": 37
+ },
+ "BRA/ADM2": {
+  "units": 5570,
+  "median": 3.979547179927816e-07,
+  "p95": 1.023328566882244e-05,
+  "max": 0.0001738693566508533,
+  "over1pc": 0,
+  "over0.1pc": 0
+ },
+ "boxes": [
+  {
+   "south": 0,
+   "widthDeg": 1,
+   "geodesicKm2": 12309,
+   "straightKm2": 12308,
+   "rel": 3e-05
+  },
+  {
+   "south": 0,
+   "widthDeg": 5,
+   "geodesicKm2": 61582,
+   "straightKm2": 61542,
+   "rel": 0.00064
+  },
+  {
+   "south": 0,
+   "widthDeg": 10,
+   "geodesicKm2": 123400,
+   "straightKm2": 123085,
+   "rel": 0.00256
+  },
+  {
+   "south": 0,
+   "widthDeg": 20,
+   "geodesicKm2": 248716,
+   "straightKm2": 246169,
+   "rel": 0.01035
+  },
+  {
+   "south": 30,
+   "widthDeg": 1,
+   "geodesicKm2": 10642,
+   "straightKm2": 10642,
+   "rel": 1e-05
+  },
+  {
+   "south": 30,
+   "widthDeg": 5,
+   "geodesicKm2": 53220,
+   "straightKm2": 53212,
+   "rel": 0.00015
+  },
+  {
+   "south": 30,
+   "widthDeg": 10,
+   "geodesicKm2": 106486,
+   "straightKm2": 106424,
+   "rel": 0.00058
+  },
+  {
+   "south": 30,
+   "widthDeg": 20,
+   "geodesicKm2": 213335,
+   "straightKm2": 212848,
+   "rel": 0.00229
+  },
+  {
+   "south": 45,
+   "widthDeg": 1,
+   "geodesicKm2": 8686,
+   "straightKm2": 8686,
+   "rel": -1e-05
+  },
+  {
+   "south": 45,
+   "widthDeg": 5,
+   "geodesicKm2": 43418,
+   "straightKm2": 43432,
+   "rel": -0.00033
+  },
+  {
+   "south": 45,
+   "widthDeg": 10,
+   "geodesicKm2": 86749,
+   "straightKm2": 86865,
+   "rel": -0.00134
+  },
+  {
+   "south": 45,
+   "widthDeg": 20,
+   "geodesicKm2": 172786,
+   "straightKm2": 173730,
+   "rel": -0.00543
+  },
+  {
+   "south": 60,
+   "widthDeg": 1,
+   "geodesicKm2": 6123,
+   "straightKm2": 6123,
+   "rel": -3e-05
+  },
+  {
+   "south": 60,
+   "widthDeg": 5,
+   "geodesicKm2": 30591,
+   "straightKm2": 30616,
+   "rel": -0.00081
+  },
+  {
+   "south": 60,
+   "widthDeg": 10,
+   "geodesicKm2": 61034,
+   "straightKm2": 61231,
+   "rel": -0.00323
+  },
+  {
+   "south": 60,
+   "widthDeg": 20,
+   "geodesicKm2": 120875,
+   "straightKm2": 122463,
+   "rel": -0.01296
+  }
+ ]
+}
