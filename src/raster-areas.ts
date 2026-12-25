@@ -13,6 +13,8 @@ import {calculateArea} from './area-computation.js';
 import {kernel} from './kernel.js';
 import {heldSums,heldReader,streamedTotals,type StreamedTotal} from './raster-stream.js';
 import {coveredTotals} from './raster-coverage.js';
+/** Each crossed cell's share, for the Validation Lab's fixture (check 93), from the module that finds it. */
+export {crossedCells} from './raster-coverage.js';
 
 export interface AreaTotalCounts {areas:number; cells:number; noData:number; outside:number; empty:number}
 interface AreaFeature {id:string|number; name?:string; geometry?:Boundary|null}

@@ -21,13 +21,14 @@
 //                   | survey-design-goma-001 (reads the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
-//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
+//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {declaredComputation} from './computation-digest.mjs';
 import {reprojectToCRS84,projectFromCRS84} from '../build/reproject.js';
 import {clipRaster,encodeRaster} from '../build/raster.js';
 import {calculateArea,AREA_METHOD} from '../build/area-computation.js';
+import {areaTotals,crossedCells} from '../build/raster-areas.js';
 import {computeMeanCenter} from '../build/mean-center.js';
 import {snapToNetwork} from '../build/network-snap.js';
 import {reachableNodes} from '../build/reachable-nodes.js';
@@ -917,6 +918,46 @@ const builders={
       note:'Project the input points to the declared CRS, average the coordinates without weights, and invert. Compare both the projected mean in metres and the returned CRS84 position as a ground separation.'
     },files:{}};
   },
+  async 'cell-shares-001'(){
+    // EACH CELL BY THE SHARE AN AREA COVERS (gis-4, 2026-12-25): a made-up 0.25-degree grid of 16 by 14 cells and seven
+    // areas, each a case the share rule must get right: an irregular outline over many cells, one too small to hold a
+    // cell centre, a hole, two parts, one reaching past the grid's east edge, one over cells with no data, and an outer
+    // ring wound the other way.
+    const width=16,height=14,origin=[28.75,-1],resolution=[0.25,-0.25],noData=-9999;
+    const values=Array.from({length:width*height},(_,i)=>{const r=Math.floor(i/width),c=i%width;
+      return (r===6&&(c===4||c===5))||(r===7&&c===4)?noData:((r*31+c*17)%23)*1.5+0.25;});
+    const grid={metadata:{origin,resolution,width,height,noData,crs:'EPSG:4326'},values};
+    const ring=(...p)=>[...p,p[0]];
+    const areas=[
+      {id:'pentagon',geometry:{type:'Polygon',coordinates:[ring([29.13,-1.41],[30.37,-1.22],[30.91,-2.37],[29.88,-3.06],[29.02,-2.44])]}},
+      {id:'small-no-centre',geometry:{type:'Polygon',coordinates:[ring([30.01,-2.02],[30.11,-2.02],[30.11,-2.12],[30.01,-2.12])]}},
+      {id:'with-hole',geometry:{type:'Polygon',coordinates:[ring([31.04,-1.13],[32.21,-1.13],[32.21,-2.29],[31.04,-2.29]),
+        ring([31.4,-1.5],[31.4,-1.9],[31.8,-1.9],[31.8,-1.5])]}},
+      {id:'two-parts',geometry:{type:'MultiPolygon',coordinates:[[ring([29.3,-3.6],[29.9,-3.5],[29.7,-4.1])],
+        [ring([30.2,-3.7],[30.6,-3.7],[30.6,-4.3],[30.2,-4.3])]]}},
+      {id:'beyond-east',geometry:{type:'Polygon',coordinates:[ring([32.41,-2.6],[33.17,-2.71],[33.05,-3.39],[32.52,-3.3])]}},
+      {id:'over-no-data',geometry:{type:'Polygon',coordinates:[ring([29.62,-2.33],[30.27,-2.41],[30.13,-3.04],[29.71,-2.97])]}},
+      {id:'clockwise',geometry:{type:'Polygon',coordinates:[[[31.12,-3.13],[31.12,-3.88],[31.77,-3.95],[31.84,-3.21],[31.12,-3.13]]]}},
+    ];
+    const params={label:'Shares',attribute:'total',valueUnit:'',over:'areas',cellWeight:'covered',cellStatistics:true};
+    const {value}=await areaTotals(areas.map(a=>({id:a.id,name:a.id,geometry:a.geometry})),grid,params);
+    const cells=areas.flatMap(a=>crossedCells(a.geometry,origin,resolution).map(c=>({area:a.id,row:c.row,col:c.col,share:c.share})));
+    return {fixture:{
+      ...base('cell-shares-001','sample_raster','Sample a raster at points or over areas','src/raster-coverage.ts#coveredTotals; kernel/src/coverage.rs'),
+      declaredParameters:{
+        grid:{origin,resolution,width,height,noData},
+        rule:'share of the cell the area covers, in longitude and latitude; cells no edge crosses by their centre',
+        cell:'Row r, column c is the square from origin + c x resolution[0] to origin + (c + 1) x resolution[0] in longitude, and the same in latitude with resolution[1].',
+        share:'The area of the cell inside the polygon over the cell\u2019s area, both in longitude and latitude; holes taken away, parts added.',
+        figures:'total: sum of share x value over cells with a value inside the window. cells: cells with a share above zero and a value. cellsCovered: the sum of their shares. mean: total / cellsCovered. sd: sqrt(sum(share x value^2) / cellsCovered - mean^2). min, max: of cells with a share above zero and a value. No data is the stated value; a cell beyond the window is outside.',
+      },
+      input:{values,areas},
+      output:{areas:value.features.map(f=>{const p=f.properties;
+        return {id:f.id,total:p.total,cells:p.cells,cellsCovered:p.cells_covered,cellsNoData:p.cells_no_data,cellsOutside:p.cells_outside_raster,
+          mean:p.cell_mean,sd:p.cell_sd,min:p.cell_min,max:p.cell_max};}),cells},
+      note:'For each area, intersect every cell of its bounding box with the polygon, take each share, and recompute the figures by the declared rule. Fieldwork lists only the cells its outline crosses; a cell wholly inside has share 1.'
+    },files:{}};
+  },
   'measure-area-001'(){
     // Four boundaries at different latitudes and sizes (chosen when the widget measured on a sphere, to show its gap
     // from the ellipsoid grow; since 2026-12-02 it measures on the ellipsoid): an equatorial box, a Gaborone-sized box at -24.6, a high-latitude
@@ -942,7 +983,7 @@ const builders={
         geometryCRS:'OGC:CRS84',
         axisOrder:'longitude-latitude',
         ringRule:'Exterior ring area minus the area of each interior ring.',
-        semantics:'Area of a polygon on the WGS84 ellipsoid, its edges geodesics (since 2026-12-02; a sphere of 6,371,008.8 m before).'
+        semantics:'Area of a polygon on the WGS84 ellipsoid, its edges straight in longitude and latitude as GeoJSON defines them (since 2026-12-25, gis-3; geodesics from 2026-12-02; a sphere of 6,371,008.8 m before).'
       },
       selfReported:{cases:cases.length},
       input:{cases:cases.map(({id,unit,geometry})=>({id,unit,geometry}))},
