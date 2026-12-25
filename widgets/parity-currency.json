@@ -90,6 +90,8 @@
   "urn:fieldwork:widget:descriptive_statistics 87-descriptive-percentiles": "current",
   "urn:fieldwork:widget:measure_distance 69-road-times-osmnx": "current",
   "urn:fieldwork:widget:regression 88-regression-hac-offline": "current",
-  "urn:fieldwork:widget:descriptive_statistics 89-survey-design": "current"
+  "urn:fieldwork:widget:descriptive_statistics 89-survey-design": "current",
+  "urn:fieldwork:widget:table_input 90-date-forms": "current",
+  "urn:fieldwork:widget:case_series 91-week-ids": "current"
  }
 }

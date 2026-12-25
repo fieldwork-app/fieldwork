@@ -64,3 +64,16 @@ test('the table hands on each date read, a cell that does not fit as written, an
   assert.equal(declaredDates(table,{onset:{dateForm:'day/month/year',origin:'dictionary',confirmed:false}}).table,table);
   assert.equal(declaredDates(table,{}).table,table);
 });
+
+// A YEAR-MONTH-DAY CELL IS READ AS IT IS ONLY WHERE IT IS A DAY (Gemini's review of validation-lab PR #35, 2026-12-24):
+// it was passed through on its shape alone, so 2026-02-30 and 25:99 reached the steps after as dates.
+test('a year-month-day cell that is not a day, or not a time, is unreadable in every form', () => {
+  for(const form of COLUMN_DATE_FORMS){
+    assert.match(read('2026-02-30',form).unreadable,/not a day/);
+    assert.match(read('2026-13-01',form).unreadable,/not a day/);
+    assert.match(read('2026-01-01T25:99',form).unreadable,/not hh:mm/);
+    assert.match(read('2026-03-18 14:05:60',form).unreadable,/not hh:mm/);
+    assert.deepEqual(read('2024-02-29T23:59',form),{iso:'2024-02-29T23:59'});
+    assert.deepEqual(read('2024-02-29 23:59:59',form),{iso:'2024-02-29T23:59'});
+  }
+});

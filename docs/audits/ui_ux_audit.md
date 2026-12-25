@@ -1,6 +1,6 @@
 # UI, UX, and low-vision accessibility audit of Fieldwork: workspace, Configure dialogs, and identity & credentials
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-24_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every layout
 measurement, CSS rule, contrast ratio, keyboard path, dialog contract, and identity/credential flow cited below was

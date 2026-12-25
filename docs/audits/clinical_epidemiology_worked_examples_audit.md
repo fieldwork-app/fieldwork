@@ -2,6 +2,8 @@
 
 _Created 2026-12-24 · Updated 2026-12-24_
 
+_Created 2026-12-24 · Updated 2026-12-24 (Section 1 corrected: Western Cape DR-TB already declares a diagnostic-accuracy design; 0.238 takes Blueprints 1 and 2)_
+
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed, or scheduled by this document. Every dataset
 count and diagnostic accuracy figure in Sections 3 and 4 was measured directly from the downloaded CC0 files on
 2026-12-24.
@@ -16,7 +18,9 @@ outcomes, `0.11.0` direct/indirect standardization), `Apply ruleset` (determinis
 `Descriptive statistics` (`0.3.0` arbitrary tail percentiles for length of stay and turnaround lags), `Pool estimates across
 studies` (`0.2.2`), and `Regression` — yet **none of the 21 pinned worked examples** currently exercises:
 
-- `Study design: diagnostic-accuracy` (sensitivity, specificity, likelihood ratios, and predictive values across prevalence);
+- `Study design: diagnostic-accuracy` on an unselected patient series, where predictive values are reported across
+  prevalence (the one example that declares a diagnostic-accuracy design, Western Cape DR-TB, uses an enriched
+  laboratory sample, `DA1.2`, so Two-by-two reports sensitivity and specificity and withholds PPV and NPV);
 - `Rate`'s `unresolvedField` (in-hospital case fatality while patients remain admitted);
 - Hospital-level Healthcare-Associated Infection (HAI) Standardized Infection Ratios (`O/E` indirect standardization); or
 - Phenotypic antimicrobial resistance (AMR) antibiograms (`data-3a` in [data_types_audit.md](data_types_audit.md)).

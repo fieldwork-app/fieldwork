@@ -733,12 +733,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.24.0",
+   "version": "0.25.0",
    "released": "2026-12-24",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Edit records… is the standard step dialog: edits, added and removed records are a draft until Apply, which keeps them as one change; Cancel, × and Escape ask before discarding (cfg-2)."
+     "kind": "added",
+     "description": "Its dates are written, in Describe columns, as on Tabular data: the steps after read each date that fits as year-month-day, and a value that does not is listed in Data quality beside Edit records. The records the step holds are not changed."
     }
    ],
    "breaking": false,
@@ -1152,12 +1152,16 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.35.0",
+   "version": "0.36.0",
    "released": "2026-12-24",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Configure… is the standard step dialog in full: Cancel, × and Escape ask before discarding a file read and its settings; Apply during a run waits for it, then applies; a refusal is the dialog's standard message (cfg-2)."
+     "kind": "added",
+     "description": "A column whose dates are written day, month name, year reads its months in French, Spanish and Portuguese as well as English, full or short, with or without accents. A month in another language is not read."
+    },
+    {
+     "kind": "fixed",
+     "description": "In a column whose date form is declared, a cell written year-month-day is read as it is only where it is a day and its time is hh:mm. 2026-02-30 and 25:99 were handed on as dates; they are now listed in Data quality, as every date that does not fit is."
     }
    ],
    "breaking": false,

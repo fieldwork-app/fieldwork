@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "afe0843bd05218408a8c48a638ba6313f58e4b3b",
+  "commit": "f1107a2f0576921232735486c68dccce02546703",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -2034,6 +2034,74 @@
    ],
    "note": "Epicentre's oral cholera vaccine coverage survey, Goma, 2022 (CC BY 4.0), only its design and five described columns in the fixture, never its household positions: the whole survey, stratum S1 cut to one cluster, and that cut with gaps. It found a percent of 0 or 100 skipping NCHS's degrees-of-freedom adjustment (14.25% where svy gives 15.43%), fixed in the kernel.",
    "notebook": "89-survey-design-vs-svy.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:table_input",
+   "coversRelease": "0.36.0",
+   "check": "90-date-forms",
+   "result": "content/results/check-90-date-forms.json",
+   "sha256": "403d3d5d8fdce3f10c09a6578ba51c224f11b95f6adaf15764def131484a6459",
+   "computation": {
+    "files": [
+     "src/date-forms.ts"
+    ],
+    "reaches": {
+     "kernel": null,
+     "libraries": []
+    },
+    "sha256": "e41142f819db0ebce60f7fd1693f57e3c5421f0ec601cfed033423794fd11c7a"
+   },
+   "external": [
+    "pandas 2.3.3 (the calendar)",
+    "the macOS locales' month names for English, French, Spanish and Portuguese, through Python's locale"
+   ],
+   "criterion": "each cell read to the day and minute the reference reads, refused where it refuses; every full and abbreviated month name of the English, French, Spanish and Portuguese locales is in Fieldwork's table for the same month; no name stands for two months; every form has cells read and cells refused",
+   "outcome": "agrees",
+   "measured": "13567 cells in five forms, 120 locale month names",
+   "ranAt": "2026-12-25T03:23:49.269958+00:00",
+   "notEstablished": [
+    "The shape of a cell -- its separators and digits -- is checked against the rule Fieldwork states, written again here; pandas decides only the calendar.",
+    "Month names in languages other than English, French, Spanish and Portuguese, and the names Fieldwork adds that no locale gives (setiembre, sept in English): only that none stands for two months.",
+    "A week from Sunday or Saturday against an outside implementation: only the rule's other wording, from 4 January.",
+    "Excel's 1904 date system, used by some Mac workbooks: Fieldwork reads the 1900 system only.",
+    "Pyodide against the locales: it has none, so a Pyodide run compares the cells with the declared table alone."
+   ],
+   "note": "Written for the check: every day from 2020 to 2026 in each declarable form, Excel serials 1 to 400, every DHIS2 week id from 2015 to 2030, and cells written to fail. Point data reads its dates with the same function. Covers Tabular data's dates only: its wide reading, its edits by hand and its data quality profile are not checked here. It found a year-month-day cell passed through on its shape alone (2026-02-30, 25:99), fixed in the same release (Gemini's review of lab PR #35).",
+   "notebook": "90-date-forms-vs-pandas-and-locales.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:case_series",
+   "coversRelease": "0.18.0",
+   "check": "91-week-ids",
+   "result": "content/results/check-91-week-ids.json",
+   "sha256": "e8795faf8684cf961b10796fa1030ca1068848660c70f673b60ba463d40b5acb",
+   "computation": {
+    "files": [
+     "src/case-series.ts"
+    ],
+    "reaches": {
+     "kernel": null,
+     "libraries": []
+    },
+    "sha256": "f4b44c9564d38b2d35d9c18ae0a74c0e407d3bcc10c84c0e7bb4d7b4624d2766"
+   },
+   "external": [
+    "Python's datetime.date.isocalendar (Monday weeks)",
+    "epiweeks 2.4.0, systems cdc and iso (Sunday and Monday weeks)",
+    "pandas 2.3.3 (the rule from 4 January, all three kinds)"
+   ],
+   "criterion": "each day's week starts on the latest Monday, Sunday or Saturday on or before it; each week's id as each reference writes it: all three from 4 January; Monday weeks against Python's ISO calendar and epiweeks (iso); Sunday weeks against epiweeks (cdc); every day from 2015 to 2030 once, for each kind",
+   "outcome": "agrees",
+   "measured": "5844 days, 17532 week starts and ids from 4 January, 5844 against the ISO calendar, 11688 against epiweeks",
+   "ranAt": "2026-12-25T03:16:38.722851+00:00",
+   "notEstablished": [
+    "Saturday weeks against an implementation outside Fieldwork: only the rule's other wording, from 4 January, written here. Neither epiweeks nor Python numbers them.",
+    "Pyodide against epiweeks, where micropip has not fetched it: only the ISO calendar and the rule from 4 January.",
+    "That a ministry numbers Saturday weeks this way: DHIS2's period type is the only source found.",
+    "Days before 2015 or after 2030."
+   ],
+   "note": "Every day from 2015 to 2030. Monday and Sunday weeks have outside references (Python's ISO calendar, epiweeks); Saturday weeks only the rule's other wording.",
+   "notebook": "91-week-ids-vs-iso-calendar.ipynb"
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

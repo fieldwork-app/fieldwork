@@ -98,7 +98,7 @@ const utc=(d:{year:number;month:number;day:number})=>Date.UTC(d.year,d.month-1,d
 
 /** Where periods of several days begin and how long they are. */
 interface DaysFrom {from:number; days:number}
-function periodKey(parts:{year:number;month:number;day:number;hour?:number},period:Period,several?:DaysFrom):string{
+export function periodKey(parts:{year:number;month:number;day:number;hour?:number},period:Period,several?:DaysFrom):string{
   if(period==='days'){const {from,days}=several!,step=days*86_400_000;
     return new Date(from+Math.floor((utc(parts)-from)/step)*step).toISOString().slice(0,10);}
   if(period==='hour')return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour!)}`;

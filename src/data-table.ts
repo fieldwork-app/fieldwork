@@ -1,7 +1,7 @@
 /** Long-format tabular input: rows identified by declared key fields, carrying one declared
  *  value field. A table has no geometry and no CRS; see docs/experiments/48-tabular-input.md. */
 import type {Scalar} from './types.js';
-import {readDateIn,type ColumnDateForm} from './date-forms.js';
+import {readDeclaredDates,unreadDateSaid,confirmedDateForms,type ColumnDateForm} from './date-forms.js';
 
 /** The parsed-CSV shape this module needs, declared locally rather than imported: the type
  *  graph reaches this file from the worker type-check, which has no DOM, and the CSV reader
@@ -195,27 +195,11 @@ export function declaredUnits(table:DataTable,columns?:Record<string,{unit?:stri
  *  not fit the form is a finding and is handed on as written, so a step after it counts it as undated, as before; a
  *  blank stays blank. The rows the step holds are not changed: Quick look and Edit records show the file's cells. */
 export function declaredDates(table:DataTable,columns?:Record<string,{dateForm?:ColumnDateForm;confirmed:boolean}>):{table:DataTable;findings:TableFinding[]}{
-  const declared=Object.entries(columns??{}).filter(([column,meta])=>meta.dateForm&&meta.confirmed&&table.keys.includes(column))
-    .map(([column,meta])=>[column,meta.dateForm!] as const);
+  const declared=confirmedDateForms(columns,table.keys);
   if(!declared.length)return {table,findings:[]};
-  const findings:TableFinding[]=[],unread=new Map<string,{column:string;value:string;why:string;rows:number[]}>();
-  const rows=table.rows.map((row,i)=>{
-    const key={...row.key};
-    for(const [column,form] of declared){
-      const raw=key[column],read=readDateIn(raw,form);
-      if('iso' in read)key[column]=read.iso;
-      else if('unreadable' in read){
-        // ONE FINDING A VALUE, its rows gathered, as every unreadable value is.
-        const value=String(raw),at=`${column}\u0000${value}`,held=unread.get(at);
-        if(held)held.rows.push(i+1);else unread.set(at,{column,value,why:read.unreadable,rows:[i+1]});
-      }
-    }
-    return {...row,key};
-  });
-  for(const {column,value,rows:at,why} of unread.values())
-    findings.push({kind:'unreadable-value',column,rows:at,value,dateForm:declared.find(([c])=>c===column)![1],
-      // The reason as the reader says it, without the value it begins with.
-      text:`${JSON.stringify(value)} in ${column} ${why.replace(/^"[^"]*"\s*/,'')}: handed on as written, not read as a date.`});
+  const {records,unread}=readDeclaredDates(table.rows.map(row=>row.key),declared);
+  const rows=table.rows.map((row,i)=>records[i]===row.key?row:{...row,key:records[i]!});
+  const findings:TableFinding[]=unread.map(u=>({kind:'unreadable-value',column:u.column,rows:u.rows,value:u.value,dateForm:u.form,text:unreadDateSaid(u)}));
   return {table:{...table,rows,dateForms:Object.fromEntries(declared)},findings};
 }
 

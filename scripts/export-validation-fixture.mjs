@@ -17,7 +17,7 @@
 //                   | pool-estimates-001 | pool-binomial-normal-001 | spatial-autocorrelation-001 | spatial-autocorrelation-q-001 | regression-linear-001 | regression-counts-001 | query-tables-001
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
-//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | web-mercator-001
+//                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | date-forms-001 | week-ids-001 | web-mercator-001
 //                   | survey-design-goma-001 (reads the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001
@@ -2097,6 +2097,62 @@ const builders={
       declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), for each column and each group: a number\'s weighted mean, a category value\'s weighted percent of the group\'s recorded values; the standard error by Taylor linearization with clusters drawn with replacement and no finite population correction; a stratum of one cluster centred on the grand mean of all cluster score totals, with no n/(n - 1); a group estimated within the whole design, its rows keeping their weights and every other usable record weighing 0; the degrees of freedom the clusters less the strata holding a record of the group with weight above 0; the 95% interval estimate +- t(df) se for a mean, and for a percent Korn and Graubard\'s, with n the group\'s records, n* = min(n, n_e (t(n - 1)/t(df))^2), n_e = p(1 - p)/se^2, or n where p is 0 or 1, Clopper-Pearson at p n* of n*, and p to p where se is 0 and p is between; the design effect the variance over sum w (y - ybar)^2 / sum w / (n - 1). A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
       source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups, anydose, doses and age are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
       output:{cases}},files:{}};
+  },
+  async 'date-forms-001'(){
+    // DATES IN THEIR COLUMN'S DECLARED FORM (fepi-1, Tabular data 0.33.0, Point data from 0.237; lab check 90). Every day
+    // from 2020-01-01 to 2026-12-31 written in each form a column can declare -- day/month/year and month/day/year with
+    // each separator, a month by each of its names in English, French, Spanish and Portuguese, an Excel serial number
+    // with and without a time of day -- every DHIS2 week id of the three kinds from 2015 to 2030, and cells written to
+    // fail: a day that never was, a two-digit year, a time that is not hh:mm, a month in another language, Excel's 29
+    // February 1900. Each with what readDateIn reads.
+    const {readDateIn,MONTH_NAMES}=await import('../build/date-forms.js');
+    const said=r=>'iso' in r?r.iso:'blank' in r?null:{unreadable:r.unreadable};
+    const cells=[];const add=(raw,form)=>cells.push([raw,form,said(readDateIn(raw,form))]);
+    const pad=n=>String(n).padStart(2,'0'),SEP=['/','.','-'],NAMED_SEP=['-',' ','/','.'];
+    const first=Date.UTC(2020,0,1),last=Date.UTC(2026,11,31);
+    for(let t=first,i=0;t<=last;t+=86_400_000,i++){
+      const d=new Date(t),y=d.getUTCFullYear(),m=d.getUTCMonth()+1,day=d.getUTCDate(),sep=SEP[i%3];
+      const short=i%2?String(day):pad(day),shortM=i%2?String(m):pad(m);
+      add(`${short}${sep}${shortM}${sep}${y}`,'day/month/year');
+      add(`${shortM}${sep}${short}${sep}${y}`,'month/day/year');
+      const names=MONTH_NAMES[m-1],name=names[i%names.length],ns=NAMED_SEP[i%4];
+      // Written as people write them: capitalised, upper case or lower, with the accents the language uses.
+      const accented={fevrier:'février',fevr:'févr',aout:'août',decembre:'décembre',marco:'março'}[name]??name;
+      const cased=[accented,accented[0].toUpperCase()+accented.slice(1),accented.toUpperCase()][i%3];
+      add(`${day}${ns}${cased}${i%5===0&&name.length<=4?'.':''}${ns}${y}`,'day month-name year');
+      const serial=(t-Date.UTC(1899,11,30))/86_400_000;
+      add(i%4?String(serial):String(serial+0.75),'excel-serial');
+      if(i%7===0)add(`${y}-${pad(m)}-${pad(day)}`,['day/month/year','month/day/year','day month-name year','excel-serial','dhis2-week'][i%5]);
+    }
+    for(let serial=1;serial<=400;serial++)add(String(serial),'excel-serial');
+    for(let y=2015;y<=2030;y++)for(const kind of ['','Sun','Sat'])for(let w=1;w<=53;w++)add(`${y}${kind}W${w}`,'dhis2-week');
+    for(const [raw,form] of [['31/02/2026','day/month/year'],['29/02/2025','day/month/year'],['29/02/2024','day/month/year'],['13/25/2026','month/day/year'],
+      ['03/04/26','day/month/year'],['3/4/2026 25:00','day/month/year'],['3/4/2026 14:05','day/month/year'],['3/4/2026 9:05:30','day/month/year'],['3-4/2026','day/month/year'],
+      ['18-Mrz-2026','day month-name year'],['18 Juni 2026','day month-name year'],['18 mars 26','day month-name year'],['31 février 2026','day month-name year'],
+      ['60','excel-serial'],['0','excel-serial'],['-3','excel-serial'],['46099.99999','excel-serial'],['abc','excel-serial'],
+      ['2021W53','dhis2-week'],['2026W0','dhis2-week'],['2026MonW3','dhis2-week'],['2026-02-30','day/month/year'],['2026-13-01','month/day/year'],['2026-01-01T25:99','excel-serial'],['2026-03-18 14:05:60','dhis2-week'],['2024-02-29T23:59','day month-name year'],['2024-02-29 23:59:59','day/month/year'],['',"day/month/year"],['   ','excel-serial']])add(raw,form);
+    return {fixture:{
+      ...base('date-forms-001','table_input','Tabular data and Point data: a column\'s dates in its declared form','src/date-forms.ts#readDateIn; src/date-forms.ts#MONTH_NAMES'),
+      declaredParameters:{semantics:'Each cell read in the form its column declares, never guessed, to year-month-day (YYYY-MM-DD, with THH:MM where a time of day is given). A cell already written year-month-day is read as it is in every form, where it is a day and its time of day is hh:mm; otherwise it is refused. day/month/year and month/day/year: one or two digits for the day and the month, a four-digit year, one separator used twice, of / . or -; a time of day after a space, 24-hour hh:mm or hh:mm:ss, kept to the minute. day month-name year: a month by any of its names in monthNames, in any case, accents optional, a trailing dot allowed, separated by - space / or .; a four-digit year. A two-digit year is refused. A day that does not exist is refused. excel-serial: Excel\'s 1900 date system, serial 1 is 1900-01-01, serial 60 is 29 February 1900, which Excel counts and the calendar does not, and is refused; from 61 the days run from 1899-12-30; a fraction is the time of day to the nearest minute; below 1 is refused. dhis2-week: YYYYWn (weeks from Monday), YYYYSunWn (from Sunday), YYYYSatWn (from Saturday), week 1 the first week holding four or more days of the year, read as the week\'s first day; a week the year does not have is refused. A blank cell is blank (null).',
+        monthNames:MONTH_NAMES},
+      source:'Cells written here: every day from 2020 to 2026 in each form, Excel serials 1 to 400, every DHIS2 week id from 2015 to 2030, and cells written to fail.',
+      output:{cells}},files:{}};
+  },
+  async 'week-ids-001'(){
+    // DHIS2'S PERIOD ID FOR EACH DAY'S WEEK (fepi-1, Cases by period 0.18.0; lab check 91): every day from 2015-01-01 to
+    // 2030-12-31, its week's first day and its id, for weeks from Monday (2024W12), Sunday (2024SunW12) and Saturday
+    // (2024SatW12), as the week key column of Cases by period writes them.
+    const {weekId,periodKey}=await import('../build/case-series.js');
+    const days=[],weeks={week:[],'week-sunday':[],'week-saturday':[]},starts={week:[],'week-sunday':[],'week-saturday':[]};
+    for(let t=Date.UTC(2015,0,1);t<=Date.UTC(2030,11,31);t+=86_400_000){
+      const day=new Date(t).toISOString().slice(0,10);days.push(day);
+      for(const period of Object.keys(weeks)){const [yy,mm,dd]=day.split('-').map(Number),start=periodKey({year:yy,month:mm,day:dd},period);starts[period].push(start);weeks[period].push(weekId(start,period));}
+    }
+    return {fixture:{
+      ...base('week-ids-001','case_series','Cases by period: each week\'s first day and DHIS2 period id','src/case-series.ts#weekId; src/case-series.ts#periodKey'),
+      declaredParameters:{semantics:'A week from Monday (week), Sunday (week-sunday) or Saturday (week-saturday) holds the day and the six after its first day. Its id is the year of its fourth day, then W, SunW or SatW, then its number in that year counted from 1, week 1 being the first week holding four or more days of the year (DHIS2 WeeklyAbstractPeriodType: WeekFields.of(firstDay, 4)), with no leading zero.'},
+      source:'Every day from 2015 to 2030, written here.',
+      output:{days,starts,weeks}},files:{}};
   },
   async 'descriptive-percentiles-001'(){
     // PERCENTILES BEYOND THE QUARTILES (fepi-4, Descriptive statistics 0.3.0; lab check 87): an onset-to-report lag read

@@ -253,10 +253,12 @@ same part and nothing is saved until one is changed. Quick look and Data quality
 scale, and the steps after the table receive it with the table.
 
 **Its dates are written.** Where a column's dates are not written year-month-day, say how they are: *day/month/year*
-(18/03/2026), *month/day/year* (03/18/2026), *day, month name, year* (18-Mar-2026), *Excel serial number* (46099), or
+(18/03/2026), *month/day/year* (03/18/2026), *day, month name, year* (18-Mar-2026, 18 mars 2026, 18-mar-2026; month names in English, French, Spanish or
+Portuguese, with or without accents), *Excel serial number* (46099), or
 *DHIS2 week* (2026W12, 2026SunW12, 2026SatW12, read as the week's first day). Under the choice, the dialog counts how
 many of the column's cells it reads as dates and how many do not fit. Once saved, the steps after the table read
-each date that fits as year-month-day. A cell already written year-month-day is read as it is. A time after the date,
+each date that fits as year-month-day. A cell already written year-month-day is read as it is, where it is a
+day: 2026-02-30 is listed with the dates that do not fit. A time after the date,
 such as 18/03/2026 14:05, is kept. A two-digit year is not read.
 
 Nothing is guessed: 03/04/2026 is 3 April or 4 March, and only the form you choose says which. A cell that does not
@@ -315,6 +317,15 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-24 · Month names in French, Spanish and Portuguese (0.36.0)
+
+**Added:** a column whose dates are written *day, month name, year* now reads its months in French, Spanish and
+Portuguese as well as English, full or short, with or without accents: 18 mars 2026, 2-ene-2026, 12 out 2025. The
+order of day, month and year is still the one you choose. A month in another language is not read.
+
+**Fixed:** a cell already written year-month-day is read as it is only where it is a day and its time is hh:mm.
+2026-02-30 and 25:99 were passed on as dates; they are now listed in Data quality.
 
 ### 2026-12-24 · Configure… in the standard dialog (0.35.0)
 

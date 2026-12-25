@@ -65,6 +65,7 @@ import facilityRegistersJson from '../widgets/facility-registers.json';
 const FACILITY_REGISTERS=facilityRegistersJson.registers as RegisterEntry[];
 import {shiftColumnName} from './relate-table.js';
 import {declaredWide,recordsSaid,fileKeyColumns,type DataTable} from './data-table.js';
+import {pointsHandedOn} from './points-handed-on.js';
 import {tableHandedOn} from './table-handed-on.js';
 
 import {authoredSubjects} from './authored-application.js';
@@ -2356,7 +2357,9 @@ function qualityViewFor(n:WorkflowNode):import('./data-quality-ui.js').QualityVi
   // WHAT IS HANDED ON: repairs, then the values edited by hand (experiment 214).
   const edited=applyFeatureEdits(applyRepairs(held.data?.features??[],repairs),editsAt(edits)),features=edited.features;
   const columns=[...new Set(features.flatMap(f=>Object.keys(f.properties??{})))];
-  return {title:`${n.params.label||TYPES[n.type].title} · data quality`,columns,
+  // POINT DATA'S DATES NOT IN THEIR DECLARED FORM, listed as Tabular data's are (fepi-1 follow-up, 0.237).
+  const findings=n.type==='point_input'?pointsHandedOn(n.params as WorkflowNode<'point_input'>['params']).findings:[];
+  return {title:`${n.params.label||TYPES[n.type].title} · data quality`,columns,...(findings.length?{findings}:{}),
     rows:features.map(f=>({...f.properties})),
     declared:declaredKinds(workflow,n.id),scales:scalesOf((n.params as {columns?:import('./column-metadata.js').ColumnDeclarations}).columns),repairs,
     onRepair:(column:string,to:'number'|'boolean'|'term')=>repairColumn(n.id,column,to),
@@ -3333,7 +3336,7 @@ function renderInspector(){
     const features=points.data.features??[];
     const columns=[...new Set(features.flatMap(f=>Object.keys(f.properties??{})))];
     openColumnsDialog({title:n.params.label||'Point data',columns,held:points.columns??{},row:'record',...(points.record?{record:points.record}:{}),
-      rows:features.map(f=>columns.map(c=>{const v=f.properties?.[c];return v===null||v===undefined?'':String(v);})),
+      rows:features.map(f=>columns.map(c=>{const v=f.properties?.[c];return v===null||v===undefined?'':String(v);})),dates:true,
       ...(points.dictionary?{imported:{name:points.dictionary.name,sheets:points.dictionary.sheets}}:{}),
       onSave:async(declared,check,loaded,record)=>{
         const dictionary:TableDictionary|undefined=loaded?{name:loaded.name,sha256:await contentHash(loaded.bytes as Uint8Array<ArrayBuffer>),

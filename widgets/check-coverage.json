@@ -9,8 +9,8 @@
  "measuredAt": "2026-12-17",
  "counts": {
   "widgets": 65,
-  "covered": 46,
-  "awaiting": 7,
+  "covered": 47,
+  "awaiting": 6,
   "none": 11,
   "blocked": 1
  },
@@ -361,7 +361,8 @@
    "nodeType": "table_input",
    "expectation": "parity",
    "computes": "Converts a wide file to one value per row on each run, applies the values edited by hand to a copy, and profiles every column for the data quality tab: counts, missing values and the findings it reports. pandas (melt, and describe or value_counts) can recompute all three from the file and the declarations.",
-   "reason": "Corrected 2026-11-26 (docs/audits/validation-lab-audit.md). It was declared to keep a long-format CSV as given; it has done more than that since the wide reading (188), hand edits (214) and the data quality profile (207)."
+   "reason": "Corrected 2026-11-26 (docs/audits/validation-lab-audit.md). It was declared to keep a long-format CSV as given; it has done more than that since the wide reading (188), hand edits (214) and the data quality profile (207).",
+   "check": "90-date-forms"
   },
   {
    "nodeType": "table_output",

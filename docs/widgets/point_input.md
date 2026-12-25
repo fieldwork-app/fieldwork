@@ -59,6 +59,12 @@ unit, a description, what kind of values each column holds, and its codes, typed
 A dictionary chosen there is kept with the records, and **View the data dictionary** shows it as published. Points
 from a table take their meanings from that table's Tabular data step.
 
+**Its dates are written.** Where a column's dates are not written year-month-day, say how they are, as in Tabular
+data: day/month/year, month/day/year, day month-name year (in English, French, Spanish or Portuguese), an Excel
+serial number or a DHIS2 week. The steps after Point data read each date that fits as year-month-day. A value that
+does not fit is listed in **Data quality** and passed on as written; correct it in **Edit records…**. The records
+Point data holds are not changed.
+
 Hagelloch's cases carry their source's dictionary, the outbreaks package's, so every column arrives proposed. `class`
 arrives as categories in no order, because the package calls it a factor; whether pre-school, first and second class
 are in order is yours to say.
@@ -153,6 +159,12 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-24 · Dates in their declared form (0.25.0)
+
+**Added:** **Its dates are written**, in Describe columns…, as on Tabular data. Declared, the steps after read each
+date that fits as year-month-day, and a value that does not is listed in Data quality beside Edit records…. The
+records the step holds are not changed.
 
 ### 2026-12-24 · Edit records… keeps its edits on Apply (0.24.0)
 

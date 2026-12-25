@@ -3338,6 +3338,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       (`src/table-handed-on.ts`). And Data quality's Findings did not list values in another unit. Tests failing first:
       `tests/a-date-is-read-in-its-declared-form.test.mjs` and `.browser.mjs` (Chromium). Not done: Point data's
       columns; non-English month names; a worked example with dates written this way; a lab check.
+      **Done 2026-12-24, the follow-ups** (the practitioner: *"Agree, proceed with the fepi-1 follow-ups"*):
+      **Point data 0.25.0** offers *Its dates are written* in Describe columns…; one reading, `src/points-handed-on.ts`,
+      feeds the run and Data quality, after the repairs and the edits by hand, and the date loop is shared with
+      Tabular data's (`readDeclaredDates`, `src/date-forms.ts`). **Tabular data 0.36.0** reads month names in English,
+      French, Spanish and Portuguese, full and short, accents optional; no name stands for two months (a unit test
+      holds it), and a name in another language is unreadable. Tests failing first: `point-data-reads-its-declared-
+      dates.browser.mjs` (the old Describe columns had no date choice) and the old reader refusing 18 mars 2026,
+      3 février 2026, 2-ene-2026 and 12 out 2025. **Lab checks 90 and 91** (PR on validation-lab): 13,561 cells in
+      every form against pandas and the macOS locales' 120 month names, and 5,844 days' week starts and ids against
+      Python's ISO calendar (Monday weeks), epiweeks 2.4.0 (Monday and Sunday weeks; installed at the practitioner's
+      word, *"Yes, install epiweeks and add it to check 91"*) and the rule from 4 January (all three). Not established:
+      Saturday weeks against an implementation outside Fieldwork (epiweeks does not number them); the locales in
+      Pyodide; Excel's 1904 system. Found by Gemini's review of lab PR #35: a year-month-day cell was passed through
+      on its shape alone, so 2026-02-30 and 25:99 reached the steps after as dates; fixed (a unit test failed first),
+      and check 90 now holds six such cells. Still not done: a worked example with dates
+      written this way.
     - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
       intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
       practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the
@@ -3433,6 +3449,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     Then its dependency group, the tooling and the types. Some of these are larger than one batch (`data-1` to `data-7`,
     `gis-1` and `gis-5`): what 0.237 does not finish is named at its close, not dropped. Built in 0.235 and not listed:
     `lab-3`, `lab-5`, `stat-9`, `stat-3` and `stat-5`, `gis-7`, item 31, item 40, item 41, item 43.
+  - **0.238, planned 2026-12-24** (the practitioner, of the clinical epidemiology audit's two examples: *"Should join
+    0.238"*). Two worked examples from
+    [docs/audits/clinical_epidemiology_worked_examples_audit.md](docs/audits/clinical_epidemiology_worked_examples_audit.md),
+    built through the interface, each with its from-scratch test and manual, in the audit's order:
+    1. **Burkina Faso febrile illness and bacteremia** (Dryad `doi:10.5061/dryad.rjdfn2z9m`, CC0; downloaded to
+       `~/Downloads/Fieldwork/diagnostic-accuracy/febrile-bacteremia-burkina/`): HRP2, pLDH and microscopy against PCR,
+       HRP2 specificity by recent antimalarial treatment, CRP and PCT cutoffs against blood culture, length of stay,
+       and a regression on culture-confirmed bacteremia. The first example on an unselected patient series, where
+       Two-by-two reports predictive values; Western Cape DR-TB declares an enriched sample (DA1.2) and withholds them.
+    2. **South Africa paediatric TB, Xpert against culture** (Dryad `doi:10.5061/dryad.tt29d`, CC0; downloaded to
+       `~/Downloads/Fieldwork/diagnostic-accuracy/tb-xpert-sputum-gastric/`): specimen fate (contaminated, MOTT,
+       invalid, stockout), the two lab encodings harmonized, induced sputum against gastric washing, and predictive
+       values at 1.3 to 1.5% prevalence.
+    Repository names are to be confirmed. The audit's figures are its own measurements; each is checked again from the
+    file when the example is built.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

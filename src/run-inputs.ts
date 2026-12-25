@@ -4,12 +4,13 @@
  *  that ended there now returns its value. */
 import {areaParts} from './area-parts-layer.js';
 import {countriesOfArea,iso3Of} from './boundary-source.js';
-import {applyFeatureEdits,editsAt,editsFacts,editsSentence} from './cell-edits.js';
+import {editsFacts,editsSentence} from './cell-edits.js';
 import {metadataFindings,scalesOf} from './column-metadata.js';
-import {applyRepairs,profileColumn} from './column-profile.js';
+import {profileColumn} from './column-profile.js';
 import {issueFacts,tableIssues} from './data-issues.js';
 import {tableReceipt,unitNumber,rowsNotKeptFrom,rowsNotKeptSaid} from './data-table.js';
 import {tableHandedOn} from './table-handed-on.js';
+import {pointsHandedOn} from './points-handed-on.js';
 import {shareAlike} from './input-provenance.js';
 import {BORDER_TOLERANCE_M,sharedBorder} from './line-layer.js';
 import {mapImage,mapImageReceipt} from './map-image.js';
@@ -35,8 +36,9 @@ export async function runPointInput(ctx:StepContext<'point_input'>):Promise<unkn
   const mapping=table?node.params.fromTable:undefined;
   const read=table&&mapping?tablePoints(table,mapping):null;
   // VALUES EDITED BY HAND, after the repairs, on a copy (experiment 214).
-  const editLog=node.params.edits??[],edited=applyFeatureEdits(applyRepairs(read?read.points.features:node.params.data.features??[],node.params.repairs??[]),editsAt(editLog));
-  const emitted=edited.features;
+  // AND THE DATES IN THEIR DECLARED FORM (fepi-1 follow-up, 0.237), the one reading Data quality shows.
+  const editLog=node.params.edits??[],handed=pointsHandedOn(node.params,read?read.points.features:undefined),edited=handed.edited;
+  const emitted=handed.features;
   const tableEdge=workflow.edges.find(e=>e.to===node.id&&e.port==='records');
   value={...node.params.data,features:emitted,sourceNodeId:node.id,sourceKind:'input-points',...(node.params.record?{record:node.params.record}:{}),
     sourceInfo:read?{format:'table',from:tableEdge?.from??''}:structuredClone(node.params.sourceInfo),
