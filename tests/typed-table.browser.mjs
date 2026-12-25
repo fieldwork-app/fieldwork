@@ -61,8 +61,8 @@ test('a typed table becomes the step’s table, through the path a file takes',a
   await page.locator('#table-keys input[value="records"]').uncheck().catch(()=>{});
   await page.locator('#table-keys input[value="species"]').check();
   await page.locator('#table-values input[value="records"]').check().catch(()=>{});
-  await expect(page.locator('#table-save')).toBeEnabled({timeout:15000});
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled({timeout:15000});
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0,{timeout:15000});
   const made=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1'))
     .nodes.find(n=>n.type==='table_input').params);
@@ -82,8 +82,8 @@ test('reopening a typed table shows the text it was made from',async({page})=>{
   await page.locator('#table-keys input[value="records"]').uncheck().catch(()=>{});
   await page.locator('#table-keys input[value="species"]').check();
   await page.locator('#table-values input[value="records"]').check().catch(()=>{});
-  await expect(page.locator('#table-save')).toBeEnabled({timeout:15000});
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled({timeout:15000});
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0,{timeout:15000});
   // REOPENED: the text is there to change, not an empty box asking for it again.
   await page.locator('#configure-step').click();

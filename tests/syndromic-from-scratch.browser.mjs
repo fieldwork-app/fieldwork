@@ -84,7 +84,7 @@ const visits=async page=>{
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('age_years');
   await keepColumns(page,'table-keys',['visit_id','date','facility','age_group','sex','chief_complaint']);
-  await page.locator('#table-save').click();await expect(page.locator('#table-dialog')).toBeHidden();
+  await page.locator('#table-dialog #config-apply').click();await expect(page.locator('#table-dialog')).toBeHidden();
   await label(page,node,'Emergency department visits, January to June 2026');
   return node;
 };

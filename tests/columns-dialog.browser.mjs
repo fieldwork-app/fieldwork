@@ -102,7 +102,7 @@ test('Salmonella\'s Excel codebook connected to its data, near names suggested a
   await page.locator('#table-keys-choose').click();
   await page.locator('#table-keys-paste').fill('id, fall, galiamelo_apr2, age_group7, sex');
   await page.locator('#table-keys-keep').click();await page.locator('#table-keys-done').click();
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await page.locator('#describe-columns').click();
   const dialog=page.locator('#columns-dialog');
   await dialog.locator('summary').click();

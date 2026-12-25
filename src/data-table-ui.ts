@@ -1,3 +1,4 @@
+import {openConfigDialog} from './config-dialog.js';
 import {editedTitle,type EditedCells} from './cell-edits.js';
 import {openSourceDialog,sourceSaid} from './source-dialog.js';
 import type {Escape,Workflow,WorkflowNode} from './types.js';
@@ -209,12 +210,14 @@ function censusChoices():string{
     +'</ul>';
 }
 export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boolean>,existing?:TableReopen,frame:TableFrame={}):void{
-  const dialog=document.createElement('dialog');dialog.id='table-dialog';dialog.className='config-dialog';dialog.setAttribute('aria-labelledby','table-title');
   const named=escapeHtml;
-  dialog.innerHTML='<header class="config-head"><h2 id="table-title">Tabular data'
-    // The step's own name after the widget's, unless it is still the widget's name, as the standard dialog does.
-    +(frame.step?.trim()&&frame.step.trim().toLowerCase()!=='tabular data'?`<span class="config-step"> \u00b7 ${named(frame.step)}</span>`:'')+'</h2>'
-    +'<button class="config-close" id="table-close" aria-label="Close">\u00d7</button></header><div class="config-body">'
+  // IN THE STANDARD DIALOG (cfg-2, 0.237). It already borrowed the standard's classes, but Cancel, × and Escape discarded a
+  // file read and settings chosen without asking, an Apply during a run was not held for it, and its message and buttons
+  // were its own. The practitioner, 2026-12-24: "Full move so behaviors are consistent". The body is built once; Apply
+  // is ready when a table is read (or the convert-on-run setting alone changed); a refusal is the standard message.
+  let ready=false,failure='',failText='',applying:(()=>Promise<boolean>)|null=null,teardown:(()=>void)|null=null;
+  let tell:{draft:{changed:boolean};redraw:()=>void}|null=null;
+  const BODY=''
     +'<p>A <strong>wide</strong> CSV is assumed: one row per subject and a column per variable, which is what a line list, a surveillance export and a published table look like. Name the columns that identify the subject and the columns holding values; the rest of the application reads one long table, and this converts. A table has no geometry; latitude and longitude columns, if present, are ordinary columns.</p>'
     // WHERE THE TABLE COMES FROM, as tabs (2026-11-20). The practitioner: "Perhaps in the tabular input config dialog we can add
     // tabs, with one for census tables". Everything below the tabs is the same whichever one the table came through.
@@ -317,9 +320,18 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     +'<div id="table-after"></div>'
     +'<ul id="table-reconcile" class="muted"></ul>'
     +'</div>'
-    +'</div><div class="config-message-slot"><p id="table-error" class="config-message config-message-refusal" role="alert" hidden></p></div>'
-    +'<footer class="config-foot"><button id="table-cancel" class="button">Cancel</button><button id="table-save" class="button primary" disabled>Apply</button></footer>';
-  document.body.append(dialog);
+    ;
+  openConfigDialog<{changed:boolean}>({id:'table-dialog',widget:'Tabular data',step:frame.step?.trim()??'',bodyOnce:true,
+    draft:{changed:false},
+    sections:()=>({settings:BODY,blocked:!ready,...(failure?{message:{tone:'refusal' as const,text:failure,id:'table-error'}}:{})}),
+    wire:(root,draft,redraw)=>{tell={draft,redraw};editor(root.closest('dialog') as HTMLDialogElement);
+      // CHANGED ONCE ANYTHING IS CHOSEN OR TYPED, so Cancel asks before a read file and its settings are discarded.
+      const touched=()=>{if(!draft.changed){draft.changed=true;redraw();}};
+      root.addEventListener('input',touched);root.addEventListener('change',touched);},
+    beforeRedraw:()=>{teardown?.();teardown=null;},
+    apply:()=>{},applyAsync:async()=>applying?applying():false,
+  },escapeHtml);
+  function editor(dialog:HTMLDialogElement){
   const q=<T extends HTMLElement>(id:string)=>dialog.querySelector<T>(id)!;
   const fileInput=q<HTMLInputElement>('#table-file'),keysBox=q<HTMLFieldSetElement>('#table-keys'),valueSelect=q<HTMLSelectElement>('#table-value');
   const shapeSelect=q<HTMLSelectElement>('#table-shape'),valuesBox=q<HTMLFieldSetElement>('#table-values');
@@ -373,7 +385,10 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     section.addEventListener('toggle',()=>{if(section.open)draw();});
     scrollLongTables(afterPane);
   };
-  const error=q<HTMLElement>('#table-error'),save=q<HTMLButtonElement>('#table-save'),cancel=q<HTMLButtonElement>('#table-cancel');
+  // THE EDITOR'S OWN WORDS FOR ITS MESSAGE AND ITS APPLY, kept: each now sets the standard dialog's.
+  const error={get textContent(){return failText;},set textContent(t:string){failText=t;},
+    get hidden(){return !failure;},set hidden(h:boolean){failure=h?'':failText;tell?.redraw();},scrollIntoView(_?:ScrollIntoViewOptions){}};
+  const save={get disabled(){return !ready;},set disabled(d:boolean){if(ready!==!d){ready=!d;tell?.redraw();}}};
   if(existing?.unit)unitInput.value=existing.unit;
   const distinctBox=q<HTMLFieldSetElement>('#table-distinct'),distinctBoxes=q<HTMLElement>('#table-distinct-boxes');
   let distinctChosen=new Set(existing?.distinctValuesFor??[]);
@@ -1038,16 +1053,13 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   if(existing&&!existing.wide&&existing.valueColumn)q<HTMLInputElement>('#table-long-value-name').value=existing.valueField;
   valueSelect.onchange=build;unitInput.onchange=()=>{unitTyped=!!unitInput.value.trim();unitFrom.hidden=true;build();};
   
-  cancel.onclick=()=>dialog.close();dialog.oncancel=e=>{if(busy)e.preventDefault();};
-  q<HTMLButtonElement>('#table-close').onclick=()=>{if(!busy)dialog.close();};
   // THE SETTING ALONE can be applied without reading the file again.
   const convert=q<HTMLInputElement>('#table-convert-on-run');
   convert.onchange=()=>{if(!result)save.disabled=convert.checked===!!frame.convertOnRun;};
-  dialog.onclose=()=>{serial++;file=undefined;result=undefined;dialog.remove();};
-  save.onclick=async()=>{
-    if(!result&&frame.onConvertOnRun&&convert.checked!==!!frame.convertOnRun){
-      if(frame.onConvertOnRun(convert.checked))dialog.close();return;}
-    if(!result||!file||busy)return;busy=true;save.disabled=true;cancel.disabled=true;fileInput.disabled=true;error.hidden=true;
+  teardown=()=>{serial++;file=undefined;result=undefined;};
+  applying=async()=>{
+    if(!result&&frame.onConvertOnRun&&convert.checked!==!!frame.convertOnRun)return !!frame.onConvertOnRun(convert.checked);
+    if(!result||!file||busy)return false;busy=true;fileInput.disabled=true;error.hidden=true;
     try{
       const bytesOf=async(f:Blob)=>new Uint8Array(await f.arrayBuffer());
       const sha256=await contentHash(several&&psmslRead
@@ -1079,11 +1091,11 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       // AWAITED: the rows are kept on this device before the dialog says they are (found 2026-11-08, a reload right after
       // Save could find the workflow pointing at rows not yet written).
       if(!await onSave(saved))throw new Error('The table could not be saved. Your previous project is unchanged; retry Save.');
-      dialog.close();
-    }catch(e){fail(e);status.textContent='This table has not been added to the project.';}
-    finally{busy=false;save.disabled=!result;cancel.disabled=false;fileInput.disabled=false;}
+      return true;
+    }catch(e){fail(e);status.textContent='This table has not been added to the project.';return false;}
+    finally{busy=false;save.disabled=!result;fileInput.disabled=false;}
   };
-  dialog.showModal();
+  }
 }
 
 /** Results view: key columns, then the value, with the unit stated or marked unstated. */

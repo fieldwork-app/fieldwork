@@ -19,7 +19,8 @@ opens the import.
 2. Tick the key columns and choose the value column or columns. A file with no number column, such as a list of
    search terms, needs no value column: leave them all unticked and it is read as a list, one row per line.
 3. Under **What identifies a row?**, mark any primary and secondary keys.
-4. **Apply.** Nothing changes until you do; **Cancel** or **×** leaves the step as it was.
+4. **Apply.** Nothing changes until you do; **Cancel**, **×** or Escape leaves the step as it was, and asks first once a
+   file is read or a setting chosen.
 
 After it, the Inspector's **Result** says how many rows were read and how many values are absent, what Data quality
 found, and how many columns are described, with **Quick look at the table**, **Data quality** and **Describe
@@ -314,6 +315,12 @@ records says so. The run's record states each edit (`fw:CellEdit`, `fw:RecordAdd
 It does not choose between rows that disagree. The table stays as read until a later step changes it.
 
 ## History
+
+### 2026-12-24 · Configure… in the standard dialog (0.35.0)
+
+**Changed:** Configure… is the standard step dialog in full. Cancel, × and Escape now ask before discarding a file read
+and the settings chosen, where they discarded them without asking; an Apply pressed during a run waits for the run and
+then applies, as in every step dialog; a refusal is said in the dialog's message, above Apply.
 
 ### 2026-12-24 · Edit records… keeps its edits on Apply (0.34.0)
 

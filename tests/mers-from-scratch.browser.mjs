@@ -91,8 +91,8 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('age');
   await keepColumns(page,'table-keys',['id','sex','age_class','dt_onset','dt_diag','dt_report']);
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
 
   // 7-1-7, chosen first: choosing a ruleset disconnects what is wired to the step.
   await add(page,'apply_ruleset');
@@ -165,8 +165,8 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('diff_dt_onset');
   await keepColumns(page,'table-keys',['from','to','exposure']);
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
   await label(page,contacts,'Probable links between cases');
   const second=[];
   for(const [column,title,want] of [['from','Cases each source infected',tally(0)],['exposure','Where exposure happened',tally(2)]]){
@@ -207,7 +207,7 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('age');
   await keepColumns(page,'table-keys',['id','dt_onset']);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await label(page,people,'The cases and their onsets');
   await add(page,'relate_table');
   const sources=await idOf(page,'relate_table');
@@ -281,7 +281,7 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('age');
   await keepColumns(page,'table-keys',['id','loc_hosp']);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await label(page,cases,'The cases and their hospitals');
   await add(page,'group_table');
   const perHospital=await idOf(page,'group_table');
@@ -304,7 +304,7 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('lon');
   await keepColumns(page,'table-keys',['loc_hosp','facility','lat','position','confidence']);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await label(page,hospitals,'The hospitals, placed');
   await run(page);
   await add(page,'relate_table');
@@ -414,7 +414,7 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('연령');
   await keepColumns(page,'table-keys',['구분','등록시도','성별','신고 주차']);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await label(page,cases185,'KDCA: 185 confirmed cases');
   const kdcaCounts=[];
   for(const [column,title,index] of [['신고 주차','Cases by week of report',4],['등록시도','Cases by province of the reporting hospital',1],['성별','Cases by sex',2]]){
@@ -489,7 +489,7 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('candidate');
   await keepColumns(page,'table-keys',['early_response_action','emergence_date','detection_date','notification_date','early_response_date','source_of_response_date']);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await label(page,events,'The outbreak\u2019s milestones, three candidate response dates');
   await add(page,'apply_ruleset');
   const eventRules=await idOf(page,'apply_ruleset');
@@ -526,7 +526,7 @@ test('MERS-CoV, South Korea, 2015: each case’s detection and notification agai
   const importTable=async(path,value,keys,name)=>{await add(page,'table_input');const id=(await saved(page)).nodes.filter(n=>n.type==='table_input').at(-1).id;
     await page.locator('#configure-step').click();await page.locator('#table-file').setInputFiles(path);await columnsOffered(page);
     await page.locator('#table-shape').selectOption('long');await page.locator('#table-value').selectOption(value);
-    await keepColumns(page,'table-keys',keys);await page.locator('#table-save').click();await label(page,id,name);return id;};
+    await keepColumns(page,'table-keys',keys);await page.locator('#table-dialog #config-apply').click();await label(page,id,name);return id;};
   const grouped=async(from,by,aggregate,title,{share,exclude,total}={})=>{
     await add(page,'group_table');const g=await idOf(page,'group_table',groups++);
     await tidy(page);await wire(page,from,g,'records');

@@ -1152,12 +1152,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.34.0",
+   "version": "0.35.0",
    "released": "2026-12-24",
    "changes": [
     {
      "kind": "changed",
-     "description": "Edit records… is the standard step dialog: edits, added and removed records are a draft until Apply, which keeps them as one change; Cancel, × and Escape ask before discarding (cfg-2)."
+     "description": "Configure… is the standard step dialog in full: Cancel, × and Escape ask before discarding a file read and its settings; Apply during a run waits for it, then applies; a refusal is the dialog's standard message (cfg-2)."
     }
    ],
    "breaking": false,

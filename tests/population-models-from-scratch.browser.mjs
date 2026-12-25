@@ -117,7 +117,7 @@ async function census(page,code){
   await expect(page.locator('#table-value-name')).toHaveCount(0);
   // THE UNIT FROM THE DATA DICTIONARY, not typed.
   await expect(page.locator('#table-unit')).toHaveValue('persons');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toHaveCount(0,{timeout:30000});
 }
 

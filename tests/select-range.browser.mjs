@@ -45,7 +45,7 @@ test('a range of dates is two fields, and a long list of values can be searched'
   await expect(page.locator('#table-keys')).toBeVisible();
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('visits');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await add(page,'select_rows');const days=await newest(page,'select_rows');
   await page.locator('#tidy-button').click();await page.waitForTimeout(400);
   await page.locator('.react-flow__controls-fitview, [aria-label="fit view"]').first().click().catch(()=>{});

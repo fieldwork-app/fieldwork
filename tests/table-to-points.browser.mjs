@@ -23,7 +23,7 @@ test('a coordinate column is read as a key, not melted into a variable',async({p
   for(const column of ['cases','deaths'])
     await expect(dialog.locator(`#table-values input[value="${column}"]`)).toBeChecked();
   // THE COUNT ITS READER COUNTS: three records, not the six rows two variables make of them.
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(dialog).toHaveCount(0,{timeout:60000});
   await expect(page.locator('#inspector-content')).toContainText('3 records');
   await expect(page.locator('#inspector-content')).not.toContainText('6 rows');
@@ -33,7 +33,7 @@ test('a coordinate column is read as a key, not melted into a variable',async({p
 test('Point data proposes the table’s longitude and latitude, and places every row',async({page})=>{
   const errors=collectPageErrors(page);
   await open(page);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('dialog[open]')).toHaveCount(0,{timeout:60000});
   await page.locator('#node-library [data-add="point_input"]').click();
   // Connected on the table port, which is what makes Configure… ask which columns hold the position.
@@ -60,7 +60,7 @@ test('coordinates read as value columns are offered by name, one point per recor
   const table=page.locator('dialog[open]');
   for(const column of ['Latitude','Longitude'])await table.locator(`#table-keys input[value="${column}"]`).uncheck();
   for(const column of ['Latitude','Longitude'])await table.locator(`#table-values input[value="${column}"]`).check();
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(table).toHaveCount(0,{timeout:60000});
   await page.locator('#node-library [data-add="point_input"]').click();
   await page.locator('#inspector-content select[data-connect-port="records"]').selectOption({index:1});

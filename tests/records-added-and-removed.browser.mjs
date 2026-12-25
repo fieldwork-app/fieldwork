@@ -22,7 +22,7 @@ test('a record added and one removed in Edit records: versioned, handed on, and 
   await page.locator('#configure-step').click();
   await page.locator('#table-file').setInputFiles({name:'counties.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
   await page.locator('#table-keys input[value="county"]').check();
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
 
   // DATA QUALITY NO LONGER EDITS; IT OPENS EDIT RECORDS.

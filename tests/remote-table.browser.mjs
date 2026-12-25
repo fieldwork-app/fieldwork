@@ -33,7 +33,7 @@ test('fetched from a zip, kept as a spec, fetched again by digest, and refused w
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('count');
   for(const name of ['date','count','o3'])await page.locator(`#table-keys input[value="${name}"]`).setChecked(name==='date');
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect.poll(async()=>(await stored(page)).remote?.entry).toBe('pkg/Data/master.csv');
   const params=await stored(page);
   expect(params.data.rows.length).toBe(2);

@@ -3288,6 +3288,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       the dialog is on screen (Leaflet needs its size); Apply runs its apply and is blocked until the shape is valid;
       Cancel asks when the area, what it states or the clip settings changed. Study area 0.18.0, Clip raster 1.5.0. The
       cfg-2 test failed first on 10c75cce; 20 test files moved to the standard ids, four cancels gained a Discard.
+      **Tabular data done, and with it `cfg-2`:** the editor's body is the Settings section of `openConfigDialog`, built
+      once; its Apply is the standard Apply (ready when a table is read); its refusal is the standard message, which
+      gained an optional id so it is still `#table-error`. Tabular data 0.35.0. The cfg-2 test failed first on
+      cc268229; 40 test files moved to the standard ids. Not established: Escape during a slow Apply is not held off as
+      the old dialog's was (true of every standard dialog with `applyAsync`).
     - **Field epidemiology:** 27 `fepi-1` (which epidemiological week, and whether a date is converted); 28 Study
       design prescribes two analyses Fieldwork cannot run; 29 `fepi-6` (`1:M` matched sets, the specimen rollup); 30
       `fepi-5` and `fepi-9` (what the transmission tree already holds).

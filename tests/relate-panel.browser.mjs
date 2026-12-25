@@ -108,8 +108,8 @@ const importTable=async (page,name,csv,{alreadyLong=false}={})=>{
   }else{
     await expect(page.locator('#table-shape-alert')).toBeHidden();
   }
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toBeHidden();
 };
 

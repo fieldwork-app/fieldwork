@@ -11,7 +11,9 @@ import type {Escape} from './types.js';
 import {errorMessage} from './guards.js';
 import {scrollLongTables} from './long-tables.js';
 
-export interface ConfigMessage {tone:'warning'|'refusal'; text:string}
+export interface ConfigMessage {tone:'warning'|'refusal'; text:string;
+  /** An id for the message, where a widget's own messages were named before it moved here (Tabular data's #table-error). */
+  id?:string}
 export interface ConfigSections {
   /** What the step uses: its choices. */
   settings:string;
@@ -243,7 +245,7 @@ export function openConfigDialog<D>(spec:ConfigDialog<D>,esc:Escape):void{
         +`<div class="config-message-actions"><button class="button" id="config-keep-editing">Keep editing</button>`
         +`<button class="button danger" id="config-discard">Discard changes</button></div></div>`
       :parts.message
-        ?`<div class="config-message config-message-${parts.message.tone}" role="alert"><p>${esc(parts.message.text)}</p></div>`
+        ?`<div${parts.message.id?` id="${esc(parts.message.id)}"`:''} class="config-message config-message-${parts.message.tone}" role="alert"><p>${esc(parts.message.text)}</p></div>`
         :waiting?waitMessage():'';
     applyButton.disabled=!!parts.blocked||confirming||waiting;
     const keep=slot.querySelector<HTMLButtonElement>('#config-keep-editing');

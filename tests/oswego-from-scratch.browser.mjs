@@ -61,8 +61,8 @@ test('Oswego is two short workflows: which food, and where',async({page})=>{test
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('Age');
   await keepColumns(page,'table-keys',['ID','Ill',...FOODS]);
-  await expect(page.locator('#table-save')).toBeEnabled();
-  await page.locator('#table-save').click();
+  await expect(page.locator('#table-dialog #config-apply')).toBeEnabled();
+  await page.locator('#table-dialog #config-apply').click();
   await add(page,'two_by_two');
   const table=await idOf(page,'two_by_two');
   await tidy(page);await wire(page,list,table,'records');
@@ -176,7 +176,7 @@ test('a line list reaches a two-by-two directly, with nothing counted first',asy
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('Age');
   await keepColumns(page,'table-keys',['ID','Ill',...FOODS]);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await add(page,'two_by_two');
   const table=await idOf(page,'two_by_two');
   await tidy(page);await wire(page,list,table,'records');
@@ -214,7 +214,7 @@ test('all 14 foods on one node give one table, in file order, unranked',async({p
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('Age');
   await keepColumns(page,'table-keys',['ID','Ill',...FOODS]);
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await add(page,'two_by_two');
   const table=await idOf(page,'two_by_two');
   await tidy(page);await wire(page,list,table,'records');

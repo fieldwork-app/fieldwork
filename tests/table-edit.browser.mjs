@@ -21,7 +21,7 @@ test('a value corrected and an empty one filled in Edit records: recorded, appli
   await page.locator('#table-shape').selectOption('long');
   await page.locator('#table-value').selectOption('cases');
   await page.locator('#table-keys input[value="district"]').check();
-  await page.locator('#table-save').click();
+  await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toHaveCount(0);
 
   await page.locator('#table-edit-records').click();

@@ -122,7 +122,7 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
         await expect.poll(async()=>(await saved(page)).nodes.filter(n=>!before.has(n.id)).length,{message:where}).toBe(1);
         nodes[step.as]=(await saved(page)).nodes.find(n=>!before.has(n.id)).id;
       }
-      if(step.click==='#table-save')await expect(page.locator('#table-save')).toBeHidden({timeout});
+      if(step.click==='#table-dialog #config-apply')await expect(page.locator('#table-dialog #config-apply')).toBeHidden({timeout});
       continue;
     }
     // A FILE OF THE REPOSITORY, as a person would choose it after downloading it: from the checkout beside this one.

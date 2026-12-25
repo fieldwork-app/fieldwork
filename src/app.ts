@@ -57,6 +57,7 @@ import {openStepViewer,openTableViewer,shapeChange,stepLabels,tableViewOf,type T
 import {relateInspector,type RelateKit} from './relate-ui.js';
 import {joinInspector,type JoinKit} from './area-join-ui.js';
 import {openConfigDialog,setRunInFlight,runSettled} from './config-dialog.js';
+import {markDialogGuest,returnDialogGuests} from './dialog-guests.js';
 import {ISSUE_LABEL,unreadHeadline} from './data-issues.js';
 import {facilitiesInspector,type FacilitiesKit} from './facilities-ui.js';
 import type {RegisterEntry} from './facility-matching.js';
@@ -7760,13 +7761,13 @@ function placeManualFloat():void{
     }
   }
 }
-new MutationObserver(placeManualFloat).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+new MutationObserver(records=>{returnDialogGuests(records);placeManualFloat();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
 function renderManualFloat(resume=false):void{
   const state=detachedManual(),manual=manualByDigest(state?.digest);
   let panel=document.getElementById('manual-float');
   if(!state||!manual){panel?.remove();return;}
   if(!panel){
-    panel=document.createElement('aside');panel.id='manual-float';panel.className='manual-float';
+    panel=document.createElement('aside');panel.id='manual-float';panel.className='manual-float';markDialogGuest(panel);
     panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Manual');
     document.body.append(panel);placeManualFloat();
   }

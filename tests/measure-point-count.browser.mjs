@@ -91,8 +91,8 @@ test(`measure a map of ${N} points`,async({page,browserName})=>{
       const v=await box.getAttribute('value',{timeout:LIMIT});if(v)await box.setChecked(['id','lon','lat','cls'].includes(v),{timeout:LIMIT});}});
   if(process.env.MEASURE_ONLY==='import')return;
   await timed('import the table: save',async()=>{
-    await page.locator('#table-save').click({timeout:LIMIT});
-    await expect(page.locator('#table-save')).toBeHidden({timeout:LIMIT});
+    await page.locator('#table-dialog #config-apply').click({timeout:LIMIT});
+    await expect(page.locator('#table-dialog #config-apply')).toBeHidden({timeout:LIMIT});
     await expect.poll(async()=>(await saved(page)).nodes.find(n=>n.id===tableId)?.params?.dataRef,{timeout:LIMIT}).toBeTruthy();});
   const table=(await saved(page)).nodes.find(n=>n.id===tableId);
 

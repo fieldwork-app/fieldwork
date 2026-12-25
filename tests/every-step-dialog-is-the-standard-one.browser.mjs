@@ -49,7 +49,7 @@ test('Edit records: the standard dialog, and edits reach the step only on Apply,
   await page.locator(`.react-flow__node[data-id="${id}"]`).click();await page.locator('#configure-step').click();
   await page.locator('#table-file').setInputFiles({name:'d.csv',mimeType:'text/csv',buffer:Buffer.from('district,cases\nBo Distrct,12\nKenema,\n')});
   await page.locator('#table-shape').selectOption('long');await page.locator('#table-value').selectOption('cases');
-  await page.locator('#table-keys input[value="district"]').check();await page.locator('#table-save').click();
+  await page.locator('#table-keys input[value="district"]').check();await page.locator('#table-dialog #config-apply').click();
   await expect(page.locator('#table-dialog')).toHaveCount(0);
   await page.locator('#table-edit-records').click();
   const dialog=page.locator('#edit-records');await isStandard(dialog);
@@ -113,4 +113,29 @@ test('Study area: the standard dialog, and a drawn area is discarded only after 
   await page.keyboard.press('Escape');await expect(dialog.locator('#config-discard')).toBeVisible();
   await dialog.locator('#config-discard').click();await expect(dialog).toHaveCount(0);
   assert.equal(JSON.stringify((await saved(page)).nodes.find(n=>n.id===id).params),before,'discarded: the step is as it was');
+});
+
+test('Tabular data: the standard dialog, and a file read is discarded only after asking',async({page})=>{
+  await page.goto('/');await page.evaluate(()=>localStorage.clear());
+  await page.goto('/?example=blank');await page.locator('[data-view="workflow"]').click();
+  await page.locator('#node-library [data-add="table_input"]').click();
+  const id=(await saved(page)).nodes.find(n=>n.type==='table_input').id;
+  // THE ROWS ARE KEPT IN INDEXEDDB; the step's own settings say which file and columns it holds.
+  const held=async()=>(await saved(page)).nodes.find(n=>n.id===id).params;
+  const open=async()=>{await page.locator(`.react-flow__node[data-id="${id}"]`).click();await page.locator('#configure-step').click();};
+  await open();const dialog=page.locator('#table-dialog');await isStandard(dialog);
+  await expect(dialog.locator('#config-apply')).toBeDisabled();
+  await dialog.locator('#table-file').setInputFiles({name:'d.csv',mimeType:'text/csv',buffer:Buffer.from('district,cases\nBo,12\nKenema,3\n')});
+  await dialog.locator('#table-shape').selectOption('long');await dialog.locator('#table-value').selectOption('cases');
+  await dialog.locator('#table-keys input[value="district"]').check();
+  await expect(dialog.locator('#config-apply')).toBeEnabled();
+  await page.keyboard.press('Escape');await expect(dialog.locator('#config-discard')).toBeVisible();
+  await dialog.locator('#config-discard').click();await expect(dialog).toHaveCount(0);
+  assert.deepEqual((await held()).keys??[],[],'discarded: the columns read are not on the step');
+  await open();
+  await dialog.locator('#table-file').setInputFiles({name:'d.csv',mimeType:'text/csv',buffer:Buffer.from('district,cases\nBo,12\nKenema,3\n')});
+  await dialog.locator('#table-shape').selectOption('long');await dialog.locator('#table-value').selectOption('cases');
+  await dialog.locator('#table-keys input[value="district"]').check();
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+  assert.deepEqual((await held()).keys,['district']);assert.equal((await held()).valueField,'cases');
 });

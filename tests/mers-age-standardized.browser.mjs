@@ -91,7 +91,7 @@ test('MERS: each hospital\'s case fatality standardized indirectly by age class,
   await page.locator('#configure-step').click();await page.locator('#table-file').setInputFiles(LIST);await columnsOffered(page);
   await page.locator('#table-shape').selectOption('wide');
   await keepColumns(page,'table-keys',['id','loc_hosp','age_class','outcome']);
-  await expect(page.locator('#table-status')).toContainText('162 rows × 1 value column');await page.locator('#table-save').click();
+  await expect(page.locator('#table-status')).toContainText('162 rows × 1 value column');await page.locator('#table-dialog #config-apply').click();
   await label(page,list,'The line list: hospital, age class and outcome');
 
   // 2. EACH CASE COUNTED, AND COUNTED AS A DEATH OR NOT: cases is 1 for every case; died adds 1 where outcome is Dead.

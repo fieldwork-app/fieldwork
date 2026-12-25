@@ -107,7 +107,7 @@ test('the manual detaches, stays through a new project and a reload, closes, and
   const table=await page.evaluate(()=>JSON.parse(localStorage.getItem('fieldwork-workflow-v1')).nodes.find(n=>n.type==='table_input').id);
   await page.locator(`.react-flow__node[data-id="${table}"]`).click();
   await page.locator('#configure-step').click();
-  await expect(page.locator('dialog[open] #table-title')).toBeVisible();
+  await expect(page.locator('#table-dialog-title')).toBeVisible();
   expect(await panel.evaluate(el=>el.parentElement?.matches('dialog[open]'))).toBe(true);
   expect(await panel.boundingBox()).toEqual(before);
   const copy=panel.locator('[data-copy^="https://zenodo.org/"]').first();
@@ -115,7 +115,7 @@ test('the manual detaches, stays through a new project and a reload, closes, and
   await expect(copy).toHaveText(/^(Copied|Selected)$/);
   await page.screenshot({path:'test-results/manual-over-modal.png'});
   await page.keyboard.press('Escape');
-  await expect(page.locator('dialog[open] #table-title')).toHaveCount(0);
+  await expect(page.locator('#table-dialog-title')).toHaveCount(0);
   expect(await panel.evaluate(el=>el.parentElement===document.body)).toBe(true);
 
   // Two steps done, by click and by keyboard.

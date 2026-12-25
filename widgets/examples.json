@@ -401,7 +401,7 @@
       "id": "urn:fieldwork:example:nyc-asthma-ozone-2016-2025",
       "title": "Ozone and child asthma emergency visits, New York City, 2016–2025",
       "repository": "https://github.com/digital-twin-ph/example-2025-nyc-ozone",
-      "commit": "862661f8d34e006d4e43709e570a93cc221e0d9e",
+      "commit": "97c98a9283d6499ae99f89deb6ba0e716b6af3c1",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-nyc-ozone",
       "licence": {
         "data": "Not redistributed",
@@ -452,7 +452,7 @@
         },
         {
           "path": "manual.json",
-          "sha256": "53e20977df517abb27130a8c969d0e40d5b6bec636bf8fb4e5aca56c4ee060e4",
+          "sha256": "28f6776df8be212dc73d6073e1380e3da2c184abbf79cfbfdcb135d9ec472a0e",
           "bytes": 46524
         }
       ],
@@ -462,7 +462,7 @@
       "id": "urn:fieldwork:example:london-ozone-2002-2006",
       "title": "Ozone and deaths in London, 2002–2006",
       "repository": "https://github.com/digital-twin-ph/example-2002-london-ozone",
-      "commit": "00eeb8528383baca2e35cee641f9d1527950e354",
+      "commit": "8b5c9d19bdb6a00d5859ea8bf61ee6a3daf41387",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2002-london-ozone",
       "licence": {
         "data": "No licence stated; shared non-commercially with citation",
@@ -503,8 +503,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "6ef3fb0dc757761327aa67020f57a1ae4f2a03c08b00c4e0beca59d5d96c7912",
-          "bytes": 14291
+          "sha256": "75cbf9d8cb8c76ed93ef78412d08809f94cb6e1d30a95261c139520532089c88",
+          "bytes": 14307
         },
         {
           "path": "data/londondataset2002_2006.dta",
@@ -518,7 +518,7 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "5fb45d3df0b83e8bf3c89471d6c08786abbfad50",
+      "commit": "ff5e2a83208840bd885995302ba74727d2bea24a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
@@ -595,8 +595,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "e6bce03dc9adf475e264303aa7d9007ec67ae7bd1561f8484348496a9729d379",
-          "bytes": 169041
+          "sha256": "8feb16048596547709e515d60aa8be65374aa98cf12af2ed8ffd6b54f765c312",
+          "bytes": 168793
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -620,7 +620,7 @@
       "id": "urn:fieldwork:example:workflows-rulesets",
       "title": "Rules on synthetic data",
       "repository": "https://github.com/digital-twin-ph/example-workflows-rulesets",
-      "commit": "078b833c4b2c2f4b0893bd4f74c0ab7174e5c978",
+      "commit": "40a23c3145567ae5a3c0cdb809ee023f41e9806a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-workflows-rulesets",
       "licence": {
         "data": "CC0-1.0",
@@ -650,8 +650,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "911d9627deb75edfcf2977355524479130e21c7cad3c40f913e11a0436b41c49",
-          "bytes": 79473
+          "sha256": "d91ffae7487b3cacbc635ebdde70e9e363b57229efe6ab44445da06b456556e7",
+          "bytes": 79557
         },
         {
           "path": "data/clinic-visits.csv",
@@ -716,7 +716,7 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "ef62913165dcbd6f3af11b637f529e3f4543890d",
+      "commit": "8772f3fdf3e31fb056b14b1d5b7796983ee0621f",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
@@ -752,8 +752,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "1b713fdbad032b66111058e6de600333b07b4fa22fa63c3bd92f934c220eb238",
-          "bytes": 53396
+          "sha256": "4f50bc96cb594b9a34ade7048248c3ebd20548959c55e66bf09dc462c8839148",
+          "bytes": 53304
         },
         {
           "path": "data/measles-sierra-leone-semisynthetic.csv",
@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "27ca0ed2e9af8160cfeea590da6367bc4d3a16a3",
+      "commit": "35f070936466a2cfe4cd991e8322e6ee6cde176b",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -837,8 +837,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "ce35b5f24928cb501f0dd9ff5a8635f1f6df64afbb695da47756d76cfacb44ff",
-          "bytes": 273554
+          "sha256": "44b898074bbd20c50ceef312baf70e75f5cde6514b657e95f9a47e0915eee6e9",
+          "bytes": 273362
         },
         {
           "path": "README.md",
@@ -917,8 +917,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "08e98ac253356321f17cec6656307d6a2592e32880680577593e86c26f091957",
-          "bytes": 118287
+          "sha256": "c283d8f7176cc2207050bdcebb5d9c661b5d43b8eb9bfc0330fb6c6b68bc5ea7",
+          "bytes": 118239
         },
         {
           "path": "scripts/make_grid_subsets.py",
@@ -1379,7 +1379,7 @@
       "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
       "title": "Endometrial cancer, Los Angeles: one case, one control",
       "repository": "https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial",
-      "commit": "70dcc1b552c97e8574cef83907c7eb9cf8de678b",
+      "commit": "edee8cbaffb079bf9d606088ed7eef50d7723168",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1976-los-angeles-endometrial",
       "licence": {
         "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository’s own files are CC0-1.0.",
@@ -1407,8 +1407,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "f6261b0875883183898d829d257a0f15bcb7c91495550bf271656ef274e93a5a",
-          "bytes": 6357
+          "sha256": "df8b77352b6865a69385c8d1bfddee9c7b900354d09d02442713f4bdabd52c50",
+          "bytes": 6373
         },
         {
           "path": "data/bdendo11.csv",
