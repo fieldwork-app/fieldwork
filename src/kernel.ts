@@ -55,6 +55,9 @@ export interface Kernel {
   frequency_ci_lower(frequency:number,total:number):number; frequency_ci_upper(frequency:number,total:number):number;
   matched_odds_ratio_exact_lower(b:number,c:number,level:number):number; matched_odds_ratio_exact_upper(b:number,c:number,level:number):number;
   matched_mcnemar_uncorrected(b:number,c:number):number; matched_mcnemar_corrected(b:number,c:number):number;
+  matched_sets_reset():void; matched_sets_add(controls:number,exposedControls:number,caseExposed:number,count:number):number;
+  matched_sets_mh_odds_ratio():number; matched_sets_mh_odds_ratio_bound(z:number,upper:number):number;
+  matched_sets_mh_chi_square(corrected:number):number; matched_sets_count():number;
   matched_exact_two_sided(b:number,c:number):number; matched_exact_mid_p_two_sided(b:number,c:number):number;
   conditional_odds_ratio_fisher_lower:Bound; conditional_odds_ratio_fisher_upper:Bound;
   conditional_odds_ratio_mid_p_lower:Bound; conditional_odds_ratio_mid_p_upper:Bound;
@@ -69,7 +72,7 @@ export interface Kernel {
   glm_alpha():number; glm_alpha_variance():number;
   glm_hac_covariance(col:number,other:number,lag:number,stratified:number):number;
   glm_iterations():number; glm_loglik():number; glm_pearson():number;
-  glm_used_rows():number; glm_used_strata():number; glm_dropped_strata():number; glm_fitted_value(row:number):number;
+  glm_used_rows():number; glm_used_strata():number; glm_dropped_strata():number; glm_multi_case_strata():number; glm_fitted_value(row:number):number;
   // The space-time scan's test (TODO 17, step 3): arrays laid out, written through scan_ptr, shuffles run in batches.
   memory:WebAssembly.Memory;
   scan_prepare(n:number,places:number,bins:number,centers:number,circles:number,order:number,replications:number):number;

@@ -2611,6 +2611,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         declaration is correct and the estimator is absent, so the surface sends a trainee where the application
         cannot follow. **One decision, not two:** either the estimators are built, or the options say plainly that
         the analysis has to happen elsewhere. Neither audit names this as one finding; section 5 does.
+        **Decided 2026-12-24 (the practitioner: "Build matched, word C2.2"), in 0.237:** build the matched analyses --
+        `1:M` matched sets in Two-by-two (`fepi-6`'s first half) and conditional logistic regression in Regression,
+        both in the kernel with Rust tests, lab-checked in Python against statsmodels, and earned by the `1:4`
+        endometrial data (`bdendo`, the same Epi 2.66 archive as `bdendo11`). `C2.2` names Rate's person-time
+        denominator for rates and says plainly that survival curves are run elsewhere until `data-1` is built.
+        **Built 2026-12-25:** Two-by-two 0.12.0 (matched sets, `kernel/src/matched_sets.rs`), Regression 0.18.0
+        (conditional logistic regression on the GLM's conditional pass; a stratified fit with no column now gives its
+        conditional log-likelihood, so a profile interval for a model's only column is no longer collapsed), Study
+        design 0.14.0 (C2.2, CC4.2, CC4.3 say where the analysis runs). Lab check 92 against statsmodels
+        ([validation-lab PR #36](https://github.com/fieldwork-app/validation-lab/pull/36)); `lab.commit` moves to its
+        merge. **Still open:** the `1:4` endometrial worked example (`bdendo`, a download to ask for), and sets with
+        more than one case (left out and said; their exact conditional likelihood is not computed). Found on the way:
+        a variable constant within every matched set is refused as collinear, which is true but does not say the
+        matching absorbed it.
     **Tier 4 -- new capability, each needing a worked example to earn it.**
     29. **[have] `fepi-6`: `1:M` matched sets, and the specimen rollup.** Mantel-Haenszel `1:M` matched odds ratios need
         no iterative solver, and FETP practice routinely matches `1:2` to `1:4`, so today the matched path discards

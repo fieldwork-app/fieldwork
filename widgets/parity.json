@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "f1107a2f0576921232735486c68dccce02546703",
+  "commit": "c4d566e5f4e62be12416517106a35f38524aff9b",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -2102,6 +2102,73 @@
    ],
    "note": "Every day from 2015 to 2030. Monday and Sunday weeks have outside references (Python's ISO calendar, epiweeks); Saturday weeks only the rule's other wording.",
    "notebook": "91-week-ids-vs-iso-calendar.ipynb"
+  },
+  {
+   "widget": "urn:fieldwork:widget:two_by_two",
+   "coversRelease": "0.12.0",
+   "check": "92-matched-sets",
+   "result": "content/results/check-92-matched-sets.json",
+   "sha256": "c2a4b67492802e2b28c95de15084e68d1c0ce19c58b9778db44666d67d432b13",
+   "computation": {
+    "files": [
+     "kernel/src/matched_sets.rs",
+     "src/two-by-two-matched.ts",
+     "src/two-by-two.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "d8179bdf3252f70fc291cd821886b606f3bbe4e7ab93a2f62ecbf412e3a9a856"
+   },
+   "external": [
+    "statsmodels 0.15.0 StratifiedTable (oddsratio_pooled, oddsratio_pooled_confint, test_null_odds)",
+    "pandas 2.3.3 (the sets kept and left out)"
+   ],
+   "criterion": "kept by how many controls and left out by reason, as found here from the rows; Mantel-Haenszel odds ratio, its interval and both chi-squares against StratifiedTable to 1e-9; coefficients, standard errors and Wald p against ConditionalLogit (Newton) to 1e-6, log-likelihood to 1e-8, sets used and dropped as the reference keeps them; likelihood-ratio limits against the profile found here to 1e-6",
+   "outcome": "agrees",
+   "measured": "240 sets kept, by controls {'2': 56, '3': 70, '4': 54, '1': 60}; 5 left out, one per reason",
+   "ranAt": "2026-12-25T05:19:45.469652+00:00",
+   "notEstablished": [
+    "Sets with more than one case: both steps leave them out, and ConditionalLogit, which computes their exact conditional likelihood, is given only the sets the steps keep.",
+    "A published matched study: the sets are made up. The 1:4 Los Angeles endometrial data are to be added when the worked example holds them.",
+    "Pyodide: run on CPython only."
+   ],
+   "notebook": "92-matched-sets-vs-statsmodels.ipynb",
+   "note": "Made-up sets of 1:1 to 1:4, with one set left out for each reason. The figures over the sets against StratifiedTable."
+  },
+  {
+   "widget": "urn:fieldwork:widget:regression",
+   "coversRelease": "0.18.0",
+   "check": "92-matched-sets",
+   "result": "content/results/check-92-matched-sets.json",
+   "sha256": "c2a4b67492802e2b28c95de15084e68d1c0ce19c58b9778db44666d67d432b13",
+   "computation": {
+    "files": [
+     "kernel/src/glm.rs",
+     "src/regression.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "b3d02fd9d203336813a854d1800d7b1802b46b83a1a83899ed271f3d0b5c4aee"
+   },
+   "external": [
+    "statsmodels 0.15.0 ConditionalLogit, method newton",
+    "scipy 1.18.1 brentq (likelihood-ratio limits)"
+   ],
+   "criterion": "kept by how many controls and left out by reason, as found here from the rows; Mantel-Haenszel odds ratio, its interval and both chi-squares against StratifiedTable to 1e-9; coefficients, standard errors and Wald p against ConditionalLogit (Newton) to 1e-6, log-likelihood to 1e-8, sets used and dropped as the reference keeps them; likelihood-ratio limits against the profile found here to 1e-6",
+   "outcome": "agrees",
+   "measured": "4 models over 240 sets: unadjusted and adjusted for age and site, each Wald and likelihood-ratio",
+   "ranAt": "2026-12-25T05:19:45.469652+00:00",
+   "notEstablished": [
+    "Sets with more than one case: both steps leave them out, and ConditionalLogit, which computes their exact conditional likelihood, is given only the sets the steps keep.",
+    "A published matched study: the sets are made up. The 1:4 Los Angeles endometrial data are to be added when the worked example holds them.",
+    "Pyodide: run on CPython only."
+   ],
+   "notebook": "92-matched-sets-vs-statsmodels.ipynb",
+   "note": "The same sets. Conditional logistic regression against ConditionalLogit fitted by Newton's method; its default optimiser stops short."
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

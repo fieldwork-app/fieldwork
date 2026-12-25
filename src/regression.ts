@@ -91,7 +91,9 @@ export interface RegressionResult {
   /** Columns adjusted for, as the model states them: an adjusted ratio names what it is adjusted for. */
   adjustedFor:string[];
   rows:{used:number; leftOut:number; reasons:Record<string,number>};
-  strata?:{used:number; dropped:number};
+  /** The strata fitted and those dropped; for conditional logistic regression, the matched sets, and `multiCase` the
+   *  sets with more than one case, left out because their exact conditional likelihood is not computed. */
+  strata?:{used:number; dropped:number; multiCase?:number};
   iterations:number; loglik:number; dispersion:number; residualDf:number;
   /** NEGATIVE BINOMIAL: alpha, Var(y) = mu + alpha mu^2, with its Wald interval and standard error; k is 1 / alpha. */
   alpha?:{value:number;lower:number;upper:number;se:number};
@@ -160,7 +162,13 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
   for(const term of terms){if(seen.has(term.column))throw new Error(`"${term.column}" is in the model twice.`);seen.add(term.column);}
   if(seen.has(spec.outcome))throw new Error(`"${spec.outcome}" cannot be both the outcome and a variable.`);
   const strataColumns=strataOf(spec.strata);
-  if(!countFamily(spec.family)&&(strataColumns.length||spec.offset))throw new Error('Strata and an offset are for Poisson and negative binomial models.');
+  // CONDITIONAL LOGISTIC REGRESSION (item 28, 0.237): a logistic model with strata reads them as matched sets, and is
+  // fitted on the conditional likelihood within each. Its intervals are from that likelihood, Wald or profile.
+  const conditional=spec.family==='logistic'&&strataColumns.length>0;
+  if(spec.family==='linear'&&strataColumns.length)throw new Error('Strata are for Poisson and negative binomial models, and matched sets for logistic ones.');
+  if(!countFamily(spec.family)&&spec.offset)throw new Error('An offset is for Poisson and negative binomial models.');
+  if(conditional&&spec.errors&&(spec.errors.kind==='hac'||spec.errors.kind==='overdispersed'))
+    throw new Error('Conditional logistic regression\u2019s intervals are from its conditional likelihood: Wald or likelihood-ratio.');
   if(spec.family==='negbin'&&spec.errors&&(spec.errors.kind==='hac'||spec.errors.kind==='overdispersed'))
     throw new Error('A negative binomial model allows for the extra spread itself: its intervals are Wald or likelihood-ratio.');
   if(spec.family==='linear'&&spec.errors&&spec.errors.kind!=='model')
@@ -395,7 +403,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
       }
     }
   }
-  const fitted={used:kernel.glm_used_rows(),strataUsed:kernel.glm_used_strata(),strataDropped:kernel.glm_dropped_strata(),
+  const fitted={used:kernel.glm_used_rows(),strataUsed:kernel.glm_used_strata(),strataDropped:kernel.glm_dropped_strata(),multiCase:kernel.glm_multi_case_strata(),
     iterations:kernel.glm_iterations(),loglik:kernel.glm_loglik()};
   // ALPHA, read before any refit for a profile interval moves it: its Wald interval on alpha's own scale, as statsmodels gives it.
   const nb=spec.family==='negbin'?{alpha:kernel.glm_alpha(),se:Math.sqrt(kernel.glm_alpha_variance())}:undefined;
@@ -432,7 +440,7 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     ...(nb?{alpha:{value:nb.alpha,lower:nb.alpha-z*nb.se,upper:nb.alpha+z*nb.se,se:nb.se}}:{}),
     adjustedFor:(spec.adjust??[]).map(t=>t.column).concat(strataColumns.length?[`${strataColumns.join(' × ')} (strata)`]:[]),
     rows:{used:used.length,leftOut:input.length-used.length,reasons},
-    ...(strataColumns.length?{strata:{used:fitted.strataUsed,dropped:fitted.strataDropped}}:{}),
+    ...(strataColumns.length?{strata:{used:fitted.strataUsed,dropped:fitted.strataDropped,...(conditional?{multiCase:fitted.multiCase}:{})}}:{}),
     iterations:fitted.iterations,loglik:fitted.loglik,dispersion,residualDf,
     ...(fittedValues?{fitted:fittedValues}:{}),
     errors:linear?`Student's t (${residualDf} degrees of freedom)`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
@@ -553,12 +561,16 @@ export function dispersionFindings(models:readonly {column:string;result?:Regres
 export function regressionSentence(result:RegressionResult,params:RegressionParams):string{
   const e=result.estimates[0]!;
   const round=(v:number)=>Math.abs(v)>=100?v.toFixed(0):Math.abs(v)>=10?v.toFixed(1):v.toFixed(3);
-  const model=params.family==='logistic'?'Logistic regression':params.family==='poisson'?'Poisson regression':params.family==='negbin'?'Negative binomial regression':'Linear regression';
+  const model=params.family==='logistic'?(result.strata?'Conditional logistic regression':'Logistic regression'):params.family==='poisson'?'Poisson regression':params.family==='negbin'?'Negative binomial regression':'Linear regression';
   const adjusted=result.adjustedFor.length?`, adjusted for ${result.adjustedFor.join(', ')}`:', unadjusted';
   // WHY EACH ROW WAS LEFT OUT, as counted: a control group not chosen is not a missing value.
   const reasons=Object.entries(result.rows.reasons).map(([why,n])=>`${n.toLocaleString('en')} ${why}`).join('; ');
   const left=result.rows.leftOut?` ${result.rows.leftOut.toLocaleString('en')} row${result.rows.leftOut===1?'':'s'} left out: ${reasons}.`:'';
-  const strata=result.strata?` ${result.strata.used.toLocaleString('en')} strata${result.strata.dropped?`, ${result.strata.dropped} without events dropped`:''}.`:'';
+  const strata=!result.strata?'':params.family==='logistic'
+    // MATCHED SETS, said as sets: one without a case or a control says nothing, and one with two cases is left out.
+    ?` ${result.strata.used.toLocaleString('en')} matched set${result.strata.used===1?'':'s'}${result.strata.dropped?`, ${result.strata.dropped} without a case or without a control dropped`:''}`
+      +`${result.strata.multiCase?`, ${result.strata.multiCase} set${result.strata.multiCase===1?'':'s'} with more than one case left out, its exact conditional likelihood not computed`:''}.`
+    :` ${result.strata.used.toLocaleString('en')} strata${result.strata.dropped?`, ${result.strata.dropped} without events dropped`:''}.`;
   if(params.noExposure){
     const per=params.offset?` per unit of the offset (${params.offset})`:' per row';
     return `${model} of ${params.outcome}, with no exposure: ${result.measure} ${round(e.ratio)} (${result.level}% ${round(e.lower)} to ${round(e.upper)})${per}`

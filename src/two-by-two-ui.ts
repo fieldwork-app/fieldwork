@@ -73,7 +73,7 @@ export function twoByTwoSettingsSentence(p:Params):string{
     ?`${p.caseValue} per ${p.unitsAtRiskValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}; ${p.level}% intervals.`
     :`${p.caseValue} against ${p.nonCaseValue} in ${p.outcomeColumn}, ${p.exposed} against ${p.unexposed} in ${of}, `
       +`${p.rowsAreSubjects?'each row one subject':'each row a count'}`
-      +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched in pairs by ${p.matchColumn}`:''}`
+      +`${p.stratumColumn?`, stratified by ${p.stratumColumn}`:''}${p.matchColumn?`, matched by the sets of ${p.matchColumn}`:''}`
       +`${p.trendScores?.length?`, a trend over ${p.trendScores.length} scored levels`:''}`
       +`${p.populationCoverage!==undefined?`, vaccine effectiveness by the screening method at ${p.populationCoverage}% coverage`:''}; ${p.level}% intervals.`;
 }

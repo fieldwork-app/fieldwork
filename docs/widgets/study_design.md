@@ -226,6 +226,13 @@ comparable, and whether a denominator's period covers its numerator's, are untou
 
 ## History
 
+### 2026-12-25 · Where each analysis runs (0.14.0)
+
+Three options now say where their analysis is done. **Membership fixed, follow-up varies**: a rate by person-time is
+**Rate with a denominator**; survival curves are not computed here and have to be run elsewhere. **Controls
+matched**, adjusted or not: **Two-by-two** with its matched sets, or **Regression**, logistic, with its matched sets,
+which is conditional logistic regression.
+
 ### 2026-12-21 · The basis you type is printed (0.13.2)
 
 An answer that says the investigators assigned exposure, but not by randomisation, asks on what basis. The report said

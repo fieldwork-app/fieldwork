@@ -869,12 +869,16 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.17.5",
-   "released": "2026-12-21",
+   "version": "0.18.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "A likelihood-ratio (profile) interval is offered again when the model is the outcome alone. Holding its one coefficient at a limit leaves the offset to fit by itself: the kernel now does that fit and gives its log-likelihood, where it had refused a design of no columns, which is why 0.17.4 withdrew the option. A negative binomial is the exception -- its refit would leave alpha to fit with no column -- so there the interval falls back to Wald, and the option returns with the family."
+     "kind": "added",
+     "description": "Conditional logistic regression. A logistic model with its matched sets named is fitted on the conditional likelihood within each set, with no intercept: each case compared only with the controls of its own set. Logistic regression's Inspector offers Matched sets. A set with no case or no control says nothing and is dropped; a set with more than one case is left out and said, because its exact conditional likelihood is not computed. Intervals are Wald or likelihood-ratio. Item 28."
+    },
+    {
+     "kind": "fixed",
+     "description": "A likelihood-ratio interval for the only column of a stratified model (a stratified Poisson model, or now a conditional logistic one) had both limits on the estimate: holding that column left a fit with no column, which the kernel refused. It now gives the conditional log-likelihood at the offset alone."
     }
    ],
    "breaking": false,
@@ -1104,12 +1108,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.13.2",
-   "released": "2026-12-21",
+   "version": "0.14.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "An answer that contradicts the declared design and asks for something in words -- A1.2, on what basis the investigators assigned exposure -- says what was typed. Every drafted sentence of a contradicting answer is suppressed so the contradiction is not said twice, so the basis was asked for and printed nowhere. An answer whose sentence has no blank is unchanged, and an unfilled blank is still not printed."
+     "kind": "changed",
+     "description": "Each option that names an analysis says where it runs. C2.2 (membership fixed, follow-up varies): a rate by person-time is Rate with a denominator, and survival curves are not computed here and are run elsewhere. CC4.2 and CC4.3 (controls matched): Two-by-two named with its matched sets gives the matched odds ratio over them, and Regression's logistic model named with them is conditional logistic regression; CC4.2 no longer says the two-by-two cannot perform a matched analysis. Item 28."
     }
    ],
    "breaking": false,
@@ -1274,36 +1278,16 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.11.0",
-   "released": "2026-12-22",
+   "version": "0.12.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "added",
-     "description": "What it means for the cases: the share of cases exposed, a/(a+c), always; under a declared design, the attributable fraction among the exposed, (R-1)/R, with the ratio's interval carried through, and the population attributable fraction by Miettinen's case-based formula where R is above 1, or the prevented fraction among the exposed, 1-R, named as vaccine effectiveness where the exposure is vaccination, where R is below 1. R is the ratio the design reports first. Undeclared, the share alone, and why the fractions are not given. fepi-2."
+     "description": "Matched sets of one case and several controls. Where a set named by the matched-set column holds more than one control (1:2 to 1:4 matching, routine in field investigations), each set is a stratum of its own and the figures are the Mantel-Haenszel odds ratio over the sets, with its Robins-Breslow-Greenland interval, and the Mantel-Haenszel chi-square, uncorrected and corrected, from the kernel. Until now such a set was left out, and with it most of a small investigation's data. Sets of one case and one control alone keep the pairs' figures: the discordant pairs' ratio, its exact interval and McNemar's tests. The Results table counts the sets by how many controls each holds. Item 28, fepi-6."
     },
     {
-     "kind": "added",
-     "description": "Dose-response: ordered levels of one exposure, each with a score, read by the cell rule; each level's cases, non-cases and odds against the lowest score, and the extended Mantel-Haenszel chi-square for linear trend with its p, from the kernel's trend_* functions, declared in the binding for the first time. In the figure, the receipt and Configure. fepi-2."
-    },
-    {
-     "kind": "added",
-     "description": "A screen of several exposures can be stratified: Stratify by was dropped whenever more than one exposure was ticked. Each exposure's Mantel-Haenszel ratio and interval sit beside its crude one, with % of cases exposed and, under a declared design, PAF, %. fepi-2."
-    },
-    {
-     "kind": "added",
-     "description": "The Methods note writes them too, in the letters: a/(a+c) with its counts; each fraction's formula with R the ratio it was read from, its value and the bounds carried through, and the population fraction's bounds by the delta method or why it has none; or, with no design declared, why no fraction is attributed. With dose-response, each level's odds against the lowest-scored and the chi-square for linear trend, its formula, value and p (fepi-2's remainder)."
-    },
-    {
-     "kind": "added",
-     "description": "The population attributable fraction's interval, by the delta method on ln(1 − PAF): from the odds ratio, Var = a/(c·m₁) + b/(d·m₀); from the risk ratio, each group binomial, Var = a·b/(n₁·m₁²) + a²·d/(c·m₁²·n₀); none where a cell it divides by is 0. And Farrington's screening method where the practitioner types the population's vaccine coverage: VE = 1 − [PCV/(1 − PCV)]·[(1 − PPV)/PPV], PCV = a/(a+c), its interval Wald's on the logit of PCV with the coverage taken as known; fw:populationCoverage and fw:screeningUnavailable in the receipt."
-    },
-    {
-     "kind": "fixed",
-     "description": "The homogeneity tests across strata (Breslow-Day, Breslow-Day-Tarone) take their p from the kernel's incomplete gamma, now summed to convergence (found by lab check 84). The table holds at most 1,024 strata, and there the p was already within 3e-13, so no p shown changes."
-    },
-    {
-     "kind": "fixed",
-     "description": "Its receipt conforms to the estimate shape (review of PR #68): each fraction and screening estimate states its interval's method and level, and, where it has no interval, why. The fractions carried through from the ratio name that as their method; the level was given nowhere, so every receipt under a declared design failed SHACL."
+     "kind": "changed",
+     "description": "A set left out is now counted as having no case, more than one case, or no control, in place of 'more than one control' and 'not one case and one control'. A set with more than one case is left out because its exact conditional likelihood is not computed."
     }
    ],
    "breaking": false,

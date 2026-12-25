@@ -222,20 +222,48 @@ test('stratified by a third column: the strata, Mantel-Haenszel across them, and
     {exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'ill',nonCaseValue:'well',level:95,stratumColumn:'e'}),/third column/);
 });
 
+/** ONE CASE AND SEVERAL CONTROLS (item 28, fepi-6's first half, 0.237): sets of 1:1, 1:2 and 1:3 together. Each set is
+ *  a stratum, and the figures are statsmodels' StratifiedTable over the 41 sets: the Mantel-Haenszel odds ratio, its
+ *  Robins-Breslow-Greenland interval, and the Mantel-Haenszel chi-square uncorrected and corrected. */
+test('matched sets of one case and several controls: the Mantel-Haenszel odds ratio over the sets, every control kept',()=>{
+  const shapes=[[1,0,1,6],[1,1,0,2],[1,1,1,3],[1,0,0,4],[2,0,1,5],[2,1,0,3],[2,2,1,2],[2,1,1,4],[3,0,1,4],[3,2,0,3],[3,1,0,2],[3,0,0,3]];
+  const rows=[];let s=0;
+  for(const [m,x,e,k] of shapes)for(let i=0;i<k;i++){s++;rows.push({key:{set:`s${s}`,e:e?'y':'n',o:'case'},value:null});
+    for(let j=0;j<m;j++)rows.push({key:{set:`s${s}`,e:j<x?'y':'n',o:'control'},value:null});}
+  rows.push({key:{set:'lone',e:'y',o:'case'},value:null});
+  const table={kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows};
+  const r=computeTwoByTwo(table,{exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',
+    level:95,rowsAreSubjects:true,matchColumn:'set'});
+  assert.equal(r.matched.shape,'sets');
+  assert.equal(r.matched.included,41);assert.equal(r.matched.excluded['no control'],1);
+  assert.deepEqual(r.matched.byControls,{1:15,2:14,3:12},'the sets counted by how many controls each holds');
+  const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);
+  const m=named(r,'odds ratio, matched sets');
+  near(m.value,2.6666666666666665);near(m.lower,1.2283625904858153);near(m.upper,5.789097751909458);
+  assert.equal(r.estimates.some(e=>e.name==='odds ratio, matched pairs'),false,'the pairs\' ratio is for pairs only');
+  const t=name=>r.tests.find(x=>x.name===name);
+  near(t('Mantel-Haenszel, matched sets').statistic,6.794055201698515);near(t('Mantel-Haenszel, matched sets').twoTailed,0.009146191348877175);
+  near(t('Mantel-Haenszel, matched sets, corrected').statistic,5.813163481953292);
+  near(t('Mantel-Haenszel, matched sets, corrected').twoTailed,0.015906655122917668);
+  assert.equal(r.tests.some(x=>/McNemar/.test(x.name)),false,'McNemar is for pairs');
+  assert.equal(r.total,41+15*1+14*2+12*3,'the crude table is the subjects of the sets');
+});
+
 /** MATCHED PAIRS (experiment 237, step 3): a line list's sets, each one case and one control. The figures as statsmodels'
  *  mcnemar (uncorrected, corrected, exact) and scipy's beta and binom give them for 15 case-only and 5 control-only pairs,
  *  stated as numbers; sets that are not pairs left out by reason. */
 test('matched pairs: the discordant pairs, the matched odds ratio and McNemar, sets not pairs counted',()=>{
   const rows=[];let s=0;const pair=(ce,ke)=>{s++;rows.push({key:{set:`s${s}`,e:ce?'y':'n',o:'case'},value:null},{key:{set:`s${s}`,e:ke?'y':'n',o:'control'},value:null});};
   for(let i=0;i<10;i++)pair(1,1);for(let i=0;i<15;i++)pair(1,0);for(let i=0;i<5;i++)pair(0,1);for(let i=0;i<20;i++)pair(0,0);
-  rows.push({key:{set:'x1',e:'y',o:'case'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null});
+  // A set of two cases and one control: left out, for the exact conditional likelihood it needs (item 28).
+  rows.push({key:{set:'x1',e:'y',o:'case'},value:null},{key:{set:'x1',e:'n',o:'case'},value:null},{key:{set:'x1',e:'n',o:'control'},value:null});
   rows.push({key:{set:'x2',e:'',o:'case'},value:null},{key:{set:'x2',e:'n',o:'control'},value:null},{key:{set:'',e:'y',o:'case'},value:null});
   const table={kind:'data-table',keys:['set','e','o'],valueField:'v',rowCount:rows.length,missingValueCount:0,rows};
   const request={exposureColumn:'e',exposed:'y',unexposed:'n',outcomeColumn:'o',caseValue:'case',nonCaseValue:'control',level:95,rowsAreSubjects:true,matchColumn:'set'};
   const r=computeTwoByTwo(table,request);
   assert.deepEqual(r.matched.pairs,{both:10,caseOnly:15,controlOnly:5,neither:20});
   assert.equal(r.matched.included,50);
-  assert.equal(r.matched.excluded['more than one control'],1);assert.equal(r.matched.excluded['a missing value'],1);
+  assert.equal(r.matched.excluded['more than one case'],1);assert.equal(r.matched.shape,'pairs');assert.equal(r.matched.excluded['a missing value'],1);
   assert.equal(r.matched.unmatchedRows,1);
   assert.equal(r.total,100,'the crude table is the subjects of the pairs');
   const near=(x,y,tol=1e-9)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(y)),`${x} against ${y}`);

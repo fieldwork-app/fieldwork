@@ -225,18 +225,32 @@ odds and risk ratios, and the table above is the strata added up. Across them:
 A row with no value in the stratum column is in no stratum, and counted. Under a case-control design the
 Mantel-Haenszel risk ratio is not reported, as the crude one is not.
 
-### Matched pairs
+### Matched pairs and matched sets
 
-In a line list, **Matched sets** names the column holding each matched set. A set of one case and one control is a
-pair; the pairs are counted by who was exposed: both, the case only, the control only, neither. Only the pairs where
-just one was exposed carry the comparison:
+In a line list, **Matched sets** names the column holding each matched set. Each set holds one case and one or more
+controls.
+
+**Where every set is one case and one control**, the sets are pairs. The pairs are counted by who was exposed: both,
+the case only, the control only, neither. Only the pairs where just one was exposed carry the comparison:
 
 - **odds ratio, matched pairs**: the case-only pairs over the control-only pairs, with its exact interval, at 95% only;
 - **McNemar**, uncorrected and corrected, and the **exact** and **mid-P** two-sided p values.
 
-A set that is not one case and one control is left out and counted by its reason: a missing value, a value not named,
-more than one control (1:2 matching is a different design), or any other mix. Matched sets and strata are not named
-together: the matching is already the strata.
+**Where any set holds more than one control** (1:2, 1:3, 1:4), each set is a stratum of its own, and every control is
+kept:
+
+- **odds ratio, matched sets**: the Mantel-Haenszel odds ratio over the sets, with its Robins-Breslow-Greenland
+  interval;
+- **Mantel-Haenszel, matched sets**, uncorrected and corrected.
+
+The table under Results counts the sets by how many controls each holds.
+
+A set is left out and counted by its reason: a missing value, a value not named, no case, more than one case, or no
+control. A set with more than one case needs a calculation that is not done here. Matched sets and strata are not
+named together: the matching is already the strata.
+
+**To adjust for other variables as well**, use **Regression**, logistic, with the same **Matched sets** column: that
+is conditional logistic regression.
 
 **In Study design, these follow the boxes you already have:** the conditional MLE, the Mantel-Haenszel odds ratio and
 the matched odds ratio are reported where **odds ratio** is ticked, the Mantel-Haenszel risk ratio where **risk ratio**
@@ -291,6 +305,13 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-12-25 · Matched sets with more than one control (0.12.0)
+
+A set of one case and several controls is now read. Before, a set with more than one control was left out, and with
+it most of a small investigation's data. Each set is its own stratum, and the result is the Mantel-Haenszel odds ratio
+over the sets, its interval, and the Mantel-Haenszel chi-square. Sets that are all pairs give the same figures as
+before. A set left out is now counted as having no case, more than one case, or no control.
 
 ### 2026-12-22 · What it means for the cases, and dose-response (0.11.0)
 

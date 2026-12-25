@@ -151,6 +151,24 @@ const canonical=value=>JSON.stringify(value,(key,inner)=>{
   return Object.fromEntries(keys.sort().map(k=>[k,inner[k]]));
 });
 const canonicalDigest=value=>sha256(Buffer.from(canonical(value),'utf8'));
+/** MATCHED SETS MADE UP FOR LAB CHECK 92 (item 28): 240 sets of one case and 1 to 4 controls, from a fixed linear
+ *  congruential sequence, with exposure more likely in cases, a numeric age and a three-valued site for each person; then one set of
+ *  each kind the steps leave out: two cases, no case, no control, a missing value, a value not named. */
+function matchedSetRows(){
+  let seed=20261225;const next=()=>(seed=(Math.imul(seed,1103515245)+12345)>>>0)/4294967296;
+  const rows=[],sites=['north','river','town'];
+  for(let s=1;s<=240;s++){const controls=1+Math.floor(next()*4);
+    // SITE VARIES WITHIN A SET: one the same across a set is absorbed by the matching, and the model refuses it as collinear.
+    const person=(isCase)=>({set:`m${s}`,case:isCase?'1':'0',e:next()<(isCase?0.45:0.25)?'yes':'no',age:String(30+Math.floor(next()*40)),site:sites[Math.floor(next()*3)]});
+    rows.push(person(true));for(let j=0;j<controls;j++)rows.push(person(false));}
+  rows.push({set:'two-cases',case:'1',e:'yes',age:'41',site:'town'},{set:'two-cases',case:'1',e:'no',age:'42',site:'town'},{set:'two-cases',case:'0',e:'no',age:'43',site:'town'});
+  rows.push({set:'no-case',case:'0',e:'yes',age:'44',site:'river'},{set:'no-case',case:'0',e:'no',age:'45',site:'river'});
+  rows.push({set:'no-control',case:'1',e:'yes',age:'46',site:'north'});
+  rows.push({set:'missing',case:'1',e:'',age:'47',site:'north'},{set:'missing',case:'0',e:'no',age:'48',site:'north'});
+  rows.push({set:'unnamed',case:'1',e:'maybe',age:'49',site:'town'},{set:'unnamed',case:'0',e:'no',age:'50',site:'town'});
+  return {rows};
+}
+
 const base=(id,nodeType,label,implementation)=>({
   schema:'fieldwork/validation-fixture/1',fixtureId:id,exportedAt:new Date().toISOString(),
   application:{name:'Fieldwork',version},
@@ -3163,6 +3181,51 @@ const builders={
         valuesNull:'no value'},
       source:'Six grids made up for this check, written in this builder; and a window of Copernicus DEM GLO-90 (doi:10.5270/ESA-c5d3d65), read from Planetary Computer on the day of export. Produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.',
       input:{grids},output:{grids:out}},files:{}};
+  },
+  async 'matched-sets-001'(){
+    // ONE CASE AND SEVERAL CONTROLS (item 28, Two-by-two 0.12.0; lab check 92): made-up sets, written here, of 1:1 to 1:4,
+    // with sets the step leaves out by each reason, computed as a Two-by-two step over a line list computes them.
+    const {rows}=matchedSetRows();
+    const keys=['set','case','e','age','site'];
+    const request={exposureColumn:'e',exposed:'yes',unexposed:'no',outcomeColumn:'case',caseValue:'1',nonCaseValue:'0',level:95,rowsAreSubjects:true,matchColumn:'set'};
+    const table={kind:'data-table',keys,valueField:'n',rowCount:rows.length,missingValueCount:0,
+      rows:rows.map(r=>({key:Object.fromEntries(keys.map(k=>[k,String(r[k]??'')])),value:1}))};
+    const r=computeTwoByTwo(table,request);
+    return {fixture:{
+      ...base('matched-sets-001','two_by_two','Two-by-two table: matched sets of one case and several controls','src/two-by-two.ts#computeTwoByTwo; src/two-by-two-matched.ts; kernel/src/matched_sets.rs'),
+      source:'Sets made up for this check, written in this builder.',
+      declaredParameters:{request,semantics:'Rows are grouped by set. A set is left out, by reason, where a value is missing, a value is not one named, it has no case, more than one case, or no control. Each set kept is one stratum: a = 1 where the case is exposed, b its exposed controls, c = 1 - a, d its unexposed controls, n = 1 + controls. The odds ratio is sum(a d / n) over sum(b c / n); its 95% interval is exp(log OR plus or minus 1.959963984540054 times the Robins-Breslow-Greenland standard error). The Mantel-Haenszel chi-square is (|sum a - sum E(a)| - k)^2 / sum Var(a), k 0 uncorrected and 0.5 corrected, with E(a) = (a + b) / n and Var(a) = (a + b)(n - a - b) controls / (n^2 (n - 1)); p from chi-square on 1 df.',
+        equivalentTo:'statsmodels: StratifiedTable(tables).oddsratio_pooled, oddsratio_pooled_confint(), test_null_odds(correction=False/True)'},
+      input:{columns:keys,rows},
+      output:{matched:{shape:r.matched.shape,setsByControls:Object.entries(r.matched.byControls).map(([k,v])=>({controls:Number(k),sets:v})),included:r.matched.included,sets:r.matched.sets,excluded:r.matched.excluded,unmatchedRows:r.matched.unmatchedRows},
+        estimates:r.estimates.filter(e=>/matched sets/.test(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method})),
+        tests:r.tests.filter(t=>/matched sets/.test(t.name)).map(({name,statistic,twoTailed,method})=>({name,statistic,twoTailed,method}))}},files:{}};
+  },
+  async 'conditional-logistic-001'(){
+    // CONDITIONAL LOGISTIC REGRESSION (item 28, Regression 0.18.0; lab check 92): the same made-up sets, fitted by a
+    // logistic Regression step with Matched sets, unadjusted and adjusted, with Wald and likelihood-ratio intervals.
+    const {fitRegression,specFrom}=await import('../build/regression.js');
+    // WITHOUT THE SET OF A VALUE NOT NAMED: Regression reads every value of a categorical column as a level, so "maybe"
+    // would be a third, separated, level. Naming the exposure's two values is Two-by-two's, not Regression's.
+    const rows=matchedSetRows().rows.filter(r=>r.set!=='unnamed');
+    const fitted=(note,adjust,errors)=>{const params={family:'logistic',outcome:'case',cases:['1'],controls:['0'],
+        exposure:{column:'e',as:'categorical',reference:'no'},adjust,strata:'set',errors,level:95};
+      const r=fitRegression(rows,specFrom(params));
+      return {note,params,columns:r.columns,rows:r.rows,strata:r.strata,loglik:r.loglik,errors:r.errors,
+        estimates:r.estimates.map(e=>({term:e.term,column:e.column,coefficient:e.coefficient,se:e.se,lower:e.lower,upper:e.upper,p:e.p}))};};
+    const cases=[
+      fitted('case on e, within sets, Wald',[],'wald'),
+      fitted('case on e, within sets, likelihood-ratio',[],'profile'),
+      fitted('case on e adjusted for age (numeric) and site (categorical), within sets, Wald',[{column:'age',as:'numeric'},{column:'site',as:'categorical'}],'wald'),
+      fitted('the same, likelihood-ratio',[{column:'age',as:'numeric'},{column:'site',as:'categorical'}],'profile')];
+    return {fixture:{
+      ...base('conditional-logistic-001','regression','Regression: conditional logistic, matched sets','src/regression.ts#fitRegression; kernel/src/glm.rs'),
+      source:'Sets made up for this check, written in this builder: the rows of matched-sets-001 without its set "unnamed".',
+      declaredParameters:{level:95,semantics:'Conditional logistic regression: the likelihood is, over each set with one case and at least one control, exp(x_case b) over the sum of exp(x_j b) across the set; no intercept. A set with no case, or no control, is dropped (strata.dropped); one with more than one case is left out (strata.multiCase). A row missing any column the model reads is left out first. Fitted by Newton-Raphson to convergence. Wald: b plus or minus 1.959963984540054 se, se from the inverse of the observed information. Likelihood-ratio: where the profile log-likelihood falls by chi-square(1, 0.95)/2 from its maximum. A categorical term against its first value in sorted order, or its named reference.',
+        equivalentTo:"statsmodels: ConditionalLogit(y, X, groups=set).fit(method='newton'), on the sets this step keeps"},
+      input:{columns:['set','case','e','age','site'],rows},output:{cases},
+      note:'Recompute each case from the rows and its params. statsmodels ConditionalLogit takes every group; drop the sets the step drops and leaves out first. Its default optimiser stops short of convergence: use method newton.'
+    },files:{}};
   },
   async 'regression-linear-001'(){
     // LINEAR REGRESSION (2026-12-08, Regression 0.11.0, owed to lab check 33): made-up rows, written here. A line, a

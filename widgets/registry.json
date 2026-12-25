@@ -4025,7 +4025,7 @@
   {
    "id": "urn:fieldwork:widget:regression",
    "nodeType": "regression",
-   "currentVersion": "0.17.5",
+   "currentVersion": "0.18.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4171,6 +4171,11 @@
      "version": "0.17.5",
      "path": "widgets/releases/regression/0.17.5.json",
      "sha256": "b4f905e3af27ec1c31b6fc76f392b1680c235d9dadb1126ddd0359d7d8a50a09"
+    },
+    {
+     "version": "0.18.0",
+     "path": "widgets/releases/regression/0.18.0.json",
+     "sha256": "a341675059fdabe2774a2cf28514c375a0d593a9e8c44485de7f8b9a57d7e71c"
     }
    ]
   },
@@ -5137,7 +5142,7 @@
   {
    "id": "urn:fieldwork:widget:study_design",
    "nodeType": "study_design",
-   "currentVersion": "0.13.2",
+   "currentVersion": "0.14.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5223,6 +5228,11 @@
      "version": "0.13.2",
      "path": "widgets/releases/study_design/0.13.2.json",
      "sha256": "dedad0992418452728bd07581e93fd733392d0e3f6a4ff2b239ee29d33f79d2c"
+    },
+    {
+     "version": "0.14.0",
+     "path": "widgets/releases/study_design/0.14.0.json",
+     "sha256": "a0702765aa1449c1bbcab34b5d415b016d0498748358d5817af1e062387b906d"
     }
    ]
   },
@@ -5842,7 +5852,7 @@
   {
    "id": "urn:fieldwork:widget:two_by_two",
    "nodeType": "two_by_two",
-   "currentVersion": "0.11.0",
+   "currentVersion": "0.12.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5943,6 +5953,11 @@
      "version": "0.11.0",
      "path": "widgets/releases/two_by_two/0.11.0.json",
      "sha256": "579aade9c07aa135c7cc4f6197aa95e0dbdeac218d388a64a827402c4ec22c50"
+    },
+    {
+     "version": "0.12.0",
+     "path": "widgets/releases/two_by_two/0.12.0.json",
+     "sha256": "16c7961b68c7a068c2b3f49a2e187a2b5ad17c223cb376babda0110bc53d9552"
     }
    ]
   },

@@ -28,6 +28,17 @@ pub const MAX_CELLS: usize = MAX_ROWS * 32;
 pub const MAX_COLS: usize = 64;
 pub(crate) const NO_STRATUM: u32 = u32::MAX;
 
+/// CONDITIONAL LOGISTIC REGRESSION (item 28, 0.237): a logistic model with strata is fitted on the conditional
+/// likelihood within each matched set. Where a set holds one case, that likelihood -- the case's exp(x b) over the sum
+/// of exp(x b) across the set -- is the conditional Poisson likelihood this fit already uses, so the same pass serves.
+/// A set with more than one case would need the exact conditional likelihood over every way of choosing its cases;
+/// it is left out and counted (`glm_multi_case_strata`), never approximated. A set with no case, or no control, says
+/// nothing about the coefficients and is dropped, as a Poisson stratum without events is.
+static mut CONDITIONAL_LOGISTIC: bool = false;
+fn informs(cases: f64, rows: usize) -> bool {
+    if unsafe { CONDITIONAL_LOGISTIC } { cases == 1.0 && rows > 1 } else { cases > 0.0 }
+}
+
 static mut X: [f64; MAX_CELLS] = [0.0; MAX_CELLS];
 static mut Y: [f64; MAX_ROWS] = [0.0; MAX_ROWS];
 static mut OFFSET: [f64; MAX_ROWS] = [0.0; MAX_ROWS];
@@ -48,11 +59,13 @@ pub(crate) struct Stats {
     pub(crate) used_rows: u32,
     pub(crate) used_strata: u32,
     pub(crate) dropped_strata: u32,
+    /// Conditional logistic regression only: sets with more than one case, left out (item 28).
+    pub(crate) multi_case_strata: u32,
     pub(crate) fitted: bool,
 }
 impl Stats {
     pub(crate) const fn empty() -> Self {
-        Stats { iterations: 0, loglik: f64::NAN, pearson: f64::NAN, used_rows: 0, used_strata: 0, dropped_strata: 0, fitted: false }
+        Stats { iterations: 0, loglik: f64::NAN, pearson: f64::NAN, used_rows: 0, used_strata: 0, dropped_strata: 0, multi_case_strata: 0, fitted: false }
     }
 }
 
@@ -403,7 +416,7 @@ fn conditional_pass(beta: &[f64; MAX_COLS], strata: usize) -> ([f64; MAX_COLS], 
         while end < n && stratum(order_at(order, end)) == s { end += 1; }
         let mut n_s = 0.0; let mut max_eta = f64::NEG_INFINITY;
         for k in start..end { let i = order_at(order, k); n_s += y(i); let e = linear(i, beta); if e > max_eta { max_eta = e; } }
-        if n_s > 0.0 {
+        if informs(n_s, end - start) {
             let mut denom = 0.0;
             for k in start..end { let i = order_at(order, k); denom += exp(linear(i, beta) - max_eta); }
             let mut mean = [0.0f64; MAX_COLS];
@@ -464,21 +477,22 @@ fn finish_stratified(beta: &[f64; MAX_COLS], strata: usize) -> i32 {
     if !cholesky_solve::<MAX_COLS, { MAX_COLS * MAX_COLS }>(&a, p, &mut dummy, Some(inv)) { return ERR_SINGULAR; }
     // Strata that inform the fit, those that do not, and the Pearson statistic over informative rows.
     stratum_order(strata);
-    let (mut used_rows, mut used_strata, mut dropped, mut pearson) = (0u32, 0u32, 0u32, 0.0);
+    let (mut used_rows, mut used_strata, mut dropped, mut multi, mut pearson) = (0u32, 0u32, 0u32, 0u32, 0.0);
     let mut start = 0;
     while start < n {
         let s = stratum(order_at((), start));
         let mut end = start; let mut n_s = 0.0;
         while end < n && stratum(order_at((), end)) == s { n_s += y(order_at((), end)); end += 1; }
-        if n_s > 0.0 {
+        if informs(n_s, end - start) {
             used_strata += 1;
             for k in start..end {
                 let i = order_at((), k); let mu = unsafe { *mu_ptr().add(i) };
                 used_rows += 1; pearson += (y(i) - mu) * (y(i) - mu) / mu;
             }
-        } else { dropped += 1; }
+        } else if unsafe { CONDITIONAL_LOGISTIC } && n_s > 1.0 { multi += 1; } else { dropped += 1; }
         start = end;
     }
+    unsafe { STATS.multi_case_strata = multi };
     if used_strata == 0 { return ERR_NO_INFORMATION; }
     for j in 0..p { unsafe { *beta_ptr().add(j) = beta[j] }; }
     unsafe {
@@ -489,12 +503,12 @@ fn finish_stratified(beta: &[f64; MAX_COLS], strata: usize) -> i32 {
 }
 
 /// Fits the model. `family` is 0 for logistic, 1 for Poisson; `stratified` absorbs the strata set with
-/// each row (Poisson only). Returns 0 when it converged, or a negative code: -1 shape, -2 data, -3 the
+/// each row: for Poisson as fixed effects, for logistic as matched sets (conditional logistic regression). Returns 0 when it converged, or a negative code: -1 shape, -2 data, -3 the
 /// columns are collinear, -4 no convergence, -5 family, -6 no stratum carries information.
 #[unsafe(no_mangle)]
 pub extern "C" fn glm_fit(family: u32, stratified: u32, max_iter: u32, tol: f64) -> i32 {
     let (n, p) = shape();
-    unsafe { STATS = Stats::empty() };
+    unsafe { STATS = Stats::empty(); CONDITIONAL_LOGISTIC = false };
     if n == 0 { return ERR_SHAPE; }
     if family != BINOMIAL && family != POISSON && family != GAUSSIAN && family != NEGBIN { return ERR_FAMILY; }
     for i in 0..n {
@@ -507,13 +521,29 @@ pub extern "C" fn glm_fit(family: u32, stratified: u32, max_iter: u32, tol: f64)
     // has no intercept to hold in the first place, and a negative binomial fits alpha beside the coefficients, so
     // neither takes this route.
     if p == 0 {
-        if stratified != 0 || family == NEGBIN { return ERR_SHAPE; }
+        if family == NEGBIN { return ERR_SHAPE; }
+        if stratified != 0 {
+            // A STRATIFIED FIT WITH EVERY COEFFICIENT HELD (item 28, 0.237): a profile interval for the only column of a
+            // conditional logistic or stratified Poisson model holds that column at each trial value, leaving nothing
+            // to estimate. Its log-likelihood is the conditional one at the offset alone, and was refused as a shape
+            // error, so both limits collapsed onto the estimate.
+            if family != POISSON && family != BINOMIAL { return ERR_FAMILY; }
+            let mut strata = 0usize;
+            for i in 0..n { let s = stratum(i); if s == NO_STRATUM { return ERR_DATA; } strata = strata.max(s as usize + 1); }
+            unsafe { CONDITIONAL_LOGISTIC = family == BINOMIAL };
+            let code = finish_stratified(&[0.0f64; MAX_COLS], strata);
+            unsafe { CONDITIONAL_LOGISTIC = false };
+            return code;
+        }
         return fit_offset_only(family);
     }
     if family == NEGBIN { return crate::negbin::fit(stratified != 0, max_iter, tol); }
     if stratified != 0 {
-        if family != POISSON { return ERR_FAMILY; }
-        fit_stratified(max_iter, tol)
+        if family != POISSON && family != BINOMIAL { return ERR_FAMILY; }
+        unsafe { CONDITIONAL_LOGISTIC = family == BINOMIAL };
+        let code = fit_stratified(max_iter, tol);
+        unsafe { CONDITIONAL_LOGISTIC = false };
+        code
     } else {
         if n <= p { return ERR_SHAPE; }
         fit_unstratified(family, max_iter, tol)
@@ -555,6 +585,7 @@ pub extern "C" fn glm_sum_variance(a: u32, b: u32, hac: u32, lag: u32, stratifie
 #[unsafe(no_mangle)] pub extern "C" fn glm_used_rows() -> u32 { unsafe { STATS.used_rows } }
 #[unsafe(no_mangle)] pub extern "C" fn glm_used_strata() -> u32 { unsafe { STATS.used_strata } }
 #[unsafe(no_mangle)] pub extern "C" fn glm_dropped_strata() -> u32 { unsafe { STATS.dropped_strata } }
+#[unsafe(no_mangle)] pub extern "C" fn glm_multi_case_strata() -> u32 { unsafe { STATS.multi_case_strata } }
 #[unsafe(no_mangle)] pub extern "C" fn glm_fitted_value(row: u32) -> f64 {
     let (n, _) = shape();
     if !unsafe { STATS.fitted } || row as usize >= n { return f64::NAN; }
@@ -752,6 +783,50 @@ mod tests {
         assert_eq!(glm_fit(POISSON, 0, 0, 0.0), 0);
         assert!((exp(glm_coefficient(1)) - 2.5 / 1.5).abs() < 1e-9);
         assert!((glm_loglik() - -6.020_761_822_331_922).abs() < 1e-9, "log-likelihood {}", glm_loglik());
+    }
+
+    /// CONDITIONAL LOGISTIC REGRESSION OVER 1:1 PAIRS (item 28): the odds ratio is the case-only pairs over the
+    /// control-only ones, with variance 1/b + 1/c on its logarithm. A set with two cases is left out and counted, a set
+    /// with a case and no control is dropped, and neither moves the estimate.
+    #[test]
+    fn a_logistic_model_with_matched_sets_is_conditional() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        let mut rows: Vec<(f64, Vec<f64>, f64, u32)> = Vec::new();
+        let mut set = 0u32;
+        for (count, case_x, control_x) in [(15, 1.0, 0.0), (5, 0.0, 1.0), (10, 1.0, 1.0), (20, 0.0, 0.0)] {
+            for _ in 0..count { rows.push((1.0, vec![case_x], 0.0, set)); rows.push((0.0, vec![control_x], 0.0, set)); set += 1; }
+        }
+        rows.push((1.0, vec![1.0], 0.0, set)); rows.push((1.0, vec![0.0], 0.0, set)); rows.push((0.0, vec![0.0], 0.0, set)); set += 1;
+        rows.push((1.0, vec![0.0], 0.0, set));
+        let refs: Vec<(f64, &[f64], f64, u32)> = rows.iter().map(|(a, b, c, d)| (*a, &b[..], *c, *d)).collect();
+        load(&refs);
+        assert_eq!(glm_fit(BINOMIAL, 1, 0, 0.0), 0);
+        assert!((exp(glm_coefficient(0)) - 3.0).abs() < 1e-8, "odds ratio {}", exp(glm_coefficient(0)));
+        assert!((sqrt(glm_covariance(0, 0)) - sqrt(1.0 / 15.0 + 1.0 / 5.0)).abs() < 1e-8);
+        assert_eq!(glm_used_strata(), 50);
+        assert_eq!(glm_multi_case_strata(), 1);
+        assert_eq!(glm_dropped_strata(), 1);
+        // Concordant pairs inform nothing but are sets with one case and one control, so they are used.
+        assert_eq!(glm_used_rows(), 100);
+        // The same rows as Poisson strata still read the two-case set.
+        assert_eq!(glm_fit(POISSON, 1, 0, 0.0), 0);
+        assert_eq!(glm_multi_case_strata(), 0);
+        assert_eq!(glm_used_strata(), 52);
+    }
+
+    /// A STRATIFIED FIT WITH NO COLUMN (item 28): the conditional log-likelihood at the offset alone, which a profile
+    /// interval for a model's only column is found by. Over 1:1 pairs at offset zero each pair gives log(1/2).
+    #[test]
+    fn a_stratified_fit_with_no_column_is_its_conditional_log_likelihood() {
+        let _lock = GLM_TEST_LOCK.lock().unwrap();
+        let rows: Vec<(f64, Vec<f64>, f64, u32)> = (0..10u32).flat_map(|s| [(1.0, vec![], 0.0, s), (0.0, vec![], 0.0, s)]).collect();
+        let refs: Vec<(f64, &[f64], f64, u32)> = rows.iter().map(|(a, b, c, d)| (*a, &b[..], *c, *d)).collect();
+        load(&refs);
+        assert_eq!(glm_fit(BINOMIAL, 1, 0, 0.0), 0);
+        assert!((glm_loglik() - 10.0 * log(0.5)).abs() < 1e-12, "{}", glm_loglik());
+        assert_eq!(glm_used_strata(), 10);
+        assert_eq!(glm_fit(POISSON, 1, 0, 0.0), 0);
+        assert!((glm_loglik() - 10.0 * log(0.5)).abs() < 1e-12);
     }
 
     /// Strata absorbed give the coefficient the model with one indicator per stratum gives, and a

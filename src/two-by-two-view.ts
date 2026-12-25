@@ -159,6 +159,19 @@ export function twoByTwoStrataMarkup(result:TwoByTwoResult,esc:Escape):string{
 export function twoByTwoPairsMarkup(result:TwoByTwoResult,esc:Escape):string{
   const m=result.matched;if(!m)return '';
   const {exposed,unexposed}=result.request;
+  // SETS WITH MORE THAN ONE CONTROL (item 28): by how many controls each holds, the case's exposure and the controls'.
+  if(m.shape==='sets'){
+    const sizes=Object.keys(m.byControls).map(Number).sort((a,b)=>a-b);
+    const shapes=m.shapes,of=(k:number,pick:(s:typeof shapes[number])=>number)=>shapes.filter(s=>s.controls===k).reduce((t,s)=>t+pick(s),0);
+    return `<table class="two-by-two-strata two-by-two-pairs"><caption>Sets by ${esc(m.column)}: ${count(m.included)} of ${count(m.sets)} sets, one case each</caption>`
+      +`<thead><tr><th scope="col">controls in the set</th><th scope="col">sets</th><th scope="col">case ${esc(exposed)}</th>`
+      +`<th scope="col">controls ${esc(exposed)}</th><th scope="col">controls ${esc(unexposed)}</th></tr></thead><tbody>`
+      +sizes.map(k=>`<tr><th scope="row">${k}</th><td class="tbt-value">${count(m.byControls[k]!)}</td>`
+        +`<td class="tbt-value">${count(of(k,s=>s.caseExposed?s.count:0))}</td>`
+        +`<td class="tbt-value">${count(of(k,s=>s.exposedControls*s.count))}</td>`
+        +`<td class="tbt-value">${count(of(k,s=>(s.controls-s.exposedControls)*s.count))}</td></tr>`).join('')
+      +`</tbody></table>`;
+  }
   return `<table class="two-by-two-strata two-by-two-pairs"><caption>Pairs by ${esc(m.column)}: ${count(m.included)} of ${count(m.sets)} sets</caption>`
     +`<thead><tr><th scope="col">case</th><th scope="col">control ${esc(exposed)}</th><th scope="col">control ${esc(unexposed)}</th></tr></thead><tbody>`
     +`<tr><th scope="row">${esc(exposed)}</th><td class="tbt-value">${count(m.pairs.both)}</td><td class="tbt-value">${count(m.pairs.caseOnly)}</td></tr>`

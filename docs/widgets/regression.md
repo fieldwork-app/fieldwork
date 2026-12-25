@@ -38,6 +38,7 @@ left out.
 | **Add a variable** | Each adjustment variable, one at a time, as numeric, categorical, **Spline, 4 df** (R's `bs(x, df)`, for a curved relation such as season and trend; its **degrees of freedom** can be changed, and the choice then names them) or **Groups of equal size** (the column cut at its quantiles, as R's `cut(x, quantile(x, 0:10/10))` for tenths; the lowest group is the reference). A column of dates is read as days, so a spline of the date is a spline of time |
 | **Strata** (Poisson) | Fixed effects for each value of a column, or for each combination of several: choose a column, then **Together with** for each further one. Municipality, year and month together compare each week only with weeks of the same municipality, month and year. Absorbed, so thousands of strata cost little |
 | **Offset** (Poisson) | A column holding the log of person-time or population |
+| **Matched sets** (logistic) | The column naming each matched set of one case and its controls. The model is then **conditional logistic regression**: each case is compared only with the controls of its own set, and there is no intercept. A set with no case or no control is dropped; a set with more than one case is left out, and the result says how many. Intervals are likelihood-ratio or Wald |
 | **Intervals** | **Likelihood-ratio** (the default; R's `confint()`), **Wald**, Wald **scaled for overdispersion**, or Wald with **HAC** standard errors for counts that are correlated from day to day, with the number of lags and the column giving the rows' order. Linear regression's intervals are from the model, on Student's t |
 | **No exposure** (counts) | The outcome's mean alone, or its rate per unit of the offset, with no exposure column: for a count you want described rather than compared. A negative binomial then offers **Wald** and not **Likelihood-ratio**, because the refit would leave alpha to fit with no column |
 | **An interaction** | One numeric or categorical variable the exposure's effect may differ by. The result gives the exposure within each level of it, and the interaction's p-value |
@@ -99,10 +100,19 @@ adjustment with how it entered the model, strata, an offset, how the intervals w
 coefficient is an `fw:EpiEstimate` naming its term, interval method and level, and two SHACL shapes check that it
 says so.
 
-**It does not do** model selection, more than one interaction, random effects, conditional logistic regression for individually
-matched studies, or exact methods.
+**It does not do** model selection, more than one interaction, random effects, matched sets with more than one case,
+or exact methods.
 
 ## History
+
+### 2026-12-25 · Conditional logistic regression (0.18.0)
+
+A logistic model now offers **Matched sets**. Name the column of matched sets, and each case is compared only with the
+controls of its own set: conditional logistic regression, for 1:1 and 1:M matched case-control studies. A set with
+more than one case is left out and counted.
+
+Also fixed: a likelihood-ratio interval for a stratified model's only column had both limits on the estimate. It is
+now found as for any other term.
 
 ### 2026-12-21 · A likelihood-ratio interval for the outcome alone (0.17.5)
 

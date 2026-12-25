@@ -102,6 +102,9 @@ pub mod standardize;
 /// Design-based means, proportions and totals with Taylor-linearized errors (stat-1, 0.237).
 pub mod survey;
 
+/// One case and one or more controls per matched set: the Mantel-Haenszel figures over the sets (item 28, 0.237).
+pub mod matched_sets;
+
 fn ratio(numerator: f64, denominator: f64) -> f64 {
     if denominator > 0.0 {
         numerator / denominator

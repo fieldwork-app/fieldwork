@@ -121,13 +121,13 @@ test('ticking everything back returns to no recorded choice',()=>{
 test('a new design drops the old choice, which named measures it may not have',()=>{
   const moved=withDesign(withMeasure(params('cohort'),'odds ratio',false),'case-control');
   assert.equal('computations' in moved,false);
-  assert.deepEqual(includedMeasures(moved),['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
+  assert.deepEqual(includedMeasures(moved),['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs','odds ratio, matched sets']);
 });
 
 test('a measure the design does not license cannot be reintroduced by an edited file',()=>{
   // THE ODDS RATIO'S FOLLOWERS COME WITH IT; the risk ratio, which case-control does not license, does not.
   assert.deepEqual(includedMeasures(params('case-control',{computations:['risk ratio','odds ratio']})),
-    ['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs']);
+    ['odds ratio','odds ratio, conditional MLE','odds ratio, Mantel-Haenszel','odds ratio, matched pairs','odds ratio, matched sets']);
   assert.deepEqual(notEstimable('cohort'),[]);
   assert.deepEqual(notEstimable('case-control'),['risk ratio','risk difference']);
 });

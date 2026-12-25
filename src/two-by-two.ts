@@ -522,8 +522,13 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
       +(result.trend.chiSquare!==null?`;\n  fw:trendChiSquare ${num(result.trend.chiSquare)};\n  fw:trendPValue ${num(result.trend.p!)}`
         :`;\n  fw:trendUnavailable ${quote(result.trend.unavailable??'')}`)
       +result.trend.levels.map(l=>`;\n  fw:trendLevel [ a fw:TrendLevel; fw:trendLevelValue ${quote(l.value)}; fw:trendScore ${num(l.score)}; fw:trendCaseCount "${l.cases}"^^xsd:integer; fw:trendNonCaseCount "${l.nonCases}"^^xsd:integer ]`).join(''):'')
-    +(result.matched?`;\n  fw:matchedSetAttribute ${quote(result.matched.column)};\n  fw:matchedPairCount "${result.matched.included}"^^xsd:integer;\n`
-      +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`:'')
+    +(result.matched?`;\n  fw:matchedSetAttribute ${quote(result.matched.column)};\n`
+      // OVER PAIRS, the pairs and the discordant ones; OVER SETS WITH MORE CONTROLS, the sets and their controls (item 28).
+      +(result.matched.shape==='pairs'
+        ?`  fw:matchedPairCount "${result.matched.included}"^^xsd:integer;\n`
+          +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`
+        :`  fw:matchedSetCount "${result.matched.included}"^^xsd:integer;\n`
+          +`  fw:matchedControlCount "${Object.entries(result.matched.byControls).reduce((t,[k,v])=>t+Number(k)*v,0)}"^^xsd:integer`):'')
     +`.\n`
     +estimateFacts+'\n'
     // THE TESTS, each with its method and the label a results panel prints for it (experiment 237, step 1).

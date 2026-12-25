@@ -805,6 +805,10 @@ fw:matchedSetAttribute a owl:DatatypeProperty; rdfs:label "matched set attribute
 fw:matchedPairCount a owl:DatatypeProperty; rdfs:label "matched pair count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer.
 fw:discordantPairCount a owl:DatatypeProperty; rdfs:label "discordant pair count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
   rdfs:comment "Pairs in which only the case or only the control was exposed: the ones a matched odds ratio rests on.".
+fw:matchedSetCount a owl:DatatypeProperty; rdfs:label "matched set count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
+  rdfs:comment "Sets of one case and one or more controls read, where any holds more than one control (item 28, 0.237).".
+fw:matchedControlCount a owl:DatatypeProperty; rdfs:label "matched control count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:integer;
+  rdfs:comment "The controls across the matched sets read.".
 fw:smallestExpectedCount a owl:DatatypeProperty; rdfs:label "smallest expected count"; rdfs:domain fw:TwoByTwo; rdfs:range xsd:double;
   rdfs:comment "The smallest cell count expected were exposure and outcome unrelated: below 5 the chi-squares rest on an approximation.".
 # WHAT A CONTRAST MEANS FOR THE CASES, AND THE TREND OVER SCORED LEVELS (fepi-2, 0.236).

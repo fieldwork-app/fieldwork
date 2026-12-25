@@ -46,7 +46,7 @@ export function regressionPlan(p:import('./types.js').ParamsByType['regression']
     return `${p.family==='poisson'?'Poisson regression':'Negative binomial regression'} of ${p.outcome}, with no exposure: its mean`
       +(p.offset?` per unit of ${p.offset}`:'')+(p.family==='negbin'?' and its spread':'')+'.';
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
-  const model=p.family==='logistic'?'Logistic regression':p.family==='poisson'?'Poisson regression':p.family==='negbin'?'Negative binomial regression':'Linear regression',strata=strataOf(p.strata);
+  const model=p.family==='logistic'?(strataOf(p.strata).length?'Conditional logistic regression':'Logistic regression'):p.family==='poisson'?'Poisson regression':p.family==='negbin'?'Negative binomial regression':'Linear regression',strata=strataOf(p.strata);
   const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`
     +(p.multiplicity==='holm'?", each exposure's p adjusted over them by Holm's method":p.multiplicity==='fdr'?", each exposure's p adjusted over them by Benjamini and Hochberg's method":''):'';
   const intervals={profile:'likelihood-ratio',wald:'Wald',overdispersed:'Wald, scaled for overdispersion',hac:`HAC with ${p.hacLag??0} lags`}[p.errors];
@@ -56,7 +56,7 @@ export function regressionPlan(p:import('./types.js').ParamsByType['regression']
   return `${model} of ${p.outcome} on ${p.exposure.column} (${as(p.exposure)}${per})${several}`
     +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.as==='spline'||t.as==='quantiles'?`${t.column} (${as(t)})`:t.column).join(', ')}`:', unadjusted')
     +(p.interaction?.modifier?`, its effect allowed to differ by ${p.interaction.modifier} (an interaction)`:'')
-    +(strata.length?`, within strata of ${strata.join(', ')}`:'')+(p.offset?`, offset by ${p.offset}`:'')
+    +(strata.length?(p.family==='logistic'?`, within the matched sets of ${strata.join(', ')}`:`, within strata of ${strata.join(', ')}`):'')+(p.offset?`, offset by ${p.offset}`:'')
     +(p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
     +(p.gives==='rows'?', giving each row its fitted value and residual.':'.');
 }
@@ -250,7 +250,12 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
             return [...chosen,''].map((c,i)=>columnSelect(i===0?'reg-strata':`reg-strata-${i+1}`,
               i===0?'Strata, as fixed effects':'Together with',c||undefined,i===0?'None':'Nothing more')).join('')
               +(chosen.length>1?`<p class="description">One stratum for each combination of ${chosen.map(esc).join(', ')}: rows are compared only within it.</p>`:'');})())
-            +columnSelect('reg-offset','Offset (log of person-time or population)',p.offset,'None'):'')
+            +columnSelect('reg-offset','Offset (log of person-time or population)',p.offset,'None')
+          // MATCHED SETS (item 28, 0.237): a logistic model with its sets named is conditional logistic regression.
+          :p.family==='logistic'
+            ?columnSelect('reg-strata','Matched sets',strataOf(p.strata)[0],'None: not matched')
+              +(strataOf(p.strata).length?`<p class="description">Conditional logistic regression: each case is compared only with the controls of its own set in ${esc(strataOf(p.strata)[0]!)}. A set with more than one case is left out.</p>`:'')
+          :'')
         +(p.family==='linear'
           ?`<p class="description">Intervals are from the model, on Student\u2019s t.</p>`
           :`<div class="field"><label class="field-label" for="reg-errors">Intervals</label><select id="reg-errors">`
@@ -295,7 +300,9 @@ function openRegressionConfig(kit:TableStepKit,nodeId:string){
         if(!t||!interactable(t.as)||!interactable(p.exposure.as))delete p.interaction;};
       const reg=(edit:(params:Draft)=>void)=>{edit(d);tidy(d);redraw();};
     root.querySelector<HTMLElement>('#reg-family')?.addEventListener('change',e=>reg(p=>{p.family=control(e).value as 'logistic'|'poisson'|'negbin'|'linear';
-      if(p.family!=='poisson'&&p.family!=='negbin'){delete p.strata;delete p.offset;delete p.noExposure;}
+      if(p.family!=='poisson'&&p.family!=='negbin'){if(p.family!=='logistic')delete p.strata;delete p.offset;delete p.noExposure;}
+      // FROM COUNTS TO MATCHED SETS: several strata columns are a count model's; a logistic one reads one set column.
+      if(p.family==='logistic'){const sets=strataOf(p.strata);if(sets.length>1)p.strata=sets[0]!;}
       if(p.family!=='poisson'&&(p.errors==='hac'||p.errors==='overdispersed'))p.errors='profile';
       if(p.family==='linear')p.errors='wald';}));
     root.querySelector<HTMLInputElement>('#reg-no-exposure')?.addEventListener('change',e=>reg(p=>{
