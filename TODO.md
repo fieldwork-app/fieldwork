@@ -3626,7 +3626,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     2026-12-11; and the lab's publishing gate, which runs only `on: push: branches: [main]`, so a lab pull request gets
     no checks at all and the only pre-merge evidence is a local run -- a process question for `docs/audits/`, not a
     change to make quietly.
-    **`validate:parity` reads a working copy, not the pin** (found 2026-12-16, closing 0.233). The gate went red on
+    **`validate:parity` reads a working copy, not the pin** (found 2026-12-16, closing 0.233). *Done: it reads the pinned commit (`scripts/validate-parity.mjs:39-45`), and a lab pull request now runs CI; checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)).* The gate went red on
     `validate:parity:quiet` with the three genomic digests mismatched, from a Fieldwork tree whose gate had been green
     hours before: the lab checkout beside it was on the pull request's branch, so the validator digested the results
     that branch holds rather than the ones the pinned commit holds. Putting the lab back on `main` made it clean again.
@@ -4006,7 +4006,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        establish and probes the edges. Three are against release 0.1.0 and 78 against 0.26.0, to be held against what
        those widgets were at that point. **Two reviews and two gates, not one.**
     0d. **`usage:widgets` cannot answer which examples use a widget** (found while planning item 3, 2026-12-16; a
-       cleanup item for this batch). `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
+       cleanup item for this batch). *Done 2026-12-23, recorded under 0.236's cleanup; checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)).* `scripts/widget-coverage.mjs` hand-lists the built-in workflows it loads -- line 41
        adds `johnSnowExample('snow-voronoi')` and `'snow-isochrone'` and nothing else -- so `hagellochPeopleExample()`
        and `snowDeathsExample()` are never loaded, and `descriptive_statistics` is reported under "never instantiated
        by any example (29)" while two built-in workflows instantiate it. The list is the evidence D10 rests on, so at
@@ -4567,7 +4567,7 @@ step, and what it should do is the sequence a reader does — arrive, fetch from
 workflow, run — rather than the assertions the suite already makes. Written up in
 [142](docs/experiments/142-an-epi-kernel-exercised.md).
 
-**N3 evidence is unreadable, and colour is the smaller half of it.** Asked by the
+**N3 evidence is unreadable, and colour is the smaller half of it.** *Checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): still open.* Asked by the
 practitioner on 2026-10-25: *"looking at N3 evidence, is there a way to make the N3
 readable, like add color coding?"* Measured the same day before answering: a receipt for
 two records already carries a **452-character line** — one subject with a dozen predicates
@@ -4588,7 +4588,7 @@ new machinery. And the displayed N3 must not become different N3: the receipt do
 the bytes the reasoner saw stay exactly as generated, so formatting is a display transform
 and that boundary belongs in the code rather than in a comment.
 
-**An interactive map should be able to reveal points in time order.** Proposed by the
+**An interactive map should be able to reveal points in time order.** *Checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): partly built, as the space-time scan's replay, without the in-view rule below.* Proposed by the
 practitioner on 2026-10-25: *"The data set for Hagelloch has time column and on the
 interactive map we can actually have a progressive point reveal using the time column to
 dictate display sequence using a 'play' button."* The data supports it — each Hagelloch
@@ -4651,7 +4651,7 @@ but it is not the same question as "is this example's workflow open here", and t
 disagree the moment a practitioner deletes the workflow. An `opensAs` field naming the workflow id
 would let the state be read from what is actually on the device.
 
-**Still open from that family:** `input-data-ui` says "Edits could not be saved on this device" on
+**Still open from that family:** `input-data-ui` says "Edits could not be saved on this device" on *Checked 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): six messages now bypass `saveFailureMessage`, in four files.*
 its own, without going through `saveFailureMessage`, so the same misdirection is available there.
 It was not touched because it was not what was reported, and a fix applied to a fraction of the
 places that need it is how the swallowed-click problem kept being rediscovered.
@@ -4836,7 +4836,7 @@ widgets to reach an output. So "retire composites" has two readings: the narrow 
 would shrink the palette and grow every workflow. The narrow reading is the one the record
 supports; the wide one is a reversal and would need saying so explicitly.
 
-**3 · The 13 computing widgets still with no lab check.**
+**3 · The 13 computing widgets still with no lab check.** *Counted 2026-12-25 ([the sweep](docs/audits/todo-sweep-2026-12-25.md)): `widgets/check-coverage.json` has 6 awaiting and 1 blocked of 65 live widgets; the figures below are October's.*
 32 widgets owe an independent check and 19 have one, counted by
 `validate:check-coverage` and visible in every run.
 [widgets/check-coverage.json](widgets/check-coverage.json) declares what each of the 51
