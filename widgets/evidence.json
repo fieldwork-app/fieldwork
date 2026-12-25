@@ -699,11 +699,12 @@
     "charts-from-the-worked-examples",
     "hagelloch-chains",
     "london-ozone-2002-2006",
+    "los-angeles-endometrial-1976",
     "nyc-asthma-ozone-2016-2025",
     "salmonella-germany-2021",
     "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 7,
+   "exampleUseCount": 8,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

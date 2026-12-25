@@ -1,6 +1,6 @@
 # Regression
 
-_Created 2026-11-04 · Updated 2026-12-21_
+_Created 2026-11-04 · Updated 2026-12-24_
 
 **A model.** Logistic regression for a case-control or cross-sectional study, reporting odds ratios; Poisson
 regression for counts over time or area, reporting rate ratios; negative binomial for counts that vary more than

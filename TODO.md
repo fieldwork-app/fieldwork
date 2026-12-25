@@ -672,8 +672,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
   use against endometrial cancer, with gall bladder disease, hypertension and obesity, and age groups for strata. To
   settle first: the data's terms beyond the package's GPL-2 (share-alike, kept apart from other licences); `est`, `dur`
   and `cest`, which the package does not describe, from Breslow and Day's monograph (IARC Scientific Publications 32,
-  1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waits for
-  conditional logistic regression. Written as an experiment first; two downloads to ask for, the package and the book.
+  1980, free from IARC); the original study, Mack and others 1976, cited as closed. `bdendo`, the 1:4 data, waited for
+  conditional logistic regression; it joined the example on 2026-12-25 (item 28). Written as an experiment first; two downloads to ask for, the package and the book.
   11. **A table from another by a SQL query, asked 2026-12-09, not yet ordered** ([248](docs/experiments/248-a-table-from-another-by-a-sql-query.md);
      the practitioner: *"Is it possible to actually produce a table from another by SQL query?"*, then *"Yes as an
      experiment"*, then that it is one of *"multiple options to produce tables for analysis"*). Six questions for the
@@ -2621,8 +2621,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         conditional log-likelihood, so a profile interval for a model's only column is no longer collapsed), Study
         design 0.14.0 (C2.2, CC4.2, CC4.3 say where the analysis runs). Lab check 92 against statsmodels
         ([validation-lab PR #36](https://github.com/fieldwork-app/validation-lab/pull/36)); `lab.commit` moves to its
-        merge. **Still open:** the `1:4` endometrial worked example (`bdendo`, a download to ask for), and sets with
-        more than one case (left out and said; their exact conditional likelihood is not computed). Found on the way:
+        merge. **The `1:4` worked example, 2026-12-25:** `example-1976-los-angeles-endometrial` at `1f3f5e0` carries
+        `bdendo` (315 women, read from Epi 2.66's `bdendo.rda` with Python's `rdata`) and a second workflow built
+        through the interface: the matched sets (8.46, 3.41 to 20.99) and conditional logistic regression,
+        unadjusted (7.95, 3.71 to 19.78) and adjusted for gall bladder disease (8.29, 3.73 to 21.36), each asserted
+        in `tests/endometrial-from-scratch.browser.mjs` (Chromium). The same rows join lab check 92 in a second lab
+        pull request. **Still open:** sets with more than one case (left out and said; their exact conditional likelihood is not computed). Found on the way:
         a variable constant within every matched set is refused as collinear, which is true but does not say the
         matching absorbed it.
     **Tier 4 -- new capability, each needing a worked example to earn it.**

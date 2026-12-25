@@ -1377,23 +1377,24 @@
     },
     {
       "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
-      "title": "Endometrial cancer, Los Angeles: one case, one control",
+      "title": "Endometrial cancer, Los Angeles: one case, one or four controls",
       "repository": "https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial",
-      "commit": "edee8cbaffb079bf9d606088ed7eef50d7723168",
+      "commit": "1f3f5e0332c35dcbe08871d7bda9acf0e65dfbdb",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1976-los-angeles-endometrial",
       "licence": {
         "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository’s own files are CC0-1.0.",
-        "source": "The R package Epi 2.66 (Carstensen, Plummer, Laara, Hills), dataset bdendo11, from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.",
+        "source": "The R package Epi 2.66 (Carstensen, Plummer, Laara, Hills), datasets bdendo11 and bdendo, from Breslow and Day, IARC Scientific Publications No. 32 (1980), Appendix III.",
         "note": "Created 2026-12-02 on the practitioner’s agreement; column meanings the package leaves out are taken from Breslow and Day, cited in the data dictionary."
       },
-      "description": "A matched case-control study of endometrial cancer: 63 cases, each with one control matched by date of birth, marital status and residence. Oestrogen use in the pairs, in a two-by-two: the discordant pairs, the matched odds ratio with its exact interval, and McNemar’s test.",
+      "description": "A matched case-control study of endometrial cancer: 63 cases, each with four controls matched by date of birth, marital status and residence, and the package’s subset with one control each. Oestrogen use in the pairs, in a two-by-two: the discordant pairs, the matched odds ratio with its exact interval, and McNemar’s test. In the whole study: the Mantel-Haenszel odds ratio over the sets, and conditional logistic regression, unadjusted and adjusted for gall bladder disease.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": false
       },
-      "notYet": "The 1:4 design, which needs conditional logistic regression; dose and duration of oestrogen use.",
+      "notYet": "Dose and duration of oestrogen use.",
       "uses": [
+        "regression",
         "study_design",
         "table_input",
         "table_output",
@@ -1402,13 +1403,13 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "384b3d20b7abcac01b375dfd1d16468b5266a024ee375907e4c4bcecc8203f22",
-          "bytes": 2579
+          "sha256": "96db1c9d84f929f0c45be8339659ad8889a3ca824c7f4d9acfd7ab0d03833114",
+          "bytes": 11689
         },
         {
           "path": "manual.json",
-          "sha256": "df8b77352b6865a69385c8d1bfddee9c7b900354d09d02442713f4bdabd52c50",
-          "bytes": 6373
+          "sha256": "c02d038a49c4b77935300da14b3625c193df7dc3062bf9b1b756802d7dda90e9",
+          "bytes": 16018
         },
         {
           "path": "data/bdendo11.csv",
@@ -1426,19 +1427,34 @@
           "bytes": 1773
         },
         {
+          "path": "data/bdendo.csv",
+          "sha256": "ab9b2acbdf17e027d3adaef08f9f67e382dd9def73eadb351bbe52d00ebd635e",
+          "bytes": 18909
+        },
+        {
+          "path": "data/bdendo_dictionary.csv",
+          "sha256": "93e491eee4b518bdbc21afdd5a281418a8de848af4b809bf61e73dd3961074d9",
+          "bytes": 1638
+        },
+        {
+          "path": "source/bdendo.rda",
+          "sha256": "c6faca97f8c9c7b6f3ac8a313477e7378564c9e482f2d2b39ad727baaffe7837",
+          "bytes": 3250
+        },
+        {
           "path": "provenance.json",
-          "sha256": "e11b2ceaa530dc241f59e3ed5108cad365263ce37eef4303666f700e00f82aa9",
-          "bytes": 2279
+          "sha256": "2832132e31699630e3a6018e536d3d93ef232e24e3feb7d332d0773670d371bd",
+          "bytes": 3444
         },
         {
           "path": "README.md",
-          "sha256": "90dfdd2cc1d19715c8710a94692c06c24f9d14e3c8ed316c9dff45cce2a5e7c0",
-          "bytes": 3122
+          "sha256": "6006b4314f67e28d78670dfa2cd62147e28dd6b2fbe3dcbebf1be09a91728df6",
+          "bytes": 5122
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "e825a756a7b92877e3a3723215e8239ea04ced43cb8a23beef7d25b570fa99bf",
-          "bytes": 1448
+          "sha256": "a7bc0e29fe14c695c1c5e25aa2c8ec6ac5e0fe3b56855f1f9466c2cbe701fcfd",
+          "bytes": 1977
         },
         {
           "path": "LICENSE",
@@ -1454,9 +1470,14 @@
           "path": "scripts/convert.R",
           "sha256": "fe77c86f6ced63cbf44d80cf8eb1ef80f6d9f97ea4c8d8f8ec17d9be7ac46e23",
           "bytes": 661
+        },
+        {
+          "path": "scripts/convert.py",
+          "sha256": "3d128edcf57c460004ab2d1f8268d7f9ab1d9d7845f60ddfc417019797efc1b0",
+          "bytes": 990
         }
       ],
-      "workflowCount": 1
+      "workflowCount": 2
     },
     {
       "id": "urn:fieldwork:example:drc-street-networks",
