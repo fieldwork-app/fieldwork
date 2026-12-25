@@ -16,6 +16,7 @@
  ],
  "examplesPinned": [
   "africa-hiv-drug-resistance-2025",
+  "brazil-chikungunya-2016",
   "brazil-dengue-rj-2024",
   "charts-from-the-worked-examples",
   "drc-ebola-2026",
@@ -164,6 +165,7 @@
    "nodeType": "case_series",
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
+    "brazil-chikungunya-2016",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "hagelloch",
@@ -175,7 +177,7 @@
     "syndromic-surveillance-2026",
     "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 11,
+   "exampleUseCount": 12,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -645,10 +647,11 @@
   {
    "nodeType": "query_tables",
    "exampleUses": [
+    "brazil-chikungunya-2016",
     "sea-level-rise-philippines",
     "sri-lanka-leptospirosis-2016"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -931,6 +934,7 @@
    "nodeType": "table_input",
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
+    "brazil-chikungunya-2016",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-ebola-2026",
@@ -953,7 +957,7 @@
     "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 22,
+   "exampleUseCount": 23,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -963,6 +967,7 @@
    "nodeType": "table_output",
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
+    "brazil-chikungunya-2016",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
     "drc-ebola-2026",
@@ -992,7 +997,7 @@
     "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 29,
+   "exampleUseCount": 30,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],

@@ -3404,6 +3404,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       on its shape alone, so 2026-02-30 and 25:99 reached the steps after as dates; fixed (a unit test failed first),
       and check 90 now holds six such cells. Still not done: a worked example with dates
       written this way.
+      **Done 2026-12-25, the worked example** (the practitioner: *"Build and create the repo"*, keeping the file as
+      published): [example-2016-brazil-chikungunya](https://github.com/digital-twin-ph/example-2016-brazil-chikungunya),
+      18,795 SINAN chikungunya notifications (Tabosa, Mendeley `2d3kr8zynf` v4, CC BY 4.0), the date of onset written
+      2016-02-09 in 16,447 rows and 09/02/2016 in 2,348 in the same column. Declared day/month/year in Describe
+      columns…, Cases by period's Sunday weeks give every one of SINAN's 290 weeks of onset (`SEM_PRI`) the same
+      count; Python's `datetime` agrees. Left undeclared, week 7 of 2016 holds 817, not 849 (run in the browser), and
+      in Python 237 weeks differ. `tests/chikungunya-from-scratch.browser.mjs`, 1 passed, Chromium, 56 s. Found on
+      the way: in the wide shape Tabular data takes every column not a key as a value, so 18,795 rows of 17 left over
+      is 319,515 values and Apply stays disabled at the 250,000 limit; the manual names one value column. And Query
+      tables' Apply stays disabled until a query is written, so a second table is connected only after the count and
+      the query are set in one visit. Not done: weeks starting Saturday, and the date of notification.
     - **Statistics, moved from 0.236 on 2026-12-23** (*"Move stat-1 and gis-8 to 0.237"*): 3 `stat-1`, survey-design
       intervals where `designEffect` reaches nothing that estimates. **The four choices decided 2026-12-23** (the
       practitioner: *"Agree with recommendations and yes to downloads"*): a stratum with one cluster is centred on the

@@ -1562,6 +1562,74 @@
       "workflowCount": 1
     },
     {
+      "id": "urn:fieldwork:example:brazil-chikungunya-2016",
+      "title": "Chikungunya in Brazil: in which week did each case begin?",
+      "repository": "https://github.com/digital-twin-ph/example-2016-brazil-chikungunya",
+      "commit": "6aee127575a7f6fcd92d4c329077fcfa14498899",
+      "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2016-brazil-chikungunya",
+      "licence": {
+        "data": "CC-BY-4.0, as the dataset is published. The repository’s own files are CC0-1.0.",
+        "source": "Tabosa T, Arbovirus clinical data, Brazil, 2013–2020, Mendeley Data v4 (doi:10.17632/2d3kr8zynf.4), from SINAN.",
+        "note": "Created 2026-12-25 on the practitioner’s agreement, for fepi-1: a line list whose dates are written in a declared form."
+      },
+      "description": "18,795 chikungunya notifications from SINAN, Brazil’s notifiable disease system, as it exported them; the date of onset is written year-month-day in 16,447 rows and day/month/year in 2,348. Describe columns says how the dates are written, Cases by period counts the cases by week of onset in weeks starting Sunday, and Query tables sets each of the 290 weeks beside SINAN’s own count for it.",
+      "carries": {
+        "workflow": true,
+        "data": true,
+        "geography": false
+      },
+      "notYet": "Weeks starting Saturday, and the date of notification, written the same two ways.",
+      "uses": [
+        "case_series",
+        "query_tables",
+        "table_input",
+        "table_output"
+      ],
+      "files": [
+        {
+          "path": "fieldwork-project.json.gz",
+          "sha256": "9ba1fc09d9a934f805dc1be70aabba8300e0926596616dd2a934a21d3ca7e790",
+          "bytes": 937512
+        },
+        {
+          "path": "manual.json",
+          "sha256": "9c0fda0d3303264f544a4ed057460b95f40bacb09237e1da8a620a09ce6ea66e",
+          "bytes": 9240
+        },
+        {
+          "path": "data/chikungunya.csv",
+          "sha256": "df1b5bf740037f7276a1bcc3646c3103b0ee0b2bffc2178afe91cd60dc8484e9",
+          "bytes": 6132054
+        },
+        {
+          "path": "source/attributes.csv",
+          "sha256": "13777831b1bd7513e373125a2c8c2bf53151a3024fd232268b5e1faba247033b",
+          "bytes": 3856
+        },
+        {
+          "path": "README.md",
+          "sha256": "64edee6e868587c03bd5d34d185dc18a2ef9881384b4dd7aa98cb82ea4ee0df0",
+          "bytes": 3212
+        },
+        {
+          "path": "NOTICE.txt",
+          "sha256": "3df1314b933817e98d8ce6e8ea66e18ac60b0c924f3022794c7c7c3b46b95c2a",
+          "bytes": 1308
+        },
+        {
+          "path": "provenance.json",
+          "sha256": "cf08141e81630c39b997d5a7fe5a28260b0b8dd08613a080b871892ed549e4a1",
+          "bytes": 2108
+        },
+        {
+          "path": "LICENSE",
+          "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+          "bytes": 7048
+        }
+      ],
+      "workflowCount": 1
+    },
+    {
       "id": "urn:fieldwork:example:drc-street-networks",
       "title": "Street networks: three sources, and routes across a border",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-street-networks",

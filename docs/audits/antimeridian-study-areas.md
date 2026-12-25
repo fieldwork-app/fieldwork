@@ -1,6 +1,6 @@
 # Audit — study areas across 180°
 
-_Created 2026-12-04 · Updated 2026-12-04_
+_Created 2026-12-04 · Updated 2026-12-25_
 
 _Created 2026-12-04_
 
