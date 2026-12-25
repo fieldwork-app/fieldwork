@@ -2636,9 +2636,30 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         Negative`) on `Total within groups` or `One row per value` is the part of `fepi-6` that survived the
         validation pass -- the join itself already exists.
         **The `1:M` half was built 2026-12-25 (item 28).** The rollup waits for a long lab register: every shipped lab
-        file holds one specimen a patient. A search of open data for one, downloading nothing, was asked for on
-        2026-12-25; a download waits for the practitioner. It belongs in `Total within groups` -- `One row per value`
-        splits a cell into rows and collapses nothing.
+        file holds one specimen a patient. It belongs in `Total within groups` -- `One row per value` splits a cell
+        into rows and collapses nothing.
+        **The search, 2026-12-25.** Open lab registers come in two shapes, and only one was found open and reachable:
+        - **Wide, one row a patient, a column a test:** the Sri Lanka leptospirosis study (Mendeley `zmxmp42g9p`
+          v4, CC BY 4.0; `~/Downloads/Fieldwork/leptospirosis-sri-lanka/`). It has 1,734 patients with five qPCR
+          specimens, culture and two MAT panels, and the study's own `Final`. The paper's definition (Warnasekara and others,
+          PLoS NTD 2022, doi:10.1371/journal.pntd.0010331), with MAT's paired-sample rule, reproduces `Final` for
+          1,726 of 1,734 in SQLite; without that rule it was 1,716. This is a case definition, not a
+          rollup, and Query tables can already write it: **`example-2016-sri-lanka-leptospirosis` earns it**
+          (built 2026-12-25, local; the definition agrees with `Final` for 1,726 of 1,734, the 8 reported). SINAN
+          arbovirus (Mendeley `2d3kr8zynf` v4, CC BY 4.0; `~/Downloads/Fieldwork/sinan-arbovirus/`) is the same
+          shape. Its `chikungunya.csv` (18,795 rows) does carry test dates (`DT_SORO`, `DT_NS1`, `DT_PCR`,
+          `DT_CHIK_S1`, `DT_CHIK_S2`), a notification number, `CLASSI_FIN` and `CRITERIO`: the earlier reading of
+          the paper, no dates and no ID, was wrong for that file.
+        - **What the example found to be slow or awkward:** the definition is 38 paired-sample terms and 76
+          single-titre terms written out by hand (an 11,000-character query); the from-scratch run takes about
+          3.5 minutes on Chromium; and in the Inspector, the Records input of a Query tables step reading a long
+          label runs past the panel's right edge (seen 2026-12-25, not yet measured).
+        - **Long, one row a test:** FAPESP COVID-19 Data Sharing/BR (CC BY). Its paper (Zenodo 3966427,
+          `~/Downloads/Fieldwork/fapesp-covid19/`) gives separate exam files per hospital, with more than 750 exam
+          types. Sírio-Libanês is the smallest: 2,732 patients and 371,358 exams. The repository could not be read
+          on 2026-12-25: browsing fails on its server (a Solr index error, HTTP 500), its feed fails, and the USP
+          item with its data model times out. **Come back to it for the rollup**; nothing about its columns is
+          confirmed. Riyadh (Zenodo 5899821, CC0) is long but holds one assay, so no priority applies.
     30. **[have, except the ABM] `fepi-5` and `fepi-9`: what the transmission tree already holds.** Serial intervals, negative-interval
         flags and offspring overdispersion are arithmetic over links `Transmission chains` has computed. The ABM
         (`kernel/src/abm.rs`) is a separate question and leans to *no*: `dive-deeper-is-separate-and-deferred` and
