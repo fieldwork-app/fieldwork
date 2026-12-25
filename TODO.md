@@ -3473,6 +3473,18 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       water inside them.
     - **Pedagogy:** 14 `ped-2` (no Show me how on the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16
       `ped-6`'s three debts.
+      **`ped-6`, two of three done 2026-12-25 (cleanup, `cleanup-items-every-batch`).** The newlines: every non-final
+      markdown line of both lessons was stored without its newline (112 in `mean-center.ipynb`, 90 in
+      `street-network.ipynb`), and the global `nbstripout` commit filter joined them, so the text on GitHub ran
+      together (a heading into its paragraph, "weighted" into "or not"); the working files kept the lines, which is
+      where the counts above came from. dive-deeper's `scripts/run_notebooks.py` now fails on a line stored without its
+      newline before it executes anything (failed on both first); fixed in dive-deeper 82855bd, the stored blobs read
+      back with every line ending in its newline. CI sees only what the filter wrote, so it cannot catch the joined
+      form. The pin: `validate:lab-notebooks` read the checkout's files; it now reads each lesson at the commit
+      `widgets/dive-deeper.json` pins (`scripts/lesson-pin.mjs`, `git cat-file`, offline) and reports the pin's date
+      and commits behind, never failing on age (`tests/a-lesson-is-read-at-its-pin.test.mjs`, 3, failing first). Pin
+      advanced ea5a5ff → 82855bd. **Left, the practitioner's:** enabling GitHub Pages on `digital-twin-ph/dive-deeper`
+      (Settings → Pages → Source: GitHub Actions); until then each push's deploy job fails.
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
     - **Notes:** 33 the notes-audience read.

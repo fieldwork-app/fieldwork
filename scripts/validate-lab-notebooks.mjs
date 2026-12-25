@@ -14,6 +14,7 @@ import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
+import {lessonsAtPin} from './lesson-pin.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const parity=JSON.parse(readFileSync(join(root,'widgets/parity.json'),'utf8'));
@@ -128,6 +129,14 @@ if(!existsSync(deeper)){
   for(const notebook of [...lessonFiles].sort())
     if(!named.has(notebook))
       problems.push(`${notebook} is in dive-deeper and no widget links it. Record it in widgets/dive-deeper.json, or the lesson is written and unreachable.`);
+  // AT THE PIN (ped-6, 0.237): the files above are the checkout's; a reader of the pinned site gets the commit.
+  const pin=ledger.repository?.commit,atPin=lessonsAtPin(join(root,'../dive-deeper'),pin,[...named].filter(Boolean));
+  if(!atPin.known)console.log(`  unchecked — the dive-deeper pin ${String(pin).slice(0,7)} is not in the checkout beside this repository. Fetch dive-deeper.`);
+  else{
+    for(const notebook of atPin.missing)
+      problems.push(`${notebook} is not in dive-deeper at the PINNED commit ${pin.slice(0,7)}, though the checkout may have it. Advance the pin in widgets/dive-deeper.json.`);
+    console.log(`  dive-deeper pin ${pin.slice(0,7)}, ${atPin.date}: ${atPin.behind===undefined?'its distance from the checkout unknown':atPin.behind===0?'the checkout\'s HEAD':`${atPin.behind} commit${atPin.behind===1?'':'s'} behind the checkout`} (reported, not failed on).`);
+  }
 }
 
 console.log(`Lab notebooks: ${verified} parity entries' notebooks found in the lab at the pin, none teaching; ${lessons} deferred lesson(s) still reachable in dive-deeper.`);

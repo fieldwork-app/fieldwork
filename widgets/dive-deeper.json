@@ -3,7 +3,7 @@
  "description": "Lessons: what a widget's method IS, named in the discipline's terms, run on its own data, with the assumption it inherits varied and the effect shown as a number. Separate from widgets/parity.json because the two answer to different readers and fail in different ways -- a parity notebook fails by disagreeing, a lesson fails by teaching the tool instead of the subject -- and because parity results are pinned by commit and digest into a release's evidence, so improving an explanation used to move that pin. See docs/experiments/94-where-explanation-belongs.md.",
  "repository": {
   "url": "https://github.com/digital-twin-ph/dive-deeper",
-  "commit": "ea5a5ff0df129125038ce16ac93464defd87058f",
+  "commit": "82855bd8b43054a1f9d641efb36b10bef959b21b",
   "site": "https://digital-twin-ph.github.io/dive-deeper/lab/index.html?path="
  },
  "legacyNote": "Taken out of the lab on 2026-11-26. The twenty sections that lived as trailing cells in Validation Lab notebooks, linked from widgets/parity.json's `diveDeeper` field, were removed when the practitioner deferred Dive Deeper: it is pedagogy, in its own repository, and waits until the widgets are mature enough to teach from. Their text is in the lab's history at commit 202cc775bafbfc1e05dac6d3d28f72a36dfa8a4c, for a lesson to start from when the time comes. The zone explanation the metric widgets owe a reader moved to the manual (docs/surfaces/utm-zone.md).",
