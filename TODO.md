@@ -2635,11 +2635,22 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         most of a small investigation's data. Separately, a **priority-order rollup** (`PCR+ > IgM+ > Pending >
         Negative`) on `Total within groups` or `One row per value` is the part of `fepi-6` that survived the
         validation pass -- the join itself already exists.
+        **The `1:M` half was built 2026-12-25 (item 28).** The rollup waits for a long lab register: every shipped lab
+        file holds one specimen a patient. A search of open data for one, downloading nothing, was asked for on
+        2026-12-25; a download waits for the practitioner. It belongs in `Total within groups` -- `One row per value`
+        splits a cell into rows and collapses nothing.
     30. **[have, except the ABM] `fepi-5` and `fepi-9`: what the transmission tree already holds.** Serial intervals, negative-interval
         flags and offspring overdispersion are arithmetic over links `Transmission chains` has computed. The ABM
         (`kernel/src/abm.rs`) is a separate question and leans to *no*: `dive-deeper-is-separate-and-deferred` and
         the "what a simulation does not establish" guardrail both apply, and exposing a counterfactual step is a
         much larger commitment than summarising pairs that exist.
+        **Looked at 2026-12-25: nothing to build without new data.** The serial interval is already one date taken
+        from another (Relate on the infector, then a declared rule: Hagelloch's *Serial interval*, experiment 200), and
+        offspring overdispersion is Regression's negative binomial on `offspring` with no exposure (Hagelloch's *How
+        unevenly the children infected others*, 2026-12-19). A flag for a negative serial interval would be one more
+        declared rule, and no shipped data would exercise it: Hagelloch's 184 links run 7 to 16 days, MERS's 98
+        recorded onset differences 2 to 27. Waits for an outbreak whose recorded sources include a case with onset
+        before its source's.
     **Cleanup, per `cleanup-items-every-batch`.**
     31. **`validate:fixtures` reaches three outside services at gate time.** Found on 2026-12-18 when the gate on
         `a9f75467` went red with `contours-001: fetch failed` and passed on a re-run with the endpoint answering 200
