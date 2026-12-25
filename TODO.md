@@ -3477,6 +3477,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       `tests/genomic-widgets.browser.mjs:134`, which read the stored workflow before the blank page had written it
       (`null is not an object (evaluating 'w.nodes = nodes')`), having passed on the two runs before. Every blank load
       in that file now waits for `html[data-ready]`; 4 passed, Chromium. WebKit is for the next verify run.
+      **Done 2026-12-25, the storage test:** it was a startup race. The storage figure is in the page before the
+      application binds its click, so a click straight after the reload opened nothing and the meter stayed empty
+      (`Received string: ""`, as in run 51503511071). Delaying `build/app.js` three seconds reproduced it on
+      Chromium; every load in `tests/storage-and-projects.browser.mjs` now waits for `html[data-ready]`, 7 passed,
+      Chromium. WebKit is for the next verify run.
     - **Done 2026-12-23, found by the WebKit verify run on batch-0.237 (run 51483863001; the practitioner: *"Yes to
       downloading the WebKit artifact"*), Network figure 0.3.1:** with the Notes fix in, the gallery readability test
       reached its measures and found figure 52, the HIV-1 pol cluster network, drawn 731 px wide in a 653 px place, its
