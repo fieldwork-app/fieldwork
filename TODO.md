@@ -2503,7 +2503,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         **Built 2026-12-25** (the practitioner: "Both"). `gis-4`: Sample a raster 0.13.0's **Each cell counts** gives
         each cell the share of it an area covers (`kernel/src/coverage.rs`, exact by Green's theorem over the crossed
         cells; whole by its centre stays the default). `gis-3`: area follows the straight edges
-        (`kernel/src/earth.rs` `straight_ring_area`), in eight widgets' releases. **Left:** the lab PR (check 05's
+        (`kernel/src/earth.rs` `straight_ring_area`), in five widgets' releases; Convex hull, Combined area and Fill
+        interior gaps measure on a projected grid and did not change. **Left:** the lab PR (check 05's
         reference on straight edges, re-runs of the area checks, a new check of the shares against shapely).
     **Tier 4 -- new data shapes, each needing a worked example to earn it.**
     23. **`gis-2`: `Raster input` refuses the projection Fieldwork's vector steps already speak.** `src/raster.ts:110`

@@ -1,6 +1,6 @@
 # Observed extent (convex hull)
 
-_Created 2026-10-14 · Updated 2026-12-13_
+_Created 2026-10-14 · Updated 2026-12-25_
 
 **A process widget.** It takes points and gives back one polygon: the smallest convex outline
 that contains them, with the area it encloses.
@@ -57,10 +57,6 @@ The lab's [hull notebook](https://fieldwork-app.github.io/validation-lab/lab/ind
 recomputes the outline and the area with Shapely and compares them to this widget's.
 
 ## History
-
-### 2026-12-25 · Area follows the outline’s straight edges (0.6.0)
-
-**Changed:** The hull’s area is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.
 
 ### 2026-12-11 · The hull is found in the kernel (0.5.1)
 

@@ -1,6 +1,6 @@
 # Fill interior gaps
 
-_Created 2026-12-18 · Updated 2026-12-18_
+_Created 2026-12-18 · Updated 2026-12-25_
 
 Makes each polygon solid by dropping the gaps inside it. A ring becomes a disc, and the shape gets
 bigger by the area of the gaps it held.
@@ -46,9 +46,3 @@ where the gap is what you are reporting.
 
 The activity, the polygons it used, how many gaps were dropped, and the area before and against the
 area after — so a reader can see how much the shapes grew.
-
-## History
-
-### 2026-12-25 · Area follows the outline’s straight edges (0.3.0)
-
-**Changed:** The area the gaps added is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.

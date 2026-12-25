@@ -414,12 +414,12 @@
    ]
   },
   "fill_interior_gaps": {
-   "version": "0.3.0",
-   "released": "2026-12-25",
+   "version": "0.2.0",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The area the gaps added is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
+     "kind": "added",
+     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md. A manual page as well, where there was none."
     }
    ],
    "breaking": false,
@@ -1100,24 +1100,24 @@
    "migrationFrom": []
   },
   "summarize_combined_area": {
-   "version": "0.4.0",
-   "released": "2026-12-25",
+   "version": "0.3.0",
+   "released": "2026-12-18",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The parts’ area and the combined area are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
+     "kind": "added",
+     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "summarize_hull": {
-   "version": "0.6.0",
-   "released": "2026-12-25",
+   "version": "0.5.1",
+   "released": "2026-12-11",
    "changes": [
     {
      "kind": "changed",
-     "description": "The hull’s area is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
+     "description": "The hull is found in the kernel: a million points in 80 ms, from 602; a hundred thousand in 7.2 ms, from 32.9. The ring is the same to the bit."
     }
    ],
    "breaking": false,
