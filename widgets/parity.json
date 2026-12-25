@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "2b5fb992e6fe0133c6c6dfb35faa52df5e736fef",
+  "commit": "224a0d51a2a1c45b34e3b150fa08a1778fe53364",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -51,19 +51,34 @@
   },
   {
    "widget": "urn:fieldwork:widget:measure_area",
-   "coversRelease": "0.4.2",
+   "coversRelease": "0.5.0",
    "check": "05-area",
    "result": "content/results/check-05-area.json",
-   "sha256": "bf5d539f1d54f6ac7bf6c295d0ef6a5d5bad586a4cbbc351b7207bd262d1d8a1",
+   "sha256": "d21c986c652f09889cebebadc688ef3b9fb2eda9b9b521de26302a7d172fbd0c",
    "external": [
     "pyproj 3.8.0 / GeographicLib geodesic areas"
    ],
-   "criterion": "relative difference at most 1e-9 against GeographicLib's geodesic polygon area on the WGS84 ellipsoid (pyproj Geod), over five boundaries including one with a hole",
+   "criterion": "relative difference at most 1e-09 against the area on the WGS84 ellipsoid of the polygon with edges straight in longitude and latitude (pyproj Geod on edges cut at 0.0001 degrees)",
    "outcome": "agrees",
-   "measured": "Every boundary within 2.1e-14 relative of GeographicLib. Reported beside it: the sphere the widget measured on until 2026-12-02 gave 0.45% more at the equator and 0.56% less at 60 N, relative to the ellipsoid's area.",
-   "ranAt": "2026-12-18T20:30:18.607571+00:00",
-   "note": "Until 2026-12-04 this check held the widget to the spherical formula it then declared, and reported the ellipsoid as context. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged.",
-   "notebook": "05-area-vs-geodesic.ipynb"
+   "measured": "Every boundary of five, one with a hole, within 1.7e-11 relative of the straight-edged polygon's area on WGS84 (the triangle; the rest under 4e-13). Reported beside it: the geodesic edges the widget measured along from 2026-12-02 to 2026-12-25 gave up to 0.17% different, and the old sphere up to 0.57%.",
+   "ranAt": "2026-12-25T18:48:22.493810+00:00",
+   "note": "Until 2026-12-04 this check held the widget to the spherical formula it then declared, and reported the ellipsoid as context. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged. Moved to edges straight in longitude and latitude on 2026-12-25 (validation-lab PR #39, gis-3): the polygon GeoJSON draws, which the widget measures from 0.5.0; geodesic edges are reported as context.",
+   "notebook": "05-area-vs-geodesic.ipynb",
+   "computation": {
+    "files": [
+     "src/area-computation.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "0b7f0724b99aac1d1d780777b853a28728cb6b19f96048dea905ae11c7ce8975"
+   },
+   "notEstablished": [
+    "That straight edges in longitude and latitude are what a boundary's surveyor meant: a file drawn with geodesic edges in mind measures differently, by the context figure reported.",
+    "Heights: the area is on the ellipsoid, not the ground.",
+    "Pyodide: run on CPython only."
+   ]
   },
   {
    "widget": "urn:fieldwork:widget:mean_center",
@@ -228,20 +243,41 @@
   },
   {
    "widget": "urn:fieldwork:widget:buffer_point",
-   "coversRelease": "0.8.0",
+   "coversRelease": "0.9.0",
    "check": "17-buffer-point",
    "result": "content/results/check-17-buffer-point.json",
-   "sha256": "be69ada2db98ee19bf9a3a3adb039e6ee46669ef2400b94ce60376c54fc60b99",
+   "sha256": "989bab3989f5c9a63db1cd589e704397bb5a63212f27e12f42072483c3c3880f",
    "external": [
     "pyproj 3.8.0 (GeographicLib)",
     "PROJ 9.8.1"
    ],
    "criterion": "exactly 128 vertices, the reported circle-area fraction within 5e-05 of the closed form for an inscribed polygon, and every vertex within 0.001 m of the stated 500 m along the geodesic on the WGS84 ellipsoid",
    "outcome": "agrees",
-   "measured": "128 vertices as expected, reported circle-area fraction 0.9996 against the closed form 0.99960, every vertex 500.0000 to 500.0000 m from the point on WGS84 (worst 1.5e-09 m)",
-   "ranAt": "2026-12-04T23:01:47.063971+00:00",
-   "note": "Checked against theory and GeographicLib. Its first run (2026-10) failed at 1.589 m against a 1 m criterion on the ellipsoid, because Turf buffered on a 6,371,008.8 m sphere; the criterion moved to that sphere and the gap from the ground was recorded. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged.",
-   "notebook": "17-buffer-point-vs-theory.ipynb"
+   "measured": "128 vertices as expected, reported circle-area fraction 0.9996 against the closed form 0.99960, every vertex 500.0000 m from the point on WGS84",
+   "ranAt": "2026-12-25T18:48:22.571885+00:00",
+   "note": "Checked against theory and GeographicLib. Its first run (2026-10) failed at 1.589 m against a 1 m criterion on the ellipsoid, because Turf buffered on a 6,371,008.8 m sphere; the criterion moved to that sphere and the gap from the ground was recorded. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged. Re-run 2026-12-25 for 0.9.0 (validation-lab PR #39), whose reported area now follows straight edges (gis-3); no figure moved.",
+   "notebook": "17-buffer-point-vs-theory.ipynb",
+   "computation": {
+    "files": [
+     "src/buffer-point.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": [
+      "@turf/jsts@2.7.2",
+      "fflate@0.8.3",
+      "pmtiles@4.5.0",
+      "proj4@2.23.0",
+      "terrio-js@0.11.0",
+      "vega-lite@6.5.0"
+     ]
+    },
+    "sha256": "5e462fde5fa300989ee0242540efea62f128735d413487a13106b7f546811c12"
+   },
+   "notEstablished": [
+    "That the ellipsoid is the ground: heights are ignored, as WGS84 measures do. Nor whether the radius is the right radius: a buffered scope is a decision, not a surveyed boundary.",
+    "Pyodide: run on CPython only."
+   ]
   },
   {
    "widget": "urn:fieldwork:widget:buffer_area",
@@ -1325,7 +1361,7 @@
    "coversRelease": "0.12.0",
    "check": "81-donut-geomask",
    "result": "content/results/check-81-donut-geomask.json",
-   "sha256": "54fbc29c2fc869daf35deb1b293346fe28afeb0ef4f94f4b4402601c319258a3",
+   "sha256": "e3156772feb9a02d0e4a22ae016d5d462746130fd016a8812f2e126135453374",
    "external": [
     "pyproj 3.8.0",
     "scipy 1.18.1"
@@ -1333,8 +1369,8 @@
    "criterion": "each moved point within 1e-6 m of pyproj's WGS84 move of the declared generator's bearing and distance; every own distance inside the ring and within 1e-6 m of the distance drawn; the displacement band within 1e-6 m; the declared radial model not rejected by Kolmogorov-Smirnov at 0.01; a second seed moving every point; the draw unset moving every point where the distance draw does; no moved point carrying its original's id or property values; each count of strictly nearer originals, the count with k = 1 and the median k equal to brute force over every pair, with no near tie",
    "outcome": "agrees",
    "measured": "eight cases, 90 figures, on Snow's 250 death locations: 50-500 m and 0-100 m under both draws, 50-500 m at a second seed and with the draw unset, and 50-125 m at seed 42 under both draws; own original nearest for 1 to 29 moved points, median k 12 to 92",
-   "ranAt": "2026-12-24T15:27:48.293866+00:00",
-   "note": "Agreement on the procedure: the seeded draw, the geodesic move, the band, the radial distribution and each moved point's spatial k. That the masking protects anyone is not established (the seed is published, and k counts points, not people), nor that the area draw suits a study, nor anything about points moved into water or across a border. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.8.0 to 0.12.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches. Re-run 2026-12-24 on re-exported fixtures (validation-lab #34), the kernel rebuilt for the survey estimator having moved the computation; no figure moved.",
+   "ranAt": "2026-12-25T18:48:23.407223+00:00",
+   "note": "Agreement on the procedure: the seeded draw, the geodesic move, the band, the radial distribution and each moved point's spatial k. That the masking protects anyone is not established (the seed is published, and k counts points, not people), nor that the area draw suits a study. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.8.0 to 0.12.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches. Re-run 2026-12-24 on re-exported fixtures (validation-lab #34), the kernel rebuilt for the survey estimator having moved the computation; no figure moved. Re-run 2026-12-25 on a re-exported fixture (validation-lab PR #39), the kernel rebuilt for the cell shares; no figure moved. Its note on water and borders now says the widget keeps points in both since 0.9.0 when they are connected, which this fixture does not.",
    "notebook": "81-donut-geomask-vs-pyproj.ipynb",
    "computation": {
     "files": [
@@ -1347,12 +1383,12 @@
       "h3-js@4.5.0"
      ]
     },
-    "sha256": "1e923c61295ac9b617918d6075bc47d460f5d995e276d1101a8a1dad1c092205"
+    "sha256": "358434904bbe708a76a6b18d101fcfa49fed4123b0f438afcea8d3712a9f8adc"
    },
    "notEstablished": [
     "That the masking protects anyone: the seed is published with the output, which undoes it, and k counts points, not the people living around them.",
     "That the area draw is the right choice for a study, which is the analyst's to judge.",
-    "Anything about points moved into water or across a border, which the widget does not yet prevent.",
+    "Keeping points inside a boundary or out of water: the widget does both since release 0.9.0 when a boundary or a water layer is connected, but this fixture connects neither, so this check does not exercise them.",
     "A Kolmogorov-Smirnov p above 0.01 fails to reject a model; it does not prove the draw follows it. The redraw is the proof; the test only shows the two agree in shape.",
     "Pyodide: this run is CPython unless the result says otherwise."
    ]
@@ -2169,6 +2205,40 @@
    ],
    "notebook": "92-matched-sets-vs-statsmodels.ipynb",
    "note": "The same sets. Conditional logistic regression against ConditionalLogit fitted by Newton's method; its default optimiser stops short."
+  },
+  {
+   "widget": "urn:fieldwork:widget:sample_raster",
+   "coversRelease": "0.13.0",
+   "check": "93-cell-shares",
+   "result": "content/results/check-93-cell-shares.json",
+   "sha256": "35e0710be73d745c4ec7a21f08adc053c7612f8e37c4debb5ef9b286e99dcb84",
+   "computation": {
+    "files": [
+     "kernel/src/coverage.rs",
+     "src/raster-coverage.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "ac43b2de338d9eaa049bbb9b813abf752cbc172c5d0c6312bedbf953d624d4be"
+   },
+   "external": [
+    "shapely 2.2.0",
+    "GEOS 3.14.1"
+   ],
+   "criterion": "each crossed cell's share within 1e-12 of shapely's intersection, the same cells; each total, cells covered and mean within 1e-09 relative and the standard deviation within 1e-8; counts and the smallest and largest exactly",
+   "outcome": "agrees",
+   "measured": "seven areas on a 16 by 14 grid of 0.25 degree cells with three no-data cells: a pentagon, one holding no cell centre, one with a hole, two parts, one reaching past the grid, one over the no-data cells and one drawn clockwise; every crossed cell's share within 7e-15 of shapely's, the same cells in each",
+   "ranAt": "2026-12-25T18:48:07.663529+00:00",
+   "notEstablished": [
+    "That a share in longitude and latitude is the share of the ground: a cell's northern and southern halves differ in area on the Earth.",
+    "That a value is spread evenly over its cell, which weighing by share assumes.",
+    "Anything about a raster that is not on longitude and latitude.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "93-cell-shares-vs-shapely.ipynb",
+   "note": "Each cell counted by the share of it the area covers (gis-4), checked against shapely's intersection of the area with each cell's box. Probes of a share moved by 1e-9 and a total by 1e-8 relative diverge."
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."
