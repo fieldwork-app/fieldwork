@@ -141,9 +141,10 @@
   {
    "nodeType": "buffer_point",
    "exampleUses": [
-    "drc-ebola-2026"
+    "drc-ebola-2026",
+    "sea-level-rise-philippines"
    ],
-   "exampleUseCount": 1,
+   "exampleUseCount": 2,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -350,9 +351,10 @@
    "nodeType": "find_satellite_products",
    "exampleUses": [
     "brazil-dengue-rj-2024",
-    "nyc-asthma-ozone-2016-2025"
+    "nyc-asthma-ozone-2016-2025",
+    "sea-level-rise-philippines"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
@@ -754,9 +756,10 @@
    "nodeType": "search_satellite_catalog",
    "exampleUses": [
     "brazil-dengue-rj-2024",
-    "nyc-asthma-ozone-2016-2025"
+    "nyc-asthma-ozone-2016-2025",
+    "sea-level-rise-philippines"
    ],
-   "exampleUseCount": 2,
+   "exampleUseCount": 3,
    "lab": "none",
    "labOwed": false,
    "fieldUse": [],
