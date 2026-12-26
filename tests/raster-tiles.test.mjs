@@ -58,7 +58,7 @@ test('two files giving a cell different values are counted; no data never covers
 
 test('files that would need resampling stop, naming both',async()=>{
   const coarse=await opened({'fine.tif':tile(120,15),'coarse.tif':tile(121,15,{cell:0.5})});
-  assert.throws(()=>planTiles(coarse,box(120.5,14.5,121.5,14.9)),/coarse\.tif has cells of 0\.5 by 0\.5 degrees, fine\.tif of 0\.25 by 0\.25\. .*resampling/);
+  assert.throws(()=>planTiles(coarse,box(120.5,14.5,121.5,14.9)),/coarse\.tif has cells of 0\.5 by 0\.5 degrees, fine\.tif of 0\.25 by 0\.25 degrees\. .*resampling/);
   const offset=await opened({'on.tif':tile(120,15),'off.tif':tile(121,15,{offset:0.1})});
   assert.throws(()=>planTiles(offset,box(120.5,14.5,121.5,14.9)),/off\.tif's cells are offset from on\.tif's by part of a cell/);
   const away=await opened({'away.tif':tile(130,15)});
@@ -99,4 +99,10 @@ test('a window part of which lies in none of the chosen files says how many cell
   assert.equal(uncoveredCells(plan),3600*360,'the degree between the two files, 360 rows of it');
   assert.match(uncoveredSentence(plan),/^1,296,000 cells of the window lie in none of the chosen files, so they have no values\.$/);
   assert.equal(uncoveredCells(planTiles([arcsecond(120,15),arcsecond(121,15)],box(120.9,14.5,121.1,14.6))),0);
+});
+
+test('files in two UTM zones are not laid side by side (gis-2)',()=>{
+  const m=(crs,x)=>({crs,width:4,height:4,origin:[x,1620000],resolution:[20,-20],bounds:[x,1619920,x+80,1620000]});
+  assert.throws(()=>planTiles([{name:'51.tif',metadata:m('EPSG:32651',280000)},{name:'52.tif',metadata:m('EPSG:32652',280080)}],box(121,14.6,121.01,14.61)),
+    /52\.tif is in EPSG:32652, 51\.tif in EPSG:32651\. .*resampling, which is not built/);
 });

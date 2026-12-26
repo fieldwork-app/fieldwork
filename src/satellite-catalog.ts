@@ -57,7 +57,10 @@ async function fetchJSON(url:string,fetcher:typeof fetch):Promise<unknown>{
   }finally{clearTimeout(timer);}
 }
 
-export interface CatalogFile {key:string; host:string; href:string; type:string|null; roles:string[]}
+export interface CatalogFile {key:string; host:string; href:string; type:string|null; roles:string[];
+  /** The scale and offset the item states for the file's band (`raster:bands`), a stored value times the scale plus the
+   *  offset: Sentinel-2 L2A's offset is −0.1 from processing baseline 04.00 and absent before it, so it is read per file. */
+  scale?:number; offset?:number}
 export interface CatalogItem {id:string; datetime:string|null; bbox:BBox|null; platform:string|null; files:CatalogFile[];
   /** The processing stream as the item states it (`s5p:processing_mode`): NRTI, near real time, or OFFL, offline. */
   stream?:string|null;
@@ -128,7 +131,9 @@ const toItem=(raw:Record<string,unknown>,keep?:(key:string,file:{href:string;typ
     files:Object.entries(assets).filter(([key,a])=>typeof a?.href==='string'
       &&(!keep||keep(key,{href:String(a.href),type:(a.type as string|undefined)??null}))).map(([key,a])=>{
       const href=String(a.href);let host=href;try{host=new URL(href).host;}catch{/* an s3:// address keeps its form */}
-      return {key,host,href,type:(a.type as string|undefined)??null,roles:Array.isArray(a.roles)?a.roles.map(String):[]};})};
+      const band=Array.isArray(a['raster:bands'])?(a['raster:bands'] as Record<string,unknown>[])[0]:undefined;
+      return {key,host,href,type:(a.type as string|undefined)??null,roles:Array.isArray(a.roles)?a.roles.map(String):[],
+        ...(typeof band?.scale==='number'?{scale:band.scale}:{}),...(typeof band?.offset==='number'?{offset:band.offset}:{})};})};
 };
 
 /** One search: the product's collection, over the box and dates, paging to the end. `keep` names the files a reader

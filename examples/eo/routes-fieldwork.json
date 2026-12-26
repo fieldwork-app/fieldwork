@@ -317,6 +317,18 @@
         "note": "No quality layer is read: every cell with a value counts. No data is -32768, as the files state it (experiment 250)."
       },
       "token": "https://planetarycomputer.microsoft.com/api/sas/v1/token/nasademeuwest/nasadem-cog"
+    },
+    "sentinel2-reflectance": {
+      "format": "cog-utm", "readOn": "2026-12-25",
+      "layers": {
+        "swir16": {"label": "Shortwave infrared, band 11", "variable": "swir16", "column": "swir16_reflectance", "unit": "reflectance",
+          "measures": "Surface reflectance at 1.61 µm (band 11, 20 m cells): the share of the light reaching the ground that the ground reflects, with no unit. Water reflects very little at this wavelength."}
+      },
+      "scale": 1, "fill": 0, "unit": "reflectance", "projection": "utm",
+      "quality": {
+        "default": "all-cells", "rules": ["all-cells"],
+        "note": "No quality layer is read: every cell with a value counts, clouds and their shadows included. The files state 0 as no value. Each item states its file's scale and offset (raster:bands), read per file: the offset is -0.1 from processing baseline 04.00 (gis-2)."
+      }
     }
   }
 }
