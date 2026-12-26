@@ -486,6 +486,14 @@ fw:keptWithin a owl:ObjectProperty;
   rdfs:comment "The study area or polygon layer a donut's points were kept within: each was drawn again until it landed strictly inside the polygon it started in. From 2026-12-20.".
 fw:keptOutOfWater a owl:ObjectProperty;
   rdfs:comment "The polygon layer of water a donut's points were kept out of: a draw on or inside any of its polygons was drawn again. From 2026-12-20.".
+# THE HELD WATER (TODO item 42, 2026-12-26): where no water layer is connected, the lakes the boundaries repository holds for
+# a picked study area, named by their source, how many, and the commit and level they were read at.
+fw:waterSource a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:comment "The published source of the water a donut's points were kept out of, with its version, where no step of the workflow drew it.".
+fw:lakeCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:comment "How many lakes of the held water lie in the study area's units.".
+fw:heldIn a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:comment "The repository commit and level the held water was read at.".
 fw:redrawCount a owl:DatatypeProperty;
   rdfs:comment "How many draws a bounded donut made again, over all its points, because a draw landed outside the boundary or in water. No cut-off: every count is reported.".
 fw:redrawnPointCount a owl:DatatypeProperty;

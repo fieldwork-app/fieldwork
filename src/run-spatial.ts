@@ -19,6 +19,7 @@ import {listFacilitiesValue,type RegisterEntry} from './facility-matching.js';
 import {fillInteriorGaps} from './fill-interior-gaps.js';
 import {aggregateHex,moveDonut,moveDonutBounded,notKeptSays,privacyReceipt,type BoundedDonut} from './geoprivacy.js';
 import {facilitiesValue} from './health-facilities.js';
+import {heldWater,heldWaterLevel,type HeldWater} from './held-water.js';
 import {computeMeanCenter,type MeanCenter,meanCenterReceipt} from './mean-center.js';
 import {snapToNetwork} from './network-snap.js';
 import {nearestAlongStreets} from './street-routes.js';
@@ -41,18 +42,25 @@ export async function runGeomask(ctx:StepContext<'donut_geomask'|'aggregate_poin
   const bounds=inputs as unknown as {area?:{boundary:Boundary};polygons?:{features?:{geometry?:Boundary|null}[]};water?:{features?:{geometry?:Boundary|null}[]}};
   const shapes=(layer?:{features?:{geometry?:Boundary|null}[]})=>(layer?.features??[]).map(f=>f.geometry).filter((g):g is Boundary=>g?.type==='Polygon'||g?.type==='MultiPolygon');
   let bounded:BoundedDonut|undefined;
+  const port=(name:string)=>workflow.edges.find(e=>e.to===node.id&&e.port===name)?.from;
+  // THE LAKES HELD FOR A PICKED STUDY AREA, without being asked (TODO item 42), where no water is connected.
+  let held:HeldWater|null=null;
+  if(node.type==='donut_geomask'&&node.params.heldWater!==false&&!bounds.water&&port('area')){
+    const area=workflow.nodes.find(n=>n.id===port('area'));
+    const b=area?.type==='study_area'?(area.params as {boundary?:{boundaryID?:string;unitID?:string}}).boundary:undefined;
+    if(b?.boundaryID&&heldWaterLevel(b.boundaryID))held=await heldWater(b.boundaryID,(b.unitID??'').split(' ').filter(Boolean));
+  }
   if(node.type==='donut_geomask'&&(bounds.area||bounds.polygons||bounds.water)){
     // ONE BOUNDARY, NOT TWO, as on Keep points inside the area: inside one and outside the other has no single answer.
     if(bounds.area&&bounds.polygons)throw new Error('Keep the points within a study area or a polygon layer, not both: '
       +'with two boundaries a point inside one and outside the other has no single answer. Disconnect one of them.');
-    const made=moveDonutBounded(inputs.points,node.params,bounds.area?[bounds.area.boundary]:shapes(bounds.polygons),shapes(bounds.water));bounded=made;
+    const made=moveDonutBounded(inputs.points,node.params,bounds.area?[bounds.area.boundary]:shapes(bounds.polygons),held?.shapes??shapes(bounds.water));bounded=made;
     // NAMED, NEVER DROPPED: each point not kept inside flags the widget (`dataIssues`), as the receipt states it.
     value=made.notKept.length?{...made.collection,issuedBy:node.id,dataIssues:made.notKept.map(x=>({field:`Moved location ${x.index+1}`,
       why:'boundary' as const,kind:'PointNotKeptInside' as const,count:1,of:made.collection.features.length,records:[x.index],says:notKeptSays(x.reason)}))}:made.collection;
   }else value=node.type==='donut_geomask'?moveDonut(inputs.points,node.params):aggregateHex(inputs.points,node.params);
-  const port=(name:string)=>workflow.edges.find(e=>e.to===node.id&&e.port===name)?.from;
   receipts.push(privacyReceipt(node,runId,port('points')!,inputs.points.features.length,value as PointCollection|Polygons,inputs.points,
-    bounded&&{result:bounded,within:port('area')??port('polygons'),water:port('water')}));return value;
+    bounded&&{result:bounded,within:port('area')??port('polygons'),water:port('water'),...(held?.shapes.length?{heldWater:held}:{})}));return value;
 }
 
 export async function runFillInteriorGaps(ctx:StepContext<'fill_interior_gaps'>):Promise<unknown>{

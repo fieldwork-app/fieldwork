@@ -383,12 +383,24 @@
    "migrationFrom": []
   },
   "donut_geomask": {
-   "version": "0.12.0",
-   "released": "2026-12-22",
+   "version": "0.13.0",
+   "released": "2026-12-26",
    "changes": [
     {
+     "kind": "added",
+     "description": "A study area picked from a level the boundaries repository holds water for keeps the points out of its lakes (HydroLAKES 1.0, lakes of 10 ha and more), without a water layer connected; the lakes in the area's units are read at the pinned commit, each file checked against its digest."
+    },
+    {
+     "kind": "added",
+     "description": "The receipt names the held water: fw:keptOutOfWater its source, fw:waterSource, fw:lakeCount and fw:heldIn the commit and level."
+    },
+    {
+     "kind": "added",
+     "description": "Configure offers Keep the points out of the lakes held for the study area, on by default."
+    },
+    {
      "kind": "changed",
-     "description": "The drawing of the moves draws every point outside the three moves drawn in full see-through, where it was and where it was moved, as the geoprivacy notebook NB01 draws the points outside its few donuts. Only their arrows were faint before, and their dots were drawn at full strength, so in John Snow's 250 addresses the context dots stacked along the streets as strongly as the three moves drawn in full. The three keep their band, arrow, bearing and full strength."
+     "description": "A saved workflow of this kind moves its points differently where a draw lands in a lake."
     }
    ],
    "breaking": false,

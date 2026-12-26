@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-25_
+_Created 2026-10-10 · Updated 2026-12-26_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -2882,6 +2882,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         21,209, 944, 630, 66 and 58 lakes, 47 MB in all. The USA's 104,488 lakes (about 196 MB) and the rest of North
         America are left for now (the practitioner: *"Leave USA lakes / North America for now."*). Not done: the
         OpenStreetMap riverbanks, and the donut using the held water without being asked.
+        **The donut, done 2026-12-26** (Move points in a donut 0.13.0): the catalogue now pins each level's
+        `water/hydrolakes/` files and each country's lake parts (`scripts/pin-boundaries.mjs`); a donut whose study area
+        was picked from such a level reads the lakes in its units (`src/held-water.ts`), every file checked against its
+        pin, and the receipt names HydroLAKES, the lake count and the commit. Opt-out in Configure. Test
+        `a-donut-keeps-out-of-the-held-lakes`, failing before (Rutsiro and Lake Kivu). Only a study area: a polygon
+        layer from a held level carries no boundaryID, so it is not matched. **Left:** the riverbanks (a download, to ask),
+        and land area for rates per km².
     43. **Every gallery figure reads** (the practitioner, 2026-12-20: *"Each gallery chart should pass a readability test so
         we can adjust them"*, after *"the phylogenetic tree in the gallery probably warrants a whole page treatment because
         it's hard to read"*; closes experiment 256's A1). `tests/gallery-figures-are-readable.browser.mjs` holds each

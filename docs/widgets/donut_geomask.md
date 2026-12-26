@@ -55,6 +55,13 @@ a polygon layer of lakes and rivers to **Keep out of water**, and no point lands
 drawn again, with the same seed, so the run can still be repeated. Ground narrower than half a metre is not ground the
 ring is said to reach: the draws are spread over the whole ring, so landing on a strip that thin takes millions of them.
 
+**Lakes held for a picked study area.** When the study area was picked from a country Fieldwork holds water for
+(Brazil, DR Congo, Korea, Rwanda and Sierra Leone today), the points are kept out of that area's lakes without anything
+else connected. The lakes come from HydroLAKES 1.0, which maps lakes and reservoirs of 10 ha and more; smaller water and
+rivers are not in it. The Settings sentence says when this applies, and the Result names the source and how many lakes.
+Connecting your own layer to **Keep out of water** uses that layer instead. To move the points without the lakes, untick
+**Keep the points out of the lakes held for the study area** in **Configure…**.
+
 Sometimes a point cannot be kept inside:
 
 - its original lies in no polygon of the boundary, or
@@ -94,6 +101,12 @@ and measure between them, and from each to the places that matter, with **Measur
 - **It does not handle a ring that crosses the 180° meridian** when a boundary or water is connected.
 
 ## History
+
+### 2026-12-26 · Kept out of the lakes held for a picked study area (0.13.0)
+
+A study area picked from a level the boundaries repository holds water for now keeps the points out of its lakes, from
+HydroLAKES, without a water layer connected. The receipt names the source, how many lakes, and the commit they were
+read at. Configure can turn it off. A workflow saved before moves its points differently where they land in a lake.
 
 ### 2026-12-22 · The other points drawn faint (0.12.0)
 

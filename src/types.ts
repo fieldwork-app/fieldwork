@@ -226,7 +226,10 @@ export interface ParamsByType {
   mean_center:{label:string;zone:number;hemisphere:'north'|'south';weightField?:string};
   compare_point_sets:{label:string;zone:number;hemisphere:'north'|'south';centers?:boolean};
   comparison_map:{label:string};
-  donut_geomask:{label:string;innerM:number;outerM:number;seed:number;radialDraw?:'distance'|'area';drawMoves?:boolean};
+  donut_geomask:{label:string;innerM:number;outerM:number;seed:number;radialDraw?:'distance'|'area';drawMoves?:boolean;
+    /** False keeps the points out of no held water: the lakes the boundaries repository holds for a picked study area are
+     *  used unless this says not (TODO item 42). */
+    heldWater?:false};
   aggregate_points_to_h3_cell:{label:string;resolution:number;minOccupancy:number};
   buffer_area:{label:string;distanceM:number};
   table_input:{

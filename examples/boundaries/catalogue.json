@@ -354,6 +354,26 @@
      "bytes": 196995,
      "sha256": "88635b8b7e7cc2ad379d600c3df002a6a1ff5553a4cf1945df2859fe47b0dc49"
     }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "BRA/ADM1/water/hydrolakes/provenance.json",
+      "bytes": 1784,
+      "sha256": "2959f25924629d1e28604ddc6e02cf9d585f6578351701ff6717b428391df315"
+     },
+     "units": {
+      "path": "BRA/ADM1/water/hydrolakes/units.csv",
+      "bytes": 1840,
+      "sha256": "331443f41376bf3c370195003ca262bd20909dd11645e1558617581d369b2a92"
+     },
+     "lakes": {
+      "path": "BRA/ADM1/water/hydrolakes/lakes.csv",
+      "bytes": 1255130,
+      "sha256": "63ad9c30b5f14e14fbc3be61bcb891671183abbff78bf1089f7937e637557e4d"
+     }
+    }
    ]
   },
   {
@@ -711,6 +731,26 @@
      "bytes": 843672,
      "sha256": "eac1be4699badf6263d4fd2d40163fd57f0125ba9eea8cd7ffb963b901fd8d1a"
     }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "BRA/ADM2/water/hydrolakes/provenance.json",
+      "bytes": 1788,
+      "sha256": "3c4d8d77424e090fbae173f4e649542ca73e86663d83b9c47a91a2dd4098c88c"
+     },
+     "units": {
+      "path": "BRA/ADM2/water/hydrolakes/units.csv",
+      "bytes": 347565,
+      "sha256": "b4963b1a87136d7579031f4ddc59f4a43c41f592d01fcd05531d183be851bea5"
+     },
+     "lakes": {
+      "path": "BRA/ADM2/water/hydrolakes/lakes.csv",
+      "bytes": 1305854,
+      "sha256": "5d1ca94d5bdacf58defbfc9dfc21a861ee097985b17e4c3251b22f4e44212144"
+     }
+    }
    ]
   },
   {
@@ -752,6 +792,26 @@
      "path": "COD/ADM1/parts/p006.geojson",
      "bytes": 201254,
      "sha256": "2301c7d4e1fbd841d8ec26ba972a6f325c93dc1904a495ff619e86f6e3794e36"
+    }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "COD/ADM1/water/hydrolakes/provenance.json",
+      "bytes": 1781,
+      "sha256": "0d2e16ead4d9f5a9e071a660ca4236a563116a1caa6e2e830c8b9175b980fdb3"
+     },
+     "units": {
+      "path": "COD/ADM1/water/hydrolakes/units.csv",
+      "bytes": 1685,
+      "sha256": "217e1aed29f5b3a834c16b5f3cc901f0adeb459369b5c6c3dd6bba78d691b8c6"
+     },
+     "lakes": {
+      "path": "COD/ADM1/water/hydrolakes/lakes.csv",
+      "bytes": 56085,
+      "sha256": "e38e526b47431d888accb1d108e4b7c39091ad727285b062e11279bf21d66b52"
+     }
     }
    ]
   },
@@ -795,6 +855,26 @@
      "bytes": 884060,
      "sha256": "c00c8abfb77d02a772eeefdb1a603d398088c6d0a8874b566b3e278fc2a38c7e"
     }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "COD/ADM2/water/hydrolakes/provenance.json",
+      "bytes": 1782,
+      "sha256": "a3102c285e5216462aba4bfa2b571880b4486ae9e9f9f72f6df649f9c006115b"
+     },
+     "units": {
+      "path": "COD/ADM2/water/hydrolakes/units.csv",
+      "bytes": 11058,
+      "sha256": "890bec7a31bd6d3ee95fee9568de76ea0f6434e05c135e4534f956d6eadbeca3"
+     },
+     "lakes": {
+      "path": "COD/ADM2/water/hydrolakes/lakes.csv",
+      "bytes": 58258,
+      "sha256": "6b342dc61995c19a0db80a8f158f3b56b3f489743e83f51e20e453c91ecb0e57"
+     }
+    }
    ]
   },
   {
@@ -811,6 +891,26 @@
      "path": "KOR/ADM1/parts/p001.geojson",
      "bytes": 181231,
      "sha256": "0e73ccddf602c5f2c03aec9b0bbc3ebf4b46491e7d29c10e181c8f4386747a94"
+    }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "KOR/ADM1/water/hydrolakes/provenance.json",
+      "bytes": 1780,
+      "sha256": "2d955f467b3069b4d79ff7398f96e94e1f5aff830dc1580eb549ec2e8eb1294b"
+     },
+     "units": {
+      "path": "KOR/ADM1/water/hydrolakes/units.csv",
+      "bytes": 1095,
+      "sha256": "f93a4707fb88e19d4c59b82950774701c6985036263a32e5c045d8bd1cef4090"
+     },
+     "lakes": {
+      "path": "KOR/ADM1/water/hydrolakes/lakes.csv",
+      "bytes": 37911,
+      "sha256": "f5f8a410d24f352e4268abc0aa0ba639082bcf8c6a0ab1f29100c1d77267f585"
+     }
     }
    ]
   },
@@ -838,6 +938,26 @@
      "path": "RWA/ADM1/parts/p003.geojson",
      "bytes": 670594,
      "sha256": "de250c142706e3f8180e085cdcbc601e9f5c230bd8c0e3e13a9be7eaac5d40f8"
+    }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "RWA/ADM1/water/hydrolakes/provenance.json",
+      "bytes": 1777,
+      "sha256": "6a5e1487218e454a7ee7611af3b56078421536e24e5d500886ddac0be6c6a8b0"
+     },
+     "units": {
+      "path": "RWA/ADM1/water/hydrolakes/units.csv",
+      "bytes": 394,
+      "sha256": "0e5471bbaea089686c55b33d1b4aff69668430c9ba7fef401843e18125a6902a"
+     },
+     "lakes": {
+      "path": "RWA/ADM1/water/hydrolakes/lakes.csv",
+      "bytes": 4072,
+      "sha256": "c16b6f88ade324017d329de2d7138528210af97506556482def1a9bdaef713db"
+     }
     }
    ]
   },
@@ -881,6 +1001,26 @@
      "bytes": 881925,
      "sha256": "e7e96814eba32ad4e71b3c1afc7a18d9d800a151207282b2dfab5602f03bc189"
     }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "RWA/ADM2/water/hydrolakes/provenance.json",
+      "bytes": 1779,
+      "sha256": "ebac4b08de451160a28bbb5742e1efae019d0123a62c86c185227f8ab86d7731"
+     },
+     "units": {
+      "path": "RWA/ADM2/water/hydrolakes/units.csv",
+      "bytes": 1799,
+      "sha256": "1bcf07b90ef07f3422ff704f03abd6df9d118c39a7d42ee50abc059914aa049e"
+     },
+     "lakes": {
+      "path": "RWA/ADM2/water/hydrolakes/lakes.csv",
+      "bytes": 4576,
+      "sha256": "b153c359e9a9fc1f985eae37a0771db2dfa543e786c4f246a780028b50869241"
+     }
+    }
    ]
   },
   {
@@ -897,6 +1037,26 @@
      "path": "SLE/ADM0/parts/p001.geojson",
      "bytes": 364967,
      "sha256": "3ca5107860da4ba535c726071cd0ee598adc6d664f3501997d37755ca3598cda"
+    }
+   ],
+   "water": [
+    {
+     "source": "hydrolakes",
+     "provenance": {
+      "path": "SLE/ADM0/water/hydrolakes/provenance.json",
+      "bytes": 1776,
+      "sha256": "1e2f023a8ba4e7bce0ad2c30a2ed565ee7f7d1f7ff682c880c00f6ad71521183"
+     },
+     "units": {
+      "path": "SLE/ADM0/water/hydrolakes/units.csv",
+      "bytes": 132,
+      "sha256": "9e0c4962418f100bb83b5575de5dd6621fac20df55741cdff783e40325987c80"
+     },
+     "lakes": {
+      "path": "SLE/ADM0/water/hydrolakes/lakes.csv",
+      "bytes": 3516,
+      "sha256": "162c80a6943e4b11a36fcce13ab70ecb01d70ac21fb404251788c33077fd5fea"
+     }
     }
    ]
   },
@@ -1038,6 +1198,323 @@
      "path": "USA/ADM2/parts/p010.geojson",
      "bytes": 254690,
      "sha256": "578eba691e9109506e6e2970570dd7dcd12428204a185324f7528d930e0e00dd"
+    }
+   ]
+  }
+ ],
+ "water": [
+  {
+   "iso": "BRA",
+   "source": "hydrolakes",
+   "provenance": {
+    "path": "BRA/water/hydrolakes/provenance.json",
+    "bytes": 10187,
+    "sha256": "a95df17024a0816c174e83a742516c9cb712114da9d0c88b65cb8d986057f136"
+   },
+   "parts": [
+    {
+     "path": "BRA/water/hydrolakes/parts/p001.geojson",
+     "bytes": 999576,
+     "sha256": "942ca7d8aa3a0d500f3e87e706ee8542f6692796af964e177014b59dbac7e9c8"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p002.geojson",
+     "bytes": 999851,
+     "sha256": "7d595b874792eac5c0a0d067e98cd96e64c4d6358854981cc7a1729807b58a04"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p003.geojson",
+     "bytes": 996605,
+     "sha256": "8cbac73b2058c175e9ef89be5fbb1d45d77d7e2197fdf030ff56d665ec529da3"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p004.geojson",
+     "bytes": 997820,
+     "sha256": "ffe1e8b15c240cf3c6dc72d680680199a49598f848b4339272d216c2d79e3814"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p005.geojson",
+     "bytes": 998770,
+     "sha256": "226ecaf35b7aebbc7311bf59f8067421aa0113a4058d3d8a170cfac20123f342"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p006.geojson",
+     "bytes": 998737,
+     "sha256": "e04e06e7f159d8dacb5972964e143c14742299765f82c3e7d653049bdea65561"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p007.geojson",
+     "bytes": 999892,
+     "sha256": "42656574254bfaaae9f8326902b2931979815d5133cd8113ee700cf6ccf600a0"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p008.geojson",
+     "bytes": 999346,
+     "sha256": "faf4600a5fe30399d423b0b803d4b91e4cb89ff88c3becb32a38243d9e5de326"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p009.geojson",
+     "bytes": 1000005,
+     "sha256": "b62b0ba91f59cf275ef3d6c9317b706b1b6fd203f12876aa111244823c94ebbc"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p010.geojson",
+     "bytes": 999353,
+     "sha256": "94b84d7da46678014d57b3170b67db311944a9a64ae1fb4cd6a49ff3a4db43bf"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p011.geojson",
+     "bytes": 997936,
+     "sha256": "e9fdac72e8ee806e7a3bb36df12d5ea4cb5e7a758f905a7ad2b9ade1374dd6f8"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p012.geojson",
+     "bytes": 997248,
+     "sha256": "df77bb386d233beae7ab15465643e3adb1c1289536932e7fc970daf38334e319"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p013.geojson",
+     "bytes": 949505,
+     "sha256": "f17ddc1037353f57985a1b838bca51197017933d5d63f64f89406dd451d193ae"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p014.geojson",
+     "bytes": 819589,
+     "sha256": "53365cee8582586990e6190e06d71e034c4a1905e08d097259519cb33ffea251"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p015.geojson",
+     "bytes": 1975102,
+     "sha256": "cca3b1e0192decfb2df4c59f9a23b4f3dec6af96085073d4e50d337afe0f32aa"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p016.geojson",
+     "bytes": 999769,
+     "sha256": "353d0a4d7fd590e4f306ccf530d5a869d48b8c26d9926d2166a58d0ec1e46480"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p017.geojson",
+     "bytes": 890436,
+     "sha256": "3c22c7e109c0079607b6587bd44aea5e9dc1d853e8bf0390b3c4c0be55142157"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p018.geojson",
+     "bytes": 997879,
+     "sha256": "88ee236cfcd9f0b22a6cf856c3cf32417549c83834701405ce18f4ddfffaafc3"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p019.geojson",
+     "bytes": 999941,
+     "sha256": "3f2b5eff29873a00ed7b2ecf12562110aaec6e87bcccdea0572f9952fa028bab"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p020.geojson",
+     "bytes": 937530,
+     "sha256": "6328ab140c6837eb14e1fb5d49f3eb3b3c6c820d8424ac388283d8d2f6302d75"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p021.geojson",
+     "bytes": 999349,
+     "sha256": "411ff5a668762abe187e41c22f94c154dcbce2540a2e91817208bb50d034286d"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p022.geojson",
+     "bytes": 998389,
+     "sha256": "bfb8e57183ec75aeedc53f252d4fd34e753338b5023e32173e86af073e9bb51f"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p023.geojson",
+     "bytes": 999729,
+     "sha256": "629e9b96000462671d080143e20d1c98b4609606da8d6c9d4ee1ffa8f1c50c8e"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p024.geojson",
+     "bytes": 999535,
+     "sha256": "d7c06bc4da8e1b3788188b9bbd6edd8fc24abb75f68871c4c2e7975df9a8c313"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p025.geojson",
+     "bytes": 995733,
+     "sha256": "286b727ed9f4cbe6c4ead9dec7c3ee1080bf790b028b7c26f2815d7bb9e434b1"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p026.geojson",
+     "bytes": 811602,
+     "sha256": "bfe1c2fd3edd284af8b52a633d60f26449847324f6cf835a92a35de75808e933"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p027.geojson",
+     "bytes": 1274942,
+     "sha256": "d799ddbdf8369073155f31e08ceb761fb32bc201b965077756daa21c48d55e06"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p028.geojson",
+     "bytes": 998702,
+     "sha256": "5e060a1f8c6260a637a203305f27ee0e9fc53150b0c9f1e549fc04c9e3597a04"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p029.geojson",
+     "bytes": 999125,
+     "sha256": "e8f1edb5d0eb6bca9930a63f232fc6e89aa67ec43120b1790a53914073e0941d"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p030.geojson",
+     "bytes": 994898,
+     "sha256": "6c5133db3d9c127fda14be6be1b9781da814dc0e99945e85fee6cf7c05c57cda"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p031.geojson",
+     "bytes": 964031,
+     "sha256": "bcf5cd6fe9d03e807fe59888597d97289d1a1ff88a301c3b087fd9fde5c5eb9c"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p032.geojson",
+     "bytes": 906891,
+     "sha256": "397d112ad4239c82435e14850fec996b7edf0aa45ca12f82979f0b4285f17300"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p033.geojson",
+     "bytes": 962028,
+     "sha256": "0ac4da460b7bd42b99e7c4d6fa85f27f7471af16998df07a44eca8023c49707c"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p034.geojson",
+     "bytes": 999854,
+     "sha256": "0b606e52e02f886853ccc5917848d6a9b91ea82ae3f11e3c24b3c4b71ad90074"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p035.geojson",
+     "bytes": 998850,
+     "sha256": "f1070e6033a32fc357a60c5cc08d919dbe53329b504b99ab432c01bd5d45d79a"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p036.geojson",
+     "bytes": 999656,
+     "sha256": "29ff4025a94ea525642eddd3b23d295bdd8e6bacd7b756aff19fadb0cd64ee9f"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p037.geojson",
+     "bytes": 999686,
+     "sha256": "7161b60ca3be6befcf05b17d55637691c6a6d3f606a26bc9f04aec4ff9de8db9"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p038.geojson",
+     "bytes": 983496,
+     "sha256": "7931f3fd469e13f3fbcc2414a87cb470f233508f252ce284e8875a26b0e65d12"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p039.geojson",
+     "bytes": 967869,
+     "sha256": "50739d7eef401612b558da33667131126c5347fa8469a13f0410b0cee9749334"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p040.geojson",
+     "bytes": 999671,
+     "sha256": "1f2649b5db87c831bc482f1ec6dc36e42e6039e7a1acdac878f7263e7b7ae657"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p041.geojson",
+     "bytes": 845061,
+     "sha256": "11d677103a383b3cd6d8b52f18af78a13674d523ee33df1dd2e75468dc8e75ae"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p042.geojson",
+     "bytes": 1000038,
+     "sha256": "e6c50134acf4be0d6760de71ca3c7e3a3d0ef03fd38db8baa1cf72f76946d7e6"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p043.geojson",
+     "bytes": 917079,
+     "sha256": "4107ee0bf60333849eed4616eb32a523df2668f1ac2c9524decea3ed6c6f9ba1"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p044.geojson",
+     "bytes": 999958,
+     "sha256": "93d6887a9e54e2c60d1b687f6289cedfe3d6fd126fbd50476367e626b0999840"
+    },
+    {
+     "path": "BRA/water/hydrolakes/parts/p045.geojson",
+     "bytes": 693114,
+     "sha256": "46156d4c58e6477072d181f0fefb72f28e5aa9a8a59656c83e1f4adaf08713c7"
+    }
+   ]
+  },
+  {
+   "iso": "COD",
+   "source": "hydrolakes",
+   "provenance": {
+    "path": "COD/water/hydrolakes/provenance.json",
+    "bytes": 2330,
+    "sha256": "d1e9860c83d79ab7ad8ab53293efab010bb4b04004e7cd7129a3ad786f62bf9f"
+   },
+   "parts": [
+    {
+     "path": "COD/water/hydrolakes/parts/p001.geojson",
+     "bytes": 984141,
+     "sha256": "fafc3b3e2cc00559554b291a78673ce4593f83e77c87e8fcf5e11f346c2c3671"
+    },
+    {
+     "path": "COD/water/hydrolakes/parts/p002.geojson",
+     "bytes": 994723,
+     "sha256": "5971bd8b9258fe0d6a651353c3f0abc807ec91af82b7ce4e02a6d4d8dba80f9f"
+    },
+    {
+     "path": "COD/water/hydrolakes/parts/p003.geojson",
+     "bytes": 661002,
+     "sha256": "adec27890d6de2ff9cccbb879d027584258f612f4eb18c029bea86941f976d82"
+    }
+   ]
+  },
+  {
+   "iso": "KOR",
+   "source": "hydrolakes",
+   "provenance": {
+    "path": "KOR/water/hydrolakes/provenance.json",
+    "bytes": 2124,
+    "sha256": "98f833e355b73e2dd3a3dfbb748496433b197a91bd1c5253a8c84f792b60d4b5"
+   },
+   "parts": [
+    {
+     "path": "KOR/water/hydrolakes/parts/p001.geojson",
+     "bytes": 999377,
+     "sha256": "29d7992a554c001a6ee1e962cac4246b310b245082a811c6f0e228a7d18f33a3"
+    },
+    {
+     "path": "KOR/water/hydrolakes/parts/p002.geojson",
+     "bytes": 10573,
+     "sha256": "18d01356e49e4ff9325dca62dbfc6651e3bdf096a936918a306f8b45a82c404d"
+    }
+   ]
+  },
+  {
+   "iso": "RWA",
+   "source": "hydrolakes",
+   "provenance": {
+    "path": "RWA/water/hydrolakes/provenance.json",
+    "bytes": 1954,
+    "sha256": "d0139e3dec76d32bb93fcb51ebb62a18af83fb054a20fd3cb1b4c82b4e59dbc7"
+   },
+   "parts": [
+    {
+     "path": "RWA/water/hydrolakes/parts/p001.geojson",
+     "bytes": 479105,
+     "sha256": "3d35f056a4a89f2a95c911e08375804bc8b035ccc2c8c5d781e2dac71c302ed7"
+    }
+   ]
+  },
+  {
+   "iso": "SLE",
+   "source": "hydrolakes",
+   "provenance": {
+    "path": "SLE/water/hydrolakes/provenance.json",
+    "bytes": 1938,
+    "sha256": "a6485882ff1ea70f17ef5964373ba0f3ef05033273176e3eb0e250b17d804edf"
+   },
+   "parts": [
+    {
+     "path": "SLE/water/hydrolakes/parts/p001.geojson",
+     "bytes": 129492,
+     "sha256": "bca0a0d7fa96222c77e53cc00e0063fae6c27665bf4fa4b71c56e0e38ac81125"
     }
    ]
   }

@@ -19,10 +19,26 @@ for(const iso of readdirSync(repo).filter(d=>/^[A-Z]{3}$/.test(d)).sort())
     if(!existsSync(new URL(`${base}level.json`,repo)))continue;
     const p=JSON.parse(readFileSync(new URL(`${base}provenance.json`,repo),'utf8'));
     const parts=readdirSync(new URL(`${base}parts/`,repo)).filter(f=>f.endsWith('.geojson')).sort().map(f=>file(`${base}parts/${f}`));
-    levels.push({iso,adm,boundaryID:p.boundaryID??p.boundary_id??p.level??'',level:file(`${base}level.json`),parts});
+    // THE WATER INSIDE THE LEVEL (TODO item 42), by source: which units hold it and which lakes are in each.
+    const water=existsSync(new URL(`${base}water/`,repo))?readdirSync(new URL(`${base}water/`,repo)).sort()
+      .filter(source=>existsSync(new URL(`${base}water/${source}/lakes.csv`,repo)))
+      .map(source=>({source,provenance:file(`${base}water/${source}/provenance.json`),units:file(`${base}water/${source}/units.csv`),
+        lakes:file(`${base}water/${source}/lakes.csv`)})):[];
+    levels.push({iso,adm,boundaryID:p.boundaryID??p.boundary_id??p.level??'',level:file(`${base}level.json`),parts,...(water.length?{water}:{})});
   }
+// EACH COUNTRY'S WATER POLYGONS, by source, as their source published them, in parts.
+const water=[];
+for(const iso of readdirSync(repo).filter(d=>/^[A-Z]{3}$/.test(d)).sort()){
+  const base=`${iso}/water/`;
+  if(!existsSync(new URL(base,repo)))continue;
+  for(const source of readdirSync(new URL(base,repo)).sort()){
+    if(!existsSync(new URL(`${base}${source}/parts/`,repo)))continue;
+    water.push({iso,source,provenance:file(`${base}${source}/provenance.json`),
+      parts:readdirSync(new URL(`${base}${source}/parts/`,repo)).filter(f=>f.endsWith('.geojson')).sort().map(f=>file(`${base}${source}/parts/${f}`))});
+  }
+}
 const out={repository:'https://github.com/digital-twin-ph/boundaries',commit,
-  raw:`https://raw.githubusercontent.com/digital-twin-ph/boundaries/${commit}/`,levels};
+  raw:`https://raw.githubusercontent.com/digital-twin-ph/boundaries/${commit}/`,levels,water};
 mkdirSync(new URL('../examples/boundaries/',import.meta.url),{recursive:true});
 writeFileSync(new URL('../examples/boundaries/catalogue.json',import.meta.url),JSON.stringify(out,null,1)+'\n');
-console.log(`Pinned boundaries ${commit.slice(0,7)}: ${levels.map(l=>`${l.iso} ${l.adm}`).join(', ')}`);
+console.log(`Pinned boundaries ${commit.slice(0,7)}: ${levels.map(l=>`${l.iso} ${l.adm}`).join(', ')}; water for ${water.map(w=>`${w.iso} (${w.source})`).join(', ')||'none'}`);

@@ -1,6 +1,7 @@
 /** THE TWO GEOPRIVACY STEPS ON THE STANDARD (experiment 186), 2026-11-22: Move points in a donut and Aggregate points to H3
  *  cells, moved out of app.ts by the rule for any widget touched. Name, Inputs, Settings in one sentence with Configure…,
  *  Result. Both are teaching transformations: each sentence says it is no anonymity guarantee. */
+import {heldWaterLevel,heldWaterRead,heldWaterWords} from './held-water.js';
 import {nearbyMetres} from './earth.js';
 import type {WorkflowNode} from './types.js';
 import type {InspectorKit,OwnInspector} from './inspector-kit.js';
@@ -66,7 +67,16 @@ function kCompared(kit:InspectorKit,input:import('./types.js').PointCollection,p
 /** THE BOUNDARY AND THE WATER CONNECTED, as the run reads them (TODO item 41, 2026-12-20): undefined where neither is
  *  connected; 'waiting' where one is connected and its polygons are not on the device yet. */
 type Bounds={within:Boundary[];water:Boundary[];both:boolean}|'waiting'|undefined;
-function boundsOn(kit:InspectorKit,n:WorkflowNode):Bounds{
+/** THE LAKES HELD FOR A PICKED STUDY AREA (TODO item 42): its level and units where the boundaries repository holds water
+ *  for them and no water is connected, as the run decides it. */
+function heldFor(kit:InspectorKit,n:WorkflowNode):{boundaryID:string;units:string[]}|undefined{
+  const edges=kit.workflow().edges.filter(e=>e.to===n.id);
+  if(edges.some(e=>e.port==='water'))return undefined;
+  const area=kit.workflow().nodes.find(x=>x.id===edges.find(e=>e.port==='area')?.from);
+  const b=area?.type==='study_area'?(area.params as {boundary?:{boundaryID?:string;unitID?:string}}).boundary:undefined;
+  return b?.boundaryID&&heldWaterLevel(b.boundaryID)?{boundaryID:b.boundaryID,units:(b.unitID??'').split(' ').filter(Boolean)}:undefined;
+}
+function boundsOn(kit:InspectorKit,n:WorkflowNode,useHeld=true):Bounds{
   const k=kit as AreaStepKit,edges=kit.workflow().edges.filter(e=>e.to===n.id);
   const from=(port:string)=>edges.find(e=>e.port===port)?.from;
   const [area,polygons,water]=[from('area'),from('polygons'),from('water')];
@@ -77,7 +87,9 @@ function boundsOn(kit:InspectorKit,n:WorkflowNode):Bounds{
     return features?.map(f=>f.geometry).filter((g):g is Boundary=>g?.type==='Polygon'||g?.type==='MultiPolygon');};
   const areaShape=area?((k.current()?k.output(area)?.boundary:undefined)??(kit.workflow().nodes.find(x=>x.id===area)?.params as {geometry?:Boundary}|undefined)?.geometry):undefined;
   const within=area?(areaShape?[areaShape]:undefined):polygons?shapes(polygons):[];
-  const wet=water?shapes(water):[];
+  // THE HELD LAKES ONCE READ, so the preview after a run draws with the water the run used; before, it waits for them.
+  const held=useHeld?heldFor(kit,n):undefined,read=held?heldWaterRead(held.boundaryID,held.units):undefined;
+  const wet=water?shapes(water):held?(read===undefined?undefined:read?.shapes??[]):[];
   if(!within||!wet)return 'waiting';
   return {within,water:wet,both:!!area&&!!polygons};
 }
@@ -102,7 +114,7 @@ function resultDrawing(kit:InspectorKit,n:WorkflowNode<'donut_geomask'>):string{
 function donutPreview(kit:InspectorKit,n:WorkflowNode,params:WorkflowNode<'donut_geomask'>['params']):string{
   const input=pointsOn(kit,n.id);
   if(!input)return waitingForPoints+SHOW_ME;
-  const bounds=boundsOn(kit,n);
+  const bounds=boundsOn(kit,n,(params as {heldWater?:false}).heldWater!==false);
   if(bounds==='waiting')return '<p class="muted">The boundary or the water arrives when the workflow runs, and what this step would make of the points is shown here then.</p>'+SHOW_ME;
   if(bounds?.both)return '<p class="notice">Connect a study area or a polygon layer to keep the points within, not both.</p>'+SHOW_ME;
   try{
@@ -171,15 +183,19 @@ const moved=(kit:InspectorKit,n:WorkflowNode)=>{
       +row(kit,'Originals at least as near, median',k[3]!):'');};
 /** What the connected boundary and water do, in the Settings sentence. */
 const keptSaid=(kit:InspectorKit,n:WorkflowNode)=>{const ports=new Set(kit.workflow().edges.filter(e=>e.to===n.id).map(e=>e.port));
-  const within=ports.has('area')||ports.has('polygons'),water=ports.has('water');
-  return within||water?`drawn again until it lands ${within?'inside the polygon it started in':''}${within&&water?' and ':''}${water?'out of the water':''}, `:'';};
+  const within=ports.has('area')||ports.has('polygons'),held=(n.params as {heldWater?:false}).heldWater!==false&&!!heldFor(kit,n);
+  const water=ports.has('water')||held;
+  return within||water?`drawn again until it lands ${within?'inside the polygon it started in':''}${within&&water?' and ':''}`
+    +`${water?(held?'out of the lakes the boundaries repository holds for the study area':'out of the water'):''}, `:'';};
 /** WHAT THE BOUNDARY DID, as the run's receipt states it: how many were kept inside, and the points that were not. */
 const keptResult=(kit:InspectorKit,n:WorkflowNode)=>{
   const said=(kit as AreaStepKit).method?.(n.id)?.match(/Kept inside: [^]*$/)?.[0];
   if(!said)return '';
-  const [first,...rest]=said.split(/(?<=\.) (?=Not inside|Ring reaches)/);
+  const [kept,water]=said.split(/ (?=Kept out of water: )/);
+  const [first,...rest]=kept!.split(/(?<=\.) (?=Not inside|Ring reaches)/);
   return row(kit,'Kept inside',first!.replace(/^Kept inside: /,'').replace(/\.$/,''))
-    +(rest.length?`<p class="notice" data-not-kept>${kit.esc(rest.join(' '))}</p>`:'');};
+    +(rest.length?`<p class="notice" data-not-kept>${kit.esc(rest.join(' '))}</p>`:'')
+    +(water?`<p class="muted" data-held-water>${kit.esc(water)}</p>`:'');};
 const NOTEBOOKS='<p class="muted">Calibrating a mask to a stated risk is not done here. The <a href="https://git.cdc.gov/jupyterlite/2026-Map-Encryption-Library" target="_blank" rel="noopener noreferrer">geoprivacy notebooks</a> go further.</p>';
 function refusal(check:()=>void):{blocked?:boolean;message?:{tone:'refusal';text:string}}{
   try{check();return {};}catch(error){return {blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
@@ -187,7 +203,7 @@ function refusal(check:()=>void):{blocked?:boolean;message?:{tone:'refusal';text
 const field=(kit:InspectorKit,id:string,label:string,value:string,min:number,max:number,hint='')=>
   `<div class="field"><label class="field-label" for="${id}">${label}</label><input id="${id}" type="number" min="${min}" max="${max}" step="1" value="${kit.esc(value)}">${hint?`<small>${hint}</small>`:''}</div>`;
 
-interface DonutDraft {innerM:string;outerM:string;seed:string;radialDraw:'distance'|'area';drawMoves:boolean}
+interface DonutDraft {innerM:string;outerM:string;seed:string;radialDraw:'distance'|'area';drawMoves:boolean;heldWater:boolean}
 /** HOW THE DISTANCE IS DRAWN, said plainly (gis-7, TODO item 21, 2026-12-20). Unset is even over the distance, the draw
  *  every saved workflow used, so it is offered beside the even-over-area one and not replaced by it. */
 const DRAWS={distance:'Even over the distance: more points end up near the inner edge',
@@ -211,9 +227,13 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
     });
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;const p=node.params;
-      const params=(d:DonutDraft)=>({...p,innerM:Number(d.innerM),outerM:Number(d.outerM),seed:Number(d.seed),radialDraw:d.radialDraw,drawMoves:d.drawMoves});
+      const params=(d:DonutDraft)=>{const {heldWater:_,...rest}=p;
+        return {...rest,innerM:Number(d.innerM),outerM:Number(d.outerM),seed:Number(d.seed),radialDraw:d.radialDraw,drawMoves:d.drawMoves,
+          ...(d.heldWater?{}:{heldWater:false as const})};};
+      const held=heldFor(kit,node);
       openConfigDialog<DonutDraft>({id:'donut-dialog',widget:'Move points in a donut',step:p.label||'',
-        draft:{innerM:String(p.innerM),outerM:String(p.outerM),seed:String(p.seed),radialDraw:p.radialDraw??'distance',drawMoves:p.drawMoves===true},
+        draft:{innerM:String(p.innerM),outerM:String(p.outerM),seed:String(p.seed),radialDraw:p.radialDraw??'distance',drawMoves:p.drawMoves===true,
+          heldWater:p.heldWater!==false},
         sections:d=>({settings:field(kit,'donut-inner','Least distance moved (metres)',d.innerM,0,5000)
           +field(kit,'donut-outer','Most distance moved (metres)',d.outerM,1,5000)
           +`<div class="field"><label class="field-label" for="donut-draw">How the distance is drawn</label><select id="donut-draw">${
@@ -221,6 +241,8 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
           +field(kit,'donut-seed','Seed',d.seed,0,4294967295,'The same seed moves the same points the same way, so a run can be repeated. Predictable, so not for real protection.')
           +`<div class="field"><label class="check"><input type="checkbox" id="donut-draw-in-notes"${d.drawMoves?' checked':''}> Put the drawing of the moves in the notes and the gallery</label>`
           +'<small>It shows where every point was. Leave it off for points that must stay private.</small></div>'
+          +(held?`<div class="field"><label class="check"><input type="checkbox" id="donut-held-water"${d.heldWater?' checked':''}> Keep the points out of the lakes held for the study area</label>`
+            +`<small>${kit.esc((()=>{const r=heldWaterRead(held.boundaryID,held.units);return r?heldWaterWords(r):'Read from the boundaries repository when the workflow runs.';})())}</small></div>`:'')
           +NOTEBOOKS,preview:donutPreview(kit,n,params(d)),
           ...refusal(()=>validatePrivacyNode({...node,params:params(d)}))}),
         wire:(r,d,redraw)=>{
@@ -228,8 +250,10 @@ export const donutInspector:OwnInspector<'donut_geomask'>={
             r.querySelector<HTMLInputElement>(`#${id}`)!.onchange=e=>{d[key]=(e.target as HTMLInputElement).value;redraw();};
           r.querySelector<HTMLSelectElement>('#donut-draw')!.onchange=e=>{d.radialDraw=(e.target as HTMLSelectElement).value==='area'?'area':'distance';redraw();};
           r.querySelector<HTMLInputElement>('#donut-draw-in-notes')!.onchange=e=>{d.drawMoves=(e.target as HTMLInputElement).checked;redraw();};
+          r.querySelector<HTMLInputElement>('#donut-held-water')?.addEventListener('change',e=>{d.heldWater=(e.target as HTMLInputElement).checked;redraw();});
           showMeIn(r,kit.esc,()=>donutWalkthrough(Number(d.innerM),Number(d.outerM),Number(d.seed),d.radialDraw));},
-        apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='donut_geomask'){Object.assign(t.params,params(d));if(!t.params.drawMoves)delete t.params.drawMoves;}}),
+        apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='donut_geomask'){Object.assign(t.params,params(d));if(!t.params.drawMoves)delete t.params.drawMoves;
+          if(d.heldWater)delete t.params.heldWater;}}),
       },kit.esc);
     });
   },
