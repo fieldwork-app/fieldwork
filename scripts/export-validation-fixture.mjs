@@ -21,7 +21,7 @@
 //                   | survey-design-goma-001 (reads the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
-//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001
+//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001 | utm-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {declaredComputation} from './computation-digest.mjs';
@@ -916,6 +916,80 @@ const builders={
       input:{points:coordinates.map(([longitude,latitude],i)=>({id:`c${i+1}`,longitude,latitude}))},
       output:{coordinates:result.coordinates,projected:result.projected,crs:result.crs,count:result.count},
       note:'Project the input points to the declared CRS, average the coordinates without weights, and invert. Compare both the projected mean in metres and the returned CRS84 position as a ground separation.'
+    },files:{}};
+  },
+  async 'utm-001'(){
+    // A RASTER IN WGS84 UTM READ IN ITS OWN GRID (gis-2, decided 2026-12-25): points and outlines taken into it by the
+    // kernel's projection, cells sampled, totalled and clipped there. Two made-up grids whose cells each say where they are,
+    // row * 1000 + column: 20 m cells in zone 51 north by Manila, as Sentinel-2's band 11 is, and 30 m cells in zone 34
+    // south by Cape Town. Points and areas given in longitude and latitude, as every layer holds them.
+    const {pointsInGrid,boundaryInGrid,EDGE_TOLERANCE_M}=await import('../build/raster-crs.js');
+    const {sampleRasters}=await import('../build/sample-raster.js');
+    const grids=[{name:'manila-51n',crs:'EPSG:32651',origin:[280000,1621000],cell:20,width:60,height:50},
+      {name:'cape-town-34s',crs:'EPSG:32734',origin:[260000,6246000],cell:30,width:40,height:45}];
+    const cellsOf=g=>{const v=new Float32Array(g.width*g.height);for(let r=0;r<g.height;r++)for(let c=0;c<g.width;c++)v[r*g.width+c]=r*1000+c;return v;};
+    // EACH GRID AS A GEOTIFF IS READ: written in its zone and read back by Raster input's own reader.
+    const {writeGeoTiff}=await import('../build/raster.js');
+    const gridOf=async g=>{const values=cellsOf(g),blob=new Blob([writeGeoTiff(values,g.width,g.height,g.origin,[g.cell,-g.cell],'utm-001',g.crs)]);
+      const metadata=await inspectRaster(blob);return {metadata,values:(await readRasterWindow(blob,metadata,[0,0,g.width,g.height])).values};};
+    // THE PROJECTION ITSELF, at places that test it: by Manila, on the equator, at a zone's edge and 3.5 degrees past
+    // its central meridian on the far side (Sentinel-2 tiles reach past their zone), in the south, and at 80 degrees north.
+    const forward=[['EPSG:32651',120.98,14.6],['EPSG:32651',123,14.6],['EPSG:32651',117.5,14.6],['EPSG:32651',126.5,14.6],
+      ['EPSG:32636',33,0],['EPSG:32636',35.999,0.0001],['EPSG:32636',30.5,-0.0001],['EPSG:32734',18.42,-33.9],
+      ['EPSG:32734',21,-80],['EPSG:32633',15,80],['EPSG:32633',9,79.99],['EPSG:32760',179.99,-45]];
+    const inverse=[['EPSG:32651',199980,1700040],['EPSG:32651',309780,1590240],['EPSG:32651',500000,1614000],
+      ['EPSG:32636',500000,0],['EPSG:32636',166021.443,0],['EPSG:32734',833978.556,6000000],['EPSG:32734',500000,10000000-1]];
+    const projection={forward:forward.map(([crs,lon,lat])=>({crs,lonLat:[lon,lat],xy:pointsInGrid([[lon,lat]],{crs})[0]})),
+      inverse:inverse.map(([crs,x,y])=>({crs,xy:[x,y],lonLat:pointsInGrid([[x,y]],{crs},true)[0]}))};
+    // POINTS, on a lattice of longitude and latitude over each grid and past its edges, at steps no cell edge repeats.
+    const lattice=(g,n)=>{const [w,s]=pointsInGrid([[g.origin[0]-2*g.cell,g.origin[1]-(g.height+2)*g.cell]],{crs:g.crs},true)[0],
+      [e,nn]=pointsInGrid([[g.origin[0]+(g.width+2)*g.cell,g.origin[1]+2*g.cell]],{crs:g.crs},true)[0];
+      const out=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)out.push([w+(e-w)*(i+0.37)/n,s+(nn-s)*(j+0.61)/n]);return out;};
+    const ring=(...p)=>[...p,p[0]];
+    // THE AREAS, placed by easting and northing within each grid and given in longitude and latitude to five decimals, as
+    // a drawn area would be: a quadrilateral, one with a long straight edge reaching 25 km past the grid's east side (it
+    // bows in UTM), one with a hole, and a triangle in the south.
+    const at=(g,x,y)=>pointsInGrid([[g.origin[0]+x,g.origin[1]-y]],{crs:g.crs},true)[0].map(v=>Math.round(v*1e5)/1e5);
+    const [m51,c34]=grids;
+    const areasOf={'manila-51n':[
+      {id:'quadrilateral',geometry:{type:'Polygon',coordinates:[ring(at(m51,133,121),at(m51,811,77),at(m51,905,693),at(m51,201,847))]}},
+      {id:'long-edge',geometry:{type:'Polygon',coordinates:[ring(at(m51,317,402),at(m51,25300,402),at(m51,25300,566),at(m51,317,566))]}},
+      {id:'with-hole',geometry:{type:'Polygon',coordinates:[ring(at(m51,61,59),at(m51,1137,59),at(m51,1137,941),at(m51,61,941)),
+        ring(at(m51,403,317),at(m51,403,683),at(m51,777,683),at(m51,777,317))]}}],
+      'cape-town-34s':[{id:'triangle',geometry:{type:'Polygon',coordinates:[ring(at(c34,97,113),at(c34,1103,401),at(c34,389,1271))]}}]};
+    const params={label:'Totals',attribute:'total',valueUnit:'',over:'areas'};
+    const cases=[];
+    for(const g of grids){
+      const grid=await gridOf(g),points=lattice(g,9);
+      const layer={type:'FeatureCollection',features:points.map((p,i)=>({type:'Feature',id:`p${i}`,properties:{},geometry:{type:'Point',coordinates:p}}))};
+      const sampled=sampleRasters(layer,[grid],{attribute:'v'}).value.features.map(f=>f.properties.v??null);
+      const areas=[];
+      for(const a of areasOf[g.name]){
+        const inGrid=boundaryInGrid(a.geometry,grid.metadata);
+        const centre=(await areaTotals([{id:a.id,name:a.id,geometry:a.geometry}],grid,params)).value.features[0].properties;
+        const clipped=clipRaster(grid,a.geometry,{method:'all-touched',marginPixels:0});
+        const m=clipped.metadata,column=Math.round((m.origin[0]-g.origin[0])/g.cell),row=Math.round((g.origin[1]-m.origin[1])/g.cell);
+        const kept=[];for(let r=0;r<m.height;r++)for(let c=0;c<m.width;c++)if(Number.isFinite(clipped.values[r*m.width+c]))kept.push([row+r,column+c]);
+        areas.push({id:a.id,geometry:a.geometry,inGrid:inGrid.coordinates,centre:{total:centre.total,cells:centre.cells,
+          cellsOutside:centre.cells_outside_raster},allTouched:{window:[row,column,m.height,m.width],kept}});
+      }
+      cases.push({name:g.name,grid:{crs:g.crs,origin:g.origin,resolution:[g.cell,-g.cell],width:g.width,height:g.height},
+        points,sampled,areas});
+    }
+    return {fixture:{
+      ...base('utm-001','raster_input','Raster input: a raster in WGS84 UTM read in its own grid','src/raster-crs.ts#pointsInGrid; src/raster-crs.ts#boundaryInGrid; kernel/src/utm.rs; src/sample-raster.ts#sampleRasters; src/raster-areas.ts#areaTotals; src/raster.ts#clipRaster'),
+      declaredParameters:{
+        projection:'WGS84 UTM, EPSG:32601-32660 north and 32701-32760 south: transverse Mercator on the WGS84 ellipsoid, scale 0.9996 on the central meridian, false easting 500,000 m, false northing 0 north and 10,000,000 m south.',
+        cell:'Row r, column c of a grid is the square from origin x + c x cell to origin x + (c + 1) x cell in easting, and from origin y - r x cell down to origin y - (r + 1) x cell in northing. Its value is r * 1000 + c.',
+        point:'A point is sampled in the cell its easting and northing fall in, once projected; a point outside every cell has no value (null).',
+        edges:`An outline's edges are straight in longitude and latitude, as GeoJSON draws them. Taken into the grid, each edge is cut until every piece lies within ${EDGE_TOLERANCE_M} m of the projected edge, across it; inGrid is the outline so cut, in the grid.`,
+        centre:'Cell-centre rule (Sample a raster over areas): a cell counts where its centre lies inside the outline in the grid; total is the sum of their values; cellsOutside counts the cells beyond the grid, on its lattice carried on, whose centres lie inside the outline: they are in no total.',
+        allTouched:'All-touched rule (Clip raster): a cell is kept where the outline in the grid touches it at all; kept lists [row, column] of the source grid; window is [row, column, height, width] of the clipped grid.'},
+      source:'Synthetic: each cell\u2019s value is its own row and column.',
+      input:{projection:{forward:forward.map(([crs,lon,lat])=>({crs,lonLat:[lon,lat]})),inverse:inverse.map(([crs,x,y])=>({crs,xy:[x,y]}))},
+        cases:cases.map(c=>({name:c.name,grid:c.grid,points:c.points,areas:c.areas.map(a=>({id:a.id,geometry:a.geometry}))}))},
+      output:{projection,cases:cases.map(c=>({name:c.name,sampled:c.sampled,areas:c.areas.map(a=>({id:a.id,inGrid:a.inGrid,centre:a.centre,allTouched:a.allTouched}))}))},
+      note:'Project each point and each outline with an independent implementation of the projection, and recompute each sample, total and kept cell from the declared rules.'
     },files:{}};
   },
   async 'cell-shares-001'(){
