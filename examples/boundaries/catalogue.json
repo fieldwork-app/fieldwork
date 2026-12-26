@@ -1,7 +1,7 @@
 {
  "repository": "https://github.com/digital-twin-ph/boundaries",
- "commit": "b1ebf499d3e25cde9097c96a778624b0f0a506e4",
- "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/b1ebf499d3e25cde9097c96a778624b0f0a506e4/",
+ "commit": "2b6feff698a8f45bb63539b1e80a3060e0c0e509",
+ "raw": "https://raw.githubusercontent.com/digital-twin-ph/boundaries/2b6feff698a8f45bb63539b1e80a3060e0c0e509/",
  "levels": [
   {
    "iso": "ALL",
@@ -959,6 +959,26 @@
       "sha256": "c16b6f88ade324017d329de2d7138528210af97506556482def1a9bdaef713db"
      }
     }
+   ],
+   "rivers": [
+    {
+     "source": "osm-riverbanks",
+     "provenance": {
+      "path": "RWA/ADM1/water/osm-riverbanks/provenance.json",
+      "bytes": 1505,
+      "sha256": "3e28026e6dab9b292c1108039a71016f547982cb39aa481baaaedb721ab27819"
+     },
+     "units": {
+      "path": "RWA/ADM1/water/osm-riverbanks/units.csv",
+      "bytes": 445,
+      "sha256": "e4ab7c8e6acb1a814f6e39c39d435e42ebd0ee0b46a56e279eb1ffe7c4215c1c"
+     },
+     "rivers": {
+      "path": "RWA/ADM1/water/osm-riverbanks/rivers.csv",
+      "bytes": 12677,
+      "sha256": "5583ba63f2a976f7178d09e678a25649b97dc4d7c15a58db27af9d75ba7bcbf6"
+     }
+    }
    ]
   },
   {
@@ -1021,6 +1041,26 @@
       "sha256": "b153c359e9a9fc1f985eae37a0771db2dfa543e786c4f246a780028b50869241"
      }
     }
+   ],
+   "rivers": [
+    {
+     "source": "osm-riverbanks",
+     "provenance": {
+      "path": "RWA/ADM2/water/osm-riverbanks/provenance.json",
+      "bytes": 1507,
+      "sha256": "51e43ef0628095d8ff1c4b02637eca34bae75bfa4098daaa1ec8773f208c4f7f"
+     },
+     "units": {
+      "path": "RWA/ADM2/water/osm-riverbanks/units.csv",
+      "bytes": 1989,
+      "sha256": "98442ab68d96007be44586deccba0c18d3d6645e20caedcdecbca915aa951a17"
+     },
+     "rivers": {
+      "path": "RWA/ADM2/water/osm-riverbanks/rivers.csv",
+      "bytes": 14128,
+      "sha256": "4e99b7662c717536aff186639443be389954eae46ad22ac4a2c6e6c4bcce4f8a"
+     }
+    }
    ]
   },
   {
@@ -1056,6 +1096,26 @@
       "path": "SLE/ADM0/water/hydrolakes/lakes.csv",
       "bytes": 3516,
       "sha256": "162c80a6943e4b11a36fcce13ab70ecb01d70ac21fb404251788c33077fd5fea"
+     }
+    }
+   ],
+   "rivers": [
+    {
+     "source": "osm-riverbanks",
+     "provenance": {
+      "path": "SLE/ADM0/water/osm-riverbanks/provenance.json",
+      "bytes": 1523,
+      "sha256": "3396925e31b90d44d35b3f107533051a5e63f5faa6cc20b3d7e9005dbc35ef58"
+     },
+     "units": {
+      "path": "SLE/ADM0/water/osm-riverbanks/units.csv",
+      "bytes": 164,
+      "sha256": "20fa4d57a587e408943b4b0d0c5768caabde3635f7c1c49a6f01c1d1bc125361"
+     },
+     "rivers": {
+      "path": "SLE/ADM0/water/osm-riverbanks/rivers.csv",
+      "bytes": 9635,
+      "sha256": "fd5a38cb1c5a70776e6aba91a9fb8cd6556994f2852dbca30d1a3ef5a126cadd"
      }
     }
    ]
@@ -1503,6 +1563,27 @@
    ]
   },
   {
+   "iso": "RWA",
+   "source": "osm-riverbanks",
+   "provenance": {
+    "path": "RWA/water/osm-riverbanks/provenance.json",
+    "bytes": 1791,
+    "sha256": "8d80203aacd0e6f3dcd66b9e7c949a2b6d707ec9e0ef8d85e36e6bc939adaa99"
+   },
+   "parts": [
+    {
+     "path": "RWA/water/osm-riverbanks/parts/p001.geojson",
+     "bytes": 994733,
+     "sha256": "6b4a76b3cd6310a440fdd16c08c902d51086d87d688ad129ec563fdd3ba7b0c8"
+    },
+    {
+     "path": "RWA/water/osm-riverbanks/parts/p002.geojson",
+     "bytes": 470142,
+     "sha256": "43a6fa9b1cfc7767fa4fe2dfaeb3cb59148e481cf4f257dc4ec870594c2b0c83"
+    }
+   ]
+  },
+  {
    "iso": "SLE",
    "source": "hydrolakes",
    "provenance": {
@@ -1515,6 +1596,32 @@
      "path": "SLE/water/hydrolakes/parts/p001.geojson",
      "bytes": 129492,
      "sha256": "bca0a0d7fa96222c77e53cc00e0063fae6c27665bf4fa4b71c56e0e38ac81125"
+    }
+   ]
+  },
+  {
+   "iso": "SLE",
+   "source": "osm-riverbanks",
+   "provenance": {
+    "path": "SLE/water/osm-riverbanks/provenance.json",
+    "bytes": 1979,
+    "sha256": "bbfcde4d0849b5d3d5d6c01284640d6aa2023bd3176a15faad51a60485717229"
+   },
+   "parts": [
+    {
+     "path": "SLE/water/osm-riverbanks/parts/p001.geojson",
+     "bytes": 996350,
+     "sha256": "f3cd78621325d95c891d5832b55ff7f28d5f2033da99406aaefb69ff7a0d8744"
+    },
+    {
+     "path": "SLE/water/osm-riverbanks/parts/p002.geojson",
+     "bytes": 983034,
+     "sha256": "55888417502de4d04bbb032ca67772e3753fbad980c5b20c17d98c293c5c5072"
+    },
+    {
+     "path": "SLE/water/osm-riverbanks/parts/p003.geojson",
+     "bytes": 296543,
+     "sha256": "df61e779567419edc19f107e961feec50e93132ef3df605596b05074dd651dc3"
     }
    ]
   }

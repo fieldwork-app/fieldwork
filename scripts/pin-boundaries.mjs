@@ -24,7 +24,12 @@ for(const iso of readdirSync(repo).filter(d=>/^[A-Z]{3}$/.test(d)).sort())
       .filter(source=>existsSync(new URL(`${base}water/${source}/lakes.csv`,repo)))
       .map(source=>({source,provenance:file(`${base}water/${source}/provenance.json`),units:file(`${base}water/${source}/units.csv`),
         lakes:file(`${base}water/${source}/lakes.csv`)})):[];
-    levels.push({iso,adm,boundaryID:p.boundaryID??p.boundary_id??p.level??'',level:file(`${base}level.json`),parts,...(water.length?{water}:{})});
+    // THE RIVER AREAS INSIDE IT, by source, where they are held: the km² in each unit and which areas touch it.
+    const rivers=existsSync(new URL(`${base}water/`,repo))?readdirSync(new URL(`${base}water/`,repo)).sort()
+      .filter(source=>existsSync(new URL(`${base}water/${source}/rivers.csv`,repo)))
+      .map(source=>({source,provenance:file(`${base}water/${source}/provenance.json`),units:file(`${base}water/${source}/units.csv`),
+        rivers:file(`${base}water/${source}/rivers.csv`)})):[];
+    levels.push({iso,adm,boundaryID:p.boundaryID??p.boundary_id??p.level??'',level:file(`${base}level.json`),parts,...(water.length?{water}:{}),...(rivers.length?{rivers}:{})});
   }
 // EACH COUNTRY'S WATER POLYGONS, by source, as their source published them, in parts.
 const water=[];

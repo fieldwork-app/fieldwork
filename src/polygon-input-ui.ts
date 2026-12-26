@@ -166,7 +166,7 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
     +`<option value="extract" ${d.inputMethod==='extract'?'selected':''}>An OpenStreetMap extract (.osm.pbf)</option>`
     +`<option value="areas" ${d.inputMethod==='areas'?'selected':''}>The parts of connected study areas</option></select>`
     +`<small>${d.inputMethod==='file'?'A layer somebody published. Read as published — nothing is clipped; a GeoPackage in a UTM zone is converted to longitude and latitude.'
-      :d.inputMethod==='areas'?'Each part of each study area is a feature, with its country and level: one layer across a border. Where the boundaries repository holds the level with its lakes, each part also has its area, its lakes and its land in km² (unit_km2, lake_km2, land_km2).'
+      :d.inputMethod==='areas'?'Each part of each study area is a feature, with its country and level: one layer across a border. Where the boundaries repository holds the level with its lakes, each part also has its area, its lakes and its land in km² (unit_km2, lake_km2, land_km2); where it holds OpenStreetMap\'s river areas too, land leaves them out (river_km2_not_lake).'
       :'Areas read out of a published extract on your computer, inside your study area.'}</small>`);
   if(d.inputMethod==='areas'){
     const slots=d.areas.length?d.areas:[''];

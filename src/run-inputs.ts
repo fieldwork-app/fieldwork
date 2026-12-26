@@ -160,6 +160,7 @@ export async function runPolygonInput(ctx:StepContext<'polygon_input'>):Promise<
       +`fw:featuresRead ${imported.length}.\n`
     :'';
   const landFacts=landWords?`<urn:fieldwork:run:${runId}:${node.id}> fw:unitAreasFrom ${landWords.urls.map(u=>`<${u}>`).join(', ')}; fw:heldIn "boundaries@${landWords.commit}"; `
+    +(landWords.riverUrls.length?`fw:riverAreasFrom ${landWords.riverUrls.map(u=>`<${u}>`).join(', ')}; `:'')
     +`fw:landAreaCount ${landWords.count}.\n`:'';
   const cutFacts=frame
     ?`<urn:fieldwork:run:${runId}:${node.id}> fw:clippedToReadBox true; `
@@ -305,7 +306,7 @@ export async function runStudyArea(ctx:StepContext<'study_area'>):Promise<unknow
  *  level held with its lakes. Nothing is added where none is, so a layer of other levels is as it was. A feature merged
  *  from units adds their areas; one whose units are not all in one held list gets the columns empty. */
 async function withUnitAreas(features:{id:string;properties?:Record<string,unknown>}[],named:readonly {id:string;properties?:Record<string,unknown>}[],
-  merges:readonly (readonly string[])[]|undefined,connected:readonly {value:AreaValue;boundaryID?:string}[]):Promise<{words:string;urls:string[];commit:string;count:number}|undefined>{
+  merges:readonly (readonly string[])[]|undefined,connected:readonly {value:AreaValue;boundaryID?:string}[]):Promise<{words:string;urls:string[];riverUrls:string[];commit:string;count:number}|undefined>{
   const {heldWaterLevel,heldUnitAreas,unitAreaColumns}=await import('./held-water.js');
   const held=[...new Set(connected.map(c=>c.boundaryID).filter((b):b is string=>!!b&&!!heldWaterLevel(b)))];
   if(!held.length)return undefined;
@@ -322,10 +323,10 @@ async function withUnitAreas(features:{id:string;properties?:Record<string,unkno
     const units=(groupOf.get(String(f.id))??[String(f.id)]).map(id=>unitOf.get(id)??id);
     const levels=new Set(units.map(u=>levelOf.get(u)));
     const list=levels.size===1?lists.get([...levels][0]??''):undefined;
-    const columns=unitAreaColumns(list?units:[],list?.areas??new Map());
+    const columns=unitAreaColumns(list?units:[],list?.areas??new Map(),list?.rivers);
     if(columns.land_km2!==null)count++;
     f.properties={...(f.properties??{}),...columns};
   }
   const read=[...lists.values()].filter((l):l is NonNullable<typeof l>=>!!l);
-  return {words:read.map(l=>l.words).join(' '),urls:read.map(l=>l.url),commit:read[0]!.commit,count};
+  return {words:read.map(l=>l.words).join(' '),urls:read.map(l=>l.url),riverUrls:read.flatMap(l=>l.riverUrl?[l.riverUrl]:[]),commit:read[0]!.commit,count};
 }

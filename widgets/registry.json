@@ -3609,7 +3609,7 @@
   {
    "id": "urn:fieldwork:widget:polygon_input",
    "nodeType": "polygon_input",
-   "currentVersion": "0.12.0",
+   "currentVersion": "0.13.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3695,6 +3695,11 @@
      "version": "0.12.0",
      "path": "widgets/releases/polygon_input/0.12.0.json",
      "sha256": "1ea87212a264e5be094ef061bdcb4ee3fa0295f751ea91005315275b07f1029f"
+    },
+    {
+     "version": "0.13.0",
+     "path": "widgets/releases/polygon_input/0.13.0.json",
+     "sha256": "9957a179d85e780dba3b6f8dd33cc11a12cc2d9f9102144a90a1d19d1d86e215"
     }
    ]
   },

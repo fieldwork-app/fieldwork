@@ -168,6 +168,15 @@ reaches be drawn as separate exposures.
 
 ## History
 
+### 2026-12-26 · Land leaves out river areas too, where they are held (0.13.0)
+
+**Changed:** Where the boundaries repository also holds the part's level with OpenStreetMap's river areas (Rwanda's ADM1
+and ADM2, Sierra Leone's ADM0 so far), each part also has `rivers`, `river_km2` and `river_km2_not_lake`, as that list
+publishes them, and `land_km2` is the unit less its lakes and its river areas not already lake. A part that list does
+not hold has no `land_km2`. The step's record names the river list, OpenStreetMap through Geofabrik, the extract's date
+and its licence, ODbL 1.0. A river mapped only as a line has no area and is not left out. Where a level has no river
+list, land is the unit less its lakes, as before.
+
 ### 2026-12-26 · Each part's land, where its level is held with its lakes (0.12.0)
 
 **Added:** A layer made of the parts of connected study areas gives each part its area, the lakes in it and its land in

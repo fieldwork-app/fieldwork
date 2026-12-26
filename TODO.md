@@ -2898,6 +2898,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         polygon layer and divides by km², as a ratio only. Tests `land-area-per-unit` and `a-rate-per-km2-of-held-land`
         (failing before). **Left:** the riverbanks (a download, to ask), which land_km2 does not leave out; a lab check of
         the land figures against shapely and pyproj on the units and lakes themselves.
+        **River areas, done 2026-12-26** (the practitioner: *"OK to downloads from Geofabrik"*; boundaries `2b6feff`, Polygon
+        layer 0.13.0): Geofabrik's free shapefiles, extract 2026-12-25, class `riverbank`, ODbL, in `osm-riverbanks`
+        folders of their own (`scripts/build_riverbanks.py` there). Held for RWA ADM1 (233 areas, 23.5 km², 23.4 not
+        lake), RWA ADM2 (233, 26.8 km², 26.6) and SLE ADM0 (196, 476.6 km², 475.4). The two RWA levels' totals differ
+        because geoBoundaries draws their outlines differently (README there). `land_km2` = unit − lake −
+        river_km2_not_lake where the river list is pinned; the receipt names it (`fw:riverAreasFrom`) and ODbL. Test
+        `land-area-per-unit`, failing before; `a-rate-per-km2-of-held-land` now holds Rutsiro at 664.905 km². **Left:**
+        river areas for BRA, COD and KOR (downloads, to ask); the donut keeping out of river areas too; the lab check of
+        the land figures; the six-monthly review of both lists.
     43. **Every gallery figure reads** (the practitioner, 2026-12-20: *"Each gallery chart should pass a readability test so
         we can adjust them"*, after *"the phylogenetic tree in the gallery probably warrants a whole page treatment because
         it's hard to read"*; closes experiment 256's A1). `tests/gallery-figures-are-readable.browser.mjs` holds each

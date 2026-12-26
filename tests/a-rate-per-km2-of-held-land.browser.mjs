@@ -8,7 +8,7 @@ import {importWorkflow} from './import-workflow.mjs';
 /** LAND AREA PER UNIT, THEN A RATE PER KM² OF IT (TODO item 42; the practitioner, 2026-12-26, chose per unit, then Rate).
  *  Rutsiro and Huye districts, Rwanda, picked from the level the boundaries repository holds with its lakes: a Polygon
  *  layer of their units carries each one's area, lakes and land as the held list gives them (Rutsiro is 1,160.852 km², of
- *  which 495.862 km² is Lake Kivu; Huye has no lake), and Rate with a denominator divides by land_km2. The repository
+ *  which 495.862 km² is Lake Kivu and 0.085 km² river outside it; Huye has neither), and Rate with a denominator divides by land_km2. The repository
  *  beside this one stands in for the network. */
 test.use({serviceWorkers:'block'});
 const REPO=new URL('../../boundaries/',import.meta.url).pathname;
@@ -45,8 +45,12 @@ test('a layer of held units carries their land, and Rate divides by it per km²'
   const layer=evidence.receipts.find(r=>r.nodeId==='units');
   expect(layer.facts).toMatch(/fw:unitAreasFrom <https:\/\/raw\.githubusercontent\.com\/digital-twin-ph\/boundaries\/[0-9a-f]{40}\/RWA\/ADM2\/water\/hydrolakes\/units\.csv>/);
   expect(layer.facts).toMatch(/fw:landAreaCount 2\b/);
-  expect(layer.method).toContain('Rivers are not left out of land_km2.');
-  // THE RATE, per 1,000 km² of land: Rutsiro's one lake over its 664.990 km², Huye's none over 581.068.
+  // RIVER AREAS LEFT OUT TOO, where the level is held with OpenStreetMap's: Rutsiro's 0.085 km² not already Lake Kivu.
+  expect(layer.facts).toMatch(/fw:riverAreasFrom <https:\/\/raw\.githubusercontent\.com\/digital-twin-ph\/boundaries\/[0-9a-f]{40}\/RWA\/ADM2\/water\/osm-riverbanks\/units\.csv>/);
+  expect(layer.method).toContain('Open Data Commons Open Database License 1.0 (ODbL 1.0), © OpenStreetMap contributors');
+  expect(layer.method).toContain('a river mapped only as a line has no area and is not left out');
+  // THE RATE, per 1,000 km² of land: Rutsiro's one lake over its 664.905 km² (1,160.852 less 495.862 of lake and 0.085 of
+  // river), Huye's none over 581.068.
   const rate=evidence.receipts.find(r=>r.nodeId==='rate');
   expect(rate.method).toContain('per 1,000 km²');
   await page.locator('[data-view="results"]').click();
@@ -54,7 +58,7 @@ test('a layer of held units carries their land, and Rate divides by it per km²'
   const lines=(await shown.innerText()).trim().split('\n').map(l=>l.split('\t'));
   const row=name=>lines.find(l=>l[0]===name);
   expect(lines[0][0]).toBe('name');
-  expect(Number(row('Rutsiro')[1])).toBeCloseTo(1000/664.99,3);
+  expect(Number(row('Rutsiro')[1])).toBeCloseTo(1000/664.905,6);
   expect(Number(row('Huye')[1])).toBe(0);
   // THE DIALOG OFFERS THE LAYER'S COLUMNS after the run, land_km2 among them, and refuses a proportion per km².
   await page.locator('[data-view="workflow"]').click();

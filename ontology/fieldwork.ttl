@@ -498,6 +498,8 @@ fw:heldIn a owl:DatatypeProperty; rdfs:range xsd:string;
 # and its land, from the level's list.
 fw:unitAreasFrom a owl:ObjectProperty;
   rdfs:comment "The held list of unit and lake areas a polygon layer's unit_km2, lake_km2 and land_km2 columns were read from.".
+fw:riverAreasFrom a owl:ObjectProperty;
+  rdfs:comment "The held list of OpenStreetMap river areas per unit a polygon layer's river_km2 and river_km2_not_lake columns were read from, and that land_km2 leaves out.".
 fw:landAreaCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
   rdfs:comment "How many features of a polygon layer were given a land area from the held list.".
 fw:redrawCount a owl:DatatypeProperty;

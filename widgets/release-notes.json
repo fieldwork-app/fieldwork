@@ -781,12 +781,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.12.0",
+   "version": "0.13.0",
    "released": "2026-12-26",
    "changes": [
     {
-     "kind": "added",
-     "description": "The parts of connected study areas: where the boundaries repository holds a part's level with its lakes, the part has its area, the lakes in it and its land in km², as the level's list gives them: lakes, lake_km2, unit_km2, lake_share and land_km2, the unit less its lakes. Parts merged into one feature add their areas, with the lake count left empty. A part the list does not hold has the columns empty. The receipt names the list and the commit it was read at. Rivers are not left out of land_km2."
+     "kind": "changed",
+     "description": "Where the boundaries repository also holds a part's level with OpenStreetMap's river areas, each part has rivers, river_km2 and river_km2_not_lake, and land_km2 is the unit less its lakes and its river areas not already lake; a part that list does not hold has no land_km2. The record names the river list, the extract's date and ODbL 1.0."
     }
    ],
    "breaking": false,
