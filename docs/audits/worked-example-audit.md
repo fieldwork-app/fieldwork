@@ -19,8 +19,8 @@ asset shows up.
 | Reach | Widgets |
 | --- | --- |
 | Used by no workflow | **9** |
-| Used by exactly one | 8 |
-| Used by two or more | **48** |
+| Used by exactly one | 7 |
+| Used by two or more | **49** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
 2026-10-29: use of the monolith is use of its components. Four of the unused names below are
@@ -45,7 +45,6 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 
 | Widget | Its only example |
 | --- | --- |
-| `buffer_point` | drc-ebola-2026 |
 | `clip_points_to_area` | drc-ebola-2026 |
 | `space_time_scan` | hagelloch-cluster |
 | `clip_raster` | sea-level-rise-philippines |
@@ -92,22 +91,23 @@ evidence about that example.
 | `deduplicate_records` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
 | `descriptive_statistics` | 3 | hagelloch-people, snow-deaths, western-cape-dr-tb-2018 |
 | `find_literature_for_terms` | 3 | charts-from-the-worked-examples, drc-ebola-2026, open-access-epi-journals-2026 |
+| `find_satellite_products` | 3 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, sea-level-rise-philippines |
 | `genetic_distance` | 3 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, western-cape-dr-tb-2018 |
 | `isochrone` | 3 | charts-from-the-worked-examples, drc-street-networks, snow-isochrone |
 | `map_image_input` | 3 | hagelloch-cluster, hagelloch-sheet, south-london-1854 |
 | `query_tables` | 3 | brazil-chikungunya-2016, sea-level-rise-philippines, sri-lanka-leptospirosis-2016 |
 | `raster_input` | 3 | brazil-dengue-rj-2024, population-models-census, sea-level-rise-philippines |
+| `search_satellite_catalog` | 3 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, sea-level-rise-philippines |
 | `sequence_input` | 3 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, western-cape-dr-tb-2018 |
 | `transmission_chains` | 3 | charts-from-the-worked-examples, hagelloch-chains, mers-korea-2015 |
+| `buffer_point` | 2 | drc-ebola-2026, sea-level-rise-philippines |
 | `call_mutations` | 2 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples |
 | `clip_polygons` | 2 | snow-isochrone, snow-voronoi |
 | `contour_lines` | 2 | brazil-dengue-rj-2024, sea-level-rise-philippines |
 | `detect_unusual_counts` | 2 | charts-from-the-worked-examples, syndromic-surveillance-2026 |
 | `donut_geomask` | 2 | charts-from-the-worked-examples, snow-geoprivacy |
 | `find_health_facilities` | 2 | drc-ebola-2026, sierra-leone-measles |
-| `find_satellite_products` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `pool_estimates` | 2 | africa-hiv-drug-resistance-2025, west-africa-ebola-genomics-2014 |
-| `search_satellite_catalog` | 2 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025 |
 | `summarize_points_to_polygon` | 2 | snow-isochrone, snow-voronoi |
 | `tree_input` | 2 | charts-from-the-worked-examples, west-africa-ebola-genomics-2014 |
 
@@ -122,7 +122,7 @@ rows above `case_series` are the ones that have genuinely done both.
 | Example | Widgets it is the sole user of |
 | --- | --- |
 | snow-geoprivacy | **2** — `aggregate_points_to_h3_cell`, `mean_center` |
-| drc-ebola-2026 | **2** — `buffer_point`, `clip_points_to_area` |
+| drc-ebola-2026 | **1** — `clip_points_to_area` |
 | sea-level-rise-philippines | **1** — `clip_raster` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
