@@ -673,6 +673,21 @@
         }
       ]
     },
+    "time_to_event": {
+      "output": "table",
+      "contracts": [
+        {
+          "when": "default",
+          "required": [
+            [
+              "records",
+              "table"
+            ]
+          ],
+          "optional": []
+        }
+      ]
+    },
     "rate": {
       "output": "table",
       "contracts": [

@@ -326,6 +326,8 @@ export interface ParamsByType {
     offered?:{url?:string;from?:{example:string;path:string};filename:string;credit:string;width?:number;height?:number}};
   /** Retired 2026-11-05; the params a saved one held, so it can be named when refused. */
   rate_ratio:{label:string;compared:string;reference:string;level:90|95|99;method:'log-normal'};
+  /** Time to event (data-1, experiment 265): the subjects' start, end and event, follow-up's end, groups and days. */
+  time_to_event:{label:string;startField?:string;endField?:string;eventField?:string;eventValues?:string[];followUpEnds?:string;groupBy?:string;riskAtDays?:number[]};
   rate:{label:string;/** Polygons: one record per polygon, its columns, such as a unit's land_km2 (TODO item 42). */source?:'points'|'table'|'polygons';
     /** How a table holds the two numbers: one row per measure (`long`, the default), or both on one row (`wide`). */
     tableForm?:'long'|'wide';measureKey?:string;

@@ -49,6 +49,13 @@ export interface Kernel {
   standardize_direct_lower(count:number,level:number):number; standardize_direct_upper(count:number,level:number):number;
   standardize_expected(count:number):number; standardize_ratio(count:number):number;
   standardize_ratio_lower(count:number,level:number):number; standardize_ratio_upper(count:number,level:number):number;
+  /** TIME TO EVENT (data-1, experiment 265, kernel/src/survival.rs): add each subject (group, days, 1 for the event), then
+   *  read one group's Kaplan–Meier curve, a row per distinct day: 0 day, 1 at risk, 2 events, 3 censored, 4 survival, 5 and
+   *  6 the exponential Greenwood limits at `z` (NaN where survival is 0 or 1). The log-rank chi-square between groups 0 to
+   *  k - 1, on k - 1 degrees of freedom. -1 or NaN where nothing can be read. */
+  survival_reset():void; survival_add(group:number,days:number,event:number):number;
+  survival_curve(group:number,z:number):number; survival_row(row:number,column:number):number;
+  survival_logrank(groups:number):number;
   /** Matched pairs (experiment 237, step 3), from the two discordant counts: case only exposed, control only exposed. */
   /** A frequency's 95% interval as a proportion: exact below a total of 300, Wilson from 300. NaN for counts that are not
    *  whole. Rate's interval (0.220). */

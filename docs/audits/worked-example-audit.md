@@ -14,11 +14,11 @@ asset shows up.
 
 ## 1 · Widget utilization
 
-65 live widgets across 11 shipped examples and 23 pinned in its own repository.
+66 live widgets across 11 shipped examples and 23 pinned in its own repository.
 
 | Reach | Widgets |
 | --- | --- |
-| Used by no workflow | **9** |
+| Used by no workflow | **10** |
 | Used by exactly one | 7 |
 | Used by two or more | **49** |
 
@@ -37,6 +37,7 @@ fixed — see experiment 64.
 - `reachable_nodes`
 - `snap_to_network`
 - `summarize_combined_area`
+- `time_to_event`
 - `travel_over_ground`
 
 ### Used by exactly one workflow
@@ -303,13 +304,13 @@ doing: that is a decision with a cost, and this file measures.
 
 **R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
-**R2. Ask D11 of the 7 widgets no workflow reaches.** `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
+**R2. Ask D11 of the 8 widgets no workflow reaches.** `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `time_to_event`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 2 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 
 **R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 2 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
 
-**R5. Extend the from-scratch rebuilds to every example.** 17 tests rebuild a worked example from an empty canvas and its published files, 17 of the 23 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
+**R5. Extend the from-scratch rebuilds to every example.** 18 tests rebuild a worked example from an empty canvas and its published files, 17 of the 23 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
 
 **R6. Check that a declared source resolves, not only that it exists.** This audit reads whether `sourceInfo` or `provenance` is present. `validate:examples` verifies the pinned bundle's per-file digests; nothing verifies a shipped example's declared source, so a dead URL or a moved file reads as declared.
 

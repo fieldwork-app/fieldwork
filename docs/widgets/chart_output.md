@@ -208,6 +208,13 @@ for each subject. Nothing is added up.
 | **Two numbers against each other** | A dot for each row, one number across and the value up | **Numbers across**, a column of numbers; or **Or pair two values of** a column, one **Across** and one **Up**, paired on the rows that agree on the columns you tick, with a dashed line where they are equal |
 | **Middle line and its range** | A line through the middle values along the bottom, shaded from the low to the high, a line and a shade for each colour | **Along the bottom**, numbers such as years or dates; **Low, middle and high from**, a column of three values, such as a projection's quantiles 0.17, 0.5 and 0.83, with **The low**, **The middle** and **The high** filled in from it in order; **Colour by** |
 
+On a table with one row per subject and day, such as Time to event's, **The low**, **The middle** and **The high**
+are chosen from its columns.
+
+**As steps**, on Middle line and its range, holds each value until the next, as a survival curve is drawn. Connect
+**Time to event**, then choose **day** along the bottom, and **lower 95%**, **survival** and **upper 95%** as the low,
+the middle and the high. A point with a middle and no low or high, such as day 0, stays on the line, unshaded.
+
 **Shade by a number**, on Every value through time and Two numbers against each other, names a column of numbers, such
 as cases per 100,000: each mark is shaded on the ordered ramp, light to dark, with its key above. A mark with no number
 is grey, and the caption counts them. It is one or the other with **Colour by**: a mark has one colour. **Colour ramp**
@@ -340,6 +347,14 @@ deaths per 1,000 people, from the rate's own chart, so the figure carries the vi
 it.
 
 ## History
+
+### 2026-12-26 · A middle line and its range as steps (0.41.0)
+
+**Added:** **As steps** on Middle line and its range: the line and its range hold each value until the next, so
+Time to event's survival and its 95% interval draw as a Kaplan–Meier curve.
+
+**Fixed:** Middle line and its range can be set up on a table that arrives wide, such as Time to event's: the low,
+the middle and the high are chosen from its columns.
 
 ### 2026-12-24 · The 0 kept clear of the first date (0.40.3)
 

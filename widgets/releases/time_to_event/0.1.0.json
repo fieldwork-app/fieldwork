@@ -1,0 +1,102 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:time_to_event",
+ "version": "0.1.0",
+ "nodeType": "time_to_event",
+ "title": "Time to event",
+ "released": "2026-12-26",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['time_to_event']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "validationStatus": "application-only",
+  "shaclShapes": [],
+  "note": "The column with each subject's start date, the column with the date the event happened or follow-up stopped, the column saying whether the event happened and which of its values mean it did, the date follow-up ends for a subject with no end date, a column to compare groups by, and the days to read the cumulative risk at."
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "records",
+    "type": "table"
+   }
+  ],
+  "output": "table",
+  "optionalInputs": [],
+  "note": "A table with one row per subject in; one row per group and day on which an event or a censoring happened, with the number at risk, events, censored, survival, its 95% interval and the cumulative risk."
+ },
+ "ontology": {
+  "status": "gap",
+  "mappings": [],
+  "note": "No mapping to an outside vocabulary yet. The receipt is written in the runtime vocabulary: fw:TimeToEventEstimation, fw:TimeToEventResult and fw:SurvivalGroup, with each group's subjects, events, person-days, median and the risks asked for, the subjects left out by reason, and the log-rank statistic.",
+  "emits": {
+   "classes": [
+    "SurvivalGroup",
+    "TimeToEventEstimation",
+    "TimeToEventResult"
+   ],
+   "properties": [
+    "count",
+    "day",
+    "degreesOfFreedom",
+    "endField",
+    "eventCount",
+    "eventField",
+    "eventValue",
+    "followUpEnds",
+    "groupingField",
+    "intervalLevel",
+    "intervalMethod",
+    "leftOut",
+    "logRankChiSquare",
+    "logRankP",
+    "medianDays",
+    "medianReached",
+    "personDays",
+    "reason",
+    "risk",
+    "riskAtDay",
+    "startField",
+    "subjectsFollowed",
+    "subjectsRead",
+    "survivalGroup",
+    "survivalGroupName"
+   ]
+  }
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "implementation": {
+  "files": [
+   "kernel/src/survival.rs",
+   "src/app.ts",
+   "src/core.ts",
+   "src/kernel.ts",
+   "src/run-epidemiology.ts",
+   "src/step-runners.ts",
+   "src/table-steps-ui.ts",
+   "src/time-to-event-ui.ts",
+   "src/time-to-event.ts",
+   "src/types.ts",
+   "tests/a11y-scan-recent-widgets.browser.mjs",
+   "tests/mers-time-to-event-from-scratch.browser.mjs",
+   "tests/time-to-event.test.mjs"
+  ],
+  "definition": "src/time-to-event.ts"
+ },
+ "changes": [
+  {
+   "kind": "added",
+   "description": "Added (experiment 265, data-1). Follows each subject from a start date to the event, or to the end of follow-up: an end date in the file, or, for a subject without the event and with no end date, the date follow-up ends. Gives each group's subjects, events and person-days, the Kaplan–Meier curve with its 95% exponential Greenwood interval, the median, the cumulative risk at the days asked for, and the log-rank test between groups. At a day with both, events are counted before censorings. A subject that cannot be timed is left out and counted by its reason; none is refused."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "kernel/src/survival.rs: five Rust tests. tests/time-to-event.test.mjs: eight tests, the survival, Greenwood interval and two-group log-rank statistic worked by hand in the test; each reason a subject is left out; follow-up to a date; a group with no value. A lab check against lifelines is owed. tests/mers-time-to-event-from-scratch.browser.mjs (Chromium): the MERS Korea line list from an empty canvas, the preview's counts against the file's own, and the curves drawn as steps."
+ }
+}

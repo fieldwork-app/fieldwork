@@ -4,7 +4,7 @@
  "entries": {
   "urn:fieldwork:widget:reproject 01-reproject": "not-recorded",
   "urn:fieldwork:widget:clip_raster 02-clip": "not-recorded",
-  "urn:fieldwork:widget:measure_area 05-area": "current",
+  "urn:fieldwork:widget:measure_area 05-area": "computation-changed",
   "urn:fieldwork:widget:mean_center 06-mean-center": "not-recorded",
   "urn:fieldwork:widget:reachable_nodes 07-reachability": "not-recorded",
   "urn:fieldwork:widget:reachable_corridor 08-corridor": "not-recorded",
@@ -14,7 +14,7 @@
   "urn:fieldwork:widget:clip_polygons 13-clip-polygons": "not-recorded",
   "urn:fieldwork:widget:summarize_points_to_polygon 14-summarize-polygons": "not-recorded",
   "urn:fieldwork:widget:voronoi 15-voronoi": "not-recorded",
-  "urn:fieldwork:widget:buffer_point 17-buffer-point": "current",
+  "urn:fieldwork:widget:buffer_point 17-buffer-point": "computation-changed",
   "urn:fieldwork:widget:buffer_area 18-buffer-area": "not-recorded",
   "urn:fieldwork:widget:snap_to_network 19-snap": "not-recorded",
   "urn:fieldwork:widget:travel_time_band 20-band": "not-recorded",
@@ -72,7 +72,7 @@
   "urn:fieldwork:widget:pool_estimates 65-pool-binomial-normal": "not-recorded",
   "urn:fieldwork:widget:contour_lines 66-contour-lines": "not-recorded",
   "urn:fieldwork:widget:query_tables 67-query-tables-duckdb": "not-recorded",
-  "urn:fieldwork:widget:raster_input 68-raster-tiles": "current",
+  "urn:fieldwork:widget:raster_input 68-raster-tiles": "computation-changed",
   "urn:fieldwork:widget:two_by_two 70-diagnostic-accuracy": "computation-changed",
   "urn:fieldwork:widget:study_design 71-sample-size": "current",
   "urn:fieldwork:widget:descriptive_statistics 72-descriptive-hagelloch": "computation-changed",
@@ -95,10 +95,10 @@
   "urn:fieldwork:widget:case_series 91-week-ids": "current",
   "urn:fieldwork:widget:two_by_two 92-matched-sets": "computation-changed",
   "urn:fieldwork:widget:regression 92-matched-sets": "computation-changed",
-  "urn:fieldwork:widget:sample_raster 93-cell-shares": "current",
-  "urn:fieldwork:widget:raster_input 94-utm": "current",
-  "urn:fieldwork:widget:polygon_input 95-shapefile": "current",
-  "urn:fieldwork:widget:clip_points_to_area 96-point-tag": "current",
-  "urn:fieldwork:widget:summarize_combined_area 97-dissolve": "current"
+  "urn:fieldwork:widget:sample_raster 93-cell-shares": "computation-changed",
+  "urn:fieldwork:widget:raster_input 94-utm": "computation-changed",
+  "urn:fieldwork:widget:polygon_input 95-shapefile": "computation-changed",
+  "urn:fieldwork:widget:clip_points_to_area 96-point-tag": "computation-changed",
+  "urn:fieldwork:widget:summarize_combined_area 97-dissolve": "computation-changed"
  }
 }

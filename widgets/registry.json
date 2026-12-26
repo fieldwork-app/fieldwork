@@ -774,7 +774,7 @@
   {
    "id": "urn:fieldwork:widget:chart_output",
    "nodeType": "chart_output",
-   "currentVersion": "0.40.3",
+   "currentVersion": "0.41.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1110,6 +1110,11 @@
      "version": "0.40.3",
      "path": "widgets/releases/chart_output/0.40.3.json",
      "sha256": "7b9a0a0a3582c2678dccc3497ccc7d7da3ad4c3af134eae58902145976a995cc"
+    },
+    {
+     "version": "0.41.0",
+     "path": "widgets/releases/chart_output/0.41.0.json",
+     "sha256": "00c0eeb2e7d15388c897b4cb14d541b9abd2aa1544b31f2510a533d823db93c9"
     }
    ]
   },
@@ -5277,7 +5282,7 @@
   {
    "id": "urn:fieldwork:widget:study_design",
    "nodeType": "study_design",
-   "currentVersion": "0.14.0",
+   "currentVersion": "0.14.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -5368,6 +5373,11 @@
      "version": "0.14.0",
      "path": "widgets/releases/study_design/0.14.0.json",
      "sha256": "a0702765aa1449c1bbcab34b5d415b016d0498748358d5817af1e062387b906d"
+    },
+    {
+     "version": "0.14.1",
+     "path": "widgets/releases/study_design/0.14.1.json",
+     "sha256": "2d6ab16c62be5bc470cc732f8cc934ddf9cb8868af6c12cebbf612f3b9cb2aee"
     }
    ]
   },
@@ -6182,6 +6192,18 @@
      "version": "0.3.0",
      "path": "widgets/releases/xpert/0.3.0.json",
      "sha256": "70d4b8bb9874fe1c0356680c8aca157a28b6d877d4b626b6165912cab934ff9d"
+    }
+   ]
+  },
+  {
+   "id": "urn:fieldwork:widget:time_to_event",
+   "nodeType": "time_to_event",
+   "currentVersion": "0.1.0",
+   "releases": [
+    {
+     "version": "0.1.0",
+     "path": "widgets/releases/time_to_event/0.1.0.json",
+     "sha256": "4ae8cd25872b8b14ec3bcecf2ee25376cc1a0618eded748a95e213b113d78e42"
     }
    ]
   }

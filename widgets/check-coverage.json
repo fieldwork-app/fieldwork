@@ -8,9 +8,9 @@
  },
  "measuredAt": "2026-12-26",
  "counts": {
-  "widgets": 65,
+  "widgets": 66,
   "covered": 49,
-  "awaiting": 4,
+  "awaiting": 5,
   "none": 11,
   "blocked": 1
  },
@@ -398,6 +398,13 @@
    "nodeType": "voronoi",
    "expectation": "parity",
    "check": "15-voronoi"
+  },
+  {
+   "nodeType": "time_to_event",
+   "expectation": "parity",
+   "computes": "Each group's Kaplan–Meier survival with its exponential Greenwood 95% interval, events counted before censorings on a day; the median; the cumulative risk at chosen days; person-days; the log-rank chi-square and p between groups.",
+   "reason": "Worth recomputing because the tie rule, the interval's form and the log-rank variance differ between implementations, and each moves the numbers a reader quotes. lifelines' KaplanMeierFitter and multivariate_logrank_test at the same settings would recompute it.",
+   "awaiting": true
   }
  ]
 }

@@ -2402,6 +2402,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         declaration prescribes a method no step can run. Each of the seven carries an example, a field question, the
         widgets it would exercise and a lab oracle in the audit's recommendations table; `examine-widgets-before-proposing`
         applies before any new widget, and `widgets-not-configured-for-examples` before any example-shaped default.
+        **`data-1` built 2026-12-26** ([experiment 265](docs/experiments/265-time-to-event.md)): Time to event 0.1.0,
+        the Kaplan–Meier curve in the kernel, Chart 0.41.0's step curve, Study design 0.14.1's `C2.2`. Owed: the lab
+        check against lifelines, and the MERS example's workflow exported and pinned. `data-2` to `data-7` next.
     **Cleanup, per `cleanup-items-every-batch`.**
     16. **`ped-6`'s remaining three debts.** Enable GitHub Pages on `digital-twin-ph/dive-deeper` so the lesson links
         resolve (its two Pages runs, both 2026-10-20, failed at deploy with *"Ensure GitHub Pages has been enabled"*;
@@ -3550,6 +3553,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       water inside them.
     - **Pedagogy:** 14 `ped-2` (no Show me how on the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16
       `ped-6`'s three debts.
+      **Moved to 0.238 on 2026-12-26** (the practitioner: *"Let's move pedagogy to 0.238."*): `ped-2`, `ped-5` and the
+      `dd-*` spike, and `ped-6`'s last debt (GitHub Pages on dive-deeper, theirs to enable). The two debts done below stay
+      recorded here.
       **`ped-6`, two of three done 2026-12-25 (cleanup, `cleanup-items-every-batch`).** The newlines: every non-final
       markdown line of both lessons was stored without its newline (112 in `mean-center.ipynb`, 90 in
       `street-network.ipynb`), and the global `nbstripout` commit filter joined them, so the text on GitHub ran
@@ -3624,6 +3630,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        values at 1.3 to 1.5% prevalence.
     Repository names are to be confirmed. The audit's figures are its own measurements; each is checked again from the
     file when the example is built.
+    3. **Pedagogy, moved from 0.237 on 2026-12-26** (*"Let's move pedagogy to 0.238."*): 14 `ped-2` (no Show me how on
+       the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16 `ped-6`'s last debt, GitHub Pages on
+       `digital-twin-ph/dive-deeper` (the practitioner's to enable). As planned in 0.237's entry.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.

@@ -552,9 +552,9 @@ fw:exactQuantileUpper a owl:DatatypeProperty; rdfs:label "exact quantile upper b
 fw:intervalLower a owl:DatatypeProperty; rdfs:label "interval lower bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
 fw:intervalUpper a owl:DatatypeProperty; rdfs:label "interval upper bound"; rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PooledGroup ) ].
 fw:intervalLevel a owl:DatatypeProperty; rdfs:label "interval level";
-  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PoolingComputation ) ]; rdfs:comment "As a percentage. A 90% interval and a 95% interval are different claims, so the level is carried rather than assumed.".
+  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PoolingComputation fw:TimeToEventEstimation ) ]; rdfs:comment "As a percentage. A 90% interval and a 95% interval are different claims, so the level is carried rather than assumed.".
 fw:intervalMethod a owl:DatatypeProperty; rdfs:label "interval method";
-  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PoolingComputation ) ]; rdfs:comment "Named so a reader is never left guessing which interval they are looking at.".
+  rdfs:domain [ owl:unionOf ( fw:RateRatio fw:EpiEstimate fw:RateGroup fw:PoolingComputation fw:TimeToEventEstimation ) ]; rdfs:comment "Named so a reader is never left guessing which interval they are looking at.".
 fw:numeratorField a owl:DatatypeProperty; rdfs:range xsd:string.
 fw:denominatorField a owl:DatatypeProperty; rdfs:range xsd:string.
 fw:denominatorUnit a owl:DatatypeProperty; rdfs:range xsd:string;
@@ -1117,3 +1117,34 @@ fw:contourUnit a owl:DatatypeProperty; rdfs:domain fw:ContourLines; rdfs:range x
 fw:filesFound a owl:DatatypeProperty; rdfs:range xsd:integer; rdfs:label "files found"; fw:implementationStatus "implemented".
 fw:cellsWithoutValue a owl:DatatypeProperty; rdfs:range xsd:integer; rdfs:label "cells with no value";
   rdfs:comment "Of a raster read from satellite files: cells of the window no file reaches, or that a file states as no data."; fw:implementationStatus "implemented".
+
+# TIME TO EVENT (data-1, 0.237; experiment 265). A Kaplan–Meier estimate over subjects followed from a start date to the
+# event or to the end of follow-up. Censored is not survived, and an event without a date is not censored: it is left out.
+fw:TimeToEventEstimation a owl:Class; rdfs:subClassOf prov:Activity; rdfs:label "time to event estimation";
+  rdfs:comment "Kaplan–Meier over the subjects' days from their start, events counted before censorings on a day; the exponential Greenwood interval; the log-rank test between groups.".
+fw:TimeToEventResult a owl:Class; rdfs:subClassOf prov:Entity; rdfs:label "time to event result".
+fw:SurvivalGroup a owl:Class; rdfs:label "survival group"; rdfs:comment "One curve: the subjects with one value of the grouping column, or all of them.".
+fw:startField a owl:DatatypeProperty; rdfs:domain fw:TimeToEventEstimation; rdfs:range xsd:string; rdfs:comment "The date column each subject's time starts at.".
+fw:endField a owl:DatatypeProperty; rdfs:domain fw:TimeToEventEstimation; rdfs:range xsd:string; rdfs:comment "The date column at which the event happened or follow-up stopped.".
+fw:eventField a owl:DatatypeProperty; rdfs:domain fw:TimeToEventEstimation; rdfs:range xsd:string.
+fw:eventValue a owl:DatatypeProperty; rdfs:domain fw:TimeToEventEstimation; rdfs:range xsd:string; rdfs:comment "A value of the event column meaning the event happened, as the file writes it.".
+fw:followUpEnds a owl:DatatypeProperty; rdfs:domain fw:TimeToEventEstimation; rdfs:range xsd:date;
+  rdfs:comment "Where a subject without the event has no end date, they are followed to this date and censored. Not given to a subject with the event.".
+fw:subjectsRead a owl:DatatypeProperty; rdfs:domain fw:TimeToEventResult; rdfs:range xsd:integer; rdfs:comment "Subjects in the table, before any was left out.".
+fw:leftOut a owl:ObjectProperty; rdfs:domain fw:TimeToEventResult; rdfs:comment "Subjects that could not be timed, counted by reason.".
+fw:reason a owl:DatatypeProperty; rdfs:range xsd:string.
+fw:count a owl:DatatypeProperty; rdfs:range xsd:integer.
+fw:logRankChiSquare a owl:DatatypeProperty; rdfs:domain fw:TimeToEventResult; rdfs:range xsd:decimal;
+  rdfs:comment "Says whether the curves differ, not by how much: no hazard ratio is estimated.".
+fw:degreesOfFreedom a owl:DatatypeProperty; rdfs:range xsd:integer.
+fw:logRankP a owl:DatatypeProperty; rdfs:domain fw:TimeToEventResult; rdfs:range xsd:decimal.
+fw:survivalGroup a owl:ObjectProperty; rdfs:domain fw:TimeToEventResult; rdfs:range fw:SurvivalGroup.
+fw:survivalGroupName a owl:DatatypeProperty; rdfs:domain fw:SurvivalGroup; rdfs:range xsd:string.
+fw:subjectsFollowed a owl:DatatypeProperty; rdfs:domain fw:SurvivalGroup; rdfs:range xsd:integer.
+fw:eventCount a owl:DatatypeProperty; rdfs:domain fw:SurvivalGroup; rdfs:range xsd:integer.
+fw:personDays a owl:DatatypeProperty; rdfs:domain fw:SurvivalGroup; rdfs:range xsd:integer; rdfs:comment "The sum of each subject's days followed.".
+fw:medianDays a owl:DatatypeProperty; rdfs:domain fw:SurvivalGroup; rdfs:range xsd:integer; rdfs:comment "The first day survival is 0.5 or below.".
+fw:medianReached a owl:DatatypeProperty; rdfs:domain fw:SurvivalGroup; rdfs:range xsd:boolean.
+fw:riskAtDay a owl:ObjectProperty; rdfs:domain fw:SurvivalGroup; rdfs:comment "One minus survival on a day asked for, from the curve.".
+fw:day a owl:DatatypeProperty; rdfs:range xsd:integer.
+fw:risk a owl:DatatypeProperty; rdfs:range xsd:decimal.

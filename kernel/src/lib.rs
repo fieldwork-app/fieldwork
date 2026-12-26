@@ -103,6 +103,7 @@ pub mod nearest;
 pub mod sequence_align;
 pub mod genetic_distance;
 pub mod standardize;
+pub mod survival;
 
 /// Design-based means, proportions and totals with Taylor-linearized errors (stat-1, 0.237).
 pub mod survey;

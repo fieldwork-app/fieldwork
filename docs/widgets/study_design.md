@@ -226,6 +226,11 @@ comparable, and whether a denominator's period covers its numerator's, are untou
 
 ## History
 
+### 2026-12-26 · Survival curves are Time to event (0.14.1)
+
+**Membership fixed, follow-up varies** now names **Time to event** for survival curves and the risk at a named day. It
+said they had to be run elsewhere.
+
 ### 2026-12-25 · Where each analysis runs (0.14.0)
 
 Three options now say where their analysis is done. **Membership fixed, follow-up varies**: a rate by person-time is

@@ -277,6 +277,17 @@ export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
   return value;
 }
 
+export async function runTimeToEvent(ctx:StepContext<'time_to_event'>):Promise<unknown>{
+  const {inputs,node,receipts,runId,workflow}=ctx;
+  const {timeToEvent,timeToEventTable,timeToEventReceipt,timeToEventWords}=await import('./time-to-event.js');
+  const p=node.params;
+  const result=timeToEvent(inputs.records as unknown as import('./data-table.js').DataTable,{startField:p.startField??'',...(p.endField?{endField:p.endField}:{}),
+    eventField:p.eventField??'',eventValues:p.eventValues??[],...(p.followUpEnds?{followUpEnds:p.followUpEnds}:{}),
+    ...(p.groupBy?{groupBy:p.groupBy}:{}),...(p.riskAtDays?.length?{riskAtDays:p.riskAtDays}:{})});
+  receipts.push(timeToEventReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
+  return {...timeToEventTable(result),notes:timeToEventWords(result)} as unknown as DisplayValue;
+}
+
 export async function runCaseSeries(ctx:StepContext<'case_series'>):Promise<unknown>{
   const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
   let value:unknown;

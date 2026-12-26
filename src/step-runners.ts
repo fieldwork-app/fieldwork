@@ -7,7 +7,7 @@ import {runBufferPoint,runCatchmentSteps,runClipPointsToArea,runFillInteriorGaps
 import {runClipRaster,runContourLines,runFindSatelliteProducts,runRasterInput,runSampleRaster,runSearchSatelliteCatalog} from './run-raster.js';
 import {runAppendRows,runQueryTables,runDeduplicatePoints,runFindLiteratureForTerms,runAppraiseWorks,runAppraisedWorksTable,runShapeTableAsNetwork,runGroupTable,runMapTermsToVocabulary,runRelateTable,runSelectRows,runOneRowPerValue,runDescriptiveStatistics} from './run-tables.js';
 import {runApplyRuleset} from './run-ruleset.js';
-import {runPoolEstimates,runSpatialAutocorrelation,runCaseSeries,runDetectUnusualCounts,runRate,runRegression,runSpaceTimeScan,runStudyDesign,runTransmissionChains,runTwoByTwo} from './run-epidemiology.js';
+import {runPoolEstimates,runSpatialAutocorrelation,runCaseSeries,runDetectUnusualCounts,runRate,runTimeToEvent,runRegression,runSpaceTimeScan,runStudyDesign,runTransmissionChains,runTwoByTwo} from './run-epidemiology.js';
 import {runSequenceInput,runCallMutations,runGeneticDistance,runTreeInput} from './run-genomics.js';
 import {runChartOutput,runMapOutput,runNetworkOutput,runTableOutput} from './run-outputs.js';
 
@@ -68,6 +68,7 @@ export const STEP_RUNNERS:{[T in NodeType]?:StepRunner<T>}={
   regression:runRegression,
   detect_unusual_counts:runDetectUnusualCounts,
   rate:runRate,
+  time_to_event:runTimeToEvent,
   case_series:runCaseSeries,
   sequence_input:runSequenceInput,
   call_mutations:runCallMutations,

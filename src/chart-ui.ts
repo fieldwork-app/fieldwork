@@ -272,7 +272,7 @@ export function chartSentence(kit:ChartKit,n:WorkflowNode<'chart_output'>):strin
     return (p.figure==='dots'?`Draws every row of ${source} as a dot${s.along?` along ${s.along}`:''}${s.colourBy?`, one colour for each ${s.colourBy}`:''}`
       :p.figure==='strip'?`Draws the range of each ${s.rows??'row'} in ${source}, a mark for each value, ordered by its median`
       :p.figure==='heatmap'?`Draws ${source} as a heat map${s.rows&&s.along?` of ${s.rows} by ${s.along}`:''}${s.oneAtATime?`, one ${s.oneAtATime} at a time`:''}`
-      :p.figure==='band'?`Draws ${source} as a middle line and its range${s.along?` along ${s.along}`:''}${s.bandBy&&s.bandMid?`: ${s.bandBy} ${s.bandMid} as the line, shaded from ${s.bandLow??'?'} to ${s.bandHigh??'?'}`:''}${s.colourBy?`, one colour for each ${s.colourBy}`:''}`
+      :p.figure==='band'?`Draws ${source} as a middle line and its range${s.along?` along ${s.along}`:''}${s.bandBy&&s.bandMid?`: ${s.bandBy===meltKeyOf(kit,kit.workflow().nodes.find(x=>x.id===kit.workflow().edges.find(e=>e.to===n.id&&e.port==='records')?.from))?'':`${s.bandBy} `}${s.bandMid} as the line, shaded from ${s.bandLow??'?'} to ${s.bandHigh??'?'}`:''}${s.colourBy?`, one colour for each ${s.colourBy}`:''}${s.steps?', as steps':''}`
       :`Draws ${source} as two numbers against each other${s.pairBy?`: ${s.pairX} across, ${s.pairY} up`:s.x?`: ${s.x} across, the value up`:''}`)
       +(s.shadeBy?`, shaded by ${s.shadeBy}`:'')
       +picked+(p.chartTitle?`, titled \u201c${p.chartTitle}\u201d`:'')+'.';}
@@ -400,7 +400,7 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
             // THE TREE'S TITLE AND SOURCE NOTE, as any chart's (2026-11-12: the tree offered neither, and drew its default).
             +`<div class="field"><label class="field-label" for="chart-title">Chart title</label><input id="chart-title" maxlength="120" value="${esc(draft.chartTitle||'')}" placeholder="Who infected whom"></div>`+wordsHint(esc)
             +`<div class="field"><label class="field-label" for="chart-source-note">Source / method note</label><input id="chart-source-note" maxlength="300" value="${esc(draft.sourceNote||'')}"></div>`
-          :isPointForm(draft.figure)?pointControls(draft.figure,draft.points??{},columns,arrivedTable)+pointTitles(draft)
+          :isPointForm(draft.figure)?pointControls(draft.figure,draft.points??{},columns,arrivedTable,made)+pointTitles(draft)
           :(draft.figure==='series'?seriesControls(kit,shown,curve):chartTableControls(kit,shown))+chartControls(kit,shown,{omitOrientation:curve||draft.figure==='series'})
             +(curve?`<div class="field"><label class="field-label" for="series-orientation">Bars</label>`
               +`<select id="series-orientation"><option value="vertical" ${chartOrientation(draft)==='vertical'?'selected':''}>Vertical \u00b7 periods along the bottom</option>`
@@ -429,9 +429,13 @@ export function openChartConfig(kit:ChartKit,nodeId:string){
         // Each form's own columns: switching from one to another fills the new one's afresh, since a range needs its rows
         // and a heat map its column along the top, which the dots never set (found by tests/chart-points.browser.mjs).
         else if(isPointForm(el.value)){const was=draft.figure;draft.figure=el.value;draft.renderer='vega-lite';
-          if(arrivedTable&&(!draft.points||was!==el.value))draft.points=suggestedSettings(arrivedTable,el.value);}
+          if(arrivedTable&&(!draft.points||was!==el.value))draft.points=suggestedSettings(arrivedTable,el.value);
+          // A TABLE READ WIDE has its low, middle and high as three of its columns: the values of its measure key, which is
+          // never offered as a column of its own (2026-11-30), so it is chosen here (data-1, 2026-12-26).
+          if(el.value==='band'&&made){const kept={...draft.points};if(kept.bandBy!==made){delete kept.bandLow;delete kept.bandMid;delete kept.bandHigh;}
+            draft.points={...kept,bandBy:made};}}
         else delete draft.figure;});
-      on('[data-points-check]',el=>{const key=el.dataset.pointsCheck as 'outline'|'listed';draft.points={...draft.points,[key]:(el as HTMLElement as HTMLInputElement).checked};});
+      on('[data-points-check]',el=>{const key=el.dataset.pointsCheck as 'outline'|'listed'|'steps';draft.points={...draft.points,[key]:(el as HTMLElement as HTMLInputElement).checked};});
       on('[data-points]',el=>{const key=el.dataset.points as keyof PointSettings,points:PointSettings={...draft.points};
         if(key==='matchOn'){const held=new Set(points.matchOn??[]);if((el as HTMLElement as HTMLInputElement).checked)held.add(el.value);else held.delete(el.value);points.matchOn=[...held];}
         else if(el.value)(points as Record<string,string>)[key]=el.value;else delete points[key];
@@ -576,7 +580,7 @@ export const chartInspector:OwnInspector<'chart_output'>={
 
 
 /** EVERY ROW A MARK'S SETTINGS (experiment 235): the columns each form reads, as selects of the table's columns. */
-function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],table?:import('./data-table.js').DataTable):string{
+function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],table?:import('./data-table.js').DataTable,wideKey?:string):string{
   const select=(key:keyof PointSettings,label:string,hint:string,optional=true)=>
     `<div class="field"><label class="field-label" for="chart-points-${key}">${label}</label><select id="chart-points-${key}" data-points="${key}">`
     +`<option value="">${optional?'None':'Choose a column\u2026'}</option>`
@@ -600,9 +604,11 @@ function pointControls(form:PointForm,s:PointSettings,columns:readonly string[],
   if(form==='strip')return notice+select('rows','One row for each','Rows are ordered by each one\u2019s median, highest first.',false)
     +select('colourBy','Colour by','At most six values, one colour each.')+pick;
   if(form==='band')return notice+select('along','Along the bottom','A column of numbers, such as years, or of dates.',false)
-    +select('bandBy','Low, middle and high from','The column whose values say which row is the low, the middle and the high of each point.',false)
-    +(s.bandBy?value('bandLow','The low',s.bandBy)+value('bandMid','The middle, drawn as the line',s.bandBy)+value('bandHigh','The high',s.bandBy):'')
-    +select('colourBy','Colour by','At most six values, a line and a range each.')+pick;
+    +(wideKey?value('bandLow','The low, a column',wideKey)+value('bandMid','The middle, a column, drawn as the line',wideKey)+value('bandHigh','The high, a column',wideKey)
+      :select('bandBy','Low, middle and high from','The column whose values say which row is the low, the middle and the high of each point.',false)
+      +(s.bandBy?value('bandLow','The low',s.bandBy)+value('bandMid','The middle, drawn as the line',s.bandBy)+value('bandHigh','The high',s.bandBy):''))
+    +select('colourBy','Colour by','At most six values, a line and a range each.')
+    +`<label class="check"><input type="checkbox" id="chart-points-steps" data-points-check="steps" ${s.steps?'checked':''}> As steps, each value held until the next, as a survival curve</label>`+pick;
   if(form==='heatmap')return notice+select('rows','One row for each',s.listed?'Rows are in the table\u2019s order.':'Rows are ordered by each one\u2019s median, highest first.',false)
     +select('along','Along the top','A column of dates, or of categories.',false)
     +select('oneAtATime','One at a time','Its values are a choice under the chart; one cell each per row and column.')

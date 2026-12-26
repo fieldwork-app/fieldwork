@@ -205,12 +205,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "chart_output": {
-   "version": "0.40.3",
-   "released": "2026-12-24",
+   "version": "0.41.0",
+   "released": "2026-12-26",
    "changes": [
     {
+     "kind": "added",
+     "description": "As steps, on Middle line and its range: the line and its range hold each value until the next, as a Kaplan–Meier curve is drawn (data-1). A point with a middle and no low or high, as a survival of 1 on day 0, stays on the line, unshaded; without steps such a point is still not drawn."
+    },
+    {
      "kind": "fixed",
-     "description": "Series drawn together over many periods: the vertical axis's 0 no longer reaches into the first period's upright label at the corner. The axis's end labels sit inside its ends."
+     "description": "Middle line and its range can be set up on a table that arrives wide: its low, middle and high are three of the table's columns, chosen as such, and the caption and tooltip name them as themselves. The table's measure key was never offered as a column, so the form could not be set up on one."
     }
    ],
    "breaking": false,
@@ -1116,12 +1120,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.14.0",
-   "released": "2026-12-25",
+   "version": "0.14.1",
+   "released": "2026-12-26",
    "changes": [
     {
      "kind": "changed",
-     "description": "Each option that names an analysis says where it runs. C2.2 (membership fixed, follow-up varies): a rate by person-time is Rate with a denominator, and survival curves are not computed here and are run elsewhere. CC4.2 and CC4.3 (controls matched): Two-by-two named with its matched sets gives the matched odds ratio over them, and Regression's logistic model named with them is conditional logistic regression; CC4.2 no longer says the two-by-two cannot perform a matched analysis. Item 28."
+     "description": "Membership fixed, follow-up varies (C2.2) names Time to event for survival curves and the risk at a named day; it said they were not computed here and had to be run elsewhere."
     }
    ],
    "breaking": false,
@@ -1329,6 +1333,18 @@
    "breaking": false,
    "migrationFrom": [],
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
+  },
+  "time_to_event": {
+   "version": "0.1.0",
+   "released": "2026-12-26",
+   "changes": [
+    {
+     "kind": "added",
+     "description": "Added (experiment 265, data-1). Follows each subject from a start date to the event, or to the end of follow-up: an end date in the file, or, for a subject without the event and with no end date, the date follow-up ends. Gives each group's subjects, events and person-days, the Kaplan–Meier curve with its 95% exponential Greenwood interval, the median, the cumulative risk at the days asked for, and the log-rank test between groups. At a day with both, events are counted before censorings. A subject that cannot be timed is left out and counted by its reason; none is refused."
+    }
+   ],
+   "breaking": false,
+   "migrationFrom": []
   }
  }
 }

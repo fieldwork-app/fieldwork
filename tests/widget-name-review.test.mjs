@@ -164,7 +164,8 @@ test('the shipped ledger passes and covers every live widget', ()=>{
   // (docs/audits/reachable-corridor-retired.md).
   // 61 on 2026-12-14: descriptive_statistics, each column described by its kind (experiment 257); name pending review.
   // 65 on 2026-12-15: sequence_input, call_mutations, genetic_distance, tree_input (experiment 259, Phase B); names accepted by practitioner.
-  assert.equal(review.reviews.length,65);
+  // 66 on 2026-12-26: time_to_event, a Kaplan–Meier curve and the log-rank test (experiment 265); name pending review.
+  assert.equal(review.reviews.length,66);
 });
 
 test('the generated table shows the palette words beside the identifier', ()=>{

@@ -230,6 +230,7 @@ export const TYPES:Record<NodeType,NodeDefinition> = {
     // the result SAY which design and which unit of analysis, which is what the study-design audit
     // predicted a declaration would buy. Experiment 154.
     inputs:[['records','table'],['design','design']],output:'table'},
+  time_to_event:{title:'Time to event',group:'Epidemiology',icon:'⌐',color:'teal',description:'Follow each subject from a start date to the event or the end of follow-up: person-time, a Kaplan–Meier curve and the log-rank test between groups',inputs:[['records','table']],output:'table'},
   rate:{title:'Rate with a denominator',group:'Epidemiology',icon:'÷',color:'teal',description:'Divide counts by a declared population at risk, stating what the denominator counts',inputs:[['records','points']],output:'table'},
   detect_unusual_counts:{title:'Detect unusual counts',group:'Epidemiology',icon:'⚑',color:'teal',description:'Flag the periods whose count passes a threshold set from the series\' own past: EARS C1, C2 or C3, CUSUM, EWMA, Farrington flexible or historical limits',inputs:[['records','table']],output:'table'},
   case_series:{title:'Cases by period',group:'Epidemiology',icon:'▦',color:'teal',description:'Count cases by day, week, month, day of the week or month of the year, by a declared kind of date',inputs:[['points','points']],output:'table'},

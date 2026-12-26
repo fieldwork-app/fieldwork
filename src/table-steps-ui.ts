@@ -2,6 +2,7 @@
  *  batch): their standard Inspectors -- name, inputs, one sentence, Configure…, and what the last run said -- and what
  *  opens each dialog. Regression's dialog moved here as it was; the other three's were already in their own modules.
  *  What they read of the application comes through the kit. */
+import {timeToEventInspector} from './time-to-event-ui.js';
 import type {NodeType,WorkflowNode} from './types.js';
 import {fileKeyColumns,wideRecords} from './data-table.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
@@ -450,4 +451,4 @@ export const twoByTwoInspector:OwnInspector<'two_by_two'>={
       },kit.esc);});},
 };
 export const TABLE_STEP_INSPECTORS={query_tables:queryInspector,regression:regressionInspector,select_rows:selectRowsInspector,one_row_per_value:oneRowInspector,descriptive_statistics:describeInspector,pool_estimates:poolInspector,spatial_autocorrelation:autocorrelationInspector,
-  group_table:groupTableInspector,two_by_two:twoByTwoInspector} as const;
+  group_table:groupTableInspector,two_by_two:twoByTwoInspector,time_to_event:timeToEventInspector} as const;
