@@ -798,11 +798,11 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "35f070936466a2cfe4cd991e8322e6ee6cde176b",
+      "commit": "7f9dbaf1c5bfb75995edf2e0419c419cf3d7282a",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
-        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; DOH National Health Facility Registry, September 2026 snapshot, with National Housing Authority positions, via PhilFacilities, read 2026-12-12",
+        "source": "IPCC AR6 Sea Level Projections v20210809 (doi:10.5281/zenodo.5914709); DeltaDTM v1.1 (doi:10.4121/21997565); DTU25MSS (doi:10.11583/DTU.29412275); PSMSL annual mean sea level, retrieved 2026-12-10 (Holgate et al. 2013, doi:10.2112/JCOASTRES-D-12-00175.1); EGM2008 read from cdn.proj.org; DOH National Health Facility Registry, September 2026 snapshot, with National Housing Authority positions, via PhilFacilities, read 2026-12-12; band 11 of Sentinel-2B L2A scene S2B_51PTS_20250106_0_L2A, read from Earth Search (earth-search.aws.element84.com/v1) on Amazon Web Services’ open data, under the Sentinel data legal notice: contains modified Copernicus Sentinel data 2025",
         "note": "Stated in the repository’s README and CITATION.cff."
       },
       "description": "Published IPCC AR6 projections for eight Philippine tide gauges and the hospitals of the Department of Health’s registry in coastal Manila (75) and Surigao (4): which gauge’s projection applies to each hospital and how far it is, the rise there by 2100 under SSP2-4.5 with vertical land motion, 1,124 mm, and which hospitals stand on ground below that projected level: 6 of 75 at Manila, from DeltaDTM, EGM2008 and DTU25MSS, with no national datum. Then what each gauge’s record says about the AR6 baseline, and the ground below the 2100 level at Manila and at Surigao, a workflow each, and the rise at Manila every decade to 2150 under each of five scenarios, drawn as a middle line and its range. Not a flood model: its write-up opens with the vertical-datum diagram and says what the comparison leaves out.",
@@ -813,9 +813,11 @@
       },
       "uses": [
         "apply_ruleset",
+        "buffer_point",
         "chart_output",
         "clip_raster",
         "contour_lines",
+        "find_satellite_products",
         "group_table",
         "map_output",
         "measure_distance",
@@ -824,6 +826,7 @@
         "raster_input",
         "relate_table",
         "sample_raster",
+        "search_satellite_catalog",
         "select_rows",
         "study_area",
         "table_input",
@@ -832,18 +835,18 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "1a54168df1f2f7f5b630eb6fd94c944c713dadb10d6b5f02331e462e40d26aa1",
-          "bytes": 203820
+          "sha256": "397d617ad1e4736ec1240f95e5d4c104208bcc73b7fb976b5094513dc57365d9",
+          "bytes": 212280
         },
         {
           "path": "manual.json",
-          "sha256": "44b898074bbd20c50ceef312baf70e75f5cde6514b657e95f9a47e0915eee6e9",
-          "bytes": 273362
+          "sha256": "66af1afe0ac2013f064d971fbcc92d00aef8e52e85454c8a86897b4949598087",
+          "bytes": 301158
         },
         {
           "path": "README.md",
-          "sha256": "007fd582229bee9645a69f5b391e47605e8a9c42609ee9c40c6be8170431a233",
-          "bytes": 22908
+          "sha256": "f26d93fd095885166afd69420415261e1b69e314ae419585da8f26fa000e814b",
+          "bytes": 26036
         },
         {
           "path": "CITATION.cff",
@@ -917,8 +920,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "c283d8f7176cc2207050bdcebb5d9c661b5d43b8eb9bfc0330fb6c6b68bc5ea7",
-          "bytes": 118239
+          "sha256": "7d03aac52cb18445ccd009ef4a8f528759fd59a7d7b587908e997f340b419104",
+          "bytes": 134894
         },
         {
           "path": "scripts/make_grid_subsets.py",
@@ -961,7 +964,7 @@
           "bytes": 620
         }
       ],
-      "workflowCount": 8,
+      "workflowCount": 9,
       "notYet": "Not a flood model: no tide, surge, defences or drainage, and the open terrain model is least certain at the coast (about 0.45 m). NAMRIA’s mean sea level period remains unstated; the third workflow does without it."
     },
     {
