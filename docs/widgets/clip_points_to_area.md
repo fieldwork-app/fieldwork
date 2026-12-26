@@ -47,6 +47,16 @@ jurisdiction's edge, and silently folding it into one side or the other answers 
 asked. Turn it off for strict containment — which is what the OGC predicate `sfWithin` means, and
 it gives a different count on exactly the data where it matters.
 
+## Tagging each point with its polygon
+
+With a polygon layer connected, **Configure…** lists the layer's columns under **Copy these polygon columns onto each
+point**. Tick the ones you want, such as a health zone's code or a flood stratum, and every kept point carries their
+values from the polygon that holds it. A column the points already have is refused by name, so nothing is
+overwritten.
+
+Tick **Keep the points outside too, with empty tags** when every case must stay in the line list. The points outside
+every polygon are then passed on with the name column and the copied columns empty, and the receipt counts them.
+
 ## Seeing what it set aside
 
 **Show the excluded points on a connected map.** On by default. They are drawn in the colour the
@@ -81,6 +91,12 @@ a rule nobody chose.
 None yet.
 
 ## History
+
+### 2026-12-26 · Each point carries its polygon's columns (0.5.0)
+
+With a polygon layer connected, Configure lists the layer's columns to copy onto each point, and offers to keep the
+points outside every polygon, with those columns empty. The receipt names the columns copied and counts the points
+kept outside.
 
 ### 2026-11-28 · A polygon layer alone runs (0.4.1)
 

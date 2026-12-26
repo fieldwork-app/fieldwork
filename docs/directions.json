@@ -1208,6 +1208,25 @@
      "found": "Decided on experiment 264's measurements: holding every page needed about 120 MB of heap for 98,139 Observations and crashed below it, streaming read them all under a 24 MB limit, and servers serve 50 to 1,000 a page. Nothing to change in code yet: Fieldwork has no FHIR reader. The rule binds the reader when it is built; still owed, the brink on a 4 GB laptop and a real iPad."
     }
    ]
+  },
+  {
+   "id": "gis-5-tag-and-dissolve-extend-existing-widgets",
+   "stated": "2026-12-26",
+   "statedBy": "the practitioner",
+   "inTheirWords": "Extend Keep points inside (Recommended) ... Combined area, by a column (Recommended)",
+   "requiresInCode": "THE TWO gis-5 OPERATIONS EXTEND EXISTING WIDGETS; NEITHER IS A NEW PALETTE ENTRY. (1) Tagging each case with the polygon it falls in is Keep points inside the area: with a polygon layer connected, Configure offers the layer's columns to copy onto each point and a choice to keep the points outside every polygon with those columns empty; the widget keeps its name. (2) Dissolving polygons by a column is Combined area: Configure gains Combine by a column, giving one polygon per value, each with how many parts it holds and the sums of the number columns chosen, such as population.",
+   "recordedIn": [
+    "TODO.md"
+   ],
+   "workItem": "TODO 0.237 item 24 (gis-5)",
+   "status": "open",
+   "lastChecked": "2026-12-26",
+   "checks": [
+    {
+     "date": "2026-12-26",
+     "found": "Tagging built in Keep points inside the area 0.5.0 (carryColumns, keepOutside), with unit and browser tests. Dissolve by a column not yet built."
+    }
+   ]
   }
  ]
 }

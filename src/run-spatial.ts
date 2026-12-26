@@ -213,7 +213,8 @@ export async function runClipPointsToArea(ctx:StepContext<'clip_points_to_area'>
   if(!layer&&!inputs.area)throw new Error('Connect the study area, or the polygon layer, the points are kept inside.');
   const clipped=layer
     ?clipPointsToPolygons(inputs.points,layer as never,node.params.keepBoundary!==false,
-      node.params.insideAttribute?.trim()||'inside_polygon')
+      node.params.insideAttribute?.trim()||'inside_polygon',
+      {...(node.params.carryColumns?.length?{carry:node.params.carryColumns}:{}),...(node.params.keepOutside?{keepOutside:true}:{})})
     :clipPointsToArea(inputs.points,inputs.area.boundary,node.params.keepBoundary!==false);
   // THE MASK IS WHICHEVER IS CONNECTED, for the message and the receipt as for the clip (reported 2026-11-28: a polygon
   // layer alone was clipped by, then the study area it did not have was read, and every such run failed).

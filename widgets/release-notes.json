@@ -223,12 +223,20 @@
    ]
   },
   "clip_points_to_area": {
-   "version": "0.4.1",
-   "released": "2026-11-29",
+   "version": "0.5.0",
+   "released": "2026-12-26",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A polygon layer alone runs. From 0.4.0 the step accepted a polygon layer, such as a 10-mile buffer, as the mask and then read a study area for its receipt, so every run without one failed. Its receipt and its \"no points inside\" message now name the layer."
+     "kind": "added",
+     "description": "With a polygon layer connected, Configure lists the layer's columns to copy onto each kept point, from the polygon that holds it."
+    },
+    {
+     "kind": "added",
+     "description": "Keep the points outside too, with empty tags: the points outside every polygon are passed on with the name and copied columns empty, and counted in the receipt."
+    },
+    {
+     "kind": "changed",
+     "description": "A copied column the layer lacks, or one the points already have, is refused by name."
     }
    ],
    "breaking": false,

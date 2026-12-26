@@ -1116,7 +1116,7 @@
   {
    "id": "urn:fieldwork:widget:clip_points_to_area",
    "nodeType": "clip_points_to_area",
-   "currentVersion": "0.4.1",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -1142,6 +1142,11 @@
      "version": "0.4.1",
      "path": "widgets/releases/clip_points_to_area/0.4.1.json",
      "sha256": "55514593916ac6873136930bf7ce5d14ff8db0abe3341d6fdf11fe0068d4afe9"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/clip_points_to_area/0.5.0.json",
+     "sha256": "6a052e085c287c7a911652ac66c6fe012e40713f96acdcf96ec92ccaecdb222d"
     }
    ]
   },

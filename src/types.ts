@@ -737,7 +737,10 @@ export interface ParamsByType {
     /** WHICH POLYGON KEPT A POINT, where the mask is a layer (2026-11-24). A layer is many masks, and "inside the
      *  buffer" loses what a border question is asking: WHICH stretch this facility is near. Unused with a study
      *  area, which has one mask and nothing to name. */
-    insideAttribute?:string};
+    insideAttribute?:string;
+    /** THE POLYGON'S COLUMNS COPIED ONTO EACH POINT, and the points outside kept with them empty (gis-5, 2026-12-26).
+     *  With a polygon layer only. */
+    carryColumns?:string[];keepOutside?:boolean};
   /** Record linkage across point layers. Every threshold is a knob and every knob reaches the
    *  receipt: the practitioner, 2026-10-21, *"Thresholds are knobs and settings should show up in
    *  N3 receipts."* `decisions` holds the review band's human answers, each pinned to a signature

@@ -55,12 +55,27 @@ export interface ClipPointsResult {collection:PointCollection; inside:number; bo
  *  WHICH POLYGON KEPT IT is recorded on the point. A layer is many masks, and "inside the buffer" loses the thing a
  *  border question is actually asking — WHICH stretch of border this facility is near. The study-area clip has one
  *  mask and nothing to name, so it writes nothing and is unchanged. */
-export function clipPointsToPolygons(points:PointCollection,polygons:{features:readonly {id?:unknown;name?:unknown;geometry:Boundary}[]},
-  keepBoundary:boolean,attribute='inside_polygon'):ClipPointsResult{
+export function clipPointsToPolygons(points:PointCollection,polygons:{features:readonly {id?:unknown;name?:unknown;geometry:Boundary;properties?:Record<string,unknown>}[]},
+  keepBoundary:boolean,attribute='inside_polygon',
+  /** EACH CASE TAGGED WITH ITS POLYGON (gis-5, 2026-12-26; the practitioner chose this widget to carry it): `carry` names
+   *  the layer's columns copied onto each point kept, and `keepOutside` keeps the points no polygon holds, with the
+   *  polygon's name and those columns empty, so a line list goes on whole to a two-by-two table. */
+  options:{carry?:readonly string[];keepOutside?:boolean}={}):ClipPointsResult{
+  const carry=options.carry??[];
+  // A COLUMN IS NEVER OVERWRITTEN, nor invented: one the points already have stops the run, as one the layer lacks does.
+  const layerColumns=new Set((polygons.features||[]).flatMap(f=>Object.keys(f.properties??{})));
+  const pointColumns=new Set((points.features||[]).flatMap(f=>Object.keys(f.properties??{})));
+  for(const c of carry){
+    if(!layerColumns.has(c))throw new Error(`"${c}" is not a column of the polygon layer. Its columns are ${[...layerColumns].join(', ')||'none'}.`);
+    if(pointColumns.has(c)||c===attribute)throw new Error(`"${c}" is already a column of the points${c===attribute?', the one naming the polygon':''}, and copying the polygon's would overwrite it. Rename it in the points, or leave it out.`);
+  }
+  const tagged=(feature:PointFeature,polygon?:{name:string;properties?:Record<string,unknown>}):PointFeature=>({...feature,properties:{...feature.properties,
+    [attribute]:polygon?polygon.name:null,
+    ...Object.fromEntries(carry.map(c=>{const v=polygon?.properties?.[c];return [c,typeof v==='string'||typeof v==='number'||typeof v==='boolean'?v:null];}))}} as PointFeature);
   const kept:PointFeature[]=[],excluded:PointFeature[]=[];
   let inside=0,boundary=0,outside=0,missing=0;
   for(const feature of points.features||[]){
-    let held:{name:string;relation:'Inside'|'Boundary'}|undefined;
+    let held:{name:string;relation:'Inside'|'Boundary';properties?:Record<string,unknown>}|undefined;
     for(const polygon of polygons.features||[]){
       const relation=pointRelation(feature.geometry?.coordinates,polygon.geometry);
       if(relation==='MissingLocation'){held=undefined;break;}
@@ -69,7 +84,7 @@ export function clipPointsToPolygons(points:PointCollection,polygons:{features:r
         // INSIDE BEATS BOUNDARY, and the first polygon that holds it outright is the one named: a point on the
         // seam of two buffers is inside one of them, and reporting it as a boundary case of whichever came first
         // would make the answer depend on the layer's order.
-        if(!held||relation==='Inside'&&held.relation==='Boundary')held={name,relation};
+        if(!held||relation==='Inside'&&held.relation==='Boundary')held={name,relation,...(polygon.properties?{properties:polygon.properties}:{})};
         if(relation==='Inside')break;
       }
     }
@@ -77,11 +92,12 @@ export function clipPointsToPolygons(points:PointCollection,polygons:{features:r
     if(!held){
       if(pointRelation(where,(polygons.features?.[0]?.geometry)??{type:'Polygon',coordinates:[]} as Boundary)==='MissingLocation'||!where)missing++;
       else outside++;
-      excluded.push(feature);continue;
+      if(options.keepOutside)kept.push(tagged(feature));else excluded.push(feature);continue;
     }
-    if(held.relation==='Inside'){inside++;kept.push({...feature,properties:{...feature.properties,[attribute]:held.name}});continue;}
+    if(held.relation==='Inside'){inside++;kept.push(tagged(feature,held));continue;}
     boundary++;
-    if(keepBoundary)kept.push({...feature,properties:{...feature.properties,[attribute]:held.name}});
+    if(keepBoundary)kept.push(tagged(feature,held));
+    else if(options.keepOutside)kept.push(tagged(feature));
     else excluded.push(feature);
   }
   return {collection:{...points,features:kept},inside,boundary,outside,missing,excluded};
@@ -112,7 +128,9 @@ export function clipPointsReceipt(node:WorkflowNode<'clip_points_to_area'>,resul
   /** A POLYGON LAYER, when that is what the points were kept inside, rather than a study area. */
   against?:{kind:'polygons';label:string}):Receipt{
   const entity=`urn:fieldwork:run:${runId}:output:${node.id}`,activity=`${entity}:activity`;
-  const kept=result.inside+(node.params.keepBoundary?result.boundary:0);
+  const outsideKept=!!against&&node.params.keepOutside===true,carried=against?node.params.carryColumns??[]:[];
+  const set=result.outside+result.missing+(node.params.keepBoundary?0:result.boundary);
+  const kept=result.inside+(node.params.keepBoundary?result.boundary:0)+(outsideKept?set:0);
   // THE AREA'S OWN FACTS COME FIRST. The retired coverage check prepended `area.areaFacts`, so a
   // measured study area carried its geo:hasMetricArea into the receipt of the step that used it.
   // This widget did not, and the retirement would have quietly dropped that provenance: a reader
@@ -124,11 +142,14 @@ export function clipPointsReceipt(node:WorkflowNode<'clip_points_to_area'>,resul
     +`fw:spatialPredicate ${JSON.stringify(GEOSPARQL_PREDICATE.Inside)}; `
     +`fw:boundaryPointsKept ${node.params.keepBoundary}; `
     +`fw:insideCount ${result.inside}; fw:boundaryCount ${result.boundary}; fw:outsideCount ${result.outside}; `
-    +`fw:missingLocationCount ${result.missing}.\n`
+    +`fw:missingLocationCount ${result.missing}`
+    +(against?`; fw:outsidePointsKept ${outsideKept}${carried.length?`; fw:carriedColumn ${carried.map(c=>JSON.stringify(c)).join(', ')}`:''}`:'')+'.\n'
     +`<${entity}> a fw:PointDataset, prov:Entity; fw:recordCount ${kept}; prov:wasGeneratedBy <${activity}>.\n`;
   return {nodeId:node.id,kind:'presentation',facts,input:facts,rules:'',conclusions:[],
     method:`Point-in-polygon against ${against?`the polygon layer "${against.label}"`:'the study area'}: ${result.inside} inside, ${result.boundary} on the boundary `
       +`(${node.params.keepBoundary?'kept':'dropped'}), ${result.outside} outside and ${result.missing} without a usable location. `
+      +(outsideKept?`Every point is kept: the ${set} outside kept, with the polygon's columns empty. `:'')
+      +(carried.length?`${carried.join(', ')} copied from the polygon holding each point. `:'')
       +`The test is the same one the map uses, so a point counted inside here is inside there.`};
 }
 

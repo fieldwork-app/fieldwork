@@ -36,6 +36,7 @@ import {johnSnowExample,snowCurveExample,snowDeathsExample} from '../build/john-
 import {convexHull} from '../build/convex-hull.js';
 import {fillInteriorGaps} from '../build/fill-interior-gaps.js';
 import {combinedArea} from '../build/combined-area.js';
+import {clipPointsToPolygons} from '../build/clip-points.js';
 import {voronoi,clipPolygons,summarizePolygons,isochrone} from '../build/catchments.js';
 import {collectPolygonLayers} from '../build/polygon-layers.js';
 import {bufferPoint,BUFFER_POINT_STEPS} from '../build/buffer-point.js';
@@ -990,6 +991,54 @@ const builders={
         cases:cases.map(c=>({name:c.name,grid:c.grid,points:c.points,areas:c.areas.map(a=>({id:a.id,geometry:a.geometry}))}))},
       output:{projection,cases:cases.map(c=>({name:c.name,sampled:c.sampled,areas:c.areas.map(a=>({id:a.id,inGrid:a.inGrid,centre:a.centre,allTouched:a.allTouched}))}))},
       note:'Project each point and each outline with an independent implementation of the projection, and recompute each sample, total and kept cell from the declared rules.'
+    },files:{}};
+  },
+  'point-tag-001'(){
+    // EACH CASE TAGGED WITH ITS POLYGON (gis-5, 2026-12-26): made-up zones, in degrees, on coordinates that are exact in
+    // binary, so a point on an edge is on it in every implementation. A has a hole; B shares A's east edge; C overlaps B
+    // (B comes first); D is two parts, one with no flood_stratum. Points on a lattice of 1/8 degree fall on edges,
+    // corners and the hole's rim; a second lattice off it falls between them; two have no location.
+    const sq=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]];
+    const polygons=[
+      {id:'A',name:'Alpha',properties:{name:'Alpha',zone_code:'HZ-01',population:12000,flood_stratum:'low'},
+        geometry:{type:'Polygon',coordinates:[sq(0,0,1,1),sq(0.25,0.25,0.5,0.5).reverse()]}},
+      {id:'B',name:'Beta',properties:{name:'Beta',zone_code:'HZ-02',population:8500,flood_stratum:'high'},
+        geometry:{type:'Polygon',coordinates:[sq(1,0,2,1)]}},
+      {id:'C',name:'Gamma',properties:{name:'Gamma',zone_code:'HZ-03',population:4300,flood_stratum:'high'},
+        geometry:{type:'Polygon',coordinates:[sq(1.5,0.5,2.5,1.5)]}},
+      {id:'D',name:'Delta',properties:{name:'Delta',zone_code:'HZ-04',population:2100},
+        geometry:{type:'MultiPolygon',coordinates:[[sq(3,0,3.5,0.5)],[sq(3.75,0,4,0.25)]]}}];
+    const points=[];
+    for(let i=-2;i<=34;i++)for(let j=-2;j<=14;j++)points.push([i/8,j/8]);
+    for(let i=0;i<23;i++)for(let j=0;j<9;j++)points.push([-0.2+i*0.2+0.0371,-0.2+j*0.2+0.0613]);
+    const features=points.map((p,i)=>({type:'Feature',id:`p${i}`,properties:{case_id:`p${i}`},geometry:{type:'Point',coordinates:p}}));
+    features.push({type:'Feature',id:'nowhere-1',properties:{case_id:'nowhere-1'},geometry:null});
+    features.push({type:'Feature',id:'nowhere-2',properties:{case_id:'nowhere-2'},geometry:{type:'Point',coordinates:[]}});
+    const layer={type:'FeatureCollection',features};
+    const carry=['zone_code','population','flood_stratum'];
+    const settings=[{name:'boundary-kept-outside-kept',keepBoundary:true,keepOutside:true},
+      {name:'strict',keepBoundary:false,keepOutside:false},
+      {name:'strict-outside-kept',keepBoundary:false,keepOutside:true}];
+    const cases=settings.map(c=>{
+      const r=clipPointsToPolygons(layer,{features:polygons},c.keepBoundary,'zone',{carry,keepOutside:c.keepOutside});
+      return {name:c.name,keepBoundary:c.keepBoundary,keepOutside:c.keepOutside,
+        counts:{inside:r.inside,boundary:r.boundary,outside:r.outside,missing:r.missing},
+        kept:r.collection.features.map(f=>({id:f.properties.case_id,zone:f.properties.zone,
+          ...Object.fromEntries(carry.map(k=>[k,f.properties[k]]))}))};
+    });
+    return {fixture:{
+      ...base('point-tag-001','clip_points_to_area','Keep points inside the area: each point tagged with its polygon','src/clip-points.ts#clipPointsToPolygons; src/spatial-predicates.ts#pointRelation; kernel/src/relation.rs'),
+      declaredParameters:{
+        relation:'A point is Inside a polygon when it is in its interior (DE-9IM within), on its Boundary when it lies on any ring, a hole\u2019s included, and Outside otherwise. Coordinates are compared exactly.',
+        holder:'The polygon named is the first, in layer order, that holds the point Inside; failing that, the first on whose boundary it lies.',
+        keepBoundary:'When false, a point held only on a boundary is not kept as tagged.',
+        keepOutside:'When true, every point not kept as tagged is kept with zone and the carried columns null; when false it is set aside.',
+        carry:'Each carried column takes the holding polygon\u2019s value, or null where the polygon has none.',
+        missing:'A point with no geometry or fewer than two coordinates is counted missing, never inside, on a boundary or outside.'},
+      source:'Synthetic.',
+      input:{attribute:'zone',carry,polygons,points:features,settings},
+      output:{cases},
+      note:'Recompute each point\u2019s holder from the declared rules with an independent implementation of the predicates, and compare the tags, the carried values and the counts.'
     },files:{}};
   },
   async 'shapefile-001'(){

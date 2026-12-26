@@ -477,6 +477,14 @@ function clipPreview(kit:AreaStepKit,n:WorkflowNode,keepBoundary:boolean):string
     +'.</p>';
 }
 
+/** THE POLYGON LAYER'S COLUMNS, before a run where the layer holds its features, else from the last run (gis-5). */
+function layerColumns(kit:AreaStepKit,n:WorkflowNode):string[]{
+  const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='polygons')?.from;if(!from)return [];
+  const node=kit.workflow().nodes.find(x=>x.id===from);
+  const held=(node?.params as {data?:{features?:{properties?:Record<string,unknown>}[]}}|undefined)?.data?.features
+    ??(kit.current()?(kit.output(from) as unknown as {features?:{properties?:Record<string,unknown>}[]}|undefined)?.features:undefined)??[];
+  return [...new Set(held.flatMap(f=>Object.keys(f.properties??{})))];
+}
 export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
   markup:(n,kit)=>{const p=n.params,keep=p.keepBoundary!==false;
     // WHICH MASK IS CONNECTED decides the sentence (2026-11-24). The step takes a study area OR a polygon layer, so
@@ -491,20 +499,27 @@ export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
         ?'A study area AND a polygon layer are connected, and a point inside one but outside the other would have no '
           +'single answer, so the run refuses them. Disconnect whichever is not the mask you mean.'
         :`Keeps the points inside ${mask}${keep?`, and those exactly on ${layer?'a polygon\u2019s':'its'} outline`:`; those exactly on ${layer?'a polygon\u2019s':'its'} outline are set aside`}. `
-        +(layer?`Each point kept records which polygon held it, in ${named}, because a layer is many masks. `:'')
-        +`Points outside, and records with no location, are counted apart${p.showExcluded!==false?', and those outside are drawn faint on a connected map':''}.`)+configure)
+        +(layer?`Each point kept records which polygon held it, in ${named}, because a layer is many masks${p.carryColumns?.length?`, and copies its ${p.carryColumns.join(', ')}`:''}. `:'')
+        +(layer&&p.keepOutside?'Points outside every polygon are kept too, with those columns empty, and counted. '
+          :`Points outside, and records with no location, are counted apart${p.showExcluded!==false?', and those outside are drawn faint on a connected map':''}.`))+configure)
       +kit.section('Result',ran(kit,n));},
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;
       openConfigDialog({id:'clip-points-dialog',widget:'Keep points inside the area',step:node.params.label||'',
         draft:{keepBoundary:node.params.keepBoundary!==false,showExcluded:node.params.showExcluded!==false,
-          insideAttribute:node.params.insideAttribute??''},
+          insideAttribute:node.params.insideAttribute??'',carry:[...(node.params.carryColumns??[])],keepOutside:node.params.keepOutside===true},
         sections:d=>({preview:clipPreview(kit as AreaStepKit,n,d.keepBoundary)+showMe,
           settings:(kit.workflow().edges.some(e=>e.to===n.id&&e.port==='polygons')
             ?`<div class="field"><label class="field-label" for="clip-points-attribute">Column naming the polygon that kept each point</label>`
               +`<input id="clip-points-attribute" maxlength="60" value="${kit.esc(d.insideAttribute??'')}" placeholder="inside_polygon">`
               +'<p class="description">A polygon layer is many masks, so \u201cinside the buffer\u201d loses which one. A study area has one mask and writes nothing.</p></div>'
+              +(()=>{const cols=layerColumns(kit as AreaStepKit,n);
+                return `<fieldset class="field"><legend class="field-label">Copy these polygon columns onto each point</legend>`
+                  +(cols.length?cols.map(c=>`<label class="field-option"><input type="checkbox" data-clip-carry="${kit.esc(c)}"${d.carry.includes(c)?' checked':''}> ${kit.esc(c)}</label>`).join('')
+                    :'<p class="description">The layer\u2019s columns are listed once it holds its features, or after a run.</p>')
+                  +'<p class="description">Such as a health zone\u2019s code or a flood stratum, so each case carries it on to a table.</p></fieldset>'
+                  +`<label class="field-option"><input type="checkbox" id="clip-points-outside"${d.keepOutside?' checked':''}> Keep the points outside every polygon too, with those columns empty</label>`;})()
             :'')
           +`<label class="field-option"><input type="checkbox" id="clip-points-boundary"${d.keepBoundary?' checked':''}> Keep points that sit exactly on the outline</label>`
           +`<label class="field-option"><input type="checkbox" id="clip-points-excluded"${d.showExcluded?' checked':''}> Show the points set aside, faint, on a connected map</label>`}),
@@ -512,10 +527,15 @@ export const clipPointsInspector:OwnInspector<'clip_points_to_area'>={
           root2.querySelector<HTMLInputElement>('#clip-points-boundary')!.onchange=e=>{d.keepBoundary=(e.target as HTMLInputElement).checked;redraw();};
           root2.querySelector<HTMLInputElement>('#clip-points-excluded')!.onchange=e=>{d.showExcluded=(e.target as HTMLInputElement).checked;redraw();};
           root2.querySelector<HTMLInputElement>('#clip-points-attribute')?.addEventListener('change',e=>{d.insideAttribute=(e.target as HTMLInputElement).value.trim();redraw();});
+          root2.querySelectorAll<HTMLInputElement>('[data-clip-carry]').forEach(box=>box.addEventListener('change',()=>{const c=box.dataset.clipCarry!;
+            d.carry=box.checked?[...d.carry.filter(x=>x!==c),c]:d.carry.filter(x=>x!==c);redraw();}));
+          root2.querySelector<HTMLInputElement>('#clip-points-outside')?.addEventListener('change',e=>{d.keepOutside=(e.target as HTMLInputElement).checked;redraw();});
           showMeIn(root2,kit,()=>clipPointsWalkthrough(d.keepBoundary));},
         apply:d=>kit.change(w=>{const t=w.nodes.find(x=>x.id===n.id);if(t?.type==='clip_points_to_area'){
           t.params.keepBoundary=d.keepBoundary;t.params.showExcluded=d.showExcluded;
-          if(d.insideAttribute?.trim())t.params.insideAttribute=d.insideAttribute.trim();else delete t.params.insideAttribute;}}),
+          if(d.insideAttribute?.trim())t.params.insideAttribute=d.insideAttribute.trim();else delete t.params.insideAttribute;
+          if(d.carry.length)t.params.carryColumns=d.carry;else delete t.params.carryColumns;
+          if(d.keepOutside)t.params.keepOutside=true;else delete t.params.keepOutside;}}),
       },kit.esc);
     });
   },

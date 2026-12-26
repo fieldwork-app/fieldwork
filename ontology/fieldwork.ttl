@@ -1545,6 +1545,11 @@ fw:boundaryPointsKept a owl:DatatypeProperty; rdfs:range xsd:boolean.
 fw:insideCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger.
 fw:boundaryCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger.
 fw:outsideCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger.
+# Against a polygon layer (gis-5, 2026-12-26): whether the points no polygon holds were kept, with empty tags, and
+# each column of the polygon layer copied onto the points kept.
+fw:outsidePointsKept a owl:DatatypeProperty; rdfs:range xsd:boolean.
+fw:carriedColumn a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:comment "A column of the polygon layer whose value was copied onto each point from the polygon holding it."@en.
 
 # HOW a map distinguished one thing from another, not only WHAT it drew.
 #
