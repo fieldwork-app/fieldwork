@@ -1,0 +1,2 @@
+import{d as r,h as s}from"./chunk-SAJ7IBEK.js";import{e as i,f as n,j as l,r as o}from"./chunk-M7QNMLQT.js";function c(e){let b=e.convertOnRun&&e.sourceTable&&e.wide?l(e.sourceTable,{...e.wide,valueField:e.valueField,primaryKey:e.data.primaryKey,secondaryKeys:e.data.secondaryKeys,...e.unit?{unit:e.unit}:{}}):e.data,t=s(b,r(e.edits??[])),a=i(o(t.table,e.wide),e.columns),d=n(a.table,e.columns);return{table:d.table,edited:t,findings:[...a.findings,...d.findings]}}export{c as a};
+//# sourceMappingURL=chunk-LBGBAZNM.js.map

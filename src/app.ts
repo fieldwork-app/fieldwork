@@ -5041,7 +5041,10 @@ function seriesRateKit():SeriesRateKit{
     rateColumns:id=>{const node=getNode(workflow,id,'rate'),table=node.params.source==='table'?tableOnPort(workflow,id,'records'):null;
       const up=workflow.nodes.find(m=>m.id===workflow.edges.find(e=>e.to===id&&e.port==='records')?.from);
       return {table:table??undefined,columns:table?[...table.keys,table.valueField]
-        :node.params.source==='table'&&up?[...Object.keys(upstreamKeyValues(node)??{}),...(upstreamValueField(up)?[upstreamValueField(up)!]:[])]:[]};},
+        :node.params.source==='table'&&up?[...Object.keys(upstreamKeyValues(node)??{}),...(upstreamValueField(up)?[upstreamValueField(up)!]:[])]
+        // A POLYGON LAYER'S COLUMNS (TODO item 42): those it holds, else those its last run carried, while that run is current.
+        :node.params.source==='polygons'&&up?(()=>{const held=(up.params as {data?:{features?:{properties?:Record<string,unknown>}[]}}).data?.features;
+          return held?.length?[...new Set(held.flatMap(f=>Object.keys(f.properties??{})))]:!dirty?result?.computed?.[up.id]?.columns??[]:[];})():[]};},
     feedsAnything:id=>workflow.edges.some(e=>e.from===id),
     // THE REGISTER ON CASES BY PERIOD (fepi-4), where one is connected and can be read without a run.
     registerOn:id=>tableOnPort(workflow,id,'register')??undefined,

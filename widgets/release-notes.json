@@ -777,12 +777,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.11.0",
+   "version": "0.12.0",
    "released": "2026-12-26",
    "changes": [
     {
      "kind": "added",
-     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
+     "description": "The parts of connected study areas: where the boundaries repository holds a part's level with its lakes, the part has its area, the lakes in it and its land in km², as the level's list gives them: lakes, lake_km2, unit_km2, lake_share and land_km2, the unit less its lakes. Parts merged into one feature add their areas, with the lake count left empty. A part the list does not hold has the columns empty. The receipt names the list and the commit it was read at. Rivers are not left out of land_km2."
     }
    ],
    "breaking": false,
@@ -825,12 +825,16 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.11.1",
-   "released": "2026-12-23",
+   "version": "0.12.0",
+   "released": "2026-12-26",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "Every number in the receipt is written in xsd:decimal's form (found in the review of PR #68). A rate below one in a million, such as 1 death among 20 million per person, was written as 5e-8, which xsd:decimal refuses, so the receipt did not conform to its shape. Each number now keeps the digits it had, with the point moved: 0.00000005. The figures themselves are unchanged."
+     "kind": "added",
+     "description": "Records can arrive as polygons, one per area with its columns, such as a unit's land_km2 from a Polygon layer of a held level."
+    },
+    {
+     "kind": "added",
+     "description": "The denominator can count km², for a count per area, such as cases per 1,000 km² of land. Only as a ratio: a proportion per km² is refused, in the dialog and at the run."
     }
    ],
    "breaking": false,

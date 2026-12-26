@@ -3604,7 +3604,7 @@
   {
    "id": "urn:fieldwork:widget:polygon_input",
    "nodeType": "polygon_input",
-   "currentVersion": "0.11.0",
+   "currentVersion": "0.12.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3685,6 +3685,11 @@
      "version": "0.11.0",
      "path": "widgets/releases/polygon_input/0.11.0.json",
      "sha256": "089f8911bd4a5d03e1f394db16cb5e94ff2780f355f9ddc3e83ad33addea649e"
+    },
+    {
+     "version": "0.12.0",
+     "path": "widgets/releases/polygon_input/0.12.0.json",
+     "sha256": "1ea87212a264e5be094ef061bdcb4ee3fa0295f751ea91005315275b07f1029f"
     }
    ]
   },
@@ -3907,7 +3912,7 @@
   {
    "id": "urn:fieldwork:widget:rate",
    "nodeType": "rate",
-   "currentVersion": "0.11.1",
+   "currentVersion": "0.12.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4008,6 +4013,11 @@
      "version": "0.11.1",
      "path": "widgets/releases/rate/0.11.1.json",
      "sha256": "2f84972d6bbc6e940e6e55087094a781ff117eb72b9a39a81880a15ded540466"
+    },
+    {
+     "version": "0.12.0",
+     "path": "widgets/releases/rate/0.12.0.json",
+     "sha256": "469396ebd08981c23ec3cb1b4967ddd60b7d960e5f57585769b1d3090cc2b56e"
     }
    ]
   },

@@ -326,7 +326,7 @@ export interface ParamsByType {
     offered?:{url?:string;from?:{example:string;path:string};filename:string;credit:string;width?:number;height?:number}};
   /** Retired 2026-11-05; the params a saved one held, so it can be named when refused. */
   rate_ratio:{label:string;compared:string;reference:string;level:90|95|99;method:'log-normal'};
-  rate:{label:string;source?:'points'|'table';
+  rate:{label:string;/** Polygons: one record per polygon, its columns, such as a unit's land_km2 (TODO item 42). */source?:'points'|'table'|'polygons';
     /** How a table holds the two numbers: one row per measure (`long`, the default), or both on one row (`wide`). */
     tableForm?:'long'|'wide';measureKey?:string;
     /** A 95% interval for each proportion (0.220): the table becomes one row per group and statistic. */

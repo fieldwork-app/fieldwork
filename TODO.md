@@ -2889,6 +2889,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         `a-donut-keeps-out-of-the-held-lakes`, failing before (Rutsiro and Lake Kivu). Only a study area: a polygon
         layer from a held level carries no boundaryID, so it is not matched. **Left:** the riverbanks (a download, to ask),
         and land area for rates per km².
+        **Land area, done 2026-12-26** (the practitioner chose *"Per unit, then Rate"*; Polygon layer 0.12.0, Rate with a
+        denominator 0.12.0): a Polygon layer of study areas' parts from a held level carries the level's `units.csv` as
+        published, and `land_km2` (unit less lakes); merged parts add their areas, the lake count left empty. Rate reads a
+        polygon layer and divides by km², as a ratio only. Tests `land-area-per-unit` and `a-rate-per-km2-of-held-land`
+        (failing before). **Left:** the riverbanks (a download, to ask), which land_km2 does not leave out; a lab check of
+        the land figures against shapely and pyproj on the units and lakes themselves.
     43. **Every gallery figure reads** (the practitioner, 2026-12-20: *"Each gallery chart should pass a readability test so
         we can adjust them"*, after *"the phylogenetic tree in the gallery probably warrants a whole page treatment because
         it's hard to read"*; closes experiment 256's A1). `tests/gallery-figures-are-readable.browser.mjs` holds each

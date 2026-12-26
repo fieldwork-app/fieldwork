@@ -166,7 +166,7 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
     +`<option value="extract" ${d.inputMethod==='extract'?'selected':''}>An OpenStreetMap extract (.osm.pbf)</option>`
     +`<option value="areas" ${d.inputMethod==='areas'?'selected':''}>The parts of connected study areas</option></select>`
     +`<small>${d.inputMethod==='file'?'A layer somebody published. Read as published — nothing is clipped; a GeoPackage in a UTM zone is converted to longitude and latitude.'
-      :d.inputMethod==='areas'?'Each part of each study area is a feature, with its country and level: one layer across a border.'
+      :d.inputMethod==='areas'?'Each part of each study area is a feature, with its country and level: one layer across a border. Where the boundaries repository holds the level with its lakes, each part also has its area, its lakes and its land in km² (unit_km2, lake_km2, land_km2).'
       :'Areas read out of a published extract on your computer, inside your study area.'}</small>`);
   if(d.inputMethod==='areas'){
     const slots=d.areas.length?d.areas:[''];
@@ -219,7 +219,7 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
 export function polygonSentence(n:WorkflowNode<'polygon_input'>):string{
   const p=n.params,count=p.data.features.length;
   if(p.inputMethod==='areas'){const k=p.areaInputCount??1;
-    return `The parts of ${k===1?'the connected study area':`${k} connected study areas`}, each a feature with its name, geoBoundaries ID, country and level.`;}
+    return `The parts of ${k===1?'the connected study area':`${k} connected study areas`}, each a feature with its name, geoBoundaries ID, country and level, and its land in km² where the boundaries repository holds the level with its lakes.`;}
   if(!count)return 'No features yet. Choose a file of polygons, or read areas out of an OpenStreetMap extract, in Configure…';
   const from=p.retrieval?`read from ${p.source?.filename??'an OpenStreetMap extract'} inside the study area (${p.retrieval.kinds.join(' and ')})`
     :`read from ${p.source?.filename??'a GeoJSON file'}, as published`;

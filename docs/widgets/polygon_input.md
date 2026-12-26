@@ -168,6 +168,14 @@ reaches be drawn as separate exposures.
 
 ## History
 
+### 2026-12-26 · Each part's land, where its level is held with its lakes (0.12.0)
+
+**Added:** A layer made of the parts of connected study areas gives each part its area, the lakes in it and its land in
+km², where the boundaries repository holds the part's level with its lakes. The columns are the level's list as
+published (`lakes`, `lake_km2`, `unit_km2`, `lake_share`), and `land_km2`, the unit less its lakes. Parts merged into one
+feature add their areas, and their lake count is left empty. A part the list does not hold has the columns empty. Rate
+with a denominator can divide by `land_km2`. Rivers are not left out of the land.
+
 ### 2026-12-26 · Polygons from a zipped Shapefile (0.11.0)
 
 **Added:** A zipped Shapefile is read too: the zip's `.shp`, `.dbf` and `.prj`, the `.prj` required, in WGS 84 or a WGS 84 UTM

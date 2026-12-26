@@ -113,6 +113,12 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-12-26 · Rates per km², from a polygon layer (0.12.0)
+
+**Added:** Records can arrive as polygons, one row per area with its columns. The denominator can count km², such as
+a district's `land_km2` from a Polygon layer, for cases per 1,000 km² of land. A rate per km² is a ratio; a
+proportion per km² is refused.
+
 ### 2026-12-23 · A very small rate written as a decimal (0.11.1)
 
 **Fixed:** a rate below one in a million, such as 1 death among 20 million per person, was written in the receipt as

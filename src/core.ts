@@ -709,7 +709,7 @@ export function nodeInputs(node:WorkflowNode):[string,PortType][]{
   // The same shape, for the same reason: a rate's denominator usually arrives as a table.
   // The port keeps its name either way, because what it carries is the records to divide.
   // A REFERENCE TABLE, optional (fepi-3): one row per stratum, to standardize against.
-  if(node.type==='rate')return node.params.source==='table'?[['records','table'],['reference','table']]:[['records','points'],['reference','table']];
+  if(node.type==='rate')return [['records',node.params.source==='table'?'table':node.params.source==='polygons'?'polygons':'points'],['reference','table']];
   // A map takes every layer it can draw, always. Its ports used to change with its mode, so the
   // port a connection needed might not exist on the node -- the blocker
   // `output-mode-set-before-the-shape-arrives`, and the reason a practitioner had to answer a
@@ -1614,7 +1614,7 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
    *  holding the layer cost about 3 MB in the kept run (30.9 to 33.9 MB) and 2 MiB of heap (36.3 to 38.4 MiB), and the
    *  numbers a preview reads from it cost 39 ms. A picker's list is still capped where it is read, by
    *  POINT_CHOICE_LIMIT in app.ts, because a list of 10,000 names is not a choice. */
-  const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number}>={};
+  const computed:Record<string,{features:{name:string;geometry:{type:string;coordinates:unknown}}[];total:number;columns?:string[]}>={};
   const remember=(node:WorkflowNode,value:unknown):void=>{
     const layer=value as {features?:({id?:unknown;name?:unknown;properties?:{name?:unknown};geometry?:{type:string;coordinates:unknown}|null}&Record<string,unknown>)[]}|undefined;
     const all=layer?.features;
@@ -1627,7 +1627,10 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
       name:String(f.properties?.name??f.name??f.id??'').trim(),
       geometry:f.geometry as {type:string;coordinates:unknown},
       ...Object.fromEntries(MEASURES.filter(k=>typeof f[k]==='number'||typeof f[k]==='string').map(k=>[k,f[k]]))}));
-    if(features.length)computed[node.id]={features,total:all.length};
+    // THE NAMES OF THE COLUMNS EACH CARRIES, not their values (TODO item 42, 2026-12-26): a step below picks a column by
+    // name, Rate its numerator and land_km2, and the trimmed features above carry neither.
+    const columns=[...new Set(all.flatMap(f=>f?.properties?Object.keys(f.properties):[]))];
+    if(features.length)computed[node.id]={features,total:all.length,...(columns.length?{columns}:{})};
   };
   const joins:Record<string,import('./area-join.js').AreaJoinResult>={};
   const relateShifts:Record<string,ShiftColumn[]>={};

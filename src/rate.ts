@@ -21,7 +21,10 @@ import {normalQuantile} from './sample-size.js';
  *  under the choropleth. What is still true is narrower and is the part worth keeping: every one
  *  of those declares `people` or `houses`, so the other three units and the vintage refusals are
  *  exercised by unit tests and by no worked example. */
-export const DENOMINATOR_UNITS=['people','houses','households','person-time','other'] as const;
+/** KM², FOR A COUNT PER AREA (TODO item 42; the practitioner, 2026-12-26: land area per unit, then Rate): a unit's land_km2
+ *  from the boundaries list, divided into its cases. Only ever a ratio: an area holds no events as a part of itself. */
+export const DENOMINATOR_UNITS=['people','houses','households','person-time','km²','other'] as const;
+export const PER_AREA_IS_A_RATIO='A count per km² is a ratio, not a proportion: the cases are not part of the area. Choose ratio as the kind.';
 export type DenominatorUnit=typeof DENOMINATOR_UNITS[number];
 /** PER 1 PERSON, NOT "PER 1 PEOPLE" (the practitioner, 2026-12-08): one of a unit is said in the singular. */
 const ONE:Partial<Record<DenominatorUnit,string>>={people:'person',houses:'house',households:'household'};
@@ -126,6 +129,7 @@ export function validateRateOptions(options:RateOptions):void{
     throw new Error(`State what the denominator counts: ${DENOMINATOR_UNITS.join(', ')}. A rate whose denominator is unstated is not interpretable, and deaths per house is not a mortality rate.`);
   if(!RATE_KINDS.includes(options.rateKind))
     throw new Error('State whether this is a proportion, where the numerator is part of the denominator, or a ratio of events per unit.');
+  if(options.denominatorUnit==='km²'&&options.rateKind==='proportion')throw new Error(PER_AREA_IS_A_RATIO);
   if(!(options.multiplier>0))throw new Error('Choose a multiplier, such as per 100 or per 1,000.');
   if(!(options.minimumDenominator>=0))throw new Error('Set the smallest denominator for which a rate will be reported.');
   // A STANDARDIZED FIGURE HAS ITS OWN INTERVAL (fepi-3), Fay and Feuer's or the exact Poisson, for a ratio as well.

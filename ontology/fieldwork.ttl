@@ -493,7 +493,13 @@ fw:waterSource a owl:DatatypeProperty; rdfs:range xsd:string;
 fw:lakeCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
   rdfs:comment "How many lakes of the held water lie in the study area's units.".
 fw:heldIn a owl:DatatypeProperty; rdfs:range xsd:string;
-  rdfs:comment "The repository commit and level the held water was read at.".
+  rdfs:comment "The repository commit and level the held water, or the held unit areas, were read at.".
+# LAND AREA PER UNIT (TODO item 42, 2026-12-26): a polygon layer of a held level's units carries each unit's area, its lakes'
+# and its land, from the level's list.
+fw:unitAreasFrom a owl:ObjectProperty;
+  rdfs:comment "The held list of unit and lake areas a polygon layer's unit_km2, lake_km2 and land_km2 columns were read from.".
+fw:landAreaCount a owl:DatatypeProperty; rdfs:range xsd:nonNegativeInteger;
+  rdfs:comment "How many features of a polygon layer were given a land area from the held list.".
 fw:redrawCount a owl:DatatypeProperty;
   rdfs:comment "How many draws a bounded donut made again, over all its points, because a draw landed outside the boundary or in water. No cut-off: every count is reported.".
 fw:redrawnPointCount a owl:DatatypeProperty;

@@ -96,7 +96,7 @@ export async function runPolygonInput(ctx:StepContext<'polygon_input'>):Promise<
       const boundaryID=from?.type==='study_area'?from.params.boundary?.boundaryID:undefined;
       return [{value,...(boundaryID?{boundaryID}:{})}];});
     if(!connected.length)throw new Error(`Connect a study area to "${node.params.label||node.id}": its parts are the layer.`);
-    return areaParts(connected);})():undefined;
+    return {...areaParts(connected),connected};})():undefined;
   const imported=fromAreas?fromAreas.features as typeof node.params.data.features:node.params.data.features;
   if(!imported.length)throw new Error('Import a polygon layer before running.');
   // WHAT THE PRACTITIONER SET ASIDE IN THE FEATURE VIEWER. A read of Greater London's water
@@ -110,6 +110,9 @@ export async function runPolygonInput(ctx:StepContext<'polygon_input'>):Promise<
   // the cut is last because it changes geometry and nothing after it decides anything.
   const named=applyNames(imported,node.params.names);
   const merged=applyMerges(named,node.params.merges);
+  // EACH UNIT'S AREA AND ITS LAND, where its level is held with its lakes (TODO item 42; the practitioner, 2026-12-26: land
+  // area per unit, for Rate with a denominator). After the merge, so a merged feature adds its units' areas.
+  const landWords=fromAreas?await withUnitAreas(merged,named,node.params.merges,fromAreas.connected):undefined;
   const setAside=new Set(node.params.hidden||[]);
   const features=setAside.size?merged.filter(f=>!setAside.has(String(f.id))):merged;
   if(!features.length)throw new Error(`Every feature in "${node.params.label||node.id}" is `
@@ -156,15 +159,18 @@ export async function runPolygonInput(ctx:StepContext<'polygon_input'>):Promise<
     ?`<urn:fieldwork:run:${runId}:${node.id}> fw:featuresSetAside ${setAside.size}; `
       +`fw:featuresRead ${imported.length}.\n`
     :'';
+  const landFacts=landWords?`<urn:fieldwork:run:${runId}:${node.id}> fw:unitAreasFrom ${landWords.urls.map(u=>`<${u}>`).join(', ')}; fw:heldIn "boundaries@${landWords.commit}"; `
+    +`fw:landAreaCount ${landWords.count}.\n`:'';
   const cutFacts=frame
     ?`<urn:fieldwork:run:${runId}:${node.id}> fw:clippedToReadBox true; `
       +`fw:featuresAfterClip ${shown.length}.\n`
     :'';
-  receipts.push({nodeId:node.id,kind:'computation',facts:facts+kept+cutFacts,rules:'',
-    input:facts+kept+cutFacts,conclusions:[],
+  receipts.push({nodeId:node.id,kind:'computation',facts:facts+kept+landFacts+cutFacts,rules:'',
+    input:facts+kept+landFacts+cutFacts,conclusions:[],
     method:fromAreas
       ? `${features.length} part${features.length===1?'':'s'} of the connected study areas (${fromAreas.levels.join(', ')}), `
         +`${vertices.toLocaleString()} vertices, each with its name, geoBoundaries ID, country and level`
+        +(landWords?`, and its area, its lakes' and its land in km². ${landWords.words}`:'')
     :read
       ? `${features.length} ${read.kinds.join(' and ')} feature`
         +`${features.length===1?'':'s'} read from ${node.params.source?.filename
@@ -293,4 +299,33 @@ export async function runStudyArea(ctx:StepContext<'study_area'>):Promise<unknow
   if(!ready)throw new Error('The reasoner did not confirm the study-area input contract.');
   receipts.push({nodeId:node.id,...n3,conclusions});
   value={kind:'study-area',areaId:`urn:fieldwork:area:${node.id}`,geometryId:`urn:fieldwork:geometry:${node.id}`,boundary:structuredClone(node.params.geometry),...(node.params.countryOutline?{contextOutline:structuredClone(node.params.countryOutline.geometry)}:{}),...areaCountries(node.params),bounds:geometryBounds(node.params.geometry!),label:node.params.label,selectionMode:node.params.selectionMode,ready,rows:[],centers:[],source:'User-drawn geometry in CRS84'};return value;
+}
+
+/** THE HELD LIST'S COLUMNS ON EACH FEATURE of a layer made of study areas' units, where a connected area was picked from a
+ *  level held with its lakes. Nothing is added where none is, so a layer of other levels is as it was. A feature merged
+ *  from units adds their areas; one whose units are not all in one held list gets the columns empty. */
+async function withUnitAreas(features:{id:string;properties?:Record<string,unknown>}[],named:readonly {id:string;properties?:Record<string,unknown>}[],
+  merges:readonly (readonly string[])[]|undefined,connected:readonly {value:AreaValue;boundaryID?:string}[]):Promise<{words:string;urls:string[];commit:string;count:number}|undefined>{
+  const {heldWaterLevel,heldUnitAreas,unitAreaColumns}=await import('./held-water.js');
+  const held=[...new Set(connected.map(c=>c.boundaryID).filter((b):b is string=>!!b&&!!heldWaterLevel(b)))];
+  if(!held.length)return undefined;
+  // WHICH LEVEL EACH UNIT IS FROM: a unit's id names it within its level, and each connected area knows its level.
+  const levelOf=new Map<string,string|undefined>();
+  for(const c of connected)for(const u of c.value.units??[])levelOf.set(u.id,c.boundaryID);
+  const lists=new Map<string,Awaited<ReturnType<typeof heldUnitAreas>>>();
+  for(const b of held)lists.set(b,await heldUnitAreas(b));
+  const unitOf=new Map(named.map(f=>[String(f.id),String(f.properties?.id??f.id)]));
+  const groupOf=new Map<string,string[]>();
+  for(const g of merges??[])if(g.length>1)groupOf.set(String(g[0]),g.map(String).filter(id=>unitOf.has(id)));
+  let count=0;
+  for(const f of features){
+    const units=(groupOf.get(String(f.id))??[String(f.id)]).map(id=>unitOf.get(id)??id);
+    const levels=new Set(units.map(u=>levelOf.get(u)));
+    const list=levels.size===1?lists.get([...levels][0]??''):undefined;
+    const columns=unitAreaColumns(list?units:[],list?.areas??new Map());
+    if(columns.land_km2!==null)count++;
+    f.properties={...(f.properties??{}),...columns};
+  }
+  const read=[...lists.values()].filter((l):l is NonNullable<typeof l>=>!!l);
+  return {words:read.map(l=>l.words).join(' '),urls:read.map(l=>l.url),commit:read[0]!.commit,count};
 }

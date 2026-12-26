@@ -79,3 +79,49 @@ export const heldWaterWords=(w:HeldWater)=>
   `${w.source.lakes.toLocaleString('en')} ${w.source.lakes===1?'lake':'lakes'} from ${w.source.name}${w.source.version?` ${w.source.version}`:''}`
   +`${w.source.licence?` (${w.source.licence})`:''}, held for ${w.source.level} in the boundaries repository at ${w.source.commit.slice(0,7)}.`
   +(w.source.minimum?` ${w.source.minimum}`:'');
+
+/** EACH UNIT'S AREA AND THE LAKES' SHARE OF IT, as the level's `units.csv` publishes them (TODO item 42: *"the same list
+ *  gives land area for rates per km²"*; the practitioner, 2026-12-26, chose them per unit, for Rate with a denominator).
+ *  Both areas were measured on the WGS84 ellipsoid when the list was built; land is the unit less the lakes in it. */
+export interface UnitArea {lakes:number;lake_km2:number;unit_km2:number;lake_share:number}
+export const UNIT_AREA_COLUMNS=['lakes','lake_km2','unit_km2','lake_share','land_km2'] as const;
+
+export function unitAreasFrom(csv:string,path='units.csv'):Map<string,UnitArea>{
+  const table=parseCSV(csv,Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER);
+  const col=(name:string)=>{const i=table.headers.indexOf(name);if(i<0)throw new Error(`${path} has no ${name} column.`);return i;};
+  const [id,lakes,lake,unit,share]=[col('shapeID'),col('lakes'),col('lake_km2'),col('unit_km2'),col('lake_share')];
+  const made=new Map<string,UnitArea>();
+  for(const row of table.rows){
+    const n=(i:number)=>{const v=Number(String(row[i]??'').trim());if(!Number.isFinite(v)||String(row[i]??'').trim()==='')throw new Error(`${path}: ${table.headers[i]} of ${row[id]} is not a number.`);return v;};
+    made.set(String(row[id]).trim(),{lakes:n(lakes),lake_km2:n(lake),unit_km2:n(unit),lake_share:n(share)});
+  }
+  return made;
+}
+
+/** THE COLUMNS FOR ONE FEATURE of a layer made of a held level's units: the file's row as it is, and land_km2, the unit
+ *  less its lakes. A feature merged from several units adds their areas, which do not overlap; its lake count is left
+ *  empty, because a lake across two of them is counted in each, and its share is the lakes' km² over the units'. A unit
+ *  the list does not hold gets empty columns. Areas rounded to the list's own three decimals. */
+export function unitAreaColumns(units:readonly string[],areas:ReadonlyMap<string,UnitArea>):Record<typeof UNIT_AREA_COLUMNS[number],number|null>{
+  const rows=units.map(u=>areas.get(u));
+  if(!rows.length||rows.some(r=>!r))return {lakes:null,lake_km2:null,unit_km2:null,lake_share:null,land_km2:null};
+  const held=rows as UnitArea[],round=(x:number)=>Math.round(x*1000)/1000;
+  if(held.length===1){const r=held[0]!;return {...r,land_km2:round(r.unit_km2-r.lake_km2)};}
+  const lake=held.reduce((s,r)=>s+r.lake_km2,0),unit=held.reduce((s,r)=>s+r.unit_km2,0);
+  return {lakes:null,lake_km2:round(lake),unit_km2:round(unit),lake_share:unit>0?Math.round(lake/unit*1e5)/1e5:null,land_km2:round(unit-lake)};
+}
+
+const unitAreasRead=new Map<string,Map<string,UnitArea>>();
+/** THE LEVEL'S UNIT AREAS, read once and checked against the pin; undefined where the level holds no water list. */
+export async function heldUnitAreas(boundaryID:string):Promise<{areas:Map<string,UnitArea>;words:string;url:string;commit:string}|undefined>{
+  const level=heldWaterLevel(boundaryID);
+  if(!level)return undefined;
+  const water=level.water![0]!;
+  let areas=unitAreasRead.get(boundaryID);
+  if(!areas){areas=unitAreasFrom(await pinned(water.units),water.units.path);unitAreasRead.set(boundaryID,areas);}
+  const provenance=JSON.parse(await pinned(water.provenance)) as {source?:{name?:string;version?:string};minimum?:string};
+  const name=`${provenance.source?.name??water.source}${provenance.source?.version?` ${provenance.source.version}`:''}`;
+  return {areas,url:catalogue.raw+water.units.path,commit:catalogue.commit,
+    words:`Unit and lake areas from ${water.units.path}, held for ${level.iso} ${level.adm} in the boundaries repository at `
+      +`${catalogue.commit.slice(0,7)}; the lakes are ${name}'s.${provenance.minimum?` ${provenance.minimum}`:''} Rivers are not left out of land_km2.`};
+}

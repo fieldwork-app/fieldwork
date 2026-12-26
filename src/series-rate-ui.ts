@@ -5,7 +5,7 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
-import {computeRate,fromTable,fromWideTable,exactQuantileWords,rateStandardizedSentence,readReference,resolvedSentence} from './rate.js';
+import {DENOMINATOR_UNITS,PER_AREA_IS_A_RATIO,computeRate,fromTable,fromWideTable,exactQuantileWords,rateStandardizedSentence,readReference,resolvedSentence} from './rate.js';
 import {referenceRows} from './rate-standardize.js';
 import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries,type Period} from './case-series.js';
 import {IDSR_COMPLETENESS_TARGET,completenessSentence,registerUnits,reportingCompleteness} from './reporting-completeness.js';
@@ -227,7 +227,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
   openConfigDialog<Draft>({
     id:'rate-config',widget:'Rate with a denominator',step:node.params.label||kit.title('rate'),draft:structuredClone(node.params),
     sections:draft=>{
-      const arriving=draft.source==='table'?kit.rateColumns(nodeId):{columns:[]},table=arriving.table;
+      const arriving=draft.source==='table'||draft.source==='polygons'?kit.rateColumns(nodeId):{columns:[]},table=arriving.table;
       // A WIDE FILE IS READ AS IT WAS DECLARED (2026-11-30, the pickers' group B): its columns are the numerator and the
       // denominator, its key columns the groups, and nothing is asked about a shape the file already stated. Held as the
       // melted table it arrives as: one row per measure, under the melt's own key.
@@ -249,10 +249,11 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
       // population brought in by Relate is a key column, and `fromTable` carries it into every record.
       const numericKeys=declared&&table?columns.filter(k=>{const vs=table.rows.map(r=>String(r.key[k]??'').trim()).filter(Boolean);
         return vs.length>0&&vs.every(v=>Number.isFinite(Number(v)));}):[];
-      const fields=wide?columns:[...measures,...numericKeys.filter(k=>!measures.includes(k))];
+      const polygons=draft.source==='polygons';
+      const fields=wide||polygons?columns:[...measures,...numericKeys.filter(k=>!measures.includes(k))];
       const settings='<p class="description">Divides counted events by a declared population at risk.</p>'
         +`<div class="field"><label class="field-label" for="rate-source">Records arrive as</label><select id="rate-source">`
-        +[['points','points, one per subject'],['table','a table']].map(([v,t])=>`<option value="${v}" ${(draft.source||'points')===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
+        +[['points','points, one per subject'],['table','a table'],['polygons','polygons, one per area, with its columns']].map(([v,t])=>`<option value="${v}" ${(draft.source||'points')===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
         +(draft.source==='table'&&!declared
           ?`<div class="field"><label class="field-label" for="rate-form">The table holds</label><select id="rate-form">`
             +`<option value="long" ${!wide?'selected':''}>one row per measure, named in a key column</option>`
@@ -262,7 +263,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         +pick('rate-numerator',wide?'Numerator column (what is counted)':'Numerator (what is counted)','numeratorField',fields,'deaths')
         +pick('rate-denominator',wide?'Denominator column (units at risk)':'Denominator (units at risk)','denominatorField',fields,'population')
         +`<div class="field"><label class="field-label" for="rate-unit">The denominator counts</label><select id="rate-unit" data-rate="denominatorUnit">`
-        +['people','houses','households','person-time','other'].map(u=>`<option value="${u}" ${draft.denominatorUnit===u?'selected':''}>${u}</option>`).join('')+'</select></div>'
+        +DENOMINATOR_UNITS.map(u=>`<option value="${u}" ${draft.denominatorUnit===u?'selected':''}>${u==='km²'?'km² (an area, such as land_km2)':u}</option>`).join('')+'</select></div>'
         +`<div class="field"><label class="field-label" for="rate-kind">Kind</label><select id="rate-kind" data-rate="rateKind">`
         +['proportion','ratio'].map(k=>`<option value="${k}" ${draft.rateKind===k?'selected':''}>${k==='proportion'?'proportion — numerator is part of the denominator':'ratio — events per unit, may exceed one'}</option>`).join('')+'</select></div>'
         // A 95% INTERVAL, FOR A PROPORTION ONLY (0.220): offered where it applies, not shown and refused for a ratio.
@@ -275,7 +276,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         +(draft.rateKind==='proportion'?pick('rate-unresolved',wide?'Unresolved column (optional): cases whose outcome is not yet known':'Unresolved (optional): cases whose outcome is not yet known','unresolvedField',fields,'still in hospital',true):'')
         +`<div class="field"><label class="field-label" for="rate-multiplier">Per</label><select id="rate-multiplier" data-rate-number="multiplier">`
         +[1,100,1000,10000,100000].map(m=>`<option value="${m}" ${draft.multiplier===m?'selected':''}>${m.toLocaleString()}</option>`).join('')+'</select></div>'
-        +pick('rate-group','Group by (optional)','groupBy',draft.source==='table'?columns:[],'distance_m',true)
+        +pick('rate-group','Group by (optional)','groupBy',draft.source==='table'||polygons?columns:[],polygons?'name':'distance_m',true)
         +`<div class="field"><label class="field-label" for="rate-band">Band width for a numeric grouping (optional)</label><input id="rate-band" type="number" min="0" data-rate-number="bandWidth" value="${draft.bandWidth??''}"></div>`
         +`<div class="field"><label class="field-label" for="rate-minimum">Smallest denominator that gets a rate</label><input id="rate-minimum" type="number" min="0" data-rate-number="minimumDenominator" value="${draft.minimumDenominator}"></div>`
         // STANDARDIZATION (fepi-3): a stratum column here, and a reference table connected on `reference`.
@@ -283,7 +284,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
           +[['','no: the crude rate'],['direct','directly: weight each stratum by the reference\u2019s people'],['indirect','indirectly: events observed over those the reference\u2019s rates expect']]
             .map(([v,t])=>`<option value="${v}" ${(draft.standardize??'')===v?'selected':''}>${t}</option>`).join('')+'</select></div>'
         +(draft.standardize?(()=>{const ref=kit.referenceOn(nodeId),refColumns=ref?referenceRows(ref).columns:[];
-          return pick('rate-stratum','Stratum column, such as an age band','stratumField',draft.source==='table'?columns:[],'age band')
+          return pick('rate-stratum','Stratum column, such as an age band','stratumField',draft.source==='table'||polygons?columns:[],'age band')
             +(ref?'':'<p class="muted" data-rate-reference-missing>Connect a reference table to the <strong>reference</strong> input: one row per stratum, with its people.</p>')
             +pick('rate-reference-stratum','Reference: column naming the stratum','referenceStratumColumn',refColumns,'age band')
             +pick('rate-reference-people','Reference: column of its people','referencePopulationColumn',refColumns,'population')
@@ -292,6 +293,8 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         +text('rate-vintage','Vintage of the denominator','denominatorVintage','1855 map')
         +'';
       if(!draft.numeratorField||!draft.denominatorField)return {settings,preview:'<p class="muted">Choose the numerator and the denominator to see the rates.</p>'};
+      // REFUSED BEFORE THE RUN where nothing else is needed to know it: an area is not a population that cases are part of.
+      if(draft.denominatorUnit==='km²'&&draft.rateKind==='proportion')return {settings,message:{tone:'refusal' as const,text:PER_AREA_IS_A_RATIO},blocked:true};
       if(!table)return {settings,preview:'<p class="muted">The rates are computed when the workflow runs'
         +(draft.source==='table'?', and shown here once the table can be read without a run.':'.')+'</p>'};
       try{
@@ -332,7 +335,7 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
     wire:(root,draft,redraw)=>{
       const on=(selector:string,fn:(el:HTMLInputElement&HTMLSelectElement)=>void)=>
         root.querySelectorAll<HTMLInputElement&HTMLSelectElement>(selector).forEach(el=>el.addEventListener('change',()=>{fn(el);redraw();}));
-      on('#rate-source',el=>{draft.source=el.value==='table'?'table':'points';if(draft.source==='points')delete draft.tableForm;});
+      on('#rate-source',el=>{draft.source=el.value==='table'?'table':el.value==='polygons'?'polygons':'points';if(draft.source!=='table')delete draft.tableForm;});
       on('#rate-form',el=>{draft.tableForm=el.value==='wide'?'wide':'long';});
       on('#rate-interval',el=>{if(el.checked)draft.interval=true;else delete draft.interval;});
       // NO STANDARDIZATION, NO STANDARDIZATION SETTINGS: left behind, they would be saved for a step that does not use them.
