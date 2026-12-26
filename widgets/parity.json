@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "d059fb7f4b60da04c1332d12197cba1027068da0",
+  "commit": "c91c65e292e1574db496663b3a487ec6b795b241",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -2290,6 +2290,134 @@
    ],
    "notebook": "94-utm-vs-gdal-and-shapely.ipynb",
    "note": "A raster in WGS84 UTM read in its own grid (gis-2): points and outlines taken into the zone, sampled, totalled and clipped there. Six planted errors and a dropped hole each diverge."
+  },
+  {
+   "widget": "urn:fieldwork:widget:polygon_input",
+   "coversRelease": "0.11.0",
+   "check": "95-shapefile",
+   "result": "content/results/check-95-shapefile.json",
+   "sha256": "9ec12bd74c248f66ede4cf4e0a59f72fb6f9477ccbb15d9593ecb912f677ec72",
+   "computation": {
+    "files": [
+     "src/catchments.ts",
+     "src/shapefile.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": [
+      "@turf/jsts@2.7.2",
+      "fflate@0.8.3",
+      "pmtiles@4.5.0",
+      "proj4@2.23.0",
+      "terrio-js@0.11.0",
+      "vega-lite@6.5.0"
+     ]
+    },
+    "sha256": "b4f16ef4a5895007d4013a2d0aac8efd869d7fae273a17e62e07cd1f827b8c4d"
+   },
+   "external": [
+    "pyogrio 0.13.0",
+    "GDAL 3.12.4",
+    "pyproj 3.8.0",
+    "PROJ 9.8.1",
+    "shapely 2.2.0"
+   ],
+   "criterion": "the same layers, kinds, EPSG code, attributes exactly and every vertex within 1e-09 degrees of GDAL's reading projected by PROJ, outlines anticlockwise and holes clockwise; a refusal only where GDAL finds no CRS or one that is neither WGS 84 nor a WGS 84 UTM zone; and every planted error diverging",
+   "outcome": "agrees",
+   "measured": "six zipped Shapefiles written by GDAL: polygons in WGS 84 UTM 36S, lines and points in WGS 84, two layers in one zip, one with no .prj and one in Mercator; every vertex within 7.6e-15 degrees of GDAL read and projected by PROJ, the same attributes, and the two refused where GDAL finds no CRS or one Fieldwork does not read",
+   "ranAt": "2026-12-26T05:37:02.906321+00:00",
+   "notEstablished": [
+    "Files GDAL did not write: these zips are GDAL's own, so a writer's quirks (ArcGIS, QGIS, older dBASE) are not here.",
+    "Encodings other than UTF-8 by a .cpg; Windows Latin 1 by a .dbf language byte is in Fieldwork's unit tests only.",
+    "dBASE dates and logicals, which GDAL writes as text from Python; they are in Fieldwork's unit tests on a hand-built .dbf.",
+    "Deleted records, which GDAL does not write.",
+    "Large files: these zips are under 4 KB; reading a country's layer has not been measured.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "95-shapefile-vs-gdal.ipynb",
+   "note": "The shared vector reader (Study area 0.20.0, Polygon layer 0.11.0, Line layer 0.7.0, Point data 0.26.0) reading a zipped Shapefile, checked against GDAL through pyogrio. Five planted errors diverge."
+  },
+  {
+   "widget": "urn:fieldwork:widget:clip_points_to_area",
+   "coversRelease": "0.5.0",
+   "check": "96-point-tag",
+   "result": "content/results/check-96-point-tag.json",
+   "sha256": "0b9d980ecf7b631c6bd14dd3813cd9cceb655d5e749dbdb9d2ef0a07d104eb70",
+   "computation": {
+    "files": [
+     "kernel/src/relation.rs",
+     "src/clip-points.ts",
+     "src/spatial-predicates.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "a44c0ef86383697971972da297fd3b33d55495f9b401d57f85ac5ceecb148557"
+   },
+   "external": [
+    "shapely 2.2.0",
+    "GEOS 3.14.1"
+   ],
+   "criterion": "for every setting, the same counts, the same points kept in the same order, and for each the same polygon name and carried values as GEOS's contains and touches give by the declared rules; and every planted error diverging",
+   "outcome": "agrees",
+   "measured": "838 points against four zones: 218 inside, 103 on a boundary, 515 outside and 2 with no coordinates, under every setting of the boundary rule and of keeping outside points; the same points kept in the same order, each with the same polygon name and carried values",
+   "ranAt": "2026-12-26T06:08:26.420742+00:00",
+   "notEstablished": [
+    "Points within a rounding error of an edge: every boundary point here is exactly on it; a point 1e-15 degrees off an edge is decided by each implementation's own exact arithmetic, which this does not compare.",
+    "Real layers: these are four made-up zones; a country's health zones, with slivers and gaps between neighbours, have not been tried.",
+    "Polygons crossing the antimeridian, and invalid polygons (self-crossing rings), which neither side repairs here.",
+    "Speed: 838 points against four polygons; a line list of 100,000 against 500 zones has not been measured.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "96-point-tag-vs-shapely.ipynb",
+   "note": "Each case tagged with its polygon (gis-5), checked against GEOS contains and touches. Five planted errors diverge."
+  },
+  {
+   "widget": "urn:fieldwork:widget:summarize_combined_area",
+   "coversRelease": "0.4.0",
+   "check": "97-dissolve",
+   "result": "content/results/check-97-dissolve.json",
+   "sha256": "d17da69a5aafa0e564e8d0db9ea5715f846184078fc2d012e0d1f2a79bc74c02",
+   "computation": {
+    "files": [
+     "kernel/src/union.rs",
+     "src/catchments.ts",
+     "src/combined-area.ts",
+     "src/polygon-union.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": [
+      "@turf/jsts@2.7.2",
+      "fflate@0.8.3",
+      "pmtiles@4.5.0",
+      "proj4@2.23.0",
+      "terrio-js@0.11.0",
+      "vega-lite@6.5.0"
+     ]
+    },
+    "sha256": "03ac109d30735231b776fa27b15007c13f3caad4a87961aef62eb57e3a1a65b7"
+   },
+   "external": [
+    "shapely 2.2.0",
+    "GEOS 3.14.1",
+    "pyproj 3.8.0",
+    "PROJ 9.8.1"
+   ],
+   "criterion": "the same groups in the same order, parts and sums exactly, the same number of pieces, the area within 0.01 m² of GEOS's union in EPSG:32636 and under 1 m² of symmetric difference from it; and every planted error diverging",
+   "outcome": "agrees",
+   "measured": "seven rectangles in three groups, one of them No district: the same groups, parts and sums exactly, the same pieces, each area within 1.1e-6 m² of GEOS in EPSG:32636 and a symmetric difference under 2e-8 m²",
+   "ranAt": "2026-12-26T06:29:51.330450+00:00",
+   "notEstablished": [
+    "Real layers: seven made-up rectangles; a ministry's health areas, whose shared borders are drawn twice and slightly differently, leave slivers this does not test.",
+    "Floating-point sums of many values: the sums here are of a handful of integers.",
+    "Columns other than one grouping column and one summed column.",
+    "Polygons far from the zone's central meridian, where the planar area is stretched.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "97-dissolve-vs-shapely.ipynb",
+   "note": "Polygons combined by a column (gis-5), checked against GEOS union and areas in UTM 36N. Five planted errors diverge."
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

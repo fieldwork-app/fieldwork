@@ -96,6 +96,9 @@
   "urn:fieldwork:widget:two_by_two 92-matched-sets": "computation-changed",
   "urn:fieldwork:widget:regression 92-matched-sets": "computation-changed",
   "urn:fieldwork:widget:sample_raster 93-cell-shares": "current",
-  "urn:fieldwork:widget:raster_input 94-utm": "current"
+  "urn:fieldwork:widget:raster_input 94-utm": "current",
+  "urn:fieldwork:widget:polygon_input 95-shapefile": "current",
+  "urn:fieldwork:widget:clip_points_to_area 96-point-tag": "current",
+  "urn:fieldwork:widget:summarize_combined_area 97-dissolve": "current"
  }
 }
