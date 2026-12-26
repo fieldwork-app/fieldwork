@@ -210,6 +210,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      scratch profiled, 9.6 of the gate's 70.4 test-minutes in one test (gate of 2026-12-03, 4 workers, 18.7 minutes of
      browser tests); (3) 5 and 6 workers tried, which the audit left open after 8 proved too many. The baseline is the
      0.213 gate, the first with nothing run on opening.
+     **Placing a scan: each number typed costs seconds** (measured 2026-12-25, for the next efficiency pass).
+     Georeferenced map image's point table rebuilds the dialog after every field change (`georeference-ui.ts`, the
+     `[data-geo-field]` handler calls `redraw`). On Snow's Map 2 (12,828 by 10,097 pixels) each of the 16 fields of four
+     control points took 2.8 s in Chromium here and 5.6 s in WebKit on CI (verify 51883420503, the test's timing marks),
+     and adding a point about 11 s more in WebKit: 90 of the test's 129 s. Twice the test ran past its 180 s limit.
+     A practitioner placing a scan waits as long after each number. What `redraw` spends it on (the scan drawn again,
+     the fit, the rows) is not yet measured; measure first, then record before and after in
+     [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md).
      **The pushpin suites are the gate's canary, and nobody knows why** (seen 2026-12-16, for the next efficiency and
      effectiveness pass; the practitioner: *"just add that to TODO for when we do an efficiency audit again"*). Two
      gates in a row went red on one pushpin test each -- `pushpin-field.browser.mjs:63` and then
