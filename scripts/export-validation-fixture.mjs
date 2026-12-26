@@ -22,6 +22,7 @@
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001 | utm-001 | shapefile-001
+//                   | time-to-event-001 (reads example-2015-mers-korea beside this repository)
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {declaredComputation} from './computation-digest.mjs';
@@ -36,6 +37,7 @@ import {johnSnowExample,snowCurveExample,snowDeathsExample} from '../build/john-
 import {convexHull} from '../build/convex-hull.js';
 import {fillInteriorGaps} from '../build/fill-interior-gaps.js';
 import {combinedArea} from '../build/combined-area.js';
+import {timeToEvent,timeToEventTable} from '../build/time-to-event.js';
 import {clipPointsToPolygons} from '../build/clip-points.js';
 import {voronoi,clipPolygons,summarizePolygons,isochrone,metric} from '../build/catchments.js';
 import {collectPolygonLayers} from '../build/polygon-layers.js';
@@ -1076,6 +1078,61 @@ const builders={
       output:{features:value.features.map(f=>({name:f.name,properties:f.properties,areaSquareMetres:f.areaSquareMetres,
         pieces:f.geometry.coordinates.length,geometry:f.geometry})),notes:value.notes,facts:receipt.facts},
       note:'Project each polygon with an independent implementation, union each group, and compare the pieces, the areas, the shapes and the sums.'
+    },files:{}};
+  },
+  async 'time-to-event-001'(){
+    // TIME TO EVENT (data-1, experiment 265, 2026-12-26). The MERS Korea line list at its pinned commit, onset to death
+    // by sex, those alive followed to 16 June 2015; and a made-up cohort for the edges: three groups, an event and a
+    // censoring on one day, events on day 0, a group whose curve reaches 0, a subject with no group, a date with a time
+    // of day, and each reason a subject is left out.
+    const {execFileSync}=await import('node:child_process');
+    const {parseCSV}=await import('../build/input-data.js');
+    const pin=JSON.parse(await readFile(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples.find(e=>e.id==='urn:fieldwork:example:mers-korea-2015');
+    const dir=new URL('../../example-2015-mers-korea/',import.meta.url);
+    if(!existsSync(dir))throw new Error('example-2015-mers-korea is not on this machine beside this repository.');
+    const path='data/mers_korea_2015_linelist.csv';
+    const csv=parseCSV(execFileSync('git',['-C',dir.pathname,'show',`${pin.commit}:${path}`],{maxBuffer:1<<30,env:OWN_REPO_ENV}).toString(),1e6,1e9);
+    const at=Object.fromEntries(csv.headers.map((h,i)=>[h,i])),mersKeys=['id','sex','dt_onset','outcome','dt_death'];
+    const table=(keys,records)=>({kind:'data-table',keys,valueField:'n',rowCount:records.length,missingValueCount:0,
+      rows:records.map(r=>({key:Object.fromEntries(keys.map(k=>[k,r[k]??''])),value:1}))});
+    const mers=table(mersKeys,csv.rows.map(r=>Object.fromEntries(mersKeys.map(c=>[c,(r[at[c]]??'').trim()]))));
+    const d=n=>new Date(Date.UTC(2024,0,1+n)).toISOString().slice(0,10);
+    const made=[
+      ...[[0,'dead'],[0,'dead'],[3,'dead'],[3,'alive'],[3,'alive'],[7,'dead'],[10,'alive'],[12,'dead']].map(([n,o])=>({arm:'A',end:d(n),outcome:o})),
+      ...[[2,'alive'],[5,'dead'],[5,'dead'],[8,'dead'],[8,'alive'],[15,'dead']].map(([n,o])=>({arm:'B',end:d(n),outcome:o})),
+      ...[[1,'dead'],[4,'dead'],[6,'dead']].map(([n,o])=>({arm:'C',end:d(n),outcome:o})),
+      {arm:'',end:d(9),outcome:'dead'},{arm:'A',end:`${d(6)}T18:30:00`,outcome:'Dead'},{arm:'B',end:'',outcome:'alive'},
+      {arm:'A',start:'',end:d(4),outcome:'dead'},{arm:'B',start:'1 Jan',end:d(4),outcome:'dead'},{arm:'C',end:'',outcome:'dead'},
+      {arm:'A',end:'soon',outcome:'alive'},{arm:'B',start:d(5),end:d(2),outcome:'dead'}].map((r,i)=>({id:`p${i+1}`,start:'start' in r?r.start:d(0),...r}));
+    const madeKeys=['id','arm','start','end','outcome'];
+    const cases=[
+      {name:'MERS Korea: onset to death by sex',source:`example-2015-mers-korea at ${pin.commit}, ${path}`,table:mers,
+        options:{startField:'dt_onset',endField:'dt_death',eventField:'outcome',eventValues:['Dead'],followUpEnds:'2015-06-16',groupBy:'sex',riskAtDays:[14,28]}},
+      {name:'made-up: three arms, ties and every reason left out',source:'written here',table:table(madeKeys,made),
+        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead','Dead'],followUpEnds:'2024-01-21',groupBy:'arm',riskAtDays:[0,3,5,30]}},
+      {name:'made-up: no groups, no follow-up date',source:'written here',table:table(madeKeys,made),
+        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead'],riskAtDays:[7]}}];
+    const out=cases.map(c=>{const r=timeToEvent(c.table,c.options);
+      return {name:c.name,leftOut:r.leftOut,subjects:r.subjects,logRank:r.logRank??null,
+        groups:r.groups.map(g=>({name:g.name,subjects:g.subjects,events:g.events,personDays:g.personDays,median:g.median,curve:g.curve,risks:g.risks})),
+        tableRows:timeToEventTable(r).rows.length};});
+    return {fixture:{
+      ...base('time-to-event-001','time_to_event','Time to event: Kaplan–Meier, its interval and the log-rank test','src/time-to-event.ts#timeToEvent; kernel/src/survival.rs'),
+      declaredParameters:{
+        time:'Each subject’s time is whole days from startField to endField, dates read as YYYY-MM-DD with any time of day after it ignored. A subject without the event and with no end is followed to followUpEnds.',
+        event:'The event happened where eventField, trimmed, is one of eventValues exactly.',
+        leftOut:'Checked in this order, the first that holds: no start (empty); start not a date; end not a date (an end given and not a date); event without an end date; no end and no follow-up date; ends before it starts. Each is counted, not timed.',
+        groups:'One curve per value of groupBy, trimmed; an empty value is the group "No <groupBy>". Groups in numeric-aware alphabetical order. Without groupBy, one group "all".',
+        curve:'Kaplan–Meier: one row per day on which an event or a censoring happened, with the number at risk at the start of the day, events, censorings and survival after the day. On a day with both, events are counted first, so the censored are at risk.',
+        interval:'95% exponential Greenwood interval (log(−log)), z = 1.959963984540054: survival^exp(±z·sqrt(V)), V = Σ d/(n(n−d)) / (ln S)². Null where survival is 0 or 1. The lower limit takes +z.',
+        median:'The first day survival is 0.5 or below; null where it never is.',
+        risks:'For each of riskAtDays: one minus survival on the last row at or before the day (0 before any row), its limits one minus the upper and lower limits; null with a reason where the day is after the group’s last row.',
+        personDays:'The sum of the group’s subjects’ days.',
+        logRank:'Between groups, where there are two or more: the k−1 statistic (O−E)ᵀV⁻¹(O−E) over every event day, the hypergeometric variance, with its chi-square p on k−1 degrees of freedom.'},
+      source:'The MERS Korea line list at the example’s pinned commit, and two made-up cases written here.',
+      input:{cases:cases.map(c=>({name:c.name,source:c.source,options:c.options,keys:c.table.keys,records:c.table.rows.map(r=>r.key)}))},
+      output:{cases:out},
+      note:'Time each subject from the declared rules, fit lifelines’ KaplanMeierFitter and multivariate_logrank_test per case, and compare the counts, curves, limits, medians, risks and the test.'
     },files:{}};
   },
   async 'shapefile-001'(){
