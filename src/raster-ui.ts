@@ -22,7 +22,7 @@ import {isNetcdf,inspectNetcdf,readNetcdfWindow,type NetcdfGrid} from './netcdf-
 import {storePDFs} from './evidence-storage.js';
 import {openConfigDialog} from './config-dialog.js';
 import {exampleCarrying} from './example-windows.js';
-import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,uncoveredSentence,type TilePlan} from './raster-tiles.js';
+import {planTiles,readTiles,reachesArea,tilesSentence,tileMapLabels,uncoveredSentence,tileFrame,inTileFrame,tilesExtent,tileLonLatBounds,type TilePlan} from './raster-tiles.js';
 import {pooledBreaks,type PanelScale} from './raster-panels.js';
 import {rasterValues,type RasterValues} from './raster.js';
 
@@ -155,7 +155,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
             ?`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. This file carries `
               +`${levels!.length} level${levels!.length===1?'':'s'} of its own, and Apply reads level ${atLevel.level+1}: `
               +`${atLevel.metadata.width.toLocaleString('en')} \u00d7 ${atLevel.metadata.height.toLocaleString('en')} cells of about `
-              +`${cellSaid(atLevel.metadata.resolution[1],(atLevel.metadata.bounds[1]+atLevel.metadata.bounds[3])/2)}, as the file holds them. `
+              +`${cellSaid(atLevel.metadata.resolution[1],(atLevel.metadata.bounds[1]+atLevel.metadata.bounds[3])/2,atLevel.metadata.crs)}, as the file holds them. `
               +`Sample a raster reads the full cells from ${where} in strips at each run.`
             :`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. Apply keeps a copy `
               +`in blocks of ${factor} by ${factor} cells for the map${kind==='count'?', each block summed because this is a count and a file\u2019s own level is an average':''}, and Sample a raster reads the full cells from `
@@ -189,7 +189,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           `<div class="field"><label for="raster-file" class="field-label">GeoTIFF or NetCDF file</label>`
           +`<input id="raster-file" type="file" multiple accept=".tif,.tiff,image/tiff,.nc,.nc4">`
           +`<small>${chosenName?`Chosen: ${esc(chosenName)}. `:existing&&!tiles?`Kept: ${esc(existing.source.filename)}. `:''}`
-          +`One band, north-up, in WGS 84 (EPSG:4326) or Web Mercator (EPSG:3857), or one grid of a NetCDF-4 file. Web Mercator is read onto latitude and longitude; nothing else is resampled or reprojected. Choose several GeoTIFF files to read them as tiles.</small></div>`
+          +`One band, north-up, in WGS 84 (EPSG:4326), WGS 84 UTM (EPSG:32601 to 32660 and 32701 to 32760) or Web Mercator (EPSG:3857), or one grid of a NetCDF-4 file. Web Mercator is read onto latitude and longitude; a UTM file is read in its own zone, its cells as they are. Choose several GeoTIFF files to read them as tiles.</small></div>`
           +`<div class="field"><label for="raster-folder" class="field-label">Or a folder of GeoTIFF tiles</label>`
           +`<input id="raster-folder" type="file" webkitdirectory multiple>`
           +`<small>Each file is placed by its header; the files reaching the study area are chosen, and their cells over it laid side by side.</small></div>`
@@ -346,7 +346,7 @@ export function openRasterEditor(boundary:Boundary,onSave:(asset:RasterAsset)=>b
           const at=atLevel.metadata,index=atLevel.level,middle=(at.bounds[1]+at.bounds[3])/2;
           say(`This window is ${(width*height).toLocaleString('en')} cells, more than a tab holds at once. Reading level `
             +`${index+1} of the ${ownLevels.length} this file carries, ${at.width.toLocaleString('en')} \u00d7 `
-            +`${at.height.toLocaleString('en')} cells of about ${cellSaid(at.resolution[1],middle)}\u2026`);
+            +`${at.height.toLocaleString('en')} cells of about ${cellSaid(at.resolution[1],middle,at.crs)}\u2026`);
           const read=await readRasterWindow(from,at,atLevel.window,(rows,of)=>say(`Reading level ${index+1}: `
             +`${Math.round(100*rows/of)}% of ${of.toLocaleString('en')} rows\u2026`,rows/of),undefined,undefined,index);
           const bytes=encodeRaster(read);
@@ -427,13 +427,8 @@ async function tileOverview(blob:File,m:RasterMetadata):Promise<Pick<Tile,'value
     return {values:rasterValues(raw,m),ow,oh};}
   finally{try{dataset.free();}catch{/* already gone */}}
 }
-/** The ground the chooser draws: the study area's box, widened by the size of a file around it. */
-function frameOf(tiles:readonly Tile[],boundary:Boundary):[number,number,number,number]{
-  const [w,s,e,n]=geometryBounds(boundary),sized=tiles.find(t=>t.reaches&&t.metadata)?.metadata??tiles.find(t=>t.metadata)?.metadata;
-  const dx=sized?sized.bounds[2]-sized.bounds[0]:0,dy=sized?sized.bounds[3]-sized.bounds[1]:0;
-  return [w-dx,s-dy,e+dx,n+dy];
-}
-const inFrame=(m:RasterMetadata,f:readonly number[])=>m.bounds[2]>f[0]!&&m.bounds[0]<f[2]!&&m.bounds[3]>f[1]!&&m.bounds[1]<f[3]!;
+// THE FRAME AND EACH FILE'S BOX, in degrees (raster-tiles.ts; a UTM file's own bounds are in metres, gis-2).
+const frameOf=tileFrame,inFrame=inTileFrame;
 /** THE FILES, AS A LIST TO CHOOSE FROM: those reaching the study area first, then those around it; the rest counted. */
 function tileList(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boundary,esc:(v:unknown)=>string,numbered=false):string{
   const frame=frameOf(tiles,boundary),reach=tiles.filter(t=>t.reaches).length,failed=tiles.filter(t=>t.failure);
@@ -451,14 +446,12 @@ function tileList(tiles:readonly Tile[],chosen:ReadonlySet<number>,boundary:Boun
 function tilesLayout(tiles:readonly Tile[],boundary:Boundary,side:number){
   // THE FRAME TAKES IN EACH FILE IT SHOWS WHOLE, and the study area: a file cut at the frame's edge read as a smaller file.
   const near=frameOf(tiles,boundary),shown=tiles.map((t,i)=>({t,i})).filter(({t})=>t.metadata&&inFrame(t.metadata,near));
-  const [aw,as,ae,an]=geometryBounds(boundary);
-  const w=Math.min(aw,...shown.map(({t})=>t.metadata!.bounds[0])),s=Math.min(as,...shown.map(({t})=>t.metadata!.bounds[1]));
-  const e=Math.max(ae,...shown.map(({t})=>t.metadata!.bounds[2])),n=Math.max(an,...shown.map(({t})=>t.metadata!.bounds[3]));
+  const [w,s,e,n]=tilesExtent(shown.map(({t})=>t.metadata!),boundary);
   // DRAWN AT ITS OWN SIZE, not scaled down, so its 14 px text is 14 px (WCAG; 0.228's fine print). As wide as the window.
   const tall=Math.max(420,Math.round(side*0.55)),cos=Math.cos((n+s)/2*Math.PI/180),k=Math.min((side-40)/((e-w)*cos),tall/(n-s));
   const W=(e-w)*cos*k,H=(n-s)*k,left=(side-W)/2,x=(lon:number)=>left+(lon-w)*cos*k,y=(lat:number)=>10+(n-lat)*k;
   const box=(b:readonly number[])=>({x:x(b[0]!),y:y(b[3]!),w:(b[2]!-b[0]!)*cos*k,h:(b[3]!-b[1]!)*k});
-  const boxes=shown.map(({t})=>box(t.metadata!.bounds));
+  const boxes=shown.map(({t})=>box(tileLonLatBounds(t.metadata!)));
   return {side,shown,boxes,left,W,H,x,y,boundary,...tileMapLabels(shown.map(({t})=>t.file.name),boxes)};
 }
 /** THE FILES ON THE GROUND around the study area: each file's picture where it lies, its outline (heavy where chosen), its

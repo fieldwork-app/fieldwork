@@ -241,7 +241,7 @@ export function rasterReceipt(node:WorkflowNode<'raster_input'|'clip_raster'>,gr
   // a block reduction, because the question it answers is the same: how the kept copy differs from the source.
   const ownLevel=grid.asset.level&&!sourceId?`${activity} fw:keptReduction "the file\u2019s own level ${grid.asset.level.index+1} of `
     +`${grid.asset.level.of}, ${grid.asset.level.cells[0]} by ${grid.asset.level.cells[1]} cells of about `
-    +`${cellSaid(grid.asset.level.cellDegrees[1],(grid.metadata.bounds[1]+grid.metadata.bounds[3])/2)}, as the file holds them; the full window too large `
+    +`${cellSaid(grid.asset.level.cellDegrees[1],(grid.metadata.bounds[1]+grid.metadata.bounds[3])/2,grid.metadata.crs)}, as the file holds them; the full window too large `
     +`to keep, read from its source in strips by Sample a raster".\n`:'';
   // THE CELLS BELOW A LEVEL (2026-12-10): the level and where it came from, and how many cells it kept.
   const b=grid.below;

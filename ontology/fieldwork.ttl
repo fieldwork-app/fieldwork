@@ -1159,6 +1159,10 @@ fw:drawnAs a owl:DatatypeProperty; rdfs:range xsd:string;
   rdfs:label "drawn as"@en;
   rdfs:comment "How a map drew rasters in panels side by side (experiment 212): the quantity a cell's shade shows, how many source cells a drawn cell holds at most, and that one set of classes covers every panel. Stated so a figure's scale can be read from its receipt."@en.
 
+fw:drawnFrom a owl:DatatypeProperty; rdfs:range xsd:string;
+  rdfs:label "drawn from"@en;
+  rdfs:comment "Where a map's picture of a raster in a projected grid came from (gis-2): the UTM zone its cells were taken out of, onto longitude and latitude by nearest cell, for drawing only. Every measure reads the raster's own cells."@en.
+
 # The two metrics these measurements are of, and the dimensions they sit in. DQV deliberately
 # does not say what quality means -- it is a frame -- so the dimensions are named here.
 #

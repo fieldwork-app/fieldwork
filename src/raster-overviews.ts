@@ -20,6 +20,7 @@
 import {MAX_RASTER_CELLS} from './raster-limits.js';
 import {mercatorGrid} from './web-mercator.js';
 import {metresNorth} from './earth.js';
+import {utmFromEPSGCode} from './metric-crs.js';
 // The type only, erased at compile time, so this is not a cycle at run time.
 import type {RasterMetadata} from './raster.js';
 
@@ -115,9 +116,13 @@ export const levelFactor=(fileSize:readonly [number,number],size:readonly [numbe
 /** A CELL SIZE SAID IN GROUND UNITS, for the dialog, the step and the receipt. A cell is in degrees of latitude and
  *  longitude; what a reader wants is metres, so this says the north-south size, which does not depend on longitude. To
  *  two significant figures, because the third would claim a precision the cell does not have. */
-export function cellSaid(degrees:number,latitude=0):string{
-  const metres=Math.abs(degrees)*metresNorth(latitude);
-  if(metres>=1000)return `${(metres/1000).toPrecision(2)} km`;
-  if(metres>=1)return `${metres.toPrecision(2)} m`;
-  return `${(metres*100).toPrecision(2)} cm`;
+export function cellSaid(size:number,latitude=0,crs?:string):string{
+  // A UTM GRID'S CELL IS ALREADY METRES (gis-2); a cell in degrees is measured where it lies.
+  const code=/^EPSG:(\d+)$/.exec(crs??'')?.[1];
+  const metres=Math.abs(size)*(code&&utmFromEPSGCode(Number(code))?1:metresNorth(latitude));
+  // TWO FIGURES, WRITTEN OUT: toPrecision alone wrote 110 m as "1.1e+2 m" (found 2026-12-25).
+  const two=(v:number)=>Number(v.toPrecision(2)).toLocaleString('en');
+  if(metres>=1000)return `${two(metres/1000)} km`;
+  if(metres>=1)return `${two(metres)} m`;
+  return `${two(metres*100)} cm`;
 }
