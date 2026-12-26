@@ -450,6 +450,8 @@ let pendingShare:{repository:NonNullable<Project['repository']>;at:number}|null=
 let incompleteShown=false;
 /** The workflow whose widgets were last checked for lying on top of one another (`layOutIfPiled`). */
 let layoutCheckedFor:string|null=null;
+/** Startup is over (the line that sets html[data-ready]); Run stays disabled until then. */
+let started=false;
 let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,importNode:string|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
@@ -1999,7 +2001,7 @@ function render(){
   $('#workflow-state').textContent=busy?(runProgress?`Running · ${runProgress.done} of ${runProgress.of} ${runProgress.what}`:'Running locally…'):runFailed?'Run failed'
     :runIncomplete?'Not ready to run'
     :dirty?(result?'Changed · rerun to update':'Ready to run'):'✓ Run complete';
-  $('#run-button').disabled=busy;$('#run-button').innerHTML=busy?'<span class="run-spin" aria-hidden="true">◌</span> Running…':'<span>▶</span> Run workflow';
+  $('#run-button').disabled=busy||!started;$('#run-button').innerHTML=busy?'<span class="run-spin" aria-hidden="true">◌</span> Running…':'<span>▶</span> Run workflow';
   if(!busy)runProgress=null;
   drawRunProgress();
   $('#run-summary').textContent=result?(dirty?'Previous run · settings have changed':`${result.outputs.length} outputs · ${keptRunAt?`kept from the run of ${new Date(keptRunAt).toLocaleString()} · `:''}${lastRunMs===null?'':`ran in ${elapsedText(lastRunMs)} · `}${Math.round(result.trace.reduce((a,t)=>a+t.milliseconds,0))} ms computing`):'Run the workflow to see results';
@@ -2012,7 +2014,7 @@ function render(){
   // is inactive has to say so to be exempt from contrast (WCAG 1.4.3; the Section 508 audit, 2026-11-16).
   document.querySelectorAll<HTMLButtonElement>('.palette-node').forEach(b=>{b.disabled=busy;});
   document.body.classList.toggle('busy',busy);flow?.setBusy(busy);renderInspector();
-  $('#run-button').disabled=busy||!workflow.nodes.length;$('#new-workflow').disabled=busy;($('#add-workflow') as HTMLButtonElement).disabled=busy;$('#reset-example').disabled=busy||!workflow.nodes.length;$('#tidy-button').disabled=busy||workflow.nodes.length<2;
+  $('#run-button').disabled=busy||!started||!workflow.nodes.length;$('#new-workflow').disabled=busy;($('#add-workflow') as HTMLButtonElement).disabled=busy;$('#reset-example').disabled=busy||!workflow.nodes.length;$('#tidy-button').disabled=busy||workflow.nodes.length<2;
   // EVERY CONTROL WHOSE HANDLER OPENS WITH `if(busy)return` BELONGS ON THIS LINE, and the three
   // that open the project dialog did not. A guard that returns silently is invisible: the click
   // lands, nothing happens, no message appears, and the run that swallowed it is in a different
@@ -9585,6 +9587,9 @@ setInterval(()=>networkDownloadTick(busy),1000);
 if(($('#workflow-file') as HTMLInputElement).files?.length)$('#workflow-file').dispatchEvent(new Event('change'));
 // A card fitted before the canvas's font arrived is fitted again in it (card-text.ts).
 refitWhenFontsLoad(render);
+// RUN CAN BE PRESSED FROM HERE, not before: a press before the handler was bound and the stored payloads restored was
+// lost without a word (WebKit verify, 2026-12-26, two runs, two tests). The button is disabled in the markup until now.
+started=true;$('#run-button').disabled=busy||!workflow.nodes.length;
 document.documentElement.dataset.ready='true';
 // THE START SUCCEEDED, so the one retry index.html keeps for an aborted module is spent on the next failure and not on
 // this tab's history. Cleared here rather than on `load`, which fires for a failed start too.
