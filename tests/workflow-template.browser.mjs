@@ -6,6 +6,9 @@ test('a workflow can be taken as a template, and the original is untouched',asyn
   await page.goto('/?example=blank');
   await page.evaluate(()=>localStorage.clear());
   await page.goto('/?example=blank');
+  // READY BEFORE THE FIRST CLICK (verify 51889220137, WebKit, 2026-12-25): New project was clicked before the page was
+  // ready, and its dialog's name field never came.
+  await page.waitForSelector('html[data-ready]');
 
   // A project with one workflow that has something to copy.
   await page.locator('#new-project').click();
