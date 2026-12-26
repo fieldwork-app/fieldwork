@@ -218,6 +218,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
      A practitioner placing a scan waits as long after each number. What `redraw` spends it on (the scan drawn again,
      the fit, the rows) is not yet measured; measure first, then record before and after in
      [the gains audit](docs/audits/efficiency-and-effectiveness-gains.md).
+     **Done 2026-12-26:** measured first: building the sections and wiring took under 3 ms; writing the scan into the
+     markup as a 61 MB data URL took about 180 ms and decoding it again about 400 ms, twice for each change. The scan
+     is now one element per opening, carried across redraws: about 3.0 s a change before, 26 to 38 ms after, in
+     Chromium. Test `a-scan-is-decoded-once-per-opening`, failing before. Still drawn twice per change (13 ms each
+     now; both from the field's own handler), not chased. WebKit's figure waits for verify.
      **The pushpin suites are the gate's canary, and nobody knows why** (seen 2026-12-16, for the next efficiency and
      effectiveness pass; the practitioner: *"just add that to TODO for when we do an efficiency audit again"*). Two
      gates in a row went red on one pushpin test each -- `pushpin-field.browser.mjs:63` and then

@@ -560,12 +560,12 @@
    "migrationFrom": []
   },
   "map_image_input": {
-   "version": "0.9.0",
-   "released": "2026-12-22",
+   "version": "0.9.1",
+   "released": "2026-12-26",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Its placed image is a result of its own and its note's figure: a tab in Results after the outputs, and, where its source is described, a numbered figure in the Notes tab and a publication draft, which printed only its source's sentence. Before, the image reached a gallery alone."
+     "kind": "fixed",
+     "description": "The scan is decoded once each time Configure opens and carried across redraws, instead of written into the dialog as a data URL and decoded again for every number typed: about 3.0 s a change on Snow's Map 2 before, 26 to 38 ms after, in Chromium."
     }
    ],
    "breaking": false,

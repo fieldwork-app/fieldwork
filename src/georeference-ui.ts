@@ -88,6 +88,12 @@ export function openMapImageConfig(o:{step:string;initial:MapImageDraft;esc:Esca
   // WHERE THE SHEET PANE IS LOOKING, as fractions of the image, kept across zooms and redraws (the practitioner,
   // 2026-11-10: "once zoomed in it's hard to figure out where the glowing circle is").
   let look:{fx:number;fy:number}|undefined;
+  /** THE SCAN, DECODED ONCE PER OPENING (measured 2026-12-26, TODO "Placing a scan"): the markup carried the image as a
+   *  data URL, so each redraw wrote 61 MB of text into the dialog (about 180 ms on Snow's Map 2) and the browser decoded
+   *  its 130 million pixels again (about 400 ms), twice for every number typed. The element is now made once and put
+   *  back in its place after each redraw; its listeners are taken off with the redraw that replaced them. */
+  let scan:{data:string;img:HTMLImageElement}|undefined;
+  let scanListeners:AbortController|undefined;
   /** The guide's positions are pixels of the example's own image: on any other image they point at nothing. */
   const guideFits=(d:MapImageDraft)=>!!d.guide?.length&&!!d.image
     &&(!d.offered?.width||(d.image.width===d.offered.width&&d.image.height===d.offered.height));
@@ -238,7 +244,7 @@ export function openMapImageConfig(o:{step:string;initial:MapImageDraft;esc:Esca
         +`<button type="button" class="button small" data-geo-zoom="0.667">Zoom out</button></div>`
         +`<div class="geo-image-wrap"><span class="geo-crosshair" aria-hidden="true"></span>`
         +`<div class="geo-pane geo-image-pane" id="geo-image-pane" tabindex="0" role="region" aria-label="The map image; scroll with the arrow keys"><div class="geo-image-frame" id="geo-image-frame">`
-        +`<img id="geo-image" src="${d.image.data}" alt="The map image" draggable="false"><div id="geo-image-marks"></div></div></div></div></div>`
+        +`<img id="geo-image" alt="The map image" draggable="false"><div id="geo-image-marks"></div></div></div></div></div>`
         +`<div><p class="geo-pane-title">On today's map</p>`
         +`<p class="geo-map-how" id="geo-map-how">Drag to move the map. <strong>Shift + click</strong> to place the point. `
         +`<strong>Press and hold</strong> a numbered point, then drag, to move it.</p><div class="geo-pane" id="geo-map-pane"></div>`
@@ -361,21 +367,25 @@ export function openMapImageConfig(o:{step:string;initial:MapImageDraft;esc:Esca
       setTimeout(redraw,0);}));
 
     // THE IMAGE PANE: a click is a pixel of the image, whatever the zoom; the pixel under the cursor is shown large.
-    const img=root.querySelector<HTMLImageElement>('#geo-image')!,frame=root.querySelector<HTMLElement>('#geo-image-frame')!;
+    const slot=root.querySelector<HTMLImageElement>('#geo-image')!,frame=root.querySelector<HTMLElement>('#geo-image-frame')!;
+    if(scan?.data!==d.image!.data){slot.src=d.image!.data;scan={data:d.image!.data,img:slot};}
+    else slot.replaceWith(scan.img);
+    const img=scan.img;
+    scanListeners?.abort();scanListeners=new AbortController();const signal=scanListeners.signal;
     const cursor=root.querySelector<HTMLElement>('#geo-cursor')!;
     const size=()=>{frame.style.width=`${d.image!.width*imageZoom*baseScale()}px`;};
     const pane=root.querySelector<HTMLElement>('#geo-image-pane')!;
     const baseScale=()=>Math.min(1,(pane.clientWidth||600)/d.image!.width);
     const pixelAt=(e:MouseEvent):[number,number]=>{const r=img.getBoundingClientRect();
       return [(e.clientX-r.left)*d.image!.width/r.width,(e.clientY-r.top)*d.image!.height/r.height];};
-    img.addEventListener('mousemove',e=>{const [x,y]=pixelAt(e);cursor.textContent=`x ${Math.round(x)}, y ${Math.round(y)}`;});
+    img.addEventListener('mousemove',e=>{const [x,y]=pixelAt(e);cursor.textContent=`x ${Math.round(x)}, y ${Math.round(y)}`;},{signal});
     img.addEventListener('click',e=>{
       if(!d.points.length)d.points.push(blank());
       const p=d.points[active]!;p.pixel=pixelAt(e);
       const fit=fitOf(d);
       if(fit)expect=[fit.coefficients.a*p.pixel[0]+fit.coefficients.b*p.pixel[1]+fit.coefficients.c,
         fit.coefficients.d*p.pixel[0]+fit.coefficients.e*p.pixel[1]+fit.coefficients.f];
-      redraw();});
+      redraw();},{signal});
     // ZOOM ABOUT THE CROSSHAIR: what is under the centre of the pane stays there.
     const centre=()=>({fx:(pane.scrollLeft+pane.clientWidth/2)/(frame.offsetWidth||1),fy:(pane.scrollTop+pane.clientHeight/2)/(frame.offsetHeight||1)});
     const lookAt=(at:{fx:number;fy:number})=>{pane.scrollLeft=at.fx*frame.offsetWidth-pane.clientWidth/2;pane.scrollTop=at.fy*frame.offsetHeight-pane.clientHeight/2;};
@@ -390,7 +400,7 @@ export function openMapImageConfig(o:{step:string;initial:MapImageDraft;esc:Esca
           +`width:${2*target.radiusPx*scale}px;height:${2*target.radiusPx*scale}px"></span>`:'');
     };
     const settle=()=>{marks();if(look)lookAt(look);};
-    size();img.complete?settle():img.addEventListener('load',settle,{once:true});
+    size();img.complete?settle():img.addEventListener('load',settle,{once:true,signal});
 
     // THE MAP PANE, at the last view, or the points, or the study area.
     const host=root.querySelector<HTMLElement>('#geo-map-pane')!;

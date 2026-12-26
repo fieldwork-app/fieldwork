@@ -2265,7 +2265,7 @@
   {
    "id": "urn:fieldwork:widget:map_image_input",
    "nodeType": "map_image_input",
-   "currentVersion": "0.9.0",
+   "currentVersion": "0.9.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -2331,6 +2331,11 @@
      "version": "0.9.0",
      "path": "widgets/releases/map_image_input/0.9.0.json",
      "sha256": "bc048e4aa58b9595dfa93832ee3f7743ef171f58c8b51c283dbc5425349cf083"
+    },
+    {
+     "version": "0.9.1",
+     "path": "widgets/releases/map_image_input/0.9.1.json",
+     "sha256": "1fbca185ea1c221c6cd2357d3f0c5b81384642b302b247631e342281d177e684"
     }
    ]
   },
