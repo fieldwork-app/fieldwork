@@ -72,6 +72,24 @@ test('each of the nine workflows runs to the end, opened in a fresh browser',asy
     await expect(page.locator('#workflow-state'),`“${name}” runs to the end; the message said: ${await page.locator('#toast').textContent()}`)
       .toContainText('Run complete');
   }
+  // RASTER INPUT READING SATELLITE FILES SAYS SO (the practitioner, 2026-12-26: *"I wonder why there is no preview"*). Its
+  // Inspector said "Nothing kept yet: choose a GeoTIFF", and Configure… opened on WorldPop with "No file chosen.", though
+  // the step had read band 11 into 584,260 cells. Its Configure… is now the satellite source and the last run's reading.
+  await page.locator('#workflow-select').selectOption({label:'How much open water does the satellite see within 500 m of each hospital?'});
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:600000});
+  await page.locator('.react-flow__node',{hasText:'Band 11, Sentinel-2B'}).first().click();
+  const result=page.locator('#inspector-content [data-raster-result]');
+  await expect(result).toContainText('read from 1 of 1 file');
+  await expect(result).not.toContainText('Nothing kept yet');
+  await expect(page.locator('#inspector-content .standard-sentence')).toContainText('satellite files');
+  await page.locator('#prepare-raster').click();
+  const dialog=page.locator('#raster-satellite-config');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).not.toContainText('WorldPop');
+  await expect(dialog.locator('[data-satellite-reading]')).toContainText('nothing resampled');
+  await expect(dialog.locator('[data-satellite-reading]')).toContainText('20 m');
+  await dialog.locator('#config-cancel').click();
   expect(fetched.filter(p=>p.startsWith('windows/')).length,'the rasters’ windows came from the example').toBe(6);
   expect(fetched.some(p=>p.endsWith('psmsl-annual-philippine-gauges.zip')),'PSMSL’s records were fetched from the example’s copy').toBe(true);
 });

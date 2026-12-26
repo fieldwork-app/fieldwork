@@ -588,6 +588,8 @@ function openClipConfig(kit:RasterKit,nodeId:string){
 
 /** WHAT A RASTER INPUT HOLDS, in one sentence: the file, where from, the window and the cells' registration. */
 export function rasterSentence(n:WorkflowNode<'raster_input'>):string{
+  // SATELLITE FILES (experiment 250): nothing is chosen here; the files are the connected search's.
+  if(n.params.source==='satellite-files')return 'Reads the satellite files the connected search found into one raster over the study area’s bounding window, at the files’ own cells.';
   const a=n.params.asset;
   if(!a)return 'Keeps the window of a GeoTIFF around the study area, from a file or tiles on this device or at a URL. Nothing is kept yet.';
   if(a.source.files?.length)return `Keeps ${a.metadata.width} × ${a.metadata.height} cells from ${a.source.files.length} file${a.source.files.length===1?'':'s'} laid side by side `
@@ -612,6 +614,10 @@ export interface RasterKit extends StepKit {
   addMap:(n:WorkflowNode)=>void;
   /** Whether a kept window's bytes are on this device, said in `host`. */
   presence:(n:WorkflowNode<'raster_input'>,host:HTMLElement)=>void;
+  /** What the last run's reading of a step said: its receipt's sentence. */
+  method:(nodeId:string)=>string|undefined;
+  /** The satellite product the connected search found files of, or null. */
+  product:(nodeId:string)=>{route:{label:string}}|null;
 }
 /** RASTER INPUT ON THE STANDARD INSPECTOR (experiments 186, 198): name, inputs, one sentence with Configure…, and what it
  *  holds. CLIP RASTER ON IT (experiment 186, 0.149.0): its method, margin and boundary in Configure…, the boundary drawn
@@ -620,12 +626,21 @@ export interface RasterKit extends StepKit {
 export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
   markup:(n,kit)=>{const k=kit as RasterKit,esc=kit.esc,why=k.unfinished(n.id);
     if(n.type==='raster_input'){const node=n as WorkflowNode<'raster_input'>,asset=node.params.asset;
+      // SATELLITE FILES (2026-12-26, the practitioner: *"I wonder why there is no preview"*): the files are the search's,
+      // so the Result says what the last run read, not "choose a GeoTIFF".
+      if(node.params.source==='satellite-files'){const read=k.method(n.id);
+        return kit.section('Label',kit.name('raster-label',node.params.label||'Raster input'))
+          +kit.section('Inputs',kit.inputs(n,{files:'Satellite files, from Search a satellite catalog',area:'Study area, over whose bounding window the files are read'}))
+          +kit.section('Settings',`<p class="standard-sentence">${esc(rasterSentence(node))}</p>`
+            +'<div class="inspector-actions"><button id="prepare-raster" class="button primary">Configure…</button></div>')
+          +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}" data-raster-result>${esc(why?`The last run could not compute this step: ${why}`
+            :read??'Run the workflow to read the files into a raster.')}</p>`);}
       return kit.section('Label',kit.name('raster-label',node.params.label||'Raster input'))
         +kit.section('Inputs',kit.inputs(n,{area:'Study area, around which a window is kept'}))
         +kit.section('Settings',`<p class="standard-sentence">${esc(rasterSentence(node))}</p>`
           +'<div class="inspector-actions"><button id="prepare-raster" class="button primary">Configure…</button></div>')
         +kit.section('Result',`<p class="standard-result${why?' standard-result-warning':''}">${esc(why?`The last run could not compute this step: ${why}`
-          :asset?`Holds ${asset.metadata.width} × ${asset.metadata.height} cells of ${asset.source.filename}.`:'Nothing kept yet: choose a GeoTIFF in Configure…')}</p>`
+          :asset?`Holds ${asset.metadata.width} × ${asset.metadata.height} cells of ${asset.source.filename}.`:'Nothing kept yet: choose a GeoTIFF in Configure…')}</p>`.replace('<p class="standard-result','<p data-raster-result class="standard-result')
           +(asset?'<div data-raster-presence></div>':''));
     }
     const node=n as WorkflowNode<'clip_raster'>,facts=k.facts(n.id)??'';
@@ -645,7 +660,7 @@ export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
         +'<div class="inspector-actions"><button id="download-node-raster" class="button">Download GeoTIFF</button><button id="add-raster-map" class="button">Add raster map</button></div>');},
   wire:(n,kit,root)=>{const k=kit as RasterKit;
     if(n.type==='raster_input'){const node=n as WorkflowNode<'raster_input'>;
-      root.querySelector('#prepare-raster')?.addEventListener('click',()=>k.prepare(node));
+      root.querySelector('#prepare-raster')?.addEventListener('click',()=>node.params.source==='satellite-files'?openSatelliteRasterConfig(k,node):k.prepare(node));
       // A WINDOW THAT TRAVELLED WITHOUT ITS BYTES (experiment 209): said on the Result line; read again in Configure… (186).
       const host=root.querySelector<HTMLElement>('[data-raster-presence]');if(host)k.presence(node,host);
       return;}
@@ -657,3 +672,30 @@ export const rasterInspector:OwnInspector<'raster_input'|'clip_raster'>={
     root.querySelector('#add-raster-map')?.addEventListener('click',()=>k.addMap(n));
   },
 };
+
+/** RASTER INPUT READING SATELLITE FILES, IN CONFIGURE… (2026-12-26). Opened on the file dialog it said WorldPop and "No file
+ *  chosen." beside a step that had read band 11 into 584,260 cells. Nothing is chosen here but the layer, where the product
+ *  has more than one; the preview is what the last run read, as its receipt states it, since the raster itself is let go
+ *  after a run to keep memory free. */
+function openSatelliteRasterConfig(kit:RasterKit,node:WorkflowNode<'raster_input'>){
+  const esc=kit.esc,product=kit.product(node.id),read=kit.method(node.id);
+  void import('./satellite-grid-sample.js').then(({gridReaderFor,layerKeyOf})=>{
+    const reader=product?gridReaderFor(product as never):null,layers=reader?Object.entries(reader.layers):[];
+    const draft={layer:reader?layerKeyOf(reader,node.params.layer):node.params.layer??''};
+    openConfigDialog<typeof draft>({
+      id:'raster-satellite-config',widget:'Raster input',step:node.params.label||'Raster input',draft,
+      sections:d=>({
+        settings:`<p>The files are the ones <strong>Search a satellite catalog</strong> found${product?`, of ${esc(product.route.label)}`:''}. `
+          +'Change the search there; nothing is chosen here.</p>'
+          +(layers.length>1?`<div class="field"><label class="field-label" for="raster-satellite-layer">Layer</label><select id="raster-satellite-layer">`
+            +layers.map(([key,l])=>`<option value="${esc(key)}"${key===d.layer?' selected':''}>${esc(l.label)}</option>`).join('')+'</select></div>'
+            :layers.length?`<p>Layer: ${esc(layers[0]![1].label)}, the only one this product offers.</p>`:'')
+          +'<p>They are read over the study area’s bounding window, at their own cells and in their own grid, nothing resampled.</p>',
+        preview:`<p data-satellite-reading>${esc(read??(product?'Not read yet. Run the workflow to read the files; what was read is described here.'
+          :'No files yet. Connect Search a satellite catalog to files, and run.'))}</p>`,
+        ...(product?{}:{message:{tone:'warning' as const,text:'Connect Search a satellite catalog to files: the files are its.'}})}),
+      wire:(root,d,redraw)=>{root.querySelector<HTMLSelectElement>('#raster-satellite-layer')?.addEventListener('change',e=>{d.layer=(e.target as HTMLSelectElement).value;redraw();});},
+      apply:d=>{if(layers.length>1)kit.keepChange(w=>{(w.nodes.find(x=>x.id===node.id) as WorkflowNode<'raster_input'>).params.layer=d.layer;});},
+    },esc);
+  });
+}

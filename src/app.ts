@@ -5296,7 +5296,9 @@ function rasterKit():RasterKit{
   return {...stepKit(),facts:id=>result?.receipts?.find(r=>r.nodeId===id)?.facts,ran:()=>!!result,
     keepChange:edit=>change(edit,{requirePersistence:true}),
     prepare:n=>prepareRasterStep(n),previewClip:(n,e)=>previewClipStep(n,e),downloadClipped:(n,e)=>downloadClipped(n,e),
-    addMap:n=>addRasterMap(n),presence:(n,host)=>rasterPresence(n,host)};
+    addMap:n=>addRasterMap(n),presence:(n,host)=>rasterPresence(n,host),
+    method:id=>(result?.receipts?.find(r=>r.nodeId===id) as {method?:string}|undefined)?.method,
+    product:id=>{const n=workflow.nodes.find(x=>x.id===id);return n?samplerProduct(n):null;}};
 }
 /** STUDY AREA'S MAP, kept here: it reads the project's other study areas from storage and says what landed. */
 function editStudyArea(nodeId:string):void{

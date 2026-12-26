@@ -28,6 +28,9 @@ of a GeoTIFF.
 3. Connect the search to this step's **files**, and the study area to **area**.
 4. Run. The step reads each file's part of the area's bounding box and lays the parts side by side into one raster,
    at the files' own cells. It is read again at each run, not kept in the project.
+5. Select the step: **Result** says what the run read. **Configure…** says which files and product, offers the layer
+   where the product has more than one, and shows what the last run read: the files, the cells, their size and the
+   grid. Change the files in **Search a satellite catalog**.
 
 **From tiles on this computer, such as DeltaDTM.** A terrain model often comes as many files, one for each square of
 the globe.
@@ -187,6 +190,12 @@ half at 60° north. The dialog says the file's own size beside the grid it is re
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-26 · Satellite files in the Inspector and Configure… (0.22.1)
+
+**Fixed:** a step reading satellite files said *Nothing kept yet: choose a GeoTIFF* in the Inspector, and Configure…
+opened the file dialog, with WorldPop and *No file chosen*, though the run had read the files. The Inspector now says
+what the last run read, and Configure… shows the files' source, the layer, and the last run's reading.
 
 ### 2026-12-25 · A raster in UTM, read in its own zone (0.22.0)
 
