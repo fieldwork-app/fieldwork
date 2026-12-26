@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "c91c65e292e1574db496663b3a487ec6b795b241",
+  "commit": "6180056e39c364f00173a07ae43fba2aa330ade0",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -2418,6 +2418,42 @@
    ],
    "notebook": "97-dissolve-vs-shapely.ipynb",
    "note": "Polygons combined by a column (gis-5), checked against GEOS union and areas in UTM 36N. Five planted errors diverge."
+  },
+  {
+   "widget": "urn:fieldwork:widget:time_to_event",
+   "coversRelease": "0.1.0",
+   "check": "98-time-to-event",
+   "result": "content/results/check-98-time-to-event.json",
+   "sha256": "f8b09aaeecbeb0f6feb5ef4159d585568b2f1aded3590978a9f49386d0ab9edf",
+   "computation": {
+    "files": [
+     "kernel/src/survival.rs",
+     "src/time-to-event.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "9d66dfef3c12bfbba3a5a16246b1f46a41c080ddb05bd5357756dc377caa47bf"
+   },
+   "external": [
+    "lifelines 0.30.3",
+    "numpy 2.5.3",
+    "pandas 2.3.3"
+   ],
+   "criterion": "the same subjects left out by reason; the same groups, subjects, events and person-days; the same days, at risk, events and censorings as lifelines' event table; survival within 1e-12 and limits within 1e-09 of KaplanMeierFitter's exponential Greenwood interval; lifelines' median; the risks; multivariate_logrank_test's statistic, degrees of freedom and p within 1e-09; and every planted error diverging",
+   "outcome": "agrees",
+   "measured": "three cases, MERS Korea by sex (162 cases, 35 left out), a made-up cohort of 25 in three arms with ties, day-0 events and each reason to be left out, and the same with no groups and no follow-up date: the same left out by reason, counts and person-days, the same event tables, survival within 2.2e-16 and limits within 1.4e-15 of lifelines, the same medians, risks and log-rank tests",
+   "ranAt": "2026-12-26T16:04:48.426197+00:00",
+   "notEstablished": [
+    "That censoring is uninformative, which both implementations assume: a case still in hospital at the cut is not a random survivor.",
+    "Late entry (left truncation), competing risks and weighted subjects: neither side is given them.",
+    "Large cohorts: the largest case is 127 subjects; the log-rank variance matrix for many groups is not tested.",
+    "The subjects are timed here from the declared rules, written again; a rule both sides share and both get wrong would agree.",
+    "Pyodide: this run is CPython unless the result says otherwise; lifelines is not in the browser kernel."
+   ],
+   "notebook": "98-time-to-event-vs-lifelines.ipynb",
+   "note": "Time to event (data-1): Kaplan–Meier with its exponential Greenwood interval and the log-rank test, checked against lifelines. A survival of exactly 0.5 is 0.5000000000000001 in lifelines, whose median_survival_time_ then moves to the next event day; the median is compared as the first day at or below 0.5 within 1e-12. Five planted errors diverge."
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

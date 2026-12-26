@@ -115,7 +115,7 @@ Found while building: Chart's Middle line and its range could not be set up on a
 table's measure key is never offered as a column. Fixed in Chart 0.41.0: the low, middle and high are chosen from the
 table's columns. Study design's `C2.2` said survival curves were run elsewhere; it names Time to event since 0.14.1.
 
-**2026-12-26, lab check 98** ([validation-lab PR #43](https://github.com/fieldwork-app/validation-lab/pull/43), open),
+**2026-12-26, lab check 98** ([validation-lab PR #43](https://github.com/fieldwork-app/validation-lab/pull/43), merged 2026-12-26; parity recorded at lab commit 6180056e),
 CPython 3.13 with lifelines 0.30.3, fixture `time-to-event-001`: agrees on the MERS case, a made-up cohort of 25 in
 three arms with ties, day-0 events and each reason to be left out, and the same with no groups and no follow-up date.
 Survival within 2.2e-16 of lifelines', limits within 1.4e-15, the log-rank statistic and p equal to the last few
@@ -126,5 +126,5 @@ its `median_survival_time_` is day 15; Fieldwork holds 0.5 and says day 8, which
 the first day at or below 0.5 within 1e-12. Not established: that Fieldwork's own product never lands just above 0.5
 on another curve. Its median compares exactly, as lifelines' does.
 
-Still owed: the parity entry once PR #43 is merged, and the MERS example's workflow, exported and pinned.
+Still owed: the MERS example's workflow, exported and pinned.
 
