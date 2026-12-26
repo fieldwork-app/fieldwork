@@ -30,6 +30,86 @@ export function validateCombinedAreaNode(node:WorkflowNode<'summarize_combined_a
     throw new Error('Name the combined area using 1–60 characters.');
 }
 
+const netArea=(rings:Position[][]):number=>
+  rings.reduce((net,ring,i)=>net+(i===0?ringAreaM2(ring):-ringAreaM2(ring)),0);
+
+/** A VALUE READ AS A NUMBER: a number, or text that is one ("210"). Empty is no value; other text is not a number. */
+export const numberOf=(v:unknown):number|'empty'|'text'=>{
+  if(v===null||v===undefined||(typeof v==='string'&&!v.trim()))return 'empty';
+  if(typeof v==='number')return Number.isFinite(v)?v:'text';
+  if(typeof v==='string'&&Number.isFinite(Number(v.trim())))return Number(v.trim());
+  return 'text';
+};
+
+/** DISSOLVE BY A COLUMN (gis-5, 2026-12-26; the practitioner chose Combined area to carry it, docs/directions.json
+ *  `gis-5-tag-and-dissolve-extend-existing-widgets`): one polygon per value of the column, the union of the polygons
+ *  holding it, with how many parts it holds and the sums of the number columns chosen, such as population. Polygons
+ *  with no value are not dropped: they are combined into one polygon whose value is empty, and the notes say how many. */
+function combinedByColumn(parts:Polygons['features'],node:WorkflowNode<'summarize_combined_area'>,runId:string,
+  sourceNodeId:string,projection:ReturnType<typeof metric>,project:(rings:Position[][])=>ClipPolygon):{value:Polygons;receipt:Receipt}{
+  const by=node.params.groupBy!,sum=node.params.sum??[];
+  const columns=new Set(parts.flatMap(f=>Object.keys(f.properties??{})));
+  const listed=()=>[...columns].join(', ')||'none';
+  for(const c of [by,...sum])
+    if(!columns.has(c))throw new Error(`"${c}" is not a column of the polygons. Their columns are ${listed()}.`);
+  for(const c of sum){
+    if(c===by)throw new Error(`"${c}" is the column combined by, and cannot also be summed.`);
+    if(!parts.some(f=>typeof numberOf(f.properties?.[c])==='number')){
+      const seen=[...new Set(parts.map(f=>f.properties?.[c]).filter(v=>numberOf(v)==='text').map(String))].slice(0,3);
+      throw new Error(`"${c}" holds no numbers${seen.length?` (${seen.join(', ')}${seen.length===3?', …':''})`:''}, so it cannot be summed.`);
+    }
+  }
+  if(by==='parts'||sum.includes('parts'))throw new Error('"parts" is the column that counts the polygons combined; rename yours to combine by it or sum it.');
+  // GROUPS IN THE ORDER THEIR VALUES FIRST APPEAR, the value kept as the file wrote it.
+  const groups=new Map<string,{value:import('./types.js').Scalar|null;members:typeof parts}>();
+  for(const f of parts){
+    const v=f.properties?.[by],empty=v===null||v===undefined||(typeof v==='string'&&!v.trim());
+    const key=empty?'\u0000none':String(v);
+    if(!groups.has(key))groups.set(key,{value:empty?null:v as import('./types.js').Scalar,members:[]});
+    groups.get(key)!.members.push(f);
+  }
+  const empties:Record<string,number>={},texts:Record<string,string[]>={};
+  let partsArea=0,totalArea=0,pieces=0;
+  const features:Catchment[]=[...groups.values()].map((g,i)=>{
+    const projected=g.members.flatMap(f=>ringsOf(f.geometry).map(project));
+    const combined=(projected.length===1?[projected[0]]:unionPolygons(projected as Position[][][])) as ClipPolygon[];
+    const area=combined.reduce((t,r)=>t+netArea(r),0);
+    partsArea+=projected.reduce((t,r)=>t+netArea(r),0);totalArea+=area;pieces+=combined.length;
+    const sums=Object.fromEntries(sum.map(c=>{let total=0;
+      for(const f of g.members){const n=numberOf(f.properties?.[c]);
+        if(typeof n==='number')total+=n;
+        else if(n==='empty')empties[c]=(empties[c]??0)+1;
+        else (texts[c]??=[]).push(String(f.properties?.[c]));}
+      return [c,total];}));
+    return {id:`combined-${i+1}`,name:g.value===null?`No ${by}`:String(g.value),siteId:`combined-${i+1}`,
+      geometry:{type:'MultiPolygon',coordinates:combined.map(rings=>rings.map(r=>r.map(p=>projection.inverse(p))))},
+      areaSquareMetres:Number(area.toFixed(2)),properties:{[by]:g.value,parts:g.members.length,...sums}};
+  });
+  const none=groups.get('\u0000none')?.members.length??0;
+  const plural=(n:number,one:string,many:string)=>`${n.toLocaleString('en')} ${n===1?one:many}`;
+  const notes=[
+    `${plural(parts.length,'polygon','polygons')} combined by ${by} into ${plural(features.length,'polygon','polygons')} of ${plural(pieces,'separate piece','separate pieces')}, in ${projection.crs}.`,
+    ...(none?[`${plural(none,'polygon has','polygons have')} no ${by}: combined into one polygon whose ${by} is empty.`]:[]),
+    ...(sum.length?[`Summed: ${sum.join(', ')}.`]:[]),
+    ...sum.flatMap(c=>[
+      ...(empties[c]?[`${plural(empties[c]!,`${c} value is empty and adds`,`${c} values are empty and add`)} nothing.`]:[]),
+      ...(texts[c]?.length?[`${plural(texts[c]!.length,`${c} value is`,`${c} values are`)} not a number (${[...new Set(texts[c])].slice(0,3).join(', ')}) and left out.`]:[])]),
+    `The parts cover ${partsArea.toFixed(0)} m² between them and ${totalArea.toFixed(0)} m² once combined.`,
+  ];
+  const value:Polygons={features,sites:[],method:`Union of ${parts.length} areas by ${by} in ${projection.crs}`,crs:projection.crs,notes,
+    siteSourceNodeId:sourceNodeId};
+  const activity=`<urn:fieldwork:run:${runId}:${node.id}:combined>`;
+  const facts=`@prefix fw: <urn:fieldwork:>.\n@prefix prov: <http://www.w3.org/ns/prov#>.\n`
+    +`${activity} a fw:CombinedArea, prov:Activity; fw:partCount ${parts.length}; fw:combinedPieceCount ${pieces}; `
+    +`fw:groupedBy ${JSON.stringify(by)}; fw:groupCount ${features.length}; `
+    +(sum.length?`fw:summedColumn ${sum.map(c=>JSON.stringify(c)).join(', ')}; `:'')
+    +`fw:partsAreaSquareMetres ${partsArea.toFixed(2)}; fw:combinedAreaSquareMetres ${totalArea.toFixed(2)}; `
+    +metricCRSAssertion(projection.crs)
+    +`prov:used <urn:fieldwork:run:${runId}:${sourceNodeId}>.\n`;
+  return {value,receipt:{nodeId:node.id,kind:'computation',facts,input:facts,rules:'',conclusions:[],
+    method:`${value.method}. ${notes.slice(1).join(' ')}`}};
+}
+
 export function combinedArea(
   input:Polygons, node:WorkflowNode<'summarize_combined_area'>, runId:string, sourceNodeId:string,
 ):{value:Polygons;receipt:Receipt}{
@@ -40,6 +120,7 @@ export function combinedArea(
   const projection=metric(zone,hemisphere);
   const project=(rings:Position[][]):ClipPolygon=>
     rings.map(r=>r.map(p=>projection.forward(p) as [number,number]));
+  if(node.params.groupBy)return combinedByColumn(parts,node,runId,sourceNodeId,projection,project);
   const projected=parts.flatMap(f=>ringsOf(f.geometry).map(project));
   // In the kernel since gis-kernel-8 (2026-12-11), all at once: see polygon-union.ts.
   const combined=(projected.length===1?[projected[0]]:unionPolygons(projected as Position[][][])) as ClipPolygon[];
@@ -48,8 +129,6 @@ export function combinedArea(
   // out as 40,000 m² of parts against 37,500 m² combined, and 2,500 m² "covered more than
   // once" with nothing to overlap. Reachable corridors keep their holes, so the isochrone
   // chain hit this on its union step.
-  const netArea=(rings:Position[][]):number=>
-    rings.reduce((net,ring,i)=>net+(i===0?ringAreaM2(ring):-ringAreaM2(ring)),0);
   const partsArea=projected.reduce((total,rings)=>total+netArea(rings),0);
   const combinedAreaM2=combined.reduce((total,rings)=>total+netArea(rings),0);
   const geometry:Boundary={type:'MultiPolygon',

@@ -1219,12 +1219,16 @@
     "TODO.md"
    ],
    "workItem": "TODO 0.237 item 24 (gis-5)",
-   "status": "open",
+   "status": "built",
    "lastChecked": "2026-12-26",
    "checks": [
     {
      "date": "2026-12-26",
      "found": "Tagging built in Keep points inside the area 0.5.0 (carryColumns, keepOutside), with unit and browser tests. Dissolve by a column not yet built."
+    },
+    {
+     "date": "2026-12-26",
+     "found": "Dissolve by a column built in Combined area 0.4.0 (groupBy, sum), with unit and browser tests. Both halves are in code."
     }
    ]
   }

@@ -571,7 +571,9 @@ export interface ParamsByType {
     /** REPORTING COMPLETENESS (fepi-4, 0.236): the column naming each record's reporting unit; the register's column naming
      *  the units that should report, where a register is connected; and the target, a percentage (80, IDSR's, if unset). */
     unitField?:string; registerColumn?:string; completenessTarget?:number};
-  summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area'};
+  summarize_combined_area:{label:string;zone:number;hemisphere:'north'|'south';yields?:'area';
+    /** Dissolve by a column (gis-5): one polygon per value, with its parts and the sums of `sum`. */
+    groupBy?:string;sum?:string[]};
   snap_to_network:{label:string;zone:number;hemisphere:'north'|'south';maxSnapM:number};
   /** `zone`, `hemisphere` and `maxSnapM` are OPTIONAL: they are needed only for origins this
    *  step has to attach to the network itself. Points arriving already snapped are used as

@@ -1112,12 +1112,20 @@
    "migrationFrom": []
   },
   "summarize_combined_area": {
-   "version": "0.3.0",
-   "released": "2026-12-18",
+   "version": "0.4.0",
+   "released": "2026-12-26",
    "changes": [
     {
      "kind": "added",
-     "description": "Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md."
+     "description": "Combine by a column: one polygon per value of a column, the union of the polygons holding it, with how many parts it holds."
+    },
+    {
+     "kind": "added",
+     "description": "Sum these number columns: chosen columns, such as population, added up over each polygon's parts; empty values and values that are not numbers are left out and counted."
+    },
+    {
+     "kind": "changed",
+     "description": "Polygons with no value in the column become one polygon with the value empty, and the step says how many."
     }
    ],
    "breaking": false,

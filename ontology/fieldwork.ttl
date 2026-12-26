@@ -374,6 +374,13 @@ fw:partCount a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw
 fw:combinedPieceCount a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Separate pieces in the result";
   rdfs:comment "Areas that do not touch stay separate, so this is not always one.".
+# Dissolve by a column (gis-5, 2026-12-26): one polygon per value of a column, with the sums of chosen number columns.
+fw:groupedBy a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:string;
+  rdfs:label "Column the areas were combined by".
+fw:groupCount a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:nonNegativeInteger;
+  rdfs:label "Polygons in the result, one per value of the column".
+fw:summedColumn a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:string;
+  rdfs:label "Number column added up over the parts of each polygon".
 fw:partsAreaSquareMetres a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:decimal;
   rdfs:label "Summed area of the parts, in square metres".
 fw:combinedAreaSquareMetres a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:decimal;

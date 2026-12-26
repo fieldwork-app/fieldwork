@@ -18,7 +18,7 @@ import {areaUnitOptions,NOT_MEASURED} from './area-measurement.js';
 import {measurementFault} from './area-overlap.js';
 import {calculateArea,formatArea} from './area-computation.js';
 import {METRIC_STEP_INSPECTORS,zoneFields,wireZone,zoneMismatch} from './metric-steps-ui.js';
-import {combinedArea,validateCombinedAreaNode} from './combined-area.js';
+import {combinedArea,validateCombinedAreaNode,numberOf} from './combined-area.js';
 import {fillInteriorGaps,validateFillNode} from './fill-interior-gaps.js';
 import {gridPoints} from './point-grid.js';
 import {errorMessage} from './guards.js';
@@ -578,7 +578,13 @@ export const summarizePointsInspector:OwnInspector<'summarize_points_to_polygon'
  *  using it. The revisit's answer was KEEP -- the audit is `docs/audits/three-widgets-outside-the-standard-2026-12-18.md`
  *  -- so by `standardize-widgets-when-touched` each takes the standard Inspector, a dialog through `openConfigDialog`,
  *  and its code out of `app.ts` in the same pass. Point grid also gains the `label` every other widget has. */
-function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_area'>,params:{zone:number;hemisphere:'north'|'south'}):string{
+/** THE COLUMNS OF THE POLYGONS ON THE PORT, and which of them hold numbers, for Combine by and the sums (gis-5). */
+function polygonColumns(kit:AreaStepKit,n:WorkflowNode):{all:string[];numbers:string[]}{
+  const layer=polygonsOn(kit,n.id) as {features?:{properties?:Record<string,unknown>}[]}|undefined,features=layer?.features??[];
+  const all=[...new Set(features.flatMap(f=>Object.keys(f.properties??{})))];
+  return {all,numbers:all.filter(c=>features.some(f=>typeof numberOf(f.properties?.[c])==='number'))};
+}
+function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_area'>,params:{zone:number;hemisphere:'north'|'south';groupBy?:string;sum?:string[]}):string{
   const from=kit.workflow().edges.find(e=>e.to===n.id&&e.port==='polygons')?.from;
   if(n.params.yields==='area')
     return '<p class="muted">Two study areas become one. What they cover together is drawn by the Map, and measured by '
@@ -589,8 +595,24 @@ function combinedAreaPreview(kit:AreaStepKit,n:WorkflowNode<'summarize_combined_
   const input=polygonsOn(kit,n.id) as {features?:{geometry?:Boundary}[]}|undefined;
   if(!input?.features?.length)return '<p class="muted">Connect a polygon layer, and what combining the polygons would leave is counted here.</p>';
   try{
-    const {value:made}=combinedArea(input as never,{...n,params:{...n.params,...params}},'preview',from);
+    const chosen:WorkflowNode<'summarize_combined_area'>={...n,params:{...n.params,...params}};
+    if(!chosen.params.groupBy)delete chosen.params.groupBy;
+    if(!chosen.params.sum?.length)delete chosen.params.sum;
+    const {value:made}=combinedArea(input as never,chosen,'preview',from);
     const parts=input.features.filter(f=>f.geometry).length;
+    if(chosen.params.groupBy){
+      const by=chosen.params.groupBy,sums=chosen.params.sum??[];
+      const rows=made.features.slice(0,12).map(f=>`<tr><td>${kit.esc(f.name)}</td><td>${Number(f.properties?.parts).toLocaleString('en')}</td>`
+        +sums.map(c=>`<td>${Number(f.properties?.[c]).toLocaleString('en')}</td>`).join('')+'</tr>').join('');
+      return `<p class="standard-result" data-combined-groups><strong>${made.features.length.toLocaleString('en')} `
+        +`${made.features.length===1?'polygon':'polygons'}</strong>, one per ${kit.esc(by)}, from ${parts.toLocaleString('en')} `
+        +`${parts===1?'polygon':'polygons'}.</p>`
+        +`<div class="table-scroll" tabindex="0" role="region" aria-label="The polygons this step would leave"><table class="table-standard"><thead><tr>`
+        +`<th scope="col">${kit.esc(by)}</th><th scope="col">parts</th>${sums.map(c=>`<th scope="col">${kit.esc(c)}</th>`).join('')}</tr></thead>`
+        +`<tbody>${rows}</tbody></table></div>`
+        +(made.features.length>12?`<p class="muted">The first 12 of ${made.features.length.toLocaleString('en')}.</p>`:'')
+        +made.notes.slice(1).filter(t=>/no |empty|not a number/.test(t)).map(t=>`<p class="notice">${kit.esc(t)}</p>`).join('');
+    }
     const rings=(g:Boundary)=>(g.type==='MultiPolygon'?g.coordinates:[g.coordinates]) as import('./types.js').Position[][][];
     const drawing=previewDrawing(made.features.filter(f=>f.geometry).map(f=>({kind:'result' as const,rings:rings(f.geometry as Boundary)})),
       'The one shape this step would leave');
@@ -614,7 +636,11 @@ export const combinedAreaInspector:OwnInspector<'summarize_combined_area'>={
         ?'Two study areas become one area covering both. The outlines are carried through unchanged: touching borders '
           +'are not dissolved, because a published outline records where a boundary is. Nothing is measured here, and '
           +'the UTM zone below governs the polygons path only.'
-        :`Overlapping and touching polygons become one polygon, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}. `
+        :p.groupBy
+          ?`Polygons are combined by ${kit.esc(p.groupBy)}: one polygon per value, with how many parts it holds`
+            +(p.sum?.length?` and the sums of ${p.sum.map(c=>kit.esc(c)).join(', ')}`:'')
+            +`, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}.`
+          :`Overlapping and touching polygons become one polygon, measured in metres in UTM zone ${p.zone}${p.hemisphere==='north'?'N':'S'}. `
           +'What it gives back is what it was given: areas in, one area out; polygons in, polygons out.')
         +zoneMismatch(kit,p)+configure)
       +kit.section('Result',made?.pieces!==undefined
@@ -623,18 +649,36 @@ export const combinedAreaInspector:OwnInspector<'summarize_combined_area'>={
   wire:(n,kit,root)=>{
     root.querySelector('#configure-step')?.addEventListener('click',()=>{
       const node=nodeIn(kit,n);if(!node)return;
-      openConfigDialog<{zone:string;hemisphere:'north'|'south'}>({id:'combined-area-dialog',widget:'Combined area',
-        step:node.params.label||'',draft:{zone:String(node.params.zone),hemisphere:node.params.hemisphere},
+      openConfigDialog<{zone:string;hemisphere:'north'|'south';groupBy:string;sum:string[]}>({id:'combined-area-dialog',widget:'Combined area',
+        step:node.params.label||'',draft:{zone:String(node.params.zone),hemisphere:node.params.hemisphere,
+          groupBy:node.params.groupBy??'',sum:[...(node.params.sum??[])]},
         sections:d=>{
-          const chosen={zone:Number(d.zone),hemisphere:d.hemisphere};
+          const chosen={zone:Number(d.zone),hemisphere:d.hemisphere,groupBy:d.groupBy,sum:d.groupBy?d.sum:[]};
           let blocked:{blocked?:boolean;message?:{tone:'refusal';text:string}}={};
           try{validateCombinedAreaNode({...node,params:{...node.params,...chosen}});}
           catch(error){blocked={blocked:true,message:{tone:'refusal',text:errorMessage(error)}};}
-          return {settings:zoneFields(kit as AreaStepKit,d,'combined-area'),
+          // COMBINE BY A COLUMN (gis-5): offered on the polygons path only; two study areas have no columns.
+          const cols=node.params.yields==='area'?{all:[],numbers:[]}:polygonColumns(kit as AreaStepKit,node);
+          const by=node.params.yields==='area'?''
+            :`<div class="field"><label class="field-label" for="combined-area-group">Combine by</label>`
+              +`<select id="combined-area-group"><option value="">Nothing: every polygon into one</option>`
+              +cols.all.map(c=>`<option value="${kit.esc(c)}"${d.groupBy===c?' selected':''}>${kit.esc(c)}</option>`).join('')+'</select>'
+              +'<p class="description">One polygon per value of the column, such as each district from its health areas.</p></div>'
+              +(d.groupBy?`<fieldset class="field"><legend class="field-label">Sum these number columns</legend>`
+                +(cols.numbers.filter(c=>c!==d.groupBy).map(c=>`<label class="field-option"><input type="checkbox" data-combined-sum="${kit.esc(c)}"${d.sum.includes(c)?' checked':''}> ${kit.esc(c)}</label>`).join('')
+                  ||'<p class="description">No column of these polygons holds numbers.</p>')
+                +'<p class="description">Such as population, added up over the parts of each polygon.</p></fieldset>':'');
+          return {settings:by+zoneFields(kit as AreaStepKit,d,'combined-area'),
             preview:combinedAreaPreview(kit as AreaStepKit,node,chosen),...blocked};},
-        wire:(r,d,redraw)=>wireZone(r,d,redraw,'combined-area'),
+        wire:(r,d,redraw)=>{wireZone(r,d,redraw,'combined-area');
+          r.querySelector<HTMLSelectElement>('#combined-area-group')?.addEventListener('change',e=>{
+            d.groupBy=(e.target as HTMLSelectElement).value;d.sum=d.sum.filter(c=>c!==d.groupBy);redraw();});
+          r.querySelectorAll<HTMLInputElement>('[data-combined-sum]').forEach(box=>box.addEventListener('change',()=>{const c=box.dataset.combinedSum!;
+            d.sum=box.checked?[...d.sum.filter(x=>x!==c),c]:d.sum.filter(x=>x!==c);redraw();}));},
         apply:d=>kit.change(w=>{const x=w.nodes.find(y=>y.id===n.id);
-          if(x?.type==='summarize_combined_area')Object.assign(x.params,{zone:Number(d.zone),hemisphere:d.hemisphere});}),
+          if(x?.type==='summarize_combined_area'){Object.assign(x.params,{zone:Number(d.zone),hemisphere:d.hemisphere});
+            if(d.groupBy)x.params.groupBy=d.groupBy;else delete x.params.groupBy;
+            if(d.groupBy&&d.sum.length)x.params.sum=d.sum;else delete x.params.sum;}}),
       },kit.esc);
     });
   },

@@ -43,6 +43,17 @@ and touching polygons become one; separate ones stay separate. After a run, **Re
 count of separate pieces — not a count of polygons, because what the step makes is a single shape
 whose pieces are counted inside it.
 
+**To combine polygons by a column.** In **Configure…**, choose a column under **Combine by**, such as the district
+each health area belongs to. The step then makes one polygon per value of that column, each the union of the
+polygons that hold the value. Under **Sum these number columns**, tick the columns to add up over each polygon's
+parts, such as population; only columns that hold numbers are listed. The preview lists the polygons it would make,
+with how many parts each holds and the sums. Each polygon carries the column, `parts` and the sums on to whatever you
+wire next.
+
+Polygons with no value in the column are not dropped. They are combined into one polygon whose value is empty, and
+the step says how many. A value in a summed column that is empty adds nothing, and one that is not a number, such as
+*n/a*, is left out; the step counts both.
+
 ## What it assumes
 
 **That a touching border should not be dissolved when combining areas.** Two provinces that share
@@ -69,8 +80,14 @@ and `fw:ringCount` on the geometry — so a reader can see the parts were kept r
 On the polygons path: `fw:CombinedArea` as the activity, with `fw:partCount`,
 `fw:combinedPieceCount`, `fw:partsAreaSquareMetres` and `fw:combinedAreaSquareMetres` — so the
 overlap a reader cares about is the difference between two recorded numbers rather than inferred.
+Combined by a column, it adds `fw:groupedBy`, `fw:groupCount` and each `fw:summedColumn`.
 
 ## History
+
+### 2026-12-26 · Combine by a column (0.4.0)
+
+Configure gains Combine by a column: one polygon per value, each with how many parts it holds and the sums of the
+number columns chosen. Polygons with no value become one polygon with the value empty.
 
 ### 2026-12-18 · On the standard Inspector (0.3.0)
 

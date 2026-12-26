@@ -37,7 +37,7 @@ import {convexHull} from '../build/convex-hull.js';
 import {fillInteriorGaps} from '../build/fill-interior-gaps.js';
 import {combinedArea} from '../build/combined-area.js';
 import {clipPointsToPolygons} from '../build/clip-points.js';
-import {voronoi,clipPolygons,summarizePolygons,isochrone} from '../build/catchments.js';
+import {voronoi,clipPolygons,summarizePolygons,isochrone,metric} from '../build/catchments.js';
 import {collectPolygonLayers} from '../build/polygon-layers.js';
 import {bufferPoint,BUFFER_POINT_STEPS} from '../build/buffer-point.js';
 import {aggregateHex,moveDonut,displacementBand,nearerOriginals,spatialK} from '../build/geoprivacy.js';
@@ -1039,6 +1039,43 @@ const builders={
       input:{attribute:'zone',carry,polygons,points:features,settings},
       output:{cases},
       note:'Recompute each point\u2019s holder from the declared rules with an independent implementation of the predicates, and compare the tags, the carried values and the counts.'
+    },files:{}};
+  },
+  'dissolve-001'(){
+    // POLYGONS COMBINED BY A COLUMN (gis-5, 2026-12-26): made-up health areas placed in metres in UTM 36N near Kampala
+    // and given in longitude and latitude. North: two overlapping, one touching them, one 3 km away. South: one with a
+    // hole and one inside that hole, apart from its rim. One with no district. Populations as numbers, as text, empty
+    // and not a number.
+    const m=metric(36,'north'),o=m.forward([32.58,0.35]);
+    const at=(x,y)=>m.inverse([o[0]+x,o[1]+y]);
+    const rect=(x,y,w,h)=>[at(x,y),at(x+w,y),at(x+w,y+h),at(x,y+h),at(x,y)];
+    const area=(id,district,population,rings)=>({id,name:id,siteId:id,properties:{name:id,district,population},
+      geometry:{type:'Polygon',coordinates:rings}});
+    const features=[
+      area('N1','North',1200,[rect(0,0,1000,800)]),
+      area('N2','North','350',[rect(600,400,900,900)]),
+      area('N3','North',null,[rect(1500,0,400,500)]),
+      area('N4','North',90,[rect(4500,0,300,300)]),
+      area('S1','South',2000,[rect(0,-3000,1500,1500),rect(400,-2600,600,600).reverse()]),
+      area('S2','South','n/a',[rect(550,-2450,200,200)]),
+      area('X1',null,40,[rect(-3000,0,500,500)])];
+    const params={label:'Districts',zone:36,hemisphere:'north',groupBy:'district',sum:['population']};
+    const node={id:'d',type:'summarize_combined_area',x:0,y:0,params};
+    const {value,receipt}=combinedArea({features,sites:[],method:'fixture',crs:'EPSG:4326',notes:[]},node,'fixture','areas');
+    return {fixture:{
+      ...base('dissolve-001','summarize_combined_area','Combined area: polygons combined by a column','src/combined-area.ts#combinedArea; src/polygon-union.ts#unionPolygons; kernel/src/union.rs; src/catchments.ts#metric'),
+      declaredParameters:{
+        projection:'Each polygon is projected to WGS84 UTM zone 36N (EPSG:32636) and combined there; the result is projected back.',
+        group:'One polygon per value of groupBy, in the order values first appear; a polygon with no value (null, absent or blank) joins one group whose value is null.',
+        union:'Each group\u2019s polygon is the union of its members\u2019 polygons: overlapping and touching ones become one piece, separate ones stay separate pieces.',
+        parts:'parts is how many polygons the group holds.',
+        sum:'Each summed column adds the members\u2019 values read as numbers: a number, or text that is one. An empty value adds nothing; other text is left out.',
+        area:'areaSquareMetres is the net planar area of the group\u2019s union in EPSG:32636, holes subtracted, to 2 decimals.'},
+      source:'Synthetic.',
+      input:{params,polygons:features},
+      output:{features:value.features.map(f=>({name:f.name,properties:f.properties,areaSquareMetres:f.areaSquareMetres,
+        pieces:f.geometry.coordinates.length,geometry:f.geometry})),notes:value.notes,facts:receipt.facts},
+      note:'Project each polygon with an independent implementation, union each group, and compare the pieces, the areas, the shapes and the sums.'
     },files:{}};
   },
   async 'shapefile-001'(){

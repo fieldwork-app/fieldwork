@@ -2562,8 +2562,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         both operations extend existing widgets. **The tag, done 2026-12-26** (Keep points inside the area 0.5.0):
         Configure copies the polygon layer's chosen columns onto each point and may keep the points outside with them
         empty; tests `each-case-is-tagged-with-its-polygon` (`.test.mjs`, failing before, and `.browser.mjs`).
-        **Left:** dissolve by a column in Combined area (one polygon per value, its parts and the sums of chosen
-        number columns).
+        **The dissolve, done 2026-12-26** (Combined area 0.4.0): Combine by a column, one polygon per value with
+        `parts` and the sums of chosen number columns; tests `polygons-dissolve-by-a-column` (`.test.mjs`, failing
+        before, and `.browser.mjs`). Item 24 is done but for a country-sized Shapefile, not measured.
     **What the GIS audit contributes and this batch does not hold:** `gis-6` (road surface, slope, barriers and
     multi-cutoff bands on `Network isochrone`), `gis-9` (local `.pmtiles`, city-scale zoom, static vector basemaps,
     and the `S5(b)`/`S2` conformance rules, which belong with

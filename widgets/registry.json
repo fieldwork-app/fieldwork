@@ -5354,7 +5354,7 @@
   {
    "id": "urn:fieldwork:widget:summarize_combined_area",
    "nodeType": "summarize_combined_area",
-   "currentVersion": "0.3.0",
+   "currentVersion": "0.4.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5375,6 +5375,11 @@
      "version": "0.3.0",
      "path": "widgets/releases/summarize_combined_area/0.3.0.json",
      "sha256": "0d92b08c76f89ab1b06743d0bf3bde0bab9b8dba308825968b3380292c719574"
+    },
+    {
+     "version": "0.4.0",
+     "path": "widgets/releases/summarize_combined_area/0.4.0.json",
+     "sha256": "2a0c3a8d27df365f5d400a81982fb0e484a70ce5e4199d25e404aa2b4c21b7a1"
     }
    ]
   },
