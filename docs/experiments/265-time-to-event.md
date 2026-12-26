@@ -123,8 +123,11 @@ digits. Five planted errors caught.
 
 **Found by the check:** a survival of exactly 0.5 (2/3 × 3/4, arm B on day 8) is 0.5000000000000001 in lifelines, so
 its `median_survival_time_` is day 15; Fieldwork holds 0.5 and says day 8, which is the declared rule. The lab compares
-the first day at or below 0.5 within 1e-12. Not established: that Fieldwork's own product never lands just above 0.5
-on another curve. Its median compares exactly, as lifelines' does.
+the first day at or below 0.5 within 1e-12. A search the same day found it in Fieldwork
+too: 12 subjects whose day-3 survival is exactly 1/2 (10/12 · 9/10 · 7/9 · 6/7), held as 0.5000000000000001, gave a
+median of day 4. Time to event 0.1.1 reads one half within 1e-12 (the practitioner: *"OK yes then to median
+tolerance"*), with a test that failed first; the case is in the fixture, and check 98 re-ran against 0.1.1
+([validation-lab PR #44](https://github.com/fieldwork-app/validation-lab/pull/44), open): agrees on all four cases.
 
-Still owed: the MERS example's workflow, exported and pinned.
+Still owed: parity moved to 0.1.1 once PR #44 is merged, and the MERS example's workflow, exported and pinned.
 

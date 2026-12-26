@@ -1111,7 +1111,11 @@ const builders={
       {name:'made-up: three arms, ties and every reason left out',source:'written here',table:table(madeKeys,made),
         options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead','Dead'],followUpEnds:'2024-01-21',groupBy:'arm',riskAtDays:[0,3,5,30]}},
       {name:'made-up: no groups, no follow-up date',source:'written here',table:table(madeKeys,made),
-        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead'],riskAtDays:[7]}}];
+        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead'],riskAtDays:[7]}},
+      // EXACTLY ONE HALF ON DAY 3 (10/12 · 9/10 · 7/9 · 6/7), held as 0.5000000000000001 (0.1.1, 2026-12-26).
+      {name:'made-up: a curve at exactly one half',source:'written here',table:table(['id','start','end','outcome'],
+        [[1,1],[0,1],[8,0],[4,1],[2,1],[5,1],[3,1],[8,1],[11,0],[7,0],[0,1],[2,1]].map(([n,e],i)=>({id:`h${i+1}`,start:d(0),end:d(n),outcome:e?'dead':'alive'}))),
+        options:{startField:'start',endField:'end',eventField:'outcome',eventValues:['dead'],riskAtDays:[3]}}];
     const out=cases.map(c=>{const r=timeToEvent(c.table,c.options);
       return {name:c.name,leftOut:r.leftOut,subjects:r.subjects,logRank:r.logRank??null,
         groups:r.groups.map(g=>({name:g.name,subjects:g.subjects,events:g.events,personDays:g.personDays,median:g.median,curve:g.curve,risks:g.risks})),
@@ -1125,7 +1129,7 @@ const builders={
         groups:'One curve per value of groupBy, trimmed; an empty value is the group "No <groupBy>". Groups in numeric-aware alphabetical order. Without groupBy, one group "all".',
         curve:'Kaplan–Meier: one row per day on which an event or a censoring happened, with the number at risk at the start of the day, events, censorings and survival after the day. On a day with both, events are counted first, so the censored are at risk.',
         interval:'95% exponential Greenwood interval (log(−log)), z = 1.959963984540054: survival^exp(±z·sqrt(V)), V = Σ d/(n(n−d)) / (ln S)². Null where survival is 0 or 1. The lower limit takes +z.',
-        median:'The first day survival is 0.5 or below; null where it never is.',
+        median:'The first day survival is 0.5 or below, within 1e-12, so a survival of exactly 1/2 held a little above it counts; null where it never is.',
         risks:'For each of riskAtDays: one minus survival on the last row at or before the day (0 before any row), its limits one minus the upper and lower limits; null with a reason where the day is after the group’s last row.',
         personDays:'The sum of the group’s subjects’ days.',
         logRank:'Between groups, where there are two or more: the k−1 statistic (O−E)ᵀV⁻¹(O−E) over every event day, the hypergeometric variance, with its chi-square p on k−1 degrees of freedom.'},

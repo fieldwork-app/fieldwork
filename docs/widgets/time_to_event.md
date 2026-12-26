@@ -43,6 +43,8 @@ on which an event or a censoring happened. It sits under **Epidemiology**.
 - On a day with both an event and a censoring, the event is counted first, so the censored subject is still at risk.
 - The 95% interval is the exponential Greenwood interval. It stays between 0 and 1. On a day the curve is at 1 or 0,
   there is no interval.
+- The median is the first day the curve is at one half or below. A curve that is exactly one half, which a small
+  group can reach, counts as one half, however the computer rounds it.
 - The log-rank test compares the events seen in each group with the events expected if the curves were one.
 
 ## Subjects left out
@@ -64,6 +66,11 @@ A subject with nothing in the group column forms a group of its own, named **No*
 - It assumes a censored subject had the same chance of the event as those still followed. It cannot check that.
 
 ## History
+
+### 2026-12-26 · A curve at one half is at one half (0.1.1)
+
+**Fixed:** a curve exactly at one half could be held a little above it by the computer's rounding, and the median was
+then given as the next event day. It is now the day the curve reaches one half.
 
 ### 2026-12-26 · Added (0.1.0)
 

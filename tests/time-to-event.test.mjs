@@ -73,3 +73,13 @@ test('dates keep their time of day and impossible dates are not dates',()=>{
   assert.equal(dayOf('2015-05-20T13:00:00'),dayOf('2015-05-20'));assert.equal(dayOf('2015-02-30'),undefined);
   assert.throws(()=>validateTimeToEvent({startField:'s',eventField:'e',eventValues:['x']}),/follow-up/);
 });
+
+test('a curve at exactly one half is at one half: rounding does not move the median a day later',()=>{
+  // Found 2026-12-26 by searching, after lab check 98: 12 subjects whose survival on day 3 is exactly 1/2
+  // (10/12 · 9/10 · 7/9 · 6/7), held as 0.5000000000000001, so the median was day 4.
+  const subjects=[[1,1],[0,1],[8,0],[4,1],[2,1],[5,1],[3,1],[8,1],[11,0],[7,0],[0,1],[2,1]]
+    .map(([d,e])=>({end:day(d),outcome:e?'died':'recovered'}));
+  const g=timeToEvent(table(subjects),base).groups[0];
+  assert.ok(g.curve.find(r=>r.day===3).survival>0.5,'the curve holds a little over one half, as floating point does');
+  assert.equal(g.median,3);
+});

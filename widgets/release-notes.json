@@ -1335,12 +1335,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "time_to_event": {
-   "version": "0.1.0",
+   "version": "0.1.1",
    "released": "2026-12-26",
    "changes": [
     {
-     "kind": "added",
-     "description": "Added (experiment 265, data-1). Follows each subject from a start date to the event, or to the end of follow-up: an end date in the file, or, for a subject without the event and with no end date, the date follow-up ends. Gives each group's subjects, events and person-days, the Kaplan–Meier curve with its 95% exponential Greenwood interval, the median, the cumulative risk at the days asked for, and the log-rank test between groups. At a day with both, events are counted before censorings. A subject that cannot be timed is left out and counted by its reason; none is refused."
+     "kind": "fixed",
+     "description": "The median is the first day survival is 0.5 or below within 1e-12: a survival exactly 1/2 held as 0.5000000000000001 moved the median a whole event day later (12 subjects whose day-3 survival is exactly 1/2 gave day 4). Found after lab check 98 found the same in lifelines."
     }
    ],
    "breaking": false,

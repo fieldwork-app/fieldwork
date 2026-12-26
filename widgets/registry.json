@@ -6198,12 +6198,17 @@
   {
    "id": "urn:fieldwork:widget:time_to_event",
    "nodeType": "time_to_event",
-   "currentVersion": "0.1.0",
+   "currentVersion": "0.1.1",
    "releases": [
     {
      "version": "0.1.0",
      "path": "widgets/releases/time_to_event/0.1.0.json",
      "sha256": "4ae8cd25872b8b14ec3bcecf2ee25376cc1a0618eded748a95e213b113d78e42"
+    },
+    {
+     "version": "0.1.1",
+     "path": "widgets/releases/time_to_event/0.1.1.json",
+     "sha256": "11c3017432af67968cbd451edf70dde3d2a412d1fdba20ffc6ac35702ba33e9b"
     }
    ]
   }

@@ -100,6 +100,6 @@
   "urn:fieldwork:widget:polygon_input 95-shapefile": "computation-changed",
   "urn:fieldwork:widget:clip_points_to_area 96-point-tag": "computation-changed",
   "urn:fieldwork:widget:summarize_combined_area 97-dissolve": "computation-changed",
-  "urn:fieldwork:widget:time_to_event 98-time-to-event": "current"
+  "urn:fieldwork:widget:time_to_event 98-time-to-event": "computation-changed"
  }
 }

@@ -27,10 +27,14 @@ export interface TimeToEventOptions {
 }
 export const SURVIVAL_LEVEL=95;
 const Z=1.959963984540054;
+/** ONE HALF, WITHIN ROUNDING (the practitioner, 2026-12-26: "OK yes then to median tolerance"). A survival that is exactly
+ *  1/2 can be held as 0.5000000000000001, and the median then moved a whole event day later; lab check 98 found it in
+ *  lifelines, and a search found it here. Rounding over thousands of event days stays near 1e-13. */
+export const MEDIAN_TOLERANCE=1e-12;
 
 export interface CurveRow {day:number;atRisk:number;events:number;censored:number;survival:number;lower:number|null;upper:number|null}
 export interface GroupResult {name:string;subjects:number;events:number;personDays:number;curve:CurveRow[];
-  /** The first day survival is 0.5 or below; null where it never is. */ median:number|null;
+  /** The first day survival is 0.5 or below, within MEDIAN_TOLERANCE; null where it never is. */ median:number|null;
   risks:{day:number;risk:number|null;lower:number|null;upper:number|null;reason?:string}[]}
 export type LeftOutReason='no start'|'start not a date'|'event without an end date'|'end not a date'|'no end and no follow-up date'|'ends before it starts';
 export interface TimeToEventResult {options:TimeToEventOptions;groups:GroupResult[];subjects:number;
@@ -98,7 +102,7 @@ export function timeToEvent(table:DataTable,o:TimeToEventOptions):TimeToEventRes
     const own=timed.filter(t=>t.group===name);
     const last=curve.at(-1)?.day??0;
     return {name,subjects:own.length,events:own.filter(t=>t.event).length,personDays:own.reduce((s,t)=>s+t.days,0),curve,
-      median:curve.find(r=>r.survival<=0.5)?.day??null,
+      median:curve.find(r=>r.survival<=0.5+MEDIAN_TOLERANCE)?.day??null,
       risks:(o.riskAtDays??[]).map(day=>{
         if(day>last)return {day,risk:null,lower:null,upper:null,reason:`no one in ${name} was followed ${day} days`};
         const r=[...curve].reverse().find(x=>x.day<=day);

@@ -3633,6 +3633,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
     3. **Pedagogy, moved from 0.237 on 2026-12-26** (*"Let's move pedagogy to 0.238."*): 14 `ped-2` (no Show me how on
        the epidemiological steps); 8 `ped-5` and the `dd-*` spike; 16 `ped-6`'s last debt, GitHub Pages on
        `digital-twin-ph/dive-deeper` (the practitioner's to enable). As planned in 0.237's entry.
+    4. **Time to event in the Sierra Leone measles example, added 2026-12-26** (the practitioner: *"Schedule TTE Sierra
+       Leone for 0.238"*): specimen collected to result released, the specimens still waiting censored at the data's
+       cut, by district or by year, through the interface with its from-scratch test. 753 cases have a specimen
+       collected and 559 a result date, so 194 are pending: dropping them would make turnaround look faster than it is.
+       Before building: read `scripts/make_semisynthetic.py` for how it moves dates (it spreads them by about a week,
+       which may distort an interval between two of them), and explain the latest onset of 2025-12-22 in a 2019–2023
+       file whose latest result is 2024-04-08. The highest-value field case, a TB or HIV treatment cohort followed to
+       death or loss to follow-up, has no patient-level open dataset in any example yet: search open data first.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
