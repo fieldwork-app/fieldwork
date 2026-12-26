@@ -716,7 +716,7 @@
       "id": "urn:fieldwork:example:sierra-leone-measles",
       "title": "Measles in Sierra Leone, 2019 to 2023",
       "repository": "https://github.com/digital-twin-ph/example-2019-sierra-leone-measles",
-      "commit": "8772f3fdf3e31fb056b14b1d5b7796983ee0621f",
+      "commit": "7ba6ba82ea416167511fc229236b2fab9d24cba1",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2019-sierra-leone-measles",
       "licence": {
         "data": "Used with the Sierra Leone FETP’s agreement for distributable training materials; modified for a public teaching repository",
@@ -752,8 +752,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "4f50bc96cb594b9a34ade7048248c3ebd20548959c55e66bf09dc462c8839148",
-          "bytes": 53304
+          "sha256": "7675f1a4ceb29533fbdffe90404159298b2f673eeed9407c3a9968a6faeb302b",
+          "bytes": 53305
         },
         {
           "path": "data/measles-sierra-leone-semisynthetic.csv",
@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "7f9dbaf1c5bfb75995edf2e0419c419cf3d7282a",
+      "commit": "59e48dbbaa5fd84e3d7f08129d362fddafb05f27",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -840,8 +840,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "66af1afe0ac2013f064d971fbcc92d00aef8e52e85454c8a86897b4949598087",
-          "bytes": 301158
+          "sha256": "c9fb5027b8a4c8887d7d42958c3a0ece6b54f15edeceec174ef53d89f223279d",
+          "bytes": 301163
         },
         {
           "path": "README.md",
@@ -920,8 +920,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "7d03aac52cb18445ccd009ef4a8f528759fd59a7d7b587908e997f340b419104",
-          "bytes": 134894
+          "sha256": "2776bbf5198d316b3f9a1d5d3c445a4f722296226925f7d14cb29f9b4b577b59",
+          "bytes": 134895
         },
         {
           "path": "scripts/make_grid_subsets.py",
