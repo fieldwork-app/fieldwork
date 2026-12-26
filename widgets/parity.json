@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "224a0d51a2a1c45b34e3b150fa08a1778fe53364",
+  "commit": "d059fb7f4b60da04c1332d12197cba1027068da0",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -54,14 +54,14 @@
    "coversRelease": "0.5.0",
    "check": "05-area",
    "result": "content/results/check-05-area.json",
-   "sha256": "d21c986c652f09889cebebadc688ef3b9fb2eda9b9b521de26302a7d172fbd0c",
+   "sha256": "a55e52ef2eb627c30fc4e4ae46f7999c57ff8ed01ab8b8353d9b13dd5eb293ec",
    "external": [
     "pyproj 3.8.0 / GeographicLib geodesic areas"
    ],
    "criterion": "relative difference at most 1e-09 against the area on the WGS84 ellipsoid of the polygon with edges straight in longitude and latitude (pyproj Geod on edges cut at 0.0001 degrees)",
    "outcome": "agrees",
    "measured": "Every boundary of five, one with a hole, within 1.7e-11 relative of the straight-edged polygon's area on WGS84 (the triangle; the rest under 4e-13). Reported beside it: the geodesic edges the widget measured along from 2026-12-02 to 2026-12-25 gave up to 0.17% different, and the old sphere up to 0.57%.",
-   "ranAt": "2026-12-25T18:48:22.493810+00:00",
+   "ranAt": "2026-12-26T02:44:22.063259+00:00",
    "note": "Until 2026-12-04 this check held the widget to the spherical formula it then declared, and reported the ellipsoid as context. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged. Moved to edges straight in longitude and latitude on 2026-12-25 (validation-lab PR #39, gis-3): the polygon GeoJSON draws, which the widget measures from 0.5.0; geodesic edges are reported as context.",
    "notebook": "05-area-vs-geodesic.ipynb",
    "computation": {
@@ -72,7 +72,7 @@
      "kernel": "kernel/fieldwork-kernel.wasm",
      "libraries": []
     },
-    "sha256": "0b7f0724b99aac1d1d780777b853a28728cb6b19f96048dea905ae11c7ce8975"
+    "sha256": "69aa38c810678d615875b26103841a675e9850eadf297c65ff51b45152f820bf"
    },
    "notEstablished": [
     "That straight edges in longitude and latitude are what a boundary's surveyor meant: a file drawn with geodesic edges in mind measures differently, by the context figure reported.",
@@ -246,7 +246,7 @@
    "coversRelease": "0.9.0",
    "check": "17-buffer-point",
    "result": "content/results/check-17-buffer-point.json",
-   "sha256": "989bab3989f5c9a63db1cd589e704397bb5a63212f27e12f42072483c3c3880f",
+   "sha256": "1a265a07cc3241120d4265d2bc5b31afabc46f80349c03300a336f528860bf22",
    "external": [
     "pyproj 3.8.0 (GeographicLib)",
     "PROJ 9.8.1"
@@ -254,7 +254,7 @@
    "criterion": "exactly 128 vertices, the reported circle-area fraction within 5e-05 of the closed form for an inscribed polygon, and every vertex within 0.001 m of the stated 500 m along the geodesic on the WGS84 ellipsoid",
    "outcome": "agrees",
    "measured": "128 vertices as expected, reported circle-area fraction 0.9996 against the closed form 0.99960, every vertex 500.0000 m from the point on WGS84",
-   "ranAt": "2026-12-25T18:48:22.571885+00:00",
+   "ranAt": "2026-12-26T02:44:22.138700+00:00",
    "note": "Checked against theory and GeographicLib. Its first run (2026-10) failed at 1.589 m against a 1 m criterion on the ellipsoid, because Turf buffered on a 6,371,008.8 m sphere; the criterion moved to that sphere and the gap from the ground was recorded. Moved to the WGS84 ellipsoid on 2026-12-04 (validation-lab PR #4; Fieldwork's docs/audits/earth-measure-standards.md): Fieldwork has measured on it since 2026-12-02, and the check's sphere reference had diverged. Re-run 2026-12-25 for 0.9.0 (validation-lab PR #39), whose reported area now follows straight edges (gis-3); no figure moved.",
    "notebook": "17-buffer-point-vs-theory.ipynb",
    "computation": {
@@ -272,7 +272,7 @@
       "vega-lite@6.5.0"
      ]
     },
-    "sha256": "5e462fde5fa300989ee0242540efea62f128735d413487a13106b7f546811c12"
+    "sha256": "7dfc7112099ee6e8951ae4f09d81294da8433263bce147a7ce2715e475617e0d"
    },
    "notEstablished": [
     "That the ellipsoid is the ground: heights are ignored, as WGS84 measures do. Nor whether the radius is the right radius: a buffered scope is a decision, not a surveyed boundary.",
@@ -1361,7 +1361,7 @@
    "coversRelease": "0.12.0",
    "check": "81-donut-geomask",
    "result": "content/results/check-81-donut-geomask.json",
-   "sha256": "e3156772feb9a02d0e4a22ae016d5d462746130fd016a8812f2e126135453374",
+   "sha256": "52e10b84079f87b22dc69ef5587c298204a4246d1f5d159b8eae5af39383c52c",
    "external": [
     "pyproj 3.8.0",
     "scipy 1.18.1"
@@ -1369,7 +1369,7 @@
    "criterion": "each moved point within 1e-6 m of pyproj's WGS84 move of the declared generator's bearing and distance; every own distance inside the ring and within 1e-6 m of the distance drawn; the displacement band within 1e-6 m; the declared radial model not rejected by Kolmogorov-Smirnov at 0.01; a second seed moving every point; the draw unset moving every point where the distance draw does; no moved point carrying its original's id or property values; each count of strictly nearer originals, the count with k = 1 and the median k equal to brute force over every pair, with no near tie",
    "outcome": "agrees",
    "measured": "eight cases, 90 figures, on Snow's 250 death locations: 50-500 m and 0-100 m under both draws, 50-500 m at a second seed and with the draw unset, and 50-125 m at seed 42 under both draws; own original nearest for 1 to 29 moved points, median k 12 to 92",
-   "ranAt": "2026-12-25T18:48:23.407223+00:00",
+   "ranAt": "2026-12-26T02:44:23.640983+00:00",
    "note": "Agreement on the procedure: the seeded draw, the geodesic move, the band, the radial distribution and each moved point's spatial k. That the masking protects anyone is not established (the seed is published, and k counts points, not people), nor that the area draw suits a study. Re-run 2026-12-23 at the end of 0.236 (validation-lab #31), from 0.8.0 to 0.12.0: code it computes with changed in the batch; no figure moved. The fixture records the kernel and library versions its code reaches. Re-run 2026-12-24 on re-exported fixtures (validation-lab #34), the kernel rebuilt for the survey estimator having moved the computation; no figure moved. Re-run 2026-12-25 on a re-exported fixture (validation-lab PR #39), the kernel rebuilt for the cell shares; no figure moved. Its note on water and borders now says the widget keeps points in both since 0.9.0 when they are connected, which this fixture does not.",
    "notebook": "81-donut-geomask-vs-pyproj.ipynb",
    "computation": {
@@ -1383,7 +1383,7 @@
       "h3-js@4.5.0"
      ]
     },
-    "sha256": "358434904bbe708a76a6b18d101fcfa49fed4123b0f438afcea8d3712a9f8adc"
+    "sha256": "c6b34c483ce91118e2ab41f4d28cd7acad42306793920891c0dd6ebc748392a8"
    },
    "notEstablished": [
     "That the masking protects anyone: the seed is published with the output, which undoes it, and k counts points, not the people living around them.",
@@ -1444,15 +1444,22 @@
   },
   {
    "widget": "urn:fieldwork:widget:raster_input",
-   "coversRelease": "0.19.0",
+   "coversRelease": "0.21.0",
    "check": "68-raster-tiles",
    "result": "content/results/check-68-raster-tiles.json",
-   "sha256": "012e7d165eef905071919822f864df12dbb61db971cffcd86c8350c25c7d4ced",
+   "sha256": "521ebd9f559d9700254847c561af8145631b161dd16696b2f8c8e9b49fd0813c",
    "computation": {
     "files": [
      "src/raster-tiles.ts"
     ],
-    "sha256": "ca3adfb59edbace30810fa86cf2cc6cedf50c014b03e93bb2e5bfc34e31af103"
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": [
+      "proj4@2.23.0",
+      "terrio-js@0.11.0"
+     ]
+    },
+    "sha256": "54baf230e8c2ada748e8109ea3b3989985cc925ed1c2337b37ecbc926dad5377"
    },
    "external": [
     "rasterio 1.5.2 (GDAL 3.12.2)",
@@ -1462,7 +1469,7 @@
    "criterion": "the same files chosen, in order; the same window, origin and bounds within 1e-9 degrees, width and height; every cell the same value exactly, no value where the other has none",
    "outcome": "agrees",
    "measured": "five made-up cases against rasterio's merge (method last): two tiles across an edge with no-data cells (48 cells), four tiles at a corner with one cell of padding (42), two files over the same ground (64), an area reaching past the files (72), and files sharing only an edge with the area, not chosen (28); 254 cells, every one the same, the same files chosen and the same window. Rebuilt after Gemini's review of PR #45 (lab PR #21): the window's edges rounded within 1e-9 of a cell as the check rounds rasterio's, the values unchanged.",
-   "ranAt": "2026-12-13T11:55:54.115571+00:00",
+   "ranAt": "2026-12-26T02:44:22.284328+00:00",
    "notEstablished": [
     "That a real file's header is read as rasterio reads it, beyond these made-up GeoTIFFs.",
     "Tiles on grids offset by part of a cell, or of different cell sizes: Fieldwork refuses them, held by its own tests.",
@@ -2211,7 +2218,7 @@
    "coversRelease": "0.13.0",
    "check": "93-cell-shares",
    "result": "content/results/check-93-cell-shares.json",
-   "sha256": "35e0710be73d745c4ec7a21f08adc053c7612f8e37c4debb5ef9b286e99dcb84",
+   "sha256": "e57ceee0481fcda03ab90e4d960655500b1abf6be8ab704e6d6468bca0fe0b63",
    "computation": {
     "files": [
      "kernel/src/coverage.rs",
@@ -2221,7 +2228,7 @@
      "kernel": "kernel/fieldwork-kernel.wasm",
      "libraries": []
     },
-    "sha256": "ac43b2de338d9eaa049bbb9b813abf752cbc172c5d0c6312bedbf953d624d4be"
+    "sha256": "d90021fd63b348c682007da7db67522b9fa67853443a2915341fe38c5ff78ec5"
    },
    "external": [
     "shapely 2.2.0",
@@ -2230,7 +2237,7 @@
    "criterion": "each crossed cell's share within 1e-12 of shapely's intersection, the same cells; each total, cells covered and mean within 1e-09 relative and the standard deviation within 1e-8; counts and the smallest and largest exactly",
    "outcome": "agrees",
    "measured": "seven areas on a 16 by 14 grid of 0.25 degree cells with three no-data cells: a pentagon, one holding no cell centre, one with a hole, two parts, one reaching past the grid, one over the no-data cells and one drawn clockwise; every crossed cell's share within 7e-15 of shapely's, the same cells in each",
-   "ranAt": "2026-12-25T18:48:07.663529+00:00",
+   "ranAt": "2026-12-26T02:44:23.736594+00:00",
    "notEstablished": [
     "That a share in longitude and latitude is the share of the ground: a cell's northern and southern halves differ in area on the Earth.",
     "That a value is spread evenly over its cell, which weighing by share assumes.",
@@ -2239,6 +2246,50 @@
    ],
    "notebook": "93-cell-shares-vs-shapely.ipynb",
    "note": "Each cell counted by the share of it the area covers (gis-4), checked against shapely's intersection of the area with each cell's box. Probes of a share moved by 1e-9 and a total by 1e-8 relative diverge."
+  },
+  {
+   "widget": "urn:fieldwork:widget:raster_input",
+   "coversRelease": "0.21.0",
+   "check": "94-utm",
+   "result": "content/results/check-94-utm.json",
+   "sha256": "ef8e7ff4bd41221d06b89dd30ab8a2207549dbd8c93b1cdc1fe686c23cf50252",
+   "computation": {
+    "files": [
+     "kernel/src/utm.rs",
+     "src/raster-areas.ts",
+     "src/raster-crs.ts",
+     "src/raster.ts",
+     "src/sample-raster.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": [
+      "fflate@0.8.3",
+      "proj4@2.23.0",
+      "terrio-js@0.11.0"
+     ]
+    },
+    "sha256": "64f40ee711bbdee88b676a828745c369d93be4dbae12362b2c9e2b90f538eaca"
+   },
+   "external": [
+    "GDAL 3.12.2 (rasterio 1.5.2 warp.transform)",
+    "shapely 2.2.0",
+    "GEOS 3.14.1"
+   ],
+   "criterion": "forward within 1e-06 m and inverse within 1e-11 degrees of GDAL; each outline's given vertices in it, in order, within 1e-06 m, each added vertex on its edge within 1e-10 degrees, and each projected edge within 0.001 m of the pieces; the points' values, the cell-centre totals and counts, and the all-touched cells exactly",
+   "outcome": "agrees",
+   "measured": "two made-up grids, Manila in EPSG:32651 at 20 m and Cape Town in EPSG:32734 at 30 m: 12 points forward within 2.7e-9 m of GDAL and 7 inverse within 2.8e-14 degrees; the 81-point lattices sampled, the four areas taken into each grid (worst edge 0.923 mm of the projected pieces), the cell-centre totals and counts, and the all-touched cells, all exactly equal",
+   "ranAt": "2026-12-26T04:26:55.741690+00:00",
+   "notEstablished": [
+    "That a file's own CRS tags are right: the grids here are made up, and a GeoTIFF's tags are a claim.",
+    "The drawn copy a Map shows, which is taken onto longitude and latitude for drawing only.",
+    "Contour lines and Travel over ground in a UTM grid, which have unit tests but no check here.",
+    "Datums other than WGS84, and projected systems other than UTM, which Fieldwork refuses.",
+    "That the grid's metres are the ground's: within a zone they differ by the scale factor, up to about 0.1%.",
+    "Pyodide: this run is CPython unless the result says otherwise."
+   ],
+   "notebook": "94-utm-vs-gdal-and-shapely.ipynb",
+   "note": "A raster in WGS84 UTM read in its own grid (gis-2): points and outlines taken into the zone, sampled, totalled and clipped there. Six planted errors and a dropped hole each diverge."
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."
