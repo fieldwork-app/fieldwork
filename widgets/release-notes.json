@@ -80,12 +80,16 @@
    "migrationFrom": []
   },
   "apply_ruleset": {
-   "version": "0.27.2",
-   "released": "2026-12-22",
+   "version": "0.28.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A column of additive points, or a count of tokens, is announced to the next step as a number under its own name. It was announced as a category under the rules' internal name: a rule adding points to \"died\" reached Rate's numerator list as \"c_died\", a category, and could not be chosen. Found building the MERS Korea hospitals' age-standardized workflow."
+     "description": "After a step that computes polygons, such as Sample a raster over areas, the rule editor offered no columns; it offers a polygon layer’s columns too."
+    },
+    {
+     "kind": "added",
+     "description": "cells, and km² (km2, square kilometres, square kilometers), are units a rule can state."
     }
    ],
    "breaking": false,
@@ -247,12 +251,16 @@
    "migrationFrom": []
   },
   "clip_raster": {
-   "version": "1.5.0",
-   "released": "2026-12-24",
+   "version": "1.6.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The map editor is the standard step dialog: standard heading and 44 px close, Cancel and Apply at its foot; Apply is disabled until the shape is valid, and Cancel, × and Escape ask before discarding a changed shape (cfg-2). Its markup moved from index.html into study-area-map.ts."
+     "kind": "added",
+     "description": "A raster in WGS84 UTM is clipped in its own zone: the boundary is taken into the zone, and the clipped raster and its download stay in it."
+    },
+    {
+     "kind": "fixed",
+     "description": "Keep only the cells below a level compared a cell held in 32 bits with the level in 64, so a cell exactly at the level was kept as below it: 51 cells of Sentinel-2 band 11’s window around Manila. The level is compared as the raster holds it."
     }
    ],
    "breaking": false,
@@ -284,12 +292,16 @@
    "migrationFrom": []
   },
   "contour_lines": {
-   "version": "0.6.0",
+   "version": "0.7.0",
    "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The area below each level is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
+     "kind": "added",
+     "description": "A raster in WGS84 UTM is traced in its own zone, in metres; the lines and the area below a level are taken back to longitude and latitude, and the length and tolerance are in the zone’s metres."
+    },
+    {
+     "kind": "fixed",
+     "description": "A level was compared in 64 bits with cells held in 32, so a cell exactly at the level counted as below it. The level is compared as the raster holds it."
     }
    ],
    "breaking": false,
@@ -456,12 +468,12 @@
    "migrationFrom": []
   },
   "find_satellite_products": {
-   "version": "0.5.1",
-   "released": "2026-12-04",
+   "version": "0.6.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step that takes no input shows no Inputs heading."
+     "kind": "added",
+     "description": "Sentinel-2 L2A surface reflectance, under Flooding and surface water, can be read: Raster input reads its band 11 in its own UTM zone. No quality layer is read."
     }
    ],
    "breaking": false,
@@ -552,12 +564,12 @@
    "migrationFrom": []
   },
   "map_output": {
-   "version": "0.67.1",
+   "version": "0.68.0",
    "released": "2026-12-25",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The interactive map of a study area that crosses 180°, such as Fiji's, draws its two sides side by side and fits the view to the area, as the static map has since 0.66.0. They were drawn at the two edges of the world, and Fit all layers showed the whole world. Every layer is turned with the area: its parts, points, lines and images, in the Results map, Configure's preview and story maps. Basemap tiles are fetched either side of 180°. Judged on the study area alone, so a map of an area that does not cross 180° is drawn as before (gis-8)."
+     "kind": "added",
+     "description": "A raster in WGS84 UTM is drawn from a copy taken onto longitude and latitude by nearest cell, for drawing only; the receipt says so (fw:drawnFrom) and no longer says the raster was drawn without resampling."
     }
    ],
    "breaking": false,
@@ -781,12 +793,16 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.21.0",
-   "released": "2026-12-16",
+   "version": "0.22.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "added",
-     "description": "a window past what a tab holds is read at one of the file's own stored levels, where the file carries them and its measure allows one, instead of being reduced in blocks by Fieldwork. A CHMv2 tile carries six levels, 1/2 down to 1/64; the finest level whose window a tab can hold is read, as the file holds it, and the dialog says which level it is, how many the file carries, and what its cells measure on the ground before Apply. The step and the receipt say the same. A count keeps the blocks, each summed: a file's level is its producer's average of the cells under it, and read as counts an averaged level loses all but one part in the factor squared — 2,969,623 people in a patch of Manila became 742,406 off GHS-POP's first level. A file with no levels keeps the blocks whatever its measure. The level is chosen in the file's own grid, which for a GeoTIFF in Web Mercator is not Fieldwork's: a tile 15,411 rows deep in the file is read onto 14,913 rows of latitude, and its levels halve the file's rows."
+     "description": "A GeoTIFF in WGS84 UTM, north or south, is read in its own zone, its cells as they are; the study area is taken into the zone to choose the window, and the window is written back in its zone. Satellite files in a UTM zone are read too, each with its own scale and offset; files in different zones stop the run, naming each."
+    },
+    {
+     "kind": "fixed",
+     "description": "Connected to satellite files, the card said Choose a GeoTIFF in Configure…; it says it reads the satellite files connected. A cell size read at a file’s own level was written as 1.1e+2 m; it is 110 m, and a UTM cell is said in metres."
     }
    ],
    "breaking": false,
@@ -890,16 +906,16 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.13.0",
+   "version": "0.14.0",
    "released": "2026-12-25",
    "changes": [
     {
      "kind": "added",
-     "description": "Over areas, Each cell counts in Configure: whole where its centre is inside or on the area, as before, or by the share of it the area covers, computed exactly in the kernel for the cells the outline crosses. Each area then carries cells_covered; the mean and standard deviation are weighted by share and no median is given. Saved workflows keep counting whole."
+     "description": "A raster in WGS84 UTM is sampled in its own grid: each point and each area’s outline is taken into the zone first, an outline’s edges cut until each piece lies within a millimetre of the edge as it falls in the zone."
     },
     {
      "kind": "changed",
-     "description": "area_km2, and so density_km2, are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
+     "description": "Satellite files in a UTM zone connected here stop the step and say to read them with Raster input from the satellite files, then connect that raster here."
     }
    ],
    "breaking": false,
@@ -922,20 +938,12 @@
    ]
   },
   "search_satellite_catalog": {
-   "version": "0.7.0",
-   "released": "2026-12-01",
+   "version": "0.8.0",
+   "released": "2026-12-25",
    "changes": [
     {
      "kind": "added",
-     "description": "Satellites: where a search finds more than one platform, as MODIS's Terra and Aqua, a box for each keeps or drops all its files at once, saying how many of each are kept (the practitioner, 2026-12-01: \"This workflow is still slow\"). The sixteen-year Rio workflow read 2,891 files and kept Terra's rows only; it now reads Terra's 1,448."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's review of PR #16: a satellite's box follows its files ticked or unticked one at a time; Aqua's files unticked one by one left its box ticked, and toggling Terra then brought them all back."
-    },
-    {
-     "kind": "fixed",
-     "description": "Copilot's second review of PR #16: a box pressed by keyboard keeps the focus through the redraw, a satellite's or a file's."
+     "description": "Each file found keeps the scale and offset its catalog record states for its band (raster:bands), read file by file: Sentinel-2 L2A’s offset is -0.1 from processing baseline 04.00 and absent before it."
     }
    ],
    "breaking": false,
@@ -1178,12 +1186,12 @@
    "migrationFrom": []
   },
   "travel_over_ground": {
-   "version": "0.2.0",
-   "released": "2026-12-02",
+   "version": "0.3.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "minor",
-     "description": "Computed by the Rust kernel (kernel/src/travel_time.rs), which held a second copy of the walk that nothing called (docs/audits/kernel-coverage-audit.md, gis-kernel-1). Each row as wide as the cosine of its latitude, as before; a diagonal step now the mean width of its two rows, so a walk costs the same either way: minutes move by up to 0.09% on a surface spanning 20 degrees of latitude. Held to an independent 64-bit search in tests/friction-travel.test.mjs. Twice as fast (0.17 µs a cell against 0.36, Node 22); 20 bytes a cell held by the kernel, 320 MB at the 16 million cell limit, kept until the tab is closed."
+     "kind": "added",
+     "description": "A friction surface in WGS84 UTM is walked in its own zone: origins and places are taken into it, each cell as wide and tall as the grid states, in metres; the receipt gives the cell’s size as the grid states it."
     }
    ],
    "breaking": false,

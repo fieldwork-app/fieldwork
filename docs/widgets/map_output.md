@@ -411,6 +411,12 @@ Methods as a limitation, by itself. Natural Earth is bundled and writes no such 
 
 ## History
 
+### 2026-12-25 · A raster in UTM, drawn (0.68.0)
+
+**Added:** a raster in WGS84 UTM is drawn. Its cells are taken onto longitude and latitude by nearest cell, for drawing
+only, and every measure still reads the raster's own cells. The receipt says it was drawn from its zone, and no longer
+says the raster was drawn without resampling.
+
 ### 2026-12-25 · The interactive map across 180° (0.67.1)
 
 **Fixed:** the interactive map of a study area that crosses 180°, such as Fiji's, draws its two sides side by side and

@@ -51,6 +51,12 @@ All three are needed. A street network cannot be connected here — that is a di
 
 ## History
 
+### 2026-12-25 · A friction surface in UTM (0.3.0)
+
+**Added:** a friction surface in WGS84 UTM is walked in its own zone. The origins and places are taken into it, and each
+cell is as wide and as tall as the grid states, in metres, on every row. The receipt gives the cell's size as the grid
+states it.
+
 ### 2026-12-02 · Computed by the kernel (0.2.0)
 
 The walk runs in Fieldwork's Rust kernel. A diagonal step now takes the mean

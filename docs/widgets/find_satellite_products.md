@@ -64,6 +64,12 @@ The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
 
+### 2026-12-25 · Sentinel-2 L2A band 11 can be read (0.6.0)
+
+**Added:** Sentinel-2 L2A surface reflectance, under *Flooding and surface water*, can now be read: Raster input reads
+its band 11 (shortwave infrared, 20 m cells) in its own UTM zone. No quality layer is read, so every cell with a value
+counts, clouds and their shadows included.
+
 ### 2026-12-04 · No empty Inputs heading (0.5.1)
 
 A step that takes no input shows no Inputs heading.

@@ -6,10 +6,11 @@ _Created 2026-11-09 · Updated 2026-12-16_
 
 ## What it does
 
-It reads a single-band GeoTIFF in latitude and longitude (WGS84, EPSG:4326) or in Web Mercator (EPSG:3857), or one grid
-from a NetCDF-4 file, and keeps only the cells around the connected study area, at the file's own resolution. A Web
-Mercator file is read onto latitude and longitude; nothing else is resampled or reprojected. What it keeps travels with the
-project, so a run does not read the file or its address again.
+It reads a single-band GeoTIFF in latitude and longitude (WGS84, EPSG:4326), in WGS84 UTM (EPSG:32601 to 32660 north and
+32701 to 32760 south) or in Web Mercator (EPSG:3857), or one grid from a NetCDF-4 file, and keeps only the cells around the
+connected study area, at the file's own resolution. A Web Mercator file is read onto latitude and longitude. A UTM file is
+read in its own zone, its cells as they are: the study area is taken into the zone to choose the window. Nothing else is
+resampled or reprojected. What it keeps travels with the project, so a run does not read the file or its address again.
 
 ## What you connect
 
@@ -148,7 +149,8 @@ half at 60° north. The dialog says the file's own size beside the grid it is re
 
 ## What it will not do
 
-- **It will not reproject any other coordinate system.** A GeoTIFF in neither WGS84 nor Web Mercator is refused, named.
+- **It will not reproject any other coordinate system.** A GeoTIFF in neither WGS84, WGS84 UTM nor Web Mercator is
+  refused, named.
 - **It will not read a picture.** A GeoTIFF of colour bands, such as a scanned map, is named as one and sent to
   Georeferenced map image, which draws it as ground; its colours are ink, not values to measure.
 - **It will not read a file at a URL whose host forbids it.** A browser can read another site's file in parts only if
@@ -166,8 +168,11 @@ half at 60° north. The dialog says the file's own size beside the grid it is re
   the file first chosen; Chrome and Edge remember it, and ask only to allow reading it again. A NetCDF file is not
   streamed yet.
 
-- **It will not read satellite files on a projected grid**, such as MODIS. Sample a raster reads those over areas or
-  at points. It reads files in longitude and latitude only, such as the elevation models.
+- **It will not read satellite files on MODIS's sinusoidal grid.** Sample a raster reads those over areas or at
+  points. It reads satellite files in longitude and latitude, such as the elevation models, and in UTM, such as
+  Sentinel-2's band 11.
+- **It will not mix zones.** Satellite files in different UTM zones, or some in UTM and some in longitude and latitude,
+  stop the run, naming each. Choose a study area within one zone.
 - **It will not mix cell sizes.** Files whose cells differ in size stop the run, naming both sizes. Copernicus DEM's
   cells widen above 50° of latitude, so an area there that crosses 50° stops. Tiles whose cells differ in size, or are
   offset by part of a cell, are refused in **Configure…** the same way.
@@ -182,6 +187,18 @@ half at 60° north. The dialog says the file's own size beside the grid it is re
 The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila).
 
 ## History
+
+### 2026-12-25 · A raster in UTM, read in its own zone (0.22.0)
+
+**Added:** a GeoTIFF in WGS84 UTM, north or south, is read in its own zone, its cells as they are, instead of being
+refused. The study area is taken into the zone to choose the window, and the window is written back in its zone. Most
+satellite, drone and flood rasters are published this way. Satellite files in a UTM zone are read too, such as
+Sentinel-2's band 11, each with the scale and offset its catalog record states. Files in different zones stop the run,
+naming each. The projection is checked against GDAL in the lab (check 94).
+
+**Fixed:** connected to satellite files, the step's card said *Choose a GeoTIFF in Configure…*; it now says it reads the
+satellite files connected. A cell size read at a file's own level was written as *1.1e+2 m*; it is now *110 m*, and a
+UTM cell is said in metres, as the grid states it.
 
 ### 2026-12-16 · A window too large to keep is read at the file's own level (0.21.0)
 

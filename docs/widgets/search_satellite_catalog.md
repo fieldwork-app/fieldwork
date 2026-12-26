@@ -74,6 +74,11 @@ The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
 
+### 2026-12-25 · Each file's own scale and offset (0.8.0)
+
+**Added:** each file found keeps the scale and offset its catalog record states for its band. Sentinel-2 L2A's offset
+is −0.1 from processing baseline 04.00 and absent before it, so it is read file by file, not assumed for the product.
+
 ### 2026-12-01 · A satellite kept or dropped whole (0.7.0)
 
 **Satellites**, a box for each platform a search found, keeps or drops all its files.

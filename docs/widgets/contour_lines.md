@@ -63,6 +63,15 @@ interval.
 
 ## History
 
+### 2026-12-25 · A raster in UTM, and a cell at the level (0.7.0)
+
+**Added:** a raster in WGS84 UTM is traced in its own zone, in metres: the tolerance of a simplified or smoothed line is
+in the zone's metres, and its length too. The lines, and the area below a level, are taken back to longitude and
+latitude, as every layer is held.
+
+**Fixed:** a level was compared in 64 bits with cells held in 32. A cell exactly at the level counted as below it, so a
+line could be drawn round a cell at the level. The level is now compared as the raster holds it, as Clip raster's is.
+
 ### 2026-12-25 · Area follows the outline’s straight edges (0.6.0)
 
 **Changed:** The area below each level is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.

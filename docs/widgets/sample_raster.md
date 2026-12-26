@@ -198,7 +198,10 @@ manual's table *at or above*. The Inspector lets you choose, and the result and 
   pixel, not a surface concentration a monitor measures.
 - **It will not read other products yet.** Sentinel-5P NO₂ (at points), MODIS land surface temperature and MODIS
   vegetation (at points or over areas), all on Planetary Computer, have readers. Ozone and aerosols say so when connected.
-- **It will not weight by population or by how much of a cell lies in an area.** A cell counts whole, or not.
+  Satellite files in a UTM zone, such as Sentinel-2's band 11, are read by **Raster input** from the satellite files;
+  connect that raster here.
+- **It will not weight by population.** Over areas, a cell counts whole by its centre, or by the share of it the area
+  covers where **Each cell counts** says so.
 
 ### What it costs
 
@@ -229,6 +232,17 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-25 · A raster in UTM, sampled in its own grid (0.14.0)
+
+**Added:** a raster in WGS84 UTM, from Raster input or Clip raster, is sampled in its own grid: each point, and each
+area's outline, is taken into the zone first. An outline's edges, straight in longitude and latitude, are cut until each
+piece lies within a millimetre of the edge as it falls in the zone. Totals and counts are the same as for a raster in
+longitude and latitude; the receipt says the cells were read in eastings and northings. Checked against GDAL and shapely
+in the lab (check 94).
+
+**Changed:** satellite files in a UTM zone connected here stop the step and say to read them with Raster input from the
+satellite files, then connect that raster here.
 
 ### 2026-12-25 · Each cell by the share an area covers (0.13.0)
 

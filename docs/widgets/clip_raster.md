@@ -41,7 +41,8 @@ level, it says how many cells are below it.
 
 - **It will not fill no data**, inside the boundary or in the margin.
 - **It will not weight a cell by how much of it is inside.** A cell is kept whole or not at all.
-- **It will not resample or reproject.** The raster must be in latitude and longitude, as Raster input keeps it.
+- **It will not resample or reproject.** A raster in latitude and longitude is clipped in latitude and longitude, and one
+  in UTM in its own zone: the boundary is taken into the zone, and the clipped raster stays in it.
 - **It will not change the study area** when its own boundary is drawn.
 - **It will not take several levels.** A table on **Levels** must hold one row: choose it with **Select rows** first.
 
@@ -51,6 +52,16 @@ No worked example uses it today. The Old Naledi example did, until it was retire
 ([audit](../audits/old-naledi-audit.md)).
 
 ## History
+
+### 2026-12-25 · A raster in UTM, and a cell at the level (1.6.0)
+
+**Added:** a raster in WGS84 UTM is clipped in its own zone. The boundary is taken into the zone, the cells kept are the
+raster's own, and the clipped raster, and its download, stay in the zone. Checked against shapely in the lab (check 94).
+
+**Fixed:** *Keep only the cells below a level* compared a cell held in 32 bits with the level in 64. A cell exactly at
+the level, such as −0.05 in a raster of reflectance, was held as −0.0500000007 and kept as below it. The level is now
+compared as the raster holds it. On Sentinel-2's band 11 around Manila, 51 cells of the window were kept that are at the
+level, not below it.
 
 ### 2026-12-24 · The map editor in the standard dialog (1.5.0)
 

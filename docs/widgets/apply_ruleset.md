@@ -432,6 +432,14 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-25 · Columns of computed areas, and cells and km² as units (0.28.0)
+
+**Fixed:** after a step that computes polygons, such as Sample a raster over areas, the rule editor offered no columns:
+it read the columns of points only. It now offers the columns of a polygon layer too.
+
+**Added:** *cells*, and *km²* (also written *km2*, *square kilometres* or *square kilometers*), are units a rule can
+state, so a count of cells or an area converts as any other quantity.
+
 ### 2026-12-22 · A column of points is a number, under its own name (0.27.2)
 
 **Fixed:** a column a rule adds points to, or one that counts words, reaches the next step as a column of numbers
