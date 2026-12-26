@@ -9590,9 +9590,9 @@ setInterval(()=>networkDownloadTick(busy),1000);
 if(($('#workflow-file') as HTMLInputElement).files?.length)$('#workflow-file').dispatchEvent(new Event('change'));
 // A card fitted before the canvas's font arrived is fitted again in it (card-text.ts).
 refitWhenFontsLoad(render);
-// RUN CAN BE PRESSED FROM HERE, not before: a press before the handler was bound and the stored payloads restored was
-// lost without a word (WebKit verify, 2026-12-26, two runs, two tests). The button is disabled in the markup until now.
-started=true;$('#run-button').disabled=busy||!workflow.nodes.length;
+// RUN AND THE VIEW TABS CAN BE PRESSED FROM HERE, not before: a press before the handler was bound and the stored payloads restored was
+// lost without a word (WebKit verify, 2026-12-26, two runs, two tests). They are disabled in the markup until now; the tabs since project-view hit the same on 2026-12-26.
+started=true;document.querySelectorAll<HTMLButtonElement>('button[data-view]').forEach(b=>{b.disabled=false;});$('#run-button').disabled=busy||!workflow.nodes.length;
 document.documentElement.dataset.ready='true';
 // THE START SUCCEEDED, so the one retry index.html keeps for an aborted module is spent on the next failure and not on
 // this tab's history. Cleared here rather than on `load`, which fires for a failed start too.

@@ -19,3 +19,20 @@ test('Run cannot be pressed before startup is over, and can be after',async({pag
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:45000});
 });
+
+// THE VIEW TABS, THE SAME WAY (WebKit verify, 2026-12-26, run 51956885120): project-view pressed Project straight after a
+// reload, before the tabs' handler was bound, and the view never opened. Each tab now waits as Run does.
+test('the view tabs cannot be pressed before startup is over, and switch the view after',async({page})=>{
+  await page.addInitScript(()=>{
+    window.tabsEarly=[];
+    const look=()=>{if(document.documentElement.dataset.ready)return;
+      for(const b of document.querySelectorAll('[data-view]'))if(!b.disabled&&!window.tabsEarly.includes(b.dataset.view))window.tabsEarly.push(b.dataset.view);};
+    new MutationObserver(look).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','data-ready']});
+    document.addEventListener('DOMContentLoaded',look);
+  });
+  await page.goto('/?example=hagelloch');
+  await page.waitForSelector('html[data-ready]');
+  expect(await page.evaluate(()=>window.tabsEarly)).toEqual([]);
+  await page.locator('[data-view="project"]').click();
+  await expect(page.locator('#project-tab-this-button')).toBeVisible();
+});
