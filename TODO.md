@@ -3641,6 +3641,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        which may distort an interval between two of them), and explain the latest onset of 2025-12-22 in a 2019–2023
        file whose latest result is 2024-04-08. The highest-value field case, a TB or HIV treatment cohort followed to
        death or loss to follow-up, has no patient-level open dataset in any example yet: search open data first.
+    5. **Examples writing towards nothing, added 2026-12-26** (the practitioner, of Hagelloch's Project tab with every
+       box under *Writing towards* empty: *"many of our examples, built in and fetched, do not have default render
+       targets"*, then *"We can investigate this writing towards gap in 0.238"*). Counted the same day: of the 23
+       fetched examples' `fieldwork-project.json.gz`, **6 declare `targets`** (West Africa Ebola genomics, Western Cape
+       DR-TB, Africa HIV drug resistance and DRC street networks a story map; Manila sea level a publication and a story
+       map; the charts example a gallery), and neither built-in project does (`BUILT_IN_PROJECTS` in `src/project.ts`:
+       1854 cholera, Hagelloch). **The syndromic surveillance example keeps a gallery mark** (`Visits by week`, w6) **and
+       no gallery target**, so `writingTowardsGallery()` is false and the mark is never shown: a defect, not only a
+       default. To settle: which product kind each example writes towards (a choice for the practitioner, per example),
+       whether an example may write towards none, and a check that holds it (marks without their target at least).
+       A fetched example's targets live in its own repository's bundle, so each change is a re-export and a pin.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
