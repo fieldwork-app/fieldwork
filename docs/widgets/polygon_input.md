@@ -1,6 +1,6 @@
 # Polygon layer
 
-_Created 2026-10-28 · Updated 2026-12-12_
+_Created 2026-10-28 · Updated 2026-12-25_
 
 **An input widget.** It supplies a layer of polygons — many areas, each with its own name and
 attributes — as distinct from a study area, which is the single boundary your work sits inside.
@@ -12,8 +12,8 @@ areas rather than one frame.
 All are in **Configure…**. Choosing one shows that method's steps and hides the others', so the dialog describes the
 path you are on. Nothing is read until **Apply**, which is the read.
 
-**A published file of polygons.** A GeoJSON `FeatureCollection`, a GeoPackage (`.gpkg`), or a KML or KMZ from Google
-Earth, of polygons and multipolygons you already have. It is read as published; a GeoPackage in a WGS84 UTM zone is
+**A published file of polygons.** A GeoJSON `FeatureCollection`, a GeoPackage (`.gpkg`), a KML or KMZ from Google
+Earth, or a zipped Shapefile with its `.prj`, of polygons and multipolygons you already have. It is read as published; a GeoPackage in a WGS84 UTM zone is
 converted to longitude and latitude. A KML placemark's name, description and extended data are its properties.
 
 **Areas from a published `.osm.pbf` extract.** An OpenStreetMap extract — Geofabrik's country and
@@ -67,7 +67,7 @@ layer rather than remembered separately.
 The step's panel holds its **Label**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
 **Result**, the layer it read.
 
-**From a file.** Add the widget and press **Configure…**. Leave the method on *A file: GeoJSON, GeoPackage, KML or KMZ*, choose
+**From a file.** Add the widget and press **Configure…**. Leave the method on *A file: GeoJSON, GeoPackage, KML, KMZ or Shapefile*, choose
 your file, and if your features carry a name, type that property's name into *Which property names each feature*. A
 GeoPackage with more than one polygon layer offers *Which layer*; its first is read until you choose another. Each
 column of the layer is a property. The features appear
@@ -167,6 +167,12 @@ reaches of the Thames as layers inside one study area, which is what lets the ti
 reaches be drawn as separate exposures.
 
 ## History
+
+### 2026-12-26 · Polygons from a zipped Shapefile (0.11.0)
+
+**Added:** A zipped Shapefile is read too: the zip's `.shp`, `.dbf` and `.prj`, the `.prj` required, in WGS 84 or a WGS 84 UTM
+zone, which is converted to longitude and latitude. A zip of several layers asks which. The reader is the one every
+vector input uses, and the lab checks it against GDAL (check 95).
 
 ### 2026-12-25 · Polygons from KML and KMZ (0.10.0)
 

@@ -2554,7 +2554,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         GeoPackage of several; Polygon layer takes `.kml`/`.kmz`; Line layer takes `.gpkg`. Tests:
         `a-ministry-file-reads-at-every-door` (`.test.mjs` and `.browser.mjs`), each failing on the inputs as they
         were. Polygon layer still refuses a pin among the polygons, as it refuses a GeoJSON point; Study area skips it.
-        **Left:** the Shapefile reader, the point-in-polygon tag and dissolve by column.
+        **The Shapefile reader, done 2026-12-26** (Study area 0.20.0, Polygon layer 0.11.0, Line layer 0.7.0, Point
+        data 0.26.0): `src/shapefile.ts`, `.prj` required, WGS 84 and WGS 84 UTM only, refused by name otherwise; tests on
+        zips GDAL wrote (`tests/fixtures/shapefiles/`) and lab check 95 against GDAL and PROJ. Not measured: a
+        country-sized layer (HydroRIVERS Africa is a 108 MB zip in `~/Downloads/Fieldwork/HydroRIVERS`).
+        **Left:** the point-in-polygon tag and dissolve by column.
     **What the GIS audit contributes and this batch does not hold:** `gis-6` (road surface, slope, barriers and
     multi-cutoff bands on `Network isochrone`), `gis-9` (local `.pmtiles`, city-scale zoom, static vector basemaps,
     and the `S5(b)`/`S2` conformance rules, which belong with

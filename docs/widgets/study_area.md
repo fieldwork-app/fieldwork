@@ -55,8 +55,9 @@ country reads the list.
 3. Either draw — **Bounding box**, **Polygon** or **Point and radius** — or open **Use an
    administrative boundary**, enter a country, pick a level, press **Check this level**, and choose
    the units you need. Or open **Use a boundary file you already have**, name the property holding each boundary's
-   name, and choose a boundary file: GeoJSON, a GeoPackage (`.gpkg`), KML or KMZ. A GeoPackage with more than one
-   polygon layer offers **Which layer**; its first is read until you choose another.
+   name, and choose a boundary file: GeoJSON, a GeoPackage (`.gpkg`), KML, KMZ, or a zipped Shapefile with its `.prj`.
+   A GeoPackage or zip with more than one polygon layer offers **Which layer**; its first is read until you choose
+   another.
 
    **An area across a border.** Press **Use** for the first units. Then enter another country or level, choose its
    units, and press **Add to the area**. The area keeps what it had and adds them. Each part keeps its own boundary's
@@ -163,6 +164,12 @@ London** workflows each use their own Soho extent, which is why three of them di
 **Street networks: three sources, and routes across a border** uses Bunia and Goma, Ituri with North Kivu, and Central Equatoria with Ituri across the border.
 
 ## History
+
+### 2026-12-26 · Boundaries from a zipped Shapefile (0.20.0)
+
+**Added:** A zipped Shapefile is read too: the zip's `.shp`, `.dbf` and `.prj`, the `.prj` required, in WGS 84 or a WGS 84 UTM
+zone, which is converted to longitude and latitude. A zip of several layers asks which. The reader is the one every
+vector input uses, and the lab checks it against GDAL (check 95).
 
 ### 2026-12-25 · Boundaries from a GeoPackage, KML or KMZ (0.19.0)
 

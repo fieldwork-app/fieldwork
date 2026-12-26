@@ -215,17 +215,17 @@ export function openLineConfig(view:LineView,esc:Escape):void{
     id:'line-config',widget:'Line layer',step:view.step,draft,wide:true,
     sections:d=>{
       const method=`<div class="field"><label class="field-label" for="line-method">Where the lines come from</label><select id="line-method">`
-        +`<option value="file"${d.inputMethod==='file'?' selected':''}>A file: GPX, KML, KMZ, GeoJSON or GeoPackage</option>`
+        +`<option value="file"${d.inputMethod==='file'?' selected':''}>A file: GPX, KML, KMZ, GeoJSON, GeoPackage or Shapefile</option>`
         +`<option value="border"${d.inputMethod==='border'?' selected':''}>The border of two study areas</option>`
         +`<option value="drawn"${d.inputMethod==='drawn'?' selected':''}>Drawn on a map: routes and flows you observed</option></select></div>`;
       if(d.inputMethod==='drawn')return drawnSections(d,method,esc);
       if(d.inputMethod==='file'){
         const settings=method+`<div class="field"><label class="field-label" for="line-file">File</label>`
-          +`<input id="line-file" type="file" accept=".gpx,.kml,.kmz,.geojson,.json,.gpkg,application/geopackage+sqlite3">`
-          +`<small>Tracks and routes from a GPS device or phone app, lines from Google Earth, or a GeoJSON or GeoPackage of roads. Points and areas in it are counted and left out. A GeoPackage in EPSG:4326 or a WGS84 UTM zone.</small></div>`
+          +`<input id="line-file" type="file" accept=".gpx,.kml,.kmz,.geojson,.json,.gpkg,.zip,application/geopackage+sqlite3,application/zip">`
+          +`<small>Tracks and routes from a GPS device or phone app, lines from Google Earth, or a GeoJSON, GeoPackage or zipped Shapefile of roads. Points and areas in it are counted and left out. A GeoPackage or Shapefile in WGS 84 or a WGS84 UTM zone; a Shapefile needs its .prj.</small></div>`
           +(gpkgLayers.length>1?`<div class="field"><label class="field-label" for="line-gpkg-layer">Which layer</label><select id="line-gpkg-layer">`
             +gpkgLayers.map(n=>`<option value="${esc(n)}"${n===gpkgLayer?' selected':''}>${esc(n)}</option>`).join('')+'</select>'
-            +`<small>This GeoPackage holds ${gpkgLayers.length} line layers.</small></div>`:'');
+            +`<small>This file holds ${gpkgLayers.length} line layers.</small></div>`:'');
         if(error)return {settings,message:{tone:'refusal' as const,text:error},blocked:true};
         if(!d.data)return {settings,message:{tone:'warning' as const,text:'Choose a file of lines.'},blocked:true};
         const after=`<fieldset class="line-after"><legend>After</legend><p data-line-sentence>${esc(lineSettingsSentence(d))}</p>`

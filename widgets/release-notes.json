@@ -540,12 +540,12 @@
    "migrationFrom": []
   },
   "line_input": {
-   "version": "0.6.0",
-   "released": "2026-12-25",
+   "version": "0.7.0",
+   "released": "2026-12-26",
    "changes": [
     {
      "kind": "added",
-     "description": "A GeoPackage's line and multiline layers are read, in EPSG:4326 or a WGS84 UTM zone, which is converted to longitude and latitude. Each column is a property of its line. Where the file holds more than one line layer, Which layer chooses, and the layer read is named as the source."
+     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
     }
    ],
    "breaking": false,
@@ -721,12 +721,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.25.0",
-   "released": "2026-12-24",
+   "version": "0.26.0",
+   "released": "2026-12-26",
    "changes": [
     {
      "kind": "added",
-     "description": "Its dates are written, in Describe columns, as on Tabular data: the steps after read each date that fits as year-month-day, and a value that does not is listed in Data quality beside Edit records. The records the step holds are not changed."
+     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
     }
    ],
    "breaking": false,
@@ -757,12 +757,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.10.0",
-   "released": "2026-12-25",
+   "version": "0.11.0",
+   "released": "2026-12-26",
    "changes": [
     {
      "kind": "added",
-     "description": "A KML or KMZ file is read: each placemark's polygons, holes kept, with its name, description and extended data as properties. A pin or a path among them is refused by what it is, as a point in a GeoJSON layer is. Which format a file is, is read from its bytes, not its name."
+     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
     }
    ],
    "breaking": false,
@@ -793,16 +793,12 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.22.0",
-   "released": "2026-12-25",
+   "version": "0.22.1",
+   "released": "2026-12-26",
    "changes": [
     {
-     "kind": "added",
-     "description": "A GeoTIFF in WGS84 UTM, north or south, is read in its own zone, its cells as they are; the study area is taken into the zone to choose the window, and the window is written back in its zone. Satellite files in a UTM zone are read too, each with its own scale and offset; files in different zones stop the run, naming each."
-    },
-    {
      "kind": "fixed",
-     "description": "Connected to satellite files, the card said Choose a GeoTIFF in Configure…; it says it reads the satellite files connected. A cell size read at a file’s own level was written as 1.1e+2 m; it is 110 m, and a UTM cell is said in metres."
+     "description": "A step reading satellite files said Nothing kept yet: choose a GeoTIFF in the Inspector, and Configure… opened the file dialog, with WorldPop and No file chosen, though the run had read the files. The Inspector now says what the last run read, and Configure… shows the files' source, the layer, and the last run's reading."
     }
    ],
    "breaking": false,
@@ -1084,12 +1080,12 @@
    ]
   },
   "study_area": {
-   "version": "0.19.0",
-   "released": "2026-12-25",
+   "version": "0.20.0",
+   "released": "2026-12-26",
    "changes": [
     {
      "kind": "added",
-     "description": "Use a boundary file you already have reads a GeoPackage, KML or KMZ as well as GeoJSON, as Polygon layer does. A GeoPackage's polygon layers are read in EPSG:4326 or a WGS84 UTM zone, and where it holds more than one, Which layer chooses. A KML polygon keeps its holes, and a placemark's name, description and extended data are its properties. A pin or a path in the file is counted as skipped."
+     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
     }
    ],
    "breaking": false,

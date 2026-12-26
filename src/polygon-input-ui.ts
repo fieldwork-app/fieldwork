@@ -12,8 +12,7 @@ import {payloadDigest} from './project.js';
 import {previewArea} from './raster-preview.js';
 import {AREA_KINDS,readBox,areasInWorker,retrievalProvenance,type AreaKind} from './osm-areas.js';
 import {readPolygonFeatures,type ParsedFeature} from './polygon-layer.js';
-import {isSQLite} from './geopackage-polygons.js';
-import {polygonCollectionOf} from './vector-files.js';
+import {polygonCollectionOf,vectorFileKind} from './vector-files.js';
 import {extractsFor,extractPage} from './extract-catalogue.js';
 import {geometryBounds} from './study-area.js';
 import {shareAlike} from './input-provenance.js';
@@ -127,7 +126,7 @@ export function polygonMissing(d:PolygonDraft,file?:File,held=false):string{
   return d.inputMethod==='extract'
     ?(!d.area?'Choose the study area to read inside.':!d.kinds.length?'Choose at least one kind of area to read.'
       :!file?'Choose an extract file.':'')
-    :(!file?'Choose a GeoJSON, GeoPackage, KML or KMZ file.':'');
+    :(!file?'Choose a GeoJSON, GeoPackage, KML, KMZ or zipped Shapefile.':'');
 }
 /** THE FILE THE LAYER HOLDS, said where the file is chosen: "No file chosen" beside a layer of 32 features read from one
  *  (the practitioner's screenshot, 2026-11-13) said the opposite of what was there. */
@@ -145,7 +144,8 @@ export function heldFileLine(source:WorkflowNode<'polygon_input'>['params']['sou
 export async function readFileFeatures(bytes:Uint8Array,d:PolygonDraft,found?:(layers:string[])=>void):Promise<ParsedFeature[]>{
   const request={...(d.nameField?{nameField:d.nameField}:{}),...(d.layerName?{layerName:d.layerName}:{})};
   const read=await polygonCollectionOf(bytes,d.gpkgLayer);
-  if(read.kind==='GeoPackage'){found?.(read.layers);d.gpkgLayer=read.layer;}
+  // A GEOPACKAGE OR A SHAPEFILE ZIP may hold several layers, and the one read is named.
+  if(read.layer!==undefined){found?.(read.layers);d.gpkgLayer=read.layer;}
   return readPolygonFeatures(read.collection,request);
 }
 /** The settings, as the panel had them, numbered in the order a person decides them. */
@@ -162,7 +162,7 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
   const pending=(chosen?'':held)+`<p id="polygon-pending" class="muted">${chosen?`Chosen: ${esc(chosen)}`:''}</p>`;
   let html=step(1,'Where the features come from',
     `<select id="polygon-input-method" aria-label="Where the features come from">`
-    +`<option value="file" ${d.inputMethod==='file'?'selected':''}>A file: GeoJSON, GeoPackage, KML or KMZ</option>`
+    +`<option value="file" ${d.inputMethod==='file'?'selected':''}>A file: GeoJSON, GeoPackage, KML, KMZ or Shapefile</option>`
     +`<option value="extract" ${d.inputMethod==='extract'?'selected':''}>An OpenStreetMap extract (.osm.pbf)</option>`
     +`<option value="areas" ${d.inputMethod==='areas'?'selected':''}>The parts of connected study areas</option></select>`
     +`<small>${d.inputMethod==='file'?'A layer somebody published. Read as published — nothing is clipped; a GeoPackage in a UTM zone is converted to longitude and latitude.'
@@ -182,11 +182,11 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
       +`<small>What a reader sees beside it on a map.</small>`);
   }
   if(d.inputMethod==='file'){
-    html+=step(2,'Choose the file',`<input id="polygon-file" type="file" accept=".geojson,.json,.gpkg,.kml,.kmz,application/geo+json,application/json,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz">`
-      +`<small>Polygons and multipolygons. GeoJSON, KML or KMZ in longitude and latitude; a GeoPackage in EPSG:4326 or a WGS84 UTM zone.</small>`+pending
+    html+=step(2,'Choose the file',`<input id="polygon-file" type="file" accept=".geojson,.json,.gpkg,.kml,.kmz,.zip,application/geo+json,application/json,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/zip">`
+      +`<small>Polygons and multipolygons. GeoJSON, KML or KMZ in longitude and latitude; a GeoPackage, or a zipped Shapefile with its .prj, in WGS 84 or a WGS84 UTM zone.</small>`+pending
       +(layers.length>1?`<label class="field-label" for="polygon-gpkg-layer">Which layer</label><select id="polygon-gpkg-layer">`
         +layers.map(name=>`<option value="${esc(name)}" ${d.gpkgLayer===name?'selected':''}>${esc(name)}</option>`).join('')+'</select>'
-        +`<small>This GeoPackage holds ${layers.length} polygon layers.</small>`:''));
+        +`<small>This file holds ${layers.length} polygon layers.</small>`:''));
     return html+step(3,'Name the features',names);
   }
   const bounds=boundary?geometryBounds(boundary):undefined;
@@ -405,7 +405,7 @@ export function openPolygonConfig(kit:PolygonKit,nodeId:string){
       const read=retrieval?{...retrieval,filename:file.name,sha256,bytes:size}:undefined;
       await keepFeatures(features,t=>{
         t.params.source={filename:file!.name,bytes:size,sha256,features:features.length,
-          ...(d.inputMethod==='file'&&d.gpkgLayer&&bytes&&isSQLite(bytes)?{layer:d.gpkgLayer}:{})};
+          ...(d.inputMethod==='file'&&d.gpkgLayer&&bytes&&['GeoPackage','Shapefile'].includes(vectorFileKind(bytes))?{layer:d.gpkgLayer}:{})};
         if(read){t.params.retrieval=read;t.params.provenance=retrievalProvenance(read,{filename:file!.name,sha256});}
         // A FILE LAYER HAS NO RETRIEVAL, and leaving the previous one would compare this file against a box it was never read for.
         else delete t.params.retrieval;});

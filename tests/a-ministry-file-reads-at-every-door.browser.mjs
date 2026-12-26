@@ -1,5 +1,6 @@
 import {test,expect} from './fixtures.mjs';
 import {zipSync,strToU8} from 'fflate';
+import {readFileSync} from 'node:fs';
 import {collectPageErrors} from './page-errors.mjs';
 import {storedArea} from './stored-area.mjs';
 import {runOpened} from './run-opened.mjs';
@@ -91,4 +92,58 @@ test('Polygon layer reads KML and KMZ, and Line layer reads a GeoPackage of road
   expect(read.lines).toEqual(['Main road','Track']);
   expect(read.source).toBe('GeoPackage layer "roads"');
   expect(read.layers).toEqual(['roads']);
+});
+
+/** ZIPPED SHAPEFILES (gis-1, 2026-12-25), written by GDAL (`tests/fixtures/shapefiles/make-shapefiles.py`): health
+ *  zones in UTM 36S, roads and facilities in WGS 84, and the zones with no `.prj`, which must be refused. */
+const shp=name=>readFileSync(new URL(`./fixtures/shapefiles/${name}.zip`,import.meta.url));
+
+test('Study area reads a zipped Shapefile in UTM, and refuses one with no .prj',async({page})=>{
+  const errors=collectPageErrors(page);
+  await openArea(page);
+  await page.locator('#area-file-name-key').fill('zone');
+  await page.locator('#area-file-input').setInputFiles({name:'zones.zip',mimeType:'application/zip',buffer:shp('zones-no-prj')});
+  await expect(page.locator('#area-file-status')).toContainText('has no zones.prj beside it');
+  await page.locator('#area-file-input').setInputFiles({name:'zones.zip',mimeType:'application/zip',buffer:shp('zones-utm36s')});
+  await expect(page.locator('#area-file-status')).toContainText('3 boundaries read from zones.zip, layer zones');
+  await expect(page.locator('#area-boundary-pick')).toContainText('Île Nord');
+  await page.locator('#area-boundary-pick').selectOption([{index:0}]);
+  await page.locator('#area-boundary-use').click();
+  await expect(page.locator('#area-boundary-terms')).toContainText('Kigoma Sud: the boundary as published');
+  await expect(page.locator('#area-boundary-terms')).toContainText('1 interior ring kept');
+  await page.locator('#area-dialog #config-apply').click();
+  const saved=await storedArea(page);
+  expect(saved.boundary.units.map(u=>u.name)).toEqual(['Kigoma Sud']);
+  expect(saved.geometry.coordinates.length).toBe(2);
+  expect(Math.min(...saved.geometry.coordinates[0].map(p=>p[0]))).toBeCloseTo(30,6);
+  expect(errors).toEqual([]);
+});
+
+test('Polygon layer and Line layer read their kind out of a zip of two Shapefiles',async({page})=>{
+  await page.goto('/');await page.waitForSelector('html[data-ready]');
+  const read=await page.evaluate(async({two})=>{
+    const {readFileFeatures}=await import('/build/polygon-input-ui.js');
+    const {readLineFile}=await import('/build/vector-files.js');
+    const d={inputMethod:'file',nameField:'zone',kinds:[],marginM:0,areas:[],decisions:{hidden:[],clipped:false,names:{},merges:[]}};
+    const zones=await readFileFeatures(new Uint8Array(two),d);
+    const lines=await readLineFile(new File([new Uint8Array(two)],'pack.zip'));
+    return {zones:zones.map(f=>f.name),layer:d.gpkgLayer,lines:lines.features.map(f=>f.properties.name),source:lines.source};
+  },{two:[...shp('two-layers')]});
+  expect(read.zones).toEqual(['Kigoma Sud','Île Nord','Butembo']);
+  expect(read.layer).toBe('data/zones');
+  expect(read.lines).toEqual(['Main road','Track']);
+  expect(read.source).toBe('Shapefile data/roads');
+});
+
+test('Point data imports a zipped Shapefile of facilities',async({page})=>{
+  const errors=collectPageErrors(page);
+  await page.goto('/?example=blank');await page.waitForSelector('html[data-ready]');
+  await page.locator('[data-add="point_input"]').click();
+  await page.locator('#configure-step').click();
+  await page.locator('#input-mode').selectOption('shp');
+  await page.locator('#input-file').setInputFiles({name:'facilities.zip',mimeType:'application/zip',buffer:shp('facilities-wgs84')});
+  await expect(page.locator('#gpkg-crs-note')).toContainText('Layer CRS EPSG:4326 · read as it stands');
+  await expect(page.locator('#input-summary')).toContainText('2 draft point records');
+  await expect(page.locator('#input-preview')).toContainText('Hospital B',{useInnerText:false});
+  expect(errors).toEqual([]);
 });

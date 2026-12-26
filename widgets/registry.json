@@ -2213,7 +2213,7 @@
   {
    "id": "urn:fieldwork:widget:line_input",
    "nodeType": "line_input",
-   "currentVersion": "0.6.0",
+   "currentVersion": "0.7.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2249,6 +2249,11 @@
      "version": "0.6.0",
      "path": "widgets/releases/line_input/0.6.0.json",
      "sha256": "0ce9d674c279dc84c8bcd1e6e01c07cbb79d5b3d94d6f4a8a9dc2fd23ec4e375"
+    },
+    {
+     "version": "0.7.0",
+     "path": "widgets/releases/line_input/0.7.0.json",
+     "sha256": "aa3db0ff7ecd999ad958e811fe37dea555654f70bcf99b01789890f996a56051"
     }
    ]
   },
@@ -3407,7 +3412,7 @@
   {
    "id": "urn:fieldwork:widget:point_input",
    "nodeType": "point_input",
-   "currentVersion": "0.25.0",
+   "currentVersion": "0.26.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3548,6 +3553,11 @@
      "version": "0.25.0",
      "path": "widgets/releases/point_input/0.25.0.json",
      "sha256": "69ba3c5b3b7d4d2880d8bd73bb4cf87d8fa9e71bc077043ce3b8b927862d226b"
+    },
+    {
+     "version": "0.26.0",
+     "path": "widgets/releases/point_input/0.26.0.json",
+     "sha256": "cf9ee907635bc097f624e017ef9463edbeec2dcccd749e7cad9bd895d20a9086"
     }
    ],
    "previousNodeTypes": [
@@ -3579,7 +3589,7 @@
   {
    "id": "urn:fieldwork:widget:polygon_input",
    "nodeType": "polygon_input",
-   "currentVersion": "0.10.0",
+   "currentVersion": "0.11.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3655,6 +3665,11 @@
      "version": "0.10.0",
      "path": "widgets/releases/polygon_input/0.10.0.json",
      "sha256": "1c72f27f0063e3011502f1fedefbf33c64d847ad088d8c04ed2d63190cf061c9"
+    },
+    {
+     "version": "0.11.0",
+     "path": "widgets/releases/polygon_input/0.11.0.json",
+     "sha256": "089f8911bd4a5d03e1f394db16cb5e94ff2780f355f9ddc3e83ad33addea649e"
     }
    ]
   },
@@ -3705,7 +3720,7 @@
   {
    "id": "urn:fieldwork:widget:raster_input",
    "nodeType": "raster_input",
-   "currentVersion": "0.22.0",
+   "currentVersion": "0.22.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -3866,6 +3881,11 @@
      "version": "0.22.0",
      "path": "widgets/releases/raster_input/0.22.0.json",
      "sha256": "91688e43854c5d1785999c1b2aa5d693df874102289a1238e31c227566ad4530"
+    },
+    {
+     "version": "0.22.1",
+     "path": "widgets/releases/raster_input/0.22.1.json",
+     "sha256": "9b15d3d36ad4cc0bba39a15586eb35c98442f2a76904a8d59427d37b252a1316"
     }
    ]
   },
@@ -5042,7 +5062,7 @@
   {
    "id": "urn:fieldwork:widget:study_area",
    "nodeType": "study_area",
-   "currentVersion": "0.19.0",
+   "currentVersion": "0.20.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5218,6 +5238,11 @@
      "version": "0.19.0",
      "path": "widgets/releases/study_area/0.19.0.json",
      "sha256": "fd62b1347cf12bcaf682f049672380d94e7189d516f5238e2166d6e87ad21761"
+    },
+    {
+     "version": "0.20.0",
+     "path": "widgets/releases/study_area/0.20.0.json",
+     "sha256": "e67778fb3a39b42f26b0fa4988b608d0d93469b879f8c158ad9f4f51e2042b46"
     }
    ],
    "previousNodeTypes": [

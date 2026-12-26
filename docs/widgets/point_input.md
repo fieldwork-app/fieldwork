@@ -47,7 +47,7 @@ The step's panel holds its **Label**, its input, one sentence saying what it hol
 
 | In Configure… | What it does |
 | --- | --- |
-| **Points held here** | import a CSV, GeoPackage, GeoJSON, GPX, KML or KMZ file, generate synthetic points, or place pins on the map |
+| **Points held here** | import a CSV, GeoPackage, GeoJSON, GPX, KML or KMZ file or a zipped Shapefile, generate synthetic points, or place pins on the map |
 | **Points from a table** | when a table is connected: the columns holding **x (longitude)** and **y (latitude)**, named, never guessed; a **Record ID** and a **Label**, optional |
 
 Then check the column kinds, open **Data quality** to see what is missing or malformed, and name the step for what
@@ -120,6 +120,14 @@ where the position came from, and any required value it lacks. Markers are colou
 own colour with its first letter, and a pin with no category is grey. The legend names each category and how many pins
 it has. Beyond eight categories, the rest share the grey.
 
+## A zipped Shapefile
+
+Choose **Import a zipped Shapefile** and choose the `.zip`. It must hold the `.shp`, `.dbf` and `.prj` of each layer; a
+layer without its `.prj` is refused, since without it the coordinates could be anything. **Point layer** lists the
+zip's layers of points, each with the coordinate system its `.prj` states. WGS 84 is read as it is; a WGS 84 UTM zone is
+converted to longitude and latitude. Each column of the `.dbf` becomes a column, read as its `.cpg` says. **Preview
+layer** reads the one chosen.
+
 ## Waypoints from a GPS device
 
 Choose **Import GPX from a GPS device** or **Import KML or KMZ**. Each waypoint, or each placemark that is a point,
@@ -159,6 +167,12 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-26 · Points from a zipped Shapefile (0.26.0)
+
+**Added:** **Import a zipped Shapefile** reads a zip's point layers, each with its `.prj`, in WGS 84 or a WGS 84 UTM
+zone, which is converted to longitude and latitude. A layer without a `.prj` is refused, never read as WGS 84. The
+reader is the one Study area, Polygon layer and Line layer use, and the lab checks it against GDAL (check 95).
 
 ### 2026-12-24 · Dates in their declared form (0.25.0)
 

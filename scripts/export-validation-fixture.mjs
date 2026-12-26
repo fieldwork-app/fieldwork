@@ -21,7 +21,7 @@
 //                   | survey-design-goma-001 (reads the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
-//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001 | utm-001
+//                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001 | utm-001 | shapefile-001
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {declaredComputation} from './computation-digest.mjs';
@@ -991,6 +991,31 @@ const builders={
       output:{projection,cases:cases.map(c=>({name:c.name,sampled:c.sampled,areas:c.areas.map(a=>({id:a.id,inGrid:a.inGrid,centre:a.centre,allTouched:a.allTouched}))}))},
       note:'Project each point and each outline with an independent implementation of the projection, and recompute each sample, total and kept cell from the declared rules.'
     },files:{}};
+  },
+  async 'shapefile-001'(){
+    // ZIPPED SHAPEFILES (gis-1, 2026-12-25): six made-up zips written by GDAL (tests/fixtures/shapefiles/), read by the
+    // reader every vector door shares. Each travels as an asset, so the lab reads the same bytes.
+    const {readShapefileZip}=await import('../build/shapefile.js');
+    const names=['zones-utm36s','roads-wgs84','facilities-wgs84','two-layers','zones-no-prj','zones-mercator'];
+    const files={},cases=[];
+    for(const n of names){
+      const bytes=new Uint8Array(await readFile(new URL(`../tests/fixtures/shapefiles/${n}.zip`,import.meta.url)));
+      files[`shapefile-001-${n}.zip`]=bytes;
+      try{cases.push({name:n,asset:`shapefile-001-${n}.zip`,layers:readShapefileZip(bytes).map(l=>({name:l.name,kind:l.kind,crs:l.crs,encoding:l.encoding,deleted:l.deleted,features:l.collection.features}))});}
+      catch(e){cases.push({name:n,asset:`shapefile-001-${n}.zip`,refused:e.message});}
+    }
+    return {fixture:{
+      ...base('shapefile-001','polygon_input','Shared vector reader: a zipped Shapefile read with its .prj','src/shapefile.ts#readShapefileZip; src/shapefile.ts#crsOfPrj; src/catchments.ts#metric'),
+      declaredParameters:{
+        layers:'A zip holds one layer for each .shp, named by its path less the extension; its .dbf and .prj must be beside it.',
+        crs:'The .prj is required. WGS 84 longitude and latitude is EPSG:4326; a transverse Mercator on WGS 84 with false easting 500,000 m, scale 0.9996, latitude of origin 0, a central meridian of a zone and false northing 0 or 10,000,000 m is that WGS 84 UTM zone, converted to longitude and latitude and rounded to 9 decimals. Anything else is refused.',
+        rings:'Clockwise rings are outlines and anticlockwise rings holes, as the Shapefile states; each hole belongs to the smallest outline holding its first vertex. Written out per RFC 7946: outlines anticlockwise, holes clockwise.',
+        attributes:'Text trimmed at its end; numbers as numbers; decoded as the .cpg says.'},
+      source:'Synthetic: written by GDAL 3.12 through pyogrio, tests/fixtures/shapefiles/make-shapefiles.py.',
+      input:{cases:cases.map(c=>({name:c.name,asset:c.asset}))},
+      output:{cases:cases.map(({asset:_a,...c})=>c)},
+      note:'Read each zip with GDAL, project its coordinates to longitude and latitude with an independent projection, and compare the layers, attributes, rings and refusals.'
+    },files};
   },
   async 'cell-shares-001'(){
     // EACH CELL BY THE SHARE AN AREA COVERS (gis-4, 2026-12-25): a made-up 0.25-degree grid of 16 by 14 cells and seven

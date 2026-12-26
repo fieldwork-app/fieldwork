@@ -111,9 +111,9 @@ const AREA_BODY=`<div class="area-editor-layout"><section class="area-map-column
       <p id="area-boundary-status" role="status" class="muted"></p>
       
     </details><details id="area-file-source"><summary>Use a boundary file you already have</summary>
-      <p class="muted">A file of polygons from this device: GeoJSON, a GeoPackage, KML or KMZ. Each feature becomes a unit you can select, exactly as a downloaded level does, and the names are kept so a figure can later be matched to the boundary it belongs to. Nothing is uploaded. Fieldwork cannot know this file&rsquo;s terms, so its provenance names the file and records the licence as not stated.</p>
+      <p class="muted">A file of polygons from this device: GeoJSON, a GeoPackage, KML, KMZ or a zipped Shapefile with its .prj. Each feature becomes a unit you can select, exactly as a downloaded level does, and the names are kept so a figure can later be matched to the boundary it belongs to. Nothing is uploaded. Fieldwork cannot know this file&rsquo;s terms, so its provenance names the file and records the licence as not stated.</p>
       <label class="field-label" for="area-file-name-key">Property holding each boundary&rsquo;s name</label><input id="area-file-name-key" value="name" maxlength="60" placeholder="name">
-      <input id="area-file-input" type="file" accept=".json,.geojson,.gpkg,.kml,.kmz,application/json,application/geo+json,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" aria-label="Choose a boundary file…" hidden>
+      <input id="area-file-input" type="file" accept=".json,.geojson,.gpkg,.kml,.kmz,.zip,application/json,application/geo+json,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/zip" aria-label="Choose a boundary file…" hidden>
       <button type="button" class="button small" id="area-file-pick">Choose a boundary file…</button>
       <div id="area-file-layer-row" hidden><label class="field-label" for="area-file-layer">Which layer</label><select id="area-file-layer"></select></div>
       <p id="area-file-status" role="status" class="muted"></p>
