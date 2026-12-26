@@ -253,7 +253,7 @@ test('Configure… names the file the layer holds, and applies without choosing 
   const id=await layer(page);
   await page.locator('#configure-step').click();
   await expect(page.locator('#polygon-config [data-polygon-held]')).toContainText('Holding 32 features read from sub-districts-csds.geojson');
-  await expect(page.locator('#polygon-config')).not.toContainText('Choose a GeoJSON file.');
+  await expect(page.locator('#polygon-config')).not.toContainText('Choose a GeoJSON, GeoPackage, KML or KMZ file.');
   await expect(page.locator('#config-apply')).toBeEnabled();
   await page.locator('[data-keep]').nth(0).uncheck();
   await page.locator('#polygon-layer-name').fill('Sub-districts');await page.locator('#polygon-layer-name').press('Tab');

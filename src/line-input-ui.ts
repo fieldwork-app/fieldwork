@@ -5,7 +5,7 @@
 import type {Boundary,Escape,LineLayer,ParamsByType,Workflow} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {openConfigDialog} from './config-dialog.js';
-import {readLinesGpx,readLinesKml,readLinesKmz,readLinesGeoJson,sharedBorder,lineSentence,lengthKm,BORDER_TOLERANCE_M} from './line-layer.js';
+import {sharedBorder,lineSentence,lengthKm,BORDER_TOLERANCE_M} from './line-layer.js';
 import {type DrawnLine,addVertex,finishLine,reverseLine,endsOf,drawnLayer,linesFromLayer,LINE_MINIMUM} from './line-draw.js';
 import L from 'leaflet';
 import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
@@ -26,17 +26,9 @@ export interface LineKit extends StepKit {
 }
 const km=(x:number)=>x<10?x.toFixed(2):Math.round(x).toLocaleString('en');
 
-/** A file of lines, read by its extension. */
-export async function readLineFile(file:File):Promise<LineLayer>{
-  const name=file.name.toLowerCase();
-  if(name.endsWith('.gpx'))return readLinesGpx(await file.text());
-  if(name.endsWith('.kml'))return readLinesKml(await file.text());
-  if(name.endsWith('.kmz'))return readLinesKmz(new Uint8Array(await file.arrayBuffer()));
-  if(name.endsWith('.geojson')||name.endsWith('.json')){
-    let raw:unknown;try{raw=JSON.parse(await file.text());}catch{throw new Error('This file is not JSON: it does not parse.');}
-    return readLinesGeoJson(raw);}
-  throw new Error('Choose a GPX, KML, KMZ or GeoJSON file.');
-}
+/** A file of lines: `vector-files.ts` reads it, with every other vector file (2026-12-25). */
+export {readLineFile} from './vector-files.js';
+import {readLineFile} from './vector-files.js';
 
 /** What the step does, in one sentence. */
 export function lineSettingsSentence(p:Pick<Params,'inputMethod'|'data'|'file'|'toleranceM'>,areas:{area?:Area;area_2?:Area}={}):string{
@@ -212,6 +204,8 @@ interface LineView {step:string;initial:LineDraft;areas:{area?:Area;area_2?:Area
 
 export function openLineConfig(view:LineView,esc:Escape):void{
   const draft:LineDraft={...view.initial};
+  // THE GEOPACKAGE'S LINE LAYERS, while its file is chosen in this dialog: the layer read is named in the layer's source.
+  let gpkgLayers:string[]=[],gpkgLayer:string|undefined,chosenFile:File|undefined;
   // ONE DIALOG, ONE DRAWING. Opened again, it starts from the lines the step holds rather than from whatever the
   // last dialog left in module state.
   drawnMap=null;drawnFit?.disconnect();drawnFit=null;drawTool='pan';
@@ -221,14 +215,17 @@ export function openLineConfig(view:LineView,esc:Escape):void{
     id:'line-config',widget:'Line layer',step:view.step,draft,wide:true,
     sections:d=>{
       const method=`<div class="field"><label class="field-label" for="line-method">Where the lines come from</label><select id="line-method">`
-        +`<option value="file"${d.inputMethod==='file'?' selected':''}>A file: GPX, KML, KMZ or GeoJSON</option>`
+        +`<option value="file"${d.inputMethod==='file'?' selected':''}>A file: GPX, KML, KMZ, GeoJSON or GeoPackage</option>`
         +`<option value="border"${d.inputMethod==='border'?' selected':''}>The border of two study areas</option>`
         +`<option value="drawn"${d.inputMethod==='drawn'?' selected':''}>Drawn on a map: routes and flows you observed</option></select></div>`;
       if(d.inputMethod==='drawn')return drawnSections(d,method,esc);
       if(d.inputMethod==='file'){
         const settings=method+`<div class="field"><label class="field-label" for="line-file">File</label>`
-          +`<input id="line-file" type="file" accept=".gpx,.kml,.kmz,.geojson,.json">`
-          +`<small>Tracks and routes from a GPS device or phone app, lines from Google Earth, or a GeoJSON of roads. Points and areas in it are counted and left out.</small></div>`;
+          +`<input id="line-file" type="file" accept=".gpx,.kml,.kmz,.geojson,.json,.gpkg,application/geopackage+sqlite3">`
+          +`<small>Tracks and routes from a GPS device or phone app, lines from Google Earth, or a GeoJSON or GeoPackage of roads. Points and areas in it are counted and left out. A GeoPackage in EPSG:4326 or a WGS84 UTM zone.</small></div>`
+          +(gpkgLayers.length>1?`<div class="field"><label class="field-label" for="line-gpkg-layer">Which layer</label><select id="line-gpkg-layer">`
+            +gpkgLayers.map(n=>`<option value="${esc(n)}"${n===gpkgLayer?' selected':''}>${esc(n)}</option>`).join('')+'</select>'
+            +`<small>This GeoPackage holds ${gpkgLayers.length} line layers.</small></div>`:'');
         if(error)return {settings,message:{tone:'refusal' as const,text:error},blocked:true};
         if(!d.data)return {settings,message:{tone:'warning' as const,text:'Choose a file of lines.'},blocked:true};
         const after=`<fieldset class="line-after"><legend>After</legend><p data-line-sentence>${esc(lineSettingsSentence(d))}</p>`
@@ -339,10 +336,16 @@ export function openLineConfig(view:LineView,esc:Escape):void{
         paintDrawn(esc);syncDrawn(esc,d);});
       root.querySelector<HTMLInputElement>('#line-tolerance')?.addEventListener('change',e=>{const raw=(e.target as HTMLInputElement).value.trim();
         if(raw==='')delete d.toleranceM;else d.toleranceM=Number(raw);redraw();});
-      root.querySelector<HTMLInputElement>('#line-file')?.addEventListener('change',async e=>{
+      const readChosen=async(file:File)=>{
+        try{d.data=await readLineFile(file,gpkgLayer,layers=>{gpkgLayers=layers;gpkgLayer=layers.includes(gpkgLayer??'')?gpkgLayer:layers[0];});
+          d.file=file.name;error='';}
+        catch(err){delete d.data;delete d.file;error=err instanceof Error?err.message:String(err);}
+        redraw();};
+      root.querySelector<HTMLInputElement>('#line-file')?.addEventListener('change',e=>{
         const file=(e.target as HTMLInputElement).files?.[0];if(!file)return;
-        try{d.data=await readLineFile(file);d.file=file.name;error='';}catch(err){delete d.data;delete d.file;error=err instanceof Error?err.message:String(err);}
-        redraw();});
+        chosenFile=file;gpkgLayers=[];gpkgLayer=undefined;void readChosen(file);});
+      root.querySelector<HTMLSelectElement>('#line-gpkg-layer')?.addEventListener('change',e=>{
+        gpkgLayer=(e.target as HTMLSelectElement).value;if(chosenFile)void readChosen(chosenFile);});
       // AFTER EVERY WIRE, NOT ONLY THE FIRST (2026-11-24). `redraw()` rewrites this markup, so the mode's pressed
       // state, the map's cursor and the status sentence are all new and empty elements; the map itself survives
       // because it is mounted once and written to directly. Painting here, at the end, means what the reader sees

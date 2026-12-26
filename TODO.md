@@ -2548,6 +2548,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         `examine-widgets-before-proposing` applies to both before any new palette entry, and `Voronoi`'s `50 km`
         refusal (`src/catchments.ts:541`) is a chosen number that `no-limits-without-decision` says is the
         practitioner's, not mine, to replace.
+        **The asymmetry half, done 2026-12-25** (Study area 0.19.0, Polygon layer 0.10.0, Line layer 0.6.0):
+        `src/vector-files.ts` knows a file by its bytes and reads polygon KML/KMZ and GeoPackage line layers, and the
+        three inputs share it. Study area takes GeoJSON, `.gpkg`, `.kml` and `.kmz`, with **Which layer** for a
+        GeoPackage of several; Polygon layer takes `.kml`/`.kmz`; Line layer takes `.gpkg`. Tests:
+        `a-ministry-file-reads-at-every-door` (`.test.mjs` and `.browser.mjs`), each failing on the inputs as they
+        were. Polygon layer still refuses a pin among the polygons, as it refuses a GeoJSON point; Study area skips it.
+        **Left:** the Shapefile reader, the point-in-polygon tag and dissolve by column.
     **What the GIS audit contributes and this batch does not hold:** `gis-6` (road surface, slope, barriers and
     multi-cutoff bands on `Network isochrone`), `gis-9` (local `.pmtiles`, city-scale zoom, static vector basemaps,
     and the `S5(b)`/`S2` conformance rules, which belong with

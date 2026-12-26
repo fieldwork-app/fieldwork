@@ -111,10 +111,11 @@ const AREA_BODY=`<div class="area-editor-layout"><section class="area-map-column
       <p id="area-boundary-status" role="status" class="muted"></p>
       
     </details><details id="area-file-source"><summary>Use a boundary file you already have</summary>
-      <p class="muted">A GeoJSON FeatureCollection of polygons from this device. Each feature becomes a unit you can select, exactly as a downloaded level does, and the names are kept so a figure can later be matched to the boundary it belongs to. Nothing is uploaded. Fieldwork cannot know this file&rsquo;s terms, so its provenance names the file and records the licence as not stated.</p>
+      <p class="muted">A file of polygons from this device: GeoJSON, a GeoPackage, KML or KMZ. Each feature becomes a unit you can select, exactly as a downloaded level does, and the names are kept so a figure can later be matched to the boundary it belongs to. Nothing is uploaded. Fieldwork cannot know this file&rsquo;s terms, so its provenance names the file and records the licence as not stated.</p>
       <label class="field-label" for="area-file-name-key">Property holding each boundary&rsquo;s name</label><input id="area-file-name-key" value="name" maxlength="60" placeholder="name">
-      <input id="area-file-input" type="file" accept=".json,.geojson,application/json,application/geo+json" aria-label="Choose a GeoJSON file…" hidden>
-      <button type="button" class="button small" id="area-file-pick">Choose a GeoJSON file…</button>
+      <input id="area-file-input" type="file" accept=".json,.geojson,.gpkg,.kml,.kmz,application/json,application/geo+json,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" aria-label="Choose a boundary file…" hidden>
+      <button type="button" class="button small" id="area-file-pick">Choose a boundary file…</button>
+      <div id="area-file-layer-row" hidden><label class="field-label" for="area-file-layer">Which layer</label><select id="area-file-layer"></select></div>
       <p id="area-file-status" role="status" class="muted"></p>
     </details><div id="area-boundary-units" hidden><label class="field-label" for="area-boundary-pick">Units</label><select id="area-boundary-pick" multiple size="6" aria-label="Boundary units"></select><p class="muted" id="area-boundary-terms"></p><label class="check" id="area-country-row" hidden><input type="checkbox" id="area-country-outline"> Include the country outline, for context</label><button type="button" class="button small" id="area-boundary-use">Use the selected units</button> <button type="button" class="button small" id="area-boundary-add" hidden>Add to the area</button></div><div id="area-held" hidden><span class="field-label">In the area</span><div id="area-held-list" class="area-held-list"></div><button type="button" class="button small" id="area-boundary-remove">Remove the ticked units</button></div><details><summary>Enter bounding coordinates</summary><div class="area-bounds"><label>West<input id="area-west" type="number" step="any" aria-label="West longitude"></label><label>South<input id="area-south" type="number" step="any" aria-label="South latitude"></label><label>East<input id="area-east" type="number" step="any" aria-label="East longitude"></label><label>North<input id="area-north" type="number" step="any" aria-label="North latitude"></label></div><button id="area-use-bounds" class="button small">Use these bounds</button></details>
       <span class="inspector-section">Coordinate reference system</span><div id="area-crs"></div>
@@ -833,26 +834,34 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
     return (repeated?` \u00b7 ${repeated} repeated ${repeated===1?'vertex':'vertices'} removed, each the same point as the one before it`:'')
       +(spikes.length?` \u00b7 ${spikes.length} zero-width spike${spikes.length===1?'':'s'} removed, in ${[...new Set(spikes.map(r=>r.unit))].join(', ')}, enclosing no area`:'');};
   $('#area-file-pick').onclick=()=>$('#area-file-input').click();
-  $('#area-file-input').onchange=async e=>{
-    const input=e.currentTarget as HTMLInputElement;
-    const file=input.files?.[0];
+  // THE FILE CHOSEN, kept while the dialog is open so another of a GeoPackage's polygon layers can be read from it
+  // (2026-12-25, gis-1: Study area read GeoJSON only, though Polygon layer already read GeoPackages).
+  let fileChosen:{name:string;bytes:Uint8Array}|undefined;
+  const readFile=async(layer?:string)=>{
     const status=$('#area-file-status');
-    if(!file)return;
+    if(!fileChosen)return;
+    const file=fileChosen;
     try{
       status.textContent=`Reading ${file.name}\u2026`;
       const {unitsFromFile,localBoundaryLevel}=await import('./boundary-source.js');
-      const parsed=JSON.parse(await file.text()) as {features?:unknown[]};
+      const {polygonCollectionOf}=await import('./vector-files.js');
+      const read=await polygonCollectionOf(file.bytes,layer);
+      const parsed=read.collection as {features?:unknown[]};
+      const row=$('#area-file-layer-row'),pick=$('#area-file-layer');
+      row.hidden=read.layers.length<2;
+      pick.replaceChildren(...read.layers.map(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;o.selected=n===read.layer;return o;}));
       const key=$('#area-file-name-key').value.trim()||'name';
       const level=localBoundaryLevel(file.name,parsed.features?.length??0);
       pickedUnits=unitsFromFile(parsed,key,level.boundaryID);
       pickedLevel=level;
       offerUnits((await import('./boundary-source.js')).unitOptions(pickedUnits));
       unitsBox.hidden=false;offerCountryOutline(false);
-      summarise=(_l,chosen)=>`${chosen.length} of ${pickedUnits.length} boundaries from ${file.name} \u00b7 licence not stated here`;
+      const from=read.layer?`${file.name}, layer ${read.layer}`:file.name;
+      summarise=(_l,chosen)=>`${chosen.length} of ${pickedUnits.length} boundaries from ${from} \u00b7 licence not stated here`;
       showSelection();
       lookAt(pickedUnits);
       const skipped=(parsed.features?.length??0)-pickedUnits.length;
-      status.textContent=`${pickedUnits.length} boundaries read from ${file.name}`
+      status.textContent=`${pickedUnits.length} boundaries read from ${from}`
         +(skipped>0?` \u00b7 ${skipped} feature${skipped===1?'':'s'} skipped, not a polygon`:'')
         +repairSaid(pickedUnits)
         +` \u00b7 named by "${key}" \u00b7 select the ones your study covers`;
@@ -860,8 +869,16 @@ async function fetchWithProgress(url:string,estimate:number,onProgress:(read:num
       // The file stays chosen-but-unused rather than half-applied: nothing has touched the
       // geometry yet, so the area on screen is still whatever it was.
       status.textContent=errorMessage(error);
-    }finally{input.value='';}
+    }
   };
+  $('#area-file-input').onchange=async e=>{
+    const input=e.currentTarget as HTMLInputElement;
+    const file=input.files?.[0];
+    if(!file)return;
+    try{fileChosen={name:file.name,bytes:new Uint8Array(await file.arrayBuffer())};await readFile();}
+    finally{input.value='';}
+  };
+  $('#area-file-layer').onchange=e=>{void readFile((e.currentTarget as HTMLSelectElement).value);};
   // A REFUSAL IS SAID WHERE THE PRACTITIONER IS LOOKING, as well as under the unit list. Uganda at ADM0, 2026-11-05:
   // refused in a muted line under the list while the map moved to Uganda and drew nothing, which read as nothing having
   // happened. The dialog's own status line carries it too, as an alert.

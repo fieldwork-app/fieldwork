@@ -540,12 +540,12 @@
    "migrationFrom": []
   },
   "line_input": {
-   "version": "0.5.1",
-   "released": "2026-12-12",
+   "version": "0.6.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "one layer drawn by hand holds up to 10,000 lines. It held 200. Measured, the drawing map opens 10,000 lines in 2.6 s and slows past that."
+     "kind": "added",
+     "description": "A GeoPackage's line and multiline layers are read, in EPSG:4326 or a WGS84 UTM zone, which is converted to longitude and latitude. Each column is a property of its line. Where the file holds more than one line layer, Which layer chooses, and the layer read is named as the source."
     }
    ],
    "breaking": false,
@@ -757,12 +757,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.9.2",
-   "released": "2026-12-12",
+   "version": "0.10.0",
+   "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "an OpenStreetMap extract is read a block at a time where it sits on your computer, and its digest in slices, so a country's extract of several gigabytes is not read into memory whole. Greater London's 130 MB extract read at about half the memory, 6% slower."
+     "kind": "added",
+     "description": "A KML or KMZ file is read: each placemark's polygons, holes kept, with its name, description and extended data as properties. A pin or a path among them is refused by what it is, as a point in a GeoJSON layer is. Which format a file is, is read from its bytes, not its name."
     }
    ],
    "breaking": false,
@@ -1084,12 +1084,12 @@
    ]
   },
   "study_area": {
-   "version": "0.18.1",
+   "version": "0.19.0",
    "released": "2026-12-25",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The share of the area each candidate country holds is measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
+     "kind": "added",
+     "description": "Use a boundary file you already have reads a GeoPackage, KML or KMZ as well as GeoJSON, as Polygon layer does. A GeoPackage's polygon layers are read in EPSG:4326 or a WGS84 UTM zone, and where it holds more than one, Which layer chooses. A KML polygon keeps its holes, and a placemark's name, description and extended data are its properties. A pin or a path in the file is counted as skipped."
     }
    ],
    "breaking": false,

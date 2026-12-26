@@ -2213,7 +2213,7 @@
   {
    "id": "urn:fieldwork:widget:line_input",
    "nodeType": "line_input",
-   "currentVersion": "0.5.1",
+   "currentVersion": "0.6.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2244,6 +2244,11 @@
      "version": "0.5.1",
      "path": "widgets/releases/line_input/0.5.1.json",
      "sha256": "cc7a6ae69007e6b3302dcc3c8081a1e00f2ee466379729a9fc9694ccd820aaed"
+    },
+    {
+     "version": "0.6.0",
+     "path": "widgets/releases/line_input/0.6.0.json",
+     "sha256": "0ce9d674c279dc84c8bcd1e6e01c07cbb79d5b3d94d6f4a8a9dc2fd23ec4e375"
     }
    ]
   },
@@ -3574,7 +3579,7 @@
   {
    "id": "urn:fieldwork:widget:polygon_input",
    "nodeType": "polygon_input",
-   "currentVersion": "0.9.2",
+   "currentVersion": "0.10.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3645,6 +3650,11 @@
      "version": "0.9.2",
      "path": "widgets/releases/polygon_input/0.9.2.json",
      "sha256": "d9a787fce02376b036bdab45b1c5e28b6a022ed7d50463b305455afb340aea19"
+    },
+    {
+     "version": "0.10.0",
+     "path": "widgets/releases/polygon_input/0.10.0.json",
+     "sha256": "1c72f27f0063e3011502f1fedefbf33c64d847ad088d8c04ed2d63190cf061c9"
     }
    ]
   },
@@ -5032,7 +5042,7 @@
   {
    "id": "urn:fieldwork:widget:study_area",
    "nodeType": "study_area",
-   "currentVersion": "0.18.1",
+   "currentVersion": "0.19.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -5203,6 +5213,11 @@
      "version": "0.18.1",
      "path": "widgets/releases/study_area/0.18.1.json",
      "sha256": "f2d16fea5a660b04feab7e5fa5f962b1ef0ec7c6faa9f523373bb91014bf2f83"
+    },
+    {
+     "version": "0.19.0",
+     "path": "widgets/releases/study_area/0.19.0.json",
+     "sha256": "fd62b1347cf12bcaf682f049672380d94e7189d516f5238e2166d6e87ad21761"
     }
    ],
    "previousNodeTypes": [

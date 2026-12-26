@@ -12,9 +12,9 @@ areas rather than one frame.
 All are in **Configure…**. Choosing one shows that method's steps and hides the others', so the dialog describes the
 path you are on. Nothing is read until **Apply**, which is the read.
 
-**A published GeoJSON layer or GeoPackage.** A GeoJSON `FeatureCollection`, or a GeoPackage (`.gpkg`), of polygons and
-multipolygons you already have. It is read as published; a GeoPackage in a WGS84 UTM zone is converted to longitude and
-latitude.
+**A published file of polygons.** A GeoJSON `FeatureCollection`, a GeoPackage (`.gpkg`), or a KML or KMZ from Google
+Earth, of polygons and multipolygons you already have. It is read as published; a GeoPackage in a WGS84 UTM zone is
+converted to longitude and latitude. A KML placemark's name, description and extended data are its properties.
 
 **Areas from a published `.osm.pbf` extract.** An OpenStreetMap extract — Geofabrik's country and
 region files, or any other — chosen with the file picker. You say which kinds of area you want and
@@ -67,7 +67,7 @@ layer rather than remembered separately.
 The step's panel holds its **Label**, its **Study area**, one sentence saying what it holds, and **Configure…**. Under
 **Result**, the layer it read.
 
-**From a file.** Add the widget and press **Configure…**. Leave the method on *A GeoJSON file or a GeoPackage*, choose
+**From a file.** Add the widget and press **Configure…**. Leave the method on *A file: GeoJSON, GeoPackage, KML or KMZ*, choose
 your file, and if your features carry a name, type that property's name into *Which property names each feature*. A
 GeoPackage with more than one polygon layer offers *Which layer*; its first is read until you choose another. Each
 column of the layer is a property. The features appear
@@ -167,6 +167,12 @@ reaches of the Thames as layers inside one study area, which is what lets the ti
 reaches be drawn as separate exposures.
 
 ## History
+
+### 2026-12-25 · Polygons from KML and KMZ (0.10.0)
+
+**Added:** a KML or KMZ file is read, as Study area reads one: each placemark's polygons, holes kept, with its name,
+description and extended data as properties. A pin or a path among them is refused by what it is, as a point in a
+GeoJSON layer is. Which format a file is, is read from its bytes, not its name.
 
 ### 2026-12-12 · An extract read in slices (0.9.2)
 

@@ -12,8 +12,8 @@ import {payloadDigest} from './project.js';
 import {previewArea} from './raster-preview.js';
 import {AREA_KINDS,readBox,areasInWorker,retrievalProvenance,type AreaKind} from './osm-areas.js';
 import {readPolygonFeatures,type ParsedFeature} from './polygon-layer.js';
-import {geoPackagePolygonLayers,geoPackagePolygonCollection,isSQLite} from './geopackage-polygons.js';
-import {loadSQLite} from './input-data.js';
+import {isSQLite} from './geopackage-polygons.js';
+import {polygonCollectionOf} from './vector-files.js';
 import {extractsFor,extractPage} from './extract-catalogue.js';
 import {geometryBounds} from './study-area.js';
 import {shareAlike} from './input-provenance.js';
@@ -127,7 +127,7 @@ export function polygonMissing(d:PolygonDraft,file?:File,held=false):string{
   return d.inputMethod==='extract'
     ?(!d.area?'Choose the study area to read inside.':!d.kinds.length?'Choose at least one kind of area to read.'
       :!file?'Choose an extract file.':'')
-    :(!file?'Choose a GeoJSON file or a GeoPackage.':'');
+    :(!file?'Choose a GeoJSON, GeoPackage, KML or KMZ file.':'');
 }
 /** THE FILE THE LAYER HOLDS, said where the file is chosen: "No file chosen" beside a layer of 32 features read from one
  *  (the practitioner's screenshot, 2026-11-13) said the opposite of what was there. */
@@ -139,18 +139,14 @@ export function heldFileLine(source:WorkflowNode<'polygon_input'>['params']['sou
     +(source?.sha256?` \u00b7 sha256 ${esc(source.sha256.slice(0,12))}\u2026`:'')
     +`. Choose a file only to replace them.</p>`;
 }
-/** A chosen file's features: a GeoPackage is known by its bytes and read through its polygon layer, the one the draft
- *  names or else its first; anything else is read as GeoJSON. Both pass through `readPolygonFeatures`'s checks. */
+/** A chosen file's features: what the file is, a GeoPackage, KML, KMZ or GeoJSON, is known by its bytes
+ *  (`vector-files.ts`, shared with Study area since 2026-12-25), and a GeoPackage is read through its polygon layer, the
+ *  one the draft names or else its first. Every format passes through `readPolygonFeatures`'s checks. */
 export async function readFileFeatures(bytes:Uint8Array,d:PolygonDraft,found?:(layers:string[])=>void):Promise<ParsedFeature[]>{
   const request={...(d.nameField?{nameField:d.nameField}:{}),...(d.layerName?{layerName:d.layerName}:{})};
-  if(!isSQLite(bytes))return readPolygonFeatures(JSON.parse(new TextDecoder().decode(bytes)),request);
-  const SQL=await loadSQLite(),db=new SQL.Database(bytes);
-  try{
-    const names=geoPackagePolygonLayers(db).map(l=>l.table_name);
-    found?.(names);
-    if(!d.gpkgLayer||!names.includes(d.gpkgLayer))d.gpkgLayer=names[0];
-    return readPolygonFeatures(geoPackagePolygonCollection(db,d.gpkgLayer!),request);
-  }finally{db.close();}
+  const read=await polygonCollectionOf(bytes,d.gpkgLayer);
+  if(read.kind==='GeoPackage'){found?.(read.layers);d.gpkgLayer=read.layer;}
+  return readPolygonFeatures(read.collection,request);
 }
 /** The settings, as the panel had them, numbered in the order a person decides them. */
 export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundary|undefined,
@@ -166,7 +162,7 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
   const pending=(chosen?'':held)+`<p id="polygon-pending" class="muted">${chosen?`Chosen: ${esc(chosen)}`:''}</p>`;
   let html=step(1,'Where the features come from',
     `<select id="polygon-input-method" aria-label="Where the features come from">`
-    +`<option value="file" ${d.inputMethod==='file'?'selected':''}>A GeoJSON file or a GeoPackage</option>`
+    +`<option value="file" ${d.inputMethod==='file'?'selected':''}>A file: GeoJSON, GeoPackage, KML or KMZ</option>`
     +`<option value="extract" ${d.inputMethod==='extract'?'selected':''}>An OpenStreetMap extract (.osm.pbf)</option>`
     +`<option value="areas" ${d.inputMethod==='areas'?'selected':''}>The parts of connected study areas</option></select>`
     +`<small>${d.inputMethod==='file'?'A layer somebody published. Read as published — nothing is clipped; a GeoPackage in a UTM zone is converted to longitude and latitude.'
@@ -186,8 +182,8 @@ export function polygonConfigSettings(d:PolygonDraft,esc:Escape,boundary:Boundar
       +`<small>What a reader sees beside it on a map.</small>`);
   }
   if(d.inputMethod==='file'){
-    html+=step(2,'Choose the file',`<input id="polygon-file" type="file" accept=".geojson,.json,.gpkg,application/geo+json,application/json,application/geopackage+sqlite3">`
-      +`<small>Polygons and multipolygons. GeoJSON in longitude and latitude; a GeoPackage in EPSG:4326 or a WGS84 UTM zone.</small>`+pending
+    html+=step(2,'Choose the file',`<input id="polygon-file" type="file" accept=".geojson,.json,.gpkg,.kml,.kmz,application/geo+json,application/json,application/geopackage+sqlite3,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz">`
+      +`<small>Polygons and multipolygons. GeoJSON, KML or KMZ in longitude and latitude; a GeoPackage in EPSG:4326 or a WGS84 UTM zone.</small>`+pending
       +(layers.length>1?`<label class="field-label" for="polygon-gpkg-layer">Which layer</label><select id="polygon-gpkg-layer">`
         +layers.map(name=>`<option value="${esc(name)}" ${d.gpkgLayer===name?'selected':''}>${esc(name)}</option>`).join('')+'</select>'
         +`<small>This GeoPackage holds ${layers.length} polygon layers.</small>`:''));
@@ -224,7 +220,7 @@ export function polygonSentence(n:WorkflowNode<'polygon_input'>):string{
   const p=n.params,count=p.data.features.length;
   if(p.inputMethod==='areas'){const k=p.areaInputCount??1;
     return `The parts of ${k===1?'the connected study area':`${k} connected study areas`}, each a feature with its name, geoBoundaries ID, country and level.`;}
-  if(!count)return 'No features yet. Choose a GeoJSON file, or read areas out of an OpenStreetMap extract, in Configure…';
+  if(!count)return 'No features yet. Choose a file of polygons, or read areas out of an OpenStreetMap extract, in Configure…';
   const from=p.retrieval?`read from ${p.source?.filename??'an OpenStreetMap extract'} inside the study area (${p.retrieval.kinds.join(' and ')})`
     :`read from ${p.source?.filename??'a GeoJSON file'}, as published`;
   return `${count.toLocaleString('en')} polygon feature${count===1?'':'s'}, ${from}.`

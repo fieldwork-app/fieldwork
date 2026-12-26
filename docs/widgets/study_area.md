@@ -55,7 +55,8 @@ country reads the list.
 3. Either draw — **Bounding box**, **Polygon** or **Point and radius** — or open **Use an
    administrative boundary**, enter a country, pick a level, press **Check this level**, and choose
    the units you need. Or open **Use a boundary file you already have**, name the property holding each boundary's
-   name, and choose a GeoJSON file.
+   name, and choose a boundary file: GeoJSON, a GeoPackage (`.gpkg`), KML or KMZ. A GeoPackage with more than one
+   polygon layer offers **Which layer**; its first is read until you choose another.
 
    **An area across a border.** Press **Use** for the first units. Then enter another country or level, choose its
    units, and press **Add to the area**. The area keeps what it had and adds them. Each part keeps its own boundary's
@@ -162,6 +163,13 @@ London** workflows each use their own Soho extent, which is why three of them di
 **Street networks: three sources, and routes across a border** uses Bunia and Goma, Ituri with North Kivu, and Central Equatoria with Ituri across the border.
 
 ## History
+
+### 2026-12-25 · Boundaries from a GeoPackage, KML or KMZ (0.19.0)
+
+**Added:** **Use a boundary file you already have** reads a GeoPackage, KML or KMZ as well as GeoJSON, as Polygon layer
+does. A GeoPackage's polygon layers are read in EPSG:4326 or a WGS84 UTM zone, and where it holds more than one,
+**Which layer** chooses. A KML polygon keeps its holes, and a placemark's name, description and extended data are its
+properties, so a district code kept there can name each boundary. A pin or a path in the file is counted as skipped.
 
 ### 2026-12-25 · Area follows the outline’s straight edges (0.18.1)
 

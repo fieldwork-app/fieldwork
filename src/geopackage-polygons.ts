@@ -34,7 +34,6 @@ export function geoPackageWkb(bytes:unknown,srsId:number):Uint8Array|null{
   return bytes.subarray(offset);
 }
 
-type Ring=[number,number][];
 const round9=(value:number)=>Number(value.toFixed(9));
 
 /** Every feature of one polygon layer, as GeoJSON in CRS84.
@@ -44,16 +43,22 @@ const round9=(value:number)=>Number(value.toFixed(9));
  *  refuses it by its feature number. Every other column becomes a property; a binary column is refused, as in Point
  *  data, because no property can hold it. */
 export function geoPackagePolygonCollection(db:Database,layer:string){
-  const valid=geoPackagePolygonLayers(db).find(l=>l.table_name===layer);
-  if(!valid)throw new Error(`"${layer}" is not a polygon layer this reader can open.`);
+  return geoPackageCollection(db,layer,geoPackagePolygonLayers(db),'polygon');
+}
+/** ONE LAYER'S FEATURES, WHATEVER THEIR KIND (2026-12-25, gis-1: Line layer reads GeoPackage line tables too). `layers`
+ *  are the ones a reader may open, as `geoPackageLayersOf` listed them; every coordinate, at any depth, is taken out of
+ *  a UTM zone the same way. */
+export function geoPackageCollection(db:Database,layer:string,layers:readonly GeoPackageLayer[],noun:string){
+  const valid=layers.find(l=>l.table_name===layer);
+  if(!valid)throw new Error(`"${layer}" is not a ${noun} layer this reader can open.`);
   const columns=records(db,`PRAGMA table_info(${quote(layer)})`);
   const key=columns.find(c=>c.pk===1)?.name;
   const order=typeof key==='string'?` ORDER BY ${quote(key)}`:'';
   const rows=records(db,`SELECT * FROM ${quote(layer)}${order}`);
   const utm=utmFromEPSGCode(valid.epsg),m=utm?metric(utm.zone,utm.hemisphere):undefined;
-  const ring=(r:Ring):Ring=>m?r.map(p=>{const [lon,lat]=m.inverse(p);return [round9(lon!),round9(lat!)];}):r;
-  const geometryOf=(g:WkbGeometry)=>g.type==='Polygon'?{type:g.type,coordinates:g.coordinates.map(ring)}
-    :g.type==='MultiPolygon'?{type:g.type,coordinates:g.coordinates.map(p=>p.map(ring))}:g;
+  const point=(p:[number,number]):[number,number]=>{const [lon,lat]=m!.inverse(p);return [round9(lon!),round9(lat!)];};
+  const deg=(c:unknown):unknown=>typeof (c as unknown[])[0]==='number'?point(c as [number,number]):(c as unknown[]).map(deg);
+  const geometryOf=(g:WkbGeometry)=>m&&'coordinates' in g?{...g,coordinates:deg(g.coordinates)} as WkbGeometry:g;
   return {type:'FeatureCollection' as const,features:rows.map((row,index)=>{
     const wkb=geoPackageWkb(row[valid.column_name] as SqlValue,valid.srs_id);
     const properties=Object.fromEntries(Object.entries(row).filter(([k])=>k!==valid.column_name));

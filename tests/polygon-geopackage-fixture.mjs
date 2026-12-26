@@ -7,6 +7,8 @@ const SQL=await initSqlJs();
 const square=(x,y,d)=>[[x,y],[x+d,y],[x+d,y+d],[x,y+d],[x,y]];
 export const DISTRICT_A=[square(30,-1,.1)];
 export const DISTRICT_B=[square(30.2,-1,.1),square(30.22,-.98,.02)];
+export const ROAD=[[30,-1],[30.1,-0.95],[30.2,-0.9]];
+export const TRACK=[[[30.3,-1],[30.35,-1]],[[30.4,-1],[30.4,-0.9]]];
 export const ISLANDS=[[square(30.4,-1,.05)],[square(30.5,-1,.05)]];
 
 /** WKB of a polygon or multipolygon, in the byte order asked. */
@@ -16,7 +18,10 @@ export function wkb(type,coordinates,little=true){
   const u32=n=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,little);parts.push(b);};
   const f64=n=>{const b=new Uint8Array(8);new DataView(b.buffer).setFloat64(0,n,little);parts.push(b);};
   const polygon=rings=>{u8(little?1:0);u32(3);u32(rings.length);for(const r of rings){u32(r.length);for(const [x,y] of r){f64(x);f64(y);}}};
+  const line=points=>{u8(little?1:0);u32(2);u32(points.length);for(const [x,y] of points){f64(x);f64(y);}};
   if(type==='Polygon')polygon(coordinates);
+  else if(type==='LineString')line(coordinates);
+  else if(type==='MultiLineString'){u8(little?1:0);u32(5);u32(coordinates.length);coordinates.forEach(line);}
   else{u8(little?1:0);u32(6);u32(coordinates.length);coordinates.forEach(polygon);}
   const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length;}
   return out;
@@ -27,7 +32,7 @@ export function blob(srs,body,{envelope=false,empty=false}={}){
   head.set([71,80,0,1|(envelope?2:0)|(empty?16:0)]);v.setInt32(4,srs,true);
   const out=new Uint8Array(head.length+body.length);out.set(head);out.set(body,head.length);return out;
 }
-export function geoPackage({srs=4326,project=c=>c,bigEndian=false,envelope=false,z=0,withPoints=true,parishes=false}={}){
+export function geoPackage({srs=4326,project=c=>c,bigEndian=false,envelope=false,z=0,withPoints=true,parishes=false,roads=false}={}){
   const db=new SQL.Database();
   db.run(`CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT,srs_id INTEGER PRIMARY KEY,organization TEXT,organization_coordsys_id INTEGER,definition TEXT,description TEXT);
     CREATE TABLE gpkg_contents(table_name TEXT PRIMARY KEY,data_type TEXT,identifier TEXT,srs_id INTEGER);
@@ -51,6 +56,14 @@ export function geoPackage({srs=4326,project=c=>c,bigEndian=false,envelope=false
     db.run('INSERT INTO gpkg_geometry_columns VALUES (?,?,?,?,?,?)',['parishes','shape','POLYGON',srs,0,0]);
     db.run('INSERT INTO parishes VALUES (?,?,?)',[1,'North',blob(srs,wkb('Polygon',p([square(30,-1,.05)]),!bigEndian))]);
     db.run('INSERT INTO parishes VALUES (?,?,?)',[2,'South',blob(srs,wkb('Polygon',p([square(30,-1.1,.05)]),!bigEndian))]);
+  }
+  // ROADS, a line layer (2026-12-25, gis-1): one road and one of two stretches, for Line layer's GeoPackage reader.
+  if(roads){
+    db.run('CREATE TABLE roads(fid INTEGER PRIMARY KEY,name TEXT,surface TEXT,shape BLOB)');
+    db.run('INSERT INTO gpkg_contents VALUES (?,?,?,?)',['roads','features','Roads',srs]);
+    db.run('INSERT INTO gpkg_geometry_columns VALUES (?,?,?,?,?,?)',['roads','shape','MULTILINESTRING',srs,0,0]);
+    db.run('INSERT INTO roads VALUES (?,?,?,?)',[1,'Main road','paved',blob(srs,wkb('LineString',ROAD.map(project),!bigEndian))]);
+    db.run('INSERT INTO roads VALUES (?,?,?,?)',[2,'Track','dirt',blob(srs,wkb('MultiLineString',TRACK.map(l=>l.map(project)),!bigEndian))]);
   }
   return new SQL.Database(db.export());
 }

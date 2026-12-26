@@ -103,6 +103,8 @@ export interface SelectorElements {
   '#area-file-name-key':HTMLInputElement;
   '#area-file-pick':HTMLButtonElement;
   '#area-file-status':HTMLElement;
+  '#area-file-layer':HTMLSelectElement;
+  '#area-file-layer-row':HTMLElement;
   '#project-examples-list':HTMLElement;
   '#area-online':HTMLInputElement;
   '#area-west':HTMLInputElement;
