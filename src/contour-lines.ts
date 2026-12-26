@@ -40,11 +40,17 @@ export function traceLevel(grid:ContourGrid,level:number):[number,number][][]{
   return lines.map(line=>line.map(at));
 }
 
+/** THE LEVEL AS THE CELLS HOLD IT (gis-2, 2026-12-25): cells held in 32 bits are compared with the level rounded to 32
+ *  bits, so a cell at the level is at it. Sentinel-2 band 11's stored 500 is reflectance −0.05; in 32 bits −0.0500000007,
+ *  which a level of −0.05 in 64 bits put below the level. Clip raster reads its level the same way. */
+export const levelAsHeld=(values:ArrayLike<number>,level:number):number=>values instanceof Float32Array?Math.fround(level):level;
+
 /** THE TRACING ITSELF, as edge numbers, with the position of each. With `noValueAbove`, a cell with no value counts as
  *  above the level, and a crossing between it and a cell with a value is put at that cell's centre: so every line
  *  closes, around a hole or along the raster's edge once the grid is padded (`areaBelow`). */
-function traceKeys(grid:ContourGrid,level:number,noValueAbove:boolean):{lines:number[][];at:(key:number)=>[number,number];snapped:(key:number)=>boolean}{
+function traceKeys(grid:ContourGrid,asked:number,noValueAbove:boolean):{lines:number[][];at:(key:number)=>[number,number];snapped:(key:number)=>boolean}{
   const {width:W,height:H,values:V}=grid,[ox,oy]=grid.origin,[rx,ry]=grid.resolution;
+  const level=levelAsHeld(V,asked);
   const ends=(key:number)=>{const cell=key>>1,r=Math.floor(cell/W),c=cell-r*W,down=key&1;return [r,c,down?r+1:r,down?c:c+1] as const;};
   const snapped=(key:number)=>{const [r,c,r1,c1]=ends(key);return !Number.isFinite(V[r*W+c]!)||!Number.isFinite(V[r1*W+c1]!);};
   if(W<2||H<2)return {lines:[],at:()=>[0,0],snapped};

@@ -282,9 +282,10 @@ export async function runClipRaster(ctx:StepContext<'clip_raster'>):Promise<unkn
   if(level){
     // A CELL AT THE LEVEL IS NOT BELOW IT, as Contour lines counts a cell at the level as above.
     const values=clipped.values instanceof Float64Array?new Float64Array(clipped.values.length):new Float32Array(clipped.values.length);
-    let kept=0,valid=0;
+    // THE LEVEL AS THE CELLS HOLD IT (gis-2, 2026-12-25): in 32 bits a cell at the level is at it, not below it.
+    let kept=0,valid=0;const {levelAsHeld}=await import('./contour-lines.js'),under=levelAsHeld(clipped.values,level.value);
     for(let i=0;i<values.length;i++){const v=clipped.values[i]!;if(!Number.isFinite(v)){values[i]=NaN;continue;}valid++;
-      if(v<level.value){values[i]=v;kept++;}else values[i]=NaN;}
+      if(v<under){values[i]=v;kept++;}else values[i]=NaN;}
     grid={...clipped,values,below:{level:level.value,kept,valid,...(level.column?{column:level.column}:{})}} as typeof clipped;
   }
   value=grid;receipts.push(rasterReceipt(node,grid,inputs.area,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='raster')!.from,level));return value;

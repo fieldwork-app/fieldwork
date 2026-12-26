@@ -2029,10 +2029,14 @@ export async function executeWorkflow(workflow:Workflow,reasoner:Reasoner,onProg
   const tables=tablesOfRun(workflow,values);
   // A POINT LAYER'S COLUMNS, not the layer (experiment 192): a rules step after a computed one, such as Find health
   // facilities from a list, is offered the columns that step gave out. Bounded: names and kinds from 200 points.
+  // A POLYGON LAYER'S TOO (gis-2, 2026-12-25): Sample a raster over areas and a table joined to areas give a polygon
+  // layer, not a FeatureCollection, and a rules step after one was offered no column to read.
   const pointColumns:Record<string,{attribute:string;kind:'number'|'term'}[]>={};
   for(const [nodeId,value] of values){
-    const features=(value as {type?:string;features?:{properties?:Record<string,unknown>|null}[]})?.type==='FeatureCollection'
-      ?(value as {features:{properties?:Record<string,unknown>|null}[]}).features:null;
+    const held=value as {type?:string;features?:{properties?:Record<string,unknown>|null;geometry?:unknown}[]}|null;
+    const first=Array.isArray(held?.features)?held!.features![0]:undefined;
+    const layer=!!first&&typeof first.properties==='object'&&first.properties!==null&&typeof first.geometry==='object';
+    const features=held?.type==='FeatureCollection'||layer?held!.features!:null;
     if(!features?.length)continue;
     const kinds=new Map<string,Set<string>>();
     for(const f of features.slice(0,200))for(const [k,v] of Object.entries(f.properties??{}))

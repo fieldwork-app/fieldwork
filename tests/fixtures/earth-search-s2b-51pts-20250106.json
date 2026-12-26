@@ -1,0 +1,144 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "id": "S2B_51PTS_20250106_0_L2A",
+   "bbox": [
+    120.20555233538838,
+    14.368061434229828,
+    121.23586928501639,
+    15.370079266570292
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       120.20555233538838,
+       15.359599887425919
+      ],
+      [
+       120.21828834087088,
+       14.368061434229828
+      ],
+      [
+       121.23586928501639,
+       14.37783516731116
+      ],
+      [
+       121.22778460505252,
+       15.370079266570292
+      ],
+      [
+       120.20555233538838,
+       15.359599887425919
+      ]
+     ]
+    ]
+   },
+   "collection": "sentinel-2-l2a",
+   "properties": {
+    "created": "2025-01-06T05:23:32.514Z",
+    "platform": "sentinel-2b",
+    "constellation": "sentinel-2",
+    "eo:cloud_cover": 3.995796,
+    "proj:epsg": 32651,
+    "mgrs:utm_zone": 51,
+    "mgrs:latitude_band": "P",
+    "mgrs:grid_square": "TS",
+    "s2:processing_baseline": "05.11",
+    "datetime": "2025-01-06T02:33:37.600000Z",
+    "updated": "2025-01-06T05:23:32.514Z"
+   },
+   "assets": {
+    "swir16": {
+     "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/P/TS/2025/1/S2B_51PTS_20250106_0_L2A/B11.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "SWIR 1 (band 11) - 20m",
+     "eo:bands": [
+      {
+       "name": "swir16",
+       "common_name": "swir16",
+       "description": "SWIR 1 (band 11)",
+       "center_wavelength": 1.61,
+       "full_width_half_max": 0.143
+      }
+     ],
+     "gsd": 20,
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      199980,
+      0,
+      -20,
+      1700040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint16",
+       "bits_per_sample": 15,
+       "spatial_resolution": 20,
+       "scale": 0.0001,
+       "offset": -0.1
+      }
+     ],
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "scl": {
+     "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/P/TS/2025/1/S2B_51PTS_20250106_0_L2A/SCL.tif",
+     "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+     "title": "Scene classification map (SCL)",
+     "proj:shape": [
+      5490,
+      5490
+     ],
+     "proj:transform": [
+      20,
+      0,
+      199980,
+      0,
+      -20,
+      1700040
+     ],
+     "raster:bands": [
+      {
+       "nodata": 0,
+       "data_type": "uint8",
+       "spatial_resolution": 20
+      }
+     ],
+     "roles": [
+      "data",
+      "reflectance"
+     ]
+    },
+    "thumbnail": {
+     "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/P/TS/2025/1/S2B_51PTS_20250106_0_L2A/thumbnail.jpg",
+     "type": "image/jpeg",
+     "title": "Thumbnail image",
+     "roles": [
+      "thumbnail"
+     ]
+    }
+   },
+   "links": []
+  }
+ ],
+ "links": [],
+ "numberReturned": 1,
+ "context": {
+  "returned": 1,
+  "limit": 100,
+  "matched": 1
+ }
+}

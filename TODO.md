@@ -2515,6 +2515,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         **Decided 2026-12-25 (the practitioner): every raster step reads a UTM raster in this pass** -- Raster input,
         Sample a raster, Map, Clip raster, Contour lines and Travel over ground -- and the worked example is one band
         of a Sentinel-2 L2A tile from Earth Search's open STAC (the exact file and its size asked before downloading).
+        **Done 2026-12-25:** Raster input, Sample a raster, Clip raster and the drawing paths read a UTM raster
+        (`kernel/src/utm.rs`, Krüger to sixth order, against pyproj); satellite files in a UTM zone are read in it,
+        with each file's stated scale and offset; Sentinel-2 L2A has a reader (band 11). **The example:** the Manila
+        sea-level example's ninth workflow and its chapter 7 (the practitioner: "Yes, add it as workflow 9 and chapter
+        7"), the open water within 500 m of each hospital on 6 January 2025, read in its own zone: Fieldwork's counts
+        agree with a Python count (pyproj, shapely, rasterio) for all 75 hospitals, cell for cell. Building it found four
+        defects, each fixed with a test that failed first: a rules step after a computed polygon layer was offered no
+        columns; "cells" and km² were not units the rules knew; Clip raster and Contour lines put a cell held in 32 bits
+        at the level below it (51 cells of band 11's window); Raster input's card said "Choose a GeoTIFF" when it reads
+        satellite files. **Left:** Contour lines' lines and Travel over ground in a UTM grid, the tile mosaic's frame,
+        Raster input's wording of the formats, the Map receipt's sentence for the drawn copy, the Clip raster preview,
+        the releases and History entries of the widgets changed, and the lab check (pyproj and rasterio) by lab PR.
+        **A widget gap the example works around (gis-4's family, 2026-12-25):** no widget counts the cells of one kind
+        over an area. Sample a raster totals values, so the ninth workflow clips the water first and reads the `cells`
+        column written beside a total of reflectance that means nothing; Sentinel-2's scene classification (SCL class 6,
+        water) could not be counted at all. Plan with `examine-widgets-before-proposing`: Sample a raster's area total
+        is the closest, by a count of cells by value.
     24. **`gis-1` and `gis-5`: the formats and operations a ministry hands over.** A `.prj`-mandatory zipped
         Shapefile reader, and the asymmetry between the four vector inputs (`Study area` takes GeoJSON only though
         `src/geopackage-polygons.ts` exists; `Line layer` takes no `.gpkg`; `Polygon layer` takes no `.kml`) -- the

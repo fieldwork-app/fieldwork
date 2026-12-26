@@ -96,7 +96,9 @@ export async function performManual(page,workflow,{timeout=120000,runTimeout=tim
       const type=(await saved(page)).nodes.find(n=>n.id===to)?.type;
       // A port shown under its group (PORT_GROUPS): Sample a raster's, and Join's study area or polygon layer.
       const group=type==='sample_raster'?({raster:'read',files:'read',points:'at',areas:'at',area:'at'})[step.connect.port]
-        :type==='join_table_to_area'?({area:'parts',polygons:'parts'})[step.connect.port]:undefined;
+        :type==='join_table_to_area'?({area:'parts',polygons:'parts'})[step.connect.port]
+        // Geometry buffer's points, lines or polygons, under Around (the Manila example's ninth workflow, 2026-12-25).
+        :type==='buffer_point'?({points:'around',lines:'around',polygons:'around'})[step.connect.port]:undefined;
       // Map and Point table keep their own lists: one per connected input, and one to add another, which binds to the
       // port the source's type belongs to (the Inspector audit, 2026-12-04, inspector-6).
       const adder=type==='map_output'?'#map-add-layer':type==='table_output'?'#table-add-input':undefined;
