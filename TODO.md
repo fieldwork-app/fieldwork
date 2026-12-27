@@ -3579,6 +3579,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       (Settings → Pages → Source: GitHub Actions); until then each push's deploy job fails.
     - **Data types and data science:** 15 `data-1` to `data-7`, in the audit's order; 37 `ds-3`'s Parquet limb; 38
       `ds-7`'s interaction terms.
+      **`data-7` moved to 0.238 on 2026-12-27** (the practitioner: *"Let's save data-7 for 0.238 then"*): assigning a
+      cause of death from verbal autopsy is scoring over a symptom-by-cause table, not declared rules, so it is likely the
+      one new widget the remaining data items would need. `data-2` to `data-6` extend existing widgets and stay here.
     - **Notes:** 33 the notes-audience read.
     - **Done 2026-12-24, found by the next WebKit verify run on batch-0.237 (run 51503511071; the practitioner: *"Yes,
       fix the Draft line-chart overlap and dispatch verify"*), Chart 0.40.3:** with figure 52 fixed, the gallery test
@@ -3682,6 +3685,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        here, with its manual History, release and a failing test; the kernel already works in days. The day 0
        records need deciding: Time to event's handling of an event at day 0 is to be checked before the example states
        a figure.
+    8. **`data-7`, moved from 0.237 on 2026-12-27** (the practitioner: *"Let's save data-7 for 0.238 then"*): event-based
+       surveillance alerts and verbal autopsy ([data_types_audit.md](docs/audits/data_types_audit.md), section 2). The
+       place-name half extends Map a column's terms to a vocabulary, likely from our own place-names table. The cause
+       assignment (InterVA's prior times each reported symptom's probability given the cause, normalised per death; or
+       Tariff's summed weights; then cause-specific mortality fractions over deaths) is a calculation Apply ruleset's
+       declared rules do not hold and existing steps would bury in a chain of six, so it is probably a new widget: an
+       experiment record with the D1-D10 review before code, the computation in the kernel. Before choosing a method:
+       read the terms of InterVA's symptom-by-cause table and of the PHMRC data (CC BY 4.0 per the audit, to confirm),
+       and ask before either download.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
