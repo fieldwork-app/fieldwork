@@ -16,7 +16,8 @@
  */
 import {metresEast,metresNorth} from './earth.js';
 import type {Boundary,Position} from './types.js';
-import {pointRelation} from './spatial-predicates.js';
+import {pointRelation,pointRelations} from './spatial-predicates.js';
+import {MAX_POINT_RECORDS} from './point-layers.js';
 import {lowest,highest} from './extremes.js';
 
 /** Inside or on the boundary, by the kernel's one point-in-area test (pointRelation, kernel/src/relation.rs; until
@@ -33,17 +34,25 @@ export function boundaryExtent(g:Boundary){
 
 export interface GridPoint {id:string; name:string; coordinates:Position}
 
-/** Both ceilings are refusals rather than truncations: a grid silently cut at 2,000 points would
- *  under-cover the boundary and nothing downstream could tell. */
+/** ONE LIMIT, THE MEASURED ONE (0.237 item 34; the practitioner, 2026-12-27: "Agree"). Until then this refused above
+ *  10,000 cells and 2,000 points, both chosen and neither in the caps ledger. Pushed in Chromium, Point grid ran to a
+ *  map and a table at 290,487 points (Sierra Leone at 500 m, 28 s), so the limit is now the one measured for points,
+ *  MAX_POINT_RECORDS (docs/audits/limits-outside-the-ledger.md). Still a refusal rather than a truncation: a grid cut
+ *  short would under-cover the boundary, and nothing downstream could tell.
+ *
+ *  Each row of cells goes to the kernel's point test in one call (pointRelations) rather than one call a cell, which
+ *  measured about 20% faster on a province. */
 export function gridPoints(geometry:Boundary,spacingM:number):GridPoint[]{
   const [x0,y0,x1,y1]=boundaryExtent(geometry),dy=spacingM/metresNorth((y0+y1)/2),dx=spacingM/metresEast((y0+y1)/2);
   const points:GridPoint[]=[];
-  if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000)
-    throw new Error('This study area needs too many grid cells. Reduce its extent or increase sample spacing.');
-  for(let y=y0+dy/2;y<y1;y+=dy)for(let x=x0+dx/2;x<x1;x+=dx){
-    if(!containsPoint([x,y],geometry))continue;
-    if(points.length>=2000)throw new Error('At most 2,000 sample locations are supported. Increase sample spacing.');
-    points.push({id:`sample-${points.length+1}`,name:`Sample ${points.length+1}`,coordinates:[x,y]});
+  for(let y=y0+dy/2;y<y1;y+=dy){
+    const row:Position[]=[];for(let x=x0+dx/2;x<x1;x+=dx)row.push([x,y]);
+    const relations=pointRelations(row,geometry);
+    row.forEach((p,i)=>{if(relations[i]==='Outside')return;
+      if(points.length>=MAX_POINT_RECORDS)throw new Error(`This grid would make more than `
+        +`${MAX_POINT_RECORDS.toLocaleString('en')} points, the most a map or table of points is measured to draw. `
+        +'Increase the spacing, or use a smaller study area.');
+      points.push({id:`sample-${points.length+1}`,name:`Sample ${points.length+1}`,coordinates:p});});
   }
   return points;
 }

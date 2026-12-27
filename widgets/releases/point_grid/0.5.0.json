@@ -1,0 +1,69 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:point_grid",
+ "version": "0.5.0",
+ "nodeType": "point_grid",
+ "title": "Point grid",
+ "released": "2026-12-27",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['point_grid']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   }
+  ],
+  "output": "points",
+  "dynamicInputs": null
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:GridSampleGeneration",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Generation emits a computation receipt and GeoSPARQL point feature collection; full port SHACL remains future work.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/point-grid.ts",
+   "src/core.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "changed",
+   "description": "Makes a grid of up to 250,000 points, the most a map or table of points is measured to draw, and refuses only past that, saying to widen the spacing or use a smaller area. It refused above 10,000 cells and 2,000 points before, numbers that were chosen and stopped a province at any spacing. Measured in Chromium through a Map and a Table: 94,075 points over Rwanda's Western Province at 250 m ran in 10.6 s, and 290,487 over Sierra Leone at 500 m in 28 s."
+  },
+  {
+   "kind": "changed",
+   "description": "Each row of the grid is tested against the boundary in one call to the kernel rather than one a point, about 20% faster on a province."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Repository regression coverage exists; this release entry does not certify a widget independently.\n\n0.5.0: tests/point-grid-and-voronoi-limits-from-measurement.test.mjs failed before the change (a 30 km square at 250 m refused; a grid past 250,000 points named no measured limit). The measurement is in docs/audits/limits-outside-the-ledger.md, with its probes in scripts/probes/; Chromium on the development Mac, 2026-12-27. Not measured: a 4 GB laptop, WebKit."
+ }
+}

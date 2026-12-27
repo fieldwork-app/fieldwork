@@ -733,12 +733,16 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "point_grid": {
-   "version": "0.4.0",
-   "released": "2026-12-18",
+   "version": "0.5.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "A name of its own: the step carries a label, as every other widget does, so the standard Inspector has a name to show and the canvas reads 'Point grid' rather than a bare type. A saved workflow without one is filled in on open, so nothing stored stops validating. Moved to the standard Inspector -- Name, Inputs, Settings, Result, Learn and record -- with a preview of what the step would leave drawn beside its settings in a full-window dialog, applied or cancelled as a draft. The computation is unchanged; the revisit that kept this widget is docs/audits/three-widgets-outside-the-standard-2026-12-18.md. A manual page as well, where there was none."
+     "kind": "changed",
+     "description": "Makes a grid of up to 250,000 points, the most a map or table of points is measured to draw, and refuses only past that, saying to widen the spacing or use a smaller area. It refused above 10,000 cells and 2,000 points before, numbers that were chosen and stopped a province at any spacing. Measured in Chromium through a Map and a Table: 94,075 points over Rwanda's Western Province at 250 m ran in 10.6 s, and 290,487 over Sierra Leone at 500 m in 28 s."
+    },
+    {
+     "kind": "changed",
+     "description": "Each row of the grid is tested against the boundary in one call to the kernel rather than one a point, about 20% faster on a province."
     }
    ],
    "breaking": false,
@@ -1294,12 +1298,12 @@
    "migrationFrom": []
   },
   "voronoi": {
-   "version": "0.8.0",
-   "released": "2026-11-27",
+   "version": "0.9.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "changed",
-     "description": "The Preview draws the catchments it counts: one fill, the study area dashed, the sites as points, as Show me how draws them. It had given only their number and sizes."
+     "description": "Divides an area of any width one UTM zone can hold, among any number of sites. It refused an area more than 50 km across and more than 100 sites before, numbers that were chosen and governed nothing measured: the time did not change with the area's width, and against the geodesically nearest site at most 3 places in 20,000 changed site at any width the zone allows. 10,000 sites took 4.2 s in Chromium. An area the zone cannot hold is still refused, by the projection."
     }
    ],
    "breaking": false,

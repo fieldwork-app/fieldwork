@@ -531,7 +531,10 @@ function junctionGrid(nodes:readonly {id:string}[],projected:ReadonlyMap<string,
   byNodes.set(nodes,grid);
   return grid;
 }
-function sites(input:PointCollection,max=100){if(!input?.features.length||input.features.length>max||input.features.some(f=>!f.geometry))throw new Error(`Use 1–${max} sites with known locations.`);return input.features;}
+// NO COUNT OF SITES FOR A VORONOI (0.237 item 34): its 100 was chosen. Measured in Chromium, 10,000 sites took 4.2 s,
+// growing with the square of the sites (docs/audits/limits-outside-the-ledger.md). The isochrone passes its own.
+function sites(input:PointCollection,max?:number){if(!input?.features.length||(max!==undefined&&input.features.length>max)||input.features.some(f=>!f.geometry))
+  throw new Error(max===undefined?'Use sites with known locations.':`Use 1–${max} sites with known locations.`);return input.features;}
 function halfPlane(ring:Position[],a:Position,b:Position){
   const normal=[b[0]-a[0],b[1]-a[1]],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],signed=(p:Position)=>(p[0]-mid[0])*normal[0]+(p[1]-mid[1])*normal[1];
   const out:Position[]=[];for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length],dp=signed(p),dq=signed(q);if(dp<=0)out.push(p);if((dp<0&&dq>0)||(dp>0&&dq<0)){const t=dp/(dp-dq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);}}return out;
@@ -542,7 +545,9 @@ export function voronoi(input:PointCollection,area:Boundary,zone:number,hemisphe
   // ACROSS 180° (0.215): the corners of the extent, west greater than east where it crosses, so the envelope is the
   // area's and not the world's; the projection takes a longitude either side of 180° as the short way round.
   const bounds=geometryExtent(area),corners=[[bounds[0],bounds[1]],[bounds[2],bounds[1]],[bounds[2],bounds[3]],[bounds[0],bounds[3]]].map(m.forward);
-  if(dist(corners[0],corners[2])>50000)throw new Error('Voronoi prototype reporting extent must be under 50 km across.');
+  // NO WIDTH (0.237 item 34; the practitioner, 2026-12-27: "Agree"): the 50 km was chosen and governed nothing measured.
+  // The time did not move with the extent, and against the geodesic nearest site at most 3 places in 20,000 changed site
+  // at any extent the zone allows. The projection's own guard (`metric`) refuses what one UTM zone cannot hold.
   const xs=corners.map(c=>c[0]),ys=corners.map(c=>c[1]),left=Math.min(...xs)-100,right=Math.max(...xs)+100,bottom=Math.min(...ys)-100,top=Math.max(...ys)+100;
   const features:Catchment[]=fs.flatMap((f,i)=>{let ring:Position[]=[[left,bottom],[right,bottom],[right,top],[left,top]];for(let j=0;j<xy.length&&ring.length;j++)if(i!==j)ring=halfPlane(ring,xy[i],xy[j]);return ring.length<3?[]:[{id:f.id,siteId:f.id,name:f.properties.name,geometry:{type:'Polygon' as const,coordinates:[[...ring,ring[0]].map(m.inverse)]}}];});
   return {features,sites:structuredClone(fs),crs:m.crs,method:'Euclidean half-plane Voronoi in WGS84 UTM; finite reporting envelope',notes:['Finite envelope only; connect Clip polygons for the exact study boundary. Cells model proximity, not actual pump use.']};

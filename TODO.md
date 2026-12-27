@@ -2814,7 +2814,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         (10 of 10), so each owed limit enters the ledger measured, set from a measurement, or removed. Found and fixed:
         that ceiling was checked after the validator's exit and had never failed the gate.
         `tests/a-refusing-number-is-declared.test.mjs` and `tests/the-caps-ceiling-fails-the-gate.test.mjs` failed first.
-        **Next:** the practitioner's values for Point grid and the Voronoi, from the measurement.
+        **Set 2026-12-27** (the practitioner: *"Agree"*, to removing the Voronoi's 50 km and 100 sites and putting Point
+        grid on the measured point limit): Point grid 0.5.0 refuses only past `MAX_POINT_RECORDS` (250,000), each row
+        tested in one kernel call; Voronoi catchments 0.9.0 has no width or site count, the projection's guard bounding
+        it. `tests/point-grid-and-voronoi-limits-from-measurement.test.mjs` failed first. Owed 23 to 20. The ledger's
+        `MAX_POINT_RECORDS` now says what it refuses: it never reached a map or table. Left: the 20 owed; the
+        isochrone's 10 sites, passed as an argument, which the reading cannot see; a 4 GB laptop and WebKit.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and

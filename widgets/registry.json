@@ -3397,7 +3397,7 @@
   {
    "id": "urn:fieldwork:widget:point_grid",
    "nodeType": "point_grid",
-   "currentVersion": "0.4.0",
+   "currentVersion": "0.5.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -3428,6 +3428,11 @@
      "version": "0.4.0",
      "path": "widgets/releases/point_grid/0.4.0.json",
      "sha256": "e530ef5a45bb2b3f5109d039e82a44d78ba328ae9d8cc3e868c71d2e30cb49f9"
+    },
+    {
+     "version": "0.5.0",
+     "path": "widgets/releases/point_grid/0.5.0.json",
+     "sha256": "80a86ee29321e0f01ba2f4a003cb8a087c4e654ae2c56baafa381cf16835802b"
     }
    ],
    "previousNodeTypes": [
@@ -6179,7 +6184,7 @@
   {
    "id": "urn:fieldwork:widget:voronoi",
    "nodeType": "voronoi",
-   "currentVersion": "0.8.0",
+   "currentVersion": "0.9.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -6220,6 +6225,11 @@
      "version": "0.8.0",
      "path": "widgets/releases/voronoi/0.8.0.json",
      "sha256": "f056e7b133bd6dc5c06543f76e676675ad4b76adea8b10df176ece8b8ca9c4f7"
+    },
+    {
+     "version": "0.9.0",
+     "path": "widgets/releases/voronoi/0.9.0.json",
+     "sha256": "221c953f385180423f67aeba9a873aac5ba0e726e56137384fb246a09a1aab9a"
     }
    ]
   },

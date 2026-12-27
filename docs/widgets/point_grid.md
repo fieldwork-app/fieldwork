@@ -45,9 +45,20 @@ clipped to anything else.
   them.
 - It will not space the points along a road or a river: the grid is rows and columns.
 - It will not go closer than 150 m or wider than 1,000 m.
+- It will not make more than 250,000 points. Widen the spacing, or use a smaller area.
 
 ## What the receipt says
 
 `fw:GridSampleGeneration` as the activity, the study area it used, the spacing in metres, and how
 many points were generated — with each point's own coordinates as a feature, so the grid can be
 checked rather than taken on trust.
+
+## History
+
+### 2026-12-27 · A province's grid (0.5.0)
+
+**Changed:** a grid can have up to 250,000 points, the most a map or table of points is measured to draw. Before, it
+stopped at 2,000 points, so a province could not be gridded at any spacing. Rwanda's Western Province at 250 m is
+94,075 points and took about 11 s to run.
+
+**Changed:** the grid is made about a fifth faster.
