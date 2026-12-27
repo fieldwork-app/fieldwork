@@ -971,14 +971,14 @@
       "id": "urn:fieldwork:example:mers-korea-2015",
       "title": "MERS-CoV, South Korea, 2015",
       "repository": "https://github.com/digital-twin-ph/example-2015-mers-korea",
-      "commit": "daacaef42ebc37472627bf4defb6fcc17e4e738c",
+      "commit": "a2acf210ac2e1b376652abc5844c0b4e9cfaf65e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2015-mers-korea",
       "licence": {
         "data": "No licence stated for the data; used for teaching, as the outbreaks package describes it. The repository’s own files are CC0-1.0.",
         "source": "The R package outbreaks (reconverse), mers_korea_2015, compiled by ECDC’s Epidemic Intelligence from public information in the outbreak’s first weeks.",
         "note": "Decided 2026-11-11 by the practitioner: used in an example repository for teaching, attributed, never in the application."
       },
-      "description": "A line list of 162 cases, each case’s onset, diagnosis and report set against the 7-1-7 targets by a published ruleset and each verdict counted; and the 98 probable links, counted by source and by setting of exposure; and each hospital named for cases, placed and mapped over South Korea’s 17 provinces, coloured by its cases. Deaths by age class and by sex in a two-by-two; the days from exposure to onset, with its median by outcome, and from onset to death; and the secondary cases per source and the serial interval by setting; and how many each case infected, the offspring distribution; and each case its transmission chain, the epidemic curve by generation and the chains by size, and an inset over the hospitals at Pyeongtaek; and each hospital's deaths over those its cases' ages would give, standardized indirectly by age class.",
+      "description": "A line list of 162 cases, each case’s onset, diagnosis and report set against the 7-1-7 targets by a published ruleset and each verdict counted; and the 98 probable links, counted by source and by setting of exposure; and each hospital named for cases, placed and mapped over South Korea’s 17 provinces, coloured by its cases. Deaths by age class and by sex in a two-by-two; the days from exposure to onset, with its median by outcome, and from onset to death; and the secondary cases per source and the serial interval by setting; and how many each case infected, the offspring distribution; and each case its transmission chain, the epidemic curve by generation and the chains by size, and an inset over the hospitals at Pyeongtaek; and each hospital's deaths over those its cases' ages would give, standardized indirectly by age class; and the days from onset to death, one Kaplan–Meier curve per sex with the log-rank test between them.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -997,14 +997,15 @@
         "study_area",
         "table_input",
         "table_output",
+        "time_to_event",
         "transmission_chains",
         "two_by_two"
       ],
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "ddbc8dab0429f2a47c3aa740a981650ef6f1374efe4fedf252359b0d7a2b0a7b",
-          "bytes": 160429
+          "sha256": "9e60809761c6f73c248f9b29eb09f78aabe37d8011f1adb7db2d9c2e86a6ee90",
+          "bytes": 164040
         },
         {
           "path": "data/mers_korea_2015_linelist.csv",
@@ -1033,8 +1034,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "3487c37f77367b685c886029f78d3bc5f8c6b1d6fac41346636920473f5e3287",
-          "bytes": 13122
+          "sha256": "a18c1720fad0dfa3b612ff4fe5796bbef7b45d2ae448d01e9fcb779e4472867d",
+          "bytes": 14323
         },
         {
           "path": "NOTICE.txt",
@@ -1067,7 +1068,7 @@
           "bytes": 3442
         }
       ],
-      "workflowCount": 11
+      "workflowCount": 12
     },
     {
       "id": "urn:fieldwork:example:population-models-census",

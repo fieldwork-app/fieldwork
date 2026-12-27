@@ -18,8 +18,8 @@ asset shows up.
 
 | Reach | Widgets |
 | --- | --- |
-| Used by no workflow | **10** |
-| Used by exactly one | 7 |
+| Used by no workflow | **9** |
+| Used by exactly one | 8 |
 | Used by two or more | **49** |
 
 `isochrone` and `compute_walking_catchment` are a special case the practitioner ruled on
@@ -37,7 +37,6 @@ fixed — see experiment 64.
 - `reachable_nodes`
 - `snap_to_network`
 - `summarize_combined_area`
-- `time_to_event`
 - `travel_over_ground`
 
 ### Used by exactly one workflow
@@ -48,6 +47,7 @@ Each of these has one workflow's worth of evidence. If that example changes, it 
 | --- | --- |
 | `clip_points_to_area` | drc-ebola-2026 |
 | `space_time_scan` | hagelloch-cluster |
+| `time_to_event` | mers-korea-2015 |
 | `clip_raster` | sea-level-rise-philippines |
 | `summarize_hull` | snow-extent |
 | `aggregate_points_to_h3_cell` | snow-geoprivacy |
@@ -127,6 +127,7 @@ rows above `case_series` are the ones that have genuinely done both.
 | sea-level-rise-philippines | **1** — `clip_raster` |
 | hagelloch-cluster | **1** — `space_time_scan` |
 | snow-extent | **1** — `summarize_hull` |
+| mers-korea-2015 | **1** — `time_to_event` |
 | snow-voronoi | **1** — `voronoi` |
 
 A high number here is a fragility rather than a strength: that example is the only thing
@@ -282,7 +283,7 @@ be read, selected and named inside the application, and claim B would hold for t
 - `urn:fieldwork:example:workflows-rulesets` declares 7 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:sierra-leone-measles` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:sea-level-rise-philippines` declares 19 node types. Its inputs are files in its own repository.
-- `urn:fieldwork:example:mers-korea-2015` declares 13 node types. Its inputs are files in its own repository.
+- `urn:fieldwork:example:mers-korea-2015` declares 14 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:population-models-census` declares 13 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:syndromic-surveillance-2026` declares 7 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:open-access-epi-journals-2026` declares 15 node types. Its inputs are files in its own repository.
@@ -304,7 +305,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R1. Every data-carrying node names its source.** Closed 2026-12-07 (0.220): no shipped example holds a node that carries data and names no origin. tests/examples-name-their-sources.test.mjs fails if one does.
 
-**R2. Ask D11 of the 8 widgets no workflow reaches.** `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `time_to_event`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
+**R2. Ask D11 of the 7 widgets no workflow reaches.** `fill_interior_gaps`, `map_terms_to_vocabulary`, `measure_area`, `one_row_per_value`, `point_grid`, `summarize_combined_area`, `travel_over_ground`. Not a retirement list: D11 asks whether a residual function remains that nothing else performs, and a widget may be unreached because no example poses its problem. The answer is per widget and this audit does not have it.
 
 **R3. Settle what a monolith and its decomposition owe each other.** Use propagates from a composition to its members and not from an equivalent monolith, so 2 widgets read as unreached while a workflow performs their work. It is a question about the admission criteria rather than about those widgets, and the count is deliberately left as it is until it is answered.
 

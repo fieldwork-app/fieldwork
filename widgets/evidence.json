@@ -52,9 +52,9 @@
  "counts": {
   "declared only": 2,
   "example only": 3,
-  "parity only": 6,
+  "parity only": 5,
   "example, lab not applicable": 9,
-  "example+parity": 44,
+  "example+parity": 45,
   "neither applies": 2
  },
  "compositionsUsedByNoExample": [
@@ -1008,12 +1008,14 @@
   },
   {
    "nodeType": "time_to_event",
-   "exampleUses": [],
-   "exampleUseCount": 0,
+   "exampleUses": [
+    "mers-korea-2015"
+   ],
+   "exampleUseCount": 1,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
-   "rung": "parity only"
+   "rung": "example+parity"
   },
   {
    "nodeType": "transmission_chains",

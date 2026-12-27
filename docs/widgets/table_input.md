@@ -1,6 +1,6 @@
 # Tabular data
 
-_Created 2026-11-02 · Updated 2026-12-25_
+_Created 2026-11-02 · Updated 2026-12-27_
 
 **A source.** It reads a CSV, Excel, Stata or Parquet file into a table.
 

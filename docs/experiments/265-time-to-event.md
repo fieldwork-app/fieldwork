@@ -4,7 +4,8 @@ _Created 2026-12-26 · Updated 2026-12-26_
 
 **Status:** asked. The design and its admission review, written before the code, as
 [the widget procedure](../../widgets/README.md) asks. Built on 2026-12-26 as Time to event 0.1.0, with Chart 0.41.0's
-step curve; the lab check and the MERS example's workflow are still owed (below).
+step curve; the lab check agrees (check 98), and the MERS example's workflow is pinned (2026-12-27); parity at 0.1.1
+is still owed (below).
 
 ## What was asked
 
@@ -130,4 +131,13 @@ tolerance"*), with a test that failed first; the case is in the fixture, and che
 ([validation-lab PR #44](https://github.com/fieldwork-app/validation-lab/pull/44), open): agrees on all four cases.
 
 Still owed: parity moved to 0.1.1 once PR #44 is merged, and the MERS example's workflow, exported and pinned.
+
+**2026-12-27, Chromium only, local: the MERS example's workflow, exported and pinned.** *How soon after onset did cases
+die, and did it differ by sex?* is the example's twelfth workflow
+([example-2015-mers-korea at a2acf21](https://github.com/digital-twin-ph/example-2015-mers-korea/commit/a2acf210ac2e1b376652abc5844c0b4e9cfaf65e)),
+built through the interface by a second test in `tests/mers-time-to-event-from-scratch.browser.mjs` that opens the
+pinned project, adds the workflow with each step named for its role and the chart titled, and exports it under `MERS_EXPORT`. 2 pass. The
+first eleven workflows are unchanged, byte for byte. The preview gave the figures above again, unchanged by 0.1.1, since
+neither median is reached. The workflow groups by sex, as the test did; D6's age class stays unchosen for the reason
+above. Still owed: parity moved to 0.1.1 once PR #44 is merged.
 
