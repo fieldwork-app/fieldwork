@@ -171,6 +171,12 @@ language.
 simple random, systematic, stratified, cluster, multistage, convenience, or not sure. After a stratified, cluster or
 multistage sample, **Does the analysis account for the sampling design?** follows.
 
+That answer is read against the steps the design is connected to. Where a Two-by-two table or Regression reads a
+table with a weight, stratum or cluster declared in **Describe columns…**, Methods says its estimates account for the
+design, and how, unless you wrote the method yourself. Where you answered yes and a step's intervals are not adjusted,
+Discussion names that step and why. Where a step estimates under the design, an answer of no or not sure is not
+printed.
+
 ## The checklist
 
 The last page of the dialog reads your workflow against your design, and the Inspector gives the counts.
@@ -225,6 +231,15 @@ were compared, and does not compare each with the declared groups.
 comparable, and whether a denominator's period covers its numerator's, are untouched.
 
 ## History
+
+### 2026-12-27 · The sampling design answer is read against the data (0.15.0)
+
+**Changed:** **Does the analysis account for the sampling design?** is read against the steps the design is connected
+to. Where a Two-by-two table or Regression reads a table with a weight, stratum or cluster declared in **Describe
+columns…**, Methods says its estimates account for the design by Taylor linearization and names the columns, unless
+the method was written in. Where the answer is yes and a step's intervals are not adjusted, Discussion names the step
+and why. Where a step estimates under the design, an answer of no or not sure, whose sentence and limitation would be
+false, is not printed. Before, the answer changed only the words, never the numbers.
 
 ### 2026-12-26 · Survival curves are Time to event (0.14.1)
 

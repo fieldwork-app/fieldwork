@@ -1112,12 +1112,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.14.1",
-   "released": "2026-12-26",
+   "version": "0.15.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "changed",
-     "description": "Membership fixed, follow-up varies (C2.2) names Time to event for survival curves and the risk at a named day; it said they were not computed here and had to be run elsewhere."
+     "description": "The answer to \"Does the analysis account for the sampling design?\" is read against the steps the design governs: where a Two-by-two table or Regression reads a table declaring a weight, stratum or cluster, Methods says its estimates account for the design by Taylor linearization, naming the columns, unless the method was written in; where the answer is yes and a step's intervals are not adjusted, Discussion names the step and why; where a step estimates under the design, an answer of no or not sure is not printed."
     }
    ],
    "breaking": false,

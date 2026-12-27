@@ -3595,7 +3595,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       [validation-lab #47](https://github.com/fieldwork-app/validation-lab/pull/47), Goma in three cases (logistic on sex
       and age group, the whole survey; Poisson on sex and linear on age group, S1 cut to one cluster, weights blanked),
       43 figures each against svy's `glm` and against the formulas, agrees; six planted faults caught. Builder
-      `regression-survey-goma-001`. Parity once merged. Next: Study design X6.1.
+      `regression-survey-goma-001`. Parity once merged.
+      **Study design 0.15.0, X6, 2026-12-27** (the practitioner: *"Next"*): X6 is read against the Two-by-two tables
+      and Regressions the design is connected to (`src/study-design-survey.ts`, called by `runStudyDesign`). Under a
+      declared design, Methods says how the estimates account for it, unless the practitioner wrote the method; X6.1
+      with a step not under the design writes a limitation naming it and why; where a step is under the design, X6.2's
+      and X6.3's sentence and limitation are not printed. `tests/the-sampling-design-answer-agrees-with-the-data.test.mjs`
+      (7, five failing first). The study design reach audit's 4a item 4 closes. Not done: the checklist still lists
+      X6.1's ‹method› as open where the run fills it; Rate and Descriptive statistics, which take no design input,
+      are not read by X6.
       **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
       design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
       cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten

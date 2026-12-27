@@ -11,7 +11,7 @@ import {dispersionFindings,exposureColumnsOf,fitEachExposureStepwise,fitRegressi
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
 import {computeSpaceTimeReplay,computeSpaceTimeScan,replayValue,scanValue} from './space-time-scan.js';
-import {contradictionSentences,refinementLimitations,refinementSentences} from './study-design-questions.js';
+import {contradictionSentences,designQuestions,refinementLimitations,refinementSentences} from './study-design-questions.js';
 import {type DeclaredDesign,DESIGN_LICENCES,boxedMeasures,includedMeasures,rateRatioDesignSentence,rateRatioMeasure,readUndeclared,readUnderDesign,regressionMeasure,studyDesignReceipt,studyDesignSentence,plannedSample} from './study-design.js';
 import {impactOf,trendOf} from './two-by-two-impact.js';
 import {computeRateTwoByTwo,readRatesUndeclared,readRatesUnderDesign} from './two-by-two-rates.js';
@@ -65,6 +65,24 @@ export async function runTransmissionChains(ctx:StepContext<'transmission_chains
   return value;
 }
 
+/** WHAT X6 SAYS, GIVEN WHAT THE DATA DECLARE (src/study-design-survey.ts). The answers as printed, with X6's left out
+ *  where the steps it governs would make its sentence or its limitation false; the Methods sentences for the steps
+ *  under the design; and a limitation for each step whose intervals are not adjusted where X6 says the design is in
+ *  the data. Unasked, unanswered, or governing no estimating step: the answers as they are. */
+async function samplingDesignRead(node:WorkflowNode<'study_design'>,workflow:StepContext<'study_design'>['workflow']):Promise<{
+    answers:WorkflowNode<'study_design'>['params']['answers'];sentences:string[];limitations:string[]}>{
+  const answers=node.params.answers,answer=answers?.X6;
+  const unchanged={answers,sentences:[],limitations:[]};
+  if(!answer||!designQuestions(node.params).some(q=>q.id==='X6'))return unchanged;
+  const {designReach,notAdjustedLimitations,underDesignSentences}=await import('./study-design-survey.js');
+  const reach=designReach(workflow,node.id);
+  if(!reach.length)return unchanged;
+  const covered=reach.some(r=>!r.notAdjusted),yes=answer.option==='X6.1',own=yes&&!!answer.fills?.method?.trim();
+  const {X6:_left,...others}=answers!;
+  if(covered)return {answers:own?answers:others,sentences:own?[]:underDesignSentences(reach),limitations:notAdjustedLimitations(reach)};
+  return yes?{answers:own?answers:others,sentences:[],limitations:notAdjustedLimitations(reach)}:unchanged;
+}
+
 export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<unknown>{
   const {machined,node,receipts,runId,withNote}=ctx;
   let value:unknown;
@@ -82,7 +100,10 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
   // STAGE 2 WRITES ITSELF INTO METHODS, one sentence per answer. No answers, no note.
   // HOW MANY TO STUDY (2026-12-15): its sentence, every input beside the answer, after the answers'.
   const planned=plannedSample(node.params)?.sentence;
-  const refined=[...refinementSentences(node.params),...(planned?[planned]:[])];
+  // X6 READ AGAINST THE DATA (0.237): the steps this declaration governs, and whether their tables declare a design.
+  const {answers:read,sentences:underDesign,limitations:notAdjusted}=await samplingDesignRead(node,ctx.workflow);
+  const shown={...node.params,answers:read};
+  const refined=[...refinementSentences(shown),...underDesign,...(planned?[planned]:[])];
   // A CONTRADICTION ALONE WRITES THE NOTE TOO: the design's sentence carries it, and Methods says it first.
   if(refined.length||contradictions.length){
     machined[node.id]=[{kind:'machined',id:`${node.id}:design`,section:'Methods',fn:'method',
@@ -94,7 +115,7 @@ export async function runStudyDesign(ctx:StepContext<'study_design'>):Promise<un
   // IN DISCUSSION, because Limitations is a FUNCTION here and not a section -- `notes.ts` records that in IMRAD it is
   // a subsection of Discussion, and that a note filed under a section named `Limitations` is DROPPED by `readNotes`
   // rather than coerced. 261's section 1b calls it "a Limitations entry", which is the function.
-  const limits=refinementLimitations(node.params);
+  const limits=[...refinementLimitations(shown),...notAdjusted];
   if(limits.length){
     (machined[node.id]??=[]).push({kind:'machined',id:`${node.id}:design-limits`,section:'Discussion',
       fn:'limitation',nodeId:node.id,text:limits.join(' ')});
