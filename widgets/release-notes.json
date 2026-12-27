@@ -966,16 +966,12 @@
    "migrationFrom": []
   },
   "select_rows": {
-   "version": "0.10.1",
-   "released": "2026-12-18",
+   "version": "0.11.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "The query under Show me how it works can be reached and scrolled without a mouse: it carries `tabindex`, a region role and a label, as the queries in the panel and in the As SQL tab have since this release series' accessibility fix. The walkthrough's own query box was missed in that pass, and the gate's scan reports a scrollable region only when the query is wide enough to scroll when it runs."
-    },
-    {
-     "kind": "fixed",
-     "description": "A step of the walk that makes no query no longer draws an empty query box under the note saying why."
+     "kind": "changed",
+     "description": "What the step did is written for the reader of a product, where its receipt line is printed into Methods as written. It names the step, counts the rows kept or left out of the rows it was given, quotes every value named, and says a value no row holds. A column somebody described is glossed beside its name, never instead of it. The line read \"kept Y of Ill\" before: four words with no subject, verb or full stop, printed 43 times across nine worked examples."
     }
    ],
    "breaking": false,

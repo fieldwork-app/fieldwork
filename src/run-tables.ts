@@ -9,7 +9,7 @@ import {deduplicateTable} from './deduplicate-table.js';
 import {groupTable,besideName} from './group-table.js';
 import {keptSaid,machinedNotes,relateAtShifts,relateOutcome,relateReceiptFacts,relateShiftsReceiptFacts,relateTable} from './relate-table.js';
 import type {DisplayValue,Receipt} from './results.js';
-import {rangeSentence,selectRange,selectRows,selectFirst,firstSentence} from './select-rows.js';
+import {selectRange,selectRows,selectFirst,selectMethod} from './select-rows.js';
 import type {StepContext} from './core.js';
 import {TYPES,portSourceName} from './core.js';
 
@@ -310,8 +310,7 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
   if(first){
     const kept=selectFirst(table,first);
     receipts.push({nodeId:node.id,kind:'computation',
-      method:`${firstSentence(first)} ${kept.kept} kept, ${kept.dropped} left out`
-        +(kept.noValue?`, of which ${kept.noValue} had no ${first.by} to rank by`:''),
+      method:selectMethod(table,{...node.params,first},kept),
       kept:kept.kept,dropped:kept.dropped,absent:[]} as unknown as Receipt);
     return kept.table as unknown as DisplayValue;
   }
@@ -320,10 +319,8 @@ export async function runSelectRows(ctx:StepContext<'select_rows'>):Promise<unkn
     :selectRows(table,node.params.keyColumn,node.params.values,!!node.params.leaveOut,node.params.separator);
   value=result.table as unknown as DisplayValue;
   receipts.push({nodeId:node.id,kind:'computation',
-    method:range?`kept ${rangeSentence(node.params.keyColumn,range.from.trim(),range.to.trim())}, both ends included`
-      :node.params.leaveOut?`left out ${node.params.values.join(', ')} of ${node.params.keyColumn}, ${result.dropped} rows`
-      :`kept ${node.params.values.join(', ')} of ${node.params.keyColumn}`
-        +(node.params.separator&&!range?`, each cell read as a list separated by "${node.params.separator}"`:''),
+    // FOR THE READER OF METHODS (0.237 item 33): this line is republished into a product as written.
+    method:selectMethod(table,range?{...node.params,separator:undefined}:node.params,result),
     kept:result.kept,dropped:result.dropped,absent:result.absent} as unknown as Receipt);
   return value;
 }

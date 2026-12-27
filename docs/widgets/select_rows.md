@@ -97,6 +97,13 @@ table's, and they come back as they went in.
 
 ## History
 
+### 2026-12-27 · What it did is written for the reader of Methods (0.11.0)
+
+**Changed:** what the step did is written for someone reading the finished product, where its line is printed under
+Methods. It names the step, says how many rows were kept or left out of how many, quotes every value named, and says
+when a value named is in no row. A column somebody described is glossed beside its name. Before, the line read like
+*kept Y of Ill*.
+
 ### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.10.1)
 
 **Changed:** the query under **Show me how it works** carries a tab stop, a region role and a label, so it can be

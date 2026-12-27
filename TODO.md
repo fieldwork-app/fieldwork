@@ -2767,6 +2767,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         of the 115, and its 28 `kept ... ` / `left out ... ` strings are one shape repeated across nine examples, so
         it is rewritten once rather than judged 28 times. Do that limb first; it may change the count the rest is
         judged against.
+        **Select rows' limb done 2026-12-27 (Select rows by value 0.11.0):** all four modes (values, leaving out,
+        range, first n) write one sentence for the reader of Methods, `selectMethod` in `src/select-rows.ts`: the
+        step named, rows counted, every value quoted, a described column glossed beside its name.
+        `tests/select-rows-tells-the-methods-reader.test.mjs` failed first and holds each mode to the plain-language
+        reader. **Still to do:** re-print the corpus to get the new count, then the practitioner's read of the rest,
+        Apply ruleset (23), Total within groups (22) and Rate with a denominator (18) first.
     34. **Two undeclared caps, and the reason the ledger cannot see them.** Found 2026-12-18 while checking the
         matrix's claim that *"a district grid is `Point grid`"* (the practitioner, on being told: *"OK"*).
         `Point grid` refuses above **10,000 cells** (`src/point-grid.ts:41`, `if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000) throw`,
@@ -2863,7 +2869,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         figures, 285 in all, agrees. Found: within strata Fieldwork reports the conditional log-likelihood (each
         stratum's events given its total), not the one-indicator-per-stratum model's; the coefficients are the same,
         nothing shows the figure, and the profile intervals use its differences, so the check now states and
-        recomputes the conditional one. Parity once merged. Left: an interaction within matched sets.
+        recomputes the conditional one. **Merged 2026-12-27; parity recorded** at Regression 0.19.0, the lab pinned at
+        c6ecb78, current. Left: an interaction within matched sets.
     39. **Re-read the four findings this pass did not, before anything is built on them.** `ds-2` first: its whole-DAG
         re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
         front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then

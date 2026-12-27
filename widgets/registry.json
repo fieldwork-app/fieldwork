@@ -4772,7 +4772,7 @@
   {
    "id": "urn:fieldwork:widget:select_rows",
    "nodeType": "select_rows",
-   "currentVersion": "0.10.1",
+   "currentVersion": "0.11.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4853,6 +4853,11 @@
      "version": "0.10.1",
      "path": "widgets/releases/select_rows/0.10.1.json",
      "sha256": "48c81ed44b2644dd310c5ab95a81846afe3eccc947d265dfea98e4941692bc1c"
+    },
+    {
+     "version": "0.11.0",
+     "path": "widgets/releases/select_rows/0.11.0.json",
+     "sha256": "c66d6c8b0305315bb8492888f3113724355ede7e352623fab1f5b9ea4a79805c"
     }
    ]
   },
