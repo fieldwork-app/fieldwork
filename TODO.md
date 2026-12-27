@@ -3595,7 +3595,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       `tests/a-two-by-two-is-estimated-under-its-design.browser.mjs` (Chromium). Not done: the Mantel-Haenszel figures
       under a design; a citation for Taylor linearization (the note says none read). Lab check 100 by PR next.
       **Check 100 by PR, 2026-12-27:** [validation-lab #46](https://github.com/fieldwork-app/validation-lab/pull/46),
-      Goma by sex and by age group against svy, 52 figures each way, agrees; six planted faults caught. Parity once merged.
+      Goma by sex and by age group against svy, 52 figures each way, agrees; six planted faults caught. **Merged
+      2026-12-27** (the practitioner: *"46 and 47 are merged"*): check 100's parity entry added, the lab pinned at
+      dea305f.
       **Regression 0.19.0, 2026-12-27** (`data-2`; the practitioner: *"Next"*): logistic, Poisson and linear models
       under the declared design. `kernel/src/glm_survey.rs` fits by weighted IRLS (the sampling weights as prior
       weights) and gives the sandwich A⁻¹MA⁻¹, M the stratified cluster variance of the weighted scores, clusters with
@@ -3607,7 +3609,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       [validation-lab #47](https://github.com/fieldwork-app/validation-lab/pull/47), Goma in three cases (logistic on sex
       and age group, the whole survey; Poisson on sex and linear on age group, S1 cut to one cluster, weights blanked),
       43 figures each against svy's `glm` and against the formulas, agrees; six planted faults caught. Builder
-      `regression-survey-goma-001`. Parity once merged.
+      `regression-survey-goma-001`. **Merged 2026-12-27**: check 101's parity entry added, the lab pinned at dea305f.
       **Study design 0.15.0, X6, 2026-12-27** (the practitioner: *"Next"*): X6 is read against the Two-by-two tables
       and Regressions the design is connected to (`src/study-design-survey.ts`, called by `runStudyDesign`). Under a
       declared design, Methods says how the estimates account for it, unless the practitioner wrote the method; X6.1

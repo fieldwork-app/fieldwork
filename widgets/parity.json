@@ -3,7 +3,7 @@
  "description": "Independent recomputation of implemented widgets by an external process, recorded after release. Release files are immutable once committed, so evidence about a release lives here and accrues as checks run. A fixture digest recorded in a result is over canonical JSON content rather than the file’s bytes, revised 2026-10-11 because byte identity is unsatisfiable in the browser the lab publishes to. A parity result establishes numerical agreement with a named external implementation under a stated criterion. It is not scientific certification, and it says nothing about whether a method is appropriate for a question. An entry may carry `computation` ({files, sha256}), copied from its fixture's operation: the digest of the files the check measured, taken at export (scripts/computation-digest.mjs). While those files are unchanged the entry covers every later release; an entry without it is read by version.",
  "lab": {
   "repository": "https://github.com/fieldwork-app/validation-lab",
-  "commit": "7ac604f6978b8355699db3dedb9cd43b2495c44d",
+  "commit": "dea305f24a1dc024ea6443025c1724cf54281cf2",
   "pinNote": "The commit CI checks the lab out at: .github/workflows/pages.yml reads it with `jq -r .lab.commit widgets/parity.json`. So this pin, not the clone beside this repository, is what `validate:lab-notebooks` verifies against on a clean runner -- and it must be advanced whenever a check lands in the lab, in the same push-then-pin order the worked examples use."
  },
  "outcomes": {
@@ -2492,6 +2492,80 @@
    ],
    "notebook": "99-rate-survey-vs-svy.ipynb",
    "note": "Rate under a survey's design (data-2): each group's weighted events over its weighted units, Taylor-linearized. Found: rows of clusters give the rate and standard error that rows of people give, and a design effect of 1.6 where rows of people give 5.9, the design effect comparing with a simple random sample of the rows given; svy gives the same."
+  },
+  {
+   "widget": "urn:fieldwork:widget:two_by_two",
+   "coversRelease": "0.13.0",
+   "check": "100-two-by-two-survey",
+   "result": "content/results/check-100-two-by-two-survey.json",
+   "sha256": "bbf6d4f8b98d81ae6b11ca636763e4600b6d5b95ec3c25b83cd9cccdaf09f56d",
+   "computation": {
+    "files": [
+     "kernel/src/survey.rs",
+     "src/survey-design.ts",
+     "src/two-by-two-survey.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "e55854dc1420913de560be20c00a9607820f56d41a613a79b71fd1c617f37125"
+   },
+   "external": [
+    "svy 2026.1.1",
+    "numpy 2.5.3",
+    "scipy 1.18.1"
+   ],
+   "criterion": "each measure's value and limits under the design (risk difference, risk ratio, odds ratio) within 1e-10 relative (absolute below 1) of svy's estimation.mean contrast and of the formulas, the degrees of freedom equal; each group's risk, standard error, degrees of freedom, design effect and records within 1e-10, its Korn and Graubard limits within 1e-8 of svy's estimation.prop; the stratum of one cluster named and the records left out counted; and every planted fault diverging",
+   "outcome": "agrees",
+   "measured": "two cases on Goma's coverage survey (3,258 people): vaccinated by sex, the whole survey, and stratum S1 cut to one cluster with the two commonest age groups and every 97th weight blanked: 52 figures against svy and the same 52 against the formulas, all within the criterion; six planted faults reported",
+   "ranAt": "2026-12-27T17:54:10.195349+00:00",
+   "notEstablished": [
+    "That the Goma survey's weights are its own: the file holds each stratum's population and no weight, so each person here weighs their stratum's population over the people kept in it.",
+    "A group with no weighted case, where a ratio has no log interval: neither case has one; the kernel's Rust tests cover it.",
+    "The Mantel-Haenszel figures, matched sets and counts under a design: Fieldwork does not estimate them.",
+    "That svy and the formulas are independent of each other in their choices: both follow the rules as Fieldwork states them, so a rule both share and both get wrong is not caught.",
+    "Pyodide against svy: svy is CPython only, so a Pyodide run compares the formulas alone."
+   ],
+   "notebook": "100-two-by-two-survey-vs-svy.ipynb",
+   "note": "Two-by-two under a survey's design (data-2): the risk difference, risk ratio and odds ratio from the linearized group means, each group's risk with Korn and Graubard's interval. By sex, the risk ratio is 1.22 (1.12 to 1.33) on 181 degrees of freedom."
+  },
+  {
+   "widget": "urn:fieldwork:widget:regression",
+   "coversRelease": "0.19.0",
+   "check": "101-regression-survey",
+   "result": "content/results/check-101-regression-survey.json",
+   "sha256": "55e1c631d53d68c6da16565a65dd706739f1c5f15ed57960a4ca11f33adeb18a",
+   "computation": {
+    "files": [
+     "kernel/src/glm_survey.rs",
+     "src/regression.ts"
+    ],
+    "reaches": {
+     "kernel": "kernel/fieldwork-kernel.wasm",
+     "libraries": []
+    },
+    "sha256": "246a54c442efc27a58a5ea0a43a32005101a88ba9c5960ad09d53964df9b7cac"
+   },
+   "external": [
+    "svy 2026.1.1",
+    "numpy 2.5.3",
+    "scipy 1.18.1"
+   ],
+   "criterion": "each coefficient beside the intercept, its standard error and its 95% limits within 1e-8 relative (absolute below 1) of svy's glm.binary, glm.count and glm.continuous and of the formulas, its p within 1e-6 relative; the degrees of freedom said in the method equal; the records used and left out, the clusters, the strata and the stratum of one cluster as the references count them; and every planted fault diverging",
+   "outcome": "agrees",
+   "measured": "three cases on Goma's coverage survey: logistic, vaccinated on sex and age group, the whole survey; Poisson on sex and linear on age group, stratum S1 cut to one cluster and every 97th weight blanked: 43 figures against svy and the same 43 against the formulas, all within the criterion; six planted faults reported",
+   "ranAt": "2026-12-27T19:39:13.599017+00:00",
+   "notEstablished": [
+    "That the Goma survey's weights are its own: the file holds each stratum's population and no weight, so each person here weighs their stratum's population over the people kept in it.",
+    "The intercept: Fieldwork reports the coefficients beside it, and only those are compared.",
+    "A numeric, spline or quantile term, an offset or an interaction under a design: the cases hold categorical terms only; the kernel's Rust tests fit a numeric one.",
+    "A model that does not converge, or a level with no cases, under a design: neither case has one.",
+    "That svy and the formulas are independent of each other in their choices: both follow the rules as Fieldwork states them, so a rule both share and both get wrong is not caught.",
+    "Pyodide against svy: svy is CPython only, so a Pyodide run compares the formulas alone."
+   ],
+   "notebook": "101-regression-survey-vs-svy.ipynb",
+   "note": "Regression under a survey's design (data-2): the weighted fit with the stratified cluster sandwich, t on the clusters less the strata less k - 1. Women's odds of being vaccinated are 1.41 times men's (1.21 to 1.64) on 177 degrees of freedom."
   }
  ],
  "notebookNote": "`notebook` names the lab notebook that carries the check, and `diveDeeper` the heading of its Dive Deeper section where it has one -- the part written for a practitioner who wants to understand the widget rather than for a reviewer checking it (experiment 94). Both are recorded rather than derived from the check id: `24-project-forward` lives in `24-project-vs-pyproj.ipynb`, so matching on the leading number works by luck and would break the first time a check and its notebook are named differently. The application reads `diveDeeper` to decide which widgets offer the link, and scripts/validate-lab-notebooks.mjs refuses a heading the notebook does not actually carry."

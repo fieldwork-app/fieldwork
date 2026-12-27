@@ -101,6 +101,8 @@
   "urn:fieldwork:widget:clip_points_to_area 96-point-tag": "computation-changed",
   "urn:fieldwork:widget:summarize_combined_area 97-dissolve": "computation-changed",
   "urn:fieldwork:widget:time_to_event 98-time-to-event": "computation-changed",
-  "urn:fieldwork:widget:rate 99-rate-survey": "computation-changed"
+  "urn:fieldwork:widget:rate 99-rate-survey": "computation-changed",
+  "urn:fieldwork:widget:two_by_two 100-two-by-two-survey": "computation-changed",
+  "urn:fieldwork:widget:regression 101-regression-survey": "current"
  }
 }
