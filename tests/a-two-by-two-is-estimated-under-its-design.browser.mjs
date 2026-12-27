@@ -48,6 +48,6 @@ test('Two-by-two adds each measure under the design declared on the table, besid
   const weighted=estimates.locator('tbody tr').nth(at+1);
   await expect(weighted).toContainText('0.50');
   await expect(weighted).toContainText('Taylor linearization, t on 2 degrees of freedom');
-  await expect(page.locator('main')).toContainText('33.3% of "x" (95% interval 0% to 99.4%) and 66.7% of "y"');
+  await expect(page.locator('main').getByText('33.3% of "x" (95% interval 0% to 99.4%) and 66.7% of "y"').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
