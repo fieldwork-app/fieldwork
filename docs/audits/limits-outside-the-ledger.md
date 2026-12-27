@@ -469,6 +469,23 @@ TypeScript constants. There are two ways to make it hold, and choosing between t
 2. **The validator reads numbers written in place.** It would then have to guess which comparisons are limits. On the
    counts above, it would guess wrong on about half of the lines.
 
+**Decided 2026-12-27: the first** (the practitioner: *"For 1, as you recommend"*). Built the same day:
+`scripts/caps-in-place.mjs` reads every file in `src/` and `kernel/src/` as the sweep did, and every kernel constant
+named `MAX_*`. `npm run validate:caps` fails on any it finds that is neither declared in `widgets/caps.json` nor listed
+in `widgets/caps-in-place.json` with its class. That list holds 208 expressions: 95 not limits, 56 lengths, 41
+settings, and 23 **owed** a declaration (the nine above that refuse data by its size, and 14 kernel constants). The
+owed total is held to `owedCeiling`, lowered as each is declared, measured or removed, and never raised.
+`tests/a-refusing-number-is-declared.test.mjs` failed first.
+
+The owed ones were not declared outright, because the ledger's own ratchet stops it: 10 discovery caps already rest
+on a number nobody measured, against a ceiling of 10 that may never be raised, and most of the owed would join them.
+Each moves into the ledger when it is measured, set from a measurement, or removed.
+
+**Found on the way: that ceiling had never failed the gate.** `scripts/validate-caps.mjs` added the ceiling's
+problems after it had decided whether to exit, so a ceiling crossed in either direction was reported to nobody.
+The exit now comes after them; `tests/the-caps-ceiling-fails-the-gate.test.mjs` failed first, on a copy of the
+ledger with the ceiling one below and one above the count. The ledger as it stands passes: the count was 10 all along.
+
 Moving a number into a constant changes no behaviour. Declaring it means saying where it came from, and for the 9 and
 the kernel's 13 that is "chosen" nearly every time. The values themselves are the practitioner's to set
 (`no-limits-without-decision`).

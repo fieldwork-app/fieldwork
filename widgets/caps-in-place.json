@@ -1,0 +1,1261 @@
+{
+ "schema": "fieldwork/caps-in-place/1",
+ "note": "Numbers that refuse, written where they are used rather than as declared constants (0.237 item 34; the practitioner, 2026-12-27: \"For 1, as you recommend\"). Read by scripts/caps-in-place.mjs over every file in src/ and kernel/src/: a comparison with a bare number of 2 or more, where a throw, an Err( or a panic! follows within three lines, and every kernel constant named MAX_*. Each is listed here by its file and its expression, with its class. A refusing number not listed is a problem: write it as an exported constant and declare it in widgets/caps.json. Classified by hand on 2026-12-27 (docs/audits/limits-outside-the-ledger.md, Numbers written in place).",
+ "classes": {
+  "owed": "A limit on data by its size, or one the kernel names: to be declared in widgets/caps.json, measured or removed. Counted against owedCeiling, which is lowered and never raised.",
+  "setting": "An upper or lower bound on a number the practitioner types in a step's settings.",
+  "length": "The length of a text or a list: a label, a field name, a list of references.",
+  "not-a-limit": "Validity, a file format, a minimum such as two tables, a definition such as 90 degrees of latitude, or a display cut."
+ },
+ "owedCeiling": 23,
+ "entries": [
+  {
+   "file": "kernel/src/declared.rs",
+   "expression": "const MAX_ACTIONS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/donut.rs",
+   "expression": ">20",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/donut.rs",
+   "expression": "const MAX_DRAWS_PER_POINT",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/glm.rs",
+   "expression": "const MAX_CELLS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/glm.rs",
+   "expression": "const MAX_COLS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/glm.rs",
+   "expression": "const MAX_ROWS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_EXACT_COUNT",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_EXACT_SUPPORT",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_MATCHED_DISCORDANT_PAIRS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_MEANS_VALUES",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_STRATA",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_STRATIFIED_EXACT_WIDTH",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_STRATIFIED_EXACT_WORK",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/lib.rs",
+   "expression": "const MAX_TREND_ROWS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/sequence_align.rs",
+   "expression": "const MAX_KMER_HITS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "kernel/src/surveillance.rs",
+   "expression": "const MAX_SEASONAL_PERIODS",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/aberration.ts",
+   "expression": "v.baseline<3",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/aberration.ts",
+   "expression": "v.baselinePeriods<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/aberration.ts",
+   "expression": "v.periodsPerYear<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/app.ts",
+   "expression": "file.size>5e6",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/append-rows.ts",
+   "expression": "given.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/area-buffer.ts",
+   "expression": "center[1])>80",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/area-buffer.ts",
+   "expression": "centre[1])>80",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/area-buffer.ts",
+   "expression": "radiusM>50000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/area-buffer.ts",
+   "expression": "v<=50000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/area-join.ts",
+   "expression": "distinct.length>3",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/attribute-schema.ts",
+   "expression": "field.allowedValues.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/attribute-schema.ts",
+   "expression": "field.label.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/attribute-schema.ts",
+   "expression": "fields.length>30",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/attribute-schema.ts",
+   "expression": "rules.length>50",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/attribute-schema.ts",
+   "expression": "value.length<=1000",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/attribute-schema.ts",
+   "expression": "values.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/buffer-point.ts",
+   "expression": "ymax)>80",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/buffer-point.ts",
+   "expression": "ymin)>80",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/case-series.ts",
+   "expression": "bins.length>5000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/case-series.ts",
+   "expression": "walked>5000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "180)>6",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "corners[2])>50000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "e.geometry.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.params.label.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.params.marginM>2000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.params.maxNodes<500",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.params.pauseSeconds<60",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.params.pauseSeconds>900",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.params.valueField.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.params.zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "n.source.length>2000",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "p.bufferM>100",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "p.maxSnapM>1000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "p.minutes>60",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "p.speedMPerMin>200",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "p.thresholds.length>6",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/catchments.ts",
+   "expression": "t>60",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/chart-points.ts",
+   "expression": "high]).size<3",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/combined-area.ts",
+   "expression": "named.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/combined-area.ts",
+   "expression": "node.params.label.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/combined-area.ts",
+   "expression": "zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/convex-hull.ts",
+   "expression": "node.params.label.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/convex-hull.ts",
+   "expression": "zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "a.length<=120",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "c.id.length>120",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "c.lonlat[0])>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "c.lonlat[1])>90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "c.zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "g.coordinates.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "g.coordinates[0])>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "g.coordinates[1])>90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "g.lonlat[0])>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "g.lonlat[1])>90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "key.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "l.column.length>200",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "l.matches.length>200",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "listed.length>30",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "m.label.length>80",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.attribute.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.label.length>100",
+   "class": "length",
+   "count": 2
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.label.length>60",
+   "class": "length",
+   "count": 4
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.leftOutAreas.length<=50",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.linkColumn.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.markedDates.length>10",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.spacingM<150",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.spacingM>1000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.tableCount<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.thresholdKm>1000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.params.toleranceM<=10_000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.x)>10000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "n.y)>10000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "named.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "p.layer.length>120",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "p.offered.credit.length>600",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "p.offered.filename.length>200",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "p.seed<=4294967295",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "p.tagsDatum.length>120",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "p.tagsSaid.length>300",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "p.title.length>120",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "value.length<=1000",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "y<=9999",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/core.ts",
+   "expression": "y>=1000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/credentials.ts",
+   "expression": "ciphertext.length>=16",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/credentials.ts",
+   "expression": "v.label.length<=120",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/credentials.ts",
+   "expression": "v.secret.length<=4096",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/data-table-ui.ts",
+   "expression": "read.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/descriptive-statistics.ts",
+   "expression": "p<100",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/evidence.ts",
+   "expression": "bytes.length<5",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/evidence.ts",
+   "expression": "count>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/evidence.ts",
+   "expression": "raw.length>2000",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/evidence.ts",
+   "expression": "ref.bytes<5",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/evidence.ts",
+   "expression": "value.length>20",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/fill-interior-gaps.ts",
+   "expression": "node.params.label.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/fill-interior-gaps.ts",
+   "expression": "zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/genomic-ui.ts",
+   "expression": "draft.band<8",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/genomic-ui.ts",
+   "expression": "draft.band>512",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/geopackage-polygons.ts",
+   "expression": "bytes.length<8",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/geopackage-polygons.ts",
+   "expression": "envelope>4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/geoprivacy.ts",
+   "expression": "node.params.label.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/geoprivacy.ts",
+   "expression": "node.params.minOccupancy<2",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/geoprivacy.ts",
+   "expression": "node.params.minOccupancy>100",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/geoprivacy.ts",
+   "expression": "node.params.resolution>15",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/geoprivacy.ts",
+   "expression": "outerM>5000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/geoprivacy.ts",
+   "expression": "seed>4294967295",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/geotiff-picture.ts",
+   "expression": "code<=32760",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/geotiff-picture.ts",
+   "expression": "code>=32701",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/identity-file.ts",
+   "expression": "passphrase.length<12",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/input-data-ui.ts",
+   "expression": "fields.length>=30",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "<100000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "bytes.length<8",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "envelope>4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "seed>4294967295",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "x)>10000000",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "x)>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "y)>10000000",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/input-data.ts",
+   "expression": "y)>90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/map-image.ts",
+   "expression": "east)>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/map-image.ts",
+   "expression": "north)>90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/map-image.ts",
+   "expression": "south)>90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/map-image.ts",
+   "expression": "west)>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/mean-center.ts",
+   "expression": "node.params.label.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/mean-center.ts",
+   "expression": "params.weightField.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/mean-center.ts",
+   "expression": "params.zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/network-input-ui.ts",
+   "expression": "text.length>2000000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/network-snap.ts",
+   "expression": "maxSnapM>1000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/network-snap.ts",
+   "expression": "node.params.label.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/network-snap.ts",
+   "expression": "zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/output-contract.ts",
+   "expression": "node.params.label.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/pbf-thin.ts",
+   "expression": "at<4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/point-grid.ts",
+   "expression": "dy)>10000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/point-grid.ts",
+   "expression": "points.length>=2000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/polygon-layer.ts",
+   "expression": "ring.length<4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/psmsl-records.ts",
+   "expression": "f.length<4",
+   "class": "not-a-limit",
+   "count": 2
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "asset).length>200000",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "asset.bytes<8",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "asset.filename.length>200",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "asset.source.bytes<8",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "asset.source.filename.length>255",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "asset.streamed.factor<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "f.bytes<8",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/raster-workflow.ts",
+   "expression": "f.filename.length>255",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/reachable-nodes.ts",
+   "expression": "maxSnapM>1000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/reachable-nodes.ts",
+   "expression": "minutes>60",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/reachable-nodes.ts",
+   "expression": "node.params.label.length>60",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/reachable-nodes.ts",
+   "expression": "zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/regression.ts",
+   "expression": "columns.length>8_000_000",
+   "class": "owed",
+   "count": 1
+  },
+  {
+   "file": "src/regular-axis.ts",
+   "expression": "values.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/relate-table.ts",
+   "expression": "all.length>4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/relate-table.ts",
+   "expression": "d)>3660",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/relate-table.ts",
+   "expression": "shift)>3660",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/reporting-completeness.ts",
+   "expression": "target<=100",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/reproject.ts",
+   "expression": "latitude>90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/reproject.ts",
+   "expression": "longitude>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/reproject.ts",
+   "expression": "zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/run-tables.ts",
+   "expression": "layers.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/sea-level.ts",
+   "expression": "c)).length<3",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/sealed-file.ts",
+   "expression": "to.passphrase.length<12",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/sequence-set.ts",
+   "expression": "duplicates.length>5",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/shapefile.ts",
+   "expression": "bytes.length<100",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/shapefile.ts",
+   "expression": "bytes.length<32",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/shapefile.ts",
+   "expression": "length<4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/shapefile.ts",
+   "expression": "zone>60",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "P<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "bins<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "n<4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "number)<99",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "number)>50",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "number)>99999",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "p.dateField.length>200",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/space-time-scan.ts",
+   "expression": "p.maxRadiusKm<=20000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/spatial-autocorrelation.ts",
+   "expression": "kept.length<3",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/stata.ts",
+   "expression": "format<113",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/stata.ts",
+   "expression": "format>115",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/street-network.ts",
+   "expression": "bounds[1])>80",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/street-network.ts",
+   "expression": "bounds[3])>80",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/street-network.ts",
+   "expression": "marginM>2000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/street-network.ts",
+   "expression": "x[2]>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/study-area.ts",
+   "expression": "checked.size>4",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/study-area.ts",
+   "expression": "p.label.length>100",
+   "class": "length",
+   "count": 1
+  },
+  {
+   "file": "src/study-area.ts",
+   "expression": "p[0])<=180",
+   "class": "not-a-limit",
+   "count": 2
+  },
+  {
+   "file": "src/study-area.ts",
+   "expression": "p[1])<=85",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/study-area.ts",
+   "expression": "p[1])<=90",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/study-area.ts",
+   "expression": "ring.length<4",
+   "class": "not-a-limit",
+   "count": 2
+  },
+  {
+   "file": "src/study-area.ts",
+   "expression": "west>180",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/table-presentation.ts",
+   "expression": "number)<2",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/table-presentation.ts",
+   "expression": "number)>1000",
+   "class": "setting",
+   "count": 1
+  },
+  {
+   "file": "src/table-presentation.ts",
+   "expression": "number)>6",
+   "class": "setting",
+   "count": 2
+  },
+  {
+   "file": "src/tiff-header.ts",
+   "expression": "head.length<8",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/two-by-two-strata.ts",
+   "expression": "values.length<2",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/wkb.ts",
+   "expression": "raw>1000",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/wkb.ts",
+   "expression": "raw>2000",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/wkb.ts",
+   "expression": "raw>3000",
+   "class": "not-a-limit",
+   "count": 1
+  }
+ ]
+}

@@ -2809,6 +2809,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         at most 3 of 20,000 places on another site at any extent the UTM guard allows), and 10,000 sites took 4.2 s.
         Found on the way: `MAX_POINT_RECORDS` does not reach a map or table fed by Point grid, and a run holds 7 to
         10 KB a point. The values are the practitioner's to set from these.
+        **Limb three built 2026-12-27:** `scripts/caps-in-place.mjs` in `validate:caps`; `widgets/caps-in-place.json`
+        lists 208 expressions, 23 owed (`owedCeiling`). Owed is not declared yet: the chosen-discovery ceiling is full
+        (10 of 10), so each owed limit enters the ledger measured, set from a measurement, or removed. Found and fixed:
+        that ceiling was checked after the validator's exit and had never failed the gate.
+        `tests/a-refusing-number-is-declared.test.mjs` and `tests/the-caps-ceiling-fails-the-gate.test.mjs` failed first.
+        **Next:** the practitioner's values for Point grid and the Voronoi, from the measurement.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
