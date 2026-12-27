@@ -18,7 +18,7 @@
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | date-forms-001 | week-ids-001 | web-mercator-001
-//                   | survey-design-goma-001, rate-survey-goma-001 (read the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
+//                   | survey-design-goma-001, rate-survey-goma-001, two-by-two-survey-goma-001 (read the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001 | utm-001 | shapefile-001
@@ -2469,6 +2469,57 @@ const builders={
     return {fixture:{
       ...base('rate-survey-goma-001','rate','Rate under a survey design','src/rate.ts#computeRate; src/rate-survey.ts#surveyRates; src/survey-design.ts#surveyEstimate; kernel/src/survey.rs#estimate_ratio'),
       declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), for each group and over every record: the ratio R = sum w y / sum w x of the weighted numerator to the weighted denominator, times the multiplier; its standard error by Taylor linearization of z = w (y - R x) / sum w x, clusters drawn with replacement and no finite population correction; a stratum of one cluster centred on the grand mean of all cluster score totals, with no n/(n - 1); a group estimated within the whole design, its records keeping their weights and every other usable record weighing 0; the degrees of freedom the clusters less the strata holding a record of the group with weight above 0; the 95% interval R +- t(df) se, or where every record of the group counts 0 or 1 out of 1, Korn and Graubard\'s as for a percent; the design effect the variance over sum w (y - R x)^2 / sum w / (n - 1) / xbar^2, xbar = sum w x / sum w, n the group\'s records of weight above 0. A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
+      source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups and anydose are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
+      output:{cases}},files:{}};
+  },
+  async 'two-by-two-survey-goma-001'(){
+    // TWO-BY-TWO UNDER A SURVEY'S DESIGN (data-2, Two-by-two 0.13.0; lab check 100). The Goma survey as
+    // rate-survey-goma-001 reads it, the same columns and no other, geopoint never: vaccinated (anydose) by sex, one row
+    // per person. Two cases: the whole survey; and stratum S1 cut to its first cluster, the two commonest age groups
+    // compared, every 97th record's weight blanked, so a stratum has one cluster and records are left out.
+    const {computeTwoByTwo}=await import('../build/two-by-two.js');
+    const {readUndeclared}=await import('../build/study-design.js');
+    const {twoByTwoSurvey}=await import('../build/two-by-two-survey.js');
+    const {readXlsx}=await import('../build/xlsx.js');
+    const {homedir}=await import('node:os');
+    const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
+    let bytes;
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}. Set GOMA_XLSX to a local copy of it.`);}
+    const md5=createHash('md5').update(bytes).digest('hex');
+    if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
+    const [sheet]=readXlsx(new Uint8Array(bytes));
+    const col=name=>{const i=sheet.headers.indexOf(name);if(i<0)throw new Error(`The Goma workbook has no ${name} column.`);return i;};
+    const KEPT=['strate','grappe','population','sexe','agegroups','anydose'];
+    const at=Object.fromEntries(KEPT.map(c=>[c,col(c)]));
+    const people=sheet.rows.map(r=>Object.fromEntries(KEPT.map(c=>[c,r[at[c]]===undefined||r[at[c]]===null?'':String(r[at[c]]).trim()])));
+    const weighted=list=>{const n=new Map();for(const p of list)n.set(p.strate,(n.get(p.strate)??0)+1);
+      return list.map(({population,...p})=>({...p,weight:String(Number(population)/n.get(p.strate)),
+        vaccinated:p.anydose==='1'?'yes':p.anydose==='0'?'no':p.anydose}));};
+    const design={weight:'weight',stratum:'strate',cluster:'grappe'};
+    const commonest=(list,c)=>{const n=new Map();for(const p of list)if(p[c])n.set(p[c],(n.get(p[c])??0)+1);
+      return [...n].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,2).map(([v])=>v).sort();};
+    const step=(name,records,exposureColumn)=>{
+      const keys=['strate','grappe','weight',exposureColumn,'vaccinated'];
+      const kept=records.map(r=>Object.fromEntries(keys.map(k=>[k,r[k]])));
+      const [exposed,unexposed]=commonest(kept,exposureColumn);
+      const table={kind:'data-table',keys,valueField:'rows',rows:kept.map(r=>({key:r,value:1})),rowCount:kept.length,missingValueCount:0};
+      const request={exposureColumn,exposed,unexposed,outcomeColumn:'vaccinated',caseValue:'yes',nonCaseValue:'no',level:95,rowsAreSubjects:true};
+      const result=readUndeclared(computeTwoByTwo(table,request));
+      const survey=twoByTwoSurvey(table,request,result,design);
+      return {name,request,records:kept,cells:result.cells,
+        unweighted:result.estimates.filter(e=>['risk ratio','odds ratio','risk difference'].includes(e.name)).map(({name,value,lower,upper,method})=>({name,value,lower,upper,method})),
+        survey:{exposed:survey.exposed,unexposed:survey.unexposed,degreesOfFreedom:survey.degreesOfFreedom,leftOut:survey.leftOut,lonely:survey.lonely,
+          estimates:survey.estimates.map(({name,value,lower,upper,method,unavailable})=>({name,value,lower,upper,method,unavailable}))}};};
+    const firstS1=people.find(p=>p.strate==='S1').grappe;
+    const cut=weighted(people.filter(p=>p.strate!=='S1'||p.grappe===firstS1)).map((p,i)=>i%97===5?{...p,weight:''}:p);
+    const cases=[step('one row per person, vaccinated by sex',weighted(people),'sexe'),
+      step(`stratum S1 cut to one cluster (${firstS1}), the two commonest age groups, every 97th weight blanked`,cut,'agegroups')];
+    const allowed=new Set(['strate','grappe','weight','sexe','agegroups','vaccinated']);
+    if(/geopoint/.test(JSON.stringify(cases))||cases.some(c=>c.records.some(r=>Object.keys(r).some(k=>!allowed.has(k)))))
+      throw new Error('The Goma fixture would carry a column it must not: only the design, the weight and the two columns compared are kept.');
+    return {fixture:{
+      ...base('two-by-two-survey-goma-001','two_by_two','Two-by-two under a survey design','src/two-by-two-survey.ts#twoByTwoSurvey; src/survey-design.ts#surveyContrast; kernel/src/survey.rs#contrast'),
+      declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), one row per person: each group\'s risk p_g = sum over the group of w y / W_g, W_g its weights, y 1 for vaccinated and 0 for not; a row with another value in either column is in neither group but keeps its place in the design. Scores s_g = w (y - p_g) / W_g on the group\'s rows, 0 elsewhere. The risk difference p1 - p0 with the scores s1 - s0; the log risk ratio with s1/p1 - s0/p0; the log odds ratio with s1/(p1(1-p1)) - s0/(p0(1-p0)). Each variance by Taylor linearization: per stratum, n_h/(n_h - 1) times the sum of squared deviations of cluster score totals from their stratum mean, clusters drawn with replacement, no finite population correction; a stratum of one cluster centred on the grand mean of all cluster totals, with no n/(n - 1). Degrees of freedom the clusters less the strata holding a record of either group with weight above 0. Intervals estimate +- t(df) se, the ratios exp(log +- t se). Each group\'s risk alone has Korn and Graubard\'s interval. A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
       source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups and anydose are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
       output:{cases}},files:{}};
   },

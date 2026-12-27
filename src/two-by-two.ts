@@ -128,6 +128,10 @@ export interface TwoByTwoResult {
   impact?:import('./two-by-two-impact.js').TwoByTwoImpact;
   /** Ordered levels and the chi-square for trend, where scores are declared (fepi-2). */
   trend?:import('./two-by-two-impact.js').TwoByTwoTrend;
+  /** UNDER A SURVEY'S DESIGN (data-2), where Describe columns… declared one: each group's weighted risk and the design;
+   *  the measures are among `estimates`, beside the unweighted ones. Or why none is estimated. */
+  survey?:import('./two-by-two-survey.js').TwoByTwoSurvey;
+  surveyNotEstimated?:string;
 }
 
 /** ONE TEST, its statistic where it has one and each p value the method gives. A p value says how often counts this
@@ -455,6 +459,24 @@ export const twoByTwoSentence=(r:TwoByTwoResult):string=>{
     +`, from ${r.exposedTotal.toLocaleString()} and ${r.unexposedTotal.toLocaleString()} subjects.`;
 };
 
+/** THE DESIGN ON THE RECEIPT, after the two-by-two's own facts: the columns declared, the method, the records left out,
+ *  the strata of one cluster, and each group's weighted risk. The measures are among the receipt's estimates already. */
+function twoByTwoSurveyFacts(survey:import('./two-by-two-survey.js').TwoByTwoSurvey,exposed:string,unexposed:string):string{
+  const quote=(v:string)=>JSON.stringify(v),num=(v:number)=>`"${v}"^^xsd:double`;
+  const {design}=survey;
+  const group=(label:string,r:import('./two-by-two-survey.js').SurveyRisk|null)=>`;\n  fw:surveyGroup [ a fw:RateGroup; fw:groupLabel ${quote(label)}; `
+    +(r===null?`fw:surveyRateUnavailable ${quote('No record of this group has a weight above 0.')} ]`
+      :`fw:surveyRateValue ${num(r.risk)}; fw:surveyStandardError ${num(r.se)}; fw:surveyDegreesOfFreedom ${num(r.degreesOfFreedom)}`
+        +(r.lower!==null&&r.upper!==null?`; fw:surveyIntervalLower ${num(r.lower)}; fw:surveyIntervalUpper ${num(r.upper)}`:'')
+        +(r.designEffect!==null?`; fw:surveyDesignEffect ${num(r.designEffect)}`:'')+`; fw:surveyIntervalMethod "Korn and Graubard" ]`);
+  return (design.weight?`;\n  fw:surveyWeightField ${quote(design.weight)}`:'')
+    +(design.stratum?`;\n  fw:surveyStratumField ${quote(design.stratum)}`:'')
+    +(design.cluster?`;\n  fw:surveyClusterField ${quote(design.cluster)}`:'')
+    +`;\n  fw:surveyVarianceMethod "Taylor linearization, clusters with replacement, no finite population correction"`
+    +`;\n  fw:surveyRecordsLeftOut "${survey.leftOut}"^^xsd:integer;\n  fw:surveyLonelyStratumCount "${survey.lonely.length}"^^xsd:integer`
+    +group(exposed,survey.exposed)+group(unexposed,survey.unexposed);
+}
+
 export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:string,
   sourceNodeId:string){
   const entity=`<urn:fieldwork:run:${runId}:output:${node.id}>`;
@@ -529,6 +551,8 @@ export function twoByTwoReceipt(node:{id:string},result:TwoByTwoResult,runId:str
           +`  fw:discordantPairCount "${result.matched.pairs.caseOnly+result.matched.pairs.controlOnly}"^^xsd:integer`
         :`  fw:matchedSetCount "${result.matched.included}"^^xsd:integer;\n`
           +`  fw:matchedControlCount "${Object.entries(result.matched.byControls).reduce((t,[k,v])=>t+Number(k)*v,0)}"^^xsd:integer`):'')
+    +(result.survey?twoByTwoSurveyFacts(result.survey,request.exposed,request.unexposed):'')
+    +(result.surveyNotEstimated?`;\n  fw:surveyNotEstimated ${quote(result.surveyNotEstimated)}`:'')
     +`.\n`
     +estimateFacts+'\n'
     // THE TESTS, each with its method and the label a results panel prints for it (experiment 237, step 1).

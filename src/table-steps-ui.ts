@@ -19,6 +19,7 @@ import {describeInspector} from './descriptive-statistics-ui.js';
 import {queryInspector} from './query-tables-ui.js';
 import {autocorrelationInspector} from './spatial-autocorrelation-ui.js';
 import {poolInspector} from './pool-estimates-ui.js';
+import {declaredUpstream,designOf} from './column-metadata.js';
 import {openTwoByTwoConfig,twoByTwoDraftOf,applyTwoByTwoDraft,twoByTwoSettingsSentence} from './two-by-two-ui.js';
 
 export interface TableStepKit extends StepKit {
@@ -439,7 +440,7 @@ export const groupTableInspector:OwnInspector<'group_table'>={
 export const twoByTwoInspector:OwnInspector<'two_by_two'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
     return kit.section('Label',kit.name('twobytwo-label',p.label||k.title('two_by_two')))+kit.section('Inputs',kit.inputs(n))
-      +kit.section('Settings',sentence(k,twoByTwoSettingsSentence(p)))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
+      +kit.section('Settings',sentence(k,twoByTwoSettingsSentence(p,designOf(declaredUpstream(k.workflow().nodes,k.workflow().edges,n.id)))))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
   wire:(n,kit,root)=>{const k=kit as TableStepKit;
     root.querySelector('#configure-step')?.addEventListener('click',()=>{const node=nodeIn(k,n);if(!node)return;
       const shape=k.shape(n.id),table=k.tableOn(n.id,'records');

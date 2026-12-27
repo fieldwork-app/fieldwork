@@ -1,2 +1,2 @@
-import{a,b,c,d,e,f,g,h,i}from"./chunks/chunk-CAXXSJMS.js";import"./chunks/chunk-J7ZHKUNH.js";import"./chunks/chunk-GZYW6HWY.js";import"./chunks/chunk-KVMUXFPB.js";export{a as MIN_POINTS,i as cornersOf,d as errorHistory,e as expectedFromOthers,g as fitPlacement,c as fitShape,f as groundMetres,h as lonLatOf,b as onGuide};
+import{a,b,c,d,e,f,g,h,i}from"./chunks/chunk-JXR2LCI6.js";import"./chunks/chunk-ZJTLIJPY.js";import"./chunks/chunk-EA6WUILQ.js";import"./chunks/chunk-KVMUXFPB.js";export{a as MIN_POINTS,i as cornersOf,d as errorHistory,e as expectedFromOthers,g as fitPlacement,c as fitShape,f as groundMetres,h as lonLatOf,b as onGuide};
 //# sourceMappingURL=georeference.js.map

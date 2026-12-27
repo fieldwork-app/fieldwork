@@ -54,3 +54,35 @@ export function surveyEstimate(rows:readonly SurveyRow[],level=95):SurveyEstimat
   const lonely=[...perStratum].filter(([,c])=>c.size===1).map(([s])=>s);
   return {...result,lonely,level};
 }
+
+/** THE CONTRAST OF TWO GROUPS UNDER THE DESIGN (Two-by-two, data-2), from the kernel: each group's risk, and their
+ *  difference, ratio and odds ratio with standard errors (the ratios' on the log scale) and intervals at `level`, on the
+ *  degrees of freedom of the clusters and strata holding either group. NaN where a figure has no value. */
+export interface SurveyContrast {
+  riskExposed:number; riskUnexposed:number;
+  difference:number; differenceSe:number; differenceLower:number; differenceUpper:number;
+  ratio:number; logRatioSe:number; ratioLower:number; ratioUpper:number;
+  oddsRatio:number; logOddsSe:number; oddsLower:number; oddsUpper:number;
+  degreesOfFreedom:number; level:number;
+}
+const CONTRAST=['riskExposed','riskUnexposed','difference','differenceSe','differenceLower','differenceUpper','ratio','logRatioSe',
+  'ratioLower','ratioUpper','oddsRatio','logOddsSe','oddsLower','oddsUpper','degreesOfFreedom'] as const;
+/** `group` is 1 for the exposed, 0 for the unexposed, -1 for a row in neither; `value` the outcome, 0 or 1. */
+export function surveyContrast(rows:readonly (SurveyRow&{group:1|0|-1})[],level=95):SurveyContrast{
+  if(!rows.length)throw new Error('There are no rows to estimate from.');
+  const strata=new Map<string,number>(),clusters=new Map<string,number>();
+  const codes=rows.map(r=>{
+    let h=strata.get(r.stratum);if(h===undefined){h=strata.size;strata.set(r.stratum,h);}
+    const key=JSON.stringify([r.stratum,r.cluster]);let c=clusters.get(key);if(c===undefined){c=clusters.size;clusters.set(key,c);}
+    return [h,c] as const;});
+  if(!kernel.survey_prepare(rows.length,strata.size,clusters.size))throw new Error('There is not enough memory for these rows.');
+  const input=new Float64Array(kernel.memory.buffer,kernel.survey_ptr(0),rows.length*4);
+  rows.forEach((r,i)=>{input[i*4]=r.value;input[i*4+1]=r.weight;input[i*4+2]=codes[i]![0];input[i*4+3]=codes[i]![1];});
+  const groups=new Float64Array(kernel.memory.buffer,kernel.survey_ptr(2),rows.length);rows.forEach((r,i)=>{groups[i]=r.group;});
+  const code=kernel.survey_run_contrast(level);
+  if(code<0)throw new Error(code===-4?'One of the two groups has no record with a weight above 0 in the design.'
+    :code===-2?'A record of either group has an outcome that is not one of the two values, or a weight below 0.'
+    :SAID[code]??`The design could not be estimated (kernel code ${code}).`);
+  const out=new Float64Array(kernel.memory.buffer,kernel.survey_ptr(1),CONTRAST.length).slice();
+  return {...Object.fromEntries(CONTRAST.map((f,i)=>[f,out[i]!])) as Omit<SurveyContrast,'level'>,level};
+}

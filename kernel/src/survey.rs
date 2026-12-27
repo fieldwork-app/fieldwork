@@ -33,6 +33,14 @@
 //!   89, 2026-12-24: n* = n here had given an upper bound of 14.25% where svy gives 15.43%). Where se is 0 and p is
 //!   between, the interval is p to p, as svy gives. Lower 0 at x = 0, upper 1 at x = n*.
 //!
+//! - A CONTRAST OF TWO GROUPS (Two-by-two under a design, data-2, 2026-12-27): each row's group, 1 exposed, 0 unexposed,
+//!   -1 in neither, and its outcome 0 or 1. Each group's risk p_g = sum w y / sum w over the group, its score
+//!   s_g = w (y - p_g) / sum w over the group's rows, 0 elsewhere. The risk difference takes s_1 - s_0; the log risk
+//!   ratio s_1 / p_1 - s_0 / p_0; the log odds ratio s_1 / (p_1 (1 - p_1)) - s_0 / (p_0 (1 - p_0)): the delta method
+//!   on the two estimates and their covariance, as svy's contrast gives it. Each score's variance is the design's, as
+//!   above. Degrees of freedom: the clusters less the strata holding a row of either group. The ratios' intervals are
+//!   exp(log +- t se). A ratio is 0 with no interval where a risk it divides is 0, and has no value where it divides by 0.
+//!
 //! NaN where a figure cannot be read: no rows, a weight negative or not finite, a value not finite, the weights summing
 //! to 0, a code outside its count, or no degrees of freedom for an interval.
 
@@ -330,6 +338,175 @@ pub fn estimate_ratio(input: &[f64], units: Option<&[f64]>, strata: usize, clust
     Ok(())
 }
 
+/// Where each figure of a contrast sits in the result.
+pub enum Contrast {
+    RiskExposed = 0,
+    RiskUnexposed = 1,
+    Difference = 2,
+    DifferenceSe = 3,
+    DifferenceLower = 4,
+    DifferenceUpper = 5,
+    Ratio = 6,
+    LogRatioSe = 7,
+    RatioLower = 8,
+    RatioUpper = 9,
+    OddsRatio = 10,
+    LogOddsSe = 11,
+    OddsLower = 12,
+    OddsUpper = 13,
+    DegreesOfFreedom = 14,
+}
+
+/// The contrast between the rows of group 1 and of group 0 at `survey_ptr(2)`, under the design: as `survey_run`.
+#[unsafe(no_mangle)]
+pub extern "C" fn survey_run_contrast(level: f64) -> i32 {
+    let (rows, strata, clusters) = unsafe { (ROWS, STRATA, CLUSTERS) };
+    if rows == 0 {
+        return ERR_NOT_PREPARED;
+    }
+    if !(level > 0.0 && level < 100.0) {
+        return ERR_SETTINGS;
+    }
+    let input = unsafe { core::slice::from_raw_parts(BASE as *const f64, rows * PER_ROW) };
+    let groups = unsafe { core::slice::from_raw_parts(survey_ptr(2) as *const f64, rows) };
+    let rest = unsafe {
+        core::slice::from_raw_parts_mut((BASE + rows * PER_ROW * 8) as *mut f64, RESULT + clusters * SLOTS + strata * 5)
+    };
+    let (result, work) = rest.split_at_mut(RESULT);
+    match contrast(input, groups, strata, clusters, level, result, work) {
+        Ok(()) => rows as i32,
+        Err(code) => {
+            result.iter_mut().for_each(|v| *v = f64::NAN);
+            code
+        }
+    }
+}
+
+/// The variance under the design of a score per row: each cluster's total from its stratum's mean, n_h / (n_h - 1),
+/// or from the grand mean of every cluster's total where its stratum has one. `cluster_work` holds each cluster's
+/// stratum at slot 0 (NaN where no row names it); slot 1 is overwritten with the score totals.
+fn design_variance(input: &[f64], score: impl Fn(usize) -> f64, cluster_work: &mut [f64], stratum_work: &mut [f64], strata: usize, clusters: usize) -> f64 {
+    let rows = input.len() / PER_ROW;
+    for c in 0..clusters {
+        cluster_work[c * SLOTS + 1] = 0.0;
+    }
+    for i in 0..rows {
+        let c = input[i * PER_ROW + 3] as usize;
+        cluster_work[c * SLOTS + 1] += score(i);
+    }
+    for h in 0..strata {
+        stratum_work[h * 5] = 0.0;
+        stratum_work[h * 5 + 1] = 0.0;
+    }
+    let (mut used, mut grand) = (0usize, 0.0_f64);
+    for c in 0..clusters {
+        let h = cluster_work[c * SLOTS];
+        if h.is_nan() {
+            continue;
+        }
+        used += 1;
+        stratum_work[h as usize * 5] += 1.0;
+        stratum_work[h as usize * 5 + 1] += cluster_work[c * SLOTS + 1];
+        grand += cluster_work[c * SLOTS + 1];
+    }
+    let grand = grand / used as f64;
+    let mut variance = 0.0_f64;
+    for c in 0..clusters {
+        let h = cluster_work[c * SLOTS];
+        if h.is_nan() {
+            continue;
+        }
+        let (n_h, t) = (stratum_work[h as usize * 5], cluster_work[c * SLOTS + 1]);
+        if n_h == 1.0 {
+            variance += (t - grand) * (t - grand);
+        } else {
+            let m = stratum_work[h as usize * 5 + 1] / n_h;
+            variance += n_h / (n_h - 1.0) * (t - m) * (t - m);
+        }
+    }
+    variance
+}
+
+/// The risks of groups 1 and 0, their difference, ratio and odds ratio with standard errors and intervals at `level`.
+/// `groups[i]` is 1, 0, or -1 for a row in neither. ERR_ROW where a row of a group has an outcome other than 0 or 1;
+/// ERR_NO_WEIGHT where a group's weights add up to 0.
+pub fn contrast(input: &[f64], groups: &[f64], strata: usize, clusters: usize, level: f64, result: &mut [f64], work: &mut [f64]) -> Result<(), i32> {
+    let rows = input.len() / PER_ROW;
+    let (cluster_work, stratum_work) = work.split_at_mut(clusters * SLOTS);
+    cluster_work.iter_mut().for_each(|v| *v = 0.0);
+    stratum_work.iter_mut().for_each(|v| *v = 0.0);
+    for c in 0..clusters {
+        cluster_work[c * SLOTS] = f64::NAN;
+    }
+    let (mut w1, mut y1, mut w0, mut y0) = (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64);
+    for i in 0..rows {
+        let row = &input[i * PER_ROW..(i + 1) * PER_ROW];
+        let (y, w, g) = (row[0], row[1], groups[i]);
+        if !w.is_finite() || w < 0.0 || !(g == 1.0 || g == 0.0 || g == -1.0) || (g >= 0.0 && !(y == 0.0 || y == 1.0)) {
+            return Err(ERR_ROW);
+        }
+        let (Some(h), Some(c)) = (code_of(row[2], strata), code_of(row[3], clusters)) else { return Err(ERR_CODE) };
+        let held = cluster_work[c * SLOTS];
+        if held.is_nan() {
+            cluster_work[c * SLOTS] = h as f64;
+        } else if held as usize != h {
+            return Err(ERR_CODE);
+        }
+        if g == 1.0 {
+            w1 += w;
+            y1 += w * y;
+        } else if g == 0.0 {
+            w0 += w;
+            y0 += w * y;
+        }
+        if g >= 0.0 && w > 0.0 {
+            cluster_work[c * SLOTS + 3] = 1.0;
+            stratum_work[h * 5 + 4] = 1.0;
+        }
+    }
+    if !(w1 > 0.0) || !(w0 > 0.0) {
+        return Err(ERR_NO_WEIGHT);
+    }
+    let (p1, p0) = (y1 / w1, y0 / w0);
+    let holding = (0..clusters).filter(|&c| cluster_work[c * SLOTS + 3] > 0.0).count();
+    let holding_strata = (0..strata).filter(|&h| stratum_work[h * 5 + 4] > 0.0).count();
+    let df = holding as f64 - holding_strata as f64;
+    let t = if df > 0.0 { crate::pool::t_quantile_two_sided(1.0 - level / 100.0, df) } else { f64::NAN };
+    let s1 = |i: usize| if groups[i] == 1.0 { input[i * PER_ROW + 1] * (input[i * PER_ROW] - p1) / w1 } else { 0.0 };
+    let s0 = |i: usize| if groups[i] == 0.0 { input[i * PER_ROW + 1] * (input[i * PER_ROW] - p0) / w0 } else { 0.0 };
+    let difference_se = libm::sqrt(design_variance(input, |i| s1(i) - s0(i), cluster_work, stratum_work, strata, clusters));
+    let log_ratio_se = if p1 > 0.0 && p0 > 0.0 {
+        libm::sqrt(design_variance(input, |i| s1(i) / p1 - s0(i) / p0, cluster_work, stratum_work, strata, clusters))
+    } else {
+        f64::NAN
+    };
+    let inner = |p: f64| p > 0.0 && p < 1.0;
+    let log_odds_se = if inner(p1) && inner(p0) {
+        libm::sqrt(design_variance(input, |i| s1(i) / (p1 * (1.0 - p1)) - s0(i) / (p0 * (1.0 - p0)), cluster_work, stratum_work, strata, clusters))
+    } else {
+        f64::NAN
+    };
+    let difference = p1 - p0;
+    let ratio = if p0 > 0.0 { p1 / p0 } else { f64::NAN };
+    let odds = if p0 > 0.0 && p0 < 1.0 && p1 < 1.0 { (p1 / (1.0 - p1)) / (p0 / (1.0 - p0)) } else { f64::NAN };
+    result[Contrast::RiskExposed as usize] = p1;
+    result[Contrast::RiskUnexposed as usize] = p0;
+    result[Contrast::Difference as usize] = difference;
+    result[Contrast::DifferenceSe as usize] = difference_se;
+    result[Contrast::DifferenceLower as usize] = difference - t * difference_se;
+    result[Contrast::DifferenceUpper as usize] = difference + t * difference_se;
+    result[Contrast::Ratio as usize] = ratio;
+    result[Contrast::LogRatioSe as usize] = log_ratio_se;
+    result[Contrast::RatioLower as usize] = libm::exp(libm::log(ratio) - t * log_ratio_se);
+    result[Contrast::RatioUpper as usize] = libm::exp(libm::log(ratio) + t * log_ratio_se);
+    result[Contrast::OddsRatio as usize] = odds;
+    result[Contrast::LogOddsSe as usize] = log_odds_se;
+    result[Contrast::OddsLower as usize] = libm::exp(libm::log(odds) - t * log_odds_se);
+    result[Contrast::OddsUpper as usize] = libm::exp(libm::log(odds) + t * log_odds_se);
+    result[Contrast::DegreesOfFreedom as usize] = df;
+    Ok(())
+}
+
 /// Korn and Graubard's interval for a proportion `p` with design-based `se`, from `n` rows and `df` degrees of
 /// freedom, as NCHS applies it. Its adjusted effective size, lower and upper bounds; NaN where `p` is not a proportion
 /// or there are no degrees of freedom.
@@ -603,6 +780,73 @@ mod tests {
         assert_eq!(survey_run_ratio(95.0), 8);
         let result = unsafe { core::slice::from_raw_parts(survey_ptr(1) as *const f64, RESULT) };
         close(result[Out::MeanSe as usize], 0.12964958730392717, 1e-12, "se through the entry");
+    }
+
+    /// LONELY's outcome with each row's group, x exposed (1) and y unexposed (0): the contrast between them.
+    fn contrast_of(groups: &[f64; 8]) -> Result<std::vec::Vec<f64>, i32> {
+        let input: std::vec::Vec<f64> = LONELY.iter().flatten().copied().collect();
+        let mut result = std::vec![0.0; RESULT];
+        let mut work = std::vec![0.0; 4 * SLOTS + 2 * 5];
+        contrast(&input, groups, 2, 4, 95.0, &mut result, &mut work).map(|()| result)
+    }
+    const EXPOSED: [f64; 8] = [1., 0., 1., 0., 1., 1., 0., 1.];
+
+    #[test]
+    fn a_contrast_of_two_groups_is_svys() {
+        // svy 2026.1.1: estimation.mean("y", by="g").contrast(rd, log rr, log or), Singleton "center", design df.
+        let r = contrast_of(&EXPOSED).expect("contrast");
+        close(r[Contrast::RiskExposed as usize], 1.0 / 3.0, 1e-15, "risk, exposed");
+        close(r[Contrast::RiskUnexposed as usize], 2.0 / 3.0, 1e-15, "risk, unexposed");
+        close(r[Contrast::Difference as usize], -1.0 / 3.0, 1e-15, "difference");
+        close(r[Contrast::DifferenceSe as usize], 0.4874980215217845, 1e-12, "se of the difference");
+        close(r[Contrast::DifferenceLower as usize], -2.4308680263815017, 1e-10, "difference lower");
+        close(r[Contrast::DifferenceUpper as usize], 1.764201359714835, 1e-10, "difference upper");
+        close(r[Contrast::Ratio as usize], 0.5, 1e-15, "risk ratio");
+        close(r[Contrast::LogRatioSe as usize], 1.1055415967851332, 1e-12, "se of the log ratio");
+        close(r[Contrast::RatioLower as usize], libm::exp(-5.449908749819078), 1e-10, "ratio lower");
+        close(r[Contrast::RatioUpper as usize], libm::exp(4.063614388699187), 1e-10, "ratio upper");
+        close(r[Contrast::OddsRatio as usize], 0.25, 1e-15, "odds ratio");
+        close(r[Contrast::LogOddsSe as usize], 2.1937410968480306, 1e-12, "se of the log odds ratio");
+        close(r[Contrast::OddsLower as usize], libm::exp(-10.82520047983665), 1e-10, "odds lower");
+        // Group y holds no row in cluster c2; the two together hold every cluster: two degrees of freedom, svy's.
+        assert_eq!(r[Contrast::DegreesOfFreedom as usize], 2.0);
+    }
+
+    #[test]
+    fn a_group_with_no_cases_has_a_difference_and_no_ratios() {
+        let mut none = EXPOSED;
+        // Rows 0, 2 and 3 are the only cases among x (rows 0 and 2) and y (row 3): x without its cases.
+        none[0] = -1.0;
+        none[2] = -1.0;
+        let r = contrast_of(&none).expect("contrast");
+        assert_eq!(r[Contrast::RiskExposed as usize], 0.0);
+        assert!(r[Contrast::Difference as usize].is_finite() && r[Contrast::DifferenceSe as usize].is_finite());
+        assert!(r[Contrast::Ratio as usize] == 0.0 && r[Contrast::LogRatioSe as usize].is_nan(), "ratio 0, no log interval");
+        assert!(r[Contrast::OddsRatio as usize] == 0.0 && r[Contrast::LogOddsSe as usize].is_nan());
+    }
+
+    #[test]
+    fn a_contrast_refuses_an_outcome_that_is_not_0_or_1_and_an_empty_group() {
+        let mut input: std::vec::Vec<f64> = LONELY.iter().flatten().copied().collect();
+        let mut result = std::vec![0.0; RESULT];
+        let mut work = std::vec![0.0; 4 * SLOTS + 2 * 5];
+        input[0] = 2.0;
+        assert_eq!(contrast(&input, &EXPOSED, 2, 4, 95.0, &mut result, &mut work), Err(ERR_ROW));
+        let input: std::vec::Vec<f64> = LONELY.iter().flatten().copied().collect();
+        assert_eq!(contrast(&input, &[1.0; 8], 2, 4, 95.0, &mut result, &mut work), Err(ERR_NO_WEIGHT));
+    }
+
+    #[test]
+    fn the_wasm_entry_reads_its_groups() {
+        let _guard = SURVEY_TEST_LOCK.lock().unwrap();
+        assert_eq!(survey_prepare(8, 2, 4), 1);
+        let input = unsafe { core::slice::from_raw_parts_mut(survey_ptr(0) as *mut f64, 8 * PER_ROW) };
+        input.copy_from_slice(&LONELY.iter().flatten().copied().collect::<std::vec::Vec<f64>>());
+        let g = unsafe { core::slice::from_raw_parts_mut(survey_ptr(2) as *mut f64, 8) };
+        g.copy_from_slice(&EXPOSED);
+        assert_eq!(survey_run_contrast(95.0), 8);
+        let result = unsafe { core::slice::from_raw_parts(survey_ptr(1) as *const f64, RESULT) };
+        close(result[Contrast::DifferenceSe as usize], 0.4874980215217845, 1e-12, "se through the entry");
     }
 
     #[test]

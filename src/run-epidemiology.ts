@@ -116,6 +116,14 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
   const declaredDesign=connected;
   const read=(found:TwoByTwoResult)=>
     declaredDesign?readUnderDesign(found,declaredDesign):readUndeclared(found);
+  // THE SURVEY'S DESIGN, as Describe columns… declared it upstream (data-2): weighted figures beside the unweighted ones,
+  // or why none are estimated, said on every path.
+  const {declaredUpstream,designOf}=await import('./column-metadata.js');
+  const {designDeclared,surveyNotEstimated,twoByTwoSurvey,UNDER_DESIGN}=await import('./two-by-two-survey.js');
+  const survey=designOf(declaredUpstream(workflow.nodes,workflow.edges,node.id));
+  const surveyDeclared=designDeclared(survey);
+  const notUnderSurvey=surveyDeclared?surveyNotEstimated(node.params):undefined;
+  const saidNot=notUnderSurvey?` ${notUnderSurvey}`:'';
   // THE RATE LAYOUT: events and units at risk per group, and the rate ratio. The design is read BEFORE the
   // computation, so a rate ratio the design cannot support is never computed and then hidden. Experiment 161,
   // step 6; the Rate ratio widget it replaces read only a Rate step's result.
@@ -135,7 +143,7 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
       rowCount:4,missingValueCount:0,twoByTwo:result,
       ...(declaredDesign?{design:{...declaredDesign,sentence:rateRatioDesignSentence(declaredDesign)}}:{}),
       sentence:rateTwoByTwoSentence(result)
-        +(declaredDesign?` ${rateRatioDesignSentence(declaredDesign)}`:'')} as unknown as DisplayValue;
+        +(declaredDesign?` ${rateRatioDesignSentence(declaredDesign)}`:'')+saidNot} as unknown as DisplayValue;
     receipts.push(rateTwoByTwoReceipt(node,result,runId,
       workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from) as unknown as Receipt);
     machined[node.id]=[rateTwoByTwoEquationNote(result,node.id)];
@@ -145,7 +153,7 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
   if((node.params.exposureColumns?.length??0)>1){
     const several=computeExposures(table,node.params,node.params.exposureColumns!,read);
     value={...several.table,sentence:several.sentence
-      +(declaredDesign?` ${declaredDesign.sentence}`:'')} as unknown as DisplayValue;
+      +(declaredDesign?` ${declaredDesign.sentence}`:'')+saidNot} as unknown as DisplayValue;
     receipts.push({nodeId:node.id,kind:'computation',method:several.sentence,
       exposures:several.rows.map(row=>row.column),
       unreadable:several.rows.filter(row=>!row.result).map(row=>row.column)} as unknown as Receipt);
@@ -165,7 +173,12 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
   // THE SHARE OF CASES EXPOSED AND THE FRACTIONS (fepi-2), read after the design so they name the ratio it reports; and
   // the trend over scored levels, where the practitioner scored them.
   const readAs=read(computed);
-  const result={...readAs,impact:impactOf(readAs),
+  // EACH MEASURE UNDER THE DESIGN SITS AFTER ITS UNWEIGHTED ONE, which stays the lead estimate.
+  const weighted=surveyDeclared&&!notUnderSurvey?twoByTwoSurvey(table,node.params,readAs,survey):undefined;
+  const placed=new Set<string>();
+  const estimates=weighted?readAs.estimates.flatMap(e=>[e,...weighted.estimates.filter(w=>w.name===e.name+UNDER_DESIGN&&!placed.has(w.name)&&placed.add(w.name))]):readAs.estimates;
+  const result={...readAs,estimates,impact:impactOf(readAs),
+    ...(weighted?{survey:weighted}:{}),...(notUnderSurvey?{surveyNotEstimated:notUnderSurvey}:{}),
     ...(node.params.trendScores?.length?{trend:trendOf(table,node.params,node.params.trendScores)}:{})};
   // THE COUNTS ARE THE VALUE AND THE ESTIMATES RIDE ON IT, the arrangement `rate_ratio`
   // settled on 2026-10-26 after one row holding 8.40 showed the summary and hid the thing
@@ -191,7 +204,7 @@ export async function runTwoByTwo(ctx:StepContext<'two_by_two'>):Promise<unknown
     rowCount:4,missingValueCount:0,twoByTwo:result,
     ...(declaredDesign?{design:declaredDesign}:{}),
     sentence:twoByTwoSentence(result)
-      +(declaredDesign?` ${declaredDesign.sentence}`:'')} as unknown as DisplayValue;
+      +(declaredDesign?` ${declaredDesign.sentence}`:'')+(weighted?` ${weighted.sentence}`:saidNot)} as unknown as DisplayValue;
   receipts.push(twoByTwoReceipt(node,result,runId,
     workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
   machined[node.id]=[twoByTwoEquationNote(result,node.id)];

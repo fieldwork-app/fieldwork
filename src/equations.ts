@@ -540,6 +540,17 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
 
   const used:string[]=[];
   for(const estimate of result.estimates){
+    // UNDER THE SURVEY'S DESIGN (data-2): no closed form in the cells, so the figure and its interval, and the design in
+    // one paragraph after the measures.
+    if(result.survey&&estimate.name.endsWith(', under the survey’s design')){
+      used.push('Taylor linearization');
+      const r=(v:number|null)=>v===null?'':round(v,estimate.name.startsWith('risk difference')?4:2);
+      text+=`\n\n**${estimate.reportedAs??estimate.name}**, ${estimate.method}: `
+        +(estimate.unavailable?`not computed: ${estimate.unavailable}`
+          :`${r(estimate.value)}`+(estimate.lower!==null&&estimate.upper!==null?`, ${r(estimate.lower)} to ${r(estimate.upper)} (${estimate.level}%)`
+            :`. ${estimate.intervalUnavailable??'Its interval was not computed.'}`))+'.';
+      continue;
+    }
     used.push(estimate.method);
     const before=text.length;
     if(estimate.name==='risk ratio')
@@ -682,6 +693,8 @@ export function twoByTwoEquationNote(result:TwoByTwoResult,nodeId:string,
   if(result.reading?.design===null)text+=`\n\nNo study design was connected, so these measures `
     +`are named by their arithmetic and not by what they measure.`;
   text+=impactLines(result);
+  if(result.survey)text+=`\n\n${result.survey.sentence}`;
+  else if(result.surveyNotEstimated)text+=`\n\n${result.surveyNotEstimated}`;
   if(result.strataLeftOut.length)
     text+=`\n\nThis table also holds `
       +`${result.strataLeftOut.map(v=>`"${v}"`).join(', ')} in ${exposureColumn}, which is in `

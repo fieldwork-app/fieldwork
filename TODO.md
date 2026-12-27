@@ -3564,6 +3564,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       reported. Found: rows of clusters give the same rate and standard error as rows of people and a design effect of
       1.6 where people give 5.9, the design effect being against the rows given (said in the manual). Parity once
       merged. Next: `two_by_two`, then `regression`.
+      **Two-by-two 0.13.0, 2026-12-27** (`data-2`; the practitioner: *"Next"*): the risk difference, risk ratio and odds
+      ratio under the declared design, each after its unweighted one. `kernel/src/survey.rs`'s `contrast` linearizes
+      the two group means (scores w(y − p)/W per group; the ratios' on the log scale), df the clusters less the strata
+      holding either group; four Rust tests pin svy 2026.1.1's `estimation.mean(by).contrast`. Each group's risk takes
+      Korn and Graubard's interval. Only a line list of one exposure with no strata or matched sets; counts, Stratify
+      by, matched sets, several exposures and the rate layout say they are not estimated under the design.
+      `tests/a-two-by-two-under-a-survey-design.test.mjs` (7; the first five failing first, the module absent) and
+      `tests/a-two-by-two-is-estimated-under-its-design.browser.mjs` (Chromium). Not done: the Mantel-Haenszel figures
+      under a design; a citation for Taylor linearization (the note says none read). Lab check 100 by PR next.
       **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
       design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
       cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten

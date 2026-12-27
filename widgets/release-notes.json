@@ -1294,16 +1294,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.12.0",
-   "released": "2026-12-25",
+   "version": "0.13.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "added",
-     "description": "Matched sets of one case and several controls. Where a set named by the matched-set column holds more than one control (1:2 to 1:4 matching, routine in field investigations), each set is a stratum of its own and the figures are the Mantel-Haenszel odds ratio over the sets, with its Robins-Breslow-Greenland interval, and the Mantel-Haenszel chi-square, uncorrected and corrected, from the kernel. Until now such a set was left out, and with it most of a small investigation's data. Sets of one case and one control alone keep the pairs' figures: the discordant pairs' ratio, its exact interval and McNemar's tests. The Results table counts the sets by how many controls each holds. Item 28, fepi-6."
-    },
-    {
-     "kind": "changed",
-     "description": "A set left out is now counted as having no case, more than one case, or no control, in place of 'more than one control' and 'not one case and one control'. A set with more than one case is left out because its exact conditional likelihood is not computed."
+     "description": "Under a survey's design declared in Describe columns… (a weight, a stratum or a cluster), a line list of one exposure also gives the risk difference, risk ratio and odds ratio under that design, each after its unweighted one: Taylor-linearized standard errors in the kernel, clusters with replacement, no finite population correction, intervals t on the degrees of freedom of the clusters and strata holding either group (the ratios' on the log scale). Each group's weighted risk takes Korn and Graubard's interval. Counts, strata, matched sets and several exposures say they are not estimated under the design."
     }
    ],
    "breaking": false,

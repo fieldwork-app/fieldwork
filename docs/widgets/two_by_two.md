@@ -256,6 +256,30 @@ is conditional logistic regression.
 the matched odds ratio are reported where **odds ratio** is ticked, the Mantel-Haenszel risk ratio where **risk ratio**
 is.
 
+### Under a survey's design
+
+Where the table's **Describe columns…** says which column is the sampling weight, the stratum or the cluster, the risk
+difference, the risk ratio and the odds ratio are also estimated under that design. Nothing is set in Two-by-two
+itself.
+
+- It needs **Each row is one subject**, one exposure, and no **Stratify by** or matched sets. Otherwise the sentence
+  says the layout is not estimated under the design, and the unweighted figures are given as before.
+- Each group's risk is its weighted share of cases, with Korn and Graubard's interval, as **Descriptive statistics**
+  gives a percent's.
+- The standard errors are by Taylor linearization, with clusters taken as drawn with replacement and no finite
+  population correction. The ratios' intervals are worked on the log scale.
+- The intervals are t on the degrees of freedom of the clusters and strata holding either group.
+- A stratum with one cluster is centred on the overall mean, and named.
+
+What you see:
+
+- Each measure under the design sits right after its unweighted one, named the same with **, under the survey's
+  design** added. The unweighted measure stays first.
+- The sentence gives each group's weighted risk and its interval.
+- A record with no usable weight, stratum or cluster is in the four cells and in no survey figure, and the sentence
+  counts it.
+- The receipt and the Methods note carry the design, each group's weighted risk and the measures under it.
+
 ### The equation, as a note for your Methods section
 
 Every run machines a note into **Methods** on the Notes tab, writing the four cells as `a`, `b`,
@@ -305,6 +329,13 @@ house supplied by each water company?*
 The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
+
+### 2026-12-27 · Measures under a survey's design (0.13.0)
+
+**Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, a line list of
+one exposure also gives the risk difference, the risk ratio and the odds ratio under that design. Each comes with its
+interval, right after the unweighted measure. Each group's weighted risk is in the sentence. Counts, strata, matched
+sets and several exposures are not estimated under a design, and the sentence says so.
 
 ### 2026-12-25 · Matched sets with more than one control (0.12.0)
 

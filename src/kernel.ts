@@ -201,6 +201,8 @@ export interface Kernel {
   // A ratio (Rate under a design, data-2): each row's units at survey_ptr(2), and survey_run_ratio.
   survey_prepare(rows:number,strata:number,clusters:number):number; survey_ptr(which:number):number; survey_run(level:number):number;
   survey_run_ratio(level:number):number;
+  // A contrast of two groups (Two-by-two under a design, data-2): each row's group, 1, 0 or -1, at survey_ptr(2).
+  survey_run_contrast(level:number):number;
   pool_run(estimator:number,hartungKnapp:number,alpha:number,z:number):number;
   // Moran's I and local Moran over areas (kernel/src/moran.rs, experiment 247): values (0), populations (1), where each
   // area's neighbours start (2) and the neighbours (3), as f64; eight figures of the layer then four an area at (4).

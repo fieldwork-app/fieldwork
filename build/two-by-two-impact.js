@@ -1,2 +1,2 @@
-import{a,b,c}from"./chunks/chunk-74HRQDVJ.js";import"./chunks/chunk-Q3QW4J7E.js";import"./chunks/chunk-37BE57ZY.js";import"./chunks/chunk-Z6E67D5F.js";import"./chunks/chunk-ZPZKUBKQ.js";import"./chunks/chunk-2BMSX7CJ.js";import"./chunks/chunk-GZYW6HWY.js";import"./chunks/chunk-KVMUXFPB.js";export{b as SCREENING_METHOD,a as impactOf,c as trendOf};
+import{a,b,c}from"./chunks/chunk-YCE6DY5P.js";import"./chunks/chunk-2R6VVC2Z.js";import"./chunks/chunk-EAXVIDBE.js";import"./chunks/chunk-56PAXJWX.js";import"./chunks/chunk-QSJNDIUC.js";import"./chunks/chunk-SDPUTSZ5.js";import"./chunks/chunk-EA6WUILQ.js";import"./chunks/chunk-KVMUXFPB.js";export{b as SCREENING_METHOD,a as impactOf,c as trendOf};
 //# sourceMappingURL=two-by-two-impact.js.map
