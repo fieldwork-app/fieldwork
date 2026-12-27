@@ -3785,6 +3785,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        default. To settle: which product kind each example writes towards (a choice for the practitioner, per example),
        whether an example may write towards none, and a check that holds it (marks without their target at least).
        A fetched example's targets live in its own repository's bundle, so each change is a re-export and a pin.
+       **Investigated 2026-12-27** in [the Writing towards audit](docs/audits/working_towards_audit.md), with a default
+       for each example; the work it plans is 0.239 item 1.
     6. **Time to event on H7N9, China 2013, added 2026-12-27** (the practitioner, of the open-datasets audit
        [time_to_event_open_datasets_audit.md](docs/audits/time_to_event_open_datasets_audit.md): *"Yes to H7N9"*):
        `fluH7N9_china_2013` from `reconhub/outbreaks` (Kucharski et al. 2014), 136 cases with onset, hospitalisation and
@@ -3815,6 +3817,23 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        experiment record with the D1-D10 review before code, the computation in the kernel. Before choosing a method:
        read the terms of InterVA's symptom-by-cause table and of the PHMRC data (CC BY 4.0 per the audit, to confirm),
        and ask before either download.
+  - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
+    docs/audit. We can add that as TODO for 0.239"*).
+    1. **Every example writes towards something: the
+       [Writing towards audit](docs/audits/working_towards_audit.md).** It answers 0.238 item 5's investigation:
+       6 of 23 fetched examples declare `project.targets`, and 6 of the 9 targets are used by none (both sitrep styles,
+       both surveillance styles, the full report and the bibliometric review). It recommends a default for each
+       example and three waves. **Wave 1:** targets on the six untargeted examples that already hold notes (1855
+       cholera, Salmonella Germany, Brazil dengue, Nigeria immunization, NYC ozone, population models), and the
+       gallery drift on sea level, DRC street networks, MERS and syndromic surveillance. **Wave 2:** the six targets
+       used by none, each on its example. **Wave 3:** the remaining five; `example-workflows-rulesets` stays at none
+       on purpose. Each is a change to the example's own repository, a re-export and a re-pin in
+       `widgets/examples.json`.
+       **Not in the audit, to carry with it:** the two built-in projects (`BUILT_IN_PROJECTS` in `src/project.ts`,
+       1854 cholera and Hagelloch), which item 5 counted with no target; and the check item 5 asked for, so that a
+       gallery or story mark with no matching target fails, which is what let the drift happen. A repair needs a
+       failing test, so that check comes first. A target with no notes behind it shows an empty outline: whether a
+       wave-2 or wave-3 example needs notes drafted for review before its target is set is part of the item.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
