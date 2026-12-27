@@ -3780,6 +3780,10 @@ const builders={
         adjust:[{column:'age',as:'categorical'}],errors:'wald',interaction:{modifier:'age'}}},
       {note:'Linear: dose by weight',params:{family:'linear',outcome:'bp',exposure:{column:'dose',as:'numeric'},
         adjust:[{column:'weight',as:'numeric'}],errors:'wald',interaction:{modifier:'weight'}}},
+      // WITHIN STRATA (2026-12-27, TODO item 38's rest): the same Poisson interaction with age group absorbed.
+      {note:'Poisson: temp by zone, with a log population offset, within age groups as strata',params:{family:'poisson',outcome:'cases',
+        exposure:{column:'temp',as:'numeric'},adjust:[{column:'zone',as:'categorical'}],strata:['age'],offset:'logpop',errors:'wald',
+        interaction:{modifier:'zone'}}},
     ].map(c=>({...c,...model(fitRegression(synthetic,specFrom(c.params)))}));
     // HAGELLOCH: each child's secondary cases, counted from the infector column as Transmission chains counts them.
     const hagelloch=JSON.parse(await readFile(new URL('../examples/hagelloch-1861/cases.json',import.meta.url),'utf8')).features.map(f=>f.properties);

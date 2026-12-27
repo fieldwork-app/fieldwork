@@ -2842,6 +2842,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         **Found done 2026-12-27:** one declared interaction shipped in Regression 0.15.0 on 2026-12-19 (the practitioner's
         yes that day), checked against statsmodels by lab check 79 (patsy builds the columns). Left: an interaction
         with strata, which check 79's fixture does not hold; added at the end-of-batch fixture re-export.
+        **Added 2026-12-27** (the practitioner: *"Next"*): `regression-counts-001` gains a Poisson interaction within
+        age groups as strata; [validation-lab #48](https://github.com/fieldwork-app/validation-lab/pull/48), 48 of 48
+        figures, 285 in all, agrees. Found: within strata Fieldwork reports the conditional log-likelihood (each
+        stratum's events given its total), not the one-indicator-per-stratum model's; the coefficients are the same,
+        nothing shows the figure, and the profile intervals use its differences, so the check now states and
+        recomputes the conditional one. Parity once merged. Left: an interaction within matched sets.
     39. **Re-read the four findings this pass did not, before anything is built on them.** `ds-2` first: its whole-DAG
         re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
         front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then
