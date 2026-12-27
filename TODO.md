@@ -3591,8 +3591,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       freedom, R svyglm's convention, which svy follows. Four Rust tests pin svy 2026.1.1's `glm` figures. Matched
       sets, absorbed strata and negative binomial say they are not fitted under a design; a chosen likelihood-ratio,
       HAC or scaled interval is said unused. `tests/a-regression-under-a-survey-design.test.mjs` (7, all failing first)
-      and `tests/a-regression-is-fitted-under-its-design.browser.mjs` (Chromium). Not done: lab check 101 (the survey
-      GLM against svy on Goma) by PR, next; Study design X6.1 after it.
+      and `tests/a-regression-is-fitted-under-its-design.browser.mjs` (Chromium). Lab check 101 by PR, 2026-12-27:
+      [validation-lab #47](https://github.com/fieldwork-app/validation-lab/pull/47), Goma in three cases (logistic on sex
+      and age group, the whole survey; Poisson on sex and linear on age group, S1 cut to one cluster, weights blanked),
+      43 figures each against svy's `glm` and against the formulas, agrees; six planted faults caught. Builder
+      `regression-survey-goma-001`. Parity once merged. Next: Study design X6.1.
       **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
       design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
       cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten

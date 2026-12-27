@@ -18,7 +18,7 @@
 //                   | contours-001 (reads Copernicus DEM from Planetary Computer)
 //                   | raster-tiles-001 | road-times-001
 //                   | diagnostic-accuracy-001 | sample-size-001 | descriptive-hagelloch-001 | descriptive-snow-001 | descriptive-percentiles-001 | date-forms-001 | week-ids-001 | web-mercator-001
-//                   | survey-design-goma-001, rate-survey-goma-001, two-by-two-survey-goma-001 (read the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
+//                   | survey-design-goma-001, rate-survey-goma-001, two-by-two-survey-goma-001, regression-survey-goma-001 (read the Goma survey workbook: GOMA_XLSX, default ~/Downloads/Fieldwork/msf-goma-ocv-2022/)
 //                   | call-mutations-001, genetic-distance-001 (need FIELDWORK_HIV_POL_FASTA) | phylo-tree-001
 //                   | matched-sets-001 | conditional-logistic-001 | matched-sets-002 | conditional-logistic-002 (read example-1976-los-angeles-endometrial beside this repository)
 //                   | appraised-works-shares-001 | donut-geomask-001 | two-by-two-impact-001 | cell-shares-001 | utm-001 | shapefile-001
@@ -2520,6 +2520,52 @@ const builders={
     return {fixture:{
       ...base('two-by-two-survey-goma-001','two_by_two','Two-by-two under a survey design','src/two-by-two-survey.ts#twoByTwoSurvey; src/survey-design.ts#surveyContrast; kernel/src/survey.rs#contrast'),
       declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), one row per person: each group\'s risk p_g = sum over the group of w y / W_g, W_g its weights, y 1 for vaccinated and 0 for not; a row with another value in either column is in neither group but keeps its place in the design. Scores s_g = w (y - p_g) / W_g on the group\'s rows, 0 elsewhere. The risk difference p1 - p0 with the scores s1 - s0; the log risk ratio with s1/p1 - s0/p0; the log odds ratio with s1/(p1(1-p1)) - s0/(p0(1-p0)). Each variance by Taylor linearization: per stratum, n_h/(n_h - 1) times the sum of squared deviations of cluster score totals from their stratum mean, clusters drawn with replacement, no finite population correction; a stratum of one cluster centred on the grand mean of all cluster totals, with no n/(n - 1). Degrees of freedom the clusters less the strata holding a record of either group with weight above 0. Intervals estimate +- t(df) se, the ratios exp(log +- t se). Each group\'s risk alone has Korn and Graubard\'s interval. A record with no usable weight, stratum or cluster is in no survey figure. Each weight is the stratum\'s population over the people kept in it.'},
+      source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups and anydose are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
+      output:{cases}},files:{}};
+  },
+  async 'regression-survey-goma-001'(){
+    // REGRESSION UNDER A SURVEY'S DESIGN (data-2, Regression 0.19.0; lab check 101). The Goma survey as
+    // two-by-two-survey-goma-001 reads it, the same columns and no other, geopoint never: whether vaccinated (anydose,
+    // 1 or 0) on sex and age group, one row per person. Three cases, one per family: a logistic model on sex and age
+    // group, the whole survey; a Poisson model on sex, and a linear one on age group, with stratum S1 cut to its first
+    // cluster and every 97th record's weight blanked, so a stratum has one cluster and records are left out.
+    const {fitRegression}=await import('../build/regression.js');
+    const {readXlsx}=await import('../build/xlsx.js');
+    const {homedir}=await import('node:os');
+    const path=process.env.GOMA_XLSX||`${homedir()}/Downloads/Fieldwork/msf-goma-ocv-2022/ECVGoma2022_clean_data_final.xlsx`;
+    let bytes;
+    try{bytes=readFileSync(path);}catch{throw new Error(`The Goma survey workbook is not at ${path}. Set GOMA_XLSX to a local copy of it.`);}
+    const md5=createHash('md5').update(bytes).digest('hex');
+    if(md5!=='1412548a6e555c5fe6726cec2b7879a7')throw new Error(`The Goma workbook's md5 is ${md5}, not Zenodo's 1412548a6e555c5fe6726cec2b7879a7.`);
+    const [sheet]=readXlsx(new Uint8Array(bytes));
+    const col=name=>{const i=sheet.headers.indexOf(name);if(i<0)throw new Error(`The Goma workbook has no ${name} column.`);return i;};
+    const KEPT=['strate','grappe','population','sexe','agegroups','anydose'];
+    const at=Object.fromEntries(KEPT.map(c=>[c,col(c)]));
+    const people=sheet.rows.map(r=>Object.fromEntries(KEPT.map(c=>[c,r[at[c]]===undefined||r[at[c]]===null?'':String(r[at[c]]).trim()])));
+    const weighted=list=>{const n=new Map();for(const p of list)n.set(p.strate,(n.get(p.strate)??0)+1);
+      return list.map(({population,...p})=>({...p,weight:String(Number(population)/n.get(p.strate))}));};
+    const survey={weight:'weight',stratum:'strate',cluster:'grappe'};
+    const step=(name,records,spec)=>{
+      const r=fitRegression(records,{...spec,survey});
+      return {name,spec,records,
+        fieldwork:{estimates:r.estimates.map(({term,column,level,coefficient,se,lower,upper,p,unavailable})=>({term,column,level,coefficient,se,lower,upper,p,unavailable})),
+          errors:r.errors,rows:r.rows,survey:r.survey,surveyNotEstimated:r.surveyNotEstimated}};};
+    const firstS1=people.find(p=>p.strate==='S1').grappe;
+    const cut=weighted(people.filter(p=>p.strate!=='S1'||p.grappe===firstS1)).map((p,i)=>i%97===5?{...p,weight:''}:p);
+    const cases=[
+      step('logistic, vaccinated on sex and age group, the whole survey',weighted(people),
+        {family:'logistic',outcome:'anydose',cases:['1'],controls:['0'],exposure:{column:'sexe',as:'categorical',reference:'M'},
+          adjust:[{column:'agegroups',as:'categorical',reference:'[15,120)'}]}),
+      step(`Poisson, vaccinated on sex, stratum S1 cut to one cluster (${firstS1}), every 97th weight blanked`,cut,
+        {family:'poisson',outcome:'anydose',exposure:{column:'sexe',as:'categorical',reference:'M'}}),
+      step(`linear, vaccinated on age group, stratum S1 cut to one cluster (${firstS1}), every 97th weight blanked`,cut,
+        {family:'linear',outcome:'anydose',exposure:{column:'agegroups',as:'categorical',reference:'[15,120)'}})];
+    const allowed=new Set(['strate','grappe','weight','sexe','agegroups','anydose']);
+    if(/geopoint/.test(JSON.stringify(cases))||cases.some(c=>c.records.some(r=>Object.keys(r).some(k=>!allowed.has(k)))))
+      throw new Error('The Goma fixture would carry a column it must not: only the design, the weight and the three columns modelled are kept.');
+    return {fixture:{
+      ...base('regression-survey-goma-001','regression','Regression under a survey design','src/regression.ts#fitRegression; kernel/src/glm_survey.rs#glm_fit_survey'),
+      declaredParameters:{semantics:'Under the declared design (weight, stratum, cluster), one row per person: a record with no usable weight, stratum or cluster, or with no value in a column modelled, is in neither the fit nor the design. The coefficients maximise the weighted pseudo-likelihood (IRLS with the sampling weights as prior weights; logit, log and identity links). Their covariance is the sandwich A^-1 M A^-1: A = sum w v(mu) x x\', M per stratum n_h/(n_h - 1) times the sum of (t_hc - tbar_h)(t_hc - tbar_h)\' over its clusters, t_hc the cluster\'s total of the scores w (y - mu) x; clusters drawn with replacement, no finite population correction; a stratum of one cluster centred on the grand mean of every cluster\'s total, with no n/(n - 1). A linear model\'s scores are w (y - mu) x and A = sum w x x\', with no scale. Intervals and p on t with df = (clusters - strata) - (k - 1), k the coefficients with the intercept: R svyglm\'s convention. A ratio\'s interval is exp(b +- t se). A categorical column is coded one 0/1 column per level beside its reference. Each weight is the stratum\'s population over the people kept in it.'},
       source:'Epicentre, Oral cholera vaccine coverage survey, Goma, August 2022, doi:10.5281/zenodo.12651252, CC BY 4.0, ECVGoma2022_clean_data_final.xlsx (md5 1412548a6e555c5fe6726cec2b7879a7). Only strate, grappe, population (as the weight), sexe, agegroups and anydose are read. Licence: CC BY 4.0, Briskin and Broban, Epicentre.',
       output:{cases}},files:{}};
   },
