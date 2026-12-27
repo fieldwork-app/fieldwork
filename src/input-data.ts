@@ -62,13 +62,21 @@ import {geometryBounds} from './study-area.js';
 import {pointRelation} from './spatial-predicates.js';
 const feature=(id:string,name:string,coordinates:Position|null):PointFeature=>({type:'Feature',id,properties:{name},geometry:coordinates?{type:'Point',coordinates}:null});
 /** `maxRecords` is the caller's: points default to MAX_POINT_RECORDS, and a table passes its own ceiling, MAX_TABLE_ROWS. */
-export function parseCSV(text:string,maxRecords=MAX_POINT_RECORDS,maxChars=MAX_POINT_FILE_BYTES):CSVTable{
+/** WHICH CHARACTER SEPARATES A CSV'S FIELDS (ds-3's delimiter half, 0.237): its header line decides, outside quotes. A
+ *  file saved from a spreadsheet set for a language that writes decimals with a comma is separated by semicolons, and a
+ *  paste from a spreadsheet by tabs; a comma reader made either one column, without a word. */
+export function csvDelimiter(text:string):','|'\t'|';'{
+  const counts={',':0,'\t':0,';':0};let quoted=false;
+  for(const c of text.replace(/^\uFEFF/,'')){if(c==='"')quoted=!quoted;else if(!quoted){if(c==='\n'||c==='\r')break;if(c in counts)counts[c as keyof typeof counts]++;}}
+  return counts['\t']>counts[',']&&counts['\t']>=counts[';']?'\t':counts[';']>counts[',']?';':',';
+}
+export function parseCSV(text:string,maxRecords=MAX_POINT_RECORDS,maxChars=MAX_POINT_FILE_BYTES,delimiter:','|'\t'|';'=','):CSVTable{
   if(text.length>maxChars)throw new Error(`CSV exceeds the ${maxChars/1e6} MB limit.`);
   text=text.replace(/^\uFEFF/,'');const rows:string[][]=[];let row:string[]=[],field='',quoted=false,closed=false;
   const endField=()=>{row.push(field);field='';closed=false;};
   const endRow=()=>{endField();if(row.some(s=>s.trim()))rows.push(row);row=[];if(rows.length>maxRecords+1)throw new Error(`CSV supports at most ${maxRecords.toLocaleString('en-US')} records.`);};
   for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++;}else{quoted=false;closed=true;}}else field+=c;continue;}
-    if(c===',')endField();else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();}else if(c==='"'&&!field&&!closed)quoted=true;else{if(closed||c==='"')throw new Error('Malformed CSV quoting.');field+=c;}}
+    if(c===delimiter)endField();else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;endRow();}else if(c==='"'&&!field&&!closed)quoted=true;else{if(closed||c==='"')throw new Error('Malformed CSV quoting.');field+=c;}}
   if(quoted)throw new Error('CSV has an unclosed quoted field.');if(field||row.length||closed)endRow();
   if(!rows.length)throw new Error('CSV needs a header row.');const given=rows.shift()!.map(s=>s.trim());
   // A COLUMN WITH NO NAME, OR ANOTHER'S, IS NAMED AND SAID, NOT REFUSED (2026-11-23): R writes its row numbers under an

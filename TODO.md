@@ -1,6 +1,6 @@
 # TODO
 
-_Created 2026-10-10 · Updated 2026-12-26_
+_Created 2026-10-10 · Updated 2026-12-27_
 
 The project's one list of open work. **Merged 2026-10-26 from two**: a root `TODO.md` of
 deferred work created 2026-10-10 and a `docs/todo.md` of committed work created 2026-10-11, one
@@ -2822,6 +2822,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         them well apart**; a reader newly wired and newly bumped in one gate tells you nothing about which moved.
         The delimiter half is separate and is confirmed: `src/input-data.ts:71` hard-codes `if(c===',')endField()` and
         `delimiterOf` is reachable only from the typed/pasted path, so a semicolon file lands as one column, silently.
+        **Done 2026-12-27, both halves** (Tabular data 0.38.0): `src/parquet-table.ts` reads a `.parquet` file with the
+        shipped `hyparquet` 1.31.3 (not bumped with it: the bump stays in the dependency group), each cell written as a
+        CSV of it would say it; hyparquet's own DECIMAL is a float product (12.34 came out 12.340000000000002), so a
+        decimal is written at its declared scale. `csvDelimiter` in `src/input-data.ts`, quote-aware, decides a file's
+        separator from its header line, for a file, a fetched file and typed text alike. Tests
+        `a-parquet-file-is-read-as-a-table` (unit, failing before; browser, Chromium), on a pyarrow-written fixture.
+        Not done: Point data's CSV reader still reads commas only; a Parquet file larger than the table's file limit is
+        refused by size as any file is, never read in row groups.
     38. **`ds-7`'s interaction terms, admissible only as a declared term.** `src/regression.ts:9` states: *"WHAT IS NOT
         DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not added."* Read in context that is
         non-automation, not refusal -- so `A x B` is admissible as a term the practitioner declares and not as
@@ -2829,6 +2837,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         say. The same paragraph sets the acceptance test: the design matrix is built *"the way R's model.matrix does
         for the terms used"*, so an interaction must reproduce R's `A:B` expansion column for column -- a Validation
         Lab check, not a unit test.
+        **Found done 2026-12-27:** one declared interaction shipped in Regression 0.15.0 on 2026-12-19 (the practitioner's
+        yes that day), checked against statsmodels by lab check 79 (patsy builds the columns). Left: an interaction
+        with strata, which check 79's fixture does not hold; added at the end-of-batch fixture re-export.
     39. **Re-read the four findings this pass did not, before anything is built on them.** `ds-2` first: its whole-DAG
         re-execution and eager boot hydration claim is the one `efficiency-and-effectiveness-first` would put near the
         front, and `gains-audit-is-running` wants a measured before-and-after that the audit does not carry. Then

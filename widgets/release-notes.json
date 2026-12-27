@@ -1176,12 +1176,16 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.37.0",
-   "released": "2026-12-25",
+   "version": "0.38.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Before, the file as published in the dialog, shows 40 rows and 40 columns at a time (the practitioner, 2026-12-25), the key columns on every page, with Previous and Next for rows and for columns. It drew the first 1,000 rows of every column: the Sri Lanka leptospirosis file's 230 columns were 808,619 elements, and Keep these with Done took 14.2 s in Chromium and timed out at 15 s on WebKit."
+     "kind": "added",
+     "description": "A Parquet file is read as a table, from a file or an address, with the reader already shipped for Overture's GeoParquet: dates as year-month-day, times with Z where the file says UTC, decimals at their declared scale, 64-bit integers exactly, lists and structs as JSON, geometry as GeoJSON, missing values empty; the import says which columns were written so."
+    },
+    {
+     "kind": "fixed",
+     "description": "A CSV file separated by semicolons or tabs was read as one column without a word; its header line now decides the separator, outside quotes, and the import says when it is not commas. Typed text uses the same rule."
     }
    ],
    "breaking": false,

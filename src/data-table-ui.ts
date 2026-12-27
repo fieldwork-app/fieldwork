@@ -10,9 +10,10 @@ import {describableColumns,isDescribed,dictionaryKeyOf} from './column-metadata.
 import type {DataTable,DataTableSource,TableSelection} from './data-table.js';
 import {tableHandedOn} from './table-handed-on.js';
 import {dataTable,wideDataTable,keyDomains,findingsSummary,recordsSaid,declaredWide,rowsNotKeptFrom,rowsNotKeptSaid,MAX_TABLE_ROWS,MAX_TABLE_FILE_BYTES,type TableRows} from './data-table.js';
-import {parseCSV,readTextFile,isCoordinateColumn} from './input-data.js';
+import {parseCSV,csvDelimiter,readTextFile,isCoordinateColumn} from './input-data.js';
 import {readStata,type StataTable} from './stata.js';
 import {readXlsx,type Sheet} from './xlsx.js';
+import {readParquet,type ParquetTable} from './parquet-table.js';
 import {fetchOrDeviceCopy,tablesInArchive,archiveEntry,asFile,type RemoteTableSource,progressText} from './remote-table.js';
 import {contentHash} from './project-files.js';
 import {dictionarySheets} from './columns-dialog.js';
@@ -236,7 +237,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     // paste from a spreadsheet works the same way as typing.
     +'<button type="button" role="tab" id="table-tab-typed" data-table-tab="typed" aria-controls="table-typed-part">Type or paste</button></div>'
     +'<section id="table-file-part" role="tabpanel" aria-labelledby="table-tab-file">'
-    +'<label class="field-label" for="table-file">CSV, Excel, Stata or PSMSL file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.xlsx,.dta,.rlrdata,.zip" multiple>'
+    +'<label class="field-label" for="table-file">CSV, Excel, Stata, Parquet or PSMSL file (up to '+FILE_BYTES/1e6+' MB, '+MAX_TABLE_ROWS.toLocaleString()+' rows)</label><input id="table-file" type="file" accept=".csv,text/csv,.tsv,.txt,.xlsx,.dta,.parquet,.rlrdata,.zip" multiple>'
     // ONLY FOR A FILE OF YOUR OWN (2026-11-20): a census table brings its dictionary, and a table from an address can be
     // given one in Describe columns. The practitioner: "we do not need the file picker section" there.
     // ITS DATA DICTIONARY, imported with it (the practitioner, 2026-11-13: "importable and viewable with the table input
@@ -870,11 +871,7 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
   let typedTimer=0,typedRead:{headers:string[];rows:string[][]}|undefined;
   // A PASTE FROM A SPREADSHEET IS TABS. Copying six rows out of Excel or Sheets puts TSV on the clipboard, and a
   // comma-only reader would make that one column per line. The header line decides, and the status line says which.
-  const delimiterOf=(text:string):','|'\t'|';'=>{
-    const first=text.split(/\r?\n/,1)[0]??'';
-    const count=(d:string)=>first.split(d).length-1;
-    return count('\t')>count(',')?'\t':count(';')>count(',')?';':',';
-  };
+  const delimiterOf=csvDelimiter;
   const asCsv=(text:string,delimiter:string):string=>delimiter===','?text
     :text.split(/\r?\n/).map(line=>line.split(delimiter)
       .map(cell=>/[",\n]/.test(cell)?`"${cell.replace(/"/g,'""')}"`:cell).join(',')).join('\n');
@@ -986,6 +983,9 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
     try{
       // A STATA FILE IS READ AS STATA WROTE IT, then meets the same dialog a CSV does. Experiment 169.
       stata=/\.dta$/i.test(file.name)?readStata(new Uint8Array(await file.arrayBuffer())):undefined;
+      // A PARQUET FILE (ds-3, 0.237), each cell as the file holds it, written as a CSV of it would say it.
+      const parquet:ParquetTable|undefined=/\.parquet$/i.test(file.name)?await readParquet(new Uint8Array(await file.arrayBuffer()),MAX_TABLE_ROWS):undefined;
+      if(request!==serial)return;
       // AN EXCEL WORKBOOK is read as its cells are written, one sheet at a time, then meets the same dialog a CSV does.
       const workbook=/\.xlsx$/i.test(file.name);
       if(workbook){
@@ -1007,14 +1007,18 @@ export function openTableEditor(onSave:(result:TableImport)=>boolean|Promise<boo
       }else{sheets=undefined;sheet=undefined;sheetRow.hidden=true;workbookSays.hidden=true;}
       if(request!==serial)return;
       // A TIDE GAUGE'S RECORD FROM PSMSL (2026-12-10): its .rlrdata, or the bundle, read as a table of years or months.
-      const psmsl=stata||workbook?undefined:await readPsmslFile(file);if(request!==serial)return;psmslRead=!!psmsl;
+      const psmsl=stata||workbook||parquet?undefined:await readPsmslFile(file);if(request!==serial)return;psmslRead=!!psmsl;
       if(psmsl&&psmsl.rows.rows.length>MAX_TABLE_ROWS)throw new Error(`${psmsl.rows.rows.length.toLocaleString()} rows; at most ${MAX_TABLE_ROWS.toLocaleString()} can be imported.`);
-      const read=stata||workbook||psmsl?undefined:await readTextFile(file);text=read?.text??'';if(request!==serial)return;
-      parsed=stata??psmsl?.rows??(sheet?{headers:sheet.headers,rows:sheet.rows}:undefined)??{...parseCSV(text,MAX_TABLE_ROWS,FILE_BYTES),...(read?.encoding?{encoding:read.encoding}:{})};
+      const read=stata||workbook||psmsl||parquet?undefined:await readTextFile(file);text=read?.text??'';if(request!==serial)return;
+      const delimiter=read?csvDelimiter(text):',';
+      parsed=stata??parquet??psmsl?.rows??(sheet?{headers:sheet.headers,rows:sheet.rows}:undefined)??{...parseCSV(text,MAX_TABLE_ROWS,FILE_BYTES,delimiter),...(read?.encoding?{encoding:read.encoding}:{})};
       status.textContent=stata?`Stata format ${stata.format}: ${stata.rows.length.toLocaleString()} rows of ${stata.headers.length} variables.`
         +(stata.notes.length?` ${stata.notes.join(' ')}`:''):'';
       // SAID WHERE IT STAYS, as a workbook's sheet is: the status line is the table's count.
       if(psmsl){workbookSays.textContent=psmslSays(psmsl);workbookSays.hidden=false;}
+      if(parquet){workbookSays.textContent=`Parquet file: ${parquet.rows.length.toLocaleString()} rows of ${parquet.headers.length} columns, in ${parquet.rowGroups} row ${parquet.rowGroups===1?'group':'groups'}.`
+        +(parquet.notes.length?` ${parquet.notes.join(' ')}`:'')+' Missing values are empty.';workbookSays.hidden=false;}
+      if(read&&delimiter!==','){workbookSays.textContent=`${delimiter===';'?'Semicolon':'Tab'} separated: the header line has more ${delimiter===';'?'semicolons':'tabs'} than commas, so the file is read in columns at each one.`;workbookSays.hidden=false;}
       const guessValue=guessValueColumn(parsed.headers,parsed.rows);
       keysBox.innerHTML+=parsed.headers.map((header,i)=>{
         const escaped=escapeHtml(header);
@@ -1646,7 +1650,8 @@ export async function tableFromFetched(file:File,settings:{keys:string[];valueFi
   if(workbook&&settings.sheet&&sheet!.name!==settings.sheet)throw new Error(`This workbook has no sheet "${settings.sheet}".`);
   const psmsl=await readPsmslFile(file);
   const parsed:TableRows=psmsl?psmsl.rows:/\.dta$/i.test(file.name)?readStata(new Uint8Array(await file.arrayBuffer()))
-    :sheet?{headers:sheet.headers,rows:sheet.rows}:await readTextFile(file).then(r=>({...parseCSV(r.text,MAX_TABLE_ROWS,FILE_BYTES),...(r.encoding?{encoding:r.encoding}:{})}));
+    :/\.parquet$/i.test(file.name)?await readParquet(new Uint8Array(await file.arrayBuffer()),MAX_TABLE_ROWS)
+    :sheet?{headers:sheet.headers,rows:sheet.rows}:await readTextFile(file).then(r=>({...parseCSV(r.text,MAX_TABLE_ROWS,FILE_BYTES,csvDelimiter(r.text)),...(r.encoding?{encoding:r.encoding}:{})}));
   const roles={...(settings.primaryKey?.length?{primaryKey:settings.primaryKey}:{}),...(settings.secondaryKeys?.length?{secondaryKeys:settings.secondaryKeys}:{})};
   if(settings.wide){
     const data=wideDataTable(parsed,{keys:settings.wide.keys,valueFields:settings.wide.valueFields,measureKey:settings.wide.measureKey,
