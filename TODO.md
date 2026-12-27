@@ -3661,6 +3661,27 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        default. To settle: which product kind each example writes towards (a choice for the practitioner, per example),
        whether an example may write towards none, and a check that holds it (marks without their target at least).
        A fetched example's targets live in its own repository's bundle, so each change is a re-export and a pin.
+    6. **Time to event on H7N9, China 2013, added 2026-12-27** (the practitioner, of the open-datasets audit
+       [time_to_event_open_datasets_audit.md](docs/audits/time_to_event_open_datasets_audit.md): *"Yes to H7N9"*):
+       `fluH7N9_china_2013` from `reconhub/outbreaks` (Kucharski et al. 2014), 136 cases with onset, hospitalisation and
+       outcome dates, as a new worked example. Onset to death by province with follow-up ending 2013-08-11, then the
+       same with the 57 unresolved cases dropped, which shows from real data what ignoring censoring does; onset to
+       hospitalisation as a second endpoint. Before building: the package is GPL-3, share-alike, so its file is kept
+       apart as the ODbL ones are, and the source's own terms for the collated data are read; the audit's figures are
+       lifelines' and are stated only once Fieldwork's run gives them. A from-scratch test through the interface, and
+       a lab fixture from it for check 98.
+    7. **Time to event on tuberculous meningitis, Vietnam, added 2026-12-27** (the practitioner: *"Yes to … TB
+       meningitis after credentials"*). Fetched with the Dryad token: `doi:10.5061/dryad.s4mw6m9gf`, Dryad's API gives
+       **CC0-1.0** (the README says CC BY 4.0; the audit's CC-BY-NC was Zenodo's licence on the scripts only).
+       `submitted_data.zip`, 163,009,074 bytes, sha256 `eec927b1…73df7`, in `~/Downloads/Fieldwork/tbm-dryad-s4mw6m9gf/`.
+       `Table_2_source_data.csv`: 413 adults with TBM, `evdeath_3M` (99 deaths) and `ttdeath_3M` (0–97 days; 295
+       censored at 90 days or more, 19 earlier, 2 deaths on day 0), by `HIV` (74 positive, 27 deaths; 339 negative,
+       72) and `TBMGRADE` (1: 161, 10 deaths; 2: 211, 61; 3: 41, 28), with sex and age band. Counted 2026-12-27 by
+       reading the file, not yet by Fieldwork. **The times are days, not calendar dates**, so Time to event needs a
+       days-followed column as an alternative to start and end dates (the audit's direction 3): a widget gap, planned
+       here, with its manual History, release and a failing test; the kernel already works in days. The day 0
+       records need deciding: Time to event's handling of an event at day 0 is to be checked before the example states
+       a figure.
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
