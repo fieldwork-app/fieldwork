@@ -829,16 +829,12 @@
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.12.0",
-   "released": "2026-12-26",
+   "version": "0.13.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "added",
-     "description": "Records can arrive as polygons, one per area with its columns, such as a unit's land_km2 from a Polygon layer of a held level."
-    },
-    {
-     "kind": "added",
-     "description": "The denominator can count km², for a count per area, such as cases per 1,000 km² of land. Only as a ratio: a proportion per km² is refused, in the dialog and at the run."
+     "description": "Under a survey's design: where the table declares a sampling weight, a stratum or a cluster in Describe columns…, each group's rate is its weighted events over its weighted units, with a Taylor-linearized standard error (clusters with replacement, no finite population correction), a 95% interval on the degrees of freedom of the clusters and strata holding the group (Korn and Graubard's where every record counts 0 or 1 out of 1) and its design effect, estimated within the whole design. The table carries the survey figures, named as such; the unweighted rate stays in the preview, the sentence, the receipt and the Methods note. Standardized figures are not estimated under a design."
     }
    ],
    "breaking": false,

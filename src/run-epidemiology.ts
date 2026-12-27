@@ -6,7 +6,7 @@ import {detectSentence,detectTable} from './aberration.js';
 import {caseSeries,caseSeriesFromTable,isCyclicPeriod,latestPeriodReading,periodWord,seriesChart,seriesReceipt,seriesTable} from './case-series.js';
 import {rateEquationNote,rateTwoByTwoEquationNote,replayEquationNote,scanEquationNote,twoByTwoEquationNote} from './equations.js';
 import {computeExposures} from './exposure-table.js';
-import {computeRate,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable,readReference} from './rate.js';
+import {computeRate,designColumns,fromPoints,fromTable,fromWideTable,rateChart,rateReceipt,rateTable,readReference} from './rate.js';
 import {dispersionFindings,exposureColumnsOf,fitEachExposureStepwise,fitRegression,rowsWithResiduals,regressionReceipt,regressionSentence,regressionsReceipt,regressionsSentence,regressionsTable,regressionTable,rowsOf,specFrom} from './regression.js';
 import type {DisplayValue,Receipt} from './results.js';
 import {runDetail} from './run-progress.js';
@@ -263,15 +263,18 @@ export async function runDetectUnusualCounts(ctx:StepContext<'detect_unusual_cou
 export async function runRate(ctx:StepContext<'rate'>):Promise<unknown>{
   const {inputs,machined,node,receipts,runId,withNote,workflow}=ctx;
   let value:unknown;
+  // THE SURVEY'S DESIGN, as Describe columns… declared it upstream (data-2): its columns are read with the counts.
+  const {declaredUpstream,designOf}=await import('./column-metadata.js');
+  const design=node.params.source==='points'?undefined:designOf(declaredUpstream(workflow.nodes,workflow.edges,node.id));
   const records=node.params.source==='table'
   ?node.params.tableForm==='wide'
-    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??'',node.params.unresolvedField??'',node.params.standardize?node.params.stratumField??'':''])
+    ?fromWideTable(inputs.records as unknown as import('./data-table.js').DataTable,[node.params.numeratorField,node.params.denominatorField,node.params.groupBy??'',node.params.unresolvedField??'',node.params.standardize?node.params.stratumField??'':'',...designColumns(design)])
     :fromTable(inputs.records as unknown as import('./data-table.js').DataTable,node.params.measureKey||'measure')
   :fromPoints(inputs.records);
   // A REFERENCE CONNECTED BUT NOT USED would leave a reader thinking the rates were standardized.
   if(inputs.reference&&!node.params.standardize)throw new Error(`A reference table is connected to "${node.params.label}" but no standardization is chosen: choose direct or indirect in Configure…, or disconnect it.`);
   const reference=node.params.standardize?readReference(inputs.reference,node.params):undefined;
-  const result=computeRate(records,node.params,reference);value={...rateTable(result),chart:rateChart(result)} as unknown as DisplayValue;receipts.push(rateReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
+  const result=computeRate(records,node.params,reference,design);value={...rateTable(result),chart:rateChart(result)} as unknown as DisplayValue;receipts.push(rateReceipt(node,result,runId,workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from));
   const rateNote=rateEquationNote(result,node.id);
   if(rateNote){machined[node.id]=[rateNote];withNote(receipts,runId,node.id,[rateNote]);}
   return value;

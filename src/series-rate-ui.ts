@@ -5,7 +5,8 @@ import type {WorkflowNode} from './types.js';
 import type {OwnInspector,StepKit} from './inspector-kit.js';
 import {fileKeyColumns,type DataTable} from './data-table.js';
 import {openConfigDialog} from './config-dialog.js';
-import {DENOMINATOR_UNITS,PER_AREA_IS_A_RATIO,computeRate,fromTable,fromWideTable,exactQuantileWords,rateStandardizedSentence,readReference,resolvedSentence} from './rate.js';
+import {DENOMINATOR_UNITS,PER_AREA_IS_A_RATIO,computeRate,designColumns,fromTable,fromWideTable,exactQuantileWords,rateStandardizedSentence,rateSurveySentence,readReference,resolvedSentence,type RateDesign} from './rate.js';
+import {declaredUpstream,designOf} from './column-metadata.js';
 import {referenceRows} from './rate-standardize.js';
 import {periodWord,SEVERAL_DAYS,DATE_KINDS,caseSeries,caseSeriesFromTable,type CaseSeries,type Period} from './case-series.js';
 import {IDSR_COMPLETENESS_TARGET,completenessSentence,registerUnits,reportingCompleteness} from './reporting-completeness.js';
@@ -39,13 +40,17 @@ export interface SeriesRateKit extends StepKit {
 /** RATE'S ONE SENTENCE (experiment 186). */
 /** `wideFile`: the table arriving was read from a wide file, which is held melted (one row per measure) but has both numbers
  *  on each of its rows as the practitioner sees it (the table widgets audit, 2026-12-08). */
-export function rateSentence(p:import('./types.js').ParamsByType['rate'],wideFile=false):string{
+export function rateSentence(p:import('./types.js').ParamsByType['rate'],wideFile=false,design?:RateDesign):string{
   if(!p.numeratorField||!p.denominatorField)return 'Not set up yet: choose what is counted and the population at risk, in Configure…';
   return `Divides ${p.numeratorField} by ${p.denominatorField} (${p.denominatorUnit}), per ${p.multiplier.toLocaleString()}`
     +`${p.groupBy?`, by ${p.groupBy}`:''}, as a ${p.rateKind}${p.interval&&p.rateKind==='proportion'?' with its 95% interval':''}`
     +`${p.unresolvedField&&p.rateKind==='proportion'?`, and among the outcomes known, ${p.unresolvedField} counting those not yet known`:''}`
     +`${p.standardize?`, standardized ${p.standardize==='direct'?'directly':'indirectly'} by ${p.stratumField||'a stratum not yet chosen'} against the reference connected${p.interval&&p.rateKind!=='proportion'?' with its 95% interval':''}`:''}`
-    +`${p.source==='table'?`, from a table with ${p.tableForm==='wide'||wideFile?'both numbers on each row':'one row per measure'}`:''}.`;
+    +`${p.source==='table'?`, from a table with ${p.tableForm==='wide'||wideFile?'both numbers on each row':'one row per measure'}`:''}`
+    // THE DESIGN DESCRIBE COLUMNS… DECLARED (data-2): the table carries the rates under it.
+    +(p.source!=='points'&&designColumns(design).length
+      ?(p.standardize?`; the table declares a survey’s design, and standardized figures are not estimated under it`
+        :`, under the survey’s declared design (${[design!.weight&&`weight ${design!.weight}`,design!.stratum&&`stratum ${design!.stratum}`,design!.cluster&&`cluster ${design!.cluster}`].filter(Boolean).join(', ')})`):'')+'.';
 }
 
 /** WHAT CASES BY PERIOD COUNTS, in one sentence (experiment 186). */
@@ -224,6 +229,7 @@ function openSeriesConfig(kit:SeriesRateKit,nodeId:string){
 function openRateConfig(kit:SeriesRateKit,nodeId:string){
   const esc=kit.esc,node=kit.workflow().nodes.find(x=>x.id===nodeId) as WorkflowNode<'rate'>|undefined;if(!node)return;
   type Draft=import('./types.js').ParamsByType['rate'];
+  const tableDesign=designOf(declaredUpstream(kit.workflow().nodes,kit.workflow().edges,nodeId));
   openConfigDialog<Draft>({
     id:'rate-config',widget:'Rate with a denominator',step:node.params.label||kit.title('rate'),draft:structuredClone(node.params),
     sections:draft=>{
@@ -298,7 +304,8 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
       if(!table)return {settings,preview:'<p class="muted">The rates are computed when the workflow runs'
         +(draft.source==='table'?', and shown here once the table can be read without a run.':'.')+'</p>'};
       try{
-        const records=wide?fromWideTable(table,[draft.numeratorField,draft.denominatorField,draft.groupBy??'',draft.unresolvedField??'',draft.standardize?draft.stratumField??'':'']):fromTable(table,draft.measureKey||'measure');
+        const design=draft.source==='points'?undefined:tableDesign;
+        const records=wide?fromWideTable(table,[draft.numeratorField,draft.denominatorField,draft.groupBy??'',draft.unresolvedField??'',draft.standardize?draft.stratumField??'':'',...designColumns(design)]):fromTable(table,draft.measureKey||'measure');
         // NOT YET READY TO STANDARDIZE: the crude rates are shown and what is missing is said, so the settings can be applied
         // before the reference is connected.
         const refTable=kit.referenceOn(nodeId);
@@ -306,9 +313,16 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
           &&(draft.standardize!=='indirect'||!!draft.referenceEventsColumn);
         const crude={...draft};if(!stdReady){delete crude.standardize;if(crude.rateKind!=='proportion')delete crude.interval;}
         const reference=stdReady?readReference(refTable,draft):undefined;
-        const rates=computeRate(records,stdReady?draft:crude,reference),unresolved=draft.rateKind==='proportion'&&!!draft.unresolvedField;
+        const rates=computeRate(records,stdReady?draft:crude,reference,design),unresolved=draft.rateKind==='proportion'&&!!draft.unresolvedField;
         const pending=draft.standardize&&!stdReady?`Standardized figures appear here once ${!refTable?'a reference table is connected and ':''}the stratum column and the reference's columns are chosen.`:'';
-        const said=[resolvedSentence(rates),rateStandardizedSentence(rates),pending].filter(Boolean).join(' '),std=stdReady;
+        const said=[resolvedSentence(rates),rateStandardizedSentence(rates),rateSurveySentence(rates),pending].filter(Boolean).join(' '),std=stdReady;
+        // UNDER THE DESIGN (data-2): the survey figure beside the unweighted one, its interval and its design effect.
+        const sv=!!rates.survey,svInterval=sv&&!!draft.interval;
+        const svCells=(r:typeof rates.rows[number])=>{const f=r.survey;if(!f)return '';
+          if(f.rate===null)return `<td class="profile-flag" data-rate-survey colspan="${svInterval?3:2}">${esc(f.reason??'')}</td>`;
+          return `<td data-rate-survey>${two(f.rate)}</td>`
+            +(svInterval?`<td>${f.lower!==undefined&&f.upper!==undefined?`${two(f.lower)} to ${two(f.upper)}, ${esc(f.intervalMethod??'')}`:esc(f.intervalMethod??'')}</td>`:'')
+            +`<td>${f.designEffect===undefined?'':f.designEffect.toLocaleString(undefined,{maximumSignificantDigits:3})}</td>`;};
         const stdCells=(r:typeof rates.rows[number])=>{const f=r.standardized;if(!f)return '<td></td>'+(draft.interval?'<td></td>':'');
           return `<td${f.value===null?' class="profile-flag"':''} data-rate-standardized>${f.value===null?esc(f.reason??''):f.value.toLocaleString(undefined,{maximumFractionDigits:3})}</td>`
             +(draft.interval?`<td>${f.lower!==undefined&&f.upper!==undefined?`${f.lower.toLocaleString(undefined,{maximumFractionDigits:3})} to ${f.upper.toLocaleString(undefined,{maximumFractionDigits:3})}`:esc(f.intervalReason??'')}</td>`:'');};
@@ -321,13 +335,14 @@ function openRateConfig(kit:SeriesRateKit,nodeId:string){
         const preview='<table class="relate-shares"><thead><tr><th>Group</th><th>Numerator</th><th>Denominator</th>'
           +`<th>Per ${draft.multiplier.toLocaleString()}</th>${crudeInterval?'<th>95% interval</th>':''}`
           +(unresolved?`<th>Unresolved</th><th>Per ${draft.multiplier.toLocaleString()}, outcome known</th>${draft.interval?'<th>95% interval, outcome known</th>':''}`:'')
-          +(std?`<th>${draft.standardize==='direct'?`Per ${draft.multiplier.toLocaleString()}, standardized`:'Observed over expected'}</th>${draft.interval?'<th>95% interval, standardized</th>':''}`:'')+'</tr></thead><tbody>'
+          +(std?`<th>${draft.standardize==='direct'?`Per ${draft.multiplier.toLocaleString()}, standardized`:'Observed over expected'}</th>${draft.interval?'<th>95% interval, standardized</th>':''}`:'')
+          +(sv?`<th>Per ${draft.multiplier.toLocaleString()}, survey</th>${svInterval?'<th>95% interval, survey</th>':''}<th>Design effect</th>`:'')+'</tr></thead><tbody>'
           +rates.rows.map(r=>`<tr><th scope="row">${esc(r.label)}</th><td>${r.numerator.toLocaleString()}</td><td>${r.denominator.toLocaleString()}</td>`
             +`<td${r.rate===null?' class="profile-flag"':''}>${r.rate===null?esc(r.reason??'no rate'):r.rate.toLocaleString(undefined,{maximumFractionDigits:2})}</td>`
             +(crudeInterval?`<td>${r.lower!==undefined&&r.upper!==undefined
               ?`${r.lower.toLocaleString(undefined,{maximumFractionDigits:2})} to ${r.upper.toLocaleString(undefined,{maximumFractionDigits:2})}, ${esc(r.intervalMethod??'')}`
                 +(r.exactQuantile?` <span class="tbt-quantile" data-exact-quantile>(${esc(exactQuantileWords(r.exactQuantile,(v:number)=>v.toLocaleString(undefined,{maximumFractionDigits:2})))})</span>`:'')
-              :esc(r.intervalReason??'')}</td>`:'')+(unresolved?resolvedCells(r):'')+(std?stdCells(r):'')+'</tr>').join('')
+              :esc(r.intervalReason??'')}</td>`:'')+(unresolved?resolvedCells(r):'')+(std?stdCells(r):'')+(sv?svCells(r):'')+'</tr>').join('')
           +'</tbody></table>'+(said?`<p class="select-preview-count" data-rate-resolved>${esc(said)}</p>`:'');
         return {settings,preview};
       }catch(error){return {settings,message:{tone:'refusal' as const,text:error instanceof Error?error.message:String(error)},blocked:true};}
@@ -365,7 +380,7 @@ const result=(kit:SeriesRateKit,id:string,ran:string)=>{const why=kit.unfinished
 export const rateInspector:OwnInspector<'rate'>={
   markup:(n,kit)=>{const k=kit as SeriesRateKit,p=n.params;
     return kit.section('Label',kit.name('rate-label',p.label||k.title('rate')))+kit.section('Inputs',kit.inputs(n))
-      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(rateSentence(p,p.source==='table'&&!!k.rateColumns(n.id).table?.wide))}</p>`+configure)
+      +kit.section('Settings',`<p class="standard-sentence">${kit.esc(rateSentence(p,p.source==='table'&&!!k.rateColumns(n.id).table?.wide,designOf(declaredUpstream(k.workflow().nodes,k.workflow().edges,n.id))))}</p>`+configure)
       +kit.section('Result',result(k,n.id,k.method(n.id)!==undefined?'Computed in the last run: the rates are in its table.':'Not run yet.'));},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openRateConfig(kit as SeriesRateKit,n.id));},
 };

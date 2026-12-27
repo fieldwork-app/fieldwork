@@ -4,7 +4,8 @@ import {kernel} from './kernel.js';
  *  the design declared as roles, weight, stratum and cluster, and carried with the table). Each is optional: no weight,
  *  every row weighs 1; no stratum, one stratum; no cluster, each row its own. */
 export interface SurveyDesign {weight?:string; stratum?:string; cluster?:string}
-export interface SurveyRow {value:number; weight:number; stratum:string; cluster:string}
+/** `units`, the row's denominator, where the estimate is a ratio of events to units (Rate); a mean has none. */
+export interface SurveyRow {value:number; weight:number; stratum:string; cluster:string; units?:number}
 
 /** What the kernel gives back, in kernel/src/survey.rs's Out order. */
 export interface SurveyEstimate {
@@ -25,6 +26,7 @@ const SAID:Record<number,string>={
   [-2]:'A row has a value or a weight that is not a number, or a weight below 0.',
   [-3]:'A cluster is in more than one stratum.',
   [-4]:'The weights add up to 0, so there is nothing to estimate.',
+  [-6]:'The weighted denominators add up to 0, so there is no ratio to estimate.',
 };
 
 /** THE ESTIMATES UNDER THE DESIGN, from the kernel. A cluster is coded within its stratum, so a label used in two strata
@@ -39,7 +41,10 @@ export function surveyEstimate(rows:readonly SurveyRow[],level=95):SurveyEstimat
   if(!kernel.survey_prepare(rows.length,strata.size,clusters.size))throw new Error('There is not enough memory for these rows.');
   const input=new Float64Array(kernel.memory.buffer,kernel.survey_ptr(0),rows.length*4);
   rows.forEach((r,i)=>{input[i*4]=r.value;input[i*4+1]=r.weight;input[i*4+2]=codes[i]![0];input[i*4+3]=codes[i]![1];});
-  const code=kernel.survey_run(level);
+  // A RATIO WHERE ANY ROW NAMES ITS UNITS; a row naming none counts 1.
+  const ratio=rows.some(r=>r.units!==undefined);
+  if(ratio){const units=new Float64Array(kernel.memory.buffer,kernel.survey_ptr(2),rows.length);rows.forEach((r,i)=>{units[i]=r.units??1;});}
+  const code=ratio?kernel.survey_run_ratio(level):kernel.survey_run(level);
   if(code<0)throw new Error(SAID[code]??`The design could not be estimated (kernel code ${code}).`);
   const out=new Float64Array(kernel.memory.buffer,kernel.survey_ptr(1),FIELDS.length).slice();
   const result=Object.fromEntries(FIELDS.map((f,i)=>[f,out[i]!])) as Omit<SurveyEstimate,'lonely'|'level'>;

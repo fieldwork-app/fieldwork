@@ -7,6 +7,11 @@
 //! clusters. No cluster declared, each row is its own; no stratum declared, the rows are one stratum.
 //!
 //! - Mean: ybar = sum w y / sum w; each row's score z = w (y - ybar) / sum w. Total: Y = sum w y; z = w y.
+//! - A RATIO OF EVENTS TO UNITS (Rate under a design, data-2, 2026-12-27): each row also carries its units x, and
+//!   R = sum w y / sum w x, z = w (y - R x) / sum w x. A mean is the ratio over units of 1, and with no units given the
+//!   kernel reads 1 for each, so the mean's figures are the ratio's to the last bit. Its design effect divides by
+//!   sum w (y - R x)^2 / sum w / (n - 1) / xbar^2, xbar = sum w x / sum w, which is the mean's at x = 1 and svy
+//!   2026.1.1's for a ratio.
 //! - Each cluster's score total t_c = sum of its rows' z. A stratum h of n_h >= 2 clusters adds
 //!   n_h / (n_h - 1) * sum_c (t_c - tbar_h)^2.
 //! - A STRATUM OF ONE CLUSTER IS CENTRED ON THE GRAND MEAN and flagged (the practitioner, 2026-12-23): it adds
@@ -45,6 +50,7 @@ pub const ERR_ROW: i32 = -2;
 pub const ERR_CODE: i32 = -3;
 pub const ERR_NO_WEIGHT: i32 = -4;
 pub const ERR_SETTINGS: i32 = -5;
+pub const ERR_NO_DENOMINATOR: i32 = -6;
 
 /// Where each figure sits in the result.
 pub enum Out {
@@ -114,7 +120,8 @@ fn grow(bytes: usize) -> bool {
 pub extern "C" fn survey_prepare(rows: u32, strata: u32, clusters: u32) -> u32 {
     let (r, s, c) = (rows as u128, strata as u128, clusters as u128);
     // Rows; the result; per cluster its SLOTS; per stratum its cluster counts and sums.
-    if !crate::fits((r * PER_ROW as u128 + RESULT as u128 + c * SLOTS as u128 + s * 5) * 8) {
+    // ... and each row's units, at survey_ptr(2), last.
+    if !crate::fits((r * PER_ROW as u128 + RESULT as u128 + c * SLOTS as u128 + s * 5 + r) * 8) {
         return 0;
     }
     unsafe {
@@ -123,7 +130,7 @@ pub extern "C" fn survey_prepare(rows: u32, strata: u32, clusters: u32) -> u32 {
         CLUSTERS = 0;
     }
     let (r, s, c) = (rows as usize, strata as usize, clusters as usize);
-    if r == 0 || s == 0 || c == 0 || !grow((r * PER_ROW + RESULT + c * SLOTS + s * 5) * 8) {
+    if r == 0 || s == 0 || c == 0 || !grow((r * PER_ROW + RESULT + c * SLOTS + s * 5 + r) * 8) {
         return 0;
     }
     unsafe {
@@ -134,16 +141,32 @@ pub extern "C" fn survey_prepare(rows: u32, strata: u32, clusters: u32) -> u32 {
     1
 }
 
-/// Where the rows (0) or the result (1) are.
+/// Where the rows (0), the result (1) or each row's units (2) are.
 #[unsafe(no_mangle)]
 pub extern "C" fn survey_ptr(which: u32) -> usize {
-    unsafe { BASE + if which == 0 { 0 } else { ROWS * PER_ROW * 8 } }
+    unsafe {
+        BASE + match which {
+            0 => 0,
+            1 => ROWS * PER_ROW * 8,
+            _ => (ROWS * PER_ROW + RESULT + CLUSTERS * SLOTS + STRATA * 5) * 8,
+        }
+    }
 }
 
 /// The estimates at `level` per cent (e.g. 95), from the rows set at `survey_ptr(0)`. The number of rows read, or a
 /// negative code.
 #[unsafe(no_mangle)]
 pub extern "C" fn survey_run(level: f64) -> i32 {
+    run_entry(level, false)
+}
+
+/// The ratio of each row's value to its units at `survey_ptr(2)`, under the design: as `survey_run`.
+#[unsafe(no_mangle)]
+pub extern "C" fn survey_run_ratio(level: f64) -> i32 {
+    run_entry(level, true)
+}
+
+fn run_entry(level: f64, with_units: bool) -> i32 {
     let (rows, strata, clusters) = unsafe { (ROWS, STRATA, CLUSTERS) };
     if rows == 0 {
         return ERR_NOT_PREPARED;
@@ -156,7 +179,12 @@ pub extern "C" fn survey_run(level: f64) -> i32 {
         core::slice::from_raw_parts_mut((BASE + rows * PER_ROW * 8) as *mut f64, RESULT + clusters * SLOTS + strata * 5)
     };
     let (result, work) = rest.split_at_mut(RESULT);
-    match estimate(input, strata, clusters, level, result, work) {
+    let units = if with_units {
+        Some(unsafe { core::slice::from_raw_parts(survey_ptr(2) as *const f64, rows) })
+    } else {
+        None
+    };
+    match estimate_ratio(input, units, strata, clusters, level, result, work) {
         Ok(()) => rows as i32,
         Err(code) => {
             result.iter_mut().for_each(|v| *v = f64::NAN);
@@ -172,7 +200,14 @@ fn code_of(v: f64, count: usize) -> Option<usize> {
 /// The estimates into `result`; `work` holds per cluster its stratum, its mean and total score sums and whether a row of
 /// weight above 0 is in it, per stratum its cluster count and the sums of its clusters' two scores and their squares.
 pub fn estimate(input: &[f64], strata: usize, clusters: usize, level: f64, result: &mut [f64], work: &mut [f64]) -> Result<(), i32> {
+    estimate_ratio(input, None, strata, clusters, level, result, work)
+}
+
+/// The ratio of the rows' values to their `units` (1 each where none are given) under the design; as `estimate`, the
+/// mean's figures holding the ratio. ERR_NO_DENOMINATOR where the weighted units add up to 0.
+pub fn estimate_ratio(input: &[f64], units: Option<&[f64]>, strata: usize, clusters: usize, level: f64, result: &mut [f64], work: &mut [f64]) -> Result<(), i32> {
     let rows = input.len() / PER_ROW;
+    let unit = |i: usize| units.map_or(1.0, |x| x[i]);
     let (cluster_work, stratum_work) = work.split_at_mut(clusters * SLOTS);
     cluster_work.iter_mut().for_each(|v| *v = 0.0);
     stratum_work.iter_mut().for_each(|v| *v = 0.0);
@@ -180,11 +215,11 @@ pub fn estimate(input: &[f64], strata: usize, clusters: usize, level: f64, resul
         cluster_work[c * SLOTS] = f64::NAN;
     }
     // FIRST PASS: the sums the estimates need, and each cluster's stratum, which must be one.
-    let (mut weight_sum, mut weighted, mut positive) = (0.0_f64, 0.0_f64, 0usize);
+    let (mut weight_sum, mut weighted, mut weighted_units, mut positive) = (0.0_f64, 0.0_f64, 0.0_f64, 0usize);
     for i in 0..rows {
         let row = &input[i * PER_ROW..(i + 1) * PER_ROW];
-        let (y, w) = (row[0], row[1]);
-        if !y.is_finite() || !w.is_finite() || w < 0.0 {
+        let (y, w, x) = (row[0], row[1], unit(i));
+        if !y.is_finite() || !w.is_finite() || w < 0.0 || !x.is_finite() || x < 0.0 {
             return Err(ERR_ROW);
         }
         let (Some(h), Some(c)) = (code_of(row[2], strata), code_of(row[3], clusters)) else { return Err(ERR_CODE) };
@@ -196,6 +231,7 @@ pub fn estimate(input: &[f64], strata: usize, clusters: usize, level: f64, resul
         }
         weight_sum += w;
         weighted += w * y;
+        weighted_units += w * x;
         if w > 0.0 {
             positive += 1;
             cluster_work[c * SLOTS + 3] = 1.0;
@@ -204,15 +240,18 @@ pub fn estimate(input: &[f64], strata: usize, clusters: usize, level: f64, resul
     if !(weight_sum > 0.0) {
         return Err(ERR_NO_WEIGHT);
     }
-    let mean = weighted / weight_sum;
+    if !(weighted_units > 0.0) {
+        return Err(ERR_NO_DENOMINATOR);
+    }
+    let mean = weighted / weighted_units;
     // SECOND PASS: each cluster's score totals, for the mean and for the total; and the spread simple random sampling sees.
     let mut spread = 0.0_f64;
     for i in 0..rows {
         let row = &input[i * PER_ROW..(i + 1) * PER_ROW];
-        let (y, w, c) = (row[0], row[1], row[3] as usize);
-        cluster_work[c * SLOTS + 1] += w * (y - mean) / weight_sum;
+        let (y, w, c, x) = (row[0], row[1], row[3] as usize, unit(i));
+        cluster_work[c * SLOTS + 1] += w * (y - mean * x) / weighted_units;
         cluster_work[c * SLOTS + 2] += w * y;
-        spread += w * (y - mean) * (y - mean);
+        spread += w * (y - mean * x) * (y - mean * x);
     }
     // EACH STRATUM'S CLUSTERS: their count, and the sums of their two scores; a cluster no row named is not counted.
     // The fifth of a stratum's sums counts its clusters holding a row of weight above 0, for the degrees of freedom.
@@ -281,7 +320,8 @@ pub fn estimate(input: &[f64], strata: usize, clusters: usize, level: f64, resul
     result[Out::Rows as usize] = positive as f64;
     result[Out::WeightSum as usize] = weight_sum;
     let n = positive as f64;
-    let srs = if positive > 1 { spread / weight_sum / (n - 1.0) } else { f64::NAN };
+    let xbar = weighted_units / weight_sum;
+    let srs = if positive > 1 { spread / weight_sum / (n - 1.0) / (xbar * xbar) } else { f64::NAN };
     result[Out::DesignEffect as usize] = if srs > 0.0 { mean_variance / srs } else { f64::NAN };
     let (effective, lower, upper) = korn_graubard(mean, mean_se, n, df, alpha);
     result[Out::EffectiveSize as usize] = effective;
@@ -485,6 +525,84 @@ mod tests {
         let y = within(&LONELY, false, Some(&AGE));
         close(y[Out::MeanSe as usize], 4.773576964608096, 1e-12, "y age se");
         close(y[Out::MeanLower as usize], -20.487379569531143, 1e-9, "y age lower, one degree of freedom");
+    }
+
+    // LONELY's design with counts out of a denominator per row: events Y of units X.
+    const Y: [f64; 8] = [1., 0., 2., 1., 0., 1., 3., 0.];
+    const X: [f64; 8] = [2., 1., 3., 1., 2., 2., 4., 1.];
+    fn ratio(keep: Option<bool>) -> std::vec::Vec<f64> {
+        let held = |i: usize| keep.map_or(true, |k| GROUP[i] == k);
+        let input: std::vec::Vec<f64> = LONELY.iter().enumerate()
+            .flat_map(|(i, r)| [if held(i) { Y[i] } else { 0.0 }, if held(i) { r[1] } else { 0.0 }, r[2], r[3]]).collect();
+        let x: std::vec::Vec<f64> = (0..8).map(|i| if held(i) { X[i] } else { 0.0 }).collect();
+        let mut result = std::vec![0.0; RESULT];
+        let mut work = std::vec![0.0; 4 * SLOTS + 2 * 5];
+        estimate_ratio(&input, Some(&x), 2, 4, 95.0, &mut result, &mut work).expect("estimates");
+        result
+    }
+
+    #[test]
+    fn a_ratio_of_events_to_units_is_svys() {
+        // svy 2026.1.1, estimation.ratio("y", "x", deff="wr"), Singleton "center": the whole design and each group.
+        let r = ratio(None);
+        close(r[Out::Mean as usize], 0.5185185185185185, 1e-15, "ratio");
+        close(r[Out::MeanSe as usize], 0.12964958730392717, 1e-12, "se of the ratio");
+        close(r[Out::MeanLower as usize], -0.039318632205614934, 1e-10, "lower");
+        close(r[Out::MeanUpper as usize], 1.076355669242652, 1e-10, "upper");
+        close(r[Out::DesignEffect as usize], 1.1990144193894772, 1e-12, "deff");
+        assert_eq!(r[Out::DegreesOfFreedom as usize], 2.0);
+        close(r[Out::Total as usize], 14.0, 1e-15, "weighted total of the events");
+        let x = ratio(Some(true));
+        close(x[Out::Mean as usize], 1.0 / 3.0, 1e-15, "x ratio");
+        close(x[Out::MeanSe as usize], 0.14958791130929178, 1e-12, "x se");
+        close(x[Out::DesignEffect as usize], 0.9666666666666667, 1e-12, "x deff");
+        assert_eq!(x[Out::Rows as usize], 5.0);
+        let y = ratio(Some(false));
+        close(y[Out::Mean as usize], 2.0 / 3.0, 1e-15, "y ratio");
+        close(y[Out::MeanSe as usize], 0.12171612389003691, 1e-12, "y se");
+        close(y[Out::DesignEffect as usize], 0.8333333333333338, 1e-12, "y deff");
+        assert_eq!(y[Out::DegreesOfFreedom as usize], 1.0);
+        close(y[Out::MeanUpper as usize], 2.2132166565070794, 1e-9, "y upper, one degree of freedom");
+    }
+
+    #[test]
+    fn a_mean_is_the_ratio_over_units_of_one_to_the_last_bit() {
+        // No denominator given, every row's is 1: the mean's figures are the ratio's exactly, not within a tolerance.
+        let input: std::vec::Vec<f64> = LONELY.iter().flatten().copied().collect();
+        let ones = [1.0_f64; 8];
+        let (mut a, mut b) = (std::vec![0.0; RESULT], std::vec![0.0; RESULT]);
+        let mut work = std::vec![0.0; 4 * SLOTS + 2 * 5];
+        estimate(&input, 2, 4, 95.0, &mut a, &mut work).expect("mean");
+        estimate_ratio(&input, Some(&ones), 2, 4, 95.0, &mut b, &mut work).expect("ratio");
+        for (i, (p, q)) in a.iter().zip(&b).enumerate() {
+            assert!(p.to_bits() == q.to_bits(), "figure {i}: {p} against {q}");
+        }
+    }
+
+    #[test]
+    fn a_denominator_that_cannot_be_read_is_refused() {
+        let input: std::vec::Vec<f64> = LONELY.iter().flatten().copied().collect();
+        let mut result = std::vec![0.0; RESULT];
+        let mut work = std::vec![0.0; 4 * SLOTS + 2 * 5];
+        let mut x = X;
+        x[2] = -1.0;
+        assert_eq!(estimate_ratio(&input, Some(&x), 2, 4, 95.0, &mut result, &mut work), Err(ERR_ROW));
+        let zero = [0.0_f64; 8];
+        assert_eq!(estimate_ratio(&input, Some(&zero), 2, 4, 95.0, &mut result, &mut work), Err(ERR_NO_DENOMINATOR));
+    }
+
+    #[test]
+    fn the_wasm_entry_reads_its_denominators() {
+        let _guard = SURVEY_TEST_LOCK.lock().unwrap();
+        assert_eq!(survey_prepare(8, 2, 4), 1);
+        let input = unsafe { core::slice::from_raw_parts_mut(survey_ptr(0) as *mut f64, 8 * PER_ROW) };
+        input.copy_from_slice(&LONELY.iter().enumerate()
+            .flat_map(|(i, r)| [Y[i], r[1], r[2], r[3]]).collect::<std::vec::Vec<f64>>());
+        let x = unsafe { core::slice::from_raw_parts_mut(survey_ptr(2) as *mut f64, 8) };
+        x.copy_from_slice(&X);
+        assert_eq!(survey_run_ratio(95.0), 8);
+        let result = unsafe { core::slice::from_raw_parts(survey_ptr(1) as *const f64, RESULT) };
+        close(result[Out::MeanSe as usize], 0.12964958730392717, 1e-12, "se through the entry");
     }
 
     #[test]

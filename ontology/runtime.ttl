@@ -609,6 +609,31 @@ fw:observedCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGrou
 fw:expectedCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGroup fw:RateResult ) ]; rdfs:range xsd:decimal;
   rdfs:comment "The events the reference's stratum rates expect among these people.".
 fw:rateGroup a owl:ObjectProperty; rdfs:domain fw:RateResult; rdfs:range fw:RateGroup.
+# Rate under a survey's design (data-2, 2026-12-27): the design Describe columns… declared, on the computation, and each
+# group's ratio of weighted events to weighted units with its Taylor-linearized standard error, on the group.
+fw:surveyWeightField a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string;
+  rdfs:comment "The column declared as the sampling weight.".
+fw:surveyStratumField a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string;
+  rdfs:comment "The column declared as the stratum.".
+fw:surveyClusterField a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string;
+  rdfs:comment "The column declared as the cluster (primary sampling unit).".
+fw:surveyVarianceMethod a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:string.
+fw:surveyRecordsLeftOut a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:integer;
+  rdfs:comment "Records with no usable weight, stratum or cluster: in the unweighted rate, in no survey figure.".
+fw:surveyLonelyStratumCount a owl:DatatypeProperty; rdfs:domain fw:RateComputation; rdfs:range xsd:integer;
+  rdfs:comment "Strata of one cluster, each centred on the overall mean.".
+fw:surveyRateValue a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal;
+  rdfs:comment "The group's weighted events over its weighted units, on the rate's own scale.".
+fw:surveyRateUnavailable a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:string.
+fw:surveyStandardError a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal.
+fw:surveyIntervalLower a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal.
+fw:surveyIntervalUpper a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal.
+fw:surveyDegreesOfFreedom a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal;
+  rdfs:comment "The clusters less the strata holding the group.".
+fw:surveyDesignEffect a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal;
+  rdfs:comment "The variance under the design over simple random sampling's with replacement, from the same records.".
+fw:surveyIntervalMethod a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:string;
+  rdfs:comment "Korn and Graubard's, for a proportion of records each counted 0 or 1 out of 1; otherwise t on the degrees of freedom.".
 fw:groupLabel a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:string.
 fw:numeratorCount a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal.
 fw:denominatorCount a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal.

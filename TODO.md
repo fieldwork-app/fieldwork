@@ -3550,6 +3550,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       design's (a group missing a cluster had 2 where svy has 1); and the design effect divides by simple random
       sampling's variance from the same rows with n − 1, as svy's deff "wr" does, not by p(1 − p)/n, which fits only a
       proportion. Not done: a total under the design, and a level other than 95%.
+      **Rate 0.13.0, 2026-12-27** (`data-2`; the practitioner: *"Continue"*): each group's rate under the declared
+      design, the ratio of weighted events to weighted units. `kernel/src/survey.rs` takes each row's units (a mean is
+      the ratio over units of 1, to the last bit; four Rust tests pin svy 2026.1.1's `estimation.ratio`, by group and
+      with a lonely stratum); the design effect divides by simple random sampling's variance of the ratio, svy's.
+      Korn and Graubard where every record counts 0 or 1 out of 1, t on the group's degrees of freedom otherwise. The
+      table carries the survey figures as standardization's does; standardized figures are not estimated under a
+      design (said, not refused); points are read without one. `tests/a-rate-under-a-survey-design.test.mjs` (5,
+      failing first) and `tests/a-rate-is-estimated-under-its-design.browser.mjs` (Chromium). Next: the lab check
+      against svy's ratio on Goma's survey, then `two_by_two`, then `regression`.
       **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
       design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
       cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten
