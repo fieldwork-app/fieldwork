@@ -1,11 +1,11 @@
 # 265 · Time to event: person-time, Kaplan–Meier and the log-rank test
 
-_Created 2026-12-26 · Updated 2026-12-26_
+_Created 2026-12-26 · Updated 2026-12-27_
 
-**Status:** asked. The design and its admission review, written before the code, as
+**Status:** tried (2026-12-27). The design and its admission review, written before the code, as
 [the widget procedure](../../widgets/README.md) asks. Built on 2026-12-26 as Time to event 0.1.0, with Chart 0.41.0's
-step curve; the lab check agrees (check 98), and the MERS example's workflow is pinned (2026-12-27); parity at 0.1.1
-is still owed (below).
+step curve; the lab check agrees (check 98), the MERS example's workflow is pinned, and parity covers 0.1.1 (both
+2026-12-27).
 
 ## What was asked
 
@@ -139,5 +139,11 @@ built through the interface by a second test in `tests/mers-time-to-event-from-s
 pinned project, adds the workflow with each step named for its role and the chart titled, and exports it under `MERS_EXPORT`. 2 pass. The
 first eleven workflows are unchanged, byte for byte. The preview gave the figures above again, unchanged by 0.1.1, since
 neither median is reached. The workflow groups by sex, as the test did; D6's age class stays unchosen for the reason
-above. Still owed: parity moved to 0.1.1 once PR #44 is merged.
+above.
+
+**2026-12-27: parity moved to 0.1.1.** [validation-lab PR #44](https://github.com/fieldwork-app/validation-lab/pull/44)
+merged at lab commit 0d91048; `widgets/parity.json` covers Time to event 0.1.1 with four cases. The one-half case's
+median is day 3 in both; the other three cases' medians, log-rank results and largest differences are identical to
+the 0.1.0 run's. With the step released, the MERS workflow shipped with its test, and the lab's check merged with its
+parity entry, the status is `tried`: Chromium only, and no practitioner has yet read the curve.
 

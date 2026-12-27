@@ -2405,8 +2405,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         **`data-1` built 2026-12-26** ([experiment 265](docs/experiments/265-time-to-event.md)): Time to event 0.1.0,
         the Kaplan–Meier curve in the kernel, Chart 0.41.0's step curve, Study design 0.14.1's `C2.2`. Owed: the lab
         check against lifelines, and the MERS example's workflow exported and pinned. `data-2` to `data-7` next.
-        **MERS workflow exported and pinned 2026-12-27:** the example's twelfth, pinned at a2acf21. Still owed: parity
-        moved to 0.1.1 once lab PR #44 is merged.
+        **MERS workflow exported and pinned 2026-12-27:** the example's twelfth, pinned at a2acf21. Parity moved to
+        0.1.1 on 2026-12-27 (lab PR #44, 0d91048); experiment 265 is `tried`.
     **Cleanup, per `cleanup-items-every-batch`.**
     16. **`ped-6`'s remaining three debts.** Enable GitHub Pages on `digital-twin-ph/dive-deeper` so the lesson links
         resolve (its two Pages runs, both 2026-10-20, failed at deploy with *"Ensure GitHub Pages has been enabled"*;
