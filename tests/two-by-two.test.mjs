@@ -342,11 +342,13 @@ test('the strata table follows the design: no risk ratio under case-control, pre
   const cs=twoByTwoStrataMarkup(read('cross-sectional'),String);
   assert.match(cs,/prevalence ratio/);assert.match(cs,/prevalence odds ratio/);
 });
-test('a conditional MLE the kernel cannot reach is not called infinite (Copilot, PR #16)',()=>{
+// Since 2026-12-27 the kernel enumerates every table (the practitioner: "Remove all three"), so the table that was
+// once called infinite, and then said to be past 100,000 tables, has its estimate: one, with an interval around it.
+test('a conditional MLE over 200,001 tables is computed, not called infinite (Copilot, PR #16)',()=>{
   const r=computeTwoByTwo(countTable([['p',100000,100000,100000,100000]]).rows.length?{kind:'data-table',keys:['e','o'],valueField:'n',rowCount:4,missingValueCount:0,
     rows:[['y','ill'],['y','well'],['n','ill'],['n','well']].map(([e,o])=>({key:{e,o},value:100000}))}:null,REQ);
   for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){
-    assert.ok(e.unavailable,'unavailable');assert.doesNotMatch(e.unavailable,/is zero|infinite/);assert.match(e.unavailable,/100,000/);}
+    assert.equal(e.unavailable,null,e.unavailable);assert.ok(Math.abs(e.value-1)<1e-9,String(e.value));assert.ok(e.lower<1&&e.upper>1);}
 });
 test('more strata than the kernel holds say so, not zero cells (Copilot, PR #16)',()=>{
   const S=Array.from({length:1025},(_,i)=>[`s${i}`,1,1,1,1]);

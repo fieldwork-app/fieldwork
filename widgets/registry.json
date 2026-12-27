@@ -6077,7 +6077,7 @@
   {
    "id": "urn:fieldwork:widget:two_by_two",
    "nodeType": "two_by_two",
-   "currentVersion": "0.13.0",
+   "currentVersion": "0.14.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -6188,6 +6188,11 @@
      "version": "0.13.0",
      "path": "widgets/releases/two_by_two/0.13.0.json",
      "sha256": "841adf1e958d714d7a57cc73dfe16fd8f7e5553b48ede056a5489ef28932a434"
+    },
+    {
+     "version": "0.14.0",
+     "path": "widgets/releases/two_by_two/0.14.0.json",
+     "sha256": "74e49b949f72db2eb6e475a0ee0f5608e8204c23bededa09fffbcb2684e45be3"
     }
    ]
   },

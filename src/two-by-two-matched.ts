@@ -107,10 +107,10 @@ export function matchedFigures(m:MatchedPairs,level:IntervalLevel):{estimates:Ep
   const test=(name:string,method:string,label:string,statistic:number|null,two:number):TwoByTwoTest=>
     !(b+c)?{name,statistic:null,oneTailed:null,twoTailed:null,method,conventionalLabel:label,conventionalLabelSource:LABELS,
       unavailable:'No pair is discordant, so there is nothing to test.'}
-    // BEYOND THE KERNEL'S REACH (Copilot's review of PR #16): it computes nothing past 100,000 discordant pairs.
+    // WHERE THE KERNEL GIVES NO VALUE (Copilot's review of PR #16): past 4,294,967,295 discordant pairs, the count it holds.
     :!Number.isFinite(two)||(statistic!==null&&!Number.isFinite(statistic))
       ?{name,statistic:null,oneTailed:null,twoTailed:null,method,conventionalLabel:label,conventionalLabelSource:LABELS,
-        unavailable:`${(b+c).toLocaleString('en-US')} discordant pairs, more than the 100,000 this computation reaches.`}
+        unavailable:`The exact computation gave no value for ${(b+c).toLocaleString('en-US')} discordant pairs.`}
     :{name,statistic,oneTailed:null,twoTailed:two,method,conventionalLabel:label,conventionalLabelSource:LABELS,unavailable:null};
   const u=kernel.matched_mcnemar_uncorrected(b,c),k=kernel.matched_mcnemar_corrected(b,c);
   const tests=[

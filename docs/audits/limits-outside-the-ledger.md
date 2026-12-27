@@ -458,6 +458,77 @@ Not a 4 GB laptop, where 2 GB of heap may not be available; not WebKit; not how 
 Accuracy was measured against a geodesic nearest site, which is what a straight-line catchment approximates, not
 against travel on roads.
 
+### The 20 owed, read and measured (2026-12-27)
+
+After Point grid and Voronoi were set from measurement, 20 remained owed. Each was read where it is used. Those that
+bound work were timed on the kernel's own WebAssembly in Node 24, which runs it on V8, Chromium's engine; a time in a
+browser tab is not claimed. The probes are `probe_kernel_caps.mjs`, `probe_strat.mjs` and `probe_tbt.mjs`, kept in the
+session's scratchpad, not the repo.
+
+**Five bound the work, and none of the five is near what it costs.** Each time is the mean of three runs, at the cap.
+
+| Constant | At the cap | What happens past it |
+| --- | --- | --- |
+| `MAX_EXACT_SUPPORT`, 100,000 | Fisher's exact test 6 ms; the exact interval of the conditional odds ratio 340 ms; both linear in the support | Two-by-two says so: *More than 100,000 tables share these margins*. Reached only when both a row and a column margin pass 100,000, as in 240,000 people half exposed and half ill |
+| `MAX_MATCHED_DISCORDANT_PAIRS`, 100,000 | The exact test 2 ms; its exact interval 190 ms; linear | The exact results are not given |
+| `MAX_STRATIFIED_EXACT_WORK`, 2,000,000 | 20 strata of 100 people each, 37 ms | The kernel refuses 25 strata of 100 people each. **No step calls the stratified exact odds ratio**, so nothing a practitioner sees was refused; corrected the same day, after it had been put to the practitioner as refusing a small study |
+| `MAX_STRATIFIED_EXACT_WIDTH`, 4,096 | A fixed buffer of 4,097 numbers, 33 KB | The work cap binds first in the cases timed |
+| `MAX_DRAWS_PER_POINT`, 1,000,000 | Its comment states half a second in Chromium, measured when it was set | The point is marked as one whose ring reaches nothing; not a refusal |
+
+**Eight size a fixed buffer, and the regression's three hold most of the kernel's memory.** The kernel asks for
+86.7 MB when it loads, before anything runs. The regression's rows × columns buffer (`MAX_CELLS`, 8,000,000 numbers) is
+64 MB of that, and its row buffers (`MAX_ROWS`, 250,000, also in `negbin.rs` and `glm_survey.rs`) about 16 MB more.
+`MAX_ROWS` was measured on 2026-11-04 (experiment 175: 250,000 rows of a Poisson fit with strata and HAC in 2 s);
+`MAX_CELLS` is that times 32, and `src/regression.ts:309` repeats it as a bare 8,000,000. `MAX_COLS` (64) sizes arrays
+on the stack. `MAX_STRATA` and `MAX_TREND_ROWS` (1,024 each) are buffers of 32 KB and 24 KB. **`MAX_MEANS_VALUES`
+(65,536) sizes a buffer nothing in `src/` uses:** no TypeScript calls the means routines.
+
+**Three are a method's own bound, not a limit on data.** `MAX_SEASONAL_PERIODS` (10) is Noufaily's ten seasonal
+blocks. `MAX_KMER_HITS` (8) skips, when seeding an alignment, a 9-letter word found more than 8 times, as repeats
+are; nothing is refused. `MAX_ACTIONS` (16) is how many responses a disease model can declare, a list's length.
+
+**Four in TypeScript are chosen.** A GeoJSON file chosen to replace a step's data, 5 MB (`src/app.ts:9271`); a network
+JSON edited in place, 2 MB (`src/network-input-ui.ts:241`); a case series of more than 5,000 periods, in two places
+(`src/case-series.ts:279`, `:304`), whose comment says it guards against a typed date that would count a century by
+the hour. The fifth, 100,000 attempts to place synthetic points (`src/input-data.ts:135`), is a loop's guard: it
+stops and says so when a narrow boundary cannot take them.
+
+**What this does not establish.** The times are V8 in Node, not a browser tab, and not WebKit. That a buffer of 64 MB
+costs memory a page would otherwise have: V8 reserves WebAssembly memory, and whether the operating system commits
+pages never written was not measured. That an exact test is the right test at 240,000 people; that is a statistical
+judgement, not a cost.
+
+**Decided 2026-12-27** (the practitioner, choosing each recommendation): the three work caps on exact tests
+(`MAX_EXACT_SUPPORT`, `MAX_MATCHED_DISCORDANT_PAIRS`, `MAX_STRATIFIED_EXACT_WORK`) are removed, the fixed buffer and the
+safe-integer guard kept, and the largest tables pushed in Chromium to report their times; the regression's buffers grow
+on demand, in 0.238 beside the raster statistics' move to the kernel; the three method bounds are reclassified and the
+unused means routines removed; the two file sizes are pushed in Chromium and removed or set from that, and the 5,000
+periods kept as a declared judgement that names the date that caused it.
+
+**Done 2026-12-27.** The three caps are gone from `kernel/src/lib.rs`. The matched pairs keep a bound at
+4,294,967,295 discordant pairs, the count the kernel holds them in. The means routines and their buffer are deleted;
+no step had ever called them, and Descriptive statistics computes its own in TypeScript, by R's type 7, where the
+kernel's gave another convention. Three constants are reclassified in `widgets/caps-in-place.json` and `owedCeiling` is
+13. `kernel/src/lib.rs`'s `the_exact_tests_reach_past_the_old_work_limits` and
+`tests/exact-tests-reach-past-a-hundred-thousand.test.mjs` failed first.
+
+**What the removal costs, measured in Chromium 156 on 4198.** Each figure is Two-by-two's whole computation, on a table
+half exposed and half ill, so the number of tables that share the margins is as large as it can be for its size:
+
+| Table | Tables sharing its margins | Time |
+| --- | --- | --- |
+| 240,000 people | 120,001 | 2.1 s |
+| 1,000,000 people | 500,001 | 8.7 s |
+| 4,000,000 people | 2,000,001 | 34.8 s |
+| 10,000,000 people | 5,000,001 | 86.9 s |
+| 120,500 matched discordant pairs | | 0.45 s |
+| 1,000,500 matched discordant pairs | | 3.7 s |
+| 4,000,500 matched discordant pairs | | 14.5 s |
+
+The time follows the smaller of the exposed and the ill, not the number of people: Snow's table of the two companies, 186,787 people, has
+862 deaths, so 863 tables share its margins. Two-by-two runs on the page's thread (`src/run-epidemiology.ts:193`),
+so the tab does not respond until it finishes. Before, a table past 100,000 gave no exact results and said so.
+
 ### What it means for the ledger
 
 The ledger says every magnitude in a watched file is declared. That holds only for numbers written as exported

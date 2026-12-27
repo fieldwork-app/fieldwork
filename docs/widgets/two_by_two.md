@@ -330,6 +330,12 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
 
+### 2026-12-27 · The exact tests for any table (0.14.0)
+
+**Changed:** Fisher's exact test, the mid-P exact test and the conditional odds ratio's exact intervals are given for
+any table, where they stopped past 100,000 tables sharing its margins; the matched pairs' exact test and interval are
+given past 100,000 discordant pairs. A large table can take seconds: about 9 s for a million people half of them ill.
+
 ### 2026-12-27 · Measures under a survey's design (0.13.0)
 
 **Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, a line list of

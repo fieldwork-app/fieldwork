@@ -174,7 +174,7 @@ export function twoByTwoTests(a:number,b:number,c:number,d:number,caseValue:stri
       unavailable:`${empty}, so every table with these margins is this one and there is nothing to test.`}
     :!Number.isFinite(one)||(two!==null&&!Number.isFinite(two))
       ?{name,statistic:null,oneTailed:null,twoTailed:null,method,...label(conventional),
-        unavailable:'More than 100,000 tables share these margins, more than the exact test enumerates.'}
+        unavailable:'The exact computation gave no value for these counts.'}
     :{name,statistic:null,oneTailed:one,twoTailed:two,method,...label(conventional),unavailable:null};
   return [
     chi('chi-square, uncorrected','Pearson chi-square','Chi-square - uncorrected',kernel.pearson_chi_square(a,b,c,d)),
@@ -356,8 +356,8 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest,options:
   if(exact)for(const [method,lower,upper] of [
     ['Fisher exact',kernel.conditional_odds_ratio_fisher_lower,kernel.conditional_odds_ratio_fisher_upper],
     ['mid-P exact',kernel.conditional_odds_ratio_mid_p_lower,kernel.conditional_odds_ratio_mid_p_upper]] as const){
-    // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN past what it enumerates, and
-    // a=b=c=d=100,000, no cell zero, was called infinite.
+    // NOT A NUMBER IS NOT INFINITY (Copilot's review of PR #16): the kernel gives NaN where it computes nothing, and
+    // a=b=c=d=100,000, no cell zero, was once called infinite. It enumerates every table since 2026-12-27.
     if(beyond){estimates.push(estimateUnavailable(CONDITIONAL,level,method,beyond,CONDITIONAL_LABEL,RESULTS_PANEL));continue;}
     if(Number.isNaN(mle)){
       // A ZERO OUTCOME MARGIN FIRST (Copilot's review of PR #16): with nobody of one outcome only one table has these
@@ -365,7 +365,7 @@ export function computeTwoByTwo(table:DataTable,request:TwoByTwoRequest,options:
       const margin=!(a+c)?`No subject is "${caseValue}"`:!(b+d)?`No subject is "${nonCaseValue}"`:null;
       estimates.push(estimateUnavailable(CONDITIONAL,level,method,margin
         ?`${margin}, so only one table has these margins and no odds ratio is estimable.`
-        :'More than 100,000 tables share these margins, more than the exact computation enumerates; the cross-product odds ratio above stands.',
+        :'The exact computation gave no value for these counts; the cross-product odds ratio above stands.',
         CONDITIONAL_LABEL,RESULTS_PANEL));
       continue;
     }

@@ -1282,12 +1282,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.13.0",
+   "version": "0.14.0",
    "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "Under a survey's design declared in Describe columns… (a weight, a stratum or a cluster), a line list of one exposure also gives the risk difference, risk ratio and odds ratio under that design, each after its unweighted one: Taylor-linearized standard errors in the kernel, clusters with replacement, no finite population correction, intervals t on the degrees of freedom of the clusters and strata holding either group (the ratios' on the log scale). Each group's weighted risk takes Korn and Graubard's interval. Counts, strata, matched sets and several exposures say they are not estimated under the design."
+     "kind": "changed",
+     "description": "Fisher’s exact test, the mid-P exact test and the conditional odds ratio’s exact intervals are given for any table, where they stopped past 100,000 tables sharing its margins; the matched pairs’ exact test and interval past 100,000 discordant pairs. A large table can take seconds."
     }
    ],
    "breaking": false,

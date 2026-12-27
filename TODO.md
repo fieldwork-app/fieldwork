@@ -2824,6 +2824,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         it. `tests/point-grid-and-voronoi-limits-from-measurement.test.mjs` failed first. Owed 23 to 20. The ledger's
         `MAX_POINT_RECORDS` now says what it refuses: it never reached a map or table. Left: the 20 owed; the
         isochrone's 10 sites, passed as an argument, which the reading cannot see; a 4 GB laptop and WebKit.
+        **The 20 owed, read and measured 2026-12-27** ([the audit](docs/audits/limits-outside-the-ledger.md#the-20-owed-read-and-measured-2026-12-27);
+        the practitioner chose each recommendation): the exact tests' three work caps removed (Two-by-two 0.14.0;
+        a million people half ill takes 8.7 s in Chromium, on the page's thread); the means routines, never called,
+        deleted; `MAX_SEASONAL_PERIODS`, `MAX_KMER_HITS` and `MAX_ACTIONS` reclassified. Owed 20 to 13.
+        **Left:** the regression's buffers grow on demand (0.238 item 9); the two file sizes (5 MB GeoJSON, 2 MB
+        network JSON) pushed in Chromium and removed or set; the 5,000 periods declared as a judgement that names the
+        date; `MAX_DRAWS_PER_POINT`, `MAX_STRATA`, `MAX_TREND_ROWS`, `MAX_STRATIFIED_EXACT_WIDTH`, `MAX_COLS` declared.
+        Offered: the exact computations in a worker, so a large table does not hold the tab.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
@@ -3830,6 +3838,21 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        (`src/raster-areas.ts`); and the correction for crossed cells by covered share (`src/raster-coverage.ts`).
        Each moves to `kernel/src/zonal.rs` with a Rust test against the present TypeScript, then lab checks 02 and 93
        are re-run.
+       **With it, the regression's buffers grow on demand** (the practitioner, 2026-12-27: *"Grow on demand, 0.238"*):
+       `MAX_CELLS`, `MAX_ROWS` and their row buffers in `glm.rs`, `negbin.rs` and `glm_survey.rs` hold 80 of the
+       kernel's 86.7 MB from load. Taken only when a regression runs, sized to its table; the row limit then measured
+       as what the browser holds. **Found beside it:** Descriptive statistics computes its mean, median and quartiles
+       in TypeScript (`src/descriptive-statistics.ts`), not in the kernel.
+    10. **OpenHistoricalMap under the London examples' interactive maps** (the practitioner, 2026-12-27: *"For London
+        examples yes but we have to figure out how to activate historical map basemaps"*, then *"Yes for 0.238 Open
+        Historical Maps"*; the exploration and coverage are item 20 of the 2026-12-16 threads). One more vector entry in
+        `src/basemaps.ts`, interactive only, the plates keeping the printed figures. **The new part is a year:** no
+        basemap takes one today. The Map pre-fills it from the dates its layers carry (Snow's deaths: 1854), the
+        practitioner can change it, and a map without one asks; the credit says *as mapped for 1854*. The style filters
+        on `start_decdate` and `end_decdate` itself, with no new dependency. The two London examples' own Map steps set
+        it, as configuration (`widgets-not-configured-for-examples`). **First:** read the terms of OHM's tile service,
+        distinct from its data's CC0; a page read, nothing downloaded. Then a failing test, the Map's release, its
+        Inspector and manual page.
   - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
     docs/audit. We can add that as TODO for 0.239"*).
     1. **Every example writes towards something: the
@@ -4230,6 +4253,7 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        data's CC0. Its boundaries are community data and carry oddities: an "United States Empire" at level 1 for 1940
        and 1976. **Next, if wanted:** London alone, as a vector ground on the interactive map, the plates keeping the
        printed figures.
+       **Planned for 0.238 on 2026-12-27** (*"Yes for 0.238 Open Historical Maps"*): 0.238 item 10.
     21. **N3 drawn as a semantic graph, tested 2026-12-16 and doable** (the practitioner: *"can we explore the rendering
        of N3 as a semantic graph? Can you test whether this is doable?"*). Tested end to end on a real receipt --
        `seriesReceipt` of an actual `caseSeries`, parsed with the `n3` package already in the dependencies, triples
