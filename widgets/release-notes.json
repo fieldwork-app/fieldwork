@@ -926,16 +926,12 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.14.0",
-   "released": "2026-12-25",
+   "version": "0.15.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "added",
-     "description": "A raster in WGS84 UTM is sampled in its own grid: each point and each area’s outline is taken into the zone first, an outline’s edges cut until each piece lies within a millimetre of the edge as it falls in the zone."
-    },
-    {
-     "kind": "changed",
-     "description": "Satellite files in a UTM zone connected here stop the step and say to read them with Raster input from the satellite files, then connect that raster here."
+     "description": "Over areas, from a raster, the values named in Configure… are counted in each area, in cells_<value>, with each one’s share of the cells with a value in share_<value>, by the rule the total uses: whole by the centre, or by the share the area covers."
     }
    ],
    "breaking": false,
@@ -1112,12 +1108,12 @@
    "migrationFrom": []
   },
   "study_design": {
-   "version": "0.15.0",
+   "version": "0.15.1",
    "released": "2026-12-27",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The answer to \"Does the analysis account for the sampling design?\" is read against the steps the design governs: where a Two-by-two table or Regression reads a table declaring a weight, stratum or cluster, Methods says its estimates account for the design by Taylor linearization, naming the columns, unless the method was written in; where the answer is yes and a step's intervals are not adjusted, Discussion names the step and why; where a step estimates under the design, an answer of no or not sure is not printed."
+     "kind": "fixed",
+     "description": "The checklist reads *Does the analysis account for the sampling design?* as the run does. Answered yes, with a step that estimates under the declared design, it is done, and says the run writes the method; with none that does, it is to compare, and says the limitation the run prints instead. It said \"still to fill: method\" in both, a slot the run fills or does not print."
     }
    ],
    "breaking": false,

@@ -72,13 +72,14 @@ export async function areaTotals(features:readonly AreaFeature[],grid:RasterGrid
   // A UTM RASTER (gis-2): each outline is taken into its grid; the sums and the shares are of its own cells.
   const placed=features.filter(f=>f.geometry),geometries=placed.map(f=>boundaryInGrid(f.geometry!,grid.metadata));
   // THE KERNEL'S PASSES, as a streamed raster's: the sums, and where asked the exact median by reading again.
+  const count=countedValues(params);
   const totals=params.cellStatistics&&params.cellWeight!=='covered'
     ?await streamedTotals(geometries,grid.metadata,[0,0,grid.metadata.width,grid.metadata.height],
-      heldReader(grid.metadata.width,grid.values as ArrayLike<number|null>),{median:true})
-    :heldSums(geometries,grid.metadata,grid.values as ArrayLike<number|null>);
+      heldReader(grid.metadata.width,grid.values as ArrayLike<number|null>),{median:true,...(count?{count}:{})})
+    :heldSums(geometries,grid.metadata,grid.values as ArrayLike<number|null>,count);
   return areaTotalsFrom(placed,params.cellWeight==='covered'
     ?await coveredTotals(geometries,grid.metadata,[0,0,grid.metadata.width,grid.metadata.height],
-      heldReader(grid.metadata.width,grid.values as ArrayLike<number|null>),totals,centreRuns)
+      heldReader(grid.metadata.width,grid.values as ArrayLike<number|null>),totals,centreRuns,undefined,count)
     :totals,params,planeOf(grid.metadata));
 }
 const planeOf=(metadata:{crs:string})=>gridProjection(metadata).units==='metre'?'eastings and northings' as const:'longitude and latitude' as const;
@@ -93,11 +94,22 @@ export async function streamedAreaTotals(features:readonly AreaFeature[],grid:Ra
   const geometries=placed.map(f=>boundaryInGrid(f.geometry!,source));
   const reader=await openStripReader(await streamedSource(asset),undefined,source);
   try{
+    const count=countedValues(params);
     const totals=await streamedTotals(geometries,source,asset.window,reader.read,
-      {median:!!params.cellStatistics&&params.cellWeight!=='covered',...(progress?{progress}:{})});
+      {median:!!params.cellStatistics&&params.cellWeight!=='covered',...(progress?{progress}:{}),...(count?{count}:{})});
     return areaTotalsFrom(placed,params.cellWeight==='covered'
-      ?await coveredTotals(geometries,source,asset.window,reader.read,totals,centreRuns):totals,params,planeOf(source));
+      ?await coveredTotals(geometries,source,asset.window,reader.read,totals,centreRuns,undefined,count):totals,params,planeOf(source));
   }finally{reader.free();}
+}
+/** THE VALUES TO COUNT (0.237; the practitioner, 2026-12-27: "Values I name"), as Configure… holds them; none, none. */
+export const countedValues=(params:Pick<WorkflowNode<'sample_raster'>['params'],'countValues'>):number[]|undefined=>
+  params.countValues?.length?[...params.countValues]:undefined;
+/** Each named value's two columns: how many of an area's cells hold it, and their share of the cells with a value. */
+function valueCounts(t:AreaSums,values:readonly number[]|undefined){
+  if(!values)return {};
+  const n=t.share??t.cells;
+  return Object.fromEntries(values.flatMap((v,j)=>{const c=t.counts?.[j]??0;
+    return [[`cells_${v}`,c],[`share_${v}`,n?c/n:null]];}));
 }
 function areaTotalsFrom(features:readonly AreaFeature[],totals:readonly AreaSums[],params:WorkflowNode<'sample_raster'>['params'],
     plane:AreaTotalCounts['plane']){
@@ -113,16 +125,18 @@ function areaTotalsFrom(features:readonly AreaFeature[],totals:readonly AreaSums
         cells_no_data:t.noData,cells_outside_raster:t.outside,
         // THE CELLS' OWN STATISTICS, when asked: of the cells with a value, each counted whole. A mean of cells is not a
         // density per square kilometre unless the cells are equal in area, which a latitude-longitude grid's are not.
-        ...(params.cellStatistics?zonalStatistics(f.geometry!,t):{})}};
+        ...(params.cellStatistics?zonalStatistics(f.geometry!,t):{}),
+        ...valueCounts(t,countedValues(params))}};
   });
-  const sentence=areaTotalsSentence(counts,column,params.valueUnit,params.cellStatistics,params.cellWeight);
+  const sentence=areaTotalsSentence(counts,column,params.valueUnit,params.cellStatistics,params.cellWeight,countedValues(params));
   return {value:{features:out,sites:[],crs:'EPSG:4326',layerName:params.label||'Raster totals',featuresNamed:true,
     valueName:params.valueUnit?.trim()?`${column}, ${params.valueUnit.trim()}`:column,valueColumn:column,
     ...(params.valueUnit?.trim()?{valueUnit:params.valueUnit.trim()}:{}),
     method:sentence,notes:[sentence]},counts,sentence};
 }
 
-export function areaTotalsSentence(c:AreaTotalCounts,column:string,unit?:string,cellStatistics?:boolean,cellWeight?:'centre'|'covered'):string{
+export function areaTotalsSentence(c:AreaTotalCounts,column:string,unit?:string,cellStatistics?:boolean,cellWeight?:'centre'|'covered',
+    counted?:readonly number[]):string{
   const covered=cellWeight==='covered';
   return `${column} totalled over ${c.areas} area${c.areas===1?'':'s'}: ${c.cells.toLocaleString('en-US')} cells `
     +(covered?`the areas cover${unit?.trim()?`, in ${unit.trim()}`:''}, each by the share of it the area covers, in ${c.plane??'longitude and latitude'}.`
@@ -132,7 +146,10 @@ export function areaTotalsSentence(c:AreaTotalCounts,column:string,unit?:string,
       :' With each area\u2019s cell mean, median, standard deviation (of the cells as the whole population), smallest and largest, of the cells with a value; how many are above zero and their share; its size on the sphere in km\u00b2 and the total per km\u00b2.'):'')
     +(c.noData?` ${c.noData.toLocaleString('en-US')} cells with no data added nothing; no data is not zero.`:'')
     +(c.outside?` ${c.outside.toLocaleString('en-US')} cells of the areas lie beyond the raster's window and are not in any total.`:'')
-    +(c.empty?` ${c.empty} area${c.empty===1?' has':'s have'} no cell with a value, and no total.`:'');
+    +(c.empty?` ${c.empty} area${c.empty===1?' has':'s have'} no cell with a value, and no total.`:'')
+    +(counted?.length?` The cells of value ${counted.length>1?`${counted.slice(0,-1).join(', ')} and ${counted.at(-1)}`:counted[0]} `
+      +`are counted in each area${cellWeight==='covered'?', each by its share':''}, with ${counted.length>1?'each one\u2019s':'their'} `
+      +'share of the cells with a value.':'');
 }
 
 export function areaTotalsReceipt(node:WorkflowNode<'sample_raster'>,counts:AreaTotalCounts,runId:string,raster:string):Receipt{

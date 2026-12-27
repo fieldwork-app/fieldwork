@@ -66,7 +66,7 @@
   "urn:fieldwork:widget:rate 57-rate": "not-recorded",
   "urn:fieldwork:widget:spatial_autocorrelation 63-spatial-autocorrelation": "computation-changed",
   "urn:fieldwork:widget:regression 64-regression-linear": "computation-changed",
-  "urn:fieldwork:widget:regression 79-regression-counts": "current",
+  "urn:fieldwork:widget:regression 79-regression-counts": "computation-changed",
   "urn:fieldwork:widget:spatial_autocorrelation 80-local-q": "current",
   "urn:fieldwork:widget:donut_geomask 81-donut-geomask": "computation-changed",
   "urn:fieldwork:widget:pool_estimates 65-pool-binomial-normal": "not-recorded",
@@ -103,6 +103,6 @@
   "urn:fieldwork:widget:time_to_event 98-time-to-event": "computation-changed",
   "urn:fieldwork:widget:rate 99-rate-survey": "computation-changed",
   "urn:fieldwork:widget:two_by_two 100-two-by-two-survey": "computation-changed",
-  "urn:fieldwork:widget:regression 101-regression-survey": "current"
+  "urn:fieldwork:widget:regression 101-regression-survey": "computation-changed"
  }
 }

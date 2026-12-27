@@ -39,7 +39,8 @@ export function sampleSentence(n:WorkflowNode<'sample_raster'>):string{
       :'the cells whose centre is inside or on it, each counted whole')+'; cells with no data add nothing and are counted apart.'
     +(p.cellStatistics?(p.cellWeight==='covered'
       ?' Also each area\u2019s cell mean, standard deviation, smallest and largest, weighed by share, cells populated, and the total per km\u00b2.'
-      :' Also each area\u2019s cell mean, median, standard deviation, smallest and largest, cells populated, and the total per km\u00b2.'):'');
+      :' Also each area\u2019s cell mean, median, standard deviation, smallest and largest, cells populated, and the total per km\u00b2.'):'')
+    +(p.countValues?.length?` Also counts the cells of value ${p.countValues.join(', ')} in each area, with each one\u2019s share of the cells with a value.`:'');
   if(!name)return 'Writes a raster\u2019s value onto each point. Name the attribute in Configure\u2026';
   return `Writes ${name}${p.valueUnit?.trim()?`, ${p.valueUnit.trim()},`:''} onto each point: `
     +(p.method==='bilinear'?'interpolated between the four nearest cells.':'the value of the cell containing it.');
@@ -110,6 +111,10 @@ function openSampleConfig(kit:SampleKit,nodeId:string){
         +`<option value="centre"${draft.cellWeight!=='covered'?' selected':''}>whole, where its centre is inside or on the area</option>`
         +`<option value="covered"${draft.cellWeight==='covered'?' selected':''}>by the share of it the area covers</option></select></div>`:'')
       +(draft.over==='areas'?`<div class="field"><label class="check"><input type="checkbox" id="sample-cell-statistics"${draft.cellStatistics?' checked':''}> Also give each area\u2019s zonal statistics: its cells\u2019 mean, ${draft.cellWeight==='covered'?'':'median, '}standard deviation, smallest and largest${draft.cellWeight==='covered'?', each cell weighed by its share (no median by share)':''}, how many are populated, and people per km\u00b2</label></div>`:'')
+      // CELLS OF ONE KIND (2026-12-27): the values named here are counted in each area, as a land-cover class is.
+      +(draft.over==='areas'?`<div class="field"><label class="field-label" for="sample-count-values">Count the cells of these values in each area</label>`
+        +`<input id="sample-count-values" value="${esc((draft.countValues??[]).join(', '))}" placeholder="For example 6, 4">`
+        +'<small>Numbers separated by commas. Leave it empty to count none.</small></div>':'')
       +(draft.over==='areas'?'':`<div class="field"><label class="field-label" for="sample-method">Read each value as</label><select id="sample-method">`
       +`<option value="cell"${draft.method!=='bilinear'?' selected':''}>the cell containing the point</option>`
       +`<option value="bilinear"${draft.method==='bilinear'?' selected':''}>between the four nearest cells (bilinear)</option></select></div>`
@@ -132,6 +137,11 @@ function openSampleConfig(kit:SampleKit,nodeId:string){
         draft.over='areas';redraw();}));
       root.querySelector<HTMLSelectElement>('#sample-cell-weight')?.addEventListener('change',e=>{
         if((e.target as HTMLSelectElement).value==='covered')draft.cellWeight='covered';else delete draft.cellWeight;redraw();});
+      root.querySelector<HTMLInputElement>('#sample-count-values')?.addEventListener('change',e=>{
+        const words=(e.target as HTMLInputElement).value.split(/[,;\s]+/).filter(Boolean);
+        const numbers=[...new Set(words.map(Number).filter(Number.isFinite))],left=words.filter(w=>!Number.isFinite(Number(w)));
+        if(left.length)kit.toast(`Not a number, so left out: ${left.join(', ')}.`);
+        if(numbers.length)draft.countValues=numbers;else delete draft.countValues;redraw();});
       root.querySelector<HTMLInputElement>('#sample-cell-statistics')?.addEventListener('change',e=>{
         if((e.target as HTMLInputElement).checked)draft.cellStatistics=true;else delete draft.cellStatistics;redraw();});
     },

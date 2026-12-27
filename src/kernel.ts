@@ -160,7 +160,7 @@ export interface Kernel {
     width:number,height:number,count:number):number; utm_drawn_ptr():number;
   // A raster totalled over areas, one strip of rows at a time (src/raster-stream.ts, 2026-11-19).
   zonal_prepare(areas:number,edges:number,width:number,strip:number,bins:number,collect:number):number;
-  zonal_ptr(which:number):number; zonal_begin(mode:number):number;
+  zonal_ptr(which:number):number; zonal_begin(mode:number):number; zonal_count(k:number):number;
   zonal_rows(first:number,rows:number,values:number,mode:number,noData:number,hasNoData:number):number;
   // A kernel density surface (experiment 225's spike, src/density.ts): points (x, y, weight) at density_ptr(0), the grid at
   // density_ptr(1); density_run's count comes back signed, read with >>>0, where 4294967295 means the bandwidth was refused.

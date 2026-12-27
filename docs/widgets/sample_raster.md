@@ -69,6 +69,7 @@ population grid, such as WorldPop, GRID3 or GHS-POP, that total is the grid's es
 | `cells_no_data` | cells inside the area the raster marks as no data: they add nothing, and are not zero |
 | `cells_outside_raster` | cells of the area beyond the raster's window: the window does not cover that part of the area |
 | `cell_mean`, `cell_min`, `cell_max` | only when asked for: the mean, smallest and largest of the cells with a value |
+| `cells_<value>`, `share_<value>` | only for the values you name: how many cells hold that value, and their share of the cells with a value |
 
 **Also the mean, smallest and largest cell.** Tick *Also give each area's mean, smallest and largest cell value* in
 **Configure…** and each area carries three more columns, `cell_mean`, `cell_min` and `cell_max`, of the cells with a
@@ -88,6 +89,12 @@ In **Configure…**, set **Each cell counts** to *by the share of it the area co
 then counts by how much of it lies inside, measured in longitude and latitude. Every area that covers part of a cell
 gets a total. With the zonal statistics, the mean and standard deviation weigh each cell by its share, and no median
 is given.
+
+**Count the cells of one kind.** On a raster of classes, such as land cover, a total means nothing. In **Configure…**,
+type the values to count in **Count the cells of these values in each area**, separated by commas, for example
+`6, 4`. Each area then gets `cells_6` and `share_6`, `cells_4` and `share_4`. A cell is counted by the same rule as the
+total: whole by its centre, or by the share the area covers. The share is out of the cells with a value, so no-data
+cells are left out of it. An area with no cell holding a value has an empty share.
 
 ## From satellite files
 
@@ -232,6 +239,12 @@ The sea-level example: the ground's height at each facility, and the geoid and t
 dengue and New York ozone read satellite files with it.
 
 ## History
+
+### 2026-12-27 · The cells of named values, counted over areas (0.15.0)
+
+**Added:** over areas, from a raster, the values named in **Configure…** are counted in each area, in `cells_<value>`,
+with each one's share of the cells with a value in `share_<value>`. The count follows the rule the total uses, whole
+by the centre or by the share the area covers. The Methods sentence names the values counted.
 
 ### 2026-12-25 · A raster in UTM, sampled in its own grid (0.14.0)
 

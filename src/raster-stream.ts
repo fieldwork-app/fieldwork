@@ -16,7 +16,9 @@ export interface StreamedTotal {total:number; cells:number; noData:number; outsi
   squares:number; populated:number; median?:number|null;
   /** Where cells count by the share an area covers (src/raster-coverage.ts): the cells with a value, and those above
    *  zero, in whole-cell equivalents. */
-  share?:number; populatedShare?:number}
+  share?:number; populatedShare?:number;
+  /** THE CELLS HOLDING EACH NAMED VALUE (the count pass), in the order named; by share where cells count by share. */
+  counts?:number[]}
 /** Reads the cells of a window [x0, y0, x1, y1] of the raster, row by row, as the file holds them. */
 export type StripReader=(window:[number,number,number,number])=>Promise<ArrayLike<number>>;
 export interface StreamOptions {
@@ -28,18 +30,21 @@ export interface StreamOptions {
   bins?:number;
   /** Values a collection may hold, all areas together. */
   collect?:number;
+  /** Count the cells holding each of these values (one more pass). */
+  count?:readonly number[];
   /** Told how far each pass has gone. */
   progress?:(pass:number,rowsDone:number,rows:number)=>void;
 }
 
-const SUMS=0,HISTOGRAM=1,COLLECT=2;
+const SUMS=0,HISTOGRAM=1,COLLECT=2,COUNT=3;
 
 interface Setup {areas:number; width:number; height:number; strip:number; first:number; last:number; noData:number; hasNoData:number;
   bins:number; collect:number}
 const f64=(which:number,length:number)=>new Float64Array(kernel.memory.buffer,kernel.zonal_ptr(which),length);
 const u32=(which:number,length:number)=>new Uint32Array(kernel.memory.buffer,kernel.zonal_ptr(which),length);
-const none=(geometries:readonly Boundary[],median?:boolean):StreamedTotal[]=>
-  geometries.map(()=>({total:0,cells:0,noData:0,outside:0,min:null,max:null,squares:0,populated:0,...(median?{median:null}:{})}));
+const none=(geometries:readonly Boundary[],median?:boolean,count?:readonly number[]):StreamedTotal[]=>
+  geometries.map(()=>({total:0,cells:0,noData:0,outside:0,min:null,max:null,squares:0,populated:0,...(median?{median:null}:{}),
+    ...(count?.length?{counts:count.map(()=>0)}:{})}));
 
 /** The areas' edges, in the window's cells, written into the kernel; null where there are none. */
 function setup(geometries:readonly Boundary[],raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null},
@@ -60,7 +65,8 @@ function setup(geometries:readonly Boundary[],raster:{origin:readonly number[];r
   const areas=geometries.length,n=owner.length;
   if(!areas||!n)return null;
   const strip=Math.max(1,Math.min(height,Math.floor((options.stripBytes??64e6)/(Math.max(1,width)*8))));
-  const bins=options.bins??4096,collect=options.collect??2_000_000;
+  // ROOM FOR THE COUNT PASS: its values go where a collection does, and its counts where a histogram does.
+  const k=options.count?.length??0,bins=Math.max(options.bins??4096,k),collect=Math.max(options.collect??2_000_000,k);
   if(!kernel.zonal_prepare(areas,n,width,strip,bins,collect))throw new Error('There is not enough memory to read this raster in strips.');
   f64(0,n*4).set(edges);u32(1,n).set(owner);
   const noData=raster.noData===null||raster.noData===''?NaN:Number(raster.noData),hasNoData=Number.isFinite(noData)?1:0;
@@ -80,6 +86,16 @@ function begin(z:Setup,mode:number){
   rows(z,mode,z.first,Math.max(0,Math.min(0,z.last+1)-z.first),0);
 }
 function end(z:Setup,mode:number){rows(z,mode,Math.max(z.height,z.first),z.last+1-Math.max(z.height,z.first),0);}
+/** Before the count pass: the values it counts, written where a collection goes. */
+function countSetup(z:Setup,values:readonly number[]){
+  f64(10,values.length).set(values);
+  if(!kernel.zonal_count(values.length))throw new Error('There is not enough room to count these values.');
+}
+/** After it: each area's count of each value, read from where its histogram goes, onto the sums. */
+function countsInto(out:StreamedTotal[],z:Setup,k:number){
+  const h=Uint32Array.from(u32(8,z.areas*z.bins));
+  out.forEach((t,a)=>{t.counts=Array.from(h.subarray(a*z.bins,a*z.bins+k));});
+}
 function sums(z:Setup):StreamedTotal[]{
   const acc=Float64Array.from(f64(7,z.areas*8));
   return Array.from({length:z.areas},(_,a)=>{const s=acc.subarray(a*8,a*8+8);
@@ -90,7 +106,7 @@ export async function streamedTotals(geometries:readonly Boundary[],
   raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null},
   window:readonly [number,number,number,number],read:StripReader,options:StreamOptions={}):Promise<StreamedTotal[]>{
   const z=setup(geometries,raster,window,options);
-  if(!z)return none(geometries,options.median);
+  if(!z)return none(geometries,options.median,options.count);
   const [x0,y0,x1]=window;
   let pass=0;
   const run=async(mode:number)=>{
@@ -106,6 +122,8 @@ export async function streamedTotals(geometries:readonly Boundary[],
   };
   await run(SUMS);
   const out=sums(z);
+  // THE COUNT PASS before the median's: both use the histogram's room, so the counts are read off first.
+  if(options.count?.length){countSetup(z,options.count);await run(COUNT);countsInto(out,z,options.count.length);}
   if(!options.median)return out;
   await medians(out,run,f64,u32,z.bins,z.collect);
   return out;
@@ -117,17 +135,22 @@ export async function streamedTotals(geometries:readonly Boundary[],
  *  these values gives the medians too. */
 export function heldSums(geometries:readonly Boundary[],
   raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null;width:number;height:number},
-  values:ArrayLike<number|null|undefined>):StreamedTotal[]{
-  const z=setup(geometries,raster,[0,0,raster.width,raster.height],{});
-  if(!z)return none(geometries);
-  begin(z,SUMS);
-  for(const [r,count] of strips(z)){
-    const strip=f64(6,count*z.width),from=r*z.width;
-    for(let i=0;i<count*z.width;i++){const v=values[from+i];strip[i]=typeof v==='number'?v:NaN;}
-    rows(z,SUMS,r,count,1);
-  }
-  end(z,SUMS);
-  return sums(z);
+  values:ArrayLike<number|null|undefined>,count?:readonly number[]):StreamedTotal[]{
+  const z=setup(geometries,raster,[0,0,raster.width,raster.height],count?.length?{count}:{});
+  if(!z)return none(geometries,false,count);
+  const pass=(mode:number)=>{
+    begin(z,mode);
+    for(const [r,n] of strips(z)){
+      const strip=f64(6,n*z.width),from=r*z.width;
+      for(let i=0;i<n*z.width;i++){const v=values[from+i];strip[i]=typeof v==='number'?v:NaN;}
+      rows(z,mode,r,n,1);
+    }
+    end(z,mode);
+  };
+  pass(SUMS);
+  const out=sums(z);
+  if(count?.length){countSetup(z,count);pass(COUNT);countsInto(out,z,count.length);}
+  return out;
 }
 /** The same values as a strip reader, for `streamedTotals`. */
 export function heldReader(width:number,values:ArrayLike<number|null|undefined>):StripReader{

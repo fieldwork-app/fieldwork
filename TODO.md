@@ -2552,6 +2552,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         column written beside a total of reflectance that means nothing; Sentinel-2's scene classification (SCL class 6,
         water) could not be counted at all. Plan with `examine-widgets-before-proposing`: Sample a raster's area total
         is the closest, by a count of cells by value.
+        **Done 2026-12-27 (Sample a raster 0.15.0;** the practitioner: *"Values I name"*): over areas, from a raster,
+        the values named in Configure… are counted in each area, with each one's share of the cells with a value, by
+        the rule the total uses; the kernel's zonal pass counts them. **Left:** the ninth workflow still clips the
+        water first and should count it instead; the satellite path has no SCL layer to count, a separate addition.
     24. **`gis-1` and `gis-5`: the formats and operations a ministry hands over.** A `.prj`-mandatory zipped
         Shapefile reader, and the asymmetry between the four vector inputs (`Study area` takes GeoJSON only though
         `src/geopackage-polygons.ts` exists; `Line layer` takes no `.gpkg`; `Polygon layer` takes no `.kml`) -- the
@@ -3819,6 +3823,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        experiment record with the D1-D10 review before code, the computation in the kernel. Before choosing a method:
        read the terms of InterVA's symptom-by-cause table and of the PHMRC data (CC BY 4.0 per the audit, to confirm),
        and ask before either download.
+    9. **The raster statistics still in TypeScript go to the kernel** (found 2026-12-27, when the practitioner asked
+       why `src/raster-stream.ts` is not Rust; approved for 0.238 the same day: *"Yes to move raster stats to Rust in 0.238"*). The strip reading and the order of passes
+       are orchestration and stay. Three computations are not: the exact median's rank-finding, bracket narrowing and
+       sort in `medians()` (`src/raster-stream.ts`); each named value's share in `valueCounts`
+       (`src/raster-areas.ts`); and the correction for crossed cells by covered share (`src/raster-coverage.ts`).
+       Each moves to `kernel/src/zonal.rs` with a Rust test against the present TypeScript, then lab checks 02 and 93
+       are re-run.
   - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
     docs/audit. We can add that as TODO for 0.239"*).
     1. **Every example writes towards something: the

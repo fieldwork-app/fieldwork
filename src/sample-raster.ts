@@ -41,6 +41,13 @@ export function cellAt(metadata:RasterGrid['metadata'],coordinates:[number,numbe
 export function validateSampleNode(node:WorkflowNode<'sample_raster'>):void{
   const name=text(node.params.attribute);
   if(name&&!validAttributeKey(name))throw new Error(`"${name}" is not a usable attribute name. Start with a letter and use letters, digits or underscores.`);
+  // THE VALUES WHOSE CELLS ARE COUNTED over each area: numbers, each named once. As many as are named.
+  const counted=node.params.countValues;
+  if(counted!==undefined){
+    if(!Array.isArray(counted)||counted.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw new Error('The values whose cells are counted must be numbers.');
+    const twice=counted.find((v,i)=>counted.indexOf(v)!==i);
+    if(twice!==undefined)throw new Error(`The value ${twice} is named twice among the values whose cells are counted.`);
+  }
 }
 
 /** What must hold to run. */

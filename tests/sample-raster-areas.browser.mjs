@@ -130,3 +130,25 @@ test('chosen in Configure, each cell counts by the share of it the area covers (
   expect(row.cells).toBe('25');
   expect(errors).toEqual([]);
 });
+
+test('named in Configure, the cells of each value are counted in each area, with their share',async({page})=>{
+  const errors=collectPageErrors(page);
+  await prepare(page);
+  await page.locator('.react-flow__node[data-id="sample"]').click();
+  await page.locator('#configure-step').click();
+  const values=page.locator('#sample-config #sample-count-values');
+  await expect(values).toHaveValue('');
+  // 44 and 45 are cells (row 4, columns 3 and 4) of the sixteen; no cell holds 1000; "water" is not a number.
+  await values.fill('44, 45, 1000, water');
+  await values.press('Tab');
+  await expect(page.getByText('Not a number, so left out: water.')).toBeVisible();
+  await expect(page.locator('#sample-config')).toContainText('counts the cells of value 44, 45, 1000 in each area');
+  await page.locator('#sample-config #config-apply').click();
+  await page.locator('#run-button').click();
+  await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:45000});
+  await page.locator('[data-view="results"]').click();
+  const row=await firstRow(page);
+  expect([row.people,row.cells,row.cells_44,row.cells_45,row.cells_1000]).toEqual(['968','16','1','1','0']);
+  expect([Number(row.share_44),Number(row.share_1000)]).toEqual([1/16,0]);
+  expect(errors).toEqual([]);
+});

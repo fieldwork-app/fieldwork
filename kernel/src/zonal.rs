@@ -12,6 +12,11 @@
 //! Three passes give everything `zonalStatistics` reports, the median exactly: the sums (mode 0); a histogram of each
 //! area's values between its least and greatest (mode 1); and the values in the bins holding the middle rank, collected
 //! to be sorted by the caller (mode 2). A bin too full to collect is narrowed by another histogram over it.
+//!
+//! A fourth pass counts the cells holding each of a list of values (mode 3; 0.237, the practitioner on 2026-12-27:
+//! "Values I name"): the values are written where a collection goes, `zonal_count` says how many, and each area's
+//! counts are kept where its histogram goes, one slot a value. A cell is counted for the first value it equals; no data
+//! is not counted.
 
 
 const PAGE: usize = 65_536;
@@ -22,6 +27,7 @@ static mut SHAPE: Shape = Shape::empty();
 static mut NEXT: usize = 0; // the next edge, in row order, not yet active
 static mut ACTIVE_N: usize = 0;
 static mut ROW: i64 = i64::MIN; // the last row added up, so rows are fed in order
+static mut COUNT_K: usize = 0; // how many values mode 3 counts, from the start of COLLECTED
 
 #[derive(Clone, Copy)]
 struct Shape {
@@ -154,6 +160,18 @@ pub extern "C" fn zonal_ptr(which: u32) -> u32 {
     ptr::<u8>(which as usize) as u32
 }
 
+/// How many values the count pass (mode 3) counts, written first at 10, the collection. Returns 1, or 0 where there is
+/// not room for them as prepared: no more than the histogram's bins, nor than the collection holds.
+#[unsafe(no_mangle)]
+pub extern "C" fn zonal_count(k: u32) -> u32 {
+    let s = unsafe { SHAPE };
+    if k as usize > s.bins || k as usize > s.collect {
+        return 0;
+    }
+    unsafe { COUNT_K = k as usize };
+    1
+}
+
 /// After the edges are written: the rows each one crosses, edges put in row order, and every count set to zero for a
 /// pass in `mode` (0 sums, 1 histogram, 2 collect). Call again before each pass.
 #[unsafe(no_mangle)]
@@ -188,7 +206,7 @@ pub extern "C" fn zonal_begin(mode: u32) -> u32 {
                     acc[a * 8..a * 8 + 8].copy_from_slice(&[0.0, 0.0, 0.0, 0.0, f64::INFINITY, f64::NEG_INFINITY, 0.0, 0.0]);
                 }
             }
-            1 => {
+            1 | 3 => {
                 core::slice::from_raw_parts_mut(ptr::<u32>(HIST), s.areas * s.bins).fill(0);
             }
             _ => {
@@ -317,6 +335,12 @@ fn run(area: usize, c0: i64, c1: i64, values: Option<&[f64]>, mode: u32, no_data
                         acc[7] += 1.0;
                     }
                 }
+                3 => {
+                    let listed = core::slice::from_raw_parts(ptr::<f64>(COLLECTED), COUNT_K);
+                    if let Some(j) = listed.iter().position(|&x| x == v) {
+                        *ptr::<u32>(HIST).add(area * s.bins + j) += 1;
+                    }
+                }
                 1 => {
                     if v < lo || v > hi {
                         continue;
@@ -401,7 +425,7 @@ mod tests {
 
     fn sums(areas: &[Vec<Vec<(f64, f64)>>], values: &[f64], width: usize, height: usize, strip: usize) -> Vec<[f64; 8]> {
         let edges: usize = areas.iter().flat_map(|a| a.iter()).map(|r| r.len() - 1).sum();
-        assert_eq!(zonal_prepare(areas.len() as u32, edges as u32, width as u32, strip as u32, 16, 0), 1);
+        assert_eq!(zonal_prepare(areas.len() as u32, edges as u32, width as u32, strip as u32, 16, 16), 1);
         let mut e = 0;
         for (a, rings) in areas.iter().enumerate() {
             for ring in rings {
@@ -522,6 +546,44 @@ mod tests {
         got.sort_by(|a, b| a.partial_cmp(b).unwrap());
         want.sort_by(|a, b| a.partial_cmp(b).unwrap());
         assert_eq!(got, want);
+    }
+
+    #[test]
+    fn the_count_pass_counts_each_named_value_as_the_slow_way_does() {
+        let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let (width, height) = (23usize, 17usize);
+        // Classes 0 to 5 in a pattern, with no data (-1) on every seventh cell.
+        let values: Vec<f64> = (0..width * height).map(|i| if i % 7 == 3 { -1.0 } else { ((i * 5 + i / width) % 6) as f64 }).collect();
+        let areas = vec![
+            vec![vec![(2.3, 1.7), (19.6, 3.1), (14.2, 15.4), (2.3, 1.7)]],
+            vec![vec![(-3.0, -2.0), (9.5, -2.0), (9.5, 8.5), (-3.0, 8.5), (-3.0, -2.0)]],
+        ];
+        sums(&areas, &values, width, height, 5);
+        let named = [4.0, 0.0, 9.0];
+        unsafe { core::ptr::copy_nonoverlapping(named.as_ptr(), ptr::<f64>(COLLECTED), named.len()) };
+        assert_eq!(zonal_count(named.len() as u32), 1);
+        zonal_begin(3);
+        let top = -3i32;
+        assert_eq!(zonal_rows(top, (-top) as u32, 0, 3, 0.0, 0), 1);
+        let mut r = 0;
+        while r < height {
+            let n = 5.min(height - r);
+            unsafe { core::ptr::copy_nonoverlapping(values[r * width..].as_ptr(), ptr::<f64>(STRIP), n * width) };
+            assert_eq!(zonal_rows(r as i32, n as u32, 1, 3, -1.0, 1), 1);
+            r += n;
+        }
+        assert_eq!(zonal_rows(height as i32, 4, 0, 3, 0.0, 0), 1);
+        let bins = unsafe { SHAPE.bins };
+        for (a, rings) in areas.iter().enumerate() {
+            for (j, &v) in named.iter().enumerate() {
+                let one: Vec<f64> = values.iter().map(|&x| if x == v { 1.0 } else { 0.0 }).collect();
+                let (expected, _, _) = brute(&rings, &one, width, height);
+                let got = unsafe { *ptr::<u32>(HIST).add(a * bins + j) } as f64;
+                assert_eq!(got, expected, "area {a}, value {v}");
+            }
+        }
+        // More values than there is room for are refused.
+        assert_eq!(zonal_count(bins as u32 + 1), 0);
     }
 
     #[test]

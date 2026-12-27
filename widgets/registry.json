@@ -4541,7 +4541,7 @@
   {
    "id": "urn:fieldwork:widget:sample_raster",
    "nodeType": "sample_raster",
-   "currentVersion": "0.14.0",
+   "currentVersion": "0.15.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -4652,6 +4652,11 @@
      "version": "0.14.0",
      "path": "widgets/releases/sample_raster/0.14.0.json",
      "sha256": "84a817561695626e99c67f33e2a9645d75a098bc67b6facfd65aceb09254801d"
+    },
+    {
+     "version": "0.15.0",
+     "path": "widgets/releases/sample_raster/0.15.0.json",
+     "sha256": "8b1828ba33e92ec71ba23d01b18c1fd53147a5b26290e66fe4a04a1661f58a82"
     }
    ]
   },

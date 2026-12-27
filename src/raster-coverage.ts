@@ -43,17 +43,21 @@ export function crossedCells(geometry:Boundary,origin:readonly number[],resoluti
 
 /** THE CENTRE RULE'S SUMS, CORRECTED OVER THE CROSSED CELLS: each crossed cell's value counts by its share instead of by
  *  whether its centre is inside. `window` is in the raster's own columns and rows; `read` gives a window's values. Adds
- *  `share` (the cells with a value, in whole-cell equivalents) and `populatedShare`; the median is not given. */
+ *  `share` (the cells with a value, in whole-cell equivalents) and `populatedShare`, and moves each named value's count
+ *  by the same share; the median is not given. */
 export async function coveredTotals(geometries:readonly Boundary[],
   raster:{origin:readonly number[];resolution:readonly number[];noData:number|string|null},
   window:readonly [number,number,number,number],read:StripReader,centre:readonly StreamedTotal[],
   // The centre rule's runs, src/raster-areas.ts's `centreRuns`, passed in: imported, the two modules would form a cycle,
   // and a cycle through the kernel's top-level await never settles.
   centreRuns:(geometry:Boundary,origin:readonly number[],resolution:readonly number[],r0:number,r1:number)=>[number,number][][],
-  stripBytes=64e6):Promise<StreamedTotal[]>{
+  stripBytes=64e6,
+  // THE NAMED VALUES the centre totals were counted for, so each crossed cell's count moves by its share too.
+  counted?:readonly number[]):Promise<StreamedTotal[]>{
   const [x0,y0,x1,y1]=window,width=x1-x0;
   const noData=raster.noData===null||raster.noData===''?NaN:Number(raster.noData);
-  const out=centre.map(t=>({...t,share:t.cells,populatedShare:t.populated,median:null as number|null}));
+  const out=centre.map(t=>({...t,share:t.cells,populatedShare:t.populated,median:null as number|null,
+    ...(t.counts?{counts:[...t.counts]}:{})}));
   // Each area's crossed cells, with whether the centre rule took each.
   const wanted=new Map<number,{area:number;col:number;share:number;taken:boolean}[]>();
   geometries.forEach((geometry,area)=>{
@@ -82,6 +86,7 @@ export async function coveredTotals(geometries:readonly Boundary[],
       if(!Number.isFinite(v)||v===noData){if(now!==c.taken)t.noData+=now?1:-1;continue;}
       const d=c.share-(c.taken?1:0);
       t.total+=d*v;t.squares+=d*v*v;t.share+=d;if(v>0)t.populatedShare+=d;
+      if(counted&&t.counts){const j=counted.indexOf(v);if(j>=0)t.counts[j]!+=d;}
       if(now!==c.taken){t.cells+=now?1:-1;if(v>0)t.populated+=now?1:-1;}
       if(now){t.min=t.min===null?v:Math.min(t.min,v);t.max=t.max===null?v:Math.max(t.max,v);}
     }
