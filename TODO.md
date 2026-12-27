@@ -2801,6 +2801,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         practitioner** (2026-12-27): the values of the two found here, and whether a refusing number must be an
         exported constant (enforceable) or the validator reads numbers written in place (a guess about half the time).
         The failing test follows the decision.
+        **Decided 2026-12-27** (the practitioner: *"For 1, as you recommend. For 2 measure."*): a refusing number must
+        be an exported constant declared in the ledger, the kernel's read too; and the two values measured first.
+        **Measured 2026-12-27** ([the audit](docs/audits/limits-outside-the-ledger.md#point-grid-and-voronoi-measured-2026-12-27),
+        probes in `scripts/probes/`): Point grid ran end to end to 290,487 points (Sierra Leone at 500 m, 28 s, 2.2 GB
+        of heap), every case refused today; the Voronoi's 50 km governs nothing measured (time flat with extent;
+        at most 3 of 20,000 places on another site at any extent the UTM guard allows), and 10,000 sites took 4.2 s.
+        Found on the way: `MAX_POINT_RECORDS` does not reach a map or table fed by Point grid, and a run holds 7 to
+        10 KB a point. The values are the practitioner's to set from these.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and

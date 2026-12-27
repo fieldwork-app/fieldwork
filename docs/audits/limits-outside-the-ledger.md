@@ -402,6 +402,62 @@ kernel's memory and refuses whatever does not fit in it. None of them is in `wid
 | `MAX_ACTIONS` (`declared.rs`) | 16 | Responses in a declared disease model |
 | `MAX_DRAWS_PER_POINT` (`donut.rs`) | 1,000,000 | Draws for one displaced point; past it the point is marked as unreachable, not refused |
 
+### Point grid and Voronoi, measured (2026-12-27)
+
+The practitioner decided on 2026-12-27: *"For 1, as you recommend. For 2 measure."* Both were pushed in Chromium on
+the development Mac, on 4198, with each refusal raised in the code the page loaded and the tree left as it was. The
+probes are in `scripts/probes/`: `point-grid-generation.mjs`, `point-grid-pushed.mjs`, `voronoi-pushed.mjs` and
+`voronoi-accuracy.py`. The boundaries are real units from the boundaries repository.
+
+**Point grid, end to end.** A study area, then Point grid, then a Map and a Table. Run is timed from pressing Run to
+*Run complete*; the map and table are timed to their figure on screen; the heap is read after the map and table are
+drawn.
+
+| Area | km² | Spacing | Points | Run | Map | Table | Heap after |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Rwamagana district, Rwanda | 681 | 250 m | 10,909 | 1.1 s | 0.3 s | 0.1 s | 164 MB |
+| Western Province, Rwanda | 5,879 | 500 m | 23,514 | 3.0 s | 0.5 s | 0.3 s | 223 MB |
+| Western Province, Rwanda | 5,879 | 250 m | 94,075 | 10.6 s | 1.8 s | 0.9 s | 1,029 MB |
+| Sierra Leone | 72,613 | 1,000 m | 72,636 | 6.8 s | 1.3 s | 0.6 s | 792 MB |
+| Upper Uele, DRC | 91,450 | 1,000 m | 91,470 | 7.6 s | 1.6 s | 0.7 s | 997 MB |
+| Sierra Leone | 72,613 | 500 m | 290,487 | 28.1 s | 6.6 s | 2.9 s | 2,170 MB |
+
+Every run completed, and the page answered a click within 40 ms afterwards. Today Point grid refuses every row of
+this table: each needs more than its 10,000 cells (Rwamagana at 250 m needs 16,560), and each makes more than its
+2,000 points. Rwamagana at 1,000 m (1,050 cells, 682 points) is within both.
+
+**What it costs to make the grid is not what costs memory.** Making the points alone (`point-grid-generation.mjs`,
+uncapped copies of `gridPoints`) used about 15 MB of heap for Western Province at 250 m, and 200 MB for 1.16 million
+points over Sierra Leone at 250 m (41 s). Passing the boundary to the kernel once for all the points, rather than once
+for each point, saved only about 20%. The run as a whole holds 7 to 10 KB a point, so most of the memory is in what
+the run builds around the points: the per-point facts in the receipt, the copies the Map and the Table make, and
+what is kept. That is a finding for `efficiency-and-effectiveness-first`, not a reason for a limit.
+
+**A measured limit did not apply.** `MAX_POINT_RECORDS` (250,000, measured on 2026-11-19) says it refuses *"a map or
+table given more than that"*. The Map and the Table drew 290,487 points from Point grid. The constant is checked where
+Point data reads a file, pins and synthetic points (`src/core.ts:762`, `src/input-data.ts`), and not on the way into
+a map or a table.
+
+**Voronoi catchments: the 50 km governs nothing measured.**
+
+| What | Result |
+| --- | --- |
+| Time against extent, 2,000 sites | 177 ms at 50 km, 177 ms at 200 km, 180 ms at 600 km |
+| Time against sites, 200 km | 100: 1 ms; 500: 14 ms; 2,000: 177 ms; 5,000: 1.1 s; 10,000: 4.2 s |
+| A different site than the geodesically nearest, 100 sites, 20,000 places | 50 km: 0 to 2 places, the worst 0.12 m farther; 200 km: 2, 0.88 m; 400 km: 3, 11 m; 1,200 km: 3, 56 m (0.05%) |
+| 1,200 km square around 3.5° N | Refused by the projection's own guard, because it crosses the equator |
+
+The cells are drawn by straight-line distance in one UTM zone. Against the geodesic nearest site on WGS84 (pyproj's
+`Geod`), that changes the site for at most 3 places in 20,000 at any extent the zone allows. The projection already
+refuses a coordinate more than 6° from its central meridian or in the other hemisphere (`src/catchments.ts:427`),
+which bounds the extent by what the method can do. The 100 sites (`src/catchments.ts:534`) were not reached in
+time either: the cost grows with the square of the sites, 4.2 s at 10,000.
+
+**What this does not establish.** One machine, one browser (Chromium), sites placed at random and not as clinics are.
+Not a 4 GB laptop, where 2 GB of heap may not be available; not WebKit; not how a map of 290,000 points reads.
+Accuracy was measured against a geodesic nearest site, which is what a straight-line catchment approximates, not
+against travel on roads.
+
 ### What it means for the ledger
 
 The ledger says every magnitude in a watched file is declared. That holds only for numbers written as exported
