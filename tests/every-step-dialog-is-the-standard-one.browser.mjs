@@ -139,3 +139,48 @@ test('Tabular data: the standard dialog, and a file read is discarded only after
   await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
   assert.deepEqual((await held()).keys,['district']);assert.equal((await held()).valueField,'cases');
 });
+
+// THE SATELLITE DIALOGS, MOVED INTO THE STANDARD ONE (0.237, the practitioner, 2026-12-27: "see Done instead of Apply or
+// Cancel and no x button"). Each had its own frame, closed by a Done at the top, and wrote each choice to the step at once.
+const satelliteWorkflow=async page=>{
+  await page.goto('/');
+  await page.evaluate(()=>{
+    const w={schema:'fieldwork/workflow/1',name:'Satellite dialogs',nodes:[
+      {id:'product',type:'find_satellite_products',x:40,y:220,params:{label:'NO₂ product',topic:'no2',route:'pc-s5p-no2'}},
+      {id:'search',type:'search_satellite_catalog',x:340,y:120,params:{label:'NO₂ overpasses',from:'',until:''}}],
+      edges:[{id:'e1',from:'product',to:'search',port:'product'}]};
+    localStorage.clear();localStorage.setItem('fieldwork-workflow-v1',JSON.stringify(w));
+    localStorage.setItem('fieldwork-examples-v1',JSON.stringify({blank:w}));});
+  await page.goto('/?example=blank');await page.locator('[data-view="workflow"]').click();
+};
+
+test('Find satellite products: the standard dialog, and a product chosen is kept only on Apply',async({page})=>{
+  await satelliteWorkflow(page);
+  const params=async()=>(await saved(page)).nodes.find(n=>n.id==='product').params;
+  const open=async()=>{await page.locator('.react-flow__node[data-id="product"]').click();await page.locator('#configure-step').click();};
+  await open();const dialog=page.locator('#satellite-products-dialog');await isStandard(dialog);
+  await dialog.locator('[data-sat-chip="ozone"]').click();
+  const choose=dialog.locator('[data-sat-topic="ozone"] [data-sat-choose]').first();
+  const route=await choose.getAttribute('data-sat-choose');await choose.click();
+  await expect(dialog.locator(`[data-sat-choose="${route}"]`)).toHaveText('Chosen');
+  await dialog.locator('#config-close').click();await dialog.locator('#config-discard').click();await expect(dialog).toHaveCount(0);
+  assert.equal((await params()).route,'pc-s5p-no2','discarded: the step keeps its product');
+  await open();await dialog.locator('[data-sat-chip="ozone"]').click();
+  await dialog.locator(`[data-sat-choose="${route}"]`).click();
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+  assert.equal((await params()).route,route);assert.equal((await params()).topic,'ozone');
+});
+
+test('Search a satellite catalog: the standard dialog, and its dates are kept only on Apply',async({page})=>{
+  await satelliteWorkflow(page);
+  const params=async()=>(await saved(page)).nodes.find(n=>n.id==='search').params;
+  const open=async()=>{await page.locator('.react-flow__node[data-id="search"]').click();await page.locator('#configure-step').click();};
+  await open();const dialog=page.locator('#satellite-catalog-dialog');await isStandard(dialog);
+  await dialog.locator('#cat-from').fill('2023-06-07');await dialog.locator('#cat-from').dispatchEvent('change');
+  await page.keyboard.press('Escape');await dialog.locator('#config-discard').click();await expect(dialog).toHaveCount(0);
+  assert.equal((await params()).from,'','discarded: the step keeps its dates');
+  await open();
+  await dialog.locator('#cat-from').fill('2023-06-07');await dialog.locator('#cat-from').dispatchEvent('change');
+  await dialog.locator('#config-apply').click();await expect(dialog).toHaveCount(0);
+  assert.equal((await params()).from,'2023-06-07');
+});

@@ -611,22 +611,25 @@ fw:expectedCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateGrou
 fw:rateGroup a owl:ObjectProperty; rdfs:domain fw:RateResult; rdfs:range fw:RateGroup.
 # Rate under a survey's design (data-2, 2026-12-27): the design Describe columns… declared, on the computation, and each
 # group's ratio of weighted events to weighted units with its Taylor-linearized standard error, on the group.
-fw:surveyWeightField a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo ) ]; rdfs:range xsd:string;
+fw:surveyWeightField a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:string;
   rdfs:comment "The column declared as the sampling weight.".
-fw:surveyStratumField a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo ) ]; rdfs:range xsd:string;
+fw:surveyStratumField a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:string;
   rdfs:comment "The column declared as the stratum.".
-fw:surveyClusterField a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo ) ]; rdfs:range xsd:string;
+fw:surveyClusterField a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:string;
   rdfs:comment "The column declared as the cluster (primary sampling unit).".
-fw:surveyVarianceMethod a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo ) ]; rdfs:range xsd:string.
+fw:surveyVarianceMethod a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:string.
 fw:surveyRecordsLeftOut a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo ) ]; rdfs:range xsd:integer;
   rdfs:comment "Records with no usable weight, stratum or cluster: in the unweighted rate, in no survey figure.".
-fw:surveyLonelyStratumCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo ) ]; rdfs:range xsd:integer;
+fw:surveyLonelyStratumCount a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:RateComputation fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:integer;
   rdfs:comment "Strata of one cluster, each centred on the overall mean.".
 # Two-by-two under the design (data-2, 2026-12-27): each group's weighted risk, a proportion, as a group of a rate.
 fw:surveyGroup a owl:ObjectProperty; rdfs:domain fw:TwoByTwo; rdfs:range fw:RateGroup;
   rdfs:comment "A group's weighted share of cases under the declared design, with Korn and Graubard's interval.".
-fw:surveyNotEstimated a owl:DatatypeProperty; rdfs:domain fw:TwoByTwo; rdfs:range xsd:string;
+fw:surveyNotEstimated a owl:DatatypeProperty; rdfs:domain [ owl:unionOf ( fw:TwoByTwo fw:RegressionModel ) ]; rdfs:range xsd:string;
   rdfs:comment "Why a declared design gives this two-by-two no survey figures: counts, strata, matched sets or several exposures.".
+# Regression under the design (data-2, 2026-12-27): the clusters and strata holding a record of weight above 0.
+fw:surveyClusterCount a owl:DatatypeProperty; rdfs:domain fw:RegressionModel; rdfs:range xsd:integer.
+fw:surveyStratumCount a owl:DatatypeProperty; rdfs:domain fw:RegressionModel; rdfs:range xsd:integer.
 fw:surveyRateValue a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:decimal;
   rdfs:comment "The group's weighted events over its weighted units, on the rate's own scale.".
 fw:surveyRateUnavailable a owl:DatatypeProperty; rdfs:domain fw:RateGroup; rdfs:range xsd:string.

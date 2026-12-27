@@ -31,7 +31,7 @@ overpass with one or more files.
 4. Select an item, on the map or in the list, to inspect its files. Untick any item you do not want to keep. Where the
    search found more than one satellite, as MODIS's Terra and Aqua, **Satellites** keeps or drops all of one
    satellite's files at once, saying how many of each are kept: a workflow using Terra alone need not read Aqua's.
-5. Press **Done**, then run the workflow. The run records the search and how many items were returned, matched and
+5. Press **Apply**, then run the workflow. The run records the search and how many items were returned, matched and
    kept.
 
 ## What a search can and cannot tell you
@@ -73,6 +73,12 @@ Browser](https://github.com/jltobias/JupyterLite-STAC-Browser) (MIT, commit `945
 The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
+
+### 2026-12-27 · The standard step dialog (0.9.0)
+
+**Changed:** Configure… opens the standard step dialog: its heading, ×, **Cancel** and **Apply**. The dates, the area
+typed, the search and the files kept reach the step on **Apply**; **Cancel**, × and Escape ask before they discard
+them. It had a dialog of its own, closed by a **Done** at the top, that wrote each of them to the step as it changed.
 
 ### 2026-12-25 · Each file's own scale and offset (0.8.0)
 

@@ -99,6 +99,9 @@ pub(crate) fn mu_ptr() -> *mut f64 { core::ptr::addr_of_mut!(MU) as *mut f64 }
 pub(crate) fn beta_ptr() -> *mut f64 { core::ptr::addr_of_mut!(BETA) as *mut f64 }
 pub(crate) fn inv_ptr() -> *mut f64 { core::ptr::addr_of_mut!(INFO_INVERSE) as *mut f64 }
 pub(crate) fn shape() -> (usize, usize) { unsafe { SHAPE } }
+/// The first `n` outcomes and offsets as slices, for a fit outside this file (glm_survey.rs).
+pub(crate) fn y_slice(n: usize) -> &'static [f64] { unsafe { core::slice::from_raw_parts(core::ptr::addr_of!(Y) as *const f64, n) } }
+pub(crate) fn offset_slice(n: usize) -> &'static [f64] { unsafe { core::slice::from_raw_parts(core::ptr::addr_of!(OFFSET) as *const f64, n) } }
 
 /// Starts a design of `rows` rows and `cols` columns; every value, offset and stratum is cleared.
 #[unsafe(no_mangle)]

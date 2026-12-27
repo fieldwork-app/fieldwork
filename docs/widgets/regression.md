@@ -73,6 +73,24 @@ adjusted for the rainfall 2 weeks before, from a second Relate that brings the r
 
 Untick every column to go back to one model.
 
+### Under a survey's design
+
+Where the table's **Describe columns…** says which column is the sampling weight, the stratum or the cluster,
+logistic, Poisson and linear models are fitted under that design. Nothing is set in Regression itself.
+
+- The coefficients are the weighted fit's: each record counts as many times as its weight says.
+- Their standard errors are by Taylor linearization, with clusters taken as drawn with replacement and no finite
+  population correction.
+- The intervals and p-values are t on the clusters less the strata, less one for each coefficient beside the
+  intercept.
+- A stratum with one cluster is centred on the overall mean, and named.
+- The design's intervals take the place of the ones chosen in Configure…. Where you chose likelihood-ratio, HAC or
+  scaled intervals, the sentence says they are not used.
+- A record with no usable weight, stratum or cluster is left out, and counted with the other rows left out.
+- Matched sets, strata in Configure… and negative binomial models are not fitted under a design, and the sentence says
+  so.
+- The Inspector, the receipt and the sentence name the design.
+
 ## What it will not do
 
 **It will not choose the variables.** It fits what it is given; deciding what to adjust for is the investigator's.
@@ -104,6 +122,13 @@ says so.
 or exact methods.
 
 ## History
+
+### 2026-12-27 · Fitted under a survey's design (0.19.0)
+
+**Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, logistic,
+Poisson and linear models are fitted under that design. The coefficients are weighted, and their intervals take
+account of the strata and clusters. Matched sets, strata and negative binomial models are not fitted under a design,
+and the sentence says so.
 
 ### 2026-12-25 · Conditional logistic regression (0.18.0)
 

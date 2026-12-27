@@ -24,6 +24,7 @@ pub(crate) fn fits(bytes: u128) -> bool {
 }
 
 pub mod glm;
+pub mod glm_survey;
 
 /// Negative binomial regression (NB2), alpha by maximum likelihood, strata as fixed effects profiled out.
 pub mod negbin;

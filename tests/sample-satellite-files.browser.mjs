@@ -34,7 +34,7 @@ test('the NO2 value at two NYC monitors on 7 June 2023, with its quality and the
   await dialog.locator('#cat-search').click();
   await expect(dialog.locator('.satellite-items li').first()).toBeVisible({timeout:60000});
   await expect(dialog).toContainText('offline (OFFL)');
-  await dialog.locator('#cat-close').click();
+  await dialog.locator('#config-apply').click();
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toHaveText('✓ Run complete',{timeout:1700000});
   await page.locator('[data-view="results"]').click();

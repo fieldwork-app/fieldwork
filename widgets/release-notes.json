@@ -492,12 +492,12 @@
    "migrationFrom": []
   },
   "find_satellite_products": {
-   "version": "0.6.0",
-   "released": "2026-12-25",
+   "version": "0.7.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "Sentinel-2 L2A surface reflectance, under Flooding and surface water, can be read: Raster input reads its band 11 in its own UTM zone. No quality layer is read."
+     "kind": "changed",
+     "description": "Configure… opens the standard step dialog, with its ×, Cancel and Apply: a product chosen reaches the step on Apply, and Cancel, × and Escape ask before discarding it. Its own dialog closed with a Done and wrote the choice at once."
     }
    ],
    "breaking": false,
@@ -881,16 +881,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.18.0",
-   "released": "2026-12-25",
+   "version": "0.19.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "added",
-     "description": "Conditional logistic regression. A logistic model with its matched sets named is fitted on the conditional likelihood within each set, with no intercept: each case compared only with the controls of its own set. Logistic regression's Inspector offers Matched sets. A set with no case or no control says nothing and is dropped; a set with more than one case is left out and said, because its exact conditional likelihood is not computed. Intervals are Wald or likelihood-ratio. Item 28."
-    },
-    {
-     "kind": "fixed",
-     "description": "A likelihood-ratio interval for the only column of a stratified model (a stratified Poisson model, or now a conditional logistic one) had both limits on the estimate: holding that column left a fit with no column, which the kernel refused. It now gives the conditional log-likelihood at the offset alone."
+     "description": "Under a survey's design declared in Describe columns… (a weight, a stratum or a cluster), logistic, Poisson and linear models are fitted under it: the coefficients maximise the weighted pseudo-likelihood, their covariance the sandwich A^-1 M A^-1 with M the stratified cluster variance of the weighted scores (kernel/src/glm_survey.rs: clusters with replacement, no finite population correction, a lonely stratum centred on the grand mean); intervals and p on t with the clusters less the strata less k - 1 degrees of freedom, R svyglm's. The design's intervals replace the chosen ones, and a chosen likelihood-ratio, HAC or scaled interval is said unused. Records with no usable weight, stratum or cluster are left out and counted. Matched sets, absorbed strata and negative binomial models say they are not fitted under a design."
     }
    ],
    "breaking": false,
@@ -958,12 +954,12 @@
    ]
   },
   "search_satellite_catalog": {
-   "version": "0.8.0",
-   "released": "2026-12-25",
+   "version": "0.9.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "Each file found keeps the scale and offset its catalog record states for its band (raster:bands), read file by file: Sentinel-2 L2A’s offset is -0.1 from processing baseline 04.00 and absent before it."
+     "kind": "changed",
+     "description": "Configure… opens the standard step dialog, with its ×, Cancel and Apply: the dates, typed area, search and files kept reach the step on Apply, and Cancel, × and Escape ask before discarding them. Its own dialog closed with a Done and wrote each change at once."
     }
    ],
    "breaking": false,

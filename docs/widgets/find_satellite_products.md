@@ -29,7 +29,7 @@ can take.
 1. Add **Find satellite products** from Sources. It needs no input.
 2. In the Inspector, press **Configure…**.
 3. Type a topic or a measurement, or press a topic. Read the caution, then the cards: open products are first.
-4. Press **Choose this product** on the one you want, then **Done**. The Inspector says your choice in one sentence, with its card under Result.
+4. Press **Choose this product** on the one you want, then **Apply**. The Inspector says your choice in one sentence, with its card under Result.
 5. Run the workflow: the run records which product was chosen and what was and was not read about it, in the N3 &
    evidence view.
 
@@ -63,6 +63,12 @@ Fieldwork adds the routes that need no sign-in, an ozone topic, and the facts on
 The NYC example, *Did the satellite see the city's NO₂?* (1 to 14 June 2023).
 
 ## History
+
+### 2026-12-27 · The standard step dialog (0.7.0)
+
+**Changed:** Configure… opens the standard step dialog: its heading, ×, **Cancel** and **Apply**. A product chosen
+reaches the step on **Apply**; **Cancel**, × and Escape ask before they discard it. It had a dialog of its own, closed
+by a **Done** at the top, that wrote the product to the step as soon as it was chosen.
 
 ### 2026-12-25 · Sentinel-2 L2A band 11 can be read (0.6.0)
 

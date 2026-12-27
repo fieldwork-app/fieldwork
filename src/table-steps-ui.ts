@@ -43,10 +43,10 @@ const strataOf=(strata:string|string[]|undefined):string[]=>(Array.isArray(strat
 const interactable=(as:string)=>as==='numeric'||as==='categorical';
 
 /** WHAT REGRESSION WILL FIT, in one sentence (experiment 186). */
-export function regressionPlan(p:import('./types.js').ParamsByType['regression']):string{
+export function regressionPlan(p:import('./types.js').ParamsByType['regression'],design?:{weight?:string;stratum?:string;cluster?:string}):string{
   if(p.outcome&&p.noExposure&&(p.family==='poisson'||p.family==='negbin'))
     return `${p.family==='poisson'?'Poisson regression':'Negative binomial regression'} of ${p.outcome}, with no exposure: its mean`
-      +(p.offset?` per unit of ${p.offset}`:'')+(p.family==='negbin'?' and its spread':'')+'.';
+      +(p.offset?` per unit of ${p.offset}`:'')+(p.family==='negbin'?' and its spread':'')+underDesign(p,design)+'.';
   if(!p.outcome||!p.exposure.column)return 'Not set up yet: choose the outcome and the exposure in Configure\u2026';
   const model=p.family==='logistic'?(strataOf(p.strata).length?'Conditional logistic regression':'Logistic regression'):p.family==='poisson'?'Poisson regression':p.family==='negbin'?'Negative binomial regression':'Linear regression',strata=strataOf(p.strata);
   const several=(p.exposureColumns?.length??0)>1?`, once for each of ${p.exposureColumns!.length} exposure columns`
@@ -59,8 +59,20 @@ export function regressionPlan(p:import('./types.js').ParamsByType['regression']
     +(p.adjust.length?`, adjusted for ${p.adjust.map(t=>t.as==='spline'||t.as==='quantiles'?`${t.column} (${as(t)})`:t.column).join(', ')}`:', unadjusted')
     +(p.interaction?.modifier?`, its effect allowed to differ by ${p.interaction.modifier} (an interaction)`:'')
     +(strata.length?(p.family==='logistic'?`, within the matched sets of ${strata.join(', ')}`:`, within strata of ${strata.join(', ')}`):'')+(p.offset?`, offset by ${p.offset}`:'')
-    +(p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
+    +(designUsed(p,design)?'':p.family==='linear'?', with intervals on Student\u2019s t':`, with ${intervals} intervals`)
+    +underDesign(p,design)
     +(p.gives==='rows'?', giving each row its fitted value and residual.':'.');
+}
+/** THE DESIGN DESCRIBE COLUMNS… DECLARED (data-2): the model is fitted under it, or this model is not estimated under it. */
+const designNamed=(d:{weight?:string;stratum?:string;cluster?:string}|undefined)=>
+  [d?.weight&&`weight ${d.weight}`,d?.stratum&&`stratum ${d.stratum}`,d?.cluster&&`cluster ${d.cluster}`].filter(Boolean) as string[];
+const designUsed=(p:import('./types.js').ParamsByType['regression'],d:{weight?:string;stratum?:string;cluster?:string}|undefined)=>
+  designNamed(d).length>0&&!strataOf(p.strata).length&&p.family!=='negbin';
+function underDesign(p:import('./types.js').ParamsByType['regression'],d:{weight?:string;stratum?:string;cluster?:string}|undefined):string{
+  if(!designNamed(d).length)return '';
+  if(!designUsed(p,d))return '; the table declares a survey’s design, and this model is not estimated under it';
+  return `, fitted under the survey’s declared design (${designNamed(d).join(', ')}), its intervals the design’s`
+    +(p.family!=='linear'&&p.errors!=='wald'?` in place of the ${({profile:'likelihood-ratio',overdispersed:'scaled',hac:'HAC'} as Record<string,string>)[p.errors]} ones chosen`:'');
 }
 /** THE ROWS THE MODEL WOULD BE FITTED ON (2026-11-25).
  *
@@ -395,7 +407,7 @@ const asSql=(k:TableStepKit):string=>k.section('As SQL',
 export const regressionInspector:OwnInspector<'regression'>={
   markup:(n,kit)=>{const k=kit as TableStepKit,p=n.params;
     return kit.section('Label',kit.name('regression-label',p.label||k.title('regression')))+kit.section('Inputs',kit.inputs(n))
-      +kit.section('Settings',sentence(k,regressionPlan(p)))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
+      +kit.section('Settings',sentence(k,regressionPlan(p,designOf(declaredUpstream(k.workflow().nodes,k.workflow().edges,n.id)))))+kit.section('Result',said(k,n.id,k.receipt(n.id)?.method));},
   wire:(n,kit,root)=>{root.querySelector('#configure-step')?.addEventListener('click',()=>openRegressionConfig(kit as TableStepKit,n.id));},
 };
 export const selectRowsInspector:OwnInspector<'select_rows'>={

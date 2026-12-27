@@ -225,37 +225,40 @@ export async function runRegression(ctx:StepContext<'regression'>):Promise<unkno
   const licensed=node.params.noExposure?null:regressionMeasure(declared,node.params.family);
   const source=workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from;
   const designed=!!declared;
+  // THE SURVEY'S DESIGN, as Describe columns… declared it upstream (data-2): carried into the fit for this run only.
+  const {declaredUpstream,designOf}=await import('./column-metadata.js');
+  const params={...node.params,survey:designOf(declaredUpstream(workflow.nodes,workflow.edges,node.id))};
   // ONE MODEL PER EXPOSURE COLUMN (experiment 185), each on its own rows, in one table.
-  if(exposureColumnsOf(node.params).length>1&&node.params.gives==='rows')
+  if(exposureColumnsOf(params).length>1&&params.gives==='rows')
     throw new Error('Rows with their residuals are given for one model: choose one exposure column, or give the estimates.');
-  if(exposureColumnsOf(node.params).length>1){
-    const label=node.params.label||TYPES.regression.title;
-    const models=await fitEachExposureStepwise(rowsOf(table,node.params.order),node.params,table.columnShifts,licensed,async(k,of)=>{
+  if(exposureColumnsOf(params).length>1){
+    const label=params.label||TYPES.regression.title;
+    const models=await fitEachExposureStepwise(rowsOf(table,params.order),params,table.columnShifts,licensed,async(k,of)=>{
       runDetail({nodeId:node.id,label,done:k,of,what:'models',verb:'Fitting'});
       await new Promise(resolve=>setTimeout(resolve,0));markDrawn();});
-    const sentence=regressionsSentence(models,node.params)+(designed?` ${declared!.sentence}`:'');
-    const found=dispersionFindings(models,node.params);
+    const sentence=regressionsSentence(models,params)+(designed?` ${declared!.sentence}`:'');
+    const found=dispersionFindings(models,params);
     value={...regressionsTable(models,table.columns),sentence,...(found.length?{findings:found}:{})} as unknown as DisplayValue;
-    receipts.push(regressionsReceipt(node,models,node.params,runId,source,designed,sentence) as unknown as Receipt);
+    receipts.push(regressionsReceipt(node,models,params,runId,source,designed,sentence) as unknown as Receipt);
     return value;
   }
-  const rows=rowsOf(table,node.params.order);
-  const fitted=fitRegression(rows,specFrom(node.params));
+  const rows=rowsOf(table,params.order);
+  const fitted=fitRegression(rows,specFrom(params));
   const result=licensed?{...fitted,measure:licensed}:fitted;
   // EACH ROW WITH ITS FITTED VALUE AND RESIDUAL (experiment 247), in place of the estimates; the sentence still says what
   // was fitted.
-  if(node.params.gives==='rows'){
-    const sentence=regressionSentence(result,node.params)+' Each row is given its fitted value and residual.'
+  if(params.gives==='rows'){
+    const sentence=regressionSentence(result,params)+' Each row is given its fitted value and residual.'
       +(declared?` ${declared.sentence}`:'');
-    value={...rowsWithResiduals(table,rows,result,node.params.outcome,node.params.family,specFrom(node.params)),sentence} as unknown as DisplayValue;
-    receipts.push({...regressionReceipt(node,result,node.params,runId,source,designed),method:sentence} as unknown as Receipt);
+    value={...rowsWithResiduals(table,rows,result,params.outcome,params.family,specFrom(params)),sentence} as unknown as DisplayValue;
+    receipts.push({...regressionReceipt(node,result,params,runId,source,designed),method:sentence} as unknown as Receipt);
     return value;
   }
-  const sentence=regressionSentence(result,node.params)
+  const sentence=regressionSentence(result,params)
     +(declared?` ${declared.sentence}`:'');
-  const found=dispersionFindings([{column:node.params.noExposure?node.params.outcome:node.params.exposure.column,result}],node.params);
+  const found=dispersionFindings([{column:params.noExposure?params.outcome:params.exposure.column,result}],params);
   value={...regressionTable(result,table.columns),sentence,...(found.length?{findings:found}:{})} as unknown as DisplayValue;
-  receipts.push({...regressionReceipt(node,result,node.params,runId,
+  receipts.push({...regressionReceipt(node,result,params,runId,
     workflow.edges.find(e=>e.to===node.id&&e.port==='records')!.from,!!declared),
     method:sentence} as unknown as Receipt);
   return value;

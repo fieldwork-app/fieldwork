@@ -3423,6 +3423,15 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       retired. Measured before in 75 steps of seven worked examples: 50 had a preview, two dialog kinds drew it beside,
       the rest 360 to 1,775 px down a 900 px window. `tests/a-preview-sits-beside-its-settings.browser.mjs` (hagelloch,
       snow-geoprivacy, snow-isochrone; beside at 1280 px, stacked at 820) failed first. Chromium only.
+      **The satellite dialogs join it, 2026-12-27** (the practitioner: *"see Done instead of Apply or Cancel and no x
+      button"*): Find satellite products 0.7.0 and Search a satellite catalog 0.9.0 open `openConfigDialog`, draft then
+      Apply; the catalog's body is built once and draws itself, so a search survives the discard question. Two tests in
+      `tests/every-step-dialog-is-the-standard-one.browser.mjs` failed first. The three manuals that pressed Done
+      (brazil-dengue, NYC ozone, sea-level) say Apply, re-pinned. **Open, not reproduced:** the practitioner's × on the
+      sea-level Sentinel workflow's Map and Point table, and Done there, did nothing, with an arrow pointer over them,
+      while Escape closed each. It did not fail in Chromium, in WebKit, at 1000 × 620 or 760 × 500, with tiles loading,
+      or in a Chrome tab on 4199; the element under the × was always the ×. Asked: which browser, whether a reload
+      clears it, and whether the manual panel was open.
       **`cfg-2`, decided 2026-12-24** (offered the standard frame only, keeping each dialog's way of saving, or a full move;
       the practitioner: *"Full move so behaviors are consistent"*): all five into `openConfigDialog`, draft then Apply,
       in this order: Evidence, Edit records, Manage layers, Study area, Tabular data. Point data (`#input-dialog`) was
@@ -3573,6 +3582,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       `tests/a-two-by-two-under-a-survey-design.test.mjs` (7; the first five failing first, the module absent) and
       `tests/a-two-by-two-is-estimated-under-its-design.browser.mjs` (Chromium). Not done: the Mantel-Haenszel figures
       under a design; a citation for Taylor linearization (the note says none read). Lab check 100 by PR next.
+      **Check 100 by PR, 2026-12-27:** [validation-lab #46](https://github.com/fieldwork-app/validation-lab/pull/46),
+      Goma by sex and by age group against svy, 52 figures each way, agrees; six planted faults caught. Parity once merged.
+      **Regression 0.19.0, 2026-12-27** (`data-2`; the practitioner: *"Next"*): logistic, Poisson and linear models
+      under the declared design. `kernel/src/glm_survey.rs` fits by weighted IRLS (the sampling weights as prior
+      weights) and gives the sandwich A⁻¹MA⁻¹, M the stratified cluster variance of the weighted scores, clusters with
+      replacement, a lonely stratum centred on the grand mean; t on clusters less strata less k − 1 degrees of
+      freedom, R svyglm's convention, which svy follows. Four Rust tests pin svy 2026.1.1's `glm` figures. Matched
+      sets, absorbed strata and negative binomial say they are not fitted under a design; a chosen likelihood-ratio,
+      HAC or scaled interval is said unused. `tests/a-regression-under-a-survey-design.test.mjs` (7, all failing first)
+      and `tests/a-regression-is-fitted-under-its-design.browser.mjs` (Chromium). Not done: lab check 101 (the survey
+      GLM against svy on Goma) by PR, next; Study design X6.1 after it.
       **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
       design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
       cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten

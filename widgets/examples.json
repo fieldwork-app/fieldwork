@@ -401,7 +401,7 @@
       "id": "urn:fieldwork:example:nyc-asthma-ozone-2016-2025",
       "title": "Ozone and child asthma emergency visits, New York City, 2016–2025",
       "repository": "https://github.com/digital-twin-ph/example-2025-nyc-ozone",
-      "commit": "97c98a9283d6499ae99f89deb6ba0e716b6af3c1",
+      "commit": "3514922f38fd82b0017afc66538e4d0c2fdacbc8",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2025-nyc-ozone",
       "licence": {
         "data": "Not redistributed",
@@ -452,8 +452,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "28f6776df8be212dc73d6073e1380e3da2c184abbf79cfbfdcb135d9ec472a0e",
-          "bytes": 46524
+          "sha256": "5a667009b65730f78e1519cb53ec3c93462bb07a2c86a5c9d60d9aa87ab29661",
+          "bytes": 46532
         }
       ],
       "workflowCount": 6
@@ -518,7 +518,7 @@
       "id": "urn:fieldwork:example:brazil-dengue-rj-2024",
       "title": "Dengue in Rio de Janeiro state, Brazil, 2024",
       "repository": "https://github.com/digital-twin-ph/example-2024-brazil-dengue",
-      "commit": "ff5e2a83208840bd885995302ba74727d2bea24a",
+      "commit": "f133a8cfd5be6fc023c232eb569bd678008f8f0e",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2024-brazil-dengue",
       "licence": {
         "data": "CC-BY-4.0",
@@ -595,8 +595,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "8feb16048596547709e515d60aa8be65374aa98cf12af2ed8ffd6b54f765c312",
-          "bytes": 168793
+          "sha256": "0bd61b63a854387573cb88a08e0b9413cbdc031eb928c30450d98dc8246c5868",
+          "bytes": 168849
         },
         {
           "path": "notes/what-aedes-mosquitoes-meet.md",
@@ -798,7 +798,7 @@
       "id": "urn:fieldwork:example:sea-level-rise-philippines",
       "title": "Sea-level rise at Manila’s health facilities",
       "repository": "https://github.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
-      "commit": "59e48dbbaa5fd84e3d7f08129d362fddafb05f27",
+      "commit": "e94bb19cda1bc7c1ec503b9ceea7a4ace315eedd",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-sea-level-rise-philippines",
       "licence": {
         "data": "Projections and sites CC BY 4.0, with three required citations; DeltaDTM v1.1 and DTU25MSS subsets CC BY 4.0; PSMSL's annual tide-gauge records for the eight gauges, for which PSMSL states no licence, kept with the citation PSMSL asks for; the Department of Health registry's hospitals, read from PhilFacilities, kept apart in data/non-commercial/, the licence of their positions not established; the study areas, diagram, manual and scripts CC0 1.0",
@@ -840,8 +840,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "c9fb5027b8a4c8887d7d42958c3a0ece6b54f15edeceec174ef53d89f223279d",
-          "bytes": 301163
+          "sha256": "937f8748eced858278432973da173db4f2aab5ed7b95f9543dfcda0c2affd9bd",
+          "bytes": 301171
         },
         {
           "path": "README.md",
@@ -920,8 +920,8 @@
         },
         {
           "path": "scripts/make-manual.mjs",
-          "sha256": "2776bbf5198d316b3f9a1d5d3c445a4f722296226925f7d14cb29f9b4b577b59",
-          "bytes": 134895
+          "sha256": "67067db0af430687fdc34e062800db2776942263a0a9a15574705ea506621923",
+          "bytes": 134903
         },
         {
           "path": "scripts/make_grid_subsets.py",
@@ -1383,7 +1383,7 @@
       "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
       "title": "Endometrial cancer, Los Angeles: one case, one or four controls",
       "repository": "https://github.com/digital-twin-ph/example-1976-los-angeles-endometrial",
-      "commit": "1f3f5e0332c35dcbe08871d7bda9acf0e65dfbdb",
+      "commit": "9d6004122490344a28ef802d8409cb5f1ca4dc7c",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1976-los-angeles-endometrial",
       "licence": {
         "data": "GPL-2, as the R package Epi distributes the data; share-alike, kept apart from data under other licences. The repository’s own files are CC0-1.0.",
@@ -1412,8 +1412,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "c02d038a49c4b77935300da14b3625c193df7dc3062bf9b1b756802d7dda90e9",
-          "bytes": 16018
+          "sha256": "80b6ba24788aae69b8749b1ce60588fec0b5ce9fd4c35f36fab2e62754e74713",
+          "bytes": 16036
         },
         {
           "path": "data/bdendo11.csv",
@@ -1487,7 +1487,7 @@
       "id": "urn:fieldwork:example:sri-lanka-leptospirosis-2016",
       "title": "Leptospirosis in Sri Lanka: which febrile patients had it?",
       "repository": "https://github.com/digital-twin-ph/example-2016-sri-lanka-leptospirosis",
-      "commit": "db55af9036aff77a973415ec443d9f0f3c534ed0",
+      "commit": "c0d2b77eef17c9b4498b68d1bead73a1806f819f",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2016-sri-lanka-leptospirosis",
       "licence": {
         "data": "CC-BY-4.0, as the study published the data. The repository’s own files are CC0-1.0.",
@@ -1514,8 +1514,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "b258dc7fa7c2c839362ec4d8e4e5254f5d60371d567fd61bfb9c711e5f4f6428",
-          "bytes": 22986
+          "sha256": "626880c77edd042de020300e674fd6446337d825cd2a1b3dec8337c52cd0e25b",
+          "bytes": 22995
         },
         {
           "path": "data/leptospirosis_clinical_data.csv",
@@ -1569,7 +1569,7 @@
       "id": "urn:fieldwork:example:brazil-chikungunya-2016",
       "title": "Chikungunya in Brazil: in which week did each case begin?",
       "repository": "https://github.com/digital-twin-ph/example-2016-brazil-chikungunya",
-      "commit": "6aee127575a7f6fcd92d4c329077fcfa14498899",
+      "commit": "7ee4807a52904933d3e415455edee343b74eecc2",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2016-brazil-chikungunya",
       "licence": {
         "data": "CC-BY-4.0, as the dataset is published. The repository’s own files are CC0-1.0.",
@@ -1597,8 +1597,8 @@
         },
         {
           "path": "manual.json",
-          "sha256": "9c0fda0d3303264f544a4ed057460b95f40bacb09237e1da8a620a09ce6ea66e",
-          "bytes": 9240
+          "sha256": "4f7be7db397200522d744bb6056f600a73dfcab45e85cf455e57a85965fd95f9",
+          "bytes": 9249
         },
         {
           "path": "data/chikungunya.csv",

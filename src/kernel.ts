@@ -78,6 +78,15 @@ export interface Kernel {
   /** Negative binomial (family 3, kernel/src/negbin.rs): alpha and its variance from the observed information. */
   glm_alpha():number; glm_alpha_variance():number;
   glm_hac_covariance(col:number,other:number,lag:number,stratified:number):number;
+  /** Under a survey's design (data-2, kernel/src/glm_survey.rs): each row's weight, stratum and cluster codes, clusters
+   *  coded in stratum order; the weighted fit and its sandwich; the design's degrees of freedom before the coefficients'. */
+  glm_set_design(row:number,weight:number,stratum:number,cluster:number):number;
+  glm_fit_survey(family:number,maxIter:number,tol:number):number;
+  glm_survey_covariance(row:number,col:number):number;
+  glm_survey_df():number;
+  glm_survey_clusters():number;
+  glm_survey_strata():number;
+  glm_survey_lonely():number;
   glm_iterations():number; glm_loglik():number; glm_pearson():number;
   glm_used_rows():number; glm_used_strata():number; glm_dropped_strata():number; glm_multi_case_strata():number; glm_fitted_value(row:number):number;
   // The space-time scan's test (TODO 17, step 3): arrays laid out, written through scan_ptr, shuffles run in batches.
