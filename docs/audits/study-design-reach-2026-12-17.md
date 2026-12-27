@@ -1,6 +1,6 @@
 # What a declared study design reaches, and which designs could be added
 
-_Created 2026-12-17 · Updated 2026-12-18_
+_Created 2026-12-17 · Updated 2026-12-27_
 
 **Status:** an audit, not a disposition. Nothing is built, gated, renamed or scheduled
 by this document. Every count in it was read from the code on 2026-12-17.

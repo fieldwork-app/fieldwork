@@ -3,7 +3,7 @@
  *  Opened from the Table input's Inspector after import, so meanings can be written and corrected at any time without
  *  reading the file again. A dictionary can be a CSV, an Excel workbook or a Stata file (the practitioner, 2026-11-04),
  *  chosen from disk or, for a table fetched from a zip, from the same archive on this device. */
-import {parseCSV} from './input-data.js';
+import {parseCSV,csvDelimiter} from './input-data.js';
 import {readXlsx,type Sheet} from './xlsx.js';
 import {readStata} from './stata.js';
 import {COLUMN_DATE_FORMS,COLUMN_DATE_FORM_WORDS,readDateIn,type ColumnDateForm} from './date-forms.js';
@@ -37,7 +37,7 @@ export interface ColumnsDialogOptions {
 export function dictionarySheets(name:string,bytes:Uint8Array):Sheet[]{
   if(/\.xlsx$/i.test(name))return readXlsx(bytes);
   if(/\.dta$/i.test(name)){const t=readStata(bytes);return [{name,headers:t.headers,rows:t.rows}];}
-  const t=parseCSV(new TextDecoder().decode(bytes),20000);
+  const text=new TextDecoder().decode(bytes),t=parseCSV(text,20000,undefined,csvDelimiter(text));
   return [{name,headers:t.headers.map(h=>h.trim()),rows:t.rows}];
 }
 

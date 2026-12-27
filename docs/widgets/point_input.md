@@ -14,6 +14,8 @@ Records arrive three ways. **Import a file** — GeoJSON, a CSV with longitude a
 columns, a GeoPackage, or the waypoints a GPS device exports as GPX, KML or KMZ. **Place pins** by clicking a map, for a handful of locations you know. **Connect a
 source** that produces points, such as a facility search.
 
+A CSV's header line decides what separates its columns: commas, semicolons or tabs, outside quotes, as in Tabular data.
+
 **Coordinates in degrees** may be written as decimal numbers, such as `-5.9333`, or as degrees, minutes and seconds,
 such as `05° 56' 00" S`. The second are converted to decimal degrees for the point, and the column keeps its text as
 written. S and W, or a minus sign, mean south and west. A value with no hemisphere is read as north or east, and the
@@ -167,6 +169,12 @@ events is something your labels and your weights have to say.
 **Street networks: three sources, and routes across a border** loads one hospital per layer, each with its source.
 
 ## History
+
+### 2026-12-27 · CSVs separated by semicolons or tabs (0.27.0)
+
+**Added:** a CSV separated by semicolons or tabs is read with its own separator, decided from its header line outside
+quotes, as Tabular data reads one. Such a file, often saved from a spreadsheet set for French, Spanish or German, was read
+as one column, so no longitude or latitude could be chosen.
 
 ### 2026-12-26 · Points from a zipped Shapefile (0.26.0)
 

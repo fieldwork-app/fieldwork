@@ -745,12 +745,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.26.0",
-   "released": "2026-12-26",
+   "version": "0.27.0",
+   "released": "2026-12-27",
    "changes": [
     {
      "kind": "added",
-     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
+     "description": "A CSV separated by semicolons or tabs is read with its own separator, decided from its header line outside quotes, as Tabular data reads one; it was read as one column."
     }
    ],
    "breaking": false,
@@ -1168,16 +1168,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.38.0",
+   "version": "0.38.1",
    "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "A Parquet file is read as a table, from a file or an address, with the reader already shipped for Overture's GeoParquet: dates as year-month-day, times with Z where the file says UTC, decimals at their declared scale, 64-bit integers exactly, lists and structs as JSON, geometry as GeoJSON, missing values empty; the import says which columns were written so."
-    },
-    {
      "kind": "fixed",
-     "description": "A CSV file separated by semicolons or tabs was read as one column without a word; its header line now decides the separator, outside quotes, and the import says when it is not commas. Typed text uses the same rule."
+     "description": "A data dictionary given as a CSV in Describe columns… is read with its own separator, commas, semicolons or tabs; one separated by semicolons was read as one column."
     }
    ],
    "breaking": false,

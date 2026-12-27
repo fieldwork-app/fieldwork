@@ -2832,6 +2832,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         `a-parquet-file-is-read-as-a-table` (unit, failing before; browser, Chromium), on a pyarrow-written fixture.
         Not done: Point data's CSV reader still reads commas only; a Parquet file larger than the table's file limit is
         refused by size as any file is, never read in row groups.
+        **Point data's done 2026-12-27** (the practitioner: *"Next"*): Point data 0.27.0 reads a CSV with the separator
+        its header line uses (`tests/points-from-a-semicolon-or-tab-csv.browser.mjs`, Chromium, both failing first), and
+        so does a data dictionary in Describe columns…, Tabular data 0.38.1
+        (`tests/a-dictionary-csv-is-read-with-its-separator.test.mjs`, two of three failing first). Every CSV reader
+        that reads a person's file now decides its separator; the pinned lake and river tables are Fieldwork's own,
+        written with commas.
     38. **`ds-7`'s interaction terms, admissible only as a declared term.** `src/regression.ts:9` states: *"WHAT IS NOT
         DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not added."* Read in context that is
         non-automation, not refusal -- so `A x B` is admissible as a term the practitioner declares and not as

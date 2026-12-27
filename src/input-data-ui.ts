@@ -13,7 +13,7 @@ import L from 'leaflet';
 import {guardCanvasRedraw} from './leaflet-canvas-guard.js';
 guardCanvasRedraw(L);
 import {readXlsx} from './xlsx.js';
-import {parseCSV,readTextFile,COLUMN_ALIASES,csvPoints,syntheticPoints,loadSQLite,geoPackageLayers,geoPackagePoints,geoJSONDeclaredCRS,type CSVCoordinateReport} from './input-data.js';
+import {parseCSV,csvDelimiter,readTextFile,COLUMN_ALIASES,csvPoints,syntheticPoints,loadSQLite,geoPackageLayers,geoPackagePoints,geoJSONDeclaredCRS,type CSVCoordinateReport} from './input-data.js';
 import {coordinateSentence,readCoordinate} from './coordinates.js';
 import {rasterBasemap,PIN_BASEMAPS,tileFailure} from './catchment-map.js';
 import {BASEMAP_LABELS,type BasemapChoice} from './basemaps.js';
@@ -187,7 +187,7 @@ export function openInputDataEditor(node:WorkflowNode<'point_input'>,areas:{id:s
       csv={headers:sheets[0]!.headers.map(h=>h.trim()),rows:sheets[0]!.rows};
       setUpColumns(file);
     }
-    else {const {text}=await readTextFile(file);if(closed||request!==requestId)return;if(kind==='geojson'){const parsed=JSON.parse(text);accept(parsed,{...metadata(file),crs:geoJSONDeclaredCRS(parsed)});}else{csv=parseCSV(text);setUpColumns(file);}}
+    else {const {text}=await readTextFile(file);if(closed||request!==requestId)return;if(kind==='geojson'){const parsed=JSON.parse(text);accept(parsed,{...metadata(file),crs:geoJSONDeclaredCRS(parsed)});}else{csv=parseCSV(text,undefined,undefined,csvDelimiter(text));setUpColumns(file);}}
   }catch(e){error(e);}};
   $('#gpkg-layer').onchange=()=>applyButton().disabled=true;
   /** WHAT A GENERATE OR AN IMPORT WOULD REPLACE, said before it does (experiment 09, 2026-11-22): the records in this draft

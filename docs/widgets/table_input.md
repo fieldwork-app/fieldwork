@@ -341,6 +341,11 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-27 · A data dictionary separated by semicolons or tabs (0.38.1)
+
+**Fixed:** a data dictionary given as a CSV in **Describe columns…** is read with its own separator, commas, semicolons
+or tabs, as the table itself is. One separated by semicolons was read as one column.
+
 ### 2026-12-27 · Parquet files, and CSVs separated by semicolons or tabs (0.38.0)
 
 **Added:** a Parquet file is read as a table, from a file or from an address. Dates, times, decimals, large whole
