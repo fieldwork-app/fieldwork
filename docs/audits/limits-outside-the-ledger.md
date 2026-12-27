@@ -1,6 +1,6 @@
 # Limits outside the ledger
 
-_Created 2026-12-03 · Updated 2026-12-14_
+_Created 2026-12-03 · Updated 2026-12-27_
 
 `widgets/caps.json` is meant to list every number that can refuse a practitioner's work, and `npm run validate:caps`
 enforces it, but only over the 11 files in its `watchedFiles`. On 2026-12-03, while 0.213's item 0 was being started
@@ -342,6 +342,81 @@ on another machine.
 | `OSM_PAUSE_MS`, `OSM_PAUSE_PER_MB_MS`, `OSM_PAUSE_MAX_MS` | network-throttle.ts | 60 s, 30 s a MB, 15 min | The next OpenStreetMap request waits | A courtesy to a public service, sized against the largest example |
 | One stored value, Chromium | the browser | 133,169,152 bytes | IndexedDB refuses the write | The platform's, met 2026-12-03 keeping the open-access run (409 MB); runs are kept in parts below it (`kept-runs.ts`). A single part past it is not kept, and that workflow runs again on reload |
 
+## Numbers written in place (2026-12-27)
+
+This section answers TODO item 34 of 0.237, which asks for a count before anything is decided. On 2026-12-18 two
+refusals were found that the ledger does not hold. `Point grid` refuses above 10,000 cells (`src/point-grid.ts:41`)
+and `Voronoi catchments` refuses an area more than 50 km across (`src/catchments.ts:545`). `scripts/validate-caps.mjs`
+reads only lines of the form `export const NAME = number;` in its 12 watched files. A number written where it is used
+is not on such a line, so the validator cannot see it, whether or not its file is watched.
+
+### How they were found
+
+Every line in `src/**/*.ts` and `kernel/src/**/*.rs` was read for a comparison with a number of 2 or more, where
+`throw`, `Err(` or `panic!` follows within three lines. That gives 155 lines in 56 files, and each was read and put in
+one class.
+
+| Class | Lines | Meaning |
+| --- | --- | --- |
+| Data refused by its size | 9 | A file, area, period count or model too large for the step |
+| A setting's upper bound | 26 | A number the practitioner types, refused above a value |
+| Text or list length | 47 | Labels at 60, 100 or 120 characters; 30 form fields; 20 evidence references a step |
+| Not a limit | 73 | Latitude and UTM zone validity, file headers, minimums such as two tables, display cuts |
+
+The sweep finds fewer than there are. It misses a number held in a local variable, such as Regression's
+`columnCap` of 64, and one given as a default argument, such as the 100 sites a Voronoi takes (`sites(...,max=100)`,
+`src/catchments.ts:534`). Four of the 73 refuse a place rather than a size, so they are recorded here and not
+classed as caps. Three refuse latitudes past 80° (`src/area-buffer.ts:29`, `src/buffer-point.ts:162`,
+`src/street-network.ts:308`), and one refuses an area that crosses 180° (`src/study-area.ts:307`).
+
+### The nine that refuse data by its size
+
+| Where | Number | What is refused | Where it came from |
+| --- | --- | --- | --- |
+| `src/point-grid.ts:41` | 10,000 cells | A study area's grid. At the 250 m default that is about 25 km square, and at the widest spacing allowed (1,000 m) about 100 km square | Chosen, 2026-10 (`6b796942`); no measurement |
+| `src/point-grid.ts:45` | 2,000 points | Grid points inside the area, about 2,000 km² at 1,000 m. It binds before the 10,000 does | Chosen; the comment says only that refusing is better than cutting |
+| `src/catchments.ts:545` | 50 km | A Voronoi's area, measured corner to corner in UTM | Chosen in the first catchment commit (`8edf2a13`); the message calls it a prototype's |
+| `src/case-series.ts:279`, `:304` | 5,000 periods | A record spanning more than 5,000 periods, and a date range giving more than 5,000 | Chosen |
+| `src/regression.ts:309` | 8,000,000 values | Rows × columns of a model | Copies the kernel's `MAX_CELLS` (`kernel/src/glm.rs:26`) |
+| `src/app.ts:9271` | 5 MB | A GeoJSON file chosen to replace a step's data | Chosen, no comment |
+| `src/network-input-ui.ts:241` | 2 MB | A network JSON pasted or loaded | Chosen, no comment |
+| `src/input-data.ts:135` | 100,000 attempts | Synthetic points that cannot be placed in a narrow boundary | Chosen; a loop guard, and it says so when it stops |
+
+### The kernel's own limits
+
+These are declared as named numbers in Rust, and the ledger cannot read Rust. Each one sizes a fixed buffer in the
+kernel's memory and refuses whatever does not fit in it. None of them is in `widgets/caps.json`.
+
+| Constant | Value | Refuses |
+| --- | --- | --- |
+| `MAX_ROWS` (`glm.rs`) | 250,000 | A regression's rows; the kernel refuses and Regression says so (`src/regression.ts:333`) |
+| `MAX_COLS` (`glm.rs`) | 64 | A regression's columns (63 for a negative binomial) |
+| `MAX_CELLS` (`glm.rs`) | 8,000,000 | Rows × columns |
+| `MAX_STRATA` (`lib.rs`) | 1,024 | Two-by-two's strata (the check TODO asked for in this item) |
+| `MAX_STRATIFIED_EXACT_WIDTH`, `MAX_STRATIFIED_EXACT_WORK` (`lib.rs`) | 4,096; 2,000,000 | A stratified exact test's support and its work |
+| `MAX_EXACT_SUPPORT` (`lib.rs`) | 100,000 | An exact interval's support |
+| `MAX_MATCHED_DISCORDANT_PAIRS` (`lib.rs`) | 100,000 | A matched analysis's discordant pairs |
+| `MAX_MEANS_VALUES` (`lib.rs`) | 65,536 | Values given to the means routine |
+| `MAX_TREND_ROWS` (`lib.rs`) | 1,024 | Rows of a trend test |
+| `MAX_SEASONAL_PERIODS` (`surveillance.rs`) | 10 | Seasonal periods in the aberration baseline |
+| `MAX_ACTIONS` (`declared.rs`) | 16 | Responses in a declared disease model |
+| `MAX_DRAWS_PER_POINT` (`donut.rs`) | 1,000,000 | Draws for one displaced point; past it the point is marked as unreachable, not refused |
+
+### What it means for the ledger
+
+The ledger says every magnitude in a watched file is declared. That holds only for numbers written as exported
+TypeScript constants. There are two ways to make it hold, and choosing between them is a decision, not a repair:
+
+1. **A refusing number must be an exported constant, and so declared.** This can be enforced: the sweep above becomes
+   the validator's second pass and fails on any refusal written as a bare number. The kernel's constants would be read
+   too, from Rust.
+2. **The validator reads numbers written in place.** It would then have to guess which comparisons are limits. On the
+   counts above, it would guess wrong on about half of the lines.
+
+Moving a number into a constant changes no behaviour. Declaring it means saying where it came from, and for the 9 and
+the kernel's 13 that is "chosen" nearly every time. The values themselves are the practitioner's to set
+(`no-limits-without-decision`).
+
 ## What follows
 
 These are the inputs to 0.213's item 0: each capacity limit is pushed until the tab slows past use, runs out of memory,
@@ -353,4 +428,5 @@ cuts are the first to change, because they lose a person's writing without sayin
 
 That any of these numbers is wrong; only where it came from. The 81 were classified on 2026-12-03 by a delegated reader
 that read each definition, its comment and its uses; the four silent cuts were checked by hand in the code. Numbers
-that are not exported, or are written inline, were not searched for.
+that are not exported, or are written inline, were not searched for on 2026-12-03; the section above (2026-12-27)
+searched for those that refuse, by a pattern that undercounts.

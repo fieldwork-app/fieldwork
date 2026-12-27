@@ -2349,6 +2349,8 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        Chromium states it), for the practitioner to decide. Still owed: a 4 GB laptop and a real iPad.
        **Decided 2026-12-19: adaptive** (*"Yes adaptive"*), the direction `fhir-reading-adapts-to-server-and-browser`.
        Nothing to build until the FHIR reader is: the rule is written into that item below.
+       **Checked 2026-12-27 for 0.237:** there is still no FHIR reader in `src/`, so there is nothing to build here.
+       The 4 GB laptop and iPad measurements wait for the practitioner's hardware.
     7. **`A1.1`, `A1.2` and `CS3.1`: refuse a report, or print it with a sentence saying the design does not fit?**
        Carried from 0.234 item 7, where it was asked and left undecided. A behaviour question, not a wording one.
        **Decided 2026-12-19: print, with the contradiction stated** (*"Let's carry out the rest of the
@@ -2785,6 +2787,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         intent, so it is probably the second, but that is a decision and not a repair. A repair needs a failing test
         (`a-repair-needs-a-failing-test`): the test is the sweep finding a literal the ledger does not hold.
         Recorded against [the matrix](docs/audits/one-example-against-today-s-audits-2026-12-18.md).
+        **Limb one done 2026-12-27:** [the sweep](docs/audits/limits-outside-the-ledger.md#numbers-written-in-place-2026-12-27)
+        found 155 refusing lines in 56 files: 9 refuse data by its size, 26 bound a setting, 47 are text or list
+        lengths and 73 are not limits. Separately, 13 kernel constants refuse or size buffers, none of them in the
+        ledger, since it cannot read Rust; `MAX_STRATA` (1,024) is one, as this item asked. The pattern undercounts:
+        it missed Regression's `columnCap` and the Voronoi's 100 sites. **Limbs two and three are put to the
+        practitioner** (2026-12-27): the values of the two found here, and whether a refusing number must be an
+        exported constant (enforceable) or the validator reads numbers written in place (a guess about half the time).
+        The failing test follows the decision.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
