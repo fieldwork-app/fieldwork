@@ -232,6 +232,12 @@ comparable, and whether a denominator's period covers its numerator's, are untou
 
 ## History
 
+### 2026-12-27 · The checklist reads the sampling design answer as the run does (0.15.1)
+
+**Fixed:** answered yes to *Does the analysis account for the sampling design?*, the checklist no longer asks you to
+fill in the method where the run writes it. Where a step estimates under the declared design, the item is done and
+says the run writes the method. Where no step does, it is to compare, and says what the run writes instead.
+
 ### 2026-12-27 · The sampling design answer is read against the data (0.15.0)
 
 **Changed:** **Does the analysis account for the sampling design?** is read against the steps the design is connected

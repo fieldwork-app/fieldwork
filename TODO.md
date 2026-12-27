@@ -3655,8 +3655,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       declared design, Methods says how the estimates account for it, unless the practitioner wrote the method; X6.1
       with a step not under the design writes a limitation naming it and why; where a step is under the design, X6.2's
       and X6.3's sentence and limitation are not printed. `tests/the-sampling-design-answer-agrees-with-the-data.test.mjs`
-      (7, five failing first). The study design reach audit's 4a item 4 closes. Not done: the checklist still lists
-      X6.1's ‹method› as open where the run fills it; Rate and Descriptive statistics, which take no design input,
+      (7, five failing first). The study design reach audit's 4a item 4 closes. **The checklist, done 2026-12-27
+      (Study design 0.15.1):** X6.1 is done where the run writes the method and to compare where it prints a
+      limitation instead; `tests/the-checklist-reads-the-sampling-design-as-the-run-does.test.mjs` failed first. Not
+      done: Rate and Descriptive statistics, which take no design input,
       are not read by X6.
       **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
       design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
