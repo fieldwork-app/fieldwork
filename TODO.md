@@ -3461,6 +3461,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       while Escape closed each. It did not fail in Chromium, in WebKit, at 1000 × 620 or 760 × 500, with tiles loading,
       or in a Chrome tab on 4199; the element under the × was always the ×. Asked: which browser, whether a reload
       clears it, and whether the manual panel was open.
+      **Closed 2026-12-27, gone without a fix** (the practitioner: *"Seems the x problem is solved for now"*). Nothing
+      changed for it, and the cause was never found. The satellite dialogs became standard step dialogs (503ed92c) in
+      the same period, and 4199 has been refreshed many times since. If it comes back: the browser, whether a reload
+      clears it, and whether the manual panel was open.
       **`cfg-2`, decided 2026-12-24** (offered the standard frame only, keeping each dialog's way of saving, or a full move;
       the practitioner: *"Full move so behaviors are consistent"*): all five into `openConfigDialog`, draft then Apply,
       in this order: Evidence, Edit records, Manage layers, Study area, Tabular data. Point data (`#input-dialog`) was
