@@ -1,6 +1,6 @@
 # Rate with a denominator
 
-_Created 2026-11-08 · Updated 2026-12-26_
+_Created 2026-11-08 · Updated 2026-12-27_
 
 **Counts divided by a population at risk, with what the population counts said.** Cases per 100,000 people,
 deaths per 1,000 houses.
@@ -115,6 +115,8 @@ What you see:
   95%` and `survey upper 95%`.
 - The unweighted rate stays in the preview, the sentence beside the table, the receipt and the Methods note.
 - The preview shows each group's survey figure, its interval and its design effect beside the unweighted rate.
+- The design effect compares with a simple random sample of the table's rows. A row per person and a row per cluster
+  give the same rate and standard error, and different design effects.
 - A record with no usable weight, stratum or cluster is in the unweighted rate and in no survey figure, and the
   sentence counts it.
 - Standardized figures are not estimated under a design, and the sentence says so.

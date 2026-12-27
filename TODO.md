@@ -3557,8 +3557,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       Korn and Graubard where every record counts 0 or 1 out of 1, t on the group's degrees of freedom otherwise. The
       table carries the survey figures as standardization's does; standardized figures are not estimated under a
       design (said, not refused); points are read without one. `tests/a-rate-under-a-survey-design.test.mjs` (5,
-      failing first) and `tests/a-rate-is-estimated-under-its-design.browser.mjs` (Chromium). Next: the lab check
-      against svy's ratio on Goma's survey, then `two_by_two`, then `regression`.
+      failing first) and `tests/a-rate-is-estimated-under-its-design.browser.mjs` (Chromium). **Check 99**, 2026-12-27,
+      [validation-lab PR #45](https://github.com/fieldwork-app/validation-lab/pull/45), open: Goma's survey, fixture
+      `rate-survey-goma-001` (one row per person, one per cluster and sex, S1 cut to one cluster with weights blanked),
+      91 figures each against svy's `estimation.ratio` and `prop` and against the formulas, agrees; six planted faults
+      reported. Found: rows of clusters give the same rate and standard error as rows of people and a design effect of
+      1.6 where people give 5.9, the design effect being against the rows given (said in the manual). Parity once
+      merged. Next: `two_by_two`, then `regression`.
       **Check 89, 2026-12-24** (the practitioner: *"Proceed"*), validation-lab #34: Goma's coverage survey (only the
       design and five described columns in the fixture, never `geopoint`), the whole survey, stratum S1 cut to one
       cluster, and that cut with gaps; 324 figures each against svy and against the check's formulas, agrees; ten
