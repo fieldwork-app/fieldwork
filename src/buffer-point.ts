@@ -233,6 +233,8 @@ export function bufferFeatures(
     +buffered.map(b=>`fw:sourcePoint ${JSON.stringify(b.name)}; `).join('')
     +(buffered.length===1?`fw:circleAreaFraction "${fraction.toFixed(4)}"^^xsd:decimal; `:'')
     +`fw:partCount ${buffered.length}; `
+    // The pieces the dissolved sentence states (validate:sentence-numbers, 2026-12-28), in Combine areas' term.
+    +(buffered.length>1?`fw:combinedPieceCount ${pieces}; `:'')
     // What the dissolved sentence states, so each figure in it can be checked against the receipt
     // (validate:sentence-numbers, 2026-12-20). The parts and combined areas are Combine areas' terms.
     +(buffered.length>1?`fw:partsAreaSquareMetres ${partsArea.toFixed(2)}; fw:combinedAreaSquareMetres ${combinedM2.toFixed(2)}; `

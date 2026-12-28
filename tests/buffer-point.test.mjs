@@ -20,6 +20,17 @@ test('the scope is a circle to within a tenth of a percent, and says so',()=>{
   assert.match(receipt.method,/A derived scope, not a surveyed boundary/);
 });
 
+// THE PIECES THE SENTENCE STATES ARE IN THE RECEIPT (validate:sentence-numbers, 2026-12-28): the drc-ebola example's
+// 62 bat records dissolved into 28 pieces, and 28 was in no result of the step.
+test('a dissolved buffer records how many pieces its sentence says it made',()=>{
+  const far={type:'FeatureCollection',features:Array.from({length:6},(_,i)=>({type:'Feature',id:`p${i}`,properties:{name:`P${i}`},
+    geometry:{type:'Point',coordinates:[120+i*0.5,14]}}))};
+  const {receipt}=bufferFeatures({points:far},node({pointId:'',distanceM:5000}),'r1',{rasterSteps:[]});
+  const pieces=receipt.method.match(/dissolved into (\d+) piece/)?.[1];
+  assert.equal(pieces,'6',receipt.method);
+  assert.match(receipt.facts,/fw:combinedPieceCount 6;/);
+});
+
 test('a point can be named by id or by name',()=>{
   const byId=bufferPoint(gauges,node({pointId:'145'}),'r1');
   const byName=bufferPoint(gauges,node({pointId:'MANILA'}),'r1');

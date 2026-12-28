@@ -49,6 +49,11 @@ else whose reach is the question.
 
 ## History
 
+### 2026-12-28 · Pieces recorded in the receipt (0.9.1)
+
+**Fixed:** where several features are buffered into one area, the receipt records how many separate pieces it made,
+as the sentence states.
+
 ### 2026-12-25 · Area follows the outline’s straight edges (0.9.0)
 
 **Changed:** The summed, combined and overlapping areas in the sentence and the receipt are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%.

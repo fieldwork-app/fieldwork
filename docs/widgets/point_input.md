@@ -170,6 +170,11 @@ events is something your labels and your weights have to say.
 
 ## History
 
+### 2026-12-28 · Rows at a shared position counted in the receipt (0.27.1)
+
+**Fixed:** where rows share a position, the receipt counts them as the sentence does, so the number the sentence
+states can be checked.
+
 ### 2026-12-27 · CSVs separated by semicolons or tabs (0.27.0)
 
 **Added:** a CSV separated by semicolons or tabs is read with its own separator, decided from its header line outside

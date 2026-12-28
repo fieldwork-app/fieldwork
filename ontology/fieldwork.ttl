@@ -371,7 +371,7 @@ fw:CombinedArea a owl:Class;
   rdfs:comment "Union of areas in a projected CRS. Answers whether anywhere is covered, not how well: two areas overlapping meant two things reached the same ground, and combining them discards that along with whatever distinguished the parts.".
 fw:partCount a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Number of areas combined".
-fw:combinedPieceCount a owl:DatatypeProperty; rdfs:domain fw:CombinedArea; rdfs:range xsd:nonNegativeInteger;
+fw:combinedPieceCount a owl:DatatypeProperty; rdfs:domain [ a owl:Class; owl:unionOf ( fw:CombinedArea fw:PointBuffer ) ]; rdfs:range xsd:nonNegativeInteger;
   rdfs:label "Separate pieces in the result";
   rdfs:comment "Areas that do not touch stay separate, so this is not always one.".
 # Dissolve by a column (gis-5, 2026-12-26): one polygon per value of a column, with the sums of chosen number columns.

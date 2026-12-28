@@ -152,12 +152,12 @@
    "migrationFrom": []
   },
   "buffer_point": {
-   "version": "0.9.0",
-   "released": "2026-12-25",
+   "version": "0.9.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "The summed, combined and overlapping areas in the sentence and the receipt are measured on the WGS84 ellipsoid with each edge straight in longitude and latitude, as GeoJSON defines an outline and as the map draws it. Until now each edge was taken as the shortest path over the Earth. On administrative boundaries the two differ by 0.2% or less; on a drawn box several degrees wide, by up to about 1%."
+     "kind": "fixed",
+     "description": "Where several features are buffered into one area, the receipt records how many separate pieces it made, as the sentence states."
     }
    ],
    "breaking": false,
@@ -745,12 +745,12 @@
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.27.0",
-   "released": "2026-12-27",
+   "version": "0.27.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "A CSV separated by semicolons or tabs is read with its own separator, decided from its header line outside quotes, as Tabular data reads one; it was read as one column."
+     "kind": "fixed",
+     "description": "Where rows share a position, the receipt counts them as the sentence does, so the number the sentence states can be checked."
     }
    ],
    "breaking": false,

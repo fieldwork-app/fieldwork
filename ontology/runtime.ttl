@@ -489,6 +489,8 @@ fw:unplacedRecordCount a owl:DatatypeProperty; rdfs:domain fw:PointsFromTable; r
   rdfs:label "unplaced record count"; rdfs:comment "Rows kept with no geometry because a coordinate was empty, not a number, or outside the longitude and latitude range.".
 fw:distinctPositionCount a owl:DatatypeProperty; rdfs:domain fw:PointsFromTable; rdfs:range xsd:integer;
   rdfs:label "distinct position count"; rdfs:comment "How many different positions the placed rows hold. Fewer than the rows placed means rows share a position: on a table of one row per site and day, the sign it needs totalling to one row per site first.".
+fw:sharedPositionRecordCount a owl:DatatypeProperty; rdfs:domain fw:PointsFromTable; rdfs:range xsd:integer;
+  rdfs:label "shared position record count"; rdfs:comment "Placed rows at a position an earlier row already holds: the placed rows less the distinct positions.".
 fw:datedRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer.
 fw:undatedRecordCount a owl:DatatypeProperty; rdfs:range xsd:integer;
   rdfs:comment "Records excluded for want of a usable date. Reported rather than silently dropped: a curve computed from fewer records than were supplied is a different curve.".
