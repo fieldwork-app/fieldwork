@@ -2832,6 +2832,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         network JSON) pushed in Chromium and removed or set; the 5,000 periods declared as a judgement that names the
         date; `MAX_DRAWS_PER_POINT`, `MAX_STRATA`, `MAX_TREND_ROWS`, `MAX_STRATIFIED_EXACT_WIDTH`, `MAX_COLS` declared.
         Offered: the exact computations in a worker, so a large table does not hold the tab.
+        **The four in TypeScript, 2026-12-27:** the 5 MB GeoJSON removed with the dead code it guarded; the 2 MB
+        network JSON removed (Street network 0.19.2); the 5,000 periods replaced by `MAX_SERIES_PERIODS`, 150,000,
+        measured in Chromium after a century by the hour failed at the browser's longest string (Cases by period
+        0.19.0, the span stated in Methods). Owed 13 to 9. A receipt that writes a long series compactly is what
+        would move that limit.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and

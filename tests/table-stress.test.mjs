@@ -179,13 +179,14 @@ async function one(t,value,type,params,port,extra=[],extraEdges=[]){
 const T=(lines,keys,value)=>dataTable(parseCSV(lines.join('\n'),1e6,1e9),{keys,valueField:value});
 const series=t=>one(t,'cases','case_series',{label:'Cases by period',source:'table',dateField:'onset',dateKind:'onset',period:'day',weightField:'cases'},'cases');
 
-test('Cases by period: a blank weight is refused, not zero; dates it cannot read are counted; a stray date\'s range is named',async()=>{
+test('Cases by period: a blank weight is refused, not zero; dates it cannot read are counted; a stray date\'s range is stated',async()=>{
   await assert.rejects(series(T(['id,onset,cases','1,2026-01-05,1','2,2026-01-05,'],['id','onset'],'cases')),
     /Record row-2 has no case weight in "cases"\. A weight is not guessed, and a blank is not zero/);
   const mixed=await series(T(['id,onset,cases','1,2026-01-05,1','2,06/01/2026,1','3,14 Jan 2026,1'],['id','onset'],'cases'));
   assert.match(mixed.receipt.method,/excluded and counted, never redistributed: 2 of 3 here, such as “06\/01\/2026”, “14 Jan 2026”/);
-  await assert.rejects(series(T(['id,onset,cases','1,2026-01-05,1','2,2099-01-05,1'],['id','onset'],'cases')),
-    /This date range, 2026-01-05 to 2099-01-05, produces more than 5,000 periods\..*one may be a typing error/);
+  // Counted, not refused, since 2026-12-27 (the practitioner: "State the span, flag nothing"): its Methods line says it.
+  const stray=await series(T(['id,onset,cases','1,2026-01-05,1','2,2099-01-05,1'],['id','onset'],'cases'));
+  assert.match(stray.receipt.method,/, 2026-01-05 to 2099-01-05, 26,664 days\./);
 });
 
 test('Rate: a denominator of zero gives no rate and says so, rather than a refusal about proportions',async()=>{

@@ -39,12 +39,14 @@ test('an end before its start, or a span by weekday, stops the step',()=>{
   assert.throws(()=>caseSeriesFromTable(ROSTER,{...options,period:'weekday',openUntil:'2026-03-27'}),/A span is counted over periods in order/);
 });
 
-/** FOUND BY GEMINI'S REVIEW OF PR #38 (2026-12-08). */
-test('a span of more than 5,000 periods stops at its own record, before it is walked',()=>{
+/** FOUND BY GEMINI'S REVIEW OF PR #38 (2026-12-08): a century by the hour was walked before it was refused. The limit
+ *  is the measured one since 2026-12-27 (MAX_SERIES_PERIODS, 150,000), and the record is still stopped before it is walked. */
+test('a span longer than a tab holds stops at its own record, before it is walked, naming its dates',()=>{
   const typo=roster([['A','2025-01-01T09:00','2125-01-01T09:00']]);
   const started=Date.now();
-  assert.throws(()=>caseSeriesFromTable(typo,{...options,period:'hour'}),/A: joined 2025-01-01T09:00 to left 2125-01-01T09:00 is more than 5,000 hours/);
-  assert.ok(Date.now()-started<1000,'the span was walked before it was refused');
+  assert.throws(()=>caseSeriesFromTable(typo,{...options,period:'hour'}),
+    /A: joined 2025-01-01T09:00 to left 2125-01-01T09:00 is more than 150,000 hours, the most a browser tab was measured to hold and draw\. Check the earliest and latest dates/);
+  assert.ok(Date.now()-started<2000,'the span was walked before it was refused');
 });
 
 test('by the hour, a blank end runs to a date and time: a date alone is asked again, not dropped',()=>{

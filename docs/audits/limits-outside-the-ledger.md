@@ -529,6 +529,39 @@ The time follows the smaller of the exposed and the ill, not the number of peopl
 862 deaths, so 863 tables share its margins. Two-by-two runs on the page's thread (`src/run-epidemiology.ts:193`),
 so the tab does not respond until it finishes. Before, a table past 100,000 gave no exact results and said so.
 
+**The four in TypeScript, 2026-12-27.**
+
+- **The 5 MB GeoJSON file was guarding dead code.** The **Replace data** button that opened it stopped being drawn in
+  0.200.0 (2026-11-25), when the steps moved to reading from a table. The handler, the hidden file input and the
+  number were removed together.
+- **The 2 MB network JSON is removed.** In Chromium, network JSON already in the edit box parsed in 4 ms at 1.6 MB,
+  20 ms at 8 MB and 108 ms at 33 MB. Putting it into the box took 0.4 s, 2.3 s and 10 s. That cost is bounded by
+  `JSON_EDITOR_ELEMENT_LIMIT`, measured on 2026-10-22, which decides whether the box is offered at all.
+- **The 5,000 periods are replaced by a measured limit, 150,000** (`MAX_SERIES_PERIODS`). The practitioner chose first
+  to diagnose rather than refuse. A fence on the dates (1.5×IQR or 3×IQR) was then tried and flags Hagelloch's own late
+  cases, so the practitioner chose to state the span and flag nothing. Pushing it in Chromium then found a ceiling:
+  a century by the hour, 876,577 periods, hung the tab for more than 10 minutes and failed at the browser's longest
+  string. So the limit was set from measurement (the practitioner: option 1). By the hour, 30 cases and one date
+  pushed back, run to a Chart (`scripts/probes/case-series-pushed.browser.mjs`):
+
+  | Periods | Run | Drawn | Heap |
+  | --- | --- | --- | --- |
+  | 50,000 | 1.7 s | 5.7 s | 364 MB |
+  | 100,000 | 3.5 s | 11 s | 703 MB |
+  | 150,000 | 5.2 s | 18 s | 1.1 GB |
+  | 200,000 | crashed the tab once; ran once, 24 s | | 1.4 GB |
+  | 300,000 | 6.0 s | 47 s | 1.7 GB |
+  | 450,000; 600,000 | ran, then the page did not answer a click within 15 s | | |
+
+  The first run of this probe waited on a selector that never matched, so its "more than 5 minutes" were the probe's,
+  not the page's; the table above is from the corrected probe. The step's line in Methods now states the span.
+  `tests/a-long-case-series-is-counted-and-its-span-said.test.mjs` failed first.
+
+Owed 13 to 9. Left: the kernel constants `MAX_DRAWS_PER_POINT`, `MAX_STRATA`, `MAX_TREND_ROWS`,
+`MAX_STRATIFIED_EXACT_WIDTH` and `MAX_COLS` to declare; `MAX_ROWS` and `MAX_CELLS` with the regression's buffers in
+0.238; the 100,000 attempts to place synthetic points, a loop guard, to classify; and the regression's repeated
+8,000,000.
+
 ### What it means for the ledger
 
 The ledger says every magnitude in a watched file is declared. That holds only for numbers written as exported

@@ -176,16 +176,12 @@
    "migrationFrom": []
   },
   "case_series": {
-   "version": "0.18.0",
-   "released": "2026-12-24",
+   "version": "0.19.0",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "added",
-     "description": "Weeks starting Saturday (fepi-1): 'week-saturday', Saturday to Friday, as DHIS2's WeeklySaturday period type. A series by week (Monday, Sunday or Saturday) carries a 'week' key column holding DHIS2's period id for the week: 2024W12, 2024SunW12, 2024SatW12. Week 1 is the first week holding four or more days of the year (DHIS2 WeeklyAbstractPeriodType, WeekFields.of(firstDay, 4); ISO 8601 for Monday weeks, the MMWR for Sunday weeks). The 'Week beginning' labels and the counts are unchanged."
-    },
-    {
-     "kind": "fixed",
-     "description": "A receipt for a series by quarter did not conform to fw:CaseSeriesShape: its period list lacked 'quarter'. The shape now lists 'quarter' and 'week-saturday'."
+     "kind": "changed",
+     "description": "A series of up to 150,000 periods is counted, where it stopped at 5,000, so 14 years by the day and a year by the hour run; the limit was measured in Chromium, and past it the step names the earliest and latest dates. The step’s line in Methods states the span, from the first period to the last and how many."
     }
    ],
    "breaking": false,
@@ -667,12 +663,12 @@
    "migrationFrom": []
   },
   "network_input": {
-   "version": "0.19.1",
-   "released": "2026-12-21",
+   "version": "0.19.2",
+   "released": "2026-12-27",
    "changes": [
     {
-     "kind": "fixed",
-     "description": "A step waiting for a street network is reported as needing a connection only where the network is fetched: downloaded from OpenStreetMap, or read from Overture Maps. A GraphML or JSON file, a published .osm.pbf extract and Microsoft's road detections are files chosen on this device, and each was reported as \"not downloaded yet\", naming a download that never happens. The reason now names the service the network comes from."
+     "kind": "changed",
+     "description": "Use these edits reads the network JSON whatever its length, where it stopped at 2 MB; the edit box is still offered only for a network of up to 20,000 junctions and streets."
     }
    ],
    "breaking": false,

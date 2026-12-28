@@ -7,7 +7,7 @@
   "length": "The length of a text or a list: a label, a field name, a list of references.",
   "not-a-limit": "Validity, a file format, a minimum such as two tables, a definition such as 90 degrees of latitude, or a display cut."
  },
- "owedCeiling": 13,
+ "owedCeiling": 9,
  "entries": [
   {
    "file": "kernel/src/declared.rs",
@@ -100,12 +100,6 @@
    "count": 1
   },
   {
-   "file": "src/app.ts",
-   "expression": "file.size>5e6",
-   "class": "owed",
-   "count": 1
-  },
-  {
    "file": "src/append-rows.ts",
    "expression": "given.length<2",
    "class": "not-a-limit",
@@ -187,18 +181,6 @@
    "file": "src/buffer-point.ts",
    "expression": "ymin)>80",
    "class": "not-a-limit",
-   "count": 1
-  },
-  {
-   "file": "src/case-series.ts",
-   "expression": "bins.length>5000",
-   "class": "owed",
-   "count": 1
-  },
-  {
-   "file": "src/case-series.ts",
-   "expression": "walked>5000",
-   "class": "owed",
    "count": 1
   },
   {
@@ -811,12 +793,6 @@
    "file": "src/mean-center.ts",
    "expression": "params.zone>60",
    "class": "not-a-limit",
-   "count": 1
-  },
-  {
-   "file": "src/network-input-ui.ts",
-   "expression": "text.length>2000000",
-   "class": "owed",
    "count": 1
   },
   {

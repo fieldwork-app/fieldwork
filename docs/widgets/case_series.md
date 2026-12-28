@@ -129,6 +129,11 @@ how the column writes them.
 
 **It will not restrict the curve to a period.** Use **Select rows by value**, a range of dates, before it.
 
+**It will not count more than 150,000 periods.** That is the most a browser tab was measured to hold and draw. Past
+it, the step stops and names the earliest and latest dates: a date typed a century early, by the hour, makes about
+877,000. Check those dates, or choose a longer period. Below it, the step's line in Methods states the span, from the
+first period to the last and how many.
+
 **It will not join places to dates.** Snow's map has places and no dates, and his table has dates and no places.
 
 ## Whether the latest period is complete
@@ -156,6 +161,12 @@ never put at midnight. Oswego's *When did they fall ill?* counts 44 cases from 3
 the date and time put together from the line list's two columns by Apply ruleset.
 
 ## History
+
+### 2026-12-27 · Long series counted, the span stated (0.19.0)
+
+**Changed:** a series of up to 150,000 periods is counted, where it stopped at 5,000: 14 years by the day and a year
+by the hour now run. The limit was measured in a browser. Past it, the step names the earliest and latest dates.
+The step's line in Methods states the span, from the first period to the last and how many.
 
 ### 2026-12-24 · Weeks starting Saturday, and week numbers (0.18.0)
 

@@ -110,7 +110,6 @@ import {errorMessage,isRecord,required} from './guards.js';
 import {supersession} from './rulesets.js';
 import {orderOf,inRange,cellValues} from './select-rows.js';
 function getNode<K extends NodeType>(w:Workflow,id:string,type:K):WorkflowNode<K>{const node=required(w.nodes.find(n=>n.id===id));if(node.type!==type)throw new Error('Step type changed while editing');return node as WorkflowNode<K>;}
-function updateParam(w:Workflow,id:string,key:string,value:unknown){Object.assign(required(w.nodes.find(n=>n.id===id)).params,{[key]:value});}
 /** HOW MANY TIMES THE OPEN WORKFLOW HAS BEEN REPLACED. `replaceWorkflow` empties one object and refills it, so the
  *  object itself is never a new object and `w !== workflow` cannot tell a caller that the workflow it was handed has
  *  since become another one. Anything that awaits and then acts on the open workflow reads this before and after.
@@ -452,7 +451,7 @@ let incompleteShown=false;
 let layoutCheckedFor:string|null=null;
 /** Startup is over (the line that sets html[data-ready]); Run stays disabled until then. */
 let started=false;
-let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null,importNode:string|null=null;
+let workflow=EXAMPLE_TEMPLATES.hagelloch(),selected:string|null|undefined='cases',result:WorkflowRun|null=null,runWorkflow:Workflow|null=null,busy=false,dirty=true,runFailed=false,runIncomplete=false,stoppedWhy:{nodeId:string;message:string}|null=null,statuses:Record<string,string>={},history:Workflow[]=[],future:Workflow[]=[],flow:CanvasAPI|null=null;
 let toastTimer:ReturnType<typeof setTimeout>|undefined,activeOutputId:string|null=null,tablePage=0,tableAttributePage=0;
 let tableSort:import('./table-output.js').TableSort|undefined;
 let lastRunMs:number|null=null;
@@ -3454,7 +3453,6 @@ function renderInspector(){
   if(n.type==='apply_ruleset')rulesetInspector.wire(n,rulesetKit(),document);
   if(n.type==='measure_distance')distanceInspector.wire(n,distanceKit(),document);
 
-  optionalElement('#replace-data')?.addEventListener('click',()=>{importNode=n.id;$('#geojson-file').click();});
   // Every label form, one handler. Saving on change stays -- nothing typed is lost by not
   // pressing the button -- and an empty label is refused rather than written onto the canvas.
   document.querySelectorAll<HTMLFormElement>('[data-label-form]').forEach(form=>{
@@ -9268,7 +9266,6 @@ $('#workflow-file').onchange=async e=>{let file=(control(e) as HTMLInputElement)
   if(owner&&!next.workflowKey){next.workflowKey=mintWorkflowKey(owner.id,projects);next.exampleId=undefined;}
   const persisted=change(w=>{replaceWorkflow(w,next);selected=next.nodes.find(n=>n.type==='output')?.id;},{requirePersistence:true});if(!persisted)throw new Error('Workflow could not be saved. The previous workflow is unchanged.');
   if(owner&&next.workflowKey&&!owner.workflows.includes(next.workflowKey)){owner.workflows=[...owner.workflows,next.workflowKey];writeProjects(projects);renderProjectOptions();}discardPreviousRun();renderLibrary();flow?.fit();markImported();toast('Workflow imported. Run it to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
-$('#geojson-file').onchange=async e=>{const file=(control(e) as HTMLInputElement).files?.[0];if(!file)return;try{if(file.size>5e6)throw new Error('GeoJSON file is too large (5 MB maximum).');const data=validateGeoJSON(JSON.parse(await file.text()));change(w=>{const n=w.nodes.find(n=>n.id===importNode);if(!n)throw new Error('Source step no longer exists.');updateParam(w,n.id,'data',data);});toast('Local geographic data loaded. Run to update results.');}catch(err){toast(errorMessage(err),{tone:'failure'});}control(e).value='';};
 /** A RASTER'S CELLS, WRITTEN AS A LIST, no data as null, as a receipt always wrote them: a typed array (2026-11-13) would
  *  otherwise be written as an object keyed "0", "1", ... */
 const cellsAsList=(_key:string,value:unknown)=>value instanceof Float32Array||value instanceof Float64Array?Array.from(value,v=>Number.isNaN(v)?null:v):value;

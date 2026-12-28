@@ -174,6 +174,11 @@ the border.
 
 ## History
 
+### 2026-12-27 · An edited network of any size is used (0.19.2)
+
+**Changed:** **Use these edits** reads the network JSON whatever its length, where it stopped at 2 MB. The edit box is
+still offered only for a network of up to 20,000 junctions and streets.
+
 ### 2026-12-21 · Only a network that is fetched needs a connection (0.19.1)
 
 A step waiting for a street network is reported as needing a connection only where the network comes from a service:

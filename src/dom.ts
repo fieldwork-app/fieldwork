@@ -60,7 +60,6 @@ export interface SelectorElements {
   '#area-fit':HTMLButtonElement;
   '#area-use-bounds':HTMLButtonElement;
   '#close-help':HTMLButtonElement;
-  '#replace-data':HTMLButtonElement;
   '#add-point-input':HTMLButtonElement;
   '#remove-point-input':HTMLButtonElement;
   '#duplicate-node':HTMLButtonElement;
@@ -98,7 +97,6 @@ export interface SelectorElements {
   '#node-search':HTMLInputElement;
   '#result-search':HTMLInputElement;
   '#workflow-file':HTMLInputElement;
-  '#geojson-file':HTMLInputElement;
   '#area-file-input':HTMLInputElement;
   '#area-file-name-key':HTMLInputElement;
   '#area-file-pick':HTMLButtonElement;
