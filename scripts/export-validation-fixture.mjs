@@ -63,6 +63,7 @@ import {rateTwoByTwoSentence,computeTwoByTwo} from '../build/two-by-two.js';
 import {DESIGN_LICENCES,includedMeasures,boxedMeasures,readUnderDesign} from '../build/study-design.js';
 import {surveySampleSize,twoGroupSampleSize} from '../build/sample-size.js';
 import {executeWorkflow,validateWorkflow} from '../build/core.js';
+import {hydrateWorkflow as hydrated} from '../build/project.js';
 import {hagellochPeopleExample} from '../build/hagelloch-example.js';
 import {inspectRaster,readRasterWindow,rasterWindow} from '../build/raster.js';
 import {sampleRaster} from '../build/sample-raster.js';
@@ -236,10 +237,21 @@ const sohoVoronoiChain=()=>{
  *  example cannot be merged into Fieldwork, so a fixture built from it is built from a clone.
  *  Absent clone, absent fixture, said plainly rather than silently substituted.
  */
+/** A PROJECT BUNDLE READ AS IMPORT READS IT (2026-12-28): since 0.229 a table travels under payloads, named by
+ *  dataRef, and South London's export at 865d303 is the first of its pins to carry them. Each workflow is put back
+ *  whole, in the shape the bundle held it, so a builder that reads `document.nodes` finds its tables. */
+const readBundle=path=>{
+  const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+  for(const w of bundle.workflows??[]){
+    if(w.document?.workflow)w.document={...w.document,workflow:hydrated(w.document.workflow,bundle.payloads??{},true)};
+    else if(w.document)w.document=hydrated(w.document,bundle.payloads??{},true);
+  }
+  return bundle;
+};
 const southLondonTables=()=>{
   const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
   let bundle;
-  try{bundle=JSON.parse(gunzipSync(readFileSync(path)));}
+  try{bundle=readBundle(path);}
   catch{throw new Error('example-1855-cholera-south-london is not checked out beside this repository, '
     +'and these fixtures are built from its tables rather than from figures retyped here. '
     +'Clone it at ../example-1855-cholera-south-london and run this again.');}
@@ -2291,7 +2303,7 @@ const builders={
     // step's own settings: a change to the workflow changes the fixture. The houses comparison is the rate layout
     // now, and check 27 has it.
     const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
-    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const bundle=readBundle(path);
     const name='Were deaths more common with one water supply than the other?';
     const found=bundle.workflows.filter(w=>w.document?.name===name);
     if(found.length!==1)throw new Error(`The South London checkout carries ${found.length} workflows named "${name}".`);
@@ -2757,7 +2769,7 @@ const builders={
     // workflow derives them, and small tables chosen for their edges: symmetric, ties in the two-sided ordering, a zero
     // cell each way, small expected counts, no case at all. Each table is computed as the step computes it.
     const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
-    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const bundle=readBundle(path);
     const workflow=bundle.workflows.find(w=>w.document?.name==='Were deaths more common with one water supply than the other?').document;
     const step=workflow.nodes.find(n=>n.id==='estimates'),from=workflow.edges.find(e=>e.to==='estimates'&&e.port==='records').from;
     const people=(await executeWorkflow(structuredClone(workflow),{reason:async()=>({conclusions:[]})})).tables[from];
@@ -3941,7 +3953,7 @@ const builders={
     // carries it, and the supply-group totals the people workflow's `by-supply` step computes from Tables VIII and
     // XII. Nothing is retyped here, so a change to either workflow changes the fixture.
     const path=new URL('../../example-1855-cholera-south-london/fieldwork-project.json.gz',import.meta.url);
-    const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+    const bundle=readBundle(path);
     const named=name=>{const found=bundle.workflows.filter(w=>w.document?.name===name);
       if(found.length!==1)throw new Error(`The South London checkout carries ${found.length} workflows named "${name}".`);
       return found[0].document;};
