@@ -773,12 +773,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.13.0",
-   "released": "2026-12-26",
+   "version": "0.13.1",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "changed",
-     "description": "Where the boundaries repository also holds a part's level with OpenStreetMap's river areas, each part has rivers, river_km2 and river_km2_not_lake, and land_km2 is the unit less its lakes and its river areas not already lake; a part that list does not hold has no land_km2. The record names the river list, the extract's date and ODbL 1.0."
+     "description": "Land leaves out OpenStreetMap's river areas for DR Congo (ADM1, ADM2), South Korea (ADM1) and Brazil (ADM1, ADM2), as for Rwanda and Sierra Leone, from Geofabrik's extracts of 2026-12-27 held in the boundaries repository at a94c5ed. Brazil's are Geofabrik's Sudeste region only (Espírito Santo, Minas Gerais, Rio de Janeiro and São Paulo), so a unit in another state has no land figure; the receipt now says what a river list of part of a country covers, and that a unit it does not hold has no land_km2."
     }
    ],
    "breaking": false,

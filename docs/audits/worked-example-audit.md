@@ -79,11 +79,11 @@ evidence about that example.
 | `two_by_two` | 8 | africa-hiv-drug-resistance-2025, los-angeles-endometrial-1976, mers-korea-2015, oswego-1940, salmonella-germany-2021, south-london-1854, west-africa-ebola-genomics-2014, western-cape-dr-tb-2018 |
 | `append_rows` | 6 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, drc-street-networks, population-models-census, salmonella-germany-2021, snow-geoprivacy |
 | `measure_distance` | 6 | charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, sea-level-rise-philippines, snow-deaths, snow-geoprivacy |
+| `line_input` | 5 | charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, south-london-1854, west-africa-ebola-genomics-2014 |
 | `network_output` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
 | `shape_table_as_network` | 5 | africa-hiv-drug-resistance-2025, charts-from-the-worked-examples, hagelloch-chains, open-access-epi-journals-2026, western-cape-dr-tb-2018 |
 | `study_design` | 5 | charts-from-the-worked-examples, los-angeles-endometrial-1976, salmonella-germany-2021, south-london-1854, western-cape-dr-tb-2018 |
 | `descriptive_statistics` | 4 | drc-ebola-2026, hagelloch-people, snow-deaths, western-cape-dr-tb-2018 |
-| `line_input` | 4 | charts-from-the-worked-examples, drc-ebola-2026, drc-street-networks, west-africa-ebola-genomics-2014 |
 | `network_input` | 4 | charts-from-the-worked-examples, drc-street-networks, snow-deaths, snow-isochrone |
 | `polygon_input` | 4 | charts-from-the-worked-examples, nigeria-immunization-2024, salmonella-germany-2021, south-london-1854 |
 | `sample_raster` | 4 | brazil-dengue-rj-2024, nyc-asthma-ozone-2016-2025, population-models-census, sea-level-rise-philippines |
@@ -273,7 +273,7 @@ be read, selected and named inside the application, and claim B would hold for t
 
 ### The pinned examples
 
-- `urn:fieldwork:example:south-london-1854` declares 16 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
+- `urn:fieldwork:example:south-london-1854` declares 17 node types. Its inputs are files in its own repository, and `geo/water-intakes.geojson` was written on 2026-10-29 because those four features existed only inside the bundle until then — the one input a reader could not download.
 - `urn:fieldwork:example:oswego-1940` declares 11 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:nigeria-immunization-2024` declares 6 node types. Its inputs are files in its own repository.
 - `urn:fieldwork:example:salmonella-germany-2021` declares 12 node types. Its inputs are files in its own repository.
@@ -311,7 +311,7 @@ doing: that is a decision with a cost, and this file measures.
 
 **R4. Give a second workflow to the widgets one example carries alone.** `snow-geoprivacy` is the sole evidence for 2 widgets. Restructuring an example can take that evidence with it and nothing reports the loss. Closing it means a second workflow reaching those widgets, or recording the fragility as accepted.
 
-**R5. Extend the from-scratch rebuilds to every example.** 18 tests rebuild a worked example from an empty canvas and its published files, 17 of the 23 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
+**R5. Extend the from-scratch rebuilds to every example.** 19 tests rebuild a worked example from an empty canvas and its published files, 17 of the 23 pinned examples among them. Not rebuilt: `example-2026-open-access-epi-journals` (no manual.json), `example-2026-drc-street-networks` (no manual.json), `example-charts` (no manual.json), `example-2014-west-africa-ebola-genomics` (109 steps and not one of them a setting: adds and connects only), `example-2025-africa-hiv-drug-resistance` (138 steps and not one of them a setting: adds and connects only), `example-2018-western-cape-dr-tb` (139 steps and not one of them a setting: adds and connects only). None of the 11 built-in workflows is rebuilt. A rebuild is the only test that shows every parameter is reachable from its own panel. `tests/recreate-from-scratch.browser.mjs` rebuilds one of South London's workflows. A manual that names no setting cannot be performed and is worse than none: a reader who follows it stops at the first connection, because a step with nothing in it is not offered as a source.
 
 **R6. Check that a declared source resolves, not only that it exists.** This audit reads whether `sourceInfo` or `provenance` is present. `validate:examples` verifies the pinned bundle's per-file digests; nothing verifies a shipped example's declared source, so a dead URL or a moved file reads as declared.
 

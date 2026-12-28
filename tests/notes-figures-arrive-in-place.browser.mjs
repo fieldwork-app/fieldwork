@@ -23,9 +23,12 @@ test('figures arriving in Notes fill their places without drawing the view again
   await page.locator('[data-view="workflow"]').click();
   await page.locator('#run-button').click();
   await expect(page.locator('#workflow-state')).toContainText('Run complete',{timeout:120000});
-  // EACH TIME NOTES IS DRAWN WHOLE, its own children are replaced, the tab bar among them where it has one.
+  // EACH TIME NOTES IS DRAWN WHOLE, its own children are replaced, the tab bar among them where it has one. Counted by
+  // the Notes heading each draw writes, not by changes: a project writing towards targets has its tab panels added in a
+  // second step of the same draw (drawNotesTabs), which counted as a second draw once South London gained targets
+  // (2026-12-28).
   await page.evaluate(()=>{const w=window;w.__drawn=0;
-    new MutationObserver(records=>{for(const r of records)if(r.addedNodes.length)w.__drawn++;})
+    new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.classList?.contains('notes-head'))w.__drawn++;})
       .observe(document.querySelector('#notes-view'),{childList:true});});
   await page.locator('[data-view="notes"]').click();
   const notes=page.locator('#notes-view');

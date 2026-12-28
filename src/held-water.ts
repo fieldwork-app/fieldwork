@@ -141,9 +141,16 @@ export async function heldUnitAreas(boundaryID:string):Promise<{areas:Map<string
   if(!flowing)return {areas,url:catalogue.raw+water.units.path,commit:catalogue.commit,words:`${lakeWords} Rivers are not left out of land_km2.`};
   let rivers=unitRiversRead.get(boundaryID);
   if(!rivers){rivers=unitRiversFrom(await pinned(flowing.units),flowing.units.path);unitRiversRead.set(boundaryID,rivers);}
-  const p=JSON.parse(await pinned(flowing.provenance)) as {source?:{name?:string;extract?:string};licence?:{stated?:string;attribution?:string}};
+  const p=JSON.parse(await pinned(flowing.provenance)) as RiverProvenance;
   return {areas,rivers,url:catalogue.raw+water.units.path,riverUrl:catalogue.raw+flowing.units.path,commit:catalogue.commit,
-    words:`${lakeWords} River areas from ${flowing.units.path}: ${p.source?.name??flowing.source}${p.source?.extract?`, extract of ${p.source.extract}`:''}`
-      +`${p.licence?.stated?`, ${p.licence.stated}`:''}${p.licence?.attribution?`, ${p.licence.attribution}`:''}. land_km2 leaves out the lakes and the river areas `
-      +'not already lake; a river mapped only as a line has no area and is not left out.'};
+    words:`${lakeWords} ${riverAreaWords(flowing.units.path,flowing.source,p)}`};
+}
+interface RiverProvenance {source?:{name?:string;extract?:string};licence?:{stated?:string;attribution?:string};covers?:string}
+/** WHERE THE RIVER AREAS CAME FROM, for the receipt. A list of part of a country (Brazil's is Geofabrik's Sudeste) says
+ *  what it covers, as its provenance states it, so a unit left with no land figure is explained where it is read. */
+export function riverAreaWords(path:string,source:string,p:RiverProvenance):string{
+  return `River areas from ${path}: ${p.source?.name??source}${p.source?.extract?`, extract of ${p.source.extract}`:''}`
+    +`${p.licence?.stated?`, ${p.licence.stated}`:''}${p.licence?.attribution?`, ${p.licence.attribution}`:''}. land_km2 leaves out the lakes and the river areas `
+    +'not already lake; a river mapped only as a line has no area and is not left out.'
+    +(p.covers?` ${p.covers} A unit the list does not hold has no land_km2.`:'');
 }

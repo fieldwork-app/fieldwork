@@ -44,8 +44,9 @@ test('Snow’s own sentences are readable, in the order a reader meets them',asy
   // assertions were left claiming nine -- which is what a gate found on 2026-10-30. The count is
   // read off the bundle, so it is written as what the bundle holds: nine of Snow's sentences and
   // four the investigation wrote.
-  await expect(page.locator('#notes-view')).toContainText('13 notes');
-  await expect(page.locator('#notes-view')).toContainText('4 authored');
+  // TWENTY-ONE since 2026-12-28, when the example gained eight Results notes, one per Story Map chapter.
+  await expect(page.locator('#notes-view')).toContainText('21 notes');
+  await expect(page.locator('#notes-view')).toContainText('12 authored');
   await expect(page.locator('#notes-view')).toContainText('9 quoted');
   // The body in IMRAD order, every part shown -- an absent Results section is a fact about the
   // write-up, not something to hide.
@@ -54,7 +55,8 @@ test('Snow’s own sentences are readable, in the order a reader meets them',asy
   // from what its inputs declare, which is why it is here without anybody having written a note.
   expect(parts.map(p=>p.split(' ')[0]))
     .toEqual(['Introduction','Methods','Results','Discussion','References']);
-  await expect(page.locator('.notes-part').nth(2)).toHaveClass(/is-empty/);
+  await expect(page.locator('.notes-part').nth(2)).not.toHaveClass(/is-empty/);
+  await expect(page.locator('.notes-part').nth(2)).toContainText('8 notes');
 });
 
 test('each note says what it is and what it does',async({page})=>{test.skip(!!skip,skip);
@@ -73,11 +75,17 @@ test('each note says what it is and what it does',async({page})=>{test.skip(!!sk
 
 test('the tab counts what it holds',async({page})=>{test.skip(!!skip,skip);
   await southLondon(page);
-  await expect(page.locator('#notes-view-count')).toHaveText('13');
+  await expect(page.locator('#notes-view-count')).toHaveText('21');
 });
 
 test('an empty section says why it is empty, and offers a note',async({page})=>{test.skip(!!skip,skip);
   await southLondon(page);
+  // EMPTIED FIRST: South London's Results holds eight notes since 2026-12-28, so they are taken out of the stored
+  // project and Notes drawn again, to see what an empty Results section says.
+  await page.evaluate(()=>{const all=JSON.parse(localStorage.getItem('fieldwork-projects-v1'));
+    for(const p of all)p.notes=(p.notes||[]).filter(n=>n.section!=='Results');
+    localStorage.setItem('fieldwork-projects-v1',JSON.stringify(all));});
+  await page.locator('[data-view="project"]').click();await page.locator('[data-view="notes"]').click();
   const results=page.locator('.notes-part').nth(2);
   await expect(results).toContainText('Results');
   // NOT "no notes yet". A results section is mostly figures and tables, which this application
@@ -90,10 +98,11 @@ test('an empty section says why it is empty, and offers a note',async({page})=>{
 test('a note can be added to a section, and it is yours',async({page})=>{test.skip(!!skip,skip);
   await southLondon(page);
   const before=await page.locator('.notes-note').count();
+  const authored=page.locator('.notes-part').nth(2).locator('.notes-kind-authored'),had=await authored.count();
   await page.locator('.notes-part').nth(2).locator('[data-add-note]').first().click();
   await expect(page.locator('.notes-note')).toHaveCount(before+1);
   // Added as authored, because that is the only kind a person writes here.
-  await expect(page.locator('.notes-part').nth(2).locator('.notes-kind-authored')).toHaveCount(1);
+  await expect(authored).toHaveCount(had+1);
 });
 
 test('a note opens in a modal, and says why it may not be edited',async({page})=>{test.skip(!!skip,skip);

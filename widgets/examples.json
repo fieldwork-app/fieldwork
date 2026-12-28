@@ -16,7 +16,7 @@
       "id": "urn:fieldwork:example:south-london-1854",
       "title": "Snow's South London water supply study, 1854",
       "repository": "https://github.com/digital-twin-ph/example-1855-cholera-south-london",
-      "commit": "865d303a86214ee4a1f01e9025fc0af0634a565f",
+      "commit": "f38beb7c6e2678f1b5d7457d761c3ee94b849c99",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1855-cholera-south-london",
       "licence": {
         "data": "CC0-1.0, except geo/sub-districts-csds.geojson which is BSD-2-Clause and geo/thames-reaches.geojson and geo/thames-tidal-limit.geojson which are ODbL-1.0",
@@ -33,13 +33,13 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "97cfb13613fd9430e4d621908aa0e3e77dced010b53787c0ec6f4158bee1e7f9",
-          "bytes": 541199
+          "sha256": "7743ad64c56cb69584169401291577e98c655b3b9c77b3d70024b6b5de53a762",
+          "bytes": 544533
         },
         {
           "path": "README.md",
-          "sha256": "dd7f8e27d623abcc02ef0c76f929c10b8e8c3a5662900adee7868eb0c4ea888c",
-          "bytes": 43527
+          "sha256": "d5c9a8c09db94e4a8a48119214492dcd077b5dbdaf23c7f2f962f8827913f54a",
+          "bytes": 44860
         },
         {
           "path": "NOTICE.txt",

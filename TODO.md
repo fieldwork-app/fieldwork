@@ -2997,8 +2997,17 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         because geoBoundaries draws their outlines differently (README there). `land_km2` = unit − lake −
         river_km2_not_lake where the river list is pinned; the receipt names it (`fw:riverAreasFrom`) and ODbL. Test
         `land-area-per-unit`, failing before; `a-rate-per-km2-of-held-land` now holds Rutsiro at 664.905 km². **Left:**
-        river areas for BRA, COD and KOR (downloads, to ask); the donut keeping out of river areas too; the lab check of
+        ~~river areas for BRA, COD and KOR~~; the donut keeping out of river areas too; the lab check of
         the land figures; the six-monthly review of both lists.
+        **River areas for COD, KOR and BRA, done 2026-12-28** (the practitioner: *"Yes"*; boundaries `c4d900f`,
+        `a94c5ed`; Polygon layer 0.13.1): Geofabrik's extracts of 2026-12-27, md5 as published. COD ADM1 1,734 areas,
+        13,096.2 km² (13,020.4 not lake), ADM2 1,711, 12,530.9 km², in 154 of 189 units: the two levels differ by 565 km²,
+        by their outlines, where not measured. KOR ADM1 2,060, 691.0 km² (645.4). **Brazil has no single free shapefile**,
+        so its river areas are Sudeste's (ES, MG, RJ, SP; `COVERS` in the script): ADM1 the four states, 2,153.5 km²
+        (1,601.2), ADM2 1,666 municipalities, 662 with river areas; the other 23 states are not listed, so they have no
+        land figure, and the receipt says why (`riverAreaWords`). The script also wrote every extract's URL under
+        `africa/`; it now writes each under its own region. `tests/river-areas-held-for-every-level-built.test.mjs`
+        failed first. The parts add 87 MB to the boundaries repository (COD 44, BRA 36, KOR 7).
     43. **Every gallery figure reads** (the practitioner, 2026-12-20: *"Each gallery chart should pass a readability test so
         we can adjust them"*, after *"the phylogenetic tree in the gallery probably warrants a whole page treatment because
         it's hard to read"*; closes experiment 256's A1). `tests/gallery-figures-are-readable.browser.mjs` holds each
@@ -3736,6 +3745,14 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       **`data-7` moved to 0.238 on 2026-12-27** (the practitioner: *"Let's save data-7 for 0.238 then"*): assigning a
       cause of death from verbal autopsy is scoring over a symptom-by-cause table, not declared rules, so it is likely the
       one new widget the remaining data items would need. `data-2` to `data-6` extend existing widgets and stay here.
+      **`data-3` to `data-6` moved to 0.238 on 2026-12-28** (the practitioner: *"Agree with plan"*, wrapping up 0.237):
+      each is a new worked example in its own repository, built through the interface and landing on a green gate, more
+      than the batch's close holds. `data-2` is done here (Rate, Two-by-two and Regression above). 0.238 item 14.
+    - **The end-of-batch lab re-run, 2026-12-28 (`order-1`): none owed.** `validate:parity` reads no entry
+      computation-changed against the lab pinned at c6ecb78, the lab's main. Each computation this batch built has its
+      own check, merged as it was built: 79, and 96 to 101. This round's Apply ruleset 0.29.0 and Total within groups
+      0.15.0 change the Methods words, not a figure. Left as before: 77 of 102 entries behind by version, 62 with no
+      digest, backfilled as fixtures are refreshed (`lab-4`).
     - **Notes:** 33 the notes-audience read.
     - **Done 2026-12-24, found by the next WebKit verify run on batch-0.237 (run 51503511071; the practitioner: *"Yes,
       fix the Draft line-chart overlap and dispatch verify"*), Chart 0.40.3:** with figure 52 fixed, the gallery test
@@ -3904,6 +3921,32 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
           (150,000, a receipt that writes a long series compactly). The trend's 100,000 levels is item 12.
         - **Offered, not answered:** the exact computations in a worker, so a large table does not hold the tab.
         - **On other hardware:** a 4 GB laptop, WebKit, a real iPad (the practitioner's hardware).
+    14. **`data-3` to `data-6`, moved from 0.237 on 2026-12-28** ([data_types_audit.md](docs/audits/data_types_audit.md),
+        sections 2 to 4), in the audit's order of field value to new surface. **`data-6` first, with its source chosen:**
+        no open file of rabies PEP or antivenom stock by facility was found (2026-12-27), and the practitioner accepted
+        NCD medicines instead (*"NCD medicines is OK"*). The source is the Uganda SARA 2013 analytic file on Dryad
+        (CC0), downloaded 2026-12-28 with approval (*"Yes to download."*) to
+        `~/Downloads/Fieldwork/uganda-sara-2013/ANALYTIC.SARA-with-variable-list.xlsx`, 36,836 bytes, MD5 matching
+        Dryad's. It holds 196 facility rows of 36 columns and a Variables sheet. Region, facility type and managing
+        authority are codes with no labels in the file, so they are described from the survey's report before any
+        figure; it has a survey `WEIGHT` and no coordinates. So the example is NCD medicine availability by facility
+        type, estimated under the survey design (Study design's weight), not a travel-time catchment; the catchment
+        half waits for a facility file with places. `data-3a` (censored MIC comparisons in Apply ruleset) next, then
+        `data-4`, `data-5` and `data-3b` (FHIR, encrypted throughout).
+    15. **South London, found validating Gemini's 2026-12-28 work** (865d303 and f38beb7, pinned in 0.237):
+        - **Line data keeps only the file's name.** Polygon data keeps its digest and bytes; a line layer does not, so
+          an imported line file cannot be checked against what was read. A failing test first.
+        - **The plate's layer name is the whole scan credit**, and it overflows the Map's layer list. A short name
+          for the list, the credit kept in full where credits are read (`ui-friction-placement-and-semantics`).
+        - **Workflow 8 (the tidal limit) has no from-scratch rebuild;** workflow 10 has one since 0.237.
+        - **The new Results notes and the publication's roles are agent drafts**, shown as authored with no author.
+          For the practitioner to review (`humans-write-the-notes`); until then they are not findings.
+        - **The example's description in `widgets/examples.json` still says "behind Snow's Table IX"**, older than
+          this work; the choropleth is drawn from Table VIII.
+    16. **No lab check covers land_km2** (found 2026-12-28, closing 0.237). Polygon layer's land figure (unit less lakes
+        less river areas not already lake, `src/held-water.ts`) has been in use since 0.234 and now covers seven
+        countries; no check in validation-lab computes it apart. One check against shapely on a pinned level (Uganda
+        ADM2 and Brazil's Sudeste, the partial cover included), in a lab PR.
         Items 9, 11 and 12 carry their own parts; this item is the rest, and the count that says it is finished.
   - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
     docs/audit. We can add that as TODO for 0.239"*).

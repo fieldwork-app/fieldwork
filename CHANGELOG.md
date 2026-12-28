@@ -5,6 +5,9 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.237.0 — In development
 
+- **River areas for DR Congo, South Korea and Brazil's Sudeste (Polygon layer 0.13.1).** Land leaves out OpenStreetMap's river areas in these countries too. Brazil's cover only Espírito Santo, Minas Gerais, Rio de Janeiro and São Paulo, so units in other states have no land figure, and the receipt says why.
+- **A story map draws the scanned map its workflow places.** South London's chapter on Snow's Map 2 showed the map's extent but not the plate. Its maps now carry the workflow's plates, as the Results map does.
+- **South London's supply zones (workflow 10) are rebuilt from an empty canvas** in a test, through the palette and each step's own panel.
 - **Methods says what each rule gave and what was totalled (Apply ruleset 0.29.0, Total within groups 0.15.0).** The lines both steps write into Methods are sentences for a reader of the product: the step by name, what each rule gives and to how many records, what was totalled within which columns into how many groups, and each caveat a sentence of its own. They led before with how the rules were evaluated, or ran as one sentence joined by semicolons.
 - **Long case series (Cases by period 0.19.0).** A series of up to 150,000 periods is counted, where it stopped at 5,000: 14 years by the day and a year by the hour now run. The limit was measured in a browser; past it, the step names the earliest and latest dates to check. The step's line in Methods states the span, from the first period to the last.
 - **An edited street network of any size is used (Street network 0.19.2).** *Use these edits* no longer stops at 2 MB.

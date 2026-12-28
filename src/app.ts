@@ -6478,7 +6478,14 @@ function renderNotesView(){
       const isMap=node?.type==='map_output';
       const mapNode=(isMap?node:wf?.nodes.find(n=>n.type==='map_output'&&wf.edges.some(e=>e.from===mark.node&&e.to===n.id))) as WorkflowNode<'map_output'>|undefined;
       const out=mapNode?held!.run.outputs?.find(o=>o.nodeId===mapNode.id):undefined;
-      const layers=out as unknown as import('./catchment-map.js').MapLayers|undefined;
+      // THE PLATE TRAVELS WITH THE LAYERS here too (the practitioner, 2026-12-28: "Map2 does not seem to show up on the
+      // Story Map map even if there is a checkbox"): a run's output does not carry a georeferenced image, so the Results
+      // map adds it from the Map step's canvas (withPlate) and the story map, reading the output alone, never drew it.
+      // Read off the chapter's own workflow, which is not the open one.
+      const plates=mapNode&&wf?groundImagesFor(mapNode.id,wf).map(p=>({data:p.data,bounds:p.bounds,opacity:p.opacity,label:mapImageCredit(p),
+        ...(p.corners?{corners:p.corners,width:p.width,height:p.height}:{})})):[];
+      const output=out as unknown as import('./catchment-map.js').MapLayers|undefined;
+      const layers=output&&plates.length?{...output,plate:plates[0]!,...(plates.length>1?{plates}:{})}:output;
       const lines=storyLinesIn(held?.run,mark.node,isMap);
       // A LEG'S VALUE TRIMMED, as legsInOrder reads it (PR #42's review).
       const chosen=story?.journey&&mark.legs?lines.filter(f=>mark.legs!.includes(String(f.properties?.[story.journey!.order]??'').trim())):lines;

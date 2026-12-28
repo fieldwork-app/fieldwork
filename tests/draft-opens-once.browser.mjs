@@ -35,7 +35,7 @@ test('opening the draft does not draw Notes again behind it, and draws the draft
   await page.evaluate(()=>{window.__draws=0;window.__notes=0;
     new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.classList?.contains('publication-bar'))window.__draws++;}).observe(document.body,{childList:true,subtree:true});
     new MutationObserver(()=>window.__notes++).observe(document.querySelector('#notes-view'),{childList:true});});
-  await page.locator('[data-publication]').click();
+  await page.locator('[data-publication-open="publication"]').click();
   await expect(page.locator('#publication-view')).toBeVisible();
   // EVERY MAP DRAWN: no "Drawing the map…" left.
   await expect(page.locator('#publication-view')).not.toContainText('Drawing the map',{timeout:120000});

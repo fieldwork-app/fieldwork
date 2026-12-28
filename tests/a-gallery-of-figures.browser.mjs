@@ -30,7 +30,7 @@ test('Draft as Gallery: the figures alone, two to a row, each captioned and nami
   const pending=page.locator('[data-run-pending]');
   if(await pending.count()){await pending.click();await expect(page.locator('.toast').last()).toContainText('ran',{timeout:300000});}
   await page.locator('[data-view="notes"]').click();
-  await page.locator('[data-publication]').click();
+  await page.locator('[data-publication-open="publication"]').click();
   const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
   await view.locator('[data-publication-kind]').selectOption('gallery');
   await expect(paper.locator('.pub-kicker')).toHaveText('Gallery');
@@ -121,7 +121,7 @@ test('Draft as Gallery: a picture put in a note is a figure, captioned by its no
   await page.locator('[data-open-example="urn:fieldwork:example:sea-level-rise-philippines"]').click();
   await expect(page.locator('[data-example-status="urn:fieldwork:example:sea-level-rise-philippines"]')).toContainText('digest matched',{timeout:30000});
   await page.locator('[data-view="notes"]').click();
-  await page.locator('[data-publication]').first().click();
+  await page.locator('[data-publication-open="publication"]').click();
   const view=page.locator('#publication-view'),paper=view.locator('.publication-page');
   await view.locator('[data-publication-kind]').selectOption('gallery');
   // EVERY PICTURE IN A NOTE, each a figure with its number: the cross-section and, since 2026-12-14, the five diagrams

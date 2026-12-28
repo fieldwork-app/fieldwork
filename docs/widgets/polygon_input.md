@@ -168,6 +168,12 @@ reaches be drawn as separate exposures.
 
 ## History
 
+### 2026-12-28 · River areas for DR Congo, South Korea and Brazil's Sudeste (0.13.1)
+
+**Changed:** land leaves out OpenStreetMap's river areas for DR Congo, South Korea and Brazil, as it already did for
+Rwanda and Sierra Leone. Brazil's are for Espírito Santo, Minas Gerais, Rio de Janeiro and São Paulo only, so a unit
+in another state has no land figure, and the step's receipt says so.
+
 ### 2026-12-26 · Land leaves out river areas too, where they are held (0.13.0)
 
 **Changed:** Where the boundaries repository also holds the part's level with OpenStreetMap's river areas (Rwanda's ADM1

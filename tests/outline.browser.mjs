@@ -21,12 +21,13 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   await page.locator('[data-view="project"]').click();
   await page.locator('[data-open-example="urn:fieldwork:example:south-london-1854"]').click();
   await expect(page.locator('[data-example-status="urn:fieldwork:example:south-london-1854"]')).toContainText('digest matched',{timeout:30000});
-  // No target yet: no outline.
+  // The example writes towards a publication and a story map (since 2026-12-28): each has its tab.
   await page.locator('[data-view="notes"]').click();
-  await expect(page.locator('.notes-outline')).toHaveCount(0);
-  // Writing towards a publication and a WHO-style sit rep.
+  await expect(page.locator('#notes-tab-publication')).toHaveCount(1);
+  await expect(page.locator('#notes-tab-sitrep-who')).toHaveCount(0);
+  // And a WHO-style sit rep, added on the Project tab.
   await page.locator('[data-view="project"]').click();
-  await page.locator('input[name="project-target-edit"][value="publication"]').check();
+  await expect(page.locator('input[name="project-target-edit"][value="publication"]')).toBeChecked();
   await page.locator('input[name="project-target-edit"][value="sitrep-who"]').check();
   await page.locator('#project-apply').click();
   await page.locator('[data-view="notes"]').click();
@@ -97,7 +98,15 @@ test('targets chosen on the Project tab give the Notes board an outline, and an 
   await page.screenshot({path:'test-results/outline.png'});
   // A TITLE WRITTEN IN THE DRAFT IS COUNTED ON THE WAY BACK (the practitioner, 2026-11-16: the outline still said
   // "empty" after the title was written, until Notes was redrawn some other way).
+  // South London's title is written since 2026-12-28, so it is taken out of the stored project first.
+  await page.locator('[data-publication-back]').click();
+  await page.evaluate(()=>{const all=JSON.parse(localStorage.getItem('fieldwork-projects-v1'));
+    for(const p of all)if(p.publication){delete p.publication['role:title'];delete p.publication.title;}
+    localStorage.setItem('fieldwork-projects-v1',JSON.stringify(all));});
+  await page.locator('[data-view="project"]').click();await page.locator('[data-view="notes"]').click();
+  await page.locator('#notes-tab-publication').click();
   await expect(page.locator('#notes-panel-publication .notes-outline [data-outline-role="title"]')).toHaveClass(/is-empty/);
+  await page.locator('#notes-view [data-publication-open="publication"]').click();
   await page.locator('#publication-view [data-pub-write$="title"]').first().click();
   await page.locator('#pub-text').fill('Deaths by water company, south London, 1854');
   await page.locator('#publication-view [data-pub-save]').click();
