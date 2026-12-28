@@ -444,9 +444,10 @@
     "charts-from-the-worked-examples",
     "drc-ebola-2026",
     "drc-street-networks",
+    "south-london-1854",
     "west-africa-ebola-genomics-2014"
    ],
-   "exampleUseCount": 4,
+   "exampleUseCount": 5,
    "lab": "awaiting",
    "labOwed": true,
    "fieldUse": [],

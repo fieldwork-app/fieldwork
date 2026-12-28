@@ -16,30 +16,30 @@
       "id": "urn:fieldwork:example:south-london-1854",
       "title": "Snow's South London water supply study, 1854",
       "repository": "https://github.com/digital-twin-ph/example-1855-cholera-south-london",
-      "commit": "37fb5715df900711da75428105ef6c0234b1a5b0",
+      "commit": "865d303a86214ee4a1f01e9025fc0af0634a565f",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-1855-cholera-south-london",
       "licence": {
         "data": "CC0-1.0, except geo/sub-districts-csds.geojson which is BSD-2-Clause and geo/thames-reaches.geojson and geo/thames-tidal-limit.geojson which are ODbL-1.0",
         "source": "Public domain. John Snow, On the Mode of Communication of Cholera, 1855.",
         "note": "Why this is recorded per example rather than assumed: the mechanism exists so an example may carry terms this project could not adopt. Here the terms are none, because the figures were transcribed from an 1855 publication rather than from HistData (GPL) or causaldata (MIT). One file is an exception and is named in the licence field: the sub-district polygons are redistributed under BSD-2-Clause, which asks for attribution and does not restrict who may receive a map derived from them. That is why this example can carry them where the UK Data Service's sub-district shapefile, whose licence reaches derived datasets, could not be carried by anyone. A second exception was added on 2026-10-28 and it is the first SHARE-ALIKE one: the two Thames files are derived from OpenStreetMap, so a Derivative Database of them must be offered under the ODbL and a Produced Work must credit the contributors. That reaches only those two files -- they are additions beside the CC0 content, neither derived from it nor it from them -- which is why this example can still be used by a project under any licence, as long as it carries OpenStreetMap’s notice with the river."
       },
-      "description": "An investigation and its questions. Deaths per 1,000 people across the 32 sub-districts behind Snow's Table IX, the boundaries themselves as a 33-part study area with every part named, and 1849 against 1854 across Lambeth moving its intake upstream. Four transcribed tables, a georeferenced plate and three traced supply zones, with the terms of each.",
+      "description": "An investigation, ten live workflows, and an eight-chapter Story Map. Deaths per 1,000 people across the 32 sub-districts behind Snow's Table IX, the boundaries themselves as a 33-part study area with every part named, 1849 against 1854 across Lambeth moving its intake upstream above the Teddington Lock tidal limit, and the three water-company supply zones traced from Snow's Map 2. Four transcribed tables, a georeferenced 600 dpi plate, the Thames reaches and tidal limit, and three traced supply zones, with the terms of each.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "The three traced supply zones in geo/ are still for other tools: nothing in Fieldwork reads map2-water-supply-zones.geojson onto a canvas. geo/thames-tidal-limit.geojson is unread for a different reason -- it is a LineString, and no widget takes a line as a layer, so the limit ships as a file and is drawn by nothing. Everything else is live: the figures, the boundaries, the choropleth -- the 32 rates land on the 33 named parts through join_table_to_area -- the two Thames reaches through polygon_input, and Snow's Map 2 through map_image_input, both as ground under the choropleth and as a figure of its own.",
+      "notYet": "All carried data, geography, plate, tidal limit, and supply zones are now live on the canvas.",
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "8d3780210fcdc3bcc38e9be203be9bca2ba6455ebd2830548461cce1ecce042e",
-          "bytes": 479356
+          "sha256": "97cfb13613fd9430e4d621908aa0e3e77dced010b53787c0ec6f4158bee1e7f9",
+          "bytes": 541199
         },
         {
           "path": "README.md",
-          "sha256": "f2edc3f84a7e51383d32d4c8ff7a233f0abedc30558e2ed51a11b432980f0d10",
-          "bytes": 42906
+          "sha256": "dd7f8e27d623abcc02ef0c76f929c10b8e8c3a5662900adee7868eb0c4ea888c",
+          "bytes": 43527
         },
         {
           "path": "NOTICE.txt",
@@ -142,14 +142,20 @@
           "date": "2026-10-31",
           "was": "The georeferenced plate and the three traced supply zones in geo/ are still for other tools: nothing in Fieldwork reads a raster plate or those zones onto a canvas.",
           "why": "The plate half was true when the pin was written and false from 2026-10-27, when map_image_input shipped and the bundle wired Map 2 as ground under the choropleth. This is the SECOND time this field has advertised the example as missing a workflow it ships, and the second time it was found by somebody working on the thing rather than by a check -- the bundle is verified byte for byte and this sentence is verified by nobody. Found 2026-10-31 while giving the plate a workflow of its own. The zones half is still true and stays."
+        },
+        {
+          "date": "2026-12-28",
+          "was": "The three traced supply zones in geo/ are still for other tools: nothing in Fieldwork reads map2-water-supply-zones.geojson onto a canvas. geo/thames-tidal-limit.geojson is unread for a different reason -- it is a LineString, and no widget takes a line as a layer, so the limit ships as a file and is drawn by nothing.",
+          "why": "Both gaps were closed on the canvas on 2026-12-28: geo/thames-tidal-limit.geojson is now wired into Workflow 8 through line_input, and geo/map2-water-supply-zones.geojson is wired into Workflow 10 through polygon_input alongside the intakes and tidal limit."
         }
       ],
-      "workflowCount": 9,
+      "workflowCount": 10,
       "uses": [
         "apply_ruleset",
         "chart_output",
         "group_table",
         "join_table_to_area",
+        "line_input",
         "map_image_input",
         "map_output",
         "point_input",
