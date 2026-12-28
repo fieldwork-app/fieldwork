@@ -3872,6 +3872,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         step calls them. Wire them into the stratified figures beside Mantel-Haenszel, with a lab check against an
         independent conditional MLE at the same settings; then measure `MAX_STRATIFIED_EXACT_WIDTH` (4,096 cases a
         stratum, still owed) in Chromium and declare or remove it.
+    12. **"Score each level by its value", for the chi-square for trend** (the practitioner, 2026-12-27: *"Agree with
+        plan for 0.238"*). Pushing the trend found 100,000 levels cannot be saved: each typed score is a setting held
+        in the workflow document in local storage. An exposure with that many levels is a number, so a Two-by-two
+        option scores each level by its own value, saved as one setting; typed scores stay for categories. A failing
+        test first, then the release, Inspector and manual page. **Kept, the same day:** Table input's 250,000 rows
+        (`table-rows`), which bounds a count table at 62,500 strata; its lift test (the panel chart first) stands.
   - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
     docs/audit. We can add that as TODO for 0.239"*).
     1. **Every example writes towards something: the
