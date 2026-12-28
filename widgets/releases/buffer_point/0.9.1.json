@@ -46,7 +46,7 @@
     "file": "ontology/fieldwork.ttl"
    }
   ],
-  "note": "Emits fw:PointBuffer with the source point, the radius as a QUDT quantity and the fraction of the true circle area the polygon covers. The output is fw:StudyArea: a derived scope is still a scope, and the derivation rather than the class is what distinguishes it from a surveyed boundary. 0.4.0 adds fw:sourceFeature, for an area drawn around something that is not a point, and fw:partCount, for how many were drawn; fw:sourcePoint keeps the single-point form it has always described. 0.8.4 adds, for several features combined into one area, fw:partsAreaSquareMetres, fw:combinedAreaSquareMetres and fw:overlapAreaSquareMetres, and fw:spanDegrees where they are scattered: the figures its sentence states.",
+  "note": "Emits fw:PointBuffer with the source point, the radius as a QUDT quantity and the fraction of the true circle area the polygon covers. The output is fw:StudyArea: a derived scope is still a scope, and the derivation rather than the class is what distinguishes it from a surveyed boundary. 0.4.0 adds fw:sourceFeature, for an area drawn around something that is not a point, and fw:partCount, for how many were drawn; fw:sourcePoint keeps the single-point form it has always described. 0.8.4 adds, for several features combined into one area, fw:partsAreaSquareMetres, fw:combinedAreaSquareMetres and fw:overlapAreaSquareMetres, and fw:spanDegrees where they are scattered: the figures its sentence states. 0.9.1 adds fw:combinedPieceCount, the pieces the dissolved sentence states.",
   "emits": {
    "classes": [
     "PointBuffer",
@@ -56,6 +56,7 @@
     "bufferDistance",
     "circleAreaFraction",
     "combinedAreaSquareMetres",
+    "combinedPieceCount",
     "method",
     "overlapAreaSquareMetres",
     "partCount",
