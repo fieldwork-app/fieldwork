@@ -3878,6 +3878,25 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         option scores each level by its own value, saved as one setting; typed scores stay for categories. A failing
         test first, then the release, Inspector and manual page. **Kept, the same day:** Table input's 250,000 rows
         (`table-rows`), which bounds a count table at 62,500 strata; its lift test (the panel chart first) stands.
+    13. **Finish the limits** (the practitioner, 2026-12-27: *"Looks like we put off addressing limits, we should finish
+        that business in 0.238"*). Done when every limit in the tree has been measured, removed, or decided by the
+        practitioner: `owedCeiling` in `widgets/caps-in-place.json` reaches 0, and the ledger's ten unmeasured
+        discovery caps are each measured or decided. What is left, 2026-12-27
+        ([the audit](docs/audits/limits-outside-the-ledger.md)):
+        - **Owed (5):** `MAX_ROWS`, `MAX_CELLS`, `MAX_COLS` and `src/regression.ts`'s 8,000,000 cells, with the
+          regression's buffers (item 9); `MAX_STRATIFIED_EXACT_WIDTH`, with the stratified exact wiring (item 11).
+        - **Discovery caps resting on no measurement (10, the ceiling's whole allowance):** the street network's
+          `NETWORK_NODE_LIMIT` (50,000 junctions) and `NETWORK_NODE_LIMIT_MAX` (1,000,000, chosen), the three
+          per-junction figures they are derived from, `DOWNLOAD_FLOOR_BYTES` and `DOWNLOAD_FLOOR_FEATURES`,
+          `MAX_EDGE_METRES` (1,000,000 m, chosen), and the download budgets `ATTEMPT_MS` and `TOTAL_MS`. Each pushed
+          in Chromium, then set from the measurement or removed.
+        - **Unseen by the ledger:** the isochrone's 10 sites, passed as an argument (`sites(input,10)` in
+          `src/catchments.ts`).
+        - **Lift tests written and not run:** `table-rows` (250,000, the panel chart first); `series-periods`
+          (150,000, a receipt that writes a long series compactly). The trend's 100,000 levels is item 12.
+        - **Offered, not answered:** the exact computations in a worker, so a large table does not hold the tab.
+        - **On other hardware:** a 4 GB laptop, WebKit, a real iPad (the practitioner's hardware).
+        Items 9, 11 and 12 carry their own parts; this item is the rest, and the count that says it is finished.
   - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
     docs/audit. We can add that as TODO for 0.239"*).
     1. **Every example writes towards something: the
