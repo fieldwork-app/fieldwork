@@ -3917,6 +3917,29 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        gallery or story mark with no matching target fails, which is what let the drift happen. A repair needs a
        failing test, so that check comes first. A target with no notes behind it shows an empty outline: whether a
        wave-2 or wave-3 example needs notes drafted for review before its target is set is part of the item.
+    2. **The worked-examples enhancement audit, validated 2026-12-28**
+       ([audit](docs/audits/worked_examples_enhancement_audit.md), section *Validation, 2026-12-28*; the practitioner:
+       *"There is a new docs/audit document -- worked_examples_enhancement_audit.md -- for validation and scheduling as
+       TODO in batches"*, Gemini to build the enhancements). Its inventory matches the bundles. There are three
+       corrections: manuals are 12/23, not 10/23; `surveillance-summary` and `full-report` are labels, not product
+       kinds; and its targets yield to item 1's audit wherever the two differ. **Targets are item 1's work, not this
+       item's.** Item 1 also takes from it Story Maps for MERS, Brazil dengue, Nigeria and South London.
+       What is left here, each built through the interface, re-exported, re-pinned and landed on a green gate:
+       1. **Oswego's stale `notYet`** in `widgets/examples.json` (Fieldwork's repository, mine). The epidemic curve
+          and the incubation period are already built (`55d074c`). It needs a check that a `notYet` naming a missing
+          analysis is not contradicted by the bundle, written to fail on Oswego first.
+       2. **South London:** Map 2's three traced supply zones through Polygon data, the tidal limit through Line data,
+          and the `notYet` rewritten.
+       3. **Syndromic surveillance:** a workflow comparing EARS C1 and C3 alert counts, moving the README's comparison
+          into Fieldwork.
+       4. **Los Angeles endometrial:** conditional logistic regression on dose (`cest`) and duration (`dur`) over the
+          matched sets, with a Validation Lab check by PR before it is called a result.
+       5. **Open-access journals:** a declared screening ruleset marked for human validation, as DRC Ebola's is, then
+          Appraised works' `flow` mart to Chart's PRISMA flow.
+       6. **Notes drafted for review** on the examples with none (MERS after item 8's state allows; Oswego; syndromic
+          surveillance; Los Angeles). They are drafts until the practitioner reviews them.
+       **Not in it:** HIV's Phase B (Gemini's, for its paper); Sierra Leone's classification (waits on the FETP data
+       dictionary).
   - **The worked-examples batch, opened 2026-12-16** (the practitioner, closing 0.233: *"Let's close 0.233 now and make
     the worked examples revisions their own batch."*). It holds four pieces of work on the examples themselves, and one
     question that has to be answered before the largest of them can start.
