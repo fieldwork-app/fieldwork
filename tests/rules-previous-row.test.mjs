@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {evaluateAuthored,evaluatedTable,evaluationSentence} from '../build/rule-evaluation.js';
+import {evaluateAuthored,evaluatedTable,rulesetMethod} from '../build/rule-evaluation.js';
 import {authoredSubjects} from '../build/authored-application.js';
 
 /** NEW CASES FROM A CUMULATIVE COUNT, which reads the previous row (experiment 188, stage 4). The synthetic file of
@@ -46,8 +46,8 @@ test('the run says what had no previous row and what fell, and names them',{skip
   const table=tableOf(parse(read('data/cumulative-cases-by-week.csv')));
   const records=authoredSubjects(table);
   const evaluation=evaluateAuthored(records,fields,newCases,{},{by:'week_start',within:['place'],previous:'week'});
-  const sentence=evaluationSentence(evaluation,records.map(r=>r.label));
-  assert.match(sentence,/Sorted by week_start within each place; the previous row is the previous week's\./);
+  const sentence=rulesetMethod(evaluation,{rules:newCases},records.map(r=>r.label));
+  assert.match(sentence,/The records were read in order of week_start within each place, each against the row for the previous week\./);
   assert.match(sentence,/4 the first of their place: /);
   assert.match(sentence,/1 no row for the previous week: East · 2025-02-10/);
   assert.match(sentence,/2 one week_start recorded twice in their place/);

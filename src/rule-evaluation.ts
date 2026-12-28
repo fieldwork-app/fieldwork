@@ -16,7 +16,7 @@
  */
 import {dayNumber,minuteNumber,assembleDateTime,knownPredicate,readValue,termFor,type FieldBinding,type SubjectRecord} from './authored-application.js';
 import {isComputed,isWrittenDateTime,isDatePart,isCountTokens,isAddPoints,isWordComparator,isSettingReference,settingNamed,readsPrevious,readsPreviousRows,columnReads,otherwiseProblems,containedWords,textItems,tokenItems,
-  type AuthoredRule,type ComputeOperator,type Operand,type AuthoredOrder,type AuthoredOtherwise} from './authored-rules.js';
+  type AuthoredRule,type ComputeOperator,type Operand,type AuthoredOrder,type AuthoredOtherwise,type AuthoredConclusion} from './authored-rules.js';
 import {orderOf} from './select-rows.js';
 import {datePartOf,isNamePart,DATE_PART_UNITS} from './date-parts.js';
 import type {Scalar} from './types.js';
@@ -443,31 +443,65 @@ function described(table:DataTable,evaluation:Evaluation):Pick<DataTable,'column
     {...(m.meaning?{label:m.meaning}:{label:column}),...(m.unit?{unit:m.unit}:{}),origin:'practitioner' as const,confirmed:true}]))}};
 }
 
-/** WHAT THE RULES DID, in words, for the run's method and the receipt. Divisions by zero, missing operands and
- *  conflicts are each counted and named, because none of them leaves a mark in the table but an empty cell. */
-export function evaluationSentence(evaluation:Evaluation,labels:string[]):string{
-  const n=evaluation.records.length;
+/** WHAT THE RULES DID, FOR THE READER OF A PRODUCT (0.237 item 33, the notes-audience read). The receipt's method is
+ *  republished into Methods as written, and `evaluationSentence` was written for the run record: why the reasoner was
+ *  not used, each rule a number, and the records no rule matched by ID -- 30 of the 80 strings left to read on
+ *  2026-12-27 (notes-12). This names the step, says each rule by what it gives, counts the records, and names a value
+ *  given when no rule applies as such. A record a rule could not compute for is still named: it is what to check. */
+export interface RulesetMethodParams {label?:string;
+  rules:{then:AuthoredConclusion[]}[]; otherwise?:{predicate:string;value:string}[]; one?:string; many?:string}
+export function rulesetMethod(evaluation:Evaluation,p:RulesetMethodParams,labels:string[]):string{
+  const n=evaluation.records.length,one=p.one??'record',many=p.many??'records';
+  const count=(k:number)=>k.toLocaleString('en');
+  const records=(k:number)=>`${count(k)} ${k===1?one:many}`;
+  const columnOf=(c:AuthoredConclusion)=>c.column?.trim()||localName(c.predicate);
+  const gloss=(c:AuthoredConclusion)=>{const meaning=c.meaning?.trim()||evaluation.computedMeta?.[columnOf(c)]?.meaning;
+    return meaning&&meaning!==columnOf(c)?`${columnOf(c)} (${meaning})`:columnOf(c);};
+  const gives=(c:AuthoredConclusion)=>c.compute?`computes ${gloss(c)}`
+    :c.datetime?`writes ${gloss(c)} as a date and time`
+    :c.datePart?`writes ${gloss(c)}, the ${c.datePart.part} of ${c.datePart.date}`
+    :c.countTokens?`counts into ${gloss(c)} how many of "${c.countTokens.tokens}" ${c.countTokens.field} lists`
+    :c.addPoints!==undefined?`adds ${typeof c.addPoints==='number'?c.addPoints:`the setting ${c.addPoints.setting}`} points to ${gloss(c)}`
+    :`gives ${gloss(c)} "${localName(c.value??'')}"`;
+  const reach=(k:number)=>k===n&&n>1?`all ${count(k)}`:k===n?'it':`${count(k)} of them`;
+  const ruleWords=p.rules.map((r,i)=>{const k=evaluation.matchedByRule[i]??0;
+    return `${i===0?'Rule':'rule'} ${i+1}, which ${r.then.map(gives).join(' and ')}, ${i===0?'applied to ':'to '}${i===0?reach(k):count(k)}`;});
+  const listed=ruleWords.length<2?ruleWords.join(''):`${ruleWords.slice(0,-1).join(', ')}, and ${ruleWords.at(-1)}`;
+  const order=evaluation.order?`The ${many} were read in order of ${evaluation.order.by}`
+    +(evaluation.order.within.length?` within each ${evaluation.order.within.join(' and ')}`:'')
+    +(evaluation.order.previous==='row'?', each against the row before it. '
+      :`, each against the row for the previous ${evaluation.order.previous}. `)+previousSentence(evaluation,labels)+' ':'';
+  const unmatched=evaluation.records.filter(r=>!r.rules.length).length;
+  const otherwiseValue=(column:string)=>{const v=p.otherwise?.find(o=>localName(o.predicate)===column||o.predicate===column)?.value;
+    return v===undefined?undefined:localName(v);};
+  const defaults=Object.entries(evaluation.defaultedByColumn??{}).map(([c,k])=>{const v=otherwiseValue(c);
+    return `${records(k)} took ${v!==undefined?`"${v}"`:'the value'} for ${c}, the value given when no rule gives one. `;}).join('');
+  const unstated=evaluation.computedColumns.filter(c=>!evaluation.computedMeta?.[c]?.unit);
+  return (`In "${p.label||'Apply ruleset'}", ${count(p.rules.length)} rule${p.rules.length===1?' was':'s were'} applied to ${records(n)}. `
+    +order+(listed?`${listed}. `:'')
+    +(unmatched?`${records(unmatched)} matched no rule. `:'')
+    +defaults+problemSentences(evaluation,labels,records)
+    +(unstated.length?`No unit was stated for ${unstated.join(', ')}. `:'')
+    // HOW THEY RAN, last: the reasoner cannot compute a value or look for words (experiment 188, audit ruleset-9), and a
+    // reader of N3 & evidence finds no N3 rules for them.
+    +`The rules were evaluated directly rather than by the N3 reasoner, because ${evaluation.computedColumns.length
+      ||evaluation.writtenColumns?.length||evaluation.partColumns?.length?'a rule computes a value'
+      :evaluation.looksForWords?'a rule looks for words':'a column has a value for when no rule gives one'}.`).trim();
+}
+
+/** THE RECORDS A RULE COULD NOT GIVE A VALUE, named, five at most: a division by zero, a missing value to compute from,
+ *  two rules disagreeing, a date part that did not read. Shared by the run record's sentence and the reader's. */
+function problemSentences(evaluation:Evaluation,labels:string[],records:(k:number)=>string):string{
   const named=(list:number[])=>list.slice(0,5).map(i=>labels[i]).join(', ')+(list.length>5?` and ${list.length-5} more`:'');
   const where=(test:(r:RecordOutcome)=>boolean)=>evaluation.records.flatMap((r,i)=>test(r)?[i]:[]);
   const zero=where(r=>r.divisionsByZero.length>0),missing=where(r=>r.missing.length>0),conflict=where(r=>r.conflicts.length>0);
-  const unmatched=where(r=>!r.rules.length);
-  const records=(k:number)=>`${k.toLocaleString('en')} record${k===1?'':'s'}`,has=(k:number)=>k===1?'has':'have';
-  const unread=where(r=>r.unreadable.length>0);
-  return `Rules evaluated directly over ${n.toLocaleString('en')} record${n===1?'':'s'}, because ${evaluation.computedColumns.length||evaluation.writtenColumns?.length||evaluation.partColumns?.length?'a rule computes a value'
-    :evaluation.looksForWords?'a rule looks for words':'a column has an otherwise'}. `
-    +(evaluation.order?orderSentence(evaluation.order)+' '+previousSentence(evaluation,labels)+' ':'')
-    +evaluation.matchedByRule.map((c,i)=>`Rule ${i+1}: ${c.toLocaleString('en')}`).join('; ')+'. '
-    +(unmatched.length?`${records(unmatched.length)} matched no rule: ${named(unmatched)}. `:'Every record matched a rule. ')
-    // A DEFAULT IS SAID AS ONE, by column, so "cannot be classified" is never read as a rule's conclusion.
-    +Object.entries(evaluation.defaultedByColumn??{}).map(([c,k])=>`${records(k)} took ${c}'s otherwise, because no rule gave ${c} a value. `).join('')
-    +(zero.length?`${records(zero.length)} ${has(zero.length)} an empty value, from a division by zero: ${named(zero)}. `:'')
+  const unread=where(r=>r.unreadable.length>0),has=(k:number)=>k===1?'has':'have';
+  return (zero.length?`${records(zero.length)} ${has(zero.length)} an empty value, from a division by zero: ${named(zero)}. `:'')
     +(missing.length?`${records(missing.length)} ${has(missing.length)} no value, because a value to compute from is missing: ${named(missing)}. `:'')
     +(conflict.length?`${records(conflict.length)} ${has(conflict.length)} no value, because two rules gave different values: ${named(conflict)}. `:'')
-    // A DATE AND TIME THAT COULD NOT BE WRITTEN, with what was seen, never guessed.
     +(unread.length?`${records(unread.length)} ${has(unread.length)} no date and time, because a part did not read as declared: `
       +unread.slice(0,5).map(i=>`${labels[i]} (${evaluation.records[i]!.unreadable.map(u=>u.saw).join('; ')})`).join(', ')
-      +(unread.length>5?` and ${unread.length-5} more`:'')+'. ':'')
-    +undescribedSentence(evaluation);
+      +(unread.length>5?` and ${unread.length-5} more`:'')+'. ':'');
 }
 
 /** A WIDE TABLE, FOLDED BACK (experiment 188). A category is a key column on every row of its subject. A computed value

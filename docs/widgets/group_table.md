@@ -135,6 +135,13 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-28 · Methods says what was totalled, in sentences (0.15.0)
+
+**Changed:** the line this step writes into **Methods** names the step, says the rows were totalled, counted or reduced
+within which columns and into how many groups, and says which columns are not in the result. Empty cells, other units,
+shares, blank names, names differing only in capitals or spaces, and rows kept each get a sentence of their own, where
+before they were joined by semicolons.
+
 ### 2026-12-18 · The walkthrough's query can be scrolled by keyboard (0.14.1)
 
 **Changed:** the query under **Show me how it works** carries a tab stop, a region role and a label, so it can be

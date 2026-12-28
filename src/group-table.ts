@@ -152,6 +152,45 @@ const decimalsOf=(v:number):number=>{
   const [mant,exp]=String(Math.abs(v)).split('e'),frac=(mant!.split('.')[1]??'').length;
   return Math.max(0,frac-(exp?Number(exp):0));
 };
+/** WHAT THE STEP DID, FOR THE READER OF A PRODUCT (0.237 item 33, the notes-audience read). The receipt's method is
+ *  republished into Methods as written, and it was written for the Inspector: "90 rows totalled into 3 groups within
+ *  source and statistic, each of its 1 columns on its own, dropping name and census_share", no subject, no full stop,
+ *  25 of the 80 strings left to read on 2026-12-27 (notes-12). This names the step, counts the rows, says what was done
+ *  to them and into how many groups, glosses a described column beside its name, and lists the columns left out as
+ *  such. Every clause the old sentence had is a sentence here, and none states a number the result does not hold. */
+export interface GroupMethodParams {label?:string; by:string[]; total?:string; aggregate?:Aggregate;
+  /** The column the groups' values are put beside each row in, where every row is kept. */
+  beside?:string}
+export function groupMethod(table:DataTable,p:GroupMethodParams,r:Pick<GroupResult,'groups'|'collapsedFrom'|'dropped'|'gaps'
+  |'aggregate'|'eachColumn'|'excluded'|'shares'|'otherUnits'|'blankKeys'|'nearKeys'>):string{
+  const count=(k:number)=>k.toLocaleString('en');
+  const plural=(k:number,word:string,words=`${word}s`)=>`${count(k)} ${k===1?word:words}`;
+  const rows=(k:number)=>plural(k,table.record?.one??'row',table.record?.many??'rows');
+  const and=(list:string[])=>list.length<2?list.join(''):`${list.slice(0,-1).join(', ')} and ${list.at(-1)}`;
+  const column=(name:string)=>{const said=table.columns?.[name];
+    const gloss=said?.label&&said.label!==name?said.label:said?.description;return gloss?`${name} (${gloss})`:name;};
+  const done=r.aggregate==='sum'?'totalled':r.aggregate==='count'?'counted':`reduced to their ${r.aggregate}`;
+  const were=r.collapsedFrom===1?'was':'were';
+  return (`In "${p.label||'Total within groups'}", the ${rows(r.collapsedFrom)} ${were} ${done} within ${and(p.by.map(column))}`
+    +`${r.eachColumn?`, each of its ${count(r.eachColumn)} value columns on its own`:''}, into ${plural(r.groups,'group')}. `
+    +(r.dropped.length?`The column${r.dropped.length===1?'':'s'} ${and(r.dropped)} ${r.dropped.length===1?'is':'are'} not in the result. `
+      :`Each row was its own group, with ${p.total||table.valueField} as the value. `)
+    +(r.excluded?`${plural(r.excluded.cells,'empty cell')} ${r.excluded.cells===1?'was':'were'} left out of `
+      +`${plural(r.excluded.groups,'group')}, as the step was set to do. `
+      :r.gaps.length?`${plural(r.gaps.length,'group')} held an empty cell, so ${r.gaps.length===1?'its':'their'} total is unknown. `:'')
+    +(r.otherUnits?`${count(Object.values(r.otherUnits.values).reduce((x,y)=>x+y,0))} values of ${r.otherUnits.column} were in another `
+      +`unit than ${r.otherUnits.unit} (${Object.entries(r.otherUnits.values).map(([u,n])=>`${count(n)} ${u}`).join(', ')}), and were `
+      +'neither read nor converted. ':'')
+    +(r.shares?`Each group's share ${r.shares.within.length?`of the total within ${and(r.shares.within)}`:'of the whole table'} is given `
+      +'as a percentage to one decimal place'
+      +(r.shares.unknownStrata?`; it is unknown in ${plural(r.shares.unknownStrata,'stratum','strata')} whose total is unknown`:'')
+      +(r.shares.zeroStrata?`; there is none in ${plural(r.shares.zeroStrata,'stratum','strata')} totalling zero`:'')+'. ':'')
+    +(r.blankKeys?`${rows(r.blankKeys.rows)} with a blank ${p.by.join(' or ')} ${r.blankKeys.rows===1?'was':'were'} totalled as a `
+      +`group of ${r.blankKeys.rows===1?'its':'their'} own. `:'')
+    +(r.nearKeys?`${and(r.nearKeys.map(n=>and(n.map(x=>`“${x}”`))))} differ only in capitals or spaces, and were totalled apart. `:'')
+    +(p.beside?`Every row was kept, with its group's value beside it in “${p.beside}”. `:'')).trim();
+}
+
 /** ONE ROW PER GROUP, DECLARED (2026-12-08). The groups are the key of a total's rows by construction, so a total by one
  *  column says so, and what identified the input's rows -- a task number, a source and its old key -- is dropped: it identifies
  *  nothing here. A step that keeps the rows carries the claim on (Relate does), and Table reads such a table as one

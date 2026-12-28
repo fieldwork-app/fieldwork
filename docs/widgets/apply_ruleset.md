@@ -432,6 +432,13 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-28 · Methods says what each rule gave, in sentences (0.29.0)
+
+**Changed:** the line this step writes into **Methods** names the step, says how many rules were applied to how many
+records, what each rule gives and to how many, how many records no rule matched or took the value for when no rule
+gives one, and which records a problem touched. Why the rules were evaluated directly rather than by the N3 reasoner
+comes last, where before it came first.
+
 ### 2026-12-25 · Columns of computed areas, and cells and km² as units (0.28.0)
 
 **Fixed:** after a step that computes polygons, such as Sample a raster over areas, the rule editor offered no columns:

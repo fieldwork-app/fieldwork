@@ -79,9 +79,9 @@ test('a missing or unreadable count is never read as zero: a total over one is u
 
 test('what a total hides is said: a blank key, and names differing only in capitals or spaces',async()=>{
   const blank=receiptOf(await run('missing','group_table'));
-  assert.match(blank.method,/1 row with a blank district, totalled as a group of its own/);
+  assert.match(blank.method,/1 row with a blank district was totalled as a group of its own\./);
   const near=receiptOf(await run('dupkeys','group_table'));
-  assert.match(near.method,/“South” and “south” differ only in capitals or spaces and were totalled apart/);
+  assert.match(near.method,/“South” and “south” differ only in capitals or spaces, and were totalled apart\./);
   assert.doesNotMatch(receiptOf(await run('plain','group_table')).method,/blank|capitals/);
 });
 

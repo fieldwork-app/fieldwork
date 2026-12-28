@@ -5,6 +5,7 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.237.0 — In development
 
+- **Methods says what each rule gave and what was totalled (Apply ruleset 0.29.0, Total within groups 0.15.0).** The lines both steps write into Methods are sentences for a reader of the product: the step by name, what each rule gives and to how many records, what was totalled within which columns into how many groups, and each caveat a sentence of its own. They led before with how the rules were evaluated, or ran as one sentence joined by semicolons.
 - **Long case series (Cases by period 0.19.0).** A series of up to 150,000 periods is counted, where it stopped at 5,000: 14 years by the day and a year by the hour now run. The limit was measured in a browser; past it, the step names the earliest and latest dates to check. The step's line in Methods states the span, from the first period to the last.
 - **An edited street network of any size is used (Street network 0.19.2).** *Use these edits* no longer stops at 2 MB.
 - **Every number a sentence states is in the receipt (Point data 0.27.1, Geometry buffer 0.9.1).** Point data's count of rows sharing a position and Geometry buffer's count of pieces were stated in the sentence and recorded nowhere; the DR Congo Ebola example was the first to reach them.
