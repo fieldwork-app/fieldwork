@@ -1,6 +1,6 @@
 # Point grid
 
-_Created 2026-12-18 · Updated 2026-12-27_
+_Created 2026-12-18 · Updated 2026-12-28_
 
 Places a point every so many metres inside a study area, in rows and columns. These are places to
 sample or to visit, not records of anything that happened.

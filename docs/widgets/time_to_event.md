@@ -1,6 +1,6 @@
 # Time to event
 
-_Created 2026-12-26 · Updated 2026-12-26_
+_Created 2026-12-26 · Updated 2026-12-28_
 
 ## What it does
 
