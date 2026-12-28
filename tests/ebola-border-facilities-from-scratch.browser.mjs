@@ -207,7 +207,7 @@ test('The Ebola example opens with its border workflow, and the band keeps 5 and
   await page.locator('[data-view="project"]').click();
   await page.locator(`[data-open-example="${id}"]`).click();
   await expect(page.locator(`[data-example-status="${id}"]`)).toContainText('digest matched',{timeout:120_000});
-  await expect(page.locator('#project-select option:checked')).toContainText('2 workflows');
+  await expect(page.locator('#project-select option:checked')).toContainText('5 workflows');
   expect(pin.uses).toEqual(expect.arrayContaining(['buffer_point','clip_points_to_area','line_input','find_health_facilities']));
   const value=await page.locator('#workflow-select option').evaluateAll(os=>os.find(o=>o.textContent.includes('health facilities'))?.value);
   expect(value,'the border workflow is in the project').toBeTruthy();
