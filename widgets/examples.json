@@ -1315,14 +1315,14 @@
       "id": "urn:fieldwork:example:drc-ebola-2026",
       "title": "Ebola in DR Congo: mining sites and fruit bats",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
-      "commit": "5c337a475f11dbb347eb1a7eb2d302c748719782",
+      "commit": "ccb291dd767ad8fc4e05424864dfe0a95a34fcd3",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
       "licence": {
         "data": "mixed: the project file holds OpenStreetMap data (DR Congo’s provinces and the health facilities), so it is distributed under ODbL 1.0",
         "source": "OpenAlex, Europe PMC and PubMed Central (2026-12-06); geoBoundaries in digital-twin-ph/boundaries; OpenStreetMap health facilities via HOT/HDX (2026-12-21); IPIS Eastern DRC artisanal mining sites (ODC-By 1.0); Monadjem et al. 2024 African Bat Database V2 (CC BY 4.0); Pigott et al. 2016 Ebola human index cases (CC BY 4.0); HDX 2018–2020 DRC North Kivu and Ituri Ebola sitreps (CC BY-IGO)",
         "note": "OpenAlex’s data is CC0; Europe PMC’s and PubMed Central’s records keep their services’ terms (not reviewed); abstracts removed. DR Congo’s provinces and the health facilities are ODbL 1.0; South Sudan’s states CC BY 3.0 IGO; IPIS artisanal mines ODC-By 1.0; African Bat Database V2 and Pigott et al. 2016 CC BY 4.0; HDX Ituri Ebola series CC BY-IGO. The repository’s own files are CC0-1.0. Listed in NOTICE.txt."
       },
-      "description": "Five workflows on Ebola, artisanal mining and fruit bats in Upper Uele and Ituri (DR Congo): 1,283 literature works (2014–2024) with seven appraised to show how; health facilities within 50 km of the DR Congo–South Sudan border; 62 Pteropodidae fruit bat occurrence records clipped to Upper Uele and Ituri from 496 DR Congo records; 605 IPIS artisanal mining sites and their straight-line distance to the nearest fruit bat record; and 2018–2020 Ituri Ebola health-zone burden alongside 31 historical African Ebola human index cases.",
+      "description": "Five workflows on Ebola, artisanal mining and fruit bats in Upper Uele and Ituri (DR Congo): 1,283 literature works (2014–2024) with seven appraised to show how; health facilities within 50 km of the DR Congo–South Sudan border; 62 Pteropodidae fruit bat occurrence records clipped to Upper Uele and Ituri from 496 DR Congo records; 605 IPIS artisanal mining sites with a 10 km fruit-bat proximity map (95 nearby mines), distance summaries by province, and four distance bands; and 2018–2020 Ituri Ebola health-zone burden alongside 31 historical African Ebola human index cases.",
       "carries": {
         "workflow": true,
         "data": true,
@@ -1330,12 +1330,14 @@
       },
       "notYet": "Only seven literature works have been read and decided, to show how; the remaining 1,276 await review.",
       "uses": [
+        "apply_ruleset",
         "appraise_works",
         "appraised_works_table",
         "buffer_point",
         "chart_output",
         "clip_points_to_area",
         "deduplicate_records",
+        "descriptive_statistics",
         "find_health_facilities",
         "find_literature_for_terms",
         "group_table",
@@ -1351,8 +1353,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "f9343c41be5392d2969e58a076b663efe52e6b20fabf6f48ab16f6d919a2b95e",
-          "bytes": 1551267
+          "sha256": "fdd5983f4ade9c3bc93d32f8d2098d43deae1bc948a4833ddd1cdaa3d1e9251b",
+          "bytes": 1552049
         },
         {
           "path": "data/terms.csv",
@@ -1391,7 +1393,7 @@
         },
         {
           "path": "provenance.json",
-          "sha256": "71a4a021149ab79a9b3b2cf4fa45ba2175aaba1358ee1e790fc482d9a16ca893",
+          "sha256": "0cd8067e7943d676b5400aa113289dce13a77cb83b39381d4273afe2ff5454c5",
           "bytes": 5204
         },
         {

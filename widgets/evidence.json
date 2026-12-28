@@ -93,6 +93,7 @@
    "exampleUses": [
     "africa-hiv-drug-resistance-2025",
     "charts-from-the-worked-examples",
+    "drc-ebola-2026",
     "hagelloch-chains",
     "mers-korea-2015",
     "nigeria-immunization-2024",
@@ -106,7 +107,7 @@
     "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 14,
+   "exampleUseCount": 15,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -279,11 +280,12 @@
   {
    "nodeType": "descriptive_statistics",
    "exampleUses": [
+    "drc-ebola-2026",
     "hagelloch-people",
     "snow-deaths",
     "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 3,
+   "exampleUseCount": 4,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
