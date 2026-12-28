@@ -533,12 +533,13 @@
    "nodeType": "measure_distance",
    "exampleUses": [
     "charts-from-the-worked-examples",
+    "drc-ebola-2026",
     "drc-street-networks",
     "sea-level-rise-philippines",
     "snow-deaths",
     "snow-geoprivacy"
    ],
-   "exampleUseCount": 5,
+   "exampleUseCount": 6,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -595,6 +596,7 @@
    "nodeType": "point_input",
    "exampleUses": [
     "charts-from-the-worked-examples",
+    "drc-ebola-2026",
     "drc-street-networks",
     "hagelloch",
     "hagelloch-chains",
@@ -614,7 +616,7 @@
     "western-cape-dr-tb-2018",
     "workflows-rulesets"
    ],
-   "exampleUseCount": 19,
+   "exampleUseCount": 20,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],
@@ -771,6 +773,7 @@
     "africa-hiv-drug-resistance-2025",
     "brazil-dengue-rj-2024",
     "charts-from-the-worked-examples",
+    "drc-ebola-2026",
     "nigeria-immunization-2024",
     "nyc-asthma-ozone-2016-2025",
     "open-access-epi-journals-2026",
@@ -784,7 +787,7 @@
     "west-africa-ebola-genomics-2014",
     "western-cape-dr-tb-2018"
    ],
-   "exampleUseCount": 15,
+   "exampleUseCount": 16,
    "lab": "parity",
    "labOwed": false,
    "fieldUse": [],

@@ -1315,20 +1315,20 @@
       "id": "urn:fieldwork:example:drc-ebola-2026",
       "title": "Ebola in DR Congo: mining sites and fruit bats",
       "repository": "https://github.com/digital-twin-ph/example-2026-drc-ebola",
-      "commit": "4f88d0e0c5234699d58741f807f575387025f663",
+      "commit": "5c337a475f11dbb347eb1a7eb2d302c748719782",
       "rawBase": "https://raw.githubusercontent.com/digital-twin-ph/example-2026-drc-ebola",
       "licence": {
         "data": "mixed: the project file holds OpenStreetMap data (DR Congo’s provinces and the health facilities), so it is distributed under ODbL 1.0",
-        "source": "OpenAlex, Europe PMC and PubMed Central, searched 2026-12-06 (UTC); geoBoundaries, held in digital-twin-ph/boundaries; OpenStreetMap’s health facilities as the Humanitarian OpenStreetMap Team’s HDX exports, retrieved 2026-12-21",
-        "note": "OpenAlex’s data is CC0; Europe PMC’s and PubMed Central’s records keep their services’ terms (not reviewed); abstracts removed. DR Congo’s provinces and the facilities ODbL 1.0; South Sudan’s states CC BY 3.0 IGO. The repository’s own files CC0-1.0. Listed in NOTICE.txt."
+        "source": "OpenAlex, Europe PMC and PubMed Central (2026-12-06); geoBoundaries in digital-twin-ph/boundaries; OpenStreetMap health facilities via HOT/HDX (2026-12-21); IPIS Eastern DRC artisanal mining sites (ODC-By 1.0); Monadjem et al. 2024 African Bat Database V2 (CC BY 4.0); Pigott et al. 2016 Ebola human index cases (CC BY 4.0); HDX 2018–2020 DRC North Kivu and Ituri Ebola sitreps (CC BY-IGO)",
+        "note": "OpenAlex’s data is CC0; Europe PMC’s and PubMed Central’s records keep their services’ terms (not reviewed); abstracts removed. DR Congo’s provinces and the health facilities are ODbL 1.0; South Sudan’s states CC BY 3.0 IGO; IPIS artisanal mines ODC-By 1.0; African Bat Database V2 and Pigott et al. 2016 CC BY 4.0; HDX Ituri Ebola series CC BY-IGO. The repository’s own files are CC0-1.0. Listed in NOTICE.txt."
       },
-      "description": "1,283 works on Ebola, bats and mining, 2014 to 2024, from OpenAlex, Europe PMC and PubMed Central, every page read. Counted by venue, by year, and by the countries of their authors' institutions. Seven works decided on their title and abstract and classed by what they are about, any number of classes a work, to show how. And the health facilities within 50 km of the border with South Sudan: the two countries’ border, a 50 km band around it, and each country’s named hospitals and clinics from OpenStreetMap kept inside it.",
+      "description": "Five workflows on Ebola, artisanal mining and fruit bats in Upper Uele and Ituri (DR Congo): 1,283 literature works (2014–2024) with seven appraised to show how; health facilities within 50 km of the DR Congo–South Sudan border; 62 Pteropodidae fruit bat occurrence records clipped to Upper Uele and Ituri from 496 DR Congo records; 605 IPIS artisanal mining sites and their straight-line distance to the nearest fruit bat record; and 2018–2020 Ituri Ebola health-zone burden alongside 31 historical African Ebola human index cases.",
       "carries": {
         "workflow": true,
         "data": true,
         "geography": true
       },
-      "notYet": "The mining sites and bat records are not in the project yet. Only seven works have been read and decided, to show how.",
+      "notYet": "Only seven literature works have been read and decided, to show how; the remaining 1,276 await review.",
       "uses": [
         "appraise_works",
         "appraised_works_table",
@@ -1341,6 +1341,9 @@
         "group_table",
         "line_input",
         "map_output",
+        "measure_distance",
+        "point_input",
+        "select_rows",
         "study_area",
         "table_input",
         "table_output"
@@ -1348,8 +1351,8 @@
       "files": [
         {
           "path": "fieldwork-project.json.gz",
-          "sha256": "4085ff3353418cd9862092fe22b78f7df0981d1c5992bdc88b7c50b1d4bd03a2",
-          "bytes": 782450
+          "sha256": "f9343c41be5392d2969e58a076b663efe52e6b20fabf6f48ab16f6d919a2b95e",
+          "bytes": 1551267
         },
         {
           "path": "data/terms.csv",
@@ -1367,17 +1370,37 @@
           "bytes": 323283
         },
         {
+          "path": "data/ipis-mines-ituri-haut-uele.csv",
+          "sha256": "e4d44e3fddb69fad5fea9f8c80dd7c1928cfbb5a6ed2d87d83e5d5e3829f8f0e",
+          "bytes": 63209
+        },
+        {
+          "path": "data/drc-fruit-bats-monadjem-v2.csv",
+          "sha256": "051e105cbf81a953803c640e28910dbfcb5cc64b9f264923807d7b99dd5e0ca7",
+          "bytes": 58506
+        },
+        {
+          "path": "data/ebola-index-cases-pigott-2016.csv",
+          "sha256": "35b0b85cd1a0ac545221d44a8d6e9eb337df2ba6d76c4e79f4fd97044e36911c",
+          "bytes": 14535
+        },
+        {
+          "path": "data/drc-ebola-ituri-2018-2020-hdx.csv",
+          "sha256": "80d0acc9425b344c688184cd302df923d50d28ab71c56ebaec53b91271c07dcc",
+          "bytes": 197020
+        },
+        {
           "path": "provenance.json",
-          "sha256": "9f7fa23d3765ef732905524c7f1b76e0136627bc329145ed764aa936062216be",
-          "bytes": 2727
+          "sha256": "71a4a021149ab79a9b3b2cf4fa45ba2175aaba1358ee1e790fc482d9a16ca893",
+          "bytes": 5204
         },
         {
           "path": "NOTICE.txt",
-          "sha256": "9bb06de5c4d0ee481ba13370dce10ad522e623b64541c8aba933bf129bab88c3",
-          "bytes": 2175
+          "sha256": "7e0d2055666a4d53f971e3e2456966e96b6bd29bd0c6d689fe0f9a5488a23ea6",
+          "bytes": 4196
         }
       ],
-      "workflowCount": 2
+      "workflowCount": 5
     },
     {
       "id": "urn:fieldwork:example:los-angeles-endometrial-1976",
