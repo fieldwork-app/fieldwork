@@ -2547,6 +2547,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         satellite files. **Left:** Contour lines' lines and Travel over ground in a UTM grid, the tile mosaic's frame,
         Raster input's wording of the formats, the Map receipt's sentence for the drawn copy, the Clip raster preview,
         the releases and History entries of the widgets changed, and the lab check (pyproj and rasterio) by lab PR.
+        **Checked 2026-12-28: none of that is left.** Contour lines, Travel over ground, the file chooser's frame,
+        Raster input's formats and the Map receipt are `33de59e7`; the releases and History entries `10e7a8e1`; the lab
+        check is check 94 ([validation-lab PR #40](https://github.com/fieldwork-app/validation-lab/pull/40), merged); the
+        Clip raster preview already places a UTM raster by its drawn copy's box and says the overhang in the zone's
+        metres (`46e3aff0`), read from the code, not driven in a browser here.
         **A widget gap the example works around (gis-4's family, 2026-12-25):** no widget counts the cells of one kind
         over an area. Sample a raster totals values, so the ninth workflow clips the water first and reads the `cells`
         column written beside a total of reflectance that means nothing; Sentinel-2's scene classification (SCL class 6,
