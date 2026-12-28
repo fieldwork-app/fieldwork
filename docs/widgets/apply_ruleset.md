@@ -432,6 +432,12 @@ version is under **Decisions**: the step stays on the version it was built on un
 
 ## History
 
+### 2026-12-28 · Values of several words, and the Result line (0.29.1)
+
+**Fixed:** a value of several words is said in **Methods** as the table carries it, *Cannot be classified* rather
+than *Cannot_be_classified*, both for what a rule gives and for the value given when no rule gives one. The
+Inspector's **Result** line again says how many records took that value; 0.29.0's new wording had dropped it there.
+
 ### 2026-12-28 · Methods says what each rule gave, in sentences (0.29.0)
 
 **Changed:** the line this step writes into **Methods** names the step, says how many rules were applied to how many

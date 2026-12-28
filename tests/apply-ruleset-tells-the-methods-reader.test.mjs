@@ -55,3 +55,16 @@ test('a record a rule could not compute for is still named: it is what a reader 
   assert.doesNotMatch(text,/No unit was stated/);
   readable(text);
 });
+
+/** A VALUE OF SEVERAL WORDS is said as the table carries it (found by the gate, 2026-12-28): the rule editor stores
+ *  "Cannot be classified" as fwa:Cannot_be_classified, and the evaluation writes it back with its spaces, so Methods
+ *  printed `Cannot_be_classified` beside a table that says "Cannot be classified". */
+test('a value of several words is said with its spaces, in a rule and in the otherwise',()=>{
+  const records=[outcome({rules:[0]}),outcome({rules:[]})];
+  const text=rulesetMethod(evaluation(records,{matchedByRule:[1],unmatched:1,defaultedByColumn:{class:1}}),{label:'Classify',
+    rules:[{any:[],then:[{predicate:'fwa:class',value:'fwa:Probable_case'}]}],
+    otherwise:[{predicate:'fwa:class',value:'fwa:Cannot_be_classified'}]},['A','B']);
+  assert.match(text,/gives class "Probable case"/);
+  assert.match(text,/1 record took "Cannot be classified" for class/);
+  assert.doesNotMatch(text,/_/);
+});

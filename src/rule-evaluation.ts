@@ -462,7 +462,7 @@ export function rulesetMethod(evaluation:Evaluation,p:RulesetMethodParams,labels
     :c.datePart?`writes ${gloss(c)}, the ${c.datePart.part} of ${c.datePart.date}`
     :c.countTokens?`counts into ${gloss(c)} how many of "${c.countTokens.tokens}" ${c.countTokens.field} lists`
     :c.addPoints!==undefined?`adds ${typeof c.addPoints==='number'?c.addPoints:`the setting ${c.addPoints.setting}`} points to ${gloss(c)}`
-    :`gives ${gloss(c)} "${localName(c.value??'')}"`;
+    :`gives ${gloss(c)} "${localName(c.value??'').replace(/_/g,' ')}"`;
   const reach=(k:number)=>k===n&&n>1?`all ${count(k)}`:k===n?'it':`${count(k)} of them`;
   const ruleWords=p.rules.map((r,i)=>{const k=evaluation.matchedByRule[i]??0;
     return `${i===0?'Rule':'rule'} ${i+1}, which ${r.then.map(gives).join(' and ')}, ${i===0?'applied to ':'to '}${i===0?reach(k):count(k)}`;});
@@ -473,7 +473,7 @@ export function rulesetMethod(evaluation:Evaluation,p:RulesetMethodParams,labels
       :`, each against the row for the previous ${evaluation.order.previous}. `)+previousSentence(evaluation,labels)+' ':'';
   const unmatched=evaluation.records.filter(r=>!r.rules.length).length;
   const otherwiseValue=(column:string)=>{const v=p.otherwise?.find(o=>localName(o.predicate)===column||o.predicate===column)?.value;
-    return v===undefined?undefined:localName(v);};
+    return v===undefined?undefined:localName(v).replace(/_/g,' ');};
   const defaults=Object.entries(evaluation.defaultedByColumn??{}).map(([c,k])=>{const v=otherwiseValue(c);
     return `${records(k)} took ${v!==undefined?`"${v}"`:'the value'} for ${c}, the value given when no rule gives one. `;}).join('');
   const unstated=evaluation.computedColumns.filter(c=>!evaluation.computedMeta?.[c]?.unit);

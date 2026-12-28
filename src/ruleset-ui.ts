@@ -568,7 +568,9 @@ export function currentRulesets():Ruleset[]{
  *  value, which the first three can leave out (2026-11-15: Oswego's two unreadable onset times were the fifth sentence). */
 export function rulesResultLine(method:string):string{
   const sentences=method.split('. ').map(x=>x.trim()).filter(Boolean);
-  const kept=sentences.filter((x,i)=>i<3||/no value|no date and time|an empty value|otherwise/.test(x));
+  // THE VALUE GIVEN WHEN NO RULE GIVES ONE is kept: since 0.29.0 the method says so in those words, not "otherwise",
+  // and the Result line had dropped it (found by the gate, 2026-12-28).
+  const kept=sentences.filter((x,i)=>i<3||/no value|no date and time|an empty value|otherwise|given when no rule gives one/.test(x));
   return kept.join('. ').replace(/\.?$/,'.');
 }
 

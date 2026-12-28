@@ -3939,8 +3939,10 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         - **The plate's layer name is the whole scan credit**, and it overflows the Map's layer list. A short name
           for the list, the credit kept in full where credits are read (`ui-friction-placement-and-semantics`).
         - **Workflow 8 (the tidal limit) has no from-scratch rebuild;** workflow 10 has one since 0.237.
-        - **The new Results notes and the publication's roles are agent drafts**, shown as authored with no author.
-          For the practitioner to review (`humans-write-the-notes`); until then they are not findings.
+        - **The new Results notes and the publication's roles were agent drafts**, shown as authored with no author.
+          **Reviewed by the practitioner 2026-12-28** (*"All good for South London - we can fill the rest of the gaps in
+          0.238"*, then *"Yes"* to the notes and publication text). Left: Fieldwork shows a note with no author as
+          authored; a draft should say it has no author until someone signs it.
         - **The example's description in `widgets/examples.json` still says "behind Snow's Table IX"**, older than
           this work; the choropleth is drawn from Table VIII.
     16. **No lab check covers land_km2** (found 2026-12-28, closing 0.237). Polygon layer's land figure (unit less lakes
