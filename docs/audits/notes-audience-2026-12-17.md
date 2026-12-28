@@ -403,6 +403,61 @@ practitioner reviews. The 80 "clean on all six" are clean of six mechanical read
 good Methods prose — `notes-5` already showed that a length meter would have called all 221 caveats excellent. And
 the six unread examples may hold shapes none of the 195 shows.
 
+## notes-12 — The corpus re-printed after Select rows: 272 strings, 80 to read, two sentence builders two-thirds of them
+
+Run 2026-12-27 on batch 0.237 (`f7a9b7e8`), with `scripts/print-example-notes.mjs` as in `notes-11`: every example in
+`widgets/examples.json`, the workflow each opens on, 300 s each. Counted with `scripts/count-methods-readings.mjs`.
+The marked corpus is [notes-audience-corpus-2026-12-27.md](notes-audience-corpus-2026-12-27.md).
+
+**What was read.** 17 examples, 17 workflows, 1,086 notes; 366 are `Methods / machined / method`, **272 distinct
+texts from 16 examples**, median 41 words. The same six were not read: five timed out running
+(`nyc-asthma-ozone-2016-2025`, `london-ozone-2002-2006`, `brazil-dengue-rj-2024`, `workflows-rulesets`,
+`sierra-leone-measles`) and `drc-street-networks` did not open. The corpus grew from 195 because more examples were
+read, `drc-ebola-2026` among them, not because steps write more.
+
+| Reading | Of 272 |
+| --- | --- |
+| Opens lower case | 6 |
+| No full stop at the end | 35 |
+| A sentence in which no subject was found | 37 |
+| House shorthand | 2 |
+| Opens with an imperative to the author | 0 |
+| Clean on all five | **192** |
+| **To read** | **80** |
+
+**Select rows by value is clear.** Its 54 strings, rewritten in 0.11.0, carry no mark; in `notes-11` it was 33 of 115.
+
+**The back-reference reading is dropped, and that is a finding about the instrument.** Its 28 hits on 2026-12-27
+were all false: *"looks the same"*, *"the same one the map uses"*, *"the same chance of the event"*. A phrase match
+cannot tell a back-reference from a comparison. Every one of Rate with a denominator's 20 marks came from this
+reading, so `notes-11`'s 18 for that widget were most likely the same false hits.
+
+**The counter was rebuilt, not rerun.** The 2026-12-18 counter was not kept; this one follows the readings'
+definitions in `notes-11`. Its counts are not strictly comparable with that table, and the corpus that table was
+counted on was not kept either.
+
+**Two widgets are two-thirds of what is left, each one sentence builder:**
+
+| Widget | To read | Shape |
+| --- | --- | --- |
+| Apply ruleset | 30 | *"Rules evaluated directly over 3 records, because a rule computes a value. Rule 1: 3. …"* A count per rule, numbered rather than named; record IDs listed; the new column's lack of a unit. Three openings, one builder. |
+| Total within groups | 25 | *"90 rows totalled into 3 groups within source and statistic, each of its 1 columns on its own, dropping name and census_share"*. No full stop, column names unglossed, the dropped columns listed in full (19 in one). |
+| Cases by period | 9 | |
+| Sample a raster at points or over areas | 6 | |
+| Study design | 5 | |
+| Five others | 5 | |
+
+As with Select rows, each builder is rewritten once rather than its strings judged one by one. `workflows-rulesets`,
+the example built around Apply ruleset, is one of the six not read.
+
+**Seen, not yet checked:** in the probe's reading, a Rate with a denominator note's equation comes out either as its
+rendered characters run together (*"rate=deathspopulation×1,000Each group"*) or as its TeX source
+(`$$\text{rate} = …$$`). This is the probe's text of the Notes card; whether a reader of the product sees either is
+not established.
+
+**What this does not establish.** As in `notes-11`: the 192 are clean of five mechanical readings, not good Methods
+prose, and the read is the practitioner's. The six unread examples may hold shapes this corpus does not.
+
 ## Next pass
 
 1. Print every Methods note from the worked examples, the way the relate note was checked, and read what a reader

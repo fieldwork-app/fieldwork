@@ -2775,8 +2775,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         range, first n) write one sentence for the reader of Methods, `selectMethod` in `src/select-rows.ts`: the
         step named, rows counted, every value quoted, a described column glossed beside its name.
         `tests/select-rows-tells-the-methods-reader.test.mjs` failed first and holds each mode to the plain-language
-        reader. **Still to do:** re-print the corpus to get the new count, then the practitioner's read of the rest,
-        Apply ruleset (23), Total within groups (22) and Rate with a denominator (18) first.
+        reader. **Re-printed 2026-12-27** (`notes-12`): 272 distinct strings from 16 examples, **80 to read**, Select
+        rows 0. Rate with a denominator's marks were the back-reference reading's false hits, now dropped. **Next:**
+        Apply ruleset (30) and Total within groups (25), each one sentence builder, rewritten once as Select rows was;
+        then the practitioner's read of the rest in
+        [the marked corpus](docs/audits/notes-audience-corpus-2026-12-27.md).
     34. **Two undeclared caps, and the reason the ledger cannot see them.** Found 2026-12-18 while checking the
         matrix's claim that *"a district grid is `Point grid`"* (the practitioner, on being told: *"OK"*).
         `Point grid` refuses above **10,000 cells** (`src/point-grid.ts:41`, `if(Math.ceil((x1-x0)/dx)*Math.ceil((y1-y0)/dy)>10000) throw`,
