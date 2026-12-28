@@ -1,6 +1,6 @@
 # Audit — do the notes Fieldwork writes read to the audience they are printed for?
 
-_Created 2026-12-17 · Updated 2026-12-18_
+_Created 2026-12-17 · Updated 2026-12-27_
 
 Asked by the practitioner on 2026-12-17, after the study-design caveats were read option by option: *"So do we need
 an audit of the notes both machines and authored? Because I suspect that the notes are also unreadable by target

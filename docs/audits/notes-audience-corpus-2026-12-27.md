@@ -1,6 +1,6 @@
 # The Methods strings to read, 2026-12-27
 
-_Created 2026-12-28 · Updated 2026-12-28_
+_Created 2026-12-27 · Updated 2026-12-27_
 
 Printed by `scripts/print-example-notes.mjs` from http://127.0.0.1:4198, counted by `scripts/count-methods-readings.mjs`. For the practitioner's read against the audit's four questions (`docs/audits/notes-audience-2026-12-17.md`, notes-12). The marks are mechanical: a mark says where to look, not that the string is wrong, and an unmarked string has not been read.
 
