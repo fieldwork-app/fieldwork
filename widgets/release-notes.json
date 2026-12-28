@@ -355,12 +355,12 @@
    ]
   },
   "descriptive_statistics": {
-   "version": "0.4.0",
-   "released": "2026-12-24",
+   "version": "0.4.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "Where the table declares a sampling weight, stratum or cluster in Describe columns…, each column is also estimated under the survey's design: a number's survey mean, a category's survey percent, each with its standard error by Taylor linearization (clusters with replacement, no finite population correction), 95% limits (Korn and Graubard's for a percent), degrees of freedom and design effect. Each group is estimated within the whole design. The design's columns are not described unless ticked; a record with no usable weight, stratum or cluster is in no survey figure, and counted."
+     "kind": "fixed",
+     "description": "A survey design that declares a cluster but no stratum, with one cluster in all, was said as undefined has one cluster. It is now said as The design has one cluster, centred on the overall mean."
     }
    ],
    "breaking": false,
@@ -508,12 +508,12 @@
    "migrationFrom": []
   },
   "group_table": {
-   "version": "0.15.0",
+   "version": "0.15.1",
    "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "What the step did is written for the reader of a product, where its receipt line is printed into Methods as written. It names the step, says the rows were totalled, counted or reduced within which columns into how many groups, glosses a described column beside its name, says which columns are not in the result, and gives each of empty cells, other units, shares, blank keys, near-identical keys and the rows kept a sentence of its own. It read before as one sentence joined by semicolons with no subject, such as \"8 rows counted into 3 groups within classification and symptoms; each group's share …\"."
+     "kind": "fixed",
+     "description": "Where rows were totalled into fewer groups and no column was left out, Methods said Each row was its own group. It now says that only where no two rows were combined."
     }
    ],
    "breaking": false,
@@ -552,12 +552,12 @@
    "migrationFrom": []
   },
   "line_input": {
-   "version": "0.7.0",
-   "released": "2026-12-26",
+   "version": "0.7.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
+     "kind": "fixed",
+     "description": "A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record."
     }
    ],
    "breaking": false,
@@ -721,28 +721,24 @@
    "replacementCandidate": "urn:fieldwork:widget:observations"
   },
   "point_grid": {
-   "version": "0.5.0",
-   "released": "2026-12-27",
+   "version": "0.5.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Makes a grid of up to 250,000 points, the most a map or table of points is measured to draw, and refuses only past that, saying to widen the spacing or use a smaller area. It refused above 10,000 cells and 2,000 points before, numbers that were chosen and stopped a province at any spacing. Measured in Chromium through a Map and a Table: 94,075 points over Rwanda's Western Province at 250 m ran in 10.6 s, and 290,487 over Sierra Leone at 500 m in 28 s."
-    },
-    {
-     "kind": "changed",
-     "description": "Each row of the grid is tested against the boundary in one call to the kernel rather than one a point, about 20% faster on a province."
+     "kind": "fixed",
+     "description": "Every cell of the boundary’s whole extent was tested, so a few small parts far apart, such as islands, made millions of cells for a few hundred points: about 800 points over two islands 4° apart took 4.3 s. Each row is now tested only over the columns some part reaches. The points, their order and their numbers are unchanged, checked against the whole-extent scan on a boundary with a hole, on islands and on overlapping parts."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "point_input": {
-   "version": "0.27.1",
+   "version": "0.27.2",
    "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "Where rows share a position, the receipt counts them as the sentence does, so the number the sentence states can be checked."
+     "description": "Dates written as Excel serial numbers past 9999-12-31 are listed as unreadable, never read as a six-digit year or stopping the read. A CSV opening on blank lines takes its separator from the first line that holds anything. A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, is refused with the record’s number."
     }
    ],
    "breaking": false,
@@ -773,12 +769,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "polygon_input": {
-   "version": "0.13.1",
+   "version": "0.13.2",
    "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Land leaves out OpenStreetMap's river areas for DR Congo (ADM1, ADM2), South Korea (ADM1) and Brazil (ADM1, ADM2), as for Rwanda and Sierra Leone, from Geofabrik's extracts of 2026-12-27 held in the boundaries repository at a94c5ed. Brazil's are Geofabrik's Sudeste region only (Espírito Santo, Minas Gerais, Rio de Janeiro and São Paulo), so a unit in another state has no land figure; the receipt now says what a river list of part of a country covers, and that a unit it does not hold has no land_km2."
+     "kind": "fixed",
+     "description": "A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number. Where a unit’s lakes and river areas measure more than the unit, `land_km2` is empty rather than negative; below the lists’ rounding it is 0."
     }
    ],
    "breaking": false,
@@ -809,24 +805,24 @@
    "migrationFrom": []
   },
   "raster_input": {
-   "version": "0.22.1",
-   "released": "2026-12-26",
+   "version": "0.22.2",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A step reading satellite files said Nothing kept yet: choose a GeoTIFF in the Inspector, and Configure… opened the file dialog, with WorldPop and No file chosen, though the run had read the files. The Inspector now says what the last run read, and Configure… shows the files' source, the layer, and the last run's reading."
+     "description": "Reading a UTM raster, a row of cells wider than the gathered grid wrote past it in the kernel. Only the columns the grid holds are gathered."
     }
    ],
    "breaking": false,
    "migrationFrom": []
   },
   "rate": {
-   "version": "0.13.0",
-   "released": "2026-12-27",
+   "version": "0.13.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "Under a survey's design: where the table declares a sampling weight, a stratum or a cluster in Describe columns…, each group's rate is its weighted events over its weighted units, with a Taylor-linearized standard error (clusters with replacement, no finite population correction), a 95% interval on the degrees of freedom of the clusters and strata holding the group (Korn and Graubard's where every record counts 0 or 1 out of 1) and its design effect, estimated within the whole design. The table carries the survey figures, named as such; the unweighted rate stays in the preview, the sentence, the receipt and the Methods note. Standardized figures are not estimated under a design."
+     "kind": "fixed",
+     "description": "A survey design that declares a cluster but no stratum, with one cluster in all, was said as undefined has one cluster. It is now said as The design has one cluster, centred on the overall mean."
     }
    ],
    "breaking": false,
@@ -873,12 +869,12 @@
    "migrationFrom": []
   },
   "regression": {
-   "version": "0.19.0",
-   "released": "2026-12-27",
+   "version": "0.19.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "Under a survey's design declared in Describe columns… (a weight, a stratum or a cluster), logistic, Poisson and linear models are fitted under it: the coefficients maximise the weighted pseudo-likelihood, their covariance the sandwich A^-1 M A^-1 with M the stratified cluster variance of the weighted scores (kernel/src/glm_survey.rs: clusters with replacement, no finite population correction, a lonely stratum centred on the grand mean); intervals and p on t with the clusters less the strata less k - 1 degrees of freedom, R svyglm's. The design's intervals replace the chosen ones, and a chosen likelihood-ratio, HAC or scaled interval is said unused. Records with no usable weight, stratum or cluster are left out and counted. Matched sets, absorbed strata and negative binomial models say they are not fitted under a design."
+     "kind": "fixed",
+     "description": "Under a survey design whose clusters and strata leave no degrees of freedom for the coefficients, the errors were said as t on 0 or -1 degrees of freedom. They now say no degrees of freedom are left for t, so no interval or p. A design with a cluster and no stratum is no longer said as undefined has one cluster. A model fitted after a survey model no longer carries the survey fit’s degrees of freedom in the kernel."
     }
    ],
    "breaking": false,
@@ -914,12 +910,12 @@
    "migrationFrom": []
   },
   "sample_raster": {
-   "version": "0.15.0",
-   "released": "2026-12-27",
+   "version": "0.15.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "Over areas, from a raster, the values named in Configure… are counted in each area, in cells_<value>, with each one’s share of the cells with a value in share_<value>, by the rule the total uses: whole by the centre, or by the share the area covers."
+     "kind": "fixed",
+     "description": "Where the kernel could not have the memory for crossed cells, it kept the sizes it had been asked for; it now keeps them only once the memory is had."
     }
    ],
    "breaking": false,
@@ -1084,12 +1080,12 @@
    ]
   },
   "study_area": {
-   "version": "0.20.0",
-   "released": "2026-12-26",
+   "version": "0.20.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "added",
-     "description": "A zipped Shapefile is read: the zip's .shp, .dbf and .prj, the .prj required, in WGS 84 or a WGS 84 UTM zone, which is converted to longitude and latitude; any other projection is refused by the name its .prj gives. A zip of several layers asks which."
+     "kind": "fixed",
+     "description": "A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record."
     }
    ],
    "breaking": false,
@@ -1152,12 +1148,12 @@
    "migrationFrom": []
   },
   "table_input": {
-   "version": "0.38.1",
-   "released": "2026-12-27",
+   "version": "0.38.2",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "A data dictionary given as a CSV in Describe columns… is read with its own separator, commas, semicolons or tabs; one separated by semicolons was read as one column."
+     "description": "A date column written as Excel serial numbers listed a number past 2,958,465 (9999-12-31, Excel’s last day), such as a mistyped 20260318, as a date in the year 57369, and a larger one stopped the read. Each is now listed in Data quality as after Excel’s last day. A CSV opening on blank lines takes its separator from the first line that holds anything. A Parquet date before the year 1000 is written with four digits of year."
     }
    ],
    "breaking": false,
@@ -1270,12 +1266,12 @@
    "migrationFrom": []
   },
   "two_by_two": {
-   "version": "0.15.0",
-   "released": "2026-12-27",
+   "version": "0.15.1",
+   "released": "2026-12-28",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Stratified, the Mantel-Haenszel figures and Breslow-Day are given over any number of strata, where they stopped past 1,024; scored, the chi-square for trend over any number of levels, where it stopped past 1,024. A trend over many levels reads the table once, not once for each level: 50,000 levels took 53 s in Chromium and now take 4 s."
+     "kind": "fixed",
+     "description": "Under a survey design whose clusters and strata leave no degrees of freedom, the measures had no interval and blamed a weighted risk of 0 or 1. Each now says there are no degrees of freedom, and the sentence says no measure has an interval rather than t on the 0 degrees of freedom. A design with a cluster and no stratum is no longer said as undefined has one cluster."
     }
    ],
    "breaking": false,
@@ -1307,12 +1303,12 @@
    "replacementCandidate": "urn:fieldwork:widget:apply_ruleset"
   },
   "time_to_event": {
-   "version": "0.1.1",
-   "released": "2026-12-26",
+   "version": "0.1.2",
+   "released": "2026-12-28",
    "changes": [
     {
      "kind": "fixed",
-     "description": "The median is the first day survival is 0.5 or below within 1e-12: a survival exactly 1/2 held as 0.5000000000000001 moved the median a whole event day later (12 subjects whose day-3 survival is exactly 1/2 gave day 4). Found after lab check 98 found the same in lifelines."
+     "description": "A day to read the risk at must be a whole number of days, as the receipt writes it; 1.5 was taken."
     }
    ],
    "breaking": false,

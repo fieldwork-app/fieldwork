@@ -64,7 +64,10 @@
    "src/sample-size.ts",
    "src/series-rate-ui.ts",
    "src/types.ts",
-   "src/xsd-decimal.ts"
+   "src/xsd-decimal.ts",
+   "kernel/src/survey.rs",
+   "src/survey-design.ts",
+   "src/rate-survey.ts"
   ],
   "definition": "src/core.ts#TYPES"
  },

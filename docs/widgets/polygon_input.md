@@ -168,6 +168,10 @@ reaches be drawn as separate exposures.
 
 ## History
 
+### 2026-12-28 · Short Shapefile records, and land never negative (0.13.2)
+
+**Fixed:** A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number. Where a unit’s lakes and river areas measure more than the unit, `land_km2` is empty rather than negative; below the lists’ rounding it is 0.
+
 ### 2026-12-28 · River areas for DR Congo, South Korea and Brazil's Sudeste (0.13.1)
 
 **Changed:** land leaves out OpenStreetMap's river areas for DR Congo, South Korea and Brazil, as it already did for

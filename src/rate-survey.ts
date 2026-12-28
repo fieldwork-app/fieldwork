@@ -1,5 +1,5 @@
 import type {Scalar} from './types.js';
-import {surveyEstimate,type SurveyEstimate,type SurveyRow} from './survey-design.js';
+import {surveyEstimate,lonelySentence,type SurveyEstimate,type SurveyRow} from './survey-design.js';
 
 /** RATE UNDER A SURVEY'S DESIGN (data-2, 2026-12-27; stat-1's order, decided 2026-12-19: intervals from the weights,
  *  strata and clusters themselves). Where the table declares a weight, a stratum or a cluster (Describe columns…), each
@@ -77,7 +77,7 @@ export function surveyRates(records:readonly {properties:Record<string,Scalar>}[
       +(o.rateKind==='proportion'?'; a proportion of records each counted 0 or 1 takes Korn and Graubard’s':''):'')+'. '
     +'Each group is estimated within the whole design; the table carries the survey figures, and the unweighted rates stay in the result. '
     +(effects.length?`Design effect${effects.length===1?'':'s'} ${effects.length===1?said(effects[0]!):`${said(Math.min(...effects))} to ${said(Math.max(...effects))}`}. `:'')
-    +(lonely.length?`${list(lonely.map(s=>`${design.stratum} ${s}`))} ${lonely.length===1?'has':'have'} one cluster, centred on the overall mean. `:'')
+    +lonelySentence(design.stratum,lonely,list)
     +(leftOut?`${plural(leftOut,'record')} with no usable weight, stratum or cluster ${leftOut===1?'is':'are'} in no survey figure. `:'');
   return {byGroup,survey:{design,level:SURVEY_LEVEL,leftOut,lonely,overall,sentence:sentence.trim()}};
 }

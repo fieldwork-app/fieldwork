@@ -174,7 +174,9 @@ export function groupMethod(table:DataTable,p:GroupMethodParams,r:Pick<GroupResu
   return (`In "${p.label||'Total within groups'}", the ${rows(r.collapsedFrom)} ${were} ${done} within ${and(p.by.map(column))}`
     +`${r.eachColumn?`, each of its ${count(r.eachColumn)} value columns on its own`:''}, into ${plural(r.groups,'group')}. `
     +(r.dropped.length?`The column${r.dropped.length===1?'':'s'} ${and(r.dropped)} ${r.dropped.length===1?'is':'are'} not in the result. `
-      :`Each row was its own group, with ${p.total||table.valueField} as the value. `)
+      // EACH ROW ITS OWN GROUP only where no two rows were combined (PR #69's review): a total of 100 rows into 10
+      // districts drops no column and is not that.
+      :r.groups===r.collapsedFrom?`Each row was its own group, with ${p.total||table.valueField} as the value. `:'')
     +(r.excluded?`${plural(r.excluded.cells,'empty cell')} ${r.excluded.cells===1?'was':'were'} left out of `
       +`${plural(r.excluded.groups,'group')}, as the step was set to do. `
       :r.gaps.length?`${plural(r.gaps.length,'group')} held an empty cell, so ${r.gaps.length===1?'its':'their'} total is unknown. `:'')

@@ -70,6 +70,9 @@ export function readDateIn(raw:unknown,form:ColumnDateForm):DateRead{
     const n=Number(text),day=Math.floor(n);
     if(day<1)return {unreadable:`"${text}" is before Excel's first day, 1900-01-01`};
     if(day===60)return {unreadable:`"${text}" is 29 February 1900, a day Excel counts and the calendar does not`};
+    // EXCEL'S LAST DAY is 9999-12-31, serial 2,958,465 (PR #69's review): past it a mistyped 20260318 read as the year
+    // 57369, and a larger number threw instead of being listed.
+    if(day>2_958_465)return {unreadable:`"${text}" is after Excel's last day, 9999-12-31`};
     // To the nearest minute, so 0.99999 is the next day's midnight and not 23:60.
     const minutes=Math.round((n-day)*1440),t=Date.UTC(1899,11,day<60?31:30)+day*86_400_000+minutes*60_000;
     const iso=new Date(t).toISOString();

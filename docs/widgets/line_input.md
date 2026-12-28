@@ -50,6 +50,10 @@ Nothing reaches the workflow until **Apply**.
 
 ## History
 
+### 2026-12-28 · Short Shapefile records (0.7.1)
+
+**Fixed:** A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, or names its parts out of order, is refused with the record’s number, where it read past the record.
+
 ### 2026-12-26 · Lines from a zipped Shapefile (0.7.0)
 
 **Added:** A zipped Shapefile is read too: the zip's `.shp`, `.dbf` and `.prj`, the `.prj` required, in WGS 84 or a WGS 84 UTM

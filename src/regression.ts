@@ -16,6 +16,7 @@
  *  WHAT IS NOT DONE FOR THE PRACTITIONER. Variables are not chosen, interactions are not proposed, and a model that did
  *  not converge reports no estimate. A row missing any variable the model uses is left out and counted, as R's
  *  complete-case default does, and the count is part of the result. */
+import {lonelySentence} from './survey-design.js';
 import {normalUpper} from './normal-tail.js';
 import {kernel} from './kernel.js';
 import {adjustedP,MULTIPLICITY_NAMES} from './multiplicity.js';
@@ -500,7 +501,9 @@ export function fitRegression(input:Row[],spec:RegressionSpec):RegressionResult{
     iterations:fitted.iterations,loglik:fitted.loglik,dispersion,residualDf,
     ...(fittedValues?{fitted:fittedValues}:{}),
     ...(surveyFit?{survey:surveyFit}:{}),...(surveyNot?{surveyNotEstimated:surveyNot}:{}),
-    errors:survey?`the survey’s design (Taylor linearization, t on ${residualDf} degree${residualDf===1?'':'s'} of freedom)`:linear?`Student's t (${residualDf} degrees of freedom)`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
+    errors:survey?(residualDf>0?`the survey’s design (Taylor linearization, t on ${residualDf} degree${residualDf===1?'':'s'} of freedom)`
+      // NONE LEFT (PR #69's review): it said "t on -1 degrees of freedom" where the clusters less the strata were spent.
+      :'the survey’s design (Taylor linearization; no degrees of freedom are left for t, so no interval or p)'):linear?`Student's t (${residualDf} degrees of freedom)`:errors.kind==='hac'?`HAC (Newey-West, Bartlett, ${errors.lag} lags)`:errors.kind==='overdispersed'
       ?`model-based, scaled by the Pearson dispersion (${dispersion.toFixed(3)})`
       :errors.kind==='profile'?'likelihood-ratio (profile)':'model-based (Wald)',
     level,columns};
@@ -659,7 +662,7 @@ export function surveySentence(result:Pick<RegressionResult,'survey'|'surveyNotE
     +` linearization with clusters taken as drawn with replacement and no finite population correction, the intervals t on`
     +` ${plural(k,'degree')} of freedom: ${plural(d.clusters,'cluster')} less ${plural(d.strata,'stratum').replace(/stratums$/,'strata')},`
     +` less ${plural(result.columns.length-1,'coefficient')} beside the intercept.`
-    +(d.lonely.length?` ${d.lonely.map(h=>`${d.stratum} ${h}`).join(', ')} ${d.lonely.length===1?'has':'have'} one cluster, centred on the overall mean.`:'')
+    +(d.lonely.length?` ${lonelySentence(d.stratum,d.lonely,xs=>xs.join(', ')).trim()}`:'')
     +(d.settingNotUsed?` The ${d.settingNotUsed} intervals chosen are not used under the design.`:'');
 }
 

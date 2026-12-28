@@ -162,7 +162,10 @@
    "src/two-by-two-strata.ts",
    "src/two-by-two-ui.ts",
    "src/two-by-two-view.ts",
-   "src/two-by-two.ts"
+   "src/two-by-two.ts",
+   "kernel/src/survey.rs",
+   "src/survey-design.ts",
+   "src/two-by-two-survey.ts"
   ],
   "definition": "src/two-by-two.ts"
  },

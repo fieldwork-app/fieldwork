@@ -1,0 +1,65 @@
+{
+ "schema": "fieldwork/widget-release/1",
+ "id": "urn:fieldwork:widget:point_grid",
+ "version": "0.5.1",
+ "nodeType": "point_grid",
+ "title": "Point grid",
+ "released": "2026-12-28",
+ "implementationStatus": "implemented",
+ "standardization": "shared",
+ "configuration": {
+  "typescriptFile": "src/types.ts",
+  "typescriptType": "ParamsByType['point_grid']",
+  "planClass": "http://www.w3.org/ns/prov#Plan",
+  "shaclShapes": [],
+  "validationStatus": "application-only"
+ },
+ "ports": {
+  "inputs": [
+   {
+    "name": "area",
+    "type": "area"
+   }
+  ],
+  "output": "points",
+  "dynamicInputs": null
+ },
+ "ontology": {
+  "status": "partial",
+  "mappings": [
+   {
+    "role": "activity",
+    "iri": "urn:fieldwork:GridSampleGeneration",
+    "file": "ontology/fieldwork.ttl"
+   }
+  ],
+  "note": "Generation emits a computation receipt and GeoSPARQL point feature collection; full port SHACL remains future work.",
+  "emits": {
+   "classes": [],
+   "properties": []
+  }
+ },
+ "implementation": {
+  "files": [
+   "src/point-grid.ts",
+   "src/core.ts"
+  ],
+  "definition": "src/core.ts#TYPES"
+ },
+ "compatibility": {
+  "workflowSchema": "fieldwork/workflow/1",
+  "versionPersistence": "not-yet-persisted",
+  "migrationFrom": [],
+  "replacementCandidate": null
+ },
+ "changes": [
+  {
+   "kind": "fixed",
+   "description": "Every cell of the boundary’s whole extent was tested, so a few small parts far apart, such as islands, made millions of cells for a few hundred points: about 800 points over two islands 4° apart took 4.3 s. Each row is now tested only over the columns some part reaches. The points, their order and their numbers are unchanged, checked against the whole-extent scan on a boundary with a hole, on islands and on overlapping parts."
+  }
+ ],
+ "evidence": {
+  "status": "not-individually-certified",
+  "note": "Repository regression coverage exists; this release entry does not certify a widget independently.\n\n0.5.0: tests/point-grid-and-voronoi-limits-from-measurement.test.mjs failed before the change (a 30 km square at 250 m refused; a grid past 250,000 points named no measured limit). The measurement is in docs/audits/limits-outside-the-ledger.md, with its probes in scripts/probes/; Chromium on the development Mac, 2026-12-27. Not measured: a 4 GB laptop, WebKit.\n\nFound in the review of PR #69 (2026-12-28). tests/what-pr-69s-review-found.test.mjs."
+ }
+}

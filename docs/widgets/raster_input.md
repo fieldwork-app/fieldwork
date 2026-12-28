@@ -191,6 +191,10 @@ The sea-level example (EGM2008, the mean sea surface and DeltaDTM around Manila)
 
 ## History
 
+### 2026-12-28 · A gathered row wider than its grid (0.22.2)
+
+**Fixed:** Reading a UTM raster, a row of cells wider than the gathered grid wrote past it in the kernel. Only the columns the grid holds are gathered.
+
 ### 2026-12-26 · Satellite files in the Inspector and Configure… (0.22.1)
 
 **Fixed:** a step reading satellite files said *Nothing kept yet: choose a GeoTIFF* in the Inspector, and Configure…

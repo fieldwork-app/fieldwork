@@ -67,7 +67,8 @@ const feature=(id:string,name:string,coordinates:Position|null):PointFeature=>({
  *  paste from a spreadsheet by tabs; a comma reader made either one column, without a word. */
 export function csvDelimiter(text:string):','|'\t'|';'{
   const counts={',':0,'\t':0,';':0};let quoted=false;
-  for(const c of text.replace(/^\uFEFF/,'')){if(c==='"')quoted=!quoted;else if(!quoted){if(c==='\n'||c==='\r')break;if(c in counts)counts[c as keyof typeof counts]++;}}
+  // FROM THE FIRST LINE THAT HOLDS ANYTHING (PR #69's review): a file opening on blank lines was read as commas.
+  for(const c of text.replace(/^\uFEFF/,'').replace(/^[\r\n]+/,'')){if(c==='"')quoted=!quoted;else if(!quoted){if(c==='\n'||c==='\r')break;if(c in counts)counts[c as keyof typeof counts]++;}}
   return counts['\t']>counts[',']&&counts['\t']>=counts[';']?'\t':counts[';']>counts[',']?';':',';
 }
 export function parseCSV(text:string,maxRecords=MAX_POINT_RECORDS,maxChars=MAX_POINT_FILE_BYTES,delimiter:','|'\t'|';'=','):CSVTable{

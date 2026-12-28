@@ -115,6 +115,8 @@ pub extern "C" fn glm_reset(rows: u32, cols: u32) -> u32 {
         unsafe { SHAPE = (0, 0) };
         return 0;
     }
+    // A NEW DESIGN FORGETS THE LAST SURVEY'S FIT (PR #69's review): its degrees of freedom were still given.
+    crate::glm_survey::forget();
     unsafe {
         SHAPE = (rows, cols);
         STATS = Stats::empty();

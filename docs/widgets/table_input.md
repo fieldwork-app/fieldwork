@@ -341,6 +341,10 @@ It does not choose between rows that disagree. The table stays as read until a l
 
 ## History
 
+### 2026-12-28 · Excel serials past 9999, blank first lines, and early years from Parquet (0.38.2)
+
+**Fixed:** A date column written as Excel serial numbers listed a number past 2,958,465 (9999-12-31, Excel’s last day), such as a mistyped 20260318, as a date in the year 57369, and a larger one stopped the read. Each is now listed in **Data quality** as after Excel’s last day. A CSV opening on blank lines takes its separator from the first line that holds anything. A Parquet date before the year 1000 is written with four digits of year.
+
 ### 2026-12-27 · A data dictionary separated by semicolons or tabs (0.38.1)
 
 **Fixed:** a data dictionary given as a CSV in **Describe columns…** is read with its own separator, commas, semicolons

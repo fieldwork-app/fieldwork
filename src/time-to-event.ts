@@ -67,6 +67,8 @@ export function validateTimeToEvent(o:TimeToEventOptions,columns?:readonly strin
     throw new Error('Choose the column with the date the event happened or follow-up stopped, or the date follow-up ends, or both.');
   if(o.followUpEnds?.trim()&&dayOf(o.followUpEnds)===undefined)throw new Error(`Follow-up ends must be a date written YYYY-MM-DD, not "${o.followUpEnds}".`);
   for(const d of o.riskAtDays??[])if(!(Number.isFinite(d)&&d>=0))throw new Error(`A day to read the risk at must be 0 or more, not ${d}.`);
+  // WHOLE DAYS (PR #69's review): the receipt writes each as xsd:integer, and the curve steps by the day.
+  for(const d of o.riskAtDays??[])if(!Number.isInteger(d))throw new Error(`A day to read the risk at is a whole number of days, not ${d}.`);
   if(columns)for(const [what,c] of [['start',o.startField],['end',o.endField],['event',o.eventField],['group',o.groupBy]] as const)
     if(c?.trim()&&!columns.includes(c))throw new Error(`The table has no column "${c}" for the ${what}. Its columns are: ${columns.join(', ')}.`);
 }

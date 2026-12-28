@@ -135,6 +135,10 @@ The South London example: *Were deaths more common with one water supply than th
 
 ## History
 
+### 2026-12-28 · Methods no longer says each row was its own group (0.15.1)
+
+**Fixed:** Where rows were totalled into fewer groups and no column was left out, **Methods** said *Each row was its own group*. It now says that only where no two rows were combined.
+
 ### 2026-12-28 · Methods says what was totalled, in sentences (0.15.0)
 
 **Changed:** the line this step writes into **Methods** names the step, says the rows were totalled, counted or reduced

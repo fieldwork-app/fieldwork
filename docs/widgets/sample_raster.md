@@ -240,6 +240,10 @@ dengue and New York ozone read satellite files with it.
 
 ## History
 
+### 2026-12-28 · Memory refused for cell shares (0.15.1)
+
+**Fixed:** Where the kernel could not have the memory for crossed cells, it kept the sizes it had been asked for; it now keeps them only once the memory is had.
+
 ### 2026-12-27 · The cells of named values, counted over areas (0.15.0)
 
 **Added:** over areas, from a raster, the values named in **Configure…** are counted in each area, in `cells_<value>`,

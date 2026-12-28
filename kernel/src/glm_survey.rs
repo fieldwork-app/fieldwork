@@ -30,6 +30,8 @@ static mut RESULT: Fitted = Fitted { fitted: false, df: f64::NAN, clusters: 0, s
 
 #[derive(Clone, Copy)]
 struct Fitted { fitted: bool, df: f64, clusters: u32, strata: u32, lonely: u32 }
+/// Called by glm_reset: a new design has no survey fit until glm_fit_survey makes one.
+pub(crate) fn forget() { unsafe { RESULT = Fitted { fitted: false, df: f64::NAN, clusters: 0, strata: 0, lonely: 0 }; } }
 
 /// One row's sampling weight (0 or more), stratum and cluster codes. Set after `glm_reset` and before the fit.
 #[unsafe(no_mangle)]
@@ -232,6 +234,16 @@ mod tests {
             assert_eq!(glm_set_design(i as u32, W[i], H[i], clusters[i]), 1);
         }
         glm_fit_survey(family, 100, 1e-12)
+    }
+
+    /// A survey's fit is forgotten when the next design starts (PR #69's review): glm_reset left it answering.
+    #[test]
+    fn a_new_design_forgets_the_last_surveys_fit() {
+        let _guard = GLM_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        assert_eq!(fit(POISSON, &N, &C), 0);
+        assert!(glm_survey_df().is_finite());
+        assert_eq!(glm_reset(12, 2), 1);
+        assert!(glm_survey_df().is_nan(), "the last survey's degrees of freedom are still given");
     }
     fn close(a: f64, b: f64, tol: f64, what: &str) {
         assert!((a - b).abs() <= tol * b.abs().max(1.0), "{what}: {a} against {b}");

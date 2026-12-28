@@ -330,6 +330,10 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
 
+### 2026-12-28 · No degrees of freedom, and a design with no stratum (0.15.1)
+
+**Fixed:** Under a survey design whose clusters and strata leave no degrees of freedom, the measures had no interval and blamed a weighted risk of 0 or 1. Each now says there are no degrees of freedom, and the sentence says no measure has an interval rather than *t on the 0 degrees of freedom*. A design with a cluster and no stratum is no longer said as *undefined has one cluster*.
+
 ### 2026-12-27 · Any number of strata and trend levels (0.15.0)
 
 **Changed:** stratified, the Mantel-Haenszel figures and Breslow-Day are given over any number of strata, where they

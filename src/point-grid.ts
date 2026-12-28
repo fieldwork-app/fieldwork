@@ -45,8 +45,22 @@ export interface GridPoint {id:string; name:string; coordinates:Position}
 export function gridPoints(geometry:Boundary,spacingM:number):GridPoint[]{
   const [x0,y0,x1,y1]=boundaryExtent(geometry),dy=spacingM/metresNorth((y0+y1)/2),dx=spacingM/metresEast((y0+y1)/2);
   const points:GridPoint[]=[];
+  // ONLY WHERE A PART REACHES (PR #69's review): every cell of the whole extent was tested, so small parts far apart,
+  // such as islands, made millions of cells for a few hundred points. The lattice is the extent's as before; each row is
+  // scanned over the columns some part's extent covers, in order, so the points and their numbers are unchanged.
+  const parts=(geometry.type==='MultiPolygon'?geometry.coordinates:[geometry.coordinates]).map(p=>{
+    const xs=p.flat().map(q=>q[0]),ys=p.flat().map(q=>q[1]);
+    return [lowest(xs),lowest(ys),highest(xs),highest(ys)] as const;});
+  // The columns summed as before, to the last bit; each part's span is widened by a column either side, so no cell the
+  // whole-extent scan tested inside a part is missed, and the containment test still decides.
+  const xs:number[]=[];for(let x=x0+dx/2;x<x1;x+=dx)xs.push(x);
   for(let y=y0+dy/2;y<y1;y+=dy){
-    const row:Position[]=[];for(let x=x0+dx/2;x<x1;x+=dx)row.push([x,y]);
+    const spans=parts.filter(([,b0,,b1])=>y>=b0-dy&&y<=b1+dy)
+      .map(([a0,,a1])=>[Math.max(0,Math.floor((a0-x0)/dx-0.5)-1),Math.min(xs.length-1,Math.ceil((a1-x0)/dx-0.5)+1)] as const)
+      .filter(([a,b])=>a<=b).sort((a,b)=>a[0]-b[0]);
+    const row:Position[]=[];let next=0;
+    for(const [a,b] of spans)for(let i=Math.max(a,next);i<=b;i++){row.push([xs[i]!,y]);next=i+1;}
+    if(!row.length)continue;
     const relations=pointRelations(row,geometry);
     row.forEach((p,i)=>{if(relations[i]==='Outside')return;
       if(points.length>=MAX_POINT_RECORDS)throw new Error(`This grid would make more than `

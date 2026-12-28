@@ -67,6 +67,10 @@ A subject with nothing in the group column forms a group of its own, named **No*
 
 ## History
 
+### 2026-12-28 · Whole days only (0.1.2)
+
+**Fixed:** A day to read the risk at must be a whole number of days, as the receipt writes it; 1.5 was taken.
+
 ### 2026-12-26 · A curve at one half is at one half (0.1.1)
 
 **Fixed:** a curve exactly at one half could be held a little above it by the computer's rounding, and the median was

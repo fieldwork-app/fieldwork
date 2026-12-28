@@ -123,6 +123,10 @@ or exact methods.
 
 ## History
 
+### 2026-12-28 · No degrees of freedom, and a design with no stratum (0.19.1)
+
+**Fixed:** Under a survey design whose clusters and strata leave no degrees of freedom for the coefficients, the errors were said as *t on 0* or *-1 degrees of freedom*. They now say no degrees of freedom are left for t, so no interval or p. A design with a cluster and no stratum is no longer said as *undefined has one cluster*. A model fitted after a survey model no longer carries the survey fit’s degrees of freedom in the kernel.
+
 ### 2026-12-27 · Fitted under a survey's design (0.19.0)
 
 **Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, logistic,

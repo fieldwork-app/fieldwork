@@ -55,6 +55,10 @@ checked rather than taken on trust.
 
 ## History
 
+### 2026-12-28 · Only the cells the boundary’s parts reach (0.5.1)
+
+**Fixed:** Every cell of the boundary’s whole extent was tested, so a few small parts far apart, such as islands, made millions of cells for a few hundred points: about 800 points over two islands 4° apart took 4.3 s. Each row is now tested only over the columns some part reaches. The points, their order and their numbers are unchanged, checked against the whole-extent scan on a boundary with a hole, on islands and on overlapping parts.
+
 ### 2026-12-27 · A province's grid (0.5.0)
 
 **Changed:** a grid can have up to 250,000 points, the most a map or table of points is measured to draw. Before, it

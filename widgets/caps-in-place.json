@@ -989,6 +989,24 @@
   },
   {
    "file": "src/shapefile.ts",
+   "expression": "length<20",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/shapefile.ts",
+   "expression": "length<40",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/shapefile.ts",
+   "expression": "length<44",
+   "class": "not-a-limit",
+   "count": 1
+  },
+  {
+   "file": "src/shapefile.ts",
    "expression": "zone>60",
    "class": "not-a-limit",
    "count": 1

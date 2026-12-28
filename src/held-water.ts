@@ -110,6 +110,9 @@ export const unitRiversFrom=(csv:string,path='units.csv'):Map<string,UnitRiver>=
  *  and no land: never land with its rivers left in. Areas rounded to the lists' own three decimals. */
 export function unitAreaColumns(units:readonly string[],areas:ReadonlyMap<string,UnitArea>,rivers?:ReadonlyMap<string,UnitRiver>):Record<typeof UNIT_AREA_COLUMNS[number],number|null>{
   const round=(x:number)=>Math.round(x*1000)/1000;
+  // LAND IS NEVER NEGATIVE (PR #69's review). Below the lists' rounding it is 0; past it the lakes and rivers measure
+  // more than the unit, which is a finding about the lists, so the unit has no land figure rather than a made-up 0.
+  const land=(x:number)=>{const r=round(x);return r<0?null:r===0?0:r;};
   const empty={rivers:null,river_km2:null,river_km2_not_lake:null};
   const rows=units.map(u=>areas.get(u));
   if(!rows.length||rows.some(r=>!r))return {lakes:null,lake_km2:null,unit_km2:null,lake_share:null,...empty,land_km2:null};
@@ -117,11 +120,11 @@ export function unitAreaColumns(units:readonly string[],areas:ReadonlyMap<string
   const lake=held.reduce((s,r)=>s+r.lake_km2,0),unit=held.reduce((s,r)=>s+r.unit_km2,0);
   const lakes=held.length===1?{...held[0]!}
     :{lakes:null,lake_km2:round(lake),unit_km2:round(unit),lake_share:unit>0?Math.round(lake/unit*1e5)/1e5:null};
-  if(!rivers)return {...lakes,...empty,land_km2:round(unit-lake)};
+  if(!rivers)return {...lakes,...empty,land_km2:land(unit-lake)};
   const flowing=units.map(u=>rivers.get(u));
   if(flowing.some(r=>!r))return {...lakes,...empty,land_km2:null};
   const r=flowing as UnitRiver[],river=r.reduce((s,x)=>s+x.river_km2,0),notLake=r.reduce((s,x)=>s+x.river_km2_not_lake,0);
-  return {...lakes,rivers:r.length===1?r[0]!.rivers:null,river_km2:round(river),river_km2_not_lake:round(notLake),land_km2:round(unit-lake-notLake)};
+  return {...lakes,rivers:r.length===1?r[0]!.rivers:null,river_km2:round(river),river_km2_not_lake:round(notLake),land_km2:land(unit-lake-notLake)};
 }
 
 const unitAreasRead=new Map<string,Map<string,UnitArea>>(),unitRiversRead=new Map<string,Map<string,UnitRiver>>();

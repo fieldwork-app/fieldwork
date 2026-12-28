@@ -86,3 +86,11 @@ export function surveyContrast(rows:readonly (SurveyRow&{group:1|0|-1})[],level=
   const out=new Float64Array(kernel.memory.buffer,kernel.survey_ptr(1),CONTRAST.length).slice();
   return {...Object.fromEntries(CONTRAST.map((f,i)=>[f,out[i]!])) as Omit<SurveyContrast,'level'>,level};
 }
+
+/** THE STRATA WITH ONE CLUSTER, said (PR #69's review): with no stratum declared the design is one stratum, and it is
+ *  said as the design, never as an undefined stratum. */
+export function lonelySentence(stratum:string|undefined,lonely:readonly string[],list:(xs:string[])=>string):string{
+  if(!lonely.length)return '';
+  if(!stratum)return 'The design has one cluster, centred on the overall mean. ';
+  return `${list(lonely.map(s=>`${stratum} ${s}`))} ${lonely.length===1?'has':'have'} one cluster, centred on the overall mean. `;
+}

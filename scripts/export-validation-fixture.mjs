@@ -241,7 +241,14 @@ const sohoVoronoiChain=()=>{
  *  dataRef, and South London's export at 865d303 is the first of its pins to carry them. Each workflow is put back
  *  whole, in the shape the bundle held it, so a builder that reads `document.nodes` finds its tables. */
 const readBundle=path=>{
-  const bundle=JSON.parse(gunzipSync(readFileSync(path)));
+  // AT THE PINNED COMMIT (PR #69's review): the checkout beside this repository may be ahead of or behind the pin in
+  // widgets/examples.json, and a fixture is the pin's, as every other example builder here reads it.
+  const dir=new URL('./',path),name=dir.pathname.replace(/\/$/,'').split('/').pop();
+  const pin=JSON.parse(readFileSync(new URL('../widgets/examples.json',import.meta.url),'utf8')).examples
+    .find(e=>e.repository?.replace(/\/$/,'').endsWith(`/${name}`));
+  if(!pin?.commit)throw new Error(`${name} is not pinned in widgets/examples.json.`);
+  const bundle=JSON.parse(gunzipSync(execFileSync('git',['-C',dir.pathname,'show',`${pin.commit}:fieldwork-project.json.gz`],
+    {maxBuffer:1<<30,env:OWN_REPO_ENV})));
   for(const w of bundle.workflows??[]){
     if(w.document?.workflow)w.document={...w.document,workflow:hydrated(w.document.workflow,bundle.payloads??{},true)};
     else if(w.document)w.document=hydrated(w.document,bundle.payloads??{},true);

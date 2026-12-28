@@ -150,8 +150,10 @@ static mut ROWS: usize = 0;
 pub extern "C" fn coverage_prepare(edges: u32, limit: u32, rows: u32) -> u32 {
     let bytes = 32 * edges as u128 + 8 * edges as u128 + 24 * limit as u128 + 8 * rows as u128 + 16;
     if !crate::fits(bytes) { return 0; }
+    // THE SIZES ONLY ONCE THE MEMORY IS HAD (PR #69's review): set first, a refused grow left them larger than the block.
+    if !grow(bytes as usize) { return 0; }
     unsafe { EDGES = edges as usize; LIMIT = limit as usize; ROWS = rows as usize; }
-    if grow(bytes as usize) { 1 } else { 0 }
+    1
 }
 
 /// Where the edges are (0, f64 ×4 each), or the crossed cells (1: row, column, share as f64 ×3 each).

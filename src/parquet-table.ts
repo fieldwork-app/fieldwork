@@ -18,7 +18,9 @@ interface Element {name:string; type?:string; converted_type?:string; scale?:num
   logical_type?:{type:string; isAdjustedToUTC?:boolean}}
 
 const pad=(n:number,w=2)=>String(n).padStart(w,'0');
-const day=(d:Date)=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
+// FOUR DIGITS OF YEAR (PR #69's review): the year 812 was written 812-01-05, which no ISO reader takes.
+export const parquetDay=(d:Date)=>`${pad(d.getUTCFullYear(),4)}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
+const day=parquetDay;
 function clock(d:Date,utc:boolean){
   const s=d.getUTCSeconds(),ms=d.getUTCMilliseconds();
   return `${day(d)}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}${s||ms?`:${pad(s)}`:''}${ms?`.${pad(ms,3)}`:''}${utc?'Z':''}`;

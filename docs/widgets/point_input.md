@@ -170,6 +170,10 @@ events is something your labels and your weights have to say.
 
 ## History
 
+### 2026-12-28 · Excel serials past 9999, blank first lines, and short Shapefile records (0.27.2)
+
+**Fixed:** Dates written as Excel serial numbers past 9999-12-31 are listed as unreadable, never read as a six-digit year or stopping the read. A CSV opening on blank lines takes its separator from the first line that holds anything. A zipped Shapefile whose record is shorter than its shape, or counts more points or parts than it holds, is refused with the record’s number.
+
 ### 2026-12-28 · Rows at a shared position counted in the receipt (0.27.1)
 
 **Fixed:** where rows share a position, the receipt counts them as the sentence does, so the number the sentence

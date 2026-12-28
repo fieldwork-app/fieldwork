@@ -140,6 +140,10 @@ municipality), and Sierra Leone (cases per 100,000 people by district, over the 
 
 ## History
 
+### 2026-12-28 · A design with no stratum (0.13.1)
+
+**Fixed:** A survey design that declares a cluster but no stratum, with one cluster in all, was said as *undefined has one cluster*. It is now said as *The design has one cluster, centred on the overall mean.*
+
 ### 2026-12-27 · Rates under a survey's design (0.13.0)
 
 **Added:** where the table declares a sampling weight, a stratum or a cluster in **Describe columns…**, each group's

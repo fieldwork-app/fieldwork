@@ -25,7 +25,7 @@
 import type {DataTable} from './data-table.js';
 import {fileKeyColumns,wideRecords} from './data-table.js';
 import type {Scale,Code,DesignRole} from './column-metadata.js';
-import {surveyEstimate,type SurveyRow} from './survey-design.js';
+import {surveyEstimate,lonelySentence,type SurveyRow} from './survey-design.js';
 
 export interface DescribeSettings {
   /** The columns to describe, in this order. Absent: every column but by and within, as the table has them. */
@@ -119,7 +119,7 @@ function designSentence(design:{weight?:string;stratum?:string;cluster?:string},
     +'the degrees of freedom of the clusters and strata holding each group; a percent’s interval is Korn and Graubard’s. '
     +'Each group is estimated within the whole design. '
     +(acrossToo?'A survey percent is of each group’s recorded values. ':'')
-    +(lonely.length?`${list(lonely.map(s=>`${design.stratum} ${s}`))} ${lonely.length===1?'has':'have'} one cluster, centred on the overall mean. `:'')
+    +lonelySentence(design.stratum,lonely,list)
     +(leftOut?`${plural(leftOut,'record')} with no usable weight, stratum or cluster ${leftOut===1?'is':'are'} in no survey figure. `:'');
 }
 

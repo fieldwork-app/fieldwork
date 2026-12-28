@@ -1,7 +1,7 @@
 import type {DataTable} from './data-table.js';
 import type {EpiEstimate} from './epi-estimate.js';
 import type {TwoByTwoRequest,TwoByTwoResult} from './two-by-two.js';
-import {surveyContrast,surveyEstimate,type SurveyRow} from './survey-design.js';
+import {surveyContrast,surveyEstimate,lonelySentence,type SurveyRow} from './survey-design.js';
 
 /** TWO-BY-TWO UNDER A SURVEY'S DESIGN (data-2, 2026-12-27; stat-1's order, decided 2026-12-19: intervals from the
  *  weights, strata and clusters themselves). Where the line list declares a weight, a stratum or a cluster (Describe
@@ -72,12 +72,14 @@ export function twoByTwoSurvey(table:DataTable,request:TwoByTwoRequest,result:Pi
     return {risk:e.mean,se:e.meanSe,lower:read(e.proportionLower),upper:read(e.proportionUpper),degreesOfFreedom:e.degreesOfFreedom,
       designEffect:read(e.designEffect),records:e.rows};};
   const riskExposed=risk(1),riskUnexposed=risk(0);
-  const df=k.degreesOfFreedom,method=refused?'Taylor linearization':`Taylor linearization, t on ${plural(df,'degree')} of freedom`;
+  const df=k.degreesOfFreedom,method=refused||!(df>0)?'Taylor linearization':`Taylor linearization, t on ${plural(df,'degree')} of freedom`;
   const figure=(name:string,value:number,lower:number,upper:number,why:string):Omit<EpiEstimate,'reportedAs'>=>{
     why=refused??why;
     const v=read(value),lo=read(lower),hi=read(upper);
+    // NO DEGREES OF FREEDOM is the reason where there are none (PR #69's review): a risk of 1/2 was blamed as 0 or 1.
+    const intervalWhy=!refused&&!(df>0)?'No interval: there are no degrees of freedom.':why;
     return {name:name+UNDER_DESIGN,value:v,lower:v===null?null:lo,upper:v===null?null:hi,level,method,conventionalLabel:null,conventionalLabelSource:null,
-      unavailable:v===null?why:null,...(v!==null&&(lo===null||hi===null)?{intervalUnavailable:why}:{}),notes:[]};};
+      unavailable:v===null?why:null,...(v!==null&&(lo===null||hi===null)?{intervalUnavailable:intervalWhy}:{}),notes:[]};};
   const zero=(g:string)=>`The weighted risk among "${g}" is 0, so the ratio's log interval is undefined.`;
   const made:Record<string,Omit<EpiEstimate,'reportedAs'>>={
     'risk ratio':figure('risk ratio',k.ratio,k.ratioLower,k.ratioUpper,k.riskUnexposed===0?`"${unexposed}" has a weighted risk of 0, so the ratio has no value.`:zero(exposed)),
@@ -93,8 +95,9 @@ export function twoByTwoSurvey(table:DataTable,request:TwoByTwoRequest,result:Pi
   const sentence=`Under the declared design (${list(parts)}), weighted: ${said(riskExposed,exposed)} and ${said(riskUnexposed,unexposed)} are ${caseValue}, `
     +`each interval Korn and Graubard’s; `+(refused?`the measures are not estimated under it: ${refused} `
     :`the measures’ standard errors by Taylor linearization, clusters taken as drawn with replacement and no finite `
-    +`population correction, their intervals t on the ${plural(df,'degree')} of freedom of the clusters and strata holding either group. `)
-    +(lonely.length?`${list(lonely.map(s=>`${design.stratum} ${s}`))} ${lonely.length===1?'has':'have'} one cluster, centred on the overall mean. `:'')
+    +(df>0?`population correction, their intervals t on the ${plural(df,'degree')} of freedom of the clusters and strata holding either group. `
+      :'population correction; the clusters and strata holding either group leave no degrees of freedom, so no measure has an interval. '))
+    +lonelySentence(design.stratum,lonely,list)
     +(leftOut?`${plural(leftOut,'record')} with no usable weight, stratum or cluster ${leftOut===1?'is':'are'} in no survey figure. `:'');
   return {design,level,leftOut,lonely,exposed:riskExposed,unexposed:riskUnexposed,degreesOfFreedom:df,...(refused?{refused}:{}),estimates,sentence:sentence.trim()};
 }

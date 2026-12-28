@@ -116,16 +116,24 @@ function shape(v:DataView,at:number,length:number,name:string,n:number):Geometry
   if(t===0)return null;
   const xy=(o:number):Position=>[v.getFloat64(o,true),v.getFloat64(o+8,true)];
   const kind=KINDS[t];
-  if(kind==='points'&&(t===1||t===11||t===21))return {type:'Point',coordinates:xy(at+4)};
+  // EACH RECORD HOLDS WHAT IT STATES (PR #69's review): a record shorter than its shape, or counting more points or
+  // parts than it holds, read past its end; it is refused by its number instead.
+  const short=()=>new Error(`${name}.shp record ${n} is shorter than the shape it states.`);
+  if(kind==='points'&&(t===1||t===11||t===21)){if(length<20)throw short();return {type:'Point',coordinates:xy(at+4)};}
   if(kind==='points'){
+    if(length<40)throw short();
     const count=v.getInt32(at+36,true);
+    if(count<0||40+16*count>length)throw new Error(`${name}.shp record ${n} states more points than it holds.`);
     const pts=Array.from({length:count},(_,i)=>xy(at+40+16*i));
     return pts.length===1?{type:'Point',coordinates:pts[0]!}:{type:'MultiPoint',coordinates:pts};
   }
   if(kind!=='lines'&&kind!=='polygons')throw new Error(`${name}.shp record ${n} is of shape type ${t}, which this reader does not read.`);
+  if(length<44)throw short();
   const parts=v.getInt32(at+36,true),count=v.getInt32(at+40,true);
   if(parts<0||count<0||44+4*parts+16*count>length)throw new Error(`${name}.shp record ${n} states more points than it holds.`);
   const starts=Array.from({length:parts},(_,i)=>v.getInt32(at+44+4*i,true));
+  if(starts.some((s,i)=>s<0||s>count||(i>0&&s<starts[i-1]!)))
+    throw new Error(`${name}.shp record ${n} names its parts out of order or past its points.`);
   const base=at+44+4*parts;
   const rings=starts.map((s,i)=>Array.from({length:(starts[i+1]??count)-s},(_,k)=>xy(base+16*(s+k))));
   if(kind==='lines')return rings.length===1?{type:'LineString',coordinates:rings[0]!}:{type:'MultiLineString',coordinates:rings};

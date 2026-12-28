@@ -195,10 +195,13 @@ pub extern "C" fn utm_gather_rows(width: u32, row0: u32, rows: u32, factor: u32,
     let cells = unsafe { core::slice::from_raw_parts(utm_gather_ptr(0) as *const f64, room) };
     let sums = unsafe { core::slice::from_raw_parts_mut(utm_gather_ptr(1) as *mut f64, 2 * gw * gh) };
     let area = (rx * ry).abs();
+    // NO FURTHER THAN THE GRID AND THE ROOM (PR #69's review): a row wider than the grid indexed past the sums, and more
+    // rows than the room held read past the cells.
+    let width_held = width.min(gw * factor);
     for r in 0..rows as usize {
         let gr = (row0 as usize + r) / factor;
-        if gr >= gh { break; }
-        for c in 0..width {
+        if gr >= gh || (r + 1) * width > room { break; }
+        for c in 0..width_held {
             let v = cells[r * width + c];
             if !v.is_finite() || (has_no_data != 0 && v == no_data) { continue; }
             let i = gr * gw + c / factor;
@@ -248,6 +251,18 @@ mod tests {
         (30, false, -3.0, 0.0, 499999.999999999, 0.0),
         (37, true, 36.8, -1.29, 255196.20514514938, 9857310.150972156),
     ];
+    /// A row wider than the gathered grid (PR #69's review): its columns past the grid indexed past the sums.
+    #[test]
+    fn a_row_wider_than_the_grid_is_gathered_only_where_the_grid_reaches() {
+        assert_eq!(utm_gather_prepare(2, 1, 8), 1);
+        let cells = unsafe { core::slice::from_raw_parts_mut(utm_gather_ptr(0) as *mut f64, 8) };
+        cells.copy_from_slice(&[1., 2., 3., 4., 5., 6., 7., 8.]);
+        utm_gather_rows(8, 0, 1, 1, 500000., 10., -10., 0, 0., 0);
+        let sums = unsafe { core::slice::from_raw_parts(utm_gather_ptr(1) as *const f64, 4) };
+        assert_eq!(sums, &[1., 1., 2., 1.]);
+        // More rows than the room holds reads no further than the room.
+        utm_gather_rows(8, 0, 3, 1, 500000., 10., -10., 0, 0., 0);
+    }
     #[test]
     fn forward_agrees_with_pyproj_to_a_micrometre() {
         for (zone, south, lon, lat, x, y) in PYPROJ {

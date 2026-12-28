@@ -3748,11 +3748,20 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
       **`data-3` to `data-6` moved to 0.238 on 2026-12-28** (the practitioner: *"Agree with plan"*, wrapping up 0.237):
       each is a new worked example in its own repository, built through the interface and landing on a green gate, more
       than the batch's close holds. `data-2` is done here (Rate, Two-by-two and Regression above). 0.238 item 14.
-    - **The end-of-batch lab re-run, 2026-12-28 (`order-1`): none owed.** `validate:parity` reads no entry
-      computation-changed against the lab pinned at c6ecb78, the lab's main. Each computation this batch built has its
-      own check, merged as it was built: 79, and 96 to 101. This round's Apply ruleset 0.29.0 and Total within groups
-      0.15.0 change the Methods words, not a figure. Left as before: 77 of 102 entries behind by version, 62 with no
-      digest, backfilled as fixtures are refreshed (`lab-4`).
+    - **The end-of-batch lab re-run, 2026-12-28 (`order-1`): owed, for 31 checks.** First recorded here as none owed,
+      which was wrong: the search was for the words "computation changed", and `validate:parity` heads the list
+      *Computing files changed since the lab ran the check*. On f15b6652 it held 31 entries, nearly all through the
+      kernel, rebuilt this batch (last in 7c6fc8cc, Two-by-two 0.15.0), whose digest covers the whole module. The
+      gate's parity check reports that drift and does not fail on it. All 31 are re-exported from the batch's last code
+      commit and re-run in one lab PR, then pinned. Check 94's `coversRelease` (0.21.0, found by PR #69's review) is put
+      right by that re-run: parity reads it from the lab's own result, so a hand edit in `widgets/parity.json` fails.
+    - **PR #69's review, 2026-12-28** (the practitioner's, request changes): the six blockers and the medium items fixed,
+      each with a test failing first, in 14 patch releases. `tests/what-pr-69s-review-found.test.mjs` (12) and two kernel
+      tests. Not done here: the exact enumeration of a large summary two-by-two on the main thread, which the review
+      offers a measured threshold for (`no-limits-without-decision`): it goes with 0.238 item 13, beside the exact
+      computations in a worker. **Found with blocker 5:** Point grid now tests only the rows and columns each part
+      reaches, so islands are quick; a single thin part lying across a wide extent, such as a diagonal coast, still scans
+      most of its extent. Measured, not limited.
     - **Notes:** 33 the notes-audience read.
     - **Done 2026-12-24, found by the next WebKit verify run on batch-0.237 (run 51503511071; the practitioner: *"Yes,
       fix the Draft line-chart overlap and dispatch verify"*), Chart 0.40.3:** with figure 52 fixed, the gallery test

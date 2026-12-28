@@ -95,6 +95,10 @@ column is also estimated under that design, beside its plain figures:
 
 ## History
 
+### 2026-12-28 · A design with no stratum (0.4.1)
+
+**Fixed:** A survey design that declares a cluster but no stratum, with one cluster in all, was said as *undefined has one cluster*. It is now said as *The design has one cluster, centred on the overall mean.*
+
 ### 2026-12-24 · Under a survey's design (0.4.0)
 
 **Added:** where the table declares a sampling weight, stratum or cluster, each column is also estimated under the

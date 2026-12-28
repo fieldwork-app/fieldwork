@@ -107,7 +107,10 @@
    "src/normal-tail.ts",
    "src/multiplicity.ts",
    "kernel/src/multiplicity.rs",
-   "kernel/src/negbin.rs"
+   "kernel/src/negbin.rs",
+   "kernel/src/glm_survey.rs",
+   "kernel/src/survey.rs",
+   "src/survey-design.ts"
   ],
   "definition": "src/regression.ts"
  },
