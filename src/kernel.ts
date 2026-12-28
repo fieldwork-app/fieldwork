@@ -24,7 +24,7 @@ export interface Kernel {
   conditional_odds_ratio:Cells;
   /** Ordered levels of one exposure (fepi-2): set each level's score, cases and non-cases in turn from 0, then read the
    *  extended Mantel-Haenszel chi-square for linear trend, its p on one degree of freedom, and each level's odds against
-   *  the first. `trend_set_row` returns 0 for a row out of turn, past 1,024, or not finite and non-negative. */
+   *  the first. `trend_set_row` returns 0 for a row out of turn, past the memory the kernel can grow to, or not finite and non-negative. */
   trend_reset():void; trend_set_row(index:number,score:number,cases:number,controls:number):number;
   trend_chi_square(count:number):number; trend_p_value(count:number):number; trend_odds_ratio(index:number,count:number):number;
   /** Strata (experiment 237, step 2): set each table, then read the figures across the first `count`. */

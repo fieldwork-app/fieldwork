@@ -23,6 +23,9 @@ pub(crate) fn fits(bytes: u128) -> bool {
     bytes + 65_535 < 1u128 << 32
 }
 
+/// Rows held between calls, in room that grows to the table.
+pub(crate) mod grown;
+
 pub mod glm;
 pub mod glm_survey;
 
@@ -380,8 +383,8 @@ pub extern "C" fn unmatched_case_control_sample_size(
     )
 }
 
-const MAX_TREND_ROWS: usize = 1_024;
-static mut TREND_ROWS: [[f64; 3]; MAX_TREND_ROWS] = [[0.0; 3]; MAX_TREND_ROWS];
+// The exposure levels, as many as the table has: the room grows (2026-12-27; it held 1,024 and refused more).
+static mut TREND_ROWS: grown::Grown<3> = grown::Grown::new();
 static mut TREND_LENGTH: usize = 0;
 #[cfg(test)]
 static TREND_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -398,7 +401,6 @@ pub extern "C" fn trend_set_row(index: u32, score: f64, cases: f64, controls: f6
     let index = index as usize;
     let length = unsafe { TREND_LENGTH };
     if index != length
-        || index >= MAX_TREND_ROWS
         || !score.is_finite()
         || !cases.is_finite()
         || !controls.is_finite()
@@ -407,11 +409,12 @@ pub extern "C" fn trend_set_row(index: u32, score: f64, cases: f64, controls: f6
     {
         return 0;
     }
-    let rows = core::ptr::addr_of_mut!(TREND_ROWS) as *mut [f64; 3];
-    unsafe {
-        *rows.add(index) = [score, cases, controls];
-        TREND_LENGTH = length + 1;
+    let rows = unsafe { &mut *core::ptr::addr_of_mut!(TREND_ROWS) };
+    if !rows.reserve(index + 1, length) {
+        return 0;
     }
+    rows.set(index, [score, cases, controls]);
+    unsafe { TREND_LENGTH = length + 1 };
     1
 }
 
@@ -420,14 +423,14 @@ fn trend_statistics(count: u32) -> Option<(f64, f64, f64, f64)> {
     if count < 2 || count != unsafe { TREND_LENGTH } {
         return None;
     }
-    let rows = core::ptr::addr_of!(TREND_ROWS) as *const [f64; 3];
+    let rows = unsafe { &*core::ptr::addr_of!(TREND_ROWS) };
     let mut t1 = 0.0;
     let mut t2 = 0.0;
     let mut t3 = 0.0;
     let mut cases_total = 0.0;
     let mut controls_total = 0.0;
     for index in 0..count {
-        let [score, cases, controls] = unsafe { *rows.add(index) };
+        let [score, cases, controls] = rows.at(index);
         let row_total = cases + controls;
         t1 += cases * score;
         t2 += row_total * score;
@@ -474,9 +477,9 @@ pub extern "C" fn trend_odds_ratio(index: u32, count: u32) -> f64 {
     if count < 2 || count != unsafe { TREND_LENGTH } || index >= count {
         return f64::NAN;
     }
-    let rows = core::ptr::addr_of!(TREND_ROWS) as *const [f64; 3];
-    let [_base_score, base_cases, base_controls] = unsafe { *rows };
-    let [_score, cases, controls] = unsafe { *rows.add(index) };
+    let rows = unsafe { &*core::ptr::addr_of!(TREND_ROWS) };
+    let [_base_score, base_cases, base_controls] = rows.at(0);
+    let [_score, cases, controls] = rows.at(index);
     if base_cases <= 0.0 || base_controls <= 0.0 || controls <= 0.0 {
         return f64::NAN;
     }
@@ -764,9 +767,11 @@ pub extern "C" fn frequency_ci_upper(frequency: f64, total: f64) -> f64 {
 /// zero, so a total within it holds every margin within it too.
 const MAX_EXACT_COUNT: f64 = 9_007_199_254_740_991.0;
 const LEGACY_TWO_SIDED_TOLERANCE: f64 = 1.000_001;
-const MAX_STRATA: usize = 1_024;
 const MAX_STRATIFIED_EXACT_WIDTH: usize = 4_096;
-static mut STRATIFIED_TABLES: [[f64; 4]; MAX_STRATA] = [[0.0; 4]; MAX_STRATA];
+// The strata, as many as the table has: the room grows (2026-12-27; it held 1,024 and refused more). STRATA_SET is one
+// past the highest stratum set, so a count beyond it reads nothing that was never set.
+static mut STRATIFIED_TABLES: grown::Grown<4> = grown::Grown::new();
+static mut STRATA_SET: usize = 0;
 static mut STRATIFIED_EXACT_CURRENT: [f64; MAX_STRATIFIED_EXACT_WIDTH + 1] =
     [0.0; MAX_STRATIFIED_EXACT_WIDTH + 1];
 static mut STRATIFIED_EXACT_NEXT: [f64; MAX_STRATIFIED_EXACT_WIDTH + 1] =
@@ -786,15 +791,21 @@ fn valid_stratified_count(value: f64) -> bool {
 #[unsafe(no_mangle)]
 pub extern "C" fn stratified_set_table(index: u32, a: f64, b: f64, c: f64, d: f64) -> i32 {
     let index = index as usize;
-    if index >= MAX_STRATA
-        || ![a, b, c, d]
+    if ![a, b, c, d]
             .iter()
             .all(|value| valid_stratified_count(*value))
     {
         return 0;
     }
+    let set = unsafe { STRATA_SET };
+    let tables = unsafe { &mut *core::ptr::addr_of_mut!(STRATIFIED_TABLES) };
+    let Some(needed) = index.checked_add(1) else { return 0 };
+    if !tables.reserve(needed, set) {
+        return 0;
+    }
+    tables.set(index, [a, b, c, d]);
     unsafe {
-        STRATIFIED_TABLES[index] = [a, b, c, d];
+        STRATA_SET = set.max(needed);
         STRATIFIED_EXACT_HELD = None;
     }
     1
@@ -802,7 +813,7 @@ pub extern "C" fn stratified_set_table(index: u32, a: f64, b: f64, c: f64, d: f6
 
 fn stratified_fold(count: u32) -> Option<(f64, f64, f64, f64, f64, f64, f64)> {
     let count = count as usize;
-    if count == 0 || count > MAX_STRATA {
+    if count == 0 || count > unsafe { STRATA_SET } {
         return None;
     }
     let mut or_numerator = 0.0;
@@ -812,9 +823,9 @@ fn stratified_fold(count: u32) -> Option<(f64, f64, f64, f64, f64, f64, f64)> {
     let mut rr_variance_numerator = 0.0;
     let mut mh_numerator = 0.0;
     let mut mh_denominator = 0.0;
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     for index in 0..count {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let total = a + b + c + d;
         if total <= 0.0 {
             continue;
@@ -859,9 +870,9 @@ fn stratified_mh_odds_ratio_interval(count: u32, z: f64, upper: bool) -> f64 {
     let mut p1 = 0.0;
     let mut p2 = 0.0;
     let mut p3 = 0.0;
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let total = a + b + c + d;
         if total <= 0.0 {
             continue;
@@ -950,13 +961,13 @@ fn breslow_day_components(count: u32) -> Option<(f64, f64)> {
     if !common_odds.is_finite() || common_odds <= 0.0 {
         return None;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let mut statistic = 0.0;
     let mut observed_sum = 0.0;
     let mut expected_sum = 0.0;
     let mut variance_sum = 0.0;
     for index in 0..count as usize {
-        let [observed, b, c, d] = unsafe { *tables.add(index) };
+        let [observed, b, c, d] = tables.at(index);
         let cases = observed + c;
         let non_cases = b + d;
         let exposed = observed + b;
@@ -1010,14 +1021,14 @@ pub extern "C" fn stratified_breslow_day_tarone_odds_ratio(count: u32) -> f64 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn stratified_legacy_woolf_odds_ratio(count: u32) -> f64 {
-    if count < 2 {
+    if count < 2 || count as usize > unsafe { STRATA_SET } {
         return f64::NAN;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let mut weighted_log_sum = 0.0;
     let mut weight_sum = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         if a <= 0.0 || b <= 0.0 || c <= 0.0 || d <= 0.0 {
             return f64::NAN;
         }
@@ -1031,7 +1042,7 @@ pub extern "C" fn stratified_legacy_woolf_odds_ratio(count: u32) -> f64 {
     let pooled_log_odds = weighted_log_sum / weight_sum;
     let mut statistic = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let weight = 1.0 / (1.0 / a + 1.0 / b + 1.0 / c + 1.0 / d);
         let difference = libm::log(a * d / (b * c)) - pooled_log_odds;
         statistic += difference * difference * weight;
@@ -1041,14 +1052,14 @@ pub extern "C" fn stratified_legacy_woolf_odds_ratio(count: u32) -> f64 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn stratified_legacy_woolf_risk_ratio(count: u32) -> f64 {
-    if count < 2 {
+    if count < 2 || count as usize > unsafe { STRATA_SET } {
         return f64::NAN;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let mut weighted_log_sum = 0.0;
     let mut weight_sum = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         if a <= 0.0 || c <= 0.0 {
             return f64::NAN;
         }
@@ -1068,7 +1079,7 @@ pub extern "C" fn stratified_legacy_woolf_risk_ratio(count: u32) -> f64 {
     let pooled_log_risk = weighted_log_sum / weight_sum;
     let mut statistic = 0.0;
     for index in 0..count as usize {
-        let [a, b, c, d] = unsafe { *tables.add(index) };
+        let [a, b, c, d] = tables.at(index);
         let risk_ratio = (a / (a + b)) / (c / (c + d));
         let weight = 1.0 / (b / (a * (a + b)) + d / (c * (c + d)));
         let difference = libm::log(risk_ratio) - pooled_log_risk;
@@ -1079,10 +1090,10 @@ pub extern "C" fn stratified_legacy_woolf_risk_ratio(count: u32) -> f64 {
 
 fn stratified_exact_coefficients(count: u32) -> Option<(usize, usize)> {
     let count = count as usize;
-    if count == 0 || count > MAX_STRATA {
+    if count == 0 || count > unsafe { STRATA_SET } {
         return None;
     }
-    let tables = core::ptr::addr_of!(STRATIFIED_TABLES) as *const [f64; 4];
+    let tables = unsafe { &*core::ptr::addr_of!(STRATIFIED_TABLES) };
     let current = core::ptr::addr_of_mut!(STRATIFIED_EXACT_CURRENT) as *mut f64;
     let next = core::ptr::addr_of_mut!(STRATIFIED_EXACT_NEXT) as *mut f64;
     let stratum = core::ptr::addr_of_mut!(STRATIFIED_EXACT_STRATUM) as *mut f64;
@@ -1092,7 +1103,7 @@ fn stratified_exact_coefficients(count: u32) -> Option<(usize, usize)> {
     let mut current_width = 0usize;
     let mut observed_index = 0usize;
     for table_index in 0..count {
-        let [a, b, c, d] = unsafe { *tables.add(table_index) };
+        let [a, b, c, d] = tables.at(table_index);
         if [a, b, c, d]
             .iter()
             .any(|value| !valid_stratified_count(*value) || *value > 999_999.0)
@@ -2527,11 +2538,11 @@ mod tests {
         assert!(stratified_conditional_odds_ratio_fisher_lower(1, 0.95).is_nan());
         assert!(stratified_conditional_odds_ratio_fisher_upper(1, 0.95).is_nan());
 
-        for index in 0..MAX_STRATA {
+        for index in 0..1_024 {
             assert_eq!(stratified_set_table(index as u32, 1.0, 1.0, 1.0, 1.0), 1);
         }
-        assert_near(stratified_mh_odds_ratio(MAX_STRATA as u32), 1.0);
-        assert_near(stratified_mh_risk_ratio(MAX_STRATA as u32), 1.0);
+        assert_near(stratified_mh_odds_ratio(1_024), 1.0);
+        assert_near(stratified_mh_risk_ratio(1_024), 1.0);
     }
 
     #[test]
@@ -2586,6 +2597,29 @@ mod tests {
     // was refused by a chosen work limit: 25 strata of 100 people, a table whose margins give 120,001 tables, and
     // 120,001 discordant pairs. Only the fixed 4,097-wide buffer and the safe-integer guard still refuse.
     #[test]
+    fn strata_and_trend_levels_reach_past_the_old_buffers() {
+        // The buffers held 1,024 strata and 1,024 trend levels; they now grow to the table (2026-12-27).
+        {
+            let _guard = STRATIFIED_TEST_LOCK.lock().unwrap();
+            for index in 0..100_000u32 {
+                assert_eq!(stratified_set_table(index, 1.0, 1.0, 1.0, 1.0), 1);
+            }
+            assert_near(stratified_mh_odds_ratio(100_000), 1.0);
+            assert_near(stratified_mh_risk_ratio(100_000), 1.0);
+            assert!(stratified_mh_odds_ratio(100_001).is_nan(), "a stratum never set is not read");
+            assert!(stratified_legacy_woolf_odds_ratio(100_001).is_nan());
+            assert!(stratified_legacy_woolf_risk_ratio(100_001).is_nan());
+        }
+        let _guard = TREND_TEST_LOCK.lock().unwrap();
+        trend_reset();
+        for index in 0..5_000u32 {
+            assert_eq!(trend_set_row(index, index as f64, 10.0, 10.0), 1);
+        }
+        assert_near(trend_chi_square(5_000), 0.0);
+        assert_near(trend_odds_ratio(4_999, 5_000), 1.0);
+    }
+
+    #[test]
     fn the_exact_tests_reach_past_the_old_work_limits() {
         let _guard = STRATIFIED_TEST_LOCK.lock().unwrap();
         for index in 0..25 {
@@ -2594,10 +2628,10 @@ mod tests {
         assert!((stratified_conditional_odds_ratio(25) - 1.0).abs() < 1e-9);
         let lower = stratified_conditional_odds_ratio_fisher_lower(25, 0.95);
         assert!(lower > 0.8 && lower < 1.0, "{lower}");
-        for index in 0..MAX_STRATA {
+        for index in 0..1_024 {
             assert_eq!(stratified_set_table(index as u32, 1.0, 1.0, 1.0, 1.0), 1);
         }
-        assert!((stratified_conditional_odds_ratio(MAX_STRATA as u32) - 1.0).abs() < 1e-9);
+        assert!((stratified_conditional_odds_ratio(1_024) - 1.0).abs() < 1e-9);
 
         let two = fisher_exact_two_tailed(60_000.0, 60_000.0, 60_000.0, 60_001.0);
         assert!(two > 0.99 && two <= 1.0, "{two}");

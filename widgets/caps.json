@@ -19,7 +19,8 @@
     "src/raster-limits.ts",
     "src/point-layers.ts",
     "src/polygon-layer.ts",
-    "src/case-series.ts"
+    "src/case-series.ts",
+    "kernel/src/donut.rs"
   ],
   "measuredAt": "2026-11-05",
   "caps": [
@@ -538,6 +539,18 @@
       "refuses": "A polygon file, or an OpenStreetMap area read, whose features pass 6 million vertices in all.",
       "liftTest": "Coordinates held more compactly (370 to 550 bytes are held per vertex today, where its two numbers are 16): push again, and set from the new brink.",
       "kind": "platform"
+    },
+    {
+      "id": "donut-draws",
+      "constant": "MAX_DRAWS_PER_POINT",
+      "iri": "urn:fieldwork:cap:donut-draws",
+      "value": 1000000,
+      "unit": "draws for one point moved in a donut",
+      "kind": "artefact",
+      "basis": "derived",
+      "evidence": "Derived from the measurement in kernel/src/donut.rs, Chromium on the development Mac: the draws a point takes are its ring's area over the allowed ground's, and a strip of 1 cm took 96,216 draws in 50 ms, 0.1 mm 3.2 million in 1.6 s and 10 um 47 million in 22 s. A million draws is about half a second for one point. It is the backstop to the measured floor MIN_REACHABLE_SPAN_M (0.5 m, about 1,500 draws), for ground wide enough at the heights the floor is measured at and almost nowhere else.",
+      "refuses": "No data. A point whose million draws find no allowed ground is moved anyway and flagged as one whose ring reaches nothing, as a point whose ring reaches no ground has always been.",
+      "liftTest": "Count the draws taken by the thinnest allowed ground in a real study area; a draw that samples only the allowed ground, rather than rejecting the rest, would remove the bound."
     }
   ],
   "kindVocabulary": {

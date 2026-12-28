@@ -562,6 +562,41 @@ Owed 13 to 9. Left: the kernel constants `MAX_DRAWS_PER_POINT`, `MAX_STRATA`, `M
 0.238; the 100,000 attempts to place synthetic points, a loop guard, to classify; and the regression's repeated
 8,000,000.
 
+**The kernel's four, 2026-12-27.** The practitioner chose for each:
+
+- **The 1,024 strata and 1,024 trend levels grow on demand** (*"Grow on demand now"*; Two-by-two 0.15.0). Both were
+  fixed buffers in `kernel/src/lib.rs`, mirrored in TypeScript, refusing more. They are now room that grows to the
+  table (`kernel/src/grown.rs`). A Rust test of 100,000 strata and 5,000 levels failed first. Removing the mirrors
+  found that the two legacy Woolf ratios never checked the count against the buffer; they now do.
+- **Pushing the trend found a slow read.** Each level's two cells filtered the whole table, so 50,000 levels took
+  53 s. The trend now sorts the rows to their levels in one pass, as the strata already did.
+  `the trend reads the table once` failed first, at 16,000,000 reads of 4,000 rows.
+- **`MAX_DRAWS_PER_POINT` is declared** (`donut-draws`: artefact, derived). It refuses nothing: past a million draws
+  the point is moved and flagged. The kind is artefact because what it bounds is the kernel's own random draws.
+- **The 100,000 attempts to place synthetic points are listed as not a limit.** The loop guard is on made-up points,
+  not on a practitioner's data.
+- **`MAX_STRATIFIED_EXACT_WIDTH` stays owed**, with the stratified exact odds ratio that no step calls yet. Wiring it,
+  with a lab check, is 0.238 item 11. `MAX_COLS` and the regression's 8,000,000 cells go with its buffers, item 9.
+
+Count tables in Chromium on the development Mac, imported as a workflow and run to a table
+(`scripts/probes/two-by-two-strata-pushed.browser.mjs`). The trend times are after the one-pass repair:
+
+| Table | Run | Shown | Heap |
+| --- | --- | --- | --- |
+| 10,000 strata | 1.3 s | 1.0 s | 148 MB |
+| 50,000 strata | 5.9 s | 5.1 s | 342 MB |
+| 62,500 strata (250,000 rows) | 7.4 s | 6.1 s | 386 MB |
+| 10,000 trend levels | 0.8 s | 0.7 s | 103 MB |
+| 50,000 trend levels | 3.7 s | 3.9 s | 322 MB |
+
+What bounds each now is elsewhere. 100,000 strata of four cells are 400,000 rows, past what a Table input holds
+(`table-rows`, 250,000). 100,000 trend levels were not saved: the scores are a setting of the step, held in the
+workflow document in local storage, and 100,000 of them do not fit. The first probe's 85 s to show 50,000 strata was
+the probe's own `:has(:text())` wait over the table, found by profiling; the table above is from a plain wait.
+
+Owed 9 to 5. Left: `MAX_STRATIFIED_EXACT_WIDTH` (0.238 item 11); `MAX_COLS`, `MAX_ROWS`, `MAX_CELLS` and the 8,000,000
+(0.238 item 9).
+
 ### What it means for the ledger
 
 The ledger says every magnitude in a watched file is declared. That holds only for numbers written as exported

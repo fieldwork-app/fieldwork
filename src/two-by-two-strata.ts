@@ -56,23 +56,8 @@ export const crudeOf=(s:Strata):TwoByTwoCells=>s.strata.reduce((t,{cells:c})=>({
 
 const ADJUSTED_LABEL='results-panel' as const;
 /** THE ADJUSTED ESTIMATES AND THE STRATIFIED TESTS, from the kernel over every stratum. */
-/** THE KERNEL HOLDS THIS MANY STRATA (`MAX_STRATA` in kernel/src/lib.rs). */
-export const MAX_STRATA=1024;
 export function stratifiedFigures(s:Strata,level:IntervalLevel):{estimates:EpiEstimate[];tests:TwoByTwoTest[];informative:number}{
-  // MORE STRATA THAN THE KERNEL HOLDS, said as such (Copilot's review of PR #16): it refused the tables past its limit,
-  // and every figure then blamed zero cells.
-  if(s.strata.length>MAX_STRATA){
-    const why=`${s.strata.length.toLocaleString('en-US')} strata of ${s.column}, more than the ${MAX_STRATA.toLocaleString('en-US')} this computation holds.`;
-    const none=(name:string,method:string,label:string):EpiEstimate=>estimateUnavailable(name,level,method,why,label,ADJUSTED_LABEL);
-    const test=(name:string,method:string,label:string):TwoByTwoTest=>({name,statistic:null,oneTailed:null,twoTailed:null,method,
-      conventionalLabel:label,conventionalLabelSource:ADJUSTED_LABEL,unavailable:why});
-    return {informative:0,estimates:[none('odds ratio, Mantel-Haenszel','Robins-Breslow-Greenland','Odds Ratio (MH adjusted)'),
-      none('risk ratio, Mantel-Haenszel','Greenland-Robins','Risk Ratio (MH adjusted)')],
-      tests:[test('chi-square, Mantel-Haenszel, across strata','Mantel-Haenszel chi-square','Chi-square - Mantel-Haenszel (adjusted)'),
-        test('chi-square, Mantel-Haenszel, across strata, corrected','Mantel-Haenszel chi-square, corrected','Chi-square - Mantel-Haenszel corrected (adjusted)'),
-        test('Breslow-Day, odds ratios alike across strata','Breslow-Day','Breslow-Day test for odds ratio'),
-        test('Breslow-Day-Tarone, odds ratios alike across strata','Breslow-Day-Tarone','Breslow-Day-Tarone test for odds ratio')]};
-  }
+  // AS MANY STRATA AS THE TABLE HAS (2026-12-27): the kernel's room for them grows, where it held 1,024 and refused more.
   const z=quantileFor(level);
   // WHICH STRATA EACH FIGURE READS. The Mantel-Haenszel figures read every stratum with someone in each group: one where
   // everyone is a case still counts in the risk ratio (Copilot's review of PR #16: strata (10,90,5,95) and (100,0,10,0)

@@ -330,6 +330,12 @@ The MERS-CoV example: *Death by sex, a two-by-two*.
 
 ## History
 
+### 2026-12-27 · Any number of strata and trend levels (0.15.0)
+
+**Changed:** stratified, the Mantel-Haenszel figures and Breslow-Day are given over any number of strata, where they
+stopped past 1,024. Scored, the chi-square for trend is given over any number of levels, where it stopped past 1,024.
+A trend over many levels is also faster: 50,000 levels took 53 s and now take about 4 s.
+
 ### 2026-12-27 · The exact tests for any table (0.14.0)
 
 **Changed:** Fisher's exact test, the mid-P exact test and the conditional odds ratio's exact intervals are given for

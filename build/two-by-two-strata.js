@@ -1,2 +1,2 @@
-import{a,b,c,d}from"./chunks/chunk-2YZXMSOE.js";import"./chunks/chunk-DLRTJST2.js";import"./chunks/chunk-HPOCGCND.js";import"./chunks/chunk-BIDBLY7W.js";import"./chunks/chunk-KVMUXFPB.js";export{c as MAX_STRATA,b as crudeOf,a as strataOf,d as stratifiedFigures};
+import{a,b,c}from"./chunks/chunk-ULH7ICDN.js";import"./chunks/chunk-QYBXRXCG.js";import"./chunks/chunk-AUY4CLQP.js";import"./chunks/chunk-GIHCO47A.js";import"./chunks/chunk-KVMUXFPB.js";export{b as crudeOf,a as strataOf,c as stratifiedFigures};
 //# sourceMappingURL=two-by-two-strata.js.map

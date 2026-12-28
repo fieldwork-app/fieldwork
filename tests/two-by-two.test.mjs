@@ -350,12 +350,14 @@ test('a conditional MLE over 200,001 tables is computed, not called infinite (Co
   for(const e of r.estimates.filter(e=>e.name==='odds ratio, conditional MLE')){
     assert.equal(e.unavailable,null,e.unavailable);assert.ok(Math.abs(e.value-1)<1e-9,String(e.value));assert.ok(e.lower<1&&e.upper>1);}
 });
-test('more strata than the kernel holds say so, not zero cells (Copilot, PR #16)',()=>{
-  const S=Array.from({length:1025},(_,i)=>[`s${i}`,1,1,1,1]);
+// The kernel held 1,024 strata and refused more, which Copilot's review of PR #16 had made say so; since 2026-12-27 its
+// room grows to the table (the practitioner: "Grow on demand now"), so 5,000 strata are computed.
+test('5,000 strata are computed, past the 1,024 the kernel once held',()=>{
+  const S=Array.from({length:5000},(_,i)=>[`s${i}`,1,1,1,1]);
   const r=computeTwoByTwo(countTable(S),{...REQ,stratumColumn:'s'});
   for(const name of ['odds ratio, Mantel-Haenszel','risk ratio, Mantel-Haenszel']){
-    const e=named(r,name);assert.match(e.unavailable??'',/1,025 strata.*1,024/);assert.doesNotMatch(e.unavailable??'',/zero/);}
-  for(const t of r.tests.filter(t=>/across strata/.test(t.name)))assert.match(t.unavailable??'',/1,024/);
+    const e=named(r,name);assert.equal(e.unavailable,null,e.unavailable);assert.ok(Math.abs(e.value-1)<1e-9,String(e.value));}
+  for(const t of r.tests.filter(t=>/Mantel-Haenszel, across strata/.test(t.name)))assert.equal(t.unavailable,null,t.unavailable);
 });
 test('the dialog preview counts the cells and computes no statistic (Copilot, PR #16)',async()=>{
   const {cellsMarkup}=await import('../build/two-by-two-mapping.js');

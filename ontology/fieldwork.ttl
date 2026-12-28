@@ -2395,6 +2395,16 @@ fw:rowsAddedForMatches a owl:DatatypeProperty; rdfs:label "rows added for furthe
   fw:capRefuses "Nothing: a workflow whose files would be larger is backed up with “This workflow, encrypted”, which carries them as they are, and the message says so.";
   fw:capLiftTest "Write the workflow file as a stream rather than one text, then measure again past 220 MB.".
 
+<urn:fieldwork:cap:donut-draws> a fw:Cap;
+  rdfs:label "donut-draws";
+  fw:capKind "artefact";
+  fw:capValue 1000000;
+  fw:capUnit "draws for one point moved in a donut";
+  fw:capBasis "derived";
+  fw:capEvidence "Derived from the measurement in kernel/src/donut.rs, Chromium on the development Mac: the draws a point takes are its ring's area over the allowed ground's, and a strip of 1 cm took 96,216 draws in 50 ms, 0.1 mm 3.2 million in 1.6 s and 10 um 47 million in 22 s. A million draws is about half a second for one point. It is the backstop to the measured floor MIN_REACHABLE_SPAN_M (0.5 m, about 1,500 draws), for ground wide enough at the heights the floor is measured at and almost nowhere else.";
+  fw:capRefuses "No data. A point whose million draws find no allowed ground is moved anyway and flagged as one whose ring reaches nothing, as a point whose ring reaches no ground has always been.";
+  fw:capLiftTest "Count the draws taken by the thinnest allowed ground in a real study area; a draw that samples only the allowed ground, rather than rejecting the rest, would remove the bound.".
+
 # WHO IS IN A PROJECT, AND IN WHAT PROJECT ROLE (2026-11-16, experiment 150). The practitioner: "How do we map GitHub
 # roles to FW project roles? ... this needs an ontology entry." Two things kept apart, and neither is authorship:
 # a REPOSITORY ROLE is what GitHub lets a person do in the repository, granted only on GitHub; a PROJECT ROLE is the

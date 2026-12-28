@@ -2837,6 +2837,12 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         measured in Chromium after a century by the hour failed at the browser's longest string (Cases by period
         0.19.0, the span stated in Methods). Owed 13 to 9. A receipt that writes a long series compactly is what
         would move that limit.
+        **The kernel's four, 2026-12-27** ([the audit](docs/audits/limits-outside-the-ledger.md)): the 1,024 strata and
+        1,024 trend levels grow on demand (Two-by-two 0.15.0), and the trend's read of the table, found quadratic while
+        pushing it, is one pass; `MAX_DRAWS_PER_POINT` declared; the synthetic points' attempts listed as not a limit.
+        Owed 9 to 5. Left: `MAX_STRATIFIED_EXACT_WIDTH` (0.238 item 11), and `MAX_COLS`, `MAX_ROWS`, `MAX_CELLS` and the
+        8,000,000 with the regression's buffers (0.238 item 9). **Found:** 100,000 trend levels cannot be saved, their
+        scores held in the workflow document in local storage.
     **What the field epidemiology audit contributes and this batch does not hold:** `fepi-7` (DHIS2 Tracker events,
     org-unit GeoJSON, Go.Data/SORMAS/ODK presets), `fepi-8` (the day-over-day SitRep delta), `fepi-10` (the
     stratified outbreak Table 1 and the cluster-survey sizing helper), and within `fepi-5` the $R_t$ estimators and
@@ -3848,6 +3854,9 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
        kernel's 86.7 MB from load. Taken only when a regression runs, sized to its table; the row limit then measured
        as what the browser holds. **Found beside it:** Descriptive statistics computes its mean, median and quartiles
        in TypeScript (`src/descriptive-statistics.ts`), not in the kernel.
+       **Also with it (2026-12-27):** `MAX_COLS` in `glm.rs` and the 8,000,000 cells `src/regression.ts` checks
+       before calling the kernel, both still owed in `widgets/caps-in-place.json`; each is measured or removed once the
+       buffers are sized to the table.
     10. **OpenHistoricalMap under the London examples' interactive maps** (the practitioner, 2026-12-27: *"For London
         examples yes but we have to figure out how to activate historical map basemaps"*, then *"Yes for 0.238 Open
         Historical Maps"*; the exploration and coverage are item 20 of the 2026-12-16 threads). One more vector entry in
@@ -3858,6 +3867,11 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         it, as configuration (`widgets-not-configured-for-examples`). **First:** read the terms of OHM's tile service,
         distinct from its data's CC0; a page read, nothing downloaded. Then a failing test, the Map's release, its
         Inspector and manual page.
+    11. **The stratified exact odds ratio wired into Two-by-two** (the practitioner, 2026-12-27: *"Keep it, plan to wire
+        it"*). `stratified_conditional_odds_ratio` and its Fisher limits are in the kernel and tested in Rust, and no
+        step calls them. Wire them into the stratified figures beside Mantel-Haenszel, with a lab check against an
+        independent conditional MLE at the same settings; then measure `MAX_STRATIFIED_EXACT_WIDTH` (4,096 cases a
+        stratum, still owed) in Chromium and declare or remove it.
   - **0.239, planned 2026-12-27** (the practitioner: *"There is a new audit document working_towards_audit.md under
     docs/audit. We can add that as TODO for 0.239"*).
     1. **Every example writes towards something: the

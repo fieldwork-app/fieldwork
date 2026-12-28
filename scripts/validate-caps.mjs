@@ -26,6 +26,9 @@ const ontology=readFileSync(`${root}/ontology/fieldwork.ttl`,'utf8');
 const BASIS=new Set(Object.keys(ledger.basisVocabulary));
 const KIND=new Set(Object.keys(ledger.kindVocabulary));
 const CONSTANT=/^export const ([A-Z][A-Z0-9_]*)\s*=\s*([0-9][0-9_.]*)\s*;/gm;
+// A KERNEL'S LIMIT, in a watched Rust file (2026-12-27): its `MAX_*` constants written as a number, as caps-in-place finds
+// them. One written as an expression of another, such as `MAX_ROWS * 32`, is not read here and stays on caps-in-place's list.
+const RUST_LIMIT=/^\s*(?:pub(?:\(crate\))?\s+)?const (MAX_[A-Z0-9_]+)\s*:\s*[a-z0-9]+\s*=\s*([0-9][0-9_.]*)\s*;/gm;
 
 const problems=[];
 const declared=new Map(ledger.caps.map(cap=>[cap.constant,cap]));
@@ -33,7 +36,7 @@ const seen=new Set();
 
 for(const file of ledger.watchedFiles){
   const source=readFileSync(`${root}/${file}`,'utf8');
-  for(const [,name,literal] of source.matchAll(CONSTANT)){
+  for(const [,name,literal] of source.matchAll(file.endsWith('.rs')?RUST_LIMIT:CONSTANT)){
     seen.add(name);
     const cap=declared.get(name);
     if(!cap){
