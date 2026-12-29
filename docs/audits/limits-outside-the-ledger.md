@@ -334,7 +334,7 @@ on another machine.
 | `MAX_EXPOSURE_LEVELS` | two-by-two-mapping.ts | 12 | A column with more levels is left out of the choices | Chosen |
 | `MAX_NOTES`, `MAX_PUBLICATION_PART`, `MAX_PLAN_PART` | | | Above | Chosen; removed 2026-12-03 |
 | `MAX_PIN_PHOTOS` | pin-photos.ts | 10 | Adding more says so | Decided by the practitioner, 2026-11-22; no longer cuts on reading |
-| `ISOCHRONE_TIMEOUT_MS` | catchment-executor.ts | 45 s | Stops the isochrone; nothing changed | Chosen |
+| `ISOCHRONE_TIMEOUT_MS` | catchment-executor.ts | 45 s | Stops the isochrone; nothing changed | Chosen; removed 2026-12-29 (0.238 item 13), with the isochrone's 10 sites: a long run shows its sites done and Stop ends it |
 | `BOOT_MS` | catchment-executor.ts | 4 s | Stops a worker that did not start | Chosen |
 | `READ_TIMEOUT_MS` | satellite-sample-reader.ts | 120 s | Stops a file that does not answer | About 25 times the 4.7 s average file (experiment 182) |
 | `REQUEST_TIMEOUT_MS` | satellite-catalog.ts | 20 s | Stops a catalogue request | Chosen |

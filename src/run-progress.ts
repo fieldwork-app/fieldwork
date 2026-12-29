@@ -5,7 +5,9 @@
  *  without knowing how it is shown. */
 export interface RunDetail {nodeId:string; label:string; done:number; of:number; what:string;
   /** What is being done to them, "Reading" where not said: the space-time scan is shuffling dates, not reading files. */
-  verb?:string}
+  verb?:string;
+  /** Ends the step, where it can be ended (0.238 item 13): the isochrone's worker. The panel offers Stop when it is here. */
+  stop?:()=>void}
 type Listener=(detail:RunDetail|null)=>void;
 const listeners=new Set<Listener>();
 export function onRunDetail(listener:Listener):()=>void{listeners.add(listener);return ()=>{listeners.delete(listener);};}

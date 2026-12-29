@@ -11,6 +11,7 @@ import {areaJoinReceipt,joinedPolygons,joinTableToAreas,keyColumnForRun} from '.
 import {measureArea} from './area-measurement.js';
 import {bufferFeatures} from './buffer-point.js';
 import {computeIsochrone} from './catchment-executor.js';
+import {runDetail} from './run-progress.js';
 import {catchmentReceipt,clipPolygons,type Network,type Polygons,summarizePolygons,validateNetwork,voronoi} from './catchments.js';
 import {clipPointsReceipt,clipPointsToArea,clipPointsToPolygons} from './clip-points.js';
 import {combineAreas,combinedArea} from './combined-area.js';
@@ -26,9 +27,25 @@ import {nearestAlongStreets} from './street-routes.js';
 import {GRID_METHOD,gridPoints} from './point-grid.js';
 import {reachableNodes} from './reachable-nodes.js';
 import type {DisplayValue,Receipt} from './results.js';
-import type {Boundary,PointCollection,PointFeature,Scalar,NamedCandidate,StatedTime,DistanceUnit} from './types.js';
+import type {Boundary,PointCollection,PointFeature,Scalar,NamedCandidate,StatedTime,DistanceUnit,WorkflowNode} from './types.js';
 import type {StepContext} from './core.js';
 import {TYPES,nearestPlaces} from './core.js';
+
+/** THE ISOCHRONE IN A RUN, WATCHED AND STOPPABLE (0.238 item 13, 2026-12-29; the practitioner: "Yes"): with no count of
+ *  sites and no budget on the whole run, a long one says how many sites it has done, and Stop ends its worker. */
+async function isochroneInRun(node:WorkflowNode<'isochrone'>,sites:PointCollection,network:Network):Promise<Polygons>{
+  const stopped=new AbortController(),label=node.params.label||'Network isochrone';
+  let done=0,of=sites.features.length;
+  const report=()=>runDetail({nodeId:node.id,label,done,of,what:'sites',verb:'Computing',stop:()=>stopped.abort()});
+  report();
+  try{
+    return await computeIsochrone(sites,network,node.params,stopped.signal,(d,t)=>{done=d;of=t;report();});
+  }catch(error){
+    if(stopped.signal.aborted)throw new Error(`"${label}" was stopped after ${done.toLocaleString('en')} of `
+      +`${of.toLocaleString('en')} sites. Nothing it computed was kept.`);
+    throw error;
+  }finally{runDetail(null);}
+}
 
 export async function runMeanCenter(ctx:StepContext<'mean_center'>):Promise<unknown>{
   const {inputs,node,receipts,runId,workflow}=ctx;
@@ -169,7 +186,7 @@ export async function runCatchmentSteps(ctx:StepContext<'network_input'|'voronoi
   }
   // THE RUN'S OWN COPY, passed on (experiment 252): the run already works on a copy of the workflow, and copying the
   // network again took 586 ms on the DRC example's 119 MB network.
-  value=node.type==='network_input'?node.params.data:node.type==='voronoi'?voronoi(inputs.sites,inputs.area.boundary,node.params.zone,node.params.hemisphere):node.type==='isochrone'?await computeIsochrone(inputs.sites,inputs.network,node.params):node.type==='clip_polygons'?clipPolygons(inputs.polygons,inputs.area.boundary):summarizePolygons(inputs.polygons,inputs.points,node.params);
+  value=node.type==='network_input'?node.params.data:node.type==='voronoi'?voronoi(inputs.sites,inputs.area.boundary,node.params.zone,node.params.hemisphere):node.type==='isochrone'?await isochroneInRun(node,inputs.sites,inputs.network):node.type==='clip_polygons'?clipPolygons(inputs.polygons,inputs.area.boundary):summarizePolygons(inputs.polygons,inputs.points,node.params);
   if(node.type==='voronoi'||node.type==='isochrone')(value as Polygons).siteSourceNodeId=workflow.edges.find(e=>e.to===node.id&&e.port==='sites')!.from;
   // THE POINTS SUMMARIZED, NAMED BY THEIR LAYER (2026-11-27), so a Map draws them as that layer: its size, colour and
   // shape as set in Map's Configure…, the same in the preview and the result.

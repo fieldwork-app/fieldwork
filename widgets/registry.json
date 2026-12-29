@@ -2124,7 +2124,7 @@
   {
    "id": "urn:fieldwork:widget:isochrone",
    "nodeType": "isochrone",
-   "currentVersion": "0.10.3",
+   "currentVersion": "0.11.0",
    "releases": [
     {
      "version": "0.1.0",
@@ -2195,6 +2195,11 @@
      "version": "0.10.3",
      "path": "widgets/releases/isochrone/0.10.3.json",
      "sha256": "12c8de20c4d427355dbb3844974201210b51899968119c4d6440733b676588c0"
+    },
+    {
+     "version": "0.11.0",
+     "path": "widgets/releases/isochrone/0.11.0.json",
+     "sha256": "117f71a46a57aa2ffb63bb1eedfa899844397faec3136adb39fdd5ca883ee99a"
     }
    ]
   },
@@ -6334,7 +6339,7 @@
   {
    "id": "urn:fieldwork:widget:voronoi",
    "nodeType": "voronoi",
-   "currentVersion": "0.9.0",
+   "currentVersion": "0.9.1",
    "releases": [
     {
      "version": "0.1.0",
@@ -6380,6 +6385,11 @@
      "version": "0.9.0",
      "path": "widgets/releases/voronoi/0.9.0.json",
      "sha256": "221c953f385180423f67aeba9a873aac5ba0e726e56137384fb246a09a1aab9a"
+    },
+    {
+     "version": "0.9.1",
+     "path": "widgets/releases/voronoi/0.9.1.json",
+     "sha256": "367bd0b943b113309b79c65d29808ac844c1b331a0841a35d244dd7f5c50809c"
     }
    ]
   },

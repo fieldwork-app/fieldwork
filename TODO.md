@@ -3955,11 +3955,13 @@ Finished and declined items are in [docs/todo-history.md](docs/todo-history.md).
         i_overlay stroke, 12 to 13 times at JSTS's arcs. **Built** (*"Yes"*), its arcs cut twice as finely because at
         JSTS's one real 73 m² gap in the Snow isochrone closed: 7 times faster in Node, 6 in Chromium (10 sites, 5.6 to
         0.9 s), the outlines within 0.03%. Network isochrone 0.10.3, Buffer point 0.9.2, Study area 0.20.2, Street
-        network 0.20.1. **For the practitioner, with these numbers:** the 10 sites and the 45 s (about 500 sites at
-        0.09 s a site in Chromium), and whether a run shows the isochrone's progress and can be stopped. Workers are not
+        network 0.20.1. **Then removed** (the practitioner: *"Yes"*): the 10 sites and the 45 s, and a run shows the
+        isochrone's sites done and Stop ends it (Network isochrone 0.11.0, `tests/an-isochrone-is-watched-not-capped.test.mjs`
+        and `tests/a-long-isochrone-is-watched-and-stopped.browser.mjs`, both failing first). Found beside it: Voronoi's
+        Inspector still said its sites were up to 100 (Voronoi 0.9.1). Workers are not
         built: each holds its own copy of the network. **Owed at the batch's end:** the kernel was rebuilt, so every lab
         check reaching it is behind.
-        **Left in this item:** the five owed (with items 9 and 11), the isochrone's limits above, the two lift tests,
+        **Left in this item:** the five owed (with items 9 and 11), the two lift tests,
         the exact computations in a worker. Other hardware is 0.240 item 1.
     14. **`data-3` to `data-6`, moved from 0.237 on 2026-12-28** ([data_types_audit.md](docs/audits/data_types_audit.md),
         sections 2 to 4), in the audit's order of field value to new surface. **`data-6` first, with its source chosen:**

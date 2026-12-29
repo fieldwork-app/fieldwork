@@ -260,7 +260,7 @@ export const hullInspector:OwnInspector<'summarize_hull'>={
 export const voronoiInspector:OwnInspector<'voronoi'>={
   markup:(n,kit)=>{const p=n.params,out=summaryOf(kit,n);
     return kit.section('Label',kit.name('voronoi-label',p.label||'Voronoi catchments'))
-      +kit.section('Inputs',kit.inputs(n,{area:'The study area to divide',sites:'The sites, up to 100'}))
+      +kit.section('Inputs',kit.inputs(n,{area:'The study area to divide',sites:'The sites to divide the area between'}))
       +kit.section('Settings',sentence(kit,`Gives every place in the study area to its nearest site in a straight line, measured in metres in UTM zone ${zoneName(p.zone,p.hemisphere)}. `
         +'A straight line ignores roads, rivers and travel time.')+zoneMismatch(kit,p)+configure)
       +kit.section('Result',out?row(kit,'Catchments drawn',count(out.features)):notRun);},

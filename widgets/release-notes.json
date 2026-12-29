@@ -520,12 +520,16 @@
    "migrationFrom": []
   },
   "isochrone": {
-   "version": "0.10.3",
+   "version": "0.11.0",
    "released": "2026-12-29",
    "changes": [
     {
      "kind": "changed",
-     "description": "The corridor is widened in the kernel: on 30 sites over 40,000 junctions it took 3.3 s where it took 23.5 s, its arcs cut twice as finely, the same gaps enclosed, and the outline within 0.03% of what it was."
+     "description": "Any number of sites, where it took at most 10, and no time limit on the whole run, where it stopped at 45 seconds."
+    },
+    {
+     "kind": "added",
+     "description": "In a run, the progress panel says how many sites are done, and Stop ends the isochrone without keeping anything."
     }
    ],
    "breaking": false,
@@ -1270,12 +1274,12 @@
    "migrationFrom": []
   },
   "voronoi": {
-   "version": "0.9.0",
-   "released": "2026-12-27",
+   "version": "0.9.1",
+   "released": "2026-12-29",
    "changes": [
     {
-     "kind": "changed",
-     "description": "Divides an area of any width one UTM zone can hold, among any number of sites. It refused an area more than 50 km across and more than 100 sites before, numbers that were chosen and governed nothing measured: the time did not change with the area's width, and against the geodesically nearest site at most 3 places in 20,000 changed site at any width the zone allows. 10,000 sites took 4.2 s in Chromium. An area the zone cannot hold is still refused, by the projection."
+     "kind": "fixed",
+     "description": "The Inspector names its sites as the sites to divide the area between, where it said up to 100 after the 100 was removed in 0.9.0."
     }
    ],
    "breaking": false,

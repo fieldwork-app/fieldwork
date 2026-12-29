@@ -5,6 +5,12 @@ shown in a local build is not a claim that it has been published.
 
 ## 0.238.0 — In development
 
+- **Network isochrone takes any number of sites, and a long run can be watched and stopped (Network isochrone
+  0.11.0).** Its 10 sites and its 45 seconds for the whole run were chosen. With the corridor widened in the kernel, a
+  site takes about 0.09 s in Chromium over 40,000 junctions, and the time grows in step with the sites. In a run, the
+  progress panel now says how many sites are done, and Stop ends the isochrone without keeping anything. Voronoi
+  0.9.1's Inspector no longer says its sites are up to 100, a limit removed in 0.9.0.
+
 - **Lines widened in the kernel (Network isochrone 0.10.3, Buffer point 0.9.2, Study area 0.20.2, Street network
   0.20.1).** Widening a line, which JSTS did, was 80% of the isochrone's time. The kernel's i_overlay does it now:
   30 sites over 40,000 junctions took 3.3 s where they took 23.5 s, and 10 sites in Chromium 0.9 s where they took

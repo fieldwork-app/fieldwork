@@ -1,6 +1,6 @@
 # Network isochrone
 
-_Created 2026-10-14 · Updated 2026-12-11_
+_Created 2026-10-14 · Updated 2026-12-28_
 
 **A process widget.** It draws the area you can reach on foot within a stated time, walking
 along real streets, from one or more sites.
@@ -101,6 +101,14 @@ region over sparsely mapped ground as optimistic, check the alert for sites rout
 network, and check how far each site had to go to reach a street.
 
 ## History
+
+### 2026-12-29 · Any number of sites, watched and stoppable (0.11.0)
+
+**Changed:** any number of sites, where it took at most 10, and no time limit on the whole run, where it stopped at 45
+seconds.
+
+**Added:** in a run, the progress panel says how many sites are done, and **Stop** ends the isochrone. Nothing it
+computed is kept.
 
 ### 2026-12-29 · Lines widened faster, their arcs finer (0.10.3)
 

@@ -519,9 +519,11 @@ function junctionGrid(nodes:readonly {id:string}[],projected:ReadonlyMap<string,
   return grid;
 }
 // NO COUNT OF SITES FOR A VORONOI (0.237 item 34): its 100 was chosen. Measured in Chromium, 10,000 sites took 4.2 s,
-// growing with the square of the sites (docs/audits/limits-outside-the-ledger.md). The isochrone passes its own.
-function sites(input:PointCollection,max?:number){if(!input?.features.length||(max!==undefined&&input.features.length>max)||input.features.some(f=>!f.geometry))
-  throw new Error(max===undefined?'Use sites with known locations.':`Use 1–${max} sites with known locations.`);return input.features;}
+// growing with the square of the sites (docs/audits/limits-outside-the-ledger.md). NOR FOR AN ISOCHRONE (removed
+// 2026-12-29, 0.238 item 13; the practitioner: "Yes"): its 10 was chosen, and measured it is 0.09 s a site in Chromium
+// over 40,000 junctions at 15 minutes, flat in the count of sites, memory steady.
+function sites(input:PointCollection){if(!input?.features.length||input.features.some(f=>!f.geometry))
+  throw new Error('Use sites with known locations.');return input.features;}
 function halfPlane(ring:Position[],a:Position,b:Position){
   const normal=[b[0]-a[0],b[1]-a[1]],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],signed=(p:Position)=>(p[0]-mid[0])*normal[0]+(p[1]-mid[1])*normal[1];
   const out:Position[]=[];for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length],dp=signed(p),dq=signed(q);if(dp<=0)out.push(p);if((dp<0&&dq>0)||(dp>0&&dq<0)){const t=dp/(dp-dq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);}}return out;
@@ -697,7 +699,7 @@ export function isochrone(input:PointCollection,network:Network,params:WorkflowN
     // "nothing at all", and because the budget only grows, its list is the intersection of them.
     const widest=results[results.length-1];
     return {...results[0],features:results.flatMap(p=>p.features.map(f=>({...f,id:f.siteId+'-t'+f.minutes}))),method:'Cumulative network isochrones: '+params.thresholds.join(', ')+' minutes; '+params.speedMPerMin+' m/min; '+params.bufferM+' m corridor; '+params.direction,notes:[...widest.notes,'Nested thresholds are cumulative, not disjoint time bands.'],unconnected:widest.unconnected,offNetwork:widest.offNetwork,...(widest.passedOver?.length?{passedOver:widest.passedOver}:{})};}
-  validateNetwork(network);validateCatchmentNode({id:'check',type:'isochrone',params,x:0,y:0});const fs=sites(input,10),m=metric(params.zone,params.hemisphere),coords=new Map(network.nodes.map(n=>[n.id,m.forward(n.coordinates)]));
+  validateNetwork(network);validateCatchmentNode({id:'check',type:'isochrone',params,x:0,y:0});const fs=sites(input),m=metric(params.zone,params.hemisphere),coords=new Map(network.nodes.map(n=>[n.id,m.forward(n.coordinates)]));
   const edges=prepareEdges(network,params.direction,m.forward);
   const adjacency=new Map<string,typeof edges>();for(const e of edges){const list=adjacency.get(e.from)||[];list.push(e);adjacency.set(e.from,list);}
   const snaps:NonNullable<Polygons['snaps']>=[],unconnected:NonNullable<Polygons['unconnected']>=[],offNetwork:NonNullable<Polygons['offNetwork']>=[],passedOver:PassedOverSite[]=[],notes=['Turf/JSTS corridor buffer in a local azimuthal equidistant projection, 8 quadrant segments. Approximate corridor polygons, not exact travel-time surfaces. Edge time uses supplied length / constant speed. All three segments of the journey are charged: the straight line onto the network (D1), the streets (D2), and the leg off the street at the end (D3), which is the leg the budget still allows up to the stated limit. The region is the whole route buffered, so it narrows to nothing where the time runs out. Both straight legs assume ground that can be crossed, at street speed. Graph extent can truncate reachability. OSM snapshot is not an 1854 street reconstruction.'];

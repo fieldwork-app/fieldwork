@@ -1,8 +1,9 @@
-import {isochrone,ISOCHRONE_MEASURED_NODES} from './catchments.js';
+import {isochrone} from './catchments.js';
 import type {Network,Polygons} from './catchments.js';
 import type {PointCollection,ParamsByType} from './types.js';
-/** The whole operation's budget. */
-export const ISOCHRONE_TIMEOUT_MS=45_000;
+// NO BUDGET FOR THE WHOLE RUN (removed 2026-12-29, 0.238 item 13; the practitioner: "Yes"). It was 45 s, chosen, and
+// with the corridor widened in the kernel it stopped a run near 500 sites (0.09 s a site in Chromium, 40,000 junctions,
+// 15 minutes). A long isochrone now says how many sites it has done, and Stop ends it.
 /** How long to wait for the worker's first message before concluding it never started. A worker
  *  that fails to load -- a missing build file, a syntax error in a chunk -- does not reliably fire
  *  `onerror`, and before this it showed up as a 45-second wait.
@@ -16,34 +17,22 @@ export const ISOCHRONE_TIMEOUT_MS=45_000;
 export const BOOT_MS=4_000;  // from creation to the worker's word that it loaded, before anything is copied to it
 /** One disposable Worker per operation; failure never returns partial polygons. */
 export function computeIsochrone(sites:PointCollection,network:Network,params:ParamsByType['isochrone'],
-    signal?:AbortSignal):Promise<Polygons>{
+    signal?:AbortSignal,onProgress?:(done:number,total:number)=>void):Promise<Polygons>{
   // Inline where there is no Worker, a failure still a rejection (the independent review, worker-11).
-  if(typeof Worker==='undefined')return new Promise(resolve=>resolve(isochrone(sites,network,params)));
+  if(typeof Worker==='undefined')return new Promise(resolve=>resolve(isochrone(sites,network,params,onProgress)));
   return new Promise((resolve,reject)=>{
     // STOPPED WHEN NO LONGER WANTED (worker-6, 2026-12-04): the dialog's Preview asks again on every change of a setting,
     // and an answer for settings since changed is one nobody will read; its worker, and its copy of the network, go.
     if(signal?.aborted){reject(new DOMException('No longer wanted.','AbortError'));return;}
     const worker=new Worker('./build/catchment-worker.js');
     const size=`${network.nodes.length} junctions and ${network.edges.length} segments`;
-    // Above the measured ceiling, memory is the likeliest cause of a run that does not come back,
-    // so the timeout says so instead of blaming time alone.
-    const large=network.nodes.length>ISOCHRONE_MEASURED_NODES;
-    const finish=()=>{clearTimeout(timer);clearTimeout(boot);worker.terminate();};
+    const finish=()=>{clearTimeout(boot);worker.terminate();};
     const boot=setTimeout(()=>{finish();reject(new Error(
       'The isochrone worker did not start, so nothing was computed. Reload the page; if it '
       +'persists, the offline cache may be incomplete.'));},BOOT_MS);
-    const timer=setTimeout(()=>{finish();reject(new Error(
-      `The isochrone did not finish within ${ISOCHRONE_TIMEOUT_MS/1000} seconds on a network of ${size}`
-      +(large?`, which is above the ${ISOCHRONE_MEASURED_NODES}-junction size this has been measured at. `
-        +`A graph this large can also exhaust the browser's memory, which looks the same from here. `
-        +`This is a limit of the ISOCHRONE step, not of the network: the graph is intact and every `
-        +`other step still has it. Give this step a smaller area, or build the isochrone from a `
-        +`network downloaded for one`
-        :`. Reduce the sites or the time budget`)
-      +'. Nothing was changed.'));},ISOCHRONE_TIMEOUT_MS);
-    worker.onmessage=({data}:MessageEvent<{value?:Polygons;error?:string;alive?:boolean;loaded?:boolean}>)=>{
+    worker.onmessage=({data}:MessageEvent<{value?:Polygons;error?:string;alive?:boolean;loaded?:boolean;done?:number;total?:number}>)=>{
       // The worker says it has loaded before the network is copied to it, so the copy is not counted as starting (worker-4).
-      if(data.loaded||data.alive){clearTimeout(boot);return;}
+      if(data.loaded||data.alive){clearTimeout(boot);if(data.done!==undefined&&data.total!==undefined)onProgress?.(data.done,data.total);return;}
       finish();
       if(data.error||!data.value)reject(new Error(data.error||'Missing catchment result.'));
       else resolve(data.value);

@@ -53,6 +53,11 @@ to this widget's.
 
 ## History
 
+### 2026-12-29 · The Inspector states no count of sites (0.9.1)
+
+**Fixed:** the Inspector said "The sites, up to 100" after that limit was removed in 0.9.0. It now says "The sites to
+divide the area between".
+
 ### 2026-12-27 · Any width one zone holds, any number of sites (0.9.0)
 
 **Changed:** the area no longer has to be under 50 km across, and there can be more than 100 sites. An area of a few

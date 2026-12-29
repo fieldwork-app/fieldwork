@@ -1277,7 +1277,8 @@ function drawRunProgress(){
   const waited=performance.now()-runStartedAt;
   if((!runProgress||runProgress.what==='steps')&&waited<1000){panel?.remove();setTimeout(drawRunProgress,1000-waited);return;}
   if(!panel){panel=document.createElement('div');panel.id='run-progress';panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');document.body.append(panel);}
-  const stop=reasoning?'<button type="button" class="button small" id="reasoning-stop">Stop the reasoner</button>':'';
+  const stop=reasoning?'<button type="button" class="button small" id="reasoning-stop">Stop the reasoner</button>'
+    :runProgress?.stop?'<button type="button" class="button small" id="step-stop">Stop</button>':'';
   if(!runProgress){
     panel.innerHTML=`<span class="run-progress-spinner" aria-hidden="true"></span><div><strong>Reasoning over the rules</strong>`
       +`<span>Waiting for the reasoner's answer</span></div>${stop}`;
@@ -1291,6 +1292,8 @@ function drawRunProgress(){
   }
   const button=panel.querySelector<HTMLButtonElement>('#reasoning-stop');
   if(button)button.onclick=()=>reason.stop();
+  const stepStop=panel.querySelector<HTMLButtonElement>('#step-stop'),ends=runProgress?.stop;
+  if(stepStop&&ends)stepStop.onclick=()=>{stepStop.disabled=true;stepStop.textContent='Stopping\u2026';ends();};
 }
 /** THE WIDGETS WHOSE INSPECTOR FOLLOWS THE STANDARD (experiment 186): Name, Inputs, Settings, Result, the links,
  *  Actions, in that order and nothing else, with every setting in the widget's configuration dialog. One at a time,
